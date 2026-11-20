@@ -107,13 +107,16 @@ class OldEngineAside:
     """
 
     def __init__(self, bin_dir: str, full: bool) -> None:
-        self.bin_dir, self.full, self.names = bin_dir, full, []
+        self.bin_dir, self.full = bin_dir, full
+        self.planned: list[str] = []  # what take() means to move aside
+        self.names: list[str] = []  # what take() has moved so far
         parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
         self.folder = os.path.join(parent, ASIDE_PREFIX + uuid.uuid4().hex[:8])
         os.mkdir(self.folder)
 
     def take(self) -> None:
-        for name in _old_engine_names(self.bin_dir, self.full):
+        self.planned = _old_engine_names(self.bin_dir, self.full)
+        for name in self.planned:
             os.replace(os.path.join(self.bin_dir, name), os.path.join(self.folder, name))
             self.names.append(name)
 
@@ -122,8 +125,11 @@ class OldEngineAside:
         programs are removed (best effort) so a half-restored engine is never started; returns False then."""
         ok = True
         try:
+            # A file that was planned but not moved aside is still the OLD engine's own file: it stays.
+            still_old = set(self.planned) - set(self.names)
             for name in _old_engine_names(self.bin_dir, self.full):
-                _remove_path(os.path.join(self.bin_dir, name))
+                if name not in still_old:
+                    _remove_path(os.path.join(self.bin_dir, name))
             for name in self.names:
                 os.replace(os.path.join(self.folder, name), os.path.join(self.bin_dir, name))
         except OSError:

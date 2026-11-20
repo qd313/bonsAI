@@ -352,5 +352,38 @@ class AMoveThatFailsMidway(SwapTestCase):
         self.no_spare_folder_left()
 
 
+class AMoveAsideThatFails(SwapTestCase):
+    """The old engine is moved aside one file at a time. However far that gets before a move fails, the files not
+    moved yet are still the old engine and must not be deleted by the put-back."""
+
+    def build_whose_nth_move_aside_fails(self, fn_name: str, files: dict[str, bytes], n: int) -> None:
+        real_replace = os.replace
+        calls = {"n": 0}
+
+        def flaky(src, dst):
+            if swap.ASIDE_PREFIX in dst:
+                calls["n"] += 1
+                if calls["n"] == n:
+                    raise OSError("cannot move")
+            return real_replace(src, dst)
+
+        with patch.object(swap.os, "replace", side_effect=flaky), self.assertRaises(OSError):
+            self.run_build(fn_name, FakeContainer(files))
+
+    def test_the_old_engine_is_whole_after_any_move_aside_fails(self) -> None:
+        # The full build moves five things aside (four engine files and the record); the server-only build two.
+        for fn_name, files, moves in (
+            ("_build_whisper_cli_in_container", NEW, 5),
+            ("_build_whisper_server_in_container", {"whisper-server": b"new server"}, 2),
+        ):
+            for n in range(1, moves + 1):  # the first, the middle ones and the last
+                with self.subTest(build=fn_name, failing_move=n):
+                    before = self.fresh_old_engine(True)
+                    self.build_whose_nth_move_aside_fails(fn_name, files, n)
+                    self.assertEqual(_contents(self.bin_dir), before)
+                    self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+                    self.no_spare_folder_left()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -277,14 +277,29 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
     return base + "Add a matching model on your Ollama host or adjust Ask mode."
 
 
+COMMUNITY_COPY_RATIONALE: Final[str] = "Community copy: bonsAI did not check who made it or its licence."
+
+
+def _is_community_copy(name: str) -> bool:
+    """True for a name with a part before the slash (not Ollama's own ``library/`` spelling)."""
+    return "/" in (name or "").strip().lower().removeprefix("library/")
+
+
 def disclosure_for_model(model_name: str) -> dict:
-    """Structured disclosure for API/UI (single successful completion path)."""
+    """Structured disclosure for API/UI (single successful completion path).
+
+    A community copy also carries a ``rationale``: the one short line the reply's model chip shows (bonsAI goes by the
+    name only and does not vouch for who made the model or its licence). A model in Ollama's own library has none.
+    """
     cls = classify_ollama_model_name(model_name)
-    return {
+    out = {
         "model": model_name,
         "source_class": cls,
         "read_more_anchor": "model-policy-tiers",
     }
+    if _is_community_copy(model_name):
+        out["rationale"] = COMMUNITY_COPY_RATIONALE
+    return out
 
 
 def sanitize_model_policy_tier(value: object) -> str:

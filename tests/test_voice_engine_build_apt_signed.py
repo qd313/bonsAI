@@ -141,6 +141,20 @@ class AptGuardRunsForReal(unittest.TestCase):
             "deb [allow-insecure=ENABLE] http://archive.ubuntu.com/ubuntu jammy main\n",
             "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nTrusted: with\n",
             "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Insecure: enable\n",
+            # A tab between the key and the value (deb822 files are often written that way).
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nTrusted:\tyes\n",
+            "deb [trusted=\tyes] http://archive.ubuntu.com/ubuntu jammy main\n",
+            # Spellings of the number one.
+            "deb [trusted=01] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=001] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=+1] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=0x1] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-insecure=0X01] http://archive.ubuntu.com/ubuntu jammy main\n",
+            # The per-source switch for downgrading to an unsigned list.
+            "deb [allow-downgrade-to-insecure=yes] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-downgrade-to-insecure=1] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Downgrade-To-Insecure: yes\n",
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Downgrade-To-Insecure:\ttrue\n",
         ):
             with self.subTest(source=source):
                 code, calls, err = self._run_guard(source)
@@ -154,6 +168,12 @@ class AptGuardRunsForReal(unittest.TestCase):
             "deb [trusted=without] http://archive.ubuntu.com/ubuntu jammy main\n",
             "deb [trusted=disable] http://archive.ubuntu.com/ubuntu jammy main\n",
             "deb [allow-insecure=off] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=enabled] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=10] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=0] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=0x10] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-downgrade-to-insecure=no] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Downgrade-To-Insecure: disable\n",
             "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu jammy main\n",
             "deb http://archive.ubuntu.com/ubuntu jammy main # a trusted mirror, one of ours\n",
         ):

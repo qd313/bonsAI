@@ -9,6 +9,19 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**Seventh note (20 Nov, real clock 16:25 EST; the sixth note's "16:35" ran ten minutes ahead). WAITING FOR THE 19:10 RESET: the five-hour window is at 76 percent, past the plan's 75 line, so no helper starts before the reset. A timer wakes the chat at 19:12. Nothing is running. The week 67; Fable's own week 90.**
+
+- **Deck block C2c (16:12 to 16:24), handover `107-handover-C2c.md`, build `e7478cc84df3`:** CANCEL1118-PULL-EARLY PASS (click 655 ms after the Cancel control existed, no megabytes yet, card gone 326 ms later, nothing left; press made by script); P107-O2-CARD-SITES-01 PASS ("From ollama.com, github.com and 3 more"); P107-X2-CANCEL-ROUTES-01 About half PASS (one Down from the last link lands on Cancel, Up returns, A cancels, nothing left); P107-VOICE-MODEL-STOP-01: the stop half UNCLEAR, the finish half PASS. **New finding:** during a Reinstall the speech model's line read "0 of 148 MB" for the whole 3.6 seconds and never moved, so the timed stop never fired. Owed: file it (bookkeeper) and give it one helper look after the reset.
+- **Second opinion 5 (Opus high), saved as `107-second-opinion-5-wipe.md`: run the wipe, with six changes.** All six are written into `107-runbook-W.md` (its top section lists them): a dry run of the put-back in a scratch folder (row 32 step 6b; it replaces the stand-in rehearsal: SAY SO IN THE REPORT), a second small archive with the logs and Ollama's key pair (step 3b), one archive name all the way through, no "late copy" (repeat row 32 instead), the put-back skips `pull_in_flight.json` and `*.tmp`, the library version is checked before the files are restored, and the compare script runs before any second copy of the settings file.
+- **At 19:12, in this order:**
+  1. Read usage. Start Deck driver W1 (Sonnet medium): `107-runbook-W.md` facts box, W1.0 and row 32 only, to the STOP LINE. Task text: build `e7478cc84df3` (commit `2369ed392`); read `107-handover-C2c.md`; do not go past the stop line.
+  2. Read W1's backup numbers at once (the wipe must start within 60 minutes of the archive). If they are right, send the same driver on (or start a fresh one) with the sentence "the session has read the backup numbers" for rows 33, 35, 36a and 36b.
+  3. W2 (a fresh driver): the second Clear all data, row 34 (first-time setup, about 7 GB), rows 37 and 38.
+  4. W3 (a fresh driver): row 39, the put-back; its task text says "browser keys may be written by script" and "restore the chat that was open at W1".
+  5. While the Deck downloads in W2 nothing else can use it. In parallel (no Deck): one Sonnet medium helper for the "0 of 148 MB" line; the bookkeeper sweep K5 for everything after K4 (C2a, C2b, C2c, lane O2, second opinion 5).
+  6. Then: a driver for the small owed rows (A2's rows 15, 19, 16; second opinion 4's cases 5 and 3-4; free play; the ghost strip); block Z from `107-runbook-Z.md` (read it first; the session has not); the end block; the last bookkeeper sweep; `verify.py --quick`; the report; the checks page round.
+
+
 **Sixth note (20 Nov, real clock 16:35 EST). Thirty-seven pieces are in: lane O2 landed as `2369ed392` (the download card's small line now ends "and 3 more"). Nothing is pushed. The Deck carries build `2369ed392`, hash `e7478cc84df3` (deployed 16:10, no driver was on the Deck).**
 
 - **Usage at 16:33:** five-hour window 73 percent (resets 19:10; the timer wakes the chat at 19:12): NO NEW HELPER until the reset once it passes 75. The week 67. Fable's own week 89 (the maintainer was asked again at 15:50; no answer).

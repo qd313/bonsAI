@@ -310,10 +310,10 @@ describe("answer bubble section stops", () => {
 
   /* Same fixture, thumbs live: unchanged from today, Down lands on Helpful. */
   /*
-   * Plan 68: the "The chat summed itself up before this answer" note sits directly under the answer
-   * bubble, on the newest answer only, and is the first thing Down reaches -- ahead of Helpful.
+   * Plan 107 T1: the "The chat summed itself up before this answer" note is drawn directly ABOVE the answer
+   * bubble now (it was under it), so Down from the last section goes on to Helpful and never back up to it.
    */
-  it("Down from the last section reaches the summed-up note before Helpful, when the answer has one", () => {
+  it("Down from the last section goes on to Helpful, not back up to a summed-up note above the answer", () => {
     const slot = document.createElement("div");
     slot.className = "bonsai-chat-turn-slot";
     document.body.appendChild(slot);
@@ -341,7 +341,7 @@ describe("answer bubble section stops", () => {
     try {
       const onMoveDown = bubbleProps(el!).onMoveDown as () => boolean;
       expect(onMoveDown()).toBe(true);
-      expect(document.activeElement).toBe(note);
+      expect(document.activeElement).toBe(helpful);
     } finally {
       registerReplyStop("summary-note", null);
       registerReplyStop("helpful", null);

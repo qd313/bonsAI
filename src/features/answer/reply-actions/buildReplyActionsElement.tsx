@@ -465,8 +465,7 @@ export function buildReplyActionsElement(
     if (onMoveUpFromReply?.()) return true;
     const slot = turnSlot();
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
-    /* Plan 68: the summed-up note sits between the answer and this row. */
-    if (focusRegisteredReplyStop("summary-note")) return true;
+    /* The summed-up row is drawn above the answer since plan 107 T1, so Up from here goes into the answer. */
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };
@@ -652,7 +651,6 @@ export function buildReplyActionsElement(
        all, a restored answer, say) — same branch/checklist hand-off as moveUpFromReply above, for
        the same reason. */
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
-    if (focusRegisteredReplyStop("summary-note")) return true;
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };

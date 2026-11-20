@@ -308,18 +308,21 @@ describe("Up and Down between the rating choices, the thumbs and the corner icon
   });
 
   /*
-   * A newest answer with a summed-up note, rated "Not really". Down from the note has to land on
-   * the first choice, not step over the whole block to Show details.
+   * A newest answer with a summed-up note, rated "Not really". The note is drawn above the answer since
+   * plan 107 T1 (it was under it, and Down from it had to reach the first choice): Down from it now lands on
+   * the answer's first section, never on the choices or Show details below the answer.
    */
-  it("Down from the summed-up note lands on the first choice, not Show details", () => {
+  it("Down from the summed-up note, drawn above the answer, lands on the answer's first section", () => {
     const { container } = renderTurn({
       askThreadCollapsed: [{ ...TURN, chatSummary: "written" }],
     });
     const note = container.querySelector<HTMLElement>(".bonsai-chat-summary-note");
     expect(note).not.toBeNull();
+    expect(note!.compareDocumentPosition(container.querySelector(".bonsai-chat-ai-bubble")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     focusOn(note!);
     expect(press("onMoveDown")).toBe(true);
-    expect(where()).toBe("Bad info");
+    const ring = document.activeElement as HTMLElement;
+    expect(ring.classList.contains("bonsai-answer-stop") && ring.getAttribute("data-bonsai-chunk-index")).toBe("0");
   });
 
   it("with the choices not showing, Down from Helpful goes to Suggest as a tip (plan 100), then Show details, and back", () => {

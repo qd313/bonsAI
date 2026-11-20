@@ -35,8 +35,12 @@ import { Focusable } from "@decky/ui";
 
 import { NotePinIcon } from "./NotePinIcon";
 import { beginSheet, getUserNotesState, sheetReturnDone, useUserNotesState } from "./userNotesStore";
-import { focusFirstAnswerChunk } from "../answer/bubble/answerBubbleNavigation";
-import { focusDeckOwner, focusReplyShowReasoning, queryTurnSlot } from "../../shared/dpad/liveTurnFocusGraph";
+import {
+  focusDeckOwner,
+  focusIntoAnswerFromAbove,
+  focusReplyShowReasoning,
+  queryTurnSlot,
+} from "../../shared/dpad/liveTurnFocusGraph";
 import { focusOpenQuestionText } from "../answer/transcript/buildTurnHeaderElement";
 import {
   isDeckDirectionDownEvent,
@@ -80,9 +84,12 @@ function upToQuestion(turnKey: string): boolean {
   return focusDeckOwner(header);
 }
 
-/** Down from the line: the Show reasoning line when this turn has one, else the answer's first section. */
+/**
+ * Down from the line: the Show reasoning line when this turn has one, else into the answer: the summed-up row drawn
+ * right above it when it has one (plan 107 T1), else its first section.
+ */
 function downToAnswer(turnKey: string): boolean {
-  return focusReplyShowReasoning(null) || focusFirstAnswerChunk(turnKey);
+  return focusReplyShowReasoning(null) || focusIntoAnswerFromAbove(turnKey);
 }
 
 /**

@@ -307,8 +307,7 @@ export function buildAnswerBubbleElement(
      * `queryLiveTurnSlot` for a caller that never marked it — so this reaches a restored turn's
      * chrome exactly the way it already reached the live turn's.
      */
-    /* Plan 68: the summed-up note sits directly under the answer, before any other stop. */
-    if (focusRegisteredReplyStop("summary-note")) return true;
+    /* The summed-up row is drawn above the answer since plan 107 T1, so it is not on this way down. */
     const slot = queryTurnSlot(answerKey) ?? queryLiveTurnSlot();
     const hasStrategyChrome = Boolean(
       slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel")

@@ -286,15 +286,15 @@ of the other two has a device check yet — see [docs/testing.md](testing.md).
 **Plan 84 step 3 — Copy in the answer's lower-right corner (route as built):** Copy is its own stop, a sibling of the
 answer bubble drawn into the bubble's corner by the stylesheet (`bonsai-reply-copy-corner-slot`). The slot is its own
 navigation container. The first "What went wrong?" choice is a named stop too (`reason-chips`), so Down from the
-corner icon and Down from the summed-up note both land on it once a reply is rated down.
+corner icon lands on it once a reply is rated down.
 
 ```
 answer sections 0..n-1            (Up/Down walk them, unchanged)
    last section:  Right -> Copy
       Copy:        Left -> last section   Up -> last section
-   Down from Copy -> the summed-up note, else the first choice button, else the checklist's step 1,
+   Down from Copy -> the first choice button, else the checklist's step 1,
                      else Helpful, else the first "What went wrong?" choice, else Show details
-   Up from step 1 -> the last choice button, else the summed-up note, else the last section (never Copy)
+   Up from step 1 -> the last choice button, else the last section (never Copy)
 ```
 
 - **Copy and a Strategy checklist (plan 103 F1, `focusDownFromAnswerCorner` and `focusUpFromStrategyChecklist` in
@@ -302,10 +302,32 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   step 1 was left to Steam, which picked Copy, the nearest stop above the list (Deck, 3 of 3,
   `workshop:test-evidence/plan103-P103-M-CHECKLIST.json`). Down from the last section already went to step 1, so
   Copy is now off the up-and-down walk on a checklist answer and is reached by Right, as everywhere else. Down from
-  the last step is still Steam's own onto the reply row. The summed-up note is a stop on both chains **with the panel's
-  page focused and without its focus**: it has its own Steam nav node since plan 104 F1 (`replyStopNavRef("summary-note")`,
-  `buildChatSummaryNoteElement.tsx`), so a landing on it is Steam's transfer (wave six passed over it without focus).
-  Device rows: P103-CHECKLIST-COPY-01, P104-SUMMARY-NOTE-STOP-01.
+  the last step is still Steam's own onto the reply row. The summed-up note was a stop on both chains until plan 107
+  T1 moved it above the answer (next item). Device rows: P103-CHECKLIST-COPY-01, P104-SUMMARY-NOTE-STOP-01.
+
+- **The summed-up note sits right above the answer it speaks of (plan 107 T1, board 6 tab 1 choice A).** "The chat
+  summed itself up before this answer. Press to read what it kept." is drawn on the newest saved answer only, after the
+  question, the "Read N of your notes" line and the Show reasoning line, and touching the answer bubble. Only a saved
+  answer carries it: an answer still being written has none.
+
+  ```
+  the question (Retry on its left: Left only)
+  "Read N of your notes" / Show reasoning        <- when the turn has them
+     | Down (focusIntoAnswerFromAbove)           ^ Up (the note's own: Show reasoning, the notes line, the question)
+  The chat summed itself up before this answer   <- stop "summary-note", its own nav node, A opens Session
+     | Down (focusFirstAnswerChunk)              ^ Up (Steam's own: the first section yields to the turn's column)
+  answer section 0 .. n-1, Copy by Right, then the reply row as before
+  ```
+
+  `focusIntoAnswerFromAbove` (`liveTurnFocusGraph.ts`) is the one way into an answer from above: the question's Down
+  (`buildTurnHeaderElement.tsx`), the notes line's Down (`NotesReadLine.tsx`) and the Show reasoning line's Down
+  (`MainTabChatTranscript.tsx`) all call it, so each lands on the note first when there is one. The note has its own
+  Steam nav node (`replyStopNavRef("summary-note")`, plan 104 F1), so the landing is Steam's transfer with the panel's page
+  focused and without its focus. Nothing under the answer leads back up to it: Down from the last section, Down from
+  Copy, Up from Helpful and Show details, Up from the first choice and from step 1 go on as in a chat with no note.
+  A on it opens Show details on the Session chip; B is left to Steam. Device row: P104-SUMMARY-NOTE-STOP-01 (new place);
+  tests `MainTabChatTranscript.summaryNoteAbove.test.tsx` (Steam's scroll modelled) and
+  `MainTabChatTranscript.summaryNoteWalk.test.tsx`.
 
 - **Between the answer and Copy:** every move is Steam's own transfer onto the target slot's nav node (`TakeFocus`)
   followed by the registry focus, never a bare `focus()` across containers.
@@ -1511,10 +1533,9 @@ the Show details line, as before
   between the row and the "For" line, and in and out of the card, is `focusRegisteredReplyStop`.
 - **In and out of the card are the turn's own graph, not the card's.** Down from Helpful (`downFromThumbs`), from the
   last reason choice (the choices' row gained an `onMoveDown`), from the answer's end (`focusDownFromLiveAnswerBubble`,
-  the bubble's own Down, the corner icons' Down and the summed-up note's Down: each chain gained `note-keep` after
-  `reason-chips`) all land on Keep. Up from Show details lands on the "For" line (`upFromDivider`); Up from Keep, Edit
+  the bubble's own Down and the corner icons' Down: each chain gained `note-keep` after `reason-chips`) all land on Keep. Up from Show details lands on the "For" line (`upFromDivider`); Up from Keep, Edit
   or Not now goes where Up from Show details used to go (`upFromRetry`: the choices, Helpful, the branch picker, the
-  summed-up note, the answer's last section). Down from the "For" line goes to Show details.
+  answer's last section). Down from the "For" line goes to Show details.
 - **Keep, Edit and the "For" line are A as `onOKButton` plus `onClick`**, never `onActivate` too (Steam fires it for A as
   well). Keep saves through `save_user_note` and the card becomes one line; the ring was on Keep, which is gone, so it is
   handed to Show details once the card has changed (the same hand-over Helpful makes). Not now removes the card and
@@ -1703,7 +1724,7 @@ Pressing it writes a file to the Desktop notes folder and draws one line under t
 ```
 the rating row / its choices / the note card's "For" line     <- Down from any of them lands here
    | Down                                      ^ Up (the "For" line when a card is on offer, else the choices,
-[ Suggest as a tip ]                                Helpful, the branch picker, the summed-up note, the last section)
+[ Suggest as a tip ]                                Helpful, the branch picker, the last section)
    | Down                                      ^ Up                      Right holds; Left holds twice, the third
 the Show details line, as before                                     goes to Steam's menu (since plan 106 lane F2)
 ```
@@ -1713,7 +1734,7 @@ the Show details line, as before                                     goes to Ste
   so A and B reach it (the glossary box's stop outside the tree heard neither, plan 96).
 - **Reaching it from outside the row is the registry's stand-in, not a new line in every chain.** `suggest-tip` stands in
   for `note-keep` (`STAND_INS`), so the chains that already go "the note card's Keep, else Show details" (the answer's
-  Down, the corner icons' Down, the summed-up note's Down, `focusDownFromLiveAnswerBubble`) land on the button when no
+  Down, the corner icons' Down, `focusDownFromLiveAnswerBubble`) land on the button when no
   card is on offer, without those files changing. Inside the row, `downPastNoteCard` and `upFromDivider` name it.
   Every Down that meant "the note card, else Show details" now lands on the button, and Up from Show details lands on it first.
 - **After A on Helpful** the ring is handed down as before (`rateKeepingRing`), and now lands on the button.

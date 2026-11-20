@@ -415,9 +415,9 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
     expect(document.activeElement).toBe(branchButton);
   });
 
-  /* Plan 68: the summed-up note sits between the answer and the thumbs, so Up reaches it first. */
-  it("reaches the summed-up note before the bubble's last section, when the answer has one", () => {
-    registerBubbleWithStops(2);
+  /* Plan 107 T1: the summed-up note is drawn above the answer now, so Up from the thumbs goes into the answer past it. */
+  it("goes into the bubble's last section, not onto a summed-up note above the answer, when the answer has one", () => {
+    const sections = registerBubbleWithStops(2);
     const note = document.createElement("div");
     note.tabIndex = -1;
     document.body.appendChild(note);
@@ -430,7 +430,8 @@ describe("buildReplyActionsElement Up from the thumbs row into the answer", () =
         showFeedback: true,
       });
       expect(moveUpFromReplyOf(el)()).toBe(true);
-      expect(document.activeElement).toBe(note);
+      expect(document.activeElement).not.toBe(note);
+      expect(document.activeElement).toBe(sections[sections.length - 1]);
     } finally {
       registerReplyStop("summary-note", null);
     }

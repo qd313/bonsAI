@@ -1,8 +1,9 @@
 /**
- * Title: The note under an answer that came right after summing up, and the warning when it failed
+ * Title: The note above an answer that came right after summing up, and the warning when it failed
  *
- * Purpose: Plan 68's two lines in the chat itself. Under the answer that came right after the chat
- * summed itself up: "The chat summed itself up before this answer. Press to read what it kept." —
+ * Purpose: Plan 68's two lines in the chat itself. Right above the answer that came right after the chat
+ * summed itself up (plan 107 T1; it was drawn under the answer, where "before this answer" pointed the wrong
+ * way): "The chat summed itself up before this answer. Press to read what it kept." —
  * on the newest answer a D-pad stop that opens Show details on the Session tab; on an older answer
  * the plain "The chat summed itself up here.". And, when summing up failed or ran out of time,
  * one warning line between the question and the answer saying so -- and, when the back end knew
@@ -18,13 +19,17 @@
  * Does not: Open the panel itself (the transcript owns Show details' state and hands `onOpen` in),
  * or draw the waiting line while the summary is written — that line comes from the back end.
  *
- * Focus graph (plan 68 § 6), on the newest answer only:
+ * Focus graph (plan 107 T1, board 6 tab 1 choice A), on the newest answer only:
  *
- *   the answer's last paragraph  [ Copy ]
- *      | Down (from Copy)                ^ Up
+ *   the question (Retry on its left, reached by Left only)
+ *   "Read N of your notes" / Show reasoning, when the turn has them
+ *      | Down (focusIntoAnswerFromAbove)  ^ Up (`onMoveUp`, handed in by the transcript)
  *   The chat summed itself up ...         <- stop, registered as the "summary-note" reply stop
- *      | Down                            ^ Up (from the branch picker, the checklist, Helpful)
- *   the branch picker / checklist when they show, else Helpful -> Show details
+ *      | Down                            ^ Up (Steam's own: the bubble's first section yields to the slot)
+ *   the answer's first section
+ *
+ * Nothing under the answer leads back up to it any more: Down from the last section, Down from Copy, Up from
+ * Helpful, the choices and the checklist all go on as if it were not there.
  *
  * A opens Show details on the Session tab and moves the ring to *Sum up this chat*. `onOKButton` and
  * `onClick`, never `onActivate` too: Steam fires `onActivate` for A as well, so wiring both would
@@ -34,13 +39,14 @@
  * onto it (`focusRegisteredReplyStop`) is Steam's transfer first. Without one only a plain focus() reached
  * it, and with the panel's page out of the browser's focus that moved the page's focus and not Steam's
  * ring: Down from the answer, Up from Helpful and Up from the first choice claimed a press that moved nothing.
+ * The element is the same Focusable while the answer is newest, before and after a reload; an answer still
+ * being written draws no row (only a saved answer carries `chatSummary`).
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
 
-import { focusLastAnswerChunk } from "../../answer/bubble/answerBubbleNavigation";
-import { focusStrategyChromeFromAbove, queryTurnSlot } from "../../../shared/dpad/liveTurnFocusGraph";
-import { focusRegisteredReplyStop, registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
+import { focusFirstAnswerChunk } from "../../answer/bubble/answerBubbleNavigation";
+import { registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../../shared/dpad/focusNavigation";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { focusSumUpButton } from "./SessionSumUpSection";
@@ -95,20 +101,6 @@ export function buildChatSummaryWarningElement(chatSummary: string | null | unde
   );
 }
 
-/**
- * Down off the note: the branch picker or checklist when this answer has one (the same hand-off the
- * answer bubble's own Down uses), otherwise the reply row's live stops in reading order.
- */
-function downFromNote(turnKey: string): boolean {
-  return (
-    focusStrategyChromeFromAbove(queryTurnSlot(turnKey)) ||
-    focusRegisteredReplyStop("helpful") ||
-    focusRegisteredReplyStop("reason-chips") ||
-    focusRegisteredReplyStop("note-keep") ||
-    focusRegisteredReplyStop("show-details")
-  );
-}
-
 export function buildChatSummaryNoteElement(args: {
   turnKey: string;
   chatSummary: string | null | undefined;
@@ -116,8 +108,10 @@ export function buildChatSummaryNoteElement(args: {
   isNewest: boolean;
   /** Opens Show details on the Session tab for this turn. */
   onOpen: () => void;
+  /** Up off the note: the stop drawn over it in this turn (the transcript knows the question's own parts). */
+  onMoveUp: () => boolean;
 }): React.ReactElement | null {
-  const { turnKey, chatSummary, isNewest, onOpen } = args;
+  const { turnKey, chatSummary, isNewest, onOpen, onMoveUp } = args;
   if (chatSummary !== "written") return null;
   if (!isNewest) {
     return (
@@ -128,8 +122,9 @@ export function buildChatSummaryNoteElement(args: {
     );
   }
   let selfEl: HTMLElement | null = null;
-  const up = () => focusLastAnswerChunk(turnKey);
-  const down = () => downFromNote(turnKey);
+  const up = onMoveUp;
+  /* Down: the answer it speaks of, drawn right under it. */
+  const down = () => focusFirstAnswerChunk(turnKey);
   return (
     <Focusable
       key={`chat-summary-note-${turnKey}`}

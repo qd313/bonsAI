@@ -16,7 +16,6 @@ import React from "react";
 import { Focusable } from "@decky/ui";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { RefreshArrowIcon } from "../../../shared/icons/icons";
-import { focusFirstAnswerChunk } from "../bubble/answerBubbleNavigation";
 import {
   isDeckDirectionLeftEvent,
   isDeckDirectionRightEvent,
@@ -26,7 +25,11 @@ import {
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { noteLostFocusHop, panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
-import { focusReplyNotesLine, focusReplyShowReasoning } from "../../../shared/dpad/liveTurnFocusGraph";
+import {
+  focusIntoAnswerFromAbove,
+  focusReplyNotesLine,
+  focusReplyShowReasoning,
+} from "../../../shared/dpad/liveTurnFocusGraph";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
 
@@ -213,7 +216,8 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
 
   /*
    * Down goes to the notes line first (plan 92), then the Show reasoning line, and into the answer only when
-   * there is neither.
+   * there is neither: onto the summed-up row drawn right above the answer when it has one (plan 107 T1), else
+   * its first section.
    *
    * On a turn where the model thought before it answered, that line sits between this question and
    * its answer, so it is the next thing down the screen. `focusRegisteredReplyStop` reports false
@@ -232,7 +236,8 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
       if (lost) noteLostFocusHop("question-to-reasoning", "transfer", getReplyStop("show-reasoning"));
       return true;
     }
-    return focusFirstAnswerChunk(turnId);
+    /* Plan 107 T1: the summed-up row sits right above the answer, so it comes before the first section. */
+    return focusIntoAnswerFromAbove(turnId);
   };
 
   /*

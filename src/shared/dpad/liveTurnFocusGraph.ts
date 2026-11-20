@@ -13,7 +13,7 @@ import { focusRowElement } from "./focusPerTurnRow";
 import { takeNavFocus } from "./navFocusRegistry";
 import { noteLostFocusHop, panelLacksFocus, plainHop } from "./lostFocusHop";
 import { getRegisteredAnswerBubble } from "./answerBubbleElRegistry";
-import { focusLastAnswerChunk } from "../../features/answer/bubble/answerBubbleNavigation";
+import { focusFirstAnswerChunk, focusLastAnswerChunk } from "../../features/answer/bubble/answerBubbleNavigation";
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -248,6 +248,17 @@ export function focusReplyNotesLine(liveSlot: HTMLElement | null): boolean {
   return focusReplyStop(liveSlot, "notes-line");
 }
 
+/**
+ * Down into an open answer from the stops drawn above it (the question, the "Read N of your notes" line, the Show
+ * reasoning line): the summed-up row first when this answer has one, since it is drawn right above the answer it
+ * speaks of (plan 107 T1, board 6 tab 1 choice A), else the answer's first section. The row is a reply stop with
+ * its own nav node, so the landing is Steam's transfer. `answerKey` is the open turn's id (only the open turn draws
+ * its pieces, and only the newest answer's row is a stop).
+ */
+export function focusIntoAnswerFromAbove(answerKey: string): boolean {
+  return focusRegisteredReplyStop("summary-note") || focusFirstAnswerChunk(answerKey);
+}
+
 /** The note card's Keep button, its first stop (plan 92); false when no note is on offer. */
 function focusReplyNoteKeep(liveSlot: HTMLElement | null): boolean {
   return focusReplyStop(liveSlot, "note-keep");
@@ -362,23 +373,21 @@ export function focusDownFromLiveAnswerBubble(liveSlot: HTMLElement | null): boo
 
 /**
  * Down onto this turn's strategy chrome, when it has any: the first branch button, else the first
- * checklist toggle. Plan 68's note under the answer uses it to go "on down the reply" the same way
- * the answer bubble does, without a page search of its own.
+ * checklist toggle, for Down from the Copy icon below. (Plan 68's note used it too while it sat under the
+ * answer; it is above the answer since plan 107 T1.)
  */
-export function focusStrategyChromeFromAbove(liveSlot: HTMLElement | null): boolean {
+function focusStrategyChromeFromAbove(liveSlot: HTMLElement | null): boolean {
   return focusStrategyBranchButton(liveSlot, "first") || focusStrategyChecklistToggle(liveSlot, "first");
 }
 
 /**
- * Down from the Copy icon in the answer's corner (plan 103 F1): the summed-up note when this answer has one,
- * then the first choice button or the checklist's first step when they are drawn, then the reply row's live
+ * Down from the Copy icon in the answer's corner (plan 103 F1): the first choice button or the checklist's first step when they are drawn, then the reply row's live
  * stops in reading order (the "What went wrong?" choices only show under greyed thumbs, once rated down). The
  * choices and the steps were missing, so on the Deck Down from Copy skipped every step and landed on Helpful
  * (workshop:test-evidence/plan103-P103-M-CHECKLIST.json, 3 of 3). `slot` is the answer's own turn.
  */
 export function focusDownFromAnswerCorner(slot: HTMLElement | null): boolean {
   return (
-    focusRegisteredReplyStop("summary-note") ||
     focusStrategyChromeFromAbove(slot) ||
     focusRegisteredReplyStop("helpful") ||
     focusRegisteredReplyStop("reason-chips") ||
@@ -389,7 +398,8 @@ export function focusDownFromAnswerCorner(slot: HTMLElement | null): boolean {
 
 /**
  * Up from the checklist's first step (plan 103 F1), the mirror of the way Down comes in: the last choice button
- * when the choices are drawn too, else the summed-up note, else the answer's last section. Never the Copy icon:
+ * when the choices are drawn too, else the answer's last section (the summed-up row is drawn above the answer
+ * since plan 107 T1, so it is not on this way up). Never the Copy icon:
  * left unclaimed, Steam's own Up picked it as the nearest stop above the list (plan103-P103-M-CHECKLIST.json,
  * 3 of 3), while Down from the last section goes straight to step 1. `answerKey` is the answer's ("live" or its
  * turn's id), `slot` its turn.
@@ -397,7 +407,6 @@ export function focusDownFromAnswerCorner(slot: HTMLElement | null): boolean {
 export function focusUpFromStrategyChecklist(slot: HTMLElement | null, answerKey: string): boolean {
   return (
     focusLastStrategyBranchFromBelow(slot) ||
-    focusRegisteredReplyStop("summary-note") ||
     focusLastAnswerChunk(answerKey)
   );
 }
@@ -458,13 +467,12 @@ export function ringIsOnLastStrategyBranch(slot: HTMLElement | null): boolean {
 }
 
 /**
- * Up from thumbs / reply chrome: checklist → branch → the summed-up note (plan 68, when this answer
- * has one) → answer bubble.
+ * Up from thumbs / reply chrome: checklist → branch → answer bubble. (The summed-up row is drawn above the
+ * answer since plan 107 T1, so Up from under the answer no longer stops on it.)
  */
 export function focusUpFromReplyActions(liveSlot: HTMLElement | null): boolean {
   if (focusStrategyChecklistToggle(liveSlot, "last")) return true;
   if (focusLastStrategyBranchFromBelow(liveSlot)) return true;
-  if (focusRegisteredReplyStop("summary-note")) return true;
   return focusLiveAnswerBubble(liveSlot);
 }
 

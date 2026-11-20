@@ -76,7 +76,8 @@ export type ReplyStopId =
  * lookups want; it is not a claim about layout.
  *
  * `summary-note` (plan 68) is the "The chat summed itself up before this answer" line directly
- * under the answer bubble, on the newest answer only, after Copy and before the thumbs.
+ * above the answer bubble (plan 107 T1; it was under it), on the newest answer only, after the notes
+ * line and the Show reasoning line and before the answer's sections and Copy.
  *
  * `notes-line` (plan 92) is the other stop above the answer: "Read N of your notes", between the question and
  * the Show reasoning line. `note-keep` and `note-for` are the note card's first and last stops, under the
@@ -97,8 +98,8 @@ export const REPLY_STOP_ORDER: readonly ReplyStopId[] = [
   "retry",
   "notes-line",
   "show-reasoning",
-  "copy",
   "summary-note",
+  "copy",
   "helpful",
   "not-really",
   "reason-chips",
@@ -114,7 +115,7 @@ const unavailableStops = new Set<ReplyStopId>();
 
 /**
  * A stop tried when the one asked for is missing or unavailable, so every chain that lands on the first
- * reason (the answer's end, its corner icons, the summed-up note) reaches Wrong tip once the five are spent.
+ * reason (the answer's end, its corner icons) reaches Wrong tip once the five are spent.
  */
 const STAND_INS: Partial<Record<ReplyStopId, ReplyStopId>> = {
   "reason-chips": "demote-reasons",

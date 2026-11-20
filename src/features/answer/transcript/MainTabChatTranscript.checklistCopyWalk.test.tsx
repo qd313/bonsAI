@@ -13,7 +13,8 @@
  *         the panel's page holding the browser's focus and without it.
  * Does not: Scroll (the pane holds the whole turn; liveTurnFocusGraph.checklistWalk.test.ts walks with Steam's
  *           scroll modelled). Draws the summed-up note only in the last block (a chat that summed itself up; the
- *           note's own walk is MainTabChatTranscript.summaryNoteWalk.test.tsx).
+ *           note sits above the answer since plan 107 T1, and its own walk is
+ *           MainTabChatTranscript.summaryNoteAbove.test.tsx).
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -152,8 +153,8 @@ describe.each([
 });
 
 /**
- * A chat that summed itself up: the answer is the newest saved turn, so the summed-up note is drawn under it,
- * above the checklist (buildChatSummaryNoteElement.tsx). Every step is shown, as above.
+ * A chat that summed itself up: the answer is the newest saved turn, so the summed-up note is drawn right above it
+ * (plan 107 T1; it was between the answer and the checklist, buildChatSummaryNoteElement.tsx). Every step is shown.
  */
 function summedUpChat(): MainTabChatTranscriptProps {
   const turn = { id: "t-summed", question: QUESTION, answer: ANSWER, chatSummary: "written" as const };
@@ -161,28 +162,27 @@ function summedUpChat(): MainTabChatTranscriptProps {
 }
 
 /*
- * Plan 104 F1 part 3: the note has its own Steam stop now, so with the page's focus gone too both go by it. Wave six
- * passed over it in that state (a landing on it moved only the page's focus); the note's own walk is
- * MainTabChatTranscript.summaryNoteWalk.test.tsx.
+ * Plan 104 F1 part 3 made both ways go by the note when it sat between the answer and the checklist. Plan 107 T1 moved
+ * it above the answer, so neither way meets it now: Copy and step 1 go to each other's side as in a chat with no note.
  */
 describe.each([
   ["with the page's focus", true],
   ["with the page's focus gone", false],
 ])("P103-CHECKLIST-COPY-01 under a summed-up note, %s", (_label, focused) => {
-  it("Down from Copy and Up from step 1 both land on the note, the ring and the page's focus together", async () => {
+  it("Down from Copy lands on step 1 and Up from step 1 on the last section, never the note above the answer", async () => {
     const s = draw(summedUpChat());
     expect(s.stops().map(s.nameOf)).toContain(NOTE);
     s.put(COPY);
     page().setFocused(focused);
     expect(await s.press("onMoveDown")).toBe("claimed");
-    expect(s.nameOf(page().ring())).toBe(NOTE);
-    expect(s.nameOf(page().active())).toBe(NOTE);
+    expect(s.nameOf(page().ring())).toBe(STEP_1);
+    expect(s.nameOf(page().active())).toBe(STEP_1);
 
     page().setFocused(true);
     s.put(STEP_1);
     page().setFocused(focused);
     expect(await s.press("onMoveUp")).toBe("claimed");
-    expect(s.nameOf(page().ring())).toBe(NOTE);
-    expect(s.nameOf(page().active())).toBe(NOTE);
+    expect(s.nameOf(page().ring())).toBe(lastSection(s));
+    expect(s.nameOf(page().active())).toBe(lastSection(s));
   });
 });

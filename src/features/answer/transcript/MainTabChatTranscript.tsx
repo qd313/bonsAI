@@ -198,8 +198,10 @@ import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../../types/
 import type { ReplyMicroActionId } from "../reply-actions/replyMicroActions";
 import {
   focusDeckOwner,
+  focusIntoAnswerFromAbove,
   focusReplyShowDetails,
   focusReplyNotesLine,
+  focusReplyShowReasoning,
   focusReplyUtilityRow,
   focusLiveAnswerFromBelow,
   focusUpFromStrategyChecklist,
@@ -211,7 +213,7 @@ import {
   strategyLastBranchNavRef,
   queryTurnSlot,
 } from "../../../shared/dpad/liveTurnFocusGraph";
-import { focusAnswerChunkAtIndex, focusFirstAnswerChunk, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
+import { focusAnswerChunkAtIndex, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
 import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
 import { focusedAnswerStopIndex, orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 import { focusRegisteredReplyStop } from "../../../shared/dpad/replyStopRegistry";
@@ -667,8 +669,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
         if (focusOpenQuestionText(turnKey)) return true;
         return focusDeckOwner(turnHeaderElRefs.current[turnKey] ?? null);
       },
-      /* Down: into the answer, the same call the question's own Down used to make. */
-      onMoveDown: () => focusFirstAnswerChunk(turnKey),
+      /* Down: into the answer, the same call the question's own Down makes (the summed-up row first, plan 107 T1). */
+      onMoveDown: () => focusIntoAnswerFromAbove(turnKey),
     });
   };
   /*
@@ -957,14 +959,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     const pickerNav: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null } = { current: null };
     registerStrategyBranchPickerNav(pickerNav);
     /*
-     * Up from the FIRST button leaves the choices: onto the summed-up note when the answer has one,
-     * else the answer's last section, the same two stops Down came from. The handler sits on this
+     * Up from the FIRST button leaves the choices: onto the answer's last section, the stop Down came from
+     * (the summed-up row is drawn above the answer since plan 107 T1). The handler sits on this
      * Focusable because a Decky button does not forward move props (the deckNav below never runs on
      * the Deck). Up from any other button is Steam's own step to the button above.
      */
     const upOutOfChoices = () => {
       if (!ringIsOnFirstStrategyBranch(queryTurnSlot(placementKey) ?? queryLiveTurnSlot())) return false;
-      if (focusRegisteredReplyStop("summary-note")) return true;
       return focusLastAnswerChunk(placementKey);
     };
     /*
@@ -1057,8 +1058,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const renderStrategyChecklist = (placementKey: string) => {
     if (!strategyChecklistReady || !strategyChecklist || !onStrategyChecklistToggle) return null;
     /*
-     * Up from step 1 is named, the mirror of Down into it: the last choice button, else the summed-up note,
-     * else the answer's last section. Left to Steam it landed on the Copy icon, the nearest stop above the
+     * Up from step 1 is named, the mirror of Down into it: the last choice button, else the answer's last
+     * section (the summed-up note is above the answer since plan 107 T1). Left to Steam it landed on the Copy icon, the nearest stop above the
      * list (plan 103 F1, workshop:test-evidence/plan103-P103-M-CHECKLIST.json). Down from the last step stays
      * Steam's own: the reply row is the next sibling.
      */
@@ -1282,13 +1283,21 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 turnPiece("summary-warning", buildChatSummaryWarningElement(turn.chatSummary)),
                 turnPiece("notes-read", buildNotesReadLine(turn.id, archivedTransparencyFor(turn, turnIndex))),
                 turnPiece("fold", renderReasoningFold(turn.id, turn.reasoning)),
-                turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex])),
+                /* Plan 107 T1 (board 6, tab 1, choice A): the row sits right above the answer it speaks of,
+                   touching it, after the notes line and the Show reasoning line. */
                 turnPiece("summary-note", buildChatSummaryNoteElement({
                   turnKey: turn.id,
                   chatSummary: turn.chatSummary,
                   isNewest: isNewestArchivedTurn,
                   onOpen: openSessionTabFromNote,
+                  /* Up: the stop drawn over it, all in this turn's own column, the reasoning fold's own way up. */
+                  onMoveUp: () =>
+                    focusReplyShowReasoning(queryTurnSlot(turn.id)) ||
+                    focusReplyNotesLine(queryTurnSlot(turn.id)) ||
+                    focusOpenQuestionText(turn.id) ||
+                    focusDeckOwner(turnHeaderElRefs.current[turn.id] ?? null),
                 })),
+                turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex])),
                 /*
                  * Same placement as in the live turn — between the answer bubble and the reply
                  * actions — so the D-pad walk down the slot is unchanged. Gated to the newest

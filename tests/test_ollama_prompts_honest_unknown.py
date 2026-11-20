@@ -29,6 +29,7 @@ from backend.prompts import ollama_prompts  # noqa: E402
 from backend.prompts.ollama_prompts import (  # noqa: E402
     FINALE_RULE_NOTE_KINDS,
     HONEST_UNKNOWN_WORDINGS,
+    TURN_FLAG_NAMED_THING_NOT_IN_NOTES,
     TURN_FLAG_NOTES_DO_NOT_COVER,
     _KB_BLOCK_HEADER,
     build_system_prompt,
@@ -149,6 +150,9 @@ class FinaleRuleTests(unittest.TestCase):
 
 
 _FLAGGED = frozenset({TURN_FLAG_NOTES_DO_NOT_COVER})
+# Plan 107 lane KC: a turn whose question names a thing no attached note names carries a second fact as
+# well ("how do I tame a horse" beside a stray card). The prompt reads only the first for its sentence.
+_FLAGGED_AND_NAMED = _FLAGGED | {TURN_FLAG_NAMED_THING_NOT_IN_NOTES}
 
 
 def _switch(on: bool, wording: str = "a"):
@@ -247,6 +251,19 @@ class HonestUnknownSentenceTests(unittest.TestCase):
         with _switch(True):
             self.assertEqual(_build(_PLAIN_CARD, turn_flags=frozenset({"something_else"})), _build(_PLAIN_CARD))
 
+    def test_the_second_fact_adds_no_word_to_the_instructions_while_notes_are_not_held_back(self):
+        # Plan 107 lane KC: the second fact decides what the AI is sent (kb_notes_turn_flags.py). With the
+        # hold-back switch off, a turn that carries it reads byte for byte like one that carries the first.
+        with _switch(True), patch.object(ollama_prompts, "NOTES_LEFT_OUT_ON", False):
+            for card in (_PLAIN_CARD, ""):
+                with self.subTest(block=bool(card)):
+                    self.assertEqual(
+                        _build(card, turn_flags=_FLAGGED_AND_NAMED), _build(card, turn_flags=_FLAGGED)
+                    )
+            self.assertEqual(
+                _build(_PLAIN_CARD, turn_flags=frozenset({TURN_FLAG_NAMED_THING_NOT_IN_NOTES})), _build(_PLAIN_CARD)
+            )
+
     def test_with_the_flag_clear_every_saved_fingerprint_is_still_the_same(self):
         # The default-tier golden file is checked by test_spoiler_tier.py with the argument left out;
         # here the argument is passed empty and the switch is on, which must read the same.
@@ -329,8 +346,14 @@ class TurnFlagTests(unittest.TestCase):
     """Piece 3, the back-end side: the flag is worked out before the AI is asked, with the footer's own rules."""
 
     def test_a_turn_where_nothing_matched_and_a_stray_genre_card_came_along_is_flagged(self):
-        # The "No close match" case: a card is attached anyway, and it is a stretch.
-        self.assertEqual(_flags(_THIN_MATCH, _STRAY_NOTES), _FLAGGED)
+        # The "No close match" case: a card is attached anyway, and it is a stretch. The question names
+        # a horse and the card does not, so the turn carries both facts (plan 107 lane KC).
+        self.assertEqual(_flags(_THIN_MATCH, _STRAY_NOTES), _FLAGGED_AND_NAMED)
+        # A question that names nothing, beside the same card and scores: the first fact alone.
+        self.assertEqual(
+            _flags(_THIN_MATCH, _STRAY_NOTES, question="what should I bring if the flyers are giving me trouble"),
+            _FLAGGED,
+        )
 
     def test_a_turn_where_nothing_attached_for_a_covered_game_is_flagged(self):
         # The "Not in my notes" case.
@@ -460,7 +483,7 @@ class TurnFlagInSpeedModeTests(unittest.TestCase):
     def test_with_the_switch_on_a_speed_turn_the_notes_do_not_cover_is_flagged(self):
         with _speed_switch(True):
             self.assertEqual(_flags(_NOTHING_ATTACHED, [], mode="speed"), _FLAGGED)
-            self.assertEqual(_flags(_THIN_MATCH, _STRAY_NOTES, mode="speed"), _FLAGGED)
+            self.assertEqual(_flags(_THIN_MATCH, _STRAY_NOTES, mode="speed"), _FLAGGED_AND_NAMED)
 
     def test_with_the_switch_on_a_speed_turn_the_notes_cover_is_not_flagged(self):
         with _speed_switch(True):

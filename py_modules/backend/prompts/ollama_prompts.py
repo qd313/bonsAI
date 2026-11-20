@@ -285,6 +285,10 @@ FINALE_RULE_LINE = (
 # turn, ``turn_flags``. The first fact is below; more can join the set without a new argument.
 # Today the footer is the only place the reply says it, and it is the back end's line, not the AI's.
 TURN_FLAG_NOTES_DO_NOT_COVER = "notes_do_not_cover"
+# The second fact (plan 107 lane KC), set together with the first on the narrower kind of such a turn: the
+# question names a thing ("the boss called Zorblax", "tame a horse") and no found note names it. The first
+# fact alone means only the two scores doubt the match, and those doubt right notes too.
+TURN_FLAG_NAMED_THING_NOT_IN_NOTES = "named_thing_not_in_notes"
 
 # The switch and the pick. ON, with wording g, since 2026-11-10: the maintainer asked for it on that day
 # (plan 103 follow-up H1). Measured that day with the answer test, 71 first-turn questions, three tries,
@@ -315,9 +319,13 @@ HONEST_UNKNOWN_IN_SPEED_ON = False
 # Plan 104 lane H1, version one of the fix for what the sentence above could not stop: on the same turn the
 # loosely matching notes are still handed to the AI and the prompt still says to ground the answer in them, so
 # it opened honestly and then borrowed from them (a made-up boss got another boss's weak points). With this on, a
-# turn the flag marks is sent no notes at all (kb_notes_turn_flags.notes_held_back_from_ai); the screen and the log
-# say the notes were held back. Off while it is measured: plan 104 call 12 lets it land switched on only if a made-up
-# boss gets no borrowed detail in at least 5 of 6 answers in both of two runs and ordinary answers keep their facts.
+# turn is sent no notes at all (kb_notes_turn_flags.notes_held_back_from_ai); the screen and the log say the notes
+# were held back. Plan 104 held them back on every marked turn and measured the cost: of the 39 real test questions
+# that show "No close match", 25 had their right note attached and lost it. Since plan 107 (lane KC) they are held
+# back only on a turn that also carries ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES``: the question names a thing and no
+# found note names it. A turn only the scores doubt keeps its notes. Off while it is measured: plan 104 call 12
+# lets it land switched on only if a made-up boss gets no borrowed detail in at least 5 of 6 answers in both of two
+# runs and ordinary answers keep their facts.
 # Read when a turn is built, not when this file loads, so a test or a measuring script can flip it.
 NOTES_LEFT_OUT_ON = False
 # Plan 104 lane H1, version two, same turns and same landing rule as the switch above: the notes stay in what the AI is

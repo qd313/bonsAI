@@ -576,7 +576,16 @@ def _none_in_attached_notes(
     return not _found_with_a_slip(words, kb_source_titles, kb_source_texts)
 
 
-def should_show_no_close_match_notice(
+# Which of the two ways the line shows (plan 107 lane KC). A caller that only wants to know whether
+# it shows asks `should_show_no_close_match_notice`. kb_notes_turn_flags.py reads the difference: it
+# keeps notes from the AI only for the first, because the two scores can doubt a right note (they
+# did for 8 of the 10 right notes still under the line), while a name that is in none of the notes
+# cannot be what those notes are about.
+NO_CLOSE_MATCH_NAMED_THING = "named_thing_in_no_note"
+NO_CLOSE_MATCH_WEAK_SCORES = "weak_scores"
+
+
+def no_close_match_reason(
     *,
     ask_mode: str,
     kb_attached: bool,
@@ -591,8 +600,11 @@ def should_show_no_close_match_notice(
     kb_best_meaning_without_game_name: float | None = None,
     kb_notes: str = "",
     check_every_word: bool = True,
-) -> bool:
-    """True when a note reached the model but nothing in the notes matched the question closely.
+) -> str:
+    """Why the "No close match" line shows on a turn: `NO_CLOSE_MATCH_NAMED_THING` when the thing
+    the question names is in none of the attached notes, `NO_CLOSE_MATCH_WEAK_SCORES` when only the
+    two scores say the match is thin, ``""`` when a note reached the model and matched closely
+    enough (or none did), so no line shows.
 
     Reads the same two eligibility signals as `should_show_not_in_notes_notice` -- the Ask mode
     and whether the notes cover this game -- plus three from the retrieval result:
@@ -648,15 +660,15 @@ def should_show_no_close_match_notice(
     """
     mode = (ask_mode or "").strip().lower()
     if mode not in _ELIGIBLE_ASK_MODES:
-        return False
+        return ""
     if not kb_attached:
-        return False
+        return ""
     if kb_coverage_status != _COVERED_STATUS:
-        return False
+        return ""
     if (kb_domain or "").strip().lower() == _COMPAT_DOMAIN:
-        return False
+        return ""
     if (kb_notes or "").strip() == _COMPAT_TIPS_RESOLUTION:
-        return False
+        return ""
     # Decisive on its own (plan 98 lane L, 2026-10-24): the thing the question names is in none
     # of the attached notes. Before the meaning-score checks below, so a Deck whose meaning half
     # did not run still warns. It never changes what attaches. Measured with
@@ -664,7 +676,7 @@ def should_show_no_close_match_notice(
     if _none_in_attached_notes(
         _question_subject_words(question, kb_game_name), kb_source_titles, kb_source_texts
     ):
-        return True
+        return NO_CLOSE_MATCH_NAMED_THING
     # The older check (HONESTY-TEXT-GAME-01): every content word of the question, generic ones
     # included, missing from the notes. A keyword hit is not trusted then, and a note only the
     # meaning half supported gets the line ("How do I beat the boss at the end of the first area
@@ -679,23 +691,29 @@ def should_show_no_close_match_notice(
         _content_words(question) - _content_words(kb_game_name), kb_source_titles, kb_source_texts
     )
     if has_keyword_support and reflects_the_question:
-        return False
+        return ""
     effective_meaning = (
         kb_best_meaning_without_game_name
         if kb_best_meaning_without_game_name is not None
         else kb_best_meaning
     )
     if effective_meaning is None:
-        return False
+        return ""
     # No keyword support and no word of the question in any attached note: the meaning score
     # alone supported them, and it is not trusted past its ceiling (0.6508 against 0.65 for "in
     # black mesa how do I tame a horse", workshop:test-evidence/plan70-NO-CLOSE-MATCH-HK-02.json).
     if not has_keyword_support and not reflects_the_question:
-        return True
-    return effective_meaning < _THIN_MATCH_MEANING_CEILING
+        return NO_CLOSE_MATCH_WEAK_SCORES
+    return NO_CLOSE_MATCH_WEAK_SCORES if effective_meaning < _THIN_MATCH_MEANING_CEILING else ""
 
 
-def should_show_no_close_match_notice_for_turn(
+def should_show_no_close_match_notice(**turn_facts) -> bool:
+    """True when a note reached the model but nothing in the notes matched the question closely.
+    Takes the arguments of `no_close_match_reason`, which also says which of the two ways it was."""
+    return bool(no_close_match_reason(**turn_facts))
+
+
+def no_close_match_reason_for_turn(
     *,
     ask_mode: str,
     kb_transparency: dict,
@@ -703,8 +721,8 @@ def should_show_no_close_match_notice_for_turn(
     text_resolved_title: str,
     question_for_kb_search: str,
     kb_attached_notes: list,
-) -> bool:
-    """Wraps `should_show_no_close_match_notice`, building its close-match-only arguments
+) -> str:
+    """Wraps `no_close_match_reason`, building its close-match-only arguments
     (question, game name, source titles, source texts) from a turn's already-computed state
     instead of asking every caller to assemble them by hand.
 
@@ -724,7 +742,7 @@ def should_show_no_close_match_notice_for_turn(
     this instead of building these four arguments inline.
 
     Always passes `kb_transparency`'s own `kb_notes` through -- see
-    `should_show_no_close_match_notice`'s own docstring for why a rerouted tip-sheet turn needs
+    `no_close_match_reason`'s own docstring for why a rerouted tip-sheet turn needs
     it alongside `kb_domain`.
     """
     # Always filled in since plan 98 lane L: a running game's turn needs the subject check as
@@ -737,7 +755,7 @@ def should_show_no_close_match_notice_for_turn(
     close_match_source_titles = tuple(
         str(source.get("title") or "") for source in (kb_transparency.get("kb_sources") or [])
     )
-    return should_show_no_close_match_notice(
+    return no_close_match_reason(
         ask_mode=ask_mode,
         kb_attached=bool(kb_transparency.get("kb_attached")),
         kb_coverage_status=str(kb_coverage_transparency.get("kb_coverage_status") or ""),
@@ -756,6 +774,12 @@ def should_show_no_close_match_notice_for_turn(
         kb_notes=str(kb_transparency.get("kb_notes") or ""),
         check_every_word=bool(text_resolved_title),
     )
+
+
+def should_show_no_close_match_notice_for_turn(**turn) -> bool:
+    """True when the turn's reply ends with the "No close match" line. Takes the arguments of
+    `no_close_match_reason_for_turn`; the footer step asks this, the turn's facts ask that."""
+    return bool(no_close_match_reason_for_turn(**turn))
 
 
 def append_no_close_match_notice(response_text: str, should_show: bool) -> str:

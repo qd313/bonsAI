@@ -7,8 +7,10 @@ next fact about a turn can join it without another argument threading through th
 
 Used for: Called once per turn by game_ai_request.py's run_game_ai_request, just before it
 asks the model; the result goes to ``ask_ollama`` as ``turn_flags`` and on to
-``build_system_prompt``. The same facts also decide, behind a switch that lands off (plan 104,
-lane H1), whether a marked turn's notes are kept from the AI (``notes_for_the_ai``).
+``build_system_prompt``. The same facts also decide, behind a switch (plan 104, lane H1), whether
+a turn's notes are kept from the AI (``notes_for_the_ai``). Since plan 107 (lane KC) that is only
+the turn whose question names a thing no found note names, the second fact in the set; a turn
+that only the two scores doubt keeps its notes, because those scores doubt right notes too.
 
 Solves: The two lines are decided after the AI has written (kb_notes_footers.py), so the AI's
 own instructions carried no sign of them: asked about a boss the notes do not have, it answered
@@ -31,13 +33,14 @@ from dataclasses import dataclass
 from typing import Any, Collection
 
 from backend.knowledge.kb_not_in_notes_notice import (
-    should_show_no_close_match_notice_for_turn,
+    NO_CLOSE_MATCH_NAMED_THING,
+    no_close_match_reason_for_turn,
     should_show_not_in_notes_notice,
     tip_sheet_turn_came_back_empty,
 )
 from backend.knowledge.knowledge_base_chips import stack_context_blocks
 from backend.prompts import ollama_prompts
-from backend.prompts.ollama_prompts import TURN_FLAG_NOTES_DO_NOT_COVER
+from backend.prompts.ollama_prompts import TURN_FLAG_NAMED_THING_NOT_IN_NOTES, TURN_FLAG_NOTES_DO_NOT_COVER
 
 # What Show details says in place of the notes on a turn whose notes were held back from the AI.
 NOTES_HELD_BACK_REASON = "Notes held back: the ones found were about other things, so the AI was not given them."
@@ -53,7 +56,10 @@ def prompt_turn_flags(
     courtesy_turn: bool = False,
 ) -> frozenset[str]:
     """The named facts about this turn for the prompt: ``TURN_FLAG_NOTES_DO_NOT_COVER`` when
-    either honesty line will show on the finished reply, nothing otherwise.
+    either honesty line will show on the finished reply, nothing otherwise. With it comes
+    ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES`` when "No close match" shows because the question names
+    a thing that is in none of the attached notes (plan 107 lane KC), and not merely because the
+    two scores are low.
 
     A thank-you or off-topic turn searched no notes, so it is never flagged (the footer step
     leaves such a reply untouched too).
@@ -80,7 +86,7 @@ def prompt_turn_flags(
         kb_coverage_status=str(kb_coverage_transparency.get("kb_coverage_status") or ""),
         kb_notes=kb_notes,
     ) and not tip_sheet_came_back_empty
-    no_close_match = should_show_no_close_match_notice_for_turn(
+    no_close_match = no_close_match_reason_for_turn(
         ask_mode=ask_mode,
         kb_transparency=kb_transparency,
         kb_coverage_transparency=kb_coverage_transparency,
@@ -88,13 +94,18 @@ def prompt_turn_flags(
         question_for_kb_search=question_for_kb_search,
         kb_attached_notes=kb_attached_notes,
     )
-    return frozenset({TURN_FLAG_NOTES_DO_NOT_COVER}) if (not_in_notes or no_close_match) else frozenset()
+    if not (not_in_notes or no_close_match):
+        return frozenset()
+    if no_close_match == NO_CLOSE_MATCH_NAMED_THING:
+        return frozenset({TURN_FLAG_NOTES_DO_NOT_COVER, TURN_FLAG_NAMED_THING_NOT_IN_NOTES})
+    return frozenset({TURN_FLAG_NOTES_DO_NOT_COVER})
 
 
 def notes_held_back_from_ai(turn_flags: Collection[str]) -> bool:
-    """True when this turn's notes are to be kept from the AI: the turn is marked "the notes do not cover
-    this" and ``ollama_prompts.NOTES_LEFT_OUT_ON`` is on (plan 104 lane H1, version one)."""
-    return bool(ollama_prompts.NOTES_LEFT_OUT_ON) and TURN_FLAG_NOTES_DO_NOT_COVER in turn_flags
+    """True when this turn's notes are to be kept from the AI: the question names a thing that no
+    found note names, and ``ollama_prompts.NOTES_LEFT_OUT_ON`` is on (plan 104 lane H1, version one,
+    narrowed by plan 107 lane KC). A turn marked by the two scores alone keeps its notes."""
+    return bool(ollama_prompts.NOTES_LEFT_OUT_ON) and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
 
 
 @dataclass(frozen=True)
@@ -120,10 +131,10 @@ def notes_for_the_ai(
     kb_transparency: dict,
     kb_attached_notes: list[dict[str, Any]],
 ) -> NotesForTheAi:
-    """The turn's notes as the AI and the screen get them. Unchanged unless the turn is marked, the switch is
-    on and a notes block really was attached; then the AI gets only the Proton text, the screen lists no notes
-    and its notes chip says they were held back. Worked out after stacking, so the marking could read the
-    stacked turn's own facts."""
+    """The turn's notes as the AI and the screen get them. Unchanged unless the question names a thing no
+    found note names, the switch is on and a notes block really was attached; then the AI gets only the Proton
+    text, the screen lists no notes and its notes chip says they were held back. Worked out after stacking, so
+    the marking could read the stacked turn's own facts."""
     if not (notes_held_back_from_ai(turn_flags) and kb_transparency.get("kb_attached")):
         return NotesForTheAi(context, kb_transparency, kb_attached_notes, False)
     shown = {

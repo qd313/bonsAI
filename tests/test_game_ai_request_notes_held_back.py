@@ -1,9 +1,12 @@
-"""Plan 104 lane H1, version one: on a turn the plugin marks "your notes do not cover this", the
-notes can be held back from the AI altogether (switch NOTES_LEFT_OUT_ON, off when it lands).
+"""Plan 104 lane H1, version one, narrowed by plan 107 lane KC: when the question names a thing
+that no found note names, the notes are held back from the AI altogether (switch NOTES_LEFT_OUT_ON).
+A turn that only the two scores doubt keeps its notes: plan 104 held those back too, and 25 of 39
+real test questions lost a right note that way.
 
 Run through the real ask path against a small real library, with the model stood in for. What a
 person would notice on the Deck: a made-up boss gets a reply written without any note about
-something else to borrow from, and the screen does not say notes were used.
+something else to borrow from, and the screen does not say notes were used; a real question whose
+right note the search found by meaning alone still gets that note.
 
 Every question here is about Deep Rock Galactic: Survivor, running. The made-up boss attaches two
 loosely related notes and the reply ends "No close match"; the real boss attaches its own note and
@@ -11,6 +14,7 @@ carries no footer; a horse attaches nothing and the reply ends "Not in my notes"
 """
 
 import asyncio
+import dataclasses
 import unittest
 from unittest.mock import patch
 
@@ -19,6 +23,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
+from backend.ask import game_ai_request  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.knowledge import kb_followup_memory, kb_notes_footers  # noqa: E402
 from backend.knowledge.kb_not_in_notes_notice import kb_attach_log_line  # noqa: E402
@@ -35,7 +40,11 @@ from test_game_ai_request_story_game_named import (  # noqa: E402
 _MADE_UP = "How do I defeat the boss named Grimthak in this game"
 _REAL_BOSS = "How do I beat the Glyphid Dreadnought boss in Deep Rock Galactic Survivor?"
 _NOT_ATTACHED = "How do I tame a horse in Deep Rock Galactic Survivor?"
+# A turn the plugin marks "the notes do not cover this" by the two scores alone, and one it marks because
+# the question names a thing no found note names. getattr: before this change the second fact has no name,
+# and the tests below must fail on what a turn does, not on a missing name.
 _FLAGGED = frozenset({TURN_FLAG_NOTES_DO_NOT_COVER})
+_NAMED = _FLAGGED | {getattr(ollama_prompts, "TURN_FLAG_NAMED_THING_NOT_IN_NOTES", "named_thing_not_in_notes")}
 
 
 def _left_out(on: bool):
@@ -67,10 +76,24 @@ class _Asked:
 
 
 class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCase):
-    def _ask(self, question, *, ask_mode="strategy") -> _Asked:
+    def _ask(self, question, *, ask_mode="strategy", doubted_by_the_scores=False) -> _Asked:
+        """``doubted_by_the_scores``: hand the turn the two scores of a note the meaning search found
+        alone and thinly (no word hit, 0.58), as the PC measures for a question that describes its
+        subject in other words. The small library runs without the meaning search, so the scores are
+        stood in for; which notes attach is the real search's."""
         plugin = _FakePlugin(self.settings)
         plugin.reply = "I have no notes on that."
-        with patch.object(kb_notes_footers, "logger") as footer_logger:
+        real_search = game_ai_request.retrieve_knowledge_context
+
+        def search(*args, **kwargs):
+            found = real_search(*args, **kwargs)
+            if not doubted_by_the_scores:
+                return found
+            return dataclasses.replace(found, best_meaning=0.58, top_card_keyword_score=0.0)
+
+        with patch.object(kb_notes_footers, "logger") as footer_logger, patch.object(
+            game_ai_request, "retrieve_knowledge_context", search
+        ):
             result = asyncio.run(
                 run_game_ai_request(
                     plugin, question, "127.0.0.1:11434", app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME,
@@ -86,7 +109,7 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
     def test_with_the_switch_off_a_made_up_boss_turn_still_sends_the_notes_and_lists_them(self):
         with _left_out(False):
             asked = self._ask(_MADE_UP)
-        self.assertEqual(asked.call["turn_flags"], _FLAGGED)
+        self.assertEqual(asked.call["turn_flags"], _NAMED)
         self.assertIn("Glyphid Dreadnought", asked.context)
         self.assertEqual([n["name"] for n in asked.result["kb_attached_notes"]], ["Glyphid Dreadnought", "Hollow Bough"])
         self.assertTrue(asked.notes_chip["attached"])
@@ -103,7 +126,7 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
     def test_with_the_switch_on_the_turn_is_still_marked_so_the_ai_is_still_told_to_say_it_has_no_notes(self):
         with _left_out(True):
             asked = self._ask(_MADE_UP)
-        self.assertEqual(asked.call["turn_flags"], _FLAGGED)
+        self.assertEqual(asked.call["turn_flags"], _NAMED)
 
     # -- the switch on, a marked turn: what the screen and the log say ------------------------
 
@@ -132,6 +155,30 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
         self.assertNotIn("attached", line)
         self.assertIn("none was used", line)
         self.assertIn("'No close match' line added", line)
+
+    # -- the switch on, a turn only the scores doubt: its notes stay (plan 107 lane KC) --------
+
+    def test_with_the_switch_on_a_right_note_that_only_the_scores_doubt_is_still_sent_and_listed(self):
+        with _left_out(False):
+            before = self._ask(_REAL_BOSS, doubted_by_the_scores=True)
+        with _left_out(True):
+            after = self._ask(_REAL_BOSS, doubted_by_the_scores=True)
+        # The turn is marked, and the reply ends "No close match", with the switch on or off ...
+        self.assertEqual(after.call["turn_flags"], _FLAGGED)
+        self.assertIn("No close match in my notes", after.reply)
+        # ... and the note that names the boss the question names reaches the AI all the same.
+        self.assertIn("Glyphid Dreadnought", after.context)
+        self.assertEqual(after.context, before.context)
+        self.assertEqual(after.result["kb_attached_notes"], before.result["kb_attached_notes"])
+        self.assertTrue(after.notes_chip["attached"])
+        self.assertEqual(after.log_lines, before.log_lines)
+
+    def test_the_made_up_boss_is_still_held_back_whatever_the_scores_say(self):
+        with _left_out(True):
+            asked = self._ask(_MADE_UP, doubted_by_the_scores=True)
+        self.assertEqual(asked.call["turn_flags"], _NAMED)
+        self.assertNotIn("Glyphid Dreadnought", asked.context)
+        self.assertEqual(asked.result["kb_attached_notes"], [])
 
     # -- the switch on, every other turn: as before -------------------------------------------
 
@@ -195,13 +242,15 @@ class HeldBackLogLineTests(unittest.TestCase):
 
 
 class NotesHeldBackDecisionTests(unittest.TestCase):
-    def test_only_a_marked_turn_with_the_switch_on_holds_the_notes_back(self):
+    def test_only_a_turn_that_names_a_thing_no_note_names_holds_the_notes_back_and_only_with_the_switch_on(self):
         with _left_out(True):
-            self.assertTrue(kb_notes_turn_flags.notes_held_back_from_ai(_FLAGGED))
+            self.assertTrue(kb_notes_turn_flags.notes_held_back_from_ai(_NAMED))
+            # Marked by the two scores alone: the notes may well be the right ones, so they stay.
+            self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(_FLAGGED))
             self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(frozenset()))
             self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(frozenset({"something_else"})))
         with _left_out(False):
-            self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(_FLAGGED))
+            self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(_NAMED))
 
     def test_the_switch_lands_off(self):
         self.assertFalse(ollama_prompts.NOTES_LEFT_OUT_ON)
@@ -209,7 +258,7 @@ class NotesHeldBackDecisionTests(unittest.TestCase):
     def test_a_held_back_turn_keeps_the_proton_text_and_drops_only_the_notes(self):
         with _left_out(True):
             held = kb_notes_turn_flags.notes_for_the_ai(
-                _FLAGGED, proton_text="proton excerpt", context="proton excerpt\n\nnotes block",
+                _NAMED, proton_text="proton excerpt", context="proton excerpt\n\nnotes block",
                 kb_transparency=_FOUND, kb_attached_notes=_TWO_NOTES,
             )
         self.assertTrue(held.held_back)
@@ -219,24 +268,66 @@ class NotesHeldBackDecisionTests(unittest.TestCase):
         self.assertEqual(held.transparency["kb_sources"], [])
         self.assertEqual(held.transparency["kb_unavailable_reason"], kb_notes_turn_flags.NOTES_HELD_BACK_REASON)
 
-    def test_with_the_switch_off_the_notes_come_back_untouched(self):
-        with _left_out(False):
-            kept = kb_notes_turn_flags.notes_for_the_ai(
-                _FLAGGED, proton_text="p", context="p\n\nnotes", kb_transparency=_FOUND, kb_attached_notes=_TWO_NOTES
-            )
-        self.assertFalse(kept.held_back)
-        self.assertEqual(kept.context, "p\n\nnotes")
-        self.assertIs(kept.transparency, _FOUND)
-        self.assertIs(kept.attached_notes, _TWO_NOTES)
+    def test_the_notes_come_back_untouched_with_the_switch_off_and_on_a_turn_only_the_scores_doubt(self):
+        # The switch off, whatever the turn; and the switch on, a turn marked by the two scores alone.
+        for switch_on, facts in ((False, _NAMED), (False, _FLAGGED), (True, _FLAGGED)):
+            with self.subTest(switch_on=switch_on, facts=sorted(facts)), _left_out(switch_on):
+                kept = kb_notes_turn_flags.notes_for_the_ai(
+                    facts, proton_text="p", context="p\n\nnotes", kb_transparency=_FOUND, kb_attached_notes=_TWO_NOTES
+                )
+                self.assertFalse(kept.held_back)
+                self.assertEqual(kept.context, "p\n\nnotes")
+                self.assertIs(kept.transparency, _FOUND)
+                self.assertIs(kept.attached_notes, _TWO_NOTES)
 
     def test_a_turn_where_nothing_attached_has_nothing_to_hold_back(self):
         nothing = {**_FOUND, "kb_attached": False, "kb_sources": []}
         with _left_out(True):
             held = kb_notes_turn_flags.notes_for_the_ai(
-                _FLAGGED, proton_text="", context="", kb_transparency=nothing, kb_attached_notes=[]
+                _NAMED, proton_text="", context="", kb_transparency=nothing, kb_attached_notes=[]
             )
         self.assertFalse(held.held_back)
         self.assertIs(held.transparency, nothing)
+
+
+def _facts(question, notes, *, meaning, keyword=0.0):
+    """The turn's facts for a Strategy question about a covered game, as the ask path works them out."""
+    return kb_notes_turn_flags.prompt_turn_flags(
+        ask_mode="strategy",
+        kb_transparency={
+            "kb_attached": True, "kb_domain": "strategy", "kb_best_meaning": meaning,
+            "kb_best_meaning_without_game_name": None, "kb_top_card_keyword_score": keyword, "kb_notes": "",
+            "kb_unavailable_reason": "",
+            "kb_sources": [{"title": f"{_DRG_APP_NAME} \u2014 {note['name']}"} for note in notes],
+        },
+        kb_coverage_transparency={"kb_coverage_status": "sections"},
+        text_resolved_title="",
+        question_for_kb_search=question,
+        kb_attached_notes=notes,
+    )
+
+
+_MACTERA = [{"name": "Mactera", "card": "Summary: They hover out of reach and spit from range.", "game_title": _DRG_APP_NAME}]
+_DREADNOUGHT = [{"name": "Glyphid Dreadnought", "card": "Kite between waves.", "game_title": _DRG_APP_NAME}]
+
+
+class WhichFactsATurnCarriesTests(unittest.TestCase):
+    def test_a_made_up_name_carries_both_facts(self):
+        self.assertEqual(_facts("How do I defeat the boss named Grimthak in this game", _DREADNOUGHT, meaning=0.58), _NAMED)
+        self.assertEqual(_facts("How do I defeat the boss named Grimthak in this game", _DREADNOUGHT, meaning=0.80, keyword=2.5), _NAMED)
+
+    def test_a_question_that_describes_its_subject_carries_only_the_first(self):
+        # The line gate's own row V2-BLINDT-03: "the flyers" are the Mactera, found by meaning alone (0.573).
+        self.assertEqual(
+            _facts("what should I bring if the flyers are giving me trouble", _MACTERA, meaning=0.573), _FLAGGED
+        )
+
+    def test_a_named_thing_that_a_found_note_names_carries_neither_when_the_scores_agree(self):
+        self.assertEqual(_facts("how do i beat the glyphid dreadnought", _DREADNOUGHT, meaning=0.78, keyword=9.1), frozenset())
+
+    def test_a_typo_of_a_notes_name_carries_neither(self):
+        # "dreadnougt" is one slip from the note's name: found, so not held back and not even marked.
+        self.assertEqual(_facts("how do i beat the glyphid dreadnougt", _DREADNOUGHT, meaning=0.60), frozenset())
 
 
 if __name__ == "__main__":

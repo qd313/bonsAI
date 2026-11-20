@@ -2290,21 +2290,22 @@
       "game_id": 10,
       "section_type": "mechanic",
       "name": "Fires",
-      "card": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out. Keep a fire extinguisher and a smoke alarm in the kitchen, and when something catches, direct a Sim to extinguish it rather than waiting — panicking Sims will not act on their own. Sims can die in a fire, so getting everyone out of the room is the safer first move.",
+      "card": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out. Keep a smoke alarm in the kitchen, and when something catches, direct a teen or older Sim to put it out rather than waiting, though a panicking Sim may ignore the order, so keep giving it. Sims can die in a fire, so getting everyone out of the room is the safer first move.",
       "source_url": "https://sims.fandom.com/wiki/Fire",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": "1237114",
-      "crawled_at": "2026-11-02"
+      "source_version": "1256704",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 113,
       "game_id": 10,
       "section_type": "mechanic",
       "name": "moveobjects",
-      "card": "Open the cheat console with Ctrl+Shift+C, enter testingcheats true, then bb.moveobjects on. Objects will then place anywhere, ignoring the grid and each other, and Alt while dragging frees the rotation. Things placed this way can end up unusable by Sims, so it is a decorating tool first.",
-      "source_url": "",
-      "source_license": "bonsAI-maintainer",
-      "source_version": null
+      "card": "Open the cheat console with Ctrl+Shift+C and enter bb.moveobjects on; it works without testingcheats. Objects will then place anywhere, ignoring the grid and each other, and Alt while dragging frees the rotation. Things placed this way can end up unusable by Sims, so it is a decorating tool first.",
+      "source_url": "https://sims.fandom.com/wiki/The_Sims_4/cheats",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "1245013",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 114,

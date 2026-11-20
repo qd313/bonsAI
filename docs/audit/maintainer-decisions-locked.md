@@ -2838,3 +2838,69 @@ Asked by the chat that ran plan 105, for [plan 106](../planning/106-plan-105-wra
    unless pasted]*.
 
 **Addendum, answered in the chat on 2026-11-17 (late, while plan 106 ran; no new decision number, because this widens call 2's house style and is plan 106's own lane H2):** after the Deck's block W1 showed that an ending question's headline can name the final boss and an outcome, the maintainer said: "Yes allow the ending question, but make sure the whole response is spoilered". So Headline first stays on for ending questions too, and the whole answer to an ending question sits inside one spoiler cover, the opening sentence included. Built in lane H2 (`2eef601e2`); Deck row P106-ENDING-COVER-01 (passed in part, block W1 part d).
+
+### D144 — LOCKED 2026-11-19 (raised 2026-11-19) — Plan 107, the third sweep of bugs and owed checks: the maintainer's answers and picks
+
+Asked by the planning chat (Fable 5.2) for [plan 107](../planning/107-bugs-and-verify-toward-zero-third-sweep.md) (its sections 3 and 4). The eight answers were given in the chat on 2026-11-19. The picks were read from mock-up board 6 on the evening of 2026-11-19, in three rounds; each call the maintainer sent back with a note was drawn again until it was picked. Number 144 because D143 was plan 106's; D145 belongs to plan 108. The plan's text, word for word:
+
+**Section 3, your answers (2026-11-19, in the chat):**
+
+1. **The Deck, by itself, while you are away: yes to all four.** The knowledge library (update, cancel part way,
+   remove, then install the newest published one, 2026.11.10: the Deck ends on the newer library); one real Ollama
+   update; removing and rebuilding the voice engine; small test downloads of an AI model, deleted after.
+2. **A full wipe of bonsAI's data on the Deck: "Yes, near the end."** Everything is backed up first and put back
+   after. About 7 GB is downloaded again. This closes the first-time-setup checks by the rig.
+3. **"Ask anyway" beside God of War: "Yes, as the very last check."** It may freeze the Deck; everything else is
+   finished and put back first.
+4. **Checks no real screen can produce: "List them for my yes or no."** The session tries every harder route
+   first. Nothing closes without your word.
+5. **This PC as a stand-in: "Only reaction checks"** may close on it (a label changing at the press), marked
+   "stand-in". Layout and D-pad checks need the Deck.
+6. **Which screen: the Deck's own.** You unplug the outside screen's cable before you leave and keep the charger
+   in. The outside-screen half of the look check stays owed.
+7. **Before you go:** you bring Big Picture to the front on this PC. On renaming a chat with your own controller
+   you wrote: "yes i was able to rename a chat successfully". *The session reads this as a pass of the hand check
+   (Rename chat, A on the name, Steam's keyboard shows with an outside controller). It is filed as passed by your
+   hand only once you confirm that it was with the outside controller and the keyboard came up.* Playing Doom 64:
+   Retribution once was not ticked; it stays on your list.
+8. **Side jobs:** move the "accepted" bugs to their own list: yes. Refilm the README clips: yes, at the end if time
+   is left. A fifth try at the two hard search bugs: yes, in your words "Use fable max worker for the two hard
+   search bugs". **Push as we go: not ticked.** Only this plan is pushed; every later commit waits for your word.
+
+**Section 4, your picks (2026-11-19).** Drawn on mock-up board 6. The maintainer's notes are in quotes, as the plan has them. The session builds only what is picked.
+
+| Tab | The call | Your pick | What it starts |
+|---|---|---|---|
+| 1 | Where the "summed itself up before this answer" row sits | **A:** above the answer it speaks of | lane T1. The D-pad meets the row on the way down to the answer |
+| 2 | The cut-off "Keep the Deck awake…" line on the download card | **A1:** "Keep the Deck awake and online until done." | lane C1, words only |
+| 3 | Reinstall on a voice engine that is already there | **B:** Reinstall really removes it and downloads it again (about 650 MB, plus the build's own tools, then a rebuild of some minutes) | lane R1, after the voice safety lanes |
+| 3 | The library's line after a reload | **One line for both:** "✓ Library ready." | lane D2, already in wave 1 |
+| 4 | Community copies of models (a name with a slash) | **B:** used from the middle level up ("Also try open-weight models"). "Open source only" still passes them over, and says so. The name box takes such names | lane M1, with a licence read and a security read |
+| 6 | Reaching the download bar's Cancel on Main with the D-pad | **B:** Down from any stop of the question strip lands on Cancel; Up goes back | lane M3, after its Deck measurement |
+| 7 | Update on the Ollama tab starts at one press | **A:** ask first ("Update Ollama?", with the size) | the first half of lane X1. It brings back the box that was taken away on 10 October |
+| 8 | Ten chats, then Cancel | **1A:** the question stays in the box | nothing to build: it is built. Filed as your word |
+| 8 | The Pyro character's suggestion line | **2A:** on the chip only | lane S1 |
+| 8 | "Ask anyway" reads "Asking…" from the press | **Liked**, with the note "Make the button look more like the other buttons in steam os and bonsai, this looks cheap" | lane A1 builds "Asking…" (wave 1). The look is a new call, in the next table |
+| 9 | Tell the AI when a game has no notes | **Leave it:** only the player sees the line | nothing to build. The call is closed |
+| 7 | What X does while a long job runs (picked later the same evening) | **C:** X stops nothing; only A on Cancel stops. Your note: "I don't want x to stop anything" | the second half of lane X1: X no longer stops a job on any tab, and the small X beside Cancel goes. It lands after lane M3, so Cancel on the main screen can be reached before X stops working |
+| 5 | Where "AI models" lives on the Ollama tab (your note, later the same evening) | **"None of these, put it under Where AI runs and let's think of a slightly more fitting name for that section"** | lane M2: the AI models line goes; the first section holds one AI models button, with the AI on the Deck or on a PC. The session's reading: it takes the place of Browse models, because both open the same box. The name is the next row |
+| 5 | The name of that section (third round, the same night) | **"AI & models"** | lane M2 builds the move with this name. Messages elsewhere that point to "Where AI runs" are reworded with it |
+| 8 | The look of the "Ask anyway" button (third round) | **Look E:** inside the warning's own bubble. Your note: "This is the best, inside the chat bubble, but make the button a little more translucent so it fits in better" | lane L1. Drawn again with a lighter fill, so the bubble's colour shows through. The report shows it on the Deck for your eye |
+| 9 | The box that asks before the first downloads (third round) | **Short:** 80 words in place of 238, with nothing to scroll | lane N1, with a security read, because every download box gets the same shorter site lines |
+
+**The one call skipped, as the page offered:**
+
+One call you skipped, as the page offered: the unused switch inside the code (tab 9, the honest answer's Speed
+option). It stays, switched off. No screen shows it.
+
+**Three items not drawn, with the default each takes:**
+
+**Not drawn, because nothing on screen changes:**
+- **Old backups in the Deck's home folder:** the 208 MB one from plan 100 and six smaller ones from August and
+  September. Delete or keep? *[kept until you say]*
+- **The Deck's Ollama** is 0.40.16 since the accident of 15 November. The real update in block C moves it to the
+  newest version. *[taken as fine: you allowed the update]*
+- **The reads only you can do** (ten whole replies; plan 100's wording; two samples of ten notes) are not part of
+  this plan.
+
+**Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.

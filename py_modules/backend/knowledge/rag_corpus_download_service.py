@@ -64,6 +64,7 @@ from backend.knowledge.knowledge_base_schema import (
 from backend.knowledge.knowledge_base_service import close_connection
 from backend.core.abort_blocked_read import LiveResponse, read_some
 from backend.core.call_unless_cancelled import call_unless_cancelled
+from backend.core.open_unless_cancelled import open_unless_cancelled
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
 
 MAX_LOG_TAIL_LINES = 80
@@ -148,7 +149,11 @@ def _download_file(
     connection: Optional[LiveResponse] = None,
 ) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
-    with urlopen_with_ca_fallback(req, timeout=120) as resp:
+    # The open waits for the site's first reply (up to 120 s) before there is a connection to register, so
+    # it runs where a Cancel can walk away from it; a Cancel raises "Cancelled." before any file exists.
+    with open_unless_cancelled(
+        lambda: urlopen_with_ca_fallback(req, timeout=120, give_up=cancel_event.is_set), cancel_event
+    ) as resp:
         if connection is not None:
             connection.register(resp)  # so a Cancel can wake a read that is waiting for data
         try:

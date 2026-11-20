@@ -32,7 +32,7 @@ import os
 import ssl
 import urllib.error
 import urllib.request
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 # Common Linux CA bundle locations, checked in order. SteamOS/Arch/Debian/Ubuntu ship the
 # first; Fedora/RHEL the second; the third is a common symlink target on several distros
@@ -75,7 +75,9 @@ def _is_cert_verification_failure(exc: BaseException) -> bool:
     return False
 
 
-def urlopen_with_ca_fallback(request: urllib.request.Request, *, timeout: float) -> Any:
+def urlopen_with_ca_fallback(
+    request: urllib.request.Request, *, timeout: float, give_up: Optional[Callable[[], bool]] = None
+) -> Any:
     """Drop-in replacement for urllib.request.urlopen(request, timeout=timeout).
 
     Tries the interpreter's default SSL context first — correct and sufficient on every
@@ -84,11 +86,17 @@ def urlopen_with_ca_fallback(request: urllib.request.Request, *, timeout: float)
     or any other kind of failure (timeout, connection refused, HTTP error), re-raises the
     original exception unchanged rather than silently disabling verification or masking an
     unrelated error.
+
+    `give_up` (optional) is asked before the retry: once it says True (a Cancel was pressed while this
+    open was waiting) the retry is not made and the original error is raised, so an abandoned open
+    does not start a second connection.
     """
     try:
         return urllib.request.urlopen(request, timeout=timeout)
     except Exception as exc:
         if not _is_cert_verification_failure(exc):
+            raise
+        if give_up is not None and give_up():
             raise
         ctx = _fallback_ssl_context()
         if ctx is None:

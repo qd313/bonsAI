@@ -54,7 +54,9 @@ log says which host the file really came from.
    what they are doing in the same way ("Checking the download", "Unpacking Ollama").
 4. After the download curl reports the final address (`-w`); only its host is kept, never the address, which
    carries a signed token. The log says "The file came from <host>." for github.com or githubusercontent.com and
-   "... a site the download box does not name." for any other host. It only says so: the check number, not the
+   "... a site the download box does not name." for any other host, and "an address that could not be read" when
+   an address came but no plain host can be read from it (a bracketed IPv6 host, a trailing dot, a user@ part),
+   quoting none of it. It only says so: the check number, not the
    host, decides whether the file is used.
 5. Problems are raised as `InstallProblem` with a message that says what happened, that the old Ollama was
    not changed, and what to try next. A Cancel is `InstallStopped`.
@@ -400,6 +402,8 @@ def install_ollama_from_release(
         host = _host_of(run.stdout or "")
         if host:
             shell_log(f"[bonsAI] The file came from {host}." if _is_named_site(host) else f"[bonsAI] The file came from {host}, a site the download box does not name.")
+        elif (run.stdout or "").strip():  # an address came but no host could be read from it: say so, quote none of it
+            shell_log("[bonsAI] The file came from an address that could not be read, a site the download box does not name.")
         shell_log(PROGRESS_PREFIX + "Checking the download")
         shell_log("[bonsAI] Checking the download against Ollama's published check number …")
         if _sha256_of(archive, cancelled) != expected:

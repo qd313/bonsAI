@@ -46,6 +46,24 @@ class TheLogNamesTheHostTheFileCameFrom(unittest.TestCase):
             self.assertIn("[bonsAI] The file came from files.example.net, a site the download box does not name.", lines)
             self.assertEqual(world.state["phase"], "done", "the check number, not the host, decides")
 
+    def test_an_address_whose_host_cannot_be_read_is_said_so_without_a_word_of_it(self):
+        # a bracketed IPv6 host, a trailing dot, and a user@ part that dresses an other host as a named one
+        for host in ("[2001:db8::1]", "github.com.", "github.com@files.example.net"):
+            with tempfile.TemporaryDirectory() as tmp:
+                world = InstallWorld(tmp)
+                world.net.download, world.net.file_host = "growing", host
+                lines = _log_of(world)
+                said = "[bonsAI] The file came from an address that could not be read, a site the download box does not name."
+                self.assertIn(said, lines, host)
+                self.assertFalse([line for line in lines if "example" in line or "2001" in line or "SECRET" in line], host)
+                self.assertEqual(world.state["phase"], "done", "the check number, not the address, decides")
+
+    def test_no_address_at_all_says_nothing_about_a_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            world = InstallWorld(tmp)
+            world.net.download = "ok"  # the pretend curl reports no final address
+            self.assertFalse([line for line in _log_of(world) if "The file came from" in line])
+
     def test_a_look_alike_host_is_not_a_named_site(self):
         for host in ("evilgithubusercontent.com", "githubusercontent.com.example.net", "github.com.example.net"):
             self.assertFalse(binary._is_named_site(host), host)

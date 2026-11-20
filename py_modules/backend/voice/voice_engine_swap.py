@@ -47,6 +47,7 @@ import uuid
 from typing import Any, Callable, Optional
 
 from backend.voice.voice_engine_record import (
+    ASIDE_PREFIX,
     BUILD_TOOLS_NAME,
     RECORD_NAME,
     RECORDED_MARKER_NAME,
@@ -60,7 +61,6 @@ from backend.voice.voice_whisper_runtime import _log
 
 STAGING_PREFIX = ".bonsai-engine-staging-"
 # The folder the old engine waits in while the new one is tried. The plan file inside names what was moved aside.
-ASIDE_PREFIX = ".bonsai-engine-old-"
 PLAN_NAME = ".bonsai-aside-plan.json"
 # A spare folder younger than this may belong to a build still running (the starter set's voice step and the
 # Settings install do not share a lock; a build may take up to 30 minutes), so the crash sweep leaves it alone.

@@ -372,6 +372,27 @@ class ADeletedRecordIsNotTrustedAgain(unittest.TestCase):
             self.assertIsNone(runtime.whisper_binary_usable(root, settings))  # and now a deleted record is caught
 
 
+class NothingIsRecordedWhileAnOldEngineWaitsAside(unittest.TestCase):
+    """An old engine waiting in a spare folder means a swap is under way or was cut off: no record and no marker are
+    written from the files in the engine folder until the spare folder has been dealt with."""
+
+    def test_neither_the_trusted_once_record_nor_the_marker_is_written(self) -> None:
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        root, settings, bin_dir = _make_engine(tmp, with_record=False)
+        os.makedirs(os.path.join(os.path.dirname(bin_dir), record.ASIDE_PREFIX + "deadbeef"))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))
+        self.assertFalse(os.path.exists(record.record_path(bin_dir)))
+        shutil.rmtree(os.path.join(os.path.dirname(bin_dir), record.ASIDE_PREFIX + "deadbeef"))
+        self.assertTrue(record.write_voice_engine_record(bin_dir, "img", []))
+        os.remove(record.marker_path(bin_dir))  # a record from before the marker existed
+        os.makedirs(os.path.join(os.path.dirname(bin_dir), record.ASIDE_PREFIX + "deadbeef"))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))
+        self.assertFalse(os.path.exists(record.marker_path(bin_dir)))
+
+
 class TrustOnceNeverOverwritesABuildsRecord(unittest.TestCase):
     """The start-up test of an engine with no record takes a moment; a build that finishes in that moment has
     written its own record, and the "trusted once" write must not replace it (the shared lock, and a second look

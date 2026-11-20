@@ -914,9 +914,44 @@ class AnOldEngineLeftAsideByACutOffBuildIsPutBack(SwapTestCase):
         _write(self.bin_dir, {".bonsai_cpu_safe": b"1\n"})
         if startable:
             _write(self.bin_dir, {name: b"lib" for name in runtime.WHISPER_REQUIRED_SONAMES})
-            os.chmod(os.path.join(self.bin_dir, "whisper-cli"), 0o755)
+            for program in ("whisper-cli", "whisper-server"):
+                os.chmod(os.path.join(self.bin_dir, program), 0o755)
             self.assertTrue(record.write_voice_engine_record(self.bin_dir, "old-image", []))
         return _contents(self.bin_dir)
+
+    def half_swapped_engine(self) -> dict[str, bytes]:
+        """The plugin was cut off with the new files in and no new record yet; returns the old engine as it was."""
+        before = self.old_engine_that_decoded(startable=True)
+        self.crash("new files in")
+        _write(self.bin_dir, {name: b"new lib" for name in runtime.WHISPER_REQUIRED_SONAMES})  # the new build's libraries
+        for program in ("whisper-cli", "whisper-server"):
+            os.chmod(os.path.join(self.bin_dir, program), 0o755)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "unrecorded")
+        return before
+
+    def test_a_start_check_before_the_recovery_does_not_record_the_half_swapped_files(self) -> None:
+        before = self.half_swapped_engine()
+        starts = SimpleNamespace(returncode=0, stdout="usage: whisper-cli", stderr="")
+        with patch.object(runtime.subprocess, "run", return_value=starts):
+            self.assertTrue(runtime.whisper_binary_usable(self.root, self.settings))  # what Install's first check does
+            self.assertTrue(runtime.whisper_server_binary_usable(self.root, self.settings))  # and the shared server's start
+        self.assertFalse(os.path.exists(record.record_path(self.bin_dir)), "half-swapped files were recorded as trusted")
+        self.assertFalse(os.path.exists(record.marker_path(self.bin_dir)))
+        self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
+        self.assertEqual(_contents(self.bin_dir), before)  # the old engine came back, whole
+        self.assertEqual((record.check_voice_engine(self.bin_dir), record.engine_record_source(self.bin_dir)), ("ok", "build"))
+
+    def test_the_installs_first_step_puts_the_old_engine_back_before_it_looks_at_anything(self) -> None:
+        before = self.half_swapped_engine()
+        stages: list[str] = []
+        starts = SimpleNamespace(returncode=0, stdout="usage: whisper-cli", stderr="")
+        with patch.object(runtime, "run_stoppable", return_value=starts), patch.object(
+            runtime.subprocess, "run", return_value=starts
+        ):
+            service.install_whisper_cli(self.root, self.settings, {}, threading.Event(), lambda name, _f: stages.append(name))
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(self.aside_folders(), [])
+        self.assertEqual(stages, ["binary_ready"])  # the old engine, back, is the one found ready
 
     def test_the_old_engine_comes_back_from_every_cut_off_state(self) -> None:
         for state in ("after the move aside", "mid-take", "new files in", "mid-put-back"):

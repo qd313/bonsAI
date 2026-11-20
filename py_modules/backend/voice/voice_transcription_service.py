@@ -132,7 +132,7 @@ from backend.voice.voice_engine_build_service import (
     _write_silence_wav,
 )
 from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE, built_by_a_build, voice_engine_changed
-from backend.voice.voice_engine_swap import recover_engine_once_after_start
+from backend.voice.voice_engine_swap import recover_engine_left_aside, recover_engine_once_after_start
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_model_download_service import (
     DEFAULT_VOICE_STT_MODEL,
@@ -270,6 +270,8 @@ def install_whisper_cli(
         if on_stage:
             on_stage(name, fields)
 
+    # First of all: an old engine a cut-off build left aside is put back, before any check looks at the folder.
+    recover_engine_left_aside(voice_bin_dir(plugin_root, settings_dir), cancel_event)
     cli_ready = whisper_binary_usable(plugin_root, settings_dir, cancel_event)
     model_path = voice_model_path(plugin_root, settings_dir, DEFAULT_VOICE_STT_MODEL)
     # The checks below can each run a test decode: they hear a Cancel, and the install ends as cancelled.

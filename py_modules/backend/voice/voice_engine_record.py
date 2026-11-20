@@ -65,6 +65,21 @@ ENGINE_CHANGED_LINE = (
 
 _PROGRAMS = ("whisper-cli", "whisper-server")
 
+# The folder an old engine waits in beside the engine folder while a new one is tried (voice_engine_swap.py makes it;
+# the name lives here because the checks below, and the runtime file, must know of it without importing the swap file).
+ASIDE_PREFIX = ".bonsai-engine-old-"
+
+
+def engine_left_aside(bin_dir: str) -> bool:
+    """True when an old engine waits in a spare folder beside `bin_dir`: a swap is under way, or a crash cut one off and
+    nothing has put the old engine back yet. The folder holds the engine's real state, so nothing may be recorded as
+    trusted from the files now in the engine folder until it is dealt with."""
+    parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
+    try:
+        return any(name.startswith(ASIDE_PREFIX) for name in os.listdir(parent))
+    except OSError:
+        return False
+
 # One lock for everything that changes which engine files are on disk or what the record says. A build holds it
 # from the moment it starts swapping files in until the old engine is let go or put back; the "trusted once" write
 # takes it too, so that write can never land in the middle of a swap and overwrite the build's own record.

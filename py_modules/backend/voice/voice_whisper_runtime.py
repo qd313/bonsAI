@@ -47,6 +47,7 @@ from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
 from backend.voice.voice_engine_record import (
     check_voice_engine,
     engine_files_if_free,
+    engine_left_aside,
     marker_path,
     write_recorded_marker,
     write_voice_engine_record,
@@ -182,7 +183,7 @@ def _mark_record_as_kept(bin_dir: str) -> None:
     that record later reads "changed" too. Same rule as the trusted-once write: only if the lock is free, and only
     if the record still reads ok once it is held."""
     with engine_files_if_free() as free:
-        if free and check_voice_engine(bin_dir) == "ok":
+        if free and not engine_left_aside(bin_dir) and check_voice_engine(bin_dir) == "ok":
             try:
                 write_recorded_marker(bin_dir)
             except OSError:
@@ -196,7 +197,9 @@ def _record_trusted_once(bin_dir: str) -> None:
     record once the lock is held: a build that finished while the start-up test ran has written its own record,
     and that one must stay. When a build holds the lock this writes nothing; the next start records it."""
     with engine_files_if_free() as free:
-        if not free or check_voice_engine(bin_dir) != "unrecorded":
+        # An old engine waiting aside means a swap was cut off: the files here are half new, and recovery (which
+        # puts the old engine back) must see the folder as it is. Nothing is recorded until it has run.
+        if not free or engine_left_aside(bin_dir) or check_voice_engine(bin_dir) != "unrecorded":
             return
         if write_voice_engine_record(
             bin_dir, "unknown (this engine was built before the record was kept)", [], source="first_use"

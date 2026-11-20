@@ -248,17 +248,24 @@ export function useChatSlots({
    * got reported. A renamed empty chat is kept (the rename says "I mean to use this"), and a slot
    * the backend is generating into is never touched: its first turns simply have not landed yet.
    */
+  /**
+   * "A new chat" as a person sees it: nothing asked in it and nobody has named it. The sweep below and
+   * the words of a failed pick (`goBackTo`) both ask this one question, so they cannot disagree.
+   */
+  const isNewChatNobodyUsed = useCallback((slotId: string, turnCount: number): boolean => {
+    if (turnCount !== 0) return false;
+    return (summariesRef.current.find((s) => s.id === slotId)?.label ?? "") === "New chat";
+  }, []);
+
   const sweepIfNeverUsed = useCallback(
     (slotId: string, turnCount: number) => {
-      if (turnCount !== 0) return;
+      if (!isNewChatNobodyUsed(slotId, turnCount)) return;
       if (isSlotGenerating?.(slotId)) return;
-      const label = summariesRef.current.find((s) => s.id === slotId)?.label ?? "";
-      if (label !== "New chat") return;
       void deleteChatSlot(slotId).then((ok) => {
         if (ok) void refreshSummaries();
       });
     },
-    [isSlotGenerating, refreshSummaries],
+    [isNewChatNobodyUsed, isSlotGenerating, refreshSummaries],
   );
 
   const reloadActiveSlotTranscript = useCallback(async () => {
@@ -314,18 +321,21 @@ export function useChatSlots({
    * A chat that could not be read: the person goes back to the one they left, with its rows, and is
    * told. The rows come from what was last drawn (nothing to fetch, so it cannot fail the same way); a
    * quiet read follows to catch up with anything saved since. Going back to no chat needs no rows.
-   * Picked from the new-chat spot (`putNewChatBack`): the words say they are still on a new chat, and
-   * the caller is told last, once the chat underneath is back, so it can draw the spot again.
+   * Left from a new chat, the words say they are still on a new chat: picked from the new-chat spot
+   * (`putNewChatBack`, which the caller is told last, once the chat underneath is back, so it can draw
+   * the spot again), or from a chat made with + that nothing was asked in (`isNewChatNobodyUsed`, the
+   * state itself, so no caller has to remember to say so).
    */
   const goBackTo = useCallback(
-    async (leavingId: string | null, putNewChatBack?: () => void) => {
+    async (leavingId: string | null, leavingTurnCount: number, putNewChatBack?: () => void) => {
+      const wasNewChat = !!putNewChatBack || (!!leavingId && isNewChatNobodyUsed(leavingId, leavingTurnCount));
       setActiveSlot(leavingId);
       if (!leavingId) lastShownSlotRef.current = null;
       const shown = lastShownSlotRef.current;
       if (leavingId && shown?.id === leavingId) presentSlot(shown, leavingId);
       toaster.toast({
         title: "Could not open that chat",
-        body: putNewChatBack
+        body: wasNewChat
           ? "You are still on a new chat."
           : leavingId
             ? "You are back in the chat you were in."
@@ -341,7 +351,7 @@ export function useChatSlots({
       }
       putNewChatBack?.();
     },
-    [presentSlot, reloadActiveSlotTranscript, setActiveSlot],
+    [isNewChatNobodyUsed, presentSlot, reloadActiveSlotTranscript, setActiveSlot],
   );
 
   /*
@@ -404,7 +414,7 @@ export function useChatSlots({
         if (slot) {
           presentSlot(slot, slotId);
         } else if (!restoring && activeSlotIdRef.current === slotId) {
-          await goBackTo(leavingGone ? null : leavingId, putNewChatBack);
+          await goBackTo(leavingGone ? null : leavingId, leavingTurnCount, putNewChatBack);
           /* No sweep: the chat gone back to is open again, not left. */
           return false;
         }

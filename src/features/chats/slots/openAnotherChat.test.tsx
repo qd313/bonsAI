@@ -228,6 +228,62 @@ describe("picking a saved chat from the new-chat spot", () => {
   });
 });
 
+/** + beside the chat's name: makes a real, empty "New chat" and opens it (the header reads "not saved yet"). */
+async function pressPlus(w: DeckyWorld): Promise<void> {
+  putSteamRingOn(w.q(".bonsai-chat-title__name"));
+  act(() => {
+    (w.q(".bonsai-chat-title__icon--new") as SteamEl).__nav!.onOKButton!();
+  });
+  await advance(300);
+  expect(w.nameShown()).toContain("New chat, not saved yet");
+}
+
+describe("picking a saved chat that cannot be read from a new chat made with +", () => {
+  it("the name still says New chat and the toast says they are still on a new chat", async () => {
+    for (const mode of ["null", "throw"] as const) {
+      const w = await openWorld(["one", "two", "three"], "one");
+      await pressPlus(w);
+      hoisted.gate.id = idOf("two");
+      hoisted.gate.mode = mode;
+      vi.mocked(toaster.toast).mockClear();
+      await pickFromMenu(w, "two");
+      await advance(200);
+
+      expect(w.nameShown()).toContain("New chat, not saved yet");
+      expect(w.ringIs()).toBe("the chat's name");
+      expect(toastBodies()).toContain("You are still on a new chat.");
+      expect(toastBodies()).not.toContain("You are back in the chat you were in.");
+      world?.dispose();
+      world = null;
+    }
+  });
+
+  it("a chat that reads fine still leaves it", async () => {
+    const w = await openWorld(["one", "two", "three"], "one");
+    await pressPlus(w);
+    await pickFromMenu(w, "two");
+    await advance(200);
+    expect(w.nameShown()).toContain("two, chat ");
+    expect(vi.mocked(toaster.toast)).not.toHaveBeenCalled();
+  });
+});
+
+describe("LT from a chat straight onto a neighbour that cannot be read", () => {
+  it("keeps the old words: the person was in a chat", async () => {
+    const w = await openWorld(["one", "two", "three"], "two");
+    hoisted.gate.id = idOf("one");
+    hoisted.gate.mode = "null";
+    vi.mocked(toaster.toast).mockClear();
+    act(() => {
+      void getChatTitleState().actions!.previous();
+    });
+    await advance(200);
+    expect(w.nameShown()).toContain("two, chat 2 of 3");
+    expect(toastBodies()).toContain("You are back in the chat you were in.");
+    expect(toastBodies()).not.toContain("You are still on a new chat.");
+  });
+});
+
 describe("a plugin rebuilt behind a box", () => {
   it("comes back on the remembered chat with its words", async () => {
     const w = await openWorld(["one", "two", "three"], "two");

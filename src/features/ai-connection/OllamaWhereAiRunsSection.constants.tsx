@@ -23,17 +23,6 @@ const MDNS_DISCOVERY_RPC_MS = 18_000;
 const LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS = "tier1_essentials";
 const LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED = "update_installed";
 
-/** Shown in setup modals; align with `refactor_helpers.setup_recommended_pull_tags` sizes. */
-const OLLAMA_MODELS_DISK_HINT =
-  "Default model folder on this account: /home/deck/.ollama/models (override with the OLLAMA_MODELS environment variable if you moved the store).";
-/** The time, awake and power hint under a download box (plan 93 lane B9: 22 words, was 48). */
-const LOCAL_SETUP_NETWORK_AND_POWER_HINT = (
-  <div>
-    Downloads can take a while. Keep Ollama running and the Deck awake and online until they finish. Plug in if you
-    can.
-  </div>
-);
-
 export {
   TEST_CONNECTION_TIMEOUT_SECONDS,
   LOCAL_LOOPBACK_CONNECTION_TEST_RPC_EXTRA_MS,
@@ -41,6 +30,4 @@ export {
   MDNS_DISCOVERY_RPC_MS,
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
-  OLLAMA_MODELS_DISK_HINT,
-  LOCAL_SETUP_NETWORK_AND_POWER_HINT,
 };

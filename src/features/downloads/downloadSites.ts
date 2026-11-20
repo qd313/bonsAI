@@ -54,10 +54,9 @@ const GITHUB_FILES_SITE = "https://githubusercontent.com";
 
 /**
  * Ollama's program file and its check number come from github.com's release page, the file itself from the file site
- * github.com hands it to, the rest from ollama.com, so the one line names all three. It is only listed when the box
- * installs Ollama itself, and no longer than the line it replaced ("... ollama.com to download Ollama, if it is not
- * installed yet ..."): the starter box pins it to two lines, so the three are written without "https://" and without
- * "and" (the other lines of the box keep the full address).
+ * github.com hands it to, the rest from ollama.com, so the one line names all three. It is only listed when the box installs
+ * Ollama itself. The three are written without "https://" and without "and", so the line stays short in every box (the short
+ * starter box prints them on one line, the others keep the full address on their own lines).
  */
 export const OLLAMA_PROGRAM_SITES = [OLLAMA_SITE, GITHUB_SITE, GITHUB_FILES_SITE].map((site) => site.replace("https://", "")).join(", ");
 export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
@@ -159,6 +158,7 @@ export const SPEECH_MODELS_NOTICE: DownloadNotice = {
   site: HUGGING_FACE_SITE,
   what: "the tiny.en and base.en speech models",
   size: SPEECH_MODELS_DOWNLOAD_SIZE.label,
+  short: { what: "the speech models" },
 };
 
 /**
@@ -181,6 +181,8 @@ export const VOICE_ENGINE_NOTICE: DownloadNotice = {
   site: VOICE_ENGINE_IMAGE_SITE,
   what: `the voice engine's build image, which then fetches its compilers from ${VOICE_BUILD_PACKAGE_SITES_LONG}`,
   size: VOICE_ENGINE_DOWNLOAD_SIZE.label,
+  // The short box names the same three sites, and the same hand-off, in one line (plan 107, board 6 tab 9).
+  short: { sites: `ghcr.io, ${VOICE_BUILD_PACKAGE_SITES.join(", ")} and the sites they hand off to`, what: "the voice engine" },
 };
 
 /** The library's size is only known once its list file has been fetched. */

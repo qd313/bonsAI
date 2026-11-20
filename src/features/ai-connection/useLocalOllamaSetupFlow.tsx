@@ -42,7 +42,7 @@ import {
   LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
 } from "./OllamaWhereAiRunsSection.constants";
-import { startLocalOllamaSetup, starterSetBoxBody, starterSetNotices } from "../models/localOllamaStarterSet";
+import { startLocalOllamaSetup, starterSetBox, starterSetNotices } from "../models/localOllamaStarterSet";
 import { readStarterLeftOut, type StarterLeftOut } from "../models/starterSetLeftOut";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
 import type { ModalReturnFocusId } from "../../shared/dpad/modalReturnFocusRegistry";
@@ -146,12 +146,7 @@ export function useLocalOllamaSetupFlow({
           const askedToTurnOn = internetDownloadsAreOff();
           const leftOut = readStarterLeftOut();
           const wantsStarter = await rememberReturnWhileBoxOpens(returnId, () =>
-            confirmDownload(starterSetNotices({ withOllama: true, leftOut }), {
-              always: true,
-              title: "Also install the starter models?",
-              body: starterSetBoxBody(true, askedToTurnOn, leftOut),
-              actionLabel: "Install Ollama and the starter models",
-            })
+            confirmDownload(starterSetNotices({ withOllama: true, leftOut }), starterSetBox(true, askedToTurnOn, leftOut))
           );
           if (!wantsStarter && askedToTurnOn) return;
           if (wantsStarter) {

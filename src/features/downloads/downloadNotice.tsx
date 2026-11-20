@@ -40,6 +40,11 @@
  * the rest scrolls under them, and the last block carries no bottom margin, which a scrolling box would keep
  * and add to the gap above the buttons (TwoButtonConfirmModal.tsx, Gotchas).
  *
+ * The short box (plan 107, board 6 tab 9, the maintainer's pick "Short: 80 words in place of 238, with nothing to scroll"):
+ * the starter models box passes `compact`. It pins nothing and has nothing to scroll: the closing paragraph first (while downloads
+ * are off), the size, one line per site ("sites · what · size", `shortNoticeLine`), then the box's last lines. The other
+ * boxes keep their own sentence per site (`downloadNoticeLine`).
+ *
  * Gotcha: opening a box snapshots the whole session, and Decky's remount after it closes restores
  * settings from that snapshot (see useThinkingNoticeGate.tsx, bug b). Turning the permission on
  * therefore also patches the pending snapshot, and saves straight to the back end, so the download
@@ -66,12 +71,22 @@ export type DownloadNotice = {
   what: string;
   /** e.g. "about 270 MB"; null when not known ahead of time. */
   size: string | null;
+  /**
+   * The short box's own words (`compact` below): the sites to name when they are more than `site` (the voice engine's build also
+   * reaches the Ubuntu servers) and what comes from them in a few words. Without it the line uses `site` and `what`.
+   */
+  short?: { sites?: string; what: string };
 };
 
 /** Sites whose notice has been seen on this device (per-viewer convenience; losing it only re-shows). */
 export const DOWNLOAD_SITES_SEEN_STORAGE_KEY = "bonsai:download-sites-seen";
 
 const SIZE_NOT_KNOWN = "size not known ahead of time";
+
+/** What a yes to "Turn on internet downloads?" means; the short box says it first. */
+const closingWords =
+  "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Permissions.";
+const CLOSING_STYLE = { color: "#c5d4e3" } as const;
 
 type PermissionBridge = {
   /** The permission as it applies now: false while the kids lock is on. */
@@ -153,6 +168,12 @@ export function internetDownloadsAreOn(): boolean {
 /** The plain sentence for one site. */
 export function downloadNoticeLine(n: DownloadNotice): string {
   return `bonsAI will connect to ${n.site} to download ${n.what} (${n.size ?? SIZE_NOT_KNOWN}).`;
+}
+
+/** The short box's line for one site (plan 107, board 6 tab 9): "registry.ollama.ai, cloudflarestorage.com · the models · about 4.6 GB". */
+function shortNoticeLine(n: DownloadNotice): string {
+  const sites = n.short?.sites ?? n.site.replace(/^https:\/\//, "");
+  return `${sites} · ${n.short?.what ?? n.what} · ${n.size ?? SIZE_NOT_KNOWN}`;
 }
 
 function readSeenSites(): Set<string> {
@@ -260,6 +281,12 @@ export type DownloadBoxOptions = {
   body?: ReactNode;
   /** The download choice's label while downloads are on (default "Download"). */
   actionLabel?: string;
+  /**
+   * The short box (plan 107, board 6 tab 9: the starter models box): no pinned block and nothing to scroll. When downloads are
+   * off the closing paragraph comes first, then `lead` (the size), then one short line per site (`shortNoticeLine`), then
+   * `after`. Each is a list of blocks the caller spaces itself; `after`'s last block has no bottom margin. Replaces `body`.
+   */
+  compact?: { lead: ReactNode; after: ReactNode };
 };
 
 /** No plugin root mounted (a single screen under test): treated as on, and nothing to hook. */
@@ -293,14 +320,12 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
   const asking = !b.enabled;
   // The closing paragraph, when there is one: what the "Turn on" choice means, or that the notice shows once.
   const closing = asking ? (
-    <div style={{ color: "#c5d4e3" }}>
-      Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You
-      can turn them off in Permissions.
-    </div>
+    <div style={CLOSING_STYLE}>{closingWords}</div>
   ) : opts.always ? null : (
     <div style={{ color: "#c5d4e3" }}>Shown once per site. After that, the size shows on the button.</div>
   );
   const belowSites = Boolean(opts.body) || closing !== null;
+  const compact = opts.compact;
   return new Promise<boolean>((resolve) => {
     let settled = false;
     const finish = (go: boolean) => {
@@ -314,16 +339,31 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
         title={asking ? "Turn on internet downloads?" : (opts.title ?? "Download from the internet?")}
         body={
           <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45, textAlign: "left" }}>
-            {/* Where each download comes from stays on screen while the rest of a long box scrolls under it. */}
-            <div style={{ ...CONFIRM_BOX_PINNED_STYLE, paddingBottom: belowSites ? 8 : 0 }}>
-              {notices.map((n, i) => (
-                <div key={n.site} style={{ marginBottom: i < notices.length - 1 ? 8 : 0 }} data-bonsai-download-notice-line="1">
-                  {downloadNoticeLine(n)}
+            {compact ? (
+              <>
+                {asking ? <div style={{ ...CLOSING_STYLE, marginBottom: 8 }}>{closingWords}</div> : null}
+                {compact.lead}
+                {notices.map((n, i) => (
+                  <div key={n.site} style={{ marginBottom: i < notices.length - 1 ? 3 : 8 }} data-bonsai-download-notice-line="1">
+                    {shortNoticeLine(n)}
+                  </div>
+                ))}
+                {compact.after}
+              </>
+            ) : (
+              <>
+                {/* Where each download comes from stays on screen while the rest of a long box scrolls under it. */}
+                <div style={{ ...CONFIRM_BOX_PINNED_STYLE, paddingBottom: belowSites ? 8 : 0 }}>
+                  {notices.map((n, i) => (
+                    <div key={n.site} style={{ marginBottom: i < notices.length - 1 ? 8 : 0 }} data-bonsai-download-notice-line="1">
+                      {downloadNoticeLine(n)}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            {opts.body ? <div style={{ marginBottom: closing ? 8 : 0 }}>{opts.body}</div> : null}
-            {closing}
+                {opts.body ? <div style={{ marginBottom: closing ? 8 : 0 }}>{opts.body}</div> : null}
+                {closing}
+              </>
+            )}
           </div>
         }
         actionLabel={asking ? "Turn on and download" : (opts.actionLabel ?? "Download")}

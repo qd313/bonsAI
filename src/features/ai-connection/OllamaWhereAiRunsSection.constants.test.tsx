@@ -8,6 +8,7 @@ const LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB = starterSetSizeLine(true);
 describe("Tier 1 essentials size line", () => {
   it("does not call the download FOSS", () => {
     expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).not.toMatch(/FOSS/i);
-    expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).toMatch(/answer model.*note-search model.*speech models/);
+    // The short box (plan 107): the size alone, with no list of the pieces.
+    expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).toBe("Ollama and the starter models are about 6.9 GB:");
   });
 });

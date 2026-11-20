@@ -97,19 +97,19 @@ describe("Install Ollama with no models installed", () => {
     expect(drawn.labels).toEqual(["Install Ollama and the starter models", "Cancel"]);
     drawn.unmount();
     const text = textOf(box);
-    expect(text).toContain("gemma4:e2b-it-qat");
+    // The short box (plan 107, board 6 tab 9) leaves out the models' exact names and says the three kinds in a few words.
+    expect(text).not.toContain("gemma4");
     expect(text).not.toContain("qwen2.5vl");
-    // The set is three kinds of download, and the box names all three in plain words (plan 93).
-    expect(text).toContain("nomic-embed-text");
-    expect(text).toContain("note-search model");
-    expect(text).toContain("tiny.en and base.en");
-    expect(text).toContain("speech models");
+    expect(text).not.toContain("nomic-embed-text");
+    expect(text).toContain("the models");
+    expect(text).toContain("the speech models");
+    expect(text).toContain("the voice engine");
     // The total counts Ollama itself and the voice engine, not the models alone (plan 105, § 12).
-    expect(text).toContain("about 6.9 GB in all");
-    expect(text).toContain("ollama.com, github.com, githubusercontent.com to download Ollama (about 1.5 GB)");
+    expect(text).toContain("Ollama and the starter models are about 6.9 GB:");
+    expect(text).toContain("ollama.com, github.com, githubusercontent.com · Ollama · about 1.5 GB");
     expect(text).not.toContain("GiB");
     expect(text).toContain("huggingface.co");
-    expect(text).toContain("registry.ollama.ai");
+    expect(text).toContain("registry.ollama.ai, cloudflarestorage.com");
     expect(text).toContain("installs Ollama only");
     expect(setupProfiles()).toEqual([]);
   });

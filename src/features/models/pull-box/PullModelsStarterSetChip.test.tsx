@@ -217,12 +217,13 @@ describe("Browse models: Install the starter set", () => {
     expect(drawn.labels).toEqual([LABEL, "Cancel"]);
     drawn.unmount();
     const text = boxText();
-    expect(text).toContain("gemma4:e2b-it-qat");
+    // The short box leaves out the models' exact names (plan 107, board 6 tab 9).
+    expect(text).not.toContain("gemma4");
     expect(text).not.toContain("qwen2.5vl");
-    expect(text).toContain("nomic-embed-text");
-    expect(text).toContain("tiny.en and base.en");
+    expect(text).not.toContain("nomic-embed-text");
+    expect(text).toContain("the speech models");
     // Ollama is already there on this box, so its total is the four other pieces (plan 105, § 12).
-    expect(text).toContain("about 5.3 GB in all");
+    expect(text).toContain("The starter models are about 5.3 GB:");
     expect(text).not.toContain("GiB");
     expect(text).toContain("registry.ollama.ai");
     expect(text).toContain("huggingface.co");
@@ -297,10 +298,10 @@ describe("Browse models: a piece left out on the first-time setup", () => {
     await waitFor(() => expect(chip(container)).not.toBeNull());
     fireEvent.click(chip(container)!);
     const text = boxText();
-    expect(text).toContain("nomic-embed-text");
+    expect(text).toContain("registry.ollama.ai");
     expect(text).not.toContain("huggingface.co");
     expect(text).not.toContain("ghcr.io");
-    expect(text).toContain("about 4.6 GB in all (the answer model and the note-search model)");
+    expect(text).toContain("The starter models are about 4.6 GB:");
     expect(text).toContain("Left out, as you chose at first setup: the speech models and the voice engine.");
     expect(setupCalls()).toHaveLength(0);
     (hoisted.modal!.props.onAction as () => void)();
@@ -316,7 +317,7 @@ describe("Browse models: a piece left out on the first-time setup", () => {
       await waitFor(() => expect(chip(container)).not.toBeNull());
       fireEvent.click(chip(container)!);
       const text = boxText();
-      for (const words of ["nomic-embed-text", "registry.ollama.ai", "huggingface.co", "ghcr.io", "about 5.3 GB in all"]) {
+      for (const words of ["registry.ollama.ai", "cloudflarestorage.com", "huggingface.co", "ghcr.io", "The starter models are about 5.3 GB:"]) {
         expect(text).toContain(words);
       }
       expect(text).not.toContain("Left out");

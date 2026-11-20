@@ -5,8 +5,8 @@
  * chat, read screenshots and help in Strategy mode), the note-search model (nomic-embed-text) and the two
  * speech models the microphone reads from (tiny.en and base.en), then the voice engine that reads them, built on the
  * Deck from an image on ghcr.io. This file holds the one place that says what the starter set is, the
- * words of the box that asks before downloading it, the call that starts the download, and the
- * one-press "ask first, then start" used by the Browse models screen.
+ * words of the box that asks before downloading it (about 80 words, the short box of plan 107), the call that starts the
+ * download, and the one-press "ask first, then start" used by the Browse models screen.
  *
  * Used for: useLocalOllamaSetupFlow (the box a first "Install Ollama" shows on a Deck with no
  * models) and PullModelsStarterSetChip (the "Install the starter set" button on Browse models).
@@ -20,13 +20,14 @@
  */
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
-import { STARTER_NOTE_SEARCH_TAG, STARTER_SPEECH_MODELS, TIER1_ESSENTIALS_TAG } from "./deckEssentialsTags";
+import { STARTER_NOTE_SEARCH_TAG, TIER1_ESSENTIALS_TAG } from "./deckEssentialsTags";
 import {
   confirmDownload,
   DOWNLOADS_NOT_SAVED_LINE,
   DOWNLOADS_OFF_FAILED_LINE,
   internetDownloadsAreOn,
   sendDownloadsOnAgain,
+  type DownloadBoxOptions,
   type DownloadNotice,
 } from "../downloads/downloadNotice";
 import { modelPullNotice, OLLAMA_PROGRAM_NOTICE, SPEECH_MODELS_NOTICE, VOICE_ENGINE_NOTICE } from "../downloads/downloadSites";
@@ -41,12 +42,7 @@ import {
 } from "../downloads/downloadSizes";
 import { readStarterLeftOut, starterLeftOutLine, type StarterLeftOut } from "./starterSetLeftOut";
 import type { LocalOllamaSetupStatus } from "../ai-connection/OllamaWhereAiRunsSection.types";
-import {
-  LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS,
-  LOCAL_SETUP_NETWORK_AND_POWER_HINT,
-  OLLAMA_MODELS_DISK_HINT,
-} from "../ai-connection/OllamaWhereAiRunsSection.constants";
-import { textPx } from "../../styles/textPx";
+import { LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "../ai-connection/OllamaWhereAiRunsSection.constants";
 
 /** The words on the box's download button, and on the Browse models button that opens the same box. */
 export const STARTER_SET_BUTTON_LABEL = "Install the starter set";
@@ -59,10 +55,13 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
   const leftOut = opts.leftOut ?? [];
   const program = opts.withOllama ? [OLLAMA_PROGRAM_NOTICE] : [];
   const noteSearch = !leftOut.includes("note_search");
-  const models = modelPullNotice(
-    noteSearch ? [TIER1_ESSENTIALS_TAG, STARTER_NOTE_SEARCH_TAG] : [TIER1_ESSENTIALS_TAG],
-    totalDownloadSize(noteSearch ? [ANSWER_MODEL_DOWNLOAD_SIZE, NOTE_SEARCH_MODEL_DOWNLOAD_SIZE] : [ANSWER_MODEL_DOWNLOAD_SIZE]),
-  );
+  const models: DownloadNotice = {
+    ...modelPullNotice(
+      noteSearch ? [TIER1_ESSENTIALS_TAG, STARTER_NOTE_SEARCH_TAG] : [TIER1_ESSENTIALS_TAG],
+      totalDownloadSize(noteSearch ? [ANSWER_MODEL_DOWNLOAD_SIZE, NOTE_SEARCH_MODEL_DOWNLOAD_SIZE] : [ANSWER_MODEL_DOWNLOAD_SIZE]),
+    ),
+    short: { what: noteSearch ? "the models" : "the answer model" },
+  };
   const voice = leftOut.includes("voice") ? [] : [SPEECH_MODELS_NOTICE, VOICE_ENGINE_NOTICE];
   return [...program, models, ...voice];
 }
@@ -70,72 +69,57 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
 /**
  * The box's size sentence: the total of every piece it downloads, Ollama included when the box installs it too
  * (plan 105, § 12: the old "about 4.5 GiB in all" was the models alone), and nothing that was left out.
+ * Plan 107 (board 6 tab 9): one short line, "The starter models are about 5.3 GB:", with no list of the pieces; the site lines
+ * under it say what comes from where.
  */
 export function starterSetSizeLine(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): string {
-  const parts: [string, DownloadSize][] = [
-    ...(withOllama ? ([["Ollama", OLLAMA_DOWNLOAD_SIZE]] as [string, DownloadSize][]) : []),
-    ["the answer model", ANSWER_MODEL_DOWNLOAD_SIZE],
-    ...(leftOut.includes("note_search") ? [] : ([["the note-search model", NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]] as [string, DownloadSize][])),
-    ...(leftOut.includes("voice")
-      ? []
-      : ([
-          ["the speech models", SPEECH_MODELS_DOWNLOAD_SIZE],
-          ["the voice engine", VOICE_ENGINE_DOWNLOAD_SIZE],
-        ] as [string, DownloadSize][])),
+  const parts: DownloadSize[] = [
+    ...(withOllama ? [OLLAMA_DOWNLOAD_SIZE] : []),
+    ANSWER_MODEL_DOWNLOAD_SIZE,
+    ...(leftOut.includes("note_search") ? [] : [NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]),
+    ...(leftOut.includes("voice") ? [] : [SPEECH_MODELS_DOWNLOAD_SIZE, VOICE_ENGINE_DOWNLOAD_SIZE]),
   ];
-  const names = parts.map(([name]) => name);
-  const joined = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-  return `Rough download: ${totalDownloadSize(parts.map(([, size]) => size))} in all (${joined}).`;
+  return `${withOllama ? "Ollama and the starter models are" : "The starter models are"} ${totalDownloadSize(parts)}:`;
 }
 
-const TAG_STYLE = { color: "#9ce7ff" };
+const BRIGHT = { color: "#c5d4e3" };
 
 /**
- * What the box says under the site line; `engineAlreadyAsked` is true for the follow-up box of Install Ollama;
- * `downloadsOff` makes its Cancel sentence say nothing is installed; `leftOut` drops what the person left out on the
- * first-time setup and adds a line saying so.
+ * The words of the short box (plan 107, board 6 tab 9: about 80 words in place of 238, nothing to scroll), in two parts around
+ * the site lines the download notice prints (`DownloadBoxOptions.compact`). `lead` is the size; `after` is the line saying the
+ * voice engine downloads with the microphone permission off, what the person left out on the first-time setup, and the one
+ * line on time with what Cancel does when the box also installs Ollama. `engineAlreadyAsked` is true for the follow-up box of
+ * Install Ollama; `downloadsOff` makes its Cancel sentence say nothing is installed.
+ * Left out on purpose (the maintainer's pick): the models' exact names, "a model you already have is not downloaded again", "one
+ * failed download does not stop the others", the model folder, "plug in if you can".
  */
-export function starterSetBoxBody(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []) {
-  const noteSearch = !leftOut.includes("note_search");
+export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []) {
   const voice = !leftOut.includes("voice");
   const leftOutLine = starterLeftOutLine(leftOut);
-  return (
-    <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45, textAlign: "left" }}>
-      <div style={{ marginBottom: 8 }}>
-        The starter set is the answer model <span style={TAG_STYLE}>{TIER1_ESSENTIALS_TAG}</span>, which can chat, read
-        screenshots and text in pictures, and help in Strategy mode
-        {noteSearch ? (
-          <>
-            ; the note-search model <span style={TAG_STYLE}>{STARTER_NOTE_SEARCH_TAG}</span>
-          </>
-        ) : null}
-        {voice ? (
-          <>
-            ; and the speech models <span style={TAG_STYLE}>{STARTER_SPEECH_MODELS.join(" and ")}</span> and the voice
-            engine for the microphone
-          </>
-        ) : null}
-        . {starterSetSizeLine(engineAlreadyAsked, leftOut)}
-      </div>
-      <div style={{ marginBottom: 8, color: "#c5d4e3" }}>
-        A model you already have is not downloaded again. If one download fails the others still go ahead, and the
-        tab says which one failed.
-        {voice
-          ? " The speech models download and the voice engine is built on this Deck, which can take several minutes, even with the microphone permission off; Voice input stays off until you turn it on in the Permissions tab."
-          : null}
-      </div>
-      {leftOutLine ? <div style={{ marginBottom: 8, color: "#c5d4e3" }}>{leftOutLine}</div> : null}
-      {engineAlreadyAsked ? (
-        <div style={{ marginBottom: 8, color: "#c5d4e3" }}>
-          {downloadsOff
-            ? "Cancel or B installs nothing. You can install Ollama and pull models later."
-            : "Cancel or B installs Ollama only, with no models. You can pull models later from Browse models."}
-        </div>
-      ) : null}
-      <div style={{ marginBottom: 8, color: "#c5d4e3" }}>{OLLAMA_MODELS_DISK_HINT}</div>
-      {LOCAL_SETUP_NETWORK_AND_POWER_HINT}
-    </div>
-  );
+  const cancel = engineAlreadyAsked ? (downloadsOff ? " Cancel or B installs nothing." : " Cancel or B installs Ollama only.") : "";
+  return {
+    lead: <div style={{ marginBottom: 4 }}>{starterSetSizeLine(engineAlreadyAsked, leftOut)}</div>,
+    after: (
+      <>
+        {voice ? <div style={{ ...BRIGHT, marginBottom: 8 }}>The voice engine downloads even with the microphone permission off.</div> : null}
+        {leftOutLine ? <div style={{ ...BRIGHT, marginBottom: 8 }}>{leftOutLine}</div> : null}
+        <div>It can take a while. Keep the Deck awake and online.{cancel}</div>
+      </>
+    ),
+  };
+}
+
+/**
+ * The whole box, as `confirmDownload` takes it: the title and button the two places that open it use (the follow-up box of
+ * Install Ollama, and Browse models' "Install the starter set"), always shown, in the short shape.
+ */
+export function starterSetBox(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []): DownloadBoxOptions {
+  return {
+    always: true,
+    title: engineAlreadyAsked ? "Also install the starter models?" : "Install the starter set?",
+    actionLabel: engineAlreadyAsked ? "Install Ollama and the starter models" : STARTER_SET_BUTTON_LABEL,
+    compact: starterSetBoxWords(engineAlreadyAsked, downloadsOff, leftOut),
+  };
 }
 
 /**
@@ -211,12 +195,7 @@ export function startLocalOllamaSetup(
  */
 export async function askThenInstallStarterSet(hooks?: { onAccepted?: () => void; onAnswered?: () => void }): Promise<boolean> {
   const leftOut = readStarterLeftOut();
-  const go = await confirmDownload(starterSetNotices({ leftOut }), {
-    always: true,
-    title: "Install the starter set?",
-    body: starterSetBoxBody(false, false, leftOut),
-    actionLabel: STARTER_SET_BUTTON_LABEL,
-  });
+  const go = await confirmDownload(starterSetNotices({ leftOut }), starterSetBox(false, false, leftOut));
   if (!go) return false;
   hooks?.onAccepted?.();
   startLocalOllamaSetup(LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS, undefined, undefined, leftOut, hooks?.onAnswered);

@@ -132,24 +132,24 @@ describe("The words around the install (F13)", () => {
     drawOnDeck();
     await pressInstall();
     const text = boxText(hoisted.modals[0]);
-    const ollama = text.indexOf("connect to ollama.com, github.com, githubusercontent.com");
-    const registry = text.indexOf("connect to registry.ollama.ai, cloudflarestorage.com");
-    const speech = text.indexOf("https://huggingface.co");
+    // The short box (plan 107, board 6 tab 9): one line a site, "sites · what · size".
+    const ollama = text.indexOf("ollama.com, github.com, githubusercontent.com · Ollama");
+    const registry = text.indexOf("registry.ollama.ai, cloudflarestorage.com · the models");
+    const speech = text.indexOf("huggingface.co · the speech models");
     expect(ollama).toBeGreaterThanOrEqual(0);
     expect(ollama).toBeLessThan(registry);
     expect(registry).toBeLessThan(speech);
     // The starter set also builds the voice engine, so the box names its image site before anything starts.
-    const engine = text.indexOf("https://ghcr.io");
+    const engine = text.indexOf("ghcr.io, archive.ubuntu.com, security.ubuntu.com and the sites they hand off to · the voice engine");
     expect(engine).toBeGreaterThan(speech);
-    expect(text).toContain("the voice engine's build image");
-    expect(text).toContain("the voice engine is built on this Deck");
+    expect(text).toContain("The voice engine downloads even with the microphone permission off.");
   });
 
   it("with downloads on, Cancel is said to install Ollama only", async () => {
     bridge(true);
     drawOnDeck();
     await pressInstall();
-    expect(boxText(hoisted.modals[0])).toContain("Cancel or B installs Ollama only, with no models");
+    expect(boxText(hoisted.modals[0])).toContain("Cancel or B installs Ollama only.");
   });
 
   it("with downloads off, the box says Cancel installs nothing and never 'Ollama only'", async () => {

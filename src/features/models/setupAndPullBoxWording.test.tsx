@@ -12,7 +12,7 @@ import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PullModelEntry } from "./pullModelCatalog";
-import { starterSetBoxBody } from "./localOllamaStarterSet";
+import { starterSetBoxWords } from "./localOllamaStarterSet";
 
 const hoisted = vi.hoisted(() => ({
   opts: null as Record<string, unknown> | null,
@@ -55,11 +55,17 @@ beforeEach(() => {
 
 describe("wording of the install and pull boxes", () => {
   it("the starter models box does not call the default model FOSS", () => {
-    const { container } = render(<div>{starterSetBoxBody(true)}</div>);
-    expect(container.textContent).toContain("answer model");
+    const words = starterSetBoxWords(true);
+    const { container } = render(
+      <div>
+        {words.lead}
+        {words.after}
+      </div>,
+    );
+    expect(container.textContent).toContain("Ollama and the starter models are about 6.9 GB:");
     expect(container.textContent).not.toMatch(/FOSS/);
     // Cancel is how a person declines (the "Not now" button is gone); the sentence says what it does.
-    expect(container.textContent).toContain("Cancel or B installs Ollama only, with no models");
+    expect(container.textContent).toContain("Cancel or B installs Ollama only.");
     expect(container.textContent).not.toContain("Not now");
   });
 

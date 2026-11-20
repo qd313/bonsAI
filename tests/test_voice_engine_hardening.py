@@ -6,6 +6,10 @@ engine folder reads "changed", with a record and without one, so neither the rec
 what the link points at, while a link that stays inside the folder is still read as before.
 
 Used for: voice_engine_record.check_voice_engine and the runtime's start checks that rely on it.
+Also: an aside folder (where an old engine waits during a swap) is read and its files moved back only when it is a real
+folder this user owns; a link or file in its place is removed and never followed, a folder someone else owns is never
+read, and a recovery that leaves the engine reading something other than "ok" says so in the log.
+
 Does not: make a link on a machine that is not allowed to (the real-link tests then say so and skip; the stand-in
 test below them always runs).
 """
@@ -13,7 +17,9 @@ test below them always runs).
 from __future__ import annotations
 
 import os
+import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -23,6 +29,7 @@ install_pwd_stub()
 
 import test_voice_engine_swap as base  # noqa: E402
 from backend.voice import voice_engine_record as record  # noqa: E402
+from backend.voice import voice_engine_swap as swap  # noqa: E402
 from backend.voice import voice_whisper_runtime as runtime  # noqa: E402
 
 
@@ -93,6 +100,70 @@ class TheSameCheckWithStandInLinks(base.SwapTestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.reads_with(name, elsewhere), (True, "changed"))
                 self.assertEqual(self.reads_with(name, inside), (False, "unrecorded"))
+
+
+class AnAsideFolderMustBeARealFolderWeOwn(base.SwapTestCase):
+    def crash_with_the_old_engine_aside(self) -> str:
+        """What a crash leaves: the old engine moved aside, nothing ended. Returns the aside folder."""
+        self.old_engine()
+        aside = swap.OldEngineAside(self.bin_dir, True)
+        try:
+            aside.take()
+        finally:
+            aside._let_go_of_lock()
+        self.assertEqual(os.listdir(self.bin_dir), [])
+        return aside.folder
+
+    def test_a_real_folder_this_user_owns_is_put_back_as_before(self) -> None:
+        before = self.old_engine()
+        folder = self.crash_with_the_old_engine_aside()
+        self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
+        self.assertEqual(base._contents(self.bin_dir), before)
+        self.assertFalse(os.path.exists(folder))
+
+    def test_a_folder_someone_else_owns_is_never_read_and_goes_only_by_the_two_hour_rule(self) -> None:
+        folder = self.crash_with_the_old_engine_aside()
+        with patch.object(swap, "_owned_by_us", return_value=False):
+            self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
+            self.assertEqual(os.listdir(self.bin_dir), [], "files were moved out of a folder someone else owns")
+            self.assertTrue(os.path.isdir(folder))
+            long_ago = time.time() - 3 * 60 * 60
+            os.utime(folder, (long_ago, long_ago))
+            swap.recover_engine_left_aside(self.bin_dir)
+        self.assertFalse(os.path.exists(folder))
+
+    def test_the_owner_check_compares_the_files_owner_with_this_process(self) -> None:
+        with patch.object(swap.os, "geteuid", create=True, return_value=1000):
+            self.assertTrue(swap._owned_by_us(SimpleNamespace(st_uid=1000)))
+            self.assertFalse(swap._owned_by_us(SimpleNamespace(st_uid=0)))
+
+    def test_a_link_in_a_folders_place_is_removed_and_what_it_points_at_is_never_moved(self) -> None:
+        folder = self.crash_with_the_old_engine_aside()
+        os.rename(folder, folder + "-keep")  # the plan and the old engine now live here, under a name no recovery reads
+        try:
+            os.symlink(folder + "-keep", folder)  # a link wearing the aside folder's own name leads to them
+        except (OSError, NotImplementedError):
+            os.rename(folder + "-keep", folder)
+            self.skipTest("this machine cannot make links")
+        swap.recover_engine_left_aside(self.bin_dir)
+        self.assertEqual(os.listdir(self.bin_dir), [], "files were moved out of a folder a link led to")
+        self.assertFalse(os.path.lexists(folder))
+        self.assertTrue(os.path.isfile(os.path.join(folder + "-keep", "whisper-cli")))
+
+    def test_a_name_that_is_not_a_real_folder_is_taken_for_a_link_and_not_followed(self) -> None:
+        folder = self.crash_with_the_old_engine_aside()
+        with patch.object(swap.os.path, "islink", side_effect=lambda p: p == folder):
+            self.assertEqual(swap._aside_kind(folder), "stray")
+            swap.recover_engine_left_aside(self.bin_dir)
+        self.assertEqual(os.listdir(self.bin_dir), [], "files were moved out of what looks like a link")
+
+    def test_a_recovery_that_leaves_the_engine_reading_changed_says_so_in_the_log(self) -> None:
+        folder = self.crash_with_the_old_engine_aside()
+        os.remove(os.path.join(folder, record.RECORD_NAME))  # the marker comes back without its record: "changed"
+        with patch.object(swap, "_log") as log:
+            swap.recover_engine_left_aside(self.bin_dir)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
+        self.assertTrue(any("changed" in str(call) for call in log.return_value.warning.call_args_list))
 
 
 if __name__ == "__main__":

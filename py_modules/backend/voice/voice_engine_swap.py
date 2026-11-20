@@ -32,6 +32,8 @@ Gotchas:
    (a compile runs outside the lock, so a younger one may belong to a build still running). An aside folder needs no
    age: the lock covers its whole life, so one found while the lock is held was left by a crash. It carries a small
    plan file naming what was moved aside, which is how it is put back.
+ - A recovery reads a plan and moves files only out of a real folder this user owns. A link or a file in an aside
+   folder's place is removed, never followed; a folder someone else owns is never read (only the two-hour rule applies).
  - The engine-files lock (voice_engine_record.py) is taken when the old engine is first set aside and let go only
    by `discard()` or `restore()`; a Cancel that is waiting for it is heard every 0.2 seconds. The caller must
    always end the returned object, or nothing else could record or swap the engine again.
@@ -275,7 +277,35 @@ def _read_plan(folder: str) -> Optional[dict]:
     return plan if ok and isinstance(plan.get("full"), bool) else None
 
 
+def _owned_by_us(path_stat: os.stat_result) -> bool:
+    """True when this process's user owns it (no owner to ask on a system without users: then true)."""
+    geteuid = getattr(os, "geteuid", None)
+    return geteuid is None or path_stat.st_uid == geteuid()
+
+
+def _aside_kind(path: str) -> str:
+    """"ours" for a real folder this user owns (the only kind a recovery reads a plan from and moves files out of),
+    "foreign" for a real folder someone else owns, "stray" for a link or a file wearing an aside folder's name (never
+    followed: a link in a folder's place could lead a put-back to files anywhere)."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return "stray"
+    if not os.path.isdir(path) or os.path.islink(path):
+        return "stray"
+    return "ours" if _owned_by_us(st) else "foreign"
+
+
+def _remove_stray(path: str) -> None:
+    """Take away a link or a file in an aside folder's place: only the link itself goes, never what it points at."""
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
 def _aside_folders(bin_dir: str) -> list[str]:
+    """Every name beside `bin_dir` that wears an aside folder's prefix (`_aside_kind` says which are real folders)."""
     parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
     try:
         names = os.listdir(parent)
@@ -287,7 +317,11 @@ def _aside_folders(bin_dir: str) -> list[str]:
 def _put_right_what_a_crash_left(bin_dir: str) -> None:
     """With the engine-files lock held: deal with every aside folder beside `bin_dir`."""
     for folder in _aside_folders(bin_dir):  # listed again now that the lock is held
-        plan = _read_plan(folder)
+        kind = _aside_kind(folder)
+        if kind == "stray":
+            _remove_stray(folder)
+            continue
+        plan = _read_plan(folder) if kind == "ours" else None  # a folder someone else owns is never read for a plan
         if plan is None or os.path.normpath(plan["bin_dir"]) != os.path.normpath(bin_dir):
             # Not ours to read (no plan, or another engine folder): only the old rule, two hours without a change.
             try:
@@ -304,6 +338,9 @@ def _put_right_what_a_crash_left(bin_dir: str) -> None:
         aside = OldEngineAside.adopt(bin_dir, folder, plan["planned"], plan["full"])
         if aside.restore():
             _log().info("voice engine: a build was cut off while the old engine waited aside, so the old engine was put back")
+            verdict = check_voice_engine(bin_dir)
+            if verdict not in ("ok", "unrecorded", "none"):
+                _log().warning("voice engine: after the old engine was put back the folder reads %s, so it will not be started", verdict)
         else:
             _log().warning("voice engine: the old engine left aside by a cut-off build could not be put back")
 
@@ -351,4 +388,7 @@ def remove_engine_left_aside(bin_dir: str, cancel_event: Any = None) -> None:
     for the removal may call this inside it); a Cancel waiting for the lock is heard."""
     with engine_files_locked(cancel_event):
         for folder in _aside_folders(bin_dir):
-            shutil.rmtree(folder, ignore_errors=True)
+            if _aside_kind(folder) == "stray":
+                _remove_stray(folder)
+            else:
+                shutil.rmtree(folder, ignore_errors=True)

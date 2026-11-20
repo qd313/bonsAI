@@ -133,6 +133,9 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
     - open_weight: Weights published for local use; licenses/training may differ from Tier 1.
     - non_foss: Proprietary or restrictive terms for local inference in our table.
     - unknown: Not listed — only allowed in Tier 3 with explicit unlock.
+
+    A name with a part before the slash is a community copy and is never "foss". A copy of a family listed
+    as foss or open_weight comes out open_weight (usable from Tier 2); a copy of any other name stays unknown.
     """
     base = _normalize_base_model(name)
     if not base:
@@ -141,6 +144,9 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
     # Only Ollama's own library names (nothing before a slash) can be open source: anyone can publish
     # "someone/mistral:7b", and it is not the model the list was checked against.
     # ("library/mistral:7b" is the same thing written out in full, so that one prefix is allowed.)
+    # A community copy of a family on the list below is not "open source" either, but it is not "unknown":
+    # it is used from the middle level ("Also try open-weight models") up, as a copy of an open-weight family
+    # already is (the maintainer's pick on mock-up board 6, tab 4, B, 2026-11-19; plan 107).
     own_library = "/" not in (name or "").strip().lower().removeprefix("library/")
 
     if own_library and _is_open_licence_exact_tag(name):
@@ -170,7 +176,7 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
         "gpt-oss",
     )
     if _family_match(base, foss_prefixes):
-        return "foss" if own_library else "unknown"
+        return "foss" if own_library else "open_weight"
 
     # Open-weight industry releases (custom terms; often called "open models")
     open_weight_prefixes = (
@@ -253,7 +259,7 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
     if tier == "open_source_only":
         return base + (
             "Tier 1 allows only open-source–licensed families in the plugin table (e.g. Qwen 3, Gemma 4, Granite, gpt-oss). "
-            "Tier 2 adds “open model” (open-weight) releases with their own licence, such as Llama, Gemma 3 and older, and the Qwen sizes under Qwen’s own licence."
+            "Tier 2 adds “open model” (open-weight) releases with their own licence, such as Llama, Gemma 3 and older, the Qwen sizes under Qwen’s own licence, and community copies of those and of the Tier 1 families."
         )
     if tier == "open_weight":
         return base + (

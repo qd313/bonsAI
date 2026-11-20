@@ -9,6 +9,141 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**Third window, folded in at the end of its landings (20 Nov, about 11:20 EST). Everything queued has landed: C1, K2, FL, V2, D3, M3, KC switched on, KB switched on, M1. Tip `794f77093`. That tip was deployed to the Deck: `dist/index.js` hash starts `f34d4993c5ff` (this replaces every older hash below). Twenty-eight pieces are in; nothing is pushed. Waiting: L1 (second opinion), R1 (security read), X1 then M2 and N1 (not started).**
+
+**Written 2026-11-20, 09:50 EST.** Usage: five-hour 58 (resets about 14:10; a timer wakes the chat at 14:12), the
+week 52, **Fable's own week 75: the plan's line.** The maintainer has been asked whether a fresh Opus chat should
+take over from this file. This chat's memory is at 78 percent (the maintainer wanted a compact at 75; only they can
+type `/compact`). Until they answer: no new Fable work except what the plan requires before a landing.
+
+## If a fresh chat takes over
+
+Read this file, then `107-run-state.md`, then the plan's run log. The old chat's helpers cannot be resumed from a
+new chat: their work is in their copies (`.claude/worktrees/p107-<lane>`, branch `refactor/p107-<lane>`). First
+check that no landing job is running (`tasklist | grep -i bash` is not enough: look for a file `queue.busy` in the
+old chat's scratch folder and for `.git/CHERRY_PICK_HEAD`), that nobody drives the Deck (`deck_status`), and tell
+the maintainer to stop the old chat.
+
+## The Deck
+
+Build `07d48537d` (hash `83f8057afdba`), library 2026.11.10, Ollama 0.40.16, two models, Internet downloads ON,
+notes 0, test chat "Say hello in one short sentence for plan 107." (id `18ee83cd-1a2f-4db0-9303-3a2545de1262`),
+AI unloaded, hold to about 17:35 EST. **To put back at the very end:** Steam's performance overlay to level 3 (it is
+Off), the mode chip to Speed (it is Strategy). Backups: `~/p107-settings-backup.tgz`, `.json`,
+`~/p107-chat-slots-backup` on the Deck; `C:\Users\still\p107-deck-backup\` on this PC.
+**Drivers run out of working memory after about four checks:** give each driver three or four checks, named
+sections of a runbook only, single presses and small reads.
+
+## Landing line (each its own background job, taking turns; `land_queue2.sh <branch>@<base>`)
+
+Landed this window: C1 the card line, the bookkeeper's K2, FL the stopped-answer loop (tip `c86ff0af6` or later).
+Waiting in line or landing: KC's switch-on commit (`refactor/p107-kc`@`2f347da2a`), V2 (`refactor/p107-v2`@
+`02f689114`, eleven commits), D3 the leftover "Library ready." line (`refactor/p107-d3`@`1b3f6b335`).
+**After they land: deploy the tip to the Deck (no driver running, no landing running) and give the hash to the next
+driver.**
+
+## Helpers still working
+
+- **M1** community copies (`refactor/p107-m1`, base `333de0ade`): making the two reviewers' changes (Update skips
+  community copies; truer words; a reason line on the reply's chip; the guide and the troubleshooting table). Then
+  it lands. For the maintainer, not fixed: a copy counts as "a copy of a known family" when its name only starts
+  like one (`someone/phi-anything`).
+- **M3** the bar's Cancel on Main (`refactor/p107-m3`, base `885c331b4`): second opinion said land; making two
+  additions (Cancel reachable with a screenshot attached; the way back does not cross tabs). Then it lands, then
+  **X1 starts** (Update asks first, with the size, the ring on Cancel, and it must ask about or skip community
+  copies; X stops nothing on any tab and the small X sign goes; Sonnet high; security read), then M2 and N1.
+- **The official search measurements for KB** run as a background script (`kb_confirm.sh` in the old chat's scratch
+  folder; results in its `kb-confirm` folder: `eval-on.txt`, `gate-off.txt`, `gate-on.txt`). KB's one commit is
+  `a757c482a` on `refactor/p107-kb` (base `244f4b211`), switched on. **Land it only if the official numbers agree
+  with the helper's:** search test, right note in the first three 1,411 of 1,537 and first 1,170; the plugin's own
+  search +15 right-note asks, 0 lost, 0 new "No close match" lines. If they agree: land switched on, Deck row
+  P104-CROWDING-01 (two questions in the helper's report: GTA San Andreas "hold my breath longer" attaches "Lung
+  capacity and oysters" third; Cyberpunk 2077 "glowing wire" attaches "Monowire" third). If not: land nothing, the
+  bug stays open with the numbers.
+
+## Deck results since the saved file (evidence `plan107-*.json`; handovers `107-handover-C1.md`, `-C1b.md`, `-A2b.md`)
+
+- Pass: Clear keeps "Was this helpful?" (A2, both tries); the typed-name field (P1: two Lefts reach it, the third
+  holds, A brings the keyboard, nothing downloads, B closes the row); "Library ready." with one tick after an
+  install; Remove dims a note's row at once (23 ms); the notes list by D-pad and a note for another game not read
+  (P90-NOTE-READ, both halves); a game with no notes gets no card and no borrowed words (Stardew Valley, twice).
+- Measured: Stop mid-answer: words stay, notice within about 0.4 s (press not stamped, so not a strict pass);
+  M-WATCH nothing late; M-BAR partly.
+- Unclear or could not run: "Saving…" on Keep and the switch flip (the press could not be stamped); "Removing the
+  library…" (the menu closes while the box is up and the removal is over before it reopens); a cover the plugin
+  opens itself (not produced, third night: maintainer's list); cancel part way through a library download (5.9 MB,
+  1.5 s: cannot be produced); the Pyro chip (not run yet); typing a model name by the rig (not possible).
+- Findings: after a removal "Library ready." stayed (fixed in D3); in the typed-name row Up or Down out of the
+  field and back lands on the close button, not the field; the notes sheet lists all notes, not only the ones the
+  answer read (check if by design); a Steam friend popup can cover the panel's bottom edge in a picture.
+
+## Still to do
+
+- **Deck, small drivers:** (1) after the deploy: FL's check and T1's check (state file entries above and in the
+  saved file), D3's check, KC's P104-HONEST-03 rows and the "vortigant" typo row; (2) S1's Pyro answers and the
+  agent chip picture, A4 the unreadable chat, KA's Hunter question if the library holds the note; (3) A2's rows 15,
+  19 and 16; (4) M3's bar check after it lands (start a small model pull for the bar; about eight seconds of bar);
+  (5) second opinion 4's cases 1, 5 and 3-4, the free-play sweep; (6) block C2 (`107-runbook-C2.md`: the real
+  Ollama update with O1's megabytes, the voice engine with V1 and V2 and then R1, the speech model, the early
+  cancel); (7) the ghost-strip one-way try; (8) R, W, Z and the end as the plan orders them.
+- **Lanes not started:** R1 (after V2 lands; notes in `workshop:planning/assets/107-r1-notes-from-reviews.md`), X1
+  (after M3), M2 (after X1; Opus medium; second opinion), N1 (after M1 and X1; must name the Cloudflare storage
+  site), L1 (FL has landed, so it can start: Opus medium; second opinion; "Ask anyway" inside the warning's bubble).
+- **Bookkeeper sweep K3:** everything since K2 (landings, the Deck results above, findings, KB and KC's outcomes).
+- **For the maintainer:** the Opus question; the job card's "From ..." line (to be drawn); the ending cover's
+  follow-up choice outside the cover; community-copy family matching; KC switched on costs two right notes; KB's
+  one-question margin; the checks only tests can prove (the yes-or-no list).
+
+## 10:20 update (five-hour 75: no new helpers until the 14:10 reset; Fable's week 76; this chat's memory 82)
+
+- Landed since 09:50: FL, V2, D3 (tip moves on; read `git log`). Landing in turn, own background jobs: M3
+  (`refactor/p107-m3`@`885c331b4`, three commits), then KC's switch-on (`refactor/p107-kc`@`2f347da2a`), KB
+  (`refactor/p107-kb`@`244f4b211`, one commit, switched on: the official measurements agreed: 1,526 to 1,541
+  right-note asks, 0 lost, the first note changed on 0 asks, 0 new lines; search test 92.7 percent), M1
+  (`refactor/p107-m1`@`333de0ade`, nine commits, both reviewers' changes in).
+- **L1 is finished and waits for its second opinion** (Fable medium; the change is saved as `l1-code.diff` in the
+  old chat's scratch folder; branch `refactor/p107-l1`, base `db9ed4d1c`, three commits `7b50df36f`, `b4bd46e77`,
+  `29d5b1830`). Ask: does the button inside the bubble hold on the Deck (the foot slot, the ring, the walk both
+  ways, the newest-turn rule), then land. Its Deck check needs the low-memory warning (a heavy game): block Z, and a
+  picture on two character colours for the maintainer.
+- **Working:** R1 Reinstall (Sonnet high, `refactor/p107-r1`, base `db9ed4d1c`; needs a security read), and the
+  Deck driver "B1" (the Pyro chip, the unreadable chat, the Hunter question, second opinion 4's case 1; handover
+  `107-handover-B1.md`). The Deck still carries build `07d48537d`.
+- **At the reset, in this order:** L1's second opinion; X1 (after M3 has landed: Update asks first with the size and
+  the ring on Cancel, and must ask about or skip community copies; X stops nothing on any tab and the small X sign
+  goes; check every Cancel is reachable by the D-pad first; Sonnet high; security read); R1's security read;
+  deploy the tip and run the Deck checks for FL, T1, D3, KC (P104-HONEST-03 and the "vortigant" row), KB
+  (P104-CROWDING-01), M3's bar and M1's name box; bookkeeper sweep K3; then M2 and N1 after X1.
+- **10:45.** R1 is finished (six commits on `refactor/p107-r1`, base `db9ed4d1c`: `9e5a7ecb9` to `9303e28cc`) and
+  waits for its security read at the reset (the change is saved as `r1-code-py.diff` and `r1-code-src.diff` in the
+  old chat's scratch folder). Reinstall now asks every time ("Reinstall the voice engine?", about 650 MB in all),
+  removes the engine and the chosen speech model and the build image, then runs the same install. It touched
+  `main.py` (one new argument) and three screen files outside the voice folder. Its Deck check: list `voice_bin/`,
+  `voice_models/`, the aside and staging folders and `podman images` before and after; a Cancel at each of three
+  moments (removal, build, model download) then Install recovers; also `ls -ld` on `voice_bin` to see who owns it.
+- **11:05. Deck block B1 done** (handover `107-handover-B1.md`; evidence `plan107-P107-S1-PYRO-CHIP-01.json`,
+  `-A4-CHAT-UNREADABLE-01.json`, `-KA-HUNTER-01.json`, `plan107-P106-SECTIONS-ABOVE-RING-01.json`). M3 has landed.
+  - Pyro chip: PASS (none of six answers ends with one of the five fixed lines; a chip on one of six; two chip
+    pictures saved, which also serve CHIP-BUTTON-06). **For the maintainer:** three of the six Pyro answers end
+    with the AI's own sentence telling the player to "check out the bonsAI repository" (not one of the five lines).
+  - Unreadable chat: the header stayed "New chat" and the ring stayed on the chat's name, and a healthy chat opened
+    after. But the toast's second line read "You are back in the chat you were in.", not "You are still on a new
+    chat.": the driver reached "New chat" with the + icon (an unsaved new chat), not with LT past the newest chat
+    (the new-chat spot the fix covers). **To do:** run the check again by the LT route; and a small follow-up: after
+    + the words should also say "You are still on a new chat." (`useChatSlots.ts`, `goBackTo`).
+  - Hunter note: the fix's own question attaches "Playing as the Hunter" first: PASS. A second wording with no
+    "on the infected team" phrase put it second: that is outside the fix's rule, not a fail of it; note it.
+  - Second opinion 4's case 1 (a section opening above the ring at the page's end): not produced in three rounds
+    (the page was never at its end): the maintainer's yes-or-no list.
+  - Driver notes: the character row read "Random" with no character picked (Random had to be turned off to pick
+    Pyro and was turned back on); the library's notes table has a `name` column (the runbook's query guessed
+    wrong); the chat counter read "chat 2 of 6" for a while after a placed chat was removed, then corrected itself
+    (a finding to file).
+
+---
+
+*(older entries follow)*
+
 - **09:15 (20 Nov), after the second reset.** Everything queued landed while paused: O1, KE, S1, T9, KC with its switch off (`8e1179eac`), T1 (tip `07d48537d`). The tip was deployed to the Deck at 09:13 (hash below in the Deck driver task texts). The entries just below (04:55 to 05:25) were written during that window and are folded in here as they stood:
 - **05:05.** T1 is finished (three commits, `8582a8d96`, `d5ffef0ff`, `5d5e631c9`) and queued to land after the
   four (second background job). **The Deck's block A2 driver stopped after rows 11 and 12 (memory low); the Deck is

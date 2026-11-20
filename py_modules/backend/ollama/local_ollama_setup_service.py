@@ -95,6 +95,7 @@ from backend.ollama.ollama_routing import (
 from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.ollama.ollama_urls import normalize_ollama_base
 from backend.ollama.local_setup_progress_text import progress_text_from_line
+from backend.ollama.ollama_answering_check import answered_before_the_run, answers_twice
 from backend.ollama.ollama_binary_install import (
     InstallProblem,
     InstallStopped,
@@ -431,7 +432,7 @@ def _leave_ai_running(shell_log: Callable[[str], None], ollama_bin: str) -> None
     handed back (forget_setup_started_ollama_serve), so Stop's own clean-up does not end it.
     """
     try:
-        if not probe_ollama_http_ok(DEFAULT_BASE, timeout_seconds=1.5):
+        if not answers_twice(probe_ollama_http_ok, DEFAULT_BASE):  # a busy AI is not a stopped one
             shell_log("[bonsAI] Stopped while Ollama was being set up again — starting Ollama again so it keeps running.")
             try_restart_ollama_user_service(shell_log)
             time.sleep(1.0)
@@ -840,7 +841,7 @@ async def run_local_setup(
     prof = (profile or "").strip()
     last_stage_emitted = ""
     forget_setup_started_ollama_serve()  # an engine started before this run (the connection test's wake-up) is not this run's
-    ai_was_running = probe_ollama_http_ok(DEFAULT_BASE, timeout_seconds=1.5)  # the person's AI, before this run touches it
+    ai_was_running = await answered_before_the_run(probe_ollama_http_ok, DEFAULT_BASE, cancel_event)  # the person's AI, before this run touches it (asked twice before a "no" counts)
     ollama_bin: Optional[str] = None
 
     async def emit_stage(stage: str, extra: Optional[dict[str, Any]] = None) -> None:

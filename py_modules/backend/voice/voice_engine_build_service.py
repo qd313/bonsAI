@@ -42,7 +42,7 @@ from backend.voice.voice_engine_record import (
     take_build_tools,
     write_voice_engine_record,
 )
-from backend.voice.voice_engine_swap import new_staging_dir, remove_staging, swap_in_staged_engine
+from backend.voice.voice_engine_swap import OldEngineAside, new_staging_dir, remove_staging, swap_in_staged_engine
 from backend.voice.voice_transcript_decode_service import WHISPER_CLI_INFERENCE_ARGS
 from backend.voice.voice_stoppable_run import CANCELLED_MESSAGE, run_stoppable
 from backend.voice.voice_whisper_runtime import (
@@ -299,10 +299,12 @@ def _build_in_staging(
     cancel_event: Any,
     needed: tuple[str, ...],
     full: bool,
-) -> None:
+) -> OldEngineAside:
     """Compile into a spare folder; only after a good compile swap the new files into the engine folder.
 
     A Cancel or a failure deletes the spare folder and leaves the old engine as it was (voice_engine_swap.py).
+    On success the old engine is still kept aside, in the returned object: the caller tries the new engine, then
+    calls `restore()` (it did not pass) or `discard()` (it did).
     """
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
     os.makedirs(bin_dir, exist_ok=True)
@@ -317,9 +319,16 @@ def _build_in_staging(
         tools = take_build_tools(staging)
         if not full:
             _require_recorded_engine(bin_dir)  # a library may have changed while the build ran
-        swap_in_staged_engine(staging, bin_dir, full)
-        _finalize_voice_bin(plugin_root, settings_dir)
-        write_voice_engine_record(bin_dir, WHISPER_CPP_IMAGE, tools)
+        aside = swap_in_staged_engine(staging, bin_dir, full)
+        done = False
+        try:
+            _finalize_voice_bin(plugin_root, settings_dir)
+            write_voice_engine_record(bin_dir, WHISPER_CPP_IMAGE, tools)
+            done = True
+        finally:
+            if not done:
+                aside.restore()
+        return aside
     finally:
         remove_staging(staging)
 
@@ -349,15 +358,24 @@ cp -a /tmp/bonsai-whisper-build/ggml/src/libggml*.so* /out/ 2>/dev/null || true
         + _BUILD_TOOLS_RECORD_SCRIPT
     )
 
-    _build_in_staging(
+    aside = _build_in_staging(
         podman, env, plugin_root, settings_dir, build_script, cancel_event, ("whisper-cli", "whisper-server"), True
     )
-
-    if not whisper_binary_usable(plugin_root, settings_dir, cancel_event):
-        raise RuntimeError(
-            "whisper-cli was built but failed to run (missing libraries). "
-            "Try Install voice engine again."
-        )
+    # The new engine is tried while the old one waits aside. Only a pass lets the old one go: a failure or a
+    # Cancel here puts it back, so a bad build never leaves the Deck with no working engine.
+    passed = False
+    try:
+        if not whisper_binary_usable(plugin_root, settings_dir, cancel_event):
+            raise RuntimeError(
+                "whisper-cli was built but failed to run (missing libraries). "
+                "Try Install voice engine again."
+            )
+        passed = True
+    finally:
+        if passed:
+            aside.discard()
+        else:
+            aside.restore()
     _voice_bin_mark_cpu_safe(bin_dir)
     return dest
 
@@ -386,5 +404,8 @@ cp /tmp/bonsai-whisper-build/bin/whisper-server /out/
         + _BUILD_TOOLS_RECORD_SCRIPT
     )
 
-    _build_in_staging(podman, env, plugin_root, settings_dir, build_script, cancel_event, ("whisper-server",), False)
+    # Nothing here runs the new server before it is kept, so the old one is let go at once.
+    _build_in_staging(
+        podman, env, plugin_root, settings_dir, build_script, cancel_event, ("whisper-server",), False
+    ).discard()
     return server_dest

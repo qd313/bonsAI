@@ -5,7 +5,10 @@ failure), that: a library left by an earlier build is gone after a new full buil
 so the engine's library path holds only what the build made; a Cancel or a failed build during the copy-out
 leaves the old engine exactly as it was (same files, same record, still "ok"), and a half-copied file never
 reaches the engine folder where an engine with no record yet would trust it once; a whisper-server-only build
-replaces the server and keeps the libraries; a move that fails midway leaves no program that could be started.
+replaces the server and keeps the libraries; a new engine that fails its test (or is cancelled while tried) is
+replaced by the old one, put back as it was, and nothing is left aside after a success, a failure or a Cancel; a
+move that fails midway puts the old engine back, and if even that fails no program is left that could be started.
+A server-only build refuses an engine whose record does not read "ok".
 Used for: voice_engine_build_service._build_whisper_cli_in_container, _build_whisper_server_in_container and
 voice_engine_swap.
 Does not: Run podman or compile anything. What a real build leaves on a Deck is only proven by a real build.
@@ -83,14 +86,25 @@ class SwapTestCase(unittest.TestCase):
             self.assertTrue(record.write_voice_engine_record(self.bin_dir, "old-image", ["g++: old"]))
         return _contents(self.bin_dir)
 
-    def run_build(self, fn_name: str, container: FakeContainer) -> None:
+    def fresh_old_engine(self, with_record: bool) -> dict[str, bytes]:
+        shutil.rmtree(self.bin_dir, True)
+        os.makedirs(self.bin_dir)
+        return self.old_engine(with_record)
+
+    def run_build(self, fn_name: str, container: FakeContainer, usable: object = "x", usable_effect=None) -> None:
         with patch.object(build, "_run_whisper_container_build", side_effect=container), patch.object(
-            build, "whisper_binary_usable", return_value="x"
+            build, "whisper_binary_usable", return_value=usable, side_effect=usable_effect
         ):
             getattr(build, fn_name)("podman", {}, self.root, self.settings)
 
     def no_spare_folder_left(self) -> None:
-        self.assertEqual([n for n in os.listdir(os.path.dirname(self.bin_dir)) if n.startswith(swap.STAGING_PREFIX)], [])
+        """Neither the spare folder the build was made in nor the one the old engine waits in is left behind."""
+        left = [
+            n
+            for n in os.listdir(os.path.dirname(self.bin_dir))
+            if n.startswith((swap.STAGING_PREFIX, swap.ASIDE_PREFIX))
+        ]
+        self.assertEqual(left, [])
 
 
 class FullBuildEmptiesTheOldEngine(SwapTestCase):
@@ -125,9 +139,7 @@ class StopOrFailureLeavesTheOldEngine(SwapTestCase):
     def test_a_cancel_during_the_copy_leaves_the_engine_as_it_was(self) -> None:
         for with_record in (True, False):
             with self.subTest(with_record=with_record):
-                shutil.rmtree(self.bin_dir, True)
-                os.makedirs(self.bin_dir)
-                before = self.old_engine(with_record)
+                before = self.fresh_old_engine(with_record)
                 cut_off = FakeContainer({"whisper-cli": b"cut", "libggml.so.0": b"cut"}, RuntimeError(CANCELLED_MESSAGE))
                 with self.assertRaises(RuntimeError):
                     self.run_build("_build_whisper_cli_in_container", cut_off)
@@ -236,9 +248,78 @@ class ServerOnlyBuildNeedsARecordedEngine(SwapTestCase):
         self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
 
 
-class AMoveThatFailsMidway(SwapTestCase):
-    def test_no_program_is_left_to_be_started(self) -> None:
+class ANewEngineThatFailsItsTestLeavesTheOldOne(SwapTestCase):
+    """The new engine is tried after the swap. If it does not start, or a Cancel arrives while it is tried, the old
+    engine is put back exactly as it was: its files, its record and its "ok" reading."""
+
+    def build_that_fails(self, usable: object = None, usable_effect=None) -> None:
+        with self.assertRaises(RuntimeError):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), usable, usable_effect)
+
+    def test_a_new_engine_that_does_not_start_leaves_the_old_engine_as_it_was(self) -> None:
+        for with_record in (True, False):
+            with self.subTest(with_record=with_record):
+                before = self.fresh_old_engine(with_record)
+                self.build_that_fails(usable=None)
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.assertEqual(record.check_voice_engine(self.bin_dir), "ok" if with_record else "unrecorded")
+                self.no_spare_folder_left()
+
+    def test_the_new_engine_really_is_the_one_tried(self) -> None:
         self.old_engine()
+        seen = {}
+
+        def look(*_args):
+            seen.update(_contents(self.bin_dir))
+            return None
+
+        self.build_that_fails(usable_effect=look)
+        self.assertEqual(seen["whisper-cli"], b"new cli")  # the check ran on the new files, so restoring is real
+        self.assertEqual(_contents(self.bin_dir)["whisper-cli"], OLD["whisper-cli"])
+
+    def test_a_cancel_while_the_new_engine_is_tried_leaves_the_old_engine_as_it_was(self) -> None:
+        before = self.old_engine()
+        self.build_that_fails(usable_effect=RuntimeError(CANCELLED_MESSAGE))
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.no_spare_folder_left()
+
+    def test_a_failure_while_the_new_files_are_put_in_order_leaves_the_old_engine_as_it_was(self) -> None:
+        for fn_name, files in (
+            ("_build_whisper_cli_in_container", NEW),
+            ("_build_whisper_server_in_container", {"whisper-server": b"new server"}),
+        ):
+            with self.subTest(build=fn_name):
+                before = self.fresh_old_engine(True)
+                with patch.object(build, "_finalize_voice_bin", side_effect=OSError("cannot chmod")):
+                    with self.assertRaises(OSError):
+                        self.run_build(fn_name, FakeContainer(files))
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+                self.no_spare_folder_left()
+
+    def test_a_good_new_engine_leaves_nothing_aside(self) -> None:
+        self.old_engine()
+        self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
+        self.assertEqual(_contents(self.bin_dir)["whisper-cli"], b"new cli")
+        self.no_spare_folder_left()
+
+    def test_an_old_engine_left_aside_by_a_crash_is_removed_by_the_next_build(self) -> None:
+        parent = os.path.dirname(self.bin_dir)
+        stale, busy = (os.path.join(parent, swap.ASIDE_PREFIX + tag) for tag in ("deadbeef", "cafef00d"))
+        for folder in (stale, busy):
+            os.makedirs(folder)
+            _write(folder, {"whisper-cli": b"an old engine"})
+        three_hours_ago = time.time() - 3 * 60 * 60
+        os.utime(stale, (three_hours_ago, three_hours_ago))
+        self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
+        self.assertFalse(os.path.exists(stale))
+        self.assertTrue(os.path.isdir(busy))  # a young one may belong to a build still running
+
+
+class AMoveThatFailsMidway(SwapTestCase):
+    def build_whose_second_move_in_fails(self, also_fails_putting_back: bool = False) -> None:
+        """The second file moved in from the spare folder fails ("disk full"); optionally so does putting back."""
         real_replace = os.replace
         calls = {"n": 0}
 
@@ -247,16 +328,28 @@ class AMoveThatFailsMidway(SwapTestCase):
                 calls["n"] += 1
                 if calls["n"] == 2:
                     raise OSError("disk full")
+            if also_fails_putting_back and swap.ASIDE_PREFIX in src:
+                raise OSError("disk gone")
             return real_replace(src, dst)
 
         with patch.object(swap.os, "replace", side_effect=flaky), self.assertRaises(OSError):
             self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
+
+    def test_the_old_engine_is_put_back_not_a_half_swapped_one(self) -> None:
+        before = self.old_engine()
+        self.build_whose_second_move_in_fails()
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.no_spare_folder_left()
+
+    def test_when_the_old_engine_cannot_be_put_back_no_program_is_left_to_be_started(self) -> None:
+        self.old_engine()
+        self.build_whose_second_move_in_fails(also_fails_putting_back=True)
         names = os.listdir(self.bin_dir)
         self.assertNotIn("whisper-cli", names)
         self.assertNotIn("whisper-server", names)
         self.assertNotIn(record.RECORD_NAME, names)
         self.no_spare_folder_left()
-
 
 
 if __name__ == "__main__":

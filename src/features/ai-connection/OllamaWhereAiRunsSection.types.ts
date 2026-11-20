@@ -18,6 +18,7 @@ import type React from "react";
 import type { NamedOllamaHost } from "../settings/bonsaiSettingsSchema";
 import type { DeveloperConnectionStatus } from "../developer/DeveloperTab";
 import type { ModelPolicyTierId } from "../models/modelPolicy";
+import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
 
 export type MdnsOllamaHost = {
   label: string;
@@ -93,8 +94,8 @@ export type OllamaWhereAiRunsSectionProps = {
   connectionTestBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** The licence level drawn on the AI models button (plan 107 lane M2); none drawn when absent. */
   modelPolicyTier?: ModelPolicyTierId;
-  /** Focus graph: the AI models button, for the tab's chain (the section's last control with the AI on a PC). */
-  modelsBtnRef?: React.MutableRefObject<HTMLButtonElement | null>;
+  /** Focus graph: the AI models button's handle, for the tab's chain (the section's last control with the AI on a PC). */
+  modelsHandleRef?: React.MutableRefObject<OllamaModelsButtonHandle | null>;
 };
 
 export type ConnectionStatus = DeveloperConnectionStatus;

@@ -28,6 +28,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
+import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
 
 /**
  * Focus `el` the way this tab always has (`focusInTabBody`). False only while the panel's page has lost the
@@ -86,7 +87,8 @@ export function useOllamaTabFocus() {
   const thinkingEffortHostRef = useRef<HTMLDivElement | null>(null);
   const whereBodyRef = useRef<HTMLDivElement>(null);
   const customTimeoutsHostRef = useRef<HTMLDivElement>(null);
-  const modelsBtnRef = useRef<HTMLButtonElement | null>(null);
+  /* The AI models button's handle (OllamaModelsButton.tsx): finds it, and moves the ring onto it by Steam's transfer. */
+  const modelsHandleRef = useRef<OllamaModelsButtonHandle | null>(null);
 
   // Registers the row's own container as the modal return-focus owner for its one-time notice
   // (plan 57 bug D). A ref callback, not the ref object alone, because it has to re-register on
@@ -129,7 +131,7 @@ export function useOllamaTabFocus() {
    */
   const findWhereLast = useCallback((): HTMLElement | null => {
     const test = connectionTestBtnRef.current;
-    const models = modelsBtnRef.current;
+    const models = modelsHandleRef.current?.element() ?? null;
     if (!test || !models) return test ?? models;
     return test.compareDocumentPosition(models) & Node.DOCUMENT_POSITION_FOLLOWING ? models : test;
   }, []);
@@ -143,7 +145,17 @@ export function useOllamaTabFocus() {
   const focusReplyVerbosityThumb = useCallback(() => hopOnto(findReplyVerbosityThumb), [findReplyVerbosityThumb]);
   const focusThinkingEffortRow = useCallback(() => hopOnto(findThinkingEffortRow), [findThinkingEffortRow]);
   const focusKbUpFromReplyVerbosity = useCallback(() => hopOnto(findKbLast), [findKbLast]);
-  const focusWhereLast = useCallback(() => hopOnto(findWhereLast), [findWhereLast]);
+  /*
+   * Up from the Knowledge base line into AI & models. With the AI on a PC its last control is AI models, a row of its
+   * own: the button's own `take`, Steam's transfer onto its node, so the ring follows with the page's focus gone too
+   * (a plain focus() there is dead then, lostFocusHop.ts). The connection line keeps the tab's plain hop.
+   */
+  const focusWhereLast = useCallback((): boolean => {
+    const last = findWhereLast();
+    const models = modelsHandleRef.current;
+    if (last && models && last === models.element()) return models.take();
+    return hopOnto(findWhereLast);
+  }, [findWhereLast]);
   const focusWhereFirst = useCallback(() => hopOnto(findWhereFirst), [findWhereFirst]);
   const focusCustomTimeoutsToggle = useCallback(() => hopOnto(findCustomTimeoutsToggle), [findCustomTimeoutsToggle]);
 
@@ -203,7 +215,7 @@ export function useOllamaTabFocus() {
     replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
-    modelsBtnRef,
+    modelsHandleRef,
     setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
     focusLatencyWarningThumb,

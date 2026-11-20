@@ -62,8 +62,8 @@ export type OllamaLocalSetupBlockProps = {
   onOpenModels: () => void;
   /** The licence level drawn on the AI models button. */
   modelPolicyTier?: ModelPolicyTierId;
-  /** The AI models button element, for the tab's chain. */
-  modelsBtnRef?: React.MutableRefObject<HTMLButtonElement | null>;
+  /** The AI models button's handle, for the tab's chain. */
+  modelsHandleRef?: React.MutableRefObject<OllamaModelsButtonHandle | null>;
   /** Up out of the block: the "Start the AI with the Deck" switch. */
   onMoveUpOut: () => boolean;
   /** Down out of the block: the connection line, or the next section. */
@@ -106,7 +106,7 @@ export function OllamaLocalSetupBlock({
   onPressInstallOrUpdate,
   onOpenModels,
   modelPolicyTier,
-  modelsBtnRef,
+  modelsHandleRef,
   onMoveUpOut,
   onMoveDownOut,
   entryRef,
@@ -193,7 +193,7 @@ export function OllamaLocalSetupBlock({
         onMoveUp={() => (card ? takeCancel() : takeUpdate())}
         onMoveDown={onMoveDownOut}
         handleRef={modelsRef}
-        buttonRef={modelsBtnRef}
+        tabHandleRef={modelsHandleRef}
       />
       {localSetupBusy ? null : <ResultLines status={localSetupStatus} />}
     </Focusable>

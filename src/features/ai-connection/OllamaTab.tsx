@@ -185,7 +185,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
     replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
-    modelsBtnRef,
+    modelsHandleRef,
     setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
     focusLatencyWarningThumb,
@@ -249,7 +249,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               onMoveDownFromConnectionRow={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "where")}
               connectionTestBtnRef={connectionTestBtnRef}
               modelPolicyTier={modelPolicyTier}
-              modelsBtnRef={modelsBtnRef}
+              modelsHandleRef={modelsHandleRef}
             />
           </div>,
         )}

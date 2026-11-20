@@ -17,14 +17,19 @@
  * a Decky Button's) and a Steam node. A press remembers "ollama-models-hub" in the return-focus registry (a module,
  * so it survives the tab being rebuilt when the box closes); the button registers itself with Steam's transfer onto
  * its node, so the ring comes back through Steam's own move, then a plain focus inside the row if that did not land.
- * The section moves the ring onto it with `take` (handed out through `handleRef`).
+ * The section moves the ring onto it with `take` (handed out through `handleRef`), and so does the tab from outside
+ * the section (Up from the Knowledge base line with the AI on a PC, through `tabHandleRef`): always Steam's transfer
+ * first, because a plain focus() onto a row of its own is dead while the panel's page lacks the browser's focus
+ * (lostFocusHop.ts). The plain focus that follows is only a second try, and it gives the press up honestly
+ * (`plainHop`) when the ring did not follow.
  *
  * Does not: Open the box itself (the tab's `onOpen` does) or decide where Up and Down go (the section hands them in).
  */
-import React, { useCallback, useImperativeHandle, useRef } from "react";
+import React, { useCallback, useImperativeHandle, useMemo, useRef } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { plainHop } from "../../shared/dpad/lostFocusHop";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
@@ -34,8 +39,11 @@ import { MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../model
 /** The object Steam puts in a Focusable's `navRef` once its node is mounted. */
 type SteamNode = { TakeFocus?: (gamepad?: boolean) => unknown } | null;
 
-/** How the section puts the ring on the button: Steam's transfer onto its row, then the button's own focus. */
-export type OllamaModelsButtonHandle = { take: () => boolean };
+/**
+ * How the section and the tab put the ring on the button: Steam's transfer onto its row, then the button's own focus
+ * (false when neither moved Steam's ring). `element` finds the button without moving anything.
+ */
+export type OllamaModelsButtonHandle = { take: () => boolean; element: () => HTMLButtonElement | null };
 
 export type OllamaModelsButtonProps = {
   /** The licence level shown beside the name; none drawn when it is not known. */
@@ -44,8 +52,8 @@ export type OllamaModelsButtonProps = {
   onMoveUp: () => boolean;
   onMoveDown: () => boolean;
   handleRef?: React.Ref<OllamaModelsButtonHandle>;
-  /** The button element, for the tab's chain (its first and last control finders). */
-  buttonRef?: React.MutableRefObject<HTMLButtonElement | null>;
+  /** The same handle for the tab's chain (its last-control finder and its way in from below). */
+  tabHandleRef?: React.MutableRefObject<OllamaModelsButtonHandle | null>;
 };
 
 const ROW_STYLE: React.CSSProperties = { display: "flex", flexDirection: "row", width: "100%" };
@@ -84,7 +92,7 @@ export function OllamaModelsButton({
   onMoveUp,
   onMoveDown,
   handleRef,
-  buttonRef,
+  tabHandleRef,
 }: OllamaModelsButtonProps): React.ReactElement {
   const navRef = useRef<SteamNode>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -96,10 +104,11 @@ export function OllamaModelsButton({
     } catch {
       /* the check below decides */
     }
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
-    return true;
+    if (elementHasGamepadFocus(el)) return true;
+    return plainHop(el, "ollama-ai-models", () => focusInTabBody(el));
   }, []);
-  useImperativeHandle(handleRef, () => ({ take }), [take]);
+  const handle = useMemo<OllamaModelsButtonHandle>(() => ({ take, element: () => btnRef.current }), [take]);
+  useImperativeHandle(handleRef, () => handle, [handle]);
 
   return (
     <Focusable
@@ -111,7 +120,7 @@ export function OllamaModelsButton({
         ref={(el: HTMLDivElement | null) => {
           const button = el as HTMLButtonElement | null;
           btnRef.current = button;
-          if (buttonRef) buttonRef.current = button;
+          if (tabHandleRef) tabHandleRef.current = button ? handle : null;
           // The box rebuilds the tab when it closes; the ring comes back here, through Steam's transfer.
           registerModalReturnFocusOwner("ollama-models-hub", button, button ? take : undefined);
         }}

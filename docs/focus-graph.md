@@ -988,7 +988,9 @@ the licence level beside it, an arrow. With the AI on this Deck it sits under Up
 models had; with the AI on a PC it sits after the connection row and its result line. The tab's old fifth section ("AI
 models", one button) is gone. One return-focus id, `ollama-models-hub`, held in the registry module (so it outlives the
 tab being rebuilt when the box closes); the button registers with Steam's transfer onto its row's node, and the ring comes
-back to it after the box closes, in both states.
+back to it after the box closes, in both states. Every move onto it from outside its row (Down from Update, Cancel, Test
+connection or Find LAN; Up from the Knowledge base line with the AI on a PC) is the button's own `take`: Steam's
+transfer onto its node, so the ring follows with the panel's page out of the browser's focus too.
 
 ```
 Run AI on this Deck (switch)

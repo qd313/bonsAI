@@ -200,7 +200,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   onMoveDownFromConnectionRow,
   connectionTestBtnRef,
   modelPolicyTier,
-  modelsBtnRef,
+  modelsHandleRef,
 }) => {
   // Not a prop -- see settingsLoadedSignal.ts for why the automatic connection check below
   // needs this without index.tsx threading a value down through the tab's own payload hook.
@@ -656,7 +656,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               onPressInstallOrUpdate={() => void pressInstallOrUpdate()}
               onOpenModels={() => onOpenOllamaModelsHub()}
               modelPolicyTier={modelPolicyTier}
-              modelsBtnRef={modelsBtnRef}
+              modelsHandleRef={modelsHandleRef}
               onMoveUpOut={focusAutostartToggle}
               onMoveDownOut={moveDownToTestOrOn}
               entryRef={localSetupEntryRef}
@@ -953,7 +953,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 return true;
               }}
               handleRef={pcModelsRef}
-              buttonRef={modelsBtnRef}
+              tabHandleRef={modelsHandleRef}
             />
           </PanelSectionRow>
         ) : null}

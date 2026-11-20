@@ -170,9 +170,16 @@ class ModelPolicyTests(unittest.TestCase):
         self.assertEqual(t, "open_weight")
         self.assertFalse(u)
 
-    def test_empty_filter_message_nonempty(self):
-        msg = empty_filter_user_message("open_source_only", False, False)
-        self.assertIn("Tier 1", msg)
+    def test_empty_filter_message_is_in_plain_words_and_points_at_the_guide(self):
+        for tier, unlocked in (("open_source_only", False), ("open_weight", False), ("non_foss", False), ("non_foss", True)):
+            msg = empty_filter_user_message(tier, unlocked, False)
+            self.assertNotIn("Tier", msg, tier)
+            self.assertNotIn("README", msg, tier)
+        first = empty_filter_user_message("open_source_only", False, False)
+        self.assertIn("“Open source only”", first)
+        self.assertIn("“AI models and licences” in the guide", first)
+        self.assertIn("community copies", first)
+        self.assertIn("No vision models", empty_filter_user_message("open_weight", False, True))
 
 
 if __name__ == "__main__":

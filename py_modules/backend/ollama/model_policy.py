@@ -256,24 +256,25 @@ def filter_model_list(
 
 
 def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_vision: bool) -> str:
-    """Actionable error when no models remain after filtering."""
+    """Actionable error when no models remain after filtering, in plain words (the levels are named as on screen)."""
     vision = "vision " if requires_vision else ""
     base = (
-        f"No {vision}models in the fallback list match your Model policy tier. "
-        "Install a permitted Ollama model, or open Settings and choose a higher tier (see README model policy). "
+        f"No {vision}models in the fallback list fit your licence setting. "
+        "Install a model it allows, or open Settings and choose a looser level (see “AI models and licences” in the guide). "
     )
     if tier == "open_source_only":
         return base + (
-            "Tier 1 allows only open-source–licensed families in the plugin table (e.g. Qwen 3, Gemma 4, Granite, gpt-oss). "
-            "Tier 2 adds “open model” (open-weight) releases with their own licence, such as Llama, Gemma 3 and older, the Qwen sizes under Qwen’s own licence, and community copies of those and of the Tier 1 families."
+            "“Open source only” allows only models with an open-source licence, such as Qwen 3, Gemma 4, Granite and gpt-oss. "
+            "“Also try open-weight models” adds models with their maker’s own licence, such as Llama, Gemma 3 and older, "
+            "the Qwen sizes under Qwen’s own licence, and community copies, which bonsAI cannot check."
         )
     if tier == "open_weight":
         return base + (
-            "Tier 2 allows open-weight families plus Tier 1. Tier 3 can include other tags if you enable "
-            "the non-FOSS / unclassified unlock."
+            "“Also try open-weight models” allows open-source and open-weight models, and community copies of them. "
+            "“Any installed model” can include other models if you turn on the switch for models bonsAI does not know."
         )
     if not non_foss_unlocked:
-        return base + "Enable the non-FOSS and unclassified unlock in Settings to try tags outside the curated list."
+        return base + "Turn on the switch for models bonsAI does not know, in Settings, to try models outside the list."
     return base + "Add a matching model on your Ollama host or adjust Ask mode."
 
 

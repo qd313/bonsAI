@@ -10,6 +10,9 @@
  *          section closed, and only the first open as on a first visit. Up from the floating Open all button lands on
  *          the tab's new last control. A on "AI models" opens the box; the box closing rebuilds the tab, so the test
  *          unmounts and mounts a new tab between the press and the return, and the ring comes back to the new button.
+ *          Three more states are walked the same way: an update running on the Deck (Cancel, AI models, the
+ *          connection line), the AI on a PC with PCs found on the network listed, and the AI on a PC with no
+ *          address typed (Test connection greyed).
  *
  * Used for: OllamaTab.tsx, OllamaWhereAiRunsSection.tsx, OllamaLocalSetupBlock.tsx, OllamaModelsButton.tsx,
  *           useOllamaTabFocus.ts, ollamaTabFolds.ts.
@@ -40,7 +43,14 @@ import { stripHeightFor } from "../folded-tabs/foldedTabs";
 import { walkFoldedTab, type FoldedLanding } from "../../test-harness/foldedTabWalk";
 import type { SteamFocusScroll } from "../../test-harness/tabBodyWalk";
 import { steamRingHolder } from "../../test-harness/steamRing";
-import { resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
+import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
+import {
+  captureOllamaTabLocalSnapshot,
+  clearOllamaTabLocalSurvival,
+  registerOllamaTabLocalGetter,
+  unregisterOllamaTabLocalGetter,
+} from "./ollamaTabLocalSurvival";
 import {
   peekModalReturnFocus,
   resetModalReturnFocusRegistry,
@@ -82,8 +92,38 @@ beforeEach(() => {
   resetNavFocusRegistry();
   resetModalReturnFocusRegistry();
   resetFakeDeckyRpc();
+  resetSettingsLoadedSignalForTests();
+  clearOllamaTabLocalSurvival();
 });
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  clearOllamaTabLocalSurvival();
+});
+
+const flush = () => act(async () => new Promise<void>((r) => setTimeout(r, 0)));
+const CANCEL = "Cancel local Ollama setup";
+const TEST = "Test connection to Ollama";
+const FIND = "Find Ollama on LAN via mDNS";
+const SAVE = "Save current PC address as quick host";
+/** The stops of the first section in a walk: everything before the Knowledge base line. */
+const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Knowledge base (offline)"));
+/** The first section's stops on the way up: everything after the Knowledge base line. */
+const firstSectionUp = (back: string[]) => back.slice(back.findIndex((n) => lineName(n) === "Knowledge base (offline)") + 1);
+
+/** The tab drawn as it comes back after a rebuild with PCs found on the network (the tab's own survival snapshot). */
+function withFoundPcs() {
+  registerOllamaTabLocalGetter(() => ({
+    connectionStatus: { reachable: true, version: "0.40.2", models: ["a:1"] },
+    mdnsHosts: [
+      { label: "Desk PC", host: "192.168.1.30", port: 11434, verified: true },
+      { label: "Laptop", host: "192.168.1.31", port: 11434 },
+    ],
+    mdnsDiscoveryMessage: "Found 2 computers running Ollama.",
+    localInstallMenuOpen: false,
+  }));
+  captureOllamaTabLocalSnapshot();
+  unregisterOllamaTabLocalGetter();
+}
 
 describe("the Ollama tab's sections", () => {
   it("are four, the first called AI & models; the AI models line is gone", () => {
@@ -200,6 +240,72 @@ describe("the Ollama tab walked with the D-pad", () => {
       expect(lineName(back[0]!)).toBe("Connection tuning");
       expect(back).toContain(MODELS);
       expect(lineName(back[back.length - 1]!)).toBe("AI & models");
+      w.unmount();
+    });
+  }
+});
+
+describe("three more states, walked with Steam's scroll, bounded, no stop twice", () => {
+  for (const steam of RULES) {
+    it(`an update running on the Deck, Steam's rule "${steam}": Cancel, then AI models, then the connection line, and back up the same way`, async () => {
+      setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.40.2", models: ["a:1"] }));
+      setRpcHandler("get_local_ollama_setup_status", () => ({ phase: "running", stage: "install", profile: "update_installed", accepted: true }));
+      markSettingsLoaded();
+      setAllSections(OLLAMA_FOLD_TAB, ALL, true);
+      const w = walk(steam, STATES[0]!.over);
+      await flush();
+      await flush();
+      expect(w.container.querySelector(`[aria-label="${CANCEL}"]`)).not.toBeNull();
+      const down = [w.enter(), ...w.walk("down")];
+      const order = names(down);
+      expect(repeats(down), order.join(" | ")).toBe(0);
+      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", CANCEL, MODELS, TEST]);
+      const up = w.walk("up");
+      const back = names(up);
+      expect(repeats(up), back.join(" | ")).toBe(0);
+      expect(firstSectionUp(back)).toEqual([TEST, MODELS, CANCEL, "Start the AI with the Deck", "Run AI on this Deck", order[0]]);
+      w.unmount();
+    });
+
+    it(`the AI on a PC with found PCs listed, Steam's rule "${steam}": Down from Test connection still reaches AI models, then the next section; Up comes back to Test connection`, async () => {
+      withFoundPcs();
+      markSettingsLoaded();
+      setAllSections(OLLAMA_FOLD_TAB, ALL, true);
+      const w = walk(steam, STATES[1]!.over);
+      await flush();
+      /* The found PCs are on screen, between the connection row and AI models. */
+      expect(w.container.textContent).toContain("Found on LAN (mDNS)");
+      expect(w.container.textContent).toContain("Use Desk PC");
+      const down = [w.enter(), ...w.walk("down")];
+      const order = names(down);
+      expect(repeats(down), order.join(" | ")).toBe(0);
+      /* As before this lane, the hand-wired Down from the connection row passes over the found PCs' buttons. */
+      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", TEST, MODELS]);
+      expect(order[order.length - 1]).toBe("Close all sections");
+      const up = w.walk("up");
+      const back = names(up);
+      expect(repeats(up), back.join(" | ")).toBe(0);
+      expect(firstSectionUp(back).slice(0, 2)).toEqual([MODELS, TEST]);
+      w.unmount();
+    });
+
+    it(`the AI on a PC with no address typed, Steam's rule "${steam}": Down from the second switch lands on AI models; Up from it reaches Find LAN and the rows above`, () => {
+      setAllSections(OLLAMA_FOLD_TAB, ALL, true);
+      const w = walk(steam, { ollamaLocalOnDeck: false, ollamaIp: "", effectiveOllamaPcIp: "" });
+      const down = [w.enter(), ...w.walk("down")];
+      const order = names(down);
+      expect(repeats(down), order.join(" | ")).toBe(0);
+      /* Test connection is greyed with no address, so Down skips it and lands on AI models. */
+      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", MODELS]);
+      const up = w.walk("up");
+      const back = names(up);
+      expect(repeats(up), back.join(" | ")).toBe(0);
+      /*
+       * Up from AI models: Find LAN (Test is greyed), then the address box, else the Save row. The harness's text field
+       * is not a stop (Steam's real one is: OllamaWhereAiRunsSection.findLanUp.test.tsx pins Up from Find LAN onto it),
+       * so here the walk goes on to the Save row.
+       */
+      expect(firstSectionUp(back).slice(0, 3)).toEqual([MODELS, FIND, SAVE]);
       w.unmount();
     });
   }

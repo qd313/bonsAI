@@ -61,6 +61,7 @@ from backend.voice.voice_whisper_runtime import (
     voice_whisper_runtime_env,
     voice_whisper_server_path,
     whisper_binary_usable,
+    whisper_server_binary_usable,
 )
 
 # Do not float on :main — upstream image churn caused SIGILL on Deck when copying prebuilt binaries.
@@ -426,8 +427,18 @@ cp /tmp/bonsai-whisper-build/bin/whisper-server /out/
         + _BUILD_TOOLS_RECORD_SCRIPT
     )
 
-    # Nothing here runs the new server before it is kept, so the old one is let go at once.
-    _build_in_staging(
+    aside = _build_in_staging(
         podman, env, plugin_root, settings_dir, build_script, cancel_event, ("whisper-server",), False
-    ).discard()
+    )
+    # The new server is tried (it starts) while the old one waits aside; a failure or a Cancel puts the old one back.
+    passed = False
+    try:
+        if not whisper_server_binary_usable(plugin_root, settings_dir, cancel_event):
+            raise RuntimeError("whisper-server was built but failed to run. Try Install voice engine again.")
+        passed = True
+    finally:
+        if passed:
+            aside.discard()
+        else:
+            aside.restore()
     return server_dest

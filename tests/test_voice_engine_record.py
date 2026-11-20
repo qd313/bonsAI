@@ -68,7 +68,7 @@ class BuildWritesTheRecord(unittest.TestCase):
             record.write_voice_engine_record(bin_dir, "old-image", [])
         with patch.object(build, "_run_whisper_container_build", side_effect=FakeBuild(files)), patch.object(
             build, "whisper_binary_usable", return_value="x"
-        ):
+        ), patch.object(build, "whisper_server_binary_usable", return_value="x"):
             getattr(build, fn_name)("podman", {}, plugin_root, settings_dir)
         return bin_dir
 

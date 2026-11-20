@@ -93,13 +93,22 @@ class SwapTestCase(unittest.TestCase):
         return self.old_engine(with_record)
 
     def run_build(
-        self, fn_name: str, container: FakeContainer, usable: object = "x", usable_effect=None, decode: object = None
+        self,
+        fn_name: str,
+        container: FakeContainer,
+        usable: object = "x",
+        usable_effect=None,
+        decode: object = None,
+        server_usable: object = "x",
+        server_effect=None,
     ) -> None:
         """`decode`: None when no speech model is on the Deck (the full build runs no decode test); otherwise what the
         decode test answers (True or False) or the exception it raises."""
         args: tuple = ("podman", {}, self.root, self.settings)
         with patch.object(build, "_run_whisper_container_build", side_effect=container), patch.object(
             build, "whisper_binary_usable", return_value=usable, side_effect=usable_effect
+        ), patch.object(
+            build, "whisper_server_binary_usable", return_value=server_usable, side_effect=server_effect
         ), ExitStack() as stack:
             if decode is not None:
                 model = os.path.join(self.tmp, "model.bin")
@@ -387,6 +396,41 @@ class TheDecodeTestRunsBeforeTheOldEngineGoes(SwapTestCase):
         self.old_engine_with_marker()
         self.run_build("_build_whisper_server_in_container", FakeContainer({"whisper-server": b"new server"}))
         self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+
+
+class ANewServerThatFailsItsTestLeavesTheOldOne(SwapTestCase):
+    """The server-only build also tries the new whisper-server (it starts) while the old one waits aside."""
+
+    def build_server(self, **checks) -> None:
+        self.run_build("_build_whisper_server_in_container", FakeContainer({"whisper-server": b"new server"}), **checks)
+
+    def test_a_new_server_that_does_not_start_leaves_the_old_server_and_record(self) -> None:
+        before = self.old_engine()
+        with self.assertRaisesRegex(RuntimeError, "whisper-server"):
+            self.build_server(server_usable=None)
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.no_spare_folder_left()
+
+    def test_a_cancel_while_the_new_server_is_tried_leaves_the_old_server_and_record(self) -> None:
+        before = self.old_engine()
+        with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
+            self.build_server(server_effect=RuntimeError(CANCELLED_MESSAGE))
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.no_spare_folder_left()
+
+    def test_the_new_server_really_is_the_one_tried(self) -> None:
+        self.old_engine()
+        seen = {}
+
+        def look(*_args):
+            seen.update(_contents(self.bin_dir))
+            return "x"
+
+        self.build_server(server_effect=look)
+        self.assertEqual(seen["whisper-server"], b"new server")
+        self.assertEqual(_contents(self.bin_dir)["whisper-server"], b"new server")
+        self.no_spare_folder_left()
 
 
 class AMoveThatFailsMidway(SwapTestCase):

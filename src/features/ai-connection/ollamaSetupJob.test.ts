@@ -58,7 +58,13 @@ describe("what the card says", () => {
 
   it("before the first megabyte reading the install step says what it said before", () => {
     const face = ollamaSetupFace({ phase: "running", stage: "install", profile: "update_installed" }, "update");
-    expect(face).toMatchObject({ line1: "Installing the newest Ollama", line2: "Keep the Deck awake and online until this finishes." });
+    expect(face).toMatchObject({ line1: "Installing the newest Ollama", line2: "Keep the Deck awake and online until done." });
+  });
+
+  it("the awake line is the short sentence and fits the card's middle line (42 characters or fewer)", () => {
+    const face = ollamaSetupFace({ phase: "running", stage: "install", profile: "update_installed" }, "update");
+    expect(face.line2).toBe("Keep the Deck awake and online until done.");
+    expect(face.line2.length).toBeLessThanOrEqual(42);
   });
 
   it("the starter run names every site, fewer once Voice input's downloads were left out", () => {

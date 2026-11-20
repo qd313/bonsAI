@@ -30,7 +30,7 @@ const FACE: JobFace = {
   title: "Updating AI & models",
   stoppingTitle: "Stopping the update",
   line1: "Checking what is installed",
-  line2: "Keep the Deck awake and online until this finishes.",
+  line2: "Keep the Deck awake and online until done.",
   sites: "From ollama.com and registry.ollama.ai",
   fraction: null,
 };

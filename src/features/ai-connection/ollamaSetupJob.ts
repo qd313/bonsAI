@@ -21,6 +21,7 @@ import { useEffect } from "react";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 import { endJob, publishJob, runningJob, type JobFace, type JobResult } from "../downloads/runningJobs";
+import { KEEP_AWAKE_LINE } from "../downloads/statusJob";
 import { createPacedFollower } from "../downloads/stoppingPace";
 import { VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
 import { sitesLine } from "../downloads/siteLine";
@@ -32,7 +33,7 @@ import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 /** The job's id in runningJobs.ts. */
 export const OLLAMA_SETUP_JOB = "ollama-setup";
 
-const AWAKE = "Keep the Deck awake and online until this finishes.";
+const AWAKE = KEEP_AWAKE_LINE;
 
 type RunKind = "update" | "install" | "setup";
 const TITLES: Record<RunKind, [string, string, string]> = {

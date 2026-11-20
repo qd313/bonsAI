@@ -25,7 +25,7 @@ import { endJob, publishJob, runningJob, useRunningJob, type JobFace, type JobRe
 import { createPacedFollower, ROUTINE_READ_MS, useReadPaceMs } from "./stoppingPace";
 
 /** What every status job says to the person while it waits for its first words. */
-export const KEEP_AWAKE_LINE = "Keep the Deck awake and online until this finishes.";
+export const KEEP_AWAKE_LINE = "Keep the Deck awake and online until done.";
 
 /** An unanswered start holds back "nothing running" answers for at most this long (the start's own deadline). */
 const START_HOLD_MS = 15_000;

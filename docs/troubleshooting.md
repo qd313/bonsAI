@@ -299,6 +299,7 @@ Each model was checked on 2026-09-29 against its Ollama page (`ollama.com/librar
 | Nous Hermes, Dolphin | Follow the base model: Apache 2.0 or a Llama license | 2 |
 | SOLAR | CC BY-NC 4.0 (non-commercial) | 2 |
 | Moondream, MiniCPM | Apache 2.0 / MiniCPM license | 3 (not in the family table) |
+| A community copy: a name with an owner or `hf.co` in front, such as `someone/mistral:7b` or `hf.co/someone/qwen3-4b-gguf` | The copier's own license. bonsAI goes by the name only and does not check it; it may differ from the original model's | 2 if the name starts like a family above, otherwise 3. Never 1 |
 
 ### Model try order (text + vision)
 

@@ -31,6 +31,19 @@ class ModelPolicyDocsTests(unittest.TestCase):
         self.assertIn("Gemma 4", open_source)
         self.assertIn("Gemma 3", open_weight)
 
+    def test_guide_and_troubleshooting_say_what_a_community_copy_is_and_what_bonsai_cannot_check(self):
+        """Plan 107 (lane M1): the middle level uses community copies; bonsAI goes by the name and checks nothing else."""
+        guide = _read("docs/guide.md")
+        self.assertIn("**community copies**", guide)
+        self.assertIn("hf.co", guide)
+        self.assertIn("goes by the name only", guide)
+        self.assertIn("**Open source only** never uses a community copy", guide)
+        self.assertIn("type a model's name by hand, including one from hf.co", guide)
+        self.assertIn("shows where the model comes from and asks first", guide)
+        row = next(line for line in _read("docs/troubleshooting.md").splitlines() if line.startswith("| A community copy"))
+        self.assertIn("does not check it", row)
+        self.assertTrue(row.rstrip().endswith("Never 1 |"))
+
     def test_guide_heading_matches_the_link_the_app_uses(self):
         """modelPolicy.ts links to docs/guide.md#ai-models-and-licences; the heading must produce it.
 

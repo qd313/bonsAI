@@ -233,6 +233,8 @@ the same network and point it at the PC that streams your Frame games.
 **Ollama → Browse models** shows models you can download. Filter by what they're good at, whether
 they can see pictures, or what's already installed. Models too big for the Deck are marked. **Install
 the starter set** gets the recommended set in one press: the answer model gemma4:e2b-it-qat, the note-search model nomic-embed-text and the speech models tiny.en and base.en.
+You can also type a model's name by hand, including one from hf.co (Hugging Face), such as `hf.co/someone/model:Q4_K_M`.
+bonsAI shows where the model comes from and asks first.
 
 **Ollama → AI models…** decides which of your installed models bonsAI may use, and in which order.
 
@@ -243,6 +245,11 @@ The model policy decides which licenses are allowed:
 | **Open source only** | Models under open source licenses (Apache 2.0 or MIT), such as Qwen 3, Gemma 4, Granite and gpt-oss. The default, and the recommended one |
 | **Also try open-weight models** | Also models whose weights are public but whose license is the maker's own, such as Llama, Gemma 3 and older |
 | **Any installed model** | Anything you've installed, once you unlock it |
+
+The middle level also uses **community copies**: models someone put on Ollama's site or on hf.co under their own name, such as
+`hf.co/someone/qwen3-4b-gguf`. bonsAI goes by the name only. It cannot check who made a copy, what is inside it, or what
+licence it has, and that licence may differ from the original model's. **Open source only** never uses a community copy.
+A copy whose name does not start like a model bonsAI knows is used only at **Any installed model**.
 
 The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source and **Open source only** neither lists nor tries them; they show up once you allow open-weight models. These labels were checked on
 2026-09-29; they're a guide, not legal advice. The full list is in

@@ -27,6 +27,7 @@ install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
 from backend.voice import voice_engine_build_service as build  # noqa: E402
+from backend.voice import voice_engine_record as record  # noqa: E402
 
 # Anything here on an apt line (or in a package source) lets unsigned or stale packages in.
 INSECURE = re.compile(
@@ -44,8 +45,14 @@ def _scripts_sent_to_podman() -> dict[str, str]:
     for name in ("_build_whisper_cli_in_container", "_build_whisper_server_in_container"):
         with tempfile.TemporaryDirectory() as plugin_root, tempfile.TemporaryDirectory() as settings_dir:
             seen: list[str] = []
+            bin_dir = os.path.join(settings_dir, "voice_bin")
+            # The server-only build refuses an engine whose record does not read "ok", so give it one.
+            os.makedirs(bin_dir)
+            with open(os.path.join(bin_dir, "whisper-cli"), "wb") as f:
+                f.write(b"stand-in")
+            record.write_voice_engine_record(bin_dir, "stand-in-image")
             with patch.object(build, "_run_whisper_container_build", side_effect=lambda p, e, b, script, c=None: seen.append(script)):
-                with patch.object(build, "voice_bin_dir", return_value=os.path.join(settings_dir, "voice_bin")):
+                with patch.object(build, "voice_bin_dir", return_value=bin_dir):
                     try:
                         getattr(build, name)("podman", {}, plugin_root, settings_dir)
                     except RuntimeError:

@@ -52,7 +52,9 @@ class FakeBuild:
 
 
 class BuildWritesTheRecord(unittest.TestCase):
-    def _run(self, fn_name: str, files: dict[str, bytes], already_there: dict[str, bytes] | None = None) -> str:
+    def _run(
+        self, fn_name: str, files: dict[str, bytes], already_there: dict[str, bytes] | None = None, old_record: bool = False
+    ) -> str:
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         plugin_root, settings_dir = os.path.join(tmp, "plugin"), os.path.join(tmp, "settings")
@@ -62,6 +64,8 @@ class BuildWritesTheRecord(unittest.TestCase):
         for name, data in (already_there or {}).items():
             with open(os.path.join(bin_dir, name), "wb") as f:
                 f.write(data)
+        if old_record:
+            record.write_voice_engine_record(bin_dir, "old-image", [])
         with patch.object(build, "_run_whisper_container_build", side_effect=FakeBuild(files)), patch.object(
             build, "whisper_binary_usable", return_value="x"
         ):
@@ -84,7 +88,10 @@ class BuildWritesTheRecord(unittest.TestCase):
 
     def test_server_only_build_rewrites_the_record_with_the_new_server(self) -> None:
         bin_dir = self._run(
-            "_build_whisper_server_in_container", {"whisper-server": b"new server"}, {"whisper-cli": b"old cli"}
+            "_build_whisper_server_in_container",
+            {"whisper-server": b"new server"},
+            {"whisper-cli": b"old cli"},
+            old_record=True,  # a server-only build is only done on an engine whose record reads "ok"
         )
         with open(record.record_path(bin_dir), encoding="utf-8") as f:
             saved = json.load(f)

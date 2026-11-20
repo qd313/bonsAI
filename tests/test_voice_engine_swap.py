@@ -182,6 +182,60 @@ class ServerOnlyBuildKeepsTheLibraries(SwapTestCase):
         self.no_spare_folder_left()
 
 
+class ServerOnlyBuildNeedsARecordedEngine(SwapTestCase):
+    """The server-only build writes a new record for the whole folder, so it only goes ahead on an engine whose
+    record already reads "ok"; otherwise whatever happens to be in the folder would be written down as approved."""
+
+    def refuse(self, container: FakeContainer) -> None:
+        with self.assertRaisesRegex(RuntimeError, "Install voice engine"):
+            self.run_build("_build_whisper_server_in_container", container)
+
+    def test_files_with_no_record_are_refused_and_not_recorded(self) -> None:
+        before = self.old_engine(with_record=False)
+        container = FakeContainer({"whisper-server": b"new server"})
+        self.refuse(container)
+        self.assertEqual(container.out_dirs, [])  # nothing was downloaded or compiled
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertFalse(os.path.exists(record.record_path(self.bin_dir)))
+        self.no_spare_folder_left()
+
+    def test_files_that_no_longer_match_their_record_are_refused(self) -> None:
+        self.old_engine()
+        _write(self.bin_dir, {"libstray.so.9": b"slipped in after the record was written"})
+        before = _contents(self.bin_dir)
+        container = FakeContainer({"whisper-server": b"new server"})
+        self.refuse(container)
+        self.assertEqual(container.out_dirs, [])
+        self.assertEqual(_contents(self.bin_dir), before)
+
+    def test_an_empty_engine_folder_is_refused(self) -> None:
+        container = FakeContainer({"whisper-server": b"new server"})
+        self.refuse(container)
+        self.assertEqual(container.out_dirs, [])
+        self.assertEqual(os.listdir(self.bin_dir), [])
+
+    def test_a_library_changed_while_the_build_ran_is_refused_before_the_swap(self) -> None:
+        self.old_engine()
+
+        class ChangesALibraryMidBuild(FakeContainer):
+            def __call__(inner, podman, env, out_dir, script, cancel_event=None):  # noqa: N805
+                super().__call__(podman, env, out_dir, script, cancel_event)
+                _write(self.bin_dir, {"libggml.so.0": b"changed by something else"})
+
+        with self.assertRaisesRegex(RuntimeError, "Install voice engine"):
+            self.run_build("_build_whisper_server_in_container", ChangesALibraryMidBuild({"whisper-server": b"new server"}))
+        now = _contents(self.bin_dir)
+        self.assertEqual(now["whisper-server"], OLD["whisper-server"])  # the old server was not replaced
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")  # and nothing re-approved the change
+        self.no_spare_folder_left()
+
+    def test_a_recorded_engine_still_gets_its_new_server(self) -> None:
+        self.old_engine()
+        self.run_build("_build_whisper_server_in_container", FakeContainer({"whisper-server": b"new server"}))
+        self.assertEqual(_contents(self.bin_dir)["whisper-server"], b"new server")
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+
+
 class AMoveThatFailsMidway(SwapTestCase):
     def test_no_program_is_left_to_be_started(self) -> None:
         self.old_engine()

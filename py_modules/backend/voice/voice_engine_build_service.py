@@ -38,6 +38,7 @@ from typing import Any, Optional
 from backend.voice.voice_engine_record import (
     BUILD_TOOLS_NAME,
     RECORD_NAME,
+    check_voice_engine,
     take_build_tools,
     write_voice_engine_record,
 )
@@ -279,6 +280,16 @@ def _finalize_voice_bin(plugin_root: str, settings_dir: str) -> None:
             os.chmod(path, 0o755)
 
 
+def _require_recorded_engine(bin_dir: str) -> None:
+    """A server-only build keeps the libraries and writes a new record for the whole folder, so it may only run
+    on an engine whose record still reads "ok"; otherwise whatever is in the folder would be recorded as approved."""
+    if check_voice_engine(bin_dir) != "ok":
+        raise RuntimeError(
+            "The voice engine was not rebuilt because its files on this Deck are not the ones bonsAI recorded. "
+            "Tap Install voice engine again to build it fresh."
+        )
+
+
 def _build_in_staging(
     podman: str,
     env: dict[str, str],
@@ -295,6 +306,8 @@ def _build_in_staging(
     """
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
     os.makedirs(bin_dir, exist_ok=True)
+    if not full:
+        _require_recorded_engine(bin_dir)  # before anything is compiled
     staging = new_staging_dir(bin_dir)
     try:
         _run_whisper_container_build(podman, env, staging, build_script, cancel_event)
@@ -302,6 +315,8 @@ def _build_in_staging(
             if not os.path.isfile(os.path.join(staging, name)):
                 raise RuntimeError(f"{name} build finished but binary is missing from voice_bin.")
         tools = take_build_tools(staging)
+        if not full:
+            _require_recorded_engine(bin_dir)  # a library may have changed while the build ran
         swap_in_staged_engine(staging, bin_dir, full)
         _finalize_voice_bin(plugin_root, settings_dir)
         write_voice_engine_record(bin_dir, WHISPER_CPP_IMAGE, tools)
@@ -357,7 +372,7 @@ def _build_whisper_server_in_container(
     """Compile whisper-server only when whisper-cli is already CPU-safe in voice_bin.
 
     Built in the same spare folder as a full build; only whisper-server (and the record) is replaced, the
-    libraries already in voice_bin stay.
+    libraries already in voice_bin stay. Refused (before any compile) unless the engine's record reads "ok".
     """
     server_dest = voice_whisper_server_path(plugin_root, settings_dir)
 

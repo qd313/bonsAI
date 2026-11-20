@@ -47,6 +47,7 @@ from backend.voice.voice_engine_swap import (
     CPU_SAFE_MARKER,
     OldEngineAside,
     new_staging_dir,
+    recover_engine_left_aside,
     remove_staging,
     swap_in_staged_engine,
 )
@@ -323,6 +324,9 @@ def _build_in_staging(
     """
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
     os.makedirs(bin_dir, exist_ok=True)
+    # First of all: if an earlier build was cut off while the old engine waited aside, put that engine back. (It
+    # also makes the check just below read the real engine, not a half-swapped one.)
+    recover_engine_left_aside(bin_dir, cancel_event)
     if not full:
         _require_recorded_engine(bin_dir)  # before anything is compiled
     staging = new_staging_dir(bin_dir)

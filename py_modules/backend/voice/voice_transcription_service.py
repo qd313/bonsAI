@@ -132,6 +132,7 @@ from backend.voice.voice_engine_build_service import (
     _write_silence_wav,
 )
 from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE, built_by_a_build, voice_engine_changed
+from backend.voice.voice_engine_swap import recover_engine_once_after_start
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_model_download_service import (
     DEFAULT_VOICE_STT_MODEL,
@@ -331,6 +332,7 @@ def engine_readiness(plugin_root: str, settings_dir: str, model_id: str) -> dict
     model_id = sanitize_voice_stt_model(model_id)
     model_path = voice_model_path(plugin_root, settings_dir, model_id)
     model_ready = model_file_complete(plugin_root, settings_dir, model_id)
+    recover_engine_once_after_start(voice_bin_dir(plugin_root, settings_dir))  # a cut-off build's old engine comes back
     whisper_bin = _voice_binary_ready_for_inference(
         plugin_root,
         settings_dir,

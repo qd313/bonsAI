@@ -24,6 +24,7 @@ import threading
 import time
 import unittest
 from contextlib import ExitStack
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -34,6 +35,8 @@ install_pwd_stub()
 from backend.voice import voice_engine_build_service as build  # noqa: E402
 from backend.voice import voice_engine_record as record  # noqa: E402
 from backend.voice import voice_engine_swap as swap  # noqa: E402
+from backend.voice import voice_transcription_service as service  # noqa: E402
+from backend.voice import voice_whisper_runtime as runtime  # noqa: E402
 from backend.voice.voice_stoppable_run import CANCELLED_MESSAGE  # noqa: E402
 
 OLD = {
@@ -681,6 +684,168 @@ class TheEngineFilesLockCoversTheWholeSwap(SwapTestCase):
                 self.assertLess(time.monotonic() - started, 3)
                 self.assertEqual(_contents(self.bin_dir), before)
                 self.no_spare_folder_left()
+
+
+class PluginDied(BaseException):
+    """Stands for the plugin being killed: no clean-up in the build runs for it, so what is on disk is what a crash leaves."""
+
+
+class AnOldEngineLeftAsideByACutOffBuildIsPutBack(SwapTestCase):
+    """A crash while the old engine waits aside must not cost the person their working engine: the next build, and
+    the first readiness check after the plugin starts, put it back (nothing is waited for two hours)."""
+
+    def staged_new(self) -> str:
+        staging = swap.new_staging_dir(self.bin_dir)
+        _write(staging, NEW)
+        return staging
+
+    def dies_at(self, move: int):
+        real_replace, count = os.replace, {"n": 0}
+
+        def replace(src: str, dst: str) -> None:
+            count["n"] += 1
+            if count["n"] == move:
+                raise PluginDied()
+            real_replace(src, dst)
+
+        return patch.object(swap.os, "replace", side_effect=replace)
+
+    def crash(self, state: str, full: bool = True) -> None:
+        """Leave the folders as a crash at `state` would: nothing ends the aside object, the lock dies with the process."""
+        aside = swap.OldEngineAside(self.bin_dir, full)
+        try:
+            if state == "mid-take":
+                with self.dies_at(3), self.assertRaises(PluginDied):
+                    aside.take()
+                return
+            aside.take()
+            if state in ("new files in", "new record written", "mid-put-back"):
+                staging = self.staged_new()
+                for name in os.listdir(staging):
+                    os.replace(os.path.join(staging, name), os.path.join(self.bin_dir, name))
+            if state == "new record written":
+                self.assertTrue(record.write_voice_engine_record(self.bin_dir, "new-image", []))
+            if state == "mid-put-back":
+                with self.dies_at(3), self.assertRaises(PluginDied):
+                    aside.restore()
+        finally:
+            aside._let_go_of_lock()
+
+    def aside_folders(self) -> list[str]:
+        return [n for n in os.listdir(os.path.dirname(self.bin_dir)) if n.startswith(swap.ASIDE_PREFIX)]
+
+    def old_engine_that_decoded(self, startable: bool = False) -> dict[str, bytes]:
+        """The old engine with its record and its "CPU safe" marker; `startable` also gives it the libraries a start asks for."""
+        self.fresh_old_engine(True)
+        _write(self.bin_dir, {".bonsai_cpu_safe": b"1\n"})
+        if startable:
+            _write(self.bin_dir, {name: b"lib" for name in runtime.WHISPER_REQUIRED_SONAMES})
+            os.chmod(os.path.join(self.bin_dir, "whisper-cli"), 0o755)
+            self.assertTrue(record.write_voice_engine_record(self.bin_dir, "old-image", []))
+        return _contents(self.bin_dir)
+
+    def test_the_old_engine_comes_back_from_every_cut_off_state(self) -> None:
+        for state in ("after the move aside", "mid-take", "new files in", "mid-put-back"):
+            with self.subTest(state=state):
+                before = self.old_engine_that_decoded()
+                self.crash(state)
+                self.assertTrue(self.aside_folders())
+                self.assertNotEqual(record.check_voice_engine(self.bin_dir), "ok")
+                self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+                self.assertEqual(self.aside_folders(), [])
+
+    def test_a_finished_new_engine_stays_and_only_the_old_copy_is_let_go(self) -> None:
+        self.old_engine_that_decoded()
+        self.crash("new record written")
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
+        self.assertEqual(_contents(self.bin_dir)["whisper-cli"], b"new cli")
+        self.assertEqual(self.aside_folders(), [])
+
+    def test_the_plan_is_written_before_the_first_file_moves(self) -> None:
+        self.old_engine()
+        aside = swap.OldEngineAside(self.bin_dir, True)
+        with patch.object(swap.os, "replace", side_effect=PluginDied()), self.assertRaises(PluginDied):
+            aside.take()
+        aside._let_go_of_lock()
+        folder = os.path.join(os.path.dirname(self.bin_dir), self.aside_folders()[0])
+        self.assertIn(swap.PLAN_NAME, os.listdir(folder))
+
+    def test_the_next_build_starts_by_putting_the_old_engine_back(self) -> None:
+        for fn_name, files, full in (
+            ("_build_whisper_cli_in_container", NEW, True),
+            ("_build_whisper_server_in_container", {"whisper-server": b"new server"}, False),
+        ):
+            with self.subTest(build=fn_name):
+                before = self.old_engine_that_decoded()
+                self.crash("after the move aside", full)
+                seen: dict[str, object] = {}
+
+                class Looks(FakeContainer):
+                    def __call__(inner, podman, env, out_dir, script, cancel_event=None):  # noqa: N805
+                        seen["engine"], seen["verdict"] = _contents(self.bin_dir), record.check_voice_engine(self.bin_dir)
+                        super().__call__(podman, env, out_dir, script, cancel_event)
+
+                with self.assertRaises(RuntimeError):  # the new engine fails its try, so the old one is put back again
+                    self.run_build(fn_name, Looks(files), usable=None, server_usable=None)
+                self.assertEqual(seen["engine"], before)  # the compile started on the old engine, back in place
+                self.assertEqual(seen["verdict"], "ok")
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.assertEqual(self.aside_folders(), [])
+
+    def test_a_folder_that_is_not_ours_to_read_is_left_alone_until_it_is_two_hours_old(self) -> None:
+        parent = os.path.dirname(self.bin_dir)
+        foreign, no_plan = (os.path.join(parent, swap.ASIDE_PREFIX + tag) for tag in ("f0f0f0f0", "e1e1e1e1"))
+        for folder in (foreign, no_plan):
+            os.makedirs(folder)
+            _write(folder, {"whisper-cli": b"not this engine's program"})
+        with open(os.path.join(foreign, swap.PLAN_NAME), "w", encoding="utf-8") as f:
+            json.dump({"bin_dir": os.path.join(parent, "another_voice_bin"), "full": True, "planned": ["whisper-cli"]}, f)
+        self.old_engine()
+        before = _contents(self.bin_dir)
+        swap.recover_engine_left_aside(self.bin_dir)
+        self.assertTrue(os.path.isdir(foreign) and os.path.isdir(no_plan))
+        self.assertEqual(_contents(self.bin_dir), before)
+        long_ago = time.time() - 3 * 60 * 60
+        os.utime(no_plan, (long_ago, long_ago))
+        swap.recover_engine_left_aside(self.bin_dir)
+        self.assertFalse(os.path.exists(no_plan))
+        self.assertTrue(os.path.isdir(foreign))
+
+    def test_a_busy_lock_is_not_waited_for_by_the_start_check_and_a_cancel_is_heard_by_a_build(self) -> None:
+        before = self.old_engine_that_decoded()
+        self.crash("after the move aside")
+        with LockHeldElsewhere():
+            started = time.monotonic()
+            self.assertFalse(swap.recover_engine_left_aside(self.bin_dir, wait=False))
+            self.assertLess(time.monotonic() - started, 1)
+            self.assertTrue(self.aside_folders())  # nothing was touched
+            cancel = threading.Event()
+            threading.Timer(0.4, cancel.set).start()
+            started = time.monotonic()
+            with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
+                swap.recover_engine_left_aside(self.bin_dir, cancel)
+            self.assertLess(time.monotonic() - started, 3)
+            self.assertTrue(self.aside_folders())
+        self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))  # the lock is free again: now it is put back
+        self.assertEqual(_contents(self.bin_dir), before)
+
+    def test_the_first_readiness_check_after_the_plugin_starts_puts_the_engine_back(self) -> None:
+        before = self.old_engine_that_decoded(startable=True)
+        self.crash("after the move aside")
+        starts =SimpleNamespace(returncode=0, stdout="usage: whisper-cli", stderr="")
+        with LockHeldElsewhere(), patch.object(runtime.subprocess, "run", return_value=starts):
+            started = time.monotonic()
+            service.engine_readiness(self.root, self.settings, "base.en")
+            self.assertLess(time.monotonic() - started, 2)  # a build is swapping right now: it is not waited for
+            self.assertTrue(self.aside_folders())
+        with patch.object(runtime.subprocess, "run", return_value=starts):
+            ready = service.engine_readiness(self.root, self.settings, "base.en")  # it asks again
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(self.aside_folders(), [])
+        self.assertTrue(ready["binary_ready"])  # and the "CPU safe" marker came back with the engine
 
 
 if __name__ == "__main__":

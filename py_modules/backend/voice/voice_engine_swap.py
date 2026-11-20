@@ -19,16 +19,19 @@ engine exactly as it was.
 Does not: Run the compile or the test of the new engine, write the record or tell the person anything
 (voice_engine_build_service.py does). If a file cannot be moved in, the old engine is put back; if even that
 fails, the engine's programs are removed so a half-swapped engine is never started, and the next Install
-voice engine builds it again. A plugin crash while the old engine waits aside leaves that spare folder, which
-the next build removes once it is two hours old (the old engine is then gone; Install voice engine rebuilds it).
-A full build moves the "CPU safe" marker aside with the old engine (the caller sets it again once the new engine
+voice engine builds it again. A plugin crash while the old engine waits aside leaves that spare folder; the next
+build (and the first readiness check after the plugin starts) puts the old engine back if the engine folder does
+not read "ok", and lets the spare folder go if it does (`recover_engine_left_aside`). A full build moves the "CPU safe" marker aside with the old engine (the caller sets it again once the new engine
 has decoded); the swap never touches the shared server's pid file.
 
 Gotchas:
  - The spare folder sits beside the engine folder (same disk) so a move is a rename, never a copy.
  - A whisper-server-only build keeps the libraries: only the server, the record and the build-tools file are
    replaced. Only a full build empties the engine folder of programs and libraries.
- - A spare folder (or an aside folder) left behind by a plugin crash is removed at the start of the next build.
+ - A staging folder left behind by a plugin crash is removed at the start of the next build once it is two hours old
+   (a compile runs outside the lock, so a younger one may belong to a build still running). An aside folder needs no
+   age: the lock covers its whole life, so one found while the lock is held was left by a crash. It carries a small
+   plan file naming what was moved aside, which is how it is put back.
  - The engine-files lock (voice_engine_record.py) is taken when the old engine is first set aside and let go only
    by `discard()` or `restore()`; a Cancel that is waiting for it is heard every 0.2 seconds. The caller must
    always end the returned object, or nothing else could record or swap the engine again.
@@ -36,6 +39,7 @@ Gotchas:
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import time
@@ -47,12 +51,17 @@ from backend.voice.voice_engine_record import (
     RECORD_NAME,
     RECORDED_MARKER_NAME,
     acquire_engine_files,
+    check_voice_engine,
+    engine_files_if_free,
+    engine_files_locked,
     release_engine_files,
 )
+from backend.voice.voice_whisper_runtime import _log
 
 STAGING_PREFIX = ".bonsai-engine-staging-"
-# The folder the old engine waits in while the new one is tried (same sweep rule as the spare folder).
+# The folder the old engine waits in while the new one is tried. The plan file inside names what was moved aside.
 ASIDE_PREFIX = ".bonsai-engine-old-"
+PLAN_NAME = ".bonsai-aside-plan.json"
 # A spare folder younger than this may belong to a build still running (the starter set's voice step and the
 # Settings install do not share a lock; a build may take up to 30 minutes), so the crash sweep leaves it alone.
 STAGING_SWEEP_AGE_S = 2 * 60 * 60
@@ -76,14 +85,15 @@ def remove_staging(staging: str) -> None:
 
 def new_staging_dir(bin_dir: str) -> str:
     """A fresh, empty spare folder beside `bin_dir`; spare folders left by an earlier crash (older than two hours,
-    so never one a build still running is using) are removed first."""
+    so never one a build still running is using) are removed first. (Aside folders are not swept here: the next
+    build puts the old engine back from them first, see `recover_engine_left_aside`.)"""
     parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
     os.makedirs(parent, exist_ok=True)
     try:
         now = time.time()
         for name in os.listdir(parent):
             path = os.path.join(parent, name)
-            if name.startswith((STAGING_PREFIX, ASIDE_PREFIX)) and now - os.lstat(path).st_mtime > STAGING_SWEEP_AGE_S:
+            if name.startswith(STAGING_PREFIX) and now - os.lstat(path).st_mtime > STAGING_SWEEP_AGE_S:
                 remove_staging(path)
     except OSError:
         pass
@@ -106,6 +116,15 @@ def _old_engine_names(bin_dir: str, full: bool) -> list[str]:
         or (name == CPU_SAFE_MARKER and full)
         or (_is_engine_file(name) if full else name == SERVER_NAME)
     ]
+
+
+def _is_old_engine_name(name: str) -> bool:
+    """A plain file name a build can move aside (never a path)."""
+    return (
+        name == os.path.basename(name)
+        and name not in ("", ".", "..")
+        and (name in (RECORD_NAME, RECORDED_MARKER_NAME, BUILD_TOOLS_NAME, CPU_SAFE_MARKER) or _is_engine_file(name))
+    )
 
 
 def _remove_programs(bin_dir: str) -> None:
@@ -144,8 +163,25 @@ class OldEngineAside:
             self._holds_lock = False
             release_engine_files()
 
+    @classmethod
+    def adopt(cls, bin_dir: str, folder: str, planned: list[str], full: bool) -> "OldEngineAside":
+        """The aside folder a crash left, read back: `restore()` on it puts the old engine back (the caller holds the
+        engine-files lock). Only names a build could have moved aside are taken from the plan."""
+        aside = cls.__new__(cls)
+        aside.bin_dir, aside.full, aside.folder, aside._holds_lock = bin_dir, full, folder, False
+        aside.planned = [n for n in planned if isinstance(n, str) and _is_old_engine_name(n)]
+        # What is in the folder was moved aside; a planned name that is not there is still in the engine folder
+        # (never moved) or already back (a put-back that was cut off): either way it stays.
+        aside.names = [n for n in aside.planned if os.path.lexists(os.path.join(folder, n))]
+        return aside
+
+    def _write_plan(self) -> None:
+        with open(os.path.join(self.folder, PLAN_NAME), "w", encoding="utf-8") as f:
+            json.dump({"bin_dir": os.path.normpath(self.bin_dir), "full": self.full, "planned": self.planned}, f)
+
     def take(self) -> None:
         self.planned = _old_engine_names(self.bin_dir, self.full)
+        self._write_plan()  # before the first move: a crash from here on can be put right by the next start
         for name in self.planned:
             os.replace(os.path.join(self.bin_dir, name), os.path.join(self.folder, name))
             self.names.append(name)
@@ -211,3 +247,83 @@ def swap_in_staged_engine(
         aside.restore()
         raise
     return aside
+
+
+def _read_plan(folder: str) -> Optional[dict]:
+    try:
+        with open(os.path.join(folder, PLAN_NAME), encoding="utf-8") as f:
+            plan = json.load(f)
+    except (OSError, ValueError, RecursionError):
+        return None
+    ok = isinstance(plan, dict) and isinstance(plan.get("bin_dir"), str) and isinstance(plan.get("planned"), list)
+    return plan if ok and isinstance(plan.get("full"), bool) else None
+
+
+def _aside_folders(bin_dir: str) -> list[str]:
+    parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
+    try:
+        names = os.listdir(parent)
+    except OSError:
+        return []
+    return [os.path.join(parent, n) for n in sorted(names) if n.startswith(ASIDE_PREFIX)]
+
+
+def _put_right_what_a_crash_left(bin_dir: str) -> None:
+    """With the engine-files lock held: deal with every aside folder beside `bin_dir`."""
+    for folder in _aside_folders(bin_dir):  # listed again now that the lock is held
+        plan = _read_plan(folder)
+        if plan is None or os.path.normpath(plan["bin_dir"]) != os.path.normpath(bin_dir):
+            # Not ours to read (no plan, or another engine folder): only the old rule, two hours without a change.
+            try:
+                if time.time() - os.lstat(folder).st_mtime > STAGING_SWEEP_AGE_S:
+                    shutil.rmtree(folder, ignore_errors=True)
+            except OSError:
+                pass
+            continue
+        if check_voice_engine(bin_dir) == "ok":
+            # The engine folder is whole and matches its record: the new engine was finished (or the old one was
+            # never touched). The old copy is not needed, and a half-removed one must never be put over it.
+            shutil.rmtree(folder, ignore_errors=True)
+            continue
+        aside = OldEngineAside.adopt(bin_dir, folder, plan["planned"], plan["full"])
+        if aside.restore():
+            _log().info("voice engine: a build was cut off while the old engine waited aside, so the old engine was put back")
+        else:
+            _log().warning("voice engine: the old engine left aside by a cut-off build could not be put back")
+
+
+def recover_engine_left_aside(bin_dir: str, cancel_event: Any = None, wait: bool = True) -> bool:
+    """Put the old engine back if a build was cut off (a crash) while it waited aside, before anything else changes.
+
+    A spare folder with a plan file is read with the engine-files lock held: if the engine folder does not read "ok",
+    the files moved aside come back and what the cut-off build had put in goes; if it reads "ok", the spare folder
+    is just removed. With `wait` False a busy lock (a build in this plugin is swapping right now) means nothing is
+    done and False is returned; with `wait` True it waits, hearing a Cancel. True when there was nothing to do or it
+    was done."""
+    if not _aside_folders(bin_dir):
+        return True
+    if wait:
+        with engine_files_locked(cancel_event):
+            _put_right_what_a_crash_left(bin_dir)
+        return True
+    with engine_files_if_free() as free:
+        if free:
+            _put_right_what_a_crash_left(bin_dir)
+        return free
+
+
+_looked_at_after_start: set[str] = set()
+
+
+def recover_engine_once_after_start(bin_dir: str) -> None:
+    """The first readiness check after the plugin starts: put right a build that was cut off while the old engine
+    waited aside, so the microphone does not wait for the next Install. Looks once per engine folder; never waits
+    for a busy lock (it asks again at the next check) and never lets a problem here break the readiness check."""
+    if bin_dir in _looked_at_after_start:
+        return
+    try:
+        if recover_engine_left_aside(bin_dir, wait=False):
+            _looked_at_after_start.add(bin_dir)
+    except Exception:  # noqa: BLE001 -- the readiness check goes on; the next build tries again
+        _looked_at_after_start.add(bin_dir)
+        _log().warning("voice engine: could not look for an old engine left aside by a cut-off build")

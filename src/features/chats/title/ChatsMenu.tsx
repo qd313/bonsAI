@@ -42,6 +42,7 @@ import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { useChatSlotDeleteConfirm } from "../slots/useChatSlotDeleteConfirm";
 import { useStartNewChat } from "../slots/useStartNewChat";
+import type { SelectChatSlotOptions } from "../slots/useChatSlots";
 import { useChatSlotRenameModal } from "../slots/useChatSlotRenameModal";
 import { MENU_REASON_NOTHING_TO_SUM, REASON_NOTHING_TO_SUM, sumUpButtonView, type ChatSumUpState } from "../sum-up/chatSumUpModel";
 import {
@@ -60,7 +61,7 @@ export type ChatsMenuProps = {
   /** The saved chat underneath; still set while the new-chat spot is showing. */
   activeSlotId: string | null;
   setAtCreate: (atCreate: boolean) => void;
-  onSelectSlot?: (slotId: string | null) => Promise<void>;
+  onSelectSlot?: (slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>;
   onCreateSlot?: () => Promise<unknown>;
   onRenameSlot?: (slotId: string, label: string) => Promise<boolean>;
   onDeleteSlot?: (slotId: string) => Promise<boolean>;
@@ -201,8 +202,11 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
   const openChat = (id: string) => {
     leaveToName();
     props.setAtCreate(false);
-    /* A pick that fails says so itself (useChatSlots.ts); a throw must not become an unhandled rejection. */
-    if (id !== activeSlotId) props.onSelectSlot?.(id)?.catch(() => undefined);
+    /* A pick that fails says so itself (useChatSlots.ts); a throw must not become an unhandled rejection.
+       From the new-chat spot, a pick that fails puts the spot back (the press above cleared it). */
+    if (id === activeSlotId) return;
+    const fromSpot = atCreate ? { putNewChatBack: () => props.setAtCreate(true) } : undefined;
+    (fromSpot ? props.onSelectSlot?.(id, fromSpot) : props.onSelectSlot?.(id))?.catch(() => undefined);
   };
 
   /* 3. Moves. */

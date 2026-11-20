@@ -52,7 +52,7 @@ vi.mock("./chatSlotsApi", async () => {
 
 import { DeckyWorld } from "../../../test-harness/afterBoxHarness";
 import { seedFakeChats } from "../../../test-harness/fakeChatSlotsStore";
-import { resetChatTitleStore } from "../title/chatTitleStore";
+import { getChatTitleState, resetChatTitleStore } from "../title/chatTitleStore";
 import { resetChatNameNav } from "../title/chatNameNav";
 import { resetChatRowIconNav } from "../title/chatRowIconNav";
 import { resetChatRowActions } from "../title/chatRowActions";
@@ -170,6 +170,61 @@ describe("picking another saved chat in the chats menu", () => {
       world?.dispose();
       world = null;
     }
+  });
+});
+
+/** LT on the newest chat: the new-chat spot, drawn in front of the chat that is still open underneath. */
+async function stepOntoNewChatSpot(w: DeckyWorld): Promise<void> {
+  await act(async () => {
+    await getChatTitleState().actions!.previous();
+  });
+  await advance(50);
+  expect(w.nameShown()).toContain("New chat, not saved yet");
+}
+
+const toastBodies = () => vi.mocked(toaster.toast).mock.calls.map((c) => (c[0] as { body: string }).body);
+
+describe("picking a saved chat from the new-chat spot", () => {
+  it("when that chat cannot be read, the name still says New chat and the toast says so", async () => {
+    for (const mode of ["null", "throw"] as const) {
+      const w = await openWorld(["one", "two", "three"], "one");
+      await stepOntoNewChatSpot(w);
+      hoisted.gate.id = idOf("two");
+      hoisted.gate.mode = mode;
+      vi.mocked(toaster.toast).mockClear();
+      await pickFromMenu(w, "two");
+      await advance(200);
+
+      expect(w.nameShown()).toContain("New chat, not saved yet");
+      expect(w.ringIs()).toBe("the chat's name");
+      const toasts = vi.mocked(toaster.toast).mock.calls.map((c) => (c[0] as { title: string }).title);
+      expect(toasts).toContain("Could not open that chat");
+      expect(toastBodies()).toContain("You are still on a new chat.");
+      expect(toastBodies()).not.toContain("You are back in the chat you were in.");
+      world?.dispose();
+      world = null;
+    }
+  });
+
+  it("a chat that reads fine still leaves the new-chat spot", async () => {
+    const w = await openWorld(["one", "two", "three"], "one");
+    await stepOntoNewChatSpot(w);
+    await pickFromMenu(w, "two");
+    await advance(200);
+    expect(w.nameShown()).toContain("two, chat 2 of 3");
+    expect(w.threadShown()).toBe("Question in two");
+    expect(vi.mocked(toaster.toast)).not.toHaveBeenCalled();
+  });
+
+  it("from a chat (not the spot), a chat that cannot be read keeps the old words", async () => {
+    const w = await openWorld(["one", "two", "three"], "one");
+    hoisted.gate.id = idOf("two");
+    hoisted.gate.mode = "null";
+    vi.mocked(toaster.toast).mockClear();
+    await pickFromMenu(w, "two");
+    await advance(200);
+    expect(w.nameShown()).toContain("one, chat 1 of 3");
+    expect(toastBodies()).toContain("You are back in the chat you were in.");
   });
 });
 

@@ -55,6 +55,7 @@ import { takeFirstChatStop } from "../chats/title/takeFirstChatStop";
 import { ChatsMenu } from "../chats/title/ChatsMenu";
 import { useChatTitleValue } from "../chats/title/chatTitleStore";
 import type { ChatListRow } from "../chats/sum-up/chatSumUpModel";
+import type { SelectChatSlotOptions } from "../chats/slots/useChatSlots";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import {
   STREAM_SCRAMBLE_OFF,
@@ -175,7 +176,7 @@ export type MainTabProps = {
   chatSlotSummaries?: ChatListRow[];
   activeChatSlotId?: string | null;
   onChatSlotCreate?: () => Promise<unknown>;
-  onChatSlotSelect?: (slotId: string | null) => Promise<void>;
+  onChatSlotSelect?: (slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>;
   onChatSlotRename?: (slotId: string, label: string) => Promise<boolean>;
   onChatSlotDelete?: (slotId: string) => Promise<boolean>;
   onBeforeNestedDeckyModal?: () => void;

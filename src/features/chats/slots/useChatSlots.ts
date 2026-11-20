@@ -55,6 +55,14 @@ type OpenChatMemory = {
 
 const NO_CHAT_MEMORY: OpenChatMemory = { slotId: null, summary: null, canSumUp: false, questionsAfterSummary: 0 };
 
+/**
+ * What a caller that picks a chat FROM the new-chat spot hands to `selectSlot`: the chat underneath
+ * the spot is not the place the person was in, so if the pick cannot be read, the toast says they are
+ * still on a new chat and `putNewChatBack` is called, after the chat underneath is back, so the caller
+ * can draw the new-chat spot again.
+ */
+export type SelectChatSlotOptions = { putNewChatBack?: () => void };
+
 export type UseChatSlotsArgs = {
   activeSlotIdRef: RefObject<string | null>;
   initialActiveSlotId?: string | null;
@@ -306,16 +314,22 @@ export function useChatSlots({
    * A chat that could not be read: the person goes back to the one they left, with its rows, and is
    * told. The rows come from what was last drawn (nothing to fetch, so it cannot fail the same way); a
    * quiet read follows to catch up with anything saved since. Going back to no chat needs no rows.
+   * Picked from the new-chat spot (`putNewChatBack`): the words say they are still on a new chat, and
+   * the caller is told last, once the chat underneath is back, so it can draw the spot again.
    */
   const goBackTo = useCallback(
-    async (leavingId: string | null) => {
+    async (leavingId: string | null, putNewChatBack?: () => void) => {
       setActiveSlot(leavingId);
       if (!leavingId) lastShownSlotRef.current = null;
       const shown = lastShownSlotRef.current;
       if (leavingId && shown?.id === leavingId) presentSlot(shown, leavingId);
       toaster.toast({
         title: "Could not open that chat",
-        body: leavingId ? "You are back in the chat you were in." : "Try again in a moment.",
+        body: putNewChatBack
+          ? "You are still on a new chat."
+          : leavingId
+            ? "You are back in the chat you were in."
+            : "Try again in a moment.",
         duration: 4000,
       });
       if (leavingId) {
@@ -325,6 +339,7 @@ export function useChatSlots({
           /* Same trouble as the read that failed; the rows drawn above stand. */
         }
       }
+      putNewChatBack?.();
     },
     [presentSlot, reloadActiveSlotTranscript, setActiveSlot],
   );
@@ -340,7 +355,10 @@ export function useChatSlots({
    * on no chat, never back on the deleted one, and there is nothing to sweep.
    */
   const selectSlotChecked = useCallback(
-    async (slotId: string | null, { restoring = false, leavingGone = false } = {}): Promise<boolean> => {
+    async (
+      slotId: string | null,
+      { restoring = false, leavingGone = false, putNewChatBack }: { restoring?: boolean; leavingGone?: boolean } & SelectChatSlotOptions = {},
+    ): Promise<boolean> => {
       /* Captured before anything below overwrites them: they describe the slot being LEFT. */
       const leavingId = activeSlotIdRef.current;
       const leavingTurnCount = activeSlotTurnCountRef.current;
@@ -386,7 +404,7 @@ export function useChatSlots({
         if (slot) {
           presentSlot(slot, slotId);
         } else if (!restoring && activeSlotIdRef.current === slotId) {
-          await goBackTo(leavingGone ? null : leavingId);
+          await goBackTo(leavingGone ? null : leavingId, putNewChatBack);
           /* No sweep: the chat gone back to is open again, not left. */
           return false;
         }
@@ -409,8 +427,8 @@ export function useChatSlots({
   );
 
   const selectSlot = useCallback(
-    async (slotId: string | null) => {
-      await selectSlotChecked(slotId);
+    async (slotId: string | null, options?: SelectChatSlotOptions) => {
+      await selectSlotChecked(slotId, options);
     },
     [selectSlotChecked],
   );

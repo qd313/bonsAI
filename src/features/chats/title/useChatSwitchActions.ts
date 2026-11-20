@@ -21,6 +21,7 @@
 import { useRef } from "react";
 
 import { MAX_CHAT_SLOTS } from "../slots/chatSlotLimit";
+import type { SelectChatSlotOptions } from "../slots/useChatSlots";
 import type { ChatListRow } from "../sum-up/chatSumUpModel";
 import type { ChatTitleActions } from "./chatTitleStore";
 import { chatPlace } from "./useChatTitlePublisher";
@@ -30,7 +31,7 @@ export type ChatSwitchSource = {
   activeSlotId: string | null | undefined;
   atCreate: boolean;
   setAtCreate: (atCreate: boolean) => void;
-  onSelectSlot: ((slotId: string | null) => Promise<void>) | undefined;
+  onSelectSlot: ((slotId: string | null, options?: SelectChatSlotOptions) => Promise<void>) | undefined;
   /** Steam's ring onto the chat's first stop; false until the caller has one (plan 84 step 5). */
   takeFirstStop?: () => boolean;
 };
@@ -75,7 +76,10 @@ export function useChatSwitchActions(source: ChatSwitchSource): ChatTitleActions
       }
       s.setAtCreate(false);
       const target = list[to - 1]!;
-      if (target.id !== s.activeSlotId) await s.onSelectSlot?.(target.id);
+      if (target.id === s.activeSlotId) return;
+      /* From the new-chat spot, a chat that cannot be read puts the spot back (useChatSlots.ts says so). */
+      if (s.atCreate) await s.onSelectSlot?.(target.id, { putNewChatBack: () => s.setAtCreate(true) });
+      else await s.onSelectSlot?.(target.id);
     };
     actions.current = {
       previous: () => go(-1),

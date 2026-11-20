@@ -11,7 +11,7 @@
  *     └──────────────────────────────────────────────┘
  *       last section ─ Right ─▶ Copy
  *                    ◀─ Left ── Copy
- *       Down from Copy: the summed-up note, the first choice button or the checklist's step 1,
+ *       Down from Copy: the first choice button or the checklist's step 1,
  *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn)
  *       Up from Copy: the answer's last section
  *
@@ -96,9 +96,9 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
   const rightIntoCorner = () => (showCornerCopy ? takeThenFocus(copyNavRef, "copy") : false);
   const upOutOfCorner = () => focusLastAnswerChunk(answerKey);
   /*
-   * Down out of the corner: the summed-up note (plan 68), the first choice button or the checklist's first
-   * step (plan 103 F1: without them Down skipped the whole list onto Helpful on the Deck), then the reply row
-   * (liveTurnFocusGraph.ts, `focusDownFromAnswerCorner`). This answer's own turn, found the way the last
+   * Down out of the corner: the first choice button or the checklist's first step (plan 103 F1: without them
+   * Down skipped the whole list onto Helpful on the Deck), then the reply row (liveTurnFocusGraph.ts,
+   * `focusDownFromAnswerCorner`). The summed-up note is above the answer since plan 107 T1, so not on this way. This answer's own turn, found the way the last
    * section's Down finds it, so both Downs reach the same stop.
    */
   const downOutOfCorner = () => focusDownFromAnswerCorner(queryTurnSlot(answerKey) ?? queryLiveTurnSlot());

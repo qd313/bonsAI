@@ -22,7 +22,7 @@
  *
  *   the rating row, its choices, or the note card's "For" line       Down from any of them lands here
  *      | Down                         ^ Up (the note card's "For" line when a card is on offer, else the choices,
- *   [ Suggest as a tip ]                 Helpful, the branch picker, the summed-up note, the answer's last section)
+ *   [ Suggest as a tip ]                 Helpful, the branch picker, the answer's last section)
  *      | Down                         ^ Up                     Right holds; Left holds twice, the third goes to
  *   the Show details line                                         Steam's menu (leftEdge.ts)
  *

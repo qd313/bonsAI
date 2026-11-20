@@ -937,8 +937,11 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
       }}
       style={{ ...fullBleedRowStyle, display: "flex", flexDirection: "column", gap: 6 }}
     >
-      <Focusable
-        flow-children="horizontal"
+      {/* Its own node (plan 107 M3): Down from it reaches the download bar's Cancel, and Up from there comes back. */}
+      <StripNavStop
+        id="ask-attachment-row"
+        row
+        downToBar
         style={{
           display: "flex",
           alignItems: "center",
@@ -1022,7 +1025,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
         >
           <ClearIcon size={18} />
         </Button>
-      </Focusable>
+      </StripNavStop>
     </div>
   </PanelSectionRow>
 )}

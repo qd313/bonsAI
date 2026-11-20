@@ -80,8 +80,12 @@ function screenBox(el: Element): [number, number] {
   if (el.closest(".bonsai-job-bar")) return el.closest(".bonsai-job-bar__host") ? BAR_CANCEL : BAR;
   const bottom = paneBottom();
   if (el === pane) return [PANE_TOP, bottom];
-  if (el.closest(".bonsai-unified-input-actions-row")) return [bottom - 27, bottom - 5];
-  if (el.closest(".bonsai-main-tab-dock")) return [bottom - 73, bottom - 29];
+  /* An attached screenshot's row sits under the box, at the dock's foot; the box and its strip move up over it. */
+  const shot = page.doc.querySelector(".bonsai-attachment-preview-target") ? 44 : 0;
+  if (el.closest(".bonsai-attachment-preview-target, .bonsai-attachment-remove-target")) return [bottom - 40, bottom - 4];
+  if (el.closest(".bonsai-unified-input-actions-row")) return [bottom - shot - 27, bottom - shot - 5];
+  if (el.closest(".bonsai-main-tab-dock")) return [bottom - shot - 73, bottom - shot - 29];
+  if (el.closest("[data-other-tab]")) return [PANE_TOP + 10, PANE_TOP + 30];
   return [PANE_TOP + 40 - pane.scrollTop, PANE_TOP + 80 - pane.scrollTop];
 }
 
@@ -102,9 +106,15 @@ function buildProps(over: Partial<MainTabUnifiedAskBarProps> = {}): MainTabUnifi
 const WITH_WORDS: Partial<MainTabUnifiedAskBarProps> = { unifiedInput: "how do I parry", showSearchClearButton: true };
 
 /** The tabs box on Main, as index.tsx draws it: Steam's pane (the chat, then the dock), then the bar. */
-function Tabs({ over }: { over: Partial<MainTabUnifiedAskBarProps> }) {
+function Tabs({ over, tab = "main" }: { over: Partial<MainTabUnifiedAskBarProps>; tab?: string }) {
   return (
-    <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="main">
+    <div className="bonsai-decky-tabs-root" data-bonsai-active-tab={tab}>
+      {/* Another tab's first stop. Main stays drawn (hidden) under it: the worst case for a way back across tabs. */}
+      <div data-other-tab hidden={tab === "main"}>
+        <button type="button" aria-label="Settings tab's first stop">
+          first stop
+        </button>
+      </div>
       <div className="TabContentsScroll">
         <button type="button" aria-label="An earlier answer">
           earlier answer
@@ -113,7 +123,7 @@ function Tabs({ over }: { over: Partial<MainTabUnifiedAskBarProps> }) {
           <MainTabUnifiedAskBar {...buildProps(over)} />
         </div>
       </div>
-      <JobBar activeTab="main" />
+      <JobBar activeTab={tab} />
     </div>
   );
 }
@@ -122,8 +132,14 @@ function mount(over: Partial<MainTabUnifiedAskBarProps> = {}) {
   const view = render(<Tabs over={over} />, { container: page.host });
   pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
   page.host.querySelector<HTMLElement>('[data-decky-ui="TextField"]')!.setAttribute("tabindex", "0");
-  return { rerender: (next: Partial<MainTabUnifiedAskBarProps>) => view.rerender(<Tabs over={next} />) };
+  return {
+    rerender: (next: Partial<MainTabUnifiedAskBarProps>, tab = "main") => view.rerender(<Tabs over={next} tab={tab} />),
+  };
 }
+const SHOT = "Attached screenshot shot.png";
+const WITH_SHOT: Partial<MainTabUnifiedAskBarProps> = {
+  selectedAttachment: { name: "shot.png", path: "/tmp/shot.png", preview_data_uri: "", size_bytes: 1000 } as never,
+};
 
 function startDownload() {
   act(() => publishJob("ollama-setup", { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, cancelJob, Date.now() - 2000));
@@ -394,11 +410,47 @@ describe("the strip's other moves are the same with and without the bar", () => 
     }
   });
 
-  it("with a screenshot attached, Down from the strip stays Steam's own (its row sits between the strip and the bar)", () => {
-    mount({ selectedAttachment: { name: "shot.png", path: "/tmp/shot.png", preview_data_uri: "" } as never });
+});
+
+describe("with a screenshot attached, its row sits between the strip and the bar, and is a stop on the way down", () => {
+  for (const stop of [PAPERCLIP, MODE, MIC, ASK]) {
+    it(`Down from ${stop} lands on the screenshot's row as before, Down again on Cancel, Up back on the row`, () => {
+      mount(WITH_SHOT);
+      startDownload();
+      act(() => page.steamMove(byLabel(stop)));
+      expect(walk("onMoveDown")).toEqual([stop, SHOT, CANCEL]);
+      press("onMoveUp");
+      expect(ringName()).toBe(SHOT);
+    });
+  }
+
+  it("from the row's Remove button too: Down lands on Cancel, and Up comes back to the row", () => {
+    mount(WITH_SHOT);
     startDownload();
-    act(() => page.steamMove(byLabel(MIC)));
-    expect(press("onMoveDown")).toBe("declined");
+    act(() => page.steamMove(byLabel("Remove attachment")));
+    press("onMoveDown");
+    expect(ringName()).toBe(CANCEL);
+    expect(pressB()).toBe(true);
+    expect(ringName()).toBe(SHOT);
+  });
+
+  it("with no bar, Down from the row is Steam's own and the ring stays, as before", () => {
+    mount(WITH_SHOT);
+    for (const label of [SHOT, "Remove attachment"]) {
+      act(() => page.steamMove(byLabel(label)));
+      expect(press("onMoveDown"), label).toBe("declined");
+      expect(ringName()).toBe(label);
+    }
+  });
+
+  it("the screenshot is removed while the ring is on Cancel: Up lands on the question box", () => {
+    const view = mount(WITH_SHOT);
+    startDownload();
+    act(() => page.steamMove(byLabel(SHOT)));
+    press("onMoveDown");
+    view.rerender({});
+    press("onMoveUp");
+    expect(ringName()).toBe(BOX);
   });
 });
 

@@ -99,20 +99,26 @@ const NAV_WRAP_STYLE: React.CSSProperties = { display: "flex", flexShrink: 0 };
  * the ring to the question box instead. The handler is on this Focusable, not the button: a Decky Button does
  * not forward Down. With no bar, or with `downToBar` false (a menu of the strip open, or an attached
  * screenshot's row between the strip and the bar), Down is declined and stays Steam's own, as before.
+ * That row is a StripNavStop too (`row`, its own look in `style`): Down from it reaches the bar the same way,
+ * and Steam's transfer back onto it lands on its first button.
  */
 export function StripNavStop(props: {
   id: NavFocusId;
   children: React.ReactNode;
   downToBar?: boolean;
   resting?: boolean;
+  /** A row of buttons in place of one button: Steam walks its children left and right. */
+  row?: boolean;
+  style?: React.CSSProperties;
 }): React.ReactElement {
   const nav = useStripNavNode(props.id);
   const resting = useRef(false);
   resting.current = props.resting === true;
-  const { id, downToBar } = props;
+  const { id, downToBar, row, style } = props;
   const onMoveDown = () => downToBar === true && takeJobBar(id, () => !resting.current);
+  const flow = row ? { "flow-children": "horizontal" } : {};
   return (
-    <Focusable style={NAV_WRAP_STYLE} {...({ navRef: nav, onMoveDown } as Record<string, unknown>)}>
+    <Focusable style={style ?? NAV_WRAP_STYLE} {...({ navRef: nav, onMoveDown, ...flow } as Record<string, unknown>)}>
       {props.children}
     </Focusable>
   );

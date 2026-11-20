@@ -1052,8 +1052,10 @@ Open all (floating button)                             | Down -> the bar's Cance
   sends the ring to the question box instead. Down from the question box itself still lands on Ask (two presses,
   Down and Down, from the box to Cancel, as drawn). With no bar, Down from the strip is Steam's own, as before.
   Two exceptions keep today's move while the bar shows: a menu of the strip open (its own Down goes into the menu),
-  and an attached screenshot's row, which sits between the strip and the bar: Steam's own Down lands on that row,
-  and the bar is not reached from there (not built; noted in lane M3's report). Pinned by
+  and an attached screenshot's row, which sits between the strip and the bar: Steam's own Down lands on that row, as
+  before, and the row is a stop of the same kind (`ask-attachment-row`): Down from its picture or its Remove lands on
+  Cancel, and Up comes back to the row's first button (the picture); with the screenshot removed meanwhile, to the
+  question box. With no bar the row's moves are as before. Pinned by
   `MainTabUnifiedAskBar.jobBar.test.tsx` (Steam's scroll modelled, bounded walks, the page with and without the
   browser's focus). Device check: M-BAR.
 - **When the job ends** out of sight, the bar says how it ended for four seconds ("Update finished", "Update

@@ -68,6 +68,8 @@ export type NavFocusId = "session-context-strip" | "preset-carousel" | "unified-
   | "ask-paperclip" | "ask-mode"
   /** The mic, or Stop in its place, in the same strip: the way back Up from the download bar's Cancel (plan 107 M3). */
   | "ask-mic"
+  /** An attached screenshot's row under the box: the stop between the strip and the download bar (plan 107 M3). */
+  | "ask-attachment-row"
   /** The troubleshooting Ask hint row below the transcript — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"

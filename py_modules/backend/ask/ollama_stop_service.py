@@ -15,9 +15,10 @@ Used for: `spawn_ollama_stop_thread()` is what the Stop-button RPC calls; it run
 `best_effort_abort_ollama_inference()` on a background thread so Stop returns to the screen
 right away. `close_ollama_chat_response()` is called separately, from the Stop RPC and from the
 thread that is actually blocked reading the stream, to unblock it and end the connection.
-`close_stopped_chat_connection()` is what the Stop RPC uses: it closes an open connection at once, shuts
-the socket of one that has no reply yet, and for one not connected yet it closes it on a small thread,
-never by waiting on the back end's one event loop. `record_chat_socket()` is how the ask keeps that
+`close_stopped_chat_connection()` is what the Stop RPC uses: for an open reply it shuts the socket first
+and closes on a small thread (`close_chat_response_without_waiting()`), it shuts the socket of one that has
+no reply yet, and for one not connected yet it closes it on a small thread, never by waiting on the back
+end's one event loop. `record_chat_socket()` is how the ask keeps that
 socket where Stop can find it.
 
 Solves: Until 2026-09-26 every Stop also unloaded the model (network unload, then `ollama stop`,
@@ -29,6 +30,11 @@ after Stop, and the chain fires only if the worker stays busy for the whole watc
 the normal case, within a second or two of the connection closing -- ends the watch and the
 model stays loaded. A remote Ollama is never unloaded: it cannot be watched from here, and a
 network unload was never the thing that stopped its work.
+
+How it works: Stop shuts the connection's socket first, which wakes any read stuck on a stalled stream at
+once, and only then closes the response, on one small daemon thread, because a close takes the reader's lock
+and would otherwise make the event loop wait for the read's time limit. A connection with no reply yet is
+shut by its socket alone; one not connected yet is closed by a thread that waits for it.
 
 Does not: Decide *when* Stop should fire -- that is `abort_background_game_ai` in main.py.
 This is only the "how".
@@ -45,7 +51,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Optional
 
-from backend.core.abort_blocked_read import shut_socket
+from backend.core.abort_blocked_read import shut_response_socket, shut_socket
 from backend.ollama.ollama_connectivity import (
     guess_ollama_cli_paths,
     is_loopback_ollama_base,
@@ -84,6 +90,40 @@ def close_ollama_chat_response(response: Any, logger: Any) -> bool:
         return False
 
 
+def close_chat_response_without_waiting(
+    response: Any, logger: Any, sock: Any = None
+) -> Optional[threading.Thread]:
+    """End an open reply for Stop without ever waiting on a stalled read; never raises.
+
+    ``response.close()`` takes the reader's own lock, and a reader parked in a read on a connection
+    that went quiet holds that lock until its read gives up (up to the request's time limit). Called
+    from the back end's one event loop that froze Stop. So the socket is shut first, which wakes the
+    read at once on any thread, and the close itself runs on one small daemon thread that ends by
+    itself (one per Stop; it cannot pile up). ``sock`` is the connection's recorded socket, shut as
+    well in case the response's own cannot be reached. Returns the thread (tests join it), or None
+    when it could not be started.
+    """
+    try:
+        shut_response_socket(response)
+        shut_socket(sock)
+    except Exception:
+        logger.exception("shutting the stopped reply's socket failed")
+
+    def _close() -> None:
+        try:
+            close_ollama_chat_response(response, logger)
+        except Exception:
+            logger.exception("closing the stopped reply failed")
+
+    try:
+        thread = threading.Thread(target=_close, name="bonsai-ollama-close", daemon=True)
+        thread.start()
+        return thread
+    except Exception:
+        logger.exception("could not start the thread that closes the stopped reply")
+        return None
+
+
 # How long after Stop a connection that was still being opened is waited for, so it can be closed.
 LATE_CONNECTION_WAIT_SECONDS = 1.5
 
@@ -107,8 +147,12 @@ def close_stopped_chat_connection(
     """
     resp = getattr(plugin, "_active_ollama_chat_http_response", None)
     if resp is not None:
-        close_ollama_chat_response(resp, logger)
-        return None
+        # A reply is open. Its reader may be parked in a read the server will never answer; closing
+        # from here would wait on that reader, on the event loop. Shut the socket, close on a thread.
+        own_sock = None
+        if getattr(plugin, "_chat_resp_ready_evt", None) is stopped_evt:
+            own_sock = getattr(plugin, "_active_ollama_chat_socket", None)
+        return close_chat_response_without_waiting(resp, logger, own_sock)
     # No reply yet (the model is loading, or reading the question): the connection's socket is all
     # there is. Shutting it wakes the blocked call and makes Ollama cancel its load. Only the stopped
     # question's own socket: a fresh ready-event per model call tells a newer question's apart.
@@ -126,7 +170,10 @@ def close_stopped_chat_connection(
                 return
             if getattr(plugin, "_chat_resp_ready_evt", None) is not stopped_evt:
                 return
-            close_ollama_chat_response(getattr(plugin, "_active_ollama_chat_http_response", None), logger)
+            late = getattr(plugin, "_active_ollama_chat_http_response", None)
+            if late is not None:
+                shut_response_socket(late)  # wakes a reader already parked in a read; then close
+            close_ollama_chat_response(late, logger)
         except Exception:
             logger.exception("closing the stopped question's late connection failed")
 

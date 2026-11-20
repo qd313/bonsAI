@@ -16,7 +16,9 @@
  * own (`flow-children="vertical"`): Down and Up between the buttons are Steam's own step. Right from any button
  * and Left from the QR are Steam's transfer onto that stop's own nav node (`TakeFocus`), so Left returns to the
  * button the ring came from (kept in a module-level store, so a tab rebuilt by a popup still goes back to the
- * right height). Down from the last button and from the QR holds still. Up from GitHub passes out of the column
+ * right height). Down from the last button and from the QR holds still; while a download's bar shows at the bottom
+ * of the panel, it goes on to the bar's Cancel instead, and Up or B there come back to the stop it left (plan 107
+ * lane X2, downloads/JobBar.tsx). Up from GitHub passes out of the column
  * and the row to the tab's own column, which steps up to Reply language. Down from Reply language is a transfer
  * onto this block (the "about-links" nav id), because the dropdown sits on the right of its row and Steam's own
  * step from there would pick the QR code.
@@ -36,6 +38,7 @@ import {
   type NavRefHolder,
 } from "../../shared/dpad/navFocusRegistry";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
+import { takeJobBar } from "../downloads/JobBar";
 
 export const PAYPAL_SUPPORT_URL = "https://paypal.me/quentind313";
 
@@ -163,8 +166,9 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
                 rememberAboutLinkButton(i);
                 return takeFocusOf(qrNav.current);
               },
-              // The last button has nothing below it: hold still instead of letting Steam pick something.
-              ...(i === last ? { onMoveDown: () => true } : {}),
+              // The last button has nothing below it: on to the download bar's Cancel while that shows, else hold
+              // still instead of letting Steam pick something.
+              ...(i === last ? { onMoveDown: () => takeJobBar(() => takeFocusOf(buttonNavs.current[last])) || true } : {}),
             })}
           >
             <Button
@@ -186,7 +190,7 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
         {...deckNav({
           navRef: qrNav.current,
           onMoveLeft: () => takeFocusOf(buttonNavs.current[recallAboutLinkButton()] ?? buttonNavs.current[0]),
-          onMoveDown: () => true,
+          onMoveDown: () => takeJobBar(() => takeFocusOf(qrNav.current)) || true,
         })}
       >
         <Button

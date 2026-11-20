@@ -31,6 +31,7 @@ from backend.core.async_background_job import (
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
 from backend.answer.transparency_service import build_voice_transcribe_snapshot
 from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE
+from backend.voice.voice_engine_remove import remove_before_reinstall
 from backend.voice.voice_model_download_service import (
     VALID_VOICE_STT_MODELS,
     install_in_progress_refusal,
@@ -79,8 +80,13 @@ async def get_voice_engine_status(self, PLUGIN_ROOT: str):
     return {**ready, "install": install, "speech_models_ready": speech_models_ready}
 
 
-async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
-    """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access)."""
+async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reinstall: bool = False):
+    """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access).
+
+    `reinstall` (the Reinstall button, pressed on an engine that is already there): the engine, the chosen speech
+    model and the build image are removed first (voice_engine_remove.py), so the install that follows really
+    builds and downloads again. Everything else about the call, its gates and its Cancel, is the Install button's.
+    """
     ok_gate, gate_out = await _require_microphone_access(self)
     if not ok_gate:
         return gate_out or {"accepted": False, "reason": "permission_denied"}
@@ -109,6 +115,20 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
 
         async def runner() -> None:
             try:
+                if reinstall:
+                    # A recording uses the engine: end it (and the shared server) first. The removal itself runs in a
+                    # worker thread that takes and lets go of the engine-files lock there, never on this loop.
+                    await self._stop_voice_transcription_internal()
+                    await asyncio.to_thread(
+                        remove_before_reinstall,
+                        PLUGIN_ROOT,
+                        decky.DECKY_PLUGIN_SETTINGS_DIR,
+                        mid,
+                        cancel,
+                        on_stage,
+                    )
+                    if cancel.is_set():
+                        raise RuntimeError(INSTALL_CANCELLED_LINE)
                 await asyncio.to_thread(
                     install_whisper_cli,
                     PLUGIN_ROOT,
@@ -142,7 +162,9 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = ""):
 
         self._voice_install_task = asyncio.create_task(runner())
 
-    await self._maybe_app_log("voice.install", "voice engine install accepted", fields={"model_id": mid})
+    await self._maybe_app_log(
+        "voice.install", "voice engine install accepted", fields={"model_id": mid, "reinstall": bool(reinstall)}
+    )
     return {"accepted": True, "model_id": mid}
 
 

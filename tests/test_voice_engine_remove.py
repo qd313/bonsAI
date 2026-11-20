@@ -39,6 +39,18 @@ from backend.voice.voice_stoppable_run import CANCELLED_MESSAGE  # noqa: E402
 LOOSE = {"whisper-server.pid": b"4242\n", ".bonsai_cpu_safe": b"1\n"}
 
 
+def refusing_to_delete(name: str):
+    """An `os.remove` that refuses the one file called `name` (as a folder the Deck user cannot write would)."""
+    real_remove = os.remove
+
+    def refuses(path, *args, **kwargs):
+        if os.path.basename(path) == name:
+            raise PermissionError("not allowed")
+        return real_remove(path, *args, **kwargs)
+
+    return patch.object(remove.os, "remove", side_effect=refuses)
+
+
 class EngineRemoval(base.SwapTestCase):
     def ready_engine(self) -> None:
         """A built, recorded engine that has decoded, with the shared server's pid file next to it."""
@@ -90,14 +102,7 @@ class EngineRemoval(base.SwapTestCase):
 
     def test_a_file_that_will_not_go_keeps_the_record_and_the_marker_so_the_folder_reads_changed(self) -> None:
         self.ready_engine()
-        real_remove = os.remove
-
-        def refuses(path, *a, **k):
-            if os.path.basename(path) == "whisper-server":
-                raise PermissionError("not allowed")
-            return real_remove(path, *a, **k)
-
-        with patch.object(remove.os, "remove", side_effect=refuses):
+        with refusing_to_delete("whisper-server"):
             with self.assertRaises(remove.VoiceEngineNotRemoved) as raised:
                 self.remove_engine()
         self.assertEqual(str(raised.exception), remove.ENGINE_NOT_REMOVED_LINE)
@@ -110,14 +115,7 @@ class EngineRemoval(base.SwapTestCase):
 
     def test_a_marker_that_will_not_go_is_reported_not_assumed_gone(self) -> None:
         self.ready_engine()
-        real_remove = os.remove
-
-        def refuses(path, *a, **k):
-            if os.path.basename(path) == RECORDED_MARKER_NAME:
-                raise PermissionError("not allowed")
-            return real_remove(path, *a, **k)
-
-        with patch.object(remove.os, "remove", side_effect=refuses):
+        with refusing_to_delete(RECORDED_MARKER_NAME):
             with self.assertRaises(remove.VoiceEngineNotRemoved):
                 self.remove_engine()
         self.assertTrue(base.lock_is_free_for_another_thread())
@@ -178,14 +176,7 @@ class ModelAndImageRemoval(base.SwapTestCase):
         self.assertEqual(os.listdir(self.models_dir), ["ggml-tiny.en.bin"])
 
     def test_a_model_file_that_will_not_go_is_reported(self) -> None:
-        real_remove = os.remove
-
-        def refuses(path, *a, **k):
-            if os.path.basename(path) == "ggml-base.en.bin":
-                raise PermissionError("not allowed")
-            return real_remove(path, *a, **k)
-
-        with patch.object(remove.os, "remove", side_effect=refuses):
+        with refusing_to_delete("ggml-base.en.bin"):
             with self.assertRaises(remove.VoiceEngineNotRemoved) as raised:
                 remove.remove_voice_model(self.root, self.settings, "base.en")
         self.assertEqual(str(raised.exception), remove.MODEL_NOT_REMOVED_LINE)

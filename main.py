@@ -2286,9 +2286,12 @@ class Plugin:
         """Return whisper binary + model readiness for the configured STT model."""
         return await voice_rpc.get_voice_engine_status(self, PLUGIN_ROOT)
 
-    async def install_voice_engine(self, model_id: str = ""):
-        """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access)."""
-        return await voice_rpc.install_voice_engine(self, PLUGIN_ROOT, model_id)
+    async def install_voice_engine(self, model_id: str = "", reinstall: bool = False):
+        """Install whisper-cli (podman) and download the selected GGUF model (requires microphone_access).
+
+        `reinstall` removes the engine and the speech model first (the Reinstall button).
+        """
+        return await voice_rpc.install_voice_engine(self, PLUGIN_ROOT, model_id, reinstall)
 
     async def cancel_voice_install(self):
         """Stop the running voice engine install (the job card's Cancel)."""

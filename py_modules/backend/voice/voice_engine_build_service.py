@@ -354,7 +354,7 @@ def _build_in_staging(
             done = True
         finally:
             if not done:
-                aside.restore()
+                aside.put_back()
         return aside
     finally:
         remove_staging(staging)
@@ -413,7 +413,7 @@ cp -a /tmp/bonsai-whisper-build/ggml/src/libggml*.so* /out/ 2>/dev/null || true
         if passed:
             aside.discard()
         else:
-            aside.restore()
+            aside.put_back()
     if decoded:
         _voice_bin_mark_cpu_safe(bin_dir)
     return dest
@@ -456,5 +456,5 @@ cp /tmp/bonsai-whisper-build/bin/whisper-server /out/
         if passed:
             aside.discard()
         else:
-            aside.restore()
+            aside.put_back()
     return server_dest

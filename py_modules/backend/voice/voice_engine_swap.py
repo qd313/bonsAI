@@ -18,8 +18,8 @@ engine exactly as it was.
 
 Does not: Run the compile or the test of the new engine, write the record or tell the person anything
 (voice_engine_build_service.py does). If a file cannot be moved in, the old engine is put back; if even that
-fails, the engine's programs are removed so a half-swapped engine is never started, and the next Install
-voice engine builds it again. A plugin crash while the old engine waits aside leaves that spare folder; the next
+fails, the engine's programs are removed so a half-swapped engine is never started, the build ends with
+`ENGINE_NOT_PUT_BACK_LINE` (what happened, then what to do) and the next Install voice engine builds it again. A plugin crash while the old engine waits aside leaves that spare folder; the next
 build (and the first readiness check after the plugin starts) puts the old engine back if the engine folder does
 not read "ok", and lets the spare folder go if it does (`recover_engine_left_aside`). A full build moves the "CPU safe" marker aside with the old engine (the caller sets it again once the new engine
 has decoded); the swap never touches the shared server's pid file.
@@ -70,6 +70,16 @@ STAGING_SWEEP_AGE_S = 2 * 60 * 60
 CPU_SAFE_MARKER = ".bonsai_cpu_safe"
 CLI_NAME = "whisper-cli"
 SERVER_NAME = "whisper-server"
+# What the person reads when the old engine could not be put back: what happened, then what to do. (One line under
+# 160 characters: the starter set's summary keeps only a first line that long.)
+ENGINE_NOT_PUT_BACK_LINE = (
+    "The voice engine could not be put back as it was, so there is no voice engine now. "
+    "Open Settings, Voice input and tap Install voice engine."
+)
+
+
+class OldEngineNotPutBack(RuntimeError):
+    """The old engine could not be moved back; its programs were removed so no half-restored engine can start."""
 
 
 def _remove_path(path: str) -> None:
@@ -204,6 +214,12 @@ class OldEngineAside:
         self.discard()
         return ok
 
+    def put_back(self) -> None:
+        """`restore()`, and say so when it failed: raises `OldEngineNotPutBack` with the words the person reads."""
+        if not self.restore():
+            _log().warning("voice engine: the old engine could not be put back, so its programs were removed")
+            raise OldEngineNotPutBack(ENGINE_NOT_PUT_BACK_LINE)
+
     def discard(self) -> None:
         """Remove the spare folder and let go of the engine-files lock (also what `restore()` ends with)."""
         try:
@@ -244,7 +260,7 @@ def swap_in_staged_engine(
         for name in wanted:
             os.replace(os.path.join(staging, name), os.path.join(bin_dir, name))
     except OSError:
-        aside.restore()
+        aside.put_back()  # raises its own error (the person must be told) if even that fails
         raise
     return aside
 

@@ -32,6 +32,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
+from backend.ollama.starter_voice_engine import plain_engine_reason  # noqa: E402
 from backend.voice import voice_engine_build_service as build  # noqa: E402
 from backend.voice import voice_engine_record as record  # noqa: E402
 from backend.voice import voice_engine_swap as swap  # noqa: E402
@@ -463,7 +464,8 @@ class AMoveThatFailsMidway(SwapTestCase):
                 raise OSError("disk gone")
             return real_replace(src, dst)
 
-        with patch.object(swap.os, "replace", side_effect=flaky), self.assertRaises(OSError):
+        error = swap.OldEngineNotPutBack if also_fails_putting_back else OSError  # (a failed put-back says so itself)
+        with patch.object(swap.os, "replace", side_effect=flaky), self.assertRaises(error):
             self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
 
     def test_the_old_engine_is_put_back_not_a_half_swapped_one(self) -> None:
@@ -684,6 +686,90 @@ class TheEngineFilesLockCoversTheWholeSwap(SwapTestCase):
                 self.assertLess(time.monotonic() - started, 3)
                 self.assertEqual(_contents(self.bin_dir), before)
                 self.no_spare_folder_left()
+
+
+class AnOldEngineThatCannotBePutBackIsReported(SwapTestCase):
+    """When the new engine fails and the old one cannot be moved back either, the person has no engine: the build ends
+    with the words that say what happened and what to do (and not with the new engine's own failure, or a Cancel)."""
+
+    def fails_putting_back(self):
+        real_replace = os.replace
+
+        def flaky(src: str, dst: str) -> None:
+            if swap.ASIDE_PREFIX in src:
+                raise OSError("disk gone")
+            real_replace(src, dst)
+
+        return patch.object(swap.os, "replace", side_effect=flaky)
+
+    def no_program_left(self) -> None:
+        names = os.listdir(self.bin_dir)
+        self.assertEqual([n for n in names if n in ("whisper-cli", "whisper-server")], [])
+        self.no_spare_folder_left()
+
+    def test_the_words_say_what_happened_then_what_to_do_in_one_short_line(self) -> None:
+        line = swap.ENGINE_NOT_PUT_BACK_LINE
+        self.assertLess(line.index("could not be put back"), line.index("Install voice engine"))
+        for word in ("Settings", "Voice input", "Install voice engine"):
+            self.assertIn(word, line)
+        self.assertLessEqual(len(line), 160)  # the starter set's summary keeps a first line of up to 160 characters
+        self.assertEqual(len(line.splitlines()), 1)
+
+    def test_every_way_the_new_engine_can_fail_ends_with_the_put_back_words_when_the_put_back_fails(self) -> None:
+        cases = {
+            "the new engine does not start": ("_build_whisper_cli_in_container", NEW, {"usable": None}),
+            "a Cancel while it is tried": (
+                "_build_whisper_cli_in_container",
+                NEW,
+                {"usable_effect": RuntimeError(CANCELLED_MESSAGE)},
+            ),
+            "it fails to decode": ("_build_whisper_cli_in_container", NEW, {"decode": False}),
+            "the new server does not start": (
+                "_build_whisper_server_in_container",
+                {"whisper-server": b"new server"},
+                {"server_usable": None},
+            ),
+        }
+        for label, (fn_name, files, how) in cases.items():
+            with self.subTest(case=label):
+                self.fresh_old_engine(True)
+                with self.fails_putting_back(), self.assertRaises(swap.OldEngineNotPutBack) as caught:
+                    self.run_build(fn_name, FakeContainer(files), **how)
+                self.assertEqual(str(caught.exception), swap.ENGINE_NOT_PUT_BACK_LINE)
+                self.no_program_left()
+                self.assertTrue(lock_is_free_for_another_thread())  # and the lock is let go all the same
+
+    def test_a_record_that_cannot_be_written_and_a_failed_put_back_end_with_the_put_back_words(self) -> None:
+        self.fresh_old_engine(True)
+        with self.fails_putting_back(), patch.object(build, "write_voice_engine_record", return_value=False):
+            with self.assertRaises(swap.OldEngineNotPutBack):
+                self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
+        self.no_program_left()
+
+    def test_the_person_reads_the_words_from_the_install_and_from_the_starter_set(self) -> None:
+        self.fresh_old_engine(True)
+        stand_ins = (
+            patch.object(service.shutil, "which", return_value="/usr/bin/podman"),
+            patch.object(service, "run_stoppable", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")),
+            patch.object(service, "_voice_binary_ready_for_inference", return_value=None),
+            patch.object(service, "whisper_binary_usable", return_value=None),
+            patch.object(build, "_run_whisper_container_build", side_effect=FakeContainer(NEW)),
+            patch.object(build, "whisper_binary_usable", return_value=None),  # the new engine does not start
+        )
+        with ExitStack() as stack, self.fails_putting_back():
+            for stand_in in stand_ins:
+                stack.enter_context(stand_in)
+            with self.assertRaises(RuntimeError) as install:
+                service.install_whisper_cli(self.root, self.settings, {}, threading.Event())
+        self.assertEqual(str(install.exception), swap.ENGINE_NOT_PUT_BACK_LINE)
+        self.assertEqual(plain_engine_reason(install.exception), swap.ENGINE_NOT_PUT_BACK_LINE)  # the starter set's words
+        self.no_program_left()
+
+    def test_a_put_back_that_works_still_ends_with_the_original_failure(self) -> None:
+        self.old_engine()
+        with self.assertRaisesRegex(RuntimeError, "failed to run") as caught:
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), usable=None)
+        self.assertNotIsInstance(caught.exception, swap.OldEngineNotPutBack)
 
 
 class PluginDied(BaseException):

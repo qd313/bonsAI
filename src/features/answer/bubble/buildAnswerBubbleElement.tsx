@@ -130,11 +130,13 @@ export type BuildAnswerBubbleElementArgs = {
    */
   getAnswerCopyText?: () => string;
   /**
-   * Down past the last section while the answer is still writing: what is drawn under it then (the notes
-   * block, an open details panel, the dock). Without it the chain below ended on the turn's Retry, at the
-   * turn's top (plan 93). Not used once the answer has finished: the reply row is there then.
+   * Down past the answer onto what is drawn under its turn (the notes block, an open details panel, the next
+   * question or day line, the dock). Used while the answer is still writing, when there is no reply row yet
+   * (plan 93), and on a finished answer with nothing drawn under it: a stopped answer reopened after leaving
+   * its chat has no Helpful row and no Show details (plan 107 FL). Without it both chains ended on the turn's
+   * Retry, at the turn's top, and Down went round the question and the answer for ever.
    */
-  onMoveDownWhileWriting?: () => boolean;
+  onMoveDownPastAnswer?: () => boolean;
 };
 
 const noopChunkRef = { current: 0 };
@@ -246,7 +248,7 @@ export function buildAnswerBubbleElement(
     spoilerTier = null,
     onDrgGlossaryExplainFurther,
     getAnswerCopyText,
-    onMoveDownWhileWriting,
+    onMoveDownPastAnswer,
   } = args;
   const spoilerUnwrapEligible =
     spoilerConsentEffective ||
@@ -289,7 +291,7 @@ export function buildAnswerBubbleElement(
      */
     if (handleAnswerBubbleMoveDown(bubble, noopChunkRef, chunkTotal, answerKey)) return true;
     /* Still writing: no reply row yet, so the chain below would end on Retry, above the answer (plan 93). */
-    if (streaming && onMoveDownWhileWriting) return onMoveDownWhileWriting();
+    if (streaming && onMoveDownPastAnswer) return onMoveDownPastAnswer();
     /*
      * Nothing left inside the bubble. Name the branch buttons / checklist / reply chrome that comes
      * next instead of leaving it to Steam's own sibling geometry to guess — the walk needs to reach
@@ -307,6 +309,11 @@ export function buildAnswerBubbleElement(
      * of them to reach first. `queryTurnSlot` resolves THIS turn's own slot by id — falling back to
      * `queryLiveTurnSlot` for a caller that never marked it — so this reaches a restored turn's
      * chrome exactly the way it already reached the live turn's.
+     *
+     * When none of those is drawn (a stopped answer reopened after leaving its chat: saved with no
+     * details, its "stopped" mark and last exchange cleared), Down goes on to what is under the turn
+     * (`onMoveDownPastAnswer`), never back up: the Retry try that used to end the chain looped on the
+     * Deck again on 19 November (cancel1118-CHATS.json, plan 107 FL).
      */
     /* The summed-up row is drawn above the answer since plan 107 T1, so it is not on this way down. */
     const slot = queryTurnSlot(answerKey) ?? queryLiveTurnSlot();
@@ -323,6 +330,7 @@ export function buildAnswerBubbleElement(
       return true;
     }
     if (focusDownFromLiveAnswerBubble(slot)) return true;
+    if (onMoveDownPastAnswer) return onMoveDownPastAnswer();
     /*
      * Yield to parent turn-slot flow-children so the next sibling Focusable
      * (branch picker / reply actions) receives focus. Do not programmatic-.focus()

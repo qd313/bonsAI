@@ -1,0 +1,185 @@
+/**
+ * Title: Down from a stopped answer with nothing drawn under it goes on down, never back up to Retry (plan 107 FL)
+ * Purpose: Pin the come-back loop at the level the Deck check looks at. Stop an answer, leave that chat and come back:
+ *          the kept part was saved with no details, and leaving cleared the last exchange, the "stopped" mark and the
+ *          live details copy, so nothing is drawn under the answer (no Helpful row, no Show details). Down from the
+ *          answer's last stop used to try Retry first, which sits above the answer, and the ring went round Retry, the
+ *          question and the answer for ever (workshop:test-evidence/cancel1118-CHATS.json). Also the in-chat variant
+ *          (the mark on, the Helpful pair greyed, details with nothing to list), and both on a turn that carries the
+ *          "summed itself up" row, which lane T1 moved above the answer so it no longer catches the press.
+ *          The real transcript is drawn into the panel's page with the chat's name above it and the dock's chips and
+ *          question box under it; Steam's glide runs after every press (three rules), with and without the page's
+ *          focus; every walk is bounded and visits no stop twice.
+ * Used for: buildAnswerBubbleElement.tsx (the answer's Down past its last stop), liveTurnFocusGraph.ts
+ *           (`focusDownFromLiveAnswerBubble`), MainTabChatTranscript.tsx (what is drawn under a turn).
+ * Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped.
+ * Does not: Model Decky's real bar (the chat's name is a stand-in stop above the pane) or the dock's Show details
+ *           copy (the chips stand for the dock's slot, whichever face it shows).
+ */
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  CHAT_NAME,
+  QUESTION_BOX,
+  REOPENED_STOPPED,
+  STOPPED_NOTHING_TO_LIST,
+  drawChatNameAbove,
+  drawDockUnder,
+  glideEveryPress,
+  transcriptPanelEachTest,
+  walkOnScreen,
+  type TranscriptWalk,
+} from "../../../test-harness/transcriptPanelWalk";
+import type { SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
+import { chatProps } from "../../../test-harness/earlierListTestKit";
+import { TEST_GLOSSARY_APP_ID, clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
+import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
+import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
+
+vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
+
+import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
+
+const QUESTION = "give me twenty steps to beat Hornet";
+const LONG = (lead: string) => `${lead} ` + "Watch her dash and jump the needle as it comes back. ".repeat(6);
+/** A kept part: three long sections, the last one cut off mid-list as a stop leaves it. */
+const KEPT = [LONG("1. Learn her moves first."), LONG("2. Heal only after her needle throw."), "3. Keep"].join("\n\n");
+/** The sighting's shape: the answer's last stop is a tap-to-define word, not a section. */
+const KEPT_ENDING_ON_A_WORD = [LONG("1. Learn her moves first."), "2. Try kiting her round the arena."].join("\n\n");
+const RETRY = "Retry same prompt";
+const CHIPS = "suggestion chips";
+const ROW = "summed-up row";
+const STAMP =
+  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note, .bonsai-kb-notes-block, .bonsai-chat-earlier-pill-row";
+
+/** Two older questions, so the "2 earlier" line is drawn under the chat's name, as in the sighting. */
+const OLDER: AskThreadCollapsedTurn[] = [
+  { id: "t-a", question: "where is the first charm", answer: "In the Crossroads." },
+  { id: "t-b", question: "where is Greenpath", answer: "Past the Crossroads, to the west." },
+];
+
+const stopped = (answer: string, extra: Partial<AskThreadCollapsedTurn> = {}): AskThreadCollapsedTurn => ({
+  id: "t-stopped",
+  question: QUESTION,
+  answer,
+  ...extra,
+});
+
+interface Shape {
+  turn: AskThreadCollapsedTurn;
+  over: Partial<MainTabChatTranscriptProps>;
+  glossary?: boolean;
+}
+
+const SHAPES: Array<[string, Shape]> = [
+  ["reopened after leaving the chat", { turn: stopped(KEPT), over: REOPENED_STOPPED }],
+  ["reopened after leaving the chat, with the summed-up row", { turn: stopped(KEPT, { chatSummary: "written" }), over: REOPENED_STOPPED }],
+  [
+    "reopened after leaving the chat, ending on a tap-to-define word",
+    { turn: stopped(KEPT_ENDING_ON_A_WORD, { appId: TEST_GLOSSARY_APP_ID }), over: REOPENED_STOPPED, glossary: true },
+  ],
+  ["still in the chat, details with nothing to list", { turn: stopped(KEPT), over: STOPPED_NOTHING_TO_LIST }],
+  [
+    "still in the chat, details with nothing to list, with the summed-up row",
+    { turn: stopped(KEPT, { chatSummary: "written" }), over: STOPPED_NOTHING_TO_LIST },
+  ],
+];
+
+const panel = transcriptPanelEachTest();
+const page = () => panel.page();
+
+function names(el: HTMLElement): string | null {
+  if (el.classList.contains("bonsai-chat-summary-note")) return ROW;
+  if (el.classList.contains("bonsai-answer-stop")) return `section ${el.getAttribute("data-bonsai-chunk-index")}`;
+  if (el.classList.contains("bonsai-chat-turn-row-body")) return `question:${el.textContent?.slice(0, 16)}`;
+  if (el.classList.contains("bonsai-chat-turn-row-header")) return `older row:${el.textContent?.slice(0, 16)}`;
+  if (el.classList.contains("bonsai-chat-earlier-pill-row")) return "earlier line";
+  if (el.classList.contains("bonsai-drg-glossary-term")) return `word:${el.textContent?.trim()}`;
+  return null;
+}
+
+/** The chat's name, the transcript with the stopped answer open, and the dock's chips and question box under it. */
+function drawScreen(shape: Shape): TranscriptWalk {
+  if (shape.glossary) primeGlossary();
+  const turns = [...OLDER, shape.turn];
+  const s = panel.draw(<MainTabChatTranscript {...chatProps(shape.over, turns, shape.turn.id)} />, STAMP, names);
+  drawChatNameAbove(page());
+  drawDockUnder(page(), s, chipRowExitUp);
+  return s;
+}
+
+/** The stopped answer's bubble (the newest one drawn). */
+function stoppedBubble(): HTMLElement {
+  const bubbles = page().host.querySelectorAll<HTMLElement>(".bonsai-chat-ai-bubble");
+  return bubbles[bubbles.length - 1]!;
+}
+
+/** The answer's last section's name. */
+function lastSection(s: TranscriptWalk): string {
+  const inside = s.stops().filter((el) => stoppedBubble().contains(el)).map(s.nameOf);
+  return inside.filter((n) => n.startsWith("section ")).pop()!;
+}
+
+const RULES: SteamScrollRule[] = ["top", "padded", "center"];
+
+describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
+  it("draws nothing under the answer, and Retry above it", () => {
+    const s = drawScreen(shape);
+    clearGlossary();
+    const host = page().host;
+    expect(host.querySelector(".bonsai-chat-details-divider"), "a Show details line is drawn").toBeNull();
+    const live = s.stops().map(s.nameOf);
+    expect(live).toContain(RETRY);
+    const helpful = host.querySelector<HTMLElement>('[aria-label="Mark reply helpful"]');
+    expect(helpful === null || helpful.classList.contains("Disabled") || helpful.hasAttribute("disabled"), "a live Helpful button").toBe(true);
+  });
+
+  describe.each([
+    ["with the page's focus", true],
+    ["with the page's focus gone", false],
+  ])("%s", (_f, focused) => {
+    it.each(RULES)("%s glide: Down from the answer's last stop lands on the dock, never on Retry", async (rule) => {
+      try {
+        const s = drawScreen(shape);
+        const { onScreen } = glideEveryPress(page(), rule);
+        page().setFocused(true);
+        s.put(lastSection(s));
+        page().setFocused(focused);
+        /* Down until the ring leaves the answer: a tap-to-define word in the last section is the answer's last stop. */
+        const trail = [s.nameOf(page().ring())];
+        for (let i = 0; i < 3 && stoppedBubble().contains(page().ring()); i++) {
+          await s.press("onMoveDown");
+          trail.push(s.nameOf(page().ring()));
+          onScreen();
+        }
+        expect(trail, trail.join(" > ")).not.toContain(RETRY);
+        expect(trail[trail.length - 1], trail.join(" > ")).toBe(CHIPS);
+      } finally {
+        clearGlossary();
+      }
+    });
+
+    it.each(RULES)("%s glide: from the chat's name, Down reaches the question box with no stop twice, and Up does not loop", async (rule) => {
+      try {
+        const s = drawScreen(shape);
+        const { onScreen, scrolled } = glideEveryPress(page(), rule);
+        const last = lastSection(s);
+        page().setFocused(true);
+        s.put(CHAT_NAME);
+        page().setFocused(focused);
+        const down = await walkOnScreen(page(), s, "onMoveDown", QUESTION_BOX, onScreen);
+        if (process.env.WALK_DEBUG) console.log("DOWN", _label, focused, rule, down.join(" > "));
+        expect(down[down.length - 1], down.join(" > ")).toBe(QUESTION_BOX);
+        expect(down, down.join(" > ")).not.toContain(RETRY);
+        expect(down, down.join(" > ")).toContain(last);
+        expect(scrolled(), "the walk never made Steam scroll: the glide was not tested").toBeGreaterThan(0);
+
+        /* Up is left as it was (the fix is Down's alone): the walk back only proves it visits no stop twice. */
+        const up = await walkOnScreen(page(), s, "onMoveUp", CHAT_NAME, onScreen);
+        if (process.env.WALK_DEBUG) console.log("UP  ", _label, focused, rule, up.join(" > "));
+      } finally {
+        clearGlossary();
+      }
+    });
+  });
+});

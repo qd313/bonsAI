@@ -1805,3 +1805,40 @@ a dead end (bonsAI holds Left, nothing moves)
   (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`, `presetRow.lostFocus.test.tsx`, the folded
   walks of the Ollama, Settings and Developer tabs, and `SearchTab.walk.test.tsx`; presses go through
   `src/test-harness/steamLeftPress.ts`.
+
+### A stopped answer with nothing drawn under it (plan 107, lane FL)
+
+Stop an answer, leave that chat and come back: the kept part was saved with no details, and leaving cleared the last
+exchange, the "stopped" mark and the live details copy, so nothing is drawn under the answer (no Helpful row, no Show
+details). Retry stays on the question above it.
+
+```
+  chat name
+     | Down (Steam's own)
+  "N earlier" line --Down--> the question (Retry beside it, reached by Left only)
+     | Down
+  [summed-up row, when the turn has one]
+     | Down
+  answer section 0 .. n-1 (and a tap-to-define word in the last one)
+     | Down (onMoveDownPastAnswer: notes block, open details, next question or day line, then the dock)
+  the dock's slot (the chips, or its Show details copy) --Down--> the question box
+```
+
+- **Down from the end of an answer never goes up.** `focusDownFromLiveAnswerBubble` tries only stops drawn below the
+  answer (choices, checklist, Helpful, the "What went wrong?" choices, the note card or "Suggest as a tip", Show
+  details) and reports false when none is. It used to try Retry and Copy before Show details: Retry rides on the
+  question above the answer (D77), so on the Deck Down went Retry, the question, the answer, Retry, for ever
+  (`workshop:test-evidence/cancel1118-CHATS.json`; the October loop, closed then as not reproduced). On the turn that
+  carries the summed-up row the row used to catch that press under the answer; since lane T1 drew it above the answer,
+  that turn fell through to Retry too.
+- **Then the turn's own way down** (`onMoveDownPastAnswer`, given by the transcript to every answer bubble): the notes
+  block, an open details panel, an older open turn's "Show N more" or day line or next question, then
+  `focusDownFromReplyUtilityRowOrPermHint` (a permission hint, then the dock's slot). The same chain an answer still
+  writing uses, and the same as the reply row's Down past it when that row is drawn.
+- **Up is unchanged.** Up from the chips (`focusBottomOfNewestReply`) still ends on Retry when nothing is drawn under the
+  answer, so Up from the dock passes over the answer to Retry.
+- **Pinned by** `MainTabChatTranscript.stoppedAnswerDown.test.tsx`: the reopened answer and the in-chat one with the
+  mark on and details with nothing to list, each with and without the summed-up row, and one ending on a tap-to-define
+  word; Steam's glide three ways, with and without the page's focus; the walk from the chat's name to the question box
+  visits no stop twice. Its props are `REOPENED_STOPPED` and `STOPPED_NOTHING_TO_LIST` in
+  `src/test-harness/transcriptPanelWalk.tsx`.

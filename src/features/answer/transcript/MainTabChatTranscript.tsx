@@ -903,7 +903,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     answerKey: string,
     facts: TurnSpoilerFacts,
     /* Where this turn's tap-to-define words are kept; its game's id when one ran (see glossaryKeyForTurn). */
-    glossaryKey = "") =>
+    glossaryKey = "",
+    /* An older open turn's own way down past it: its "Show N more" or day line, else the next question (plan 93). */
+    downBelowTurn?: () => boolean) =>
     buildAnswerBubbleElement({
       /* The answer as saved, footers included: the "No close match" line shows even beside a notes block
          (plan 98 consult 1; the back end now adds it only when the question names a thing no note mentions). */
@@ -935,11 +937,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
           ? () =>
               buildAnswerCopyText({ body, spoilerMaskingEnabled: strategySpoilerMaskingEnabled, ...facts })
           : undefined,
-      /* Under an answer still writing: the notes block, an open details panel, then the dock (plan 93). The
-         same chain as the reply row's Down past it, which is not drawn until the answer finishes. */
-      onMoveDownWhileWriting: () =>
+      /* Under an answer still writing, or a finished one with no reply row (a stopped answer reopened after
+         leaving its chat, plan 107 FL): the notes block, an open details panel, the next question or day line,
+         then the dock (plan 93). The same chain as the reply row's Down past it, when that row is drawn. */
+      onMoveDownPastAnswer: () =>
         focusKbNotesBlock(answerKey) ||
         focusChipLadderRow(answerKey) ||
+        Boolean(downBelowTurn?.()) ||
         focusDownFromReplyUtilityRowOrPermHint(queryTurnSlot(answerKey) ?? queryLiveTurnSlot()),
     });
 
@@ -1297,7 +1301,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     focusOpenQuestionText(turn.id) ||
                     focusDeckOwner(turnHeaderElRefs.current[turn.id] ?? null),
                 })),
-                turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex])),
+                turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex],
+                  () => earlier.downBelowRow(turn, nextTurn, (id) => headerRingProps(id).headerNavRef))),
                 /*
                  * Same placement as in the live turn — between the answer bubble and the reply
                  * actions — so the D-pad walk down the slot is unchanged. Gated to the newest

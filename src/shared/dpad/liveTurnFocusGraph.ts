@@ -368,10 +368,15 @@ export function focusLiveAnswerFromBelow(slot: HTMLElement | null): boolean {
 }
 
 /**
- * After answer bubble scroll is exhausted: branch → checklist → thumbs → the note card (when one is on offer)
- * → Retry/Copy → Show details.
- * The last two are the fallback for an answer with no thumbs and no corner buttons, so the ring never
- * falls through to Steam's geometry guess past the new line.
+ * After answer bubble scroll is exhausted: branch → checklist → thumbs → the "What went wrong?" choices → the
+ * note card (when one is on offer) → Show details. Only stops drawn BELOW the answer: false when none is, and the
+ * caller goes on to what is under the turn.
+ *
+ * Retry and Copy (`focusReplyUtilityRow`) used to come before Show details. Retry rides on the question above the
+ * answer since D77 and Copy sits in the answer's corner (reached by Right), so a Down that reached them went up:
+ * on a stopped answer reopened after leaving its chat, where nothing is drawn under the answer, Down went Retry,
+ * the question, the answer, Retry, for ever (cancel1118-CHATS.json, plan 107 FL). Up from below may still end on
+ * Retry: that is up.
  */
 export function focusDownFromLiveAnswerBubble(liveSlot: HTMLElement | null): boolean {
   if (focusStrategyBranchButton(liveSlot, "first")) return true;
@@ -379,7 +384,6 @@ export function focusDownFromLiveAnswerBubble(liveSlot: HTMLElement | null): boo
   if (focusReplyThumbsRow(liveSlot)) return true;
   if (focusReplyStop(liveSlot, "reason-chips")) return true;
   if (focusReplyNoteKeep(liveSlot)) return true;
-  if (focusReplyUtilityRow(liveSlot)) return true;
   return focusReplyShowDetails(liveSlot);
 }
 

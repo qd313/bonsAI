@@ -21,12 +21,17 @@
 import { act } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { dockChipsStop, transcriptPanelEachTest, type TranscriptWalk } from "../../../test-harness/transcriptPanelWalk";
-import type { PanelNavEl } from "../../../test-harness/lostFocusPanel";
-import { DECK_SCREEN, steamGlide, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
+import {
+  QUESTION_BOX as BOX,
+  drawDockUnder,
+  glideEveryPress,
+  transcriptPanelEachTest,
+  walkOnScreen,
+  type TranscriptWalk,
+} from "../../../test-harness/transcriptPanelWalk";
+import type { SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { TEST_GLOSSARY_APP_ID, clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
-import { registerNavFocus, takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
@@ -45,13 +50,8 @@ ${LONG("Then two at once in the second phase.")}`;
 const COVERED = `Fight them one at a time first.\n\n\`\`\`bonsai-spoiler\nThe third lord joins at half health.\n\`\`\`\n\nRest at the bench after.`;
 const ROW = "summed-up row";
 const RETRY = "Retry same prompt";
-const CHIPS = "suggestion chips";
-const BOX = "question box";
 const STAMP =
   ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note, .bonsai-kb-notes-block, .bonsai-chat-reasoning-fold";
-/** Each drawn 4 px row stands 40 px tall in the glide's pane, so a turn is several times the band and must scroll. */
-const ROW_SCALE = 10;
-const DOCK_TOP = 290;
 
 const NOTE: KbAttachedNote = {
   name: "Lifeblood Core",
@@ -148,64 +148,13 @@ function names(el: HTMLElement): string | null {
 function drawScreen(shape: Shape): TranscriptWalk {
   const last = shape.turns[shape.turns.length - 1]!;
   const s = panel.draw(<MainTabChatTranscript {...chatProps({ ...shape.over }, shape.turns, shape.open ?? last.id)} />, STAMP, names);
-  registerNavFocus("preset-carousel", dockChipsStop(page(), chipRowExitUp).nav);
-  const box = page().doc.createElement("div") as PanelNavEl;
-  box.setAttribute("tabindex", "0");
-  box.setAttribute("aria-label", BOX);
-  box.__nav = { onMoveUp: () => takeNavFocus("preset-carousel") };
-  page().host.appendChild(box);
-  registerNavFocus("unified-input", { current: { TakeFocus: () => (page().steamMove(box), true) } });
-  (s.byName(CHIPS) as PanelNavEl).__nav!.onMoveDown = () => takeNavFocus("unified-input");
+  drawDockUnder(page(), s, chipRowExitUp);
   return s;
 }
 
-/**
- * Steam's glide after every press under `rule`, every row ROW_SCALE times its height. Returns an on-screen check for
- * the ringed stop and how far the pane has scrolled.
- */
-function glide(rule: SteamScrollRule): { onScreen: () => void; scrolled: () => number } {
-  const pg = page();
-  const pane = pg.host.querySelector<HTMLElement>(".TabContentsScroll")!;
-  let scroll = 0;
-  Object.defineProperty(pane, "scrollTop", { get: () => scroll, set: (v: number) => (scroll = v), configurable: true });
-  const proto = (pg.doc.defaultView as unknown as { Element: typeof Element }).Element.prototype;
-  const drawn = proto.getBoundingClientRect;
-  proto.getBoundingClientRect = function scaled(this: Element) {
-    const r = drawn.call(this);
-    if (this === pane || !pane.contains(this)) return r;
-    const top = r.top * ROW_SCALE + DECK_SCREEN.paneTop - scroll;
-    return { ...r, top, bottom: top + r.height * ROW_SCALE, height: r.height * ROW_SCALE, y: top } as DOMRect;
-  };
-  const press = pg.press.bind(pg);
-  pg.press = (key, step) => {
-    const out = press(key, step);
-    const ring = pg.ring();
-    if (ring && pane.contains(ring)) steamGlide(ring, pane, rule, { paneTop: DECK_SCREEN.paneTop, dockTop: DOCK_TOP });
-    return out;
-  };
-  const onScreen = () => {
-    const ring = pg.ring();
-    if (!ring || !pane.contains(ring)) return;
-    const r = ring.getBoundingClientRect();
-    expect(r.top >= DECK_SCREEN.paneTop - 1 && r.bottom <= DOCK_TOP + 4, `${ring.textContent?.slice(0, 30)} at ${r.top}-${r.bottom}`).toBe(true);
-  };
-  return { onScreen, scrolled: () => scroll };
-}
-
-/** Press one way until the ring stops or reaches `until`; no stop twice, every landing on screen. */
-async function walkTo(s: TranscriptWalk, key: "onMoveUp" | "onMoveDown", until: string, onScreen: () => void): Promise<string[]> {
-  const trail = [s.nameOf(page().ring())];
-  for (let i = 0; i < 40 && trail[trail.length - 1] !== until; i++) {
-    const before = page().ring();
-    await s.press(key);
-    if (page().ring() === before) break;
-    const now = s.nameOf(page().ring());
-    expect(trail, `${now} visited twice: ${trail.join(" -> ")}`).not.toContain(now);
-    trail.push(now);
-    onScreen();
-  }
-  return trail;
-}
+const glide = (rule: SteamScrollRule) => glideEveryPress(page(), rule);
+const walkTo = (s: TranscriptWalk, key: "onMoveUp" | "onMoveDown", until: string, onScreen: () => void) =>
+  walkOnScreen(page(), s, key, until, onScreen);
 
 const firstSection = (trail: string[]) => trail.find((n) => n.startsWith("section "));
 

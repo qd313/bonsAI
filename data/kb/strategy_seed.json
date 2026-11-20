@@ -2127,10 +2127,11 @@
       "game_id": 11,
       "section_type": "mechanic",
       "name": "Horse bonding",
-      "card": "Bond level is what makes a horse feel different. Riding, feeding, brushing, patting and calming it during danger all raise it, and each level adds stamina, better handling, and eventually manoeuvres like the rear and the drift. A high-bond horse also stops throwing you when something scares it. Bond is per horse, so switching mounts starts again.",
-      "source_url": "",
-      "source_license": "bonsAI-maintainer",
-      "source_version": null
+      "card": "Bond level is what makes a horse feel different. Riding, feeding, brushing, patting and calming it during danger all raise it, and each level adds stamina, better handling, and eventually manoeuvres like the rear and the drift. A high-bond horse is also much less likely to buck you off and bolt when something scares it. Bond is per horse, so switching mounts starts again.",
+      "source_url": "https://reddead.fandom.com/wiki/Horse_Stats",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "471546",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 102,
@@ -2207,20 +2208,22 @@
       "game_id": 11,
       "section_type": "mechanic",
       "name": "Horse breeds",
-      "card": "Breeds differ in speed, in stamina, and in how easily they spook at gunfire or predators. Draft horses carry more and panic less but are slow; racing breeds are quick and fragile. Arabians and the war breeds are the ones worth saving for, though an Arabian bolts easily until its bond comes up. Early on the bond matters more than the stat line: a bonded horse handles better and comes when you whistle from further away.",
-      "source_url": "",
-      "source_license": "bonsAI-maintainer",
-      "source_version": "seed-1.3"
+      "card": "Breeds differ in speed and in stamina, though not in how easily they spook: every horse starts with the same courage, and it only rises with bonding. Draft horses carry more but are slow; racing breeds are quick and fragile. Arabians and the war breeds are the ones worth saving for. Early on the bond matters more than the stat line: a bonded horse is harder to scare into bucking, handles better and comes when you whistle from further away.",
+      "source_url": "https://reddead.fandom.com/wiki/Horse_Stats",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "471546",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 158,
       "game_id": 11,
       "section_type": "mechanic",
       "name": "Satchel upgrades",
-      "card": "Pearson crafts satchel upgrades at camp once you bring him the pelts and the camp can afford it, and each tier raises how much of everything you can carry. The last one, the Legend of the East satchel, wants perfect pelts from a long list of animals, which is the real reason people care about clean kills. Upgrading early is worth more than it sounds, because running out of room is what stops most people restocking before they ride out.",
-      "source_url": "",
-      "source_license": "bonsAI-maintainer",
-      "source_version": "seed-1.3"
+      "card": "Pearson makes the satchel upgrades at camp, once the camp ledger has paid for his leather-working tools and you have donated perfect pelts. There is a satchel for each kind of item, and each one doubles how much of that kind you can carry, with its own pelts and price. The last one, the Legend of the East satchel, needs all the others first plus perfect deer, cougar and wolf pelts, and lifts most limits to 99. Getting those pelts, and the others', is the real reason people care about clean kills. Upgrading early is worth more than it sounds, because running out of room is what stops most people restocking before they ride out.",
+      "source_url": "https://reddead.fandom.com/wiki/Satchel",
+      "source_license": "CC-BY-SA-3.0",
+      "source_version": "470485",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 159,

@@ -11,6 +11,7 @@
  * Does not: Prove the real Deck sends the second question through the ordinary path (the Deck check: P104-MEMORY-01
  *           presses nothing; "Ask anyway" itself is pressed once with a light game and the limit raised).
  */
+import { act } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { dockChipsStop, transcriptPanelEachTest, type TranscriptWalk } from "../../../test-harness/transcriptPanelWalk";
@@ -104,6 +105,35 @@ describe("the Ask anyway row under the low-memory warning", () => {
     setRpcHandler("arm_ollama_ask_anyway", () => {
       throw new Error("down");
     });
+    askAnywayButton()!.click();
+    await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(2));
+  });
+
+  it("reads Asking… in the same update as the press, keeps its place, ignores a second A, and goes back when the question cannot start", async () => {
+    resetFakeDeckyRpc();
+    let finishArm: (v: unknown) => void = () => {};
+    setRpcHandler("arm_ollama_ask_anyway", () => new Promise((r) => (finishArm = r)));
+    let failAsk = true;
+    const onAskOllama = vi.fn(async () => {
+      if (failAsk) throw new Error("could not start");
+    });
+    const s = draw({ onAskOllama });
+    s.put(ASK_ANYWAY);
+    const button = askAnywayButton()!;
+    act(() => button.click());
+    // Same update as the press: no waiting. The button is the same one, still enabled, still holding the ring.
+    expect(button.textContent).toBe("Asking…");
+    expect(button.isConnected).toBe(true);
+    expect(button.hasAttribute("disabled")).toBe(false);
+    expect(s.nameOf(page().ring())).toBe("Asking…");
+    act(() => button.click()); // a second A does nothing
+    await vi.waitFor(() => expect(getRpcCallLog().filter((c) => c.method === "arm_ollama_ask_anyway")).toHaveLength(1));
+    finishArm({ armed: true });
+    await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
+    // The question could not start: the words come back so it can be pressed again.
+    await vi.waitFor(() => expect(askAnywayButton()).not.toBeNull());
+    failAsk = false;
+    setRpcHandler("arm_ollama_ask_anyway", () => ({ armed: true }));
     askAnywayButton()!.click();
     await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(2));
   });

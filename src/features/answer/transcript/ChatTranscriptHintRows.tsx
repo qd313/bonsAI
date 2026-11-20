@@ -29,6 +29,7 @@ import type React from "react";
 import { useEffect } from "react";
 import { PanelSectionRow, Button, Focusable } from "@decky/ui";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
+import { useAskAnywayPressed } from "./lowMemoryNotice";
 import { questionLooksLikeTroubleshootingAsk } from "./troubleshootingAskHeuristic";
 import {
   dismissHintKeepingRing,
@@ -68,6 +69,9 @@ export type ChatTranscriptHintRowsProps = {
 export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
   const { fullBleedRowStyle, isAsking, unifiedInput, onNavigateToPermissions, navTargets } = props;
   const { troubleshootHintNavRef, troubleshootHintButtonEls, troubleshootHintButtonRefs } = navTargets;
+  // Pressed and not yet asking: the words change, the button stays mounted, enabled and a D-pad stop (a greyed or
+  // unmounted Decky button loses the ring). A second press is ignored by askAnyway itself.
+  const askAnywayPressed = useAskAnywayPressed();
   const answerRowShown =
     !isAsking && Boolean(props.showNoAiRow ? props.onNavigateToOllama : props.showLowMemoryRow && props.onAskAnyway);
   // The button under a refusal is what a person reading it wants next: the box's Up takes this node first
@@ -115,7 +119,7 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
           onClick={props.showNoAiRow ? props.onNavigateToOllama : props.onAskAnyway}
           style={{ ...SETTINGS_GLASS_BTN, fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
         >
-          {props.showNoAiRow ? "Open the Ollama tab" : "Ask anyway"}
+          {props.showNoAiRow ? "Open the Ollama tab" : askAnywayPressed ? "Asking…" : "Ask anyway"}
         </Button>
       </div>
     </Focusable>

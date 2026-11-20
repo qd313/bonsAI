@@ -16,6 +16,7 @@
  * Does not: Draw the row, decide what the warning says past its opening, or add an argument to the Ask:
  * the one-shot lives in the back end's memory for 60 seconds and the next Ask uses it up.
  */
+import { useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 
 const LOW_MEMORY_MESSAGE_START = "Not enough free memory to start the AI.";
@@ -29,6 +30,26 @@ type Reask = (question?: string, opts?: { threadQuestionDisplay?: string }) => v
 
 /* True from the press until the question has gone out again: a second press in that gap would arm and ask twice. */
 let askAnywayInFlight = false;
+const pressListeners = new Set<() => void>();
+function setAskAnywayInFlight(v: boolean): void {
+  if (askAnywayInFlight === v) return;
+  askAnywayInFlight = v;
+  pressListeners.forEach((fn) => fn());
+}
+
+/*
+ * Whether "Ask anyway" was pressed and the question has not gone out yet (plan 107 A1), redrawing the caller when
+ * that changes. The row reads it to say "Asking…"; a later change that moves the button reads the same value.
+ */
+export function useAskAnywayPressed(): boolean {
+  return useSyncExternalStore(
+    (fn) => {
+      pressListeners.add(fn);
+      return () => pressListeners.delete(fn);
+    },
+    () => askAnywayInFlight,
+  );
+}
 
 /*
  * In: the Ask function the screen already has, and the question the warning answered.
@@ -39,7 +60,7 @@ let askAnywayInFlight = false;
  */
 export async function askAnyway(reask: Reask, question: string, display: string = question): Promise<void> {
   if (askAnywayInFlight) return;
-  askAnywayInFlight = true;
+  setAskAnywayInFlight(true);
   try {
     try {
       await callDeckyWithTimeout<[], unknown>("arm_ollama_ask_anyway", []);
@@ -47,7 +68,9 @@ export async function askAnyway(reask: Reask, question: string, display: string 
       /* the second ask below says what happened */
     }
     await reask(question, { threadQuestionDisplay: display });
+  } catch {
+    /* the question could not start: the button gets its old words back so it can be pressed again */
   } finally {
-    askAnywayInFlight = false;
+    setAskAnywayInFlight(false);
   }
 }

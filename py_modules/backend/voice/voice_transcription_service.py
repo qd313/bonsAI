@@ -274,6 +274,11 @@ def install_whisper_cli(
     model_path = voice_model_path(plugin_root, settings_dir, DEFAULT_VOICE_STT_MODEL)
     # The checks below can each run a test decode: they hear a Cancel, and the install ends as cancelled.
     ready_path = _voice_binary_ready_for_inference(plugin_root, settings_dir, model_path, cancel_event) if cli_ready else None
+    if cli_ready and not ready_path and not os.path.isfile(model_path) and built_by_a_build(voice_bin_dir(plugin_root, settings_dir)):
+        # Built here and it starts, but no speech model is on the Deck yet, so there is nothing to decode with (a build
+        # made before the model arrived is not marked). That is no reason to build it again after a model download
+        # that failed or was cancelled; the first check once the model is there decodes it and marks it.
+        ready_path = cli_ready
     raise_if_cancelled(cancel_event)
     server_ready = whisper_server_binary_usable(plugin_root, settings_dir, cancel_event) if cli_ready else None
     if ready_path and server_ready:

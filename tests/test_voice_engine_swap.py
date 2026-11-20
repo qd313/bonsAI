@@ -772,6 +772,94 @@ class AnOldEngineThatCannotBePutBackIsReported(SwapTestCase):
         self.assertNotIsInstance(caught.exception, swap.OldEngineNotPutBack)
 
 
+class AFreshInstallBuildsTheEngineBeforeTheModelArrives(SwapTestCase):
+    """Settings' Install voice engine builds the engine first and downloads the model after it, so a fresh engine is
+    built with no model on the Deck: nothing can be decoded, and the "CPU safe" marker is not set. This follows that
+    order through the install flow: a model download that fails or is cancelled must not make the next Install build
+    the engine again, and once the model is there the first readiness check decodes and sets the marker."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.model = os.path.join(self.tmp, "base.en.bin")
+        self.compiles = self.decodes = 0
+        self.stages: list[str] = []
+
+    def run_with_stand_ins(self, step):
+        """Run `step` with the slow things stood in for: the compile, the engine's -h and decode tests, the pull."""
+
+        def compile_into(_podman, _env, out_dir, _script, _cancel=None) -> None:
+            self.compiles += 1
+            _write(out_dir, {**NEW, **{name: b"lib" for name in runtime.WHISPER_REQUIRED_SONAMES}})
+
+        def decode_ok(*_args, **_kwargs) -> bool:
+            self.decodes += 1
+            return True
+
+        starts = SimpleNamespace(returncode=0, stdout="usage: whisper-cli", stderr="")
+        stand_ins = (
+            patch.object(service, "voice_model_path", return_value=self.model),
+            patch.object(service, "model_file_complete", side_effect=lambda *_a: os.path.isfile(self.model)),
+            patch.object(service.shutil, "which", return_value="/usr/bin/podman"),
+            patch.object(service, "run_stoppable", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")),
+            patch.object(runtime, "run_stoppable", return_value=starts),
+            patch.object(runtime.subprocess, "run", return_value=starts),
+            patch.object(build, "_run_whisper_container_build", side_effect=compile_into),
+            patch.object(build, "_whisper_inference_ok", side_effect=decode_ok),
+            patch.object(service, "_whisper_inference_ok", side_effect=decode_ok),
+        )
+        with ExitStack() as stack:
+            for stand_in in stand_ins:
+                stack.enter_context(stand_in)
+            return step()
+
+    def install(self) -> None:
+        self.run_with_stand_ins(
+            lambda: service.install_whisper_cli(
+                self.root, self.settings, {}, threading.Event(), lambda name, _fields: self.stages.append(name)
+            )
+        )
+
+    def ready(self) -> dict:
+        return self.run_with_stand_ins(lambda: service.engine_readiness(self.root, self.settings, "base.en"))
+
+    def test_the_second_install_after_a_failed_model_download_does_not_build_again(self) -> None:
+        self.install()  # the engine is built; the model download that follows in the real flow then fails
+        self.assertEqual((self.compiles, self.decodes), (1, 0))  # no model, so no decode
+        self.assertNotIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+        self.stages.clear()
+        self.install()  # the person taps Install voice engine again
+        self.assertEqual(self.compiles, 1, "the engine was built again only because the model is not there yet")
+        self.assertEqual(self.stages[-1], "binary_ready")
+
+    def test_once_the_model_is_there_the_first_readiness_check_decodes_and_marks_the_engine(self) -> None:
+        self.install()
+        _write(self.tmp, {"base.en.bin": b"model"})  # the model download finished
+        ready = self.ready()
+        self.assertTrue(ready["binary_ready"] and ready["model_ready"] and ready["ready"])  # the microphone works
+        self.assertEqual(self.decodes, 1)
+        self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+        self.ready()
+        self.assertEqual(self.decodes, 1)  # marked: not decoded again
+        self.install()
+        self.assertEqual(self.compiles, 1)
+
+    def test_an_engine_built_with_the_model_already_there_is_marked_by_the_build_itself(self) -> None:
+        _write(self.tmp, {"base.en.bin": b"model"})  # the starter set: both speech models come before the engine
+        self.install()
+        self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+        decodes = self.decodes
+        ready = self.ready()
+        self.assertTrue(ready["ready"])
+        self.assertEqual(self.decodes, decodes)  # the readiness check did not need to decode again
+
+    def test_an_engine_nobody_built_and_no_model_is_still_built_in_full(self) -> None:
+        self.old_engine(with_record=False)  # files only: no record, no marker, no model to prove them with
+        _write(self.bin_dir, {name: b"lib" for name in runtime.WHISPER_REQUIRED_SONAMES})
+        os.chmod(os.path.join(self.bin_dir, "whisper-cli"), 0o755)
+        self.install()
+        self.assertEqual(self.compiles, 1)
+
+
 class PluginDied(BaseException):
     """Stands for the plugin being killed: no clean-up in the build runs for it, so what is on disk is what a crash leaves."""
 

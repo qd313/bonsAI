@@ -160,14 +160,25 @@ describe("pressing Pull on a community copy asks the download box first", () => 
   }
 
   it("hf.co: the line names hf.co, the box shows every time, and says it is a community copy", async () => {
-    const { notices, options } = await pressPull("hf.co/someone/model:Q4_K_M");
+    const { notices, options } = await pressPull("hf.co/someone/qwen3-4b-gguf:Q4_K_M");
     expect(downloadNoticeLine(notices[0]!)).toBe(
-      "bonsAI will connect to https://hf.co to download hf.co/someone/model:Q4_K_M (size not known ahead of time).",
+      "bonsAI will connect to https://hf.co to download hf.co/someone/qwen3-4b-gguf:Q4_K_M (size not known ahead of time).",
     );
     expect(options?.always).toBe(true);
-    expect(String(options?.body)).toContain("community copy");
-    expect(String(options?.body)).toContain("hf.co hands the model's files on to its own file sites");
-    expect(String(options?.body)).toContain("“Open source only” never uses a community copy");
+    expect(options?.title).toBe("Download a community copy?");
+    // bonsAI goes by the name only: it does not claim to know who uploaded the model, and says the licence is not checked.
+    expect(options?.body).toBe(
+      "This model, on hf.co, may not come from its maker. bonsAI cannot check who made it, what is inside it, or what licence it has. " +
+        "The licence may not be the original model's. hf.co may fetch its files from other servers. " +
+        "bonsAI will not use it at “Open source only”. “Also try open-weight models” and “Any installed model” will use it.",
+    );
+    expect(String(options?.body)).not.toContain("someone other than");
+    expect(String(options?.body)).not.toContain("put it on");
+  });
+
+  it("a copy of a name the licence list does not know says the middle level will not use it either", async () => {
+    const { options } = await pressPull("hf.co/someone/zzz-made-up");
+    expect(String(options?.body)).toContain("bonsAI will not use it at “Open source only” or “Also try open-weight models”. “Any installed model” will use it.");
   });
 
   it("huggingface.co names huggingface.co", async () => {
@@ -179,8 +190,8 @@ describe("pressing Pull on a community copy asks the download box first", () => 
     const { notices, options } = await pressPull("someone/mistral:7b");
     expect(notices[0]!.site).toBe("https://registry.ollama.ai");
     expect(options?.always).toBe(true);
-    expect(String(options?.body)).toContain("Ollama's library");
-    expect(String(options?.body)).not.toContain("hands the model's files on");
+    expect(String(options?.body)).toContain("This model, on Ollama's library, may not come from its maker.");
+    expect(String(options?.body)).not.toContain("other servers");
   });
 
   it("a name from Ollama's own library is asked as before: the registry, with no box of its own", async () => {

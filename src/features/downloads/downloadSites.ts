@@ -13,6 +13,7 @@
  * 2026-11-16 and are kept, with their sources, in downloadSizes.ts.
  */
 import type { DownloadBoxOptions, DownloadNotice } from "./downloadNotice";
+import { communityCopyKind } from "../models/pull-box/communityCopy";
 import { pullTagHost } from "../models/pull-box/mergePullModelCatalog";
 import {
   NOTE_SEARCH_MODEL_DOWNLOAD_SIZE,
@@ -89,20 +90,31 @@ export function modelPullNotice(tags: readonly string[], size: string | null): D
 
 /**
  * The box for a community copy typed into the name box (owner/model:tag, or hf.co/owner/model:tag). Shown every time,
- * never skipped because the site was seen before: the person must read where the model comes from and who made it
- * before anything starts. Null for a name in Ollama's own library (no slash, or library/...).
+ * never skipped because the site was seen before. bonsAI goes by the NAME only, so the words never claim to know who
+ * uploaded the model: they say it may not come from its maker, that who made it, what is inside and its licence are not
+ * checked (and the licence may not be the original model's), that hf.co may fetch the files from other servers (only for
+ * a name with hf.co or huggingface.co in front), and which licence levels use it. A name whose family the licence list
+ * does not know is not used at the middle level either, and the box says so. Null for a name in Ollama's own library (no
+ * slash, or library/...).
  */
 export function communityCopyDownloadBox(tag: string): DownloadBoxOptions | null {
   const name = tag.trim();
-  if (!name.includes("/") || name.toLowerCase().startsWith("library/")) return null;
+  const kind = communityCopyKind(name);
+  if (!kind) return null;
   const host = pullTagHost(name);
-  const where = host ? host : "Ollama's library";
-  const handedOn = host ? ` ${host} hands the model's files on to its own file sites.` : "";
+  const where = host || "Ollama's library";
+  const otherServers = host ? ` ${host} may fetch its files from other servers.` : "";
+  const levels =
+    kind === "known"
+      ? "bonsAI will not use it at “Open source only”. “Also try open-weight models” and “Any installed model” will use it."
+      : "bonsAI will not use it at “Open source only” or “Also try open-weight models”. “Any installed model” will use it.";
   return {
     always: true,
     title: "Download a community copy?",
     actionLabel: "Download",
-    body: `This is a community copy: someone other than the model's maker put it on ${where}, and bonsAI cannot check it.${handedOn} “Open source only” never uses a community copy.`,
+    body:
+      `This model, on ${where}, may not come from its maker. bonsAI cannot check who made it, what is inside it, or what licence it has. ` +
+      `The licence may not be the original model's.${otherServers} ${levels}`,
   };
 }
 

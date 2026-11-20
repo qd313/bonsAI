@@ -42,7 +42,7 @@ import wave
 from typing import Any, Optional
 
 from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
-from backend.voice.voice_engine_record import check_voice_engine, write_voice_engine_record
+from backend.voice.voice_engine_record import check_voice_engine, engine_files_if_free, write_voice_engine_record
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 
 
@@ -160,12 +160,24 @@ def whisper_binary_usable(plugin_root: str, settings_dir: str, cancel_event: Any
         raise_if_cancelled(cancel_event)  # a Cancel is a Cancel, never "not usable" (that would start a rebuild)
         return None
     if verdict == "unrecorded":
+        _record_trusted_once(bin_dir)
+    return path
+
+
+def _record_trusted_once(bin_dir: str) -> None:
+    """Write the "trusted once" record for an engine built before records existed.
+
+    Done only when no build is changing the files (the shared lock is free) and only if the folder still has no
+    record once the lock is held: a build that finished while the start-up test ran has written its own record,
+    and that one must stay. When a build holds the lock this writes nothing; the next start records it."""
+    with engine_files_if_free() as free:
+        if not free or check_voice_engine(bin_dir) != "unrecorded":
+            return
         if write_voice_engine_record(
             bin_dir, "unknown (this engine was built before the record was kept)", [], source="first_use"
         ):
             # One line, so a record made this way (the files were trusted as they were) can be found in the log later.
             _log().info("voice engine: no record existed, so the files on disk were trusted once and recorded as they are")
-    return path
 
 
 def whisper_server_binary_usable(plugin_root: str, settings_dir: str, cancel_event: Any = None) -> Optional[str]:

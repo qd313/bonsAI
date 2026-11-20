@@ -314,7 +314,8 @@ def _build_in_staging(
 
     A Cancel or a failure deletes the spare folder and leaves the old engine as it was (voice_engine_swap.py).
     On success the old engine is still kept aside, in the returned object: the caller tries the new engine, then
-    calls `restore()` (it did not pass) or `discard()` (it did).
+    calls `restore()` (it did not pass) or `discard()` (it did). The engine-files lock is held from the swap until
+    then, so the caller must always end the object, whatever happens in between.
     """
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
     os.makedirs(bin_dir, exist_ok=True)
@@ -327,9 +328,16 @@ def _build_in_staging(
             if not os.path.isfile(os.path.join(staging, name)):
                 raise RuntimeError(f"{name} build finished but binary is missing from voice_bin.")
         tools = take_build_tools(staging)
-        if not full:
-            _require_recorded_engine(bin_dir)  # a library may have changed while the build ran
-        aside = swap_in_staged_engine(staging, bin_dir, full)
+        # The engine-files lock is taken inside the swap and held until the caller lets the old engine go or puts it
+        # back. A server-only build checks the record again only once it holds the lock (a library may have changed
+        # while the build ran, and nothing can change it between that check and the move aside).
+        aside = swap_in_staged_engine(
+            staging,
+            bin_dir,
+            full,
+            cancel_event,
+            None if full else (lambda: _require_recorded_engine(bin_dir)),
+        )
         done = False
         try:
             _finalize_voice_bin(plugin_root, settings_dir)

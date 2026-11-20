@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -231,6 +232,56 @@ class EngineFromBeforeTheRecord(unittest.TestCase):
     def test_no_engine_at_all_is_not_a_change(self) -> None:
         self.assertEqual(record.check_voice_engine(os.path.join(self.tmp, "nothing")), "none")
         self.assertFalse(record.voice_engine_changed(os.path.join(self.tmp, "nothing")))
+
+
+class TrustOnceNeverOverwritesABuildsRecord(unittest.TestCase):
+    """The start-up test of an engine with no record takes a moment; a build that finishes in that moment has
+    written its own record, and the "trusted once" write must not replace it (the shared lock, and a second look
+    at the folder once the lock is held)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def _saved(self, bin_dir: str) -> dict:
+        with open(record.record_path(bin_dir), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_a_record_a_build_wrote_while_the_start_up_test_ran_stays(self) -> None:
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=False)
+        in_test, go_on = threading.Event(), threading.Event()
+        answer: dict = {}
+
+        def slow_test(*_a, **_k):
+            in_test.set()
+            go_on.wait(5)
+            return _usage_run()
+
+        with mock.patch.object(runtime.subprocess, "run", side_effect=slow_test):
+            start = threading.Thread(target=lambda: answer.update(path=runtime.whisper_binary_usable(root, settings)))
+            start.start()
+            self.assertTrue(in_test.wait(5))  # the verdict was read ("unrecorded") and the test is running
+            with record.engine_files_locked():  # the build finishing: it writes its own record under the lock
+                self.assertTrue(record.write_voice_engine_record(bin_dir, "built-image@sha256:abc", ["g++: g++ 11.4.0"]))
+            go_on.set()
+            start.join(5)
+        self.assertTrue(answer["path"])  # the start itself was fine
+        saved = self._saved(bin_dir)
+        self.assertEqual((saved["source"], saved["image"]), ("build", "built-image@sha256:abc"))
+        self.assertEqual(saved["build_tools"], ["g++: g++ 11.4.0"])
+
+    def test_nothing_is_written_while_a_build_swaps_files_and_the_start_does_not_wait(self) -> None:
+        from test_voice_engine_swap import LockHeldElsewhere
+
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=False)
+        with LockHeldElsewhere(), mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            started = time.monotonic()
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))
+            self.assertLess(time.monotonic() - started, 2)
+        self.assertFalse(os.path.exists(record.record_path(bin_dir)))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):  # the build is over: now it is recorded
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))
+        self.assertEqual(self._saved(bin_dir)["source"], "first_use")
 
 
 class PersonIsToldHowToRebuild(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):

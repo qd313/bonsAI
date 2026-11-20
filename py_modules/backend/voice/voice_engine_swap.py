@@ -29,6 +29,9 @@ Gotchas:
  - A whisper-server-only build keeps the libraries: only the server, the record and the build-tools file are
    replaced. Only a full build empties the engine folder of programs and libraries.
  - A spare folder (or an aside folder) left behind by a plugin crash is removed at the start of the next build.
+ - The engine-files lock (voice_engine_record.py) is taken when the old engine is first set aside and let go only
+   by `discard()` or `restore()`; a Cancel that is waiting for it is heard every 0.2 seconds. The caller must
+   always end the returned object, or nothing else could record or swap the engine again.
 """
 
 from __future__ import annotations
@@ -37,8 +40,14 @@ import os
 import shutil
 import time
 import uuid
+from typing import Any, Callable, Optional
 
-from backend.voice.voice_engine_record import BUILD_TOOLS_NAME, RECORD_NAME
+from backend.voice.voice_engine_record import (
+    BUILD_TOOLS_NAME,
+    RECORD_NAME,
+    acquire_engine_files,
+    release_engine_files,
+)
 
 STAGING_PREFIX = ".bonsai-engine-staging-"
 # The folder the old engine waits in while the new one is tried (same sweep rule as the spare folder).
@@ -112,13 +121,26 @@ class OldEngineAside:
     Either one removes the spare folder, so nothing is left aside after a success, a failure or a Cancel.
     """
 
-    def __init__(self, bin_dir: str, full: bool) -> None:
+    def __init__(self, bin_dir: str, full: bool, cancel_event: Any = None) -> None:
         self.bin_dir, self.full = bin_dir, full
         self.planned: list[str] = []  # what take() means to move aside
         self.names: list[str] = []  # what take() has moved so far
         parent = os.path.dirname(bin_dir.rstrip(os.sep)) or "."
         self.folder = os.path.join(parent, ASIDE_PREFIX + uuid.uuid4().hex[:8])
-        os.mkdir(self.folder)
+        # The engine-files lock is held from here until discard() or restore(): nothing else may record or swap in
+        # between. Waiting for it hears a Cancel.
+        acquire_engine_files(cancel_event)
+        self._holds_lock = True
+        try:
+            os.mkdir(self.folder)
+        except BaseException:
+            self._let_go_of_lock()
+            raise
+
+    def _let_go_of_lock(self) -> None:
+        if self._holds_lock:
+            self._holds_lock = False
+            release_engine_files()
 
     def take(self) -> None:
         self.planned = _old_engine_names(self.bin_dir, self.full)
@@ -145,20 +167,40 @@ class OldEngineAside:
         return ok
 
     def discard(self) -> None:
-        shutil.rmtree(self.folder, ignore_errors=True)
+        """Remove the spare folder and let go of the engine-files lock (also what `restore()` ends with)."""
+        try:
+            shutil.rmtree(self.folder, ignore_errors=True)
+        finally:
+            self._let_go_of_lock()
 
 
-def swap_in_staged_engine(staging: str, bin_dir: str, full: bool) -> OldEngineAside:
+def swap_in_staged_engine(
+    staging: str,
+    bin_dir: str,
+    full: bool,
+    cancel_event: Any = None,
+    before_swap: Optional[Callable[[], None]] = None,
+) -> OldEngineAside:
     """Replace the engine in `bin_dir` with the files in `staging` (only programs and libraries are taken).
 
     `full` True: every old program and library goes. `full` False: only whisper-server is replaced. The old
     files are not deleted: they wait in the returned `OldEngineAside` until the caller has tried the new engine
     and calls `discard()` (it passed) or `restore()` (it did not). If a file cannot be moved in, the old engine
     is put back here and the error is raised.
+
+    The engine-files lock is taken first (a Cancel is heard while it waits) and stays held until the caller ends
+    the returned object. `before_swap`, if given, runs once the lock is held and before anything is moved; if it
+    raises, nothing has changed and the lock is let go.
     """
     os.makedirs(bin_dir, exist_ok=True)
     wanted = [n for n in sorted(os.listdir(staging)) if (_is_engine_file(n) if full else n == SERVER_NAME)]
-    aside = OldEngineAside(bin_dir, full)
+    aside = OldEngineAside(bin_dir, full, cancel_event)
+    if before_swap is not None:
+        try:
+            before_swap()
+        except BaseException:
+            aside.discard()  # nothing was moved: the old engine is untouched
+            raise
     try:
         aside.take()
         for name in wanted:

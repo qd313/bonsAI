@@ -22,6 +22,10 @@ Gotchas:
    A written record is never overwritten by a check; only a build replaces it.
  - A file symlink (libfoo.so.1 pointing at libfoo.so.1.8.6) is recorded by where it points, not
    by content, so pointing it somewhere else counts as a change.
+ - One lock (`engine_files_locked`, `acquire_engine_files`, `engine_files_if_free`) covers every change to the
+   engine files or the record: a build holds it from the first move aside to the end of its own test of the new
+   engine, and the "trusted once" write takes it only if free and looks at the folder again first. Anything that
+   removes the engine (a reinstall) must hold it too. A reader never waits for it; a Cancel never waits behind it.
 """
 
 from __future__ import annotations
@@ -30,8 +34,12 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import time
-from typing import Any, Optional
+from contextlib import contextmanager
+from typing import Any, Iterator, Optional
+
+from backend.voice.voice_stoppable_run import raise_if_cancelled
 
 RECORD_NAME = "bonsai-engine-record.json"
 # The build script writes the compiler lines here (inside the mounted out folder); the host reads
@@ -46,6 +54,50 @@ ENGINE_CHANGED_LINE = (
 )
 
 _PROGRAMS = ("whisper-cli", "whisper-server")
+
+# One lock for everything that changes which engine files are on disk or what the record says. A build holds it
+# from the moment it starts swapping files in until the old engine is let go or put back; the "trusted once" write
+# takes it too, so that write can never land in the middle of a swap and overwrite the build's own record.
+# Re-entrant: the build's own tests of the new engine run on the thread that holds it.
+_ENGINE_FILES_LOCK = threading.RLock()
+LOCK_POLL_SECONDS = 0.2
+
+
+def acquire_engine_files(cancel_event: Any = None) -> None:
+    """Wait for the engine-files lock. With a cancel flag, a Cancel is heard every 0.2 seconds and raises the Cancel
+    error, so a Cancel never waits behind another build's swap. Pair with `release_engine_files()`."""
+    while not _ENGINE_FILES_LOCK.acquire(timeout=LOCK_POLL_SECONDS):
+        raise_if_cancelled(cancel_event)
+    try:
+        raise_if_cancelled(cancel_event)  # a Cancel pressed just as the lock came free
+    except BaseException:
+        _ENGINE_FILES_LOCK.release()
+        raise
+
+
+def release_engine_files() -> None:
+    _ENGINE_FILES_LOCK.release()
+
+
+@contextmanager
+def engine_files_locked(cancel_event: Any = None) -> Iterator[None]:
+    """Hold the engine-files lock for a block (for example, removing the engine). Hears a Cancel while it waits."""
+    acquire_engine_files(cancel_event)
+    try:
+        yield
+    finally:
+        release_engine_files()
+
+
+@contextmanager
+def engine_files_if_free() -> Iterator[bool]:
+    """Take the lock only if nobody holds it; yields whether it was taken. For a reader that must never wait."""
+    got = _ENGINE_FILES_LOCK.acquire(blocking=False)
+    try:
+        yield got
+    finally:
+        if got:
+            _ENGINE_FILES_LOCK.release()
 
 
 def _engine_file_names(bin_dir: str) -> list[str]:

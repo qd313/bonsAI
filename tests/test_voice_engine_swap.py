@@ -20,6 +20,7 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import time
 import unittest
 from contextlib import ExitStack
@@ -499,6 +500,124 @@ class AMoveAsideThatFails(SwapTestCase):
                     self.assertEqual(_contents(self.bin_dir), before)
                     self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
                     self.no_spare_folder_left()
+
+
+class LockHeldElsewhere:
+    """Another thread (another build) holds the engine-files lock for as long as the block runs."""
+
+    def __enter__(self) -> "LockHeldElsewhere":
+        self.release, held = threading.Event(), threading.Event()
+
+        def hold() -> None:
+            record.acquire_engine_files()
+            held.set()
+            self.release.wait(10)
+            record.release_engine_files()
+
+        self.thread = threading.Thread(target=hold)
+        self.thread.start()
+        assert held.wait(5)
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.release.set()
+        self.thread.join(5)
+
+
+def lock_is_free_for_another_thread() -> bool:
+    answer: list[bool] = []
+
+    def probe() -> None:
+        with record.engine_files_if_free() as free:
+            answer.append(free)
+
+    thread = threading.Thread(target=probe)
+    thread.start()
+    thread.join(5)
+    return answer[0]
+
+
+class TheEngineFilesLockCoversTheWholeSwap(SwapTestCase):
+    """Nothing else may record or swap between the first move aside and the old engine being let go or put back."""
+
+    def staged(self, files: dict[str, bytes]) -> str:
+        staging = swap.new_staging_dir(self.bin_dir)
+        _write(staging, files)
+        return staging
+
+    def test_it_is_held_from_the_swap_until_the_old_engine_is_let_go_or_put_back(self) -> None:
+        for end in ("discard", "restore"):
+            with self.subTest(end=end):
+                self.fresh_old_engine(True)
+                aside = swap.swap_in_staged_engine(self.staged(NEW), self.bin_dir, True)
+                self.assertFalse(lock_is_free_for_another_thread())
+                getattr(aside, end)()
+                self.assertTrue(lock_is_free_for_another_thread())
+
+    def test_it_is_let_go_when_a_move_fails_or_the_check_before_the_swap_refuses(self) -> None:
+        self.old_engine()
+        staging = self.staged(NEW)
+        with patch.object(swap.os, "replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
+            swap.swap_in_staged_engine(staging, self.bin_dir, True)
+        self.assertTrue(lock_is_free_for_another_thread())
+        refuse = RuntimeError("the record no longer reads ok")
+        before = self.fresh_old_engine(True)
+        with self.assertRaises(RuntimeError):
+            swap.swap_in_staged_engine(self.staged(NEW), self.bin_dir, True, None, lambda: (_ for _ in ()).throw(refuse))
+        self.assertTrue(lock_is_free_for_another_thread())
+        self.assertEqual(_contents(self.bin_dir), before)  # the refusal came before anything was moved
+        parent = os.path.dirname(self.bin_dir)
+        self.assertEqual([n for n in os.listdir(parent) if n.startswith(swap.ASIDE_PREFIX)], [])
+
+    def test_the_lock_is_held_while_the_new_engine_is_tried_and_free_after_a_pass_or_a_failure(self) -> None:
+        during: list[bool] = []
+
+        def look(*_args: object) -> str:
+            during.append(lock_is_free_for_another_thread())
+            return "x"
+
+        self.old_engine()
+        self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), usable_effect=look)
+        self.assertEqual(during, [False])
+        self.assertTrue(lock_is_free_for_another_thread())
+        self.fresh_old_engine(True)
+        during.clear()
+        with self.assertRaises(RuntimeError):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), usable_effect=lambda *a: look() and None)
+        self.assertEqual(during, [False])
+        self.assertTrue(lock_is_free_for_another_thread())
+
+    def test_a_server_only_build_checks_the_record_again_only_once_it_holds_the_lock(self) -> None:
+        self.old_engine()
+        seen: list[bool] = []
+        real = build._require_recorded_engine
+
+        def spy(bin_dir: str) -> None:
+            seen.append(lock_is_free_for_another_thread())
+            real(bin_dir)
+
+        with patch.object(build, "_require_recorded_engine", side_effect=spy):
+            self.run_build("_build_whisper_server_in_container", FakeContainer({"whisper-server": b"new server"}))
+        self.assertEqual(seen, [True, False])  # first: before the compile, no lock; second: inside the lock
+
+    def test_a_cancel_while_another_build_holds_the_lock_ends_at_once_and_changes_nothing(self) -> None:
+        before = self.old_engine()
+        for fn_name, files in (
+            ("_build_whisper_cli_in_container", NEW),
+            ("_build_whisper_server_in_container", {"whisper-server": b"new server"}),
+        ):
+            with self.subTest(build=fn_name), LockHeldElsewhere():
+                cancel = threading.Event()
+                threading.Timer(0.4, cancel.set).start()
+                started = time.monotonic()
+                with patch.object(build, "_run_whisper_container_build", side_effect=FakeContainer(files)), patch.object(
+                    build, "whisper_binary_usable", return_value="x"
+                ), patch.object(build, "whisper_server_binary_usable", return_value="x"):
+                    with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
+                        getattr(build, fn_name)("podman", {}, self.root, self.settings, cancel)
+                self.assertLess(time.monotonic() - started, 3)
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.no_spare_folder_left()
 
 
 if __name__ == "__main__":

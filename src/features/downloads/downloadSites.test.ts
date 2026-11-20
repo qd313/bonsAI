@@ -20,6 +20,7 @@ import {
   OLLAMA_PROGRAM_NOTICE,
   OLLAMA_PROGRAM_SITES,
   UPDATE_AI_NOTICES,
+  updateOllamaBox,
   VOICE_BUILD_PACKAGE_SITES,
   VOICE_BUILD_PACKAGE_SITES_LONG,
   VOICE_BUILD_PACKAGE_SITES_SHORT,
@@ -40,9 +41,9 @@ describe("the download box's Ollama lines", () => {
     expect(downloadNoticeLine(UPDATE_AI_NOTICES[0]!)).toContain(OLLAMA_PROGRAM_SITES);
   });
 
-  it("the Update box's first line names all three for the newest Ollama; the models line is unchanged", () => {
+  it("the Update box's first line names all three for the newest Ollama and its size; the models line is unchanged", () => {
     expect(downloadNoticeLine(UPDATE_AI_NOTICES[0]!)).toBe(
-      "bonsAI will connect to ollama.com, github.com, githubusercontent.com to download the newest Ollama (size not known ahead of time).",
+      "bonsAI will connect to ollama.com, github.com, githubusercontent.com to download the newest Ollama (about 1.5 GB).",
     );
     expect(UPDATE_AI_NOTICES[1]!.site).toBe("https://registry.ollama.ai");
   });
@@ -64,5 +65,38 @@ describe("the voice engine's package servers", () => {
   it("the checklist row's short form names both and stays short for its one-line row", () => {
     expect(VOICE_BUILD_PACKAGE_SITES_SHORT).toBe("archive.ubuntu.com, security.ubuntu.com");
     expect(`about 500 MB · compilers from ${VOICE_BUILD_PACKAGE_SITES_SHORT}`.length).toBeLessThanOrEqual(73);
+  });
+});
+
+describe("the box A on Update AI & models opens (plan 107 lane X1)", () => {
+  it("is 'Update Ollama?', shown every time, with the size and an Update button", () => {
+    const box = updateOllamaBox(["a:1"], false);
+    expect(box).toMatchObject({ always: true, title: "Update Ollama?", actionLabel: "Update" });
+    expect(box.body).toBe("Downloads about 1.5 GB for Ollama, then updates the models you have installed.");
+  });
+
+  it("says nothing about community copies when none is installed, however the names look", () => {
+    expect(String(updateOllamaBox(["a:1", "library/qwen3:8b", "gemma3:4b"], false).body)).not.toContain("community");
+    expect(String(updateOllamaBox([], false).body)).not.toContain("community");
+  });
+
+  it("counts each community copy: an owner/model name and a name with hf.co or huggingface.co in front", () => {
+    expect(String(updateOllamaBox(["a:1", "someone/qwen3:8b"], false).body)).toContain(
+      " 1 community copy you installed will not be updated. Update only refreshes models from Ollama's own library.",
+    );
+    expect(String(updateOllamaBox(["someone/a:1", "hf.co/x/y:Q4", "huggingface.co/x/z:Q4", "b:2"], false).body)).toContain(
+      "3 community copies you installed will not be updated.",
+    );
+  });
+
+  it("with downloads off the words say that the yes starts the update, and still carry the size and the copies line", () => {
+    const body = String(updateOllamaBox(["someone/a:1"], true).body);
+    expect(body).toContain("Pressing Turn on and download starts the update now: about 1.5 GB for Ollama");
+    expect(body).toContain("1 community copy you installed will not be updated.");
+  });
+
+  it("the sites it names are the ones the other Ollama boxes name", () => {
+    const lines = UPDATE_AI_NOTICES.map(downloadNoticeLine).join(" ");
+    for (const site of ["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai"]) expect(lines).toContain(site);
   });
 });

@@ -975,8 +975,11 @@ Stops: the tab bar (one stop, step 4's) and the chat's name (step 5's). Decky's 
 
 ### The Ollama tab's setup buttons (plan 87, B13 + B14; plan 105, lane D4)
 
-Update AI & models (Install Ollama on a Deck with no engine) runs in place on the tab: no box. The block is
-`OllamaLocalSetupBlock.tsx` inside `OllamaWhereAiRunsSection.tsx`. While a run goes, Update and Browse give way to
+Update AI & models (Install Ollama on a Deck with no engine) runs in place on the tab, after one box that asks first (plan
+107 lane X1, board 6 tab 7 pick A): "Update Ollama?" with the size, the sites and, when community copies are installed, a line
+that they will not be updated, and the ring on its Cancel (A, Left, A starts it). With Internet downloads off the one box is
+"Turn on internet downloads?" with the same words; its yes turns them on and starts the update. Cancel or B closes the box and
+the ring returns to Update. The block is `OllamaLocalSetupBlock.tsx` inside `OllamaWhereAiRunsSection.tsx`. While a run goes, Update and Browse give way to
 one job card (`downloads/JobCard.tsx`, board 5 tab 2, round 2 B) whose only stop is its Cancel.
 
 ```
@@ -1004,11 +1007,12 @@ Browse models  >
   the button's own focus if that did not land it. A ToggleField's own handler is not honoured: Steam's own move runs
   after it, which on the Deck took Down from "Start the AI with the Deck" past Update onto Browse (plan 105 block D1,
   plan105-P105-D1-SWEEP.json; not seen again on the follow-up, P105-M-DOWN-SKIPS).
-- **A on Update puts the ring on the card's Cancel on the same press.** Update leaves the page with the ring on it, and
-  its row hands the ring on (`useHandRingOnGone`) through Steam's transfer onto Cancel's node. When the press first
-  opens a box (the starter models question, or "Turn on internet downloads?"), the box closing rebuilds the tab and
-  the shell hands the ring back to whichever owns `ollama-local-setup` then: Cancel once the run has started, else
-  Update.
+- **A on Update opens its box first, and the box's yes puts the ring on the card's Cancel.** Update leaves the page with the
+  ring on it, and its row hands the ring on (`useHandRingOnGone`) through Steam's transfer onto Cancel's node. The press
+  always opens a box ("Update Ollama?", the starter models question, or "Turn on internet downloads?"); the box closing
+  rebuilds the tab and the shell hands the ring back to whichever owns `ollama-local-setup` then: Cancel once the run has
+  started, else Update (the shell's note is armed only because a box really opens: under the parental lock none does, and
+  a message says why).
 - **A on Cancel in the first half second does nothing** (`runningJobs.ts`, `DOUBLE_PRESS_GUARD_MS`): a double press on
   Update cannot start and cancel at once. Later, A sends the cancel once and the card reads "Stopping the update".
 - **When the run ends** (finished, failed or cancelled) the card goes and a ring on Cancel goes to Update (Deck

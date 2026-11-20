@@ -23,6 +23,13 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
 });
 
+/* Update opens "Update Ollama?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
+   follows the box's yes, so the box is answered yes here. */
+vi.mock("../downloads/downloadNotice", async (orig) => ({
+  ...(await orig<typeof import("../downloads/downloadNotice")>()),
+  confirmDownload: async () => true,
+}));
+
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";

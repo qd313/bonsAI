@@ -12,7 +12,14 @@
  * this test (the back end made to refuse once) is what proves the fix.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/* Update opens "Update Ollama?" first (pinned by OllamaWhereAiRunsSection.updateAsksFirst.test.tsx). This file is about what
+   follows the box's yes, so the box is answered yes here. */
+vi.mock("../downloads/downloadNotice", async (orig) => ({
+  ...(await orig<typeof import("../downloads/downloadNotice")>()),
+  confirmDownload: async () => true,
+}));
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

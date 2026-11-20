@@ -3,10 +3,11 @@
  *
  * Purpose: Everything that runs when a person installs Ollama on the Deck
  * itself or updates it: the press behind "Install Ollama" / "Update AI &
- * models", which runs in place on the tab with no box (only on a Deck with no
- * models, one box asks the real question, whether to also install the starter
- * models; and while Internet downloads are off, the failed line plus the "Turn
- * on internet downloads?" box), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
+ * models", which runs in place on the tab after one box that asks first (an
+ * update: "Update Ollama?" with the size and the sites, plan 107 lane X1; on a
+ * Deck with no models, whether to also install the starter models; and while
+ * Internet downloads are off, the failed line plus the "Turn on internet
+ * downloads?" box, which for an update carries the same words), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
  * that runs a connection test automatically once a setup finishes cleanly (and, quietly, when a run ends
  * cancelled or failed, since the program may already have been swapped).
  *
@@ -51,7 +52,7 @@ import {
   internetDownloadsAreOff,
   internetDownloadsAreOn,
 } from "../downloads/downloadNotice";
-import { UPDATE_AI_NOTICES } from "../downloads/downloadSites";
+import { UPDATE_AI_NOTICES, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
 import { useReadPaceMs } from "../downloads/stoppingPace";
 import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
@@ -90,7 +91,7 @@ export function useLocalOllamaSetupFlow({
   onSetupDoneRef?: RefObject<() => void>;
 }) {
   /*
-   * Update AI & models and the first-time Install run right here on the tab: no download box. The
+   * Update AI & models and the first-time Install run right here on the tab, after their box. The
    * line under the button shows the run (OllamaSetupStatusLine.tsx), read from the back end's status.
    * A refused start (downloads off, kids lock, a run already going) leaves the back end's status idle,
    * so the reason is kept here and shown as a failed line until a run starts; the poll would
@@ -115,7 +116,7 @@ export function useLocalOllamaSetupFlow({
     (
       profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
       returnId: ModalReturnFocusId,
-      opts?: { offerStarterModels?: boolean }
+      opts?: { offerStarterModels?: boolean; installedModels?: readonly string[] }
     ) => {
       if (localSetupBusy) return;
       void (async () => {
@@ -123,13 +124,20 @@ export function useLocalOllamaSetupFlow({
         // installs the engine only, as before.
         let chosen: string = profile;
         let leaveOut: StarterLeftOut[] = [];
-        if (!opts?.offerStarterModels && internetDownloadsAreOff()) {
-          // Downloads are off: say so on the tab AND ask to turn them on, as the Install buttons do.
-          // The note that returns the ring here is armed only because this box really opens.
-          setRefusal(DOWNLOADS_OFF_FAILED_LINE);
-          setLocalSetupStatus({ phase: "failed", stage: "", profile, error: DOWNLOADS_OFF_FAILED_LINE, done: true });
-          const turnedOn = await rememberReturnWhileBoxOpens(returnId, () => confirmDownload(UPDATE_AI_NOTICES));
-          if (!turnedOn) return;
+        if (!opts?.offerStarterModels) {
+          // Update asks first, every time ("Update Ollama?", the size, the sites). With downloads off the one box
+          // is "Turn on internet downloads?" with the same words, and its yes turns them on and starts the update:
+          // say so on the tab AND ask, as the Install buttons do. The note that returns the ring here is armed only
+          // because this box really opens (it is not left behind under the parental lock).
+          const off = internetDownloadsAreOff();
+          if (off) {
+            setRefusal(DOWNLOADS_OFF_FAILED_LINE);
+            setLocalSetupStatus({ phase: "failed", stage: "", profile, error: DOWNLOADS_OFF_FAILED_LINE, done: true });
+          }
+          const go = await rememberReturnWhileBoxOpens(returnId, () =>
+            confirmDownload(UPDATE_AI_NOTICES, updateOllamaBox(opts?.installedModels ?? [], off))
+          );
+          if (!go) return;
         }
         if (opts?.offerStarterModels) {
           // With downloads off this box reads "Turn on internet downloads?" and Cancel installs nothing:

@@ -502,6 +502,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     const known = latestStatusRef.current;
     runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
       offerStarterModels: !(known?.models?.length ?? 0),
+      installedModels: known?.models ?? [],
     });
   };
 

@@ -7,8 +7,8 @@
  * pressed, and the box is read as a person would see it: the one real question, which names the starter
  * model and its size and opens with the ring on "Not now". Choosing the models runs one setup (profile
  * tier1_essentials: the engine, then the models); declining runs the engine-only setup
- * (update_installed) as before. With models already installed no box opens at all: the update runs in
- * place.
+ * (update_installed) as before. With models already installed the box is "Update Ollama?" (plan 107 lane X1; its words
+ * are pinned in OllamaWhereAiRunsSection.updateAsksFirst.test.tsx) and the update runs in place after its yes.
  *
  * Does not: prove the ring on the device (jsdom has no Steam ring); that is the Deck row's job.
  */
@@ -140,12 +140,16 @@ describe("Install Ollama with no models installed", () => {
     expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
   });
 
-  it("with models already installed there is no box at all, the update just runs", async () => {
+  it("with models already installed the box is \"Update Ollama?\", nothing starts until its yes, then the update runs", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] }));
     drawOnDeck();
     await screen.findByText("Installed: 1");
     await pressInstall("Update AI & models");
-    expect(hoisted.modals).toHaveLength(0);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(setupProfiles()).toEqual([]);
+    (hoisted.modals[0].props.onAction as () => void)();
+    await settle();
     expect(setupProfiles()).toEqual(["update_installed"]);
   });
 });
@@ -172,14 +176,18 @@ describe("Install pressed before the quiet connection check has answered (plan 1
     expect(setupProfiles()).toEqual([]);
   });
 
-  it("a second press while it waits starts nothing more; with models found the update runs once, with no box", async () => {
+  it("a second press while it waits starts nothing more; with models found one \"Update Ollama?\" box opens and its yes runs the update once", async () => {
     const reply = slowCheck();
     drawOnDeck();
     await pressInstall("Install Ollama");
     await pressInstall("Checking…");
     await reply({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] });
     await settle();
-    expect(hoisted.modals).toHaveLength(0);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
+    expect(setupProfiles()).toEqual([]);
+    (hoisted.modals[0].props.onAction as () => void)();
+    await settle();
     expect(setupProfiles()).toEqual(["update_installed"]);
   });
 });

@@ -3,7 +3,8 @@
  *
  * Purpose: The part of "Where AI runs" that installs and updates Ollama on the Deck (plan 105, lane D4, board 5
  * tab 2, round 2 B). With no run going: "Update AI & models" (or "Install Ollama"), "Browse models", and under them
- * the last result and the sites the downloads come from. A press on Update or Install swaps the two buttons for one
+ * the last result and the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
+ * or the starter models question; the flow's); the box's yes swaps the two buttons for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
  * goes to that Cancel on the same press. When the run ends the buttons come back, and a ring on Cancel goes to Update.
  *

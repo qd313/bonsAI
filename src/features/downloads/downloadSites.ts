@@ -61,11 +61,30 @@ export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
   size: OLLAMA_DOWNLOAD_SIZE.label,
 };
 
-/** "Update AI & models": the newest Ollama, then newer copies of the models already installed. */
+/** "Update AI & models": the newest Ollama (its program file is about 1.5 GB), then newer copies of the models already installed. */
 export const UPDATE_AI_NOTICES: DownloadNotice[] = [
-  { site: OLLAMA_PROGRAM_SITES, what: "the newest Ollama", size: null },
+  { site: OLLAMA_PROGRAM_SITES, what: "the newest Ollama", size: OLLAMA_DOWNLOAD_SIZE.label },
   { site: OLLAMA_REGISTRY_SITE, what: "newer versions of the models you have installed", size: null },
 ];
+
+/**
+ * The box A on "Update AI & models" opens before anything downloads (plan 107 lane X1, board 6 tab 7, the maintainer's pick
+ * A): "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
+ * names of the models on this Deck: a community copy among them is left as it is (the back end's `keep_own_library_for_update`),
+ * and the box says how many, so nothing is pulled from a site the person was not told about. With Internet downloads off the
+ * box is the "Turn on internet downloads?" one (downloadNotice.tsx owns its title and button), so its words say that the yes
+ * also starts the update: one box, one answer.
+ */
+export function updateOllamaBox(installed: readonly string[], downloadsOff: boolean): DownloadBoxOptions {
+  const copies = installed.filter((name) => communityCopyKind(name) !== null).length;
+  const start = downloadsOff
+    ? `Pressing Turn on and download starts the update now: ${OLLAMA_DOWNLOAD_SIZE.label} for Ollama, then the models you have installed.`
+    : `Downloads ${OLLAMA_DOWNLOAD_SIZE.label} for Ollama, then updates the models you have installed.`;
+  const left = copies
+    ? ` ${copies} community cop${copies === 1 ? "y" : "ies"} you installed will not be updated. Update only refreshes models from Ollama's own library.`
+    : "";
+  return { always: true, title: "Update Ollama?", actionLabel: "Update", body: start + left };
+}
 
 /**
  * Where `ollama pull <name>` connects for one name: Ollama's own registry for a name with no site in front, and the

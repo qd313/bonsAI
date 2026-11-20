@@ -6,8 +6,9 @@
  * the button and the "Turn on internet downloads?" box, the way the Install buttons ask. The real
  * section is drawn with models installed and the button pressed, then read as a person would see it:
  * the line on the tab, the box that opened, what its yes does (turns the permission on, then the update
- * starts), and where the ring goes when the box closes. With the permission on the update just runs,
- * and where no box can open (parental lock) no "return the ring here" note is left behind.
+ * starts), and where the ring goes when the box closes. With the permission on the box is "Update Ollama?" (plan 107
+ * lane X1; OllamaWhereAiRunsSection.updateAsksFirst.test.tsx pins its words), and where no box can open (parental lock)
+ * no "return the ring here" note is left behind and a message says why.
  *
  * Does not: prove the ring on the device (jsdom has no Steam ring); the Deck row does.
  */
@@ -152,18 +153,22 @@ describe("Update AI & models with Internet downloads off", () => {
   });
 });
 
-describe("Update AI & models when no box should open", () => {
-  it("with Internet downloads on it just runs: no box, no failed line", async () => {
+describe("Update AI & models when the box is not the permission question", () => {
+  it("with Internet downloads on the box is 'Update Ollama?': nothing starts until its yes, and no failed line shows", async () => {
     bridge({ enabled: true });
     draw();
     await pressUpdate();
     await later(20);
-    expect(hoisted.modals).toHaveLength(0);
-    expect(calls("start_local_ollama_setup")).toHaveLength(1);
+    expect(hoisted.modals).toHaveLength(1);
+    expect(drawConfirmBox(hoisted.modals[0]).title).toBe("Update Ollama?");
+    expect(calls("start_local_ollama_setup")).toHaveLength(0);
     expect(screen.queryByText(FAILED_LINE)).toBeNull();
+    await act(async () => void (hoisted.modals[0].props.onAction as () => void)());
+    await later(20);
+    expect(calls("start_local_ollama_setup")).toHaveLength(1);
   });
 
-  it("under the parental lock no box opens, no return note is left behind, and the failed line still names the permission", async () => {
+  it("under the parental lock no box opens, nothing starts, and no return note is left behind (a message says why)", async () => {
     bridge({ enabled: false, kidsLockActive: true });
     setRpcHandler("start_local_ollama_setup", () => ({
       accepted: false,
@@ -176,6 +181,6 @@ describe("Update AI & models when no box should open", () => {
     await later(120);
     expect(hoisted.modals).toHaveLength(0);
     expect(peekModalReturnFocus()).toBeNull();
-    expect(screen.getByText(FAILED_LINE)).toBeTruthy();
+    expect(calls("start_local_ollama_setup")).toHaveLength(0);
   });
 });

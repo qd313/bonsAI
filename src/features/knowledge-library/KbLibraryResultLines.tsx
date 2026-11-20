@@ -24,7 +24,7 @@ import { KB_LIBRARY_JOB, KB_LIBRARY_SITES } from "./knowledgeLibraryJob";
 export type KbLibraryResultLinesProps = {
   /** The last download ended in "cancelled". */
   cancelled: boolean;
-  /** The last download finished and installed; the sentence to say ("Library updated."). */
+  /** The last download finished and installed; the sentence to say ("Library ready."). */
   doneSentence: string | null;
   /** The back end's reason the last download failed, or "". */
   errorText: string;

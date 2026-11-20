@@ -58,8 +58,11 @@ function face(st: KbJobStatus | null): JobFace {
   return { ...base, line1: "Looking up the newest library", line2: KEEP_AWAKE_LINE, fraction: null };
 }
 
-/** What the lines under the buttons say once a download has installed. */
-export const kbLibraryDoneSentence = (): string => (kind === "update" ? "Library updated." : "Library downloaded.");
+/**
+ * What the lines under the buttons say once a download has installed: one sentence for a first download and for an
+ * update, so a reload cannot change it (plan 107 lane D2). The tick is drawn in front of it, so there is none here.
+ */
+export const kbLibraryDoneSentence = (): string => "Library ready.";
 
 /** How the run ended, for the bar when its card was out of sight (the drawing's own sentences). */
 function result(st: KbJobStatus): JobResult | undefined {

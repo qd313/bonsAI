@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { JobBar } from "../downloads/JobBar";
 import { getRpcCallLog, ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } from "./knowledgeLibraryJob";
 
 const MIB = 1024 * 1024;
 const BAR = "[data-bonsai-job-bar]";
@@ -93,6 +94,18 @@ describe("the library download on the card and the bar", () => {
     expect(screen.getByText("Updating the library")).toBeTruthy();
   });
 
+  it("the done sentence is the same after a first download as after an update", () => {
+    resetKbLibraryJobForTests();
+    beginKbLibraryJob(false);
+    const firstDownload = kbLibraryDoneSentence();
+    resetKbLibraryJobForTests();
+    beginKbLibraryJob(true);
+    const update = kbLibraryDoneSentence();
+    resetKbLibraryJobForTests();
+    expect(update).toBe(firstDownload);
+    expect(firstDownload).toBe("Library ready.");
+  });
+
   it("Cancel from the bar stops the download, and the bar reads stopping", async () => {
     const view = render(<Panel onOllama />);
     await pressUpdate();
@@ -111,7 +124,7 @@ describe("the library download on the card and the bar", () => {
     await waitFor(() => expect(bar()).not.toBeNull());
     backend = "done";
     await waitFor(() => expect(bar()?.textContent).toContain("Library download finished"), { timeout: 4000 });
-    expect(bar()!.textContent).toContain("Library updated.");
+    expect(bar()!.textContent).toContain("Library ready.");
     expect(screen.queryByLabelText(BAR_CANCEL)).toBeNull();
     view.rerender(<Panel onOllama />);
     expect(await screen.findByText(/version 2026\.09\.30/)).toBeTruthy();

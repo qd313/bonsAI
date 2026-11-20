@@ -69,7 +69,7 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
 /**
  * The box's size sentence: the total of every piece it downloads, Ollama included when the box installs it too
  * (plan 105, § 12: the old "about 4.5 GiB in all" was the models alone), and nothing that was left out.
- * Plan 107 (board 6 tab 9): one short line, "The starter models are about 5.3 GB:", with no list of the pieces; the site lines
+ * Plan 107 (board 6 tab 9): one short line, "The starter set is about 5.3 GB:", with no list of the pieces; the site lines
  * under it say what comes from where.
  */
 export function starterSetSizeLine(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): string {
@@ -79,7 +79,7 @@ export function starterSetSizeLine(withOllama: boolean, leftOut: readonly Starte
     ...(leftOut.includes("note_search") ? [] : [NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]),
     ...(leftOut.includes("voice") ? [] : [SPEECH_MODELS_DOWNLOAD_SIZE, VOICE_ENGINE_DOWNLOAD_SIZE]),
   ];
-  return `${withOllama ? "Ollama and the starter models are" : "The starter models are"} ${totalDownloadSize(parts)}:`;
+  return `${withOllama ? "Ollama and the starter set are" : "The starter set is"} ${totalDownloadSize(parts)}:`;
 }
 
 const BRIGHT = { color: "#c5d4e3" };

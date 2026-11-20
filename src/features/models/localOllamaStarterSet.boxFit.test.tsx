@@ -198,11 +198,11 @@ describe("the short box's lines", () => {
     const at = (words: string) => text.indexOf(words);
     const order = [
       "Internet downloads are off.",
-      "Ollama and the starter models are about 6.9 GB:",
+      "Ollama and the starter set are about 6.9 GB:",
       "ollama.com, github.com, githubusercontent.com · Ollama · about 1.5 GB",
       "registry.ollama.ai, cloudflarestorage.com · the models · about 4.6 GB",
       "huggingface.co · the speech models · about 230 MB",
-      "ghcr.io, archive.ubuntu.com, security.ubuntu.com and the sites they hand off to · the voice engine · about 500 MB",
+      "ghcr.io, archive.ubuntu.com, security.ubuntu.com and the sites they hand off to · the voice engine, plus the compilers it builds with · about 500 MB",
       "The voice engine downloads even with the microphone permission off.",
       "It can take a while. Keep the Deck awake and online. Cancel or B installs nothing.",
     ].map(at);
@@ -213,7 +213,7 @@ describe("the short box's lines", () => {
   it("what the person left out on the first-time setup stays out of the lines and the size, and the box says so", async () => {
     window.localStorage.setItem(STARTER_LEFT_OUT_STORAGE_KEY, JSON.stringify(["note_search", "voice"]));
     const { text } = await open(BOXES[2]);
-    expect(text).toContain("The starter models are about 4.3 GB:");
+    expect(text).toContain("The starter set is about 4.3 GB:");
     expect(text).toContain("registry.ollama.ai, cloudflarestorage.com · the answer model · about 4.3 GB");
     for (const gone of ["huggingface.co", "ghcr.io", "ubuntu.com", "The voice engine downloads"]) expect(text, gone).not.toContain(gone);
     expect(text).toContain("Left out, as you chose at first setup: the note-search model, the speech models and the voice engine.");

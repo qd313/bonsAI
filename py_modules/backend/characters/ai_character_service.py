@@ -452,23 +452,6 @@ def _spy_body_for_intensity(intensity: str) -> str:
     return _preset_or_random_body(work, char, hint, intensity)
 
 
-def pyro_manager_carousel_tip_addon(tip_text: str, *, asshole: bool = False) -> str:
-    """Append to system prompt when a carousel tip was rolled; model must echo this suggestion naturally."""
-    cleaned = tip_text.replace("\r\n", " ").replace("\n", " ").strip()
-    if not cleaned:
-        return ""
-    json_tail = (
-        ""
-        if asshole
-        else " Place any required TDP/GPU JSON block before that closing tip line when applicable."
-    )
-    return (
-        "\n\nCAROUSEL TIP (required for this reply): After your substantive answer, end with one short in-character "
-        "line from the manager that nudges the player toward using **this exact next-question text** "
-        f"(verbatim, as a single quoted or clearly offered prompt): \"{cleaned}\".{json_tail}"
-    )
-
-
 def _custom_body(custom: str, intensity: str) -> str:
     """Build custom-description roleplay body."""
     if intensity == "subtle":

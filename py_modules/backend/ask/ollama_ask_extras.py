@@ -30,7 +30,6 @@ from backend.characters.ai_character_service import (
     PYRO_MANAGER_TIP_LINES,
     PYRO_MANAGER_TIP_PROBABILITY,
     PYRO_PRESET_ID,
-    pyro_manager_carousel_tip_addon,
 )
 from backend.ollama.ollama_routing import (
     build_effective_models_to_try,
@@ -142,9 +141,10 @@ def with_pyro_carousel_tip(roleplay: str, preset_id: str, asshole: bool) -> tupl
     """The Pyro Manager character's occasional carousel tip: ``(roleplay text, inject)``.
 
     Only for that preset and only when a character voice is on; otherwise the voice comes back
-    unchanged with ``None``. ``inject`` is ``{"text": <tip>}`` when a tip was added.
+    unchanged with ``None``. ``inject`` is ``{"text": <tip>}`` when a tip was rolled; it goes to the
+    chip only, so the voice text is never changed and the AI is never told to end with the line.
     """
     if preset_id != PYRO_PRESET_ID or not roleplay or random.random() >= PYRO_MANAGER_TIP_PROBABILITY:
         return roleplay, None
     tip = random.choice(PYRO_ASSHOLE_TIP_LINES if asshole else PYRO_MANAGER_TIP_LINES)
-    return roleplay + pyro_manager_carousel_tip_addon(tip, asshole=asshole), {"text": tip}
+    return roleplay, {"text": tip}

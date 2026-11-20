@@ -11,7 +11,6 @@ from backend.characters.ai_character_service import (
     is_pyro_asshole_mode,
     is_spy_lying_mode,
     pyro_asshole_mode_active,
-    pyro_manager_carousel_tip_addon,
     spy_lying_mode_active,
 )
 from backend.characters.spy_confession_service import SPY_LIES_TAG_CLOSE, SPY_LIES_TAG_OPEN
@@ -241,17 +240,6 @@ class AiCharacterServiceTests(unittest.TestCase):
         )
         self.assertEqual(meta.resolved_preset_id, PYRO_PRESET_ID)
         self.assertIn("talent manager", meta.suffix)
-
-    def test_pyro_manager_carousel_tip_addon_contains_verbatim_tip(self):
-        addon = pyro_manager_carousel_tip_addon("File an issue with repro steps")
-        self.assertIn("CAROUSEL TIP", addon)
-        self.assertIn("File an issue with repro steps", addon)
-        self.assertIn("TDP/GPU JSON block", addon)
-
-    def test_pyro_asshole_carousel_tip_addon_omits_json_instruction(self):
-        addon = pyro_manager_carousel_tip_addon("Set my TDP to 50 watts", asshole=True)
-        self.assertIn("Set my TDP to 50 watts", addon)
-        self.assertNotIn("TDP/GPU JSON block", addon)
 
 
 class SpyLyingModeTests(unittest.TestCase):

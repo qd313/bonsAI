@@ -34,7 +34,8 @@ import shutil
 import threading
 import time
 import urllib.request
-from typing import Any, Callable, Optional
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator, Optional
 
 from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
@@ -319,7 +320,45 @@ def _check_downloaded_model(tmp_path: str, spec: dict[str, Any]) -> None:
         )
 
 
+# One guard for the speech model files. A download holds it from its first look at the file to its last move, and a
+# reinstall holds it while it removes the model, so the two can never be at the same file at once. A starter set's
+# download and the voice install's own do not share the install lock, which is why this is its own guard.
+_MODEL_FILES_LOCK = threading.Lock()
+MODEL_GUARD_POLL_SECONDS = 0.2
+
+
+@contextmanager
+def model_files_guard(cancel_event: Any = None, wait: bool = True) -> Iterator[bool]:
+    """Hold the speech model files' guard for a block; yields whether it was taken.
+
+    `wait` True waits for it, hearing a Cancel every 0.2 seconds (the Cancel error is raised); `wait` False takes it
+    only if nobody holds it. The block must end on the thread that began it."""
+    got = _MODEL_FILES_LOCK.acquire(blocking=False)
+    while not got and wait:
+        if cancel_event is not None and cancel_event.is_set():
+            raise RuntimeError(CANCELLED_LINE)
+        got = _MODEL_FILES_LOCK.acquire(timeout=MODEL_GUARD_POLL_SECONDS)
+    try:
+        yield got
+    finally:
+        if got:
+            _MODEL_FILES_LOCK.release()
+
+
 def download_voice_model(
+    plugin_root: str,
+    settings_dir: str,
+    model_id: str,
+    state: dict[str, Any],
+    cancel_event: threading.Event,
+    on_stage: Optional[Callable[[str, dict[str, Any]], None]] = None,
+) -> None:
+    """Download the chosen speech model, holding the model files' guard for the whole download."""
+    with model_files_guard(cancel_event):
+        _download_voice_model(plugin_root, settings_dir, model_id, state, cancel_event, on_stage)
+
+
+def _download_voice_model(
     plugin_root: str,
     settings_dir: str,
     model_id: str,

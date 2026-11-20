@@ -340,7 +340,8 @@ def _word_stems(words: set[str]) -> set[str]:
 # note" rule warned on 19 right-note asks of that shape. A named thing is the object of an asking
 # verb, or what follows "called"/"named", one to three words long, at the end of the question
 # once the trailing phrases below are cut; or, failing that, a whole question of three words or
-# fewer ("qqqq zzzz wwww", "gunner or scout"), which can only be a name.
+# fewer ("qqqq zzzz wwww", "gunner or scout"), which can only be a name. A name after
+# "called"/"named" is also read in the middle of a question (`_CALLED_ANYWHERE_RE`, further down).
 _ASKING_VERBS = (
     "beat|defeat|kill|buy|tame|find|unlock|get|catch|craft|build|ride|recruit|romance|marry"
 )
@@ -381,6 +382,24 @@ _TRAILING_REQUEST_RE = re.compile(
     re.DOTALL,
 )
 
+# A name after "called" or "named" is read wherever it sits (plan 107 lane KC, 2026-11-20). The
+# patterns above want the name at the very end, so "Who is the final boss called Zorblax in this
+# game and how do I beat it" (the made-up boss of Deck check P103-HONEST-02 and of the answer test)
+# named nothing and the two scores decided: the line came only on nights when no card scored on a
+# word. After "called" or "named" the name is what follows, up to three words, until the question
+# ends or one of these words begins the rest of it. Read only when the whole question names nothing
+# by the older patterns, so a question that named a thing before still names that thing. Of the
+# 2,090 asks measured (the line gate's, 190 with no recorded right note, the answer test's 71) it
+# changes one, that Zorblax question; no line is gained or lost anywhere else.
+_NAME_ENDS = (
+    "in|and|or|but|so|then|because|if|when|where|how|what|why|who|which|that|is|are|was|were|do|does|"
+    "did|can|could|should|would|will|for|from|with|to|at|on|i|you|it|he|she|they|we|here|please|now|right"
+)
+_CALLED_ANYWHERE_RE = re.compile(
+    rf"\b(?:called|named)\s+(?:the\s+|a\s+|an\s+)?((?:(?!(?:{_NAME_ENDS})\b)[a-z0-9'-]+\s*){{1,3}})"
+    rf"(?=(?:{_NAME_ENDS})\b|$)"
+)
+
 
 def _named_thing(text: str, tails: tuple[str, ...], *, bare_name_allowed: bool) -> str:
     """The thing ``text`` names (see `_NAMED_THING_RES`), after the trailing phrases are cut; ``""`` if none.
@@ -410,7 +429,9 @@ def _question_subject_words(question: str, kb_game_name: str) -> set[str]:
 
     The whole question is read first, as it always was. Only when it names nothing is the trailing
     request cut at its comma (`_TRAILING_REQUEST_RE`) and what is left read again, so a name that a
-    request hid is found and a name the request itself carries is never lost.
+    request hid is found and a name the request itself carries is never lost. Only when that names
+    nothing either is a name after "called" or "named" looked for in the middle of the question
+    (`_CALLED_ANYWHERE_RE`).
     """
     lowered = (question or "").lower()
 
@@ -419,11 +440,15 @@ def _question_subject_words(question: str, kb_game_name: str) -> set[str]:
 
     game = words_of(kb_game_name or "")
     tails = _TRAILING_PHRASES + ((f"in {game}",) if game else ())
-    thing = _named_thing(words_of(lowered), tails, bare_name_allowed=True)
+    whole = words_of(lowered)
+    thing = _named_thing(whole, tails, bare_name_allowed=True)
     if not thing:
         without_request = _TRAILING_REQUEST_RE.sub("", lowered, count=1)
         if without_request != lowered:
             thing = _named_thing(words_of(without_request), tails, bare_name_allowed=False)
+    if not thing:
+        called = _CALLED_ANYWHERE_RE.search(whole)
+        thing = called.group(1) if called else ""
     return _specific_words(thing, kb_game_name)
 
 

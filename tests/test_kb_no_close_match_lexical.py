@@ -246,12 +246,23 @@ class EverydayEndingsDoNotHideTheNamedThingTests(unittest.TestCase):
                     )
                 )
 
-    def test_a_long_ending_that_is_not_on_the_list_is_left_to_the_scores(self):
-        # "in co-op with my friends" is not cut, so the name is not at the end, nothing is named,
-        # and the scores decide (keyword support, meaning over 0.65: no line). Known limit.
-        self.assertFalse(
+    def test_a_long_ending_after_called_or_named_no_longer_hides_the_name(self):
+        # "in co-op with my friends" is not on the list of endings, so the name is not at the end.
+        # Until plan 107 nothing was named then and the scores decided (keyword support, meaning
+        # over 0.65: no line). A name after "called" or "named" is now read wherever it sits.
+        self.assertTrue(
             _named_turn(
                 "How do I defeat the boss named Grimthak in co-op with my friends", DRG,
+                self.GRIMTHAK_NOTES, keyword=2.8786, meaning=0.70,
+            )
+        )
+
+    def test_a_long_ending_after_a_plain_name_is_still_left_to_the_scores(self):
+        # No "called" or "named": "defeat the Grimthak in co-op with my friends" names nothing by
+        # the rule, and the scores decide (keyword support, meaning over 0.65: no line). Known limit.
+        self.assertFalse(
+            _named_turn(
+                "How do I defeat the Grimthak in co-op with my friends", DRG,
                 self.GRIMTHAK_NOTES, keyword=2.8786, meaning=0.70,
             )
         )

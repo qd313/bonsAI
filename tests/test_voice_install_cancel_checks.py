@@ -32,6 +32,8 @@ install_pwd_stub()
 
 from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 
+from test_voice_engine_swap import lock_is_free_for_another_thread  # noqa: E402
+
 from backend.voice import voice_engine_build_service as build  # noqa: E402
 from backend.voice import voice_rpc  # noqa: E402
 from backend.voice import voice_stoppable_run as stoppable  # noqa: E402
@@ -136,6 +138,33 @@ class TheInstallEndsAtOnceOnACancelBetweenSteps(unittest.TestCase):
             service._voice_binary_ready_for_inference("r", "s", model)
             service._voice_binary_ready_for_inference("r", "s", model, cancel)
         self.assertEqual([call.args[3] for call in read.call_args_list], [None, cancel])
+
+
+class TheSecondDecodeAfterTheBuildKeepsTheEngineFilesLock(unittest.TestCase):
+    """The install's own decode after a build, and the marker it writes, run with the engine-files lock held (a second
+    build could otherwise swap its engine in between and be marked as decoded); when the build already decoded and
+    marked the engine, it is not decoded again."""
+
+    def _install(self, already_safe: bool) -> dict[str, list[bool]]:
+        seen: dict[str, list[bool]] = {"decode": [], "mark": []}
+
+        def record_lock(key: str, answer: object):
+            return lambda *_a, **_k: seen[key].append(lock_is_free_for_another_thread()) or answer
+
+        with contextlib.ExitStack() as stack, tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as settings:
+            mocks = _patch_install_steps(stack, root, lambda *_a: None)
+            stack.enter_context(mock.patch.object(service, "_voice_bin_is_cpu_safe", return_value=already_safe))
+            stack.enter_context(mock.patch.object(service, "_whisper_inference_ok", side_effect=record_lock("decode", True)))
+            mocks["mark"].side_effect = record_lock("mark", None)
+            service.install_whisper_cli(root, settings, {}, threading.Event())
+        return seen
+
+    def test_the_decode_and_the_marker_are_written_under_the_lock(self) -> None:
+        seen = self._install(already_safe=False)
+        self.assertEqual(seen, {"decode": [False], "mark": [False]})  # False: nobody else could take the lock then
+
+    def test_an_engine_the_build_already_decoded_and_marked_is_not_decoded_again(self) -> None:
+        self.assertEqual(self._install(already_safe=True), {"decode": [], "mark": []})
 
 
 class TheBuildIsGivenTheSpeechModel(unittest.TestCase):

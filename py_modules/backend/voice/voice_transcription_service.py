@@ -131,7 +131,12 @@ from backend.voice.voice_engine_build_service import (
     _whisper_inference_ok,
     _write_silence_wav,
 )
-from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE, built_by_a_build, voice_engine_changed
+from backend.voice.voice_engine_record import (
+    ENGINE_CHANGED_LINE,
+    built_by_a_build,
+    engine_files_locked,
+    voice_engine_changed,
+)
 from backend.voice.voice_engine_swap import recover_engine_left_aside, recover_engine_once_after_start
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_model_download_service import (
@@ -323,13 +328,17 @@ def install_whisper_cli(
     raise_if_cancelled(cancel_event)
 
     if os.path.isfile(model_path):
-        env_rt = voice_whisper_runtime_env(plugin_root, settings_dir)
-        if not _whisper_inference_ok(dest, env_rt, model_path, cancel_event):
-            raise RuntimeError(
-                "whisper-cli was built but failed an inference smoke test on this CPU. "
-                "Try Install voice engine again after a plugin restart."
-            )
-        _voice_bin_mark_cpu_safe(voice_bin_dir(plugin_root, settings_dir))
+        # Under the engine-files lock, so another build cannot swap its engine in between this decode and its marker.
+        # A build that had the model already decoded and marked its engine inside its own swap: nothing more to do.
+        with engine_files_locked(cancel_event):
+            if not _voice_bin_is_cpu_safe(plugin_root, settings_dir):
+                env_rt = voice_whisper_runtime_env(plugin_root, settings_dir)
+                if not _whisper_inference_ok(dest, env_rt, model_path, cancel_event):
+                    raise RuntimeError(
+                        "whisper-cli was built but failed an inference smoke test on this CPU. "
+                        "Try Install voice engine again after a plugin restart."
+                    )
+                _voice_bin_mark_cpu_safe(voice_bin_dir(plugin_root, settings_dir))
 
     raise_if_cancelled(cancel_event)
     stage("binary_ready", path=dest)

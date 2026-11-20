@@ -655,6 +655,35 @@ class TheEngineFilesLockCoversTheWholeSwap(SwapTestCase):
         self.assertEqual(during, [False])
         self.assertTrue(lock_is_free_for_another_thread())
 
+    def test_the_cpu_safe_marker_is_on_disk_before_the_lock_is_let_go(self) -> None:
+        """A second build waiting for the lock must not be able to swap its engine in between the first build's
+        discard and its marker, and so get marked as having decoded when it has not."""
+        self.old_engine()
+        seen: dict[str, bool] = {}
+        real_discard, real_mark = swap.OldEngineAside.discard, build._voice_bin_mark_cpu_safe
+
+        def discard(aside: swap.OldEngineAside) -> None:
+            seen["marker_when_the_old_engine_goes"] = os.path.isfile(os.path.join(self.bin_dir, ".bonsai_cpu_safe"))
+            real_discard(aside)
+
+        def mark(bin_dir: str) -> None:
+            seen["lock_free_at_the_marker"] = lock_is_free_for_another_thread()
+            real_mark(bin_dir)
+
+        with patch.object(swap.OldEngineAside, "discard", discard), patch.object(build, "_voice_bin_mark_cpu_safe", mark):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), decode=True)
+        self.assertTrue(seen["marker_when_the_old_engine_goes"])
+        self.assertFalse(seen["lock_free_at_the_marker"])
+        self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+        self.assertTrue(lock_is_free_for_another_thread())
+
+    def test_a_failed_decode_leaves_no_marker_and_the_lock_free(self) -> None:
+        before = self.old_engine()
+        with self.assertRaises(RuntimeError):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), decode=False)
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertTrue(lock_is_free_for_another_thread())
+
     def test_a_server_only_build_checks_the_record_again_only_once_it_holds_the_lock(self) -> None:
         self.old_engine()
         seen: list[bool] = []

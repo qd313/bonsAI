@@ -393,7 +393,7 @@ cp -a /tmp/bonsai-whisper-build/ggml/src/libggml*.so* /out/ 2>/dev/null || true
     # Cancel here puts it back, so a bad build never leaves the Deck with no working engine.
     # Two tests: it starts, and (when a speech model is on the Deck) it decodes a silent clip, which is what
     # catches a build that crashes on this Deck's CPU. The "CPU safe" marker is set only after the decode.
-    passed = decoded = False
+    passed = False
     try:
         if not whisper_binary_usable(plugin_root, settings_dir, cancel_event):
             raise RuntimeError(
@@ -407,15 +407,15 @@ cp -a /tmp/bonsai-whisper-build/ggml/src/libggml*.so* /out/ 2>/dev/null || true
                     "whisper-cli was built but failed an inference smoke test on this CPU. "
                     "Try Install voice engine again after a plugin restart."
                 )
-            decoded = True
+            # Marked now, while the lock is still held: after the old engine is let go a second build waiting for the
+            # lock may swap its own engine in, and this marker would then vouch for an engine that has not decoded.
+            _voice_bin_mark_cpu_safe(bin_dir)
         passed = True
     finally:
         if passed:
             aside.discard()
         else:
             aside.put_back()
-    if decoded:
-        _voice_bin_mark_cpu_safe(bin_dir)
     return dest
 
 

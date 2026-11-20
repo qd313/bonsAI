@@ -755,8 +755,9 @@ async def run_game_ai_request(
         # game -- never during a troubleshooting question or Speed, gated the same way the
         # search-words augmentation above is.
         if kb_memory_eligible and kb_domain == "strategy":
-            followup_subject = strategy_spoiler_asked_entity or next(
-                iter(kb_card_names(kb_text)), ""
+            # Plan 107 lane KC: a held-back note never reached the AI, so its name is not what the turn was about.
+            followup_subject = strategy_spoiler_asked_entity or (
+                "" if notes_for_ai.held_back else next(iter(kb_card_names(kb_text)), "")
             )
             kb_followup_memory.remember(
                 app_id=app_id,

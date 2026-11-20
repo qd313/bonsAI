@@ -76,7 +76,7 @@ class _Asked:
 
 
 class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCase):
-    def _ask(self, question, *, ask_mode="strategy", doubted_by_the_scores=False) -> _Asked:
+    def _ask(self, question, *, ask_mode="strategy", doubted_by_the_scores=False, forget=True) -> _Asked:
         """``doubted_by_the_scores``: hand the turn the two scores of a note the meaning search found
         alone and thinly (no word hit, 0.58), as the PC measures for a question that describes its
         subject in other words. The small library runs without the meaning search, so the scores are
@@ -100,7 +100,8 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
                     ask_mode=ask_mode,
                 )
             )
-        kb_followup_memory.forget()
+        if forget:
+            kb_followup_memory.forget()
         lines = [str(c.args[0]) for c in footer_logger.info.call_args_list if c.args]
         return _Asked(plugin, result, lines)
 
@@ -179,6 +180,27 @@ class NotesHeldBackThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCas
         self.assertEqual(asked.call["turn_flags"], _NAMED)
         self.assertNotIn("Glyphid Dreadnought", asked.context)
         self.assertEqual(asked.result["kb_attached_notes"], [])
+
+    # -- what the next bare follow-up is told this turn was about (plan 107 lane KC) -----------
+
+    def _remembered_after(self, question) -> str:
+        self._ask(question, forget=False)
+        subject = kb_followup_memory.recall(app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME, text_resolved_title="")
+        kb_followup_memory.forget()
+        return subject
+
+    def test_a_held_back_note_is_not_remembered_as_what_the_turn_was_about(self):
+        # The question names Grimthak; the top note found is the Glyphid Dreadnought, and the AI never saw it.
+        with _left_out(True):
+            self.assertEqual(self._remembered_after(_MADE_UP), "")
+
+    def test_with_the_switch_off_the_top_attached_note_is_remembered_as_before(self):
+        with _left_out(False):
+            self.assertEqual(self._remembered_after(_MADE_UP), "Glyphid Dreadnought")
+
+    def test_with_the_switch_on_a_note_that_was_sent_is_remembered_as_before(self):
+        with _left_out(True):
+            self.assertEqual(self._remembered_after(_REAL_BOSS), "Glyphid Dreadnought")
 
     # -- the switch on, every other turn: as before -------------------------------------------
 

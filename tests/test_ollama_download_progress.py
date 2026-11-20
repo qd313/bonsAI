@@ -155,6 +155,13 @@ class TheFilesOwnSizeIsReadFromItsReplyOnly(unittest.TestCase):
     def test_the_200_replys_length_is_taken_not_the_redirects(self):
         self.assertEqual(self._read(self.REAL), 1_442_000_000)
 
+    def test_a_number_curl_has_only_half_written_is_not_taken(self):
+        whole = "HTTP/2 302\r\nContent-Length: 0\r\n\r\nHTTP/2 200\r\nContent-Length: 1442000000\r\n"
+        cut = whole[: whole.index("1442000000") + len("1442000")]  # "1442000" is a whole number of 1.4 MB, if read as finished
+        self.assertIsNone(self._read(cut), "a half-written number was kept as the total")
+        self.assertEqual(self._read(whole), 1_442_000_000)
+        self.assertEqual(self._read(whole.replace("\r\n", "\n")), 1_442_000_000, "a line ending with a bare newline is finished too")
+
     def test_only_the_redirect_so_far_means_no_size_yet(self):
         self.assertIsNone(self._read(self.REAL.split("\r\n\r\n")[0] + "\r\n\r\n"))
 

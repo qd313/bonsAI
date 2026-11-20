@@ -95,7 +95,7 @@ _FINAL_HOST = re.compile(r"https://([a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?)(?::\
 _HEADERS_READ_BYTES = 65536
 _REPLY_SEPARATOR = re.compile(r"\r?\n\r?\n")
 _STATUS_200 = re.compile(r"HTTP/\S+\s+200\b", re.I)
-_CONTENT_LENGTH = re.compile(r"^content-length:[ \t]*(\d{1,12})[ \t]*\r?$", re.I | re.M)
+_CONTENT_LENGTH = re.compile(r"^content-length:[ \t]*(\d{1,12})[ \t]*\r?\n", re.I | re.M)  # ends at the line's own end: a number curl has half written is not a number yet
 _TAG_REDIRECT = re.compile(r"^https://github\.com/ollama/ollama/releases/tag/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$")
 _CHECK_LINE = re.compile(r"([0-9a-fA-F]{64})\s+\*?(?:\./)?(\S+)")
 _UNPACK_LINE = 'set -o pipefail; zstd -dc -- "$1" | tar -xf - -C "$2"'
@@ -234,9 +234,12 @@ def _announced_bytes(headers: Path) -> Optional[int]:
     except OSError:
         return None
     found: Optional[int] = None
-    for block in _REPLY_SEPARATOR.split(text):
+    blocks = _REPLY_SEPARATOR.split(text)
+    for index, block in enumerate(blocks):
         first = block.lstrip().split("\n", 1)[0]
-        length = _CONTENT_LENGTH.search(block)
+        # a block followed by a blank line is whole; the last one may still be being written, and then only a line
+        # that already has its own end counts
+        length = _CONTENT_LENGTH.search(block + "\n" if index < len(blocks) - 1 else block)
         if _STATUS_200.match(first) and length and _BYTES_PER_MB <= int(length.group(1)) <= 100_000 * _BYTES_PER_MB:
             found = int(length.group(1))
     return found

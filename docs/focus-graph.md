@@ -973,14 +973,22 @@ Stops: the tab bar (one stop, step 4's) and the chat's name (step 5's). Decky's 
 - **Not backed by a device row yet.** Rows P84-HEIGHT-01, P84-OTHER-01, P84-BACK-01, P84-QAM-01 and P84-RING-01
   (plan 84 § 6) are in the lane report.
 
-### The Ollama tab's setup buttons (plan 87, B13 + B14; plan 105, lane D4)
+### The Ollama tab's setup buttons (plan 87, B13 + B14; plan 105, lane D4; plan 107, lane M2)
 
 Update AI & models (Install Ollama on a Deck with no engine) runs in place on the tab, after one box that asks first (plan
 107 lane X1, board 6 tab 7 pick A): "Update Ollama?" with the size, the sites and, when community copies are installed, a line
 that they will not be updated, and the ring on its Cancel (A, Left, A starts it). With Internet downloads off the one box is
 "Turn on internet downloads?" with the same words; its yes turns them on and starts the update. Cancel or B closes the box and
-the ring returns to Update. The block is `OllamaLocalSetupBlock.tsx` inside `OllamaWhereAiRunsSection.tsx`. While a run goes, Update and Browse give way to
-one job card (`downloads/JobCard.tsx`, board 5 tab 2, round 2 B) whose only stop is its Cancel.
+the ring returns to Update. The block is `OllamaLocalSetupBlock.tsx` inside `OllamaWhereAiRunsSection.tsx`, the tab's first
+section, called "AI & models" since plan 107 (lane M2, board 6 tab 5; it was "Where AI runs"). While a run goes, Update gives
+way to one job card (`downloads/JobCard.tsx`, board 5 tab 2, round 2 B) whose only stop is its Cancel.
+
+**AI models** (`OllamaModelsButton.tsx`, plan 107 lane M2) is the one way into the AI models box from the tab: its name,
+the licence level beside it, an arrow. With the AI on this Deck it sits under Update (or the card), in the place Browse
+models had; with the AI on a PC it sits after the connection row and its result line. The tab's old fifth section ("AI
+models", one button) is gone. One return-focus id, `ollama-models-hub`, held in the registry module (so it outlives the
+tab being rebuilt when the box closes); the button registers with Steam's transfer onto its row's node, and the ring comes
+back to it after the box closes, in both states.
 
 ```
 Run AI on this Deck (switch)
@@ -989,23 +997,35 @@ Start the AI with the Deck (switch)
    | Down -> Update, or the card's Cancel  ^ Up
 -- no run --------------------------------------------------------------
 Update AI & models   (reads "Checking..." while a press waits for the connection check)
-   | Down  -> Browse models                ^ Up -> Start the AI with the Deck
-Browse models  >
-   | Down  -> the connection line          ^ Up -> Update AI & models
+   | Down  -> AI models                    ^ Up -> Start the AI with the Deck
 -- a run going ---------------------------------------------------------
 [ job card: title, bar, what it is doing, how far, the sites ]  Cancel
-   | Down  -> the connection line          ^ Up -> Start the AI with the Deck
+   | Down  -> AI models                    ^ Up -> Start the AI with the Deck
    Right holds still; Left is Steam's own (out to its menu, as from Update)
 ------------------------------------------------------------------------
+AI models   Open source only (recommended)  >
+   | Down  -> the connection line          ^ Up -> Update AI & models, or the card's Cancel
 ( dot ) Connected to this Deck's AI / Ollama v0.40.2 . 3 models . 127.0.0.1:11434   (the connection line)
-   | Down  -> the next section's line      ^ Up -> Browse models, or the card's Cancel
+   | Down  -> the next section's line      ^ Up -> AI models
    Right holds still; Left is Steam's own (out to its menu, as from Test connection before)
 ```
 
+With the AI on a PC (switches as above; Down from the second switch goes straight to Test connection, past the Save row
+and the address box, as before plan 107):
+
+```
+Save current PC address as quick host
+PC address [______]   Test connection   Find LAN        (Right / Left between the two buttons)
+   | Down  -> AI models                    ^ Up -> the address box, else the Save row
+This Deck's IP: ...   Connected . Ollama vX . N models      (words, not stops)
+AI models   Open source only (recommended)  >
+   | Down  -> the next section's line      ^ Up -> Test connection (Find LAN while it is greyed)
+```
+
 - **The two switches hold their Up and Down on a Focusable around them** (DenseSwitchRow's `navOnWrapper`), and every
-  move onto a switch, onto Update, Browse or the card's Cancel is Steam's transfer onto that row's node first, then
+  move onto a switch, onto Update, AI models or the card's Cancel is Steam's transfer onto that row's node first, then
   the button's own focus if that did not land it. A ToggleField's own handler is not honoured: Steam's own move runs
-  after it, which on the Deck took Down from "Start the AI with the Deck" past Update onto Browse (plan 105 block D1,
+  after it, which on the Deck took Down from "Start the AI with the Deck" past Update onto Browse models (plan 105 block D1,
   plan105-P105-D1-SWEEP.json; not seen again on the follow-up, P105-M-DOWN-SKIPS).
 - **A on Update opens its box first, and the box's yes puts the ring on the card's Cancel.** Update leaves the page with the
   ring on it, and its row hands the ring on (`useHandRingOnGone`) through Steam's transfer onto Cancel's node. The press
@@ -1479,15 +1499,15 @@ the bottom of the panel. A small floating button in the bottom-right corner open
 ```
 tab bar
    | Down                               ^ Up (from the first section line)
-[ WHERE AI RUNS   Run AI on this Deck on · Start…  ▾ ]  --Right-->  [ ⊞ Open all ]  (floating)
+[ AI & MODELS   Run AI on this Deck on · Start…  ▾ ]  --Right-->  [ ⊞ Open all ]  (floating)
    | Down (open: into the first control; closed: the next line)   <-- Up, Down, Left or B come back here
    row, row, row ...                      (Up from the first row -> the section line)
    | Down from the last row -> the next section line
 [ KNOWLEDGE BASE (OFFLINE)   Use local knowledge base on  ▸ ]
    | Down                               ^ Up (an open section above: its last control; closed: its line)
    ...
-[ AI MODELS                                             ▸ ]
-   | Down from the last line (or the last row) holds still
+[ CONNECTION TUNING   Custom timeouts off · Keep…  ▸ ]
+   | Down from the last line (or the last row) -> the floating Open all button; Up from it comes back
 =========== the strip: "Reply style  Terse gives about 40 words and a menu of choices…" ===========
 ```
 
@@ -1506,16 +1526,19 @@ tab bar
   children of one `Focusable` with `flow-children="vertical"` (`FoldedColumn`), in order. Steam moves the ring
   between a container's children only along its flow (the About tab's link buttons, 2026-10-12, were dead going
   Down in a container with none), so a press no handler claims still goes to the next thing below: on the Ollama
-  tab, Down from Test connection, from Update or Browse models, from the knowledge base's Download button (Decky's
+  tab, Down from Test connection, from the knowledge base's Download button (Decky's
   Button keeps no move handler) and from Custom timeouts. `foldedTabWalk.tsx` models exactly that rule; with the
   column's flow taken away the Ollama walk stops at Test connection.
-- **The Ollama tab's chain** (`useOllamaTabFocus.ts`, `chain`): Where AI runs enters at Run AI on this Deck and
-  leaves Up from Test connection (or Steam's own move while it is disabled); Knowledge base at its switch and its
-  Cancel, Download or Remove; Reply style at the slider's knob and the Thinking row; Connection tuning at Custom
-  timeouts and the Keep models loaded knob; AI models at its button, whose Down holds still (the floating button
-  sits below it). Run AI on this Deck, the knowledge base switch, the Reply style knob, Custom timeouts and the AI
-  models button hand Up to their own line; Thinking and Keep models loaded hand Down to the next line by hand,
-  and Test connection and the knowledge base's buttons get there by the column's flow.
+- **The Ollama tab's chain** (`useOllamaTabFocus.ts`, `chain`), four sections since plan 107 (lane M2): AI & models
+  enters at Run AI on this Deck and is entered from below at its last control, whichever of Test connection and the AI
+  models button is later on the page (the connection line with the AI on this Deck, AI models with the AI on a PC);
+  Knowledge base at its switch and its Cancel, Download or Remove; Reply style at the slider's knob and the Thinking
+  row; Connection tuning at Custom timeouts and the Keep models loaded knob, the tab's last control: its Down goes to
+  the floating Open all button, and Up from the button comes back to it (to the Connection tuning line when that
+  section is closed). Run AI on this Deck, the knowledge base switch, the Reply style knob and Custom timeouts hand Up
+  to their own line; Thinking and Keep models loaded hand Down to the next line by hand, the connection line and AI
+  models (on a PC) hand it on by hand too, and the knowledge base's buttons get there by the column's flow. Pinned by
+  `OllamaTab.modelsInFirstSection.test.tsx` (both states, folded and open, three scroll rules, no stop twice).
 - **The "Lowered notes: N" row (plan 100, lane U)** sits under the knowledge base's Update / Remove row, as its own row with
   a Clear button. It is drawn only while the count is above 0 and has no move handlers (a Focusable hearing A around a
   Decky Button, like Remove), so Down is Steam's column flow: switch, Update, Clear, then the next line. Up from the Reply

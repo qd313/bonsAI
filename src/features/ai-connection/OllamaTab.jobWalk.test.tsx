@@ -2,7 +2,7 @@
  * Title: The folded Ollama tab walked with the D-pad while an install or update runs
  *
  * Purpose: Pin plan 105 lane D4 (row P105-OLLAMA-BUTTONS-01) at the walk's level: the real Ollama tab with a setup
- * run going, Where AI runs open as on a first visit, walked Down from the tab bar to the end and back Up a bounded
+ * run going, AI & models open as on a first visit, walked Down from the tab bar to the end and back Up a bounded
  * number of presses, the D-pad pressed the way Steam calls it and Steam's own scroll-into-view modelled three ways
  * (foldedTabWalk.tsx). The job card's Cancel stands in for Update and Browse: it is visited once each way, Update
  * and Browse are not stops at all, the connection line is a stop both ways (Down used to skip Test connection while
@@ -70,7 +70,7 @@ afterEach(() => cleanup());
 
 describe("the Ollama tab while an install or update runs", () => {
   for (const steam of RULES) {
-    it(`Steam's rule "${steam}": Down and Up pass the job card's Cancel once each way, never Update or Browse, no stop twice`, async () => {
+    it(`Steam's rule "${steam}": Down and Up pass the job card's Cancel and AI models once each way, never Update, no stop twice`, async () => {
       const w = walkFoldedTab({ tabId: OLLAMA_FOLD_TAB, tab: <OllamaTab {...ollamaProps()} />, viewport: DECK_PANE, steam, stripHeight: stripHeightFor, tail: 120 });
       await flush();
       await flush();
@@ -78,15 +78,16 @@ describe("the Ollama tab while an install or update runs", () => {
       const down = [w.enter(), ...w.walk("down")];
       expect(repeats(down), names(down).join(" | ")).toBe(0);
       const order = names(down);
-      expect(order.slice(0, 5)).toEqual([expect.stringMatching(/^Where AI runs/), "Run AI on this Deck", "Start the AI with the Deck", CANCEL, TEST]);
-      expect(order[5]).toMatch(/^Knowledge base/);
+      /* AI models stays under the card (plan 107 lane M2): the box can still be opened while a run goes. */
+      expect(order.slice(0, 6)).toEqual([expect.stringMatching(/^AI & models/), "Run AI on this Deck", "Start the AI with the Deck", CANCEL, "AI models", TEST]);
+      expect(order[6]).toMatch(/^Knowledge base/);
       expect(order.some((n) => /Update AI|Install Ollama|Browse/.test(n))).toBe(false);
       checkLandings(down, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(names(up).filter((n) => n === CANCEL)).toHaveLength(1);
-      // The same stops both ways: Up through Where AI runs is Down's order turned round.
-      expect(names(up).slice(-5)).toEqual([TEST, CANCEL, "Start the AI with the Deck", "Run AI on this Deck", expect.stringMatching(/^Where AI runs/)]);
+      // The same stops both ways: Up through AI & models is Down's order turned round.
+      expect(names(up).slice(-6)).toEqual([TEST, "AI models", CANCEL, "Start the AI with the Deck", "Run AI on this Deck", expect.stringMatching(/^AI & models/)]);
       checkLandings(up, `${steam} up`);
       w.unmount();
     });

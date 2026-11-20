@@ -3,16 +3,16 @@
  *
  * Purpose: The whole Ollama tab — where the AI's address lives,
  * how it decides which model to use, and everything about how it replies.
- * Top to bottom it holds: Where AI runs (its own section,
- * OllamaWhereAiRunsSection), the local knowledge base toggle, Reply style
+ * Top to bottom it holds: AI & models (its own section,
+ * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
+ * browsing, the licence filter and the try order), the local knowledge base toggle, Reply style
  * (how detailed replies are and how much thinking happens before
- * answering), Connection tuning (how long to wait before a warning or a
- * timeout, and how long to keep a model loaded in memory), and AI models
- * (one button into the AI models box, which holds browsing, the licence
- * filter and the try order). This file also owns handing the D-pad between
+ * answering), and Connection tuning (how long to wait before a warning or a
+ * timeout, and how long to keep a model loaded in memory). Until plan 107 (lane M2, board 6 tab 5) AI models was a
+ * fifth section of its own and the first was called "Where AI runs". This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
  *
- * Folded (plan 91 § 2b, plan 92 T0): each of the five sections is one line (FoldedSection) showing a
+ * Folded (plan 91 § 2b, plan 92 T0): each of the four sections is one line (FoldedSection) showing a
  * summary of its values; A opens or closes it, several can be open at once, the first is open on a
  * first visit. Inside, one line per setting; a row's longer text shows in the help strip at the bottom
  * of the panel while the ring is on it; the floating Open all button opens or closes every section. The
@@ -36,9 +36,9 @@
  * plugin, and can find the wrong element entirely.
  */
 import React from "react";
-import { Button, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
+import { PanelSection, PanelSectionRow } from "@decky/ui";
 import { DEFAULT_LATENCY_WARNING_SECONDS, DEFAULT_REQUEST_TIMEOUT_SECONDS, type OllamaKeepAliveDuration } from "../settings/bonsaiSettingsSchema";
-import { MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../models/modelPolicy";
+import type { ModelPolicyTierId } from "../models/modelPolicy";
 import type { DeveloperConnectionStatus } from "../developer/DeveloperTab";
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { KnowledgeBaseSection } from "../knowledge-library/KnowledgeBaseSection";
@@ -49,11 +49,6 @@ import type { ReplyVerbosityId } from "../settings/replyVerbosity";
 import { ASK_THINK_EFFORT_DESCRIPTIONS, type AskThinkEffortId } from "../settings/askThinkEffort";
 import { OllamaThinkingEffortRow } from "./OllamaThinkingEffortRow";
 import type { NamedOllamaHost } from "../settings/bonsaiSettingsSchema";
-import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
-import {
-  registerModalReturnFocusOwner,
-  rememberModalReturnFocus,
-} from "../../shared/dpad/modalReturnFocusRegistry";
 import { useOllamaTabFocus } from "./useOllamaTabFocus";
 import { useThinkingNoticeGate } from "./useThinkingNoticeGate";
 import { textPx } from "../../styles/textPx";
@@ -136,16 +131,14 @@ export type OllamaTabProps = {
  *    element inside a ref'd container so the D-pad can be handed to it from a
  *    neighbouring section.
  * 2. OllamaWhereAiRunsSection draws first — the host address and
- *    local-Deck controls — with its own Down wired to focusKbToggle().
+ *    local-Deck controls, and the AI models button with the licence name on it.
  * 3. KnowledgeBaseSection draws next, its Up wired back to the connection
  *    test button and its Down to the reply-verbosity slider.
  * 4. The Reply style panel: a verbosity slider then the Thinking effort
  *    row, each one's Up/Down pointed at its neighbour.
  * 5. Connection tuning: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
- *    keep-models-loaded slider.
- * 6. AI models: one button that opens the models hub, with the licence
- *    name on it. The Text / Pictures try order is inside the hub now.
+ *    keep-models-loaded slider: the tab's last control.
  */
 export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaIp,
@@ -255,6 +248,8 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               onMoveUpFromFirst={() => takeFoldLine(OLLAMA_FOLD_TAB, "where")}
               onMoveDownFromConnectionRow={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "where")}
               connectionTestBtnRef={connectionTestBtnRef}
+              modelPolicyTier={modelPolicyTier}
+              modelsBtnRef={modelsBtnRef}
             />
           </div>,
         )}
@@ -363,54 +358,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
                     onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning")}
                   />
                 </div>
-              </DenseRow>
-            </PanelSectionRow>
-          </PanelSection>,
-        )}
-
-        {fold(
-          "models",
-          <PanelSection>
-            <PanelSectionRow>
-              <DenseRow kind="button" label="AI models">
-                <Focusable
-                  className="bonsai-settings-bleed"
-                  style={{ width: "100%", minWidth: 0 }}
-                  {...({
-                    onMoveUp: () => takeFoldLine(OLLAMA_FOLD_TAB, "models"),
-                    /* The tab's last control: Down goes on to the floating Open all button below it (plan 93). */
-                    onMoveDown: () => foldLineBelow(OLLAMA_FOLD_TAB, chain, "models"),
-                  } as Record<string, unknown>)}
-                >
-                  <Button
-                    /*
-                     * The one door into the AI models box (browse and pull, the licence filter, the Advanced
-                     * switches, and each installed model's place in the try order). With the AI on a PC
-                     * "Browse models..." is not drawn, so this is the only way in. The licence name stays on
-                     * the button: it is the only line on the tab that says which models may be tried.
-                     *
-                     * It remembers itself before opening so the ring comes back here when the box closes:
-                     * without that, closing it left the ring on Steam's own Quick Access rail (measured on
-                     * the Deck 2026-09-20). Its own id, because the registry needs one per opener.
-                     */
-                    ref={(el) => {
-                      modelsBtnRef.current = el as HTMLButtonElement | null;
-                      registerModalReturnFocusOwner("ollama-models-hub-settings", el as HTMLElement | null);
-                    }}
-                    onClick={() => {
-                      rememberModalReturnFocus("ollama-models-hub-settings");
-                      onOpenOllamaModelsHub();
-                    }}
-                    className={FOCUS_RING_BTN_CLASS}
-                    style={{
-                      ...SETTINGS_GLASS_BTN,
-                      width: "100%",
-                    }}
-                    aria-label="AI models"
-                  >
-                    AI models… — {MODEL_POLICY_TIER_LABELS_PLAIN[modelPolicyTier]}
-                  </Button>
-                </Focusable>
               </DenseRow>
             </PanelSectionRow>
           </PanelSection>,

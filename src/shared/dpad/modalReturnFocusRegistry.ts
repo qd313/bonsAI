@@ -31,19 +31,16 @@ export type ModalReturnFocusId =
   | "plugin-help"
   | "desktop-note-save"
   | "character-picker-settings"
+  /**
+   * The Ollama tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI & models".
+   * Until plan 107 (lane M2) the box had two openers with two ids: "Browse models..." here and the
+   * fifth section's "AI models..." button, whose id ("ollama-models-hub-settings") went with it. Measured
+   * on the Deck 2026-09-20: an opener that remembered nothing left the ring on Steam's Quick Access
+   * rail after B, outside the plugin altogether.
+   */
   | "ollama-models-hub"
   /**
-   * The AI models screen has two openers and so needs two ids, exactly as the note above says.
-   * "ollama-models-hub" is Where AI runs' own "Browse models..." button; this one is the Ollama
-   * tab's "Manage AI models..." button further down the same tab. Measured on the Deck 2026-09-20:
-   * opening from that second button and closing with B left the ring on Steam's own Quick Access
-   * rail, outside the plugin altogether, because nothing had been remembered. A comment on the
-   * first button had already predicted this ("Wiring only that one is why the 2026-08-04 focus log
-   * showed armedId: null for this modal") -- it was right, and this is the other half.
-   */
-  | "ollama-models-hub-settings"
-  /**
-   * Where AI runs' "Update AI & models" / "Install Ollama" button, whose box is the download
+   * AI & models' "Update AI & models" / "Install Ollama" button, whose box is the download
    * notice (plan 74 lane 3). On the Deck the ring went to the Ollama tab bar once that box closed
    * (workshop:test-evidence/plan72-F3-DL.json, ringAfterBoxClosed).
    */

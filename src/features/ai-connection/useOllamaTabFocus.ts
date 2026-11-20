@@ -13,7 +13,7 @@
  * the one row it was handed (a ref the row registered), never the page: under Decky the global
  * document is the wrong one.
  *
- * Folded (plan 91 § 2b): it also lists the tab's five sections in order with each one's first and last
+ * Folded (plan 91 § 2b): it also lists the tab's four sections in order with each one's first and last
  * control (`chain`), which the section lines use for Down into an open section and Up into the open
  * section above. Each entry also carries finders for those two controls (`firstStop`, `lastStop`), which
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
@@ -121,16 +121,21 @@ export function useOllamaTabFocus() {
     [findKbToggle],
   );
   /*
-   * Where AI runs' last control, for Up from the next line: Test connection. When it is greyed (a test or a
-   * setup running) it still takes the ring on the Deck, so it is no use asking the button; the ring lands
-   * on it and its own Up (Where AI runs, `handleMoveUpFromConnection`) goes on to Cancel or Browse by the
-   * plugin's own state.
+   * AI & models' last control, for Up from the next line: whichever of Test connection and the AI models button
+   * comes later on the page (plan 107 lane M2). With the AI on this Deck that is the connection line (AI models sits
+   * above it, under Update); with the AI on a PC it is AI models, after the connection row. When Test connection is
+   * greyed (a test or a setup running) it still takes the ring on the Deck, so it is no use asking the button; the
+   * ring lands on it and its own Up (`handleMoveUpFromConnection`) goes on by the plugin's own state.
    */
-  const findConnectionTestBtn = useCallback((): HTMLElement | null => connectionTestBtnRef.current, []);
-  /* Where AI runs' first control (Run AI on this Deck), for Down from its line. */
+  const findWhereLast = useCallback((): HTMLElement | null => {
+    const test = connectionTestBtnRef.current;
+    const models = modelsBtnRef.current;
+    if (!test || !models) return test ?? models;
+    return test.compareDocumentPosition(models) & Node.DOCUMENT_POSITION_FOLLOWING ? models : test;
+  }, []);
+  /* AI & models' first control (Run AI on this Deck), for Down from its line. */
   const findWhereFirst = useCallback(() => firstStopIn(whereBodyRef.current, "[tabindex], button:not([disabled]), input", true), []);
   const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP), []);
-  const findModelsBtn = useCallback((): HTMLElement | null => modelsBtnRef.current, []);
 
   const focusOllamaKeepAliveThumb = useCallback(() => hopOnto(findOllamaKeepAliveThumb), [findOllamaKeepAliveThumb]);
   const focusLatencyWarningThumb = useCallback((): boolean => focusFirstStopIn(latencyWarningThumbHostRef.current, KNOB), []);
@@ -138,15 +143,18 @@ export function useOllamaTabFocus() {
   const focusReplyVerbosityThumb = useCallback(() => hopOnto(findReplyVerbosityThumb), [findReplyVerbosityThumb]);
   const focusThinkingEffortRow = useCallback(() => hopOnto(findThinkingEffortRow), [findThinkingEffortRow]);
   const focusKbUpFromReplyVerbosity = useCallback(() => hopOnto(findKbLast), [findKbLast]);
-  const focusConnectionTestBtn = useCallback(() => hopOnto(findConnectionTestBtn), [findConnectionTestBtn]);
+  const focusWhereLast = useCallback(() => hopOnto(findWhereLast), [findWhereLast]);
   const focusWhereFirst = useCallback(() => hopOnto(findWhereFirst), [findWhereFirst]);
   const focusCustomTimeoutsToggle = useCallback(() => hopOnto(findCustomTimeoutsToggle), [findCustomTimeoutsToggle]);
-  const focusModelsBtn = useCallback(() => hopOnto(findModelsBtn), [findModelsBtn]);
 
-  /* The five sections in order, with each one's first and last control: the folded tab's D-pad chain. */
+  /*
+   * The four sections in order, with each one's first and last control: the folded tab's D-pad chain. The fifth,
+   * "AI models", went in plan 107 (lane M2): its button is in the first section now, so Connection tuning is last and
+   * Up from the floating Open all button lands on its Keep models loaded knob (its line, when it is closed).
+   */
   const chain = useMemo<FoldChainSection[]>(
     () => [
-      { id: "where", enterFromTop: focusWhereFirst, enterFromBottom: focusConnectionTestBtn, firstStop: findWhereFirst, lastStop: findConnectionTestBtn },
+      { id: "where", enterFromTop: focusWhereFirst, enterFromBottom: focusWhereLast, firstStop: findWhereFirst, lastStop: findWhereLast },
       { id: "kb", enterFromTop: focusKbToggle, enterFromBottom: focusKbUpFromReplyVerbosity, firstStop: findKbToggle, lastStop: findKbLast },
       {
         id: "reply",
@@ -162,23 +170,20 @@ export function useOllamaTabFocus() {
         firstStop: findCustomTimeoutsToggle,
         lastStop: findOllamaKeepAliveThumb,
       },
-      { id: "models", enterFromTop: focusModelsBtn, enterFromBottom: focusModelsBtn, firstStop: findModelsBtn, lastStop: findModelsBtn },
     ],
     [
-      focusConnectionTestBtn,
+      focusWhereLast,
       focusCustomTimeoutsToggle,
       focusKbToggle,
       focusKbUpFromReplyVerbosity,
-      focusModelsBtn,
       focusOllamaKeepAliveThumb,
       focusReplyVerbosityThumb,
       focusThinkingEffortRow,
       focusWhereFirst,
-      findConnectionTestBtn,
+      findWhereLast,
       findCustomTimeoutsToggle,
       findKbLast,
       findKbToggle,
-      findModelsBtn,
       findOllamaKeepAliveThumb,
       findReplyVerbosityThumb,
       findThinkingEffortRow,

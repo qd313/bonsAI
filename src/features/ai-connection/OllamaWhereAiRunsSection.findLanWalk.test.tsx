@@ -100,8 +100,8 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("Where AI runs on a PC: the address row", () => {
-  it("Down from the address lands on Test connection, Right on Find LAN, Left back, each stop once", async () => {
+describe("AI & models on a PC: the address row", () => {
+  it("Down from the address lands on Test connection, Right on Find LAN, Left back, each stop once; Down from either goes to AI models", async () => {
     const { exitDown } = draw("192.168.1.100");
     await screen.findByText("Test connection");
 
@@ -115,9 +115,16 @@ describe("Where AI runs on a PC: the address row", () => {
     expect(press(FIND, "onMoveLeft")).toBe(true);
     expect(here()).toBe(TEST);
 
-    press(TEST, "onMoveDown");
-    press(FIND, "onMoveDown");
-    expect(exitDown).toHaveBeenCalledTimes(2);
+    /* Plan 107 lane M2: the AI models button sits after the connection row, the section's last stop. */
+    expect(press(TEST, "onMoveDown")).toBe(true);
+    expect(here()).toBe("AI models");
+    expect(press(FIND, "onMoveDown")).toBe(true);
+    expect(here()).toBe("AI models");
+    expect(exitDown).not.toHaveBeenCalled();
+    press("AI models", "onMoveDown");
+    expect(exitDown).toHaveBeenCalledTimes(1);
+    expect(press("AI models", "onMoveUp")).toBe(true);
+    expect(here()).toBe(TEST);
   });
 
   it("with no address typed (Test connection greyed) Down from the address lands on Find LAN", async () => {

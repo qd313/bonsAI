@@ -2,11 +2,12 @@
  * Title: Update on the Ollama tab: the buttons give way to the job card, and the ring is on its Cancel at once
  *
  * Purpose: Pin plan 105 lane D4's row P105-OLLAMA-BUTTONS-01 at the level the Deck check reads, Steam's own ring
- * (the `gpfocus` marker the stand-in moves only on Steam's transfer): A on "Update AI & models" swaps Update and
- * Browse for one job card and the ring is on the card's Cancel on the same press; a second A in the first half second
+ * (the `gpfocus` marker the stand-in moves only on Steam's transfer): A on "Update AI & models" swaps Update
+ * for one job card (AI models stays under it, plan 107 lane M2) and the ring is on the card's Cancel on the same press;
+ * a second A in the first half second
  * cancels nothing (a double press cannot start and cancel at once); a later A cancels once and the card reads
- * "Stopping the update"; when the run ends the card goes and the ring is on Update, never on nothing; Browse models
- * has no dots. The connection line keeps one height and the ring through a check, and A on it waits while a run goes.
+ * "Stopping the update"; when the run ends the card goes and the ring is on Update, never on nothing; AI models
+ * (Browse models' place) has no dots. The connection line keeps one height and the ring through a check, and A on it waits while a run goes.
  *
  * Does not: know Steam's real timing; the Deck row reads the ring after each change.
  */
@@ -39,7 +40,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { putSteamRingOn, steamRingHolder } from "../../test-harness/steamRing";
 
 const UPDATE = "Update AI engine and installed models";
-const BROWSE = "Browse and pull Ollama models";
+const MODELS = "AI models";
 const CANCEL = "Cancel local Ollama setup";
 const LINE = "[data-bonsai-connection-line]";
 const RUNNING = { phase: "running", stage: "install", profile: "update_installed", done: false, accepted: true };
@@ -100,7 +101,7 @@ describe("Update AI & models becomes one job card", () => {
     await pressUpdate();
     await waitFor(() => expect(ringName()).toBe(CANCEL));
     expect(byLabel(UPDATE)).toBeNull();
-    expect(byLabel(BROWSE)).toBeNull();
+    expect(byLabel(MODELS)).not.toBeNull();
     expect(screen.getByText("Updating AI & models")).toBeTruthy();
   });
 
@@ -159,11 +160,11 @@ describe("Update AI & models becomes one job card", () => {
     expect(screen.getByText("Cancelled.")).toBeTruthy();
   });
 
-  it("Browse models has no dots, and the sites the downloads come from are named under the buttons", async () => {
+  it("AI models has no dots, and the sites the downloads come from are named under the buttons", async () => {
     draw();
     await screen.findByText("Installed: 1");
-    expect(byLabel(BROWSE)!.textContent).toBe("Browse models›");
-    expect(byLabel(BROWSE)!.textContent).not.toContain("…");
+    expect(byLabel(MODELS)!.textContent).toBe("AI models›");
+    expect(byLabel(MODELS)!.textContent).not.toContain("…");
     expect(screen.getByText("From ollama.com, github.com, githubusercontent.com, ollama.ai and cloudflarestorage.com")).toBeTruthy();
   });
 });

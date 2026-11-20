@@ -1,13 +1,17 @@
 /**
- * Title: The Ollama tab's five folded sections: their names, their summaries, and the rows' longer text
+ * Title: The Ollama tab's four folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Ollama tab (plan 91 § 2b) says about itself: the five sections in order
- * (Where AI runs; Knowledge base (offline); Reply style; Connection tuning; AI models), each one's
+ * Purpose: What the folded Ollama tab (plan 91 § 2b) says about itself: the four sections in order
+ * (AI & models; Knowledge base (offline); Reply style; Connection tuning), each one's
  * summary line from the current settings, and the longer text of each row that the strip shows, word
  * for word as the tab used to print it under or above the row.
  *
  * Used for: OllamaTab.tsx (the sections and summaries), OllamaWhereAiRunsSection.tsx and
  * KnowledgeBaseSection.tsx (their rows' text).
+ *
+ * Plan 107 (lane M2, board 6 tab 5, the maintainer's pick): the fifth section, "AI models", went into the first one,
+ * which was renamed from "Where AI runs" to "AI & models". Its id stays "where", so the store and the tests that
+ * key on it are unchanged.
  *
  * Solves: Keeping the words in one place the strip, the tab and the tests all read, so a row's text
  * cannot drift between the tab and the checklist (the density board's data file,
@@ -25,11 +29,10 @@ import { summarizeSection } from "../folded-tabs/sectionSummary";
 export const OLLAMA_FOLD_TAB = "ollama";
 
 export const OLLAMA_SECTIONS = [
-  { id: "where", title: "Where AI runs" },
+  { id: "where", title: "AI & models" },
   { id: "kb", title: "Knowledge base (offline)" },
   { id: "reply", title: "Reply style" },
   { id: "tuning", title: "Connection tuning" },
-  { id: "models", title: "AI models" },
 ] as const;
 
 export type OllamaSectionId = (typeof OLLAMA_SECTIONS)[number]["id"];
@@ -66,7 +69,7 @@ export interface OllamaFoldValues {
 /** Each section's summary line, from the tab's current settings. */
 export function ollamaSectionSummaries(v: OllamaFoldValues): Record<OllamaSectionId, string> {
   return {
-    where: summarizeSection("Where AI runs", [
+    where: summarizeSection("AI & models", [
       { kind: "switch", label: "Run AI on this Deck", on: v.ollamaLocalOnDeck },
       { kind: "switch", label: "Start the AI with the Deck", on: v.ollamaLocalAutostart },
     ]),
@@ -81,6 +84,5 @@ export function ollamaSectionSummaries(v: OllamaFoldValues): Record<OllamaSectio
       { kind: "switch", label: "Custom timeouts", on: v.latencyTimeoutsCustomEnabled },
       { kind: "slider", label: "Keep models loaded", value: OLLAMA_KEEP_ALIVE_CHIP_LABEL[v.ollamaKeepAlive] },
     ]),
-    models: "",
   };
 }

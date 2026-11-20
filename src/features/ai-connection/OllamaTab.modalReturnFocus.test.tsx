@@ -1,6 +1,7 @@
 /**
  * Title: Ollama tab modal return-focus wiring
- * Purpose: Pin that the tab's one "AI models" button, and the Thinking row's own one-time notice,
+ * Purpose: Pin that the tab's one "AI models" button (in the first section, "AI & models", since plan 107
+ *          lane M2), and the Thinking row's own one-time notice,
  *          arm and register themselves with the modal return-focus registry, the same way
  *          Settings -> Data's two confirm-modal openers already do. The two "Set ... model try
  *          order..." buttons that used to sit beside it are gone (plan 79: the try order lives in
@@ -81,14 +82,13 @@ describe("OllamaTab modal return focus", () => {
   /*
    * Measured on the Deck 2026-09-20: opening the AI models screen from the Ollama tab's own
    * "Manage AI models" button and closing it with B left the ring on Steam's Quick Access rail,
-   * outside the plugin entirely, because this opener never registered itself. Where AI runs'
-   * "Browse models" button does, and a comment there had already predicted this exact gap for the
-   * second entry point.
+   * outside the plugin entirely, because this opener never registered itself. Since plan 107
+   * (lane M2) there is one AI models button, in the first section, and one id for it.
    */
-  it("remembers ollama-models-hub-settings when AI models is pressed", () => {
+  it("remembers ollama-models-hub when AI models is pressed", () => {
     const { getByLabelText } = render(<OllamaTab {...buildProps()} />);
     fireEvent.click(getByLabelText("AI models"));
-    expect(peekModalReturnFocus()).toBe("ollama-models-hub-settings");
+    expect(peekModalReturnFocus()).toBe("ollama-models-hub");
   });
 
   it("registers the AI models button so the registry can focus it back", () => {
@@ -112,14 +112,17 @@ describe("OllamaTab modal return focus", () => {
   });
 
   /*
-   * The models screen has two openers, and the registry's own note says two openers need two ids.
-   * Sharing one would mean whichever button mounted last owned it, so closing would hand the ring
-   * to the wrong button.
+   * The box had two openers with two ids (Browse models and the fifth section's button). Plan 107
+   * (lane M2) made them one button with one id, drawn once in either state, so no second opener can
+   * own the return.
    */
-  it("does not reuse the Browse models button's id", () => {
-    const { getByLabelText } = render(<OllamaTab {...buildProps()} />);
-    fireEvent.click(getByLabelText("AI models"));
-    expect(peekModalReturnFocus()).not.toBe("ollama-models-hub");
+  it("has one opener in either state: Browse models is gone", () => {
+    for (const ollamaLocalOnDeck of [true, false]) {
+      const { getAllByLabelText, queryByLabelText, unmount } = render(<OllamaTab {...buildProps({ ollamaLocalOnDeck })} />);
+      expect(getAllByLabelText("AI models")).toHaveLength(1);
+      expect(queryByLabelText("Browse and pull Ollama models")).toBeNull();
+      unmount();
+    }
   });
 
   /*
@@ -155,18 +158,18 @@ describe("OllamaTab modal return focus", () => {
   });
 });
 
-describe("the AI models section is one button", () => {
-  it("names the licence on the button: the only line on the tab that says which models may be tried", () => {
+describe("the AI models button", () => {
+  it("names the licence beside its name: the only line on the tab that says which models may be tried", () => {
     const { getByLabelText } = render(<OllamaTab {...buildProps()} />);
-    expect(getByLabelText("AI models").textContent).toBe("AI models… — Open source only (recommended)");
+    expect(getByLabelText("AI models").textContent).toBe("AI modelsOpen source only (recommended)›");
   });
 
   it("follows the chosen licence", () => {
     const { getByLabelText } = render(<OllamaTab {...buildProps({ modelPolicyTier: "open_weight" })} />);
-    expect(getByLabelText("AI models").textContent).toBe("AI models… — Also try open-weight models");
+    expect(getByLabelText("AI models").textContent).toBe("AI modelsAlso try open-weight models›");
   });
 
-  it("is drawn whichever computer answers: with the AI on a PC it is the only door into the box", () => {
+  it("is drawn whichever computer answers, inside the first section", () => {
     for (const ollamaLocalOnDeck of [true, false]) {
       const { getAllByLabelText, unmount } = render(<OllamaTab {...buildProps({ ollamaLocalOnDeck })} />);
       expect(getAllByLabelText("AI models")).toHaveLength(1);

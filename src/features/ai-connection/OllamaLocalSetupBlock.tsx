@@ -1,32 +1,35 @@
 /**
- * Title: The Ollama tab's "Local Ollama setup" block: Update (or Install) and Browse models, or the job card
+ * Title: The Ollama tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
- * Purpose: The part of "Where AI runs" that installs and updates Ollama on the Deck (plan 105, lane D4, board 5
- * tab 2, round 2 B). With no run going: "Update AI & models" (or "Install Ollama"), "Browse models", and under them
- * the last result and the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
- * or the starter models question; the flow's); the box's yes swaps the two buttons for one
+ * Purpose: The part of "AI & models" that installs and updates Ollama on the Deck (plan 105, lane D4, board 5
+ * tab 2, round 2 B). With no run going: "Update AI & models" (or "Install Ollama"), "AI models" (plan 107 lane M2,
+ * board 6 tab 5: in Browse models' old place, the one way into the AI models box), and under them the last result and
+ * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
+ * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
- * goes to that Cancel on the same press. When the run ends the buttons come back, and a ring on Cancel goes to Update.
+ * goes to that Cancel on the same press. AI models stays under the card, so the box can still be opened during a run,
+ * as it could from the old fifth section. When the run ends Update comes back, and a ring on Cancel goes to Update.
  *
  * Used for: OllamaWhereAiRunsSection.tsx, while "Run AI on this Deck" is on.
  *
  * Solves: The run used to darken Update ("Updating..."), grey Browse, add a red Cancel on a row of its own and a box
  * of raw installer lines: three stops and about 400 px of tab for one job (board 5's reading). Now it is one card of
- * 110 px with one stop.
+ * 110 px with one stop, and AI models under it.
  *
  * Does not: Start, poll or cancel a run itself: the section's hook starts it, ollamaSetupJob.ts turns its status into
  * the card, runningJobs.ts cancels it. Does not draw the connection line below it.
  *
  * Focus (docs/focus-graph.md, "The Ollama tab's setup buttons"): every stop here is a Decky Button inside a Focusable
- * that holds its moves and a Steam node. With no run: Update (Up: the switch above; Down: Browse) and Browse (Up:
- * Update; Down: on below). With a run: Cancel alone (Up: the switch above; Down: on below; Left and Right hold). Every
+ * that holds its moves and a Steam node. With no run: Update (Up: the switch above; Down: AI models). With a run:
+ * Cancel (Up: the switch above; Down: AI models; Left and Right hold). AI models (Up: Update or Cancel; Down: on
+ * below). Every
  * move onto a stop here is Steam's transfer onto its node first, then the button's own focus if that did not land it.
  * The section enters the block through `entryRef` (from the switch above, and Up from the connection line below).
  */
 import React, { useImperativeHandle } from "react";
 import { Button, Focusable } from "@decky/ui";
 
-import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
@@ -35,6 +38,8 @@ import { textPx } from "../../styles/textPx";
 import { JobCard, useJobFaceInSight } from "../downloads/JobCard";
 import { useRunningJob } from "../downloads/runningJobs";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
+import type { ModelPolicyTierId } from "../models/modelPolicy";
+import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
 import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
@@ -53,8 +58,12 @@ export type OllamaLocalSetupBlockProps = {
   /** True while an Install / Update press waits for the connection check: the button reads "Checking…". */
   checkingBeforeStart: boolean;
   onPressInstallOrUpdate: () => void;
-  /** Opens the AI models box on its Browse page. */
-  onBrowse: () => void;
+  /** Opens the AI models box. */
+  onOpenModels: () => void;
+  /** The licence level drawn on the AI models button. */
+  modelPolicyTier?: ModelPolicyTierId;
+  /** The AI models button element, for the tab's chain. */
+  modelsBtnRef?: React.MutableRefObject<HTMLButtonElement | null>;
   /** Up out of the block: the "Start the AI with the Deck" switch. */
   onMoveUpOut: () => boolean;
   /** Down out of the block: the connection line, or the next section. */
@@ -87,16 +96,6 @@ const UPDATE_STYLE: React.CSSProperties = {
   background: "linear-gradient(180deg, rgba(56,189,248,0.22) 0%, rgba(14,116,144,0.35) 100%)",
   color: "#e0f2fe",
 };
-/* Browse is the drawing's plain glass button: its name on the left, an arrow on the right, no dots (small question 3). */
-const BROWSE_STYLE: React.CSSProperties = {
-  ...UPDATE_STYLE,
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  border: "1px solid rgba(255,255,255,0.22)",
-  background: "linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%)",
-  color: "#e8eef5",
-};
 
 /** The block. See the header for what it shows and where the ring goes. */
 export function OllamaLocalSetupBlock({
@@ -105,7 +104,9 @@ export function OllamaLocalSetupBlock({
   localSetupBusy,
   checkingBeforeStart,
   onPressInstallOrUpdate,
-  onBrowse,
+  onOpenModels,
+  modelPolicyTier,
+  modelsBtnRef,
   onMoveUpOut,
   onMoveDownOut,
   entryRef,
@@ -115,18 +116,17 @@ export function OllamaLocalSetupBlock({
   const card = localSetupBusy && job !== null;
 
   const updateNavRef = React.useRef<SteamNode>(null);
-  const browseNavRef = React.useRef<SteamNode>(null);
   const cancelNavRef = React.useRef<SteamNode>(null);
   const updateBtnRef = React.useRef<HTMLButtonElement | null>(null);
-  const browseBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const cancelBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const modelsRef = React.useRef<OllamaModelsButtonHandle>(null);
 
   const takeUpdate = (): boolean => take(updateNavRef, updateBtnRef.current);
-  const takeBrowse = (): boolean => take(browseNavRef, browseBtnRef.current);
   const takeCancel = (): boolean => take(cancelNavRef, cancelBtnRef.current);
+  const takeModels = (): boolean => modelsRef.current?.take() ?? false;
   useImperativeHandle(entryRef, () => ({
     enterFromTop: () => (card ? takeCancel() : takeUpdate()),
-    enterFromBottom: () => (card ? takeCancel() : takeBrowse()),
+    enterFromBottom: () => takeModels() || (card ? takeCancel() : takeUpdate()),
   }));
 
   /* The press swaps Update for the card: a ring on Update goes to the card's Cancel (the drawing: on the same press). */
@@ -155,7 +155,7 @@ export function OllamaLocalSetupBlock({
           cancelLabel="Cancel local Ollama setup"
           cancelNavRef={cancelNavRef}
           onMoveUp={onMoveUpOut}
-          onMoveDown={onMoveDownOut}
+          onMoveDown={takeModels}
           cancelRowRef={cancelRowRef}
           cancelButtonRef={(el) => {
             cancelBtnRef.current = el;
@@ -165,13 +165,12 @@ export function OllamaLocalSetupBlock({
           help={helpAttributes(job.face.title, OLLAMA_ROW_HELP.setupBusy)}
         />
       ) : (
-        <>
           <Focusable
             ref={updateRowRef}
             flow-children="horizontal"
             style={ROW_STYLE}
             {...helpAttributes(engineReady ? "Update AI & models" : "Install Ollama", engineReady ? undefined : OLLAMA_ROW_HELP.setupFirstTime)}
-            {...({ navRef: updateNavRef, onMoveUp: onMoveUpOut, onMoveDown: takeBrowse } as Record<string, unknown>)}
+            {...({ navRef: updateNavRef, onMoveUp: onMoveUpOut, onMoveDown: takeModels } as Record<string, unknown>)}
           >
             <Button
               ref={(el: HTMLDivElement | null) => {
@@ -187,33 +186,15 @@ export function OllamaLocalSetupBlock({
               {checkingBeforeStart ? "Checking…" : engineReady ? "Update AI & models" : "Install Ollama"}
             </Button>
           </Focusable>
-          <Focusable
-            flow-children="horizontal"
-            style={ROW_STYLE}
-            {...({ navRef: browseNavRef, onMoveUp: takeUpdate, onMoveDown: onMoveDownOut } as Record<string, unknown>)}
-          >
-            <Button
-              className={FOCUS_RING_BTN_CLASS}
-              ref={(el: HTMLDivElement | null) => {
-                browseBtnRef.current = el as HTMLButtonElement | null;
-                // The button people press to reach the models box: the ring comes back here when it closes.
-                registerModalReturnFocusOwner("ollama-models-hub", el);
-              }}
-              onClick={() => {
-                rememberModalReturnFocus("ollama-models-hub");
-                onBrowse();
-              }}
-              style={BROWSE_STYLE}
-              aria-label="Browse and pull Ollama models"
-            >
-              <span>Browse models</span>
-              <span aria-hidden="true" style={{ color: "#9ce7ff" }}>
-                ›
-              </span>
-            </Button>
-          </Focusable>
-        </>
       )}
+      <OllamaModelsButton
+        modelPolicyTier={modelPolicyTier}
+        onOpen={onOpenModels}
+        onMoveUp={() => (card ? takeCancel() : takeUpdate())}
+        onMoveDown={onMoveDownOut}
+        handleRef={modelsRef}
+        buttonRef={modelsBtnRef}
+      />
       {localSetupBusy ? null : <ResultLines status={localSetupStatus} />}
     </Focusable>
   );

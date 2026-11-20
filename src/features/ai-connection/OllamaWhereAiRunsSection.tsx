@@ -1,12 +1,13 @@
 /**
- * Title: Where AI runs section
+ * Title: The "AI & models" section (the file keeps its old name, "Where AI runs")
  *
- * Purpose: The "Where AI runs" panel at the top of the Ollama tab, where
+ * Purpose: The "AI & models" panel at the top of the Ollama tab (plan 107 lane M2: called "Where AI runs" until
+ * the AI models button moved in), where
  * you choose whether the AI runs on this Deck itself or on a PC somewhere
  * on your home network — and everything involved in setting that up:
  * installing or updating Ollama on the Deck, picking a starting model
- * set of models to start with, finding a PC's Ollama on the network automatically, and
- * testing the connection either way.
+ * set of models to start with, finding a PC's Ollama on the network automatically,
+ * testing the connection either way, and the one "AI models" button into the AI models box.
  *
  * Used for: OllamaTab, the first section drawn.
  *
@@ -16,21 +17,22 @@
  * toggle.
  *
  * Does not: Pull, browse, or manage individual models one at a time, or
- * decide the try-order between them — that is PullModelsModal and the
- * model routing panels. This section only installs or updates Ollama and,
+ * decide the try-order between them — that is the AI models box its button
+ * opens. This section only installs or updates Ollama and,
  * on a Deck with no models, offers the starter models in the same box flow.
  *
  * How it works:
  *
- *     ┌─ Where AI runs ──────────────────────────────────┐
+ *     ┌─ AI & models ──────────────────────────────────────┐
  *     │ [ Run AI on this Deck ]         toggle              │
  *     │ [ Start the AI with the Deck ]  toggle (autostart)  │
  *     │  — if Run-on-Deck is ON — (OllamaLocalSetupBlock)    │
  *     │ [ Install Ollama / Update AI & models ]              │
- *     │ [ Browse models  › ]                                 │
- *     │   while a setup runs, both give way to one job card  │
+ *     │   while a setup runs, it gives way to one job card   │
  *     │   with Cancel at its top right (JobCard)             │
+ *     │ [ AI models    <licence level>  › ]                  │
  *     │ last result / sites line                             │
+ *     │ ( the connection line )                              │
  *     │  — if Run-on-Deck is OFF —                            │
  *     │ Saved Ollama hosts (LAN)  <- quick-pick buttons      │
  *     │ Save current PC address as quick host                │
@@ -38,6 +40,7 @@
  *     │ This Deck's IP: …                                    │
  *     │ Found on LAN (mDNS)  <- Use / Save per host          │
  *     │ Connected · Ollama vX · N models  /  Unreachable     │
+ *     │ [ AI models    <licence level>  › ]                  │
  *     └────────────────────────────────────────────────────────┘
  *
  * 1. onTestConnection() probes whichever host is currently selected — this
@@ -62,17 +65,16 @@
  *
  * Gotchas:
  * - The Deck-local setup buttons form one fixed vertical chain — toggle →
- *   Start-at-boot toggle → Install/Update → Browse → Test connection — and
+ *   Start-at-boot toggle → Install/Update → AI models → Test connection — and
  *   Up/Down on every one of them is wired by hand to match it, because
  *   Steam's own automatic layout guess does not follow it correctly here.
- *   While a setup runs, the job card's Cancel stands in for Install/Update
- *   and Browse, and the chain is Start-at-boot toggle → Cancel → Test connection.
- * - The "Browse models" button on this panel registers itself as the
- *   return-focus target for the models hub modal. A second, less-used
- *   entry point to the same hub exists on the main Ollama tab but is not
- *   wired the same way — only this one needs to be, since it is the one
- *   people actually press, and its absence here was invisible until it
- *   was checked on the Deck.
+ *   While a setup runs, the job card's Cancel stands in for Install/Update,
+ *   and the chain is Start-at-boot toggle → Cancel → AI models → Test connection.
+ *   With the AI on a PC the connection row's Down goes to AI models, the section's
+ *   last stop, and AI models' Up comes back to Test connection (Find LAN while Test is greyed).
+ * - The "AI models" button (OllamaModelsButton.tsx) is the one way into the
+ *   AI models box and its one return-focus owner ("ollama-models-hub"): only one
+ *   copy is drawn, by the setup block on the Deck or below the connection row on a PC.
  * - A connection test against this Deck's own loopback address gets a much
  *   longer timeout than a LAN test, because probing it can itself start
  *   the Ollama service if it was not already running.
@@ -102,6 +104,7 @@ import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocu
 import { OllamaSavedHostsRows } from "./OllamaSavedHostsRows";
 import { OllamaLocalSetupBlock, type LocalSetupEntry } from "./OllamaLocalSetupBlock";
 import { OllamaConnectionLine } from "./OllamaConnectionLine";
+import { OllamaModelsButton, type OllamaModelsButtonHandle } from "./OllamaModelsButton";
 import { lastRunningOllamaSetupStatus, noteOllamaSetupStatus, useOllamaSetupStatusReader } from "./ollamaSetupJob";
 import { useOllamaLocalAutostart } from "./useOllamaLocalAutostart";
 import { useMdnsOllamaDiscovery } from "./useMdnsOllamaDiscovery";
@@ -196,6 +199,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   onMoveUpFromFirst,
   onMoveDownFromConnectionRow,
   connectionTestBtnRef,
+  modelPolicyTier,
+  modelsBtnRef,
 }) => {
   // Not a prop -- see settingsLoadedSignal.ts for why the automatic connection check below
   // needs this without index.tsx threading a value down through the tab's own payload hook.
@@ -272,7 +277,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const ollamaIpConnectionNavRef = useRef<HTMLDivElement>(null);
   const ollamaLocalToggleNavRef = useRef<HTMLDivElement>(null);
   const ollamaAutostartToggleNavRef = useRef<HTMLDivElement>(null);
-  /* The "Local Ollama setup" block's way in: Update (or the job card's Cancel) from above, Browse (or Cancel) from below. */
+  /* The "Local Ollama setup" block's way in: Update (or the job card's Cancel) from above, AI models from below. */
   const localSetupEntryRef = useRef<LocalSetupEntry>(null);
 
   /*
@@ -338,12 +343,23 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     [takeTestConnection, testConnectionGreyed],
   );
 
-  /** Down from the last button of the chain: Test connection, or (it is disabled while a setup runs) on to the next section. */
-  const moveDownToTestOrOn = useCallback((): boolean => {
-    if (focusConnectionTestBtn()) return true;
+  /*
+   * The AI models button with the AI on a PC (plan 107 lane M2, board 6 tab 5): the section's last stop, after the
+   * connection row. With the AI on this Deck the setup block draws it instead, under Update.
+   */
+  const pcModelsRef = useRef<OllamaModelsButtonHandle>(null);
+  /** Down out of the connection row: with the AI on a PC the AI models button under it, else on to the next section. */
+  const moveDownPastConnection = useCallback((): boolean => {
+    if (!ollamaLocalOnDeck && pcModelsRef.current?.take()) return true;
     onMoveDownFromConnectionRow?.();
     return true;
-  }, [focusConnectionTestBtn, onMoveDownFromConnectionRow]);
+  }, [ollamaLocalOnDeck, onMoveDownFromConnectionRow]);
+
+  /** Down from the last button of the chain: Test connection, or (it is disabled while a setup runs) on past it. */
+  const moveDownToTestOrOn = useCallback((): boolean => {
+    if (focusConnectionTestBtn()) return true;
+    return moveDownPastConnection();
+  }, [focusConnectionTestBtn, moveDownPastConnection]);
 
   /**
    * Down from the PC address box: Test connection (the first stop of the row), else Find LAN when Test is
@@ -352,9 +368,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const handleMoveDownFromAddress = useCallback((): boolean => {
     if (!testConnectionGreyed && takeTestConnection()) return true;
     if (findLanShown && takeFindLan()) return true;
-    onMoveDownFromConnectionRow?.();
-    return true;
-  }, [findLanShown, onMoveDownFromConnectionRow, takeFindLan, takeTestConnection, testConnectionGreyed]);
+    return moveDownPastConnection();
+  }, [findLanShown, moveDownPastConnection, takeFindLan, takeTestConnection, testConnectionGreyed]);
+
+  /** Up from the AI models button with the AI on a PC: Test connection, else Find LAN (Test greyed), else the address. */
+  const handleMoveUpFromPcModels = useCallback(
+    (): boolean => (!testConnectionGreyed && takeTestConnection()) || takeFindLan() || takeAddress() || takeSaveRow(),
+    [takeAddress, takeFindLan, takeSaveRow, takeTestConnection, testConnectionGreyed],
+  );
 
   /** Right from Test connection: Find LAN. Left from Find LAN: Test connection. */
   const handleMoveRightFromTest = useCallback((): boolean => (findLanShown ? takeFindLan() : false), [findLanShown, takeFindLan]);
@@ -364,8 +385,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   );
 
   /**
-   * Local Deck setup vertical chain: toggle → Start-at-boot toggle → Install/Update → Browse → Test.
-   * While a setup runs the job card's Cancel stands in for Install/Update and Browse (OllamaLocalSetupBlock.tsx).
+   * Local Deck setup vertical chain: toggle → Start-at-boot toggle → Install/Update → AI models → Test.
+   * While a setup runs the job card's Cancel stands in for Install/Update (OllamaLocalSetupBlock.tsx).
    * The startup-entry toggle sits right under "Run AI on this Deck" in both branches (local install
    * UI shown or not), so both the "on" fallback and the "off" plain fallback land on it rather than
    * back on the first toggle.
@@ -633,10 +654,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               localSetupBusy={localSetupBusy}
               checkingBeforeStart={checkingBeforeStart}
               onPressInstallOrUpdate={() => void pressInstallOrUpdate()}
-              onBrowse={() => {
-                onBeforeDeckyModal();
-                onOpenOllamaModelsHub({ initialSection: "browse" });
-              }}
+              onOpenModels={() => onOpenOllamaModelsHub()}
+              modelPolicyTier={modelPolicyTier}
+              modelsBtnRef={modelsBtnRef}
               onMoveUpOut={focusAutostartToggle}
               onMoveDownOut={moveDownToTestOrOn}
               entryRef={localSetupEntryRef}
@@ -743,7 +763,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               </div>
               {/* A Decky Button never passes move handlers on, so Steam's moves are caught on this wrapper. */}
               <Focusable
-                {...focusableMoves(() => handleMoveUpFromConnection(), onMoveDownFromConnectionRow)}
+                {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                 {...({ onMoveRight: handleMoveRightFromTest, navRef: testRowNavRef } as Record<string, unknown>)}
                 style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
               >
@@ -778,7 +798,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 /* Its own Focusable, so Steam has a node to hand the ring back to when its box closes. */
                 <Focusable
                   style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
-                  {...focusableMoves(() => handleMoveUpFromConnection(), onMoveDownFromConnectionRow)}
+                  {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                   {...({ onMoveLeft: handleMoveLeftFromFindLan, navRef: findLanNavRef } as Record<string, unknown>)}
                 >
                 <Button
@@ -921,6 +941,22 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             )}
           </PanelSectionRow>
         )}
+        {/* As drawn (board 6 tab 5): with the AI on a PC, AI models comes after the connection row and its result. */}
+        {!ollamaLocalOnDeck ? (
+          <PanelSectionRow>
+            <OllamaModelsButton
+              modelPolicyTier={modelPolicyTier}
+              onOpen={() => onOpenOllamaModelsHub()}
+              onMoveUp={handleMoveUpFromPcModels}
+              onMoveDown={() => {
+                onMoveDownFromConnectionRow?.();
+                return true;
+              }}
+              handleRef={pcModelsRef}
+              buttonRef={modelsBtnRef}
+            />
+          </PanelSectionRow>
+        ) : null}
       </PanelSection>
   );
 };

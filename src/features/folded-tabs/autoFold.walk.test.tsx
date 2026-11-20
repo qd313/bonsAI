@@ -49,15 +49,15 @@ afterEach(() => cleanup());
 describe("on the Ollama tab, in the maintainer's words", () => {
   const at = (seen: Seen[], name: string) => seen.find((s) => s.l.name === name)!;
 
-  it("Thinking (Reply style's last setting) opens Connection tuning; Keep models loaded, its second, closes Reply style; going Up, Custom timeouts opens Reply style again", () => {
+  it("Thinking (Reply style's last setting) opens Connection tuning; Keep models loaded, its second and the tab's last (plan 107: no AI models section below), closes Reply style; going Up, Custom timeouts opens Reply style again", () => {
     switchOn();
     const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
     const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];
     expect(at(down, "Set thinking to Off").open).toEqual(["reply", "tuning"]);
     expect(at(down, "Custom timeouts").open).toEqual(["reply", "tuning"]);
-    expect(at(down, "Keep models loaded").open).toEqual(["tuning", "models"]);
+    expect(at(down, "Keep models loaded").open).toEqual(["tuning"]);
     const up = walkSeeing(w, "up");
-    expect(at(up, "Keep models loaded").open).toEqual(["tuning", "models"]);
+    expect(at(up, "Keep models loaded").open).toEqual(["tuning"]);
     expect(at(up, "Custom timeouts").open).toEqual(["reply", "tuning"]);
     expect(at(up, "Set thinking to Off").open).toEqual(["reply", "tuning"]);
     w.unmount();

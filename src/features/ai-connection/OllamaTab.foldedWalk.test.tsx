@@ -4,7 +4,8 @@
  *          reach: the real Ollama tab, every section closed and every section open, walked Down to the end and
  *          back Up a bounded number of presses, the D-pad pressed the way Steam calls it (the move handlers
  *          first, then Steam's own step), Steam's own scroll-into-view modelled three ways. No stop is visited
- *          twice; with every section closed the walk is the five lines; with every section open it stops once
+ *          twice; with every section closed the walk is the four lines (five until plan 107 lane M2 moved AI models
+ *          into the first section, "AI & models"); with every section open it stops once
  *          per control; no landing moves the pane more than a third of it; every ringed control is wholly on
  *          screen and, while the strip shows, its bottom edge with its ring sits 6 px or more above the strip's
  *          top. Down from the tab's end (the last line, or the last control with every section open) reaches
@@ -91,7 +92,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("the folded Ollama tab, every section closed", () => {
-  it("Down from the tab bar walks the five section lines, once each, then the Open all button, and holds there; Up walks every line back", () => {
+  it("Down from the tab bar walks the four section lines, once each, then the Open all button, and holds there; Up walks every line back", () => {
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
     const w = walk(DECK_PANE, "centerIfHidden");
     const down = [w.enter(), ...w.walk("down")];
@@ -119,7 +120,7 @@ describe("the folded Ollama tab, every section closed", () => {
     w.unmount();
   });
 
-  it("with Where AI runs opened after Close all, the tab is under one and a half screens", () => {
+  it("with AI & models opened after Close all, the tab is under one and a half screens", () => {
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
     toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where");
     const w = walk(DECK_PANE, "nearest");
@@ -131,11 +132,11 @@ describe("the folded Ollama tab, every section closed", () => {
 });
 
 describe("A on a closed section line only opens the section", () => {
-  it("A on the closed AI models line (and on Where AI runs) opens the sections and runs no button's action", () => {
+  it("A on the closed AI & models line (and on Connection tuning) opens the sections and runs no button's action", () => {
     const openHub = vi.fn();
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
     const w = walk(DECK_PANE, "nearest", { onOpenOllamaModelsHub: openHub });
-    for (const id of ["where", "models"]) {
+    for (const id of ["where", "tuning"]) {
       const line = w.container.querySelector<HTMLElement>(`[data-bonsai-fold-line="${id}"]`) as SteamEl;
       act(() => {
         putSteamRingOn(line);
@@ -143,8 +144,8 @@ describe("A on a closed section line only opens the section", () => {
       });
     }
     const open = Array.from(w.container.querySelectorAll<HTMLElement>('.bonsai-fold-line[data-open="true"]'));
-    expect(open.map((el) => el.dataset.bonsaiFoldLine)).toEqual(["where", "models"]);
-    /* The buttons are drawn now, the first one of each section included, and none of them has been pressed. */
+    expect(open.map((el) => el.dataset.bonsaiFoldLine)).toEqual(["where", "tuning"]);
+    /* The buttons are drawn now, AI models (in the first section) included, and none of them has been pressed. */
     expect(w.container.querySelector('button[aria-label="AI models"]')).not.toBeNull();
     expect(openHub).not.toHaveBeenCalled();
     w.unmount();
@@ -161,19 +162,19 @@ describe("the folded Ollama tab, every section open", () => {
         expect(repeats(down), names(down).join(" | ")).toBe(0);
         /* Every line, and a control of every section, in order. */
         const order = names(down);
-        expect(order[0]).toMatch(/^Where AI runs/);
+        expect(order[0]).toMatch(/^AI & models/);
         expect(order).toContain("Run AI on this Deck");
         expect(order).not.toContain("Terse mode");
         expect(order).toContain("Set thinking to Off");
         /* The last control, then Down once more onto the floating button (plan 93), where the walk holds. */
-        expect(order.slice(-2)).toEqual(["AI models", "Close all sections"]);
-        expect(order.length).toBeGreaterThanOrEqual(18);
+        expect(order.slice(-2)).toEqual(["Keep models loaded", "Close all sections"]);
+        expect(order.length).toBeGreaterThanOrEqual(16);
         checkLandings(down, viewport, `${steam} down`);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
-        expect(up[0]!.name).toBe("AI models");
-        expect(up[up.length - 1]!.name).toMatch(/^Where AI runs/);
+        expect(up[0]!.name).toBe("Keep models loaded");
+        expect(up[up.length - 1]!.name).toMatch(/^AI & models/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
       });
@@ -281,7 +282,7 @@ describe("the floating Open all button on the Ollama tab", () => {
     });
     expect(steamRingHolder()).toBe(button);
     act(() => button.click());
-    expect(w.container.querySelectorAll('.bonsai-fold-line[data-open="true"]')).toHaveLength(5);
+    expect(w.container.querySelectorAll('.bonsai-fold-line[data-open="true"]')).toHaveLength(OLLAMA_SECTIONS.length);
     expect(button.textContent).toContain("Close all");
     expect(steamRingHolder()).toBe(button);
     act(() => {
@@ -414,7 +415,7 @@ describe("Left out to Steam's menu at every stop of the Ollama tab (plan 105, la
       /* Room for Keep models loaded to step down all its stops before its two holds. */
       const outcomes = leftsDownWalk(w, steamRingWorld, 16, knob);
       const said = outcomes.map(([n, o]) => `${n}: ${o.join(" ")}`).join("\n");
-      expect(outcomes.length, said).toBeGreaterThanOrEqual(18);
+      expect(outcomes.length, said).toBeGreaterThanOrEqual(17);
       for (const [name, o] of outcomes) {
         const last = o[o.length - 1];
         expect(["moved", "out"], `${name} never let the ring go:\n${said}`).toContain(last);

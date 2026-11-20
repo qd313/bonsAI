@@ -67,7 +67,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Thinking", words: ["think", "effort", "reasoning", "reason"], tab: "ollama", section: "reply", row: "thinking" },
   { label: "Custom timeouts", words: ["timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
   { label: "Keep models loaded", words: ["keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
-  { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "models", row: "ai-models" },
+  { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "where", row: "ai-models" },
 
   { label: "Read game & screenshot context", words: ["context", "screenshot", "screenshots", "logs", "proton", "read game", "permission", "media"], tab: "permissions", section: null, row: "game_context_read" },
   { label: "Save files to Desktop", words: ["save", "files", "desktop", "export", "write", "permission"], tab: "permissions", section: null, row: "filesystem_write" },

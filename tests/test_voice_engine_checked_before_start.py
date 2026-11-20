@@ -234,6 +234,67 @@ class EngineFromBeforeTheRecord(unittest.TestCase):
         self.assertFalse(record.voice_engine_changed(os.path.join(self.tmp, "nothing")))
 
 
+def _make_program(path: str) -> str:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(b"a whisper-cli from somewhere else")
+    os.chmod(path, 0o755)
+    return path
+
+
+class OnlyAProgramInsideTheEngineFolderIsEverRun(unittest.TestCase):
+    """The record vouches only for the engine folder, so a whisper-cli found anywhere else (a bin folder in the
+    plugin, the search path, a symlink that leads out) is not used: it would be run with no check at all."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def _engine_without_a_cli(self) -> tuple[str, str, str]:
+        """The engine folder as a checked engine whose whisper-cli is missing: libraries, server and a good record."""
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=False)
+        os.remove(os.path.join(bin_dir, "whisper-cli"))
+        self.assertTrue(record.write_voice_engine_record(bin_dir, "img", []))
+        return root, settings, bin_dir
+
+    def test_a_program_in_the_plugins_bin_folder_is_not_found_and_not_run(self) -> None:
+        root, settings, _bin = self._engine_without_a_cli()
+        for name in ("whisper-cli", "main"):
+            _make_program(os.path.join(root, "bin", name))
+        self.assertIsNone(runtime.resolve_whisper_cli(root, settings))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run) as run:
+            self.assertIsNone(runtime.whisper_binary_usable(root, settings))
+        self.assertEqual(run.call_count, 0, "a program outside the engine folder was run")
+
+    def test_a_program_on_the_search_path_is_not_found_and_not_run(self) -> None:
+        root, settings, _bin = self._engine_without_a_cli()
+        for name in ("whisper-cli", "whisper-cpp"):  # the .exe names are what a search finds on Windows
+            other = os.path.dirname(_make_program(os.path.join(self.tmp, "somewhere", name)))
+            _make_program(os.path.join(other, name + ".exe"))
+        with mock.patch.dict(os.environ, {"PATH": other}), mock.patch.object(
+            runtime.subprocess, "run", side_effect=_usage_run
+        ) as run:
+            self.assertIsNone(runtime.resolve_whisper_cli(root, settings))
+            self.assertIsNone(runtime.whisper_binary_usable(root, settings))
+        self.assertEqual(run.call_count, 0)
+
+    def test_a_link_in_the_engine_folder_that_leads_outside_it_is_not_used(self) -> None:
+        root, settings, bin_dir = self._engine_without_a_cli()
+        outside = _make_program(os.path.join(self.tmp, "somewhere", "whisper-cli"))
+        try:
+            os.symlink(outside, os.path.join(bin_dir, "whisper-cli"))
+        except (OSError, NotImplementedError):
+            self.skipTest("this machine cannot make symlinks")
+        self.assertIsNone(runtime.resolve_whisper_cli(root, settings))
+
+    def test_the_program_inside_the_engine_folder_is_still_found_with_or_without_a_settings_folder(self) -> None:
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=True)
+        self.assertEqual(runtime.resolve_whisper_cli(root, settings), os.path.join(bin_dir, "whisper-cli"))
+        bare = os.path.join(self.tmp, "bare")
+        inside = _make_program(os.path.join(bare, "data", "voice_bin", "whisper-cli"))  # no settings folder: <plugin>/data
+        self.assertEqual(runtime.resolve_whisper_cli(bare, ""), inside)
+
+
 class ADeletedRecordIsNotTrustedAgain(unittest.TestCase):
     """The level the Deck check looks at: delete the record file and ask the engine to start."""
 

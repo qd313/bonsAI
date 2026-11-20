@@ -28,6 +28,9 @@ Gotchas:
    server is held is told no (acquire() returns False) and the server is left
    alone, so whoever already uses it is never cut off. This file only supplies
    the pieces the server is built from.
+ - Only the whisper-cli inside the engine folder (voice_bin) is ever used. The record and the check before a start
+   vouch for that folder alone, so a program in the plugin's bin folder, on the search path or in a system
+   folder is ignored, and so is a link in the engine folder that leads out of it.
 """
 
 from __future__ import annotations
@@ -36,7 +39,6 @@ import io
 import logging
 import os
 import re
-import shutil
 import subprocess
 import wave
 from typing import Any, Optional
@@ -107,21 +109,24 @@ def voice_whisper_server_path(plugin_root: str, settings_dir: str) -> str:
     return os.path.join(voice_bin_dir(plugin_root, settings_dir), "whisper-server")
 
 
+def _is_inside_folder(path: str, folder: str) -> bool:
+    """True when `path` really lies in `folder` (links are followed, so a link that leads out of it does not count)."""
+    real, root = os.path.realpath(path), os.path.realpath(folder)
+    try:
+        return os.path.commonpath([real, root]) == root
+    except ValueError:  # another drive
+        return False
+
+
 def resolve_whisper_cli(plugin_root: str, settings_dir: str = "") -> Optional[str]:
-    candidates = [
-        voice_whisper_cli_path(plugin_root, settings_dir) if settings_dir else "",
-        os.path.join(plugin_root, "bin", "whisper-cli"),
-        os.path.join(plugin_root, "bin", "main"),
-        shutil.which("whisper-cli"),
-        shutil.which("whisper-cpp"),
-        "/usr/bin/whisper-cli",
-        "/usr/local/bin/whisper-cli",
-    ]
-    for cand in candidates:
-        if not cand:
-            continue
-        if os.path.isfile(cand) and os.access(cand, os.X_OK):
-            return cand
+    """The engine folder's whisper-cli, or None. Only a program inside the engine folder counts: the record and
+    the check before a start vouch for that folder alone, so a program found elsewhere (a bin folder in the plugin,
+    the search path, a system folder, a link that leads out) would be run with no check at all."""
+    cand = voice_whisper_cli_path(plugin_root, settings_dir)
+    if not _is_inside_folder(cand, voice_bin_dir(plugin_root, settings_dir)):
+        return None
+    if os.path.isfile(cand) and os.access(cand, os.X_OK):
+        return cand
     return None
 
 

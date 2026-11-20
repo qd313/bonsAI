@@ -283,7 +283,8 @@ def install_whisper_cli(
     if not podman:
         raise RuntimeError(
             "whisper-cli is not installed and podman was not found. "
-            "Use Settings → Voice input → Install voice engine, or place bin/whisper-cli in the plugin."
+            "The voice engine is built with podman: once podman is on this Deck, open Settings → Voice input "
+            "and tap Install voice engine."
         )
 
     env = _env_for_host_system_tools()

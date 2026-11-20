@@ -5239,22 +5239,22 @@
       "game_id": 38,
       "section_type": "mechanic",
       "name": "Werewolves and vampirism in Skyrim",
-      "card": "Skyrim lets a character become a werewolf partway through a well-known early companion questline, or contract vampirism from a rarer disease-based encounter, and the two conditions cannot be held at the same time. As a werewolf, Beast Form can be triggered once per day for a limited window; in that form you hit far harder and move faster, and gain immunity to disease, but lose the passive bonus from resting and cannot use equipment, spells or shouts until you change back. Feeding on a fresh humanoid corpse while transformed extends the time left in Beast Form and restores health, and an official add-on's werewolf perk tree further improves damage, health and stamina in beast form. Both lycanthropy and vampirism can later be cured through their own separate quests if the drawbacks come to outweigh the power.",
+      "card": "Skyrim lets a character become a werewolf partway through a well-known early companion questline, or contract vampirism from a rarer disease-based encounter, and the two conditions cannot be held at the same time. As a werewolf, Beast Form can be triggered once per day for a limited window; in that form you hit far harder and move faster, and gain immunity to disease, but lose the passive bonus from resting and cannot use equipment, spells or shouts until you change back. Feeding on a humanoid corpse while transformed, even one that has been dead a while, extends the time left in Beast Form and restores health, and an official add-on's werewolf perk tree further improves damage, health and stamina in beast form. Both lycanthropy and vampirism can later be cured through their own separate quests if the drawbacks come to outweigh the power.",
       "source_url": "https://en.uesp.net/wiki/Skyrim:Lycanthropy",
       "source_license": "CC-BY-SA-2.5",
-      "source_version": null,
-      "crawled_at": "2026-09-26"
+      "source_version": "3637628",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 457,
       "game_id": 38,
       "section_type": "item",
       "name": "Smithing and gear tiers in Skyrim",
-      "card": "Smithing lets a character forge new weapons and armor from raw ore and hides, and separately temper existing gear to sharpen or polish it back to, or past, its original quality, with a higher Smithing skill unlocking bigger improvements. The skill has ten perks, mostly unlocking the ability to forge and improve one material tier at a time: leather and hide gear first, then iron and steel, on up through orcish, dwarven, glass, ebony and daedric equipment, with dragonbone gear unlocked separately once a relevant add-on's smithing perk and dragon bones are both in hand. A weapon or armor piece carrying an enchantment needs the Arcane Blacksmith perk before it can be tempered at all, and building an early mine-smelt-forge-temper loop is one of the more reliable ways to gear up without relying purely on dungeon loot.",
+      "card": "Smithing lets a character forge new weapons and armor from raw ore and hides, and separately temper existing gear to sharpen or polish it back to, or past, its original quality, with a higher Smithing skill unlocking bigger improvements. The skill has ten perks, mostly unlocking the ability to forge and improve one material at a time. Steel comes first, and from there the tree splits in two: Dwarven, Orcish, Ebony and Daedric down one path, Elven, Advanced Armors (scaled and plate) and Glass down the other, with both paths ending at Dragon Armor at skill 100. Leather and iron have no perk of their own, so without Fortify Smithing gear or potions they cannot be improved past Flawless. Dragonbone weapons need the Dawnguard add-on on top of the Dragon Armor perk. A weapon or armor piece carrying an enchantment needs the Arcane Blacksmith perk before it can be tempered at all, and building an early mine-smelt-forge-temper loop is one of the more reliable ways to gear up without relying purely on dungeon loot.",
       "source_url": "https://en.uesp.net/wiki/Skyrim:Smithing",
       "source_license": "CC-BY-SA-2.5",
-      "source_version": null,
-      "crawled_at": "2026-09-26"
+      "source_version": "3612986",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 458,

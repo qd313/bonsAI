@@ -116,7 +116,7 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reins
 
         async def runner() -> None:
             try:
-                if reinstall:
+                if reinstall is True:  # only a real true: a string such as "false" is not a request to remove anything
                     # A recording uses the engine: end it (and the shared server) first. The removal itself runs in a
                     # worker thread that takes and lets go of the engine-files lock there, never on this loop.
                     await self._stop_voice_transcription_internal()
@@ -165,7 +165,7 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reins
         self._voice_install_task = asyncio.create_task(runner())
 
     await self._maybe_app_log(
-        "voice.install", "voice engine install accepted", fields={"model_id": mid, "reinstall": bool(reinstall)}
+        "voice.install", "voice engine install accepted", fields={"model_id": mid, "reinstall": reinstall is True}
     )
     return {"accepted": True, "model_id": mid}
 

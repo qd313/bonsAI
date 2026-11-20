@@ -159,6 +159,18 @@ class ReinstallRpc(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("lock held", [e[0] for e in self.events])
         self.plugin._stop_voice_transcription_internal.assert_not_awaited()
 
+    async def test_only_the_real_true_asks_for_a_reinstall_the_string_false_removes_nothing(self) -> None:
+        for flag in ("false", "true", "False", 1, "1", [1], {"x": 1}):
+            with self.subTest(flag=flag):
+                self.events.clear()
+                self.put_engine_and_model(empty_first=True)
+                before = (self.engine_names(), self.model_there())
+                await self.press(flag)
+                self.assertEqual((self.engine_names(), self.model_there()), before)
+                self.assertNotIn(("image",), self.events)
+                self.assertNotIn("lock held", [e[0] for e in self.events])
+        self.plugin._stop_voice_transcription_internal.assert_not_awaited()
+
     # ---- Gates and failures ----
 
     async def test_a_reinstall_refused_by_a_permission_removes_nothing(self) -> None:

@@ -186,8 +186,11 @@ describe.each([
     const s = drawScreen();
     s.put(ASK_ANYWAY);
     page().setFocused(focused);
-    const trail = await s.walk("onMoveDown", BOX, 4);
-    expect(trail).toEqual([ASK_ANYWAY, CHIPS, BOX]);
+    /* Since plan 107 L1 the button sits inside the warning's bubble, so the reply row under the answer comes first. */
+    const trail = await s.walk("onMoveDown", BOX, 8);
+    expect(trail[0]).toBe(ASK_ANYWAY);
+    expect(trail.slice(-2)).toEqual([CHIPS, BOX]);
+    expect(trail.some((n) => n.startsWith("Not enough free memory")), trail.join(" > ")).toBe(false);
   });
 
   it("A on Ask anyway, reached by one Up from the box, arms and asks; B there is left to Steam", async () => {
@@ -235,7 +238,10 @@ describe.each([
     const s = drawScreen(noAiProps(() => {}));
     s.put(OPEN_OLLAMA);
     page().setFocused(focused);
-    expect(await s.walk("onMoveDown", BOX, 4)).toEqual([OPEN_OLLAMA, CHIPS, BOX]);
+    const trail = await s.walk("onMoveDown", BOX, 8);
+    expect(trail[0]).toBe(OPEN_OLLAMA);
+    expect(trail.slice(-2)).toEqual([CHIPS, BOX]);
+    expect(trail.some((n) => n.startsWith("The AI is not set up")), trail.join(" > ")).toBe(false);
   });
 
   it("A on it, reached by one Up from the box, opens the Ollama tab; B there is left to Steam", async () => {

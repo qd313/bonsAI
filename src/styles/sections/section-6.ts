@@ -306,6 +306,70 @@ ${buildChatDetailsTextSection()}
           border-color: var(--bonsai-chat-ai-bubble-border, rgba(46, 135, 83, 0.55)) !important;
           color: #dce8f4 !important;
         }
+        /*
+         * "Ask anyway" / "Open the Ollama tab" at the foot of the warning's own bubble (plan 107 L1; board 6, tab 8,
+         * Look E, ".b6t8-infoot" and ".b6t8-any-soft"). A thin line in the bubble's own edge colour, then the small
+         * button above at about half its fill, so the bubble's colour (the character's accent) shows through. The
+         * drawing's line is the edge colour at a little over half its strength; a 1 px layer at that opacity draws it
+         * from the same variable for every accent. Measured on the drawing: the foot 41 px (8 above the line, 8
+         * under it, the 32 px button), the button 95 px wide for "Ask anyway". Steam's white ring for this button is
+         * the chat's small-button ring (gamepadAndPullModels.ts); it reaches 5 px past the button and the bubble's
+         * padding (8 px) keeps it whole.
+         */
+        .bonsai-scope .bonsai-answer-foot {
+          position: relative !important;
+          display: flex !important;
+          margin-top: 8px !important;
+          padding-top: 8px !important;
+        }
+        .bonsai-scope .bonsai-answer-foot::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 1px;
+          background: var(--bonsai-chat-ai-bubble-border, rgba(46, 135, 83, 0.48));
+          opacity: 0.52;
+          pointer-events: none;
+        }
+        .bonsai-scope button.bonsai-chat-secondary-btn.bonsai-chat-secondary-btn--soft,
+        .bonsai-scope button.bonsai-chat-secondary-btn.bonsai-chat-secondary-btn--soft.DialogButton {
+          justify-content: flex-start !important;
+          border-color: rgba(150, 178, 214, 0.34) !important;
+          background: linear-gradient(
+            180deg,
+            rgba(26, 42, 62, 0.42) 0%,
+            rgba(18, 28, 42, 0.5) 100%
+          ) !important;
+          color: #d4e2f2 !important;
+        }
+        /* Only at rest: the ring's own shadow must win while the D-pad is on it. */
+        .bonsai-scope button.bonsai-chat-secondary-btn--soft:not(.gpfocus):not(:focus-visible) {
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        }
+        /* The turning ring beside "Asking…". Named through the button so it beats the rule above that strips every
+           span inside this button of its border and size. */
+        .bonsai-scope button.bonsai-chat-secondary-btn > span.bonsai-answer-foot__spin {
+          display: inline-block !important;
+          flex: none !important;
+          width: 10px !important;
+          height: 10px !important;
+          min-height: 10px !important;
+          box-sizing: border-box !important;
+          border-radius: 50% !important;
+          border: 2px solid rgba(212, 226, 242, 0.25) !important;
+          border-top-color: #d4e2f2 !important;
+          animation: bonsai-answer-foot-spin 0.8s linear infinite;
+        }
+        @keyframes bonsai-answer-foot-spin {
+          to { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bonsai-scope button.bonsai-chat-secondary-btn > span.bonsai-answer-foot__spin {
+            animation: none;
+          }
+        }
         .bonsai-scope .bonsai-chat-reply-actions {
           margin-top: 10px !important;
           /* 92%, matching the answer bubble above it and the question bubble above that, so the

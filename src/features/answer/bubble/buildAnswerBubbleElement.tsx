@@ -70,11 +70,13 @@ import {
   resolveFocusedAnswerBubble,
 } from "../../../shared/dpad/answerBubbleElRegistry";
 import {
+  focusLastAnswerChunk,
   handleAnswerBubbleMoveDown,
   handleAnswerBubbleMoveUp,
   handleUpFromSpoilerCover,
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
+import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
 import {
   focusDownFromLiveAnswerBubble,
@@ -290,6 +292,13 @@ export function buildAnswerBubbleElement(
      * skipping the answer text between here and there.
      */
     if (handleAnswerBubbleMoveDown(bubble, noopChunkRef, chunkTotal, answerKey)) return true;
+    /* The button at the bubble's own foot, under a warning that carries one (plan 107 L1), before anything below. */
+    if (!streaming && takeAnswerFootButton(bubble)) return true;
+    return moveDownPastBubble();
+  };
+
+  /* Down past the whole bubble: from its last section when nothing is left inside, and from the foot's button. */
+  const moveDownPastBubble = () => {
     /* Still writing: no reply row yet, so the chain below would end on Retry, above the answer (plan 93). */
     if (streaming && onMoveDownPastAnswer) return onMoveDownPastAnswer();
     /*
@@ -474,6 +483,13 @@ export function buildAnswerBubbleElement(
             onDrgGlossaryExplainFurther,
           })}
         </div>
+        {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble (plan 107 L1); nothing on any other answer. */}
+        <AnswerFootButton
+          answerText={body}
+          onMoveUp={() => focusLastAnswerChunk(answerKey)}
+          onMoveDown={() => moveDownPastBubble()}
+          onMoveRight={() => rightIntoCorner()}
+        />
       </div>
     </Focusable>
   );

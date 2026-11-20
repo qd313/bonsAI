@@ -1,7 +1,7 @@
 /**
  * Title: "Ask anyway" under the low-memory warning (plan 104 G1)
  * Purpose: Pin roadmap row P104-MEMORY-01 at the level the Deck check looks at: the warning the back end gives
- *          instead of an answer has an "Ask anyway" row under it; pressing it arms the back end's one-shot and then
+ *          instead of an answer carries an "Ask anyway" button (inside its own bubble since plan 107 L1); pressing it arms the back end's one-shot and then
  *          sends the same question again, in that order; and the row is a D-pad stop that Steam's ring reaches and
  *          leaves, with the panel's page holding the browser's focus and without it, hearing A and B.
  * Used for: MainTabChatTranscript.tsx, ChatTranscriptHintRows.tsx and lowMemoryNotice.ts, the real transcript drawn
@@ -173,7 +173,7 @@ describe.each([
   ["with the page's focus", true],
   ["with the page's focus gone", false],
 ])("the Ask anyway row as a D-pad stop, %s", (_label, focused) => {
-  it("is reached walking Down from the question, no stop twice, and Down from it reaches the dock", async () => {
+  it("is reached walking Down from the question, no stop twice, and Down from it goes on to the dock, never back up", async () => {
     const s = draw();
     s.put(QUESTION);
     page().setFocused(focused);
@@ -182,8 +182,10 @@ describe.each([
     page().setFocused(true);
     s.put(ASK_ANYWAY);
     page().setFocused(focused);
-    expect(await s.press("onMoveDown")).toBe("claimed");
-    expect(s.nameOf(page().ring())).toBe(DOCK);
+    /* Inside the warning's bubble since plan 107 L1: the reply row under the answer comes before the dock. */
+    const onward = await s.walk("onMoveDown", DOCK);
+    expect(onward[onward.length - 1]).toBe(DOCK);
+    expect(onward.slice(1).filter((n) => trail.includes(n)), onward.join(" > ")).toEqual([]);
   });
 
   it("Up from the row lands on a stop of the answer above it, and the walk back up visits no stop twice", async () => {

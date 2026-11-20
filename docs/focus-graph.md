@@ -502,18 +502,24 @@ that empties the box (only while the box has words), the small ASK. The game tag
   chips (`takeChipSlotFocus`), else the chips' exit Up (`chipRowExitUp`); Down from it is the question box; Left and
   Right are held. Down from the help chip, the suggestion chips and the Show details line lands on it before the box
   (`leaveRowDown` in `MainTabPresetRow.tsx`). Before this the ring went past it both ways and it could only be tapped.
-- **"Ask anyway" comes before the chips while the low-memory warning shows** (plan 104). The row under the warning
-  registers its node as `answer-row-button` (`ChatTranscriptHintRows.tsx`), and Up from the question box takes it first, by
-  Steam's transfer, ahead of the AI's own chip, the help chip, the Show details line and the chips
-  (`focusFirstPresetChip`). Down from it still lands on the chips (or the Show details line in their place), and Up
-  from the chips still lands on it (`chipRowExitUp`), so nothing is lost. On the Deck it had taken two Up presses
-  through a chip (plan104-P104-MEMORY-01.json). After any answer the ring is unowned and Steam's first press puts it
-  on the question box; the plugin does not move the ring onto "Ask anyway" by itself, because a stray A there sends
-  a question the warning says may freeze the Deck.
-- **"Open the Ollama tab" gets the same order under "The AI is not set up"** (plan 104). It is the same row, a second
-  kind, and registers the same `answer-row-button` node only while it shows: one Up from the question box lands on it,
-  Down from it reaches the chips, then the box. The troubleshooting row, which shares the row's node, does not
-  register it, so Up from the box still reaches the chips first while that row shows.
+- **"Ask anyway" comes before the chips while the low-memory warning shows** (plan 104). Since plan 107 L1 the button
+  sits inside the warning's own answer bubble, at its foot (`AnswerFootButton` in `ChatTranscriptHintRows.tsx`, drawn by
+  `buildAnswerBubbleElement.tsx`), with its own Steam nav node registered as `answer-row-button` while it shows. Up
+  from the question box takes it first, by Steam's transfer, ahead of the AI's own chip, the help chip, the Show
+  details line and the chips (`focusFirstPresetChip`). Down from the warning's last section lands on it
+  (`takeAnswerFootButton`, before anything under the answer); Up from it goes back to the last section
+  (`focusLastAnswerChunk`); Down from it goes on past the answer by the same chain the last section uses (Helpful,
+  Show details, the chips, the box: `moveDownPastBubble`), never back up. Its Up and Down never fall through to the
+  bubble's own handlers, which would step back into the answer. Right goes to the Copy icon drawn at the same foot;
+  Left is the answer's dead end. Up from the reply row under the answer (Helpful) still enters the answer at its last
+  section, not the button: a known asymmetry, bounded both ways. Up from the chips now reaches the Show details line
+  (`chipRowExitUp` no longer finds the button behind the troubleshooting row's node). On the Deck it had taken two Up
+  presses through a chip (plan104-P104-MEMORY-01.json). After any answer the ring is unowned and Steam's first press
+  puts it on the question box; the plugin does not move the ring onto "Ask anyway" by itself, because a stray A there
+  sends a question the warning says may freeze the Deck.
+- **"Open the Ollama tab" gets the same place and order under "The AI is not set up"** (plan 104, plan 107 L1). It is
+  the same button, a second kind, inside that message's bubble, with the same moves. The troubleshooting row keeps
+  its own node and never registers `answer-row-button`, so Up from the box still reaches the chips first while it shows.
 - **The strip is its own row, not part of the box's group.** It already was its own Steam focus row
   (`bonsai-unified-input-actions-row`) drawn inside the box's card, and it stays one. Left and Right in the
   box belong to the box (Left: paperclip, Right: mode button, both unchanged); Left and Right in the strip

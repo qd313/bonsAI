@@ -42,6 +42,8 @@ import {
   restorePermissionJumpFocusWithRetry,
 } from "./permissionJumpRegistry";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
+import { takeJobBar } from "../downloads/JobBar";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
@@ -97,9 +99,12 @@ function gameContextReadEnabled(caps: BonsaiCapabilities): boolean {
 
 function PermissionToggleHost({
   focusId,
+  last = false,
   children,
 }: {
   focusId: PermissionFocusTargetId;
+  /** The tab's last row: nothing lies below it, so Down goes on to the download bar's Cancel while that shows. */
+  last?: boolean;
   children: React.ReactNode;
 }) {
   /*
@@ -117,9 +122,17 @@ function PermissionToggleHost({
     return () => unregisterPermissionRowNavFocus(focusId, navRef);
   }, [focusId]);
 
+  /*
+   * Down from the last row, while a download's bar shows at the bottom of the panel: onto the bar's Cancel by Steam's
+   * transfer, and Up or B there comes back onto this row by its own node (plan 107 lane X2). On this wrapper, not the
+   * switch: a move handler on Steam's switch cannot claim the press (docs/lessons-learned.md). With no bar it
+   * returns false and the press is Steam's own, as before.
+   */
+  const downToBar = last ? { onMoveDown: () => takeJobBar(() => takeHolderFocus(navRef)) } : {};
+
   return (
     <Focusable
-      {...({ navRef } as Record<string, unknown>)}
+      {...({ navRef, ...downToBar } as Record<string, unknown>)}
       className="bonsai-settings-bleed"
       style={{ width: "100%" }}
       data-bonsai-permission-focus={focusId}
@@ -218,9 +231,9 @@ export const PermissionsTab: React.FC<Props> = ({
             />
           </PermissionToggleHost>
         </PanelSectionRow>
-        {ROWS.map((row) => (
+        {ROWS.map((row, i) => (
           <PanelSectionRow key={row.key}>
-            <PermissionToggleHost focusId={row.focusId}>
+            <PermissionToggleHost focusId={row.focusId} last={i === ROWS.length - 1}>
               <ToggleField
                 label={scaledSteamWords(row.title, 16)}
                 description={scaledSteamWords(row.description, 12)}

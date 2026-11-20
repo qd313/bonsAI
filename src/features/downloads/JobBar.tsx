@@ -16,9 +16,11 @@
  * sit above it, and Steam's own scroll keeps the ring clear of it.
  *
  * Focus: the bar is outside Steam's pane, so every way onto it is a transfer onto a registered node (`takeJobBar`),
- * landing on Cancel: Down from a folded tab's floating Open all button, and on Main Down from any stop of the
+ * landing on Cancel: Down from a folded tab's floating Open all button, on Main Down from any stop of the
  * question box's strip (plan 107 lane M3, board 6 tab 6 pick B; the strip's side is `StripNavStop` in
- * AskStripSendButtons.tsx). On the bar: Left from Cancel goes to the
+ * AskStripSendButtons.tsx), and on Search, Permissions and About Down from the tab's last stop, where nothing else
+ * lies below (plan 107 lane X2: useSearchNav.ts, PermissionsTab.tsx, AboutLinks.tsx); Up there goes back to that
+ * stop, or with it gone to the tab's last stop. On the bar: Left from Cancel goes to the
  * "2 jobs" chip and Right from the chip back to Cancel; Left at the bar's left end (the chip, or Cancel alone) holds
  * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts, plan 105 lane C5); Up and B go back to
  * where the ring came from (a strip stop that now rests counts as gone, and so does a stop on a tab since left by
@@ -42,27 +44,26 @@ import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { cancelBarJob, cancelJobFromX, jobTitle, switchBarJob, useBarView, type BarView } from "./runningJobs";
 
-/** Where the ring came onto the bar from, for Up, B and the bar going away. */
-let cameFrom: NavFocusId | null = null;
-/** Whether `cameFrom` may still take the ring: a strip stop that rests while an answer is written may not. */
-let cameFromLive: () => boolean = () => true;
+/** The way back to where the ring came onto the bar from, for Up, B and the bar going away: true when it landed. */
+let wayBack: (() => boolean) | null = null;
 /**
- * The tab `cameFrom` belongs to. The bar stays put across LB and RB, but the stop does not: a tab left behind may
+ * The tab the ring came from. The bar stays put across LB and RB, but the stop does not: a tab left behind may
  * still be drawn, hidden, and Steam's transfer onto its stop would put the ring on something nobody can see.
  */
 let cameFromTab = "";
-/** The active tab, read off the tabs box the bar sits in, for the way back when `cameFrom` is gone. */
+/** The active tab, read off the tabs box the bar sits in, for the way back when the stop it came from is gone. */
 let activeTabOf: () => string = () => "";
 
 /**
- * Down onto the bar from `from` (a folded tab's Open all button, or a stop of the question box's strip on Main):
- * true when the bar is there and took the ring. `stillLive` is asked on the way back: false sends the ring on to
- * the tab's first stop, as for a stop that has gone. The way back holds only on the tab the press was made on.
+ * Down onto the bar from `from`: true when the bar is there and took the ring. `from` is a registered stop (a folded
+ * tab's Open all button, a stop of the question box's strip on Main), or for a stop with no registered node of its
+ * own (the last stop of Search, Permissions or About) Steam's transfer back onto it, true when it landed. `stillLive`
+ * is asked on the way back to a registered stop: false sends the ring on to the tab's first stop, as for a stop that
+ * has gone. The way back holds only on the tab the press was made on.
  */
-export function takeJobBar(from: NavFocusId, stillLive: () => boolean = () => true): boolean {
+export function takeJobBar(from: NavFocusId | (() => boolean), stillLive: () => boolean = () => true): boolean {
   if (!takeNavFocus("job-bar")) return false;
-  cameFrom = from;
-  cameFromLive = stillLive;
+  wayBack = typeof from === "function" ? from : () => stillLive() && takeNavFocus(from);
   cameFromTab = activeTabOf();
   return true;
 }
@@ -70,7 +71,7 @@ export function takeJobBar(from: NavFocusId, stillLive: () => boolean = () => tr
 /** Back off the bar: where the ring came from (on this tab), else the tab's first stop, else the tab bar. */
 function leaveBar(): boolean {
   const tab = activeTabOf();
-  if (cameFrom && cameFromTab === tab && cameFromLive() && takeNavFocus(cameFrom)) return true;
+  if (wayBack && cameFromTab === tab && wayBack()) return true;
   if (tab && takeNavFocus(tab === "main" ? "unified-input" : `tab-body:${tab}`)) return true;
   return takeNavFocus("tab-bar");
 }

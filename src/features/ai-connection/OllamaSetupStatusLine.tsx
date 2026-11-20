@@ -23,8 +23,12 @@ import { DOWNLOADS_OFF_FAILED_LINE } from "../downloads/downloadNotice";
 import { textPx } from "../../styles/textPx";
 
 const SUCCESS_TEXT = "#86efac";
-/** Where Install and Update download from (downloadSites.ts: OLLAMA_SITE, GITHUB_SITE and OLLAMA_REGISTRY_SITE). */
-const SITES_LINE = sitesLine(["ollama.com", "github.com", "registry.ollama.ai"]);
+/**
+ * Where Install and Update download from (downloadSites.ts: OLLAMA_SITE, GITHUB_SITE, GITHUB_FILES_SITE and OLLAMA_REGISTRY_SITE).
+ * On a Deck that already has models, Update opens no box, so this line is the one place the sites are named: plain wrapping
+ * text, not the job card, so it has room for all four and never ends "and N more".
+ */
+const SITES_LINE = sitesLine(["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai"], "and", 90);
 const LINE: CSSProperties = { fontSize: textPx(11), lineHeight: 1.35 };
 
 /** Backticks in the back end's error text are for a terminal, not for a person. */

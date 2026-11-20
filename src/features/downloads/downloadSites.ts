@@ -45,16 +45,16 @@ const GITHUB_FILES_SITE = "https://githubusercontent.com";
  * installed yet ..."): the starter box pins it to two lines, so the three are written without "https://" and without
  * "and" (the other lines of the box keep the full address).
  */
-const OLLAMA_AND_GITHUB_SITES = [OLLAMA_SITE, GITHUB_SITE, GITHUB_FILES_SITE].map((site) => site.replace("https://", "")).join(", ");
+export const OLLAMA_PROGRAM_SITES = [OLLAMA_SITE, GITHUB_SITE, GITHUB_FILES_SITE].map((site) => site.replace("https://", "")).join(", ");
 export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
-  site: OLLAMA_AND_GITHUB_SITES,
+  site: OLLAMA_PROGRAM_SITES,
   what: "Ollama",
   size: OLLAMA_DOWNLOAD_SIZE.label,
 };
 
 /** "Update AI & models": the newest Ollama, then newer copies of the models already installed. */
 export const UPDATE_AI_NOTICES: DownloadNotice[] = [
-  { site: OLLAMA_AND_GITHUB_SITES, what: "the newest Ollama", size: null },
+  { site: OLLAMA_PROGRAM_SITES, what: "the newest Ollama", size: null },
   { site: OLLAMA_REGISTRY_SITE, what: "newer versions of the models you have installed", size: null },
 ];
 

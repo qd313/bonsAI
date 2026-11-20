@@ -18,6 +18,7 @@ import { describe, expect, it } from "vitest";
 import { downloadNoticeLine } from "./downloadNotice";
 import {
   OLLAMA_PROGRAM_NOTICE,
+  OLLAMA_PROGRAM_SITES,
   UPDATE_AI_NOTICES,
   VOICE_BUILD_PACKAGE_SITES,
   VOICE_BUILD_PACKAGE_SITES_LONG,
@@ -31,6 +32,12 @@ describe("the download box's Ollama lines", () => {
     const line = downloadNoticeLine(OLLAMA_PROGRAM_NOTICE);
     expect(line).toBe("bonsAI will connect to ollama.com, github.com, githubusercontent.com to download Ollama (about 1.5 GB).");
     expect(line.length).toBeLessThanOrEqual(104);
+  });
+
+  it("the same three names are one exported text, which the first-run checklist's engine row shows too (FirstRunWhereAiRunsModal.test.tsx)", () => {
+    expect(OLLAMA_PROGRAM_SITES).toBe("ollama.com, github.com, githubusercontent.com");
+    expect(downloadNoticeLine(OLLAMA_PROGRAM_NOTICE)).toContain(OLLAMA_PROGRAM_SITES);
+    expect(downloadNoticeLine(UPDATE_AI_NOTICES[0]!)).toContain(OLLAMA_PROGRAM_SITES);
   });
 
   it("the Update box's first line names all three for the newest Ollama; the models line is unchanged", () => {

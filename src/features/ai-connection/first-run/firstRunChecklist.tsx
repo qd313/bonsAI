@@ -34,7 +34,7 @@ import {
 } from "../../downloads/downloadSizes";
 import { STARTER_NOTE_SEARCH_TAG, STARTER_SPEECH_MODELS, TIER1_ESSENTIALS_TAG } from "../../models/deckEssentialsTags";
 import type { StarterLeftOut } from "../../models/starterSetLeftOut";
-import { VOICE_BUILD_PACKAGE_SITES_SHORT } from "../../downloads/downloadSites";
+import { OLLAMA_PROGRAM_SITES, VOICE_BUILD_PACKAGE_SITES_SHORT } from "../../downloads/downloadSites";
 import { FIRST_RUN_BOX } from "./firstRunBoxLayout";
 import { PopupButton } from "./FirstRunPopupParts";
 
@@ -57,7 +57,7 @@ type ChecklistItem = {
 
 /** The five downloads, as drawn. Sizes are named constants with their source and date (downloadSizes.ts). */
 const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
-  { name: "AI engine (Ollama)", size: OLLAMA_DOWNLOAD_SIZE, site: "ollama.com, github.com", why: "needed", tick: null, row: null },
+  { name: "AI engine (Ollama)", size: OLLAMA_DOWNLOAD_SIZE, site: OLLAMA_PROGRAM_SITES, why: "needed", tick: null, row: null },
   { name: `Answer model ${TIER1_ESSENTIALS_TAG}`, size: ANSWER_MODEL_DOWNLOAD_SIZE, site: "registry.ollama.ai", why: "needed", tick: null, row: null },
   {
     name: `Note-search model ${STARTER_NOTE_SEARCH_TAG}`,

@@ -354,7 +354,7 @@ def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *
         else (
             " No models from Ollama's own library to refresh."
             if skipped_copies
-            else " No models are installed yet; use Browse models to download one."
+            else " No models are installed yet; use AI models (in AI & models on the Ollama tab) to download one."
         )
     )
     if skipped_copies:  # a community copy is not refreshed by Update (it would contact the site the copy came from)

@@ -978,7 +978,7 @@ async def run_local_setup(
             state["pull_tags"] = list(tags)
             state["total_pull_steps"] = len(tags)
             if not tags:
-                log("[bonsAI] No models from Ollama's own library to update. Use Browse models (or the starter set there) to install one.")
+                log("[bonsAI] No models from Ollama's own library to update. Use AI models (in AI & models on the Ollama tab), or the starter set there, to install one.")
                 state["stage"] = "complete"
                 state["phase"] = "done"
                 state["done"] = True

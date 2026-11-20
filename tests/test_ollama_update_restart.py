@@ -153,10 +153,12 @@ class VersionReadingTests(unittest.TestCase):
 
 
 class ResultLineTests(unittest.TestCase):
-    def test_an_update_with_no_models_points_at_browse_models(self):
+    def test_an_update_with_no_models_points_at_the_ai_models_button(self):
+        """Browse models is gone from the Ollama tab (plan 107 lane M2): the line names the button that is there."""
         line = restart.update_result_line("update_installed", [], {"how": "unit"}, server_v="0.40.2", binary_v="0.40.2")
         self.assertIn("Updated to Ollama 0.40.2 and restarted it.", line)
-        self.assertIn("Browse models", line)
+        self.assertIn("use AI models (in AI & models on the Ollama tab) to download one", line)
+        self.assertNotIn("Browse models", line)
 
     def test_a_first_install_says_what_is_ready(self):
         line = restart.update_result_line("tier1_essentials", ["a:1"], {}, server_v="0.40.2", binary_v="0.40.2")
@@ -296,6 +298,14 @@ class UpdateSkipsCommunityCopiesTests(unittest.TestCase):
         self.assertEqual(state["phase"], "done")
         self.assertEqual(state["total_pull_steps"], 0)
         self.assertIn("2 community copies were not updated.", state["result_line"])
+
+    def test_with_nothing_to_update_the_log_points_at_the_ai_models_button(self):
+        """Browse models is gone from the Ollama tab (plan 107 lane M2): the log names the button that is there."""
+        _, _, lines = self._update(self.COPIES[:2])
+        said = [ln for ln in lines if "to update" in ln]
+        self.assertEqual(len(said), 1, lines)
+        self.assertIn("AI models (in AI & models on the Ollama tab)", said[0])
+        self.assertNotIn("Browse models", said[0])
 
     def test_with_no_copies_the_line_and_the_pulls_are_as_before(self):
         state, pulled, lines = self._update(("a:1", "b:2"))

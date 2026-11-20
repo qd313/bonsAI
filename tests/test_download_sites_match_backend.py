@@ -41,6 +41,7 @@ class DownloadSitesMatchBackend(unittest.TestCase):
             setup.OLLAMA_OFFICIAL_INSTALL_SH,
             "https://ollama.com/download",  # what install.sh (the official installer) fetches
             binary.RELEASES_URL,  # where the program file and its check number come from (github.com)
+            binary.RELEASE_FILES_SITE,  # the file site github.com redirects the program file to
             f"https://{catalog.REGISTRY_HOST}/",
             "https://" + voice_build.WHISPER_CPP_IMAGE,
             kb.DEFAULT_MANIFEST_HF_URL,

@@ -113,6 +113,7 @@ describe("the starter-models box on a fresh install, on the Deck's own screen", 
       // The words open at their top, and the site lines are pinned there: Ollama's own line first.
       const sites = Array.from(box.words.querySelectorAll("[data-bonsai-download-notice-line]"));
       expect(sites[0]?.textContent).toBe(downloadNoticeLine(OLLAMA_PROGRAM_NOTICE));
+      expect(sites[0]?.textContent).toContain("githubusercontent.com"); // the file site github.com hands Ollama's download to
       expect(sites.every((line) => (line.parentElement as HTMLElement).style.position === "sticky")).toBe(true);
       expect(box.pinnedPx).toBeCloseTo(128.4, 5);
       expect(box.shows(box.pinnedBox())).toBe(true);

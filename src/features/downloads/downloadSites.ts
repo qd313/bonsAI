@@ -30,13 +30,22 @@ const VOICE_ENGINE_IMAGE_SITE = "https://ghcr.io";
 const HUGGING_FACE_SITE = "https://huggingface.co";
 /** knowledge_base_schema.py: DEFAULT_MANIFEST_GITHUB_URL (the library's second source). */
 const GITHUB_SITE = "https://github.com";
+/**
+ * ollama_binary_install.py: RELEASE_FILES_SITE. github.com does not serve Ollama's program file itself: it answers with a
+ * redirect to its file site, release-assets.githubusercontent.com (read from the real release address with a header-only
+ * request on 2026-11-19; objects.githubusercontent.com before). Named by its main name, since the part before it has
+ * changed once already.
+ */
+const GITHUB_FILES_SITE = "https://githubusercontent.com";
 
 /**
- * Ollama's program file and its check number come from github.com's release page, the rest from ollama.com, so the
- * one line names both. It is only listed when the box installs Ollama itself, and no longer than the line it
- * replaced ("... ollama.com to download Ollama, if it is not installed yet ..."): the starter box pins it to two lines.
+ * Ollama's program file and its check number come from github.com's release page, the file itself from the file site
+ * github.com hands it to, the rest from ollama.com, so the one line names all three. It is only listed when the box
+ * installs Ollama itself, and no longer than the line it replaced ("... ollama.com to download Ollama, if it is not
+ * installed yet ..."): the starter box pins it to two lines, so the three are written without "https://" and without
+ * "and" (the other lines of the box keep the full address).
  */
-const OLLAMA_AND_GITHUB_SITES = `${OLLAMA_SITE} and ${GITHUB_SITE}`;
+const OLLAMA_AND_GITHUB_SITES = [OLLAMA_SITE, GITHUB_SITE, GITHUB_FILES_SITE].map((site) => site.replace("https://", "")).join(", ");
 export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
   site: OLLAMA_AND_GITHUB_SITES,
   what: "Ollama",

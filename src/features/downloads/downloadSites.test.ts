@@ -27,15 +27,15 @@ import {
 } from "./downloadSites";
 
 describe("the download box's Ollama lines", () => {
-  it("the Install and starter box line names ollama.com and github.com and is no longer than the line it replaced", () => {
+  it("the Install and starter box line names ollama.com, github.com and the file site github.com hands the download to, and is no longer than the line it replaced", () => {
     const line = downloadNoticeLine(OLLAMA_PROGRAM_NOTICE);
-    expect(line).toBe("bonsAI will connect to https://ollama.com and https://github.com to download Ollama (about 1.5 GB).");
+    expect(line).toBe("bonsAI will connect to ollama.com, github.com, githubusercontent.com to download Ollama (about 1.5 GB).");
     expect(line.length).toBeLessThanOrEqual(104);
   });
 
-  it("the Update box's first line names both for the newest Ollama; the models line is unchanged", () => {
+  it("the Update box's first line names all three for the newest Ollama; the models line is unchanged", () => {
     expect(downloadNoticeLine(UPDATE_AI_NOTICES[0]!)).toBe(
-      "bonsAI will connect to https://ollama.com and https://github.com to download the newest Ollama (size not known ahead of time).",
+      "bonsAI will connect to ollama.com, github.com, githubusercontent.com to download the newest Ollama (size not known ahead of time).",
     );
     expect(UPDATE_AI_NOTICES[1]!.site).toBe("https://registry.ollama.ai");
   });

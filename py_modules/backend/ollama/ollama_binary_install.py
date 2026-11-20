@@ -33,6 +33,12 @@ How it works:
         +- github.com/ollama/ollama/releases/latest, read once, so the file and its check number
            come from one release even if a newer one appears meanwhile
 
+The sites contacted are github.com (the release page, the check number's address and the file's address) and the
+file site github.com redirects to, githubusercontent.com (release-assets.githubusercontent.com on 2026-11-19,
+read from the real release address with a header-only request; objects.githubusercontent.com before that). The
+download box names both (downloadSites.ts), RELEASE_FILES_SITE here is the same name, and after the download the
+log says which host the file really came from.
+
 1. `install_ollama_from_release()` makes a spare folder inside `~/.local` (same disk, so renames are
    instant), runs the steps above inside it, and removes it at the end whatever happened. A spare folder
    left by a crash is swept up on the next run once it is an hour old.
@@ -46,7 +52,11 @@ How it works:
    once the file passes it only "N MB" is shown. Nothing extra is fetched. The size is read after the Cancel
    check at each look, never before it, and a failed read changes nothing. The steps after the download say
    what they are doing in the same way ("Checking the download", "Unpacking Ollama").
-4. Problems are raised as `InstallProblem` with a message that says what happened, that the old Ollama was
+4. After the download curl reports the final address (`-w`); only its host is kept, never the address, which
+   carries a signed token. The log says "The file came from <host>." for github.com or githubusercontent.com and
+   "... a site the download box does not name." for any other host. It only says so: the check number, not the
+   host, decides whether the file is used.
+5. Problems are raised as `InstallProblem` with a message that says what happened, that the old Ollama was
    not changed, and what to try next. A Cancel is `InstallStopped`.
 """
 
@@ -72,11 +82,14 @@ PROGRESS_SECONDS = 1.0  # at most one progress line this often
 PROGRESS_PREFIX = "[bonsAI] Ollama progress: "  # local_setup_progress_text.py turns lines starting so into the card's line
 ESTIMATED_DOWNLOAD_MB = 1510  # downloadSizes.ts: OLLAMA_DOWNLOAD_SIZE.mb, the total shown when the file's reply names none
 HEADERS_FILE_NAME = "download-headers.txt"
+RELEASE_FILES_SITE = "https://githubusercontent.com"  # where github.com sends the file; downloadSites.ts: GITHUB_FILES_SITE
+_NAMED_DOMAINS = ("github.com", "githubusercontent.com")  # the box names these (a host is named when it is one or a part of one)
 SPARE_PREFIX = ".bonsai-ollama-update-"
 KEPT_PREFIX = ".bonsai-ollama-KEPT-"  # never matches the sweep: a folder the person was told to keep
 STALE_SPARE_SECONDS = 3600
 _HASH_CHUNK = 4 * 1024 * 1024
 _BYTES_PER_MB = 1_000_000
+_FINAL_HOST = re.compile(r"https://([a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?)(?::\d{1,5})?(?:[/?#]|$)", re.I)
 _HEADERS_READ_BYTES = 65536
 _REPLY_SEPARATOR = re.compile(r"\r?\n\r?\n")
 _STATUS_200 = re.compile(r"HTTP/\S+\s+200\b", re.I)
@@ -227,6 +240,17 @@ def _announced_bytes(headers: Path) -> Optional[int]:
     return found
 
 
+def _host_of(address: str) -> str:
+    """Only the host of an https address, lower case; "" for anything else. The rest of it holds a signed token."""
+    found = _FINAL_HOST.match((address or "").strip())
+    return found.group(1).lower() if found and ".." not in found.group(1) else ""
+
+
+def _is_named_site(host: str) -> bool:
+    """Whether the download box names this host: github.com, githubusercontent.com, or a host under either."""
+    return any(host == domain or host.endswith("." + domain) for domain in _NAMED_DOMAINS)
+
+
 def _download_text(done: int, total: Optional[int]) -> str:
     """The card's words: "Downloading Ollama: 312 MB of 1442 MB"; with no announced total the estimate; past it, only what came."""
     came = done // _BYTES_PER_MB
@@ -367,12 +391,15 @@ def install_ollama_from_release(
         look = _download_progress(archive, spare / HEADERS_FILE_NAME, shell_log, cancelled)
         look()  # the card says "Downloading Ollama: 0 MB" at once, not after the first half second
         run = _curl(
-            ["-fL", "--max-time", str(DOWNLOAD_SECONDS), "-D", str(spare / HEADERS_FILE_NAME), "-o", str(archive), f"{RELEASES_URL}/download/{tag}/{file_name}"],
+            ["-fL", "--max-time", str(DOWNLOAD_SECONDS), "-D", str(spare / HEADERS_FILE_NAME), "-o", str(archive), "-w", "%{url_effective}", f"{RELEASES_URL}/download/{tag}/{file_name}"],
             env, DOWNLOAD_SECONDS, cancelled, on_poll=look,
         )
         if run.returncode != 0 or not archive.is_file():
             shell_log((run.stderr or "").strip()[:300])
             raise InstallProblem(f"Ollama's download did not finish, so nothing was installed. {_KEEP_OLD} Check the Internet connection and try again.")
+        host = _host_of(run.stdout or "")
+        if host:
+            shell_log(f"[bonsAI] The file came from {host}." if _is_named_site(host) else f"[bonsAI] The file came from {host}, a site the download box does not name.")
         shell_log(PROGRESS_PREFIX + "Checking the download")
         shell_log("[bonsAI] Checking the download against Ollama's published check number …")
         if _sha256_of(archive, cancelled) != expected:

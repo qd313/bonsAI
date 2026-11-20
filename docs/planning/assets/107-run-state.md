@@ -9,6 +9,23 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**Fifth note (20 Nov, real clock 16:10 EST). Thirty-six pieces are in (K4, the paperwork up to block B4, landed as `aa57ac2d9`). Nothing is pushed. The Deck still carries build `606388d72` (hash `42be46176abc`): K4 was documents only.**
+
+- **Usage at 15:57:** five-hour window 64 percent (resets 19:10; a timer wakes the chat at 19:12); the week 65; Fable's own week 88. The maintainer has been asked again whether a fresh Opus chat takes over; no answer. This chat was compacted at about 15:45 and is small again.
+- **Deck block B4 (15:33 to 15:47), handover `107-handover-B4.md`:** "AI & models" PASS; "Update Ollama?" PASS; Cancel routes PASS on Permissions and Search; X stops nothing PASS; the unreadable chat by the + route PASS (the LT new-chat-spot route is still not shown on the Deck). All written into the testing rows by K4.
+- **Deck block C2a (about 15:50 to 16:00), handover `107-handover-C2a.md`:**
+  - The one real Ollama update is USED: `P105-OLLAMA-BUTTONS-01` second half PASS (box named five sites and about 1.5 GB, 51 seconds, ring back on Update, 0.40.16 before and after, both models kept, spare folder gone, the log names release-assets.githubusercontent.com, the AI answered).
+  - `P107-O1-UPDATE-CARD-01` FAIL on one point: megabytes rose (36 to 1513 of 1545 MB) but the card's small line read "From ollama.com, github.com and ollama.ai" and left out githubusercontent.com and cloudflarestorage.com. Lane O2 (Sonnet medium, `refactor/p107-o2`, base `aa57ac2d9`) makes that line end "and N more"; land with `land_queue2.sh refactor/p107-o2@aa57ac2d9`. Whether the card should have room for every name is a call for the maintainer (needs a drawing).
+  - About tab's Cancel route: the bar picture PASSES (a Cancel button, no X sign); the route itself is UNCLEAR: the 0.5 GB test model downloads in 9 to 15 seconds, too fast. Use `qwen3:1.7b` (1.4 GB) next time, together with row 28.
+- **Running since 16:05:** Deck driver C2b (the voice engine: Reinstall, Cancel while building, then to the end; rows CANCEL1118-VOICE-CANCEL, P107-R1-REINSTALL-01, P107-V1-VOICE-BUILD-01, P107-V2-VOICE-RECORD-01; handover `107-handover-C2b.md`; it makes safety copies `~/p107-voice-bin-backup` and `~/p107-voice-models-backup` on the Deck, to delete at the very end). Lane O2.
+- **Next, in order:**
+  1. Land O2; deploy only when no driver is on the Deck (never under a driver).
+  2. Deck driver C2c: row 28 (early cancel of a model download, `107-runbook-C2.md` lines 162-224), the About route with the same 1.4 GB model, row 31 (the speech model hears a stop: plan it from C2b's stage times; with R1 in the build Reinstall removes the model itself), the starter box (N1) if its button shows.
+  3. Deck driver for the small owed rows: A2's rows 15, 19 and 16 (`107-runbook-A2.md` lines 229-318), second opinion 4's cases 5 and 3-4, the free-play sweep, the ghost-strip one-way try.
+  4. Blocks W (the wipe; a second opinion first), Z (God of War, "Ask anyway" with L1's measurements), the end (overlay back to level 3, mode chip back to Speed, test chat and chips and the Deck's `~/p107-*` copies deleted only at the maintainer's word for the old backups, AI unloaded, hold released).
+  5. A last bookkeeper sweep (everything after K4: C2a, C2b and later blocks, lane O2), `python scripts/verify.py --quick`, the report (plan section 16), the checks page round "Plan 107".
+
+
 **Fourth window (20 Nov, afternoon), folded in when its landings ended, about 18:40 EST. EVERY PICK FROM MOCK-UP BOARD 6 HAS LANDED. Thirty-five pieces are in; nothing is pushed. Tip `606388d72`, deployed to the Deck: `dist/index.js` hash starts `42be46176abc` (this replaces every older hash below).**
 
 - Landed this window: L1 ("Ask anyway" inside the bubble), R1 (Reinstall really reinstalls; nine commits), K3 (docs), X1 first half ("Update Ollama?" asks first), A4b (the "+ then a broken chat" words), X2 (a Down route to the bar's Cancel on Search, Permissions and About; then X stops nothing), N1 (the short starter box; `cloudflarestorage.com` named on every model download surface), M2 ("AI & models": four sections on the Ollama tab; its branch was rebased onto `0e8070006` after one clash in a test file).

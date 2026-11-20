@@ -119,8 +119,32 @@ def _remove_pid_file(path: str) -> None:
         pass
 
 
+# Where the process table lives (a name of its own so a test can point it at a folder it made).
+_PROC_DIR = "/proc"
+
+
+def _is_our_whisper_server(pid: int) -> bool:
+    """True only when `pid` is a whisper-server started on this engine's own port, read from its command line.
+
+    A pid file that survived a power loss may hold a number another program now has, so a number alone is never
+    enough to signal a process. The program's path is deliberately not tested: once a Reinstall has removed the
+    engine's files a running server's path reads "(deleted)", but its command line is unchanged. Pid 1 and below,
+    and a command line that cannot be read, are never ours."""
+    if pid <= 1:
+        return False
+    try:
+        with open(os.path.join(_PROC_DIR, str(pid), "cmdline"), "rb") as f:
+            raw = f.read()
+    except OSError:
+        return False
+    args = [part.decode("utf-8", "replace") for part in raw.split(b"\0") if part]
+    if not args or not args[0].endswith("whisper-server"):
+        return False
+    return any(args[i] == "--port" and args[i + 1] == str(WHISPER_SERVER_PORT) for i in range(len(args) - 1))
+
+
 def _kill_pid_best_effort(pid: int) -> None:
-    if not _process_alive(pid):
+    if not _is_our_whisper_server(pid) or not _process_alive(pid):
         return
     try:
         os.kill(pid, signal.SIGTERM)
@@ -131,6 +155,8 @@ def _kill_pid_best_effort(pid: int) -> None:
         if not _process_alive(pid):
             return
         time.sleep(0.05)
+    if not _is_our_whisper_server(pid):  # the number may have changed hands while the polite stop was waited for
+        return
     try:
         os.kill(pid, signal.SIGKILL)
     except OSError:

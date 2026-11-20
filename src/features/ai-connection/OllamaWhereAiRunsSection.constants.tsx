@@ -1,7 +1,7 @@
 /**
- * Title: Where-AI-runs section — shared constants
+ * Title: The "AI & models" section (once "Where AI runs") — shared constants
  *
- * Purpose: The fixed numbers and canned copy the "Where AI runs" panel uses
+ * Purpose: The fixed numbers and canned copy the "AI & models" panel uses
  * for its connection tests, its mDNS search, and its three local-install
  * setup profiles (Tier 1 essentials, update-installed).
  *

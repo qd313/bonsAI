@@ -83,7 +83,7 @@ describe("KnowledgeBaseSection nomic-embed-text pull", () => {
 
     fireEvent.click(button);
 
-    expect(await screen.findByText("Pulling… (Ollama → Where AI runs)")).toBeTruthy();
+    expect(await screen.findByText("Pulling… (Ollama → AI & models)")).toBeTruthy();
     expect(screen.queryByText("Pull nomic-embed-text · about 270 MB")).toBeNull();
   });
 
@@ -91,7 +91,7 @@ describe("KnowledgeBaseSection nomic-embed-text pull", () => {
     renderInstalled();
     const button = await screen.findByText("Pull nomic-embed-text · about 270 MB");
     fireEvent.click(button);
-    await screen.findByText("Pulling… (Ollama → Where AI runs)");
+    await screen.findByText("Pulling… (Ollama → AI & models)");
 
     // The poll re-reads status; the model is there now, so the whole hint unmounts.
     setRpcHandler("get_rag_corpus_status", () =>
@@ -105,7 +105,7 @@ describe("KnowledgeBaseSection nomic-embed-text pull", () => {
 
     await waitFor(
       () => {
-        expect(screen.queryByText("Pulling… (Ollama → Where AI runs)")).toBeNull();
+        expect(screen.queryByText("Pulling… (Ollama → AI & models)")).toBeNull();
         expect(screen.queryByText("Pull nomic-embed-text · about 270 MB")).toBeNull();
       },
       { timeout: 10000 },
@@ -119,12 +119,12 @@ describe("KnowledgeBaseSection nomic-embed-text pull", () => {
     // on the open tab for over a minute after nomic-embed-text:latest had landed.
     const first = renderInstalled();
     fireEvent.click(await screen.findByText("Pull nomic-embed-text · about 270 MB"));
-    await screen.findByText("Pulling… (Ollama → Where AI runs)");
+    await screen.findByText("Pulling… (Ollama → AI & models)");
     first.unmount();
 
     // The remounted copy's first status read still sees the model missing...
     renderInstalled();
-    expect(await screen.findByText("Pulling… (Ollama → Where AI runs)")).toBeTruthy();
+    expect(await screen.findByText("Pulling… (Ollama → AI & models)")).toBeTruthy();
 
     // ...then the pull finishes and the back end reports the model on the Ask host.
     setRpcHandler("get_rag_corpus_status", () =>
@@ -137,7 +137,7 @@ describe("KnowledgeBaseSection nomic-embed-text pull", () => {
     );
     await waitFor(
       () => {
-        expect(screen.queryByText("Pulling… (Ollama → Where AI runs)")).toBeNull();
+        expect(screen.queryByText("Pulling… (Ollama → AI & models)")).toBeNull();
         expect(screen.queryByText("Pull nomic-embed-text · about 270 MB")).toBeNull();
         expect(screen.queryByText(/Keyword \+ meaning search\./)).toBeNull();
       },

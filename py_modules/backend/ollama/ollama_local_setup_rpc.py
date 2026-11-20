@@ -97,7 +97,7 @@ async def start_local_ollama_setup(self, data: Any = None):
     if not settings.get("ollama_local_on_deck"):
         out = {
             "accepted": False,
-            "reason": "Enable «Ollama on this Deck» in Ollama → Where AI runs first.",
+            "reason": "Enable «Ollama on this Deck» in Ollama → AI & models first.",
         }
         await self._maybe_app_log(
             "local_setup.start",
@@ -233,7 +233,7 @@ async def _require_local_ollama_on_deck(self) -> tuple[bool, dict[str, Any] | No
         return False, {
             "accepted": False,
             "ok": False,
-            "reason": "Enable «Ollama on this Deck» in Ollama → Where AI runs first.",
+            "reason": "Enable «Ollama on this Deck» in Ollama → AI & models first.",
             "error": "local_off",
         }
     return True, None

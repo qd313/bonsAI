@@ -32,4 +32,4 @@ DECK_OLLAMA_CLI_PATH = f"{DECK_HOME}/.local/bin/ollama"
 # back into it inverts the layering and invites a cycle.
 
 # UI navigation paths (keep aligned with src/ tab labels)
-OLLAMA_TAB_WHERE_AI_RUNS = "Ollama → Where AI runs"
+OLLAMA_TAB_WHERE_AI_RUNS = "Ollama → AI & models"

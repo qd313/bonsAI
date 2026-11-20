@@ -230,13 +230,13 @@ the same network and point it at the PC that streams your Frame games.
 
 ![The AI models window: filters, license labels, sizes and how well each model fits the Deck](../assets/readme/ai-models.png)
 
-**Ollama → Browse models** shows models you can download. Filter by what they're good at, whether
+**Ollama → AI & models → AI models** shows models you can download. Filter by what they're good at, whether
 they can see pictures, or what's already installed. Models too big for the Deck are marked. **Install
 the starter set** gets the recommended set in one press: the answer model gemma4:e2b-it-qat, the note-search model nomic-embed-text and the speech models tiny.en and base.en.
 You can also type a model's name by hand, including one from hf.co (Hugging Face), such as `hf.co/someone/model:Q4_K_M`.
 bonsAI shows where the model comes from and asks first.
 
-**Ollama → AI models…** decides which of your installed models bonsAI may use, and in which order.
+The same **AI models** button decides which of your installed models bonsAI may use, and in which order.
 
 The model policy decides which licenses are allowed:
 

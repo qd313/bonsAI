@@ -67,7 +67,7 @@ export function mountedBonsaiTabIds(showDeveloperTab: boolean): BonsaiTabId[] {
 export const BONSAI_TAB_ACCESSIBLE_NAMES: Readonly<Record<BonsaiTabId, string>> = {
   search: "Search bonsAI",
   main: "Ask bonsAI",
-  ollama: "Where AI runs",
+  ollama: "AI & models",
   settings: "Settings",
   permissions: "Permissions",
   developer: "Developer",
@@ -77,7 +77,7 @@ export const BONSAI_TAB_ACCESSIBLE_NAMES: Readonly<Record<BonsaiTabId, string>> 
 /**
  * The short name the tab bar shows for the current tab (plan 30 § 4.7). One word each, the way the
  * tab is spoken about, not the accessible sentence above: the bar has room for one name at 11px and
- * "Where AI runs" would wrap. Not translated — every label on this surface is an English literal
+ * "AI & models" would wrap. Not translated — every label on this surface is an English literal
  * today; the UI catalog holds toasts only.
  */
 export const BONSAI_TAB_SHORT_NAMES: Readonly<Record<BonsaiTabId, string>> = {

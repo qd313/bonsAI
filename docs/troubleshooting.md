@@ -267,7 +267,7 @@ component ("SD card", "controller layout", "remote play") rather than only the s
 
 **Default starter set:** `gemma4:e2b-it-qat` (text and pictures, Apache 2.0, Tier 1), the note-search model `nomic-embed-text`, and the speech models `tiny.en` and `base.en`, about 4.5 GB in all. In bonsAI → **Ollama** → **Install the starter set** (or `ollama pull gemma4:e2b-it-qat`). What is already installed is skipped. `qwen2.5vl:3b` and `qwen2.5:3b` are not open source (Qwen's research-only license); see [Model licenses and the tiers](#model-licenses-and-the-tiers).
 
-**Optional Gemma 4 install (all-in-one model):** `gemma4:e2b-it-qat` (falls back to `gemma4:e2b` if the QAT tag is unavailable on the registry). Gemma 4 is Apache 2.0, so the model itself counts as Tier 1; only Gemma 3 and older are Tier 2. The button also switches Model policy to Tier 2. Use **Install Gemma 4 (all-in-one model)** under **Ollama → Where AI runs**; bonsAI switches Model policy to Tier 2 (open-weight) and shows license disclosure before pull.
+**Optional Gemma 4 install (all-in-one model):** `gemma4:e2b-it-qat` (falls back to `gemma4:e2b` if the QAT tag is unavailable on the registry). Gemma 4 is Apache 2.0, so the model itself counts as Tier 1; only Gemma 3 and older are Tier 2. The button also switches Model policy to Tier 2. Use **Install Gemma 4 (all-in-one model)** under **Ollama → AI & models**; bonsAI switches Model policy to Tier 2 (open-weight) and shows license disclosure before pull.
 
 **Browse models** defaults to **Essentials only** (two preset rows). Turn the filter off to see more models; stretch/specialist rows are for power users.
 
@@ -426,7 +426,7 @@ It does **not** delete markdown or log files under `~/Desktop/bonsAI_logs/`.
 
 **Defaults (when “Custom timeouts” is off):** slow-reply warning at **60 seconds**, hard abort at **3 minutes** (checked against the code on 2026-10-22). Enable **Developer → Custom timeouts** for your own warning/timeout pair.
 
-**Where:** **Ollama** tab, under **Where AI runs**, **Latency warning and backend timeout**.
+**Where:** **Ollama** tab, under **Connection tuning**, **Custom timeouts**.
 
 **Behavior:** One Steam slider controls **Hard timeout (backend)** (10s steps, max 300s). The **Soft warning (latency)** value remains visible directly below it; the plugin keeps warning **strictly below** timeout so the slow hint can appear before a hard cancel.
 
@@ -504,7 +504,7 @@ All Desktop writes now land in **`~/Desktop/bonsAI_logs/`** (was `BonsAI_notes`)
 
 ### Find Ollama on LAN (mDNS — optional)
 
-bonsAI can browse for **`_ollama._tcp`** services on your LAN (**Ollama → Where AI runs → Find LAN**). This uses **mDNS only** (Bonjour / Avahi) — it does **not** scan IP subnets or arbitrary ports.
+bonsAI can browse for **`_ollama._tcp`** services on your LAN (**Ollama → AI & models → Find LAN**). This uses **mDNS only** (Bonjour / Avahi) — it does **not** scan IP subnets or arbitrary ports.
 
 Stock Ollama on Linux/Windows often **does not advertise** mDNS until you publish it. Example on a Fedora/Bazzite PC (adjust paths):
 
@@ -525,7 +525,7 @@ Then `sudo systemctl restart avahi-daemon` and ensure `OLLAMA_HOST=0.0.0.0` and 
 
 ### On-device Ollama (localhost — **Test** vs cold boot)
 
-**Symptom:** Right after a full reboot, **Ollama → Where AI runs → Test** fails for **127.0.0.1:11434** even though pulls succeeded earlier.
+**Symptom:** Right after a full reboot, **Ollama → AI & models → Test** fails for **127.0.0.1:11434** even though pulls succeeded earlier.
 
 **Why:** Full boot can leave the **`ollama`** user service idle until first use — nothing is listening on **11434** until the daemon (`ollama serve` / systemd unit) accepts traffic.
 

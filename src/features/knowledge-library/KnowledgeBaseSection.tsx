@@ -643,7 +643,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           setNomicPullStarted(true);
           toaster.toast({
             title: "Pulling nomic-embed-text",
-            body: "Watch progress in Ollama → Where AI runs.",
+            body: "Watch progress in Ollama → AI & models.",
             duration: 6000,
           });
           return;
@@ -938,7 +938,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                     }}
                   >
                     {nomicPullStarted
-                      ? "Pulling… (Ollama → Where AI runs)"
+                      ? "Pulling… (Ollama → AI & models)"
                       : nomicPullBusy
                         ? "Starting…"
                         : `Pull nomic-embed-text · ${MEANING_SEARCH_MODEL_NOTICE.size}`}

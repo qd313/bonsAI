@@ -3724,11 +3724,11 @@
       "game_id": 25,
       "section_type": "mechanic",
       "name": "Unlocking the other eleven",
-      "card": "Every hidden character has to be beaten in a fight before joining, and each has two ways to summon that fight. Jigglypuff, Dr. Mario, Falco, Young Link, Pichu, Luigi, Ganondorf, Mewtwo, Roy, Marth and Mr. Game and Watch are the eleven. Some come from playing modes: Jigglypuff after any single-player mode, Marth after using all fourteen starters in any mode, Dr. Mario after Classic as Mario with no continues, Roy the same as Marth, Young Link after ten characters have cleared a mode, Falco after the hundred-man melee. Others come from events: Ganondorf from event twenty-nine, Pichu from event thirty-seven. Luigi wants the first Adventure stage finished with a two as the second digit of the seconds. Mewtwo wants twenty hours of versus play, less with more players, and Mr. Game and Watch wants every other character to clear a mode.",
+      "card": "Every hidden character has to be beaten in a fight before joining, and each has two ways to summon that fight. Jigglypuff, Dr. Mario, Falco, Young Link, Pichu, Luigi, Ganondorf, Mewtwo, Roy, Marth and Mr. Game and Watch are the eleven. Some come from playing modes: Jigglypuff after finishing Classic, Adventure or All-Star with any character, Marth after using all fourteen starters in any mode, Dr. Mario after Classic as Mario with no continues, Roy the same way when playing as Marth, Young Link after ten characters have cleared a mode, Falco after the hundred-man melee. Others come from events: Ganondorf from event twenty-nine, Pichu from event thirty-seven. Luigi wants the first Adventure stage finished with a two as the second digit of the seconds. Mewtwo wants twenty hours of versus play, less with more players, and Mr. Game and Watch wants every other character to clear a mode.",
       "source_url": "https://www.ssbwiki.com/Unlockable_character",
       "source_license": "CC-BY-SA-4.0",
-      "source_version": null,
-      "crawled_at": "2026-09-05"
+      "source_version": "2064901",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 268,

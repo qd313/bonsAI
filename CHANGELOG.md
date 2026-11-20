@@ -171,6 +171,14 @@ All notable changes to this project are documented in this file.
 - **A made-up boss no longer gets advice borrowed from another boss's notes.** After the honest "no notes" opening, the reply keeps to what the AI knows. An independent read of 24 test answers found 6 of 6 clean of borrowed detail in both runs, against 1 of 6 and 3 of 6 before; two of 1,524 test questions lose their right note for it. Invented detail after the opening can still show on some made-up bosses. Not yet checked on the Deck.
 - **A question whose best note is only close in meaning now gets that note.** The note closest in meaning may take the third place. On the PC test 15 more asks of 1,829 get their right note and none lose it. Not yet checked on the Deck.
 - **Community copies of models can be downloaded by name.** The name box takes a name with a slash from Ollama's own registry, hf.co or huggingface.co; it asks first and names the site. The list tags a "Community copy", it is used from "Also try open-weight models" up and never under "Open source only", and a reply from one says on its model chip that bonsAI did not check who made it or its licence. "Update AI & models" skips community copies and says so.
+- **"Ask anyway" sits inside the warning's own bubble.** It is a lighter button at the foot of the bubble; from the press it reads "Asking…" with a small turning ring. Only the newest warning shows it, and Up and Down visit the same stops as before. "Open the Ollama tab" is drawn the same way.
+- **Reinstall on a ready voice engine asks first, then really reinstalls.** The box "Reinstall the voice engine?" says about 650 MB in all; the engine, the chosen speech model and the build image are removed and installed again. A Cancel at any moment leaves something Install can finish.
+- **A on Update asks first.** "Update Ollama?" names the size and the sites, says how many community copies will not be updated, and starts with the ring on Cancel.
+- **X stops nothing.** Only A on a Cancel button stops a long job; the small X sign beside Cancel is gone from the job card and the bar.
+- **Search, Permissions and About reach the download bar's Cancel with the D-pad.** Down from the tab's last control lands on Cancel, and Up or B goes back.
+- **After + (a fresh empty chat), picking a chat that cannot be read says "You are still on a new chat."** Before, only the new-chat spot reached by LT said it.
+- **The box before the first downloads is short.** It says the same in 59 to 95 words, with nothing to scroll, and every model download now also names `cloudflarestorage.com`.
+- **The Ollama tab's first section is "AI & models".** It holds the one "AI models" button in both states; the tab has four sections; Search's "AI models" result lands on the button; messages that said "Where AI runs" or "Browse models" use the new names.
 
 ## [0.6.0] - 2026-10-23
 

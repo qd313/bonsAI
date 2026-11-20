@@ -22,6 +22,7 @@ import shutil
 import tempfile
 import time
 import unittest
+from contextlib import ExitStack
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -91,11 +92,29 @@ class SwapTestCase(unittest.TestCase):
         os.makedirs(self.bin_dir)
         return self.old_engine(with_record)
 
-    def run_build(self, fn_name: str, container: FakeContainer, usable: object = "x", usable_effect=None) -> None:
+    def run_build(
+        self, fn_name: str, container: FakeContainer, usable: object = "x", usable_effect=None, decode: object = None
+    ) -> None:
+        """`decode`: None when no speech model is on the Deck (the full build runs no decode test); otherwise what the
+        decode test answers (True or False) or the exception it raises."""
+        args: tuple = ("podman", {}, self.root, self.settings)
         with patch.object(build, "_run_whisper_container_build", side_effect=container), patch.object(
             build, "whisper_binary_usable", return_value=usable, side_effect=usable_effect
-        ):
-            getattr(build, fn_name)("podman", {}, self.root, self.settings)
+        ), ExitStack() as stack:
+            if decode is not None:
+                model = os.path.join(self.tmp, "model.bin")
+                _write(self.tmp, {"model.bin": b"model"})
+                failing = isinstance(decode, Exception)
+                self.decode_test = stack.enter_context(
+                    patch.object(
+                        build,
+                        "_whisper_inference_ok",
+                        side_effect=decode if failing else None,
+                        return_value=None if failing else decode,
+                    )
+                )
+                args += (None, model)
+            getattr(build, fn_name)(*args)
 
     def no_spare_folder_left(self) -> None:
         """Neither the spare folder the build was made in nor the one the old engine waits in is left behind."""
@@ -112,7 +131,7 @@ class FullBuildEmptiesTheOldEngine(SwapTestCase):
         self.old_engine()
         _write(self.bin_dir, {"whisper-server.pid": b"123", ".bonsai_cpu_safe": b"1\n"})
         container = FakeContainer(NEW)
-        self.run_build("_build_whisper_cli_in_container", container)
+        self.run_build("_build_whisper_cli_in_container", container, decode=True)
         names = os.listdir(self.bin_dir)
         self.assertNotIn("libstray.so.9", names)
         self.assertEqual(
@@ -321,6 +340,53 @@ class ANewEngineThatFailsItsTestLeavesTheOldOne(SwapTestCase):
         self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))
         self.assertFalse(os.path.exists(stale))
         self.assertTrue(os.path.isdir(busy))  # a young one may belong to a build still running
+
+
+class TheDecodeTestRunsBeforeTheOldEngineGoes(SwapTestCase):
+    """A build that starts (`-h` works) but crashes when it decodes on this CPU must not replace a working engine, and
+    the "CPU safe" marker only says safe after a real decode of the new engine."""
+
+    def old_engine_with_marker(self) -> dict[str, bytes]:
+        before = self.old_engine()
+        _write(self.bin_dir, {".bonsai_cpu_safe": b"1\n"})
+        return {**before, ".bonsai_cpu_safe": b"1\n"}
+
+    def test_a_new_engine_that_starts_but_cannot_decode_leaves_the_old_engine_and_its_marker(self) -> None:
+        before = self.old_engine_with_marker()
+        with self.assertRaisesRegex(RuntimeError, "inference smoke test"):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), decode=False)
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.no_spare_folder_left()
+
+    def test_a_cancel_during_the_decode_test_leaves_the_old_engine_and_its_marker(self) -> None:
+        before = self.old_engine_with_marker()
+        with self.assertRaisesRegex(RuntimeError, CANCELLED_MESSAGE):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), decode=RuntimeError(CANCELLED_MESSAGE))
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.no_spare_folder_left()
+
+    def test_the_decode_test_runs_on_the_new_files_and_a_pass_sets_the_marker(self) -> None:
+        self.old_engine()  # no marker before
+        self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), decode=True)
+        program, _env, _model, _cancel = self.decode_test.call_args.args
+        self.assertEqual(program, os.path.join(self.bin_dir, "whisper-cli"))
+        self.assertEqual(_contents(self.bin_dir)["whisper-cli"], b"new cli")
+        self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
+        self.no_spare_folder_left()
+
+    def test_with_no_speech_model_nothing_is_marked_safe(self) -> None:
+        self.old_engine_with_marker()
+        self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW))  # no decode test is possible
+        names = os.listdir(self.bin_dir)
+        self.assertNotIn(".bonsai_cpu_safe", names)  # the old marker went with the old engine; nothing proved the new one
+        self.assertEqual(_contents(self.bin_dir)["whisper-cli"], b"new cli")
+        self.no_spare_folder_left()
+
+    def test_a_server_only_build_keeps_the_marker(self) -> None:
+        self.old_engine_with_marker()
+        self.run_build("_build_whisper_server_in_container", FakeContainer({"whisper-server": b"new server"}))
+        self.assertIn(".bonsai_cpu_safe", os.listdir(self.bin_dir))
 
 
 class AMoveThatFailsMidway(SwapTestCase):

@@ -21,7 +21,8 @@ Does not: Run the compile or the test of the new engine, write the record or tel
 fails, the engine's programs are removed so a half-swapped engine is never started, and the next Install
 voice engine builds it again. A plugin crash while the old engine waits aside leaves that spare folder, which
 the next build removes once it is two hours old (the old engine is then gone; Install voice engine rebuilds it).
-The swap never touches the "CPU safe" marker or the shared server's pid file.
+A full build moves the "CPU safe" marker aside with the old engine (the caller sets it again once the new engine
+has decoded); the swap never touches the shared server's pid file.
 
 Gotchas:
  - The spare folder sits beside the engine folder (same disk) so a move is a rename, never a copy.
@@ -45,6 +46,9 @@ ASIDE_PREFIX = ".bonsai-engine-old-"
 # A spare folder younger than this may belong to a build still running (the starter set's voice step and the
 # Settings install do not share a lock; a build may take up to 30 minutes), so the crash sweep leaves it alone.
 STAGING_SWEEP_AGE_S = 2 * 60 * 60
+# "This engine decoded on this Deck's CPU". A full build moves it aside with the old engine (a failed try puts it
+# back); the build sets it again only after the new engine has decoded.
+CPU_SAFE_MARKER = ".bonsai_cpu_safe"
 CLI_NAME = "whisper-cli"
 SERVER_NAME = "whisper-server"
 
@@ -87,7 +91,9 @@ def _old_engine_names(bin_dir: str, full: bool) -> list[str]:
     return [
         name
         for name in os.listdir(bin_dir)
-        if name in (RECORD_NAME, BUILD_TOOLS_NAME) or (_is_engine_file(name) if full else name == SERVER_NAME)
+        if name in (RECORD_NAME, BUILD_TOOLS_NAME)
+        or (name == CPU_SAFE_MARKER and full)
+        or (_is_engine_file(name) if full else name == SERVER_NAME)
     ]
 
 

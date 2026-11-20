@@ -42,7 +42,13 @@ from backend.voice.voice_engine_record import (
     take_build_tools,
     write_voice_engine_record,
 )
-from backend.voice.voice_engine_swap import OldEngineAside, new_staging_dir, remove_staging, swap_in_staged_engine
+from backend.voice.voice_engine_swap import (
+    CPU_SAFE_MARKER,
+    OldEngineAside,
+    new_staging_dir,
+    remove_staging,
+    swap_in_staged_engine,
+)
 from backend.voice.voice_transcript_decode_service import WHISPER_CLI_INFERENCE_ARGS
 from backend.voice.voice_stoppable_run import CANCELLED_MESSAGE, run_stoppable
 from backend.voice.voice_whisper_runtime import (
@@ -52,6 +58,7 @@ from backend.voice.voice_whisper_runtime import (
     WHISPER_THREADS,
     voice_bin_dir,
     voice_whisper_cli_path,
+    voice_whisper_runtime_env,
     voice_whisper_server_path,
     whisper_binary_usable,
 )
@@ -69,7 +76,7 @@ WHISPER_CPP_IMAGE = (
 # really used into the engine record, so a Deck can confirm this list.
 VOICE_BUILD_PACKAGE_SERVERS = ("archive.ubuntu.com", "security.ubuntu.com")
 
-VOICE_BIN_CPU_SAFE_MARKER = ".bonsai_cpu_safe"
+VOICE_BIN_CPU_SAFE_MARKER = CPU_SAFE_MARKER
 
 
 def _link_versioned_sonames(bin_dir: str) -> None:
@@ -340,6 +347,7 @@ def _build_whisper_cli_in_container(
     plugin_root: str,
     settings_dir: str,
     cancel_event: Any = None,
+    model_path: str = "",
 ) -> str:
     """Compile whisper-cli + whisper-server inside the podman image (AVX2-only ggml)."""
     dest = voice_whisper_cli_path(plugin_root, settings_dir)
@@ -364,20 +372,31 @@ cp -a /tmp/bonsai-whisper-build/ggml/src/libggml*.so* /out/ 2>/dev/null || true
     )
     # The new engine is tried while the old one waits aside. Only a pass lets the old one go: a failure or a
     # Cancel here puts it back, so a bad build never leaves the Deck with no working engine.
-    passed = False
+    # Two tests: it starts, and (when a speech model is on the Deck) it decodes a silent clip, which is what
+    # catches a build that crashes on this Deck's CPU. The "CPU safe" marker is set only after the decode.
+    passed = decoded = False
     try:
         if not whisper_binary_usable(plugin_root, settings_dir, cancel_event):
             raise RuntimeError(
                 "whisper-cli was built but failed to run (missing libraries). "
                 "Try Install voice engine again."
             )
+        if model_path and os.path.isfile(model_path):
+            env_rt = voice_whisper_runtime_env(plugin_root, settings_dir)
+            if not _whisper_inference_ok(dest, env_rt, model_path, cancel_event):
+                raise RuntimeError(
+                    "whisper-cli was built but failed an inference smoke test on this CPU. "
+                    "Try Install voice engine again after a plugin restart."
+                )
+            decoded = True
         passed = True
     finally:
         if passed:
             aside.discard()
         else:
             aside.restore()
-    _voice_bin_mark_cpu_safe(bin_dir)
+    if decoded:
+        _voice_bin_mark_cpu_safe(bin_dir)
     return dest
 
 

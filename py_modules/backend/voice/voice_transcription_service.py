@@ -307,7 +307,8 @@ def install_whisper_cli(
         return
 
     stage("binary_build_start")
-    dest = _build_whisper_cli_in_container(podman, env, plugin_root, settings_dir, cancel_event)
+    # The model path goes in so the build's own try (while the old engine waits aside) includes a decode.
+    dest = _build_whisper_cli_in_container(podman, env, plugin_root, settings_dir, cancel_event, model_path)
     raise_if_cancelled(cancel_event)
 
     if os.path.isfile(model_path):

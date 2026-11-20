@@ -24,7 +24,7 @@
  */
 import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Focusable, TextField } from "@decky/ui";
-import { isPlausibleOllamaPullTag } from "./mergePullModelCatalog";
+import { isPlausibleOllamaPullTag, PULL_TAG_PROBLEM_TEXT, pullTagProblem } from "./mergePullModelCatalog";
 import { usePullModelCustomTagPull } from "./usePullModelCustomTagPull";
 import { focusAndReveal } from "./pullModelsBoxMemory";
 
@@ -154,7 +154,9 @@ export function PullModelsCustomTagEntry(props: {
         </Focusable>
       </Focusable>
       {input.trim() && !isPlausibleOllamaPullTag(input) ? (
-        <div className="bonsai-pullmodels-custom-tag-hint">Use lowercase letters, digits, . _ - and an optional :tag</div>
+        <div className="bonsai-pullmodels-custom-tag-hint">
+          {PULL_TAG_PROBLEM_TEXT[pullTagProblem(input) as keyof typeof PULL_TAG_PROBLEM_TEXT]}
+        </div>
       ) : null}
     </div>
   );

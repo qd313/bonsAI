@@ -8,13 +8,19 @@ happen before any real download begins, so a typo or a model that does not exist
 fast with a clear reason instead of starting a download that can only fail later.
 Used for: Checking a custom model name you type into Pull Models, and, before either an
 automatic or a manual model download starts, splitting the requested names into the ones
-the catalog confirms exist and the ones it does not recognise.
+the catalog confirms exist and the ones it does not recognise. A name may be a community
+copy (someone/model:tag, or hf.co/someone/model:tag): the one rule that says what a model
+name may look like, and which sites a name may point at, is here; the Pull Models screen
+has the same rule in mergePullModelCatalog.ts, and tests/contracts/pull-tag-shape.json
+holds the cases both must agree on.
 Solves: Doing this check safely -- a short timeout per name and an overall time limit, and
 never reading more of the catalog's reply than a small fixed amount -- and falling back to
 "assume it is fine" only when the catalog cannot be reached at all, rather than blocking a
 download just because the network is briefly down.
 Does not: Actually download or install a model, or manage the models already installed --
 see src/features/models/pullModelCatalog.ts for the list the Pull Models screen shows by default.
+Does not ask any site but registry.ollama.ai whether a name exists: a name that points at hf.co or
+huggingface.co is passed on as it is, and Ollama itself answers when the download starts.
 """
 
 from __future__ import annotations
@@ -24,11 +30,34 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Final
 
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
 
+# A name in Ollama's own library: lower-case letters, digits, . _ - and an optional :tag.
 OLLAMA_TAG_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}(:[a-z0-9._-]{1,32})?$")
+# A part (owner or model) of a community copy's name, its tag, and the site in front of it (a Hugging Face
+# repository has capitals, and so does a tag such as Q4_K_M). The same four patterns are in
+# tests/contracts/pull-tag-shape.json and in mergePullModelCatalog.ts.
+COPY_PART_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+COPY_TAG_RE = re.compile(r"^[A-Za-z0-9._-]{1,32}$")
+COPY_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$")
+MAX_PULL_TAG_LENGTH = 96
+# The only sites a model name may point at (besides no site at all, which means Ollama's own library). A name with
+# any other site in front is refused: ollama would contact that site, and bonsAI does not vouch for it.
+ALLOWED_PULL_HOSTS: Final[tuple[str, ...]] = ("hf.co", "huggingface.co")
+PULL_TAG_PROBLEM_TEXT: Final[dict[str, str]] = {
+    "length": f"That name is too long. Use {MAX_PULL_TAG_LENGTH} letters or fewer.",
+    "address": "That is a web address, not a model name. Type only the name, like someone/model:tag.",
+    "dots": "Two dots in a row are not a model name. Take one out.",
+    "parts": "A name has at most three parts: site/owner/model, then an optional :tag. Take a part out.",
+    "host": (
+        "bonsAI downloads only from Ollama's own library, "
+        + " and ".join(ALLOWED_PULL_HOSTS)
+        + ". Take the site name off the front, or use one of those two."
+    ),
+    "characters": "That is not a model name. Use letters, digits, . _ - with / between parts and an optional :tag.",
+}
 REGISTRY_HOST = "registry.ollama.ai"
 REGISTRY_BASE = f"https://{REGISTRY_HOST}"
 MAX_MANIFEST_BYTES = 1_048_576
@@ -36,13 +65,53 @@ PER_REQUEST_TIMEOUT_S = 5.0
 TOTAL_WALL_CLOCK_S = 8.0
 
 
-def is_valid_ollama_pull_tag(tag: Any) -> bool:
+def pull_tag_problem(tag: Any) -> str:
+    """"" when ``tag`` is a name bonsAI may download; otherwise why not (a key of PULL_TAG_PROBLEM_TEXT, or "empty").
+
+    The shapes: ``model[:tag]`` (Ollama's own library, lower case only, as before), ``owner/model[:tag]`` (a
+    community copy on Ollama's own site) and ``site/owner/model[:tag]`` with the site one of ALLOWED_PULL_HOSTS. Every
+    part starts with a letter or digit, so a name can never begin with a dash and be read as an option. No spaces, no
+    shell characters, no web address, no ``user@`` and no ``:port``, no query or fragment, no ``..``.
+    """
     if not isinstance(tag, str):
-        return False
+        return "characters"
     t = tag.strip()
-    if not t or len(t) > 96:
-        return False
-    return OLLAMA_TAG_RE.fullmatch(t) is not None
+    if not t:
+        return "empty"
+    if len(t) > MAX_PULL_TAG_LENGTH:
+        return "length"
+    if "://" in t:
+        return "address"
+    if ".." in t:
+        return "dots"
+    if "/" not in t:
+        return "" if OLLAMA_TAG_RE.fullmatch(t) else "characters"
+    parts = t.split("/")
+    if len(parts) > 3:
+        return "parts"
+    if any(not part for part in parts):
+        return "characters"
+    if len(parts) == 3:
+        host = parts[0]
+        if COPY_HOST_RE.fullmatch(host) is None or host.lower() not in ALLOWED_PULL_HOSTS:
+            return "host"
+    owner_and_model = parts[-2:]
+    name, colon, version = owner_and_model[-1].partition(":")
+    if COPY_PART_RE.fullmatch(owner_and_model[0]) is None or COPY_PART_RE.fullmatch(name) is None:
+        return "characters"
+    if colon and COPY_TAG_RE.fullmatch(version) is None:
+        return "characters"
+    return ""
+
+
+def is_valid_ollama_pull_tag(tag: Any) -> bool:
+    return pull_tag_problem(tag) == ""
+
+
+def pull_tag_host(tag: str) -> str:
+    """The site in front of a valid name (lower case), or "" for a name on Ollama's own site."""
+    parts = tag.strip().split("/")
+    return parts[0].lower() if len(parts) == 3 else ""
 
 
 def normalize_ollama_pull_tags(raw: Any) -> list[str]:
@@ -81,7 +150,9 @@ def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, boo
     "could not check". See ``fetch_catalog_metadata``: only a definite answer counts as proof the
     registry was reachable at all.
     """
-    url = f"{REGISTRY_BASE}/v2/library/{name}/manifests/{variant}"
+    # A name with an owner (someone/model) is that owner's repository; a bare name is in the "library" one.
+    repository = name if "/" in name else f"library/{name}"
+    url = f"{REGISTRY_BASE}/v2/{repository}/manifests/{variant}"
     req = urllib.request.Request(
         url,
         method="GET",
@@ -119,7 +190,7 @@ def _fetch_manifest_size_bytes(name: str, variant: str) -> tuple[int | None, boo
 
 
 def fetch_catalog_metadata(tags: list[str]) -> dict[str, Any]:
-    """Fetch live manifest sizes from registry.ollama.ai; offline on any failure."""
+    """Fetch live manifest sizes from registry.ollama.ai; offline on any failure. A name with a site in front is skipped."""
     started = time.monotonic()
     valid_tags = normalize_ollama_pull_tags(tags)
     if not valid_tags:
@@ -133,6 +204,8 @@ def fetch_catalog_metadata(tags: list[str]) -> dict[str, Any]:
         if time.monotonic() - started > TOTAL_WALL_CLOCK_S:
             last_error = "timeout"
             break
+        if pull_tag_host(tag):
+            continue  # hf.co and huggingface.co are not asked from here: only registry.ollama.ai is
         name, variant = split_ollama_tag(tag)
         if not is_valid_ollama_pull_tag(name) or not variant:
             continue
@@ -175,6 +248,9 @@ def partition_pull_tags_by_registry(tags: list[str]) -> tuple[list[str], list[st
     ok: list[str] = []
     bad: list[str] = []
     for tag in valid_tags:
+        if pull_tag_host(tag):  # not looked up (see fetch_catalog_metadata); the download itself answers
+            ok.append(tag)
+            continue
         entry = tag_meta.get(tag)
         if isinstance(entry, dict) and entry.get("exists"):
             ok.append(tag)

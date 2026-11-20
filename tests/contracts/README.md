@@ -12,6 +12,7 @@ cross-runtime plumbing: neither test shells out to the other toolchain.
 | `settings-hostile-inputs.json` | `tests/test_settings_hostile_contract.py` | `src/features/settings/bonsaiSettingsHostileContract.test.ts` |
 | `spoiler-title-profiles.json` | `tests/test_spoiler_title_profiles_contract.py` | `src/features/spoilers/spoilerTitleProfilesContract.test.ts` |
 | `ending-cover-answers.json` | `tests/test_ending_question_cover.py` | `src/features/answer/transcript/MainTabChatTranscript.endingCover.test.tsx` |
+| `pull-tag-shape.json` | `tests/test_pull_tag_shape_contract.py` | `src/features/models/pull-box/pullTagShapeContract.test.ts` |
 
 ## `settings-defaults.json`
 
@@ -78,6 +79,15 @@ text, with the whole answer inside one hidden block, and what the screen is sent
 Python test proves the back end writes exactly these strings; the screen test draws them and proves
 nothing of the answer is in plain view until the cover is opened, from the first word on. Change a string
 here only after changing what the back end writes (`py_modules/backend/spoilers/ending_question_cover.py`).
+
+## `pull-tag-shape.json`
+
+What a typed model name may look like (plan 107, lane M1): the patterns, the length, the two sites a name may
+point at (`hf.co`, `huggingface.co`), the words shown for each way a name is refused, and one list of good and hostile
+names with the reason each is refused. `pull_tag_problem` (Python) and `pullTagProblem` (TypeScript) must give every
+case the same answer. **Why it exists:** a name with a slash is a community copy, downloaded from the site in front of
+it, and the screen's check and the back end's check are the only things between a typed name and `ollama pull`.
+Add a hostile shape here first, then make both sides refuse it.
 
 ### Known asymmetry, deliberately not in the fixture
 

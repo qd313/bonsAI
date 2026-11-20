@@ -53,9 +53,11 @@ from backend.ollama.local_ollama_setup_service import (
     run_ollama_rm_async,
 )
 from backend.ollama.ollama_catalog_service import (
+    PULL_TAG_PROBLEM_TEXT,
     fetch_catalog_metadata,
     is_valid_ollama_pull_tag,
     normalize_ollama_pull_tags,
+    pull_tag_problem,
 )
 from backend.ollama.ollama_preload_service import warm_after_setup
 from backend.ollama.ollama_routing import (
@@ -275,6 +277,11 @@ async def _start_custom_ollama_pull(self, pull_tags: list[str]) -> dict[str, Any
 
     tags = normalize_ollama_pull_tags(pull_tags)
     if not tags:
+        # A typed name the rule refused says why, in the words the name box uses; an empty request keeps the old line.
+        problems = [pull_tag_problem(t) for t in pull_tags] if isinstance(pull_tags, (list, tuple)) else []
+        why = next((PULL_TAG_PROBLEM_TEXT[p] for p in problems if p in PULL_TAG_PROBLEM_TEXT), "")
+        if why:
+            return {"accepted": False, "reason": why, "error": "invalid_tag"}
         return {"accepted": False, "reason": "No valid model tags to pull."}
 
     from backend.ollama.ollama_catalog_service import partition_pull_tags_by_registry

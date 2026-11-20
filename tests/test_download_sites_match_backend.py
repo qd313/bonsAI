@@ -43,6 +43,7 @@ class DownloadSitesMatchBackend(unittest.TestCase):
             binary.RELEASES_URL,  # where the program file and its check number come from (github.com)
             binary.RELEASE_FILES_SITE,  # the file site github.com redirects the program file to
             f"https://{catalog.REGISTRY_HOST}/",
+            *(f"https://{host}/" for host in catalog.ALLOWED_PULL_HOSTS),  # a community copy typed with a site in front
             "https://" + voice_build.WHISPER_CPP_IMAGE,
             kb.DEFAULT_MANIFEST_HF_URL,
             kb.DEFAULT_MANIFEST_GITHUB_URL,

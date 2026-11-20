@@ -12,7 +12,8 @@
  * in the code ahead of time; their notices say so. Ollama's and the voice engine's sizes were looked up on
  * 2026-11-16 and are kept, with their sources, in downloadSizes.ts.
  */
-import type { DownloadNotice } from "./downloadNotice";
+import type { DownloadBoxOptions, DownloadNotice } from "./downloadNotice";
+import { pullTagHost } from "../models/pull-box/mergePullModelCatalog";
 import {
   NOTE_SEARCH_MODEL_DOWNLOAD_SIZE,
   OLLAMA_DOWNLOAD_SIZE,
@@ -26,8 +27,13 @@ const OLLAMA_SITE = "https://ollama.com";
 const OLLAMA_REGISTRY_SITE = "https://registry.ollama.ai";
 /** voice_engine_build_service.py: WHISPER_CPP_IMAGE. */
 const VOICE_ENGINE_IMAGE_SITE = "https://ghcr.io";
-/** voice_model_download_service.py: VOICE_STT_MODEL_SPECS urls; knowledge_base_schema.py: DEFAULT_MANIFEST_HF_URL. */
+/**
+ * voice_model_download_service.py: VOICE_STT_MODEL_SPECS urls; knowledge_base_schema.py: DEFAULT_MANIFEST_HF_URL;
+ * ollama_catalog_service.py: ALLOWED_PULL_HOSTS (a community copy typed as huggingface.co/owner/model).
+ */
 const HUGGING_FACE_SITE = "https://huggingface.co";
+/** ollama_catalog_service.py: ALLOWED_PULL_HOSTS -- the short name of Hugging Face, in front of a community copy (hf.co/owner/model). */
+const HUGGING_FACE_SHORT_SITE = "https://hf.co";
 /** knowledge_base_schema.py: DEFAULT_MANIFEST_GITHUB_URL (the library's second source). */
 const GITHUB_SITE = "https://github.com";
 /**
@@ -58,9 +64,46 @@ export const UPDATE_AI_NOTICES: DownloadNotice[] = [
   { site: OLLAMA_REGISTRY_SITE, what: "newer versions of the models you have installed", size: null },
 ];
 
-/** One or more models by name; `size` from the bundled catalog when every one has a size. */
+/**
+ * Where `ollama pull <name>` connects for one name: Ollama's own registry for a name with no site in front, and the
+ * site named in front for hf.co/owner/model (a name with a site in front is downloaded from that site, not from Ollama's
+ * registry). The back end only lets those two Hugging Face names through (ollama_catalog_service.py: ALLOWED_PULL_HOSTS).
+ */
+function pullSiteOf(tag: string): string {
+  const host = pullTagHost(tag);
+  if (!host) return OLLAMA_REGISTRY_SITE;
+  if (host === "hf.co") return HUGGING_FACE_SHORT_SITE;
+  if (host === "huggingface.co") return HUGGING_FACE_SITE;
+  return `https://${host}`;
+}
+
+/**
+ * One or more models by name; `size` from the bundled catalog when every one has a size. The site is the real one for
+ * every name: a name with hf.co in front says hf.co, not Ollama's registry. Names from more than one site name each.
+ */
 export function modelPullNotice(tags: readonly string[], size: string | null): DownloadNotice {
-  return { site: OLLAMA_REGISTRY_SITE, what: tags.join(", "), size };
+  const sites = [...new Set(tags.map(pullSiteOf))];
+  const site = sites.length === 1 ? sites[0]! : sites.map((one) => one.replace("https://", "")).join(", ");
+  return { site, what: tags.join(", "), size };
+}
+
+/**
+ * The box for a community copy typed into the name box (owner/model:tag, or hf.co/owner/model:tag). Shown every time,
+ * never skipped because the site was seen before: the person must read where the model comes from and who made it
+ * before anything starts. Null for a name in Ollama's own library (no slash, or library/...).
+ */
+export function communityCopyDownloadBox(tag: string): DownloadBoxOptions | null {
+  const name = tag.trim();
+  if (!name.includes("/") || name.toLowerCase().startsWith("library/")) return null;
+  const host = pullTagHost(name);
+  const where = host ? host : "Ollama's library";
+  const handedOn = host ? ` ${host} hands the model's files on to its own file sites.` : "";
+  return {
+    always: true,
+    title: "Download a community copy?",
+    actionLabel: "Download",
+    body: `This is a community copy: someone other than the model's maker put it on ${where}, and bonsAI cannot check it.${handedOn} “Open source only” never uses a community copy.`,
+  };
 }
 
 /** KnowledgeBaseSection.tsx's own title for the meaning-search model offer says about 270 MB. */

@@ -77,7 +77,7 @@ from backend.chats.chat_summary_title import (
     title_to_second_guess,
 )
 from backend.ask.ollama_chat_stream import _stream_ollama_chat_once
-from backend.ask.ollama_stop_service import close_ollama_chat_response, record_chat_socket
+from backend.ask.ollama_stop_service import close_chat_response_without_waiting, record_chat_socket
 from backend.core.abort_blocked_read import shut_socket
 from backend.ask.ollama_window_fit import ollama_base_from_chat_url
 from backend.prompts.reply_style_blocks import build_reply_language_block
@@ -311,7 +311,12 @@ async def write_chat_summary(
         deadline_hit.set()
         resp = getattr(plugin, "_active_ollama_chat_http_response", None)
         if resp is not None:
-            close_ollama_chat_response(resp, logger)
+            # Shut the socket first (wakes a read stuck on a stalled reply), close on a small thread:
+            # a plain close waits on the reader's lock, so the time limit would wait for the read.
+            own_sock = None
+            if getattr(plugin, "_chat_resp_ready_evt", None) is this_call_evt:
+                own_sock = getattr(plugin, "_active_ollama_chat_socket", None)
+            close_chat_response_without_waiting(resp, logger, own_sock)
             return
         # No reply yet (the model is still loading): the socket is all there is to wake. Only this
         # call's own, in case a newer question has taken the slot since.

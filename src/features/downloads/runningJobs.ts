@@ -12,7 +12,8 @@
  * until its card is seen again).
  *
  * Used for: OllamaWhereAiRunsSection.tsx through ollamaSetupJob.ts, which turns the setup run's status into a card;
- * JobCard.tsx (whether its card is in sight); JobBar.tsx; TabBodyFocusRoot.tsx (X cancels from anywhere).
+ * JobCard.tsx (whether its card is in sight); JobBar.tsx. Only a press on a Cancel button stops a job: X stops
+ * nothing (plan 107 lane X2; board 6 tab 7, pick C).
  *
  * Solves: Two things a job's own screen cannot hold. A job outlives the screen that started it: folding its section
  * shut, switching tabs or a Decky box closing all take the screen away, and the job must still be known (and still
@@ -182,14 +183,6 @@ export function switchBarJob(): void {
   const at = away.findIndex((j) => j.id === (pinned ?? away[0]!.id));
   pinned = away[(at + 1) % away.length]!.id;
   changed();
-}
-
-/** X, from anywhere: cancel the job the bar shows, else the newest running one. Out: true when a job was there. */
-export function cancelJobFromX(now: number = Date.now()): boolean {
-  const target = barView(now).job ?? [...jobs.values()].sort((a, b) => b.startedAt - a.startedAt)[0];
-  if (!target) return false;
-  cancelJob(target.id, now);
-  return true;
 }
 
 /** The Cancel request of press `seq` for job `id` failed or never answered: put Cancel back, unless the job moved on. */

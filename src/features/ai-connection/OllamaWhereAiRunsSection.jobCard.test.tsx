@@ -129,7 +129,7 @@ describe("Update AI & models becomes one job card", () => {
     await act(async () => new Promise((r) => setTimeout(r, 520)));
     await act(async () => void fireEvent.click(byLabel(CANCEL)!));
     await waitFor(() => expect(screen.getByText("Could not stop. Try again.")).toBeTruthy());
-    expect(byLabel(CANCEL)!.textContent).toBe("CancelX");
+    expect(byLabel(CANCEL)!.textContent).toBe("Cancel");
     expect(cancelCalls()).toBe(1);
     refuse = false;
     await act(async () => void fireEvent.click(byLabel(CANCEL)!));

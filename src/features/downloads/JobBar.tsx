@@ -25,8 +25,8 @@
  * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts, plan 105 lane C5); Up and B go back to
  * where the ring came from (a strip stop that now rests counts as gone, and so does a stop on a tab since left by
  * LB or RB: the way back is then that tab's first stop); Down holds still; LB and RB switch tabs as
- * from anywhere; X cancels the job shown. On the Main tab (no container around its body, so X is not heard there
- * away from the bar) Cancel shows no X glyph. When the bar's Cancel goes away under the
+ * from anywhere. X stops nothing, here or anywhere: only A (or a tap) on a Cancel stops a job, and Cancel carries no
+ * X sign (plan 107 lane X2; board 6 tab 7, pick C). When the bar's Cancel goes away under the
  * ring (the job ended, or its card came into sight), the ring goes back to where it came from; with that gone, to
  * the tab's own first stop (the question box on Main), then the tab bar: never on nothing. The "2 jobs" chip goes the
  * same way: when it leaves under the ring (one of the two jobs ended, or its card came back) the ring goes to Cancel,
@@ -42,7 +42,7 @@ import { shoulderSwitchFromPress } from "../../shared/dpad/shoulderSwitch";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
-import { cancelBarJob, cancelJobFromX, jobTitle, switchBarJob, useBarView, type BarView } from "./runningJobs";
+import { cancelBarJob, jobTitle, switchBarJob, useBarView, type BarView } from "./runningJobs";
 
 /** The way back to where the ring came onto the bar from, for Up, B and the bar going away: true when it landed. */
 let wayBack: (() => boolean) | null = null;
@@ -82,22 +82,15 @@ function backOnB(e: unknown): void {
   (e as { preventDefault?: () => void })?.preventDefault?.();
 }
 
-/** X on the bar: cancel the job it shows. */
-function cancelOnX(e: unknown): void {
-  if (cancelJobFromX()) (e as { preventDefault?: () => void })?.preventDefault?.();
-}
-
 /** The bar's parts for a running job: the title row (spinner, title, "2 jobs", Cancel), the facts line, the progress. */
 function RunningBar({
   view,
   cancelGone,
   chipGone,
-  showXHint,
 }: {
   view: BarView;
   cancelGone: (el: HTMLElement | null) => void;
   chipGone: (el: HTMLElement | null) => void;
-  showXHint: boolean;
 }): React.ReactElement {
   const job = view.job!;
   const cancelNavRef = useRef<NavRefHolder["current"]>(null);
@@ -111,7 +104,7 @@ function RunningBar({
     };
   }, []);
   const fraction = job.face.fraction === null ? null : Math.max(0, Math.min(1, job.face.fraction));
-  const common = { onMoveUp: () => leaveBar() || true, onMoveDown: () => true, onCancelButton: backOnB, onButtonDown: shoulderSwitchFromPress, onSecondaryButton: cancelOnX };
+  const common = { onMoveUp: () => leaveBar() || true, onMoveDown: () => true, onCancelButton: backOnB, onButtonDown: shoulderSwitchFromPress };
   return (
     <>
       <div className="bonsai-job-bar__row">
@@ -145,11 +138,6 @@ function RunningBar({
             aria-label={`Cancel: ${job.face.title}`}
           >
             {job.stopping ? "Stopping" : "Cancel"}
-            {job.stopping || !showXHint ? null : (
-              <i className="bonsai-job-key" aria-hidden="true">
-                X
-              </i>
-            )}
           </Button>
         </Focusable>
       </div>
@@ -166,8 +154,8 @@ function RunningBar({
 }
 
 /**
- * The bar, or nothing. See the header. `activeTab` is the tab the panel is on: on Main the X key's glyph is left off the
- * bar's Cancel, because X does nothing in Main's body (TabBodyFocusRoot is around every other tab's body, not Main's).
+ * The bar, or nothing. See the header. `activeTab` is the tab the panel is on, for the way back off the bar (it holds
+ * only on the tab the ring came from).
  */
 export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactElement | null {
   const view = useBarView();
@@ -184,7 +172,7 @@ export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactE
   return (
     <div ref={elRef} className="bonsai-job-bar" data-bonsai-job-bar={view.job?.id ?? view.result?.id} data-tone={tone} aria-live="polite">
       {view.job ? (
-        <RunningBar view={view} cancelGone={cancelGone} chipGone={chipGone} showXHint={activeTab !== "main"} />
+        <RunningBar view={view} cancelGone={cancelGone} chipGone={chipGone} />
       ) : (
         <>
           <div className="bonsai-job-bar__row">

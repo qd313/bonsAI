@@ -68,7 +68,7 @@ describe("a Cancel request that fails or never answers", () => {
     await settle();
     expect(screen.getByText(COULD_NOT_STOP)).toBeTruthy();
     expect(screen.queryByText("Stopping the update")).toBeNull();
-    expect(cancelText()).toBe("CancelX");
+    expect(cancelText()).toBe("Cancel");
     expect(runningJob("a")).toMatchObject({ stopping: false, stopFailed: true });
     await press();
     expect(cancel).toHaveBeenCalledTimes(2);
@@ -87,7 +87,7 @@ describe("a Cancel request that fails or never answers", () => {
     expect(cancelText()).toBe("Stopping");
     await act(async () => void (await vi.advanceTimersByTimeAsync(200)));
     expect(screen.getByText(COULD_NOT_STOP)).toBeTruthy();
-    expect(cancelText()).toBe("CancelX");
+    expect(cancelText()).toBe("Cancel");
     await press();
     expect(cancel).toHaveBeenCalledTimes(2);
   });

@@ -22,6 +22,7 @@
  * holds still; Left is Steam's own, out to its side menu on the first press, as from the plain buttons the card stands
  * in for (plan 105 lane C5: Steam already let Left out of a plain button, so nothing counts there). A press on Cancel goes through `cancelJob`,
  * which ignores one in the first half second (a double press on the starting button cannot start and cancel at once).
+ * Only A (or a tap) on Cancel stops the job: X stops nothing, and Cancel carries no X sign (plan 107 lane X2).
  */
 import React, { useLayoutEffect, useRef } from "react";
 import { Button, Focusable } from "@decky/ui";
@@ -136,11 +137,6 @@ export function JobCard({
             aria-label={cancelLabel}
           >
             {stopping ? "Stopping" : "Cancel"}
-            {stopping ? null : (
-              <i className="bonsai-job-key" aria-hidden="true">
-                X
-              </i>
-            )}
           </Button>
         </Focusable>
       </div>

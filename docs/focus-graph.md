@@ -1039,7 +1039,7 @@ Browse models  >
 
 While a download runs and its job card cannot be seen (its section folded shut, the card scrolled off, or another
 tab), one bar of 56 px sits at the very bottom of bonsAI's panel, under the help strip: the job's title, what it is
-doing, a thin progress line, Cancel with the X key's glyph, and "2 jobs" when two are out of sight (board 5 tab 2,
+doing, a thin progress line, Cancel, and "2 jobs" when two are out of sight (board 5 tab 2,
 round 2 "Elsewhere"). `downloads/JobBar.tsx`, drawn once by index.tsx as the last child of the tabs box; the card says
 whether it is in sight (`useJobFaceInSight`, `downloads/JobCard.tsx`).
 
@@ -1049,7 +1049,7 @@ whether it is in sight (`useJobFaceInSight`, `downloads/JobCard.tsx`).
 Open all (floating button)                             | Down -> the bar's Cancel, while the bar shows
    | Down -> the bar's Cancel, while the bar shows (else holds)      ^ Up, B -> back to where the ring came from
 On Search, Permissions and About: the tab's last stop | Down -> the bar's Cancel, while the bar shows
-[ spinner  Updating AI & models      (2 jobs)  [Cancel X] ]
+[ spinner  Updating AI & models      (2 jobs)  [Cancel]   ]
    Left from Cancel -> "2 jobs";  Right from "2 jobs" -> Cancel;  Down holds;  LB / RB switch tabs
    Left at the bar's left end holds twice; the third Left in a row goes to Steam's menu (§ "Left out to Steam's menu")
 ```
@@ -1098,12 +1098,13 @@ On Search, Permissions and About: the tab's last stop | Down -> the bar's Cancel
 - **A press on the bar's Cancel is ignored for half a second after the job the bar shows changes** (the shown job ends,
   the bar is switched with the chip, or the bar first appears): with two jobs and the ring left on Cancel, the same button
   then means the other job, and a press aimed at the first must not stop the second. Same half second as the guard at the
-  start of a job (`cancelBarJob`, `JobBar.shownJobChanges.test.tsx`). X from anywhere is not held back by it.
-- **X cancels from anywhere in a tab** (`TabBodyFocusRoot`'s `onSecondaryButton`): the job the bar shows, else the
-  newest. Not in the job's first half second. The Main tab has no container around its whole body, so there X does
-  nothing, and the bar's Cancel shows no X glyph on Main (plan 106, lane F3; `JobBar.mainHint.test.tsx`). On Main a
-  download started elsewhere is cancelled by Down from the question box's strip onto the bar's Cancel, then A (plan
-  107 lane M3, above), or by a tap on the bar. With no download running the press is left alone.
+  start of a job (`cancelBarJob`, `JobBar.shownJobChanges.test.tsx`).
+- **X stops nothing** (plan 107 lane X2; board 6 tab 7, pick C: "I don't want x to stop anything"). Only A, or a tap,
+  on a Cancel button stops a job: the job card's on its own tab, the bar's, the first-time setup card's Stop. No tab
+  body, bar or card hears X, so Steam does with it what it does anywhere else, and neither Cancel carries an X sign
+  any more. Before this, X cancelled the job from anywhere in every tab but Main (plan 105 lane D4), and the bar
+  showed "Cancel X" off Main. Every tab reaches the bar's Cancel by the D-pad (Main from the strip, the folded tabs
+  from Open all, Search, Permissions and About from their last stop, above). Pinned by `xStopsNothing.test.tsx`.
 - **The first-time setup's card on Main wins.** While it is up (`main-tab/FirstRunSetupCard.tsx`), the bar does not
   show the same run on Main; the two cards for one run are kept apart in `runningJobs.ts`, so the order a tab slides
   away and the next one comes in does not matter.
@@ -1111,7 +1112,7 @@ On Search, Permissions and About: the tab's last stop | Down -> the bar's Cancel
   Steam's pane (`jobLook.ts`), so the pane, the Main tab's question box and a folded tab's help strip and Open all
   button (placed from the pane's bottom, TabHelpStrip.tsx) all sit above it, and Steam's scroll keeps the ring clear.
 - Pinned by `OllamaTab.jobBar.test.tsx` (the bar only while the card is out of sight: folded, scrolled off, another
-  tab; Down from Open all, Up and B back; X and its half second; the ring back to Open all when the run ends; two
+  tab; Down from Open all, Up and B back; X stops nothing; the ring back to Open all when the run ends; two
   jobs; the dock ending where the bar starts) and `runningJobs.test.ts`. Device row: P105-OLLAMA-BUTTONS-01.
 
 ### The knowledge library's download card (plan 106, lane F3)

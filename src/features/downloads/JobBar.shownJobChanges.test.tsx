@@ -6,7 +6,7 @@
  * shows the other job, the ring stays on the same button, and the press would stop a download they never chose. A press
  * on the bar's Cancel within half a second of the shown job changing does nothing (the same half second as the guard at
  * the start of a job); after that it cancels the job now shown, and only that one. A press with nothing changing is not
- * held up. X from anywhere is left as it was.
+ * held up.
  *
  * Does not: move the ring (JobBar.chipHandOver.test.tsx does); the Deck row reads the ring.
  */
@@ -20,7 +20,7 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { JobBar } from "./JobBar";
-import { cancelJobFromX, endJob, publishJob, resetRunningJobsForTests, runningJob, type JobFace } from "./runningJobs";
+import { endJob, publishJob, resetRunningJobsForTests, runningJob, type JobFace } from "./runningJobs";
 import { putSteamRingOn } from "../../test-harness/steamRing";
 
 const face = (title: string): JobFace => ({ title, stoppingTitle: `Stopping ${title}`, line1: "Working", line2: "", sites: "From example.com", fraction: 0.3 });
@@ -84,17 +84,5 @@ describe("a Cancel press on the bar just after the shown job changes", () => {
     await wait(520);
     fireEvent.click(cancelOn("Voice engine install"));
     expect(newer).toHaveBeenCalledTimes(1);
-  });
-
-  it("X from anywhere is left as it was: it is not held back by the bar's change guard", async () => {
-    render(
-      <div className="bonsai-decky-tabs-root" data-bonsai-active-tab="settings">
-        <JobBar activeTab="settings" />
-      </div>,
-    );
-    await wait(520);
-    act(() => endJob("newer"));
-    act(() => void cancelJobFromX());
-    expect(older).toHaveBeenCalledTimes(1);
   });
 });

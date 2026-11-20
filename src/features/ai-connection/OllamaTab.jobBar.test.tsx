@@ -6,7 +6,7 @@
  * box with the bar after the pane as index.tsx draws it, walked with Steam's own ring (the stand-in moves it only on
  * Steam's transfer). With a run going: no bar while the card is in sight; the bar while Where AI runs is folded shut,
  * while the card is scrolled off, and on a tab with no card at all; it goes when the card is back. Down from Open all
- * lands on the bar's Cancel and Up or B goes back; X in the tab cancels the job, not in its first half second; when
+ * lands on the bar's Cancel and Up or B goes back; X in the tab stops nothing (plan 107 lane X2); when
  * the run ends with the ring on the bar's Cancel the ring goes back to Open all and the bar says how the run ended.
  * With two jobs out of sight the bar shows the newest and "2 jobs"; Left from Cancel reaches the chip, A on it
  * switches, Right goes back to Cancel. Left at the bar's left end holds twice and the third Left goes to Steam's menu.
@@ -148,17 +148,13 @@ describe("the ring and the bar", () => {
     expect(ringName()).toBe("Open all sections");
   });
 
-  it("X anywhere in the tab cancels the job, but not in its first half second", async () => {
+  it("X anywhere in the tab stops nothing: the tab's body does not hear it, and the update runs on", async () => {
     await drawTab();
-    const body = document.querySelector<SteamEl>("[data-bonsai-tab-body]")!;
-    const prevent = vi.fn();
-    act(() => void body.__nav?.onSecondaryButton?.({ preventDefault: prevent }));
-    expect(getRpcCallLog().filter((c) => c.method === "cancel_local_ollama_setup")).toHaveLength(0);
     await wait(520);
-    act(() => void body.__nav?.onSecondaryButton?.({ preventDefault: prevent }));
-    expect(getRpcCallLog().filter((c) => c.method === "cancel_local_ollama_setup")).toHaveLength(1);
-    expect(prevent).toHaveBeenCalled();
-    expect(screen.getByText("Stopping the update")).toBeTruthy();
+    const body = document.querySelector<SteamEl>("[data-bonsai-tab-body]")!;
+    expect(body.__nav?.onSecondaryButton).toBeUndefined();
+    expect(getRpcCallLog().filter((c) => c.method === "cancel_local_ollama_setup")).toHaveLength(0);
+    expect(screen.queryByText("Stopping the update")).toBeNull();
   });
 
   it("the run ends with the ring on the bar's Cancel: the ring goes back to Open all and the bar says how it ended", async () => {

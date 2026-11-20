@@ -5,8 +5,8 @@
  * cards out of sight (another tab): the bar is one bar showing the newest job with a "2 jobs" chip; A on the chip
  * switches to the other job and the chip stays; each job's Cancel on the bar stops its own download (the library's
  * through `cancel_rag_corpus_download`, the voice install's through `cancel_voice_install`) and no other; when one ends
- * the chip goes and the bar shows the other, and when the other ends too the bar says how it ended; X cancels the job
- * the bar shows.
+ * the chip goes and the bar shows the other, and when the other ends too the bar says how it ended. (X stops nothing
+ * since plan 107 lane X2: xStopsNothing.test.tsx.)
  *
  * Does not: draw either tab; the sections' own tests do.
  */
@@ -14,7 +14,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { JobBar } from "./JobBar";
-import { cancelJobFromX } from "./runningJobs";
 import { beginKbLibraryJob, kbLibraryJobAccepted } from "../knowledge-library/knowledgeLibraryJob";
 import { beginVoiceInstallJob, voiceInstallJobAccepted } from "../voice/voiceInstallJob";
 import { ragCorpusStatusFixture, getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -88,14 +87,6 @@ describe("both downloads at once", () => {
     fireEvent.click(screen.getByLabelText("Cancel: Updating the library"));
     await waitFor(() => expect(calls("cancel_rag_corpus_download")).toBe(1));
     expect(calls("cancel_voice_install")).toBe(1);
-  });
-
-  it("X cancels the job the bar shows, not the other", async () => {
-    await startBoth();
-    await wait(520);
-    act(() => void cancelJobFromX());
-    await waitFor(() => expect(calls("cancel_voice_install")).toBe(1));
-    expect(calls("cancel_rag_corpus_download")).toBe(0);
   });
 
   it("one ends: the chip goes and the bar shows the other; the other ends: the bar says how it ended", async () => {

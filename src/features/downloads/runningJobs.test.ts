@@ -15,7 +15,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   barView,
   cancelJob,
-  cancelJobFromX,
   DOUBLE_PRESS_GUARD_MS,
   endJob,
   noteJobCardSeen,
@@ -105,20 +104,6 @@ describe("the bar's view", () => {
     expect(barView(2500)).toMatchObject({ job: null, result: null });
   });
 
-  it("X cancels the job the bar shows, else the newest; with none running it is left alone", () => {
-    const a = vi.fn();
-    const b = vi.fn();
-    publishJob("a", FACE, a, 1000);
-    publishJob("b", FACE, b, 2000);
-    noteJobCardSeen("b", true);
-    expect(cancelJobFromX(5000)).toBe(true);
-    expect(a).toHaveBeenCalledTimes(1);
-    noteJobCardSeen("a", true);
-    expect(cancelJobFromX(5000)).toBe(true);
-    expect(b).toHaveBeenCalledTimes(1);
-    resetRunningJobsForTests();
-    expect(cancelJobFromX(5000)).toBe(false);
-  });
 });
 
 describe("two cards for one job", () => {

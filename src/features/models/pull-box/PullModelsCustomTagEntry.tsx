@@ -25,6 +25,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Focusable, TextField } from "@decky/ui";
 import { isPlausibleOllamaPullTag, PULL_TAG_PROBLEM_TEXT, pullTagProblem } from "./mergePullModelCatalog";
+import { communityCopyBoxLine, communityCopyKind } from "./communityCopy";
 import { usePullModelCustomTagPull } from "./usePullModelCustomTagPull";
 import { focusAndReveal } from "./pullModelsBoxMemory";
 
@@ -71,6 +72,7 @@ export function PullModelsCustomTagEntry(props: {
     focusAfterRedraw(() => focusChip());
   };
   const canPull = isPlausibleOllamaPullTag(input) && !busy && !pullBusy;
+  const copyKind = isPlausibleOllamaPullTag(input) ? communityCopyKind(input) : null;
   const pull = () => {
     if (canPull) void onPullCustomTag();
   };
@@ -157,6 +159,8 @@ export function PullModelsCustomTagEntry(props: {
         <div className="bonsai-pullmodels-custom-tag-hint">
           {PULL_TAG_PROBLEM_TEXT[pullTagProblem(input) as keyof typeof PULL_TAG_PROBLEM_TEXT]}
         </div>
+      ) : copyKind ? (
+        <div className="bonsai-pullmodels-custom-tag-hint bonsai-pullmodels-custom-tag-hint--copy">{communityCopyBoxLine(copyKind)}</div>
       ) : null}
     </div>
   );

@@ -17,6 +17,16 @@
 import React from "react";
 import type { PullModelEntry } from "../pullModelCatalog";
 import { pullModelLicencePillText } from "../pullModelLicencePill";
+import { COMMUNITY_COPY_PILL } from "./communityCopy";
+
+/** The same slot for an installed community copy (a name with a part before the slash): the amber "Community copy" tag. */
+export const PullModelCommunityCopySlot: React.FC = () => (
+  <span className="bonsai-pullmodels-foss-slot">
+    <span className="bonsai-pullmodels-chip bonsai-pullmodels-chip--foss bonsai-pullmodels-chip--foss-inline bonsai-pullmodels-chip--licence-name">
+      {COMMUNITY_COPY_PILL}
+    </span>
+  </span>
+);
 
 export const PullModelLicenceSlot: React.FC<{ entry: PullModelEntry }> = ({ entry }) => {
   const pillText = pullModelLicencePillText(entry);

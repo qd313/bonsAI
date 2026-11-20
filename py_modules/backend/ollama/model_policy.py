@@ -125,6 +125,61 @@ def _family_match(base: str, families: tuple[str, ...]) -> bool:
     return any(_starts_family(base, fam) for fam in families)
 
 
+# The family lists the name rules read. A community copy (someone/qwen3:8b) of a family on either list is used from the
+# middle level up; the Pull Models screen keeps the same two lists (communityCopy.ts) to tag and dim a copy, and
+# tests/contracts/community-copy-levels.json holds them for both sides to check.
+# Tier 1 — Apache/MIT/BSD-style families commonly used as FOSS-friendly defaults
+_FOSS_FAMILY_PREFIXES: Final[tuple[str, ...]] = (
+    "qwen",
+    "qwen2",
+    "qwen2.5",
+    "qwen3",
+    "qwen3.5",
+    "llava",
+    "phi",
+    "phi3",
+    "tinyllama",
+    "openchat",
+    # Gemma 4 moved to Apache 2.0 in April 2026 (workshop:planning/41-deck-model-survey.md);
+    # only this generation -- gemma, gemma2 and gemma3 stay open-weight below.
+    "gemma4",
+    # Granite 4.2 ships under Apache 2.0 (workshop:data/model_bakeoff/roster.json).
+    "granite",
+    # gpt-oss is Apache 2.0 at both sizes (ollama.com/library/gpt-oss, openai/gpt-oss-20b card).
+    "gpt-oss",
+)
+
+# Open-weight industry releases (custom terms; often called "open models")
+_OPEN_WEIGHT_FAMILY_PREFIXES: Final[tuple[str, ...]] = (
+    "llama",
+    "llama2",
+    "llama3",
+    "llama3.2",
+    "gemma",
+    "gemma2",
+    "gemma3",
+    "mistral",
+    "mixtral",
+    "codellama",
+    "deepseek",
+    "internvl",
+    "internlm",
+    "yi",
+    "solar",
+    "nous-hermes",
+    "dolphin",
+    # Vicuna is fine-tuned from Llama 1 / Llama 2 (Llama licences, ollama.com/library/vicuna
+    # and the lmsys cards); orca-mini is CC BY-NC-SA (original) or Llama 2 (v3), see
+    # huggingface.co/pankajmathur.
+    "vicuna",
+    "orca-mini",
+    # Liquid's LFM models: weights published under the LFM Open License, not an
+    # OSI-approved licence (workshop:data/model_bakeoff/roster.json).
+    "lfm",
+    "liquid",
+)
+
+
 def classify_ollama_model_name(name: str) -> ModelSourceClass:
     """
     Map an Ollama model tag to a coarse source class.
@@ -155,59 +210,10 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
     if _has_limited_licence(name):
         return "open_weight"
 
-    # Tier 1 — Apache/MIT/BSD-style families commonly used as FOSS-friendly defaults
-    foss_prefixes = (
-        "qwen",
-        "qwen2",
-        "qwen2.5",
-        "qwen3",
-        "qwen3.5",
-        "llava",
-        "phi",
-        "phi3",
-        "tinyllama",
-        "openchat",
-        # Gemma 4 moved to Apache 2.0 in April 2026 (workshop:planning/41-deck-model-survey.md);
-        # only this generation -- gemma, gemma2 and gemma3 stay open-weight below.
-        "gemma4",
-        # Granite 4.2 ships under Apache 2.0 (workshop:data/model_bakeoff/roster.json).
-        "granite",
-        # gpt-oss is Apache 2.0 at both sizes (ollama.com/library/gpt-oss, openai/gpt-oss-20b card).
-        "gpt-oss",
-    )
-    if _family_match(base, foss_prefixes):
+    if _family_match(base, _FOSS_FAMILY_PREFIXES):
         return "foss" if own_library else "open_weight"
 
-    # Open-weight industry releases (custom terms; often called "open models")
-    open_weight_prefixes = (
-        "llama",
-        "llama2",
-        "llama3",
-        "llama3.2",
-        "gemma",
-        "gemma2",
-        "gemma3",
-        "mistral",
-        "mixtral",
-        "codellama",
-        "deepseek",
-        "internvl",
-        "internlm",
-        "yi",
-        "solar",
-        "nous-hermes",
-        "dolphin",
-        # Vicuna is fine-tuned from Llama 1 / Llama 2 (Llama licences, ollama.com/library/vicuna
-        # and the lmsys cards); orca-mini is CC BY-NC-SA (original) or Llama 2 (v3), see
-        # huggingface.co/pankajmathur.
-        "vicuna",
-        "orca-mini",
-        # Liquid's LFM models: weights published under the LFM Open License, not an
-        # OSI-approved licence (workshop:data/model_bakeoff/roster.json).
-        "lfm",
-        "liquid",
-    )
-    if _family_match(base, open_weight_prefixes):
+    if _family_match(base, _OPEN_WEIGHT_FAMILY_PREFIXES):
         return "open_weight"
 
     # Explicit non-FOSS / commercial API mirrors in Ollama (extend as needed)

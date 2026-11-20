@@ -321,6 +321,10 @@ export function buildPullModelsStylesheet(): string {
           line-height: 1.3;
           margin-top: 3px;
         }
+        /* The line for a community copy that is typed (board 6, tab 4, B): amber, like its tag in the list. */
+        .bonsai-scope .bonsai-pullmodels-custom-tag-hint--copy {
+          color: #fde68a;
+        }
         .bonsai-scope .bonsai-pullmodels-custom-tag-chip,
         .bonsai-scope .bonsai-pullmodels-custom-tag-close {
           flex-shrink: 0 !important;

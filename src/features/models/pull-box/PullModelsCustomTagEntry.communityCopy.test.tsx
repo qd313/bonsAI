@@ -73,7 +73,7 @@ describe("the name box takes a community copy", () => {
       const box = openBox();
       box.type(name);
       expect(isGreyedDeckyButton(box.pull)).toBe(false);
-      expect(box.hint()).toBeNull();
+      expect(Object.values(PULL_TAG_PROBLEM_TEXT)).not.toContain(box.hint());
     },
   );
 
@@ -113,6 +113,36 @@ describe("the name box refuses what is not a model name, and shows why", () => {
     expect(box.hint()).toBe("That is a web address, not a model name. Type only the name, like someone/model:tag.");
     box.type("user@hf.co/someone/model");
     expect(box.hint()).toBe(PULL_TAG_PROBLEM_TEXT.host);
+  });
+});
+
+describe("the line under the name box says where a community copy will be used", () => {
+  it("a copy of a known family: used from the middle level up, passed over at Open source only", () => {
+    const box = openBox();
+    box.type("hf.co/someone/qwen3-4b-gguf");
+    expect(box.hint()).toBe("Community copy: bonsAI uses it from “Also try open-weight models” up, and passes it over at “Open source only”.");
+  });
+
+  it("a copy of a name the licence list does not know: only the top level", () => {
+    const box = openBox();
+    box.type("someone/zzz-made-up:1b");
+    expect(box.hint()).toBe("Community copy of a model bonsAI does not know: bonsAI uses it only with “Any installed model”.");
+  });
+
+  it("no line for a name in Ollama's own library, and none while nothing is typed", () => {
+    const box = openBox();
+    expect(box.hint()).toBeNull();
+    box.type("qwen3:4b");
+    expect(box.hint()).toBeNull();
+    box.type("library/qwen3:4b");
+    expect(box.hint()).toBeNull();
+  });
+
+  it("a refused name shows the refusal's words, not this line", () => {
+    const box = openBox();
+    box.type("evil.example/someone/qwen3");
+    expect(box.hint()).toContain("bonsAI downloads only from Ollama's own library");
+    expect(box.hint()).not.toContain("Community copy");
   });
 });
 

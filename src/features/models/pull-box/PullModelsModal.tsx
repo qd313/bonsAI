@@ -116,7 +116,8 @@ import {
   isEmbeddingOnlyTag,
   type PullModelEntry,
 } from "../pullModelCatalog";
-import { PullModelLicenceSlot } from "./PullModelLicenceSlot";
+import { PullModelCommunityCopySlot, PullModelLicenceSlot } from "./PullModelLicenceSlot";
+import { communityCopyKind, communityCopyPassedOver, communityCopyWhyPassedOver } from "./communityCopy";
 import { PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
@@ -249,6 +250,15 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // The Try column and switch (useTryOrderPlaces.ts); off, and drawing nothing, unless the box was given a host.
   const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, refreshKey: pinBusyTag ? "saving" : pinnedAskTag, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
+  // While an installed community copy is dimmed, the words under the list say why (one sentence for each kind of copy shown).
+  const copyWhy = [
+    ...new Set(
+      flatRows.flatMap((r) => {
+        const kind = r.kind === "other" ? communityCopyKind(r.tag) : null;
+        return kind && communityCopyPassedOver(kind, modelPolicyTier) ? [communityCopyWhyPassedOver(kind)] : [];
+      }),
+    ),
+  ].join(" ");
   const rowTotal = flatRows.length + tryNav.pcCount; // the Deck's rows, then the "On the PC" rows
 
   /** Up out of the top of the box (the strip's first line): the hub's Advanced link, else Steam's own move. */
@@ -637,13 +647,17 @@ export function PullModelsModal(props: PullModelsModalProps) {
        stays present and focusable rather than being dropped: removing it would change the row's
        D-pad path, and a focus regression is a worse trade than a button that explains itself. */
     const embeddingOnly = isEmbeddingOnlyTag(tag);
+    // A community copy carries the "Community copy" tag and is dimmed where the licence setting passes it over.
+    const copyKind = communityCopyKind(tag);
+    const copyPassedOver = copyKind !== null && communityCopyPassedOver(copyKind, modelPolicyTier);
 
     return (
       <div
         key={`other-${tag}`}
-        className="bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed"
+        className={`bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed${copyPassedOver ? " bonsai-pullmodels-table-row--dim" : ""}`}
         role="row"
         data-row-index={rowIndex}
+        title={copyPassedOver && copyKind ? communityCopyWhyPassedOver(copyKind) : undefined}
       >
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--pull" role="cell">
           <Button
@@ -681,7 +695,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               <span className="bonsai-pullmodels-tag-name-text">{tag}</span>
               {isNew ? <span className="bonsai-pullmodels-new-badge">New</span> : null}
             </span>
-            <span className="bonsai-pullmodels-foss-slot" aria-hidden={true} />
+            {copyKind ? <PullModelCommunityCopySlot /> : <span className="bonsai-pullmodels-foss-slot" aria-hidden={true} />}
           </span>
         </div>
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--size" role="cell">
@@ -809,7 +823,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               ) : null}
             </Focusable>
             <div className="bonsai-pullmodels-legend">
-              Dimmed: your licence setting would not use it. <i>Orange edge: slow on a Deck. Red edge: too big for this Deck.</i>
+              Dimmed: your licence setting would not use it.{copyWhy ? ` ${copyWhy}` : ""} <i>Orange edge: slow on a Deck. Red edge: too big for this Deck.</i>
             </div>
           </Focusable>
         </BonsaiModalScope>

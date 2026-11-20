@@ -138,6 +138,40 @@ class TheInstallEndsAtOnceOnACancelBetweenSteps(unittest.TestCase):
         self.assertEqual([call.args[3] for call in read.call_args_list], [None, cancel])
 
 
+class TheBuildIsGivenTheSpeechModel(unittest.TestCase):
+    """The install passes the speech model's path into the build, so the new engine's decode test runs while the old
+    engine still waits aside (a build that was never given the path decodes nothing and marks nothing)."""
+
+    def _install_with_the_real_build(self, model_present: bool):
+        with contextlib.ExitStack() as stack, tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as settings:
+            real_build = mock.patch.object(service, "_build_whisper_cli_in_container", wraps=build._build_whisper_cli_in_container)
+            _patch_install_steps(stack, root, lambda *_a: None, build=real_build)
+            model = os.path.join(root, "model.bin")
+            if not model_present:
+                os.remove(model)
+
+            def compile_into(_podman, _env, out_dir, _script, _cancel=None):
+                for name in ("whisper-cli", "whisper-server"):
+                    with open(os.path.join(out_dir, name), "wb") as handle:
+                        handle.write(b"built")
+
+            stack.enter_context(mock.patch.object(build, "_run_whisper_container_build", side_effect=compile_into))
+            stack.enter_context(mock.patch.object(build, "whisper_binary_usable", return_value="x"))
+            decode = stack.enter_context(mock.patch.object(build, "_whisper_inference_ok", return_value=True))
+            stack.enter_context(mock.patch.object(service, "_whisper_inference_ok", return_value=True))
+            service.install_whisper_cli(root, settings, {}, threading.Event())
+        return model, decode
+
+    def test_the_new_engine_is_decoded_with_the_model_the_install_found(self) -> None:
+        model, decode = self._install_with_the_real_build(model_present=True)
+        decode.assert_called_once()
+        self.assertEqual(decode.call_args.args[2], model)
+
+    def test_with_no_model_on_the_deck_the_build_decodes_nothing(self) -> None:
+        _model, decode = self._install_with_the_real_build(model_present=False)
+        decode.assert_not_called()
+
+
 class StoppedInstallEndsAsCancelledQuickly(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
     """The level the person sees: Cancel pressed during a test read, the card says cancelled within a second or two."""
 

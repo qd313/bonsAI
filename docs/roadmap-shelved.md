@@ -93,9 +93,6 @@ Nine of the oldest sightings (each seen once or twice between 2026-09-04 and 202
 - ★ `[QA]` `[watching]` **The Ollama tab's "Install Ollama" box test failed once during a full run under load** — seen once, 2026-10-16 (plan 86 step 3, at the UI scale landing), and it passed on the retry. 20 reruns (8 alone, 12 at once) all passed. Test: `src/features/ai-connection/OllamaWhereAiRunsSection.starterOffer.test.tsx`.
   Unshelves when: a new failure.
 
-- ★ `[reply]` `[watching]` **The agent chip's suggestion text may also end the Pyro answer as its last paragraph** — possible, seen once, 2026-11-17 (plan 106 Deck block W1c, row CHIP-BUTTON-06). The chip's words ("Smoke-test the Ask flow after updating Ollama tags") also appeared as the last paragraph of the Pyro character's answer. Not tested further. Handover `workshop:planning/assets/106-handover-W1c.md`.
-  Unshelves when: a new sighting.
-
 - ★ `[reply]` `[watching]` **Strategy choice labels stayed English with the reply language set to Japanese** — seen on both
   Strategy tries, 2026-10-01 (plan 78, block 3a); the Speed reply was Japanese. Evidence `workshop:test-evidence/plan78-LANG-03.json`.
   Unshelves when: a new sighting.

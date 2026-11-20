@@ -40,6 +40,7 @@
 - [Plan 104 sweep K1 notes moved from the knowledge-base roadmap (2026-11-15)](#plan-104-sweep-k1-notes-moved-from-the-knowledge-base-roadmap-2026-11-15)
 - [Plan 104 sweep K2 notes moved from the knowledge-base roadmap (2026-11-16)](#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
 - [Plan 104 sweep K3a notes moved from the knowledge-base roadmap (2026-11-16)](#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+- [Plan 107 sweep K2 notes moved from the knowledge-base roadmap (2026-11-20)](#plan-107-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -1945,3 +1946,9 @@ Moved word for word by sweep K3a of plan 104, to make room. Each block names the
 **Deck check owed entry: focus with the page out of focus, the Deck line (second shortening)**
 
   **Deck 2026-11-10 and 2026-11-15 (blocks D2 and D0c):** with the page in focus cases a, b and d passed 3 of 3; case c (an older answer) is closed: older answers draw no strip, by design (plan 62, section 3c); out of focus COULD NOT RUN twice (main roadmap, Verify; Calls). Row **P103-DETAILS-STRIP-01** stays owed for the out-of-focus half. Evidence and the earlier text: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+
+## Plan 107 sweep K2 notes moved from the knowledge-base roadmap (2026-11-20)
+
+Moved to make room, word for word. Nothing deleted.
+
+**The Deck at the end of plan 104 (2026-11-16, after block DR, the put-back):** plugin build `e11d8d05ee2a` (deploy 3). The library on it is the published library **2026.10.25**, as before the plan (files and the version setting both put back; rows P104-DR-LIBRARY and its second try, `workshop:test-evidence/plan104-P104-DR-LIBRARY-try2.json`). The newer published library 2026.11.10 is yours to download (it needs Internet downloads on); the test library 2026.11.16 is gone from the Deck and was never published. Mode Speed, the Developer tab off, no settings key differs from the start of the plan (P104-DR-SETTINGS), the same four chats as before the plan (P104-DR-CHATS), the same two models, no test pictures, no game, the AI unloaded (P104-DR-RESTORE). The plan's two backups are removed; the plan 100 backup (208 MB) is left for you (Calls). **Its Ollama is 0.40.16, not the 0.40.9 it had before the plan:** the accidental update of 15 November was not undone, because a downgrade is your call (Calls). After the put-back the plugin still answers: a Hollow Knight Mantis Lords question took 13.8 seconds, attached the note "Mantis Lords" and showed no "No close match" line (rows P104-DR-SMOKE and P104-DR-LAST-QUESTION, `workshop:test-evidence/plan104-P104-DR-LAST-QUESTION.json`). **Every D-pad and layout row of block D2 ran on the external screen (a 1500x843 page), not the Deck's own.** Free-memory readings: row P104-M-MEMORY.

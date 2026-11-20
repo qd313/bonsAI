@@ -35,7 +35,16 @@ describe("what the card says", () => {
   it("a step with no percentage: plain words and moving stripes", () => {
     const face = ollamaSetupFace({ phase: "running", stage: "check", profile: "update_installed" }, "update");
     expect(face).toMatchObject({ title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Checking what is installed", fraction: null });
-    expect(face.sites).toBe("From ollama.com, github.com and ollama.ai");
+    expect(face.sites).toBe("From ollama.com, github.com and 3 more");
+  });
+
+  it("the update card's site line never reads as a complete list of three: it says there are more, or names all five", () => {
+    for (const kind of ["update", "install"] as const) {
+      const sites = ollamaSetupFace({ phase: "running", stage: "check", profile: "update_installed" }, kind).sites;
+      const named = sites.replace(/^From /, "").replace(/ and \d+ more$/, "").split(/, | and /);
+      expect(/ and \d+ more$/.test(sites) || named.length === 5).toBe(true);
+      expect(sites).not.toBe("From ollama.com, github.com and ollama.ai");
+    }
   });
 
   it("a download: which model, then how far and how fast, never the raw installer line", () => {
@@ -67,12 +76,12 @@ describe("what the card says", () => {
     expect(face.line2.length).toBeLessThanOrEqual(42);
   });
 
-  it("the starter run names every site, fewer once Voice input's downloads were left out", () => {
+  it("the starter run says more for the sites it cannot name, a few fewer once Voice input's downloads were left out", () => {
     const st = { ...PULL, profile: "tier1_essentials", starter_pieces: { ollama: "done", answer: "waiting", note_search: "waiting", speech: "waiting", voice: "waiting" } };
     expect(ollamaSetupFace(st, "setup").title).toBe("Setting up the AI");
-    expect(ollamaSetupFace(st, "setup").sites).toBe("From ollama.com, github.com and 4 more");
+    expect(ollamaSetupFace(st, "setup").sites).toBe("From ollama.com, github.com and 6 more");
     const lean = { ...st, starter_pieces: { ...st.starter_pieces, speech: "left_out", voice: "left_out" } };
-    expect(ollamaSetupFace(lean, "setup").sites).toBe("From ollama.com, github.com and ollama.ai");
+    expect(ollamaSetupFace(lean, "setup").sites).toBe("From ollama.com, github.com and 3 more");
   });
 });
 

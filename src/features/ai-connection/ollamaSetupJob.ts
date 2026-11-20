@@ -23,7 +23,7 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCa
 import { endJob, publishJob, runningJob, type JobFace, type JobResult } from "../downloads/runningJobs";
 import { KEEP_AWAKE_LINE } from "../downloads/statusJob";
 import { createPacedFollower } from "../downloads/stoppingPace";
-import { VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
+import { OLLAMA_PROGRAM_SITES, OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
 import { sitesLine } from "../downloads/siteLine";
 import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
@@ -74,8 +74,16 @@ function leftOutOf(st: LocalOllamaSetupStatus): StarterLeftOut[] {
   return out;
 }
 
+/**
+ * Every site an Ollama install or update reaches: ollama.com, github.com, githubusercontent.com (where github hands the program
+ * file), registry.ollama.ai and cloudflarestorage.com (where the registry hands the model files). The same five are named in
+ * downloadSites.ts (read from there) and OllamaSetupStatusLine.tsx. The status does not say a run pulls only models, so every
+ * kind names all five; sitesLine ends "and N more" rather than leave a name out silently.
+ */
+const OLLAMA_RUN_SITES = [...OLLAMA_PROGRAM_SITES.split(", "), ...OLLAMA_REGISTRY_SITES.split(", ")];
+
 function sitesOf(st: LocalOllamaSetupStatus, kind: RunKind): string {
-  const ollama = ["ollama.com", "github.com", "registry.ollama.ai"];
+  const ollama = OLLAMA_RUN_SITES;
   if (kind !== "setup" || leftOutOf(st).includes("voice")) return sitesLine(ollama);
   /* The voice build adds its image's site and its two Ubuntu servers (one "ubuntu.com" here; downloadSites.ts names
      both in the box). Too long for the card's one line, so sitesLine ends "and N more". */

@@ -27,8 +27,10 @@ class FakeProc:
     """Stands in for one running program: finishes after `polls` looks, or hangs until it is ended."""
 
     def __init__(self, cmd: Any, *, polls: int = 0, hang: bool = False, rc: int = 0, out: str = "", err: str = "",
-                 on_start: Optional[Callable[[], None]] = None, on_finish: Optional[Callable[[], None]] = None) -> None:
+                 on_start: Optional[Callable[[], None]] = None, on_finish: Optional[Callable[[], None]] = None,
+                 on_poll: Optional[Callable[[int], None]] = None) -> None:
         self.args = cmd
+        self._on_poll, self.looks = on_poll, 0
         self.pid = FAKE_PID
         self.returncode: Optional[int] = None
         self.stdout = self.stderr = None
@@ -52,6 +54,9 @@ class FakeProc:
         blocking = timeout is not None and timeout >= 100
         if not blocking and (self._hang or self._polls > 0):
             self._polls -= 1
+            self.looks += 1
+            if self._on_poll:  # what the program has written to disk by the time of this look
+                self._on_poll(self.looks)
             raise subprocess.TimeoutExpired(self.args, timeout or 0)
         if self._on_finish:
             self._on_finish()
@@ -78,7 +83,11 @@ class FakeNet:
         self.home = home
         self.tag_ok = True
         self.sums = "ok"  # ok | wrong | unreachable | no_entry
-        self.download = "ok"  # ok | slow | cut_off
+        self.download = "ok"  # ok | slow | growing | cut_off
+        self.file_host = "release-assets.githubusercontent.com"  # where github.com sends the file (a real redirect, 2026-11-19)
+        self.announced = 1_442_000_000  # the size in the file's own reply; None: the reply carries none
+        self.step_bytes = 100_000_000  # what a "growing" download writes between two looks
+        self.on_grow: Optional[Callable[[int], None]] = None  # called with the size on disk after each step
         self.unpack = "ok"  # ok | fails
         self.press_stop: Optional[Callable[[], None]] = None
         self.stop_when = ""  # "" | tag | download | unpack_done
@@ -108,7 +117,7 @@ class FakeNet:
 
     def _curl(self, argv: list[str]) -> FakeProc:
         url = argv[-1]
-        if "-w" in argv:
+        if "%{redirect_url}" in argv:
             if not self.tag_ok:
                 return FakeProc(argv, rc=6, err="Could not resolve host")
             return FakeProc(argv, out="https://github.com/ollama/ollama/releases/tag/v0.40.16", on_start=self._stop_at("tag"))
@@ -120,9 +129,28 @@ class FakeNet:
             target = self._target(argv)
             return FakeProc(argv, on_finish=lambda: target.write_text(f"{digest}  ./{name}\n{'1' * 64}  ./install.sh\n"))
         target = self._target(argv)
+        if self.download == "growing":
+            return self._growing(argv, target)
         if self.download == "cut_off":
             return FakeProc(argv, rc=18, err="transfer closed with outstanding read data", on_finish=lambda: target.write_bytes(ARCHIVE_BYTES[:200]))
         return FakeProc(argv, polls=3 if self.download == "slow" else 0, on_start=self._stop_at("download"),
+                        on_finish=lambda: target.write_bytes(ARCHIVE_BYTES))
+
+    def _growing(self, argv: list[str], target: Path) -> FakeProc:
+        """A download that writes `step_bytes` more before each look and tells its size in the reply's headers."""
+        headers = Path(argv[argv.index("-D") + 1]) if "-D" in argv else None
+
+        def grow(look: int) -> None:
+            if look == 1 and headers is not None:  # curl writes each reply's headers as they come, redirect first
+                length = f"Content-Length: {self.announced}\r\n" if self.announced else ""
+                redirect = f"HTTP/2 302\r\nLocation: https://{self.file_host}/x\r\nContent-Length: 0\r\n\r\n"
+                headers.write_bytes((redirect + f"HTTP/2 200\r\n{length}Content-Type: application/octet-stream\r\n\r\n").encode())
+            with target.open("ab") as handle:
+                handle.truncate(look * self.step_bytes)  # the file grows; its bytes are not needed here
+            if self.on_grow:
+                self.on_grow(look * self.step_bytes)
+
+        return FakeProc(argv, polls=4, on_start=self._stop_at("download"), on_poll=grow, out=f"https://{self.file_host}/x/y?sig=SECRET",
                         on_finish=lambda: target.write_bytes(ARCHIVE_BYTES))
 
     def _new_files(self, root: Path, *, half: bool = False) -> None:

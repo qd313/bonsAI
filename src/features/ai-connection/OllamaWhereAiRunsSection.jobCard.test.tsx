@@ -130,6 +130,18 @@ describe("Update AI & models becomes one job card", () => {
     expect(screen.getByText("Stopping the update")).toBeTruthy();
   });
 
+  it("while Ollama's program downloads the card on screen counts megabytes, and the number rises between two reads", async () => {
+    draw();
+    await pressUpdate();
+    await waitFor(() => expect(ringName()).toBe(CANCEL));
+    expect(screen.getByText("Installing the newest Ollama")).toBeTruthy();
+    status = { ...RUNNING, progress_text: "Downloading Ollama: 312 MB of 1442 MB" };
+    await waitFor(() => expect(screen.getByText("Downloading Ollama: 312 MB of 1442 MB")).toBeTruthy(), { timeout: 4000 });
+    status = { ...RUNNING, progress_text: "Downloading Ollama: 344 MB of 1442 MB" };
+    await waitFor(() => expect(screen.getByText("Downloading Ollama: 344 MB of 1442 MB")).toBeTruthy(), { timeout: 4000 });
+    expect(screen.queryByText("Downloading Ollama: 312 MB of 1442 MB")).toBeNull();
+  });
+
   it("when the run ends the card goes and the ring is on Update, never on nothing", async () => {
     draw();
     await pressUpdate();

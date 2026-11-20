@@ -81,6 +81,16 @@ function sitesOf(st: LocalOllamaSetupStatus, kind: RunKind): string {
   return sitesLine([...ollama, "huggingface.co", "ghcr.io", ...VOICE_BUILD_PACKAGE_SITES]);
 }
 
+/**
+ * The two lines for a step with no percentage. The install step says how far the program file is in the back end's own
+ * words ("Downloading Ollama: 312 MB of 1442 MB", then "Checking the download", "Unpacking Ollama"; ollama_binary_install.py)
+ * where the awake line stood for the whole 30 seconds and more.
+ */
+function stepLines(st: LocalOllamaSetupStatus): [string, string] {
+  const [one, two] = STEP_LINES[st.stage] ?? ["Working", AWAKE];
+  return st.stage === "install" && st.progress_text ? [one, st.progress_text] : [one, two];
+}
+
 /** The two lines for a download step: which one, then how far and how fast in plain words. */
 function pullLines(st: LocalOllamaSetupStatus): [string, string] {
   const m = PROGRESS.exec(st.progress_text ?? "");
@@ -106,7 +116,7 @@ export function ollamaSetupFace(st: LocalOllamaSetupStatus, kind: RunKind): JobF
   /* The restart of the AI server cannot be stopped half way (the Deck would be left with no AI running): a Cancel
      pressed then is honoured once it is done, usually 5 to 10 seconds, and the card says why it waits. */
   const stoppingTitle = st.stage === "restart" ? "Stopping after the restart" : ownStoppingTitle;
-  const [line1, line2] = st.stage === "pull" ? pullLines(st) : (STEP_LINES[st.stage] ?? ["Working", AWAKE]);
+  const [line1, line2] = st.stage === "pull" ? pullLines(st) : stepLines(st);
   return { title, stoppingTitle, line1, line2, sites: sitesOf(st, kind), fraction: fractionOf(st, kind) };
 }
 

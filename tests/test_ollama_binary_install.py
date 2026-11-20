@@ -63,6 +63,7 @@ class InstallWorld:
         self.net = FakeNet(self.home)
         self.restarts: list[int] = []
         self.cancel_event: asyncio.Event | None = None
+        self.state: dict = {}
 
     def patches(self, stack: ExitStack) -> None:
         for target, kw in {
@@ -84,10 +85,12 @@ class InstallWorld:
         stack.enter_context(patch.dict(os.environ, {"HOME": str(self.home), "USERPROFILE": str(self.home)}))
         if binary is not None:
             stack.enter_context(patch.object(binary, "POLL_SECONDS", 0.01))
+            stack.enter_context(patch.object(binary, "PROGRESS_SECONDS", 0, create=True))  # no wait between two progress lines
             stack.enter_context(patch.object(binary, "_signal_group", side_effect=lambda proc, hard: proc.terminate()))
 
     def run_update(self, on_verbose_line=None) -> dict:
         state: dict = {"phase": "running"}
+        self.state = state
 
         async def go() -> None:
             self.cancel_event = asyncio.Event()

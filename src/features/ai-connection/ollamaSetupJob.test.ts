@@ -46,6 +46,21 @@ describe("what the card says", () => {
     expect(JSON.stringify(face)).not.toContain("6e4c38e1172f");
   });
 
+  it("while Ollama's program downloads the card counts megabytes, going up between two reads, instead of one fixed line", () => {
+    const at = (progress_text: string): LocalOllamaSetupStatus => ({ phase: "running", stage: "install", profile: "update_installed", progress_text });
+    noteOllamaSetupStatus(at("Downloading Ollama: 312 MB of 1442 MB"), true);
+    expect(runningJob(OLLAMA_SETUP_JOB)?.face).toMatchObject({ line1: "Installing the newest Ollama", line2: "Downloading Ollama: 312 MB of 1442 MB" });
+    noteOllamaSetupStatus(at("Downloading Ollama: 344 MB of 1442 MB"), true);
+    expect(runningJob(OLLAMA_SETUP_JOB)?.face.line2).toBe("Downloading Ollama: 344 MB of 1442 MB");
+    noteOllamaSetupStatus(at("Checking the download"), true);
+    expect(runningJob(OLLAMA_SETUP_JOB)?.face.line2).toBe("Checking the download");
+  });
+
+  it("before the first megabyte reading the install step says what it said before", () => {
+    const face = ollamaSetupFace({ phase: "running", stage: "install", profile: "update_installed" }, "update");
+    expect(face).toMatchObject({ line1: "Installing the newest Ollama", line2: "Keep the Deck awake and online until this finishes." });
+  });
+
   it("the starter run names every site, fewer once Voice input's downloads were left out", () => {
     const st = { ...PULL, profile: "tier1_essentials", starter_pieces: { ollama: "done", answer: "waiting", note_search: "waiting", speech: "waiting", voice: "waiting" } };
     expect(ollamaSetupFace(st, "setup").title).toBe("Setting up the AI");

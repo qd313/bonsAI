@@ -27,7 +27,8 @@ How it works:
         |             |             |          |         |           spare folder and go back on any error
         |             |             |          |         +- `bash -c 'set -o pipefail; zstd -dc | tar -x'`
         |             |             |          +- sha256 of the whole file against the published line
-        |             |             +- curl, as a process Cancel can end (and its whole group)
+        |             |             +- curl, as a process Cancel can end (and its whole group); at every look
+        |             |                (twice a second) the file's size is read so the card can say "N MB of M MB"
         |             +- sha256sum.txt of that same release
         +- github.com/ollama/ollama/releases/latest, read once, so the file and its check number
            come from one release even if a newer one appears meanwhile
@@ -38,7 +39,14 @@ How it works:
 2. Every step that runs a program goes through `run_cancellable()`, which looks at the Cancel flag every half
    second and, on Cancel, ends the program and everything it started. Hashing checks the flag between
    chunks. Cancel is checked once more right before the swap; the swap itself is a few renames.
-3. Problems are raised as `InstallProblem` with a message that says what happened, that the old Ollama was
+3. While the file downloads, `_download_progress()` turns its size on disk into the line the card shows
+   ("Downloading Ollama: 312 MB of 1442 MB"), at most once a second. The total comes from the file's own
+   reply: curl writes every reply's headers to a file (`-D`), and the 200 reply's Content-Length is taken (the
+   redirect's own length is not). With no such header the 1510 MB estimate of the download box stands in, and
+   once the file passes it only "N MB" is shown. Nothing extra is fetched. The size is read after the Cancel
+   check at each look, never before it, and a failed read changes nothing. The steps after the download say
+   what they are doing in the same way ("Checking the download", "Unpacking Ollama").
+4. Problems are raised as `InstallProblem` with a message that says what happened, that the old Ollama was
    not changed, and what to try next. A Cancel is `InstallStopped`.
 """
 
@@ -60,10 +68,19 @@ CHECKSUM_FILE_NAME = "sha256sum.txt"
 DOWNLOAD_SECONDS = 600
 SMALL_FETCH_SECONDS = 60
 POLL_SECONDS = 0.5
+PROGRESS_SECONDS = 1.0  # at most one progress line this often
+PROGRESS_PREFIX = "[bonsAI] Ollama progress: "  # local_setup_progress_text.py turns lines starting so into the card's line
+ESTIMATED_DOWNLOAD_MB = 1510  # downloadSizes.ts: OLLAMA_DOWNLOAD_SIZE.mb, the total shown when the file's reply names none
+HEADERS_FILE_NAME = "download-headers.txt"
 SPARE_PREFIX = ".bonsai-ollama-update-"
 KEPT_PREFIX = ".bonsai-ollama-KEPT-"  # never matches the sweep: a folder the person was told to keep
 STALE_SPARE_SECONDS = 3600
 _HASH_CHUNK = 4 * 1024 * 1024
+_BYTES_PER_MB = 1_000_000
+_HEADERS_READ_BYTES = 65536
+_REPLY_SEPARATOR = re.compile(r"\r?\n\r?\n")
+_STATUS_200 = re.compile(r"HTTP/\S+\s+200\b", re.I)
+_CONTENT_LENGTH = re.compile(r"^content-length:[ \t]*(\d{1,12})[ \t]*\r?$", re.I | re.M)
 _TAG_REDIRECT = re.compile(r"^https://github\.com/ollama/ollama/releases/tag/(v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$")
 _CHECK_LINE = re.compile(r"([0-9a-fA-F]{64})\s+\*?(?:\./)?(\S+)")
 _UNPACK_LINE = 'set -o pipefail; zstd -dc -- "$1" | tar -xf - -C "$2"'
@@ -113,11 +130,13 @@ def run_cancellable(
     env: Optional[dict[str, str]],
     timeout: float,
     cancelled: Callable[[], bool],
+    on_poll: Optional[Callable[[], None]] = None,
 ) -> "subprocess.CompletedProcess[str]":
     """Run `cmd` like subprocess.run(capture_output=True, text=True, timeout=...), but end it on Cancel.
 
     Raises InstallStopped when `cancelled()` turns true and subprocess.TimeoutExpired when `timeout` passes;
-    either way the program and everything it started is ended first. Same shape as the voice engine's
+    either way the program and everything it started is ended first. `on_poll` (progress reading) is called
+    after each look that found the program still running, always after the Cancel check and never raising. Same shape as the voice engine's
     run_stoppable (voice_stoppable_run.py), plus ending the whole process group, because a shell line starts
     a second program (curl) that ending the shell alone would leave running.
     """
@@ -137,15 +156,22 @@ def run_cancellable(
         try:
             out, err = proc.communicate(timeout=min(POLL_SECONDS, remaining))
         except subprocess.TimeoutExpired:
+            if on_poll is not None:
+                try:
+                    on_poll()
+                except Exception:
+                    pass  # a progress line is never worth a failed or a slow stop
             continue
         return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
 
 
-def _curl(args: list[str], env: dict[str, str], seconds: float, cancelled: Callable[[], bool]) -> "subprocess.CompletedProcess[str]":
+def _curl(
+    args: list[str], env: dict[str, str], seconds: float, cancelled: Callable[[], bool], on_poll: Optional[Callable[[], None]] = None
+) -> "subprocess.CompletedProcess[str]":
     """curl over https only, redirects included; a missing curl or a timeout becomes a plain problem."""
     cmd = ["curl", "-sS", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "20", *args]
     try:
-        return run_cancellable(cmd, env=env, timeout=seconds + 15, cancelled=cancelled)
+        return run_cancellable(cmd, env=env, timeout=seconds + 15, cancelled=cancelled, on_poll=on_poll)
     except subprocess.TimeoutExpired:
         raise InstallProblem(f"The Ollama download took too long. {_KEEP_OLD} Check the Internet connection and try again.")
     except FileNotFoundError:
@@ -179,6 +205,59 @@ def published_check_number(tag: str, file_name: str, spare: Path, env: dict[str,
         if found and found.group(2) == file_name:
             return found.group(1).lower()
     raise _no_check_number(f"Ollama's release {tag} lists no check number for {file_name}")
+
+
+def _announced_bytes(headers: Path) -> Optional[int]:
+    """The size the file's own 200 reply announces, from the headers curl wrote; None until it is there.
+
+    curl writes one block of headers per reply, the redirect's first (it has its own Content-Length, which is
+    not the file's). Anything that is not a plain count of 1 MB to 100 GB is ignored (the text came off the network).
+    """
+    try:
+        with headers.open("rb") as handle:
+            text = handle.read(_HEADERS_READ_BYTES).decode("ascii", errors="replace")
+    except OSError:
+        return None
+    found: Optional[int] = None
+    for block in _REPLY_SEPARATOR.split(text):
+        first = block.lstrip().split("\n", 1)[0]
+        length = _CONTENT_LENGTH.search(block)
+        if _STATUS_200.match(first) and length and _BYTES_PER_MB <= int(length.group(1)) <= 100_000 * _BYTES_PER_MB:
+            found = int(length.group(1))
+    return found
+
+
+def _download_text(done: int, total: Optional[int]) -> str:
+    """The card's words: "Downloading Ollama: 312 MB of 1442 MB"; with no announced total the estimate; past it, only what came."""
+    came = done // _BYTES_PER_MB
+    of = total // _BYTES_PER_MB if total else ESTIMATED_DOWNLOAD_MB
+    return f"Downloading Ollama: {came} MB of {of} MB" if came <= of else f"Downloading Ollama: {came} MB"
+
+
+def _download_progress(archive: Path, headers: Path, shell_log: Callable[[str], None], cancelled: Callable[[], bool]) -> Callable[[], None]:
+    """What to do at each look at the running download: one progress line, at most every PROGRESS_SECONDS."""
+    total: list[Optional[int]] = [None]
+    last: list[object] = [None, ""]  # when the last line was made, and what it said
+
+    def look() -> None:
+        if cancelled():  # a Stop reads nothing more
+            return
+        now = time.monotonic()
+        if last[0] is not None and now - float(last[0]) < PROGRESS_SECONDS:  # type: ignore[arg-type]
+            return
+        try:
+            if total[0] is None:
+                total[0] = _announced_bytes(headers)
+            done = archive.stat().st_size if archive.exists() else 0  # curl has not made the file yet
+        except Exception:
+            return  # a size that cannot be read shows nothing new; the download goes on
+        text = _download_text(done, total[0])
+        last[0] = now
+        if text != last[1]:
+            last[1] = text
+            shell_log(PROGRESS_PREFIX + text)
+
+    return look
 
 
 def _sha256_of(path: Path, cancelled: Callable[[], bool]) -> str:
@@ -285,15 +364,22 @@ def install_ollama_from_release(
         expected = published_check_number(tag, file_name, spare, env, cancelled)
         shell_log(f"[bonsAI] Ollama {tag}: downloading {file_name} to a spare file (github.com) …")
         archive = spare / file_name
-        run = _curl(["-fL", "--max-time", str(DOWNLOAD_SECONDS), "-o", str(archive), f"{RELEASES_URL}/download/{tag}/{file_name}"], env, DOWNLOAD_SECONDS, cancelled)
+        look = _download_progress(archive, spare / HEADERS_FILE_NAME, shell_log, cancelled)
+        look()  # the card says "Downloading Ollama: 0 MB" at once, not after the first half second
+        run = _curl(
+            ["-fL", "--max-time", str(DOWNLOAD_SECONDS), "-D", str(spare / HEADERS_FILE_NAME), "-o", str(archive), f"{RELEASES_URL}/download/{tag}/{file_name}"],
+            env, DOWNLOAD_SECONDS, cancelled, on_poll=look,
+        )
         if run.returncode != 0 or not archive.is_file():
             shell_log((run.stderr or "").strip()[:300])
             raise InstallProblem(f"Ollama's download did not finish, so nothing was installed. {_KEEP_OLD} Check the Internet connection and try again.")
+        shell_log(PROGRESS_PREFIX + "Checking the download")
         shell_log("[bonsAI] Checking the download against Ollama's published check number …")
         if _sha256_of(archive, cancelled) != expected:
             raise InstallProblem(f"The Ollama download did not match its published check number (it may have been cut off), so it was thrown away. {_KEEP_OLD} Try again.")
         stage = spare / "new"
         stage.mkdir()
+        shell_log(PROGRESS_PREFIX + "Unpacking Ollama")
         shell_log("[bonsAI] Unpacking Ollama into a spare folder …")
         try:
             unpacked = run_cancellable([bash, "-c", _UNPACK_LINE, "bash", str(archive), str(stage)], env=env, timeout=900, cancelled=cancelled)
@@ -308,6 +394,7 @@ def install_ollama_from_release(
             os.chmod(program, 0o755)
         if cancelled():
             raise InstallStopped()
+        shell_log(PROGRESS_PREFIX + "Putting the new Ollama in place")
         try:
             _swap_in(stage, dst, spare / "old")
         except _SwapBroken:

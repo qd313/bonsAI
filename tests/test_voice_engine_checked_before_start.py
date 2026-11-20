@@ -167,6 +167,44 @@ class InstallRebuildsAChangedEngine(unittest.TestCase):
         self.assertNotEqual(stages[0], "binary_ready")
 
 
+class ATrustedOnceEngineGetsAFullInstallNotAServerOnlyBuild(unittest.TestCase):
+    """A record the start-up check wrote from whatever files were there ("first_use") is not a record of a build. A
+    server-only build keeps the libraries and records the whole folder, so on such an engine it would turn files
+    nobody built into a "build" record. The cure the person is given (Install voice engine) must be the full build."""
+
+    def _install(self, with_record: bool, source: str = "build") -> tuple[mock.MagicMock, mock.MagicMock, list[str]]:
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        root, settings, bin_dir = _make_engine(tmp, with_record=False)
+        os.remove(os.path.join(bin_dir, "whisper-server"))  # the one thing missing: the server beside the program
+        if with_record:
+            self.assertTrue(record.write_voice_engine_record(bin_dir, "img", [], source=source))
+        with open(os.path.join(bin_dir, ".bonsai_cpu_safe"), "w", encoding="utf-8") as f:
+            f.write("1")  # proven on this CPU: only the missing server stands between it and "ready"
+        stages: list[str] = []
+        pulled = SimpleNamespace(returncode=0, stdout="", stderr="")
+        with mock.patch.object(runtime, "run_stoppable", side_effect=_usage_run), mock.patch.object(
+            service.shutil, "which", return_value="/usr/bin/podman"
+        ), mock.patch.object(service, "run_stoppable", return_value=pulled), mock.patch.object(
+            service, "_build_whisper_cli_in_container", return_value=os.path.join(bin_dir, "whisper-cli")
+        ) as full_build, mock.patch.object(service, "_build_whisper_server_in_container") as server_build:
+            # (the engine's own -h test is run through the stoppable call when the install passes its cancel flag)
+            service.install_whisper_cli(root, settings, {}, threading.Event(), lambda name, _f: stages.append(name))
+        return full_build, server_build, stages
+
+    def test_an_engine_with_no_record_is_trusted_once_and_then_built_in_full(self) -> None:
+        full_build, server_build, _stages = self._install(with_record=False)
+        self.assertEqual((full_build.call_count, server_build.call_count), (1, 0))
+
+    def test_an_engine_with_a_first_use_record_is_built_in_full(self) -> None:
+        full_build, server_build, _stages = self._install(with_record=True, source="first_use")
+        self.assertEqual((full_build.call_count, server_build.call_count), (1, 0))
+
+    def test_an_engine_a_build_recorded_still_gets_only_its_server_built(self) -> None:
+        full_build, server_build, _stages = self._install(with_record=True, source="build")
+        self.assertEqual((full_build.call_count, server_build.call_count), (0, 1))
+
+
 class EngineFromBeforeTheRecord(unittest.TestCase):
     """The rule chosen: trust once. An engine with no record keeps working; its first good start writes the record."""
 

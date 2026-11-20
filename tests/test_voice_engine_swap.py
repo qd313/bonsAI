@@ -249,6 +249,17 @@ class ServerOnlyBuildNeedsARecordedEngine(SwapTestCase):
         self.assertEqual(container.out_dirs, [])
         self.assertEqual(_contents(self.bin_dir), before)
 
+    def test_a_record_the_start_up_check_wrote_from_the_files_is_refused_too(self) -> None:
+        self.old_engine(with_record=False)
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "unknown", [], source="first_use"))
+        before = _contents(self.bin_dir)
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")  # it reads fine, but no build made it
+        container = FakeContainer({"whisper-server": b"new server"})
+        self.refuse(container)
+        self.assertEqual(container.out_dirs, [])  # nothing was downloaded or compiled
+        self.assertEqual(_contents(self.bin_dir), before)
+        self.no_spare_folder_left()
+
     def test_an_empty_engine_folder_is_refused(self) -> None:
         container = FakeContainer({"whisper-server": b"new server"})
         self.refuse(container)

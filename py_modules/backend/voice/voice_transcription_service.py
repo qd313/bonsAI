@@ -131,7 +131,7 @@ from backend.voice.voice_engine_build_service import (
     _whisper_inference_ok,
     _write_silence_wav,
 )
-from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE, voice_engine_changed
+from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE, built_by_a_build, voice_engine_changed
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_model_download_service import (
     DEFAULT_VOICE_STT_MODEL,
@@ -295,7 +295,9 @@ def install_whisper_cli(
         raise RuntimeError((pull.stderr or pull.stdout or "podman pull failed")[:500])
     raise_if_cancelled(cancel_event)
 
-    if ready_path and not server_ready:
+    # Only an engine a build recorded gets the quick server-only build; an engine that was merely "trusted once" (no
+    # build made its record) goes on to the full build below, which makes every file and the record itself.
+    if ready_path and not server_ready and built_by_a_build(voice_bin_dir(plugin_root, settings_dir)):
         stage("binary_build_start", target="whisper-server")
         _build_whisper_server_in_container(podman, env, plugin_root, settings_dir, cancel_event)
         stage("binary_ready", path=ready_path)

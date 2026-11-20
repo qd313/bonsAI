@@ -211,6 +211,32 @@ class ADeletedRecordIsNotTheSameAsNoRecord(EngineFolderWithACli):
         self.assertIn(name, os.listdir(self.bin_dir))
 
 
+class OnlyABuildMakesABuiltRecord(EngineFolderWithACli):
+    """`built_by_a_build` is true only for a record that reads "ok" and that a build (not the start-up check) wrote."""
+
+    def test_the_answer_for_each_kind_of_record(self) -> None:
+        self.assertFalse(record.built_by_a_build(self.bin_dir))  # no record at all
+        self.assertEqual(record.engine_record_source(self.bin_dir), "")
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", [], source="first_use"))
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+        self.assertEqual(record.engine_record_source(self.bin_dir), "first_use")
+        self.assertFalse(record.built_by_a_build(self.bin_dir))
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", []))
+        self.assertEqual(record.engine_record_source(self.bin_dir), "build")
+        self.assertTrue(record.built_by_a_build(self.bin_dir))
+        with open(os.path.join(self.bin_dir, "whisper-cli"), "wb") as f:
+            f.write(b"changed afterwards")
+        self.assertFalse(record.built_by_a_build(self.bin_dir))  # a build's record that no longer matches
+
+    def test_a_damaged_or_hostile_record_has_no_source(self) -> None:
+        for text in ("{not json", "[]", '{"source": 7}', '{"source": ["build"]}'):
+            with self.subTest(text=text):
+                with open(record.record_path(self.bin_dir), "w", encoding="utf-8") as f:
+                    f.write(text)
+                self.assertEqual(record.engine_record_source(self.bin_dir), "")
+                self.assertFalse(record.built_by_a_build(self.bin_dir))
+
+
 @unittest.skipUnless(shutil.which("bash"), "needs bash")
 class ScriptRecordPieceRunsForReal(unittest.TestCase):
     def test_the_scripts_own_record_piece_writes_the_compiler_lines(self) -> None:

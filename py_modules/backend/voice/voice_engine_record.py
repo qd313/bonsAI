@@ -20,6 +20,9 @@ Gotchas:
  - An engine built before this record existed has no record. It keeps working: the first time
    it passes its own start-up test, the record is written from what is on disk ("trusted once").
    A written record is never overwritten by a check; only a build replaces it.
+ - The record says who wrote it: "build" or "first_use" (the trusted-once check). A server-only build, which keeps the
+   libraries and records the whole folder, runs only on a "build" record (`built_by_a_build`); an engine that was
+   only trusted once gets the full build instead.
  - Every written record also leaves a "was recorded" marker beside it. An engine whose record is later deleted
    (marker still there) reads "changed", never "unrecorded": only an engine that never had a record is trusted once.
    An engine recorded before the marker existed gets it on its next good start.
@@ -221,6 +224,22 @@ def check_voice_engine(bin_dir: str) -> str:
         return "ok" if saved == _fingerprint(bin_dir) else "changed"
     except (OSError, ValueError, AttributeError, RecursionError):
         return "changed"
+
+
+def engine_record_source(bin_dir: str) -> str:
+    """Who wrote the record: "build" (a build did), "first_use" (the start-up check wrote it from the files it
+    found), or "" (no record, or one that cannot be read)."""
+    try:
+        with open(record_path(bin_dir), encoding="utf-8") as f:
+            source = json.load(f).get("source")
+    except (OSError, ValueError, AttributeError, RecursionError):
+        return ""
+    return source if isinstance(source, str) else ""
+
+
+def built_by_a_build(bin_dir: str) -> bool:
+    """True when the record reads "ok" and a build wrote it (not the "trusted once" check)."""
+    return check_voice_engine(bin_dir) == "ok" and engine_record_source(bin_dir) == "build"
 
 
 def voice_engine_changed(bin_dir: str) -> bool:

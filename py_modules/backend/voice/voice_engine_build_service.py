@@ -39,7 +39,7 @@ from backend.voice.voice_engine_record import (
     BUILD_TOOLS_NAME,
     RECORD_NAME,
     RECORDED_MARKER_NAME,
-    check_voice_engine,
+    built_by_a_build,
     take_build_tools,
     write_voice_engine_record,
 )
@@ -294,11 +294,13 @@ def _finalize_voice_bin(plugin_root: str, settings_dir: str) -> None:
 
 def _require_recorded_engine(bin_dir: str) -> None:
     """A server-only build keeps the libraries and writes a new record for the whole folder, so it may only run
-    on an engine whose record still reads "ok"; otherwise whatever is in the folder would be recorded as approved."""
-    if check_voice_engine(bin_dir) != "ok":
+    on an engine whose record still reads "ok" and was written by a build; otherwise whatever is in the folder
+    (or files only recorded as they were found, "trusted once") would be recorded as built and approved.
+    Install voice engine goes to a full build for such an engine (voice_transcription_service.install_whisper_cli)."""
+    if not built_by_a_build(bin_dir):
         raise RuntimeError(
-            "The voice engine was not rebuilt because its files on this Deck are not the ones bonsAI recorded. "
-            "Tap Install voice engine again to build it fresh."
+            "The voice engine was not rebuilt because bonsAI did not build the files on this Deck itself, or they "
+            "are no longer the ones it recorded. Tap Install voice engine again to build it fresh."
         )
 
 

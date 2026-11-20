@@ -343,3 +343,12 @@ def recover_engine_once_after_start(bin_dir: str) -> None:
     except Exception:  # noqa: BLE001 -- the readiness check goes on; the next build tries again
         _looked_at_after_start.add(bin_dir)
         _log().warning("voice engine: could not look for an old engine left aside by a cut-off build")
+
+
+def remove_engine_left_aside(bin_dir: str, cancel_event: Any = None) -> None:
+    """For a reinstall that removes the engine on purpose: let go of any spare folder an earlier crash left, so the next
+    build does not put that old engine back. Takes the engine-files lock (re-entrant, so a caller that already holds it
+    for the removal may call this inside it); a Cancel waiting for the lock is heard."""
+    with engine_files_locked(cancel_event):
+        for folder in _aside_folders(bin_dir):
+            shutil.rmtree(folder, ignore_errors=True)

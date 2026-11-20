@@ -988,6 +988,19 @@ class AnOldEngineLeftAsideByACutOffBuildIsPutBack(SwapTestCase):
         self.assertFalse(os.path.exists(no_plan))
         self.assertTrue(os.path.isdir(foreign))
 
+    def test_a_reinstall_that_removes_the_engine_on_purpose_does_not_get_the_old_one_back(self) -> None:
+        self.old_engine_that_decoded()
+        self.crash("after the move aside")
+        with record.engine_files_locked():  # what the reinstall does: remove the engine, files and record, under the lock
+            shutil.rmtree(self.bin_dir)
+            os.makedirs(self.bin_dir)
+            swap.remove_engine_left_aside(self.bin_dir)
+        self.assertEqual(self.aside_folders(), [])
+        with self.assertRaises(RuntimeError):
+            self.run_build("_build_whisper_cli_in_container", FakeContainer(NEW), usable=None)  # a build that fails its try
+        self.assertEqual(os.listdir(self.bin_dir), [])  # the engine the person removed did not come back
+        self.no_spare_folder_left()
+
     def test_a_busy_lock_is_not_waited_for_by_the_start_check_and_a_cancel_is_heard_by_a_build(self) -> None:
         before = self.old_engine_that_decoded()
         self.crash("after the move aside")

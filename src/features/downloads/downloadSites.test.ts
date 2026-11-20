@@ -15,10 +15,12 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { downloadNoticeLine } from "./downloadNotice";
+import { downloadNoticeLine, type DownloadNotice } from "./downloadNotice";
 import {
   OLLAMA_PROGRAM_NOTICE,
   OLLAMA_PROGRAM_SITES,
+  OLLAMA_REGISTRY_SITES,
+  modelPullNotice,
   UPDATE_AI_NOTICES,
   updateOllamaBox,
   VOICE_BUILD_PACKAGE_SITES,
@@ -45,7 +47,28 @@ describe("the download box's Ollama lines", () => {
     expect(downloadNoticeLine(UPDATE_AI_NOTICES[0]!)).toBe(
       "bonsAI will connect to ollama.com, github.com, githubusercontent.com to download the newest Ollama (about 1.5 GB).",
     );
-    expect(UPDATE_AI_NOTICES[1]!.site).toBe("https://registry.ollama.ai");
+    expect(UPDATE_AI_NOTICES[1]!.site).toBe("registry.ollama.ai, cloudflarestorage.com");
+  });
+});
+
+describe("Ollama's registry hands model files to Cloudflare's storage, so every model line names both (2026-11-20)", () => {
+  it("the two names are one exported text", () => {
+    expect(OLLAMA_REGISTRY_SITES).toBe("registry.ollama.ai, cloudflarestorage.com");
+  });
+
+  it("a model from Ollama's own library, the Update box's models line and the note-search offer name the storage site", () => {
+    const lines = [modelPullNotice(["mistral:7b"], null), modelPullNotice(["someone/model:1b"], null), UPDATE_AI_NOTICES[1]!].map((n: DownloadNotice) =>
+      downloadNoticeLine(n),
+    );
+    for (const line of lines) {
+      expect(line).toContain("registry.ollama.ai");
+      expect(line).toContain("cloudflarestorage.com");
+    }
+  });
+
+  it("a name with hf.co in front does not name the storage site (Ollama's registry is not asked), a mix of both names it once", () => {
+    expect(downloadNoticeLine(modelPullNotice(["hf.co/a/b"], null))).not.toContain("cloudflarestorage.com");
+    expect(modelPullNotice(["mistral:7b", "hf.co/a/b"], null).site).toBe("registry.ollama.ai, cloudflarestorage.com, hf.co");
   });
 });
 
@@ -97,6 +120,6 @@ describe("the box A on Update AI & models opens (plan 107 lane X1)", () => {
 
   it("the sites it names are the ones the other Ollama boxes name", () => {
     const lines = UPDATE_AI_NOTICES.map(downloadNoticeLine).join(" ");
-    for (const site of ["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai"]) expect(lines).toContain(site);
+    for (const site of ["ollama.com", "github.com", "githubusercontent.com", "registry.ollama.ai", "cloudflarestorage.com"]) expect(lines).toContain(site);
   });
 });

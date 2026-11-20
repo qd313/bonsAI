@@ -60,6 +60,9 @@ PULL_TAG_PROBLEM_TEXT: Final[dict[str, str]] = {
 }
 REGISTRY_HOST = "registry.ollama.ai"
 REGISTRY_BASE = f"https://{REGISTRY_HOST}"
+# Where the registry hands a model's files on to (Cloudflare's storage, <id>.r2.cloudflarestorage.com, found 2026-11-20): `ollama pull`
+# follows the redirect itself. Named by its telling part, as the download box does (downloadSites.ts: OLLAMA_STORAGE_SITE).
+REGISTRY_FILE_SITE = "https://cloudflarestorage.com"
 MAX_MANIFEST_BYTES = 1_048_576
 PER_REQUEST_TIMEOUT_S = 5.0
 TOTAL_WALL_CLOCK_S = 8.0

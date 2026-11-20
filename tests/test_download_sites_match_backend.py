@@ -44,6 +44,7 @@ class DownloadSitesMatchBackend(unittest.TestCase):
             binary.RELEASES_URL,  # where the program file and its check number come from (github.com)
             binary.RELEASE_FILES_SITE,  # the file site github.com redirects the program file to
             f"https://{catalog.REGISTRY_HOST}/",
+            catalog.REGISTRY_FILE_SITE,  # the storage site the registry hands a model's files on to
             *(f"https://{host}/" for host in catalog.ALLOWED_PULL_HOSTS),  # a community copy typed with a site in front
             "https://" + voice_build.WHISPER_CPP_IMAGE,
             kb.DEFAULT_MANIFEST_HF_URL,
@@ -65,6 +66,10 @@ class DownloadSitesMatchBackend(unittest.TestCase):
         self.assertIsNotNone(found, "downloadSizes.ts no longer lists SPEECH_MODEL_BYTES")
         named = {name: int(num.replace("_", "")) for name, num in re.findall(r'"([^"]+)": ([\d_]+)', found.group(1))}
         self.assertEqual(named, {m: spec["bytes"] for m, spec in voice_models.VOICE_STT_MODEL_SPECS.items()})
+
+    def test_the_storage_site_the_registry_hands_models_to_is_named_in_the_notice(self) -> None:
+        self.assertEqual(catalog.REGISTRY_FILE_SITE, "https://cloudflarestorage.com")
+        self.assertIn(catalog.REGISTRY_FILE_SITE, _notice_sites())
 
     def test_the_voice_builds_package_servers_are_named_in_the_notice(self) -> None:
         src = SITES_TS.read_text(encoding="utf-8")

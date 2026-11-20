@@ -4,7 +4,8 @@
  * Purpose: On a Deck that already has models and has downloads on, Update opens no box, so this plain wrapping line
  * (OllamaSetupStatusLine.tsx) is the only place that says where the update connects. It is not the job card, so it is not
  * held to the card's 46 characters: it names ollama.com, github.com, githubusercontent.com (the file site github.com hands
- * Ollama's download to) and ollama.ai (registry.ollama.ai, for the models), and never ends "and N more".
+ * Ollama's download to) ollama.ai (registry.ollama.ai, for the models) and cloudflarestorage.com (the storage site the registry hands model files
+ * to), and never ends "and N more".
  *
  * Does not: draw the job card (its own line is a call for the maintainer) or press anything.
  */
@@ -14,10 +15,10 @@ import { describe, expect, it } from "vitest";
 import { OllamaSetupStatusLine } from "./OllamaSetupStatusLine";
 
 describe("the sites line under the Install and Update buttons", () => {
-  it("names all four sites in full and does not end in 'and N more'", () => {
+  it("names all five sites in full and does not end in 'and N more'", () => {
     const { container } = render(<OllamaSetupStatusLine status={null} busy={false} />);
     const line = Array.from(container.querySelectorAll("div")).map((d) => d.textContent ?? "").find((t) => t.startsWith("From "));
-    expect(line).toBe("From ollama.com, github.com, githubusercontent.com and ollama.ai");
+    expect(line).toBe("From ollama.com, github.com, githubusercontent.com, ollama.ai and cloudflarestorage.com");
     expect(line).not.toMatch(/\d+ more/);
   });
 });

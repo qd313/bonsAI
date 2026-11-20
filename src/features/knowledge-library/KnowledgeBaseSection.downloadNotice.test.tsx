@@ -59,7 +59,7 @@ describe("KnowledgeBaseSection download notice", () => {
     fireEvent.click(await screen.findByText(/^Pull nomic-embed-text/));
     await waitFor(() => expect(hoisted.notices).toHaveLength(1));
     expect(hoisted.notices[0]).toEqual([
-      { site: "https://registry.ollama.ai", what: "nomic-embed-text", size: "about 270 MB" },
+      { site: "registry.ollama.ai, cloudflarestorage.com", what: "nomic-embed-text", size: "about 270 MB" },
     ]);
     await settle();
     expect(callsTo("pull_ollama_models")).toHaveLength(0);

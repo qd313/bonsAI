@@ -193,7 +193,7 @@ describe("pressing Pull on a community copy asks the download box first", () => 
 
   it("owner/model on Ollama's own site: the registry, shown every time, no file-site sentence", async () => {
     const { notices, options } = await pressPull("someone/mistral:7b");
-    expect(notices[0]!.site).toBe("https://registry.ollama.ai");
+    expect(notices[0]!.site).toBe("registry.ollama.ai, cloudflarestorage.com");
     expect(options?.always).toBe(true);
     expect(String(options?.body)).toContain("This model, on Ollama's library, may not come from its maker.");
     expect(String(options?.body)).not.toContain("other servers");
@@ -201,13 +201,13 @@ describe("pressing Pull on a community copy asks the download box first", () => 
 
   it("a name from Ollama's own library is asked as before: the registry, with no box of its own", async () => {
     const { notices, options } = await pressPull("mistral:7b");
-    expect(notices[0]!.site).toBe("https://registry.ollama.ai");
+    expect(notices[0]!.site).toBe("registry.ollama.ai, cloudflarestorage.com");
     expect(options).toBeUndefined();
   });
 
   it("names the real site for every name, so the box can never say Ollama's registry for hf.co", () => {
     expect(modelPullNotice(["hf.co/someone/model"], null).site).toBe("https://hf.co");
-    expect(modelPullNotice(["mistral:7b"], null).site).toBe("https://registry.ollama.ai");
-    expect(modelPullNotice(["mistral:7b", "hf.co/a/b"], null).site).toBe("registry.ollama.ai, hf.co");
+    expect(modelPullNotice(["mistral:7b"], null).site).toBe("registry.ollama.ai, cloudflarestorage.com");
+    expect(modelPullNotice(["mistral:7b", "hf.co/a/b"], null).site).toBe("registry.ollama.ai, cloudflarestorage.com, hf.co");
   });
 });

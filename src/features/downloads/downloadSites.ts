@@ -28,6 +28,11 @@ import {
 const OLLAMA_SITE = "https://ollama.com";
 /** ollama_catalog_service.py: REGISTRY_HOST -- where `ollama pull` and the size lookups go. */
 const OLLAMA_REGISTRY_SITE = "https://registry.ollama.ai";
+/**
+ * ollama_catalog_service.py: REGISTRY_FILE_SITE. The registry does not serve a model's files itself: `ollama pull` is sent on to
+ * Cloudflare's storage, <id>.r2.cloudflarestorage.com (found 2026-11-20). Named by its telling part, as githubusercontent.com is.
+ */
+const OLLAMA_STORAGE_SITE = "https://cloudflarestorage.com";
 /** voice_engine_build_service.py: WHISPER_CPP_IMAGE. */
 const VOICE_ENGINE_IMAGE_SITE = "https://ghcr.io";
 /**
@@ -61,10 +66,16 @@ export const OLLAMA_PROGRAM_NOTICE: DownloadNotice = {
   size: OLLAMA_DOWNLOAD_SIZE.label,
 };
 
+/**
+ * Every model Ollama pulls from its own library comes from the registry, which hands the files on to its storage site, so every
+ * box and line that names the registry names both (written without "https://", like OLLAMA_PROGRAM_SITES).
+ */
+export const OLLAMA_REGISTRY_SITES = [OLLAMA_REGISTRY_SITE, OLLAMA_STORAGE_SITE].map((site) => site.replace("https://", "")).join(", ");
+
 /** "Update AI & models": the newest Ollama (its program file is about 1.5 GB), then newer copies of the models already installed. */
 export const UPDATE_AI_NOTICES: DownloadNotice[] = [
   { site: OLLAMA_PROGRAM_SITES, what: "the newest Ollama", size: OLLAMA_DOWNLOAD_SIZE.label },
-  { site: OLLAMA_REGISTRY_SITE, what: "newer versions of the models you have installed", size: null },
+  { site: OLLAMA_REGISTRY_SITES, what: "newer versions of the models you have installed", size: null },
 ];
 
 /**
@@ -87,7 +98,7 @@ export function updateOllamaBox(installed: readonly string[], downloadsOff: bool
 }
 
 /**
- * Where `ollama pull <name>` connects for one name: Ollama's own registry for a name with no site in front, and the
+ * Where `ollama pull <name>` connects for one name: Ollama's own registry (and its storage site, see modelPullNotice) for a name with no site in front, and the
  * site named in front for hf.co/owner/model (a name with a site in front is downloaded from that site, not from Ollama's
  * registry). The back end only lets those two Hugging Face names through (ollama_catalog_service.py: ALLOWED_PULL_HOSTS).
  */
@@ -105,7 +116,8 @@ function pullSiteOf(tag: string): string {
  */
 export function modelPullNotice(tags: readonly string[], size: string | null): DownloadNotice {
   const sites = [...new Set(tags.map(pullSiteOf))];
-  const site = sites.length === 1 ? sites[0]! : sites.map((one) => one.replace("https://", "")).join(", ");
+  const bare = (one: string) => (one === OLLAMA_REGISTRY_SITE ? OLLAMA_REGISTRY_SITES : one.replace("https://", ""));
+  const site = sites.length === 1 && sites[0] !== OLLAMA_REGISTRY_SITE ? sites[0]! : sites.map(bare).join(", ");
   return { site, what: tags.join(", "), size };
 }
 

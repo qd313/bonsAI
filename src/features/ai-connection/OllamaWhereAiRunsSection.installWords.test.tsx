@@ -133,7 +133,7 @@ describe("The words around the install (F13)", () => {
     await pressInstall();
     const text = boxText(hoisted.modals[0]);
     const ollama = text.indexOf("connect to ollama.com, github.com, githubusercontent.com");
-    const registry = text.indexOf("https://registry.ollama.ai");
+    const registry = text.indexOf("connect to registry.ollama.ai, cloudflarestorage.com");
     const speech = text.indexOf("https://huggingface.co");
     expect(ollama).toBeGreaterThanOrEqual(0);
     expect(ollama).toBeLessThan(registry);

@@ -102,7 +102,10 @@ describe("no line on the first screen can wrap at the box's width", () => {
       const nameCell = cells[1] as HTMLElement;
       const small = nameCell.querySelector("small") as HTMLElement;
       const tag = cells[2] as HTMLElement;
-      const tagWidth = widest(tag.textContent ?? "", px(tag.style.fontSize)) + 18;
+      // A tag that shows one name a line is as wide as its longest name; and two lines of it must fit the row's height.
+      const lines = Array.from(tag.querySelectorAll("span")).map((s) => s.textContent ?? "");
+      const tagWidth = Math.max(...(lines.length ? lines : [tag.textContent ?? ""]).map((t) => widest(t, px(tag.style.fontSize)))) + 18;
+      expect(Math.max(lines.length, 1) * px(tag.style.fontSize) + 8 + 2, tag.textContent ?? "").toBeLessThanOrEqual(FIRST_RUN_BOX.rowHeightPx);
       const room = FIRST_RUN_BOX.contentWidthPx - 30 - 2 * 10 - tagWidth;
       const name = (nameCell.firstChild?.textContent ?? "").trim();
       expect(widest(name, px(nameCell.style.fontSize)), name).toBeLessThanOrEqual(room);

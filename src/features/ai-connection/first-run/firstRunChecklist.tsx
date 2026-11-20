@@ -34,7 +34,7 @@ import {
 } from "../../downloads/downloadSizes";
 import { STARTER_NOTE_SEARCH_TAG, STARTER_SPEECH_MODELS, TIER1_ESSENTIALS_TAG } from "../../models/deckEssentialsTags";
 import type { StarterLeftOut } from "../../models/starterSetLeftOut";
-import { OLLAMA_PROGRAM_SITES, VOICE_BUILD_PACKAGE_SITES_SHORT } from "../../downloads/downloadSites";
+import { OLLAMA_PROGRAM_SITES, OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES_SHORT } from "../../downloads/downloadSites";
 import { FIRST_RUN_BOX } from "./firstRunBoxLayout";
 import { PopupButton } from "./FirstRunPopupParts";
 
@@ -48,6 +48,8 @@ type ChecklistItem = {
   name: string;
   size: DownloadSize;
   site: string;
+  /** Two site names would leave too little room beside the name, so the tag shows one name a line (the row has room for two). */
+  stacked?: boolean;
   why: string;
   /** The tick it follows; null for the two locked rows. */
   tick: StarterLeftOut | null;
@@ -58,11 +60,12 @@ type ChecklistItem = {
 /** The five downloads, as drawn. Sizes are named constants with their source and date (downloadSizes.ts). */
 const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
   { name: "AI engine (Ollama)", size: OLLAMA_DOWNLOAD_SIZE, site: OLLAMA_PROGRAM_SITES, why: "needed", tick: null, row: null },
-  { name: `Answer model ${TIER1_ESSENTIALS_TAG}`, size: ANSWER_MODEL_DOWNLOAD_SIZE, site: "registry.ollama.ai", why: "needed", tick: null, row: null },
+  { name: `Answer model ${TIER1_ESSENTIALS_TAG}`, size: ANSWER_MODEL_DOWNLOAD_SIZE, site: OLLAMA_REGISTRY_SITES, stacked: true, why: "needed", tick: null, row: null },
   {
     name: `Note-search model ${STARTER_NOTE_SEARCH_TAG}`,
     size: NOTE_SEARCH_MODEL_DOWNLOAD_SIZE,
-    site: "registry.ollama.ai",
+    site: OLLAMA_REGISTRY_SITES,
+    stacked: true,
     why: "for the knowledge base",
     tick: "note_search",
     row: "note_search",
@@ -131,7 +134,7 @@ const TAG_STYLE: CSSProperties = {
   fontSize: textPx(10.5),
   lineHeight: 1,
   padding: "4px 8px",
-  borderRadius: 999,
+  borderRadius: 12,
   border: "1px solid rgba(156,231,255,.35)",
   background: "rgba(156,231,255,.08)",
   color: "#9ce7ff",
@@ -150,7 +153,16 @@ function RowParts({ item, on }: { item: ChecklistItem; on: boolean }): React.Rea
           {item.size.label} · {item.why}
         </small>
       </div>
-      <span style={{ ...TAG_STYLE, ...faded }}>{item.site}</span>
+      <span style={{ ...TAG_STYLE, ...faded }}>
+        {item.stacked
+          ? item.site.split(", ").map((name, i, all) => (
+              <React.Fragment key={name}>
+                <span style={{ display: "block" }}>{i < all.length - 1 ? `${name},` : name}</span>
+                {i < all.length - 1 ? " " : null}
+              </React.Fragment>
+            ))
+          : item.site}
+      </span>
     </>
   );
 }

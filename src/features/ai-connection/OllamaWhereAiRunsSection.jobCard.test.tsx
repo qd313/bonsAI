@@ -164,7 +164,7 @@ describe("Update AI & models becomes one job card", () => {
     await screen.findByText("Installed: 1");
     expect(byLabel(BROWSE)!.textContent).toBe("Browse models›");
     expect(byLabel(BROWSE)!.textContent).not.toContain("…");
-    expect(screen.getByText("From ollama.com, github.com, githubusercontent.com and ollama.ai")).toBeTruthy();
+    expect(screen.getByText("From ollama.com, github.com, githubusercontent.com, ollama.ai and cloudflarestorage.com")).toBeTruthy();
   });
 });
 

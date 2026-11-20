@@ -1048,6 +1048,7 @@ whether it is in sight (`useJobFaceInSight`, `downloads/JobCard.tsx`).
    | Down                                              [paperclip] [mode] [mic or Stop] [X] [Ask]
 Open all (floating button)                             | Down -> the bar's Cancel, while the bar shows
    | Down -> the bar's Cancel, while the bar shows (else holds)      ^ Up, B -> back to where the ring came from
+On Search, Permissions and About: the tab's last stop | Down -> the bar's Cancel, while the bar shows
 [ spinner  Updating AI & models      (2 jobs)  [Cancel X] ]
    Left from Cancel -> "2 jobs";  Right from "2 jobs" -> Cancel;  Down holds;  LB / RB switch tabs
    Left at the bar's left end holds twice; the third Left in a row goes to Steam's menu (§ "Left out to Steam's menu")
@@ -1074,6 +1075,19 @@ Open all (floating button)                             | Down -> the bar's Cance
   question box. With no bar the row's moves are as before. Pinned by
   `MainTabUnifiedAskBar.jobBar.test.tsx` (Steam's scroll modelled, bounded walks, the page with and without the
   browser's focus). Device check: M-BAR.
+- **On Search, Permissions and About, Down from the tab's last stop lands on the bar's Cancel** (plan 107 lane X2).
+  These three tabs have no Open all button, so before this nothing led to the bar from them. The last stop is where
+  nothing else lies below: on Search any stop of the last row (the last note, or the last match; the open note's
+  text), on Permissions the Internet downloads switch, on About Bugs & Feature Requests and the QR code beside it.
+  Each already ended the tab's walk (Search's and About's held Down still; Permissions' was Steam's own and went
+  nowhere), so a tab taller than the screen still scrolls to its end first. The Down handler sits on that stop
+  (`useSearchNav.ts`, the last row's Focusable in `PermissionsTab.tsx`, `AboutLinks.tsx`) and calls `takeJobBar`
+  with Steam's transfer back onto that very stop, so Up or B on Cancel returns there; on Search, a stop gone
+  meanwhile (the notes narrowed by a game picked by touch) sends the ring to the same place in the tab's last row as
+  it is now. With no bar every press is as before. Pinned by `SearchTab.jobBar.test.tsx`,
+  `PermissionsTab.jobBar.test.tsx` and `AboutTab.jobBar.test.tsx` (the shared checks in
+  `test-harness/tabEndBarSuite.tsx`: Steam's scroll modelled three ways, bounded walks with no stop twice, the bar
+  coming and going under the ring, the page with and without the browser's focus).
 - **When the job ends** out of sight, the bar says how it ended for four seconds ("Update finished", "Update
   cancelled"; "Update failed" stays until the line under the buttons is in sight) and has no button; a ring on its
   Cancel goes back to where it came from.

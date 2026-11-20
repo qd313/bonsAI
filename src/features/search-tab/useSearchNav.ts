@@ -6,7 +6,8 @@
  * four move handlers), remembers which element and nav node sits at which place, measures the rows at the
  * moment of a press, and moves the ring with Steam's own transfer (the stop's nav node `TakeFocus`), the
  * way every hop in this plugin that leaves a container has to. Up from the top row goes to the tab bar the
- * same way.
+ * same way, and Down from the last row to the download bar's Cancel while that shows (plan 107 lane X2;
+ * downloads/JobBar.tsx), with the way back to the stop it left.
  *
  * Used for: SearchTab.tsx and the controls inside it.
  *
@@ -25,6 +26,7 @@ import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { searchMove, type SearchDirection, type SearchStopAt } from "./searchNav";
+import { takeJobBar } from "../downloads/JobBar";
 
 /** How many frames a move waits for a stop that was drawn in the same moment to get its nav node (about 130 ms). */
 export const NAV_WAIT_FRAMES = 8;
@@ -138,6 +140,23 @@ export function useSearchNav(
     [stopWaiting],
   );
 
+  /**
+   * Up or B on the download bar's Cancel, after Down from the last row: Steam's transfer back onto the stop the ring
+   * left, or, when that stop is no longer drawn (the notes narrowed by a game picked meanwhile), onto the same place
+   * in the tab's last row as it is now. True when the ring landed; false sends the bar on to the tab's first stop.
+   */
+  const backFromBar = useCallback(
+    (row: string, col: number): boolean => {
+      const left = cells.current.get(row)?.[col];
+      if (left?.el && takeHolderFocus(left.nav)) return true;
+      const rows = live();
+      const end = rows[rows.length - 1];
+      const target = end?.cells[Math.min(col, end.cells.length - 1)];
+      return target ? takeHolderFocus(target.nav) : false;
+    },
+    [live],
+  );
+
   const press = useCallback(
     (row: string, col: number, direction: SearchDirection): boolean => {
       stopWaiting();
@@ -156,11 +175,15 @@ export function useSearchNav(
         (from, to) => enterAt.current(rows[from]!.key, rows[to]!.key),
       );
       /* A row's start is a dead end for Left: two in a row hold, the third goes to Steam's menu (leftEdge.ts, plan 105). */
-      if (move === "hold") return direction === "left" ? leftAtEdge("search-row") : true;
+      if (move === "hold" && direction === "left") return leftAtEdge("search-row");
+      /* Down from the last row: on to the download bar's Cancel while it shows (plan 107 lane X2), with the way back to
+         this stop, else hold still. */
+      if (move === "hold" && direction === "down") return takeJobBar(() => backFromBar(row, col)) || true;
+      if (move === "hold") return true;
       if (move === "leave") return takeNavFocus("tab-bar");
       return hop(rows[move.row]!.cells[move.col]!) || true;
     },
-    [live, hop, stopWaiting],
+    [live, hop, stopWaiting, backFromBar],
   );
 
   const stop = useCallback(

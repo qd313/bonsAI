@@ -128,3 +128,24 @@ describe("a finished answer painted before the settings arrive (plan 78, finding
     expect(noteSavesForAnswers()).toHaveLength(1);
   });
 });
+
+describe("Clear on the question box after a finished answer (plan 107, lane A2)", () => {
+  beforeEach(() => {
+    resetFakeDeckyRpc();
+    try {
+      sessionStorage.clear();
+    } catch {}
+  });
+
+  it("keeps the answer, so the 'Was this helpful?' row stays under it", async () => {
+    const hook = await openWithFinishedAnswer(ON);
+    expect(hook.result.current.lastExchange?.answer).toContain("Keep your distance");
+
+    await act(async () => {
+      hook.result.current.clearUnifiedInput();
+    });
+    await settle();
+
+    expect(hook.result.current.lastExchange?.answer).toContain("Keep your distance");
+  });
+});

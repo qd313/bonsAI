@@ -951,6 +951,9 @@ export function useBonsaiAskOrchestration(
       invalidateRequests();
       stopAskCompletionWatch();
       setIsAsking(false);
+      /* Only a question in flight clears the last exchange. A finished answer keeps it, because the
+         "Was this helpful?" row under the answer reads it (plan 107 lane A2). */
+      setLastExchange(null);
     }
     a.setUnifiedInput("");
     a.setNavigationMessage("");
@@ -958,7 +961,6 @@ export function useBonsaiAskOrchestration(
     setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
-    setLastExchange(null);
     setStrategyGuideBranches(null);
     setModelPolicyDisclosure(null);
     setPresetCarouselInject(null);

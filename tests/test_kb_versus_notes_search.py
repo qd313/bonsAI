@@ -43,6 +43,12 @@ class PlayingAsTheInfectedTests(unittest.TestCase):
     def test_the_hunter_question_in_speed_attaches_playing_as_the_hunter(self):
         self.assertEqual(self.attached("tips for playing as the hunter in versus"), ["Playing as the Hunter"])
 
+    def test_speed_a_pouncing_question_from_the_infected_team_attaches_playing_as_the_hunter(self):
+        # Plan 107, lane KA: only the Hunter's note holds the pounce; the infected-team notes led the word list.
+        self.assertEqual(
+            self.attached("any tips for pouncing well when I'm on the infected team"), ["Playing as the Hunter"]
+        )
+
     def test_the_same_question_for_the_other_specials_attaches_their_own_note(self):
         for special in ("jockey", "smoker", "spitter"):
             with self.subTest(special=special):

@@ -32,9 +32,9 @@ from kb_real_library_support import HEADER_RE, LEFT_4_DEAD_2, build_real_library
 _SERVICE = "backend.knowledge.knowledge_base_service"
 
 
-def _card(section_id: int, kind: str, name: str) -> KnowledgeCard:
+def _card(section_id: int, kind: str, name: str, text: str = "") -> KnowledgeCard:
     return KnowledgeCard(
-        section_id, 3, "Left 4 Dead 2", kind, name, f"card {name}", "", "", None, None, "fallback_no_source"
+        section_id, 3, "Left 4 Dead 2", kind, name, text or f"card {name}", "", "", None, None, "fallback_no_source"
     )
 
 
@@ -194,12 +194,84 @@ class NamedSideLeadsTests(unittest.TestCase):
             ["Playing as the Hunter", "Surviving Hunters and Jockeys", "Hunter"],
         )
 
-    def test_a_side_without_the_subject_in_the_title_changes_nothing(self):
-        # "pouncing ... infected team" never spells a title out; the order the blend gave stands.
-        self.assertEqual(self.fuse("any tips for pouncing well when I'm on the infected team")[0], "Surviving Hunters and Jockeys")
+    def test_a_side_and_a_word_only_one_playing_as_note_holds_puts_that_note_first(self):
+        # Plan 107, lane KA (this pinned the opposite until then): "pouncing" is in no title, but of
+        # the notes about playing a special infected only the Hunter's text holds the pounce, and the
+        # question says which side the player is on. The infected-team notes' titles had crowded it out.
+        self.assertEqual(
+            self.fuse_described("any tips for pouncing well when I'm on the infected team")[0], "Playing as the Hunter"
+        )
+
+    def test_the_other_notes_keep_their_order_behind_the_note_the_question_describes(self):
+        names = self.fuse_described("any tips for pouncing well when I'm on the infected team", top_k=4)
+        self.assertEqual(
+            names, ["Playing as the Hunter", "Infected team combinations", "Scavenge as the infected team", "Playing as the Tank"]
+        )
+
+    def test_a_word_two_playing_as_notes_hold_names_neither(self):
+        # "claw" is in the Hunter's and the Tank's notes: nothing says which one, so the blend's order stands.
+        self.assertEqual(
+            self.fuse_described("any tips for clawing well when I'm on the infected team")[0], "Infected team combinations"
+        )
+
+    def test_two_notes_that_each_hold_a_word_of_their_own_leave_the_order_alone(self):
+        # "pounc" is only the Hunter's, "rocks" only the Tank's: the question describes both, so neither leads.
+        self.assertEqual(
+            self.fuse_described("pouncing and rocks when I'm on the infected team")[0], "Infected team combinations"
+        )
+
+    def test_a_word_two_notes_hold_does_not_count_against_a_word_only_one_holds(self):
+        # "claw" is in the Hunter's and the Tank's text, "tongue" only in the Smoker's: the Smoker's note leads.
+        smoker = _card(24, "versus", "Playing as the Smoker", "Stay out of sight and pull a survivor away with the tongue.")
+        names = self.fuse_described("clawing and tongue when I'm on the infected team", extra=(smoker,))
+        self.assertEqual(names[0], "Playing as the Smoker")
+
+    def test_a_word_no_playing_as_note_holds_changes_nothing(self):
+        self.assertEqual(
+            self.fuse_described("any tips for sneaking well when I'm on the infected team")[0], "Infected team combinations"
+        )
+
+    def test_a_mode_word_without_a_side_changes_nothing(self):
+        # "versus" names a mode, not the player's side; "infected team", "as the infected" and
+        # "playing as" are the phrases that do.
+        self.assertEqual(self.fuse_described("versus pounce tips")[0], "Infected team combinations")
+
+    def test_a_survivor_asking_about_the_infected_team_is_not_on_its_side(self):
+        # "infected team" as the thing being fought: the Hunter's note is not what they asked for.
+        self.assertEqual(
+            self.fuse_described("how can I trick the infected team when they pounce")[0], "Infected team combinations"
+        )
+
+    def test_without_a_side_the_word_alone_changes_nothing(self):
+        # No "infected team", no "playing as": a question about pouncing could be asked by a survivor.
+        self.assertEqual(self.fuse_described("any tips for pouncing well")[0], "Infected team combinations")
+
+    def test_the_words_that_name_the_side_are_never_the_word_that_picks_the_note(self):
+        # "infected" and "team" sit in the Hunter's text and in no other Playing-as note's text here,
+        # and in no title; they say the side, not the special, so they must not pick a note.
+        pool = [_card(20, "versus", "Dead Center ambush spots", "Wait in the water."),
+                _card(31, "versus", "Playing as the Tank", "Charge in and pound the lead survivor."),
+                _card(32, "versus", "Playing as the Hunter", "Pick off the straggler on the infected team.")]
+        vectors = {20: [1.0, 0.0], 31: [0.9, 0.43], 32: [0.8, 0.6]}
+        fused = _fuse_cards_by_rrf(pool, QUERY_VECTOR, vectors, top_k=3, question="any tips when I'm on the infected team")
+        self.assertEqual(fused[0].name, "Dead Center ambush spots")
 
     def test_a_title_only_partly_spelled_out_changes_nothing(self):
         self.assertEqual(self.fuse("how do survivors deal with a hunter in versus")[0], "Surviving Hunters and Jockeys")
+
+    # The same notes with their own words (shortened from the library), for the questions that
+    # describe a note without spelling its title out.
+    TEAM_COMBOS = _card(20, "versus", "Infected team combinations", "Coordinating their attacks is the most important thing for the infected side.")
+    SCAVENGE = _card(21, "versus", "Scavenge as the infected team", "A plain claw or punch only delays it, and a pounce also makes them drop the can.")
+    DESCRIBED_HUNTER = _card(22, "versus", "Playing as the Hunter", "Pounce damage scales with distance. The melee claw reads as horde damage.")
+    DESCRIBED_TANK = _card(23, "versus", "Playing as the Tank", "Throw rocks, then charge. A swing of the claw sends a survivor flying.")
+    DESCRIBED_VECTORS = {20: [1.0, 0.0], 21: [0.95, 0.31], 22: [0.8, 0.6], 23: [0.7, 0.71]}
+
+    def fuse_described(self, question: str, top_k: int = 3, extra=()) -> list[str]:
+        pool = [self.TEAM_COMBOS, self.SCAVENGE, self.DESCRIBED_HUNTER, self.DESCRIBED_TANK, *extra]
+        vectors = {**self.DESCRIBED_VECTORS, **{c.section_id: [0.6, 0.8] for c in extra}}
+        fused = _fuse_cards_by_rrf(pool, QUERY_VECTOR, vectors, top_k=top_k, question=question)
+        return [c.name for c in fused]
 
 
 class SpeedMergeTests(unittest.TestCase):
@@ -307,6 +379,11 @@ class AskPathTests(unittest.TestCase):
 
     def test_the_same_question_with_versus_in_it_attaches_the_versus_note_first(self):
         self.assertEqual(self.attached("how to beat tank in versus")[0], "Surviving the Tank")
+
+    def test_a_pouncing_question_from_the_infected_team_attaches_playing_as_the_hunter_first(self):
+        # Plan 107, lane KA: the Deck's question. The infected-team notes' titles held the first three.
+        names = self.attached("any tips for pouncing well when I'm on the infected team")
+        self.assertEqual(names[0], "Playing as the Hunter")
 
 
 if __name__ == "__main__":

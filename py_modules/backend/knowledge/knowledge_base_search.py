@@ -498,8 +498,20 @@ def _question_without_typed_game_name(
 # The other way round (also lane V4): a question that does name a side or a mode and spells out a
 # game-mode note's whole title ("tips for playing as the hunter in versus" spells out "Playing as the
 # Hunter") gets that note first. The meaning search liked the survivors' "Surviving Hunters and
-# Jockeys" better and it led. A question that names a side without spelling a title out ("pouncing ...
-# on the infected team") is left alone: nothing in it says which special infected is meant.
+# Jockeys" better and it led.
+#
+# Plan 107, lane KA: a question that names a side without spelling a title out ("any tips for pouncing
+# well when I'm on the infected team") used to be left alone, on the thought that nothing in it says
+# which special infected is meant. Something does: "pouncing". Only the Hunter pounces, and the notes
+# agree (checked on the 16 November library: of the seven "Playing as ..." notes, only the Hunter's
+# text holds a pounce). The note was 18th of the word search, because "infected" and "team" sit in
+# the titles of a dozen versus notes and out-score the one rare word, and 12th by meaning for the same
+# reason. So a question that says the player is on the infected side ("on the infected team", "as the
+# infected", "playing as"; not "trick the infected team", which a survivor asks), and holds a word that
+# exactly one "Playing as ..." note's text holds (and that is in no note's title), gets that note
+# first. Words that name the side or the mode, and the words a person opens a question with ("tips",
+# "advice"), never pick; a word two of those notes hold picks neither; nothing is dropped, and the
+# other notes keep their order behind it.
 #
 # A small score penalty on those kinds was tried first and measured the same day: the size that put
 # "Tank" back in front (about 0.0012) and the size that pushed three labelled versus questions out of
@@ -510,6 +522,9 @@ def _question_without_typed_game_name(
 _MODE_KINDS = frozenset({"versus", "callout", "survival", "realism"})
 _MODE_WORDS = frozenset({"versus", "vs", "survival", "realism", "callout", "callouts"})
 _MODE_PHRASES = ("playing as", "play as", "as the infected", "infected team", "infected side")
+# The phrases that say the player is ON the infected side. "infected team" alone does not: "how can I
+# trick the infected team" is a survivor's question about them (measured 2026-11-19, plan 107 lane KA).
+_PLAYER_SIDE_PHRASES = ("playing as", "play as", "as the infected", "on the infected", "play infected", "playing infected")
 
 
 def _question_names_a_mode(question: str) -> bool:
@@ -522,7 +537,25 @@ def _fold_plural(word: str) -> str:
     return word[:-1] if len(word) > 3 and word.endswith("s") else word
 
 
+def _word_stem(word: str) -> str:
+    """A rough stem, enough for "pouncing", "pounce" and "pounces" to meet ("pounc")."""
+    for ending in ("ing", "ed", "es", "s"):
+        if word.endswith(ending) and len(word) - len(ending) >= 4:
+            word = word[: -len(ending)]
+            break
+    return word[:-1] if word.endswith("e") and len(word) > 4 else word
+
+
 _PLAYING_AS_TITLES = ("playing as", "play as")
+# Words that say which side or mode a question is about, and words a question opens with: none of
+# them says which special infected, so none of them may pick a "Playing as ..." note.
+_NOT_A_SUBJECT_WORDS = frozenset(
+    _word_stem(w)
+    for w in (
+        "infected", "team", "side", "versus", "survival", "realism", "callout", "callouts", "playing", "play",
+        "tips", "tip", "advice", "help", "well", "good", "best", "better", "need", "want", "when", "about", "some",
+    )
+)
 _TITLE_FILLER = frozenset({"the", "a", "an", "of", "in", "on", "and", "or", "to", "as", "for", "with", "at", "by"})
 
 
@@ -531,12 +564,34 @@ def _title_subject(name: str) -> set[str]:
     return {_fold_plural(w) for w in _name_tokens(name) if w not in _TITLE_FILLER}
 
 
+def _playing_as_note_the_question_describes(cards: list[KnowledgeCard], question: str) -> Optional[int]:
+    """The place in ``cards`` of the one "Playing as ..." note whose text holds a word of the question
+    that no other "Playing as ..." note holds, or None (nothing described, or two notes tie). A word
+    that is in some note's title names a note rather than describing one, and the title rules above
+    decide those, so it never counts here."""
+    playing_as = [
+        (index, {_word_stem(w) for w in _name_tokens(card.card)})
+        for index, card in enumerate(cards)
+        if card.section_type in _MODE_KINDS and card.name.lower().startswith(_PLAYING_AS_TITLES)
+    ]
+    in_a_title = {_word_stem(w) for card in cards for w in _name_tokens(card.name)}
+    asked = {_word_stem(w) for w in _name_tokens(question) if len(w) > 3} - _NOT_A_SUBJECT_WORDS - in_a_title
+    scores = {
+        index: sum(1 for word in asked if word in words and not any(word in other for j, other in playing_as if j != index))
+        for index, words in playing_as
+    }
+    best = max(scores.values(), default=0)
+    winners = [index for index, score in scores.items() if score == best]
+    return winners[0] if best > 0 and len(winners) == 1 else None
+
+
 def _lead_with_the_note_the_question_names(cards: list[KnowledgeCard], question: str) -> list[KnowledgeCard]:
     """``cards`` with the ordinary note the question names by title moved to the front, when the
     first card is a game-mode note the question did not ask for, and with the game-mode notes about
     that note's subject left out (plan 104, lane V4). A question that names a mode or a side gets the
-    game-mode note whose whole title it spells out moved to the front instead; nothing else is
-    reordered or dropped."""
+    game-mode note whose whole title it spells out moved to the front instead, or, when it says the
+    player is on the infected side, the one "Playing as ..." note its other words describe (plan 107,
+    lane KA); nothing else is reordered or dropped."""
     if not cards:
         return cards
     if _question_names_a_mode(question):
@@ -545,6 +600,10 @@ def _lead_with_the_note_the_question_names(cards: list[KnowledgeCard], question:
             title = _title_subject(card.name)
             if card.section_type in _MODE_KINDS and title and title <= spelled:
                 return [card, *cards[:index], *cards[index + 1 :]]
+        if any(p in " ".join(_name_tokens(question)) for p in _PLAYER_SIDE_PHRASES):
+            described = _playing_as_note_the_question_describes(cards, question)
+            if described is not None:
+                return [cards[described], *cards[:described], *cards[described + 1 :]]
         return cards
     if cards[0].section_type in _MODE_KINDS:
         asked = {_fold_plural(w) for w in _name_tokens(question)}

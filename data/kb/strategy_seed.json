@@ -3053,22 +3053,22 @@
       "game_id": 18,
       "section_type": "starting_out",
       "name": "Starting out in GTA V",
-      "card": "Three protagonists share one map, and in free roam you can switch between them any time from the character wheel; the number under each face is how many missions that person has waiting, and you cannot switch while you have a wanted level. Each has a special ability on the small yellow meter under the radar: Michael slows time in gunfights, Franklin slows time while driving, Trevor takes half damage and deals double while raging. Skills grow by doing: run to build stamina, land shots to build shooting, punch and play sports for strength. A cheap trick worth knowing early: switch away and straight back, and your character returns with full health and a repaired, cleaned car.",
+      "card": "Three protagonists share one map, and in free roam you can switch between them any time from the character wheel; the number under each face is how many missions that person has waiting, and you cannot switch while you have a wanted level. Each has a special ability on the small yellow meter under the radar: Michael slows time in gunfights, Franklin slows time while driving, Trevor deals double damage and cannot die while raging. Skills grow by doing: run to build stamina, land shots to build shooting, punch and play sports for strength. A cheap trick worth knowing early: switch away and straight back, and your character returns with full health and a repaired, cleaned car.",
       "source_url": "https://gta.fandom.com/wiki/Character_Wheel",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": null,
-      "crawled_at": "2026-09-05"
+      "source_version": "1821679",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 207,
       "game_id": 18,
       "section_type": "mechanic",
       "name": "Special abilities and how to grow them",
-      "card": "Michael's Area Kill is bullet time for shootouts and lasts thirty seconds once the ability bar is maxed. Franklin's Driving Focus slows the world while he is in any land vehicle, tank included, and makes gaps and slides easy; it starts at a third of its final length. Trevor's rage doubles his damage and makes him immune to everything for its duration. The bar refills differently for each of them, and the skill behind it grows with use: Franklin's climbs while he drifts, threads near misses at speed, drives into oncoming traffic, or holds ninety percent of a car's top speed. Grow the bar and you grow the time you get.",
+      "card": "Michael's Area Kill is bullet time for shootouts and lasts thirty seconds once the ability bar is maxed. Franklin's Driving Focus slows the world while he is in any land vehicle, tank included, and makes gaps and slides easy; it starts at a third of its final length. Trevor's rage doubles his damage and he cannot die while it lasts, though explosions and cars can still knock him about. The bar refills differently for each of them, and the skill behind it grows with use: Franklin's climbs while he drifts, threads near misses at speed, drives into oncoming traffic, or holds ninety percent of a car's top speed. Grow the bar and you grow the time you get.",
       "source_url": "https://gta.fandom.com/wiki/Special_Ability",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": null,
-      "crawled_at": "2026-09-05"
+      "source_version": "2088505",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 208,
@@ -3086,11 +3086,11 @@
       "game_id": 18,
       "section_type": "mechanic",
       "name": "Skills and the cheapest ways to raise them",
-      "card": "Seven skills grow by use. Stamina rises one percent every 175 metres run or minute swum, and once it is full you never tire. Shooting rises with hits and headshots, and the Ammu-Nation range gives three percent per gold medal. Strength rises one percent per twenty landed punches, or from golf and tennis. Stealth grows from silent takedowns and creeping. Flying gives one percent per ten minutes in the air, one for each bridge you fly under, and three to five per flight-school gold. Driving rises with air time and clean stunt jumps, two or three percent a jump. Lung capacity gains two percent per minute under water and from yoga. Max out stamina first; the rest follow whatever you already enjoy.",
+      "card": "Besides the special ability, seven skills grow by use. Stamina rises one percent every 175 metres run or minute swum, and once it is full you never tire. Shooting rises with hits and headshots, and the Ammu-Nation range gives three percent per gold medal. Strength rises one percent per twenty landed punches, or from golf and tennis. Stealth grows from silent takedowns and creeping. Flying gives one percent per ten minutes in the air, one for each bridge you fly under, and three to five per flight-school gold. Driving rises with air time and clean stunt jumps, two or three percent a jump. Lung capacity gains two percent per minute under water and from yoga. Max out stamina first; the rest follow whatever you already enjoy.",
       "source_url": "https://gta.fandom.com/wiki/Skills_in_GTA_V",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": null,
-      "crawled_at": "2026-09-05"
+      "source_version": "2081857",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 210,
@@ -3141,11 +3141,11 @@
       "game_id": 18,
       "section_type": "item",
       "name": "Weapons, armour and cover",
-      "card": "You carry every weapon at once, fifty-nine across the base game and updates, and each can take attachments like scopes and suppressors; ammo is kept per weapon class, so an empty pistol does not empty the others. Body armour comes in five tiers from Ammu-Nation, each a fifth stronger than the last, and once you buy a heavier one the lighter ones vanish from the shelf; it does nothing against melee. Cover is one button that snaps you to the nearest solid object; from there you can blind-fire without a reticle, nudge the stick to peek and aim while barely exposed, or slip round a corner without leaving cover.",
+      "card": "You carry every weapon at once, fifty-nine across the base game and updates, and each can take attachments like scopes and suppressors; spare ammo is shared by every gun in a weapon class, so when one pistol runs dry the other handguns keep only what is already loaded in them. Body armour comes in five tiers from Ammu-Nation, each a fifth stronger than the last, and once you buy a heavier one the lighter ones vanish from the shelf; it does nothing against melee. Cover is one button that snaps you to the nearest solid object; from there you can blind-fire without a reticle, nudge the stick to peek and aim while barely exposed, or slip round a corner without leaving cover.",
       "source_url": "https://gta.fandom.com/wiki/Weapons_in_GTA_V",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": null,
-      "crawled_at": "2026-09-05"
+      "source_version": "2064394",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 215,

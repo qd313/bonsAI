@@ -9,6 +9,77 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+- **09:15 (20 Nov), after the second reset.** Everything queued landed while paused: O1, KE, S1, T9, KC with its switch off (`8e1179eac`), T1 (tip `07d48537d`). The tip was deployed to the Deck at 09:13 (hash below in the Deck driver task texts). The entries just below (04:55 to 05:25) were written during that window and are folded in here as they stood:
+- **05:05.** T1 is finished (three commits, `8582a8d96`, `d5ffef0ff`, `5d5e631c9`) and queued to land after the
+  four (second background job). **The Deck's block A2 driver stopped after rows 11 and 12 (memory low); the Deck is
+  idle.** Row 12 (a note steps the headline aside) passes on all three parts. Row 11 (ending cover): the opening
+  sentence passes twice (104 and 76 characters) and the control passes; one closed cover each time, BUT the
+  follow-up choice ("What is your current focus ...?" with two buttons) is drawn outside the cover on both tries:
+  a finding for the maintainer (does that choice count as part of the answer?). Rows 13, 14, 17, 18, 15, 19 are
+  left: a fresh driver starts at row 13a from `107-handover-A2.md`. No test note and no placed chat is on the Deck;
+  the AI is unloaded; the hold runs to 12:38 EST. Finding: the notes sheet also closes Quick Access when it opens.
+- **05:25. V2 finished before the cut-off** (nine commits on `refactor/p107-v2`, `5f74706af` to `cf1e076df`, base
+  `02f689114`). It needs the security read (Sonnet high; write the diff of `py_modules` to a file for the reviewer)
+  before it lands. It found and fixed a regression from V1 (a second Install after a failed model download rebuilt
+  the whole engine). For lane R1 it exports `engine_files_locked(cancel_event)` in `voice_engine_record.py` and
+  `remove_engine_left_aside(bin_dir)` in `voice_engine_swap.py`: remove the record and its "was recorded" marker
+  together, inside the lock. Left for a follow-up: on Cancel plus a failed put-back the install card says only
+  "Install cancelled." (a few lines in `voice_rpc.py`); `bin/README.md` lines 5 and 8 and
+  `docs/troubleshooting.md` line 212 still describe a program in `bin`; the whisper-server path is not checked for
+  being inside the engine folder. Its Deck checks: delete the record file and press the mic (must refuse and say
+  to tap Install voice engine); a program dropped in the plugin's `bin` is ignored; a second Install after a
+  cancelled model download does not rebuild. Only KB is still unfinished.
+- **05:18. The five-hour window is at 100 percent** (the week 45, Fable's week 64); it resets at about 09:10.
+  Landed by then: O1, KE, S1, T9 (tip after them, then `refactor/p107-kc-off` landing since 05:12, then
+  `refactor/p107-t1`@`64cb8e56b` waiting in its own background job). The landing jobs are plain scripts and keep
+  going without the AI; read their logs first after the reset. KB and V2 were still working when the window ran
+  out: resume each with one short message. The Deck is idle on build `ecbfaf7bb`, hold to 12:38 EST.
+- **05:10. KC is finished: it says "met", with a judgement call.** Six commits on `refactor/p107-kc`; the last
+  (`f117d7ee8`) switches the fix on. The session queued the first five to land with the switch OFF (branch
+  `refactor/p107-kc-off` at `2f347da2a`, third background job, waits for the two before it). **The switch-on commit
+  waits for two things:** (1) a second reader (Sonnet high, not the author) checks the by-hand count of borrowed
+  detail in the twelve made-up-boss answers (the ten report files with `-p107-kc-` in the workshop's research
+  folder; KC's notes in `p107-kc/.scratch/KC-notes.md`), because the answer test's own count still reads 4 and 3 of
+  6 "borrowed" (KC says all seven hits are the words "knowledge", "bonsai" and "slightly" from the notes block's
+  header, which the AI was never sent) while KC's hand count reads 0 of 6 twice; (2) the maintainer is told the
+  cost in plain words: 2 of 1,524 questions with a right note lose it ("gunner or scout", "romance a woman"), and
+  invented detail still follows the admission on some made-up bosses. KC's other numbers: the admission opens 6 of
+  6 answers (was 1 and 3); "No close match" over a right note falls from 27 to 10 of 1,524 with none gained; facts
+  kept unchanged (68.4, 66.7); 69 of 71 prompts byte-identical. Deck rows it expects: P104-HONEST-03 (three
+  made-up-boss questions, a real-boss control, and a new typo row "vortigant" in Black Mesa). Found and not fixed:
+  Headline-first weakens the honest opening on marked turns that keep their notes
+  (`reply_style_blocks.py:86`); the answer test counts the notes block's header as note text
+  (`scripts/kb/eval_kb_answers.py` about line 1315); the meaning search switches itself off for 30 s after one slow
+  reply (`ollama_embed_service.py:91`), which voided one of KC's runs; a bare follow-up can still be handed loose
+  notes (`kb_notes_footers.py` about line 87).
+- **Usage:** five-hour 72 percent (resets about 09:10), the week 41, Fable's own week 58. **No new helper until the
+  reset** (the 75 percent line). Two timers wake the chat at 09:12 and 09:14.
+- **Landed since the saved file:** V1 (tip `244f4b211`), the bookkeeper's K1 (three docs commits), the state file.
+- **Landing now (background job `land_queue2.sh`, started 04:50):** O1@`c06ce4027`, KE@`c06ce4027`,
+  S1@`64cb8e56b`, T9@`64cb8e56b`, in that order. Logs `land-refactor-p107-<lane>.log` in the session's scratch
+  folder. If it stopped, its last line says at which branch.
+- **Still working (resume each with one short message if the limit stopped it):**
+  - T1 (Opus medium, `refactor/p107-t1`, base `64cb8e56b`): making the second opinion's one change (Up from the
+    answer's top becomes a fixed move onto the row). When it reports: read the new commit, land it, then start lane
+    FL (the stopped-answer loop; Opus high; brief in `workshop:planning/assets/107-second-opinion-2-down-loop.md`;
+    note that T1 makes that loop easier to enter on a summed-up turn, so FL must cover that turn too; Fable max
+    reads FL's fix before it lands).
+  - The Deck driver for block A2 (rows 11, 12, 13, 14, 17, 18, 15, 19; handover `107-handover-A2.md`). If it was cut
+    off: check its two test notes (words start `plan107`) are gone and no "Placed:" chat is left before anything else.
+  - KC (Fable max; told at 04:35 to save `.scratch/KC-notes.md` in `p107-kc` and bring its verdict quickly).
+  - KB (Fable max, `refactor/p107-kb`, cut from `244f4b211`; notes in its `.scratch/KB-notes.md`).
+  - V2 (Sonnet high, `refactor/p107-v2`, cut from `02f689114`): the second voice-safety set plus the reviewer's
+    leftovers from V1; needs a security read before landing.
+- **Next, in order, once usage allows:** read and land T1; deploy the tip to the Deck (only when no driver is
+  running and no landing is running), write the hash into the next driver's task; block C1 (`107-runbook-C1.md`,
+  not yet read by the session: read it first); start FL, C1 the card line (Haiku; O1 will have landed) and M1; then
+  blocks B, row 16 of A2, C2, and the rest as the saved file lists.
+- **For the next bookkeeper sweep:** landed V1 (eight commits, `d9b68efb6` to `244f4b211`), KD, KA (the Hunter fix
+  only), and whatever of O1, KE, S1, T9 the queue finished; the Deck results of block A1 (both halves, evidence
+  `plan107-*.json`); the findings listed in the saved file's 04:35 and 04:45 entries; the Down loop's cause
+  (second opinion 2) for its roadmap entry; KE's numbers (about 18 wrong claims in 16 of about 90 notes; the entry
+  closes only on the maintainer's word).
+
 - **04:45 (20 Nov).** Usage 68 / 40 / Fable 57. Started at 04:42: the Deck driver for block A2 (rows 11, 12, 13,
   14, 17, 18, 15, 19; NOT 16, 20, 21; handover `107-handover-A2.md`; still on build `ecbfaf7bb`), and lane KB (Fable
   max, copy `p107-kb` cut from `244f4b211`, notes in its `.scratch/KB-notes.md`). T1 is making one change from its

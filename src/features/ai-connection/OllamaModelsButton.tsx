@@ -23,6 +23,10 @@
  * (lostFocusHop.ts). The plain focus that follows is only a second try, and it gives the press up honestly
  * (`plainHop`) when the ring did not follow.
  *
+ * Search: its row's Steam node is the Search tab's "ai-models" holder (bonsaiSettingRowNav.ts), so the Search tab's
+ * "AI models" result opens the first section and puts the ring on this button by Steam's transfer, not only on the
+ * section's line. Only one copy is ever drawn, so one holder is enough.
+ *
  * Does not: Open the box itself (the tab's `onOpen` does) or decide where Up and Down go (the section hands them in).
  */
 import React, { useCallback, useImperativeHandle, useMemo, useRef } from "react";
@@ -35,9 +39,7 @@ import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { MODEL_POLICY_TIER_LABELS_PLAIN, type ModelPolicyTierId } from "../models/modelPolicy";
-
-/** The object Steam puts in a Focusable's `navRef` once its node is mounted. */
-type SteamNode = { TakeFocus?: (gamepad?: boolean) => unknown } | null;
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 
 /**
  * How the section and the tab put the ring on the button: Steam's transfer onto its row, then the button's own focus
@@ -94,7 +96,8 @@ export function OllamaModelsButton({
   handleRef,
   tabHandleRef,
 }: OllamaModelsButtonProps): React.ReactElement {
-  const navRef = useRef<SteamNode>(null);
+  /* The row's Steam node: the Search tab's "ai-models" holder, which Steam fills on mount and empties on unmount. */
+  const navRef = bonsaiSettingRowNav("ai-models");
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const take = useCallback((): boolean => {
     const el = btnRef.current;

@@ -239,8 +239,8 @@
     "term_key": "satchel-upgrades",
     "term": "Satchel upgrades",
     "alt_forms": ["Satchel upgrade"],
-    "peek": "Camp-crafted upgrades that raise how much of everything you can carry.",
-    "full_text": "Satchel upgrades are crafted at camp once you bring the pelts and the camp can afford it, and each tier raises how much of everything you can carry. The last one, the Legend of the East satchel, wants perfect pelts from a long list of animals."
+    "peek": "Camp-crafted upgrades, one satchel for each kind of item.",
+    "full_text": "Satchel upgrades are made by Pearson at camp, once the camp ledger has paid for his leather-working tools and you have donated perfect pelts. Each satchel doubles how much of one kind of item you can carry. The last one, the Legend of the East satchel, needs all the others first plus perfect deer, cougar and wolf pelts."
   },
   {
     "term_id": 2209,
@@ -330,7 +330,7 @@
     "term": "Muscle",
     "alt_forms": [],
     "peek": "A stat built at the gym or by running, cycling and swimming.",
-    "full_text": "Muscle is built at a gym or by running, cycling and swimming; fourteen seconds on the treadmill or bike is one percent, and a weights rep is one percent. It raises melee damage, respect and sex appeal, but at 100% it works against sex appeal and some girlfriends will not talk to you."
+    "full_text": "Muscle is built at a gym or by running, cycling and swimming; fourteen seconds on the treadmill or bike is one percent, while a weights rep adds less than one percent. It raises melee damage and respect, but not sex appeal. At 100% some girlfriends will not talk to you unless you have all fifty oysters."
   },
   {
     "term_id": 2401,
@@ -725,8 +725,8 @@
     "term_key": "fire-extinguisher",
     "term": "Fire extinguisher",
     "alt_forms": ["Fire extinguishers"],
-    "peek": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out, so keep a fire extinguisher and a smoke alarm in the kitchen.",
-    "full_text": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out, so keep a fire extinguisher and a smoke alarm in the kitchen. When something catches, direct a Sim to extinguish it rather than waiting, because panicking Sims will not act on their own."
+    "peek": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out, so keep a smoke alarm in the kitchen.",
+    "full_text": "Firefighters come on their own when a smoke alarm is in the room where the fire breaks out, so keep a smoke alarm in the kitchen. A teen or older Sim can be sent to put a fire out and fetches an extinguisher on their own; a panicking Sim may ignore the order, so check the fire is actually going out."
   },
   {
     "term_id": 2806,
@@ -735,7 +735,7 @@
     "term": "bb.moveobjects",
     "alt_forms": ["moveobjects", "bb.moveobjects on"],
     "peek": "A cheat that lets objects be placed anywhere, ignoring the grid.",
-    "full_text": "Open the cheat console with Ctrl+Shift+C, enter testingcheats true, then bb.moveobjects on. Objects will then place anywhere, ignoring the grid and each other, and Alt while dragging frees the rotation. Things placed this way can end up unusable by Sims, so it is a decorating tool first."
+    "full_text": "Open the cheat console with Ctrl+Shift+C and enter bb.moveobjects on; it works without testingcheats. Objects will then place anywhere, ignoring the grid and each other, and holding Alt places them without relation to the grid (with the Sims 3 camera, Alt while clicking and dragging also frees the rotation). Things placed this way can end up unusable by Sims, so it is a decorating tool first."
   },
   {
     "term_id": 2807,

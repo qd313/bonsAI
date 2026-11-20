@@ -424,19 +424,119 @@ def _question_subject_words(question: str, kb_game_name: str) -> set[str]:
         without_request = _TRAILING_REQUEST_RE.sub("", lowered, count=1)
         if without_request != lowered:
             thing = _named_thing(words_of(without_request), tails, bare_name_allowed=False)
+    return _specific_words(thing, kb_game_name)
+
+
+def _specific_words(text: str, kb_game_name: str) -> set[str]:
+    """The content words of ``text`` minus the game's own name and the generic advice words."""
     return {
         word
-        for word in _content_words(thing) - _content_words(kb_game_name)
+        for word in _content_words(text) - _content_words(kb_game_name)
         if word not in _GENERIC_ADVICE_WORDS
         and _singular_form(word) not in _GENERIC_ADVICE_WORDS
     }
+
+
+# --- A typing slip is still the same word (plan 107 lane KC, 2026-11-20) ------------------------
+#
+# The checks here compare whole words (folded by `_word_stems`), and so does the word search. A
+# typo is a different word to both, so a right note that only the meaning search found looked like
+# no match at all: "vortigant" attached Vortigaunt, "jetpak where" attached Jetpack, "gta5 stungun"
+# attached Stun Gun, and each answer still ended "No close match". The meaning score cannot tell
+# these from a made-up name: "barnicle hl2" scores 0.53 with its right note, "Zorblax" 0.58.
+#
+# What can: a typo of a note's NAME is one slip away from it, and a made-up name is not. A word of
+# five letters or more counts as found when a note's name holds the same word with one slip (a
+# letter missing, one too many, one changed, or two neighbours swapped; the first letter the same),
+# or when two neighbouring words of a note, name or text, run together make it ("stungun",
+# "hardhat", "molerat"), or two words of the question run together make a word of a name ("jet
+# pack"). A note's TEXT is not searched for slips. That was measured and turned down: against three
+# notes of one game, an everyday noun that is in none of them ("house", "market", "tiger") was read
+# as a typo of some word in their text 1.4 times in a hundred (1,223 of 86,391), nearly as often as
+# such a noun really is there (1.6); against the names alone 0.08 times (66 of 86,391: "house"
+# beside a note named "Horse bonding"), and a made-up name never (0 of 76,000). The same check finds
+# a seeded typo of a note's own name in that note 72 to 100 times in a hundred, by kind of slip; a
+# five-letter name with a letter missing is the kind it cannot find.
+#
+# Measured on this PC, 2026-11-19, library 2026.11.16, the line gate's own asks
+# (scripts/measure_kb_thin_match.py --line-gate), before and after:
+#
+#   the line over a right note                 27 of 1,524  ->  10
+#   the line on the fixture's other asks       15 of 213    ->  15   none lost
+#   the four device sentences                   3 of 4      ->   3
+#   the 2026-10-24 Deck questions               4 of 4      ->   4
+#   their 80 ending variants                   69           ->  69
+#   190 asks with no recorded right note       17           ->  17   none lost
+#
+# The ten right notes still under the line are paraphrases that share no word with their note
+# ("the flyers" for Mactera, "a bank raid" for Heists) and two names the note never uses ("gunner
+# or scout" for Classes); no rule on the facts a turn holds tells those from a wrong note.
+_SLIP_MIN_LETTERS = 5
+
+# How `knowledge_base_cards._format_block` writes a source's title: the game, this, the note's name.
+_TITLE_NAME_SEPARATOR = " — "
+
+
+def _one_slip_apart(a: str, b: str) -> bool:
+    """True when two words start with the same letter and differ by exactly one typing slip: a
+    letter missing, a letter too many, one letter changed, or two neighbouring letters swapped."""
+    if a == b or a[:1] != b[:1] or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    if len(a) < len(b):
+        return a[i:] == b[i + 1 :]
+    if a[i + 1 :] == b[i + 1 :]:
+        return True
+    return a[i] == b[i + 1] and a[i + 1] == b[i] and a[i + 2 :] == b[i + 2 :]
+
+
+def _run_together(text: str) -> set[str]:
+    """Each pair of neighbouring words of ``text`` written as one ("stun gun" gives "stungun"),
+    and its singular; pairs that hold a filler word or a single letter are left out."""
+    ordered = re.findall(r"[a-z0-9']+", (text or "").lower())
+    joined = {
+        a + b
+        for a, b in zip(ordered, ordered[1:])
+        if len(a) > 1 and len(b) > 1 and not {a, b} & _QUESTION_FILLER_WORDS
+    }
+    return joined | {_singular_form(word) for word in joined}
+
+
+def _found_with_a_slip(
+    words: set[str], kb_source_titles: tuple[str, ...], kb_source_texts: tuple[str, ...]
+) -> bool:
+    """True when one of ``words`` is a word of an attached note's name with one typing slip in it,
+    or is two neighbouring words of a note run together, or (two of them, run together) is a word
+    of a note's name. Words under five letters never count. See the comment above for the numbers.
+    """
+    long_words = {word for word in words if len(word) >= _SLIP_MIN_LETTERS}
+    name_words: set[str] = set()
+    name_pairs: set[str] = set()
+    for title in kb_source_titles:
+        name = title.split(_TITLE_NAME_SEPARATOR, 1)[-1]
+        name_words |= _content_words(name)
+        name_pairs |= _run_together(name)
+    if {a + b for a in words for b in words if a != b} & name_words:
+        return True
+    text_pairs: set[str] = set()
+    for text in kb_source_texts:
+        text_pairs |= _run_together(text)
+    if long_words & (name_pairs | text_pairs):
+        return True
+    name_forms = {form for form in name_words | name_pairs if len(form) >= _SLIP_MIN_LETTERS}
+    return any(_one_slip_apart(word, form) for word in long_words for form in name_forms)
 
 
 def _none_in_attached_notes(
     words: set[str], kb_source_titles: tuple[str, ...], kb_source_texts: tuple[str, ...]
 ) -> bool:
     """True when there are words to look for, notes to look in, and none of the words (folded
-    by `_word_stems`) is in any attached note's title or own text.
+    by `_word_stems`) is in any attached note's title or own text, not even with a typing slip
+    (`_found_with_a_slip`).
 
     False when there is nothing to check against (no titles or texts were passed) or no word to
     look for -- "how do I get started" names no subject, so nothing can be missing from a note.
@@ -446,7 +546,9 @@ def _none_in_attached_notes(
     attached_words: set[str] = set()
     for text in (*kb_source_titles, *kb_source_texts):
         attached_words |= _content_words(text)
-    return not (_word_stems(words) & _word_stems(attached_words))
+    if _word_stems(words) & _word_stems(attached_words):
+        return False
+    return not _found_with_a_slip(words, kb_source_titles, kb_source_texts)
 
 
 def should_show_no_close_match_notice(
@@ -542,7 +644,12 @@ def should_show_no_close_match_notice(
     # included, missing from the notes. A keyword hit is not trusted then, and a note only the
     # meaning half supported gets the line ("How do I beat the boss at the end of the first area
     # in Hades?" names nothing past generic words, so only this check still catches it).
-    has_keyword_support = kb_top_card_keyword_score != _NO_KEYWORD_SUPPORT
+    # The word search cannot see a typing slip either (plan 107 lane KC): "molerat disease dig up"
+    # scored nothing with its right note, Mole rats, attached. A specific word of the question that
+    # is a slip of a note's name counts as the word search having found it.
+    has_keyword_support = kb_top_card_keyword_score != _NO_KEYWORD_SUPPORT or _found_with_a_slip(
+        _specific_words(question, kb_game_name), kb_source_titles, kb_source_texts
+    )
     reflects_the_question = not check_every_word or not _none_in_attached_notes(
         _content_words(question) - _content_words(kb_game_name), kb_source_titles, kb_source_texts
     )

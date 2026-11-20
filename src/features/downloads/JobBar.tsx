@@ -21,7 +21,8 @@
  * AskStripSendButtons.tsx). On the bar: Left from Cancel goes to the
  * "2 jobs" chip and Right from the chip back to Cancel; Left at the bar's left end (the chip, or Cancel alone) holds
  * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts, plan 105 lane C5); Up and B go back to
- * where the ring came from (a strip stop that now rests counts as gone); Down holds still; LB and RB switch tabs as
+ * where the ring came from (a strip stop that now rests counts as gone, and so does a stop on a tab since left by
+ * LB or RB: the way back is then that tab's first stop); Down holds still; LB and RB switch tabs as
  * from anywhere; X cancels the job shown. On the Main tab (no container around its body, so X is not heard there
  * away from the bar) Cancel shows no X glyph. When the bar's Cancel goes away under the
  * ring (the job ended, or its card came into sight), the ring goes back to where it came from; with that gone, to
@@ -45,25 +46,31 @@ import { cancelBarJob, cancelJobFromX, jobTitle, switchBarJob, useBarView, type 
 let cameFrom: NavFocusId | null = null;
 /** Whether `cameFrom` may still take the ring: a strip stop that rests while an answer is written may not. */
 let cameFromLive: () => boolean = () => true;
+/**
+ * The tab `cameFrom` belongs to. The bar stays put across LB and RB, but the stop does not: a tab left behind may
+ * still be drawn, hidden, and Steam's transfer onto its stop would put the ring on something nobody can see.
+ */
+let cameFromTab = "";
 /** The active tab, read off the tabs box the bar sits in, for the way back when `cameFrom` is gone. */
 let activeTabOf: () => string = () => "";
 
 /**
  * Down onto the bar from `from` (a folded tab's Open all button, or a stop of the question box's strip on Main):
  * true when the bar is there and took the ring. `stillLive` is asked on the way back: false sends the ring on to
- * the tab's first stop, as for a stop that has gone.
+ * the tab's first stop, as for a stop that has gone. The way back holds only on the tab the press was made on.
  */
 export function takeJobBar(from: NavFocusId, stillLive: () => boolean = () => true): boolean {
   if (!takeNavFocus("job-bar")) return false;
   cameFrom = from;
   cameFromLive = stillLive;
+  cameFromTab = activeTabOf();
   return true;
 }
 
-/** Back off the bar: where the ring came from, else the tab's first stop, else the tab bar. */
+/** Back off the bar: where the ring came from (on this tab), else the tab's first stop, else the tab bar. */
 function leaveBar(): boolean {
-  if (cameFrom && cameFromLive() && takeNavFocus(cameFrom)) return true;
   const tab = activeTabOf();
+  if (cameFrom && cameFromTab === tab && cameFromLive() && takeNavFocus(cameFrom)) return true;
   if (tab && takeNavFocus(tab === "main" ? "unified-input" : `tab-body:${tab}`)) return true;
   return takeNavFocus("tab-bar");
 }
@@ -168,7 +175,9 @@ export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactE
   const cancelGone = useHandRingOnGone(() => void leaveBar());
   /* The "2 jobs" chip goes when a job ends or its card comes back: a ring on it goes to Cancel, or off the bar with it. */
   const chipGone = useHandRingOnGone(() => void (takeNavFocus("job-bar") || leaveBar()));
-  activeTabOf = () => elRef.current?.closest(".bonsai-decky-tabs-root")?.getAttribute("data-bonsai-active-tab") ?? "";
+  /* The tab index.tsx says first: it still holds after the bar has gone (its Cancel's hand-over runs then). */
+  activeTabOf = () =>
+    activeTab ?? elRef.current?.closest(".bonsai-decky-tabs-root")?.getAttribute("data-bonsai-active-tab") ?? "";
   if (!view.job && !view.result) return null;
   const tone = view.result?.tone ?? "run";
   return (

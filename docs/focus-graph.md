@@ -1043,6 +1043,9 @@ Open all (floating button)                             | Down -> the bar's Cance
 - **Every way onto the bar is a transfer** onto a registered node (`job-bar`, `job-bar-more`): the bar is outside
   Steam's pane. The way back (Up, B, and the bar's Cancel going away under the ring) is to where the ring came from;
   with that gone, the tab's first stop (the question box on Main), then the tab bar: never on nothing.
+- **The way back holds only on the tab the ring came from** (plan 107 lane M3). The bar stays put across LB and RB,
+  and a tab left behind may still be drawn, hidden: after Down onto Cancel from Main and RB to another tab, Up or B
+  lands on that tab's first stop, never on a hidden Main button. Pinned by `MainTabUnifiedAskBar.jobBar.test.tsx`.
 - **On Main, Down from any stop of the question box's strip lands on the bar's Cancel** (plan 107 lane M3, board 6
   tab 6 pick B): the paperclip, the mode button, the mic (or Stop while an answer is written), the X (with words)
   and Ask. Each sits in a Focusable with its own nav node (`StripNavStop` in `AskStripSendButtons.tsx`; the mic's

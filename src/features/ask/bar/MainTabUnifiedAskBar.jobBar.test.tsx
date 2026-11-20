@@ -29,7 +29,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { mountPanelPage, type MoveKey, type PanelNavEl, type PanelPage } from "../../../test-harness/lostFocusPanel";
 import { steamGlide, WALK_RULES, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { resetFakeDeckyRpc } from "../../../test-harness/fakeDeckyRpc";
-import { resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
+import { registerNavFocus, resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../../test-harness/fakeDeckyUi");
@@ -451,6 +451,52 @@ describe("with a screenshot attached, its row sits between the strip and the bar
     view.rerender({});
     press("onMoveUp");
     expect(ringName()).toBe(BOX);
+  });
+});
+
+describe("the way back never crosses tabs", () => {
+  const OTHER = "Settings tab's first stop";
+  /* The Settings tab's body, as TabBodyFocusRoot registers it: Steam's transfer lands on its first stop. */
+  function registerSettingsBody() {
+    registerNavFocus("tab-body:settings", { current: { TakeFocus: () => (page.steamMove(byLabel(OTHER)), true) } });
+  }
+
+  it("Main, Down to Cancel from Ask, RB to another tab, Up: a stop of that tab, never the hidden Ask", () => {
+    const view = mount();
+    registerSettingsBody();
+    startDownload();
+    act(() => page.steamMove(byLabel(ASK)));
+    press("onMoveDown");
+    expect(ringName()).toBe(CANCEL);
+    view.rerender({}, "settings");
+    press("onMoveUp");
+    expect(ringName()).toBe(OTHER);
+  });
+
+  it("B on Cancel after the tab changed goes to that tab's stop too", () => {
+    const view = mount();
+    registerSettingsBody();
+    startDownload();
+    act(() => page.steamMove(byLabel(MODE)));
+    press("onMoveDown");
+    view.rerender({}, "settings");
+    pressB();
+    expect(ringName()).toBe(OTHER);
+  });
+
+  it("back on Main afterwards, Down from the strip still reaches Cancel and Up returns to the same stop", () => {
+    const view = mount();
+    registerSettingsBody();
+    startDownload();
+    act(() => page.steamMove(byLabel(ASK)));
+    press("onMoveDown");
+    view.rerender({}, "settings");
+    press("onMoveUp");
+    view.rerender({}, "main");
+    act(() => page.steamMove(byLabel(MIC)));
+    expect(walk("onMoveDown")).toEqual([MIC, CANCEL]);
+    press("onMoveUp");
+    expect(ringName()).toBe(MIC);
   });
 });
 

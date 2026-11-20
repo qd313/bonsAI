@@ -20,6 +20,9 @@ Gotchas:
  - An engine built before this record existed has no record. It keeps working: the first time
    it passes its own start-up test, the record is written from what is on disk ("trusted once").
    A written record is never overwritten by a check; only a build replaces it.
+ - Every written record also leaves a "was recorded" marker beside it. An engine whose record is later deleted
+   (marker still there) reads "changed", never "unrecorded": only an engine that never had a record is trusted once.
+   An engine recorded before the marker existed gets it on its next good start.
  - A file symlink (libfoo.so.1 pointing at libfoo.so.1.8.6) is recorded by where it points, not
    by content, so pointing it somewhere else counts as a change.
  - One lock (`engine_files_locked`, `acquire_engine_files`, `engine_files_if_free`) covers every change to the
@@ -42,6 +45,10 @@ from typing import Any, Iterator, Optional
 from backend.voice.voice_stoppable_run import raise_if_cancelled
 
 RECORD_NAME = "bonsai-engine-record.json"
+# Written beside the record the first time it is made and never removed by a check. A folder with engine files, no
+# record and this marker has had its record deleted (or cut off): it reads "changed", not "unrecorded", so deleting
+# the record can never make the files "trusted once" again. No dot in the name (".so" would make it an engine file).
+RECORDED_MARKER_NAME = "bonsai-engine-was-recorded"
 # The build script writes the compiler lines here (inside the mounted out folder); the host reads
 # them once, folds them into the record and deletes the file.
 BUILD_TOOLS_NAME = "bonsai-build-tools.txt"
@@ -159,7 +166,11 @@ def write_voice_engine_record(bin_dir: str, image: str, tool_lines: Optional[lis
     }
     path = record_path(bin_dir)
     tmp = ""
+    made_marker = False
     try:
+        # The marker goes first: a cut-off between the two writes then reads "changed" (the cure is a rebuild),
+        # never "unrecorded" (which would be trusted).
+        made_marker = write_recorded_marker(bin_dir)
         # Its own temporary file for every write: the status poll and a build can both write the record, and a
         # shared name let one overwrite or move the other's half-written file. No dot before the random part, so
         # the name can never contain ".so" (which would make it count as an engine file).
@@ -170,12 +181,28 @@ def write_voice_engine_record(bin_dir: str, image: str, tool_lines: Optional[lis
         os.replace(tmp, path)
         return True
     except OSError:
-        if tmp:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
+        for leftover in (tmp, marker_path(bin_dir) if made_marker else ""):
+            if leftover:
+                try:
+                    os.remove(leftover)
+                except OSError:
+                    pass
         return False
+
+
+def marker_path(bin_dir: str) -> str:
+    return os.path.join(bin_dir, RECORDED_MARKER_NAME)
+
+
+def write_recorded_marker(bin_dir: str) -> bool:
+    """Make the "was recorded" marker if it is not there. True only when this call made it; raises OSError if it
+    cannot be written (the record's own write then fails too)."""
+    path = marker_path(bin_dir)
+    if os.path.lexists(path):
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("1\n")
+    return True
 
 
 def check_voice_engine(bin_dir: str) -> str:
@@ -183,8 +210,9 @@ def check_voice_engine(bin_dir: str) -> str:
     if not _engine_file_names(bin_dir):
         return "none"
     path = record_path(bin_dir)
-    if not os.path.isfile(path):
-        return "unrecorded"
+    if not os.path.lexists(path):
+        # No record: either it never existed (built before records were kept: trusted once) or it was deleted.
+        return "changed" if os.path.lexists(marker_path(bin_dir)) else "unrecorded"
     try:
         with open(path, encoding="utf-8") as f:
             saved = json.load(f).get("files")

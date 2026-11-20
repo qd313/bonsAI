@@ -38,6 +38,7 @@ from typing import Any, Optional
 from backend.voice.voice_engine_record import (
     BUILD_TOOLS_NAME,
     RECORD_NAME,
+    RECORDED_MARKER_NAME,
     check_voice_engine,
     take_build_tools,
     write_voice_engine_record,
@@ -177,6 +178,7 @@ def _voice_bin_keep_names() -> frozenset[str]:
             VOICE_BIN_CPU_SAFE_MARKER,
             "whisper-server.pid",
             RECORD_NAME,
+            RECORDED_MARKER_NAME,
         }
     )
 

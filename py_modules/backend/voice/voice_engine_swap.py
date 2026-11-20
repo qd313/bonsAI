@@ -45,6 +45,7 @@ from typing import Any, Callable, Optional
 from backend.voice.voice_engine_record import (
     BUILD_TOOLS_NAME,
     RECORD_NAME,
+    RECORDED_MARKER_NAME,
     acquire_engine_files,
     release_engine_files,
 )
@@ -96,11 +97,12 @@ def _is_engine_file(name: str) -> bool:
 
 
 def _old_engine_names(bin_dir: str, full: bool) -> list[str]:
-    """What a build replaces: the record and tools file always; programs and libraries on a full build."""
+    """What a build replaces: the record, its "was recorded" marker and the tools file always; programs and
+    libraries on a full build. (The marker moves aside and back with the record, never apart from it.)"""
     return [
         name
         for name in os.listdir(bin_dir)
-        if name in (RECORD_NAME, BUILD_TOOLS_NAME)
+        if name in (RECORD_NAME, RECORDED_MARKER_NAME, BUILD_TOOLS_NAME)
         or (name == CPU_SAFE_MARKER and full)
         or (_is_engine_file(name) if full else name == SERVER_NAME)
     ]

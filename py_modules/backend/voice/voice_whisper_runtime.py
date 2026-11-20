@@ -42,7 +42,13 @@ import wave
 from typing import Any, Optional
 
 from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
-from backend.voice.voice_engine_record import check_voice_engine, engine_files_if_free, write_voice_engine_record
+from backend.voice.voice_engine_record import (
+    check_voice_engine,
+    engine_files_if_free,
+    marker_path,
+    write_recorded_marker,
+    write_voice_engine_record,
+)
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 
 
@@ -161,7 +167,21 @@ def whisper_binary_usable(plugin_root: str, settings_dir: str, cancel_event: Any
         return None
     if verdict == "unrecorded":
         _record_trusted_once(bin_dir)
+    elif verdict == "ok" and not os.path.lexists(marker_path(bin_dir)):
+        _mark_record_as_kept(bin_dir)
     return path
+
+
+def _mark_record_as_kept(bin_dir: str) -> None:
+    """A record made before the "was recorded" marker existed gets the marker on its next good start, so deleting
+    that record later reads "changed" too. Same rule as the trusted-once write: only if the lock is free, and only
+    if the record still reads ok once it is held."""
+    with engine_files_if_free() as free:
+        if free and check_voice_engine(bin_dir) == "ok":
+            try:
+                write_recorded_marker(bin_dir)
+            except OSError:
+                pass  # the engine works; the marker is tried again on the next start
 
 
 def _record_trusted_once(bin_dir: str) -> None:

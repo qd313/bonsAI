@@ -122,14 +122,18 @@ class BuildWritesTheRecord(unittest.TestCase):
             self.assertEqual(files["libfoo.so.1"], {"link": "libfoo.so.1.2"})
 
 
-class RecordIsWrittenSafely(unittest.TestCase):
-    """The record's temporary file is its own for every write, and a hostile record never crashes the check."""
+class EngineFolderWithACli(unittest.TestCase):
+    """An engine folder holding only a whisper-cli program."""
 
     def setUp(self) -> None:
         self.bin_dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.bin_dir, True)
         with open(os.path.join(self.bin_dir, "whisper-cli"), "wb") as f:
             f.write(b"cli")
+
+
+class RecordIsWrittenSafely(EngineFolderWithACli):
+    """The record's temporary file is its own for every write, and a hostile record never crashes the check."""
 
     def test_a_write_does_not_use_or_disturb_the_name_another_writer_may_hold(self) -> None:
         shared_name = os.path.join(self.bin_dir, record.RECORD_NAME + ".tmp")  # the name every writer used to share
@@ -144,7 +148,9 @@ class RecordIsWrittenSafely(unittest.TestCase):
         self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", []))
         with patch.object(record.os, "replace", side_effect=OSError("disk full")):
             self.assertFalse(record.write_voice_engine_record(self.bin_dir, "img", []))
-        self.assertEqual(sorted(os.listdir(self.bin_dir)), sorted(["whisper-cli", record.RECORD_NAME]))
+        self.assertEqual(
+            sorted(os.listdir(self.bin_dir)), sorted(["whisper-cli", record.RECORD_NAME, record.RECORDED_MARKER_NAME])
+        )
 
     def test_the_temporary_name_can_never_look_like_a_library(self) -> None:
         # Any name with ".so" in it counts as an engine file; the random part must not be able to make one.
@@ -166,6 +172,43 @@ class RecordIsWrittenSafely(unittest.TestCase):
             f.write('{"files": ' + "[" * 200000)
         self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
         self.assertTrue(record.voice_engine_changed(self.bin_dir))
+
+
+class ADeletedRecordIsNotTheSameAsNoRecord(EngineFolderWithACli):
+    """Deleting the record must not turn a checked engine into one that is "trusted once": a second marker says the
+    engine was recorded, so a record that is gone reads "changed" and the cure is the full Install."""
+
+    def test_a_deleted_record_reads_changed(self) -> None:
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", []))
+        os.remove(record.record_path(self.bin_dir))
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
+        self.assertTrue(record.voice_engine_changed(self.bin_dir))
+
+    def test_an_engine_that_never_had_a_record_still_reads_unrecorded(self) -> None:
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "unrecorded")
+
+    def test_a_record_that_could_not_be_written_leaves_no_marker_behind(self) -> None:
+        with patch.object(record.os, "replace", side_effect=OSError("disk full")):
+            self.assertFalse(record.write_voice_engine_record(self.bin_dir, "img", []))
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "unrecorded")
+        self.assertEqual(os.listdir(self.bin_dir), ["whisper-cli"])
+
+    def test_a_record_swapped_for_a_folder_reads_changed(self) -> None:
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", []))
+        os.remove(record.record_path(self.bin_dir))
+        os.mkdir(record.record_path(self.bin_dir))
+        self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
+
+    def test_the_marker_is_no_engine_file_and_the_cleanup_keeps_it(self) -> None:
+        name = record.RECORDED_MARKER_NAME
+        self.assertNotIn(".so", name)
+        self.assertNotIn(name, ("whisper-cli", "whisper-server"))
+        self.assertTrue(record.write_voice_engine_record(self.bin_dir, "img", []))
+        self.assertIn(name, os.listdir(self.bin_dir))
+        self.assertNotIn(name, record._fingerprint(self.bin_dir))  # it is not part of what the record vouches for
+        self.assertIn(name, build._voice_bin_keep_names())
+        build._prune_voice_bin_non_libs(self.bin_dir)
+        self.assertIn(name, os.listdir(self.bin_dir))
 
 
 @unittest.skipUnless(shutil.which("bash"), "needs bash")

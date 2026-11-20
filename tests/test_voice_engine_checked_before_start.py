@@ -234,6 +234,45 @@ class EngineFromBeforeTheRecord(unittest.TestCase):
         self.assertFalse(record.voice_engine_changed(os.path.join(self.tmp, "nothing")))
 
 
+class ADeletedRecordIsNotTrustedAgain(unittest.TestCase):
+    """The level the Deck check looks at: delete the record file and ask the engine to start."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_the_start_is_refused_the_program_is_not_run_and_no_new_record_is_made(self) -> None:
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=True)
+        os.remove(record.record_path(bin_dir))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run) as run:
+            self.assertIsNone(runtime.whisper_binary_usable(root, settings))
+            self.assertIsNone(runtime.whisper_server_binary_usable(root, settings))
+            ready = service.engine_readiness(root, settings, "base.en")
+        self.assertEqual(run.call_count, 0, "the program was run although its record had been deleted")
+        self.assertFalse(os.path.exists(record.record_path(bin_dir)), "a deleted record was written again from the files")
+        self.assertFalse(ready["binary_ready"])
+        self.assertTrue(ready["engine_changed"])  # so the person is told how to rebuild, not "not installed"
+
+    def test_an_engine_recorded_before_the_marker_existed_gets_it_on_its_next_good_start(self) -> None:
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=True)
+        os.remove(os.path.join(bin_dir, record.RECORDED_MARKER_NAME))  # what a record from the older version looks like
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))
+            self.assertTrue(os.path.exists(os.path.join(bin_dir, record.RECORDED_MARKER_NAME)))
+            os.remove(record.record_path(bin_dir))
+            self.assertIsNone(runtime.whisper_binary_usable(root, settings))
+
+    def test_an_engine_that_never_had_a_record_still_works_and_is_marked_once_it_is_recorded(self) -> None:
+        root, settings, bin_dir = _make_engine(self.tmp, with_record=False)
+        self.assertFalse(os.path.exists(os.path.join(bin_dir, record.RECORDED_MARKER_NAME)))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            self.assertTrue(runtime.whisper_binary_usable(root, settings))  # trusted once
+        self.assertTrue(os.path.exists(os.path.join(bin_dir, record.RECORDED_MARKER_NAME)))
+        os.remove(record.record_path(bin_dir))
+        with mock.patch.object(runtime.subprocess, "run", side_effect=_usage_run):
+            self.assertIsNone(runtime.whisper_binary_usable(root, settings))  # and now a deleted record is caught
+
+
 class TrustOnceNeverOverwritesABuildsRecord(unittest.TestCase):
     """The start-up test of an engine with no record takes a moment; a build that finishes in that moment has
     written its own record, and the "trusted once" write must not replace it (the shared lock, and a second look

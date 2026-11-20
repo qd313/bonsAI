@@ -146,7 +146,7 @@ class FullBuildEmptiesTheOldEngine(SwapTestCase):
         self.assertNotIn("libstray.so.9", names)
         self.assertEqual(
             sorted(names),
-            sorted([*NEW, record.RECORD_NAME, "whisper-server.pid", ".bonsai_cpu_safe"]),
+            sorted([*NEW, record.RECORD_NAME, record.RECORDED_MARKER_NAME, "whisper-server.pid", ".bonsai_cpu_safe"]),
         )
         self.assertEqual(_contents(self.bin_dir)["libggml.so.0"], b"new ggml")
         with open(record.record_path(self.bin_dir), encoding="utf-8") as f:
@@ -500,6 +500,58 @@ class AMoveAsideThatFails(SwapTestCase):
                     self.assertEqual(_contents(self.bin_dir), before)
                     self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
                     self.no_spare_folder_left()
+
+
+class TheWasRecordedMarkerTravelsWithTheRecord(SwapTestCase):
+    """The "was recorded" marker moves aside with the old record and comes back with it, in both kinds of build."""
+
+    def aside_listing(self) -> list[str]:
+        parent = os.path.dirname(self.bin_dir)
+        folders = [n for n in os.listdir(parent) if n.startswith(swap.ASIDE_PREFIX)]
+        return sorted(os.listdir(os.path.join(parent, folders[0]))) if folders else []
+
+    def builds(self):
+        return (
+            ("_build_whisper_cli_in_container", NEW, "usable_effect"),
+            ("_build_whisper_server_in_container", {"whisper-server": b"new server"}, "server_effect"),
+        )
+
+    def test_the_old_marker_waits_aside_with_the_old_record_and_comes_back_when_the_new_engine_fails(self) -> None:
+        for fn_name, files, hook in self.builds():
+            with self.subTest(build=fn_name):
+                before = self.fresh_old_engine(True)
+                self.assertIn(record.RECORDED_MARKER_NAME, before)
+                seen: dict[str, list[str]] = {}
+
+                def look(*_args: object) -> None:
+                    seen["aside"] = self.aside_listing()
+                    return None  # "the new engine does not start"
+
+                with self.assertRaises(RuntimeError):
+                    self.run_build(fn_name, FakeContainer(files), **{hook: look})
+                self.assertIn(record.RECORD_NAME, seen["aside"])
+                self.assertIn(record.RECORDED_MARKER_NAME, seen["aside"])
+                self.assertEqual(_contents(self.bin_dir), before)
+                self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+                self.no_spare_folder_left()
+
+    def test_an_engine_whose_record_was_deleted_stays_changed_after_a_failed_build_and_is_made_whole_by_a_good_one(self) -> None:
+        for fn_name, files, hook in self.builds():
+            with self.subTest(build=fn_name):
+                self.fresh_old_engine(True)
+                os.remove(record.record_path(self.bin_dir))
+                self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
+                if fn_name == "_build_whisper_cli_in_container":  # a server-only build refuses such an engine at once
+                    with self.assertRaises(RuntimeError):
+                        self.run_build(fn_name, FakeContainer(files), **{hook: lambda *_a: None})
+                    self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
+                    self.run_build(fn_name, FakeContainer(files))
+                    self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
+                    self.assertIn(record.RECORDED_MARKER_NAME, os.listdir(self.bin_dir))
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "Install voice engine"):
+                        self.run_build(fn_name, FakeContainer(files))
+                    self.assertEqual(record.check_voice_engine(self.bin_dir), "changed")
 
 
 class LockHeldElsewhere:

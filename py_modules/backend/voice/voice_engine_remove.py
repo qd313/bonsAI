@@ -23,6 +23,8 @@ Gotchas:
    recorded" marker is the very last file to go. A file that will not go raises `VoiceEngineNotRemoved` before the
    record and the marker are touched, so what is left reads "changed": the cure (Install voice engine, a full
    build) moves everything left aside and replaces it.
+ - A voice_bin or voice_models folder that is a link, not a folder, or owned by another user is refused before
+   anything is removed (`_require_plain_folder`): the removal would otherwise work in what a link points to.
  - Nothing is removed unless podman is there to build again (`NO_PODMAN_LINE`): a Reinstall that could not
    rebuild would only leave the person with no engine.
  - A Cancel is heard while the lock or the speech model's guard is waited for, and between the engine and the
@@ -49,7 +51,7 @@ from backend.voice.voice_engine_record import (
     check_voice_engine,
     engine_files_locked,
 )
-from backend.voice.voice_engine_swap import CPU_SAFE_MARKER, remove_engine_left_aside
+from backend.voice.voice_engine_swap import CPU_SAFE_MARKER, _owned_by_us, remove_engine_left_aside
 from backend.voice.voice_model_download_service import model_files_guard, voice_model_path
 from backend.voice.voice_stoppable_run import raise_if_cancelled, run_stoppable
 from backend.voice.voice_whisper_daemon import WHISPER_SERVER_PID_FILE, _reap_stale_server_pid, force_whisper_engine_stop
@@ -71,6 +73,14 @@ MODEL_BUSY_LINE = (
     "The speech model is being downloaded right now, so nothing was removed. "
     "Wait for it to finish, then tap Reinstall voice engine again."
 )
+ENGINE_FOLDER_NOT_PLAIN_LINE = (
+    "Nothing was removed: the voice engine's folder (voice_bin) is a link, or belongs to another user, so bonsAI will "
+    "not delete inside it. Remove that folder by hand, then tap Install voice engine."
+)
+MODEL_FOLDER_NOT_PLAIN_LINE = (
+    "Nothing was removed: the speech models' folder (voice_models) is a link, or belongs to another user, so bonsAI "
+    "will not delete inside it. Remove that folder by hand, then tap Install voice engine."
+)
 NO_PODMAN_LINE = (
     "The voice engine was not reinstalled, and nothing was removed, because podman was not found. "
     "The engine is built with podman: once it is on this Deck, tap Reinstall voice engine again."
@@ -83,6 +93,19 @@ _RECORD_TEMP_PREFIX = "bonsai-engine-record-"
 
 class VoiceEngineNotRemoved(RuntimeError):
     """A file the reinstall had to remove is still there. The message is the words the person reads."""
+
+
+def _require_plain_folder(folder: str, words: str) -> None:
+    """Raise `VoiceEngineNotRemoved(words)` when `folder` is there but is a link, is not a folder, or is not owned by
+    this user: the removal would work in whatever a link points to. A folder that is not there is fine."""
+    try:
+        st = os.lstat(folder)
+    except FileNotFoundError:
+        return
+    except OSError:
+        raise VoiceEngineNotRemoved(words) from None
+    if os.path.islink(folder) or not os.path.isdir(folder) or not _owned_by_us(st):
+        raise VoiceEngineNotRemoved(words)
 
 
 def _remove_one(path: str) -> bool:
@@ -133,6 +156,7 @@ def remove_voice_engine(
     not go, and the Cancel error if the person stopped it.
     """
     bin_dir = voice_bin_dir(plugin_root, settings_dir)
+    _require_plain_folder(bin_dir, ENGINE_FOLDER_NOT_PLAIN_LINE)
     with engine_files_locked(cancel_event):
         # An old engine a crash left aside is let go first, or the next build would put it back.
         remove_engine_left_aside(bin_dir, cancel_event)
@@ -161,6 +185,7 @@ def remove_voice_engine(
 def remove_voice_model(plugin_root: str, settings_dir: str, model_id: str) -> None:
     """Remove the chosen speech model's file and its half file. The caller holds the speech model's guard."""
     path = voice_model_path(plugin_root, settings_dir, model_id)
+    _require_plain_folder(os.path.dirname(path), MODEL_FOLDER_NOT_PLAIN_LINE)
     if not _remove_all(os.path.dirname(path), [os.path.basename(path), os.path.basename(path) + ".part"]):
         raise VoiceEngineNotRemoved(MODEL_NOT_REMOVED_LINE)
 
@@ -198,6 +223,9 @@ def remove_before_reinstall(
     podman = shutil.which("podman")
     if not podman:
         raise VoiceEngineNotRemoved(NO_PODMAN_LINE)
+    # Both folders are looked at before anything is removed, so a refusal for the second leaves the first untouched.
+    _require_plain_folder(voice_bin_dir(plugin_root, settings_dir), ENGINE_FOLDER_NOT_PLAIN_LINE)
+    _require_plain_folder(os.path.dirname(voice_model_path(plugin_root, settings_dir, model_id)), MODEL_FOLDER_NOT_PLAIN_LINE)
     raise_if_cancelled(cancel_event)
     if on_stage:
         on_stage(REMOVE_STAGE, {})

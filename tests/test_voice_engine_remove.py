@@ -8,7 +8,9 @@ the marker, so the folder reads "changed" (never "trusted once") and the person 
 removed and what it points at is left alone; the engine-files lock is never left held (after a success, a failure
 or a Cancel) and a Cancel waiting for it is heard; the speech model's own file and half file go and the other
 model stays; a model download in progress means nothing is removed; no podman means nothing is removed; the build
-image is removed last, by its exact name, and a podman that says no does not fail the removal.
+image is removed last, by its exact name, and a podman that says no does not fail the removal; a voice_bin or
+voice_models folder that is a link, not a folder or not ours is refused with nothing removed (the real-link test skips
+on a machine that may not make links; stand-ins always run).
 
 Used for: voice_engine_remove (remove_voice_engine, remove_voice_model, remove_build_image, remove_before_reinstall)
 and voice_model_download_service.model_files_guard.
@@ -233,6 +235,73 @@ class ModelAndImageRemoval(base.SwapTestCase):
         self.assertEqual(base._contents(self.bin_dir), before)
         self.assertIn("ggml-base.en.bin", os.listdir(self.models_dir))
         self.assertTrue(base.lock_is_free_for_another_thread())
+
+
+class ATopFolderThatIsNotARealFolderWeOwn(base.SwapTestCase):
+    """If voice_bin or voice_models itself is a link (or a file, or not ours), nothing is removed: the removal would work in
+    the folder the link points to. The words say what happened and what to do."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.models_dir = models.voice_models_dir(self.root, self.settings)
+        os.makedirs(self.models_dir)
+        base._write(self.models_dir, {"ggml-base.en.bin": b"model"})
+
+    def a_link(self, folder: str):
+        """A stand-in for `folder` being a link (this PC may not make links; the real-link test below tries)."""
+        real = os.path.islink
+        return patch.object(remove.os.path, "islink", side_effect=lambda p: p == folder or real(p))
+
+    def test_an_engine_folder_that_is_a_link_is_refused_and_nothing_is_removed(self) -> None:
+        before = self.old_engine()
+        with self.a_link(self.bin_dir), self.assertRaises(remove.VoiceEngineNotRemoved) as raised:
+            remove.remove_voice_engine(self.root, self.settings, None, lambda: None)
+        self.assertEqual(str(raised.exception), remove.ENGINE_FOLDER_NOT_PLAIN_LINE)
+        self.assertEqual(base._contents(self.bin_dir), before)
+        self.assertTrue(base.lock_is_free_for_another_thread())
+
+    def test_an_engine_folder_someone_else_owns_or_that_is_a_file_is_refused(self) -> None:
+        before = self.old_engine()
+        with patch.object(remove, "_owned_by_us", return_value=False), self.assertRaises(remove.VoiceEngineNotRemoved):
+            remove.remove_voice_engine(self.root, self.settings, None, lambda: None)
+        self.assertEqual(base._contents(self.bin_dir), before)
+        shutil_target = os.path.join(self.tmp, "a-file-where-a-folder-should-be")
+        base._write(self.tmp, {"a-file-where-a-folder-should-be": b"x"})
+        with self.assertRaises(remove.VoiceEngineNotRemoved):
+            remove._require_plain_folder(shutil_target, remove.ENGINE_FOLDER_NOT_PLAIN_LINE)
+
+    def test_a_model_folder_that_is_a_link_or_not_ours_is_refused(self) -> None:
+        with self.a_link(self.models_dir), self.assertRaises(remove.VoiceEngineNotRemoved) as raised:
+            remove.remove_voice_model(self.root, self.settings, "base.en")
+        self.assertEqual(str(raised.exception), remove.MODEL_FOLDER_NOT_PLAIN_LINE)
+        with patch.object(remove, "_owned_by_us", return_value=False), self.assertRaises(remove.VoiceEngineNotRemoved):
+            remove.remove_voice_model(self.root, self.settings, "base.en")
+        self.assertEqual(os.listdir(self.models_dir), ["ggml-base.en.bin"])
+
+    def test_a_reinstall_with_such_a_model_folder_removes_nothing_at_all(self) -> None:
+        before = self.old_engine()
+        with patch.object(remove.shutil, "which", return_value="/usr/bin/podman"), self.a_link(self.models_dir):
+            with self.assertRaises(remove.VoiceEngineNotRemoved):
+                remove.remove_before_reinstall(self.root, self.settings, "base.en", None, None, lambda: None)
+        self.assertEqual(base._contents(self.bin_dir), before)  # the engine was not removed before the model was refused
+
+    def test_a_real_link_to_another_folder_is_refused_and_that_folder_is_left_alone(self) -> None:
+        elsewhere = os.path.join(self.tmp, "elsewhere")
+        os.makedirs(elsewhere)
+        base._write(elsewhere, base.OLD)
+        os.rmdir(self.bin_dir)
+        try:
+            os.symlink(elsewhere, self.bin_dir)
+        except (OSError, NotImplementedError):
+            os.makedirs(self.bin_dir)
+            self.skipTest("this machine cannot make links")
+        with self.assertRaises(remove.VoiceEngineNotRemoved):
+            remove.remove_voice_engine(self.root, self.settings, None, lambda: None)
+        self.assertEqual(sorted(os.listdir(elsewhere)), sorted(base.OLD))
+
+    def test_a_folder_that_is_not_there_is_still_fine(self) -> None:
+        os.rmdir(self.bin_dir)
+        remove.remove_voice_engine(self.root, self.settings, None, lambda: None)
 
 
 class ModelDownloadsTakeTheGuard(unittest.TestCase):

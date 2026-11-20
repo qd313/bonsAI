@@ -140,6 +140,22 @@ describe("after a Cancel the words name the button that is there", () => {
   });
 });
 
+describe("a Cancel that left no engine at all", () => {
+  it("shows the back end's words (what happened, then what to do) under the cancelled line; a plain Cancel shows its line once", async () => {
+    const lost = "The voice engine could not be put back as it was, so there is no voice engine now. Open Settings, Voice input and tap Install voice engine.";
+    install = { phase: "cancelled", done: true, model_id: "base.en", error: lost };
+    engineStatus(false, false);
+    render(section());
+    expect(await screen.findByText(lost)).toBeTruthy();
+    expect(screen.getByText("Install cancelled. Press Install voice engine to start again.")).toBeTruthy();
+    cleanup();
+    install = { phase: "cancelled", done: true, model_id: "base.en", error: "Install cancelled." };
+    render(section());
+    await screen.findByText("Install cancelled. Press Install voice engine to start again.");
+    expect(screen.queryAllByText(/Install cancelled\./)).toHaveLength(1);
+  });
+});
+
 describe("Install voice engine is unchanged", () => {
   it("with the model missing it sends no reinstall flag, asks nothing when both sites were seen, and names only what is missing", async () => {
     window.localStorage.setItem(DOWNLOAD_SITES_SEEN_STORAGE_KEY, JSON.stringify(["https://huggingface.co"]));

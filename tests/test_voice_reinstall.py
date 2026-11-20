@@ -8,7 +8,7 @@ only the model there removes what is there and fetches both; a Reinstall refused
 removal that cannot delete a file ends the install as failed, in plain words, with the record kept (the folder reads
 "changed") and no build started; a Cancel during the removal, during the build and during the model download each
 leaves a folder from which pressing Install again ends with a working engine; the engine-files lock is never left
-held; a recording is ended first; the removal runs on a worker thread, not on the screen's loop.
+held; a Cancel plus an old engine that could not be put back puts those words on the card; a recording is ended first; the removal runs on a worker thread, not on the screen's loop.
 
 Used for: voice_rpc.install_voice_engine (reinstall=True), voice_engine_remove and the engine's own install steps.
 Does not: run podman, build or download anything: the compile, the engine's own tests and the download are stand-ins.
@@ -35,6 +35,7 @@ from backend.voice import voice_engine_remove as remove  # noqa: E402
 from backend.voice import voice_model_download_service as models  # noqa: E402
 from backend.voice import voice_rpc  # noqa: E402
 from backend.voice.voice_engine_record import RECORD_NAME, RECORDED_MARKER_NAME, check_voice_engine  # noqa: E402
+from backend.voice.voice_engine_swap import ENGINE_NOT_PUT_BACK_LINE, OldEngineNotPutBack  # noqa: E402
 from backend.voice.voice_stoppable_run import CANCELLED_MESSAGE  # noqa: E402
 
 ALLOWED = {"capabilities": {"microphone_access": True, "internet_downloads": True}, "voice_stt_model": "base.en"}
@@ -194,6 +195,26 @@ class ReinstallRpc(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.events, [])
 
     # ---- A Cancel at any moment leaves a state Install recovers from ----
+
+    async def test_a_cancel_plus_an_old_engine_that_could_not_be_put_back_puts_those_words_on_the_card(self) -> None:
+        def cancelled_then_no_engine(*_a) -> None:
+            self.plugin._voice_install_cancel.set()
+            raise OldEngineNotPutBack(ENGINE_NOT_PUT_BACK_LINE)
+
+        with mock.patch.object(voice_rpc, "install_whisper_cli", cancelled_then_no_engine):
+            await self.press(False)
+        state = self.plugin._voice_install_state
+        self.assertEqual((state["phase"], state["error"]), ("cancelled", ENGINE_NOT_PUT_BACK_LINE))
+        self.assertIn("Install voice engine", state["error"])  # what to do next, in the words the card shows
+
+    async def test_a_plain_cancel_still_says_only_install_cancelled(self) -> None:
+        def cancelled(*_a) -> None:
+            self.plugin._voice_install_cancel.set()
+            raise RuntimeError(CANCELLED_MESSAGE)
+
+        with mock.patch.object(voice_rpc, "install_whisper_cli", cancelled):
+            await self.press(False)
+        self.assertEqual(self.plugin._voice_install_state["error"], "Install cancelled.")
 
     async def test_a_cancel_during_the_removal_ends_cancelled_with_nothing_started_and_the_lock_free(self) -> None:
         self.put_engine_and_model()

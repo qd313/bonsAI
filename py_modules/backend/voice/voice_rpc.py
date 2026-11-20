@@ -32,6 +32,7 @@ from backend.core.capabilities import capability_enabled, downloads_off_refusal
 from backend.answer.transparency_service import build_voice_transcribe_snapshot
 from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE
 from backend.voice.voice_engine_remove import remove_before_reinstall
+from backend.voice.voice_engine_swap import OldEngineNotPutBack
 from backend.voice.voice_model_download_service import (
     VALID_VOICE_STT_MODELS,
     install_in_progress_refusal,
@@ -151,10 +152,11 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reins
                 )
             except Exception as exc:
                 if cancel.is_set():
-                    # The person stopped it: not a failure, and no raw program words on the screen.
-                    self._voice_install_state.update(
-                        {"phase": "cancelled", "done": True, "error": INSTALL_CANCELLED_LINE}
-                    )
+                    # The person stopped it: not a failure, and no raw program words on the screen. The one thing worth
+                    # saying is that the stop left no engine at all (the old one could not be put back): those words
+                    # (what happened, then what to do) go on the card instead of the plain "Install cancelled.".
+                    words = str(exc) if isinstance(exc, OldEngineNotPutBack) else INSTALL_CANCELLED_LINE
+                    self._voice_install_state.update({"phase": "cancelled", "done": True, "error": words})
                 else:
                     self._voice_install_state.update(
                         {"phase": "failed", "done": True, "error": str(exc)[:500]}

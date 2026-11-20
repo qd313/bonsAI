@@ -473,7 +473,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
         <PanelSectionRow>
           <VoiceInstallResultLines
             cancelled={cancelled}
-            errorText={cancelled ? "" : (install?.error ?? "").trim()}
+            errorText={cancelled && (install?.error ?? "").trim() === "Install cancelled." ? "" : (install?.error ?? "").trim()}
             buttonLabel={engineReady ? "Reinstall voice engine" : "Install voice engine"}
           />
         </PanelSectionRow>

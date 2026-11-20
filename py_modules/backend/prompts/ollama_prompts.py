@@ -383,6 +383,20 @@ HONEST_UNKNOWN_WORDINGS = {
 }
 
 
+def _headline_steps_aside(turn_flags: Collection[str]) -> bool:
+    """True on a turn whose notes are held back from the AI and that is sent the honest sentence (plan 107
+    lane KC). The Headline-first order (reply_style_blocks, plan 105) comes later in the prompt and asks for a
+    different first sentence, "keeping every detail from the notes"; the small model obeys the later order, so
+    a made-up boss got a headline about how to beat it instead of the admission (6 answers of 6 in Expert
+    mode, this PC, 2026-11-20). With no notes on the turn there is no detail to keep, so the order is left
+    out there. Every other turn, a turn only the scores doubt included, keeps it."""
+    return (
+        bool(NOTES_LEFT_OUT_ON)
+        and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
+        and bool(_honest_unknown_line(turn_flags))
+    )
+
+
 def _honest_unknown_line(turn_flags: Collection[str]) -> str:
     """The sentence for a turn whose flag says the notes do not cover it; ``""`` on every other turn
     and whenever the switch is off. An unknown wording key falls back to the first."""
@@ -737,6 +751,7 @@ def build_system_prompt(
             early_block += FINALE_RULE_LINE
 
     early_block += _honest_unknown_line(turn_flags)
+    headline_block = "" if _headline_steps_aside(turn_flags) else build_headline_first_block(user_notes_block)
 
     placement = knowledge_block_placement if knowledge_block_placement == "late" else "early"
 
@@ -816,7 +831,7 @@ def build_system_prompt(
         middle += build_answer_depth_blocks(question, ask_mode=ask_mode, reply_verbosity=reply_verbosity)
         return _assemble(
             dynamic_block + general_block + glossary_block,
-            middle + language_block + build_headline_first_block(user_notes_block) + verbosity_block,
+            middle + language_block + headline_block + verbosity_block,
             tail,
         )
 
@@ -973,7 +988,7 @@ def build_system_prompt(
     language_block = build_reply_language_block(reply_language)
     return _assemble(
         dynamic_block + general_block + glossary_block,
-        middle + language_block + build_headline_first_block(user_notes_block) + verbosity_block,
+        middle + language_block + headline_block + verbosity_block,
         tail,
     )
 

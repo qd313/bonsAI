@@ -10,12 +10,14 @@
  * Solves: Keeps the typed-name pull (its field, its busy flag, its hook) in one piece the strip can
  * place, instead of inside the box's own file, which is at its size limit.
  *
- * Does not: Decide the column's walk. The column hands in the Up/Down/Right moves for this stop
- * (`nav`) and is told which element the ring should land on (`bindStop`): the chip while closed, the
- * "×" while open (never disabled, so a landing always takes; the Pull button starts disabled).
+ * Does not: Decide the column's walk. The column hands in its four moves for this stop (`nav`) and is
+ * told which element the ring should land on (`bindStop`): the chip while closed, the "×" while open
+ * (never greyed, so a press on it always does something; the Pull button starts greyed).
  *
  * Focus: Open, the field, Pull and "×" are one horizontal Focusable, so Left and Right between them are
- * Steam's own. B while typing closes just the field and returns the ring to the chip, instead of
+ * Steam's own: the "×" never hears Left and the field never hears Right (plan 107, Deck 2026-11-18: the
+ * "×" held Left and the field could not be reached). Every stop hears the column's Up and Down; Right
+ * from the "×" and Left from the field are the column's. A on the field is Steam's (its keyboard). B while typing closes just the field and returns the ring to the chip, instead of
  * falling through to the box's own Cancel and losing what was typed (found 2026-09-20). Every press
  * goes through `onOKButton` as well as `onClick`: the box is a confirm box with its own OK, and Steam
  * delivers A through `onOKButton`, never a DOM click (Deck 2026-09-21).
@@ -34,7 +36,7 @@ export function PullModelsCustomTagEntry(props: {
   onPullAccepted: () => void;
   focusAfterRedraw: (fn: () => void) => void;
   okButtonRuns: OkRuns;
-  /** The column's moves for this stop: Up, Down and Right. */
+  /** The column's moves for this stop; the open row gives each of its stops only the ones it needs. */
   nav: Record<string, unknown>;
   /** The column's note of where the ring lands on this stop, and of the area that counts as it. */
   bindStop: (landing: HTMLElement | null, area: HTMLElement | null) => void;
@@ -72,6 +74,15 @@ export function PullModelsCustomTagEntry(props: {
   const pull = () => {
     if (canPull) void onPullCustomTag();
   };
+  /*
+   * Inside the open row Left and Right between the field, Pull and "×" are Steam's own (the row flows
+   * horizontally), so the "×" must not hear Left and the field must not hear Right: the strip's move found
+   * nothing beside the row and held the press, and Left from the "×" died (Deck 2026-11-18). The row's ends
+   * take the strip's moves: Right from the "×", Left from the field; Up and Down leave from every stop.
+   */
+  const { onMoveLeft, onMoveRight, onMoveUp, onMoveDown } = nav;
+  const closeMoves = { onMoveUp, onMoveDown, onMoveRight };
+  const fieldMoves = { onMoveUp, onMoveDown, onMoveLeft };
   const press = (fn: () => void) => (ev: { stopPropagation: () => void; preventDefault: () => void }) => {
     ev.stopPropagation();
     ev.preventDefault();
@@ -112,7 +123,7 @@ export function PullModelsCustomTagEntry(props: {
           label=""
           value={input}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setInput(e.target.value)}
-          {...({ placeholder: "Model tag, e.g. llama3.2:3b" } as unknown as Record<string, unknown>)}
+          {...({ placeholder: "Model tag, e.g. llama3.2:3b", ...fieldMoves } as unknown as Record<string, unknown>)}
           style={{ flex: "1 1 auto", minWidth: 0 }}
         />
         <Button
@@ -127,17 +138,20 @@ export function PullModelsCustomTagEntry(props: {
         >
           {busy ? "…" : "Pull"}
         </Button>
-        <Button
-          ref={(el: HTMLElement | null) => {
-            closeRef.current = el;
-          }}
-          className="bonsai-pullmodels-chip bonsai-pullmodels-custom-tag-close"
-          onClick={press(closeField)}
-          aria-label="Close typing a model name by hand"
-          {...({ ...nav, onOKButton: okButtonRuns(closeField) } as unknown as Record<string, unknown>)}
-        >
-          ×
-        </Button>
+        {/* The "×"'s moves sit on a Focusable of its own (focus-patterns rule 17); Left is not among them. */}
+        <Focusable style={{ display: "flex", flexShrink: 0 }} {...(closeMoves as Record<string, unknown>)}>
+          <Button
+            ref={(el: HTMLElement | null) => {
+              closeRef.current = el;
+            }}
+            className="bonsai-pullmodels-chip bonsai-pullmodels-custom-tag-close"
+            onClick={press(closeField)}
+            aria-label="Close typing a model name by hand"
+            {...({ onOKButton: okButtonRuns(closeField) } as unknown as Record<string, unknown>)}
+          >
+            ×
+          </Button>
+        </Focusable>
       </Focusable>
       {input.trim() && !isPlausibleOllamaPullTag(input) ? (
         <div className="bonsai-pullmodels-custom-tag-hint">Use lowercase letters, digits, . _ - and an optional :tag</div>

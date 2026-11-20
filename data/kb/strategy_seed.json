@@ -1618,11 +1618,11 @@
       "game_id": 9,
       "section_type": "mechanic",
       "name": "Muscle",
-      "card": "Built at a gym or by running, cycling and swimming — fourteen seconds on the treadmill or bike is one percent, and a weights rep is one percent. It raises melee damage, respect and sex appeal, but do not max it: at 100% it works against sex appeal and some girlfriends will not talk to you. All fifty oysters, expensive clothes and a good car offset that.",
+      "card": "Built at a gym or by running, cycling and swimming — fourteen seconds on the treadmill or bike is one percent, while a weights rep adds less than one percent, and less the stronger you get. It raises melee damage and respect, but not sex appeal. Do not max it before the oysters: at 100% some girlfriends will not talk to you, and collecting all fifty oysters removes that problem.",
       "source_url": "https://gta.fandom.com/wiki/Statistics",
       "source_license": "CC-BY-SA-3.0",
-      "source_version": null,
-      "crawled_at": "2022-03-22"
+      "source_version": "2081196",
+      "crawled_at": "2026-11-19"
     },
     {
       "section_id": 64,

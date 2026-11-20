@@ -19,6 +19,7 @@ if str(REPO_ROOT / "py_modules") not in sys.path:
 from backend.knowledge.compat_topic_router import (  # noqa: E402
     known_compat_topics,
     match_compat_corpus_topics,
+    question_routes_only_by_load_order,
     question_targets_compat_corpus,
 )
 from backend.knowledge.knowledge_base_service import should_retrieve_knowledge  # noqa: E402
@@ -708,6 +709,51 @@ class ModsRoutingTests(unittest.TestCase):
         )
         self.assertTrue(should_run)
         self.assertEqual(domain, "compat")
+
+
+class LoadOrderOnlyRoutingTests(unittest.TestCase):
+    """Plan 107, lane KD: telling a question the phrase "load order" alone sent to the tips from one
+    that other words sent there too. The mod lookup reads this; the routing itself is unchanged."""
+
+    ONLY_THE_PHRASE = (
+        "skyrim load order for Alternate Start - Live Another Life",
+        "what is the load order for Requiem",
+        "armorsmith extended load orders",
+    )
+    ROUTED_ANYWAY = (
+        "what load order should my Skyrim mods be in",
+        "how do I set up mods for Skyrim on my Deck, and in what load order",
+        "SKSE crashes, load order for Alternate Start",
+        "my game keeps crashing since I changed the load order",
+    )
+    NOT_ROUTED = (
+        "how do I beat the boss",
+        "which weapon mods should I use on the pistol",
+        "the load of the order of battle in this level",
+    )
+
+    def test_a_question_only_the_phrase_sends_to_the_tips_is_recognised(self):
+        for question in self.ONLY_THE_PHRASE:
+            for game in (False, True):
+                with self.subTest(question=question, game_in_context=game):
+                    self.assertTrue(question_routes_only_by_load_order(question, game_in_context=game))
+
+    def test_a_question_other_words_also_send_to_the_tips_is_not(self):
+        for question in self.ROUTED_ANYWAY[:3]:
+            for game in (False, True):
+                with self.subTest(question=question, game_in_context=game):
+                    self.assertFalse(question_routes_only_by_load_order(question, game_in_context=game))
+
+    def test_a_crash_word_counts_as_a_second_reason_only_with_no_game_in_context(self):
+        question = self.ROUTED_ANYWAY[3]
+        self.assertFalse(question_routes_only_by_load_order(question, game_in_context=False))
+        self.assertTrue(question_routes_only_by_load_order(question, game_in_context=True))
+
+    def test_a_question_that_is_not_routed_at_all_is_not_load_order_only(self):
+        for question in self.NOT_ROUTED:
+            with self.subTest(question=question):
+                self.assertFalse(question_targets_compat_corpus(question))
+                self.assertFalse(question_routes_only_by_load_order(question))
 
 
 if __name__ == "__main__":

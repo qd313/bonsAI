@@ -547,6 +547,24 @@ def question_targets_compat_corpus(question: str, *, game_in_context: bool = Tru
     return any(_rule_matches(haystack, rule) for rule in _CRASH_SENTENCE_RULES)
 
 
+_LOAD_ORDER_PHRASE = re.compile(r"(?<![a-z0-9])load order[a-z0-9]*")
+
+
+def question_routes_only_by_load_order(question: str, *, game_in_context: bool = True) -> bool:
+    """True when the phrase "load order" is the only reason this question reaches the tips.
+
+    The same question with those two words cut out would not be routed. "skyrim load order for
+    Alternate Start" is such a question; "what load order should my Skyrim mods be in" is not (its
+    "mods" and "skyrim" route it on their own), and neither is a question that is not routed at all.
+    The mod lookup (kb_mod_rule_block.py) reads this to know when the mods tips are there only
+    because of a phrase its own block answers better.
+    """
+    if not question_targets_compat_corpus(question, game_in_context=game_in_context):
+        return False
+    without_phrase = _LOAD_ORDER_PHRASE.sub(" ", _normalize(question))
+    return not question_targets_compat_corpus(without_phrase, game_in_context=game_in_context)
+
+
 def known_compat_topics() -> frozenset[str]:
     """Topics this router can reach. Compared against the corpus in tests to catch drift."""
     return frozenset(_TOPIC_RULES)

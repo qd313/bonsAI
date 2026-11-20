@@ -27,7 +27,9 @@ Gotchas:
    (marker still there) reads "changed", never "unrecorded": only an engine that never had a record is trusted once.
    An engine recorded before the marker existed gets it on its next good start.
  - A file symlink (libfoo.so.1 pointing at libfoo.so.1.8.6) is recorded by where it points, not
-   by content, so pointing it somewhere else counts as a change.
+   by content, so pointing it somewhere else counts as a change. An engine file that is a link whose real target lies
+   outside the engine folder reads "changed" whatever the record says (`_link_leaves_folder`): the record vouches for
+   the folder alone, and the link's target is not covered by it.
  - One lock (`engine_files_locked`, `acquire_engine_files`, `engine_files_if_free`) covers every change to the
    engine files or the record: a build holds it from the first move aside to the end of its own test of the new
    engine, and the "trusted once" write takes it only if free and looks at the folder again first. Anything that
@@ -153,6 +155,21 @@ def _fingerprint(bin_dir: str) -> dict[str, dict[str, str]]:
     return out
 
 
+def _link_leaves_folder(bin_dir: str) -> bool:
+    """True when an engine file (a program or a library) is a link whose real target lies outside `bin_dir`."""
+    root = os.path.realpath(bin_dir)
+    for name in _engine_file_names(bin_dir):
+        path = os.path.join(bin_dir, name)
+        if not os.path.islink(path):
+            continue
+        try:
+            if os.path.commonpath([os.path.realpath(path), root]) != root:
+                return True
+        except ValueError:  # another drive
+            return True
+    return False
+
+
 def record_path(bin_dir: str) -> str:
     return os.path.join(bin_dir, RECORD_NAME)
 
@@ -227,6 +244,8 @@ def check_voice_engine(bin_dir: str) -> str:
     """"none" (no engine files), "unrecorded" (built before the record), "ok" or "changed"."""
     if not _engine_file_names(bin_dir):
         return "none"
+    if _link_leaves_folder(bin_dir):
+        return "changed"
     path = record_path(bin_dir)
     if not os.path.lexists(path):
         # No record: either it never existed (built before records were kept: trusted once) or it was deleted.

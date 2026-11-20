@@ -1,0 +1,238 @@
+# Plan 107: where the run stands (the pick-up file)
+
+Written by the chat running [plan 107](../107-bugs-and-verify-toward-zero-third-sweep.md), at the maintainer's request
+(2026-11-19: "write down the state of the plan implementation so it can pick up where it left off"). It is rewritten
+after every landing batch and every Deck block. A chat that picks the run up reads this file, then the plan's run
+log (section 15), then carries on from "What to do next".
+
+**Last written: 2026-11-19, 23:55 EST.**
+
+## Newest changes (read these before the sections below, which they overrule)
+
+- **04:45 (20 Nov).** Usage 68 / 40 / Fable 57. Started at 04:42: the Deck driver for block A2 (rows 11, 12, 13,
+  14, 17, 18, 15, 19; NOT 16, 20, 21; handover `107-handover-A2.md`; still on build `ecbfaf7bb`), and lane KB (Fable
+  max, copy `p107-kb` cut from `244f4b211`, notes in its `.scratch/KB-notes.md`). T1 is making one change from its
+  second opinion (Up from the answer's top becomes a fixed move onto the row), then lands; FL starts after it.
+  **Block A1 second half is done** (handover `107-handover-A1b.md`): the twenty B-then-A tries on Show details pass
+  20 of 20 on the Deck's own screen; the short closed question passes; Left on the dock's own Show details copy
+  passes on a second try; the starter box could not run (the button is not drawn on this Deck); Update with
+  downloads off: the box opens and B closes it, nothing downloads, but the ring was not back on Update because
+  **Quick Access closes itself when a box opens on the Deck's own screen** (file as a finding; unclear if by design).
+  More findings to file: the dock's Show details copy can hold the ring while hidden (opacity 0); the chip gap
+  measured 2.7 px where 8 px was expected; a chunk read 96 percent visible under the dock's slot; the agent-chip
+  picture needs the "AI voice & personality" switch turned on (allow it in a later block, put back after).
+- **04:35 (20 Nov). READ THIS FIRST.** Usage is burning fast again: five-hour 59 percent 25 minutes after the
+  reset, the week 39, Fable's own week 55. The big costs: lane KC (Fable max, about 700,000 tokens a request; told
+  to save notes to `.scratch/KC-notes.md` in its copy and wrap up) and this chat itself (about 600,000 tokens a
+  turn; the maintainer was asked to type `/compact`).
+  - **Landed since 04:12:** KD (`64cb8e56b`), KA (`ec5ba236e`). **Landing now:** V1 (background job; started 04:30).
+  - **Written, read, waiting to land, in this order** (use `land_queue2.sh <branch>@<base>` in the scratch folder, or
+    `scripts/land_lane.sh` one at a time): O1 `refactor/p107-o1`@`c06ce4027` (six commits, review fixes in);
+    KE `refactor/p107-ke`@`c06ce4027` (fourteen commits, second reader's changes in; data and glossary only);
+    S1 `refactor/p107-s1`@`64cb8e56b`; T9 `refactor/p107-t9`@`64cb8e56b`. Then the bookkeeper's K1
+    (`refactor/p107-k1`, three docs commits: cherry-pick `64cb8e56b..refactor/p107-k1` and run the quick check)
+    and commit this state file.
+  - **Still working:** T1 (Opus medium; given five more files; moving the row above the answer), the Deck driver for
+    the second half of block A1 (rows 4, 6, 5, 10, 8, 9 and the put-back; handover `107-handover-A1b.md`), KC.
+  - **The Deck's first half of A1 is done** (handover `107-handover-A1a.md`): M-TAIL not seen; M-LOOP no loop while
+    staying in the chat; Up from "Open all" passes on Settings and Ollama (spread 0 px); the look check clean on six
+    tabs, two edge findings on Search's game chips. Steam's performance overlay was level 3 and is now Off: **the
+    last block must set it back to 3.** The mode chip is on Strategy (it was Speed): put back at the end.
+  - **Second opinion 2 (saved as `workshop:planning/assets/107-second-opinion-2-down-loop.md`): the Down loop is
+    real** after stop, leave the chat, come back. Lane FL starts from a failing test once T1 has landed (same
+    files), Opus high; its Deck pass is rewritten in that file.
+  - **Step lists written, not yet read by the session:** `107-runbook-C1.md` (library block, with M-BAR and
+    M-WATCH), `107-runbook-B.md`, `107-runbook-C2.md`. Session's rulings on their open points: removing the voice
+    engine by deleting its one folder over SSH is allowed (the maintainer allowed remove and rebuild); `qwen3:0.6b`
+    ticked from the list counts as the small test model; setup B's pause helper is allowed.
+  - **KE's result:** about 18 wrong claims fixed in 16 of about 90 older notes read, 11 games; five glossary entries
+    corrected; Portal 2 not swept (its wiki refused); four games skipped for their wikis' licences.
+  - **New findings to file (next bookkeeper sweep):** model downloads are handed to a Cloudflare storage host
+    (`*.r2.cloudflarestorage.com`) no screen names (lane N1 should name it); S1 also stops the Heavy character's
+    "bad advice" line being put at the answer's end (the maintainer was told); RB and LB do nothing while the ring is
+    on the question box (check if by design); the Search tab's game chips touch the panel edge (look check).
+  - **Next Deck order:** A1 second half (running) → deploy the tip once the landing queue is quiet → C1 → A2 → B →
+    C2 → R, W, Z, the end. **Ready to start when usage allows:** KB (Fable max; KA and KD have landed), V2 (after V1
+    lands), C1 the card line and M1 (after O1 lands), FL (after T1 lands).
+- **04:25 (20 Nov), after the usage reset.** Landed since the list below was written: D1, A2, A4, D2, P1 (tip
+  `746e865f3`). Landing now, one background job: KD, KA, V1 (V1 has all five review fixes in). The four helpers the
+  limit stopped were resumed with one message each: the Deck's first-half A1 driver (it was in the middle of
+  M-LOOP), KC, O1 (review fixes), KE (waiting for its one library build). New helpers started at 04:15, cut from tip
+  `64cb8e56b` (land each with that as its base): bookkeeper sweep K1 (`refactor/p107-k1`), lane S1 the Pyro chip
+  (`refactor/p107-s1`), lane T9 the test that leaves a timer running (`refactor/p107-t9`), and a writer for the
+  step lists of blocks B, C1 (the library block, with M-BAR for lane M3) and C2 (the big downloads).
+- **M-TAIL is measured: the Developer tab's last row is NOT hidden** (it clears the band by 46 to 64 px;
+  `plan107-M-TAIL.json`). Lane FT does not run; the entry goes to the maintainer as "measured, not seen".
+- **Second opinions 3 and 4 are answered and saved** in `workshop:planning/assets/107-second-opinion-3-ghost.md`
+  and `107-second-opinion-4-setups.md` (steps a driver can follow).
+- **Next Deck order:** finish A1 first half (M-LOOP starts lane FL; Fable max reads the measurement) → deploy the
+  new tip → block C1 (M-BAR starts lane M3) → A1 second half → A2 → B → C2 → R, W, Z, the end.
+- **Waiting to start:** V2 (after V1 lands), KB on Fable max (after KA and KD land), C1 the card line and M1 (after
+  O1 lands), FL (after M-LOOP).
+- **Usage at 04:12:** five-hour 7, the week 32, **Fable's own week 46** (the plan says: past 75 the session tells
+  the maintainer and asks whether a fresh Opus chat should take over from this file).
+- **23:58. The stand-in block is parked.** After the Steam restart Decky's error is gone, but Steam no longer acts
+  on the virtual controller's Guide button: the Quick Access chord and a bare Guide press both do nothing, while a
+  D-pad press moves the ring (session's own reads, and `plan107-standin-P107-S0-SETUP-STANDIN-try2.json`). Before the
+  restart the chord worked. Nothing on this PC was changed. Not tried: re-plugging the virtual controller (no tool
+  for it was found). Until that is solved, the stand-in checks stay owed; most of them were reaction checks the
+  Deck's own blocks also cover.
+- **23:55.** Deck block 0 passed (evidence `plan107-P107-B0-*.json`, handover `107-handover-0.md`): build hash
+  `8249e0ca5b5e`, own screen, battery 100, backups made (Deck: `~/p107-settings-backup.tgz`, `.json`,
+  `~/p107-chat-slots-backup`; PC: `C:\Users\still\p107-deck-backup\`), library on the Deck is 2026.10.25, Ollama
+  0.40.16, no notes, Internet downloads on, mode chip Speed, no character picked, parental lock off. The test chat
+  is "Say hello in one short sentence for plan 107." (id `18ee83cd-1a2f-4db0-9303-3a2545de1262`); the
+  maintainer's chat is "Hollow Knight: which areas should I ..." (chat 2 of 5). The no-notes game for row 18 is
+  Stardew Valley. **Steam's performance overlay was on**: the A1 driver turns it off and writes the old level; the
+  last block puts it back. The hold now runs to 07:44 EST.
+- **23:55.** Deck block A1 is split in two drivers. The first half is running: M-TAIL, M-LOOP, then rows 3 and 7
+  (handover `107-handover-A1a.md`). The second half (rows 4, 6, 5, 10, 8, 9 and the put-back) is not started.
+- **23:50.** Steam on this PC was restarted offline at 23:48; Big Picture is in front. The stand-in driver was
+  started again (handover `107-handover-S2.md`). It may wipe this PC's plugin data once (backup first) and may
+  download the library and two speech models (about 230 MB).
+- **23:52.** O1 is written (three commits on `refactor/p107-o1`) and with the security reviewer. **A call for the
+  maintainer, to be drawn before it is asked:** the card's short site line cannot name the fourth site in its 46
+  characters without naming fewer sites than today; the box and the log name it. Three choices: a wider line after
+  a Deck measurement; a line per stage; leave it.
+- **23:50.** KA is written (`fc9b6209c`). Usage at 23:52: five-hour 68, week 27, Fable's week 37.
+
+## How to pick up
+
+1. Read the usage counters. No new helper past 75 percent of the five-hour window or 90 percent of the week.
+2. `git -C C:\Users\still\Documents\BonsAI log --oneline -15` and `git status --short`: see what has landed. If a
+   file named `.git/CHERRY_PICK_HEAD` exists, a landing stopped half way: read its log first (below).
+3. Check nobody else drives the Deck (`deck_status`, `deck_listMachines`), and that no other chat is landing.
+4. Helpers that were running in the old chat cannot be resumed from a new chat. Their work is in their own copies
+   of the repo (`.claude/worktrees/p107-<lane>`, branch `refactor/p107-<lane>`): committed work lands as it is;
+   uncommitted work is handed to a fresh helper with the copy's path.
+5. The task texts' common part is in "Task text pattern" at the end.
+
+## The base
+
+- Every helper copy was cut from `c06ce4027` (the tip at go). Landing is `scripts/land_lane.sh <branch> c06ce4027
+  <log folder>` one at a time, with `LAND_COAUTHOR="Claude Fable 5.2 <noreply@anthropic.com>"`.
+- A lane that starts later is cut from the tip of that moment (`python scripts/worktree.py create p107-<lane> --base
+  experimental`) and lands with that tip as its base.
+- Landing logs and the session's scratch files:
+  `C:\Users\still\AppData\Local\Temp\claude\8badb4d3ce7859c7\8be63b7f-bc66-4a76-a5d1-49b202682aff\scratchpad\`
+  (`land-refactor-p107-<lane>.log`, `land_queue.sh`, `helper_size.py`). A reboot can clear that folder; nothing in it
+  is needed to pick up.
+
+## Landed on `experimental` (nothing pushed)
+
+| What | Commits |
+|---|---|
+| Run log, go | `b9b4eacef` |
+| Bookkeeper K0: decision D144, two calls closed, the Accepted list, community-copy wording, 37 owed rows in `docs/testing-plan-107.md` | `9f0442098`, `953483794`, `dabf7763c` |
+| A1 "Ask anyway" reads "Asking…" | `ecbfaf7bb` |
+| A3 Stop cannot hang on a stalled answer (two commits) | `ff81c978c`, `f2e714a01` (picked; its checks were still running at the time of writing) |
+
+## The landing queue (one background job, started 23:43)
+
+Order: **A3, D1, A2, A4, D2, P1**, each with the full checks. It stops at the first failure and says which.
+After it: **KD** (`refactor/p107-kd`, two commits, not yet read by the session), **KA** (`refactor/p107-ka`,
+`fc9b6209c`, read the report first: the Hunter fix only; row V2-S-L4D2-29 was not fixed), then V1 and O1 when their
+reads are done. After KA and KD have landed, lane KB may start (it shares their search path).
+
+## Each lane
+
+| Lane | State | Notes |
+|---|---|---|
+| K0 | landed | |
+| A1 | landed | Deck check owed (block B) |
+| A2 | written, read, in the queue | Haiku: 15 tool calls, largest request about 75,000 tokens, no step-in (log in plan 33 § 4d) |
+| A3 | landing | tests only on the Deck side (Stop still ends at once in normal use) |
+| A4 | written, read, in the queue | new words: "You are still on a new chat." Deck check needs one chat file made unreadable |
+| D1 | written, security read: land as is, in the queue | follow-ups to file, both ★: a cap on abandoned connection threads; the lookup step does not get the "give up" check. The Deck can only prove the lookup step; the rest is proven by socket tests |
+| D2 | written, read, in the queue | Haiku: 28 tool calls, largest request about 94,000 tokens (over the 80,000 stop line, under 100,000), no step-in. The line is "Library ready." with the tick drawn by the code |
+| P1 | written, second opinion: land as is, in the queue | The Deck must check the first two Lefts first. If either does nothing, the fallback is to make the row's Left and Right its own moves (the second opinion's text is in the session log below) |
+| V1 | written; security read found four things; helper is fixing them | must not land before those fixes. Left for V2: accept only a record made by a build; the lock; an old engine left aside by a crash. Left for R1: take the same lock, remove leftover spare folders, the "CPU safe" marker and the pid file, and check the folder is really gone |
+| O1 | being written | then a security read |
+| KA | written, not yet read by the session | lock mishap: it measured for two minutes without the lock and removed lane KC's lock; KC was told |
+| KC | being written (Fable max) | |
+| KD | written, not yet read by the session | the fix is in the mod lookup's file, not the router; switch stays off |
+| KE | being written | bounded at twelve games or three hours |
+| V2 | not started | waits for V1 landed |
+| KB | not started (Fable max) | waits for KA and KD landed |
+| FL, FT | not started | wait for the Deck measurements M-LOOP and M-TAIL (block A1) |
+| FW | not started | only if block C measures something late |
+| C1, S1, M1, R1, T1, M3, X1, M2, L1, N1 | not started | each waits for what plan section 7 names; S1 waits for nothing and can start any time |
+
+## Reviews and second opinions so far
+
+1. **Second opinion 1 (the task texts), Fable medium:** five corrections sent to helpers (KD's files could not hold
+   its fix; D2 would have drawn two ticks; P1's walk test; KA's pass sentence passed with no fix; O1's card limits).
+2. **P1 before landing, Fable medium:** land as is, but the tests cannot prove Steam steps sideways in that row;
+   the Deck decides. Extra presses for the Deck check: Left, Left from the × with nothing typed and with a name
+   typed; Right, Right back; Up and Down from the field move one stop; A on the field brings the keyboard and starts
+   no pull; where the ring sits after the keyboard closes; B with the keyboard up, then B again; A on Pull with a
+   valid name; whether the greyed Pull takes the ring.
+3. **Security read of V1, Sonnet high:** land after fixes (a failed move-aside could delete the old engine; the real
+   "does it run" test ran after the old engine was thrown away; a failed record write counted as success; the apt
+   guard missed a tab, number spellings and one more option name).
+4. **Security read of D1, Sonnet high:** land as is.
+5. **Second opinions 3 and 4 (Fable max), asked at 23:45, not yet answered:** is a touch made through the debug
+   port a fair test for the tab-bar ghost; prepared setups for five checks that never produced their case.
+
+## The Deck
+
+- Build on it: commit `ecbfaf7bb` (deployed 23:43), `dist/index.js` hash starts `8249e0ca5b5e`.
+- Held awake until 07:24 EST (taken 23:25, eight hours). Own screen live, outside screen unplugged, battery 100,
+  charger in (read 23:24).
+- Block 0 (setup) is being run by a driver. Its step list: `workshop:planning/assets/107-runbook-0.md`; its handover
+  will be `107-handover-0.md` beside it. The PC copy of the Deck's settings backup goes to
+  `C:\Users\still\p107-deck-backup\`.
+- Step lists already written: `107-runbook-A1.md`, `107-runbook-A2.md` (rows 20 and 21 of A2 are stubs until second
+  opinions 3 and 4 answer). Blocks B, C, R, W, Z and the end are not written yet.
+- **Drivers must not deploy or compare the build with the checkout** while landings run; the session deploys
+  between landings and gives the driver the hash.
+
+## This PC (the stand-in)
+
+- Build on it: `ecbfaf7bb` (deployed 23:42). The deploy restarted Decky, and Decky then drew its own error screen
+  ("Cannot read properties of undefined (reading 'Title')" in Decky's own code) for every plugin. Same as plan 105.
+- The maintainer said yes (23:50) to the session restarting Steam by command. After the restart: Big Picture in
+  front, then start the stand-in driver again with `workshop:planning/assets/107-runbook-S.md`.
+- Nothing on this PC was changed. A copy of the plugin folder is in `C:\Users\still\p107-standin-backup\`.
+- **Lesson for the next deploy to this PC:** a deploy needs a Steam restart afterwards.
+
+## The maintainer's words since go
+
+- "BPM in front on this PC, check now" (23:30): it was.
+- "Yes rename was with an external Bluetooth controller": the rename hand check is filed as passed by the
+  maintainer's hand (the bookkeeper has not yet written it into the roadmap).
+- "Yes" to restarting Steam by command; a timer for the usage reset (two set, for 04:12 and 04:14); this file;
+  "compact the session once it hits 75%".
+- Not answered: the old backups in the Deck's home folder (kept).
+
+## Found on the way (not yet filed by the bookkeeper)
+
+- A test leaves a timer running after it ends and fails a landing's first test run under load
+  (`kbDemoteRows.lostFocus.test.tsx`; the timer is in `handRingOnWhenGone.ts`). The landing script's retry passed.
+  One small helper round.
+- A deploy to this PC breaks Decky's own screen until Steam restarts (above).
+
+## Usage
+
+At go: five-hour 2, week 18, Fable's week 25. At 23:45: five-hour 55, week 25, Fable's week 34. The five-hour
+window resets at 04:10 EST. Two timers wake the chat after the reset.
+
+## What to do next, in order
+
+1. Land the queue; read KD and KA; land them; start KB.
+2. Block 0's report: fix anything it found, then start the driver for block A1 (M-LOOP and M-TAIL first: lanes FL
+   and FT wait for them).
+3. Restart Steam on this PC and run the stand-in block.
+4. V1's fixes: read, land; start V2. O1: security read, land; start C1.
+5. A bookkeeper sweep for everything landed so far and the maintainer's rename answer.
+6. After the first-wave landings: one deploy, then block B (one check per fix). Then wave 3 and blocks C, R, W, Z
+   as plan section 9 orders them.
+
+## Task text pattern (every fix helper)
+
+Lane letter and model; its own copy's absolute path; the tip hash and the "is the tip an ancestor" first act; a
+scratch folder inside the copy; read `107-helper-rules.md` and the lane's paragraph in `107-lane-briefs.md`; the
+corrections from the second opinion; "install nothing, no baseline, never the quick check or the full test sets;
+before every commit the list in `103-helper-rules.md`"; commit with `-c core.hooksPath=.githooks`, files by name;
+the never-list; the report's fields. A Haiku helper gets everything inline with exact line ranges and reads no
+rules page. Every start names the model and the effort by hand.

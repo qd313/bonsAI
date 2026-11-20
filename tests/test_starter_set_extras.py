@@ -234,7 +234,7 @@ def _setup_run(profile, installed, fake_pull, **extra):
         "ensure_ollama_cli_home_ready": {"return_value": True},
         "list_installed_ollama_tags": {"return_value": installed},
         "run_ollama_pull": {"side_effect": fake_pull},
-        "record_result": {"side_effect": lambda st, *_a: st.update(progress_text="", result_line="Ollama 0.40.2 is ready.")},
+        "record_result": {"side_effect": lambda st, *_a, **_k: st.update(progress_text="", result_line="Ollama 0.40.2 is ready.")},
     }
 
     async def go():

@@ -55,7 +55,7 @@ class StatusCarriesProgressTests(unittest.TestCase):
                 patch(f"{S}.ensure_ollama_cli_home_ready", return_value=True),
                 patch(f"{S}.list_installed_ollama_tags", return_value=["a:1"]),
                 patch(f"{S}.run_ollama_pull", side_effect=fake_pull),
-                patch(f"{S}.record_result", side_effect=lambda st, *_a: st.update(progress_text="")),
+                patch(f"{S}.record_result", side_effect=lambda st, *_a, **_k: st.update(progress_text="")),
                 patch(f"{S}.sys.platform", "linux"),
             ):
                 logger = type("L", (), {"info": lambda *a, **k: None, "exception": lambda *a, **k: None})()

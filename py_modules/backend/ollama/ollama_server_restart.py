@@ -340,7 +340,7 @@ def restart_server_onto_new_binary(
     return result
 
 
-def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *, server_v: str, binary_v: str) -> str:
+def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *, server_v: str, binary_v: str, skipped_copies: int = 0) -> str:
     """The one plain sentence the tab shows when a setup run ends well. In: the profile that ran,
     the tags it pulled, what the restart reported, and the versions read at the very end."""
     plural = "s" if len(tags) != 1 else ""
@@ -351,8 +351,14 @@ def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *
     models = (
         f" {len(tags)} model{plural} refreshed."
         if tags
-        else " No models are installed yet; use Browse models to download one."
+        else (
+            " No models from Ollama's own library to refresh."
+            if skipped_copies
+            else " No models are installed yet; use Browse models to download one."
+        )
     )
+    if skipped_copies:  # a community copy is not refreshed by Update (it would contact the site the copy came from)
+        models += f" {skipped_copies} community cop{'y was' if skipped_copies == 1 else 'ies were'} not updated."
     how = restart.get("how")
     if server_v and binary_v and server_v != binary_v:
         return f"Updated to {binary_v}; restart the Deck to use it (Ollama {server_v} is still running)." + models
@@ -372,6 +378,7 @@ def record_result(
     restart_info: dict[str, Any],
     ollama_bin: str,
     cli_env: Optional[dict[str, str]] = None,
+    skipped_copies: int = 0,
 ) -> None:
     """Write the end-of-run facts the tab reads from the setup status: the version now running,
     whether the Deck still needs a restart, and the one plain sentence to show."""
@@ -380,4 +387,6 @@ def record_result(
     state["progress_text"] = ""
     state["ollama_version"] = server_v or binary_v
     state["needs_device_restart"] = bool(restart_info) and bool(server_v and binary_v and server_v != binary_v)
-    state["result_line"] = update_result_line(profile, tags, restart_info, server_v=server_v, binary_v=binary_v)
+    state["result_line"] = update_result_line(
+        profile, tags, restart_info, server_v=server_v, binary_v=binary_v, skipped_copies=skipped_copies
+    )

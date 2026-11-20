@@ -108,6 +108,7 @@ from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
+from backend.ollama.ollama_catalog_service import keep_own_library_for_update
 from backend.ollama.ollama_server_restart import (
     ServeControl,
     record_result,
@@ -970,20 +971,19 @@ async def run_local_setup(
                 "Tap Install Ollama on the Ollama tab or run ``ollama serve`` once in Konsole."
             )
 
+        skipped_copies = 0
         if is_update_installed:
             tags = await asyncio.to_thread(lambda: list_installed_ollama_tags(DEFAULT_BASE))
+            tags, skipped_copies = keep_own_library_for_update(tags, log)  # a community copy is left as it is
             state["pull_tags"] = list(tags)
             state["total_pull_steps"] = len(tags)
             if not tags:
-                log(
-                    "[bonsAI] No models installed locally — nothing to update. "
-                    "Use Browse models (or the starter set there) to install one first."
-                )
+                log("[bonsAI] No models from Ollama's own library to update. Use Browse models (or the starter set there) to install one.")
                 state["stage"] = "complete"
                 state["phase"] = "done"
                 state["done"] = True
                 state["current_tag"] = ""
-                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin))
+                record_result(state, prof, [], restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
                 log("[bonsAI] Local Ollama update finished (binary refresh only).")
                 await emit_stage("complete")
                 return
@@ -1013,7 +1013,7 @@ async def run_local_setup(
         state["phase"] = "done"
         state["done"] = True
         state["current_tag"] = ""
-        record_result(state, prof, starter["pulled"] if starter else tags, restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin))
+        record_result(state, prof, starter["pulled"] if starter else tags, restart_info, ollama_bin, _env_for_ollama_cli(ollama_bin), skipped_copies=skipped_copies)
         if starter:
             apply_starter_outcome(state, {**starter, "left_out": leave_out}, microphone_enabled)
         log("[bonsAI] Local Ollama setup finished." if state["phase"] == "done" else f"[bonsAI] Setup finished with a problem: {state['error']}")

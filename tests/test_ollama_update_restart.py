@@ -203,7 +203,7 @@ class WakingAStoppedServerTests(unittest.TestCase):
 class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
     """Level of the Deck check: the status the tab reads after pressing Update."""
 
-    def _run(self, deck: FakeDeck) -> dict:
+    def _run(self, deck: FakeDeck, installed: tuple[str, ...] = ("a:1", "b:2"), pulled: list[str] | None = None, log_lines: list[str] | None = None) -> dict:
         state: dict = {"phase": "running"}
 
         async def fake_install(**kw):
@@ -217,8 +217,8 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
                 patch(f"{S}.probe_ollama_http_ok", side_effect=lambda *_a, **_k: deck.up),
                 patch(f"{S}.ensure_ollama_server_listening_before_pull", return_value=True),
                 patch(f"{S}.ensure_ollama_cli_home_ready", return_value=True),
-                patch(f"{S}.list_installed_ollama_tags", return_value=["a:1", "b:2"]),
-                patch(f"{S}.run_ollama_pull", return_value=(True, "")),
+                patch(f"{S}.list_installed_ollama_tags", return_value=list(installed)),
+                patch(f"{S}.run_ollama_pull", side_effect=lambda _bin, tag, *_a, **_k: (pulled.append(tag) if pulled is not None else None, (True, ""))[1]),
                 patch(f"{S}.sys.platform", "linux"),
             ):
                 await setup.run_local_setup(
@@ -226,6 +226,7 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
                     state=state,
                     logger=type("L", (), {"info": lambda *a, **k: None, "exception": lambda *a, **k: None})(),
                     cancel_event=asyncio.Event(),
+                    on_verbose_line=(log_lines.append if log_lines is not None else None),
                 )
 
         with deck:
@@ -248,6 +249,59 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
         self.assertTrue(state["needs_device_restart"])
         self.assertIn("restart the Deck", state["result_line"])
         self.assertIn("0.40.2", state["result_line"])
+
+
+class UpdateSkipsCommunityCopiesTests(unittest.TestCase):
+    """Update AI & models re-pulls only what Ollama's own library publishes. A community copy (a name with an owner or a
+    site in front) is left as it is: pulling it again would contact the site it came from, under a box that names only
+    Ollama's registry, and fetch whatever the owner has put there since (plan 107, the security review of lane M1)."""
+
+    COPIES = ("hf.co/someone/model:Q4_K_M", "someone/mistral:7b", "evil.example/a/b:latest", "huggingface.co/x/y:latest")
+    _run = UpdateRunReportsTheNewVersionTests._run
+
+    def _update(self, installed):
+        pulled: list[str] = []
+        lines: list[str] = []
+        state = self._run(FakeDeck(unit=True), installed=installed, pulled=pulled, log_lines=lines)
+        return state, pulled, lines
+
+    def test_only_names_from_ollamas_own_library_are_pulled_again(self):
+        state, pulled, _ = self._update(("a:1", "library/b:2", *self.COPIES, "c:3"))
+        self.assertEqual(pulled, ["a:1", "library/b:2", "c:3"])
+        self.assertEqual(state["phase"], "done")
+
+    def test_the_step_count_and_the_list_the_tab_reads_are_the_kept_names(self):
+        state, _, _ = self._update(("a:1", *self.COPIES, "c:3"))
+        self.assertEqual(state["pull_tags"], ["a:1", "c:3"])
+        self.assertEqual(state["total_pull_steps"], 2)
+        self.assertEqual(state["pull_step"], 2)
+
+    def test_the_result_line_says_how_many_copies_were_not_updated(self):
+        state, _, _ = self._update(("a:1", *self.COPIES))
+        self.assertIn("1 model refreshed.", state["result_line"])
+        self.assertIn("4 community copies were not updated.", state["result_line"])
+        one, _, _ = self._update(("a:1", "someone/mistral:7b"))
+        self.assertIn("1 community copy was not updated.", one["result_line"])
+
+    def test_the_log_says_it_in_one_plain_line(self):
+        _, _, lines = self._update(("a:1", *self.COPIES))
+        said = [ln for ln in lines if "community cop" in ln]
+        self.assertEqual(len(said), 1, lines)
+        self.assertIn("4 community copies", said[0])
+        self.assertIn("not updated", said[0])
+
+    def test_with_only_copies_installed_nothing_is_pulled_and_the_line_still_says_so(self):
+        state, pulled, _ = self._update(self.COPIES[:2])
+        self.assertEqual(pulled, [])
+        self.assertEqual(state["phase"], "done")
+        self.assertEqual(state["total_pull_steps"], 0)
+        self.assertIn("2 community copies were not updated.", state["result_line"])
+
+    def test_with_no_copies_the_line_and_the_pulls_are_as_before(self):
+        state, pulled, lines = self._update(("a:1", "b:2"))
+        self.assertEqual(pulled, ["a:1", "b:2"])
+        self.assertNotIn("community", state["result_line"])
+        self.assertFalse([ln for ln in lines if "community cop" in ln])
 
 
 if __name__ == "__main__":

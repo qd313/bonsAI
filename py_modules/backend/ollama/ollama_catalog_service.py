@@ -108,6 +108,33 @@ def is_valid_ollama_pull_tag(tag: Any) -> bool:
     return pull_tag_problem(tag) == ""
 
 
+def split_own_library_tags(tags: list[str]) -> tuple[list[str], list[str]]:
+    """(names in Ollama's own library that pass the shape rule, everything else), order kept.
+
+    "Own library" means no slash, or the ``library/`` owner. A community copy (owner/model, or a site in front) and any
+    name the shape rule refuses go in the second list. Update AI & models pulls the first list only: the box before an
+    update names Ollama's registry alone, and a copy's pull would contact the site it came from.
+    """
+    own: list[str] = []
+    other: list[str] = []
+    for tag in tags:
+        t = tag.strip() if isinstance(tag, str) else ""
+        if is_valid_ollama_pull_tag(t) and ("/" not in t or t.startswith("library/")):
+            own.append(tag)
+        else:
+            other.append(tag)
+    return own, other
+
+
+def keep_own_library_for_update(tags: list[str], log: Any) -> tuple[list[str], int]:
+    """(the names Update AI & models may pull again, how many community copies it left out). One plain line to ``log``."""
+    own, other = split_own_library_tags(tags)
+    if other:
+        log(f"[bonsAI] {len(other)} community cop{'y' if len(other) == 1 else 'ies'} not updated: "
+            "Update refreshes only models from Ollama's own library.")
+    return own, len(other)
+
+
 def pull_tag_host(tag: str) -> str:
     """The site in front of a valid name (lower case), or "" for a name on Ollama's own site."""
     parts = tag.strip().split("/")

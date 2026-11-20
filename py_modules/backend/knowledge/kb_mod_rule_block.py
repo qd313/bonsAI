@@ -44,6 +44,13 @@ line each, cut to 60 characters, with new lines, control characters and double q
 and are quoted. A message, a display name or any other free text of a row is never used. The
 question's own words are never copied into the block.
 
+Tips that only "load order" pulled in (plan 107, lane KD): the topic router sends any question holding those two
+words to the mods tips. When the block is found for a mod the question names and nothing but those
+words sent the turn to the tips (compat_topic_router.question_routes_only_by_load_order, and the
+troubleshooting gate in ask_topic_instructions does not claim it either), the generic tip is
+dropped and the block stands alone, as on a turn with no note. Any other tip, and any turn with
+no block, is left as the search returned it.
+
 Does not: Check the player's own load order, search by meaning, rank anything, call the AI, or
 change what the notes search finds. It never raises; any fault leaves the result as it was.
 """
@@ -58,7 +65,8 @@ import sqlite3
 from typing import Any, Optional
 
 from backend.knowledge.knowledge_base_cards import _get_connection, close_connection
-from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
+from backend.knowledge.compat_topic_router import question_routes_only_by_load_order
+from backend.knowledge.knowledge_base_schema import TRUST_TIER_FALLBACK, resolve_corpus_db_path
 
 try:  # the Decky host provides its own log; a PC script has no such module and falls back to the standard one
     import decky
@@ -348,6 +356,28 @@ def mod_rule_block_for(
         return "", []
 
 
+def _tips_only_because_of_load_order(
+    result: Any, question: Any, app_id: Any, app_name: Any, text_resolved_title: Any
+) -> bool:
+    """True when every attached card is a tip and the words "load order" are all that routed the turn there.
+
+    Plan 107, lane KD. The router sends any "load order" question to the mods tips (plan 103); with a
+    rule found for a mod the question names, the generic tip ("load order picks the winner ...")
+    would only go ahead of the rule. A turn the log-context gate or another router rule also sends to
+    the tips keeps them.
+    """
+    ids = getattr(result, "attached_ids", None)
+    if not result.attached or not ids or any(entry.get("kind") != "tip" for entry in ids):
+        return False
+    from backend.prompts.ask_topic_instructions import question_matches_troubleshooting_log_context
+
+    text = str(question or "")
+    if question_matches_troubleshooting_log_context(text):
+        return False
+    game_in_context = bool(str(app_id or "").strip() or str(app_name or "").strip() or str(text_resolved_title or "").strip())
+    return question_routes_only_by_load_order(text, game_in_context=game_in_context)
+
+
 def with_mod_rule_block(
     result: Any, settings: Any, *, question: Any, app_id: Any = "", app_name: Any = "", text_resolved_title: Any = ""
 ) -> Any:
@@ -357,6 +387,9 @@ def with_mod_rule_block(
     own end marker, so nothing that reads the notes back sees it. Nothing attached: the block alone
     becomes the text, with no sources and the same route label, and ``mod_block_only`` is set so the
     answer step still treats the turn as one with no note (its honesty line is unchanged).
+
+    Tips that only the words "load order" pulled in (see ``_tips_only_because_of_load_order``) are
+    dropped when a block is found: the turn is then the block alone, as if no tip had attached.
     """
     if not MOD_RULE_BLOCK_ON:
         return result
@@ -366,5 +399,10 @@ def with_mod_rule_block(
     if not block:
         return result
     logger.info("mod load-order block attached for %d mod(s): %s", len(names), "; ".join(_quoted(n) for n in names))
+    if _tips_only_because_of_load_order(result, question, app_id, app_name, text_resolved_title):
+        return dataclasses.replace(
+            result, text_block=block, trust_tier=TRUST_TIER_FALLBACK, sources=[], attached_ids=[],
+            notes=f"no_hit ({result.notes})", top_card_keyword_score=0.0, mod_block_only=True,
+        )
     text = f"{result.text_block}\n\n{block}" if result.attached and result.text_block else block
     return dataclasses.replace(result, attached=True, text_block=text, mod_block_only=not result.attached)

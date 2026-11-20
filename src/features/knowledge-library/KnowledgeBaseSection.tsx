@@ -855,7 +855,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    */
   const wasCancelled = status?.phase === "cancelled";
   const errorText = wasCancelled ? "" : (status?.error ?? "").trim();
-  const justInstalled = status?.phase === "done" && !errorText;
+  // Plan 107 lane D3: the line stayed after a removal, because the phase still reads "done" from the last download.
+  const justInstalled = status?.phase === "done" && !errorText && installed;
 
   return (
     <PanelSection>

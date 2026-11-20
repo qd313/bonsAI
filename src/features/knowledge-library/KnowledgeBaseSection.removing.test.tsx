@@ -147,4 +147,16 @@ describe("Remove on the knowledge library", () => {
     fireEvent.click(screen.getByText("Remove"));
     await waitFor(() => expect(hoisted.boxes).toBe(boxesBefore + 1));
   });
+
+  it("the Library ready line goes once the library is removed, though the last download left the phase at done", async () => {
+    // Plan 107 lane D3: the status still says the last download finished ("done") after the library is removed.
+    setRpcHandler("get_rag_corpus_status", () => ragCorpusStatusFixture({ phase: "done", installed: true, corpus_version: "1.0.0" }));
+    render(section());
+    expect(await screen.findByText(/Library ready\./)).toBeTruthy();
+    await confirmRemove();
+    // Hold back the status read the removal starts, so only the removal itself has reached the screen.
+    setRpcHandler("get_rag_corpus_status", () => new Promise(() => {}));
+    await act(async () => finish({ ok: true }));
+    expect(screen.queryByText(/Library ready\./)).toBeNull();
+  });
 });

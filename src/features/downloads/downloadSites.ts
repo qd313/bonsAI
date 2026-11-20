@@ -20,6 +20,8 @@ import {
   OLLAMA_DOWNLOAD_SIZE,
   SPEECH_MODELS_DOWNLOAD_SIZE,
   VOICE_ENGINE_DOWNLOAD_SIZE,
+  speechModelDownloadSize,
+  totalDownloadSize,
 } from "./downloadSizes";
 
 /** local_ollama_setup_service.py: OLLAMA_OFFICIAL_INSTALL_SH; and ollama_binary_install.py: RELEASES_URL (GITHUB_SITE). */
@@ -155,6 +157,28 @@ export const KNOWLEDGE_LIBRARY_NOTICES: DownloadNotice[] = [
   { site: HUGGING_FACE_SITE, what: "the knowledge library", size: null },
   { site: GITHUB_SITE, what: "the knowledge library if Hugging Face does not answer", size: null },
 ];
+
+/**
+ * Reinstall voice engine (an engine and a model that are already there): it removes both and fetches both again, so the
+ * box names both sites as the Install box does, with the model's real size (the Install box says the model's size is
+ * not known; Reinstall's one model is).
+ */
+export function voiceReinstallNotices(model: string): DownloadNotice[] {
+  return [
+    VOICE_ENGINE_NOTICE,
+    { site: HUGGING_FACE_SITE, what: `the ${model} speech model`, size: speechModelDownloadSize(model).label },
+  ];
+}
+
+/** What the Reinstall box says besides its site lines: what is removed first, how much is fetched, and what a Cancel leaves. */
+export function voiceReinstallExplanation(model: string): string {
+  const total = totalDownloadSize([VOICE_ENGINE_DOWNLOAD_SIZE, speechModelDownloadSize(model)]);
+  return (
+    `This removes the voice engine and the speech model first, then downloads and builds them again: ${total} in all, ` +
+    "plus the compilers the build fetches. The build takes a few minutes, and voice input does not work until it is done. " +
+    "If you cancel, tap Install voice engine to finish."
+  );
+}
 
 /** The voice engine is built in a container image the first time; the speech model is a file. */
 export function voiceEngineNotices(opts: { engineReady: boolean; modelReady: boolean; model: string }): DownloadNotice[] {

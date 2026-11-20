@@ -28,6 +28,7 @@ from backend.voice import voice_engine_build_service as voice_build  # noqa: E40
 from backend.voice import voice_model_download_service as voice_models  # noqa: E402
 
 SITES_TS = Path(__file__).resolve().parent.parent / "src" / "features" / "downloads" / "downloadSites.ts"
+SIZES_TS = SITES_TS.with_name("downloadSizes.ts")
 
 
 def _notice_sites() -> set[str]:
@@ -58,6 +59,12 @@ class DownloadSitesMatchBackend(unittest.TestCase):
     def test_the_ollama_file_and_its_check_number_still_come_from_where_the_code_says(self) -> None:
         src = Path(binary.__file__).read_text(encoding="utf-8")
         self.assertIn('RELEASES_URL = "https://github.com/ollama/ollama/releases"', src)
+
+    def test_the_speech_model_sizes_the_screen_says_are_the_pinned_files_sizes(self) -> None:
+        found = re.search(r"SPEECH_MODEL_BYTES[^=]*= \{([^}]*)\}", SIZES_TS.read_text(encoding="utf-8"))
+        self.assertIsNotNone(found, "downloadSizes.ts no longer lists SPEECH_MODEL_BYTES")
+        named = {name: int(num.replace("_", "")) for name, num in re.findall(r'"([^"]+)": ([\d_]+)', found.group(1))}
+        self.assertEqual(named, {m: spec["bytes"] for m, spec in voice_models.VOICE_STT_MODEL_SPECS.items()})
 
     def test_the_voice_builds_package_servers_are_named_in_the_notice(self) -> None:
         src = SITES_TS.read_text(encoding="utf-8")

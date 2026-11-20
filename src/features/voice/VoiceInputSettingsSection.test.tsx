@@ -5,10 +5,13 @@
  * present the primary action as though installation is still required.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { VoiceInputSettingsSection } from "./VoiceInputSettingsSection";
 import { resetVoiceInstallMarkerForTests } from "./voiceInstallBusyStore";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+
+// The Reinstall box itself (its words, its sizes, that it always asks) is VoiceInputSettingsSection.reinstall.test.tsx.
+vi.mock("../downloads/downloadNotice", () => ({ confirmDownload: async () => true }));
 
 function renderSection(microphoneAccessEnabled = true) {
   return render(
@@ -126,5 +129,7 @@ describe("VoiceInputSettingsSection engine action", () => {
     await waitFor(() =>
       expect(getRpcCallLog().some((c) => c.method === "install_voice_engine")).toBe(true),
     );
+    // Reinstall tells the back end to remove the engine and the model first; Install never does.
+    expect(getRpcCallLog().find((c) => c.method === "install_voice_engine")!.args).toEqual(["tiny.en", true]);
   });
 });

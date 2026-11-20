@@ -17,12 +17,14 @@
  *
  * Does not: Start the install (the section does, after its notice), draw anything, or decide what a stop leaves on
  * disk (voice_stoppable_run.py and voice_model_download_service.py do: a pulled image stays in podman's storage and is
- * reused, the model's half file is deleted, the engine's files are checked and rebuilt by the next install).
+ * reused, the model's half file is deleted, the engine's files are checked and rebuilt by the next install; a Reinstall
+ * first removes the engine, the model and the image, voice_engine_remove.py, and shows that as "Removing the old voice engine").
  */
 import { toaster } from "@decky/api";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 import { VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
+import { SPEECH_MODEL_BYTES } from "../downloads/downloadSizes";
 import { sitesLine } from "../downloads/siteLine";
 import { KEEP_AWAKE_LINE, createStatusJob } from "../downloads/statusJob";
 import type { JobFace, JobResult } from "../downloads/runningJobs";
@@ -51,9 +53,6 @@ export const VOICE_INSTALL_SITES = sitesLine(["ghcr.io", ...VOICE_BUILD_PACKAGE_
 /** Once the engine is in place only the speech model is fetched. */
 const MODEL_ONLY_SITES = "From huggingface.co";
 
-/** The speech models' exact sizes in bytes (voice_model_download_service.py, VOICE_STT_MODEL_SPECS). */
-const MODEL_BYTES: Record<string, number> = { "tiny.en": 77_704_715, "base.en": 147_964_211 };
-
 /** Whether this run fetches the engine too. Set at the press; a run found already going says everything. */
 let withEngine = true;
 
@@ -64,7 +63,7 @@ function face(st: VoiceJobStatus | null): JobFace {
   const stage = st?.stage ?? "";
   const model = st?.model_id || "base.en";
   if (stage === "download_start" || stage === "downloading") {
-    const total = MODEL_BYTES[model] ?? MODEL_BYTES["base.en"]!;
+    const total = SPEECH_MODEL_BYTES[model] ?? SPEECH_MODEL_BYTES["base.en"]!;
     const pct = Math.min(100, Math.max(0, Math.round(st?.progress_pct ?? 0)));
     const far = `${mbOf((total * pct) / 100)} of ${mbOf(total)} MB`;
     return { ...base, line1: `Downloading the ${model} speech model`, line2: far, fraction: pct / 100, barLine: `${pct}% · ${far}` };
@@ -74,6 +73,8 @@ function face(st: VoiceJobStatus | null): JobFace {
   if (stage === "binary_build_start") {
     return { ...base, line1: "Building the voice engine", line2: "This part has no percentage. It can take a few minutes.", fraction: null };
   }
+  // A Reinstall's first step (voice_engine_remove.py: REMOVE_STAGE): the old engine and speech model are taken off the Deck.
+  if (stage === "binary_remove_start") return { ...base, line1: "Removing the old voice engine", line2: KEEP_AWAKE_LINE, fraction: null };
   if (stage === "binary_ready") return { ...base, line1: "Getting the speech model ready", line2: KEEP_AWAKE_LINE, fraction: null };
   return { ...base, line1: "Fetching the build image", line2: KEEP_AWAKE_LINE, fraction: null };
 }

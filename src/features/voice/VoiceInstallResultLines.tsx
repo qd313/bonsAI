@@ -25,16 +25,18 @@ export type VoiceInstallResultLinesProps = {
   cancelled: boolean;
   /** The back end's reason the last install failed, or "". */
   errorText: string;
+  /** What the install button reads now: "Install voice engine", or "Reinstall voice engine" when a stop left the engine in place. */
+  buttonLabel?: string;
 };
 
-export function VoiceInstallResultLines({ cancelled, errorText }: VoiceInstallResultLinesProps): React.ReactElement {
+export function VoiceInstallResultLines({ cancelled, errorText, buttonLabel = "Install voice engine" }: VoiceInstallResultLinesProps): React.ReactElement {
   const ref = useRef<HTMLDivElement | null>(null);
   useJobFaceInSight(VOICE_INSTALL_JOB, ref);
   return (
     <div ref={ref} className="bonsai-settings-bleed" style={{ display: "flex", flexDirection: "column", gap: 2, userSelect: "none" }}>
       {cancelled ? (
         <div style={{ fontSize: textPx(11), lineHeight: 1.35, color: "#9fb7d5" }} aria-live="polite">
-          Install cancelled. Press Install voice engine to start again.
+          Install cancelled. Press {buttonLabel} to start again.
         </div>
       ) : null}
       {errorText ? (

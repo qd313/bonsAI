@@ -54,7 +54,7 @@ import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
-import { voiceEngineNotices } from "../downloads/downloadSites";
+import { voiceEngineNotices, voiceReinstallExplanation, voiceReinstallNotices } from "../downloads/downloadSites";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import {
@@ -273,23 +273,34 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
       });
       return;
     }
-    // Names only what is still missing; Reinstall (nothing missing) names both.
+    // Install names only what is still missing. Reinstall (the engine and the model both there) removes both and
+    // fetches both again, says so, and always asks: it takes a working engine off the Deck.
     const missing = {
       engineReady: Boolean(engineStatus?.binary_ready),
       modelReady: Boolean(engineStatus?.model_ready),
       model: voiceSttModel,
     };
+    const reinstall = missing.engineReady && missing.modelReady;
     const notices = voiceEngineNotices(missing);
-    const toFetch = notices.length ? notices : voiceEngineNotices({ ...missing, engineReady: false, modelReady: false });
+    const toFetch = reinstall ? voiceReinstallNotices(voiceSttModel) : notices;
+    const ask = () =>
+      reinstall
+        ? confirmDownload(toFetch, {
+            always: true,
+            title: "Reinstall the voice engine?",
+            body: voiceReinstallExplanation(voiceSttModel),
+            actionLabel: "Reinstall",
+          })
+        : confirmDownload(toFetch);
     // The notice's box rebuilds the tab on close; the ring comes back to this button, or to the card's Cancel once it is up.
-    if (!(await rememberReturnWhileBoxOpens("voice-install", () => confirmDownload(toFetch)))) return;
+    if (!(await rememberReturnWhileBoxOpens("voice-install", ask))) return;
     markVoiceInstallStarted();
     setInstallBusy(true);
-    beginVoiceInstallJob(missing.engineReady);
+    beginVoiceInstallJob(missing.engineReady && !reinstall);
     try {
-      const out = await callDeckyWithTimeout<[string], { accepted?: boolean; reason?: string }>(
+      const out = await callDeckyWithTimeout<[string] | [string, boolean], { accepted?: boolean; reason?: string }>(
         "install_voice_engine",
-        [voiceSttModel],
+        reinstall ? [voiceSttModel, true] : [voiceSttModel],
         DECKY_RPC_TIMEOUT_MS,
       );
       if (!out?.accepted) {
@@ -460,7 +471,11 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
       {/* Under the button, while no install runs: the last result and the sites the install comes from. */}
       {job ? null : (
         <PanelSectionRow>
-          <VoiceInstallResultLines cancelled={cancelled} errorText={cancelled ? "" : (install?.error ?? "").trim()} />
+          <VoiceInstallResultLines
+            cancelled={cancelled}
+            errorText={cancelled ? "" : (install?.error ?? "").trim()}
+            buttonLabel={engineReady ? "Reinstall voice engine" : "Install voice engine"}
+          />
         </PanelSectionRow>
       )}
     </PanelSection>

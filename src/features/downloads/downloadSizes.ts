@@ -40,6 +40,19 @@ export const NOTE_SEARCH_MODEL_DOWNLOAD_SIZE: DownloadSize = { mb: 274, label: "
 export const SPEECH_MODELS_DOWNLOAD_SIZE: DownloadSize = { mb: 230, label: "about 230 MB" };
 
 /**
+ * The speech models' exact sizes in bytes: the pinned files' sizes in voice_model_download_service.py
+ * (VOICE_STT_MODEL_SPECS; tests/test_download_sites_match_backend.py keeps these equal to it). The voice install's card
+ * counts its megabytes from them, and the Reinstall notice says one model's size from them.
+ */
+export const SPEECH_MODEL_BYTES: Record<string, number> = { "tiny.en": 77_704_715, "base.en": 147_964_211 };
+
+/** One speech model's download, in the same rounded words as the constants above ("about 150 MB" for base.en). */
+export function speechModelDownloadSize(model: string): DownloadSize {
+  const mb = Math.round((SPEECH_MODEL_BYTES[model] ?? SPEECH_MODEL_BYTES["base.en"]!) / 1_000_000);
+  return { mb, label: aboutSize(mb) };
+}
+
+/**
  * The voice engine's build image, the exact version voice_engine_build_service.py pins: 503 MB on
  * its publisher's page on ghcr.io (read 2026-11-16). The build then fetches its compilers too.
  */

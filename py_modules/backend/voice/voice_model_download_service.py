@@ -39,6 +39,8 @@ from typing import Any, Callable, Optional
 from backend.ollama.local_ollama_setup_service import _env_for_host_system_tools
 from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
 from backend.core.abort_blocked_read import LiveResponse, abort_when_cancelled, read_some
+from backend.core.call_unless_cancelled import CancelledWhileWaiting
+from backend.core.open_unless_cancelled import open_unless_cancelled
 from backend.voice.voice_stoppable_run import run_stoppable
 
 CANCELLED_LINE = "Download cancelled."
@@ -224,6 +226,20 @@ def _download_model_file(
         raise
 
 
+def _open_or_cancel(req: urllib.request.Request, cancel_event: threading.Event) -> Any:
+    """Open the address, or end as cancelled the moment the flag goes up.
+
+    The open waits for the site's first reply (up to 120 s) before there is a response to shut, so it runs
+    where a Cancel can walk away from it. The abandoned open closes its own connection if it ever answers.
+    """
+    try:
+        return open_unless_cancelled(
+            lambda: urlopen_with_ca_fallback(req, timeout=120, give_up=cancel_event.is_set), cancel_event
+        )
+    except CancelledWhileWaiting:
+        raise RuntimeError(CANCELLED_LINE) from None
+
+
 def _download_with_python(
     url: str,
     tmp_path: str,
@@ -238,7 +254,7 @@ def _download_with_python(
     """
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
     connection = LiveResponse()
-    with abort_when_cancelled(cancel_event, connection), urlopen_with_ca_fallback(req, timeout=120) as resp:
+    with abort_when_cancelled(cancel_event, connection), _open_or_cancel(req, cancel_event) as resp:
         connection.register(resp)
         try:
             total = int(resp.headers.get("Content-Length") or 0)

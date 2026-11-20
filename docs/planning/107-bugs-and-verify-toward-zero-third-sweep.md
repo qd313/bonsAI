@@ -435,7 +435,16 @@ the plan landed in the code. The checks page gets a "Plan 107" round with pictur
 
 ## 15. Run log
 
-*(empty until go)*
+- **2026-11-19, about 23:05 EST: go.** The maintainer wrote "Implement plan 107". Tip `c06ce4027`. No other chat
+  was working; the Deck answered, the rig could press, nobody held it. Counters at go: five-hour window 2 percent,
+  the week 18, Fable's own week 25 (it was 13 when the plan was written). The baseline quick check passed. The
+  Deck: its own screen live, the outside screen unplugged, battery 100, charger in. This PC: Big Picture was not
+  the front window. Not yet confirmed by the maintainer: the rename check (answer 7), the old backups (kept), and
+  the order against plan 108 (taken as this plan first, because the maintainer started it).
+- **23:10 to 23:30.** Fourteen copies of the repo made. Started: the bookkeeper's first sweep (K0), second opinion
+  1 (the task texts read for contradictions), the writer of the Deck step lists for blocks 0, A1 and A2, and lanes
+  V1, O1, D1, P1, KA, A1 and KC. Ten at once; A2, A3, A4, D2, KD and KE start as places free. The Deck's
+  keep-awake hold taken for eight hours; this PC kept awake for fourteen.
 
 ## 16. Report
 

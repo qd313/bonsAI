@@ -474,6 +474,9 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     setUseLocalKnowledgeBase(on);
     if (!on) {
       setUpdateNote(null);
+      // Plan 107 lane D2: the buttons follow the status, so mark it removed now, in the same update as the
+      // "Removing the library…" line going; the status read below only confirms it.
+      setStatus((prev) => (prev ? { ...prev, installed: false } : prev));
       void refreshStatus();
     }
   };

@@ -126,6 +126,16 @@ describe("Remove on the knowledge library", () => {
     expect(toasts.map((t) => t.title)).toContain("Knowledge base removed");
   });
 
+  it("the buttons drop Remove in the same update the line goes, before the status read answers", async () => {
+    render(section());
+    await confirmRemove();
+    // Hold back the status read that the removal starts: the library is gone on disk, but the back end has not said so yet.
+    setRpcHandler("get_rag_corpus_status", () => new Promise(() => {}));
+    await act(async () => finish({ ok: true }));
+    expect(screen.queryByText(REMOVING)).toBeNull();
+    expect(screen.queryByText("Remove")).toBeNull();
+  });
+
   it("when the delete fails the line goes, the Remove failed toast shows and Remove works again", async () => {
     render(section());
     await confirmRemove();

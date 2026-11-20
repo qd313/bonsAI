@@ -716,7 +716,7 @@ Moved word for word by the docs sweep after the cancel and slow controls round, 
 
 *Verify entry: Steam's on-screen keyboard for Rename chat (the 2026-10-22 Deck note, as it stood)*
 
-  **Deck 2026-10-22 (plan 97 block D8, build `15565346`): row P97-L10-RENAME-KEYBOARD passed with the rig.** The ring was on the name field when the box opened, one A on the field showed Steam's keyboard, a typed letter landed, Save renamed the chat and renaming back worked (`workshop:test-evidence/plan97-P97-L10-RENAME-KEYBOARD.json`). It shows only that nothing broke. **Still owed:** the maintainer's own controller, **P97-L10-RENAME-KEYBOARD-HAND** in [testing-manual.md](testing-manual.md). Older notes: [roadmap-details.md](archive/roadmap-details-closed.md#plan-97-second-sweep-notes-moved-from-the-roadmap-2026-10-22).
+  **Deck 2026-10-22 (plan 97 block D8, build `15565346`): row P97-L10-RENAME-KEYBOARD passed with the rig.** The ring was on the name field when the box opened, one A on the field showed Steam's keyboard, a typed letter landed, Save renamed the chat and renaming back worked (`workshop:test-evidence/plan97-P97-L10-RENAME-KEYBOARD.json`). It shows only that nothing broke. **Closed 2026-11-19 (plan 107, D144 answer 7): the maintainer's own controller passed, row P97-L10-RENAME-KEYBOARD-HAND** ("yes i was able to rename a chat successfully"; "Yes rename was with an external Bluetooth controller"; now in [the closed archive](archive/testing-manual-closed-2026.md#plan-107-docs-sweep-k1-2026-11-19)). Older notes: [roadmap-details.md](archive/roadmap-details-closed.md#plan-97-second-sweep-notes-moved-from-the-roadmap-2026-10-22).
 
 ## Cancel and slow controls Deck block notes moved from the roadmap (2026-11-19)
 

@@ -4220,3 +4220,13 @@ Entries closed after the Deck block on build `bf446f1bc` (2026-11-19), copied wo
   A removed model stayed listed, the try-order numbers and the "use for Ask" star changed only after two round trips, and "Install the starter set" showed nothing until answered. Now each shows at the press (and goes back if the save fails); the chip reads "Starting…".
   Owes **CANCEL1118-MODELS-BOX** (no Deck run yet; steps in `workshop:planning/assets/cancel1118-runbook-A.md`).
   **Closed 2026-11-19 (cancel and slow controls round, Deck block, build `bf446f1bc`):** passed on the Deck: the Ask star filled within 190 ms, the two place numbers swapped within 192 ms in the same sample, and the settings file matched; on Remove the row stopped showing as installed 280 ms after the box closed, ring on a visible control. The driver's file says UNCLEAR for Remove only because its sampler never read "Model removed" (Steam draws that message outside the page it sampled). The "Install the starter set" chip was not checked: tests only (`workshop:test-evidence/cancel1118-MODELS-BOX.json`).
+
+## Closed 2026-11-19 (plan 107 sweep K1)
+
+Copied word for word from [roadmap.md](../roadmap.md), with the closing result at the end.
+
+- ★★ `[platform]` **With an external controller, Steam's on-screen keyboard does not appear for Rename chat (nor with Steam + X); it works on the Deck itself** — **VERIFY, first step built 2026-10-22 (plan 97 L10, `1a7491ce`); the rig half passed on the Deck, the maintainer's own controller is the proof. Was OPEN, found 2026-10-18 by the maintainer's hand check (plan 96 check 2).**
+  Block A: with the test rig the name field takes the ring when the box opens and Steam's keyboard shows after one A on the field (`workshop:test-evidence/plan97-A-RENAME-RIG.json`), so the rig already passed before the fix; the maintainer's own controller is the proof. The maintainer, 2026-10-22: "I'm just using a controller. Yes pressing A on a text input box should bring up the keyboard."
+  Built: when the box opens, Steam is handed the name field through its own node. Not built: the suggested-name button waits for the maintainer.
+  Older notes, word for word: [Detail](roadmap-details.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+  **Closed 2026-11-19 (plan 107, D144 answer 7): passed by the maintainer's hand.** The maintainer: "yes i was able to rename a chat successfully", then "Yes rename was with an external Bluetooth controller". Row P97-L10-RENAME-KEYBOARD-HAND is closed (moved to [the closed archive](testing-manual-closed-2026.md)). The session read "able to rename" as Steam's keyboard having come up for the name, and told the maintainer so.

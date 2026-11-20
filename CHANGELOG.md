@@ -131,6 +131,13 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **"Ask anyway" shows it was pressed.** The button reads "Asking…" the moment you press it, and a second press does nothing.
+- **Clear on the question box keeps the "Was this helpful?" row.** Helpful, Not really and Suggest as a tip stay under the answer after you clear the box.
+- **Stop in the middle of an answer ends at once, even if the connection has gone quiet.** The chat summary gives up just as quickly instead of waiting for a stalled connection.
+- **A chat that cannot be read leaves you on the new-chat spot.** Picking it shows "You are still on a new chat." and the header stays on "New chat".
+- **Cancel while a download is still connecting ends within a second.** This holds for the knowledge library download and the speech model's second-choice download.
+- **Remove on the knowledge library changes the buttons together with the line,** and after a first install or an update the line is one sentence: "Library ready."
+- **Browse models: the D-pad reaches the "Type a name" field again.** Left from the close X steps to Pull and then to the field.
 - **Older notes corrected from the wikis.** The Fallout 4 Deathclaw note says which kind you meet at which level and where its belly is weak; the Left 4 Dead 2 defibrillator note says the wiki gives no chapter-by-chapter list; the Fallout: New Vegas Hardcore note lists the Auto-Doc and the binding ritual; Predator Pals no longer claim how they spawn; the Snack Orb's turns are described correctly. They arrive with the next library update.
 - **Left 4 Dead 2 versus questions lead with the right note.** In Speed mode "how to beat tank" attaches the Tank note; a plain Tank question no longer gets the survivors' versus note beside it; a question about playing as the Hunter in versus leads with "Playing as the Hunter".
 - **The Deck's back end no longer crashes when the knowledge library is read from several places at once.** Each reader now has its own connection to the library. This was the crash behind "Install Ollama timed out"; after a plugin reload on the Deck there was no crash and no database error.

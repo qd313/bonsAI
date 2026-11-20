@@ -180,9 +180,14 @@ from backend.knowledge.knowledge_base_search import (
     _dot_similarity,
     _fts_match_query,
     _genre_fallback,
+    _MODE_KINDS,
+    _fold_plural,
     _lead_with_the_note_the_question_names,
     _merge_preferred_first,
+    _name_tokens,
     _question_asks_how_to_start,
+    _question_names_a_mode,
+    _title_subject,
     _search_compat_patterns,
     _search_sections,
     _section_types_named,
@@ -864,6 +869,128 @@ def _meaning_first_pick_index(
     return best[1]
 
 
+# --- Crowding fix, fifth try (plan 107 lane KB): the best match by meaning may take the LAST seat --
+# --- a SWITCH -------------------------------------------------------------------------------------
+#
+# The four earlier tries all changed the PLACE a note gets in the word list, so they re-ordered
+# every question, first place included, and each lost some question its right note. This one
+# leaves the blend alone. After it, one thing may happen: the note closest to the question in
+# meaning takes the last seat that attaches (the third in Strategy mode, the fifth in Expert), and
+# the note that sat there moves one back. Every seat before the last stays exactly as it was, so
+# an exact word match that came first still comes first.
+#
+# The best match is seated only when all of this holds (`_may_take_the_last_seat`,
+# `_holds_its_seat_on_words`):
+#   - it is not attached already, and the game-mode rule has not held it back;
+#   - it is a game note, not a tip; not a "Starting out" note unless the question asks how to
+#     start; not a game-mode note unless the question names a mode (both rank high by meaning for
+#     nearly any question about their game);
+#   - its closeness is at least LAST_SEAT_TRUSTED_MEANING, the level at which the "No close match"
+#     line already trusts a note found by meaning alone;
+#   - it is closer to the question than the note it unseats by at least LAST_SEAT_MEANING_LEAD;
+#   - the note it unseats is not a strong word match: not the word search's own best match, not
+#     one that scores nearly as high (LAST_SEAT_STRONG_WORD_SHARE of the best, and at least the
+#     plugin's stricter word bar, IMPLICIT_ROUTE_RELEVANCE_FLOOR), and not a note whose whole title
+#     the question spells out.
+# When the game's name was typed into the question, closeness is read from the question's vector
+# WITHOUT the name (the caller already makes it for the "No close match" line): with the name
+# left in, the notes that repeat the game's name look close to any question.
+#
+# MEASURED 2026-11-20 (plan 107 lane KB) on the 932-note library (2026.11.16), every labelled
+# question, against the same search with this switch off. Search test: 3 questions gain their
+# right note in the first three (1408 -> 1411 of 1537) and none loses it; the right note comes
+# first on the same 1170 and the first place changes on no row; the meaning-only thirty go from
+# 18 to 19. The plugin's own search (each question asked with its game running and again with the
+# game's name typed): 15 asks gain their right note (1526 -> 1541 of 1737) and none loses it; the
+# first note changes on no ask; "No close match" shows on the same 118 asks. So the landing rule
+# is met and the switch is ON. The gain is smaller than the cap's (15 questions, 25 of the thirty)
+# because only one seat ever changes; eight of the fifteen asks are Brotato questions with the
+# game's name typed, where every note's title repeats the name.
+#
+# How the rules were chosen, so nobody mistakes them for tuned-on-everything: the tuning questions
+# hold no example (the best match by meaning sits past third on 3 of 204 rows, none a gain or a
+# loss), so the held-back questions were split in two by a fixed hash of the row id. The rules
+# were shaped on the tuning rows plus one half: there the first version (no word guard) lost 3
+# asks, each with the word search's best match in the last seat, and reading closeness without the
+# typed name lost 2 more, each with a word hit at 0.89 or more of the best score in the last seat
+# and a lead of 0.042 and 0.045. The other half was kept unread and run once with the rules
+# frozen: no question lost, 6 asks gained. LAST_SEAT_MEANING_LEAD and LAST_SEAT_STRONG_WORD_SHARE
+# were set on the first half; changing either changes what a player sees, so re-measure both
+# measurements first. Tests: RrfLastSeatTests.
+CROWDING_LAST_SEAT_ON = True
+# How much closer the best match must be than the note it unseats (cosine).
+LAST_SEAT_MEANING_LEAD = 0.05
+# Same level as kb_not_in_notes_notice._THIN_MATCH_MEANING_CEILING (a test holds them together).
+LAST_SEAT_TRUSTED_MEANING = 0.65
+# A word hit scoring at least this share of the best word hit's score keeps its seat.
+LAST_SEAT_STRONG_WORD_SHARE = 0.8
+
+
+def _question_spells_out_the_title(question: str, card: KnowledgeCard) -> bool:
+    """True when every word of the note's title that names its subject is in the question."""
+    title = _title_subject(card.name)
+    return bool(title) and title <= {_fold_plural(word) for word in _name_tokens(question)}
+
+
+def _may_take_the_last_seat(card: KnowledgeCard, closeness: float, question: str) -> bool:
+    """Whether the best match by meaning is a note the last seat may be given to at all."""
+    if card.section_type == "tip" or closeness < LAST_SEAT_TRUSTED_MEANING:
+        return False
+    if _is_starting_out_card(card) and not _question_asks_how_to_start(question):
+        return False
+    return card.section_type not in _MODE_KINDS or _question_names_a_mode(question)
+
+
+def _holds_its_seat_on_words(
+    holder: KnowledgeCard, word_hits: list[KnowledgeCard], question: str
+) -> bool:
+    """True when the note in the last seat is a strong word match, which is never unseated: the
+    word search's best match, a word hit scoring nearly as high, or a note the question names."""
+    if _question_spells_out_the_title(question, holder):
+        return True
+    if not word_hits or all(card.section_id != holder.section_id for card in word_hits):
+        return False
+    best_word_hit = word_hits[0]
+    if holder.section_id == best_word_hit.section_id:
+        return True
+    return (
+        holder.bm25_score >= IMPLICIT_ROUTE_RELEVANCE_FLOOR
+        and holder.bm25_score >= LAST_SEAT_STRONG_WORD_SHARE * best_word_hit.bm25_score
+    )
+
+
+def _give_the_last_seat_to_the_best_meaning_match(
+    ordered: list[KnowledgeCard],
+    closeness_by_id: dict[int, float],
+    word_hits: list[KnowledgeCard],
+    question: str,
+    top_k: int,
+) -> list[KnowledgeCard]:
+    """``ordered`` with the best match by meaning moved into the last seat that attaches, when the
+    rules in the comment above CROWDING_LAST_SEAT_ON allow it; otherwise ``ordered`` itself.
+
+    ``closeness_by_id`` holds the cosine of every pool note that has a vector, in pool order (a tie
+    for best goes to the earlier note, as the blend's own sort does). The seat is place ``top_k``;
+    with a ``top_k`` of one there is no seat to give, because the first place never changes. The
+    unseated note is not dropped: it moves to the place right behind the last seat."""
+    seat = top_k - 1
+    if seat < 1 or len(ordered) <= seat or not closeness_by_id:
+        return ordered
+    best_id = max(closeness_by_id, key=closeness_by_id.__getitem__)
+    where = next((i for i, card in enumerate(ordered) if card.section_id == best_id), None)
+    if where is None or where <= seat:
+        return ordered
+    best, holder = ordered[where], ordered[seat]
+    if not _may_take_the_last_seat(best, closeness_by_id[best_id], question):
+        return ordered
+    if _holds_its_seat_on_words(holder, word_hits, question):
+        return ordered
+    holder_closeness = closeness_by_id.get(holder.section_id)
+    if holder_closeness is None or closeness_by_id[best_id] - holder_closeness < LAST_SEAT_MEANING_LEAD:
+        return ordered
+    return ordered[:seat] + [best] + ordered[seat:where] + ordered[where + 1 :]
+
+
 def _fuse_cards_by_rrf(
     cards: list[KnowledgeCard],
     query_vector: list[float],
@@ -874,6 +1001,7 @@ def _fuse_cards_by_rrf(
     recall_cards: Optional[list[KnowledgeCard]] = None,
     preferred_ids: Optional[set[int]] = None,
     meaning_found_ids: Optional[set[int]] = None,
+    vector_without_game_name: Optional[list[float]] = None,
 ) -> list[KnowledgeCard]:
     """Reciprocal-rank fusion of the keyword ordering with the vector ordering.
 
@@ -930,6 +1058,13 @@ def _fuse_cards_by_rrf(
     `_lead_with_the_note_the_question_names`. Left blank, the second never happens. (The eval
     script `scripts/kb/eval_kb_embed_models.py` passes the question, so it sees that reordering
     too; only a caller that leaves it out does not.)
+
+    **With ``CROWDING_LAST_SEAT_ON``** one more step runs after the game-mode reordering and before
+    the thumbs-downs: the best match by meaning may take the last seat that attaches (place
+    ``top_k``), under the rules in the comment above that switch. No earlier seat changes.
+    ``vector_without_game_name`` is the question's vector with a typed game name left out; the
+    plugin passes it when the game was found from the question's own words, and this step then
+    reads closeness from it instead of from ``query_vector``. Off, neither is read.
     """
     pool = list(cards)
     if recall_cards:
@@ -1007,6 +1142,21 @@ def _fuse_cards_by_rrf(
     # cut to ``top_k`` happen, so a card left out for three downs is replaced by the next one and
     # a card with one or two goes last among the ``top_k`` that would attach.
     ordered = _lead_with_the_note_the_question_names([pool[i] for i in order], question)
+    if CROWDING_LAST_SEAT_ON:
+        if vector_without_game_name:
+            closeness = {
+                card.section_id: _dot_similarity(vector_without_game_name, vectors_by_id[card.section_id])
+                for card in pool
+                if vectors_by_id.get(card.section_id)
+            }
+        else:
+            closeness = {
+                pool[index].section_id: similarity
+                for similarity, index in sorted(by_similarity, key=lambda item: item[1])
+            }
+        ordered = _give_the_last_seat_to_the_best_meaning_match(
+            ordered, closeness, cards, question, top_k
+        )
     return kb_demote_store.apply_demotes(ordered, top_k)[:top_k]
 
 
@@ -1371,6 +1521,7 @@ def _retrieve_notes_and_tips(
                 # (timeout, dimension mismatch) never touches retrieval or the primary score --
                 # it just leaves this at None, the same "nothing measured" reading everywhere
                 # else here.
+                vector_without_game_name: Optional[list[float]] = None
                 if text_resolved_title and vectors_by_id:
                     stripped_question = _question_without_game_name(question, text_resolved_title)
                     if stripped_question:
@@ -1385,6 +1536,7 @@ def _retrieve_notes_and_tips(
                             best_meaning_without_game_name = _best_meaning_score(
                                 vectors_by_id, stripped_vectors[0]
                             )
+                            vector_without_game_name = stripped_vectors[0]
                         except (OllamaEmbedError, EmbeddingDimensionMismatch, IndexError, ValueError):
                             best_meaning_without_game_name = None
 
@@ -1405,6 +1557,8 @@ def _retrieve_notes_and_tips(
                         # Only the vector pass's own cards count as found by meaning; a card the
                         # kind word or the routed topic pulled in is not lifted (plan 103 R1).
                         meaning_found_ids={c.section_id for c in recall_cards},
+                        # Read only by the last-seat step (CROWDING_LAST_SEAT_ON).
+                        vector_without_game_name=vector_without_game_name,
                     )
                 rerank_ms = round((time.perf_counter() - t_rerank) * 1000, 2)
                 retrieval_method = "hybrid"

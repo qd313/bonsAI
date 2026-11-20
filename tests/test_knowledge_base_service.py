@@ -2257,6 +2257,44 @@ class KnowledgeBaseServiceTests(unittest.TestCase):
     self.assertIn(other, seen["meaning_found_ids"])
     self.assertFalse(seen["meaning_found_ids"] & seen["word_ids"])
 
+  def test_a_typed_game_name_hands_the_blend_the_question_vector_without_it(self):
+    """Plan 107 lane KB: the last-seat step reads closeness without a typed game name, so
+    retrieve_knowledge_context hands the blend the second vector it already makes for the "No close
+    match" line, and hands it nothing when the game came from the running app."""
+    settings = {"use_local_knowledge_base": True, "rag_corpus_path": str(SEED_DB.parent)}
+    game_two = _get_connection(str(SEED_DB)).execute(
+      "SELECT section_id FROM sections WHERE game_id = 2"
+    )
+    vectors = {int(row[0]): [0.6, 0.8] + [0.0] * 766 for row in game_two}
+    handed: list = []
+    real = kb_service._fuse_cards_by_rrf
+
+    def _spy(cards, query_vector, vectors_by_id, **kwargs):
+      handed.append(kwargs.get("vector_without_game_name"))
+      return real(cards, query_vector, vectors_by_id, **kwargs)
+
+    def _embed(pc_ip, texts, **kwargs):
+      # The question as typed carries "galactic"; with the game's name left out it does not.
+      named = "galactic" in texts[0].lower()
+      return [([1.0, 0.0] if named else [0.0, 1.0]) + [0.0] * 766]
+
+    with _hybrid_hooked({"side_effect": _embed}, vectors), mock.patch.object(
+      kb_service, "_fuse_cards_by_rrf", side_effect=_spy
+    ):
+      for app_id, typed_title in (("", "Deep Rock Galactic: Survivor"), ("2321470", "")):
+        retrieve_knowledge_context(
+          settings,
+          ask_mode="strategy",
+          question="Deep Rock Galactic Survivor Dreadnought weak point",
+          app_id=app_id,
+          app_name="",
+          text_resolved_title=typed_title,
+          domain="strategy",
+          pc_ip="127.0.0.1:11434",
+        )
+    self.assertEqual(handed[0][:2], [0.0, 1.0])
+    self.assertIsNone(handed[1])
+
   def _retrieve_proton_compat_with_meaning_scores(self, compat_vectors):
     """Ask the seed corpus's troubleshooting tips "why is my game crashing proton issue" (five
     real tips in its keyword pool, per test_compat_hybrid_reranks_when_nomic_available) in
@@ -3591,3 +3629,233 @@ class RrfCrowdingTests(unittest.TestCase):
         ]
         self.assertEqual(orders[0], orders[1])
         self.assertEqual(orders[0], orders[2])
+
+
+class RrfLastSeatTests(unittest.TestCase):
+    """Plan 107 lane KB, the fifth try at the crowding fix. The blend is left alone; afterwards the
+    note closest to the question in meaning may take the LAST seat that attaches, and every seat
+    before it stays as it was (``CROWDING_LAST_SEAT_ON``).
+
+    The pool every test starts from: six word hits, W1 (the word search's best match, score 10) to
+    W6, and one note M that only the meaning search finds. M is the closest by meaning (0.90), W3
+    in the third seat is 0.70, and the blend on its own orders them W1, W2, W3, M, W4, W5, W6.
+    """
+
+    QUESTION = "how do i hold my breath longer"
+    CLOSENESS = {1: 0.80, 2: 0.78, 3: 0.70, 4: 0.60, 5: 0.55, 6: 0.50, 99: 0.90}
+    SCORES = (10.0, 6.0, 5.0, 4.5, 3.0, 2.0)
+
+    @staticmethod
+    def _hit(section_id: int, name: str, score: float, kind: str = "area") -> KnowledgeCard:
+        from dataclasses import replace
+
+        return replace(RrfCrowdingTests._card(section_id, name), bm25_score=score, section_type=kind)
+
+    def _words(self, scores=SCORES) -> list[KnowledgeCard]:
+        return [self._hit(i, f"W{i}", scores[i - 1]) for i in range(1, 7)]
+
+    def _give(self, *, m=None, words=None, closeness=None, ordered=None, question=QUESTION, top_k=3):
+        """The step itself on the blend's order (W1, W2, W3, M, W4, W5, W6 unless ``ordered`` is given)."""
+        words = words or self._words()
+        m = m or self._hit(99, "M", 0.0)
+        ordered = ordered or (words[:3] + [m] + words[3:])
+        closeness = dict(self.CLOSENESS) if closeness is None else closeness
+        given = kb_service._give_the_last_seat_to_the_best_meaning_match(
+            ordered, closeness, words, question, top_k
+        )
+        return [c.name for c in given]
+
+    UNCHANGED = ["W1", "W2", "W3", "M", "W4", "W5", "W6"]
+    SEATED = ["W1", "W2", "M", "W3", "W4", "W5", "W6"]
+
+    def _blend(self, *, on, top_k=3, question=QUESTION, **kwargs):
+        """The whole blend on the starting pool, with the switch on or off."""
+        vectors = {sid: RrfCrowdingTests._unit(value) for sid, value in self.CLOSENESS.items()}
+        with mock.patch.object(kb_service, "CROWDING_LAST_SEAT_ON", on):
+            fused = _fuse_cards_by_rrf(
+                self._words(), [1.0, 0.0], vectors, top_k=top_k, question=question,
+                recall_cards=[self._hit(99, "M", 0.0)], **kwargs,
+            )
+        return [c.name for c in fused]
+
+    # --- what the step does ---
+
+    def test_the_best_match_by_meaning_takes_the_last_seat_and_its_holder_moves_one_back(self):
+        self.assertEqual(self._give(), self.SEATED)
+
+    def test_through_the_blend_the_crowded_out_note_attaches_third(self):
+        self.assertEqual(self._blend(on=False), ["W1", "W2", "W3"])
+        self.assertEqual(self._blend(on=True), ["W1", "W2", "M"])
+
+    def test_in_expert_mode_the_seat_is_the_fifth(self):
+        words = self._words()
+        ordered = words[:5] + [self._hit(99, "M", 0.0), words[5]]
+        self.assertEqual(
+            self._give(words=words, ordered=ordered, top_k=5), ["W1", "W2", "W3", "W4", "M", "W5", "W6"]
+        )
+
+    def test_the_first_place_is_never_given_away(self):
+        for top_k in (1, 2, 3, 5):
+            with self.subTest(top_k=top_k):
+                self.assertEqual(self._give(top_k=top_k)[0], "W1")
+        self.assertEqual(self._give(top_k=1), self.UNCHANGED)
+
+    def test_no_seat_before_the_last_changes_on_any_pool(self):
+        """The guarantee the bar asks for ("an exact word match still comes first"), on 300 random
+        pools: with the switch on, every seat before the last holds the note it held with the
+        switch off, and at most the last seat's note differs."""
+        import random
+
+        rng = random.Random(107)
+        for _ in range(300):
+            words = [
+                self._hit(i, f"W{i}", round(rng.uniform(1.0, 12.0), 2))
+                for i in range(1, rng.randint(4, 12) + 1)
+            ]
+            words.sort(key=lambda c: -c.bm25_score)
+            recalled = [self._hit(100 + j, f"M{j}", 0.0) for j in range(rng.randint(0, 3))]
+            vectors = {
+                c.section_id: RrfCrowdingTests._unit(rng.uniform(0.3, 0.99)) for c in words + recalled
+            }
+            top_k = rng.choice((1, 3, 5))
+            orders = []
+            for on in (False, True):
+                with mock.patch.object(kb_service, "CROWDING_LAST_SEAT_ON", on):
+                    fused = _fuse_cards_by_rrf(
+                        words, [1.0, 0.0], vectors, top_k=top_k, recall_cards=recalled,
+                        question=self.QUESTION,
+                    )
+                orders.append([c.name for c in fused])
+            off, on = orders
+            self.assertEqual(on[: top_k - 1], off[: top_k - 1])
+            self.assertEqual(len(on), len(off))
+            self.assertLessEqual(len(set(on) - set(off)), 1)
+
+    # --- when the best match is not seated ---
+
+    def test_a_best_match_that_already_attaches_is_left_where_it_is(self):
+        words = self._words()
+        ordered = [words[0], self._hit(99, "M", 0.0)] + words[1:]
+        self.assertEqual(
+            self._give(words=words, ordered=ordered), ["W1", "M", "W2", "W3", "W4", "W5", "W6"]
+        )
+
+    def test_a_best_match_only_a_little_closer_than_the_holder_is_not_seated(self):
+        self.assertEqual(kb_service.LAST_SEAT_MEANING_LEAD, 0.05)
+        self.assertEqual(self._give(closeness={**self.CLOSENESS, 3: 0.86}), self.UNCHANGED)
+        self.assertEqual(self._give(closeness={**self.CLOSENESS, 3: 0.84}), self.SEATED)
+
+    def test_a_best_match_below_the_trusted_level_is_not_seated(self):
+        weak = {1: 0.50, 2: 0.48, 3: 0.40, 4: 0.38, 5: 0.36, 6: 0.34}
+        self.assertEqual(self._give(closeness={**weak, 99: 0.64}), self.UNCHANGED)
+        self.assertEqual(self._give(closeness={**weak, 99: 0.66}), self.SEATED)
+
+    def test_the_trusted_level_is_the_one_the_no_close_match_line_uses(self):
+        from backend.knowledge import kb_not_in_notes_notice as notice
+
+        self.assertEqual(kb_service.LAST_SEAT_TRUSTED_MEANING, notice._THIN_MATCH_MEANING_CEILING)
+
+    def test_a_tip_is_never_seated(self):
+        self.assertEqual(self._give(m=self._hit(99, "M", 0.0, kind="tip")), self.UNCHANGED)
+
+    def test_a_starting_out_note_is_seated_only_when_the_question_asks_how_to_start(self):
+        m = self._hit(99, "Starting out in Hollow Knight", 0.0)
+        self.assertEqual(self._give(m=m)[2], "W3")
+        self.assertEqual(
+            self._give(m=m, question="how do i get started in hollow knight")[2],
+            "Starting out in Hollow Knight",
+        )
+
+    def test_a_game_mode_note_is_seated_only_when_the_question_names_a_mode(self):
+        m = self._hit(99, "M", 0.0, kind="versus")
+        self.assertEqual(self._give(m=m), self.UNCHANGED)
+        self.assertEqual(self._give(m=m, question="versus tips for the last stretch"), self.SEATED)
+
+    def test_a_best_match_the_game_mode_rule_held_back_is_not_seated_and_nobody_takes_its_place(self):
+        words = self._words()
+        self.assertEqual(self._give(words=words, ordered=list(words)), [c.name for c in words])
+
+    def test_a_tie_for_best_goes_to_the_earlier_note(self):
+        self.assertEqual(self._give(closeness={**self.CLOSENESS, 1: 0.90}), self.UNCHANGED)
+
+    # --- a strong word match is never unseated ---
+
+    def test_the_word_searchs_best_match_is_never_unseated(self):
+        """The shape of the three asks the first version lost: the best word match sits third
+        because its meaning place is poor, and a broader note is closer by meaning."""
+        words = self._words()
+        ordered = [words[1], words[2], words[0], self._hit(99, "M", 0.0)] + words[3:]
+        closeness = {**self.CLOSENESS, 1: 0.60}
+        self.assertEqual(
+            self._give(words=words, ordered=ordered, closeness=closeness),
+            ["W2", "W3", "W1", "M", "W4", "W5", "W6"],
+        )
+
+    def test_a_word_hit_scoring_nearly_as_high_as_the_best_keeps_its_seat(self):
+        self.assertEqual(kb_service.LAST_SEAT_STRONG_WORD_SHARE, 0.8)
+        near_tie = self._words((10.0, 9.0, 8.5, 4.5, 3.0, 2.0))
+        well_behind = self._words((10.0, 9.0, 7.9, 4.5, 3.0, 2.0))
+        self.assertEqual(self._give(words=near_tie), self.UNCHANGED)
+        self.assertEqual(self._give(words=well_behind), self.SEATED)
+
+    def test_a_stray_word_hit_is_unseated_even_when_it_is_near_an_equally_weak_best(self):
+        """The Lung capacity shape: every word hit is a stray (2.79, 2.5, 2.29), so "nearly as
+        high as the best" says nothing; under the plugin's stricter word bar it is not strong."""
+        self.assertEqual(kb_service.IMPLICIT_ROUTE_RELEVANCE_FLOOR, 4.0)
+        self.assertEqual(self._give(words=self._words((2.79, 2.5, 2.29, 2.0, 1.5, 1.2))), self.SEATED)
+
+    def test_a_note_whose_title_the_question_spells_out_keeps_its_seat(self):
+        words = self._words()
+        words[2] = self._hit(3, "Pipe bomb", 5.0)
+        given = self._give(words=words, question="pipe bombs or a molotov for a horde")
+        self.assertEqual(given[2], "Pipe bomb")
+        self.assertEqual(self._give(words=words)[2], "M")
+
+    def test_a_holder_with_no_meaning_index_keeps_its_seat(self):
+        closeness = {sid: value for sid, value in self.CLOSENESS.items() if sid != 3}
+        self.assertEqual(self._give(closeness=closeness), self.UNCHANGED)
+
+    # --- a game's name typed into the question ---
+
+    def test_with_a_typed_game_name_closeness_is_read_without_the_name(self):
+        """With the name left in, a note that repeats the game's name (H) looks closest; without it
+        the real match (M) does. The blend's own order still comes from the question as typed."""
+        words = self._words()
+        hub, m = self._hit(98, "H", 0.0), self._hit(99, "M", 0.0)
+        vectors = {
+            1: [0.80, 0.60], 2: [0.78, 0.626], 3: [0.70, 0.714], 4: [0.60, 0.80],
+            5: [0.55, 0.835], 6: [0.50, 0.866], 98: [0.954, 0.30], 99: [0.30, 0.954],
+        }
+
+        def attached(**kwargs):
+            with mock.patch.object(kb_service, "CROWDING_LAST_SEAT_ON", True):
+                fused = _fuse_cards_by_rrf(
+                    words, [1.0, 0.0], vectors, top_k=3, recall_cards=[hub, m],
+                    question=self.QUESTION, **kwargs,
+                )
+            return [c.name for c in fused]
+
+        self.assertEqual(attached(), ["W1", "W2", "H"])
+        self.assertEqual(attached(vector_without_game_name=[0.0, 1.0]), ["W1", "W2", "M"])
+
+    # --- the switch ---
+
+    def test_switched_off_the_step_is_never_run_and_the_second_vector_is_never_read(self):
+        with mock.patch.object(
+            kb_service, "_give_the_last_seat_to_the_best_meaning_match", side_effect=AssertionError
+        ):
+            plain = self._blend(on=False, top_k=7)
+            with_vector = self._blend(on=False, top_k=7, vector_without_game_name=[0.0, 1.0])
+        self.assertEqual(plain, self.UNCHANGED)
+        self.assertEqual(with_vector, self.UNCHANGED)
+
+    def test_the_last_seat_ships_switched_on(self):
+        """Measured 2026-11-20 on the 932-note library against the same search with the switch
+        off: the search test gains 3 questions and loses none (the meaning-only thirty go from 18
+        to 19), the plugin's own search gains 15 asks and loses none, the first note changes on
+        no question and "No close match" shows on no new one. That is the landing rule, so it
+        ships on, and the two older switches stay off. A change to this line is a change to what
+        a player sees: re-measure both measurements first."""
+        self.assertTrue(kb_service.CROWDING_LAST_SEAT_ON)
+        self.assertFalse(kb_service.CROWDING_CAP_ON)
+        self.assertFalse(kb_service.CROWDING_FIRST_PICK_ON)

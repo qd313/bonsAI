@@ -89,3 +89,22 @@ describe("Dismiss on the troubleshooting hint", () => {
     expect(chips.current.TakeFocus).not.toHaveBeenCalled();
   });
 });
+
+describe("A timer that fires after the page is gone", () => {
+  it("gives up quietly instead of throwing", () => {
+    const { dismissBtn, buttons, dismiss } = mountHint();
+    const chips = fakeNavHolder();
+    registerNavFocus("preset-carousel", chips);
+    dismissBtn.focus();
+
+    dismissHintKeepingRing(buttons, dismiss);
+    vi.stubGlobal("document", undefined);
+    try {
+      expect(() => vi.runAllTimers()).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(chips.current.TakeFocus).not.toHaveBeenCalled();
+  });
+});

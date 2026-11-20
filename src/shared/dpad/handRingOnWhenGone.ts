@@ -36,6 +36,8 @@ export function pressThenHandRingOn(
   if (!pressed || !hadRing) return;
   let checks = 0;
   const settle = () => {
+    // The page can be gone when the timer fires (a test torn down, a popup closed): nothing to hand on to.
+    if (typeof document === "undefined") return;
     if (pressed.isConnected) {
       if (++checks < GONE_CHECKS) window.setTimeout(settle, GONE_CHECK_MS);
       return;

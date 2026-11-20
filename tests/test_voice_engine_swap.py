@@ -284,19 +284,25 @@ class ANewEngineThatFailsItsTestLeavesTheOldOne(SwapTestCase):
         self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
         self.no_spare_folder_left()
 
-    def test_a_failure_while_the_new_files_are_put_in_order_leaves_the_old_engine_as_it_was(self) -> None:
+    def old_engine_comes_back_when_the_finish_fails(self, step: str, error: type, **patched) -> None:
+        """Make `step` (a build-service function, run after the new files are in) fail, in both kinds of build."""
         for fn_name, files in (
             ("_build_whisper_cli_in_container", NEW),
             ("_build_whisper_server_in_container", {"whisper-server": b"new server"}),
         ):
             with self.subTest(build=fn_name):
                 before = self.fresh_old_engine(True)
-                with patch.object(build, "_finalize_voice_bin", side_effect=OSError("cannot chmod")):
-                    with self.assertRaises(OSError):
-                        self.run_build(fn_name, FakeContainer(files))
+                with patch.object(build, step, **patched), self.assertRaises(error):
+                    self.run_build(fn_name, FakeContainer(files))
                 self.assertEqual(_contents(self.bin_dir), before)
                 self.assertEqual(record.check_voice_engine(self.bin_dir), "ok")
                 self.no_spare_folder_left()
+
+    def test_a_failure_while_the_new_files_are_put_in_order_leaves_the_old_engine_as_it_was(self) -> None:
+        self.old_engine_comes_back_when_the_finish_fails("_finalize_voice_bin", OSError, side_effect=OSError("cannot chmod"))
+
+    def test_a_record_that_cannot_be_written_leaves_the_old_engine_as_it_was(self) -> None:
+        self.old_engine_comes_back_when_the_finish_fails("write_voice_engine_record", RuntimeError, return_value=False)
 
     def test_a_good_new_engine_leaves_nothing_aside(self) -> None:
         self.old_engine()

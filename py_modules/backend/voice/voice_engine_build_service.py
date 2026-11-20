@@ -323,7 +323,8 @@ def _build_in_staging(
         done = False
         try:
             _finalize_voice_bin(plugin_root, settings_dir)
-            write_voice_engine_record(bin_dir, WHISPER_CPP_IMAGE, tools)
+            if not write_voice_engine_record(bin_dir, WHISPER_CPP_IMAGE, tools):
+                raise RuntimeError("The voice engine could not be recorded. Tap Install voice engine to try again.")
             done = True
         finally:
             if not done:

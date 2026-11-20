@@ -66,6 +66,8 @@ export type NavFocusId = "session-context-strip" | "preset-carousel" | "unified-
   | "ask-primary" | "ask-strip-clear"
   /** The paperclip and the mode button in the same strip: Left and Right from the question box (plan 97 round two). */
   | "ask-paperclip" | "ask-mode"
+  /** The mic, or Stop in its place, in the same strip: the way back Up from the download bar's Cancel (plan 107 M3). */
+  | "ask-mic"
   /** The troubleshooting Ask hint row below the transcript — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"

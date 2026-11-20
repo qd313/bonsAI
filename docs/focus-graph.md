@@ -446,6 +446,7 @@ question box
    ^ Up: from mode, mic or Stop, X and ASK; the paperclip keeps its own Up
 [paperclip] (game tag) ........ [mode] [mic or Stop] [X, only with words] [ASK]
    Left and Right walk the row; Left holds on the paperclip (the third in a row goes to Steam), Right on the last live stop
+   | Down from any of them: the download bar's Cancel while the bar shows (plan 107 M3); ^ Up from it: the same stop
 ```
 
 Stops, left to right: the paperclip, the mode button, the mic (Stop while an answer is being written), the X
@@ -474,7 +475,9 @@ that empties the box (only while the box has words), the small ASK. The game tag
 - **Down from the strip is left to Steam.** Nothing sits below it in the dock except an attached screenshot's
   row, when there is one, which Steam's own step reaches; with nothing there the ring stays. Not claimed,
   because a container's last stop that claims Down dead-ends there (focus-graph-patterns, the Filters panel's
-  Close filters). An open mode or attach menu keeps its own Down into the menu.
+  Close filters). An open mode or attach menu keeps its own Down into the menu. **While the download bar shows**,
+  each stop's own Down lands on the bar's Cancel and Up comes back to that stop (plan 107 lane M3; § "The download
+  bar at the bottom of the panel"); the claim is made only when the bar took the ring, so nothing dead-ends.
 - **Up from the chips is unchanged:** the chips' own exit Up, onto the stop just above the dock
   (`chipRowExitUp`). Down from the chips still lands on the question box. This step moves nothing above the
   box.
@@ -1028,10 +1031,10 @@ round 2 "Elsewhere"). `downloads/JobBar.tsx`, drawn once by index.tsx as the las
 whether it is in sight (`useJobFaceInSight`, `downloads/JobCard.tsx`).
 
 ```
-... a folded tab's last line or control
-   | Down
-Open all (floating button)
-   | Down -> the bar's Cancel, while the bar shows (else holds)      ^ Up, B -> back to Open all
+... a folded tab's last line or control            On Main: any stop of the question box's strip
+   | Down                                              [paperclip] [mode] [mic or Stop] [X] [Ask]
+Open all (floating button)                             | Down -> the bar's Cancel, while the bar shows
+   | Down -> the bar's Cancel, while the bar shows (else holds)      ^ Up, B -> back to where the ring came from
 [ spinner  Updating AI & models      (2 jobs)  [Cancel X] ]
    Left from Cancel -> "2 jobs";  Right from "2 jobs" -> Cancel;  Down holds;  LB / RB switch tabs
    Left at the bar's left end holds twice; the third Left in a row goes to Steam's menu (§ "Left out to Steam's menu")
@@ -1040,6 +1043,19 @@ Open all (floating button)
 - **Every way onto the bar is a transfer** onto a registered node (`job-bar`, `job-bar-more`): the bar is outside
   Steam's pane. The way back (Up, B, and the bar's Cancel going away under the ring) is to where the ring came from;
   with that gone, the tab's first stop (the question box on Main), then the tab bar: never on nothing.
+- **On Main, Down from any stop of the question box's strip lands on the bar's Cancel** (plan 107 lane M3, board 6
+  tab 6 pick B): the paperclip, the mode button, the mic (or Stop while an answer is written), the X (with words)
+  and Ask. Each sits in a Focusable with its own nav node (`StripNavStop` in `AskStripSendButtons.tsx`; the mic's
+  is `ask-mic`), whose Down calls `takeJobBar` with that node, so Up or B on Cancel comes back to the very stop the
+  ring left, by Steam's transfer. A stop that rests by then (the paperclip or Ask once an answer is being written:
+  the plugin's own state, because a greyed button still takes the ring) or has gone (the X once the box is empty)
+  sends the ring to the question box instead. Down from the question box itself still lands on Ask (two presses,
+  Down and Down, from the box to Cancel, as drawn). With no bar, Down from the strip is Steam's own, as before.
+  Two exceptions keep today's move while the bar shows: a menu of the strip open (its own Down goes into the menu),
+  and an attached screenshot's row, which sits between the strip and the bar: Steam's own Down lands on that row,
+  and the bar is not reached from there (not built; noted in lane M3's report). Pinned by
+  `MainTabUnifiedAskBar.jobBar.test.tsx` (Steam's scroll modelled, bounded walks, the page with and without the
+  browser's focus). Device check: M-BAR.
 - **When the job ends** out of sight, the bar says how it ended for four seconds ("Update finished", "Update
   cancelled"; "Update failed" stays until the line under the buttons is in sight) and has no button; a ring on its
   Cancel goes back to where it came from.
@@ -1053,9 +1069,9 @@ Open all (floating button)
   start of a job (`cancelBarJob`, `JobBar.shownJobChanges.test.tsx`). X from anywhere is not held back by it.
 - **X cancels from anywhere in a tab** (`TabBodyFocusRoot`'s `onSecondaryButton`): the job the bar shows, else the
   newest. Not in the job's first half second. The Main tab has no container around its whole body, so there X does
-  nothing, and the bar's Cancel shows no X glyph on Main (plan 106, lane F3; `JobBar.mainHint.test.tsx`); the D-pad has no way
-  onto the bar on Main either, so a download started elsewhere is cancelled there by a tap on the bar. With no download
-  running the press is left alone.
+  nothing, and the bar's Cancel shows no X glyph on Main (plan 106, lane F3; `JobBar.mainHint.test.tsx`). On Main a
+  download started elsewhere is cancelled by Down from the question box's strip onto the bar's Cancel, then A (plan
+  107 lane M3, above), or by a tap on the bar. With no download running the press is left alone.
 - **The first-time setup's card on Main wins.** While it is up (`main-tab/FirstRunSetupCard.tsx`), the bar does not
   show the same run on Main; the two cards for one run are kept apart in `runningJobs.ts`, so the order a tab slides
   away and the next one comes in does not matter.

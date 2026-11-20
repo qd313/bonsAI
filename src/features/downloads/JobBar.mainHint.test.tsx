@@ -3,8 +3,8 @@
  *
  * Purpose: Plan 106 lane F3 (the first card note from plan 105's second opinion). The bar's Cancel shows the X key's
  * glyph because X cancels the job from anywhere in a tab (TabBodyFocusRoot). The Main tab has no such container (its
- * first stop is already a registered stop, plan 30 W4), so there X does nothing, and the D-pad cannot reach the bar
- * either (the only way onto it is Down from a folded tab's Open all button). So on Main the bar says plain "Cancel";
+ * first stop is already a registered stop, plan 30 W4), so there X does nothing in the tab's body (the D-pad reaches
+ * the bar's Cancel from the question box's strip since plan 107 lane M3). So on Main the bar says plain "Cancel";
  * on every other tab it keeps "Cancel X". A press on the bar's button works on both (a tap, or A on it).
  *
  * Does not: make X work on Main. That needs a container around the whole Main body, which changes Main's D-pad graph.

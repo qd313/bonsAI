@@ -260,6 +260,9 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
    */
   const clearButtonRef = useRef<HTMLDivElement | null>(null);
   const rightFromMicOrStop = () => focusOwnRef(clearButtonRef) || focusAskPrimary() || true;
+  /* Down from a strip stop may go to the download bar's Cancel (StripNavStop, plan 107 M3), but not while a menu of
+     the strip is open, nor past an attached screenshot's row, which sits between the strip and the bar. */
+  const stripDownToBar = !askModeMenuOpen && !attachMenuOpen && !selectedAttachment;
   /* The X vanishes once the box is empty, so the ring goes to the box (Deck 2026-10-02: nothing owned it). */
   const onClearPress = () => {
     clearUnifiedInput();
@@ -548,7 +551,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
       >
         {/*
           The strip: its own Steam row inside the box's card. Down from it is left to Steam (nothing sits
-          under the box but an attached screenshot's row); claiming it would dead-end the press there.
+          under the box but an attached screenshot's row); claiming it would dead-end the press there. The one
+          exception is each stop's own: the download bar's Cancel while the bar shows (StripNavStop).
         */}
         <Focusable
           className="bonsai-unified-input-actions-row"
@@ -566,7 +570,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
           }}
         >
           {/* Its own nav node (plan 97): the box's Left reaches it by Steam's transfer, focus or no focus. */}
-          <StripNavStop id="ask-paperclip">
+          <StripNavStop id="ask-paperclip" downToBar={stripDownToBar} resting={isAsking}>
           <Button
             ref={attachMenuAnchorRef}
             className="bonsai-askbar-target bonsai-unified-input-corner-left"
@@ -685,7 +689,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             }}
           >
             <div ref={askModeMenuAnchorRef} style={{ display: "inline-flex", flexShrink: 0, position: "relative" }}>
-            <StripNavStop id="ask-mode">
+            <StripNavStop id="ask-mode" downToBar={stripDownToBar}>
             <Button
               className="bonsai-askbar-target bonsai-ask-mode-trigger"
               {...({
@@ -735,6 +739,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             </Button>
             </StripNavStop>
             </div>
+            {/* Its own node too (plan 107 M3): Up from the download bar's Cancel comes back to the mic or Stop. */}
+            <StripNavStop id="ask-mic" downToBar={stripDownToBar}>
             {isAsking ? (
               <Button
                 className="bonsai-askbar-target bonsai-unified-input-corner-right"
@@ -818,6 +824,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
                 </span>
               </Button>
             )}
+            </StripNavStop>
             {/* The X (only with words) and the small Ask at the strip's right end (plan 84). */}
             <AskStripSendButtons
               isAsking={isAsking}
@@ -829,6 +836,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
               clearRef={clearButtonRef}
               focusMicOrStop={focusMicOrStop}
               focusAskPrimary={focusAskPrimary}
+              downToBar={stripDownToBar}
             />
           </Focusable>
         </Focusable>

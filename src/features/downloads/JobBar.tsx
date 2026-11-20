@@ -15,13 +15,15 @@
  * question box and a folded tab's help strip (whose place is measured from the pane's bottom, TabHelpStrip.tsx) all
  * sit above it, and Steam's own scroll keeps the ring clear of it.
  *
- * Focus: the bar is outside Steam's pane, so every way onto it is a transfer onto a registered node: Down from a
- * folded tab's floating Open all button (`takeJobBar`), landing on Cancel. On the bar: Left from Cancel goes to the
+ * Focus: the bar is outside Steam's pane, so every way onto it is a transfer onto a registered node (`takeJobBar`),
+ * landing on Cancel: Down from a folded tab's floating Open all button, and on Main Down from any stop of the
+ * question box's strip (plan 107 lane M3, board 6 tab 6 pick B; the strip's side is `StripNavStop` in
+ * AskStripSendButtons.tsx). On the bar: Left from Cancel goes to the
  * "2 jobs" chip and Right from the chip back to Cancel; Left at the bar's left end (the chip, or Cancel alone) holds
  * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts, plan 105 lane C5); Up and B go back to
- * where the ring came from; Down holds still; LB and RB switch tabs as from anywhere; X cancels the job shown. On the
- * Main tab (no container around its body, so X is not heard there, and the D-pad has no way onto the bar) Cancel
- * shows no X glyph. When the bar's Cancel goes away under the
+ * where the ring came from (a strip stop that now rests counts as gone); Down holds still; LB and RB switch tabs as
+ * from anywhere; X cancels the job shown. On the Main tab (no container around its body, so X is not heard there
+ * away from the bar) Cancel shows no X glyph. When the bar's Cancel goes away under the
  * ring (the job ended, or its card came into sight), the ring goes back to where it came from; with that gone, to
  * the tab's own first stop (the question box on Main), then the tab bar: never on nothing. The "2 jobs" chip goes the
  * same way: when it leaves under the ring (one of the two jobs ended, or its card came back) the ring goes to Cancel,
@@ -41,19 +43,26 @@ import { cancelBarJob, cancelJobFromX, jobTitle, switchBarJob, useBarView, type 
 
 /** Where the ring came onto the bar from, for Up, B and the bar going away. */
 let cameFrom: NavFocusId | null = null;
+/** Whether `cameFrom` may still take the ring: a strip stop that rests while an answer is written may not. */
+let cameFromLive: () => boolean = () => true;
 /** The active tab, read off the tabs box the bar sits in, for the way back when `cameFrom` is gone. */
 let activeTabOf: () => string = () => "";
 
-/** Down onto the bar from `from` (a folded tab's Open all button): true when the bar is there and took the ring. */
-export function takeJobBar(from: NavFocusId): boolean {
+/**
+ * Down onto the bar from `from` (a folded tab's Open all button, or a stop of the question box's strip on Main):
+ * true when the bar is there and took the ring. `stillLive` is asked on the way back: false sends the ring on to
+ * the tab's first stop, as for a stop that has gone.
+ */
+export function takeJobBar(from: NavFocusId, stillLive: () => boolean = () => true): boolean {
   if (!takeNavFocus("job-bar")) return false;
   cameFrom = from;
+  cameFromLive = stillLive;
   return true;
 }
 
 /** Back off the bar: where the ring came from, else the tab's first stop, else the tab bar. */
 function leaveBar(): boolean {
-  if (cameFrom && takeNavFocus(cameFrom)) return true;
+  if (cameFrom && cameFromLive() && takeNavFocus(cameFrom)) return true;
   const tab = activeTabOf();
   if (tab && takeNavFocus(tab === "main" ? "unified-input" : `tab-body:${tab}`)) return true;
   return takeNavFocus("tab-bar");
@@ -150,7 +159,7 @@ function RunningBar({
 
 /**
  * The bar, or nothing. See the header. `activeTab` is the tab the panel is on: on Main the X key's glyph is left off the
- * bar's Cancel, because X does nothing there (TabBodyFocusRoot is around every other tab's body, not Main's).
+ * bar's Cancel, because X does nothing in Main's body (TabBodyFocusRoot is around every other tab's body, not Main's).
  */
 export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactElement | null {
   const view = useBarView();

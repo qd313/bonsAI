@@ -200,9 +200,9 @@ function useAnswerFootKind(): AnswerFootKind | null {
 }
 
 /*
- * In: the bubble the ring is leaving (its last section's Down).
+ * In: the bubble the ring is moving into or leaving (its last section's Down, the reply row's Up).
  * Out: true when this bubble holds the button and Steam's transfer put the ring on it; false otherwise, so the
- * section's Down goes on past the answer as before.
+ * press goes on as before (past the answer, or into its words).
  */
 export function takeAnswerFootButton(bubble: HTMLElement | null): boolean {
   if (!footEl?.isConnected || !bubble?.contains(footEl)) return false;
@@ -228,7 +228,8 @@ export type AnswerFootButtonProps = {
  * see-through look. From the press until the question starts it reads "Asking…" beside a small turning ring; it stays
  * mounted, enabled and the same element all that time (a greyed or unmounted Decky button loses the ring).
  * The D-pad: its own Steam nav node, registered as "answer-row-button" while it shows, so the question box's Up takes
- * it first (useMainTabAskBarFocus) and the last section's Down hands the ring to it (takeAnswerFootButton). A Decky
+ * it first (useMainTabAskBarFocus), and the last section's Down and the reply row's Up (buildReplyActionsElement) hand
+ * the ring to it (takeAnswerFootButton). A Decky
  * button forwards no move props, so the moves sit on the Focusable around it. Up and Down never fall through to the
  * bubble's own handlers: from the foot those would step back into the answer, so a move with nowhere to go holds still.
  * B is left to Steam.

@@ -511,8 +511,11 @@ that empties the box (only while the box has words), the small ASK. The game tag
   (`focusLastAnswerChunk`); Down from it goes on past the answer by the same chain the last section uses (Helpful,
   Show details, the chips, the box: `moveDownPastBubble`), never back up. Its Up and Down never fall through to the
   bubble's own handlers, which would step back into the answer. Right goes to the Copy icon drawn at the same foot;
-  Left is the answer's dead end. Up from the reply row under the answer (Helpful) still enters the answer at its last
-  section, not the button: a known asymmetry, bounded both ways. Up from the chips now reaches the Show details line
+  Left follows the answer's dead-end rule (`leftAtEdge("answer-section")`: two Lefts hold, the third goes to Steam's
+  menu). Up from the reply row under the answer (Helpful, or Show details on a reloaded turn) lands on the button
+  before the words (`takeAnswerFootButton` in `buildReplyActionsElement.tsx`), so Up retraces exactly the stops Down
+  met. Only the newest answer carries the button (`isNewestAnswer`, passed by the transcript): an older warning opened
+  by hand shows its words alone. Up from the chips now reaches the Show details line
   (`chipRowExitUp` no longer finds the button behind the troubleshooting row's node). On the Deck it had taken two Up
   presses through a chip (plan104-P104-MEMORY-01.json). After any answer the ring is unowned and Steam's first press
   puts it on the question box; the plugin does not move the ring onto "Ask anyway" by itself, because a stray A there

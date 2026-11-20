@@ -33,6 +33,8 @@ import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { leftsAt } from "../../../test-harness/steamLeftPress";
+import { resetLeftEdgeForTests } from "../../../shared/dpad/leftEdge";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 
@@ -247,5 +249,47 @@ describe.each(MESSAGES)("only the newest turn's $label carries the button", (m) 
     } else {
       expect(onNavigateToOllama).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe.each(MESSAGES)("going Up from under $label", (m) => {
+  describe.each(["live", "reloaded"] as Turn[])("on the %s turn", (turn) => {
+    describe.each([
+      ["with the page's focus", true],
+      ["with the page's focus gone", false],
+    ])("%s", (_f, focused) => {
+      it.each(["top", "padded", "center"] as SteamScrollRule[])(
+        "%s glide: from the reply row under the answer, Up meets the button before the words, the same stops Down met",
+        async (rule) => {
+          const s = drawScreen(m, turn);
+          const { onScreen } = glideEveryPress(page(), rule);
+          s.put(CHAT_NAME);
+          page().setFocused(focused);
+          const down = await walkOnScreen(page(), s, "onMoveDown", BOX, onScreen);
+          /* Between the answer's first section and the last stop above the chips: the stretch Up must retrace. */
+          const first = down.findIndex((n) => n.startsWith("section "));
+          const lowest = down.indexOf("suggestion chips") - 1;
+          const stretch = down.slice(first, lowest + 1);
+          expect(stretch, down.join(" > ")).toContain(m.button);
+          expect(stretch[stretch.length - 1], "a stop is drawn under the answer").not.toBe(m.button);
+          page().setFocused(true);
+          s.put(stretch[stretch.length - 1]!);
+          page().setFocused(focused);
+          const up = await walkOnScreen(page(), s, "onMoveUp", stretch[0]!, onScreen);
+          expect(up, `down: ${down.join(" > ")}`).toEqual([...stretch].reverse());
+        },
+      );
+    });
+  });
+});
+
+describe.each(MESSAGES)("Left on the button under $label", (m) => {
+  it("follows the plugin's Left rule, as the message's words do: two Lefts hold, the third goes to Steam's menu", () => {
+    const s = drawScreen(m, "live");
+    resetLeftEdgeForTests();
+    const world = { ring: () => page().ring(), move: (el: HTMLElement) => page().steamMove(el) };
+    expect(leftsAt(footButton(m)!, world)).toEqual(["held", "held", "out"]);
+    const words = s.stops().find((el) => el.classList.contains("bonsai-answer-stop"))!;
+    expect(leftsAt(words, world)).toEqual(["held", "held", "out"]);
   });
 });

@@ -110,6 +110,7 @@ import {
   takeAnswerBubbleNavFocus,
 } from "../../../shared/dpad/answerBubbleElRegistry";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
+import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import {
   findNextDrgGlossaryTermChipInView,
   focusDrgGlossaryTermChip,
@@ -465,7 +466,9 @@ export function buildReplyActionsElement(
     if (onMoveUpFromReply?.()) return true;
     const slot = turnSlot();
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
-    /* The summed-up row is drawn above the answer since plan 107 T1, so Up from here goes into the answer. */
+    /* The summed-up row is drawn above the answer since plan 107 T1, so Up from here goes into the answer:
+       the button at its foot first, when a warning carries one (plan 107 L1), then its words. */
+    if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };
@@ -651,6 +654,8 @@ export function buildReplyActionsElement(
        all, a restored answer, say) — same branch/checklist hand-off as moveUpFromReply above, for
        the same reason. */
     if (hasStrategyChromeAboveReply(slot) && focusUpFromReplyActions(slot)) return true;
+    /* The button at the answer's foot sits under its words (plan 107 L1): Down meets it first, so Up does last. */
+    if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
     return focusLastAnswerChunk(replyKey);
   };

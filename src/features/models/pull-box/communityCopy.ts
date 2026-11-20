@@ -7,7 +7,7 @@
  * with "Any installed model" when it does not. This file works out, from the name and the licence level, whether a copy
  * is passed over and the plain words that say so: the line under the name box, and the sentence under the list.
  *
- * Used for: PullModelsModal.tsx (the "Community copy" tag, the dimmed row, the sentence under the list),
+ * Used for: PullModelsModal.tsx (the "Community copy" tag, the dimmed row, the words under the list),
  * PullModelsCustomTagEntry.tsx (the line under the name box), PullModelLicenceSlot.tsx (the tag's own word).
  *
  * Solves: The list showed an installed copy with no tag and no hint, and a person could not tell why a question never used
@@ -64,16 +64,20 @@ export function communityCopyPassedOver(kind: CommunityCopyKind, tier: ModelPoli
   return kind === "unknown";
 }
 
-/** The line under the name box when a community copy is typed (board 6, tab 4, B). */
+/**
+ * The line under the name box when a community copy is typed (board 6, tab 4, B). bonsAI goes by the name only: it says
+ * the name LOOKS LIKE a model it knows, never that it is one, and that it cannot check the model or its licence.
+ */
 export function communityCopyBoxLine(kind: CommunityCopyKind): string {
   return kind === "known"
-    ? "Community copy: bonsAI uses it from “Also try open-weight models” up, and passes it over at “Open source only”."
-    : "Community copy of a model bonsAI does not know: bonsAI uses it only with “Any installed model”.";
+    ? "Community copy. Its name looks like a model bonsAI knows, but bonsAI cannot check that it is that model or has that licence. “Open source only” passes it over."
+    : "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only with “Any installed model”.";
 }
 
-/** The sentence under the list, said while a copy in it is dimmed. */
-export function communityCopyWhyPassedOver(kind: CommunityCopyKind): string {
+/** The words under the list while a community copy is in it: not checked, the licence may differ, then which levels use it. */
+export function communityCopyListNote(kind: CommunityCopyKind): string {
+  const notChecked = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
   return kind === "known"
-    ? "A community copy is passed over at “Open source only”; “Also try open-weight models” and up use it."
-    : "A community copy of a model bonsAI does not know is used only with “Any installed model”.";
+    ? `${notChecked} “Open source only” passes it over; “Also try open-weight models” and “Any installed model” use it.`
+    : `${notChecked} “Open source only” and “Also try open-weight models” pass it over; only “Any installed model” uses it.`;
 }

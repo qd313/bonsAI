@@ -23,8 +23,10 @@ import type { ModelPolicyTierId } from "../modelPolicy";
 const COPY = "hf.co/someone/qwen3-4b-gguf:latest";
 const UNKNOWN_COPY = "someone/zzz-made-up:1b";
 const PLAIN_OTHER = "nomic-embed-text:latest";
-const KNOWN_WHY = "A community copy is passed over at “Open source only”; “Also try open-weight models” and up use it.";
-const UNKNOWN_WHY = "A community copy of a model bonsAI does not know is used only with “Any installed model”.";
+// bonsAI goes by the name only: it says a copy is not checked and its licence may differ, then which levels use it.
+const NOT_CHECKED = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
+const KNOWN_WHY = `${NOT_CHECKED} “Open source only” passes it over; “Also try open-weight models” and “Any installed model” use it.`;
+const UNKNOWN_WHY = `${NOT_CHECKED} “Open source only” and “Also try open-weight models” pass it over; only “Any installed model” uses it.`;
 
 async function drawList(tier: ModelPolicyTierId, models: string[]) {
   setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models }));
@@ -53,19 +55,19 @@ describe("a community copy in the AI models list", () => {
     expect(list.legend()).toContain("Dimmed: your licence setting would not use it.");
   });
 
-  it("Also try open-weight models: still tagged, no longer dimmed, no extra words", async () => {
+  it("Also try open-weight models: still tagged, no longer dimmed, and the words still say it is not checked", async () => {
     const list = await drawList("open_weight", [COPY, PLAIN_OTHER]);
     expect(list.tagOf(COPY)).toBe("Community copy");
     expect(list.dim(COPY)).toBe(false);
-    expect(list.legend()).not.toContain("community copy");
-    expect(list.legend()).not.toContain(KNOWN_WHY);
+    expect(list.legend()).toContain(KNOWN_WHY);
   });
 
-  it("Any installed model: tagged and not dimmed", async () => {
+  it("Any installed model: tagged and not dimmed, and the words still say it is not checked", async () => {
     const list = await drawList("non_foss", [COPY, UNKNOWN_COPY]);
     expect(list.tagOf(COPY)).toBe("Community copy");
     expect(list.dim(COPY)).toBe(false);
     expect(list.dim(UNKNOWN_COPY)).toBe(false);
+    expect(list.legend()).toContain(NOT_CHECKED);
   });
 
   it("a copy of a name the licence list does not know is dimmed until the top level, and says so in its own words", async () => {
@@ -86,5 +88,6 @@ describe("a community copy in the AI models list", () => {
     expect(list.dim(PLAIN_OTHER)).toBe(false);
     const none = await drawList("open_source_only", [PLAIN_OTHER]);
     expect(none.legend()).not.toContain("community copy");
+    expect(none.legend()).not.toContain(NOT_CHECKED);
   });
 });

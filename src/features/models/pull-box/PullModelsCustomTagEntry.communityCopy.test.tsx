@@ -120,13 +120,18 @@ describe("the line under the name box says where a community copy will be used",
   it("a copy of a known family: used from the middle level up, passed over at Open source only", () => {
     const box = openBox();
     box.type("hf.co/someone/qwen3-4b-gguf");
-    expect(box.hint()).toBe("Community copy: bonsAI uses it from “Also try open-weight models” up, and passes it over at “Open source only”.");
+    // Its name only LOOKS LIKE a known model's: bonsAI cannot check that it is that model or has that licence.
+    expect(box.hint()).toBe(
+      "Community copy. Its name looks like a model bonsAI knows, but bonsAI cannot check that it is that model or has that licence. “Open source only” passes it over.",
+    );
   });
 
   it("a copy of a name the licence list does not know: only the top level", () => {
     const box = openBox();
     box.type("someone/zzz-made-up:1b");
-    expect(box.hint()).toBe("Community copy of a model bonsAI does not know: bonsAI uses it only with “Any installed model”.");
+    expect(box.hint()).toBe(
+      "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only with “Any installed model”.",
+    );
   });
 
   it("no line for a name in Ollama's own library, and none while nothing is typed", () => {

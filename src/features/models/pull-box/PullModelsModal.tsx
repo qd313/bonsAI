@@ -117,7 +117,7 @@ import {
   type PullModelEntry,
 } from "../pullModelCatalog";
 import { PullModelCommunityCopySlot, PullModelLicenceSlot } from "./PullModelLicenceSlot";
-import { communityCopyKind, communityCopyPassedOver, communityCopyWhyPassedOver } from "./communityCopy";
+import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } from "./communityCopy";
 import { PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
@@ -250,14 +250,10 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // The Try column and switch (useTryOrderPlaces.ts); off, and drawing nothing, unless the box was given a host.
   const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, refreshKey: pinBusyTag ? "saving" : pinnedAskTag, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
-  // While an installed community copy is dimmed, the words under the list say why (one sentence for each kind of copy shown).
+  // While an installed community copy is in the list, the words under it say it is not checked and which levels use it
+  // (one note for each kind of copy shown).
   const copyWhy = [
-    ...new Set(
-      flatRows.flatMap((r) => {
-        const kind = r.kind === "other" ? communityCopyKind(r.tag) : null;
-        return kind && communityCopyPassedOver(kind, modelPolicyTier) ? [communityCopyWhyPassedOver(kind)] : [];
-      }),
-    ),
+    ...new Set(flatRows.flatMap((r) => (r.kind === "other" && communityCopyKind(r.tag) ? [communityCopyListNote(communityCopyKind(r.tag)!)] : []))),
   ].join(" ");
   const rowTotal = flatRows.length + tryNav.pcCount; // the Deck's rows, then the "On the PC" rows
 
@@ -657,7 +653,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
         className={`bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed${copyPassedOver ? " bonsai-pullmodels-table-row--dim" : ""}`}
         role="row"
         data-row-index={rowIndex}
-        title={copyPassedOver && copyKind ? communityCopyWhyPassedOver(copyKind) : undefined}
+        title={copyPassedOver && copyKind ? communityCopyListNote(copyKind) : undefined}
       >
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--pull" role="cell">
           <Button

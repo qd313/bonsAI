@@ -127,6 +127,13 @@ class AptGuardRunsForReal(unittest.TestCase):
             "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nTrusted: on\n",
             "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Insecure: true\n",
             'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nTrusted: "yes"\n',
+            # apt also reads "with" and "enable" as yes, so the guard has to refuse them too.
+            "deb [trusted=with] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=enable] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-insecure=with] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-insecure=ENABLE] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nTrusted: with\n",
+            "Types: deb\nURIs: http://archive.ubuntu.com/ubuntu\nAllow-Insecure: enable\n",
         ):
             with self.subTest(source=source):
                 code, calls, err = self._run_guard(source)
@@ -137,6 +144,9 @@ class AptGuardRunsForReal(unittest.TestCase):
     def test_a_source_that_keeps_checks_on_is_not_refused(self) -> None:
         for source in (
             "deb [trusted=no] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=without] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [trusted=disable] http://archive.ubuntu.com/ubuntu jammy main\n",
+            "deb [allow-insecure=off] http://archive.ubuntu.com/ubuntu jammy main\n",
             "deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] http://archive.ubuntu.com/ubuntu jammy main\n",
             "deb http://archive.ubuntu.com/ubuntu jammy main # a trusted mirror, one of ours\n",
         ):

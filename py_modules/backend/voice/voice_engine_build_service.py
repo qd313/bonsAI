@@ -191,11 +191,12 @@ def _prune_voice_bin_non_libs(bin_dir: str, keep_paths: Optional[set[str]] = Non
 # the signature of every package: the source lists must not switch checking off, and the three apt
 # switches that would allow unsigned packages are set to "false" on the command line (a command-line
 # setting beats any apt config file in the image). `BONSAI_APT_DIR` is only for the test that runs this piece.
+# apt reads yes, true, 1, on, with and enable all as "yes", so the guard looks for every one of them.
 _APT_SIGNED_ONLY_SCRIPT = r"""
 set -e
 export DEBIAN_FRONTEND=noninteractive
 APT_DIR="${BONSAI_APT_DIR:-/etc/apt}"
-UNSIGNED_SWITCH="(trusted|allow-insecure)[ =:\"']*(yes|true|1|on)([^a-z0-9]|\$)"
+UNSIGNED_SWITCH="(trusted|allow-insecure)[ =:\"']*(yes|true|1|on|with|enable)([^a-z0-9]|\$)"
 if grep -rEqi "$UNSIGNED_SWITCH" "$APT_DIR/sources.list" "$APT_DIR/sources.list.d" 2>/dev/null; then
   echo "bonsAI: this image's package sources switch off signature checks, so the build is refused." >&2
   exit 1

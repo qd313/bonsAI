@@ -103,14 +103,14 @@ describe.each([
     for (let i = 0; i < 3; i++) expect(await pressFrom(s, "question", "onMoveDown", focused)).toBe(NOTE);
   });
 
-  /* The first section yields Up to the turn's column, as it always has; Steam's own step lands on the note above it. */
+  /* Up off the top of the answer is a named move onto the note (the second opinion's change; Steam's own Up went to Retry on the Deck). */
   it("Up from the answer's first section lands on the summed-up note, three times running", async () => {
     const s = draw();
     for (let i = 0; i < 3; i++) {
       page().setFocused(true);
       s.put("section 0");
       page().setFocused(focused);
-      expect(await s.press("onMoveUp")).toBe("declined");
+      expect(await s.press("onMoveUp")).toBe("claimed");
       expect(s.nameOf(page().ring())).toBe(NOTE);
       expect(s.nameOf(page().active())).toBe(NOTE);
     }

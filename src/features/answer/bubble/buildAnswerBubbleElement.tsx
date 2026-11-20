@@ -78,6 +78,7 @@ import {
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
 import {
   focusDownFromLiveAnswerBubble,
+  focusSummaryRowAboveAnswer,
   queryLiveTurnSlot,
   queryTurnSlot,
 } from "../../../shared/dpad/liveTurnFocusGraph";
@@ -342,12 +343,21 @@ export function buildAnswerBubbleElement(
      * `activeElement` was still on the bubble here and this branch never ran — the same dead-code-
      * on-device shape as MICRO-04, in the feature the diversion exists to serve.
      */
-    if (uiGamepadFocusElement()?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target")) {
-      return handleUpFromSpoilerCover(bubble, chunkTotal, answerKey);
+    const ringed = uiGamepadFocusElement();
+    if (ringed?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target")) {
+      const coverOf = (el: Element | null | undefined) =>
+        el?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target") ?? null;
+      const from = coverOf(ringed);
+      const moved = handleUpFromSpoilerCover(bubble, chunkTotal, answerKey);
+      /* A cover that is the answer's first stop has nowhere above it inside the answer (the step lands on the same
+         cover again): the summed-up row above the answer, by name, when this turn has one (plan 107 T1). */
+      if (moved && coverOf(uiGamepadFocusElement()) !== from) return true;
+      return focusSummaryRowAboveAnswer(answerKey) || moved;
     }
     if (handleAnswerBubbleMoveUp(bubble, noopChunkRef, chunkTotal, answerKey)) return true;
-    /* Yield to turn header (previous sibling in turn-slot). */
-    return false;
+    /* Off the top: the summed-up row drawn right above this answer, by name (plan 107 T1); Steam's own Up
+       went to Retry on the Deck. With no row, yield to the turn header (previous sibling in turn-slot). */
+    return focusSummaryRowAboveAnswer(answerKey);
   };
 
   const stopNav = stopNavProps(moveDown, moveUp);

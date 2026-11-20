@@ -25,7 +25,7 @@
  *   "Read N of your notes" / Show reasoning, when the turn has them
  *      | Down (focusIntoAnswerFromAbove)  ^ Up (`onMoveUp`, handed in by the transcript)
  *   The chat summed itself up ...         <- stop, registered as the "summary-note" reply stop
- *      | Down                            ^ Up (Steam's own: the bubble's first section yields to the slot)
+ *      | Down                            ^ Up (by name, focusSummaryRowAboveAnswer: the first section, a first cover)
  *   the answer's first section
  *
  * Nothing under the answer leads back up to it any more: Down from the last section, Down from Copy, Up from

@@ -315,7 +315,8 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   "Read N of your notes" / Show reasoning        <- when the turn has them
      | Down (focusIntoAnswerFromAbove)           ^ Up (the note's own: Show reasoning, the notes line, the question)
   The chat summed itself up before this answer   <- stop "summary-note", its own nav node, A opens Session
-     | Down (focusFirstAnswerChunk)              ^ Up (Steam's own: the first section yields to the turn's column)
+     | Down (focusFirstAnswerChunk)              ^ Up (focusSummaryRowAboveAnswer: by name, from the first section
+                                                     or a cover that is the answer's first stop)
   answer section 0 .. n-1, Copy by Right, then the reply row as before
   ```
 
@@ -325,7 +326,9 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   Steam nav node (`replyStopNavRef("summary-note")`, plan 104 F1), so the landing is Steam's transfer with the panel's page
   focused and without its focus. Nothing under the answer leads back up to it: Down from the last section, Down from
   Copy, Up from Helpful and Show details, Up from the first choice and from step 1 go on as in a chat with no note.
-  A on it opens Show details on the Session chip; B is left to Steam. Device row: P104-SUMMARY-NOTE-STOP-01 (new place);
+  Up off the top of the answer is a named move onto it too (`focusSummaryRowAboveAnswer`, from the bubble's own Up and
+  its cover path), not Steam's guess: on the old layout the Deck showed Steam's own Up from the first section going to
+  Retry. A turn with no note keeps that press Steam's. A on it opens Show details on the Session chip; B is left to Steam. Device row: P104-SUMMARY-NOTE-STOP-01 (new place);
   tests `MainTabChatTranscript.summaryNoteAbove.test.tsx` (Steam's scroll modelled) and
   `MainTabChatTranscript.summaryNoteWalk.test.tsx`.
 

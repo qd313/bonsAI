@@ -6,7 +6,7 @@
  * Does not: Register reply stop DOM nodes (see replyStopRegistry) or render turn UI.
  */
 
-import { focusRegisteredReplyStop, type ReplyStopId } from "./replyStopRegistry";
+import { focusRegisteredReplyStop, getReplyStop, type ReplyStopId } from "./replyStopRegistry";
 import { takeStrategyChecklistStep } from "./strategyChecklistNav";
 import { elementHasFocus, elementHasGamepadFocus, getUiDocument } from "./uiDocument";
 import { focusRowElement } from "./focusPerTurnRow";
@@ -257,6 +257,18 @@ export function focusReplyNotesLine(liveSlot: HTMLElement | null): boolean {
  */
 export function focusIntoAnswerFromAbove(answerKey: string): boolean {
   return focusRegisteredReplyStop("summary-note") || focusFirstAnswerChunk(answerKey);
+}
+
+/**
+ * Up off the top of an answer onto the summed-up row drawn right above it, the mirror of `focusIntoAnswerFromAbove`
+ * (plan 107 T1, the second opinion's change). A named move through the row's own nav node, not Steam's guess: on the
+ * Deck, on the old layout, Steam's own Up from the answer's first section went to Retry. Only when the row is inside
+ * this answer's own turn; false otherwise, so a turn with no row is left exactly as before.
+ */
+export function focusSummaryRowAboveAnswer(answerKey: string): boolean {
+  const row = getReplyStop("summary-note");
+  const slot = queryTurnSlot(answerKey);
+  return Boolean(row && slot?.contains(row)) && focusRegisteredReplyStop("summary-note");
 }
 
 /** The note card's Keep button, its first stop (plan 92); false when no note is on offer. */

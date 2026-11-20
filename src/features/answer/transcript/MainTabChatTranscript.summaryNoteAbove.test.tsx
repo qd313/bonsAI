@@ -18,12 +18,14 @@
  *           measure real pixels: every element is a row in drawn order, so "touching" means nothing is drawn between the
  *           row and the bubble.
  */
+import { act } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { dockChipsStop, transcriptPanelEachTest, type TranscriptWalk } from "../../../test-harness/transcriptPanelWalk";
 import type { PanelNavEl } from "../../../test-harness/lostFocusPanel";
 import { DECK_SCREEN, steamGlide, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
+import { TEST_GLOSSARY_APP_ID, clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
 import { registerNavFocus, takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
@@ -300,5 +302,87 @@ describe("an answer still writing", () => {
       over: { isAsking: true, isStreamingPreview: true, streamDisplayText: "Fight them one", askThreadDisplayQuestion: "and the next one?", lastExchange: null },
     });
     expect(page().host.querySelector(".bonsai-chat-summary-note")).toBeNull();
+  });
+});
+
+/*
+ * Up off the top of the answer is a named move onto the row, not Steam's guess: on the Deck, on the old layout, Steam's
+ * own Up from the answer's first section went to Retry, not to the stop drawn just above (the harness's "the stop
+ * before in drawn order" is wrong for this press). Here Steam's own Up from inside the answer goes to Retry, as the
+ * Deck did, so only the named move can put the ring on the row.
+ */
+describe("Up off the top of the answer is a named move onto the row (second opinion, plan 107 T1)", () => {
+  const COVER_FIRST = "```bonsai-spoiler\nThe third lord joins at half health.\n```\n\nRest at the bench after.";
+  const WITH_WORD = "Kiting works here: back away while you keep slashing.\n\nRest at the bench after.";
+
+  function steamUpFromAnswerGoesToRetry(s: TranscriptWalk): void {
+    const pg = page();
+    const press = pg.press.bind(pg);
+    pg.press = (key, step) =>
+      press(key, key === "onMoveUp" && step ? (from) => (from.closest(".bonsai-chat-ai-bubble") ? s.byName(RETRY) : step(from)) : step);
+  }
+
+  function drawWith(turn: AskThreadCollapsedTurn, over: Partial<MainTabChatTranscriptProps> = {}): TranscriptWalk {
+    const s = drawScreen({ turns: [turn], over: { ...finished(turn), ...over } });
+    steamUpFromAnswerGoesToRetry(s);
+    return s;
+  }
+
+  describe.each([
+    ["with the page's focus", true],
+    ["with the page's focus gone", false],
+  ])("%s", (_f, focused) => {
+    it("Up from the answer's first section lands on the row by the named move", async () => {
+      const s = drawWith(summed("t1"));
+      s.put("section 0");
+      page().setFocused(focused);
+      expect(await s.press("onMoveUp")).toBe("claimed");
+      expect(s.nameOf(page().ring())).toBe(ROW);
+      expect(s.nameOf(page().active())).toBe(ROW);
+    });
+
+    it("Up from a cover in the answer's first section lands on the row by the named move", async () => {
+      const s = drawWith(summed("t1", COVER_FIRST), { strategySpoilerMaskingEnabled: true });
+      const cover = page().host.querySelector<HTMLElement>(".bonsai-spoiler-reveal-target button")!;
+      /* The cover is the answer's first stop: the row is the stop drawn right before it. */
+      const names = s.stops().map(s.nameOf);
+      expect(names[names.indexOf(s.nameOf(cover)) - 1]).toBe(ROW);
+      page().setFocused(true);
+      act(() => page().steamMove(cover));
+      page().setFocused(focused);
+      expect(await s.press("onMoveUp")).toBe("claimed");
+      expect(s.nameOf(page().ring())).toBe(ROW);
+      expect(s.nameOf(page().active())).toBe(ROW);
+    });
+
+    /* Up from the word is first the answer's own step back onto its section (unchanged); the next Up is the named move. */
+    it("Up from a glossary word in the answer's first section goes to its section, then to the row by the named move", async () => {
+      primeGlossary();
+      try {
+        const s = drawWith(summed("t1", WITH_WORD, { appId: TEST_GLOSSARY_APP_ID }));
+        const word = page().host.querySelector<HTMLElement>(".bonsai-drg-glossary-term");
+        expect(word, "the glossary word was not drawn").not.toBeNull();
+        expect(word!.closest(".bonsai-answer-stop")?.getAttribute("data-bonsai-chunk-index")).toBe("0");
+        page().setFocused(true);
+        act(() => page().steamMove(word!));
+        page().setFocused(focused);
+        expect(await s.press("onMoveUp")).toBe("claimed");
+        expect(s.nameOf(page().ring())).toBe("section 0");
+        expect(await s.press("onMoveUp")).toBe("claimed");
+        expect(s.nameOf(page().ring())).toBe(ROW);
+        expect(s.nameOf(page().active())).toBe(ROW);
+      } finally {
+        clearGlossary();
+      }
+    });
+
+    it("a turn with no row is unchanged: Up from the first section is still left to Steam", async () => {
+      const plain: AskThreadCollapsedTurn = { id: "t1", question: QUESTION, answer: ANSWER };
+      const s = drawWith(plain);
+      s.put("section 0");
+      page().setFocused(focused);
+      expect(await s.press("onMoveUp")).toBe("declined");
+      expect(s.nameOf(page().ring())).toBe(RETRY);
+    });
   });
 });

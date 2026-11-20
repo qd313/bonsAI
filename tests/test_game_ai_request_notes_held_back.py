@@ -274,8 +274,9 @@ class NotesHeldBackDecisionTests(unittest.TestCase):
         with _left_out(False):
             self.assertFalse(kb_notes_turn_flags.notes_held_back_from_ai(_NAMED))
 
-    def test_the_switch_lands_off(self):
-        self.assertFalse(ollama_prompts.NOTES_LEFT_OUT_ON)
+    def test_the_switch_is_on(self):
+        # Off from plan 104 (2026-11-15) until plan 107 lane KC narrowed what it acts on and measured it.
+        self.assertTrue(ollama_prompts.NOTES_LEFT_OUT_ON)
 
     def test_a_held_back_turn_keeps_the_proton_text_and_drops_only_the_notes(self):
         with _left_out(True):

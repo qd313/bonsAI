@@ -144,7 +144,10 @@ class NotesFenceThroughTheAskPathTests(SmallLibraryAskSetup, unittest.TestCase):
         )
 
     def test_a_made_up_boss_turn_keeps_its_notes_but_not_the_order_to_ground_the_answer_in_them(self):
-        call, result = self._ask()
+        # The fence is version two of plan 104's fix and only matters while the notes are kept. Version
+        # one, holding the notes back, is switched on since plan 107, so it is switched off for this ask.
+        with patch.object(ollama_prompts, "NOTES_LEFT_OUT_ON", False):
+            call, result = self._ask()
         with _switch(True, "g"), _fence(True):
             fenced = self._prompt_for(call)
         with _switch(True, "g"), _fence(False):

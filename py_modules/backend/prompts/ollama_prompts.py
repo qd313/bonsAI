@@ -323,11 +323,20 @@ HONEST_UNKNOWN_IN_SPEED_ON = False
 # were held back. Plan 104 held them back on every marked turn and measured the cost: of the 39 real test questions
 # that show "No close match", 25 had their right note attached and lost it. Since plan 107 (lane KC) they are held
 # back only on a turn that also carries ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES``: the question names a thing and no
-# found note names it. A turn only the scores doubt keeps its notes. Off while it is measured: plan 104 call 12
-# lets it land switched on only if a made-up boss gets no borrowed detail in at least 5 of 6 answers in both of two
-# runs and ordinary answers keep their facts.
+# found note names it. A turn only the scores doubt keeps its notes.
+# ON since 2026-11-20 (plan 107 lane KC), by plan 104's own rule (call 12: no borrowed detail in at least 5 of 6
+# made-up-boss answers in both of two runs, ordinary answers keep their facts). Measured on this PC with the answer
+# test, 71 questions, three tries, seeds 0 and 1000, before and after: facts kept 68.4 and 66.7 both times, every
+# one of the 207 answers per run whose prompt did not change word for word the same (69 of 71 prompts did not); the
+# two made-up bosses (Zorblax, Quillgrave) took detail from the found notes in 4 and 3 of 6 answers before and in
+# none after, and opened with the admission in 1 and 3 of 6 before and 6 and 6 after. On 48 questions about eight
+# other made-up names (held back from the design): notes sent 47 times before and 2 after, a word of the found
+# notes in 39 answers before and 7 after, the admission first in 4 before and 39 after. What it costs: of 1,524
+# measured asks that attach their right note, 2 name a thing in words their note never uses ("gunner or scout"
+# for Classes, "romance a woman" for Girlfriends) and lose it. What it does not stop: the model inventing detail
+# with no note at all (the Quillgrave answers still describe made-up phases after the admission).
 # Read when a turn is built, not when this file loads, so a test or a measuring script can flip it.
-NOTES_LEFT_OUT_ON = False
+NOTES_LEFT_OUT_ON = True
 # Plan 104 lane H1, version two, same turns and same landing rule as the switch above: the notes stay in what the AI is
 # sent, but on a marked turn the order "Ground answers in the attached strategy/compat cards when relevant" is swapped for
 # ``NOTES_FENCE_LINE``, one sentence. Only that sentence changes; the order about hiding spoilers and every other line

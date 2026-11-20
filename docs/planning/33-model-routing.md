@@ -455,6 +455,10 @@ else stays. Log each run below: the fix, the score or Deck result, the cost, and
 | 2026-11-02 | Plan 102 lane M1, Super Mario 64's cap timings and the Wiggler's stomps in the seed (`cff53972`) | Right first time, one commit | not recorded | No |
 | 2026-11-02 | Plan 102 lane M2, three Pikmin 2 seed sentences, the spicy-spray glossary entry and Rainbow Road's rails (`582910ea`, `f78b288a`, `31f9dff4`) | Right first time, three commits (the two follow-ups were the glossary entry and the Mario Kart 64 sentence) | not recorded | No |
 | 2026-11-03 | Plan 102 lane M3, the "Needs:" clause removed from the Strategy follow-up prompt (`9615dc19`) | Landed; the prompt is 183 characters shorter and the Default spoiler paragraph untouched; whether it needed a nudge is not recorded | not recorded | No |
+| 2026-11-19 | Plan 107 lane A2, Clear on the question box keeps the "Was this helpful?" row (`83985f0ba`) | Landed first time, one commit; 15 tool calls; Deck check owed (row P107-A2-CLEAR-HELPFUL-01) | largest request about 75,000 tokens, under the session's 80,000 stop line | No |
+| 2026-11-19 | Plan 107 lane D2, the library's buttons change with the line and the done-line reads "Library ready." (`bc62b316c`, `a696a9e4f`) | Landed first time, two commits; 28 tool calls; Deck check owed (row P107-D2-LIBRARY-REMOVE-01) | largest request about 94,000 tokens: over the session's 80,000 stop line and under the 100,000 price line | No |
+
+Plan 107 (2026-11-19): both lanes got every instruction inline with exact line ranges and read no rules page. A helper's starting size was about 56,000 tokens, which leaves about 24,000 tokens of work under the 80,000 stop line.
 
 Plan 86 step 2's misses, every one ([the spot-check log](../../../bonsAI-workshop/audit/clean-up-round-three/step-2/reading/spotchecks.md)):
 three files got no record at all (two of them the glossary chip's tests; one extra reader did them); a D-pad test over a

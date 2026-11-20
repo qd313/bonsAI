@@ -208,3 +208,44 @@ describe("pressing Ask anyway inside the bubble", () => {
     expect(page().host.querySelector(".bonsai-answer-foot")).toBeNull();
   });
 });
+
+describe.each(MESSAGES)("only the newest turn's $label carries the button", (m) => {
+  const OLDER_QUESTION = "where is the first charm";
+  const turns: AskThreadCollapsedTurn[] = [
+    { id: "t-old", question: OLDER_QUESTION, answer: m.text },
+    { id: "t-new", question: QUESTION, answer: m.text },
+  ];
+  const drawOpen = (open: string, over: Partial<MainTabChatTranscriptProps> = {}) =>
+    panel.draw(
+      <MainTabChatTranscript {...chatProps({ ollamaResponse: "", askThreadDisplayQuestion: "", lastExchange: null, ...m.over, ...over }, turns, open)} />,
+      STAMP,
+      names,
+    );
+  const buttons = () => Array.from(page().host.querySelectorAll<HTMLButtonElement>("button")).filter((b) => b.textContent === m.button);
+
+  it("an older turn opened by hand shows its words with no button and no empty foot line", () => {
+    drawOpen("t-old");
+    const bubble = page().host.querySelector<HTMLElement>(".bonsai-chat-ai-bubble")!;
+    expect(bubble.textContent).toContain(m.text.slice(0, 30));
+    expect(buttons().length, "buttons on screen").toBe(0);
+    expect(page().host.querySelector(".bonsai-answer-foot")).toBeNull();
+  });
+
+  it("the newest turn opened shows one button, in its own bubble; A on it acts once, for the newest question", async () => {
+    resetFakeDeckyRpc();
+    setRpcHandler("arm_ollama_ask_anyway", () => ({ armed: true }));
+    const onAskOllama = vi.fn(async () => {});
+    const onNavigateToOllama = vi.fn();
+    drawOpen("t-new", m.button === "Ask anyway" ? { onAskOllama } : { onNavigateToOllama });
+    expect(buttons().length, "buttons on screen").toBe(1);
+    const button = buttons()[0]!;
+    expect(button.closest(".bonsai-chat-turn-slot")?.textContent).toContain(QUESTION.slice(0, 20));
+    act(() => button.click());
+    if (m.button === "Ask anyway") {
+      await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
+      expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION });
+    } else {
+      expect(onNavigateToOllama).toHaveBeenCalledTimes(1);
+    }
+  });
+});

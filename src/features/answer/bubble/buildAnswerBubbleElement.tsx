@@ -108,6 +108,8 @@ export type BuildAnswerBubbleElementArgs = {
   spoilerDefaultExpanded?: boolean;
   maxWidthCss: string;
   answerKey: string;
+  /** The newest answer in the chat: only there does a warning carry its button (plan 107 L1). */
+  isNewestAnswer?: boolean;
   /** Live Ask question — used to unwrap false-positive spoilers for the named entity. */
   askQuestion?: string;
   /** Active game AppID — used with title spoiler profile for unwrap. */
@@ -241,6 +243,7 @@ export function buildAnswerBubbleElement(
     spoilerDefaultExpanded = false,
     maxWidthCss,
     answerKey,
+    isNewestAnswer = false,
     askQuestion = "",
     appId = null,
     appName = null,
@@ -485,7 +488,7 @@ export function buildAnswerBubbleElement(
         </div>
         {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble (plan 107 L1); nothing on any other answer. */}
         <AnswerFootButton
-          answerText={body}
+          answerText={isNewestAnswer ? body : ""}
           onMoveUp={() => focusLastAnswerChunk(answerKey)}
           onMoveDown={() => moveDownPastBubble()}
           onMoveRight={() => rightIntoCorner()}

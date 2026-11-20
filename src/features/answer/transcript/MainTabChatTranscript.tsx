@@ -918,6 +918,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
         facts.spoilerConsentEffective,
       maxWidthCss: BONSAI_CHAT_AI_MAX_WIDTH_CSS,
       answerKey,
+      /* Only the newest answer carries "Ask anyway" / "Open the Ollama tab" (plan 107 L1): its press acts on the newest turn. */
+      isNewestAnswer: answerKey === (newestIsLive ? "live" : newestArchivedTurn?.id),
       ...facts,
       /* The bubble hands this id on to the glossary only; a key for a game that was named, not running, matches no spoiler profile. */
       appId: glossaryKey || facts.appId,

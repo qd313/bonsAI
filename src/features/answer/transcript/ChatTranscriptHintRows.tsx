@@ -23,7 +23,7 @@
  *
  * Does not: Decide what a troubleshooting question looks like (troubleshootingAskHeuristic); it
  * only asks it. Know which turn is the newest: the transcript's flags say which kind of message the
- * newest turn carries, and the bubble with those words shows the button.
+ * newest turn carries, and only the newest bubble hands its words to the button.
  */
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
@@ -210,7 +210,8 @@ export function takeAnswerFootButton(bubble: HTMLElement | null): boolean {
 }
 
 export type AnswerFootButtonProps = {
-  /** The answer as the bubble was handed it: the button shows only in the bubble whose words are the message. */
+  /** The answer as the bubble was handed it, or "" on any answer but the newest: the button shows only in the newest
+   *  bubble whose words are the message. */
   answerText: string;
   /** Up: the message's last section (the bubble's way in from below). */
   onMoveUp: () => boolean;
@@ -231,9 +232,8 @@ export type AnswerFootButtonProps = {
  * button forwards no move props, so the moves sit on the Focusable around it. Up and Down never fall through to the
  * bubble's own handlers: from the foot those would step back into the answer, so a move with nowhere to go holds still.
  * B is left to Steam.
- * What can go wrong: an OLDER turn opened by hand whose words are the same kind of message as the newest one would
- * show the button too, and its press asks the newest question again (the transcript does not tell the bubble which
- * turn is the newest).
+ * What can go wrong: nothing new. An older turn opened by hand holding the same kind of message is handed "" by the
+ * bubble (only the newest answer passes its words), so it draws its words with no button and no foot line.
  */
 export function AnswerFootButton(props: AnswerFootButtonProps) {
   const kind = useAnswerFootKind();

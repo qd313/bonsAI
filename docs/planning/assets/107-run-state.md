@@ -9,6 +9,99 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**Fourth window (20 Nov, afternoon), folded in when its landings ended, about 18:40 EST. EVERY PICK FROM MOCK-UP BOARD 6 HAS LANDED. Thirty-five pieces are in; nothing is pushed. Tip `606388d72`, deployed to the Deck: `dist/index.js` hash starts `42be46176abc` (this replaces every older hash below).**
+
+- Landed this window: L1 ("Ask anyway" inside the bubble), R1 (Reinstall really reinstalls; nine commits), K3 (docs), X1 first half ("Update Ollama?" asks first), A4b (the "+ then a broken chat" words), X2 (a Down route to the bar's Cancel on Search, Permissions and About; then X stops nothing), N1 (the short starter box; `cloudflarestorage.com` named on every model download surface), M2 ("AI & models": four sections on the Ollama tab; its branch was rebased onto `0e8070006` after one clash in a test file).
+- **No fix helper is running. What is left is Deck work, paperwork and the report:**
+  1. Deck checks on this build, in small drivers of three or four checks: X2 (its seven measurements, below); M2 (both states of the first section, the box and the return of the ring, Search for "models", a picture of both states for the maintainer); N1 and X1 (the starter box in its forms with no "More below"; "Update Ollama?" with the ring on Cancel, B returns); A4b (both routes: + and LT; the words "You are still on a new chat."); T1 (needs a chat that really summed itself up: a real long chat, or the maintainer); R1 with V1 and V2 inside block C2 (Reinstall end to end, a Cancel at each of three moments, the record file deleted then the mic refuses); O1's megabytes during the one real Ollama update (block C2); the early-cancel setups; A2 rows 15, 19 and 16; second opinion 4's cases 5 and 3-4; the free-play sweep; the ghost-strip one-way try.
+  2. Then blocks R (README clips, if time), W (the wipe, rehearsal on this PC is not possible while the stand-in is parked: the second opinion before the wipe must weigh that), Z (God of War: "Ask anyway", with L1's six extra measurements and the picture on two character colours), and the end (put back: performance overlay to level 3, mode chip to Speed, test chats and models gone, the hold released).
+  3. Bookkeeper sweep K4 for everything since K3 (this window's landings and Deck results), then the report (plan section 16), `python scripts/verify.py --quick`, the checks page round "Plan 107".
+- **Open with the maintainer (asked, not answered by 18:40):** whether a fresh Opus chat takes over (Fable's own week passed 80 percent; this chat's memory passed 90 percent and compacts by itself at 97).
+
+*(the notes written during the window follow, oldest decisions lower down)*
+
+**Written 2026-11-20, 14:25 EST.** Usage at 14:12: five-hour 0 (resets about 19:10; a timer wakes the chat at
+19:12), the week 57, Fable's own week 80 (past the plan's 75 line; the maintainer has been asked and has not
+answered). This chat's memory is at 83 percent. The Deck carries build `794f77093` (hash `f34d4993c5ff`).
+
+- **Working since 14:15:** X1 (Sonnet high, `refactor/p107-x1`, base `0452413e7`; needs a security read, then lands,
+  then M2 and N1 start); R1's security read (the branch `refactor/p107-r1`, base `db9ed4d1c`, lands after it);
+  bookkeeper K3 (`refactor/p107-k3`, base `0452413e7`; docs only); the Deck driver "B2" (the stopped-answer loop,
+  the unreadable chat by the LT route, P104-HONEST-03, P104-CROWDING-01; handover `107-handover-B2.md`).
+- **L1's second opinion (Fable medium): land as built.** It is queued to land (`refactor/p107-l1`@`db9ed4d1c`, own
+  background job). Not blocking, to file: Left from Copy on a warning goes to the words, not back to the button.
+  **L1's Deck check (block Z, a heavy game to produce the warning) must also measure:** (1) against the dock: the
+  button's rectangle and its ring with the warning as the lowest answer, after Up from the question box and after
+  Down from the words, with a picture; (2) after the press: where Steam says the ring is while "Asking…" shows
+  and again once the question starts and the button is gone, then that the first Down and Up do something; watch
+  for one tall ring round the whole bubble; (3) after the ring has been on the button once, enter the answer from
+  above (Down from Retry): it must land on the words; (4) a reloaded warning: leave the chat and reopen: does the
+  button show, does Up from the chips reach it; (5) the focused look: the ringed button beside a ringed Helpful on
+  two character colours, and Copy's height against the button; (6) Right to Copy, Left back, three Lefts from the
+  button, A and B on the button, read from Steam's own report.
+- **15:10. L1 has landed. R1 (nine commits, three review fixes in) is landing** (`refactor/p107-r1`@`1eddf9a85`: the
+  first try used the wrong base and stopped on an empty pick; it was aborted cleanly and started again).
+- **Deck block B2 done on build `794f77093`** (handover `107-handover-B2.md`):
+  - The stopped-answer loop: PASS in substance (stop, leave, come back: nothing is drawn under the answer; twelve
+    Downs go through the question, the answer's parts and its glossary words to a chip that can be seen, the
+    question box, then Ask; never Retry, never the hidden Show details copy, no stop twice). The driver wrote
+    UNCLEAR because one landing inside the answer sat 70 px above the one before it (a paragraph after a glossary
+    word, after the page scrolled): the session reads that as the normal order inside an answer. Up from the
+    question box went chip, Retry, "35 earlier", the chat's name: the answer is skipped going Up (the follow-up
+    entry). Control passes (Down from a finished answer's last part lands on Helpful).
+  - Made-up bosses (P104-HONEST-03): Grimthak, Zorblax, Quillgrave all open with "I have no specific notes on ...",
+    no borrowed words, the "No close match" line, no notes block: PASS. The real-boss control: PASS. **Finding for
+    the maintainer:** for Zorblax ("final boss called ...") and Quillgrave the WHOLE answer sits inside a spoiler
+    cover, so the admission is hidden until tapped. The typo row ("vortigant in Black Mesa"): the Vortigaunt note
+    was not attached and the line showed: first check whether the Deck's published library (2026.11.10) holds a
+    Vortigaunt note at all (plan 104's Black Mesa notes may not be published); if it does not, the row could not
+    run on this library and is not a fail of the fix.
+  - The right note takes third place (P104-CROWDING-01): PASS for both questions by the log ("Lung capacity and
+    oysters" third; "Monowire" third). **Finding:** on screen the Cyberpunk notes line read "Quickhacks (+1 more)":
+    two of three attached notes shown.
+  - The unreadable chat by the LT route: could not run: the chats menu did not list a chat placed by script after
+    the plugin loaded (it showed after the + icon in the earlier block). Third try: let the plugin make the chat
+    (ask a question in a new chat), then break THAT chat's file, then LT to the new-chat spot and pick it.
+  - More findings to file: the chats menu does not list a chat placed after the plugin loaded until + is pressed
+    (a rig matter, maybe also a refresh gap); Down on the question box sometimes needs two presses.
+- **15:50.** Landed since 15:10: R1 (nine commits), X1's first half "Update Ollama?" (`ba2be01b7`); K3 (docs) is
+  landing. **X1's second half did not run:** Search, Permissions and About have no D-pad route to the bar's Cancel,
+  so X cannot go yet. Lane **X2** (Opus high, `refactor/p107-x2`, base `40fcc98ae`) builds that route and then
+  removes X; it needs a second opinion (Fable medium) and a Deck measurement. Started at 15:35: **M2** (Opus medium,
+  `refactor/p107-m2`, base `ba2be01b7`; second opinion) and **N1** (Sonnet medium, `refactor/p107-n1`, base
+  `ba2be01b7`; security read; it also names `cloudflarestorage.com`).
+- **Deck block B3 done** (handover `107-handover-B3.md`, build `794f77093`): the bar's Cancel on Main PASSES (Down,
+  Down from the question box lands on Cancel; Up returns to Ask; A on Cancel could not be judged because the small
+  download had finished); "Library ready." goes after a removal and returns after an install: PASS; the "summed
+  itself up" row could not run (the placed 94-turn chat did not sum itself up: needs a real long chat or the
+  maintainer's eye); **the unreadable chat: the header stays "New chat" and the ring stays, but the toast still
+  says "You are back in the chat you were in." on the real Deck, twice: lane A4b is started to find why**
+  (evidence `plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). The driver's broken test chat was removed by the
+  session (the Deck holds the maintainer's four chats and the test chat). Findings: in the models box every model
+  row that holds the ring is 67 percent visible (the box's legend covers it); pressing + saves an empty "New chat"
+  slot that the plugin drops later; Download first asks "Choose download location" with the ring on "Not now".
+- **17:10.** Landed: K3, A4b the "+ then a broken chat" words (`991ed4da5` picked). **X2 is finished (four commits on
+  `refactor/p107-x2`, base `40fcc98ae`) and its second opinion (Fable medium) says land as is: queued.** It gives
+  Search, Permissions and About a Down route from the tab's last stop to the bar's Cancel, then removes X
+  everywhere. No state without a D-pad route was found in the code; three are unproven: Permissions under parental
+  controls (greyed switches: does the ring land on them on the Deck), Main with the mode or paperclip menu open (B
+  first), a tab rebuilt while the ring is on Cancel (the way back may lose the ring). Tidy-up to file: the unused
+  X-sign style in `jobLook.ts` lines 123-136; `docs/roadmap.md` lines 64 and 247 still say "Cancel X" (bookkeeper).
+  **X2's Deck check (use a larger model or "Update AI & models" so the bar lasts a minute; A on Cancel is ignored
+  for the first half second):** (1) Permissions: Down from Internet downloads lands on Cancel and is still there
+  300 ms later; Up returns; Down and B returns; (2) Search in three shapes (notes listed; a word that matches
+  nothing; a note open): Down from the last stop lands on Cancel, Up returns to it; (3) About: Down from "Bugs &
+  Feature Requests" and from the QR code each land on Cancel, Up returns to the one left; (4) A on Cancel stops the
+  job; (5) X on Cancel, on the job card's Cancel, in a tab body and on Main while a job runs: the job keeps
+  running, nothing opens, the ring does not move; a picture with no X sign beside either Cancel; (6) Quick Access
+  closed and reopened mid-job with the ring on Cancel; (7) parental controls: not measurable by the rig (no PIN):
+  the maintainer's list.
+- **N1 is finished** (two commits on `refactor/p107-n1`, base `ba2be01b7`) and with the security reviewer. It may
+  clash with M2 in `OllamaWhereAiRunsSection.constants.tsx` (N1 removed two unused hint constants): land N1 first,
+  re-read M2 against it. **M2** is still working (Opus medium; then a second opinion).
+
+---
+
 **Third window, folded in at the end of its landings (20 Nov, about 11:20 EST). Everything queued has landed: C1, K2, FL, V2, D3, M3, KC switched on, KB switched on, M1. Tip `794f77093`. That tip was deployed to the Deck: `dist/index.js` hash starts `f34d4993c5ff` (this replaces every older hash below). Twenty-eight pieces are in; nothing is pushed. Waiting: L1 (second opinion), R1 (security read), X1 then M2 and N1 (not started).**
 
 **Written 2026-11-20, 09:50 EST.** Usage: five-hour 58 (resets about 14:10; a timer wakes the chat at 14:12), the

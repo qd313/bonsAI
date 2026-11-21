@@ -728,7 +728,7 @@ Two dated Deck notes moved word for word out of Verify entries to keep the roadm
 
 **From the Verify entry "The voice engine's build fetches its compiler without a check, and the download sites named are not complete" (heading line):**
 
-**Deck 2026-11-17 (block W1e, build `127fadad9`, the maintainer's yes to a real install): a real voice engine build passed: Cancel left no spare folder and no container; the second install finished with the engine record written (g++ 11.4.0, GNU Make 4.3, binutils 2.38, Ubuntu 22.04.5; 11 package source lines, all archive.ubuntu.com or security.ubuntu.com) and no spare folder left (`workshop:test-evidence/plan106-P106-W1E-V2.json`, `plan106-P106-W1E-V4.json`). Still owed: the starter set with the voice engine from a wipe (stand-in row P105-STARTER-VOICE-01).**
+**Deck 2026-11-17 (block W1e, build `127fadad9`, the maintainer's yes to a real install): a real voice engine build passed: Cancel left no spare folder and no container; the second install finished with the engine record written (g++ 11.4.0, GNU Make 4.3, binutils 2.38, Ubuntu 22.04.5; 11 package source lines, all archive.ubuntu.com or security.ubuntu.com) and no spare folder left (`workshop:test-evidence/plan106-P106-W1E-V2.json`, `plan106-P106-W1E-V4.json`). Still owed: the starter set with the voice engine from a wipe (stand-in row P105-STARTER-VOICE-01; since passed on the Deck, 2026-11-20, plan 107 sweep K6).**
 
 **From the Verify entry "A question asked while a heavy game runs can use all the Deck's memory and freeze it" (the maintainer's answer paragraph):**
 

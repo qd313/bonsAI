@@ -9,6 +9,15 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**LAST NOTE (20 Nov, about 21:15 EST): PLAN 107 IS FINISHED. Nothing below this note needs doing. The report is section 16 of the plan.**
+
+- Forty-four pieces are on `experimental`; nothing is pushed; the library is not published. The Deck carries build `34dfb8d91fac` (commit `b7711f8e3`; later commits changed only tests and documents).
+- The Deck is handed back: the maintainer's four chats, settings and notes are there (checked by fingerprint after the put-back), the Hollow Knight chat is open, the mode chip reads Speed, the performance overlay is at level 3, the AI is unloaded, no hold is left. Left on the Deck on purpose: `~/p107w-backup.tgz`, `~/p107w-notes.json`, `~/p107w-logs.tgz` and day one's `~/p107-settings-backup.*` and `~/p107-chat-slots-backup`; copies on this PC in `C:\Users\still\p107-deck-backup\`.
+- The checks page has the round "Plan 107 (20 Nov)".
+- What is open is listed in the report (16.1 what needs the maintainer, 16.3 Deck checks still owed, 16.4 what could not run, 16.6 the yes-or-no list).
+- Working copies under `.claude/worktrees/p107-*` are all landed; they can be pruned with the repo's own tool when the maintainer wishes (never with `git worktree remove`).
+
+
 **Ninth note, 20 Nov 20:05 EST: the put-back is done and checked; VE landed and is on the Deck (deployed 20:08, hash 34dfb8d91fac); Deck driver S3 runs the small rows since 20:10 (folded from the newest-state file).**
 
 **Written 2026-11-20, real clock 20:05 EST. THE PUT-BACK IS DONE AND CHECKED. The maintainer's data is back on the Deck.**

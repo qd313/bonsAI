@@ -458,7 +458,8 @@ the plan landed in the code. The checks page gets a "Plan 107" round with pictur
 - **14:12 to about 15:35 (the session's own clock labels ran ahead; these are the real times).** Thirty-five pieces were in by about 15:35 (tip `606388d72`, nothing pushed). Landed in this window: L1 ("Ask anyway" inside the warning's bubble), R1 (Reinstall really reinstalls, nine commits), the third bookkeeper sweep (K3), the first half of X1 ("Update Ollama?" asks first), A4b (the "+ then a chat that cannot be read" words), X2 (a Down route to the bar's Cancel on Search, Permissions and About, then X stops nothing), N1 (the short starter box, and the storage site named on every model download) and M2 ("AI & models", four sections on the Ollama tab). **With M2, every pick of the maintainer's table in D144 has landed.** **Reviews and second opinions:** L1's second opinion said land as built. R1's security read said land as is, and three small fixes were taken. X1's first half: the security read said land as is. X2's second opinion said land as is. N1's security read said land as is, and two wording fixes were taken. M2's second opinion said land after four small changes, which were made. **A gap and how it closed:** the helper building X1 found, before it removed X, that Search, Permissions and About had no D-pad route to the bar's Cancel, so X could not go yet; lane X2 built that route first and then removed X. **A clash:** M2's branch clashed with what had already landed (N1's shortened box) in one test file; N1 landed first, M2's branch was rebased onto the landed tip (`0e8070006`) and the one clash in the test file was settled there. **The Deck (build `794f77093`, its own screen):** block B2: a stopped answer, left and returned to, draws nothing under it, and twelve Downs reach a visible chip, the question box and Ask (the driver wrote UNCLEAR for one landing 70 px above the one before it; the session reads that as the normal order inside an answer, and both readings are kept); the three made-up bosses each open with "I have no specific notes on ..." with no borrowed words and the "No close match" line (the real-boss control passes; the "vortigant" typo question did not attach the Vortigaunt note and is not judged until the Deck's library is checked for that note); the wanted note comes third for both crowding questions; the unreadable-chat check could not run (the chats menu did not list the placed chat). Block B3: Down, Down from the question box lands on the bar's Cancel and Up returns to Ask (A on Cancel could not be judged: the small download had finished); "Library ready." goes after a removal and returns after an install; the "summed itself up" row could not run (the 94-turn chat did not sum itself up); the unreadable chat's toast and ring pass but its second line still used the old words, because the Deck reached "New chat" with + (fixed by A4b). **Usage:** at 14:12 five-hour 0, the week 57, Fable's own week 80; at about 14:30 five-hour 17, the week 59, Fable's week 82. The fourth bookkeeper sweep (K4) moves these landings and the Deck results into the roadmaps, the testing rows and the changelog. What is left is Deck work on this build, the report and the checks page round.
 
 - **About 15:33 to 15:47: Deck block B4 (build `606388d72`, its own screen).** Written in by the fourth sweep after its brief was made. "Update Ollama?" opens with all five sites named and the ring on Cancel (B closes it, nothing downloaded). The Ollama tab shows four sections with "AI & models" first and the walk and the box pass with the AI on this Deck. Down from Permissions' last control and from Search's last row lands on the bar's Cancel; X stopped nothing on Permissions; A on Cancel stopped a pull; About could not run (four test pulls were the cap). The unreadable chat made with + says "You are still on a new chat."; the LT route from a new-chat spot was not tested.
-- **About 15:50: the fourth bookkeeper sweep (K4) landed** (`f3092be0d`, `05403e693`, `aa57ac2d9`): everything up to Deck block B4.
+
+- **About 15:50: the fourth bookkeeper sweep (K4) landed** (`f3092be0d`, `05403e693`, `aa57ac2d9`): everything up to Deck block B4.
 - **15:48 to 16:22: Deck blocks C2a, C2b and C2c** (builds `606388d72`, hash `42be46176abc`, and for C2c `2369ed392`, hash `e7478cc84df3`; the Deck's own screen). **C2a (15:48 to 16:03):** setup PASS; the one real Ollama update PASS (box named five sites and about 1.5 GB, about 51 s, ring back on Update, 0.40.16 before and after, the AI answered); the update card's megabytes rose (36 to 1513 of 1545 MB) but its own site line left sites out, so the driver wrote FAIL on that one point (row P107-O1-UPDATE-CARD-01); the About half of the Cancel routes UNCLEAR (the 0.5 GB download ended before the presses). **C2b (15:58 to 16:05):** Cancel on the voice build PASS (669 ms); Reinstall PASS on both halves, the size line UNCLEAR (the build image was already on the Deck); the voice build PASS (about 91 s); voice input right after PASS. **C2c (16:09 to 16:22):** the early Cancel on a model download PASS (press made by script); the card's site line PASS; the About route PASS on the second try with a 1.4 GB model; the speech model's stop UNCLEAR (its progress line stayed at "0 of 148 MB"), its finish half PASS. Evidence and handovers `workshop:test-evidence/plan107-*` and `workshop:planning/assets/107-handover-C2a.md`, `-C2b.md`, `-C2c.md`.
 - **16:00 to about 16:30: lane O2 found, fixed, landed and seen on the Deck.** The card's small site line read "From ollama.com, github.com and ollama.ai" (found about 15:50), lane O2 changed it to "... and 3 more" (`2369ed392`), and the Deck saw it on build `e7478cc84df3` at 16:13: within about half an hour. A lane, SM, was started on the speech model's frozen "0 of 148 MB" line (branch `refactor/p107-sm`).
 - **Second opinion 5** (is the wipe's step list safe without the rehearsal on the stand-in PC?): run it with six changes: a dry run of the put-back in a scratch folder replaces the rehearsal; logs and Ollama's key pair archived too; one archive name throughout; no partial late copy; the put-back skips the pending-download note; the library version is checked before files are restored. Saved as `workshop:planning/assets/107-second-opinion-5-wipe.md`; the changes are in `workshop:planning/assets/107-runbook-W.md`.
@@ -478,4 +479,182 @@ the plan landed in the code. The checks page gets a "Plan 107" round with pictur
 
 ## 16. Report
 
-*(written at the end)*
+Written 2026-11-20, late evening, by the chat that ran the plan. The run took two days (19 and 20 November). It was
+stopped three times by the five-hour usage limit and picked up again from the pick-up file each time.
+
+**In one breath:** 44 pieces landed on `experimental` and nothing is pushed. Every pick from mock-up board 6 is built.
+The Deck was wiped, set up from nothing and put back, and your settings, chats and notes are the same files as before,
+checked by fingerprint. The last check, "Ask anyway" beside God of War, did not freeze the Deck but gave no answer.
+
+### 16.1 What needs you first
+
+1. **Nothing is pushed.** About 150 commits sit on `experimental` on this PC. Say the word and they go up. The library
+   was not published either: the note fixes of this plan (16 notes and 5 word-list entries corrected against the wiki)
+   reach a Deck only after you publish a new library, and that entry closes only on your word.
+2. **"Ask anyway" beside God of War gave no answer.** The warning showed with the right numbers (about 3.9 GB free, 5.9
+   GB needed). After the press the AI loaded, free memory fell to about 1.3 GB with 6.6 GB of swap in use, and after 180
+   seconds the plugin said "Ollama did not finish within 180 seconds for model gemma4:e2b-it-qat." The Deck stayed
+   responsive throughout, and memory came back after the game closed. The call for you: is a three-minute wait that
+   ends in a failure acceptable, or should the warning say an answer is unlikely, or should the wait be cut short? This
+   needs a drawing before it is built; none is drawn yet.
+3. **Open calls that change what you see, none of them drawn yet.** The rule says each is drawn before it is asked. I
+   ran out of allowance for a board 7, so these are listed, not asked:
+   - The download card's small line now reads "From ollama.com, github.com and 3 more". Should the card have room to
+     name every site?
+   - Cancelling a Reinstall of the voice engine leaves no engine and no speech model until Install is pressed again.
+     The line under the button says so. Is that what you want, or should the old engine come back?
+   - The box before the first downloads fits with nothing to scroll, but with Internet downloads off it runs to 102
+     words; the aim was about 80.
+   - The first-time popup says Ollama is "about 1.5 GB". That is the download; on disk it takes 2.5 GB.
+   - After OK in the first-time popup, Quick Access stays on the tab it was on, and the setup card shows only on Main.
+   - The ending cover leaves the follow-up choice outside the cover.
+   - A made-up "final boss" answer sits wholly behind a spoiler cover, so the honest opening is hidden too.
+   - Community copies of open models are matched to their family by the start of their name.
+4. **Two search switches are on, each with a cost.** Borrowed advice after the honest opening (the fifth try) is on: a
+   second reader found 6 of 6 answers clean of borrowed detail, but it costs two right notes ("gunner or scout",
+   "romance a woman") and some bosses still get invented detail. The crowding fix is on: 0 right notes lost and 15
+   more found, but it helped only 1 of the 4 Left 4 Dead 2 rows it was written for, and its margin is one question.
+5. **Left on the Deck on purpose:** the backup made before the wipe (`p107w-backup.tgz`, 218 MB, with its notes and
+   logs files) and the day-one backups (`p107-settings-backup.*`, `p107-chat-slots-backup`), all in the home folder,
+   with copies on this PC in `C:\Users\still\p107-deck-backup\`. Delete them when you are satisfied. One extra speech
+   model (tiny.en, 78 MB) is on the Deck since the first-time setup; the plugin has no button to remove it.
+6. **This PC as the stand-in is parked.** After a deploy and a Steam restart, Steam on this PC no longer hears the
+   pretend controller's Guide button, so Quick Access cannot be opened. The whole stand-in block (section 10) did not
+   run, and the wipe's rehearsal was replaced by a dry run of the put-back in a scratch folder on the Deck (second
+   opinion 5 said that was enough; it passed).
+7. **An outside screen became live on the Deck at about 19:56** and stayed live. Everything after that (the put-back,
+   the small rows, God of War, the end) is marked "outside screen". The Deck's-own-screen half of the "Ask anyway" ring
+   check is still owed.
+8. **Two older notes of yours on the checks page look unanswered.** On a Fallout note: "This could be an alpha
+   deathclaw? I'm not sure. In any case, the note should have a sentence or two on the distinction if it's relevant".
+   On a Left 4 Dead 2 note: "Let's see about expanding the defib note to which campaigns + chapters it's found on."
+   Neither was part of this plan; both are named here so they are not lost.
+9. **One entry I did not close on my own reading.** The stopped-answer Down loop is fixed and I read the Deck's run as
+   a pass, but the helper that ran it wrote "unclear" and the repeat (three times, in two chats) was not done. It
+   stays open until you say.
+10. **Still yours, as section 12 says:** the kids-lock and parental-lock checks, Doom 64 played once, the ghost-strip
+   finger check (it has new one-minute steps), Y on Main with Steam's keyboard open, the monthly reads, and your eye on
+   the new looks. The checks page has a "Plan 107" round with the pictures side by side.
+
+### 16.2 Fixed, and seen working on the Deck
+
+- **Asking and answering:** Clear keeps the Helpful row; a stopped answer no longer traps Down in a loop (see 16.1,
+  point 9); after + and a
+  chat that cannot be read, the words say you are still on a new chat; the Pyro chip no longer leaks into other
+  characters; the Hunter question finds its note; a made-up boss gets the honest opening; the newest notes no longer
+  crowd out the older right one.
+- **Downloads:** "Update Ollama?" asks before it downloads and names five sites; the one real Ollama update ran in 51
+  seconds with megabytes going up; the bar has a Cancel button, reachable by Down from Main, Search, Permissions and
+  About, and X stops nothing; a download cancelled in its first second leaves nothing behind (the press was made by
+  script); the library's "Library ready." line is true after a removal and a reload.
+- **The Ollama tab:** the first section is "AI & models" with one "AI models" button; the typed-name field is reachable
+  by D-pad.
+- **Voice:** Reinstall really removes and rebuilds (91 seconds); Cancel while building stops in 0.7 seconds and leaves
+  nothing half-built; the engine's record checks out after a build; the microphone records straight after; the speech
+  model's line now shows megabytes going up, and a stop part way leaves no half file; after such a stop the section
+  says the engine is ready and only the model is missing.
+- **A fresh Deck:** Clear all data shows "Clearing…" and closes by itself; with no AI installed the answer says so and
+  one Up reaches "Open the Ollama tab"; the first-time popup fits, its totals add up, grey OK starts nothing, and the
+  whole setup ran to "The AI is ready on this Deck" in three and a half minutes, voice engine included.
+- **"Ask anyway":** it sits inside the warning's bubble; one Down then one Up reaches it; from the press it reads
+  "Asking…" with a small turning ring, and a second press does nothing (outside screen).
+
+### 16.3 Landed and proven by tests, with the Deck check still owed
+
+Stop cannot hang on a stalled answer. Cancel while a download is still connecting. "Load order" and the mod lookup.
+The summary row above the answer (the placed chat did not sum itself up on the Deck). The download card's line
+wording. Community copies of open models. The first-time setup card naming every site (it needs another first-time
+setup). The short starter box's other form ("Also install the starter models?"). The look of "Ask anyway" on two
+character colours. The timer guard.
+
+### 16.4 What failed or stayed unclear, and why
+
+- **God of War:** see 16.1, point 2.
+- **"From the press" timings** (Clearing…, Saving…, switch flips): the rig cannot stamp the instant of a press that
+  opens something outside the panel, so these read "unclear", not "pass".
+- **The slow-answer line:** the first answer after the fresh install took 10 seconds, so the line rightly did not
+  show. Its picture is still owed.
+- **"Sum up this chat" and the ten-chats case:** both need a prepared chat, and the plugin only notices a chat placed
+  on disk after a reload.
+- **Cancel part way through the library, the "2 jobs" chip, "Removing the library…":** the library is 5.9 MB and
+  arrives in a second and a half, and Quick Access closes while that box is up.
+- **Not run for lack of time or allowance:** the README clips (block R), the free-play sweep, saving the walks again on
+  the final build, the ghost-strip one-way try, the recording of a long answer writing, the LT route of the unreadable
+  chat, the "vortigant" typo row, the self-opening cover, three of the five prepared setups from second opinion 4.
+- **Two lanes did not run because their bug was measured and not seen:** the Developer tab's last row under the Open
+  all band, and size watchers that answer late.
+
+### 16.5 Found on the way
+
+**Found and fixed the same day:** the download card's site line left two sites out; the first-time setup card left one
+out; the speech model's line sat at "0 of 148 MB" (the download tool reported nothing, so on a slow line it would
+have sat for minutes); the section said "not installed" for a whole engine after a stopped Reinstall; the + route to
+an unreadable chat showed the wrong words; three tabs had no D-pad route to the bar's Cancel.
+
+**Found and filed, not fixed:** the Heavy character lost its end-of-answer line; three of six Pyro answers plug "the
+bonsAI repository"; Quick Access closes itself when a box opens on the Deck's own screen; the dock's "Show details" copy
+can hold the ring while hidden; the chip gap is 2.7 px where 8 was meant; RB and LB do nothing on the question box;
+the notes line reads "(+1 more)" with three attached; Up and Down on the typed-name row return to the ×; Up from the
+chips skips a stopped answer; Left from Copy on a warning goes to the words, not the button; entering a warning from
+Retry takes two Downs to reach the words; the first-time setup card shows no line for the speech models; the Voice
+input fold closes after a tab change; after a wipe Steam's spinner shows for about 40 seconds.
+
+**Looked like a bug and is not:** a chip label ending in odd characters is the chips' scramble animation caught part
+way.
+
+### 16.6 The yes-or-no list: checks only tests can prove
+
+Say yes to close each on its tests, or no to keep it open.
+
+1. **The steps before a download starts** (waking Ollama, the warm-up list) when Cancel comes in the first second. The
+   cancel itself passed on the Deck by a timed click.
+2. **The two out-of-focus halves** (the details strip, Undo). Never produced on a real screen in three plans.
+3. **A note offer staying dismissed after a screen-only reload.** The old route to produce it is closed for good.
+4. **A section opening above the ring at a tab's end.** Not produced.
+5. **"From the press" within 100 ms** for Clearing…, Saving… and the switches.
+6. **Cancel while a download is still connecting,** and cancel part way through the library.
+7. **The two entries measured and not seen** (Developer tab's last row; late size watchers): close them as not
+   reproducible?
+
+### 16.7 The code work
+
+**Size.** From the plan's own commit to the end: 151 commits. Code: 102 files, about 4,300 lines added and 950
+removed. Tests: 124 files, about 9,600 lines added. Documents: 69 files.
+
+**Where it landed.**
+- `src/features/ai-connection` (33 files): the "AI & models" section, the Update box, the setup job's card lines and
+  site lists, the two probes before Stop decides Ollama was not running.
+- `src/features/downloads` (17) and `src/features/models/pull-box` (14): the bar's Cancel button and its D-pad routes,
+  the card's lines, the short download boxes, community copies, the typed-name field.
+- `src/features/answer/transcript` (13) and `src/shared/dpad` (7): the stopped-answer loop, the summary row, "Ask
+  anyway" in the bubble and its routes.
+- `py_modules/backend/voice` (10): the build's safety (old engine put back on a failed or cancelled build, one lock,
+  a record and a second marker), a real Reinstall, the download's progress, the readiness answer.
+- `py_modules/backend/ollama` (9) and `py_modules/backend/knowledge` (7): megabytes on the update, the file site in
+  every box, Cancel while connecting, the last-seat rule for crowding, the borrowed-advice rule.
+- Data: 16 notes and 5 word-list entries corrected against the wiki.
+
+**How it was built.** Each piece was written by a helper in its own copy of the repo from a written brief, read by this
+chat, and landed one at a time with the full checks. Voice, downloads and consent changes had a security read before
+landing; those reads found real gaps in five lanes (for example a failed move that could delete the old engine, and
+a process id file that could have stopped an unrelated program) and each was fixed first. Five second opinions
+changed the work: the Down loop only exists after stop, leave and return; three "never produced" checks had setups;
+the wipe was safe with six changes.
+
+**Surprises, and how each was handled.**
+- The usage limit stopped the run three times. Timers woke it after each reset and the pick-up file carried the state.
+- Helpers' briefs contradicted the code in five places before go; the first second opinion caught them.
+- Deck helpers run out of working memory after about 100 presses and reads. Blocks were cut to three or four checks.
+- A landing failed twice for reasons of mine: a wrong base (an empty pick) and a real clash in one test file.
+- The landing checks let a copy-paste count slip past its best by 15 lines; the bookkeeper's quick check caught it and
+  a helper moved the repeated lines into one shared file.
+- Browser keys written before a plugin reload are lost; they must be written after.
+- "Clear all data..." is to the right of "Clear cache...", not below, so a walk by name never lands on it.
+
+**What would have made the session easier.**
+- A way to stamp a press's instant from the rig, so "from the press" checks can pass or fail.
+- A plugin control that reloads the chat list, so a prepared chat can be placed without a reload.
+- A larger test library, or a slow-download switch for tests, so "cancel part way" can be caught.
+- The stand-in PC surviving a deploy without a Steam restart.
+- The landing script catching the copy-paste count. It let the rise through twice; why is not yet known.
+- A cheaper model for the chat that runs the plan: this one used most of its weekly allowance.

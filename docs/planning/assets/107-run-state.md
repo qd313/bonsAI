@@ -9,6 +9,46 @@ log (section 15), then carries on from "What to do next".
 
 ## Newest changes (read these before the sections below, which they overrule)
 
+**Ninth note, 20 Nov 20:05 EST: the put-back is done and checked; VE landed and is on the Deck (deployed 20:08, hash 34dfb8d91fac); Deck driver S3 runs the small rows since 20:10 (folded from the newest-state file).**
+
+**Written 2026-11-20, real clock 20:05 EST. THE PUT-BACK IS DONE AND CHECKED. The maintainer's data is back on the Deck.**
+
+- **W3 (19:56 to 20:02), handover `107-handover-W3.md`, evidence `plan107-P107-W-PUTBACK.json`: every line PASS.** Models, the
+  library 2026.11.10 through the plugin's own button, 45 settings keys with nothing differing from the notes taken before the
+  wipe, five chats, the notes file, the four permission switches ON, mode chip Strategy, the help chip dismissed, chips
+  drawing, ten browser keys back (written by script AFTER the reload: a write before the reload was lost). One reload.
+  **The session checked it itself at 20:02:** the settings file, the notes file, the index and all five chat files on the
+  Deck have the same fingerprints as in the archive.
+- **The outside screen was live during W3** (Big Picture page 1500 x 844); W1 and W2 had the Deck's own screen. Every later
+  driver reads the screen first. Block Z's ring part wants the Deck's own screen.
+- **W2b (19:44 to 19:55):** P105-STARTER-VOICE-01 PASS; P107-SM-SPEECH-PROGRESS-01 PASS (0, 41, 108 of 148 MB);
+  P107-VOICE-MODEL-STOP-01 stop half PASS (script click at 59 of 148 MB, card gone 376 ms later, no part file);
+  P107-SLOW-ANSWER-LINE-01 UNCLEAR (the first answer took 10 s, the line rightly did not show; picture still owed).
+  New finding, fixed by lane VE: after that stop the section said "Engine: whisper-cli not installed" with a whole engine.
+- **W2a (19:37 to 19:42):** P105-FIRST-RUN-STEPS-01 all seven letters PASS (3.5 minutes; N1 21 presses, N2 24); the second
+  Clear all data PASS, "from the press" UNCLEAR. New finding, fixed by lane O3: the setup card's site list left out
+  githubusercontent.com.
+- **Landed since the eighth note:** O3 `773c1c180` (deployed 19:55, hash `34dfb8d91fac`); VE `b7711f8e3` (security read: safe
+  to land as is; its landing checks were still running at 20:05: read `land-queue-ve.out` in the session's scratch folder;
+  NOT yet on the Deck). Forty-one pieces once VE's checks pass.
+- **Usage at 19:57:** five-hour window 14 percent (resets 00:10; timer at 00:12); the week 69; Fable's own week 92.
+- **Still on the Deck for the session to delete at the very end** (only after the report is written): `~/p107w-stage`,
+  `~/p107w-postwipe`, `~/p107w-dryrun`, `~/p107-voice-bin-backup`, `~/p107-voice-models-backup`. The archive
+  `~/p107w-backup.tgz`, its notes and logs, block 0's `~/p107-*` backups and the PC copies STAY for the maintainer.
+- **Next, in order:**
+  1. When VE's landing ends: deploy (no driver on the Deck), read the hash.
+  2. One driver for small owed rows: VE's check (Reinstall, script stop at the model, the section must read "Engine:
+     whisper-cli ready" and "Model: base.en not downloaded", then Install to the end); A2's row 15 ("Sum up this chat" reads
+     "Summing up" at the press) and row 16 (ten chats, none open) from `107-runbook-A2.md` lines 229-249 and 276-318.
+  3. Block Z from `107-runbook-Z.md` (God of War, app 1593500).
+  4. The end block: overlay back to level 3, mode chip back to Speed (block 0's state), the maintainer's chat open, the test
+     chat and test chips deleted, the scratch above deleted, AI unloaded, holds released (`deck_restorePowerSettings`).
+  5. Bookkeeper sweep K6 (W1, W2a, W2b, W3, O3, SM's proof, VE, Z, the end); `verify.py --quick`; the report (plan section
+     16; it must say the dry run replaced the stand-in rehearsal); the checks page round "Plan 107".
+  6. Left for the report's "not done" list unless time allows: A2's row 19, second opinion 4's cases 5 and 3-4, the free-play
+     sweep, the ghost-strip try, block R (README clips), the slow-answer picture, 36b, the LT route of the unreadable chat.
+
+
 **Eighth note (20 Nov, real clock 19:40 EST). THE DECK IS WIPED AND IS BEING SET UP AGAIN. Thirty-nine pieces are in (lane SM `350db9c5c`, sweep K5 `ea30fe65e`). Nothing is pushed. The Deck carries build `ea30fe65e`, hash `e7478cc84df3` (the page file did not change; SM is back-end only).**
 
 - **THE MAINTAINER'S DATA IS IN THE BACKUP UNTIL W3 PUTS IT BACK.** On the Deck: `~/p107w-backup.tgz` (217,724,381 bytes, sha256 starts `2fa11d2c8964`, made 19:14:14), `~/p107w-notes.json`, `~/p107w-logs.tgz`, `~/p107w-dryrun` (the dry run's scratch folder). On this PC: `C:\Users\still\p107-deck-backup\wipe\` (the same archive, the notes, the logs, `p107w-browser-keys.json`). The session checked the PC copy itself: five readable chats, the settings file there. Block 0's older `~/p107-*` backups also still exist. **If this chat stops here, the next one must run W3 (the put-back) before anything else on the Deck.**

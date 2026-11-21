@@ -179,6 +179,7 @@ All notable changes to this project are documented in this file.
 - **After + (a fresh empty chat), picking a chat that cannot be read says "You are still on a new chat."** Before, only the new-chat spot reached by LT said it.
 - **The box before the first downloads is short.** It says the same in 59 to 95 words, with nothing to scroll, and every model download now also names `cloudflarestorage.com`.
 - **The Ollama tab's first section is "AI & models".** It holds the one "AI models" button in both states; the tab has four sections; Search's "AI models" result lands on the button; messages that said "Where AI runs" or "Browse models" use the new names.
+- **The download card's small "From ..." line says when there are more sites than it can name.** On an Ollama install, update or setup it now reads "From ollama.com, github.com and 3 more"; before, it listed three names that looked like the whole list. The box and the line under the buttons still name every site.
 
 ## [0.6.0] - 2026-10-23
 

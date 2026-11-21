@@ -48,6 +48,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Cancel and slow controls Deck block notes moved from the roadmap (2026-11-19)](#cancel-and-slow-controls-deck-block-notes-moved-from-the-roadmap-2026-11-19)
 - [Plan 107 sweep K3 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k3-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
+- [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -805,3 +806,16 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 **On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens, and afterwards the ring is on the tab strip** (the older notes):
   Seen with the "Turn on internet downloads?" box, the AI models box and the notes sheet. After the box closes, Quick Access has to be opened again and the ring starts on the tab strip, not on the control that opened the box, so "the ring is back on Update after B" could not be observed. Not yet known whether this is Steam's own behaviour on the small screen. Evidence `workshop:test-evidence/plan107-P105-OLLAMA-BUTTONS-01.json`; handovers `workshop:planning/assets/107-handover-A1b.md` and `107-handover-A2.md`.
   **Also seen 2026-11-20 (plan 107 block C1b):** with the "Remove knowledge base?" box and with the AI models box after a pull; it made the "Removing the library…" line impossible to catch.
+
+## Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)
+
+Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
+
+**On Search, Permissions and About, the D-pad could not reach the download bar's Cancel** (the Deck note before the About run):
+  **Deck 2026-11-20 (block B4, build `606388d72`): Permissions and Search PASS** (`workshop:test-evidence/plan107-P107-X2-CANCEL-ROUTES-01.json`). **About PASS (block C2, builds `606388d72` and `2369ed392`):** the bar shows a Cancel button and no X sign; one Down from "Bugs & Feature Requests" lands on it, one Up returns, A on it stops the download ("Update cancelled", nothing left) (`workshop:test-evidence/plan107-P107-X2-CANCEL-ROUTES-01-about.json`, `-about-try2.json`).
+
+**Done list, the paragraph under it** (the notes that said which block of Done lines moved when):
+  **Nothing else is listed here just now.** Every Closed block from 2026-10-24 to 2026-11-19 is in the archive, copied line for line: [the done lists](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-19-plan-108-bookkeeping-second-part) (each move has its own heading there) and, for plan 98's two docs sweeps, [the completed features](archive/roadmap-completed.md#done-lines-moved-from-roadmapmd-2026-11-02-plan-102-pre-go-audit). The Done lines of 2026-11-19 and 2026-11-20 before sweep K3 (the timer test, Open all, the dock copy, Show details reopened, Left to the menu, the cut question cue, notes over Headline first, the rename check) were moved on 2026-11-20 (plan 107 sweep K3, size trim) to [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-20-plan-107-sweep-k3-size-trim), copied line for line. The four Done lines of sweep K3 (the Clear row, the Pyro chip, the Hunter note, the game with no notes) were moved on 2026-11-20 (plan 107 sweep K4, size trim) to [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-20-plan-107-sweep-k4-size-trim), copied line for line. The next close is added above this line, newest first.
+
+**The voice engine's build fetches its compiler without a check, and the download sites named are not complete** (the Deck note of 2026-11-17):
+  **Deck 2026-11-17 (block W1e, build `127fadad9`, the maintainer's yes to a real install):** the voice install's card passed (the ring on its Cancel, the site line whole, Cancel ended the install, the second install finished; `workshop:test-evidence/plan106-P105-JOB-CARD-ELSEWHERE-01-w1e-V1.json`). The checksum and the unsigned-source refusal are proven by tests only.

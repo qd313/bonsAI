@@ -26,6 +26,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harn
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { chipRowExitUp } from "../preset-carousel/presetRowFocusNav";
+import { OLLAMA_PROGRAM_SITES } from "../downloads/downloadSites";
 import { JobBar } from "../downloads/JobBar";
 import { noteOllamaSetupStatus } from "../ai-connection/ollamaSetupJob";
 
@@ -94,7 +95,9 @@ describe("the first-time setup's card", () => {
     expect(calls("start_local_ollama_setup").map((c) => c.args[0])).toEqual([{ profile: "tier1_essentials", leave_out: ["voice"] }]);
     expect(document.body.textContent).not.toContain("Ask anything");
     expect(card()).toContain("Setting up the AI on this Deck");
-    expect(card()).toContain("Downloads come from ollama.com, github.com, registry.ollama.ai and cloudflarestorage.com.");
+    expect(card()).toContain("Downloads come from ollama.com, github.com, githubusercontent.com, registry.ollama.ai and cloudflarestorage.com.");
+    // Every name the Ollama program box lists must be on the card too, so a hand-written list fails here.
+    for (const site of OLLAMA_PROGRAM_SITES.split(", ")) expect(card()).toContain(site);
     expect(card()).not.toContain("huggingface.co");
     // Ollama (1,510 MB) done and half of the answer model (4,336 MB) of 6,120 MB: about 60%.
     expect(bar()).toBe("60%");
@@ -105,7 +108,7 @@ describe("the first-time setup's card", () => {
     status = running({ starter_pieces: { ollama: "done", answer: "waiting", note_search: "waiting", speech: "waiting", voice: "waiting" } });
     await start([]);
     expect(card()).toContain(
-      "Downloads come from ollama.com, github.com, registry.ollama.ai, cloudflarestorage.com, huggingface.co, ghcr.io, archive.ubuntu.com and security.ubuntu.com, and the sites they hand off to.",
+      "Downloads come from ollama.com, github.com, githubusercontent.com, registry.ollama.ai, cloudflarestorage.com, huggingface.co, ghcr.io, archive.ubuntu.com and security.ubuntu.com, and the sites they hand off to.",
     );
   });
 

@@ -21,14 +21,14 @@ import {
   SPEECH_MODELS_DOWNLOAD_SIZE,
   VOICE_ENGINE_DOWNLOAD_SIZE,
 } from "../downloads/downloadSizes";
-import { OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
+import { OLLAMA_PROGRAM_SITES, OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
 
 type Piece = "ollama" | "answer" | "note_search" | "speech" | "voice";
 
 /** `sites`: where the piece comes from. The voice engine's build also reaches its image's package servers. */
 const PIECES: readonly { id: Piece; name: string; mb: number; sites: readonly string[] }[] = [
-  { id: "ollama", name: "Ollama", mb: OLLAMA_DOWNLOAD_SIZE.mb, sites: ["ollama.com", "github.com"] },
+  { id: "ollama", name: "Ollama", mb: OLLAMA_DOWNLOAD_SIZE.mb, sites: OLLAMA_PROGRAM_SITES.split(", ") },
   { id: "answer", name: "the answer model", mb: ANSWER_MODEL_DOWNLOAD_SIZE.mb, sites: OLLAMA_REGISTRY_SITES.split(", ") },
   { id: "note_search", name: "the note-search model", mb: NOTE_SEARCH_MODEL_DOWNLOAD_SIZE.mb, sites: OLLAMA_REGISTRY_SITES.split(", ") },
   { id: "speech", name: "the speech models", mb: SPEECH_MODELS_DOWNLOAD_SIZE.mb, sites: ["huggingface.co"] },

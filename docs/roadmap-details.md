@@ -50,6 +50,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
+- [Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -833,3 +834,16 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 
 **Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** (the Deck runs of 2026-11-20):
   **Deck 2026-11-20 (plan 107 block B1):** half passed (header and ring right; the second line's words wrong, because the Deck used +). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20). **Deck 2026-11-20 (plan 107 blocks B2 and B3, build `794f77093`):** run 2 could not produce the toast (the menu did not list the placed chat; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try2.json`). Run 3: toast, header "New chat" and ring on the name pass; the second line still read "You are back in the chat you were in." twice, because the Deck used + (fixed in the entry below; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). A fourth run (block B4) passed the + route; the LT new-chat route is still owed.
+
+## Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)
+
+Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
+
+**The first popup says the download is about 4.6 GB; the real total is about 6.1 GB** (the body of the entry):
+  The popup says "Install Ollama downloads it and the starter models, about 4.6 GB". The 4.6 GB is the two models alone. With Ollama itself (about 1.5 GB; it unpacks to 2.4 GB on disk) the download is about 6.1 GB, and about 6.9 GB with the speech models (about 230 MB) and the voice engine's image (about 500 MB). The Ollama tab's "about 4.5 GiB" leaves Ollama out too. A person is told a number about 1.5 GB short and needs more free space still. A different point from the GB and GiB pair the maintainer chose to leave on 2026-10-22. Lane D3 replaced both texts (below). Sizes looked up 2026-11-16: [plan 105 § 12](planning/105-main-roadmap-wave-bugs-verify-and-features.md).
+
+**Chat controls that did not react or failed silently** (the Deck note of 2026-11-19):
+  **Deck 2026-11-19 (build `bf446f1bc`, `workshop:test-evidence/cancel1118-CHATS.json`), row CANCEL1118-CHATS PART:** opening another saved chat never showed the other chat's words under the new name, both ways (an empty answer area for 46 ms, then the right words), and "Deleting…" showed on the button with no failure message. **Still owed:** a true double press on + (the rig's presses were a few hundred ms apart and gave one chat; proven by tests only) and "Sum up this chat" turning busy at the press (the button was greyed out in the test chat).
+
+**Done list, the paragraph under it** (as it stood before sweep K7; the first sentence of sweep K7 said the two Done lines of sweep K6 moved to the archive):
+  Every older Closed block is in the archive, copied line for line: [the done lists](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-19-plan-108-bookkeeping-second-part) (each move has its own heading there), [the completed features](archive/roadmap-completed.md#done-lines-moved-from-roadmapmd-2026-11-02-plan-102-pre-go-audit), and the closes of 2026-11-20 before sweep K5 in [the fixed bugs](archive/roadmap-bugs-fixed.md#closed-2026-11-20-plan-107-sweep-k4). The six Done lines of sweeps K4 and K5 (the update card, the voice build and its Cancel, the card site line, the library line) were moved on 2026-11-20 (plan 107 sweep K6, size trim) to [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-20-plan-107-sweep-k6-size-trim), copied line for line. Which block moved when is in [the long notes](roadmap-details.md#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20). The next close is added above this line, newest first.

@@ -42,6 +42,7 @@ from backend.core.tls_ca_fallback import urlopen_with_ca_fallback
 from backend.core.abort_blocked_read import LiveResponse, abort_when_cancelled, read_some
 from backend.core.call_unless_cancelled import CancelledWhileWaiting
 from backend.core.open_unless_cancelled import open_unless_cancelled
+from backend.voice.voice_file_growth import report_file_growth
 from backend.voice.voice_stoppable_run import run_stoppable
 
 CANCELLED_LINE = "Download cancelled."
@@ -185,23 +186,25 @@ def _download_model_file(
     if curl:
         # Run curl so a Cancel is heard within half a second (voice_stoppable_run), not after up to 15 minutes.
         try:
-            proc = run_stoppable(
-                [
-                    curl,
-                    "-fL",
-                    "--retry",
-                    "3",
-                    "--retry-delay",
-                    "2",
-                    *(["--max-filesize", str(max_bytes)] if max_bytes else []),
-                    "-o",
-                    tmp_path,
-                    url,
-                ],
-                env=env,
-                timeout=900,
-                cancel_event=cancel_event,
-            )
+            # Curl says nothing while it works: the half file's growing size is the card's progress.
+            with report_file_growth(tmp_path, max_bytes, on_progress):
+                proc = run_stoppable(
+                    [
+                        curl,
+                        "-fL",
+                        "--retry",
+                        "3",
+                        "--retry-delay",
+                        "2",
+                        *(["--max-filesize", str(max_bytes)] if max_bytes else []),
+                        "-o",
+                        tmp_path,
+                        url,
+                    ],
+                    env=env,
+                    timeout=900,
+                    cancel_event=cancel_event,
+                )
         except RuntimeError:
             _remove_quietly(tmp_path)
             raise RuntimeError(CANCELLED_LINE) from None

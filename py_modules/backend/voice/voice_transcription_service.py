@@ -354,11 +354,16 @@ def engine_readiness(plugin_root: str, settings_dir: str, model_id: str) -> dict
         settings_dir,
         model_path if model_ready else "",
     )
+    bin_dir = voice_bin_dir(plugin_root, settings_dir)
+    if whisper_bin is None and not model_ready and built_by_a_build(bin_dir):
+        # An engine a build made here, whole and recorded, but with no speech model to decode with yet (a Reinstall
+        # that was stopped during the model's download): it is there. Say so, as install_whisper_cli does.
+        whisper_bin = whisper_binary_usable(plugin_root, settings_dir)
     return {
         "model_id": model_id,
         "binary_ready": whisper_bin is not None,
         # True when the engine is there but its files are not the ones that were built (see voice_engine_record.py).
-        "engine_changed": whisper_bin is None and voice_engine_changed(voice_bin_dir(plugin_root, settings_dir)),
+        "engine_changed": whisper_bin is None and voice_engine_changed(bin_dir),
         "binary_path": whisper_bin or "",
         "model_ready": model_ready,
         "model_path": model_path if model_ready else "",

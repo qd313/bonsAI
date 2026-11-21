@@ -180,6 +180,9 @@ All notable changes to this project are documented in this file.
 - **The box before the first downloads is short.** It says the same in 59 to 95 words, with nothing to scroll, and every model download now also names `cloudflarestorage.com`.
 - **The Ollama tab's first section is "AI & models".** It holds the one "AI models" button in both states; the tab has four sections; Search's "AI models" result lands on the button; messages that said "Where AI runs" or "Browse models" use the new names.
 - **The download card's small "From ..." line says when there are more sites than it can name.** On an Ollama install, update or setup it now reads "From ollama.com, github.com and 3 more"; before, it listed three names that looked like the whole list. The box and the line under the buttons still name every site.
+- **The speech model's card line shows megabytes going up while it downloads.** It used to read "0 of 148 MB" until the download ended; it now follows the size of the file as it grows. Seen on the Deck: 0, 41, then 108 of 148 MB.
+- **The first-time setup card names `githubusercontent.com` among its download sites.** The small print on the Main tab now lists every site the first-time popup lists.
+- **After a stopped Reinstall of the voice engine, the voice section no longer says the engine is not installed.** When every engine file is on the Deck, the engine line counts it as there; the model line still says the model is not downloaded.
 
 ## [0.6.0] - 2026-10-23
 

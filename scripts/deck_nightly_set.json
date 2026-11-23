@@ -1,0 +1,60 @@
+{
+  "formatVersion": 1,
+  "maxMinutes": 45,
+  "tabs": [
+    {
+      "tab": "search",
+      "barName": "Search",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "main",
+      "barName": "bonsAI",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "ollama",
+      "barName": "Ollama",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "settings",
+      "barName": "Settings",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "permissions",
+      "barName": "Permissions",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    },
+    {
+      "tab": "about",
+      "barName": "About",
+      "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
+      "knownHidden": [],
+      "lookCheck": true,
+      "picture": true,
+      "walks": []
+    }
+  ]
+}

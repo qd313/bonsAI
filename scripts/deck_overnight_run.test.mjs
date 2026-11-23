@@ -319,6 +319,35 @@ test("the fence lets RB through and refuses every other press, before anything i
   assert.equal(client.calls.length, 1, "nothing but the one RB press was ever sent");
 });
 
+test("the fence lets the one fixed tab-bar question through and refuses any other script, page or address, before anything is sent", async () => {
+  const client = stubClient(() => reply({ ok: true, value: { name: "Settings" } }));
+  const call = makeFencedCall(client);
+  await call("deck_readPage", { expression: READ_TAB_BAR_EXPRESSION });
+  assert.equal(client.calls.length, 1, "the fixed question reached the tools server");
+  assert.equal(client.calls[0].args.expression, READ_TAB_BAR_EXPRESSION);
+  assert.equal(typeof client.calls[0].args.deadlineMs, "number");
+  const refused = [
+    ["another script", { expression: "document.title" }],
+    ["a script that clicks", { expression: "document.querySelector('button').click()" }],
+    ["the fixed question with a script added", { expression: READ_TAB_BAR_EXPRESSION + "; document.body.remove()" }],
+    ["the fixed question in lower case", { expression: READ_TAB_BAR_EXPRESSION.toLowerCase() }],
+    ["no script at all", {}],
+    ["an empty script", { expression: "" }],
+    ["a script that is not text", { expression: { x: 1 } }],
+    ["the fixed question on another page", { expression: READ_TAB_BAR_EXPRESSION, target: "Steam" }],
+    ["the fixed question on another debugging address", { expression: READ_TAB_BAR_EXPRESSION, cdpUrl: "http://127.0.0.1:9222" }],
+    ["an empty page name", { expression: READ_TAB_BAR_EXPRESSION, target: "" }],
+  ];
+  for (const [label, args] of refused) {
+    await assert.rejects(
+      () => call("deck_readPage", args),
+      (err) => err instanceof FenceError && /only with its own fixed tab-bar question/.test(err.message),
+      label
+    );
+  }
+  assert.equal(client.calls.length, 1, "nothing but the one fixed question was ever sent");
+});
+
 // ---------------------------------------------------------------------------
 // The whole night, against the fake stand-in server (never the real Deck)
 // ---------------------------------------------------------------------------

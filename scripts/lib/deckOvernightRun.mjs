@@ -104,8 +104,22 @@ export class FenceError extends Error {
   }
 }
 
-/** Throws FenceError unless a deck_pressButton call asks for exactly one button, RB. Other tools pass. */
+/**
+ * Throws FenceError for a call whose arguments step outside what the night uses a tool for. deck_pressButton must ask
+ * for exactly one button, RB. deck_readPage runs a script inside the Deck's own page, so it is locked to the one fixed
+ * tab-bar expression (READ_TAB_BAR_EXPRESSION) and may name no other page (`target`) and no other debugging address
+ * (`cdpUrl`): it must never be a way round "RB only". Other tools pass.
+ */
 function checkFencedArguments(name, args) {
+  if (name === "deck_readPage") {
+    if (args?.expression !== READ_TAB_BAR_EXPRESSION || args?.target !== undefined || args?.cdpUrl !== undefined) {
+      throw new FenceError(
+        name,
+        "the night run may read the page only with its own fixed tab-bar question, on the usual page: any other script, page or address is refused",
+      );
+    }
+    return;
+  }
   if (name !== "deck_pressButton") return;
   const buttons = args?.buttons;
   const only = Array.isArray(buttons) && buttons.length === 1 ? buttons[0] : undefined;
@@ -130,7 +144,8 @@ const SNAPSHOT_NOTE = "bonsai night run";
 /**
  * Wraps a started tools client so that it can only call fenced tools, and so every call carries a
  * deadlineMs. `call(name, args, { deadlineMs })` throws FenceError before anything is sent for a name
- * outside NIGHT_TOOLS, and for a deck_pressButton that asks for anything but RB.
+ * outside NIGHT_TOOLS, for a deck_pressButton that asks for anything but RB, and for a deck_readPage that asks
+ * anything but the fixed tab-bar question.
  */
 export function makeFencedCall(client) {
   return async function call(name, args = {}, { deadlineMs } = {}) {

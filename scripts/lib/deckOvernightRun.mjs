@@ -710,7 +710,7 @@ async function reachTab(ctx, tabEntry) {
   }
 }
 
-/** The tab's picture, saved under overnight-<stamp>/ and named for the tab. Returns { ok, file } or { ok: false, error }. */
+/** The tab's picture, saved under overnight-<stamp>/ and named for the tab (the name in the report always uses a forward slash). Returns { ok, file } or { ok: false, error }. */
 async function takePicture(ctx, tabEntry) {
   const folderName = `overnight-${ctx.stamp}`;
   const reply = await askDeck(ctx, "deck_captureScreenshot", { outDir: path.join(ctx.evidenceDir, folderName) });
@@ -720,9 +720,9 @@ async function takePicture(ctx, tabEntry) {
   try {
     const named = path.join(path.dirname(saved), `${tabEntry.tab}${path.extname(saved) || ".png"}`);
     fs.renameSync(saved, named);
-    return { ok: true, file: path.join(folderName, path.basename(named)) };
+    return { ok: true, file: `${folderName}/${path.basename(named)}` };
   } catch {
-    return { ok: true, file: path.join(folderName, path.basename(saved)) };
+    return { ok: true, file: `${folderName}/${path.basename(saved)}` };
   }
 }
 

@@ -1665,8 +1665,8 @@ test("the picture is saved under overnight-<stamp>/ in the evidence folder and n
   assert.equal(shots.length, 2);
   const folder = path.join(night.evidenceDir, `overnight-${night.report.stamp}`);
   for (const shot of shots) assert.deepEqual(withoutDeadline(shot.args), { outDir: folder }, "the folder is the only option given");
-  assert.deepEqual(night.tab("settings").picture, { ok: true, file: path.join(`overnight-${night.report.stamp}`, "settings.png") });
-  assert.deepEqual(night.tab("about").picture.file, path.join(`overnight-${night.report.stamp}`, "about.png"));
+  assert.deepEqual(night.tab("settings").picture, { ok: true, file: `overnight-${night.report.stamp}/settings.png` });
+  assert.deepEqual(night.tab("about").picture.file, `overnight-${night.report.stamp}/about.png`);
   assert.deepEqual(fs.readdirSync(folder).sort(), ["about.png", "settings.png"]);
   assert.match(night.report.markdown, /Picture: overnight-.*settings\.png/);
   const none = await runTabNight({ listOptions: { picture: false } });

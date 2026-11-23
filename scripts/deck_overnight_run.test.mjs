@@ -27,8 +27,6 @@ import {
   classifyReplayOutcome,
   runPythonQuickCheck,
   formatTimestampLabel,
-  buildReport,
-  writeReport,
   runOvernightSlice,
   runLookCheck,
   readDeckAddress,
@@ -175,7 +173,7 @@ test("classifyReplayOutcome copes with an unreadable answer without throwing", (
 });
 
 // ---------------------------------------------------------------------------
-// runPythonQuickCheck / formatTimestampLabel / buildReport / writeReport
+// runPythonQuickCheck / formatTimestampLabel (the report itself is tested in scripts/deck_night_report.test.mjs)
 // ---------------------------------------------------------------------------
 
 test("runPythonQuickCheck reports ok on a zero exit code", () => {
@@ -194,88 +192,6 @@ test("runPythonQuickCheck reports not-ok on a non-zero exit code, without throwi
 test("formatTimestampLabel is sortable and fixed-width", () => {
   const label = formatTimestampLabel(new Date(2026, 8, 26, 1, 2, 3)); // month is 0-based: 8 = September
   assert.equal(label, "2026-09-26-010203");
-});
-
-// A finished night's steps, as buildReport reads them (changed on purpose for plan 108e lane N1: the
-// verdict line comes first, and the steps are the bracket's: awake, settings, install, open, put back).
-function sampleSteps(overrides = {}) {
-  return {
-    started: true,
-    refusal: null,
-    holdAwake: { ok: true },
-    snapshot: { ok: true },
-    install: { ok: true },
-    open: { ok: true },
-    body: {
-      replays: [
-        { tab: "settings", name: "walkA", status: "matched", detail: "no diff" },
-        { tab: "settings", name: "walkB", status: "differences", detail: "1 difference(s)" },
-        { tab: "settings", name: "walkC", status: "could_not_run", reason: "the bridge is not reachable" },
-      ],
-      skipped: [{ tab: "settings", name: "walkD", reason: "skipped by rule: it presses A or B" }],
-      notReached: [],
-    },
-    notReached: [],
-    problems: [],
-    putBack: { settings: { ok: true }, lock: { ok: true } },
-    ...overrides,
-  };
-}
-
-test("buildReport's markdown opens with the verdict line and names each walk's outcome in plain words", () => {
-  const { markdown, json } = buildReport({
-    startedAt: new Date(2026, 0, 1, 0, 0, 0),
-    finishedAt: new Date(2026, 0, 1, 0, 5, 0),
-    mcpConfig: { command: "node", args: ["server.js"] },
-    steps: sampleSteps(),
-    quickCheck: { ok: true, command: "python scripts/verify.py --quick" },
-    night: { exitCode: 1, verdict: "findings", line: "2 things to look at: A; B." },
-    maxMinutes: 45,
-  });
-  const lines = markdown.split("\n");
-  assert.equal(lines[2], "2 things to look at: A; B.", "the verdict is the first thing after the title");
-  assert.match(markdown, /walkA.*matched/s);
-  assert.match(markdown, /walkB.*showed differences/s);
-  assert.match(markdown, /walkC.*could not run.*bridge is not reachable/s);
-  assert.match(markdown, /walkD.*skipped by rule/s);
-  assert.match(markdown, /never verified|working as designed|not a failure by itself/);
-  assert.equal(json.started, true);
-  assert.equal(json.exitCode, 1);
-  assert.doesNotMatch(markdown, /deck_|undefined|null/, "plain words: no tool names, no field names");
-});
-
-test("buildReport for a night that never started says why and that nothing was pressed", () => {
-  const { markdown, json } = buildReport({
-    startedAt: new Date(),
-    finishedAt: new Date(),
-    mcpConfig: { command: "node", args: [] },
-    steps: { started: false, refusal: REFUSALS.gameRunning, body: { replays: [], skipped: [], notReached: [] }, notReached: [] },
-    quickCheck: { ok: false, skipped: true, command: "python scripts/verify.py --quick" },
-    night: { exitCode: 2, verdict: "did_not_start", line: `Did not start: ${REFUSALS.gameRunning}` },
-    maxMinutes: 45,
-  });
-  assert.match(markdown, /Did not start: A game is running/);
-  assert.match(markdown, /Nothing was held, saved, installed or pressed/);
-  assert.equal(json.started, false);
-  assert.equal(json.refusal, REFUSALS.gameRunning);
-});
-
-test("writeReport writes a .json and a matching .md, named by the given timestamp label", () => {
-  const dir = makeTempDir("bonsai-report-");
-  const report = buildReport({
-    startedAt: new Date(),
-    finishedAt: new Date(),
-    mcpConfig: { command: "node", args: [] },
-    steps: sampleSteps({ body: { replays: [], skipped: [], notReached: [] } }),
-    quickCheck: { ok: true, command: "python scripts/verify.py --quick" },
-    night: { exitCode: 0, verdict: "clean", line: "Clean night: 0 tabs walked, nothing hidden, nothing moved." },
-    maxMinutes: 45,
-  });
-  const { jsonPath, mdPath } = writeReport(dir, report, "2026-09-26-010203");
-  assert.equal(jsonPath, path.join(dir, "overnight-2026-09-26-010203.json"));
-  assert.equal(mdPath, path.join(dir, "overnight-2026-09-26-010203.md"));
-  assert.equal(JSON.parse(fs.readFileSync(jsonPath, "utf8")).deckTools.command, "node");
-  assert.match(fs.readFileSync(mdPath, "utf8"), /Overnight test run/);
 });
 
 // ---------------------------------------------------------------------------

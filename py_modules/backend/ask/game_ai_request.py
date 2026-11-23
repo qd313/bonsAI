@@ -107,7 +107,7 @@ from backend.chats.chat_own_game_title import chat_own_game_title, text_resolved
 from backend.notes.user_note_offer import note_offer_for_question
 from backend.notes.user_notes_for_ask import notes_for_ask
 from backend.knowledge import kb_followup_memory
-from backend.ollama import ollama_keep_alive_rule
+from backend.ollama import ollama_game_unload, ollama_keep_alive_rule
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
 from backend.knowledge.kb_notes_footers import append_kb_notes_footers
 from backend.knowledge.kb_notes_turn_flags import notes_for_the_ai, prompt_turn_flags
@@ -1188,3 +1188,7 @@ async def run_game_ai_request(
             "model_policy_disclosure": None,
             "strategy_spoiler_consent_effective": False,
         }
+    finally:
+        # Success, failure and Stop alike (a Stop cancels this task): an "Ask anyway" answer is followed by
+        # the Deck's AI leaving memory once the answer is written. Never raises, never waits.
+        await ollama_game_unload.let_go_after_ask_anyway(plugin)

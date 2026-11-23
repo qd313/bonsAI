@@ -1,4 +1,4 @@
-"""Tests for letting the Deck's AI go when a game starts (plan 108b, lane A).
+"""Tests for letting the Deck's AI go when a game starts (plan 108b, lane A) and after "Ask anyway" (lane A2).
 
 Level: the calls the code makes to Ollama (the base address each one carries) and the log line it
 writes, with the clock, the sleep, the probe, the busy sample and the unload call handed in as
@@ -20,6 +20,7 @@ install_fcntl_and_decky_stubs()  # before anything below imports decky or main
 from backend.core.constants import DEFAULT_OLLAMA_BASE_URL  # noqa: E402
 from backend.ollama import ollama_game_unload as gu  # noqa: E402
 from backend.ollama import ollama_keep_alive_rule as rule  # noqa: E402
+from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from main import Plugin  # noqa: E402
 
 _LOOPBACK = "http://127.0.0.1:11434"
@@ -284,6 +285,236 @@ class OnGameSessionTests(_UnloadTestCase):
             await task
         self.assertEqual(self.world.unload_calls, [])
         self.assertIsNone(plugin._game_unload_task)
+
+
+async def _ask_anyway_ask_ends() -> None:
+    """What an "Ask anyway" Ask leaves behind: armed by the row, used up by the Ask's memory check."""
+    guard.arm_ask_anyway()
+    with patch.object(guard, "check_memory_for_model", return_value=None):
+        await guard.ask_memory_warning("127.0.0.1:11434", _MODEL, {}, {})
+
+
+class LetGoAfterAskAnywayTests(_UnloadTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        guard.reset_for_tests()
+        self.addCleanup(guard.reset_for_tests)
+
+    async def test_an_ask_not_asked_anyway_schedules_nothing(self) -> None:
+        plugin = _plugin()
+        await gu.let_go_after_ask_anyway(plugin)
+        await asyncio.sleep(0)
+        self.assertIsNone(getattr(plugin, "_game_unload_task", None))
+        self.assertEqual(self.world.probe_bases, [])
+        self.assertEqual(self.world.unload_calls, [])
+
+    async def test_asked_anyway_schedules_one_task_that_unloads_once_all_is_quiet(self) -> None:
+        await _ask_anyway_ask_ends()
+        plugin = _plugin()
+        await gu.let_go_after_ask_anyway(plugin)
+        task = plugin._game_unload_task
+        self.assertEqual(self.world.probe_bases, [], "returned before the task did anything")
+        await task
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+        self.assertTrue(any(m.startswith("game_unload: asked anyway; let go gemma3:4b") for m in self.world.logs))
+
+    async def test_the_mark_is_used_up_so_a_second_call_schedules_nothing_more(self) -> None:
+        await _ask_anyway_ask_ends()
+        plugin = _plugin()
+        await gu.let_go_after_ask_anyway(plugin)
+        await plugin._game_unload_task
+        await gu.let_go_after_ask_anyway(plugin)
+        self.assertIsNone(plugin._game_unload_task, "the finished task forgot itself; nothing new was made")
+        self.assertEqual(len(self.world.unload_calls), 1)
+
+    async def test_a_game_need_not_be_running(self) -> None:
+        rule.note_game_running(False)
+        await _ask_anyway_ask_ends()
+        plugin = _plugin()
+        await gu.let_go_after_ask_anyway(plugin)
+        await plugin._game_unload_task
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_while_the_answer_still_counts_as_pending_nothing_is_unloaded(self) -> None:
+        await _ask_anyway_ask_ends()
+        plugin = _plugin("pending")  # the Ask has just ended; the screen's state is not finished yet
+
+        def finish_after_two_looks(world: _World) -> None:
+            if len(world.sleeps) == 2:
+                plugin._background_state = {"status": "completed"}
+                self.assertEqual(world.unload_calls, [], "unloaded while the answer was still pending")
+
+        self.world.hooks.append(finish_after_two_looks)
+        await gu.let_go_after_ask_anyway(plugin)
+        await plugin._game_unload_task
+        self.assertEqual(self.world.sleeps, [gu.CHECK_SECONDS, gu.CHECK_SECONDS])
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_a_busy_worker_also_holds_the_unload_back(self) -> None:
+        await _ask_anyway_ask_ends()
+        self.world.busy_until = 7.0
+        plugin = _plugin()
+        await gu.let_go_after_ask_anyway(plugin)
+        await plugin._game_unload_task
+        self.assertEqual(len(self.world.sleeps), 2)
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_a_game_start_task_already_waiting_is_replaced_by_one_that_needs_no_game(self) -> None:
+        plugin = _plugin("pending")
+        await gu.on_game_session(plugin, "1", True, True)
+        waiting = plugin._game_unload_task
+        await asyncio.sleep(0)
+        rule.note_game_running(False)  # the next Ask carried no game id, which would end the old task
+        await _ask_anyway_ask_ends()
+        await gu.let_go_after_ask_anyway(plugin)
+        replacement = plugin._game_unload_task
+        self.assertIsNot(replacement, waiting)
+        await asyncio.sleep(0)
+        self.assertTrue(waiting.done())
+        plugin._background_state = {"status": "completed"}
+        await replacement
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)], "one unload, not two")
+        self.assertIsNone(plugin._game_unload_task)
+
+    async def test_the_old_task_ending_does_not_forget_the_replacement(self) -> None:
+        plugin = _plugin("pending")
+        await gu.on_game_session(plugin, "1", True, True)
+        waiting = plugin._game_unload_task
+        await asyncio.sleep(0)
+        await _ask_anyway_ask_ends()
+        await gu.let_go_after_ask_anyway(plugin)
+        replacement = plugin._game_unload_task
+        with self.assertRaises(asyncio.CancelledError):
+            await waiting
+        self.assertIs(plugin._game_unload_task, replacement)
+        replacement.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await replacement
+
+    async def test_it_never_raises_into_the_ask(self) -> None:
+        with patch.object(gu, "take_asked_anyway", side_effect=RuntimeError("boom")):
+            await gu.let_go_after_ask_anyway(_plugin())
+
+    async def test_the_address_is_still_only_this_decks_own(self) -> None:
+        await _ask_anyway_ask_ends()
+        plugin = _plugin()  # its leftover PC address is _PC
+        await gu.let_go_after_ask_anyway(plugin)
+        await plugin._game_unload_task
+        self.assertEqual({base for base, _m in self.world.unload_calls}, {DEFAULT_OLLAMA_BASE_URL})
+        self.assertEqual(set(self.world.probe_bases), {DEFAULT_OLLAMA_BASE_URL})
+        self.assertEqual(set(inspect.signature(gu.let_go_after_ask_anyway).parameters), {"plugin"})
+
+
+class _AskPlugin(types.SimpleNamespace):
+    """Just enough plugin for ``run_game_ai_request``, with the unload's lock and state added."""
+
+    DEFAULT_REQUEST_TIMEOUT_SECONDS = 45
+
+    async def load_settings(self) -> dict:
+        return {"latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {}}
+
+    async def _try_handle_sanitizer_keyword_command(self, question: str, app_id: str) -> None:
+        return None
+
+    def _active_request_id(self) -> int:
+        return 99
+
+    def _publish_asked_entity(self, request_id: int, entity: Any) -> None:
+        return None
+
+    async def _persist_input_transparency(self, payload: Any) -> None:
+        return None
+
+    async def ask_ollama(self, *args: Any, **kwargs: Any) -> dict:
+        if self.asked_anyway:
+            await _ask_anyway_ask_ends()  # the memory check, inside the Ask, as the real one runs
+        return await self.answer()
+
+
+def _ask_plugin(answer: Any, asked_anyway: bool = True) -> _AskPlugin:
+    return _AskPlugin(
+        _background_lock=asyncio.Lock(),
+        _background_state={"status": "pending"},
+        _active_ollama_chat_pc_ip="",
+        answer=answer,
+        asked_anyway=asked_anyway,
+    )
+
+
+async def _good_answer() -> dict:
+    return {"success": True, "response": "Dodge left.", "model": _MODEL}
+
+
+class AtTheAsksEndTests(_UnloadTestCase):
+    """Through the real ``run_game_ai_request``: success, failure and Stop all reach the same call."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        guard.reset_for_tests()
+        self.addCleanup(guard.reset_for_tests)
+
+    async def _run(self, plugin: Any) -> dict:
+        from backend.ask.game_ai_request import run_game_ai_request
+
+        return await run_game_ai_request(plugin, "How do I beat the boss?", "127.0.0.1:11434", app_id="123")
+
+    async def _finish(self, plugin: Any) -> None:
+        task = plugin._game_unload_task
+        plugin._background_state = {"status": "completed"}
+        await task
+
+    async def test_after_a_success_asked_anyway_lets_go_once_the_state_is_finished(self) -> None:
+        plugin = _ask_plugin(_good_answer)
+        out = await self._run(plugin)
+        self.assertTrue(out["success"])
+        self.assertEqual(self.world.unload_calls, [], "the Ask has not been marked finished yet")
+        await self._finish(plugin)
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_after_a_failure_asked_anyway_still_lets_go(self) -> None:
+        async def answer() -> dict:
+            raise RuntimeError("the AI fell over")
+
+        plugin = _ask_plugin(answer)
+        out = await self._run(plugin)
+        self.assertFalse(out["success"])
+        await self._finish(plugin)
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_after_a_stop_asked_anyway_still_lets_go(self) -> None:
+        started = asyncio.Event()
+
+        async def answer() -> dict:
+            started.set()
+            await asyncio.Event().wait()
+            return {}
+
+        plugin = _ask_plugin(answer)
+        run = asyncio.create_task(self._run(plugin))
+        await started.wait()
+        run.cancel()  # what a Stop does to the background task
+        with self.assertRaises(asyncio.CancelledError):
+            await run
+        await self._finish(plugin)
+        self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL)])
+
+    async def test_an_ordinary_ask_schedules_nothing(self) -> None:
+        plugin = _ask_plugin(_good_answer, asked_anyway=False)
+        await self._run(plugin)
+        await asyncio.sleep(0)
+        self.assertIsNone(getattr(plugin, "_game_unload_task", None))
+        self.assertEqual(self.world.probe_bases, [])
+
+    async def test_the_mark_does_not_reach_the_next_ask(self) -> None:
+        first = _ask_plugin(_good_answer)
+        await self._run(first)
+        await self._finish(first)
+        unloads = len(self.world.unload_calls)
+        second = _ask_plugin(_good_answer, asked_anyway=False)
+        await self._run(second)
+        await asyncio.sleep(0)
+        self.assertIsNone(getattr(second, "_game_unload_task", None))
+        self.assertEqual(len(self.world.unload_calls), unloads)
 
 
 class PluginMethodTests(unittest.IsolatedAsyncioTestCase):

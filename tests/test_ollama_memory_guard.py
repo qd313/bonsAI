@@ -223,6 +223,55 @@ class ArmMethodTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(guard.consume_ask_anyway())
 
 
+class AskedAnywayMarkTests(unittest.IsolatedAsyncioTestCase):
+    """Plan 108b lane A2: the Ask in flight remembers it was asked anyway, and the Ask's end reads it once."""
+
+    def setUp(self) -> None:
+        guard.reset_for_tests()
+        self.addCleanup(guard.reset_for_tests)
+
+    async def _warn(self, base: str = DECK) -> Optional[dict[str, Any]]:
+        with patch.object(guard, "check_memory_for_model", return_value=None):
+            return await guard.ask_memory_warning(base, MODEL, {}, {})
+
+    def test_nothing_is_marked_before_any_ask(self) -> None:
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_an_ask_that_was_asked_anyway_is_marked_and_the_mark_is_read_once(self) -> None:
+        guard.arm_ask_anyway()
+        self.assertIsNone(await self._warn())
+        self.assertTrue(guard.take_asked_anyway())
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_an_ordinary_ask_is_never_marked(self) -> None:
+        self.assertIsNone(await self._warn())
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_the_mark_does_not_survive_into_the_next_ask(self) -> None:
+        guard.arm_ask_anyway()
+        await self._warn()
+        self.assertTrue(guard.take_asked_anyway())
+        await self._warn()  # the next Ask, not asked anyway
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_an_asked_anyway_ask_with_the_ai_on_a_pc_is_not_marked(self) -> None:
+        guard.arm_ask_anyway()
+        await self._warn("192.168.1.20:11434")
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_an_old_arming_that_lapsed_is_not_marked(self) -> None:
+        guard.arm_ask_anyway(now=1.0)
+        with patch.object(guard, "_now", return_value=1.0 + guard.ASK_ANYWAY_SECONDS + 5):
+            await self._warn()
+        self.assertFalse(guard.take_asked_anyway())
+
+    async def test_reset_for_tests_clears_the_mark(self) -> None:
+        guard.arm_ask_anyway()
+        await self._warn()
+        guard.reset_for_tests()
+        self.assertFalse(guard.take_asked_anyway())
+
+
 class WarningWordsTests(unittest.TestCase):
     def test_the_screens_opening_words_match_the_back_end(self) -> None:
         """The "Ask anyway" row finds the warning by its opening; the two must not drift."""

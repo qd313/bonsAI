@@ -5,14 +5,20 @@ Deck's model, kept for the "Keep models loaded" time of the last question) is le
 gets that memory back. A question still being answered finishes first; nothing is ever cut off.
 Used for: ``main.Plugin.note_ollama_game_session`` hands every game-started and game-ended notice the
 screen sends (``src/features/ai-connection/gameSessionWatch.ts``) to ``on_game_session``.
-``_let_go_when_quiet`` is the one place that waits for a quiet moment and unloads; later plan 108b
-lanes (an unload after "Ask anyway", a button, a memory watch) call it with their own ``reason``.
+``_let_go_when_quiet`` is the one place that waits for a quiet moment and unloads; the other plan 108b
+lanes (``let_go_after_ask_anyway`` here, later a button and a memory watch) call it with their own ``reason``.
+``game_ai_request.run_game_ai_request`` calls ``let_go_after_ask_anyway`` where every Ask ends.
 Solves: Ollama keeps a model for the hold time of the last request that touched it, so a question
 asked before the game keeps the long hold, and until now the plugin only learned a game was running
 when the next question was asked (``game_ai_request``), never when the game started.
 How it works: 1. ``on_game_session`` first tells the keep-alive rule whether any game is running, so
 every later request carries the game's one minute. A stop ends there. A start makes sure exactly one
 waiting task exists (kept on the plugin) and returns at once.
+1b. ``let_go_after_ask_anyway`` runs where every Ask ends. Only an Ask that was "asked anyway" on this
+Deck's own AI (``take_asked_anyway``) does anything: it puts one waiting task in place that no longer
+needs a game (a game-start task already waiting is replaced, so there is still at most one). Because the
+Ask's state still reads pending at that moment, the wait below holds the unload back until the answer is
+finished.
 2. ``_let_go_when_quiet`` looks straight away, then every ``CHECK_SECONDS`` for up to
 ``MAX_WAIT_SECONDS``: game gone (only when asked to care), Ollama silent or nothing loaded: stop. A
 question pending (read under the same lock Ask takes) or the AI's worker busy: wait and look again.
@@ -38,7 +44,7 @@ from backend.ask.ollama_stop_service import (
 from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
 from backend.ollama import ollama_keep_alive_rule
 from backend.ollama.ollama_health_probe import probe_ollama_health
-from backend.ollama.ollama_memory_guard import read_available_mb
+from backend.ollama.ollama_memory_guard import read_available_mb, take_asked_anyway
 
 try:  # the Decky host provides its own log; a plain test run falls back to the standard one
     import decky
@@ -145,10 +151,10 @@ async def _let_go_when_quiet(plugin: Any, reason: str, *, only_while_game: bool 
         await _sleep(CHECK_SECONDS)
 
 
-async def _wait_task(plugin: Any, reason: str) -> None:
+async def _wait_task(plugin: Any, reason: str, *, only_while_game: bool = True) -> None:
     """The one waiting task. Never raises into the event loop; forgets itself when it ends."""
     try:
-        await _let_go_when_quiet(plugin, reason)
+        await _let_go_when_quiet(plugin, reason, only_while_game=only_while_game)
     except asyncio.CancelledError:
         raise
     except Exception:
@@ -171,3 +177,21 @@ async def on_game_session(plugin: Any, app_id: str, running: bool, any_game_runn
             asyncio.create_task(_wait_task(plugin, "a game started")),
         )
     return {"acted": "scheduled"}
+
+
+async def let_go_after_ask_anyway(plugin: Any) -> None:
+    """Where an Ask ends (answer, failure or Stop): if it was asked anyway, let the Deck's AI go once it is quiet.
+
+    Never raises into the Ask. A game-start task still waiting is cancelled and replaced, not kept: it
+    only acts while a game is running, and an Ask sent with no game id ends that, which would lose this
+    let-go. The replacement waits just as long and needs no game, so it covers both."""
+    try:
+        if not take_asked_anyway():
+            return
+        old = getattr(plugin, _TASK_ATTR, None)
+        task = asyncio.create_task(_wait_task(plugin, "asked anyway", only_while_game=False))
+        setattr(plugin, _TASK_ATTR, task)
+        if old is not None and not old.done():
+            old.cancel()  # its own cleanup sees a different task on the plugin and leaves it alone
+    except Exception:
+        logger.exception("game_unload: could not schedule the let-go after Ask anyway")

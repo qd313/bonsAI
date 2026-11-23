@@ -25,7 +25,9 @@ How it works:
    5.9 GB of the Deck's memory (see the comment beside ``LOAD_SIZE_FACTOR``).
 2. It is short when ``available - needed`` is under ``memory_limit_mb()``.
 3. ``ask_memory_warning()`` is the Ask's one call. An armed "Ask anyway" (``arm_ask_anyway``, good for
-   ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check. Otherwise it writes the numbers
+   ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check, and remembers that this Ask was
+   asked anyway (on this Deck's own AI only): ``take_asked_anyway()``, called once where the Ask ends, reads
+   and clears that, so the Deck's AI can be let go once the answer is written (``ollama_game_unload``). Otherwise it writes the numbers
    into the turn's diagnostics and one log line, and when short returns the refusal's own shape.
 4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
    ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
@@ -82,6 +84,7 @@ _MIB = 1024 * 1024
 
 _lock = threading.Lock()
 _armed_at: Optional[float] = None
+_asked_anyway = False  # the Ask now in flight was asked anyway; read once, at its end, by take_asked_anyway
 _loaded_mb: dict[str, int] = {}
 
 
@@ -100,10 +103,11 @@ class MemoryVerdict:
 
 
 def reset_for_tests() -> None:
-    """Forget the armed mark and every remembered size."""
-    global _armed_at
+    """Forget the armed mark, the asked-anyway mark and every remembered size."""
+    global _armed_at, _asked_anyway
     with _lock:
         _armed_at = None
+        _asked_anyway = False
         _loaded_mb.clear()
 
 
@@ -162,6 +166,20 @@ def consume_ask_anyway(now: Optional[float] = None) -> bool:
         armed, _armed_at = _armed_at, None
     stamp = _now() if now is None else now
     return armed is not None and 0 <= stamp - armed <= ASK_ANYWAY_SECONDS
+
+
+def _mark_asked_anyway() -> None:
+    global _asked_anyway
+    with _lock:
+        _asked_anyway = True
+
+
+def take_asked_anyway() -> bool:
+    """True once if the Ask now ending was asked anyway on this Deck; reading it clears it, so it cannot reach the next Ask."""
+    global _asked_anyway
+    with _lock:
+        marked, _asked_anyway = _asked_anyway, False
+    return marked
 
 
 def _mb(size_bytes: Any) -> int:
@@ -238,6 +256,8 @@ async def ask_memory_warning(
     ``reply_extras`` are the fields every refusal carries; the refusal is the same shape the "AI is not set
     up" one uses."""
     if consume_ask_anyway():
+        if ai_is_on_this_deck(ollama_base):  # an AI on a PC leaves this Deck's memory alone: nothing to let go
+            _mark_asked_anyway()
         ask_diagnostics["memory_check"] = {"asked_anyway": True, "model": model}
         logger.info("ask_memory [ask]: asked anyway, check skipped for %s", model)
         return None

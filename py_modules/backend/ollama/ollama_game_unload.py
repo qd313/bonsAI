@@ -28,7 +28,8 @@ place (still one at most) and returns at once. ``memory_in_use`` only reads what
 ``MAX_WAIT_SECONDS``: game gone (only when asked to care), Ollama silent or nothing loaded: stop. A
 question pending (read under the same lock Ask takes) or the AI's worker busy: wait and look again.
 Otherwise every loaded model is unloaded and one log line says what was let go and how much memory
-the Deck had free before and after.
+the Deck had free before and after (the "after" is read again for up to ``FREE_MEMORY_POLL_SECONDS``,
+because the Deck hands the memory back a moment after Ollama accepts the unload).
 3. The address is always this Deck's own Ollama (``DEFAULT_OLLAMA_BASE_URL``). No function here takes
 an address, and nothing here reads one from a setting: with the AI on a PC, nothing changes.
 Does not: change the "Keep models loaded" setting, touch a PC's AI, interrupt an answer being
@@ -63,6 +64,12 @@ except ImportError:  # pragma: no cover - only outside the Decky host
 CHECK_SECONDS = 5
 MAX_WAIT_SECONDS = 600
 PROBE_SECONDS = 3.0
+# The Deck hands the memory back a moment after Ollama accepts an unload, so the "after" reading is
+# repeated every FREE_MEMORY_POLL_EVERY seconds, for at most FREE_MEMORY_POLL_SECONDS, until it has
+# risen by FREE_MEMORY_RISE_MB.
+FREE_MEMORY_POLL_SECONDS = 5.0
+FREE_MEMORY_POLL_EVERY = 1.0
+FREE_MEMORY_RISE_MB = 500
 
 # Stand-ins for a test: the wait and the clock it measures the wait with.
 _sleep = asyncio.sleep
@@ -124,6 +131,21 @@ async def _quiet(plugin: Any) -> bool:
     return not await _worker_busy(plugin) and not await _question_pending(plugin)
 
 
+async def _free_memory_after(before: int | None) -> int | None:
+    """Free memory after an unload: read again about once a second, for at most FREE_MEMORY_POLL_SECONDS,
+    and stop early once it is FREE_MEMORY_RISE_MB above ``before``. Returns the last reading."""
+    started = _clock()
+    after = read_available_mb()
+    while (
+        before is not None
+        and (after is None or after - before < FREE_MEMORY_RISE_MB)
+        and _clock() - started + FREE_MEMORY_POLL_EVERY <= FREE_MEMORY_POLL_SECONDS
+    ):
+        await _sleep(FREE_MEMORY_POLL_EVERY)
+        after = read_available_mb()
+    return after
+
+
 async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[str], list[str], int]:
     """Unload each model in this Deck's own Ollama, with one log line for what went. Returns what was let
     go, what Ollama refused, and the bytes the let-go models held."""
@@ -138,7 +160,7 @@ async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[
         (let_go if ok else refused).append(name)
         freed += size if ok else 0
     if let_go:
-        after = read_available_mb()
+        after = await _free_memory_after(before)
         logger.info(
             "game_unload: %s; let go %s; free %s -> %s MB",
             reason,

@@ -131,6 +131,23 @@ class LetGoWhenQuietTests(_UnloadTestCase):
             "game_unload: a game started; let go gemma3:4b; free 5000 -> 10900 MB", self.world.logs
         )
 
+    async def test_a_reading_that_rises_after_two_polls_is_the_one_logged(self) -> None:
+        self.world.mem = [5000, 5000, 5100, 9000]  # before, then three reads after the unload
+        await gu._let_go_when_quiet(_plugin(), "a game started")
+        self.assertIn(
+            "game_unload: a game started; let go gemma3:4b; free 5000 -> 9000 MB", self.world.logs
+        )
+        self.assertEqual(self.world.sleeps, [1.0, 1.0], "two waits between three reads, no real sleep")
+
+    async def test_a_reading_that_never_rises_stops_at_the_cap_and_logs_what_it_has(self) -> None:
+        self.world.mem = [6006]
+        await gu._let_go_when_quiet(_plugin(), "a game started")
+        self.assertIn(
+            "game_unload: a game started; let go gemma3:4b; free 6006 -> 6006 MB", self.world.logs
+        )
+        self.assertLessEqual(sum(self.world.sleeps), gu.FREE_MEMORY_POLL_SECONDS)
+        self.assertGreater(len(self.world.sleeps), 0)
+
     async def test_the_first_look_is_at_once_not_after_a_wait(self) -> None:
         await gu._let_go_when_quiet(_plugin(), "a game started")
         self.assertEqual(self.world.sleeps, [])

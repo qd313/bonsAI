@@ -71,6 +71,13 @@ class FreeMemoryNowTests(_ButtonTestCase):
         self.assertIsNone(getattr(plugin, "_game_unload_task", None), "a quiet press leaves no waiting task")
         self.assertIn("game_unload: button; let go gemma3:4b, nomic-embed-text; free 5000 -> 10900 MB", self.world.logs)
 
+    async def test_the_press_logs_the_late_rise_and_never_waits_past_the_cap(self) -> None:
+        self.world.mem = [6006, 6006, 6006, 10000]
+        out = await gu.free_memory_now(_plugin())
+        self.assertEqual(out["state"], "let_go")
+        self.assertIn("game_unload: button; let go gemma3:4b; free 6006 -> 10000 MB", self.world.logs)
+        self.assertLessEqual(sum(self.world.sleeps), gu.FREE_MEMORY_POLL_SECONDS)
+
     async def test_nothing_loaded_lets_nothing_go_and_says_so(self) -> None:
         self.world.loaded = []
         plugin = _plugin()

@@ -21,7 +21,7 @@ from backend.core.constants import DEFAULT_OLLAMA_BASE_URL  # noqa: E402
 from backend.ollama import ollama_game_unload as gu  # noqa: E402
 from backend.ollama import ollama_keep_alive_rule as rule  # noqa: E402
 from main import Plugin  # noqa: E402
-from test_ollama_game_unload import _LOOPBACK, _MODEL, _World, _plugin  # noqa: E402
+from test_ollama_game_unload import _LOOPBACK, _MODEL, _World, _let_the_memory_watch_finish, _plugin  # noqa: E402
 
 _EMBED = "nomic-embed-text"
 _GB = 1_000_000_000
@@ -69,12 +69,16 @@ class FreeMemoryNowTests(_ButtonTestCase):
         self.assertEqual(out, {"state": "let_go", "freed_bytes": _SIZES[_MODEL] + _SIZES[_EMBED], "loaded_bytes": 0})
         self.assertEqual(self.world.unload_calls, [(_LOOPBACK, _MODEL), (_LOOPBACK, _EMBED)])
         self.assertIsNone(getattr(plugin, "_game_unload_task", None), "a quiet press leaves no waiting task")
+        await _let_the_memory_watch_finish()
         self.assertIn("game_unload: button; let go gemma3:4b, nomic-embed-text; free 5000 -> 10900 MB", self.world.logs)
 
-    async def test_the_press_logs_the_late_rise_and_never_waits_past_the_cap(self) -> None:
+    async def test_the_press_answers_before_any_poll_and_the_late_rise_is_logged_after(self) -> None:
         self.world.mem = [6006, 6006, 6006, 10000]
         out = await gu.free_memory_now(_plugin())
         self.assertEqual(out["state"], "let_go")
+        self.assertEqual(self.world.sleeps, [], "the press never waits for the memory watch")
+        self.assertEqual(self.world.logs, [])
+        await _let_the_memory_watch_finish()
         self.assertIn("game_unload: button; let go gemma3:4b; free 6006 -> 10000 MB", self.world.logs)
         self.assertLessEqual(sum(self.world.sleeps), gu.FREE_MEMORY_POLL_SECONDS)
 

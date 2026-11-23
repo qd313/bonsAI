@@ -104,6 +104,11 @@ class _World:
         ]
 
 
+async def _let_the_memory_watch_finish() -> None:
+    """Run the small follow-up task that watches the memory come back (it ends within its cap)."""
+    await asyncio.gather(*list(gu._follow_ups))
+
+
 class _UnloadTestCase(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         rule.note_game_running(True)
@@ -127,13 +132,23 @@ class LetGoWhenQuietTests(_UnloadTestCase):
 
     async def test_the_log_line_names_the_models_and_the_memory_before_and_after(self) -> None:
         await gu._let_go_when_quiet(_plugin(), "a game started")
+        await _let_the_memory_watch_finish()
         self.assertIn(
             "game_unload: a game started; let go gemma3:4b; free 5000 -> 10900 MB", self.world.logs
         )
 
+    async def test_the_call_returns_before_any_poll_has_happened(self) -> None:
+        self.world.mem = [5000, 5000, 9000]
+        result = await gu._let_go_when_quiet(_plugin(), "a game started")
+        self.assertEqual(result, "let_go")
+        self.assertEqual(self.world.sleeps, [], "the caller is not held for the memory watch")
+        self.assertEqual(self.world.logs, [], "the line is written by the follow-up task, later")
+        await _let_the_memory_watch_finish()
+
     async def test_a_reading_that_rises_after_two_polls_is_the_one_logged(self) -> None:
         self.world.mem = [5000, 5000, 5100, 9000]  # before, then three reads after the unload
         await gu._let_go_when_quiet(_plugin(), "a game started")
+        await _let_the_memory_watch_finish()
         self.assertIn(
             "game_unload: a game started; let go gemma3:4b; free 5000 -> 9000 MB", self.world.logs
         )
@@ -142,11 +157,23 @@ class LetGoWhenQuietTests(_UnloadTestCase):
     async def test_a_reading_that_never_rises_stops_at_the_cap_and_logs_what_it_has(self) -> None:
         self.world.mem = [6006]
         await gu._let_go_when_quiet(_plugin(), "a game started")
+        await _let_the_memory_watch_finish()
         self.assertIn(
             "game_unload: a game started; let go gemma3:4b; free 6006 -> 6006 MB", self.world.logs
         )
         self.assertLessEqual(sum(self.world.sleeps), gu.FREE_MEMORY_POLL_SECONDS)
         self.assertGreater(len(self.world.sleeps), 0)
+
+    async def test_a_memory_watch_that_fails_raises_nothing_and_leaves_no_task(self) -> None:
+        def broken() -> int:
+            raise OSError("meminfo gone")
+
+        await gu._let_go_when_quiet(_plugin(), "a game started")
+        self.world.mem = [1]
+        with patch.object(gu, "read_available_mb", broken):
+            await _let_the_memory_watch_finish()
+        self.assertTrue(any("could not read the memory" in line for line in self.world.logs))
+        self.assertEqual(len(gu._follow_ups), 0)
 
     async def test_the_first_look_is_at_once_not_after_a_wait(self) -> None:
         await gu._let_go_when_quiet(_plugin(), "a game started")

@@ -28,8 +28,9 @@ place (still one at most) and returns at once. ``memory_in_use`` only reads what
 ``MAX_WAIT_SECONDS``: game gone (only when asked to care), Ollama silent or nothing loaded: stop. A
 question pending (read under the same lock Ask takes) or the AI's worker busy: wait and look again.
 Otherwise every loaded model is unloaded and one log line says what was let go and how much memory
-the Deck had free before and after (the "after" is read again for up to ``FREE_MEMORY_POLL_SECONDS``,
-because the Deck hands the memory back a moment after Ollama accepts the unload).
+the Deck had free before and after. The call returns at once; a small follow-up task reads the "after"
+again for up to ``FREE_MEMORY_POLL_SECONDS`` (the Deck hands the memory back a moment after Ollama accepts
+the unload) and then writes that line.
 3. The address is always this Deck's own Ollama (``DEFAULT_OLLAMA_BASE_URL``). No function here takes
 an address, and nothing here reads one from a setting: with the AI on a PC, nothing changes.
 Does not: change the "Keep models loaded" setting, touch a PC's AI, interrupt an answer being
@@ -76,6 +77,11 @@ _sleep = asyncio.sleep
 _clock = time.monotonic
 
 _TASK_ATTR = "_game_unload_task"
+
+# The follow-up tasks that watch the memory come back (one per unload). Each forgets itself when it ends;
+# they live at most FREE_MEMORY_POLL_SECONDS and hold nothing but a log line, so one cut off by the plugin
+# stopping leaves nothing behind.
+_follow_ups: set[asyncio.Task] = set()
 
 
 async def _question_pending(plugin: Any) -> bool:
@@ -146,6 +152,29 @@ async def _free_memory_after(before: int | None) -> int | None:
     return after
 
 
+async def _log_free_memory(reason: str, let_go: list[str], before: int | None) -> None:
+    """The follow-up task: watch the memory come back, then write the one log line. Never raises."""
+    try:
+        after = await _free_memory_after(before)
+        logger.info(
+            "game_unload: %s; let go %s; free %s -> %s MB",
+            reason,
+            ", ".join(let_go),
+            "unknown" if before is None else before,
+            "unknown" if after is None else after,
+        )
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        logger.exception("game_unload: %s; could not read the memory after the let-go", reason)
+
+
+def _start_follow_up(reason: str, let_go: list[str], before: int | None) -> None:
+    task = asyncio.create_task(_log_free_memory(reason, let_go, before))
+    _follow_ups.add(task)
+    task.add_done_callback(_follow_ups.discard)
+
+
 async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[str], list[str], int]:
     """Unload each model in this Deck's own Ollama, with one log line for what went. Returns what was let
     go, what Ollama refused, and the bytes the let-go models held."""
@@ -160,14 +189,7 @@ async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[
         (let_go if ok else refused).append(name)
         freed += size if ok else 0
     if let_go:
-        after = await _free_memory_after(before)
-        logger.info(
-            "game_unload: %s; let go %s; free %s -> %s MB",
-            reason,
-            ", ".join(let_go),
-            "unknown" if before is None else before,
-            "unknown" if after is None else after,
-        )
+        _start_follow_up(reason, let_go, before)
     if refused:
         logger.warning("game_unload: %s; Ollama would not let go %s", reason, ", ".join(refused))
     return let_go, refused, freed

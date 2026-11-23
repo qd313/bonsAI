@@ -38,6 +38,7 @@ import {
   listCheckFiles,
   inspectSavedWalk,
   checkToolsServerConfig,
+  checkTabIds,
   expectedToolsRepo,
   createStopper,
   watchForStop,
@@ -160,7 +161,9 @@ export async function main(argv, { repoRoot = REPO_ROOT, env = process.env, proc
   if (dryRun) {
     const toolsRepo = expectedToolsRepo(env);
     printDryRun({ mcpConfig, checksDir, reportDir, nightSet, noInstall, toolsRepo });
-    return checkToolsServerConfig(mcpConfig, { toolsRepo }) ? EXIT_DID_NOT_START : EXIT_CLEAN;
+    const tabIdRefusal = checkTabIds(nightSet);
+    if (tabIdRefusal) console.log(`A real run would refuse to start: ${tabIdRefusal}`);
+    return checkToolsServerConfig(mcpConfig, { toolsRepo }) || tabIdRefusal ? EXIT_DID_NOT_START : EXIT_CLEAN;
   }
 
   const startedAt = new Date();

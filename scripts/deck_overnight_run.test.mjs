@@ -32,6 +32,9 @@ import {
   readDeckAddress,
   getBuildCommit,
   walkTabs,
+  checkTabIds,
+  TAB_ID_PATTERN,
+  isInsideFolder,
   MAX_TAB_PRESSES,
   READ_TAB_BAR_EXPRESSION,
   LOOK_CHECK_REMOTE_COMMAND,
@@ -2085,12 +2088,117 @@ test("the command writes the stamped page, the full record and overnight-latest.
   assert.ok(fs.existsSync(path.join(folder, `overnight-${stamp}-settings-sweep.json`)), "the sweep's full answer");
   const record = JSON.parse(fs.readFileSync(path.join(folder, stamped.find((f) => f.endsWith(".json"))), "utf8"));
   assert.equal(record.tabs[0].picture.ok, true, "the picture was taken and named for the tab");
-  assert.match(record.tabs[0].picture.file, /settings\.png$/);
+  // the fake server answers with a file outside the night's own folder, so the picture keeps the name it came with
+  assert.match(record.tabs[0].picture.file, /^overnight-.*\/shot\.png$/);
   assert.deepEqual(record.build.installed, false);
   assert.match(ran.output, /Latest copy: .*overnight-latest\.md/);
   const log = readLog(logPath);
   assert.ok(log.some((e) => e.name === "deck_readPage") && log.some((e) => e.name === "deck_sweep"));
   assert.ok(log.filter((e) => e.name === "deck_pressButton").every((e) => e.args.buttons.length === 1 && e.args.buttons[0] === "RB"));
+});
+
+// ---------------------------------------------------------------------------
+// A tab's id becomes part of a file name: only a plain name is allowed, and every output path is checked again
+// ---------------------------------------------------------------------------
+
+test("a tab id must be a plain name: letters, digits, dashes and underscores, up to 41 characters", () => {
+  const listOf = (...ids) => ({ tabs: ids.map((tab) => ({ tab })) });
+  for (const id of ["search", "main", "settings", "About", "a", "7zip", "a-b_c", "x".repeat(41)]) {
+    assert.equal(checkTabIds(listOf(id)), null, `"${id}" is a plain name`);
+    assert.ok(TAB_ID_PATTERN.test(id));
+  }
+  const bad = ["../../x", "..", "a/b", "a\\b", ".hidden", "-lead", "_lead", "", " x", "x ", "a.b", "a b", "a:b", "C:x", "x".repeat(42), "tab\n", "é"];
+  for (const id of bad) {
+    const sentence = checkTabIds(listOf("settings", id));
+    assert.match(sentence, /^The night list has a tab called ".*", which is not a plain tab name .*Nothing was pressed\.$/, JSON.stringify(id));
+  }
+  assert.match(checkTabIds({ tabs: [{ tab: 42 }] }), /not a plain tab name/, "a tab id that is not text");
+  assert.match(checkTabIds(listOf("x".repeat(500) + "/")), /^.{0,260}$/, "a very long id does not flood the message");
+});
+
+test("a night list with a tab id that could steer a file refuses before the tools are even started, and presses nothing", async () => {
+  for (const id of ["../../x", "..\\..\\x", "a/b", "C:evil"]) {
+    let made = 0;
+    const dir = makeTempDir("bonsai-badtab-");
+    const report = await runOvernightSlice({
+      nightSet: tabsList([[id, "Settings"]]),
+      mcpConfig: { command: "x", args: [], env: {} },
+      repoRoot: dir,
+      checksDir: path.join(dir, "checks"),
+      evidenceDir: path.join(dir, "evidence"),
+      createClient: () => {
+        made += 1;
+        return stubClient(() => reply({ ok: true }));
+      },
+      pythonCommand: process.execPath,
+      verifyArgs: ["-e", "process.exit(0)"],
+    });
+    assert.equal(made, 0, `${id}: the tools server was never started`);
+    assert.equal(report.exitCode, 2);
+    assert.equal(report.json.started, false);
+    assert.match(report.json.refusal, /not a plain tab name/);
+    assert.match(report.markdown.split("\n")[0], /^Did not start: The night list has a tab called/);
+    assert.equal(fs.existsSync(path.join(dir, "evidence")), false, "nothing was written");
+  }
+  // a plain list still goes ahead
+  const ok = await runTabNight({ tabs: [["settings", "Settings"]] });
+  assert.equal(ok.report.exitCode, 0);
+});
+
+test("--dry-run says a bad tab id would be refused, and exits 2", async () => {
+  const { dir, envFor } = writeRepoLikeFolder();
+  const list = JSON.parse(fs.readFileSync(path.join(dir, "scripts", "deck_nightly_set.json"), "utf8"));
+  list.tabs[0].tab = "../../x";
+  fs.writeFileSync(path.join(dir, "scripts", "deck_nightly_set.json"), JSON.stringify(list));
+  const { code, output } = await captureConsole(() => runCli(["--dry-run"], { repoRoot: dir, env: envFor(makeTempDir("bonsai-badtab-dry-")) }));
+  assert.equal(code, 2);
+  assert.match(output, /A real run would refuse to start: The night list has a tab called/);
+});
+
+test("isInsideFolder says yes only for a path strictly inside the folder", () => {
+  const root = path.join(os.tmpdir(), "evidence-root");
+  assert.equal(isInsideFolder(root, path.join(root, "a.json")), true);
+  assert.equal(isInsideFolder(root, path.join(root, "sub", "a.json")), true);
+  assert.equal(isInsideFolder(root, path.join(root, "..", "a.json")), false);
+  assert.equal(isInsideFolder(root, path.join(root, "x", "..", "..", "a.json")), false);
+  assert.equal(isInsideFolder(root, root), false, "the folder itself is not a file inside it");
+  assert.equal(isInsideFolder(root, path.join(os.tmpdir(), "evidence-root-other", "a.json")), false, "a sibling that shares the folder's name as a prefix");
+  assert.equal(isInsideFolder(root, path.join(os.tmpdir(), "elsewhere", "a.json")), false);
+});
+
+test("even if a bad tab id got past the list check, no sweep file or picture name lands outside the evidence folder", async () => {
+  const base = makeTempDir("bonsai-guard-");
+  const evidenceDir = path.join(base, "deep", "er", "evidence");
+  const evil = "../../../escape";
+  const client = stubClient(deckWithTabs({ start: "Settings" }));
+  const entry = { tab: evil, barName: "Settings", sweep: { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 }, knownHidden: [], lookCheck: false, picture: true, walks: [] };
+  const body = await walkTabs({
+    call: makeFencedCall(client),
+    mayStartStep: async () => ({ ok: true }),
+    remainingMs: () => 60 * 60_000,
+    sleep: async () => {},
+    nightSet: { tabs: [entry] },
+    checksDir: path.join(base, "checks"),
+    evidenceDir,
+    stamp: "2026-11-23-020000",
+    lookCheck: async () => ({ ran: true, findings: [] }),
+    body: { tabs: [], notReached: [] },
+  });
+  const result = body.tabs[0];
+  assert.equal(result.sweep.file, undefined, "the sweep's answer was not written anywhere");
+  assert.equal(result.picture.ok, true, "the picture itself was still taken");
+  const found = [];
+  const walk = (folder) => {
+    for (const e of fs.readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, e.name);
+      if (e.isDirectory()) walk(full);
+      else found.push(full);
+    }
+  };
+  walk(base);
+  assert.deepEqual(found.filter((f) => /escape/.test(path.relative(base, f))), [], "nothing named for the bad id exists anywhere");
+  assert.ok(found.every((f) => isInsideFolder(evidenceDir, f)), "every file written is inside the evidence folder");
+  assert.equal(found.length, 1, "only the picture, under its own name");
 });
 
 test("the CLI script itself runs standalone (smoke test via node --check)", () => {

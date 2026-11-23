@@ -178,9 +178,29 @@ export const REFUSALS = Object.freeze({
     "This does not look like the real Deck, or that could not be told. The night run only starts on the real Deck. Nothing was pressed.",
   toolsWontStart: (why) => `The Deck tools would not start on this PC (${why}). Nothing was pressed.`,
   toolMissing: (name) => `The Deck tools do not have "${name}", which the night run needs. Nothing was pressed.`,
+  tabId: (id) =>
+    `The night list has a tab called ${JSON.stringify(id.slice(0, 60))}, which is not a plain tab name (letters, digits, dashes and underscores, up to 41 characters). Nothing was pressed.`,
   serverConfig: (why) =>
     `The Deck tools would not be started, because the way they are set to start looks wrong (${why}). Nothing was pressed.`,
 });
+
+/**
+ * What a tab's id on the night list may look like. The id becomes part of a file name (the sweep's side file and
+ * the picture), so it may hold no folder marks, dots, spaces or anything else that could steer where a file goes.
+ */
+export const TAB_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$/;
+
+/** The refusal for a night list whose tab id is not a plain name, or null when every id is fine. */
+export function checkTabIds(nightSet) {
+  const bad = (nightSet?.tabs ?? []).find((t) => typeof t?.tab !== "string" || !TAB_ID_PATTERN.test(t.tab));
+  return bad ? REFUSALS.tabId(typeof bad.tab === "string" ? bad.tab : String(bad.tab)) : null;
+}
+
+/** True when `candidate` is a path strictly inside `folder` once both are resolved (no `..` out, not the folder itself). */
+export function isInsideFolder(folder, candidate) {
+  const relative = path.relative(path.resolve(folder), path.resolve(candidate));
+  return relative !== "" && !path.isAbsolute(relative) && relative.split(path.sep)[0] !== "..";
+}
 
 /** The tool arguments of the second reading call. */
 export const READY_DECLARATION = Object.freeze({
@@ -733,8 +753,11 @@ async function takePicture(ctx, tabEntry) {
   if (reply.failed) return { ok: false, error: describeFailure(reply) };
   const saved = reply.data?.path;
   if (typeof saved !== "string" || saved === "") return { ok: false, error: "the screenshot tool did not say where the picture was saved" };
+  // The picture is renamed for its tab only when the old and the new name both sit inside the night's own folder.
+  const folder = path.join(ctx.evidenceDir, folderName);
   try {
     const named = path.join(path.dirname(saved), `${tabEntry.tab}${path.extname(saved) || ".png"}`);
+    if (!isInsideFolder(folder, saved) || !isInsideFolder(folder, named)) throw new Error("outside the night's folder");
     fs.renameSync(saved, named);
     return { ok: true, file: `${folderName}/${path.basename(named)}` };
   } catch {
@@ -756,7 +779,12 @@ async function sweepTab(ctx, tabEntry) {
   try {
     fs.mkdirSync(ctx.evidenceDir, { recursive: true });
     file = `overnight-${ctx.stamp}-${tabEntry.tab}-sweep.json`;
-    fs.writeFileSync(path.join(ctx.evidenceDir, file), JSON.stringify(answer, null, 2) + "\n", "utf8");
+    const target = path.join(ctx.evidenceDir, file);
+    // A second guard behind the tab id check: never write a file that would land outside the evidence folder.
+    if (!isInsideFolder(ctx.evidenceDir, target) || path.dirname(path.resolve(target)) !== path.resolve(ctx.evidenceDir)) {
+      throw new Error("outside the evidence folder");
+    }
+    fs.writeFileSync(target, JSON.stringify(answer, null, 2) + "\n", "utf8");
   } catch {
     file = undefined;
   }
@@ -975,6 +1003,10 @@ export async function runOvernightSlice(options) {
     steps.refusal = checkToolsServerConfig(mcpConfig, { toolsRepo });
     if (steps.refusal) return refuse(null);
   }
+
+  // --- A tab id that is not a plain name is refused before the tools are started: it would become part of a file name. ---
+  steps.refusal = checkTabIds(nightSet);
+  if (steps.refusal) return refuse(null);
 
   const client = createClient({
     command: mcpConfig.command,

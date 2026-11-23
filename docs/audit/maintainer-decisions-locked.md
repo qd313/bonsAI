@@ -2904,3 +2904,60 @@ option). It stays, switched off. No screen shows it.
   this plan.
 
 **Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
+
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7
+
+This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
+
+**Section 4, plan 108b's calls:**
+
+**b1. When a game starts and the Deck's own AI is still in memory, let it go?**
+(a) Yes, always, with no new setting. (b) Yes, with a new switch on the Ollama tab. (c) No, leave it.
+**Recommended: (a).** A game needs the memory more than you need a warm AI at that moment, and the one-minute rule
+would let it go soon after your next answer anyway. A switch costs about 18 files and a drawing, for something few
+people would turn off. If an answer is being written when the game starts, it finishes first. *Unanswered: nothing
+is built for this.*
+
+**Your answer (2026-11-23, in the chat):** **(a), yes, always, with no new setting.** You said "yes to the four" (b1, b3, b4 and b7). Nothing is added to the Ollama tab for it.
+
+**b2. How long the AI stays after an answer while a game runs.** Today: one minute, for every game.
+(a) Keep one minute. (b) By room: the slider's own time when the game leaves plenty of memory, one minute when it
+does not. (c) Let go the moment the panel closes.
+**Recommended: decide after step 0.** (b) only if the test meets both lines in § 5; otherwise (a). (c) would make
+nearly every second question a cold start. *Unanswered: (a), nothing changes.*
+
+**Your answer:** *not answered yet.* It waits for step 0's numbers. Until then (a) stands: one minute, nothing changes.
+
+**b3. After "Ask anyway", let the AI go when the answer ends?** (a) Yes. (b) No, keep the minute.
+**Recommended: (a).** You were just told memory is short. Holding the AI for another minute is the risky part.
+*Unanswered: (b).*
+
+**Your answer (2026-11-23, in the chat):** **(a), yes.** After "Ask anyway" the AI is let go when the answer ends. ("Yes to the four.")
+
+**b4. Which models are let go when a game starts?** (a) Everything loaded in the Deck's own Ollama. (b) Only the
+models bonsAI itself has used since it started.
+**Recommended: (a).** bonsAI set that Ollama up, and the point is the game's memory. (b) matters only if you run
+another program against the Deck's Ollama; if you do, say so and it is (b). Nothing on a PC, in either case.
+*Unanswered: (a).*
+
+**Your answer (2026-11-23, in the chat):** **(a), everything loaded in the Deck's own Ollama.** Nothing on a PC. ("Yes to the four.")
+
+**b5. What the Ollama tab says about all this. Needs a drawing first** (mock-up board 7, tab "108b"). Drawn: today's
+line; a plain line that names the game rule; the slider's own value showing the rule while a game runs.
+
+**Your pick (2026-11-23, mock-up board 7, tab "108b", <https://claude.ai/artifact/XQKZYJTyu7ZtWjmZND56qz>):** like card B: the plainer help line, together with a "Free the AI's memory now" button. So b5 is the line shown on cards A and B, in the round-1 drawing.
+
+**b6. A "free the AI's memory now" button. Needs a drawing first** (same tab). **My lean: not now.** With b1 built
+the Deck does it by itself at the moment it matters, and the slider's first stop already means "never hold". A new
+button on that tab is real D-pad work.
+
+**Your pick (2026-11-23, the same board):** **yes, a button**, "Free the AI's memory now" (card B). Your note on card B, word for word: "Show me some different styles of buttons. Include some outside-the-box types as well". So the button is wanted, and its style is drawn again in round 2 of the tab. This reverses the lean of "not now" above. The button is real D-pad work: row P108B-TAB-LINE-01 covers a D-pad row for it, there and back.
+
+**b7. One risky reading in step 0: starting God of War on top of a loaded AI.** (a) Skip it; the sum is enough.
+11.9 GB free, less 5.9 for the AI, leaves 6.0; God of War took 7.1 and still swapped. (b) Run it last, with the AI
+unloaded the moment free memory falls under 1,500 MB.
+**Recommended: (a).** A frozen Deck needs your hands to restart. *Unanswered: (a).*
+
+**Your answer (2026-11-23, in the chat):** **(a), skip God of War.** The sum is enough. ("Yes to the four.")
+
+**Still open from plan 108b:** b2, until step 0's numbers are in. Everything else here is answered.

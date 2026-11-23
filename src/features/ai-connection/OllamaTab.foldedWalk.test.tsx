@@ -166,14 +166,14 @@ describe("the folded Ollama tab, every section open", () => {
         expect(order).toContain("Run AI on this Deck");
         expect(order).not.toContain("Terse mode");
         expect(order).toContain("Set thinking to Off");
-        /* The last control, then Down once more onto the floating button (plan 93), where the walk holds. */
-        expect(order.slice(-2)).toEqual(["Keep models loaded", "Close all sections"]);
+        /* The knob, the memory bar under it (plan 108b: the last control with the AI on this Deck), then Down once more onto the floating button (plan 93), where the walk holds. */
+        expect(order.slice(-3)).toEqual(["Keep models loaded", "AI in memory", "Close all sections"]);
         expect(order.length).toBeGreaterThanOrEqual(16);
         checkLandings(down, viewport, `${steam} down`);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
-        /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
-        expect(up[0]!.name).toBe("Keep models loaded");
+        /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1): the memory bar, then the knob. */
+        expect(up.slice(0, 2).map((l) => l.name)).toEqual(["AI in memory", "Keep models loaded"]);
         expect(up[up.length - 1]!.name).toMatch(/^AI & models/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();

@@ -8,7 +8,8 @@
  * browsing, the licence filter and the try order), the local knowledge base toggle, Reply style
  * (how detailed replies are and how much thinking happens before
  * answering), and Connection tuning (how long to wait before a warning or a
- * timeout, and how long to keep a model loaded in memory). Until plan 107 (lane M2, board 6 tab 5) AI models was a
+ * timeout, how long to keep a model loaded in memory, and, with the AI on this
+ * Deck, a bar showing how much memory it holds now that frees it on A). Until plan 107 (lane M2, board 6 tab 5) AI models was a
  * fifth section of its own and the first was called "Where AI runs". This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
  *
@@ -44,6 +45,7 @@ import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { KnowledgeBaseSection } from "../knowledge-library/KnowledgeBaseSection";
 import { SettingsTabConnectionTimeoutSlider } from "./SettingsTabConnectionTimeoutSlider";
 import { SettingsTabOllamaKeepAliveSlider } from "./SettingsTabOllamaKeepAliveSlider";
+import { OllamaMemoryBar } from "./OllamaMemoryBar";
 import { OllamaReplyVerbositySlider } from "./OllamaReplyVerbositySlider";
 import type { ReplyVerbosityId } from "../settings/replyVerbosity";
 import { ASK_THINK_EFFORT_DESCRIPTIONS, type AskThinkEffortId } from "../settings/askThinkEffort";
@@ -139,7 +141,8 @@ export type OllamaTabProps = {
  *    row, each one's Up/Down pointed at its neighbour.
  * 5. Connection tuning: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
- *    keep-models-loaded slider: the tab's last control.
+ *    keep-models-loaded slider and, with the AI on this Deck, the memory bar
+ *    under it (plan 108b): the tab's last control.
  */
 export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaIp,
@@ -186,6 +189,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
     replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
+    memoryBarHostRef,
     modelsHandleRef,
     setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
@@ -193,6 +197,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
     focusReplyVerbosityThumb,
     focusThinkingEffortRow,
     focusCustomTimeoutsToggle,
+    downFromKeepAlive,
     chain,
   } = useOllamaTabFocus();
 
@@ -356,8 +361,16 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
                     onChange={setOllamaKeepAlive}
                     thumbHostRef={ollamaKeepAliveThumbHostRef}
                     onMoveUp={latencyTimeoutsCustomEnabled ? focusLatencyWarningThumb : focusCustomTimeoutsToggle}
-                    onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning")}
+                    onMoveDown={() => downFromKeepAlive(() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning"))}
                   />
+                  {/* The memory bar (plan 108b, board 7 card 2C): only with the AI on this Deck, never a stop otherwise. */}
+                  {ollamaLocalOnDeck ? (
+                    <OllamaMemoryBar
+                      hostRef={memoryBarHostRef}
+                      onMoveUp={focusOllamaKeepAliveThumb}
+                      onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning")}
+                    />
+                  ) : null}
                 </div>
               </DenseRow>
             </PanelSectionRow>

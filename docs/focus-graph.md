@@ -1541,6 +1541,21 @@ tab bar
   to their own line; Thinking and Keep models loaded hand Down to the next line by hand, the connection line and AI
   models (on a PC) hand it on by hand too, and the knowledge base's buttons get there by the column's flow. Pinned by
   `OllamaTab.modelsInFirstSection.test.tsx` (both states, folded and open, three scroll rules, no stop twice).
+- **The memory bar under the Keep models loaded slider (plan 108b, board 7 card 2C)**, drawn only with "Run AI on this
+  Deck" on, loaded or not, so the route never changes under the ring; with the AI on a PC it is not drawn and the knob
+  is the tab's last control as above. With the bar: knob, Down, the bar, Down, the floating Open all button; Up from
+  the button comes back onto the bar (it is Connection tuning's last stop, `findTuningLast`), Up from the bar onto the
+  knob. The bar is a Decky Button inside a Focusable holding its Up and Down (the AI models button's shape): Down from
+  the knob and Up from the bar are the tab's plain hops inside its body (`downFromKeepAlive`,
+  `focusOllamaKeepAliveThumb`), declined while the page lacks the window's focus so Steam's own step down the column
+  lands on the next stop; Down from the bar is `foldLineBelow`, Steam's transfer onto the button. A on the bar is the
+  button's own press (lets the Deck's own AI go, `free_ollama_memory_now`); Left goes out to Steam's menu like the
+  other buttons. Its Focusable is the Search tab's "memory-bar" holder ("free memory" lands on it). The ringed bar
+  sits clear of the strip and the Open all band at the end of the page: the tab's room under its last line is its
+  own (`OLLAMA_FOLD_TAIL_PX`, 172, for the knob's five-line text). Code: `OllamaMemoryBar.tsx`,
+  `useOllamaTabFocus.ts`, `OllamaTab.tsx`. Pinned by `OllamaTab.memoryBarWalk.test.tsx` (both of the Deck's screens,
+  three scroll rules, no stop twice, every box above 454 and clear of the strip and the band). Device row:
+  P108B-TAB-LINE-01.
 - **The "Lowered notes: N" row (plan 100, lane U)** sits under the knowledge base's Update / Remove row, as its own row with
   a Clear button. It is drawn only while the count is above 0 and has no move handlers (a Focusable hearing A around a
   Decky Button, like Remove), so Down is Steam's column flow: switch, Update, Clear, then the next line. Up from the Reply

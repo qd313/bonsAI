@@ -6,8 +6,10 @@ gets that memory back. A question still being answered finishes first; nothing i
 Used for: ``main.Plugin.note_ollama_game_session`` hands every game-started and game-ended notice the
 screen sends (``src/features/ai-connection/gameSessionWatch.ts``) to ``on_game_session``.
 ``_let_go_when_quiet`` is the one place that waits for a quiet moment and unloads; the other plan 108b
-lanes (``let_go_after_ask_anyway`` here, later a button and a memory watch) call it with their own ``reason``.
-``game_ai_request.run_game_ai_request`` calls ``let_go_after_ask_anyway`` where every Ask ends.
+lanes (``let_go_after_ask_anyway`` here, the Ollama tab's memory bar, later a memory watch) call it with
+their own ``reason``. ``game_ai_request.run_game_ai_request`` calls ``let_go_after_ask_anyway`` where every
+Ask ends. ``main.Plugin.free_ollama_memory_now`` (A on the memory bar, lane D2) hands to ``free_memory_now``,
+and ``main.Plugin.get_ollama_memory_in_use`` (the bar's reading) to ``memory_in_use``.
 Solves: Ollama keeps a model for the hold time of the last request that touched it, so a question
 asked before the game keeps the long hold, and until now the plugin only learned a game was running
 when the next question was asked (``game_ai_request``), never when the game started.
@@ -19,6 +21,9 @@ Deck's own AI (``take_asked_anyway``) does anything: it puts one waiting task in
 needs a game (a game-start task already waiting is replaced, so there is still at most one). Because the
 Ask's state still reads pending at that moment, the wait below holds the unload back until the answer is
 finished.
+1c. ``free_memory_now`` (the memory bar, plan 108b lane D2, board 7 card 2C): with all quiet it lets go
+now and says how much it freed; with an answer being written it puts the same kind of waiting task in
+place (still one at most) and returns at once. ``memory_in_use`` only reads what is loaded, quietly.
 2. ``_let_go_when_quiet`` looks straight away, then every ``CHECK_SECONDS`` for up to
 ``MAX_WAIT_SECONDS``: game gone (only when asked to care), Ollama silent or nothing loaded: stop. A
 question pending (read under the same lock Ask takes) or the AI's worker busy: wait and look again.
@@ -88,21 +93,62 @@ async def _worker_busy(plugin: Any) -> bool:
     return cores is not None and cores >= RUNNER_BUSY_CORES
 
 
-async def _loaded_models() -> list[str] | None:
-    """Names of every model loaded in this Deck's Ollama, or None when it does not answer."""
+def _size_of(row: dict) -> int:
+    """A loaded model's size in bytes from its /api/ps row; 0 when it is missing or not a plain number."""
+    size = row.get("size_bytes")
+    return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else 0
+
+
+async def _loaded_models(*, say_silence: bool = True) -> list[tuple[str, int]] | None:
+    """Every model loaded in this Deck's Ollama with its size in bytes, or None when it does not answer.
+    ``say_silence`` False keeps a silent Ollama out of the log (the memory bar reads every few seconds)."""
     try:
         health = await asyncio.to_thread(
             probe_ollama_health, DEFAULT_OLLAMA_BASE_URL, time.time() + PROBE_SECONDS
         )
     except Exception as exc:
-        logger.info("game_unload: Ollama did not answer (%s); nothing let go", type(exc).__name__)
+        if say_silence:
+            logger.info("game_unload: Ollama did not answer (%s); nothing let go", type(exc).__name__)
         return None
-    names: list[str] = []
+    rows: list[tuple[str, int]] = []
     for row in health.get("ps_loaded") or []:
         name = str((row or {}).get("name") or "").strip() if isinstance(row, dict) else ""
-        if name and name not in names:
-            names.append(name)
-    return names
+        if name and all(name != seen for seen, _size in rows):
+            rows.append((name, _size_of(row)))
+    return rows
+
+
+async def _quiet(plugin: Any) -> bool:
+    """No answer being written and the AI's worker idle. Busy first, pending last: the pending look is the
+    last thing before an unload, so a question asked while the worker was being measured is still seen."""
+    return not await _worker_busy(plugin) and not await _question_pending(plugin)
+
+
+async def _unload_all(loaded: list[tuple[str, int]], reason: str) -> tuple[list[str], list[str], int]:
+    """Unload each model in this Deck's own Ollama, with one log line for what went. Returns what was let
+    go, what Ollama refused, and the bytes the let-go models held."""
+    before = read_available_mb()
+    let_go: list[str] = []
+    refused: list[str] = []
+    freed = 0
+    for name, size in loaded:
+        ok = await asyncio.to_thread(
+            request_ollama_stop_model_via_api, DEFAULT_OLLAMA_BASE_URL, name, logger
+        )
+        (let_go if ok else refused).append(name)
+        freed += size if ok else 0
+    if let_go:
+        after = read_available_mb()
+        logger.info(
+            "game_unload: %s; let go %s; free %s -> %s MB",
+            reason,
+            ", ".join(let_go),
+            "unknown" if before is None else before,
+            "unknown" if after is None else after,
+        )
+    if refused:
+        logger.warning("game_unload: %s; Ollama would not let go %s", reason, ", ".join(refused))
+    return let_go, refused, freed
 
 
 async def _let_go_when_quiet(plugin: Any, reason: str, *, only_while_game: bool = True) -> str:
@@ -120,29 +166,10 @@ async def _let_go_when_quiet(plugin: Any, reason: str, *, only_while_game: bool 
             if loaded is not None:
                 logger.info("game_unload: %s; nothing loaded, nothing let go", reason)
             return "nothing_loaded"
-        # Busy first, pending last: the pending look is the last thing before the unload, so a
-        # question asked while the worker was being measured is still seen.
-        if not await _worker_busy(plugin) and not await _question_pending(plugin):
-            before = read_available_mb()
-            let_go: list[str] = []
-            refused: list[str] = []
-            for name in loaded:
-                ok = await asyncio.to_thread(
-                    request_ollama_stop_model_via_api, DEFAULT_OLLAMA_BASE_URL, name, logger
-                )
-                (let_go if ok else refused).append(name)
-            if let_go:
-                after = read_available_mb()
-                logger.info(
-                    "game_unload: %s; let go %s; free %s -> %s MB",
-                    reason,
-                    ", ".join(let_go),
-                    "unknown" if before is None else before,
-                    "unknown" if after is None else after,
-                )
-                if not refused:
-                    return "let_go"
-            logger.warning("game_unload: %s; Ollama would not let go %s", reason, ", ".join(refused))
+        if await _quiet(plugin):
+            _let_go, refused, _freed = await _unload_all(loaded, reason)
+            if not refused:
+                return "let_go"
         if _clock() - started >= MAX_WAIT_SECONDS:
             logger.info(
                 "game_unload: %s; still busy after %d s, nothing let go", reason, MAX_WAIT_SECONDS
@@ -179,19 +206,64 @@ async def on_game_session(plugin: Any, app_id: str, running: bool, any_game_runn
     return {"acted": "scheduled"}
 
 
+def _wait_in_place_of_any(plugin: Any, reason: str) -> None:
+    """Put one waiting task in place that needs no game, cancelling any task still waiting, so there is
+    never more than one. A game-start task is replaced, not kept: it only acts while a game is running,
+    and an Ask sent with no game id ends that, which would lose this let-go. The replacement waits just as
+    long and needs no game, so it covers both."""
+    old = getattr(plugin, _TASK_ATTR, None)
+    task = asyncio.create_task(_wait_task(plugin, reason, only_while_game=False))
+    setattr(plugin, _TASK_ATTR, task)
+    if old is not None and not old.done():
+        old.cancel()  # its own cleanup sees a different task on the plugin and leaves it alone
+
+
 async def let_go_after_ask_anyway(plugin: Any) -> None:
     """Where an Ask ends (answer, failure or Stop): if it was asked anyway, let the Deck's AI go once it is quiet.
 
-    Never raises into the Ask. A game-start task still waiting is cancelled and replaced, not kept: it
-    only acts while a game is running, and an Ask sent with no game id ends that, which would lose this
-    let-go. The replacement waits just as long and needs no game, so it covers both."""
+    Never raises into the Ask (``_wait_in_place_of_any`` says why a waiting game-start task is replaced)."""
     try:
         if not take_asked_anyway():
             return
-        old = getattr(plugin, _TASK_ATTR, None)
-        task = asyncio.create_task(_wait_task(plugin, "asked anyway", only_while_game=False))
-        setattr(plugin, _TASK_ATTR, task)
-        if old is not None and not old.done():
-            old.cancel()  # its own cleanup sees a different task on the plugin and leaves it alone
+        _wait_in_place_of_any(plugin, "asked anyway")
     except Exception:
         logger.exception("game_unload: could not schedule the let-go after Ask anyway")
+
+
+async def free_memory_now(plugin: Any) -> dict:
+    """A on the Ollama tab's memory bar: let the Deck's own AI go now, or as soon as the answer being written ends.
+
+    ``state`` is ``"let_go"`` (``freed_bytes`` says how much), ``"nothing_loaded"`` (a silent Ollama counts),
+    ``"waiting"`` (an answer is being written: one waiting task now lets go when it ends, and this returns at
+    once; a pending answer is seen before the worker's 2 s sample), ``"refused"`` (Ollama kept a model) or
+    ``"failed"``. ``loaded_bytes`` is what is still loaded. Never raises into the screen."""
+    try:
+        loaded = await _loaded_models()
+        if not loaded:
+            if loaded is not None:
+                logger.info("game_unload: button; nothing loaded, nothing let go")
+            return {"state": "nothing_loaded", "freed_bytes": 0, "loaded_bytes": 0}
+        held = sum(size for _name, size in loaded)
+        if await _question_pending(plugin) or not await _quiet(plugin):
+            _wait_in_place_of_any(plugin, "button")
+            logger.info("game_unload: button; an answer is being written, let go when it ends")
+            return {"state": "waiting", "freed_bytes": 0, "loaded_bytes": held}
+        let_go, _refused, freed = await _unload_all(loaded, "button")
+        return {"state": "let_go" if let_go else "refused", "freed_bytes": freed, "loaded_bytes": held - freed}
+    except Exception:
+        logger.exception("game_unload: button; the let-go failed")
+        return {"state": "failed", "freed_bytes": 0, "loaded_bytes": 0}
+
+
+async def memory_in_use(plugin: Any) -> dict:
+    """What the Deck's own AI holds now, for the memory bar's reading. Read only, and quiet in the log.
+
+    ``reachable`` is False when Ollama does not answer (the bar then reads "Nothing loaded"); ``waiting`` is
+    True while a let-go waits for an answer to end."""
+    loaded = await _loaded_models(say_silence=False)
+    task = getattr(plugin, _TASK_ATTR, None)
+    return {
+        "reachable": loaded is not None,
+        "loaded_bytes": sum(size for _name, size in loaded or []),
+        "waiting": task is not None and not task.done(),
+    }

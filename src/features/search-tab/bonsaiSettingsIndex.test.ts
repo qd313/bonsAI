@@ -90,6 +90,11 @@ describe("matching a typed word", () => {
     expect(labels("internet")).toEqual(["Internet downloads"]);
   });
 
+  it("finds the memory bar, AI in memory, for 'free memory', and Keep models loaded beside it for 'memory' (plan 108b)", () => {
+    expect(labels("free memory")).toEqual(["AI in memory"]);
+    expect(labels("memory")).toEqual(expect.arrayContaining(["Keep models loaded", "AI in memory"]));
+  });
+
   it("finds nothing for a word only Steam knows, or for one letter", () => {
     expect(labels("brightness")).toEqual([]);
     expect(labels("m")).toEqual([]);

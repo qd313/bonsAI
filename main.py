@@ -1239,6 +1239,15 @@ class Plugin:
             self, str(app_id or ""), running is True, any_game_running is True
         )
 
+    async def free_ollama_memory_now(self) -> dict:
+        """A on the Ollama tab's memory bar: let go of the Deck's own AI now, or as soon as the answer being
+        written ends. Always the Deck's own address; it takes none from the screen."""
+        return await ollama_game_unload.free_memory_now(self)
+
+    async def get_ollama_memory_in_use(self) -> dict:
+        """How much memory the Deck's own AI holds now, for the memory bar. Read only; takes no address."""
+        return await ollama_game_unload.memory_in_use(self)
+
     async def fetch_ollama_catalog_metadata(self, tags: Any = None, pc_ip: str = ""):
         """Live sizes from registry.ollama.ai with offline fallback metadata.
 

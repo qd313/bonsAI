@@ -18,6 +18,10 @@
  * section above. Each entry also carries finders for those two controls (`firstStop`, `lastStop`), which
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
  *
+ * Plan 108b (board 7 card 2C): with the AI on this Deck the memory bar under the Keep models loaded slider is the tab's
+ * last control (`memoryBarHostRef`): Down from the knob hops onto it, Up from it hops back, and Connection tuning's
+ * last stop is the bar (the knob when the bar is not drawn), so Up from the Open all button comes back onto it.
+ *
  * Does not: Move the ring across containers. These are plain hops between controls of the one tab
  * body, through `focusInTabBody`, which plans the pane's place first so the browser's own scroll on
  * focus never jumps it (useTabBodyFocusScroll.ts). The section lines move by Steam's own transfer
@@ -87,6 +91,8 @@ export function useOllamaTabFocus() {
   const thinkingEffortHostRef = useRef<HTMLDivElement | null>(null);
   const whereBodyRef = useRef<HTMLDivElement>(null);
   const customTimeoutsHostRef = useRef<HTMLDivElement>(null);
+  /* The memory bar's row (OllamaMemoryBar.tsx), drawn only with the AI on this Deck. */
+  const memoryBarHostRef = useRef<HTMLDivElement>(null);
   /* The AI models button's handle (OllamaModelsButton.tsx): finds it, and moves the ring onto it by Steam's transfer. */
   const modelsHandleRef = useRef<OllamaModelsButtonHandle | null>(null);
 
@@ -138,6 +144,9 @@ export function useOllamaTabFocus() {
   /* AI & models' first control (Run AI on this Deck), for Down from its line. */
   const findWhereFirst = useCallback(() => firstStopIn(whereBodyRef.current, "[tabindex], button:not([disabled]), input", true), []);
   const findCustomTimeoutsToggle = useCallback(() => firstStopIn(customTimeoutsHostRef.current, ANY_STOP), []);
+  const findMemoryBar = useCallback(() => firstStopIn(memoryBarHostRef.current, "button"), []);
+  /* Connection tuning's last control: the memory bar while it is drawn, else the Keep models loaded knob. */
+  const findTuningLast = useCallback(() => findMemoryBar() ?? findOllamaKeepAliveThumb(), [findMemoryBar, findOllamaKeepAliveThumb]);
 
   const focusOllamaKeepAliveThumb = useCallback(() => hopOnto(findOllamaKeepAliveThumb), [findOllamaKeepAliveThumb]);
   const focusLatencyWarningThumb = useCallback((): boolean => focusFirstStopIn(latencyWarningThumbHostRef.current, KNOB), []);
@@ -158,11 +167,22 @@ export function useOllamaTabFocus() {
   }, [findWhereLast]);
   const focusWhereFirst = useCallback(() => hopOnto(findWhereFirst), [findWhereFirst]);
   const focusCustomTimeoutsToggle = useCallback(() => hopOnto(findCustomTimeoutsToggle), [findCustomTimeoutsToggle]);
+  const focusTuningLast = useCallback(() => hopOnto(findTuningLast), [findTuningLast]);
+  /*
+   * Down from the knob: onto the memory bar while it is drawn (a plain hop inside the tab body; false while the page
+   * lacks the window's focus, and Steam's own step down the column then lands on the bar, the next stop), else on to
+   * the next line or the Open all button (`below`, the tab's foldLineBelow).
+   */
+  const downFromKeepAlive = useCallback(
+    (below: () => boolean): boolean => (findMemoryBar() ? hopOnto(findMemoryBar) : below()),
+    [findMemoryBar],
+  );
 
   /*
    * The four sections in order, with each one's first and last control: the folded tab's D-pad chain. The fifth,
    * "AI models", went in plan 107 (lane M2): its button is in the first section now, so Connection tuning is last and
-   * Up from the floating Open all button lands on its Keep models loaded knob (its line, when it is closed).
+   * Up from the floating Open all button lands on its last control (its line, when it is closed): the memory bar with
+   * the AI on this Deck (plan 108b), else the Keep models loaded knob.
    */
   const chain = useMemo<FoldChainSection[]>(
     () => [
@@ -178,9 +198,9 @@ export function useOllamaTabFocus() {
       {
         id: "tuning",
         enterFromTop: focusCustomTimeoutsToggle,
-        enterFromBottom: focusOllamaKeepAliveThumb,
+        enterFromBottom: focusTuningLast,
         firstStop: findCustomTimeoutsToggle,
-        lastStop: findOllamaKeepAliveThumb,
+        lastStop: findTuningLast,
       },
     ],
     [
@@ -188,7 +208,7 @@ export function useOllamaTabFocus() {
       focusCustomTimeoutsToggle,
       focusKbToggle,
       focusKbUpFromReplyVerbosity,
-      focusOllamaKeepAliveThumb,
+      focusTuningLast,
       focusReplyVerbosityThumb,
       focusThinkingEffortRow,
       focusWhereFirst,
@@ -196,7 +216,7 @@ export function useOllamaTabFocus() {
       findCustomTimeoutsToggle,
       findKbLast,
       findKbToggle,
-      findOllamaKeepAliveThumb,
+      findTuningLast,
       findReplyVerbosityThumb,
       findThinkingEffortRow,
       findWhereFirst,
@@ -215,6 +235,7 @@ export function useOllamaTabFocus() {
     replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
+    memoryBarHostRef,
     modelsHandleRef,
     setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
@@ -224,6 +245,7 @@ export function useOllamaTabFocus() {
     focusThinkingEffortRow,
     focusKbUpFromReplyVerbosity,
     focusCustomTimeoutsToggle,
+    downFromKeepAlive,
     chain,
   };
 }

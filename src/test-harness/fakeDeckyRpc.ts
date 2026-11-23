@@ -31,6 +31,8 @@ export const FRONTEND_RPC_METHODS = [
   "apply_ollama_local_autostart",
   "get_ollama_local_autostart_status",
   "arm_ollama_ask_anyway",
+  "get_ollama_memory_in_use",
+  "free_ollama_memory_now",
   "get_deck_ip",
   "append_app_log",
   "append_desktop_debug_note",
@@ -130,6 +132,9 @@ function defaultHandlers(): Record<string, RpcHandler> {
     cancel_local_ollama_setup: () => ({ cancel_requested: true }),
     apply_ollama_local_autostart: () => ({ ok: true, changed: true, message: "Started now." }),
     arm_ollama_ask_anyway: () => ({ armed: true }),
+    /* The Ollama tab's memory bar (plan 108b): nothing loaded on this Deck unless a test says otherwise. */
+    get_ollama_memory_in_use: () => ({ reachable: true, loaded_bytes: 0, waiting: false }),
+    free_ollama_memory_now: () => ({ state: "nothing_loaded", freed_bytes: 0, loaded_bytes: 0 }),
     get_ollama_local_autostart_status: () => ({
       installed: false,
       enabled: false,

@@ -65,6 +65,8 @@ export const OLLAMA_ROW_HELP = {
    */
   keepAlive:
     "How long the AI stays in memory after an answer. Longer means the next answer starts sooner. While a game runs, the Deck's own AI is let go about a minute after each answer, and at once when a game starts.",
+  /* The memory bar under the slider (plan 108b, board 7 card 2C), shown only with the AI on this Deck. From 72-keepalive-r2.js, B7R_MEM_HELP. */
+  memoryBar: "How much memory the AI is holding now. Press A to free it. The next answer then takes longer to start.",
 } as const;
 
 /**

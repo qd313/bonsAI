@@ -32,7 +32,7 @@
  *   - The count below is written as a comment rather than as a value anything can
  *     read. Nothing would use it, and an unused value fails one of the checks.
  *
- * 70 names at the time this was written.
+ * 72 names at the time this was written.
  */
 export type BonsaiRpcMethod =
   | "abort_background_game_ai"
@@ -58,6 +58,7 @@ export type BonsaiRpcMethod =
   | "discover_mdns_ollama_hosts"
   | "fetch_ollama_catalog_metadata"
   | "forget_background_game_ai"
+  | "free_ollama_memory_now"
   | "get_background_game_ai_status"
   | "get_build_info"
   | "get_chat_slot"
@@ -66,6 +67,7 @@ export type BonsaiRpcMethod =
   | "get_intent_packs"
   | "get_local_ollama_setup_status"
   | "get_ollama_local_autostart_status"
+  | "get_ollama_memory_in_use"
   | "get_rag_corpus_glossary"
   | "get_rag_corpus_status"
   | "get_reply_language_snapshot"

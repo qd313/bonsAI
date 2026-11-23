@@ -21,6 +21,9 @@
 // workshop folder, no Deck address), 3 the recorder never started on the Deck, 4 nothing on the screen
 // moved so no frames came (no film is made; that is an answer, not a break).
 //
+// After any take that does not end in a filed film (Ctrl-C, no recorder, a still screen, a failure) it waits
+// for the Deck's recorder to end (at most 200 seconds; a second Ctrl-C skips the wait) and then removes the
+// unfinished recording and its two small notes files from the Deck's memory disk, saying what it cleaned.
 // This command never presses anything. Tests: scripts/deck_film_check.test.mjs (stand-ins, never the Deck).
 import path from "node:path";
 import { fileURLToPath } from "node:url";

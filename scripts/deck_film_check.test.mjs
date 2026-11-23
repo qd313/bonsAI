@@ -23,6 +23,8 @@ import {
   filterLedger,
   collectRecording,
   moveFile,
+  buildCleanCommand,
+  CLEANUP_WAIT_MS,
   MESSAGES,
   EXIT_FILMED,
   EXIT_FAILED,
@@ -47,7 +49,16 @@ function makeTempDir(prefix) {
  * "no"); the take ends `takeSeconds` after READY on the stand-in clock. Nothing real is touched: files are
  * a map, the clock moves only when the command sleeps or the take ends.
  */
-function makeWorld({ probeAnswers = [true], takeSeconds = 20, exitCode = 0, output = "", collect, readText, endAtStart = null } = {}) {
+function makeWorld({
+  probeAnswers = [true],
+  takeSeconds = 20,
+  exitCode = 0,
+  output = "",
+  collect,
+  readText,
+  endAtStart = null,
+  cleanResult = { ok: true },
+} = {}) {
   let clock = Date.now() - 60_000;
   const events = [];
   const out = [];
@@ -81,7 +92,14 @@ function makeWorld({ probeAnswers = [true], takeSeconds = 20, exitCode = 0, outp
     },
     probe: async () => {
       events.push("probe");
-      return answers.length ? answers.shift() : false;
+      world.lastProbeAnswer = answers.length ? answers.shift() : false;
+      return world.lastProbeAnswer;
+    },
+    // The Deck clean-up: a stand-in that records when it was asked, with what, and what the last question had said.
+    cleanDeck: async (...args) => {
+      events.push("clean");
+      world.cleanCalls.push({ args, afterGone: world.lastProbeAnswer === false });
+      return cleanResult;
     },
     sleep: async (ms) => {
       clock += ms;
@@ -113,7 +131,19 @@ function makeWorld({ probeAnswers = [true], takeSeconds = 20, exitCode = 0, outp
     },
     err: (line) => err.push(line),
   };
-  const world = { killedAtMs: null, deps, events, out, err, files, moved, interrupt: () => interruptHandler?.(), startArgs: null };
+  const world = {
+    killedAtMs: null,
+    lastProbeAnswer: null,
+    cleanCalls: [],
+    deps,
+    events,
+    out,
+    err,
+    files,
+    moved,
+    interrupt: () => interruptHandler?.(),
+    startArgs: null,
+  };
   return world;
 }
 
@@ -192,8 +222,8 @@ test("a recorder that never shows gives exit 3 after about thirty seconds, with 
   assert.equal(MESSAGES.neverStarted, "The recorder never started on the Deck.");
   const waitedMs = world.killedAtMs - began;
   assert.ok(waitedMs >= 30_000 && waitedMs <= 31_000, `asked for ${waitedMs} ms`);
-  const probes = world.events.filter((e) => e === "probe").length;
-  assert.ok(probes >= 30 && probes <= 32, `${probes} questions`);
+  const probes = world.events.slice(0, world.events.indexOf("kill")).filter((e) => e === "probe").length;
+  assert.ok(probes >= 30 && probes <= 32, `${probes} questions before the stop`);
   assert.ok(world.events.includes("kill"), "the child is stopped");
   assert.deepEqual(world.moved, []);
   assert.equal(world.files.size, 0);
@@ -310,7 +340,7 @@ test("the film is moved to the evidence folder, named after the check, with a si
     fs.writeFileSync(old, Buffer.alloc(10));
     fs.utimesSync(old, new Date("2026-01-01T00:00:00Z"), new Date("2026-01-01T00:00:00Z"));
 
-    const world = makeWorld({ output: "Success! Recording saved\n" });
+    const world = makeWorld({ output: `Success! Recording saved to: /c/repo/recordings/DeckRecord_${stamp}_game.mkv\n` });
     world.deps.evidenceDir = () => evidence;
     world.deps.collectRecording = ({ sinceMs, output }) => collectRecording({ recordingsDir: recordings, sinceMs, output });
     world.deps.fileSize = (file) => fs.statSync(file).size;
@@ -421,11 +451,171 @@ test("Ctrl-C while waiting stops the recorder at once, files nothing and says so
   const code = await runFilm(ARGS, world.deps);
   assert.equal(code, EXIT_FAILED);
   assert.ok(world.events.includes("kill"), "the child is stopped");
-  assert.equal(world.events.filter((e) => e === "probe").length, 2, "no question is asked after the stop");
+  const beforeStop = world.events.slice(0, world.events.indexOf("kill"));
+  assert.equal(beforeStop.filter((e) => e === "probe").length, 2, "no question about READY is asked after the stop");
   assert.deepEqual(world.out, [], "READY is never printed after a stop");
   assert.deepEqual(world.moved, []);
   assert.equal(world.files.size, 0);
   assert.ok(world.err.includes("Stopped by hand. No film was made."));
+});
+
+// ---------------------------------------------------------------------------
+// A take that did not end in a film leaves the Deck clean
+// ---------------------------------------------------------------------------
+
+const CLEAN_TEXT = "sudo rm -f /tmp/deck_record.mkv /tmp/bonsai-record.diag /tmp/bonsai-record.result";
+
+/** Presses Ctrl-C when the question has been asked the given numbers of times. */
+function pressCtrlCAtQuestion(world, ...counts) {
+  const original = world.deps.probe;
+  world.deps.probe = async () => {
+    const answer = await original();
+    if (counts.includes(world.events.filter((e) => e === "probe").length)) world.interrupt();
+    return answer;
+  };
+}
+
+test("the clean-up is `ssh <user>@<address> 'sudo rm -f ...'` with fixed text only", () => {
+  assert.deepEqual(buildCleanCommand({ address: "192.168.86.52", user: "deck" }), {
+    command: "ssh",
+    args: ["deck@192.168.86.52", CLEAN_TEXT],
+  });
+  assert.equal(buildCleanCommand({ address: "10.0.0.5", user: "deck" }).args[1], CLEAN_TEXT, "only the address can differ");
+});
+
+test("after every way a take can end without a film the Deck is cleaned once, after its recorder is gone, with nothing typed", async () => {
+  const stopped = makeWorld({ probeAnswers: [false, false] });
+  pressCtrlCAtQuestion(stopped, 2);
+  const ways = {
+    "never started": [makeWorld({ probeAnswers: [] }), EXIT_NEVER_READY],
+    "script stopped by itself": [makeWorld({ endAtStart: { code: 1, output: "Error: no address\n" } }), EXIT_NEVER_READY],
+    "still screen": [
+      makeWorld({
+        exitCode: 1,
+        output: STILL_LINE,
+        collect: () => ({ resultLine: STILL_LINE, filmPath: null, logFile: null }),
+      }),
+      EXIT_STILL_SCREEN,
+    ],
+    "failed take": [
+      makeWorld({
+        exitCode: 1,
+        output: "Error: Failed to download the recording via SCP.\n",
+        collect: () => ({ resultLine: GOOD_LINE, filmPath: null, logFile: null }),
+      }),
+      EXIT_FAILED,
+    ],
+    "stopped by hand": [stopped, EXIT_FAILED],
+  };
+  for (const [name, [world, expected]] of Object.entries(ways)) {
+    const code = await runFilm([...ARGS, "--ledger", "/runs/typed-by-a-person.ndjson"], world.deps);
+    assert.equal(code, expected, name);
+    assert.equal(world.cleanCalls.length, 1, `${name}: the clean-up is sent exactly once`);
+    assert.deepEqual(world.cleanCalls[0].args, [], `${name}: nothing a person typed goes into it`);
+    assert.equal(world.cleanCalls[0].afterGone, true, `${name}: sent only after the question said the recorder is gone`);
+    assert.ok(world.events.lastIndexOf("clean") > world.events.lastIndexOf("probe"), `${name}: after the last question`);
+    assert.ok(world.err.some((l) => l.startsWith("Cleaned the Deck")), `${name}: says what was cleaned`);
+  }
+});
+
+test("a film that was filed leaves nothing to clean, so the Deck is not touched", async () => {
+  const world = makeWorld();
+  assert.equal(await runFilm(ARGS, world.deps), EXIT_FILMED);
+  assert.equal(world.cleanCalls.length, 0);
+  assert.equal(world.events.filter((e) => e === "probe").length, 1, "no question after the film is filed");
+});
+
+test("the clean-up waits while the Deck's recorder is still running, then sends", async () => {
+  // Stopped at the second question; the Deck's recorder then answers yes twice more before it is gone.
+  const world = makeWorld({ probeAnswers: [false, false, true, true, false] });
+  pressCtrlCAtQuestion(world, 2);
+  assert.equal(await runFilm(ARGS, world.deps), EXIT_FAILED);
+  const afterStop = world.events.slice(world.events.indexOf("kill"));
+  assert.equal(afterStop.filter((e) => e === "probe").length, 3, "asked until the answer was no");
+  assert.equal(afterStop.indexOf("clean"), afterStop.length - 1, "the clean-up is the last thing sent");
+  assert.ok(world.err.some((l) => l.startsWith("Waiting for the Deck's recorder to end")));
+});
+
+test("a second Ctrl-C skips the wait, and the clean-up is still sent", async () => {
+  const world = makeWorld({ probeAnswers: [false, false, ...Array(400).fill(true)] });
+  pressCtrlCAtQuestion(world, 2, 4);
+  assert.equal(await runFilm(ARGS, world.deps), EXIT_FAILED);
+  assert.equal(world.events.filter((e) => e === "probe").length, 4, "no more questions after the second Ctrl-C");
+  assert.equal(world.cleanCalls.length, 1);
+  assert.ok(world.err.includes("Did not wait for the Deck's recorder to end."));
+});
+
+test("the wait for the Deck's recorder stops at 200 seconds and the clean-up goes ahead, saying so", async () => {
+  const world = makeWorld({
+    exitCode: 1,
+    output: STILL_LINE,
+    probeAnswers: Array(400).fill(true),
+    collect: () => ({ resultLine: STILL_LINE, filmPath: null, logFile: null }),
+  });
+  assert.equal(await runFilm(ARGS, world.deps), EXIT_STILL_SCREEN);
+  const afterReady = world.events.slice(world.events.findIndex((e) => e.startsWith("out:READY")));
+  const questions = afterReady.filter((e) => e === "probe").length;
+  assert.ok(questions >= 200 && questions <= 202, `${questions} questions`);
+  assert.equal(CLEANUP_WAIT_MS, 200_000);
+  assert.equal(world.cleanCalls.length, 1);
+  assert.ok(world.err.includes("The Deck's recorder was still running after 200 seconds."));
+});
+
+test("a clean-up that fails is said plainly and does not change the exit code", async () => {
+  for (const make of [
+    () => makeWorld({ probeAnswers: [], cleanResult: { ok: false, reason: "sudo: a terminal is required" } }),
+    () => {
+      const world = makeWorld({ probeAnswers: [] });
+      world.deps.cleanDeck = async () => {
+        throw new Error("sudo: a terminal is required");
+      };
+      return world;
+    },
+  ]) {
+    const world = make();
+    assert.equal(await runFilm(ARGS, world.deps), EXIT_NEVER_READY);
+    const said = world.err.join("\n");
+    assert.match(said, /Could not clean the Deck \(sudo: a terminal is required\)\./);
+    assert.match(said, /next run of scripts\/record-deck\.sh removes it/);
+    assert.doesNotMatch(said, /Cleaned the Deck/);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Never file another take's film
+// ---------------------------------------------------------------------------
+
+test("a fresh film from another take in the folder is never picked up as this take's", () => {
+  const dir = makeTempDir("film-other-");
+  try {
+    const since = Date.now() - 1000;
+    fs.writeFileSync(path.join(dir, "DeckRecord_20261123_090000_game.mkv"), Buffer.alloc(200_000));
+    fs.writeFileSync(path.join(dir, "DeckRecord_20261123_090000.result"), `${GOOD_LINE}\n`);
+
+    // Its own result file did not download and its output named no film: the other chat's fresh film stays put.
+    const none = collectRecording({ recordingsDir: dir, sinceMs: since, output: "Error: Failed to download.\n" });
+    assert.equal(none.filmPath, null, "no stamp, no film, although a fresh film is there");
+    assert.equal(none.resultLine, null, "and the other take's fresh result file is not read either");
+    // The output names this take's stamp, but its film never arrived: still not the other film, nor its result.
+    const missing = collectRecording({
+      recordingsDir: dir,
+      sinceMs: since,
+      output: "Success! Recording saved to: /c/repo/recordings/DeckRecord_20261123_100000_game.mkv\n",
+    });
+    assert.equal(missing.filmPath, null);
+    assert.equal(missing.resultLine, null, "another take's result file is not read either");
+
+    // Its own film arrives beside the other one: the stamp in its own output picks it.
+    fs.writeFileSync(path.join(dir, "DeckRecord_20261123_100000_game.mkv"), Buffer.alloc(300_000));
+    const own = collectRecording({
+      recordingsDir: dir,
+      sinceMs: since,
+      output: "\u001b[32mSuccess! Recording saved to: /c/repo/recordings/DeckRecord_20261123_100000_game.mkv\u001b[0m\n",
+    });
+    assert.equal(path.basename(own.filmPath), "DeckRecord_20261123_100000_game.mkv");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // ---------------------------------------------------------------------------

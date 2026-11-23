@@ -1,0 +1,78 @@
+<style>
+/* ============================================================
+   Board 7, tab 1 (plan 108b): what the "Keep models loaded" row says.
+   Everything here starts with .b7k so it cannot touch another tab.
+   Sizes and colours are the plugin's own: the folded section's block, line and strip (folded-tabs/foldedTabs.ts),
+   the slider (ai-connection/DeckFocusSlider.tsx and SettingsTabOllamaKeepAliveSlider.tsx), the glass button
+   (styles/settingsGlassButton.ts) and the Open all button (folded-tabs/FoldAllButton.tsx).
+   ============================================================ */
+.b7k .qam { position: relative; }
+.b7k-sc { padding: 0; }
+.b7k-tail { height: 120px; }
+
+/* a section: the block, its line, its body */
+.b7k-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
+.b7k-sec[data-open="true"] { box-shadow: 0 0 0 1px #26313e; }
+.b7k-sec.last { margin-bottom: 4px; }
+.b7k-line { display: flex; align-items: center; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px; background: #1b2531; color: #b7b9bb; text-align: left; }
+.b7k-sec[data-open="true"] .b7k-line { color: #fff; border-radius: 4px 4px 0 0; }
+.b7k-ln { flex: 0 1 auto; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d7dadd; }
+.b7k-sec[data-open="true"] .b7k-ln { color: #fff; }
+.b7k-ls { flex: 1 1 0; min-width: 0; margin-left: 6px; font-size: 11px; height: 1.3em; line-height: 1.3em; color: #8b929a; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b7k-lc { flex: none; width: 10px; margin-left: 6px; font-size: 11px; color: #9ce7ff; }
+.qam .b7k-line[data-stop].ring { background: #32373d; color: #fff; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.qam .b7k-line.ring .b7k-ls { color: #dcdedf; }
+.b7k-body { padding: 2px 0 6px; }
+
+/* the Custom timeouts row: Steam's own switch row with no description, then its live line */
+.b7k-tog { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; background: none; color: #dcdedf; text-align: left; font-size: 16px; line-height: 22px; }
+.b7k-tog > span:first-child { flex: 1; min-width: 0; }
+.qam .b7k-tog[data-stop].ring { outline: none; box-shadow: none; background: #32373d; color: #fff; }
+.qam .b7k-tog.ring .t-sw { box-shadow: 0 0 0 1px #32373d, 0 0 0 3px #8b929a; }
+.b7k-def { padding: 0 12px 6px; font-size: 12px; line-height: 1.4; color: #cdd9e6; }
+.b7k-def .w { color: #ffd299; font-weight: 700; } .b7k-def .t { color: #9ce7ff; font-weight: 700; } .b7k-def .s { color: rgba(255,255,255,.35); }
+
+/* the Keep models loaded row: the slider's own line, its track box, and (option B) a button under it */
+.b7k-row { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 2px; }
+.b7k-head { font-size: 13px; line-height: 1.35; color: #cdd9e6; padding-left: 2px; overflow-wrap: anywhere; }
+.b7k-head b { color: #9ce7ff; font-weight: 700; }
+.b7k-shell { border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); padding: 14px 10px 10px; }
+.b7k-track { position: relative; height: 34px; touch-action: none; cursor: pointer; }
+.b7k-rail { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.2); }
+.b7k-fill { position: absolute; left: 0; top: 14px; height: 6px; border-radius: 999px; background: rgba(124,214,255,.45); pointer-events: none; }
+.b7k-knob { position: absolute; top: 0; width: 32px; height: 40px; margin-left: -16px; z-index: 2; display: flex; justify-content: center; padding-top: 4px; border: 0; background: none; }
+.b7k-dot { width: 18px; height: 18px; margin-top: 3px; border-radius: 999px; border: 2px solid #77c4da; background: #0f2a34; }
+.qam .b7k-knob[data-stop].ring { outline: none; box-shadow: none; }
+.b7k-knob.ring .b7k-dot { border-color: #9ce7ff; box-shadow: 0 0 0 2px rgba(124,214,255,.22); outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; }
+.b7k-knob.ring.edit .b7k-dot { border-color: #7af3b0; box-shadow: 0 0 0 2px rgba(122,243,176,.28); }
+.b7k-free { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; font-size: 11px; font-weight: 600; text-align: left; }
+.b7k-free[data-said="freed"] { color: #86efac; border-color: rgba(134,239,172,.45); }
+.b7k-free[data-said="none"] { color: #9fb7d5; }
+.qam .b7k-free[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* the dock over the pane's bottom: a band of the panel's colour, the Open all button, then the help strip */
+.b7k-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch; padding-top: 8px; background: #0e141b; }
+.b7k-all { align-self: flex-end; margin: 0 10px 8px 0; height: 28px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%), #0e141b; color: #e8eef5; font-size: 11px; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.55); }
+.b7k-all i { font-style: normal; font-size: 13px; }
+.qam .b7k-all[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 3px 10px rgba(0,0,0,.55); }
+.b7k-strip { box-sizing: border-box; background: #23262e; border-top: 1px solid #3d4450; padding: 6px 12px 8px; font-size: 11px; line-height: 15px; color: #dcdedf; }
+.b7k-strip[hidden] { display: none; }
+.b7k-strip-l { display: block; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.b7k-strip.measure { position: absolute; left: 0; right: 0; bottom: 0; visibility: hidden; pointer-events: none; }
+
+/* under each panel: Show me, Start again, the card's own switches, and what the last press did */
+.b7k-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b7k-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b7k-ctl button.b7k-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b7k-ctl .b7k-said { flex-basis: 100%; color: var(--ink); min-height: 1.5em; }
+.b7k-sw { display: inline-flex; align-items: center; gap: 8px; }
+.b7k-sw button { display: inline-flex; align-items: center; gap: 8px; }
+.b7k-sw .b7k-pill { width: 36px; height: 20px; border-radius: 10px; background: #3d4450; position: relative; flex: none; }
+.b7k-sw .b7k-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 120ms; }
+.b7k-sw [aria-pressed="true"] .b7k-pill { background: #1a9fff; }
+.b7k-sw [aria-pressed="true"] .b7k-pill::after { left: 18px; }
+.b7k-cost { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7k-cost b { color: var(--leaf); }
+.b7k-meas { margin: 0; font-size: 14px; color: var(--ink); }
+.b7k-meas b { font-family: var(--font-mono); color: var(--leaf); font-weight: 600; }
+</style>

@@ -248,7 +248,7 @@ function b7bGameCard() {
         b7bStep("", h("b", {}, "5 minutes after your answer,"), " the AI leaves and the game gets its memory."))),
       h("div", { class: "b7b-side" }, b7bTag(true), h("ol", { class: "b7b-steps" },
         b7bStep("", h("b", {}, "You ask with no game."), " The same: the AI loads and holds about 5.9 GB.", b7bGauge(5.9, 5.9)),
-        b7bStep("good", h("b", {}, "You start a game."), " Within about 15 seconds the Deck's own AI lets go. An answer still being written finishes first; nothing is cut off."),
+        b7bStep("good", h("b", {}, "You start a game."), " The Deck's own AI lets go at once: under a second after the game started, on the Deck on 23 November. An answer still being written finishes first; nothing is cut off.", h("span", { class: "b7b-key" }, b7bMeasured())),
         b7bStep("good", h("b", {}, "The game starts on a Deck without the AI,"), " like a clean start.", b7bGauge(0, 7.6),
           h("span", { class: "b7b-key" }, "On a clean start, free memory never went below about 7.6 GB", b7bMeasured())),
         b7bStep("cost", h("b", {}, "The cost:"), " the first question after that waits a few seconds longer, while the AI loads again. With no game: about 9 seconds to the first words, against about 1 second when it was already loaded.",
@@ -272,8 +272,8 @@ function b7bAskAnywayCard() {
       h("div", { class: "b7b-pair" },
         h("div", { class: "b7b-side" }, b7bTag(false), scale(b7bTime("After the answer, the AI stays:", 60, 60, "about 1 minute")),
           h("p", { class: "b7b-note" }, "The one-minute rule beside a game: the memory stays short for another minute.")),
-        h("div", { class: "b7b-side" }, b7bTag(true), scale(b7bTime("After the answer, the AI stays:", 15, 60, "about 15 s")),
-          h("p", { class: "b7b-note" }, "It leaves within about 15 seconds of the answer's end, so the game gets its memory back sooner. The answer itself is never cut off."))),
+        h("div", { class: "b7b-side" }, b7bTag(true), scale(b7bTime("After the answer, the AI stays:", 3, 60, "a few seconds")),
+          h("p", { class: "b7b-note" }, "It leaves as the answer ends: the Deck let it go within a second of the last word, and it was gone from memory a few seconds later (23 November). The answer itself is never cut off."))),
     ];
   };
 }

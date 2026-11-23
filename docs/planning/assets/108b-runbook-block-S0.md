@@ -10,6 +10,17 @@ Evidence files go to `C:\Users\still\Documents\bonsAI-workshop\test-evidence\pla
 handover goes to `C:\Users\still\Documents\bonsAI-workshop\planning\assets\108b-handover-S0.md`. If your memory runs
 low, write the handover and stop, naming the readings left.
 
+## The block runs in two halves, one driver each (added 2026-11-23, at go)
+
+The maintainer picked a "Free the AI's memory now" button (board 7, card B), so the screen lane needs a measurement
+of the Ollama tab, and the main lane waits only on reading 5. Both come first:
+
+- **S0a (short, about 20 minutes):** S0.0 setup (all of it except step 8: no chat is made in this half), then
+  **S0.5** (the notice), then **S0.8** (the Ollama tab measurement), then the put-back for what this half touched.
+  Handover: `108b-handover-S0a.md`. Keep the settings backup on the Deck for the second half.
+- **S0b (the rest, about 50 minutes):** S0.0 steps 1, 2, 4, 5, 6, 7 and 8 (no new backup: compare against the one
+  S0a made), then S0.1, S0.2, S0.3, S0.4, S0.6 and S0.7. Handover: `108b-handover-S0b.md`.
+
 ## Standing rules for the whole block
 
 - **Stop line:** if `MemAvailable` reads under 1,500 MB at any moment, unload the AI at once (below), write it down,
@@ -142,6 +153,23 @@ gave a `running: false` entry, and any entry whose id is not the game's (Deep Ro
 No game. One timed load with `"keep_alive":"5m"` in place of `"10m"`. Read the model's `expires_at` from `/api/ps`.
 Release the hold, `deck_sleepAndWake` for 120 seconds, take the hold again. Read `/api/ps` again, then one timed
 load. Record: still loaded or not, whether `expires_at` moved, and the load time. If skipped for time, say so.
+
+## S0.8 The Ollama tab, where a new button would go (row P108B-M-TAB). No game running
+
+A measurement only, for the lane that builds the button. Write which screen is live; do not change it.
+
+1. Open the plugin's Ollama tab. Open the section "Connection tuning" if it is folded (its title row, A).
+2. Walk the D-pad to the "Keep models loaded" slider's knob, one press at a time, and write each landing's label.
+   Count the presses from the tab's first stop.
+3. With the ring on the knob, read the box (top, bottom, height, in the page's own points) of: the knob's whole row,
+   the slider itself, the "Keep models loaded: …" line, the "Open all" button, the help strip at the bottom of the
+   panel (its text too), and the panel's visible bottom edge. Also the row above the slider ("Custom timeouts" or
+   whatever is there) and its box. A screenshot.
+4. Press Down once. Write where the ring landed, its box, and whether it is fully visible above the help strip and
+   the panel's bottom. A screenshot. Press Up once and confirm the ring is back on the knob.
+5. Press Down from the knob until the ring stops moving, then Up back to the knob, writing each landing. No stop may
+   be pressed more than twice.
+6. Leave the tab where you found it.
 
 ## S0.7 Put back (in the handover)
 

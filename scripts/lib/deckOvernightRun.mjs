@@ -42,7 +42,7 @@ import { spawnSync } from "node:child_process";
 import { McpStdioClient } from "./mcpStdioClient.mjs";
 import { walksDir, readEnvFileSetting, mainCheckoutRoot } from "./workshop.mjs";
 import { selectWalks, judgeNight, judgeSweep } from "./deckNightlySet.mjs";
-import { buildNightReport, nightPartsFromTabs } from "./deckNightReport.mjs";
+import { buildNightReport, nightPartsFromTabs, writeNotFinishedNote } from "./deckNightReport.mjs";
 
 // ---------------------------------------------------------------------------
 // The fence: the only tools the night may ever call, and how long each call may take
@@ -180,6 +180,8 @@ export const REFUSALS = Object.freeze({
   toolMissing: (name) => `The Deck tools do not have "${name}", which the night run needs. Nothing was pressed.`,
   tabId: (id) =>
     `The night list has a tab called ${JSON.stringify(id.slice(0, 60))}, which is not a plain tab name (letters, digits, dashes and underscores, up to 41 characters). Nothing was pressed.`,
+  reportFolder: (why) =>
+    `The folder for the morning report could not be written to (${why}), so the night did not start. Nothing was pressed.`,
   serverConfig: (why) =>
     `The Deck tools would not be started, because the way they are set to start looks wrong (${why}). Nothing was pressed.`,
 });
@@ -1033,6 +1035,15 @@ export async function runOvernightSlice(options) {
   }
   if (!steps.refusal) steps.refusal = mayIStart(await readReadiness(call));
   if (steps.refusal) return refuse(client);
+  // Before the first step: a page that says the night is not finished replaces the last night's overnight-latest.md,
+  // so a night that dies before the end never leaves a stale "Clean night" to be read as this one. The real report
+  // replaces it at the end. If it cannot be written, the night does not start.
+  try {
+    writeNotFinishedNote(evidenceDir, startedAt);
+  } catch (err) {
+    steps.refusal = REFUSALS.reportFolder(err.code ?? err.message);
+    return refuse(client);
+  }
   steps.started = true;
 
   const problems = steps.problems;

@@ -53,6 +53,7 @@ import {
   ALLOWED_SERVER_ENV_KEYS,
 } from "./lib/deckOvernightRun.mjs";
 import { checkNightlySet } from "./lib/deckNightlySet.mjs";
+import { writeNotFinishedNote } from "./lib/deckNightReport.mjs";
 import { main as runCli } from "./deck_overnight_run.mjs";
 
 // Nothing here may ever start ssh. The tests that run a whole night either turn the look check off or hand it a
@@ -2048,6 +2049,9 @@ test("the look check reads exit 1 with findings as findings, and says plainly wh
 test("the command writes the stamped page, the full record and overnight-latest.md, with the pictures and sweep answers beside them", async () => {
   const { dir, envFor } = writeRepoLikeFolder({ fakeTools: true });
   const workshop = makeTempDir("bonsai-e2e-workshop-");
+  // last night's page is already there; this night's report must replace it
+  fs.mkdirSync(path.join(workshop, "test-evidence"), { recursive: true });
+  fs.writeFileSync(path.join(workshop, "test-evidence", "overnight-latest.md"), STALE_PAGE + "last night");
   const logPath = path.join(dir, "log.jsonl");
   const configPath = path.join(dir, "fake-config.json");
   const picture = path.join(dir, "shot.png");
@@ -2085,6 +2089,7 @@ test("the command writes the stamped page, the full record and overnight-latest.
   const stamp = md.slice("overnight-".length, -".md".length);
   assert.equal(fs.readFileSync(path.join(folder, "overnight-latest.md"), "utf8"), fs.readFileSync(path.join(folder, md), "utf8"));
   assert.match(fs.readFileSync(path.join(folder, md), "utf8"), /^Clean night: 1 tab walked, nothing hidden, nothing moved\./);
+  assert.doesNotMatch(fs.readFileSync(path.join(folder, "overnight-latest.md"), "utf8"), /not finished|last night/, "the finished report replaced the not-finished page");
   assert.ok(fs.existsSync(path.join(folder, `overnight-${stamp}-settings-sweep.json`)), "the sweep's full answer");
   const record = JSON.parse(fs.readFileSync(path.join(folder, stamped.find((f) => f.endsWith(".json"))), "utf8"));
   assert.equal(record.tabs[0].picture.ok, true, "the picture was taken and named for the tab");
@@ -2199,6 +2204,135 @@ test("even if a bad tab id got past the list check, no sweep file or picture nam
   assert.deepEqual(found.filter((f) => /escape/.test(path.relative(base, f))), [], "nothing named for the bad id exists anywhere");
   assert.ok(found.every((f) => isInsideFolder(evidenceDir, f)), "every file written is inside the evidence folder");
   assert.equal(found.length, 1, "only the picture, under its own name");
+});
+
+// ---------------------------------------------------------------------------
+// overnight-latest.md never keeps the night before's page once a night has started
+// ---------------------------------------------------------------------------
+
+const STALE_PAGE = "Clean night: 6 tabs walked, nothing hidden, nothing moved.\n";
+
+/** An evidence folder that already holds last night's overnight-latest.md. */
+function evidenceWithStalePage() {
+  const evidenceDir = path.join(makeTempDir("bonsai-stale-"), "evidence");
+  fs.mkdirSync(evidenceDir, { recursive: true });
+  fs.writeFileSync(path.join(evidenceDir, "overnight-latest.md"), STALE_PAGE);
+  return { evidenceDir, latest: path.join(evidenceDir, "overnight-latest.md") };
+}
+
+test("writeNotFinishedNote overwrites overnight-latest.md with one plain line", () => {
+  const { evidenceDir, latest } = evidenceWithStalePage();
+  const returned = writeNotFinishedNote(evidenceDir, new Date(2026, 10, 23, 2, 5, 0));
+  assert.equal(returned, latest);
+  assert.equal(
+    fs.readFileSync(latest, "utf8"),
+    "Night started at 2026-11-23 02:05, not finished. The Deck may still hold the awake lock and changed settings.\n"
+  );
+  const fresh = path.join(makeTempDir("bonsai-stale-new-"), "not", "yet", "there");
+  assert.ok(fs.existsSync(writeNotFinishedNote(fresh, new Date())), "a folder that does not exist yet is made");
+});
+
+test("the page that says not finished is in place before the night's first step, and the last night's page is gone", async () => {
+  const { evidenceDir, latest } = evidenceWithStalePage();
+  const seen = {};
+  const dir = makeTempDir("bonsai-first-step-");
+  const handler = nightHandler({
+    onCall: (name) => {
+      // each Deck step records what overnight-latest.md said at the moment it was called
+      if (["deck_holdAwake", "deck_snapshotSettings", "deck_deploy", "deck_openPlugin"].includes(name)) seen[name] = fs.readFileSync(latest, "utf8");
+    },
+  });
+  const client = stubClient(handler);
+  const report = await runOvernightSlice({
+    nightSet: tabsList([["settings", "Settings"]]),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+    buildCommit: "abc1234",
+    now: () => new Date(2026, 10, 23, 2, 0, 0),
+  });
+  assert.deepEqual(Object.keys(seen), ["deck_holdAwake", "deck_snapshotSettings", "deck_deploy", "deck_openPlugin"]);
+  for (const [step, text] of Object.entries(seen)) {
+    assert.match(text, /^Night started at 2026-11-23 02:00, not finished\. The Deck may still hold the awake lock and changed settings\.\n$/, step);
+    assert.doesNotMatch(text, /Clean night/, `${step}: last night's page is already gone`);
+  }
+  // the slice itself returns the real report; writing it over the note is the command line's job
+  assert.equal(report.exitCode, 0);
+  assert.match(fs.readFileSync(latest, "utf8"), /not finished/);
+});
+
+test("a night that dies after it started, before its report was written, leaves a page that says not finished", async () => {
+  const { evidenceDir, latest } = evidenceWithStalePage();
+  const dir = makeTempDir("bonsai-crash-");
+  let crashNow = false;
+  const client = stubClient(nightHandler({ onCall: (name) => name === "deck_restorePowerSettings" && (crashNow = true) }));
+  await assert.rejects(
+    () =>
+      runOvernightSlice({
+        nightSet: tabsList([["settings", "Settings"]]),
+        mcpConfig: { command: "x", args: [], env: {} },
+        repoRoot: dir,
+        checksDir: path.join(dir, "checks"),
+        evidenceDir,
+        createClient: () => client,
+        pythonCommand: process.execPath,
+        verifyArgs: ["-e", "process.exit(0)"],
+        sleep: async () => {},
+        buildCommit: "abc1234",
+        // the program dies while the report is being built, after every Deck step is over
+        now: () => {
+          if (crashNow) throw new Error("the process died");
+          return new Date(2026, 10, 23, 2, 0, 0);
+        },
+      }),
+    /the process died/
+  );
+  const page = fs.readFileSync(latest, "utf8");
+  assert.match(page, /^Night started at 2026-11-23 02:00, not finished\./);
+  assert.doesNotMatch(page, /Clean night/);
+});
+
+test("a start that is refused leaves the folder alone: its own did-not-start page is the command's to write", async () => {
+  const { evidenceDir, latest } = evidenceWithStalePage();
+  const dir = makeTempDir("bonsai-refused-keep-");
+  const client = stubClient(nightHandler({ ready: () => READY_WITH("runningAppId", "fail") }));
+  const report = await runOvernightSlice({
+    nightSet: tabsList([["settings", "Settings"]]),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+  });
+  assert.equal(report.exitCode, 2);
+  assert.equal(fs.readFileSync(latest, "utf8"), STALE_PAGE, "nothing was written by a refused start");
+});
+
+test("a report folder that cannot be written means the night does not start, and nothing is pressed", async () => {
+  const dir = makeTempDir("bonsai-nowrite-");
+  const blocker = path.join(dir, "a-file-not-a-folder");
+  fs.writeFileSync(blocker, "x");
+  const client = stubClient(nightHandler());
+  const report = await runOvernightSlice({
+    nightSet: tabsList([["settings", "Settings"]]),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir: path.join(blocker, "evidence"),
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+  });
+  assert.equal(report.exitCode, 2);
+  assert.match(report.json.refusal, /^The folder for the morning report could not be written to \(.+\), so the night did not start\. Nothing was pressed\.$/);
+  assert.deepEqual(client.calls.map((c) => c.name), READS, "only the two reading calls were made");
 });
 
 test("the CLI script itself runs standalone (smoke test via node --check)", () => {

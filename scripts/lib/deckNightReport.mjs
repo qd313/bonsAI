@@ -18,7 +18,9 @@
  *          saved walk to what there is to look at. buildNightReport() reads the run's steps and the same
  *          tab results and returns { json, markdown }. writeNightReport() saves the page as
  *          overnight-<stamp>.md, the full record as overnight-<stamp>.json, and a copy of the page as
- *          overnight-latest.md, so the newest morning report always has the same name.
+ *          overnight-latest.md, so the newest morning report always has the same name. Before the night's
+ *          first step writeNotFinishedNote() puts a one-line "Night started at ..., not finished" page in
+ *          overnight-latest.md, so a night that dies part way never leaves the night before's page standing.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -368,6 +370,23 @@ export function buildNightReport({ startedAt, finishedAt, maxMinutes, night, ste
   );
 
   return { json, markdown: lines.join("\n") + "\n" };
+}
+
+/**
+ * Overwrites overnight-latest.md under `reportDir` with a one-line page saying the night started and has not
+ * finished. Written before the night's first step; the real report replaces it at the end. A night that is killed
+ * or crashes part way leaves this page, not the page of the night before. Returns the path.
+ */
+export function writeNotFinishedNote(reportDir, startedAt) {
+  fs.mkdirSync(reportDir, { recursive: true });
+  const latestPath = path.join(reportDir, "overnight-latest.md");
+  fs.writeFileSync(
+    latestPath,
+    `Night started at ${clock(startedAt)}, not finished. The Deck may still hold the awake lock and changed settings.
+`,
+    "utf8",
+  );
+  return latestPath;
 }
 
 /**

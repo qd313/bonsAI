@@ -285,22 +285,38 @@ test("the six refusals say exactly what the maintainer asked for", () => {
 // The fence: the only tools the night may call
 // ---------------------------------------------------------------------------
 
-test("the fence lists exactly nine tools, with no game tool, no reload, no press and nothing for the safety stop", () => {
+test("the fence lists exactly thirteen tools, with no game tool, no reload, no chord and nothing for the safety stop", () => {
+  // Changed on purpose for plan 108e lane N3: the four tools the tab walk needs were added (read the page,
+  // press RB, take a picture, sweep), and deck_pressButton moved from "never" to "RB only" (see the next test).
   assert.deepEqual(
     [...NIGHT_TOOLS].sort(),
     [
+      "deck_captureScreenshot",
       "deck_checkReady",
       "deck_deploy",
       "deck_holdAwake",
       "deck_openPlugin",
+      "deck_pressButton",
+      "deck_readPage",
       "deck_replayChecks",
       "deck_restorePowerSettings",
       "deck_restoreSettings",
       "deck_snapshotSettings",
       "deck_status",
+      "deck_sweep",
     ]
   );
-  for (const forbidden of ["deck_launchGame", "deck_exitGame", "deck_reloadPlugin", "deck_stopAutomation", "deck_pressButton", "deck_sleepAndWake"]) {
+  for (const forbidden of [
+    "deck_launchGame",
+    "deck_exitGame",
+    "deck_reloadPlugin",
+    "deck_stopAutomation",
+    "deck_pressChord",
+    "deck_runSequence",
+    "deck_walkTo",
+    "deck_typeText",
+    "deck_sleepAndWake",
+  ]) {
     assert.equal(NIGHT_TOOLS.includes(forbidden), false, `${forbidden} must stay off the fence`);
   }
   for (const [name, ms] of Object.entries(NIGHT_TOOL_DEADLINES_MS)) {
@@ -333,7 +349,7 @@ const toolError = (message) => ({ content: [{ type: "text", text: message }], is
 test("a call outside the fence throws before anything is sent", async () => {
   const client = stubClient(() => reply({ ok: true }));
   const call = makeFencedCall(client);
-  for (const name of ["deck_reloadPlugin", "deck_launchGame", "deck_exitGame", "deck_stopAutomation", "deck_pressButton", "not_a_tool"]) {
+  for (const name of ["deck_reloadPlugin", "deck_launchGame", "deck_exitGame", "deck_stopAutomation", "deck_pressChord", "deck_runSequence", "not_a_tool"]) {
     await assert.rejects(() => call(name, {}), (err) => err instanceof FenceError && err.message.includes(name));
   }
   assert.equal(client.calls.length, 0, "nothing reached the tools server");
@@ -341,6 +357,37 @@ test("a call outside the fence throws before anything is sent", async () => {
   assert.equal(client.calls.length, 1);
   assert.equal(typeof client.calls[0].args.deadlineMs, "number", "every call carries a deadline");
   assert.ok(client.calls[0].timeoutMs > client.calls[0].args.deadlineMs, "the client waits a little longer than the tool's own deadline");
+});
+
+test("the fence lets RB through and refuses every other press, before anything is sent", async () => {
+  const client = stubClient(() => reply({ ok: true }));
+  const call = makeFencedCall(client);
+  await call("deck_pressButton", { buttons: ["RB"] });
+  assert.equal(client.calls.length, 1, "RB reached the tools server");
+  assert.deepEqual(client.calls[0].args.buttons, ["RB"]);
+  assert.equal(typeof client.calls[0].args.deadlineMs, "number");
+  const refused = [
+    ["A", { buttons: ["A"] }],
+    ["B", { buttons: ["B"] }],
+    ["a direction", { buttons: ["DOWN"] }],
+    ["LB", { buttons: ["LB"] }],
+    ["the Steam button", { buttons: ["GUIDE"] }],
+    ["RB with A at the same time", { buttons: ["RB", "A"] }],
+    ["A with RB at the same time", { buttons: ["A", "RB"] }],
+    ["two RB", { buttons: ["RB", "RB"] }],
+    ["RB written in lower case", { buttons: ["rb"] }],
+    ["RB as a bare word, not a list", { buttons: "RB" }],
+    ["an empty list", { buttons: [] }],
+    ["no buttons at all", {}],
+  ];
+  for (const [label, args] of refused) {
+    await assert.rejects(
+      () => call("deck_pressButton", args),
+      (err) => err instanceof FenceError && /may press only RB/.test(err.message),
+      label
+    );
+  }
+  assert.equal(client.calls.length, 1, "nothing but the one RB press was ever sent");
 });
 
 // ---------------------------------------------------------------------------

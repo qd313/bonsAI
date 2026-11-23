@@ -46,6 +46,16 @@ import { selectWalks, judgeNight } from "./deckNightlySet.mjs";
  * to the tool as deadlineMs). The call wrapper throws on any name not listed here. There is no game tool,
  * no reload, no settings writer except the snapshot pair, and nothing that touches the safety stop.
  *
+ * The body of the night (plan 108e, lane N3) walks every tab on the night list, and that needs four more
+ * tools, added here and nowhere else:
+ *   deck_readPage          reads the tab bar's name so the night knows which tab is showing (read only);
+ *   deck_pressButton       presses RB to move to the next tab, and nothing else: the wrapper below throws on
+ *                          any other button, so the night cannot press A, B, a direction or a chord;
+ *   deck_captureScreenshot takes the tab's picture (the tool refuses anything but the plugin's own screen);
+ *   deck_sweep             walks the tab with the direction buttons. The sweep presses its own directions
+ *                          inside the tool and its own safety rule is that it can press only directions and
+ *                          the shoulder buttons, so it cannot activate anything.
+ *
  * Later lanes of plan 108e widen this on purpose, one heavy step at a time, each with its own backup
  * and a checked put-back (the maintainer's answer of 2026-11-23: a night may start or close a game,
  * touch chats, clear data, install or remove a model, and download a first-time setup). None is built
@@ -59,18 +69,45 @@ export const NIGHT_TOOL_DEADLINES_MS = Object.freeze({
   deck_snapshotSettings: 5 * 60_000,
   deck_deploy: 10 * 60_000,
   deck_openPlugin: 3 * 60_000,
+  deck_readPage: 30_000,
+  deck_pressButton: 30_000,
+  deck_captureScreenshot: 60_000,
+  deck_sweep: 10 * 60_000,
   deck_replayChecks: 10 * 60_000,
   deck_restoreSettings: 5 * 60_000,
   deck_restorePowerSettings: 60_000,
 });
 export const NIGHT_TOOLS = Object.freeze(Object.keys(NIGHT_TOOL_DEADLINES_MS));
 
-/** A call outside the fence. A bug in this script, never a Deck failure: nothing may swallow it. */
+/** The one button the night may press. */
+export const NIGHT_BUTTON = "RB";
+
+/**
+ * A call outside the fence: a tool that is not listed, or deck_pressButton asked to press anything but RB.
+ * A bug in this script, never a Deck failure: nothing may swallow it.
+ */
 export class FenceError extends Error {
-  constructor(toolName) {
-    super(`the night run may not call "${toolName}": it is not on the list of tools the night is allowed to use`);
+  constructor(toolName, why) {
+    super(
+      why ??
+        `the night run may not call "${toolName}": it is not on the list of tools the night is allowed to use`,
+    );
     this.name = "FenceError";
     this.toolName = toolName;
+  }
+}
+
+/** Throws FenceError unless a deck_pressButton call asks for exactly one button, RB. Other tools pass. */
+function checkFencedArguments(name, args) {
+  if (name !== "deck_pressButton") return;
+  const buttons = args?.buttons;
+  const only = Array.isArray(buttons) && buttons.length === 1 ? buttons[0] : undefined;
+  if (only !== NIGHT_BUTTON) {
+    const asked = Array.isArray(buttons) ? buttons.map(String).join(" + ") || "no button" : String(buttons);
+    throw new FenceError(
+      name,
+      `the night run may press only ${NIGHT_BUTTON} (to change tab), and was asked to press ${asked}`,
+    );
   }
 }
 
@@ -86,11 +123,12 @@ const SNAPSHOT_NOTE = "bonsai night run";
 /**
  * Wraps a started tools client so that it can only call fenced tools, and so every call carries a
  * deadlineMs. `call(name, args, { deadlineMs })` throws FenceError before anything is sent for a name
- * outside NIGHT_TOOLS.
+ * outside NIGHT_TOOLS, and for a deck_pressButton that asks for anything but RB.
  */
 export function makeFencedCall(client) {
   return async function call(name, args = {}, { deadlineMs } = {}) {
     if (!Object.prototype.hasOwnProperty.call(NIGHT_TOOL_DEADLINES_MS, name)) throw new FenceError(name);
+    checkFencedArguments(name, args);
     const deadline = deadlineMs ?? NIGHT_TOOL_DEADLINES_MS[name];
     return client.callTool(name, { ...args, deadlineMs: deadline }, deadline + CLIENT_WAIT_MARGIN_MS);
   };

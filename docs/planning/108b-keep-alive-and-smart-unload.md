@@ -1,6 +1,7 @@
 # 108b — Dynamic keep-alive and smart unload: the plan
 
-**Status: READY for the maintainer's read, 2026-11-19. Planning only; nothing is built.** The roadmap entry asks for
+**Status: BUILT 2026-11-23 (round 1 of plan 108's session); the report is § 10. Owed: the maintainer's evening feel
+(P108B-HAND-01) and a call on the warm-up row.** The plan as written on 2026-11-19 follows. The roadmap entry asks for
 a test before anything is built. Reading the code showed that most of the idea has been built since, in three
 pieces, without that test. This plan says what is left, starts with the test, and keeps the build small.
 
@@ -258,3 +259,101 @@ No Main-tab change is planned, so the free-play sweep is not owed. The look chec
 - **Stars.** The roadmap's three stars still fit: four small lanes and one conditional pair that carries the risk.
 - **At the end,** the two write-ups the maintainer asked for: the code-work summary (files changed, what surprised
   you, what would have made it easier), and a plain "how it was built" guide to this plan in the code.
+
+---
+
+## 10. Round 1 report (2026-11-23): what was built, what the Deck showed, and how it was done
+
+Run in one session (Opus 5.5) as round 1 of plan 108's new rhythm: decide, then go, then build and test, then
+before-and-after pictures, then close. Nothing pushed.
+
+### What a person notices now
+
+- **Starting a game frees the AI's memory.** On the Deck the AI let go under a second after Deep Rock Galactic:
+  Survivor started, and free memory rose by about 4.2 GB while the game loaded. An answer still being written
+  finishes first: started mid-answer, the answer arrived whole and the AI let go about two seconds after its last word.
+- **"Ask anyway" no longer keeps the AI a minute.** It lets go as that answer ends (0.04 s after it on the Deck).
+- **The Ollama tab says what happens, and shows the memory.** The "Keep models loaded" help line now reads: "How long
+  the AI stays in memory after an answer. Longer means the next answer starts sooner. While a game runs, the Deck's
+  own AI is let go about a minute after each answer, and at once when a game starts." Under the slider, with the AI
+  on this Deck, a thin bar reads "AI in memory: X.X GB" or "Nothing loaded"; A on it frees the memory ("Freed about
+  X.X GB"), or, while an answer is being written, says "The AI is answering. It will be let go when it finishes."
+  Searching "free memory" finds it. The maintainer picked this look on board 7 in two rounds (card B, then card 2C).
+- **The start-up warm-up follows the slider** instead of Ollama's own five minutes, and sends nothing at "0".
+- **Nothing changes with the AI on a PC.**
+
+### The calls, as answered (filed under D145)
+
+b1 (a), b3 (a), b4 (a), b7 (a): "yes to the four". b2: settled by the test's own line, no-go (below), so the
+one-minute rule stays and steps B1 and B2 were not built. b5: the plainer line. b6: yes, a button, drawn twice; the
+maintainer liked 2B and 2C and chose 2C, the memory bar.
+
+### What the test to find out showed (step 0, on the Deck, 2026-11-23)
+
+- Steam tells the plugin a game started, with the panel closed, about one second after Play (three launches of
+  three). Evidence `plan108b-P108B-S0-NOTICE.json`.
+- With no game, the first words came after about 9 seconds cold and about 1 second warm. Beside the light game the
+  panel's own warning stopped the cold question (6,601 MB free, 729 MB would be left), so no warm number exists there.
+- An idle AI beside the light game took free memory from about 7,150 MB to 1,476 MB within 30 seconds; the stop line
+  unloaded it. The line for holding longer was at least 3,000 MB. So: no-go for holding the AI longer beside a game.
+- Starting the game on top of a loaded AI took free memory down to about 2,200 MB and pushed 955 MB into swap; a clean
+  start never went below about 7,600 MB.
+- A loaded AI survived two minutes of sleep with its timer unchanged.
+- Evidence: `plan108b-P108B-S0-COLD-WARM.json`, `-IDLE-HOLD.json`, `-GAME-START.json`, `-SLEEP.json`, and the tab
+  measurements `plan108b-P108B-M-TAB.json` (outside screen) and `-M-TAB-own.json` (the Deck's own screen).
+
+### The Deck checks (block S1, build `51de12f4befa`)
+
+| Row | Result |
+|---|---|
+| P108B-GAME-START-01 | PASS: let go under 1 s after the launch; free memory up 4,190 MB |
+| P108B-GAME-START-02 | PASS: the answer whole; let go 2.3 s after its last word |
+| P108B-ASK-ANYWAY-01 | PASS: let go 0.04 s after the answer's end; no warning once the test file was removed |
+| P108B-TAB-LINE-01 | PASS: every stop fully visible on the Deck's own screen, there and back; the three presses as drawn; the mid-answer press as written |
+| QA-LOOK-01 (Ollama tab) | PASS: no finding |
+| P108B-WARMUP-01 | UNCLEAR: the boot warm-up only warms models of 3 billion parameters or fewer, and the Deck's only model reports 4.6 billion, so it never ran. Rests on the lane's tests. |
+| P108B-GAME-START-PC | NOT RUN, the session's call: the unload's address is a constant, proven by tests and the security read |
+| P108B-HAND-01 | Owed: the maintainer's evening feel |
+
+One small bug found by the checks and fixed the same night: the log line after a let-go showed the same free-memory
+number before and after, because it read before the memory came back. It now reads again for up to five seconds in a
+follow-up task, so the bar's press still answers at once.
+
+### Code-work summary (for whoever works here next)
+
+**Files.** New: `py_modules/backend/ollama/ollama_game_unload.py` (the one place that lets the Deck's AI go: a game
+starting, "Ask anyway", the bar's press), `src/features/ai-connection/gameSessionWatch.ts` (Steam's game notices,
+alive while the panel is closed), `OllamaMemoryBar.tsx` and `useOllamaMemoryBar.ts` (the bar). Changed: `main.py`
+(two methods and one cancel in `_unload`), `src/index.tsx` (start and stop the watch), `ollama_memory_guard.py` (the
+"asked anyway" mark), `game_ai_request.py` (one call in a `finally`), `ollama_preload_service.py` (the warm-up's
+hold), `ollamaTabFolds.ts` (the help lines), `OllamaTab.tsx` and `useOllamaTabFocus.ts` (the bar's stop), the
+folded-tab walk harness, and the tab's end room (120 to 172 points).
+
+**What surprised us.**
+- Steam's game notice works with the panel closed only because the watch is started inside `definePlugin`, outside
+  any screen; nothing of bonsAI's ran there before.
+- "Open all" and the help strip are pinned to the bottom of the plugin's box; on the Deck, Steam moves the whole box,
+  which a driver read as scrolling. The second opinion settled it from the measurement (everything moved up the same
+  72 points while the list was already at its end).
+- The longer help text would have let the strip cover the tab's last row: the end room was 130 points against the
+  139 needed. The bar's lane raised it to 172 for this tab only.
+- The boot warm-up's size limit means it does nothing with today's starter model.
+- Ollama accepts an unload at once but the memory comes back a moment later, which made the first log line wrong.
+- Board 7's first drawings hid the new controls under "Open all" in Steam's real font; the stand-in font had hidden
+  the problem. The maintainer's screenshots caught it.
+
+**What would have made it easier.**
+- A note in the focus guide that the folded tabs' strip and "Open all" are pinned, with the box-moves-not-the-list
+  reading, so a driver does not report it the other way.
+- A local copy of Steam's font for the boards, so a drawing can be checked in the real font before publishing.
+- A runbook note that the first LB or RB after an answer only places the ring, and that Connection tuning folds
+  itself shut each time the tab is left.
+
+### How it was built (plain words)
+
+When a game starts, Steam sends a small notice. A piece of bonsAI that now stays alive while the panel is closed
+hears it and tells bonsAI's back end. The back end waits until no answer is being written and the AI's worker has
+gone quiet, then asks the Deck's own AI to let go of everything it has loaded. It only ever talks to the Deck's own
+AI, never to a PC, and it keeps at most one waiting job. The same waiting job is used after "Ask anyway" and when you
+press the memory bar. The bar asks the back end every few seconds how much memory the AI holds and shows it; pressing
+A asks it to let go now, or as soon as the answer being written ends.

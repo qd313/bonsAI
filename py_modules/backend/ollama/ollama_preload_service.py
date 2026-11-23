@@ -13,6 +13,9 @@ Solves: A boot-time warm that picks the wrong model is worse than no warm at all
 memory loading something no question will touch and leaves the first real question exactly as
 slow as before. This file keeps "which model" tied to Ask's own routing order.
 
+Keeps for: how long the warmed model stays comes from the one keep-alive rule, never Ollama's own five
+minutes; at the "Keep models loaded" slider's first stop no warm request is sent.
+
 Does not: Retry or poll. It runs once per call (at boot, or after a setup), and a missing host, no eligible model, or the
 host declining the warm request are all silent no-ops on purpose -- this is a startup nicety,
 never something the plugin should surface as broken.
@@ -24,6 +27,7 @@ import threading
 import urllib.request
 from typing import Any, Optional
 
+from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_reply_limits import read_capped, read_json_capped
 from backend.ollama.ollama_routing import resolve_routing_order
 from backend.ollama.token_accounting_service import choose_window_tokens
@@ -172,7 +176,18 @@ def preload_ask_model_sync(
         if not model:
             logger.info("preload_ask_model: no eligible small model installed, skipping")
             return
-        warm: dict[str, Any] = {"model": model, "prompt": ""}
+        # The same hold every other request carries: the "Keep models loaded" slider, or one minute
+        # while a game runs on this Deck. Without it Ollama's own five minutes applied. At the
+        # slider's first stop nothing is loaded at all (the list above was still read).
+        hold = effective_keep_alive(
+            settings.get("ollama_keep_alive") if isinstance(settings, dict) else None,
+            base_http,
+            source="warm-up",
+        )
+        if hold == "0s":
+            logger.info("preload_ask_model: the hold is 0, skipping")
+            return
+        warm: dict[str, Any] = {"model": model, "prompt": "", "keep_alive": hold}
         # Load it with the room Ask will ask for. Without num_ctx the server loads at its own
         # default (4,096 on the Deck), and the first Ask -- which asks for more -- reloads the
         # model: measured on the Deck (plan 64 flow H, PRELOAD-01), warm and cold both took 9.8 s

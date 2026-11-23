@@ -83,6 +83,14 @@ class PreloadAskModelBootTests(unittest.IsolatedAsyncioTestCase):
         mock_warm.assert_called_once()
         self.assertEqual(mock_warm.call_args.args[0], expected_base)
 
+    async def test_the_boot_warm_up_is_handed_the_settings_so_the_slider_reaches_it(self) -> None:
+        self._write_settings(
+            {"dev_preload_ask_model": True, "ollama_local_on_deck": True, "ollama_keep_alive": "15m"}
+        )
+        with patch("main.preload_ask_model_sync") as mock_warm:
+            await self.plugin._preload_ask_model_if_enabled()
+        self.assertEqual(mock_warm.call_args.kwargs["settings"]["ollama_keep_alive"], "15m")
+
     async def test_switch_on_and_not_local_uses_the_first_named_host(self) -> None:
         self._write_settings(
             {

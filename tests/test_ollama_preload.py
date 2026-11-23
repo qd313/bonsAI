@@ -17,6 +17,7 @@ from backend.ask.ollama_service import (
     pick_preload_model,
     preload_ask_model_sync,
 )
+from backend.ollama.ollama_keep_alive_rule import note_game_running
 from backend.ollama.ollama_preload_service import warm_after_setup
 
 
@@ -282,6 +283,82 @@ class PreloadAskModelSyncTests(unittest.TestCase):
         mock_urlopen.return_value = _Resp(b"not json")
 
         preload_ask_model_sync("http://127.0.0.1:11434", _Logger())
+
+
+class WarmUpObeysTheSliderTests(unittest.TestCase):
+    """Plan 108b lane P: both warm-ups carry the "Keep models loaded" hold, like every other request.
+
+    Before, the warm request carried no hold, so Ollama's own five minutes applied whatever the
+    slider said, and at the slider's first stop the model was still loaded and held for five minutes.
+    """
+
+    TAGS = json.dumps(
+        {"models": [{"name": "qwen2.5:3b", "details": {"parameter_size": "3B"}}]}
+    ).encode("utf-8")
+    DECK = "http://127.0.0.1:11434"
+
+    def setUp(self) -> None:
+        window = patch("backend.ollama.ollama_preload_service.choose_window_tokens", return_value=0)
+        window.start()
+        self.addCleanup(window.stop)
+        note_game_running(False)
+        self.addCleanup(note_game_running, False)
+
+    def _warm(self, settings, base: str = DECK):
+        with patch("backend.ollama.ollama_preload_service.urllib.request.urlopen") as urlopen:
+            urlopen.side_effect = [_Resp(self.TAGS), _Resp(b"{}")]
+            preload_ask_model_sync(base, _Logger(), settings=settings)
+        return urlopen
+
+    def _sent(self, urlopen) -> dict:
+        return json.loads(urlopen.call_args_list[1].args[0].data.decode("utf-8"))
+
+    def test_the_warm_request_carries_the_slider_setting(self) -> None:
+        urlopen = self._warm({"ollama_keep_alive": "15m"})
+        self.assertEqual(self._sent(urlopen)["keep_alive"], "15m")
+
+    def test_with_a_game_running_on_the_deck_the_warm_request_holds_one_minute(self) -> None:
+        note_game_running(True)
+        urlopen = self._warm({"ollama_keep_alive": "15m"})
+        self.assertEqual(self._sent(urlopen)["keep_alive"], "1m")
+
+    def test_with_a_game_running_but_the_ai_on_a_pc_the_setting_stands(self) -> None:
+        note_game_running(True)
+        urlopen = self._warm({"ollama_keep_alive": "15m"}, base="http://192.168.1.50:11434")
+        self.assertEqual(self._sent(urlopen)["keep_alive"], "15m")
+
+    def test_with_no_settings_the_warm_request_carries_five_minutes(self) -> None:
+        urlopen = self._warm(None)
+        self.assertEqual(self._sent(urlopen)["keep_alive"], "5m")
+
+    def test_at_the_first_stop_no_warm_request_is_sent_but_the_list_is_still_read(self) -> None:
+        with patch("backend.ollama.ollama_preload_service.urllib.request.urlopen") as urlopen:
+            urlopen.return_value = _Resp(self.TAGS)
+            logger = _Logger()
+            preload_ask_model_sync(self.DECK, logger, settings={"ollama_keep_alive": "0s"})
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertIn("/api/tags", urlopen.call_args_list[0].args[0].full_url)
+        self.assertTrue(any("the hold is 0, skipping" in m for m in logger.infos))
+
+    def test_the_after_install_warm_up_carries_the_hold_and_obeys_zero(self) -> None:
+        starter = json.dumps(
+            {"models": [{"name": "gemma4:e2b-it-qat", "details": {"parameter_size": "4.6B"}}]}
+        ).encode("utf-8")
+        for hold, calls in (("30m", 2), ("0s", 1)):
+            with (
+                patch("backend.ollama.ollama_preload_service.threading.Thread", _InlineThread),
+                patch("backend.ollama.ollama_preload_service.urllib.request.urlopen") as urlopen,
+            ):
+                urlopen.side_effect = [_Resp(starter), _Resp(b"{}")]
+                warm_after_setup(
+                    {"phase": "done"},
+                    {"ollama_local_on_deck": True, "ollama_keep_alive": hold},
+                    _Logger(),
+                    self.DECK,
+                )
+            self.assertEqual(urlopen.call_count, calls, hold)
+            if calls == 2:
+                self.assertEqual(self._sent(urlopen)["keep_alive"], hold)
 
 
 class WarmAfterSetupTests(unittest.TestCase):

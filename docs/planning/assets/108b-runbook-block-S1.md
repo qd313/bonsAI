@@ -90,9 +90,50 @@ Open the plugin on Main and start a new chat for this block; you delete it at th
 
 The session tells you whether to run this row and gives the PC's address. If it does not, write NOT RUN.
 
-## S1.6 P108B-TAB-LINE-01: the Ollama tab's line and button. Only if the session says the button landed
+## S1.6 P108B-TAB-LINE-01: the Ollama tab's new help line and the memory bar. No game in this row
 
-The session adds the steps here before you start.
+The maintainer picked a memory bar (board 7, card 2C): with the AI on this Deck, a thin bar under the "Keep models
+loaded" slider reads "AI in memory: X.X GB" or "Nothing loaded", and A on it frees the AI's memory. The slider's help
+text is new and runs to five lines. Read every box (top, bottom) after **waiting one second** after each press. Write
+which screen is live. Pass only when every landing below is fully visible: wholly above the page's bottom edge (454
+on the Deck's own screen) and not under the help strip or "Open all".
+
+1. Ask one question on Main first so the AI is loaded: "What does the Engineer turret do in Deep Rock Galactic
+   Survivor?". Wait for the answer to end.
+2. From Main, RB once to the Ollama tab, then Down once: the "AI & models" line. Down 8 more to the "Connection
+   tuning" line; A to open it (note if it was already open). Down to Custom timeouts (press 9), Down to the slider's
+   knob (press 10). Write each landing's label.
+3. **The knob:** its box (it was 272 to 301 on the Deck's own screen today, before this build). The help strip's text
+   must read, word for word: "How long the AI stays in memory after an answer. Longer means the next answer starts
+   sooner. While a game runs, the Deck's own AI is let go about a minute after each answer, and at once when a game
+   starts." If the strip is not on screen yet, read it after step 7.
+4. **Down (press 11): the bar.** Its box, its words ("AI in memory: X.X GB"), and the strip's label ("AI in memory")
+   and text ("How much memory the AI is holding now. Press A to free it. The next answer then takes longer to
+   start."). Fully visible, as above. A screenshot.
+5. **Down (press 12): Open all.** Its box (426 to 454 today). Down once more: the ring stays on Open all.
+6. **Up:** back on the bar, fully visible. **Up:** the knob.
+7. Down, Down, Up, Up: the knob's strip text is readable now; read it if step 3 could not.
+8. **A on the bar with the AI loaded.** Within about 3 seconds it reads "Freed about X.X GB", then "Nothing loaded".
+   `/api/ps` is empty. The log has `game_unload: button; let go <model>; free A -> B MB`. A screenshot.
+9. **A on the bar again, nothing loaded.** It reads "Nothing was loaded" for a moment, then "Nothing loaded". The log
+   has `game_unload: button; nothing loaded, nothing let go`.
+9b. **A on the bar while an answer is being written** (the second reviewer's ask). Ask: "Write me a long guide to
+   every biome in Deep Rock Galactic Survivor, with what each changes.". As soon as it starts writing, walk back to the
+   bar (LB/RB to the Ollama tab, the route above) and press A. The bar reads "The AI is answering. It will be let go
+   when it finishes." (it may take two lines). Read the bar's box against the strip's top: the bar wholly above it. A
+   screenshot. When the answer ends, within about 15 seconds `/api/ps` is empty and the log has
+   `game_unload: button; let go …`; the bar then reads "Nothing loaded". Back on Main, the answer is whole.
+10. Down, Up, Up: bar, knob, Custom timeouts; each fully visible. No stop pressed more than twice in this row except
+    where the steps say so.
+11. Fold Connection tuning back if it was folded when you arrived; LB back to Main.
+12. **The look check on the Ollama tab** (row QA-LOOK-01): run `scripts/probe_deck_ui_look.py` the way its header
+    says, with Connection tuning open and the ring on the bar. Exit code 0 means no finding; write any finding as it
+    is.
+
+## S1.5b P108B-GAME-START-PC
+
+Not run by the rig in this round: the session's call. The unload's address is a fixed constant, its tests prove a PC
+is never contacted, and the security reviewer confirmed it. Write NOT RUN with that reason.
 
 ## S1.7 Put back (in the handover)
 

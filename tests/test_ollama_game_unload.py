@@ -21,7 +21,9 @@ from backend.core.constants import DEFAULT_OLLAMA_BASE_URL  # noqa: E402
 from backend.ollama import ollama_game_unload as gu  # noqa: E402
 from backend.ollama import ollama_keep_alive_rule as rule  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
+from backend.ollama import ollama_pull_resume_service as resume  # noqa: E402
 from main import Plugin  # noqa: E402
+from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 
 _LOOPBACK = "http://127.0.0.1:11434"
 _PC = "192.168.1.20:11434"
@@ -515,6 +517,22 @@ class AtTheAsksEndTests(_UnloadTestCase):
         await asyncio.sleep(0)
         self.assertIsNone(getattr(second, "_game_unload_task", None))
         self.assertEqual(len(self.world.unload_calls), unloads)
+
+
+class PluginUnloadTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
+    async def test_the_plugin_going_away_cancels_a_waiting_game_unload_task(self) -> None:
+        self.start_plugin_with_settings_file()
+        self.addCleanup(resume.mark_unloading, False)
+        waiting = asyncio.create_task(asyncio.Event().wait())
+        self.plugin._game_unload_task = waiting
+        await asyncio.sleep(0)
+        await self.plugin._unload()
+        self.assertTrue(waiting.cancelled())
+
+    async def test_the_plugin_going_away_with_no_such_task_is_fine(self) -> None:
+        self.start_plugin_with_settings_file()
+        self.addCleanup(resume.mark_unloading, False)
+        await self.plugin._unload()
 
 
 class PluginMethodTests(unittest.IsolatedAsyncioTestCase):

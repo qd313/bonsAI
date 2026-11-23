@@ -419,6 +419,7 @@ class Plugin:
         if isinstance(ce, asyncio.Event):
             ce.set()
         await cancel_and_await(getattr(self, "_local_ollama_setup_task", None))
+        await cancel_and_await(getattr(self, "_game_unload_task", None))
         await self._stop_voice_transcription_internal()
         vit = getattr(self, "_voice_install_task", None)
         if vit is not None and not vit.done():

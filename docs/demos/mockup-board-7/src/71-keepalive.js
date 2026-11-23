@@ -8,10 +8,10 @@
                                                 settings/bonsaiSettingsSchema.ts:264-265)
      the Keep models loaded row                 OllamaTab.tsx:351, its text ollamaTabFolds.ts:56
      the slider's own line and the value        SettingsTabOllamaKeepAliveSlider.tsx:96-97, ollamaKeepAlive.ts:59-73
-     the strip and Open all at the panel's foot OllamaTab.tsx:369-370, folded-tabs/FoldAllButton.tsx:51, 136
+     the strip and Open all at the list's end   OllamaTab.tsx:369-370, folded-tabs/FoldAllButton.tsx:51, 136
    Connection tuning is the tab's last section today (plan 107 moved AI models into the first one), so there is
    no section line under the row: Down from the knob goes to the Open all button (OllamaTab.foldedWalk.test.tsx:170).
-   A row's longer text is not printed under it: the strip at the panel's foot shows it while the ring is on the
+   A row's longer text is not printed under it: the strip at the list's end shows it while the ring is on the
    row (folded-tabs/DenseRow.tsx, useHelpStrip.ts). So option A's longer text grows the strip, not the row.
    Every name here starts with b7k or B7K so it cannot clash with another tab's file.
    ============================================================ */
@@ -66,15 +66,18 @@ function b7kPanel(opt, hear) {
   const row = h("div", { class: "b7k-row", "data-help": help, "data-help-label": "Keep models loaded" }, head, h("div", { class: "b7k-shell" }, track), free);
   const body = h("div", { class: "b7k-body" }, ct, def, row);
   tuning.sec.append(body);
-  sc.append(where.sec, kb.sec, reply.sec, tuning.sec, h("div", { class: "b7k-tail", "aria-hidden": "true" }));
-
-  /* The dock over the pane's bottom: the band, Open all, the strip (and an unseen copy to measure in) */
+  /* Open all and the strip are the last things in the scrolling list, not pinned over the pane: measured on the Deck
+     2026-11-23 on both screens (workshop evidence plan108b-P108B-M-TAB-own.json and plan108b-P108B-M-TAB.json). They
+     sit at the foot of the room under the last section (214 points, see 61-keepalive.css), the strip flush with the list's end and Open all 8
+     above it; while the ring is on a row without longer text the strip is gone and Open all sits 8 above the end.
+     The room grows if they ever need more than 120 points, so in this drawing they never cover the section. */
   const all = h("button", { class: "b7k-all", type: "button", "data-stop": "", "data-k": "all" }, h("i", { "aria-hidden": "true" }, "⊞"), "Open all");
   const stripL = h("span", { class: "b7k-strip-l" }), stripT = h("span", {});
   const strip = h("div", { class: "b7k-strip", hidden: true, "aria-live": "polite" }, stripL, stripT);
   const measure = h("div", { class: "b7k-strip measure", hidden: true, "aria-hidden": "true" }, h("span", { class: "b7k-strip-l" }, "Keep models loaded"), h("span", {}));
   const dock = h("div", { class: "b7k-dock" }, all, strip, measure);
-  holder.append(tabBar2(1), h("div", { class: "k2-gap" }), sc, dock);
+  sc.append(where.sec, kb.sec, reply.sec, tuning.sec, h("div", { class: "b7k-tail" }, dock));
+  holder.append(tabBar2(1), h("div", { class: "k2-gap" }), sc);
 
   /* ---------- drawing the values ---------- */
   const ruleShows = () => opt === "C" && s.game && s.idx > B7K_ONE_MIN;
@@ -91,7 +94,10 @@ function b7kPanel(opt, hear) {
     body.hidden = !s.open;
   }
 
-  /* the strip shows the ringed row's longer text; then keep the ringed thing clear of the dock */
+  /* the strip shows the ringed row's longer text; then the list scrolls just enough to keep the ringed box whole in
+     the pane. While the ring is anywhere in the Keep models loaded row, the box is the whole row (its line, the
+     slider, and any button drawn in it), so a button under the slider is always seen with the knob. Measured from
+     the boxes on screen, never from fixed sizes, so a taller font still fits. */
   function fit() {
     const el = Deck.current(root);
     const host = el && el.closest("[data-help]");
@@ -101,11 +107,11 @@ function b7kPanel(opt, hear) {
     const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--zoom")) || 1;
     const sr = sc.getBoundingClientRect();
     if (!sr.height) return;
-    const er = (el === knob ? row : el).getBoundingClientRect(), dr = dock.getBoundingClientRect();
+    const er = (row.contains(el) ? row : el).getBoundingClientRect();
     const top = (er.top - sr.top) / z + sc.scrollTop, bottom = (er.bottom - sr.top) / z + sc.scrollTop;
-    const room = (dr.top - sr.top) / z;
-    if (bottom > sc.scrollTop + room - 8) sc.scrollTop = bottom - room + 8;
-    else if (top < sc.scrollTop + 4) sc.scrollTop = Math.max(0, top - 4);
+    const room = sc.clientHeight, pad = 6;
+    if (bottom > sc.scrollTop + room - pad) sc.scrollTop = bottom - room + pad;
+    if (top < sc.scrollTop + pad) sc.scrollTop = Math.max(0, top - pad);
   }
   root.addEventListener("ringmove", (e) => {
     if (e.detail.el !== knob && s.edit) { s.edit = false; paint(); }
@@ -238,8 +244,9 @@ function b7kCard(opt, cost) {
 
     if (opt === "today" || opt === "A") {
       show.addEventListener("click", () => {
-        api.run([() => { Deck.setRing(panel, Deck.stops(panel)[0]); tell("The ring starts on the first section line. The strip is empty."); }, "Down", "Down", "Down", "Down", "Down"],
-          () => tell("On the slider's knob: the strip at the bottom shows the row's longer text."));
+        api.run([() => { Deck.setRing(panel, Deck.stops(panel)[0]); tell("The ring starts on the first section line. The strip is empty."); }, "Down", "Down", "Down", "Down", "Down",
+          () => tell("On the slider's knob. As on the Deck, the strip with the longer text is below the screen at first…"), null, null, "Down", "Up"],
+          () => tell("…one Down and one Up scroll it into view: the strip under Open all shows the row's longer text."));
       });
       ctl.append(show, again, said);
     }

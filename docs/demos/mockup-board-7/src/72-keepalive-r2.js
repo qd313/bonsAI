@@ -69,8 +69,9 @@ const B7R_STYLES = {
       const freed = p.s.loaded;
       p.s.loaded = false; p.s.saying = true;
       pill.textContent = freed ? B7K_FREED : B7K_NONE; pill.dataset.said = freed ? "freed" : "none";
+      p.api.fit();
       tell(freed ? "The AI let go of its memory. The pill says so, then goes back to “Free now”." : "Nothing was in memory, so nothing changed.");
-      own.later(B7K_SAY_MS, () => { p.s.saying = false; pill.textContent = "Free now"; delete pill.dataset.said; });
+      own.later(B7K_SAY_MS, () => { p.s.saying = false; pill.textContent = "Free now"; delete pill.dataset.said; p.api.fit(); });
       own.loaded();
     };
     own.onA = (k) => { if (k === "r2") { press(); return true; } };
@@ -130,7 +131,7 @@ const B7R_STYLES = {
     own.reset = () => { if (anim) cancelAnimationFrame(anim); anim = 0; paint(); };
     paint();
     return {
-      show: [() => tell("The ring is on the slider's knob."), "Down", () => tell("Down lands on the memory bar. The strip at the bottom says A frees it."), "A", null, null, null, null, "A"],
+      show: [() => tell("The ring is on the slider's knob."), "Down", () => tell("Down lands on the memory bar."), "A", null, null, null, null, "A"],
       stops: 1, adds: () => b7rAdds(p.body, [bar]),
     };
   },
@@ -272,7 +273,8 @@ const B7R_STYLES = {
     };
     paint();
     return {
-      show: [() => tell("The ring is on the slider's knob. The strip at the bottom names Y."), null, "Y", null, null, null, null, null, "Y", null, null, null, null, null, "Down",
+      show: [() => tell("The ring is on the slider's knob. As on the Deck, the strip that names Y is below the screen at first…"), null, null, "Down", "Up",
+        () => tell("…one Down and one Up scroll it into view: the strip under Open all names Y."), null, "Y", null, null, null, null, null, "Y", null, null, null, null, null, "Down",
         () => tell("Off the slider, the hint goes away and Y does nothing.")],
       stops: 0, adds: () => 0,
     };
@@ -284,7 +286,7 @@ const B7R_STYLES = {
     const note = h("span", { class: "b7r-note" });
     p.head.append(note);
     let last = p.s.idx;
-    const say = (text, kind) => { note.textContent = text ? " · " + text : ""; if (kind) note.dataset.said = kind; else delete note.dataset.said; };
+    const say = (text, kind) => { note.textContent = text ? " · " + text : ""; if (kind) note.dataset.said = kind; else delete note.dataset.said; p.api.fit(); };
     const check = () => {
       const now = p.s.idx, was = last;
       last = now;
@@ -348,7 +350,9 @@ function b7rCard(style, { risk, note }) {
       if (own.afterKey) own.afterKey(key, stop);
     });
     const baseReset = api.reset;
-    api.reset = () => { own.clear(); baseReset(); if (own.reset) own.reset(); };
+    api.reset = () => { own.clear(); baseReset(); if (own.reset) own.reset(); api.fit(); };
+    /* a control that comes, goes or changes size moves the row: keep the ringed box whole again */
+    panel.addEventListener("b7kloaded", () => api.fit());
 
     const ctl = h("div", { class: "b7k-ctl" });
     const show = h("button", { type: "button", class: "b7k-show" }, "▶ Show me");
@@ -365,7 +369,7 @@ function b7rCard(style, { risk, note }) {
       const pts = built.adds();
       const stops = built.stops === 0 ? "no new D-pad stop" : built.stops === 1 ? "one new D-pad stop" : `${built.stops} new D-pad stops`;
       let tail;
-      if (style === "ykey") tail = `; the section grows by 0 points, and the strip at the bottom grows by ${own.measure()} points while the ring is on the slider.`;
+      if (style === "ykey") tail = `; the section grows by 0 points, and the strip under Open all grows by ${own.measure()} points while the ring is on the slider.`;
       else if (style === "zero") tail = pts > 0 ? `; 0 points, except that the value's line grows by ${pts} points for a few seconds while it says what happened.` : "; 0 points.";
       else if (style === "line") tail = `, there only while the AI is in memory; it adds ${pts} points then, and 0 when nothing is loaded.`;
       else tail = `; it adds ${pts} points to the section.`;
@@ -396,10 +400,10 @@ function b7rCard(style, { risk, note }) {
       build: b7rCard("full", { risk: "It is the biggest of the lot for something most people never need, and a stray A frees the memory: the next answer then starts slower." }) },
     { id: "2B", label: "2B", title: "Small: a “Free now” pill on the value's own line",
       desc: "A small pill at the right of “Keep models loaded: 15m”. Up from the knob reaches it.",
-      build: b7rCard("pill", { risk: "A small target with short words: “Free now” alone does not say what it frees, so the strip at the bottom has to." }) },
+      build: b7rCard("pill", { risk: "A small target with short words: “Free now” alone does not say what it frees, so the strip under Open all has to, and on the Deck that strip is below the screen when the ring first reaches the slider." }) },
     { id: "2C", label: "2C", title: "Outside the box: the memory bar is the button",
       desc: "A thin bar under the slider shows how much memory the AI holds. The bar is the stop: A empties it, and it then reads “Nothing loaded”.",
-      build: b7rCard("bar", { risk: "It does not look like a button, so people may not find out that A frees it; the strip at the bottom has to say so." }) },
+      build: b7rCard("bar", { risk: "It does not look like a button, so people may not find out that A frees it; the strip under Open all has to say so, and on the Deck that strip is below the screen when the ring first reaches the slider." }) },
     { id: "2D", label: "2D", title: "Only there while something is loaded",
       desc: "A line under the slider, there only while the AI is in memory. After A it says what it did, then goes away, and the ring moves back to the knob.",
       build: b7rCard("line", { note: "This stop comes and goes: it is on the panel only while the AI is in memory. Flip “The AI is in memory” to see it come back.",
@@ -408,9 +412,9 @@ function b7rCard(style, { risk, note }) {
       desc: "Press and hold A on the button: it fills left to right and frees the memory after one second. Letting go sooner does nothing. On a tablet or phone, press and hold the pad's A, or the button itself.",
       build: b7rCard("hold", { risk: "Nothing else in bonsAI or in Steam's menu asks you to hold a button, so people may tap it and think it is broken." }) },
     { id: "2F", label: "2F", title: "Outside the box: no new stop, the Y button frees it",
-      desc: "While the ring is on the slider, the strip at the bottom shows “Ⓨ Free the AI's memory now”, and Y does it. Tap the panel first: a Y key then appears on the pad at the bottom of the page.",
-      build: b7rCard("ykey", { note: "Not the first extra button in bonsAI: on the Main tab, Y already opens Search, and the triggers switch chats. It would be the first on this tab, and the first time the strip at the bottom names a button. In plan 107 you turned down “X anywhere stops a long job”; this one is narrower: Y works only while the ring is on the slider.",
-        risk: "Hidden: only people who read the strip will find it, and Y already means “open Search” on the Main tab." }) },
+      desc: "While the ring is on the slider, the strip under Open all shows “Ⓨ Free the AI's memory now”, and Y does it. Tap the panel first: a Y key then appears on the pad at the bottom of the page.",
+      build: b7rCard("ykey", { note: "Not the first extra button in bonsAI: on the Main tab, Y already opens Search, and the triggers switch chats. It would be the first on this tab, and the first time the strip under Open all names a button. In plan 107 you turned down “X anywhere stops a long job”; this one is narrower: Y works only while the ring is on the slider.",
+        risk: "Hidden: on the Deck the strip is below the screen when the ring first reaches the slider, so the hint shows only after you move off and back; and Y already means “open Search” on the Main tab." }) },
     { id: "2G", label: "2G", title: "Outside the box: the slider's first stop frees it at once",
       desc: "No button at all. Moving the knob to its leftmost stop, “0”, shows “Let go now” for a moment and frees the memory.",
       build: b7rCard("zero", { note: "What changes: today 0 only means “let go after each answer”. Here, reaching 0 also lets go right away.",

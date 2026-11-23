@@ -48,6 +48,12 @@ one style of button; the cost lines are measured on the drawing when the card co
 - **2G, the slider's first stop frees at once:** no new stop, 0 points; reaching "0" shows "Let go now", then
   "Freed about 5.9 GB". Today 0 only means "let go after each answer".
 
+Fixed the same day, after the live page cut the new controls off: on every panel of the tab (both rounds), Open
+all and the strip under it now scroll with the list at its end, as measured on the Deck (workshop evidence
+`plan108b-P108B-M-TAB-own.json` and `plan108b-P108B-M-TAB.json`), instead of being pinned over the panel's bottom;
+and the list scrolls to keep the whole Keep models loaded row, with any button in it, in view. So, as on the Deck,
+the strip is below the screen when the ring first reaches the slider, and one Down and one Up bring it into view.
+
 ## Adding a tab
 
 - Two files in `src/`: `6N-<name>.css` (wrapped in `<style>`) and `7N-<name>.js` (one `TABS.push`), with N the

@@ -8,7 +8,6 @@
    ============================================================ */
 .b7k .qam { position: relative; }
 .b7k-sc { padding: 0; }
-.b7k-tail { height: 120px; }
 
 /* a section: the block, its line, its body */
 .b7k-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
@@ -50,8 +49,14 @@
 .b7k-free[data-said="none"] { color: #9fb7d5; }
 .qam .b7k-free[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
 
-/* the dock over the pane's bottom: a band of the panel's colour, the Open all button, then the help strip */
-.b7k-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch; padding-top: 8px; background: #0e141b; }
+/* the end of the list, as measured on the Deck (2026-11-23, both screens): a room under the last section with the
+   Open all button and then the help strip at its foot. They scroll with the list; nothing is pinned over the pane.
+   The room is 214 points: the 120 the plugin asks for (foldedTabs.ts, FOLD_TAIL_PX) and 94 more the Deck showed
+   whose cause is not known. With it the drawing gives the three measured places: with today's two-line strip, Open
+   all 120 under the section's end and the strip flush with the list's end; with the ring on Open all (no strip),
+   Open all 8 above the list's end. It grows if the button and the strip ever need more, so they never cover a row. */
+.b7k-tail { min-height: 214px; display: flex; flex-direction: column; justify-content: flex-end; }
+.b7k-dock { position: relative; display: flex; flex-direction: column; align-items: stretch; }
 .b7k-all { align-self: flex-end; margin: 0 10px 8px 0; height: 28px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%), #0e141b; color: #e8eef5; font-size: 11px; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.55); }
 .b7k-all i { font-style: normal; font-size: 13px; }
 .qam .b7k-all[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 3px 10px rgba(0,0,0,.55); }

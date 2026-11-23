@@ -211,6 +211,7 @@ from backend.ollama.ollama_local_autostart_service import (
 from backend.ollama.ollama_mdns_discovery_service import (
     discover_mdns_ollama_hosts as run_mdns_ollama_discovery,
 )
+from backend.ollama import ollama_game_unload
 from backend.ollama import ollama_local_setup_rpc
 from backend.ollama import ollama_memory_guard
 from backend.ollama.ollama_pc_models import prune_after_connection_test
@@ -1227,6 +1228,15 @@ class Plugin:
         warning. One use, good for 60 seconds, held in the plugin's memory (never saved)."""
         ollama_memory_guard.arm_ask_anyway()
         return {"armed": True}
+
+    async def note_ollama_game_session(
+        self, app_id: str = "", running: bool = False, any_game_running: bool = False
+    ) -> dict:
+        """Steam's notice that a game started or ended, sent by the screen even with the panel closed.
+        A start lets go of the Deck's own AI once no answer is being written; this returns at once."""
+        return await ollama_game_unload.on_game_session(
+            self, str(app_id or ""), running is True, any_game_running is True
+        )
 
     async def fetch_ollama_catalog_metadata(self, tags: Any = None, pc_ip: str = ""):
         """Live sizes from registry.ollama.ai with offline fallback metadata.

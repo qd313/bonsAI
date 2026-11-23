@@ -122,6 +122,7 @@ import {
 } from "./shared/icons/icons";
 import { useUnifiedInputSurface } from "./features/ask/bar/useUnifiedInputSurface";
 import { PluginErrorBoundary } from "./features/plugin-shell/PluginErrorBoundary";
+import { startGameSessionWatch } from "./features/ai-connection/gameSessionWatch";
 import { DECKY_TAB_TITLES, type BonsaiTabId } from "./features/plugin-shell/tabTitles";
 import { TabIndicatorBar } from "./features/plugin-shell/TabIndicatorBar";
 import { HiddenTabHeaderTrap } from "./features/plugin-shell/useHiddenTabHeaderTrap";
@@ -1219,6 +1220,7 @@ const Root: React.FC = () => (
 );
 
 export default definePlugin(() => {
+  const stopGameSessionWatch = startGameSessionWatch(); // Steam's game notices reach the back end while the panel is closed
   return {
     name: "bonsAI",
     /* The chat's name on the Main tab, the bonsAI wordmark elsewhere (plan 84 step 5). */
@@ -1229,6 +1231,8 @@ export default definePlugin(() => {
         <BonsaiSvgIcon size={26} />
       </span>
     ),
-    onDismount() {},
+    onDismount() {
+      stopGameSessionWatch();
+    },
   };
 });

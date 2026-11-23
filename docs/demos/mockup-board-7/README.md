@@ -21,6 +21,12 @@ board 6's on-screen D-pad (`../mockup-board-6/src/60-pad.css`, `70-pad.js`), and
 | Tab | The call | Plan and calls | Files |
 |---|---|---|---|
 | 1 | What the Keep models loaded row says, and a "Free the AI's memory now" button | 108b, calls b5 and b6 | `61-keepalive.css`, `71-keepalive.js` (round 1); `62-keepalive-r2.css`, `72-keepalive-r2.js` (round 2) |
+| 2 | 108b: before and after. What round 1 changed, as a person notices it: the Ollama tab (pressable), a game starting, "Ask anyway", the warm-up, and what did not change. Nothing to pick; a comment box on each card (store id `ba108b`) | 108b, end of round 1 | `63-before-after.css`, `73-before-after.js` |
+
+Tab 2's "after" side is drawn from the code as it landed at tip `6e9b23caa` (every word on its panel is the plugin's
+own), with the Deck checks of 23 November as its proof; its "before" side is the parent commits. Numbers marked
+"measured" are the Deck's own readings that day (workshop evidence `plan108b-P108B-S0-GAME-START.json`,
+`-COLD-WARM.json` and `-IDLE-HOLD.json`).
 
 ## Tab 1's rounds
 

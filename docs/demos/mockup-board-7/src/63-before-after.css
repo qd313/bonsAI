@@ -1,0 +1,78 @@
+<style>
+/* ============================================================
+   Board 7, tab 2 (plan 108b, end of round 1): before and after.
+   Four pairs, Before on one side and After on the other (stacked when the page is narrow), then what did not change.
+   The Ollama pair reuses tab 1's panel (.b7k-*) and round 2's memory bar look (.b7r-mem*); everything new starts
+   with .b7b so it cannot touch another tab.
+   ============================================================ */
+
+/* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
+#tab-ba108b .pickbar, #tab-ba108b .opt-tag, #summary-ba108b { display: none; }
+
+/* a pair: two sides side by side, one under the other once a side would be narrower than a panel */
+.b7b-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; align-items: start; }
+.b7b-side { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.b7b-tag { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; }
+.b7b-tag.before { background: var(--card-line); color: var(--ink); }
+.b7b-tag.after { background: var(--leaf); color: var(--leaf-ink); }
+.b7b-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.b7b-note b { color: var(--ink); }
+.b7b-meas { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--q-gold, #ffd299); border: 1px solid color-mix(in srgb, var(--q-gold, #ffd299) 45%, transparent); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
+
+/* the memory bar's own states, as the plugin colours them (OllamaMemoryBar.tsx): the number in the slider's blue,
+   "Freed about" in green, "Nothing was loaded" in grey-blue, the answering line plain */
+.b7b .b7r-mem[data-said="freed"] b { color: #86efac; }
+.b7b .b7r-mem[data-said="nothingWas"] b { color: #9fb7d5; }
+.b7b .b7r-mem-fill { transition: width 700ms ease; }
+
+/* pictures: steps down the side, each a small box */
+.b7b-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: b7bstep; }
+.b7b-step { position: relative; padding: 9px 12px 10px 38px; border-radius: 10px; background: var(--board-2); border: 1px solid var(--card-line); font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.b7b-step::before { counter-increment: b7bstep; content: counter(b7bstep); position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: var(--card-line); color: var(--ink); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.b7b-step b { color: var(--ink); }
+.b7b-step.bad { border-color: color-mix(in srgb, var(--no) 55%, transparent); }
+.b7b-step.bad::before { background: var(--no); color: #fff; }
+.b7b-step.good { border-color: color-mix(in srgb, var(--leaf) 55%, transparent); }
+.b7b-step.good::before { background: var(--leaf); color: var(--leaf-ink); }
+.b7b-step.cost { border-style: dashed; }
+
+/* a memory gauge: the Deck's 16 GB, the AI's share, everything else in use, and what is free */
+.b7b-gauge { display: flex; height: 14px; margin: 7px 0 3px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--card-line); }
+.b7b-gauge > span { height: 100%; }
+.b7b-g-ai { background: #77c4da; }
+.b7b-g-used { background: #4a5260; }
+.b7b-g-free { background: repeating-linear-gradient(135deg, rgba(134,239,172,.22) 0 5px, rgba(134,239,172,.1) 5px 10px); }
+.b7b-g-low { background: repeating-linear-gradient(135deg, rgba(255,120,120,.4) 0 5px, rgba(255,120,120,.18) 5px 10px); }
+.b7b-key { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--ink-3); }
+.b7b-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.b7b-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12.5px; color: var(--ink-3); }
+.b7b-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
+
+/* a time line: how long the AI stays, on one shared scale */
+.b7b-time { display: grid; gap: 6px; }
+.b7b-trow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.b7b-tlab { font-size: 13px; color: var(--ink-2); }
+.b7b-tlab b { color: var(--ink); }
+.b7b-track { position: relative; height: 16px; border-radius: 4px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--card-line); }
+.b7b-tbar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #77c4da; display: flex; align-items: center; justify-content: flex-end; padding-right: 5px; font-size: 11px; font-weight: 700; color: #0f2a34; white-space: nowrap; }
+.b7b-tbar.none { background: none; color: var(--ink-3); font-weight: 600; justify-content: flex-start; padding-left: 6px; }
+.b7b-tout { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font-size: 11px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.b7b-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); }
+
+/* the warning bubble, small: the answer bubble of the kit, with the plugin's foot line and soft button
+   (section-6.ts, .bonsai-answer-foot and .bonsai-chat-secondary-btn--soft, plan 107) */
+.b7b-mini { height: auto !important; padding: 10px 0; }
+.b7b-foot { display: flex; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.25); }
+.b7b-any { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34);
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); color: #d4e2f2; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+
+/* on a phone, a 300-point panel fits the card without a sideways scroll: less padding round it on this tab */
+@media (max-width: 420px) {
+  #tab-ba108b .opt { padding: 12px 6px; }
+  #tab-ba108b .deck-wrap { padding: 10px 0; }
+}
+
+/* what did not change */
+.b7b-same { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); }
+.b7b-same b { color: var(--ink); }
+</style>

@@ -58,6 +58,7 @@ import { TabHelpStrip } from "../folded-tabs/TabHelpStrip";
 import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import {
   OLLAMA_FOLD_TAB,
+  OLLAMA_FOLD_TAIL_PX,
   OLLAMA_ROW_HELP,
   OLLAMA_SECTIONS,
   ollamaSectionSummaries,
@@ -364,8 +365,8 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
         )}
       </FoldedColumn>
 
-      {/* Room under the last line, so the last rows can scroll up clear of the strip and the button. */}
-      <div className="bonsai-fold-tail" aria-hidden="true" />
+      {/* Room under the last line, so the last rows can scroll up clear of the strip and the button; this tab's is taller (ollamaTabFolds.ts). */}
+      <div className="bonsai-fold-tail" aria-hidden="true" style={{ height: OLLAMA_FOLD_TAIL_PX }} />
       <TabHelpStrip tab={OLLAMA_FOLD_TAB}>
         <FoldAllButton tab={OLLAMA_FOLD_TAB} chain={chain} />
       </TabHelpStrip>

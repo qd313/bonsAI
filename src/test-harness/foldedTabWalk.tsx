@@ -95,7 +95,7 @@ export interface FoldedTabWalkOptions {
   steam: SteamFocusScroll;
   /** The strip's height for `lines` lines of text (foldedTabs.ts's own arithmetic). */
   stripHeight: (lines: number) => number;
-  /** Room the tab leaves under its last line (foldedTabs.ts). */
+  /** Room the tab leaves under its last line (foldedTabs.ts); a tail drawn with its own height is laid out at that. */
   tail: number;
   /** Lay the boxes out again at every read, so a redraw inside a press is measured at once (see the header). */
   liveLayout?: boolean;
@@ -200,7 +200,8 @@ export function walkFoldedTab(opts: FoldedTabWalkOptions): FoldedTabWalk {
     let y = 0;
     const visit = (el: HTMLElement) => {
       if (el.classList.contains("bonsai-fold-tail")) {
-        y += opts.tail;
+        /* A tab that sets its own room (the Ollama tab, plan 108b) is laid out at that height, as a browser would. */
+        y += parseFloat(el.style.height) || opts.tail;
         return;
       }
       if (el.getAttribute("aria-hidden") === "true" || el.hasAttribute("hidden")) return;

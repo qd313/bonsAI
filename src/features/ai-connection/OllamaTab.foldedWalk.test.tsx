@@ -37,7 +37,7 @@ vi.mock("@decky/ui", async () => {
 import { OllamaTab, type OllamaTabProps } from "./OllamaTab";
 import { ollamaProps } from "../../test-harness/ringTestProps";
 import { resetFoldedTabsForTests, setAllSections, toggleSection } from "../folded-tabs/foldedTabsStore";
-import { OLLAMA_FOLD_TAB, OLLAMA_SECTIONS } from "./ollamaTabFolds";
+import { OLLAMA_FOLD_TAB, OLLAMA_FOLD_TAIL_PX, OLLAMA_SECTIONS } from "./ollamaTabFolds";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { stripHeightFor } from "../folded-tabs/foldedTabs";
 import { walkFoldedTab, type FoldedLanding } from "../../test-harness/foldedTabWalk";
@@ -52,8 +52,8 @@ const DECK_PANE = 430;
 const MONITOR_PANE = 741;
 const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
 const SECTION_IDS = OLLAMA_SECTIONS.map((s) => s.id);
-/** The room a folded tab leaves under its last line (foldedTabs.ts), not part of "top to bottom". */
-const TAIL = 120;
+/** The room this tab leaves under its last line (ollamaTabFolds.ts, taller than the folded tabs' 120), not part of "top to bottom". */
+const TAIL = OLLAMA_FOLD_TAIL_PX;
 /** The plugin's ring on a plain button reaches 4 px outside it (2 px outline, 2 px offset: scopeBase.ts). */
 const RING_REACH = 4;
 
@@ -181,10 +181,11 @@ describe("the folded Ollama tab, every section open", () => {
     }
   }
 
-  for (const steam of RULES) {
-    it(`Steam's rule "${steam}": wherever the walk puts the pane, the Open all button covers no row's words or arrow on view (plan 93)`, () => {
+  for (const [steam, onDeck] of RULES.flatMap((s) => [[s, true], [s, false]] as const)) {
+    /* With the AI on a PC the Keep models loaded knob is the tab's last row, and its strip is five lines (plan 108b). */
+    it(`Steam's rule "${steam}", the AI ${onDeck ? "on this Deck" : "on a PC"}: wherever the walk puts the pane, the Open all button covers no row's words or arrow on view (plan 93)`, () => {
       setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
-      const w = walk(DECK_PANE, steam);
+      const w = walk(DECK_PANE, steam, { ollamaLocalOnDeck: onDeck });
       const pane = { top: 24, bottom: 24 + DECK_PANE, right: 300 };
       const landings = [w.enter(), ...w.walk("down", 80), ...w.walk("up", 80)];
       for (const l of landings) {
@@ -211,6 +212,19 @@ describe("the folded Ollama tab, every section open", () => {
     expect(seen.get("Use local knowledge base")).toMatch(/Ground Strategy and troubleshooting Asks/);
     expect(seen.get("AI models")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
+    w.unmount();
+  });
+
+  it("the Keep models loaded knob's strip says what the slider does and what happens while a game runs (plan 108b, board 7 card A)", () => {
+    setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
+    const w = walk(MONITOR_PANE, "nearest");
+    const knob = [w.enter(), ...w.walk("down")].find((l) => l.stop.closest("[data-bonsai-ollama-keepalive-thumb]"));
+    expect(knob?.stripText).toBe(
+      "Keep models loaded" +
+        "How long the AI stays in memory after an answer. Longer means the next answer starts sooner. While a game runs, " +
+        "the Deck's own AI is let go about a minute after each answer, and at once when a game starts.",
+    );
+    expect(knob?.stripText).not.toMatch(/VRAM|prompt/);
     w.unmount();
   });
 });

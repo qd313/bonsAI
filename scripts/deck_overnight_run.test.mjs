@@ -1,5 +1,5 @@
-// Tests for the night command: the first slice (plan 70, row 13 / helper N) and its safe start, fence,
-// time limit and clean end (plan 108e, lane N1).
+// Tests for the night command: the first slice (plan 70, row 13 / helper N), its safe start, fence,
+// time limit and clean end (plan 108e, lane N1), and the tab-by-tab body, look check and report (lane N3).
 // Run with:  node --test scripts/deck_overnight_run.test.mjs
 //
 // Not wired into `npm test` (vitest only collects src/**/*.test.{ts,tsx}) or
@@ -9,14 +9,15 @@
 // is in this helper's file list). See the report for the exact command.
 //
 // Nothing here touches the Deck. The night is run against scripts/testFixtures/fakeMcpServer.mjs, which
-// writes every tool call it receives to a log file, and (where a test needs a step to fail the first time
-// and work the second) against a small stub client handed to the run.
+// writes every tool call it receives to a log file, and (where a test needs an answer that changes from one call
+// to the next, which the fake server's fixed rules cannot give) against a small stub client handed to the run.
+// The look check is never run for real: every night here either turns it off or is handed a stand-in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 
@@ -29,6 +30,13 @@ import {
   buildReport,
   writeReport,
   runOvernightSlice,
+  runLookCheck,
+  readDeckAddress,
+  getBuildCommit,
+  walkTabs,
+  MAX_TAB_PRESSES,
+  READ_TAB_BAR_EXPRESSION,
+  LOOK_CHECK_REMOTE_COMMAND,
   NIGHT_TOOLS,
   NIGHT_TOOL_DEADLINES_MS,
   FenceError,
@@ -45,6 +53,11 @@ import {
 } from "./lib/deckOvernightRun.mjs";
 import { checkNightlySet } from "./lib/deckNightlySet.mjs";
 import { main as runCli } from "./deck_overnight_run.mjs";
+
+// Nothing here may ever start ssh. The tests that run a whole night either turn the look check off or hand it a
+// stand-in; and with no Deck address in the environment the real look check refuses before it spawns anything.
+delete process.env.DECK_IP;
+delete process.env.DECK_USER;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FAKE_SERVER = path.join(__dirname, "testFixtures", "fakeMcpServer.mjs");
@@ -415,6 +428,22 @@ const GOOD_READY = {
   summary: "all checks passed",
 };
 const READY_WITH = (name, verdict) => ({ ...GOOD_READY, checks: { ...GOOD_READY.checks, [name]: { verdict } } });
+// What the tab bar and a clean sweep answer. The real answers carry more fields; the night reads only these.
+const TAB_BAR = (name) => ({ ok: true, value: { name, tab: name.toLowerCase() }, target: "Quick Access", durationMs: 12 });
+const CLEAN_SWEEP = {
+  ok: true,
+  stopped: false,
+  totals: { stopsRecorded: 14, stopsVisited: 12, unlabeledStops: 0, cycles: 0, stopsFocusedButNotVisible: 0, presses: 30, legs: 2 },
+  notVisible: [],
+  legs: [],
+  stops: [{ label: "A stop", selector: "button", rect: {}, scrollTop: 0, visibility: { verdict: "visible" }, focusKey: "k" }],
+  fidelity: "wire-sent",
+  acquired: false,
+  evidenceFile: null,
+  durationMs: 41000,
+  pressRetries: 0,
+  summary: "swept 12 control(s) in 30 press(es) over 2 leg(s)",
+};
 const GOOD = {
   deck_status: GOOD_STATUS,
   deck_checkReady: GOOD_READY,
@@ -422,13 +451,25 @@ const GOOD = {
   deck_snapshotSettings: { ok: true },
   deck_deploy: { ok: true },
   deck_openPlugin: { ok: true },
+  deck_readPage: TAB_BAR("Settings"),
+  deck_sweep: CLEAN_SWEEP,
   deck_restoreSettings: { ok: true },
   deck_restorePowerSettings: { ok: true },
 };
+/** The stub servers' answers for the body's tools: the Settings tab showing, a clean sweep, a picture, a press. */
+function bodyAnswer(name) {
+  if (name === "deck_readPage") return reply(TAB_BAR("Settings"));
+  if (name === "deck_sweep") return reply(CLEAN_SWEEP);
+  if (name === "deck_pressButton") return reply({ ok: true, fidelity: "wire-sent" });
+  if (name === "deck_captureScreenshot") return reply({ path: path.join(os.tmpdir(), "bonsai-no-such-picture.png"), bytes: 1, mode: "auto", method: "gamescope" });
+  return null;
+}
 const MATCHED = { checked: [{ name: "any", ok: true, buildHashMatch: true, summary: "1/1 check(s) passed" }], errors: [], ok: true };
 const DIFFERS = { checked: [{ name: "any", ok: false, buildHashMatch: true, summary: "1 difference(s)", messages: ["step 2: expected X, got Y"] }], errors: [], ok: false };
 
-function nightList(walkNames = [], { maxMinutes = 45, pressesOf = {} } = {}) {
+// The picture and the look check are off by default, so a night's call list stays short; the tests of those two
+// turn them on (and hand the look check a stand-in, so nothing here ever starts ssh).
+function nightList(walkNames = [], { maxMinutes = 45, pressesOf = {}, lookCheck = false, picture = false, knownHidden = [] } = {}) {
   return checkNightlySet({
     formatVersion: 1,
     maxMinutes,
@@ -437,12 +478,29 @@ function nightList(walkNames = [], { maxMinutes = 45, pressesOf = {} } = {}) {
         tab: "settings",
         barName: "Settings",
         sweep: { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 },
-        knownHidden: [],
-        lookCheck: true,
-        picture: true,
+        knownHidden,
+        lookCheck,
+        picture,
         walks: walkNames.map((name) => ({ name, presses: pressesOf[name] ?? "directions-only" })),
       },
     ],
+  });
+}
+
+/** A night list of several tabs, in the order given: [[tab, barName], ...]. */
+function tabsList(tabs, { maxMinutes = 45, lookCheck = false, picture = false, walksOf = {}, knownHidden = {} } = {}) {
+  return checkNightlySet({
+    formatVersion: 1,
+    maxMinutes,
+    tabs: tabs.map(([tab, barName]) => ({
+      tab,
+      barName,
+      sweep: { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 },
+      knownHidden: knownHidden[tab] ?? [],
+      lookCheck,
+      picture,
+      walks: (walksOf[tab] ?? []).map((name) => ({ name, presses: "directions-only" })),
+    })),
   });
 }
 
@@ -506,6 +564,7 @@ async function runFakeNight({ walks = [], overrides = {}, replay = MATCHED, noIn
     mcpConfig: { command: process.execPath, args: [FAKE_SERVER], env: { FAKE_MCP_CONFIG: configPath, FAKE_MCP_LOG: logPath } },
     repoRoot: dir,
     checksDir: path.join(dir, "checks"),
+    evidenceDir: path.join(dir, "evidence"),
     noInstall,
     pythonCommand: process.execPath,
     verifyArgs: ["-e", quickCheckScript],
@@ -558,7 +617,7 @@ for (const [label, overrides, sentence] of REFUSAL_CASES) {
     assert.equal(night.report.verdict, "did_not_start");
     assert.equal(night.report.json.started, false);
     assert.equal(night.report.json.refusal, sentence);
-    assert.ok(night.report.markdown.split("\n")[2].startsWith("Did not start: "), "the verdict line leads the report");
+    assert.ok(night.report.markdown.split("\n")[0].startsWith("Did not start: "), "the verdict line leads the report");
     assert.ok(night.report.markdown.includes(sentence));
     assert.equal(night.quickCheckRanAfter, null, "the PC quick check is not run for a night that did not start");
     assert.equal(night.report.json.quickCheck.skipped, true);
@@ -631,7 +690,7 @@ test("mayIStart says yes only when every check passes and no one else holds the 
 // The bracket
 // ---------------------------------------------------------------------------
 
-test("the bracket runs in order: ask, hold awake, save settings, install, open, walks, put back, let go", async () => {
+test("the bracket runs in order: ask, hold awake, save settings, install, open, the tab, walks, put back, let go", async () => {
   const night = await runFakeNight({ walks: ["walkA", "walkB"] });
   assert.deepEqual(night.names, [
     ...READS,
@@ -641,6 +700,10 @@ test("the bracket runs in order: ask, hold awake, save settings, install, open, 
     "deck_deploy",
     ...READS, // and before opening bonsAI
     "deck_openPlugin",
+    ...READS, // and before reaching the tab (changed on purpose for lane N3: the body walks tabs now)
+    "deck_readPage", // the tab bar already reads "Settings", so no RB is pressed
+    ...READS, // and before the sweep
+    "deck_sweep",
     ...READS, // and before each walk
     "deck_replayChecks",
     ...READS,
@@ -654,8 +717,9 @@ test("the bracket runs in order: ask, hold awake, save settings, install, open, 
   assert.equal(hold.args.note, "bonsai night run");
   assert.equal(snapshot.args.ttlMinutes, 60, "the settings copy outlives the run by fifteen minutes");
   assert.equal(snapshot.args.note, "bonsai night run");
-  assert.deepEqual([walk1.args.only, walk2.args.only], [["walkA"], ["walkB"]]);
+  assert.deepEqual([walk1.args.names, walk2.args.names], [["walkA"], ["walkB"]]);
   assert.equal(walk1.args.checksDir.endsWith("checks"), true);
+  assert.equal(walk1.args.only, undefined, "the walk is asked for by names, not the older spelling");
   for (const entry of night.log) assert.ok(entry.args.deadlineMs > 0, `${entry.name} carried a deadline`);
   assert.equal(night.report.json.started, true);
   assert.equal(night.report.exitCode, 0);
@@ -669,7 +733,7 @@ test("the bracket runs in order: ask, hold awake, save settings, install, open, 
       ["walkB", "matched"],
     ]
   );
-  assert.ok(night.report.markdown.split("\n")[2].startsWith("Clean night"));
+  assert.ok(night.report.markdown.split("\n")[0].startsWith("Clean night"));
   assert.doesNotMatch(night.report.markdown, /deck_|undefined|null/);
 });
 
@@ -688,7 +752,7 @@ test("--no-install skips the install and says so", async () => {
     ["deck_holdAwake", "deck_snapshotSettings", "deck_openPlugin"]
   );
   assert.equal(night.report.json.install.skipped, true);
-  assert.match(night.report.markdown, /Skipped -- the run was started with --no-install/);
+  assert.match(night.report.markdown, /Skipped\. The run was started with --no-install/);
   assert.equal(night.report.exitCode, 0);
 });
 
@@ -699,7 +763,7 @@ test("a walk that differs is something to look at (exit 1), a walk that could no
   assert.match(differs.report.line, /Walk "walkA" on the Settings tab differs/);
 
   const skipped = await runFakeNight({ walks: ["walkA", "walkAB"], listOptions: { pressesOf: { walkAB: "a-and-b" } } });
-  assert.deepEqual(skipped.log.filter((e) => e.name === "deck_replayChecks").map((e) => e.args.only), [["walkA"]]);
+  assert.deepEqual(skipped.log.filter((e) => e.name === "deck_replayChecks").map((e) => e.args.names), [["walkA"]]);
   assert.deepEqual(skipped.report.json.skippedByRule.map((s) => s.name), ["walkAB"]);
   assert.match(skipped.report.markdown, /walkAB.*skipped by rule/s);
   assert.equal(skipped.report.exitCode, 0, "a walk skipped by rule is not something to look at");
@@ -713,7 +777,7 @@ test("opening bonsAI gets one more try after ten seconds, and the night goes on 
     if (name === "deck_checkReady") return reply(GOOD_READY);
     if (name === "deck_openPlugin") return ++opens === 1 ? reply({ ok: false, reason: "the loader was still restarting" }) : reply({ ok: true });
     if (name === "deck_replayChecks") return reply(MATCHED);
-    return reply({ ok: true });
+    return bodyAnswer(name) ?? reply({ ok: true });
   });
   const checksDir = path.join(makeTempDir("bonsai-open-retry-"), "checks");
   writeWalks(checksDir, ["walkA"]);
@@ -835,37 +899,27 @@ test("a call outside the fence, made from inside the body, is refused, never sen
 });
 
 test("a replay that fails is recorded as could not run, and the next walk still runs", async () => {
-  const dir = makeTempDir("bonsai-night-two-");
-  writeWalks(path.join(dir, "checks"), ["walkA", "walkB", "walkC"]);
-  const logPath = path.join(dir, "log.jsonl");
-  const configPath = path.join(dir, "fake-config.json");
-  const rules = [
-    ...Object.entries(GOOD).map(([name, result]) => ({ name, result })),
-    { name: "deck_replayChecks", when: { only: ["walkA"] }, throw: "the bridge is not reachable" },
-    { name: "deck_replayChecks", when: { only: ["walkB"] }, result: DIFFERS },
-    { name: "deck_replayChecks", when: { only: ["walkC"] }, result: MATCHED },
-  ];
-  fs.writeFileSync(configPath, JSON.stringify({ toolNames: [...NIGHT_TOOLS], rules }));
-  const report = await runOvernightSlice({
-    nightSet: nightList(["walkA", "walkB", "walkC"]),
-    mcpConfig: { command: process.execPath, args: [FAKE_SERVER], env: { FAKE_MCP_CONFIG: configPath, FAKE_MCP_LOG: logPath } },
-    repoRoot: dir,
-    checksDir: path.join(dir, "checks"),
-    pythonCommand: process.execPath,
-    verifyArgs: ["-e", "process.exit(0)"],
-    sleep: async () => {},
+  // A stub client answers by the walk asked for (args.names): the fake server's rules cannot, because they match on
+  // `only`, the older spelling, while the night now sends `names` as the real tool prefers.
+  const answers = { walkA: toolError("the bridge is not reachable"), walkB: reply(DIFFERS), walkC: reply(MATCHED) };
+  const night = await runStubNight({
+    walks: ["walkA", "walkB", "walkC"],
+    handler: (name, args) => (name === "deck_replayChecks" ? answers[args.names[0]] : nightHandler()(name)),
   });
+  // The record lists a tab's walks by outcome, so compare by name.
+  const byName = [...night.report.json.replays].sort((a, b) => a.name.localeCompare(b.name));
   assert.deepEqual(
-    report.json.replays.map((r) => [r.name, r.status]),
+    byName.map((r) => [r.name, r.status]),
     [
       ["walkA", "could_not_run"],
       ["walkB", "differences"],
       ["walkC", "matched"],
     ]
   );
-  assert.match(report.json.replays[0].reason, /bridge is not reachable/);
-  assert.equal(report.exitCode, 1);
-  assert.equal(report.json.quickCheck.ok, true);
+  assert.match(byName[0].reason, /bridge is not reachable/);
+  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.names[0]), ["walkA", "walkB", "walkC"], "every walk was asked for, in order");
+  assert.equal(night.report.exitCode, 1);
+  assert.equal(night.report.json.quickCheck.ok, true);
 });
 
 // ---------------------------------------------------------------------------
@@ -879,7 +933,9 @@ test("past the time limit no new walk starts, the end still runs, and the report
   const rules = [...Object.entries(GOOD).map(([name, result]) => ({ name, result })), { name: "deck_replayChecks", result: MATCHED }];
   fs.writeFileSync(configPath, JSON.stringify({ toolNames: [...NIGHT_TOOLS], rules }));
   // The clock moves five seconds for every call the Deck server has heard: a two-minute limit (24 calls)
-  // runs out before the sixth walk (ten calls of the bracket, reads included, then three per walk).
+  // runs out before the fourth walk. Counted: ten calls of the bracket, reads included; three to reach the tab (two
+  // reads and the tab bar); three for the sweep; then three per walk, so the fourth walk is asked about at call 25.
+  // (Changed on purpose for lane N3: the tab and its sweep now come before the walks.)
   const base = Date.UTC(2026, 10, 23, 2, 0, 0);
   const now = () => new Date(base + readLog(logPath).length * 5000);
   const walks = ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10"];
@@ -895,14 +951,14 @@ test("past the time limit no new walk starts, the end still runs, and the report
     now,
   });
   const names = readLog(logPath).map((e) => e.name);
-  assert.equal(names.filter((n) => n === "deck_replayChecks").length, 5, "walks 6 to 10 never started");
+  assert.equal(names.filter((n) => n === "deck_replayChecks").length, 3, "walks 4 to 10 never started");
   assert.deepEqual(names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"], "the end still ran");
-  assert.equal(report.json.replays.length, 5);
-  assert.equal(report.json.notReached.length, 5);
-  assert.match(report.json.notReached[0], /"w6".*time limit/);
-  assert.match(report.markdown, /Not reached: the saved walk "w10"/);
+  assert.equal(report.json.replays.length, 3);
+  assert.equal(report.json.notReached.length, 7);
+  assert.match(report.json.notReached[0], /"w4".*time limit/);
+  assert.match(report.markdown, /Not reached: the saved walk "w10" on the Settings tab/);
   assert.equal(report.exitCode, 3);
-  assert.match(report.json.problems.at(-1), /the 2-minute time limit passed with 5 steps not reached/);
+  assert.match(report.json.problems.at(-1), /the 2-minute time limit passed with 7 steps not reached/);
   const lastReplay = readLog(logPath).filter((e) => e.name === "deck_replayChecks").at(-1);
   assert.ok(lastReplay.args.deadlineMs <= 120_000, "a walk's deadline is cut to what is left of the night");
 });
@@ -940,13 +996,20 @@ test("a time limit that runs out during the bracket skips the install, the openi
 
 // A repo-like folder whose .mcp.json starts the rig tools the way the night allows (node, on the tools project's
 // own mcp-server/dist/index.js, here a script that only leaves a sentinel file if anything ever starts it).
-function writeRepoLikeFolder({ walksOnNightList, serverOverrides = {} } = {}) {
+function writeRepoLikeFolder({ walksOnNightList, serverOverrides = {}, fakeTools = false } = {}) {
   const dir = makeTempDir("bonsai-dryrun-");
   const sentinelPath = path.join(dir, "sentinel.txt");
   const toolsRepo = path.join(dir, "tools", "decky-plugin-studio");
   const serverScript = path.join(toolsRepo, "mcp-server", "dist", "index.js");
   fs.mkdirSync(path.dirname(serverScript), { recursive: true });
-  fs.writeFileSync(serverScript, `require('fs').writeFileSync(${JSON.stringify(sentinelPath)}, 'ran')`);
+  // With fakeTools the "tools project" script is the fake server, started through a one-line loader (its answers come
+  // from FAKE_MCP_CONFIG in the environment); otherwise it only leaves a sentinel file if anything ever starts it.
+  fs.writeFileSync(
+    serverScript,
+    fakeTools
+      ? `import(${JSON.stringify(pathToFileURL(FAKE_SERVER).href)})`
+      : `require('fs').writeFileSync(${JSON.stringify(sentinelPath)}, 'ran')`
+  );
   fs.writeFileSync(
     path.join(dir, ".mcp.json"),
     JSON.stringify({
@@ -1015,7 +1078,12 @@ test("--dry-run prints the new order, names the fence, and starts nothing", asyn
     "deck_snapshotSettings with { ttlMinutes: 60 }",
     "deck_deploy",
     "deck_openPlugin",
-    "deck_replayChecks with { only: [\"walkA\"] }",
+    "Settings tab:",
+    "press RB (only RB, at most 7 times) until it reads \"Settings\"",
+    "take a picture",
+    "the look check: ssh <user>@<address> \'python3 - --json\' with scripts/probe_deck_ui_look.py on standard input (presses nothing)",
+    "sweep the tab: DOWN, return trip on, at most 80 presses",
+    "deck_replayChecks with { names: [\"walkA\"] }",
     "deck_restoreSettings",
     "deck_restorePowerSettings",
     "verify.py --quick",
@@ -1027,7 +1095,7 @@ test("--dry-run prints the new order, names the fence, and starts nothing", asyn
     assert.ok(found > at, `"${piece}" comes after the step before it`);
     at = found;
   }
-  assert.match(output, /walkB -- skipped by rule/);
+  assert.match(output, /saved walk walkB: skipped by rule/);
   assert.match(output, /no new step after 45 minutes/);
   assert.ok(output.includes(`only these tools: ${NIGHT_TOOLS.join(", ")}`));
   assert.equal(fs.existsSync(sentinelPath), false, "dry run must never start the configured command");
@@ -1040,7 +1108,7 @@ test("--dry-run with --no-install shows the install skipped", async () => {
   assert.equal(code, 0);
   assert.match(output, /the install is skipped: --no-install/);
   assert.doesNotMatch(output, /call deck_deploy/);
-  assert.match(output, /the night list names no saved walks yet/);
+  assert.match(output, /saved walks: none named for this tab/);
 });
 
 test("--dry-run reads this repo's own night list and .mcp.json, and the real start command passes the check", async () => {
@@ -1125,23 +1193,32 @@ test("inspectSavedWalk finds a walk by the name inside the file, as the replay t
   assert.equal(inspectSavedWalk(dir, "someOtherName").refusal, null);
 });
 
-test("a walk labelled directions-only whose file presses A is refused, and nothing is replayed", async () => {
+test("a walk labelled directions-only whose file presses A is refused, named, and nothing is replayed for it (exit 1)", async () => {
   const night = await runFakeNight({
     walks: ["walkA", "walkSneaky"],
     walkFiles: { walkSneaky: savedSequence("walkSneaky", ["DOWN", "A"]) },
   });
   const replays = night.log.filter((e) => e.name === "deck_replayChecks");
-  assert.deepEqual(replays.map((e) => e.args.only), [["walkA"]], "only the honest walk was replayed");
-  assert.deepEqual(night.report.json.skippedByRule.map((s) => s.name), ["walkSneaky"]);
-  assert.match(night.report.json.skippedByRule[0].reason, /^skipped by rule: the saved walk file presses A \(step 2\)/);
-  assert.match(night.report.markdown, /walkSneaky.*skipped by rule: the saved walk file presses A/s);
+  assert.deepEqual(replays.map((e) => e.args.names), [["walkA"]], "only the honest walk was replayed");
+  // Changed on purpose for lane N3: this used to be a quiet "skipped by rule". It is a thing to look at now, because it
+  // means the night list is wrong about the walk.
+  assert.deepEqual(night.report.json.skippedByRule, [], "not a quiet skip");
+  assert.deepEqual(night.report.json.refusedByFile.map((r) => r.name), ["walkSneaky"]);
+  assert.match(night.report.json.refusedByFile[0].reason, /^the night list calls it directions-only, but its saved file presses A \(step 2\)/);
+  assert.equal(night.report.exitCode, 1);
+  assert.equal(night.report.verdict, "findings");
+  assert.match(night.report.line, /Walk "walkSneaky" on the Settings tab could not run \(refused, and the night list is wrong about it/);
+  assert.match(night.report.markdown, /\*\*walkSneaky\*\*: refused, and not run\. The night list calls it directions-only, but its saved file presses A/);
+  assert.match(night.report.markdown, /not a quiet skip: the night list is wrong about this walk and needs fixing/);
 });
 
 test("when every listed walk is refused by its file, no replay call is made at all", async () => {
   const night = await runFakeNight({ walks: ["walkSneaky"], walkFiles: { walkSneaky: savedSequence("walkSneaky", ["A"]) } });
   assert.equal(night.names.includes("deck_replayChecks"), false);
-  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 3, "no re-read was spent on a walk that was refused");
+  // five reads: the start, before the install, before opening, before reaching the tab and before the sweep; none was spent on a refused walk
+  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 5, "no re-read was spent on a walk that was refused");
   assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.equal(night.report.exitCode, 1, "the night list is wrong, which is something to look at");
 });
 
 test("a listed walk with no saved file is could-not-run, with no call made for it", async () => {
@@ -1170,7 +1247,7 @@ function nightHandler({ ready = () => GOOD_READY, status = () => GOOD_STATUS, on
       return answer === "throw" ? toolError("the readiness read hit an error") : reply(answer);
     }
     if (name === "deck_replayChecks") return reply(MATCHED);
-    return reply(answers[name] ?? { ok: true });
+    return answers[name] ? reply(answers[name]) : (bodyAnswer(name) ?? reply({ ok: true }));
   };
 }
 
@@ -1213,9 +1290,10 @@ test("a game that appears before the install means no install, and the end steps
 });
 
 test("a game that appears before the second walk means no second walk, and the end steps still run", async () => {
-  // Reads: 1 the start, 2 before the install, 3 before opening, 4 before walk one, 5 before walk two.
-  const night = await runStubNight({ walks: ["w1", "w2", "w3"], handler: nightHandler({ ready: (n) => (n >= 5 ? GAME_APPEARED : GOOD_READY) }) });
-  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.only), [["w1"]]);
+  // Reads: 1 the start, 2 before the install, 3 before opening, 4 before reaching the tab, 5 before the sweep,
+  // 6 before walk one, 7 before walk two.
+  const night = await runStubNight({ walks: ["w1", "w2", "w3"], handler: nightHandler({ ready: (n) => (n >= 7 ? GAME_APPEARED : GOOD_READY) }) });
+  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.names), [["w1"]]);
   assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
   assert.equal(night.report.exitCode, 3);
   assert.match(night.report.json.problems[0], /^the night stopped before the saved walk "w2": a game started running$/);
@@ -1223,7 +1301,7 @@ test("a game that appears before the second walk means no second walk, and the e
   assert.equal(night.report.json.notReached.length, 2, "the walks after the failed read are listed as not reached");
   assert.match(night.report.json.notReached[0], /"w2".*the night had already stopped/);
   assert.match(night.report.markdown, /Not reached: the saved walk "w3"/);
-  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 5, "no read was made after the first failure");
+  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 7, "no read was made after the first failure");
 });
 
 test("a game that appears before opening bonsAI means bonsAI is not opened", async () => {
@@ -1332,7 +1410,7 @@ test("a stop request (SIGTERM) is handled the same way", async () => {
   });
   assert.equal(night.names.includes("deck_replayChecks"), false);
   assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
-  assert.match(night.report.json.problems[0], /^stopped by hand \(asked to stop\) before the saved walk "w1"$/);
+  assert.match(night.report.json.problems[0], /^stopped by hand \(asked to stop\) before reaching the Settings tab$/);
   assert.equal(night.report.exitCode, 3);
   w.unwatch();
 });
@@ -1358,7 +1436,7 @@ test("a stop during the first walk means the second never starts", async () => {
     stopper: w.stopper,
     handler: nightHandler({ onCall: (name) => name === "deck_replayChecks" && w.proc.emit("SIGINT") }),
   });
-  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.only), [["w1"]]);
+  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.names), [["w1"]]);
   assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
   assert.deepEqual(night.report.json.replays.map((r) => r.name), ["w1"]);
   assert.match(night.report.json.notReached[0], /"w2".*the night had already stopped/);
@@ -1482,9 +1560,11 @@ test("the command line refuses a wrong start command or an extra environment set
     assert.equal(code, 2, label);
     assert.match(output, words, label);
     assert.equal(fs.existsSync(sentinelPath), false, `${label}: nothing was started`);
-    const reports = fs.readdirSync(path.join(workshop, "test-evidence")).filter((f) => f.endsWith(".md"));
+    const folder = path.join(workshop, "test-evidence");
+    const reports = fs.readdirSync(folder).filter((f) => /^overnight-\d.*\.md$/.test(f));
     assert.equal(reports.length, 1, label);
-    assert.match(fs.readFileSync(path.join(workshop, "test-evidence", reports[0]), "utf8"), /Did not start/);
+    assert.match(fs.readFileSync(path.join(folder, reports[0]), "utf8"), /^Did not start/);
+    assert.equal(fs.readFileSync(path.join(folder, "overnight-latest.md"), "utf8"), fs.readFileSync(path.join(folder, reports[0]), "utf8"));
     // and a dry run says the same without writing anything
     const dry = await captureConsole(() => runCli(["--dry-run"], { repoRoot: dir, env: envFor(makeTempDir("bonsai-badcmd-dry-")) }));
     assert.equal(dry.code, 2, label);
@@ -1497,6 +1577,575 @@ test("the exit codes of a whole night: 0 clean, 1 something to look at, 2 did no
   assert.equal((await runFakeNight({ walks: ["walkA"], replay: DIFFERS })).report.exitCode, 1);
   assert.equal((await runFakeNight({ overrides: { deck_status: { ...GOOD_STATUS, lease: { owner: "x" } } } })).report.exitCode, 2);
   assert.equal((await runFakeNight({ overrides: { deck_deploy: { ok: false, reason: "no" } } })).report.exitCode, 3);
+});
+
+// ---------------------------------------------------------------------------
+// The body: every tab on the night list, reached by name, pictured, looked at, swept and judged (lane N3)
+// ---------------------------------------------------------------------------
+
+// What the Deck knows and the script does not: the order of the tabs on the bar. (The script never writes a tab order
+// down; it reads the bar's name, presses RB and reads again.) Developer is left out, as it is when its switch is off.
+const BAR_RING = ["Search", "bonsAI", "Ollama", "Settings", "Permissions", "About"];
+const HIDDEN_SWEEP = {
+  ...CLEAN_SWEEP,
+  totals: { ...CLEAN_SWEEP.totals, stopsFocusedButNotVisible: 1 },
+  notVisible: [{ index: 9, lane: 0, leg: 0, label: "Story spoilers: Hide spoilers until I tap on", verdict: "partial", visiblePercent: 55, coveredBy: null, clippedBy: "dock" }],
+};
+
+/**
+ * A stub of the whole Deck for the body: a tab bar that moves one tab to the right on each RB press, a sweep and a
+ * walk answer chosen by tab and by walk name, and a screenshot that writes a real file where it is told to.
+ * `world`: { start, ring, sweeps: { <bar name>: answer or toolError }, replays: { <walk name>: answer }, barReadFails,
+ * screenshot: "fail" | undefined }.
+ */
+function deckWithTabs(world = {}, { onCall = () => {} } = {}) {
+  const ring = world.ring ?? BAR_RING;
+  let at = ring.indexOf(world.start ?? "Search");
+  const base = nightHandler();
+  let reads = 0;
+  return (name, args, n) => {
+    onCall(name, args);
+    if (name === "deck_checkReady" && world.ready) return reply(world.ready(++reads));
+    if (name === "deck_readPage") return world.barReadFails ? toolError("the page would not answer") : reply(TAB_BAR(ring[at]));
+    if (name === "deck_pressButton") {
+      at = (at + 1) % ring.length;
+      return reply({ ok: true, fidelity: "wire-sent" });
+    }
+    if (name === "deck_sweep") return world.sweeps?.[ring[at]] ?? reply(CLEAN_SWEEP);
+    if (name === "deck_replayChecks") return world.replays?.[args.names?.[0]] ?? reply(MATCHED);
+    if (name === "deck_captureScreenshot") {
+      if (world.screenshot === "fail") return toolError("the screenshot tool refused: not the plugin's own screen");
+      fs.mkdirSync(args.outDir, { recursive: true });
+      const file = path.join(args.outDir, `DeckCapture_${n}_auto.png`);
+      fs.writeFileSync(file, "png");
+      return reply({ path: file, bytes: 3, mode: "auto", method: "gamescope" });
+    }
+    return base(name, args);
+  };
+}
+
+/** Runs a night over the tabs given ([[tab, bar name], ...]) against deckWithTabs. */
+async function runTabNight({ tabs = [["settings", "Settings"]], world, listOptions, lookCheck, stopper, buildCommit, walks = [], walkFiles, onCall } = {}) {
+  const dir = makeTempDir("bonsai-tab-night-");
+  const checksDir = path.join(dir, "checks");
+  const evidenceDir = path.join(dir, "evidence");
+  const allWalks = Object.values(listOptions?.walksOf ?? {}).flat();
+  writeWalks(checksDir, [...walks, ...allWalks], walkFiles);
+  const client = stubClient(deckWithTabs(world, { onCall }));
+  const delays = [];
+  const report = await runOvernightSlice({
+    nightSet: tabsList(tabs, listOptions),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir,
+    evidenceDir,
+    noInstall: true,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async (ms) => {
+      delays.push(ms);
+    },
+    lookCheck: lookCheck ?? (async () => ({ ran: true, findings: [] })),
+    buildCommit: buildCommit ?? "abc1234",
+    ...(stopper ? { stopper } : {}),
+  });
+  const calls = client.calls;
+  return {
+    report,
+    client,
+    calls,
+    names: calls.map((c) => c.name),
+    delays,
+    dir,
+    evidenceDir,
+    presses: calls.filter((c) => c.name === "deck_pressButton"),
+    sweeps: calls.filter((c) => c.name === "deck_sweep"),
+    tab: (id) => report.json.tabs.find((t) => t.tab === id),
+  };
+}
+
+test("each tab is reached by the name on the bar, with RB only, at most seven presses, whatever order the list is in", async () => {
+  // The list's order is not the bar's order: the script knows no order, the bar tells it where it is.
+  const night = await runTabNight({
+    tabs: [
+      ["about", "About"],
+      ["search", "Search"],
+      ["settings", "Settings"],
+    ],
+  });
+  assert.equal(night.report.exitCode, 0);
+  assert.equal(night.report.line, "Clean night: 3 tabs walked, nothing hidden, nothing moved.");
+  assert.deepEqual([night.tab("about").presses, night.tab("search").presses, night.tab("settings").presses], [5, 1, 3]);
+  assert.equal(night.presses.length, 9);
+  for (const press of night.presses) assert.deepEqual(withoutDeadline(press.args), { buttons: ["RB"] }, "only RB, nothing else, no other option");
+  const reads = night.calls.filter((c) => c.name === "deck_readPage");
+  assert.equal(reads.length, 9 + 3, "one read before each press and one after the last, per tab");
+  for (const read of reads) {
+    assert.equal(read.args.expression, READ_TAB_BAR_EXPRESSION);
+    assert.match(read.args.expression, /bonsai-tab-bar__name/);
+  }
+  assert.deepEqual(night.delays, Array(9).fill(1500), "the page is given a moment to settle after each press, and not otherwise");
+  // each tab is swept after it is reached and before the next is begun
+  const order = night.names.filter((n) => ["deck_pressButton", "deck_sweep"].includes(n));
+  assert.deepEqual(order, [..."RRRRR".split("").map(() => "deck_pressButton"), "deck_sweep", "deck_pressButton", "deck_sweep", ..."RRR".split("").map(() => "deck_pressButton"), "deck_sweep"]);
+});
+
+test("a tab that never shows up gets exactly seven presses, is named as not reached, and the next tab still runs", async () => {
+  const night = await runTabNight({
+    tabs: [
+      ["developer", "Developer"], // not on the bar: its switch is off
+      ["settings", "Settings"],
+    ],
+  });
+  const first = night.tab("developer");
+  assert.equal(first.reached, false);
+  assert.equal(first.presses, MAX_TAB_PRESSES);
+  assert.match(first.reason, /^the tab bar still read "[A-Za-z]+" after 7 presses of RB$/);
+  assert.equal(night.sweeps.length, 1, "no sweep, no picture and no walk was spent on a tab that was not reached");
+  assert.equal(night.tab("settings").reached, true);
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.line, /^1 thing to look at: The Developer tab could not be reached/);
+  assert.match(night.report.markdown, /## The Developer tab\nCould not reach this tab/);
+  assert.match(night.report.markdown, /## The Settings tab\nReached the tab/);
+});
+
+test("a tab bar that cannot be read means the tab is not reached, nothing is pressed, and the night goes on to the next tab", async () => {
+  const night = await runTabNight({ tabs: [["settings", "Settings"], ["about", "About"]], world: { barReadFails: true } });
+  assert.equal(night.presses.length, 0, "nothing is pressed when the bar cannot be read");
+  assert.equal(night.tab("settings").reached, false);
+  assert.match(night.tab("settings").reason, /^the tab bar could not be read \(the page would not answer\)$/);
+  assert.equal(night.tab("about").reached, false, "the next tab was still tried");
+  assert.equal(night.report.exitCode, 1);
+});
+
+test("an RB press that fails ends that tab with the reason, and the next tab is still tried", async () => {
+  const handler = deckWithTabs({});
+  const client = stubClient((name, args, n) => (name === "deck_pressButton" ? toolError("the controller board did not answer") : handler(name, args, n)));
+  const dir = makeTempDir("bonsai-press-fails-");
+  const report = await runOvernightSlice({
+    nightSet: tabsList([["about", "About"], ["search", "Search"]]),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir: path.join(dir, "evidence"),
+    noInstall: true,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+    buildCommit: "abc1234",
+  });
+  const [about, search] = report.json.tabs;
+  assert.equal(about.reached, false);
+  assert.match(about.reason, /RB could not be pressed \(the controller board did not answer\)/);
+  assert.equal(search.reached, true, "Search was already showing, so it needed no press");
+  assert.equal(report.exitCode, 1);
+});
+
+test("the picture is saved under overnight-<stamp>/ in the evidence folder and named for the tab", async () => {
+  const night = await runTabNight({ tabs: [["settings", "Settings"], ["about", "About"]], listOptions: { picture: true } });
+  const shots = night.calls.filter((c) => c.name === "deck_captureScreenshot");
+  assert.equal(shots.length, 2);
+  const folder = path.join(night.evidenceDir, `overnight-${night.report.stamp}`);
+  for (const shot of shots) assert.deepEqual(withoutDeadline(shot.args), { outDir: folder }, "the folder is the only option given");
+  assert.deepEqual(night.tab("settings").picture, { ok: true, file: path.join(`overnight-${night.report.stamp}`, "settings.png") });
+  assert.deepEqual(night.tab("about").picture.file, path.join(`overnight-${night.report.stamp}`, "about.png"));
+  assert.deepEqual(fs.readdirSync(folder).sort(), ["about.png", "settings.png"]);
+  assert.match(night.report.markdown, /Picture: overnight-.*settings\.png/);
+  const none = await runTabNight({ listOptions: { picture: false } });
+  assert.equal(none.names.includes("deck_captureScreenshot"), false, "no picture when the list says not to");
+});
+
+test("a picture that cannot be taken is a thing to look at with the reason, and the sweep still runs", async () => {
+  const night = await runTabNight({ listOptions: { picture: true }, world: { screenshot: "fail" } });
+  assert.equal(night.tab("settings").picture.ok, false);
+  assert.match(night.tab("settings").picture.error, /refused: not the plugin's own screen/);
+  assert.equal(night.sweeps.length, 1);
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.line, /no picture could be taken/);
+});
+
+test("the look check runs for each tab only when the list says so, and what it finds is something to look at", async () => {
+  const asked = [];
+  const finding = { rule: "text-does-not-fit", control: "Test connection", need: 140, have: 120 };
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"]],
+    listOptions: { lookCheck: true },
+    lookCheck: async (entry) => {
+      asked.push(entry.tab);
+      return entry.tab === "about" ? { ran: true, findings: [finding] } : { ran: true, findings: [] };
+    },
+  });
+  assert.deepEqual(asked, ["settings", "about"]);
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.line, /About tab: look check: "Test connection": its words do not fit inside it/);
+  assert.match(night.report.markdown, /The look check found 1 thing:/);
+  const off = [];
+  await runTabNight({ listOptions: { lookCheck: false }, lookCheck: async (e) => off.push(e.tab) });
+  assert.deepEqual(off, [], "never run when the list says not to");
+});
+
+test("a look check that cannot run, or throws, is a thing to look at, and the night goes on to the next tab", async () => {
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"]],
+    listOptions: { lookCheck: true },
+    lookCheck: async (entry) => {
+      if (entry.tab === "settings") throw new Error("ssh fell over");
+      return { ran: false, error: "no Deck address is set in .env" };
+    },
+  });
+  assert.deepEqual(night.tab("settings").lookCheck, { ran: false, error: "ssh fell over" });
+  assert.equal(night.tab("about").lookCheck.ran, false);
+  assert.equal(night.sweeps.length, 2, "both tabs were still swept");
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.markdown, /The look check could not run: ssh fell over/);
+  assert.match(night.report.markdown, /The look check could not run: no Deck address is set in \.env/);
+});
+
+test("the sweep is asked for with the list's own options, judged, and its full answer kept in a side file", async () => {
+  const night = await runTabNight({ tabs: [["settings", "Settings"], ["about", "About"]] });
+  assert.equal(night.sweeps.length, 2);
+  for (const sweep of night.sweeps) {
+    assert.deepEqual(withoutDeadline(sweep.args), { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2, writeEvidence: false });
+    assert.ok(sweep.args.deadlineMs > 0 && sweep.args.deadlineMs <= 10 * 60_000);
+  }
+  const side = path.join(night.evidenceDir, `overnight-${night.report.stamp}-settings-sweep.json`);
+  assert.equal(night.tab("settings").sweep.file, path.basename(side));
+  const kept = JSON.parse(fs.readFileSync(side, "utf8"));
+  assert.equal(kept.stops.length, CLEAN_SWEEP.stops.length, "the full answer, stops and all, is in the side file");
+  assert.equal(kept.fidelity, "wire-sent");
+  assert.ok(fs.existsSync(path.join(night.evidenceDir, `overnight-${night.report.stamp}-about-sweep.json`)));
+  // the report keeps the judgement and the totals, not the reply
+  const inReport = night.tab("settings").sweep;
+  assert.equal(inReport.stopsVisited, 12);
+  assert.equal(inReport.judgement.verdict, "clean");
+  assert.equal("stops" in inReport, false);
+  assert.doesNotMatch(JSON.stringify(night.report.json), /"selector"/, "no stop rows in the report record");
+});
+
+test("a stop a person could not see, not on the known list, is a finding named by its label; on the list it is not", async () => {
+  const label = "Story spoilers: Hide spoilers until I tap on";
+  const found = await runTabNight({ world: { sweeps: { Settings: reply(HIDDEN_SWEEP) } } });
+  assert.equal(found.report.exitCode, 1);
+  assert.match(found.report.line, /^1 thing to look at: Settings tab: "Story spoilers: Hide spoilers until I tap on" was half hidden/);
+  assert.match(found.report.markdown, /- Found: "Story spoilers: Hide spoilers until I tap on" was half hidden/);
+
+  const known = [{ label, verdict: "partial", why: "the dock covers it", row: "P86-SETTINGS-WALK" }];
+  const knownRun = await runTabNight({ world: { sweeps: { Settings: reply(HIDDEN_SWEEP) } }, listOptions: { knownHidden: { settings: known } } });
+  assert.equal(knownRun.report.exitCode, 0, "a known half-hidden stop is not a failure");
+  assert.match(knownRun.report.markdown, /Known, still there: "Story spoilers: Hide spoilers until I tap on" is half hidden/);
+
+  const gone = await runTabNight({ listOptions: { knownHidden: { settings: known } } });
+  assert.equal(gone.report.exitCode, 0, "a known stop that has gone is good news, never a failure");
+  assert.match(gone.report.markdown, /Good news: "Story spoilers: Hide spoilers until I tap on" was on the known list and is no longer hidden/);
+});
+
+test("a sweep that ran out of presses, was stopped, or threw is could-not-judge, never clean, and the next tab still runs", async () => {
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"], ["search", "Search"]],
+    world: {
+      sweeps: {
+        Settings: reply({ ...CLEAN_SWEEP, ok: false, reason: "press budget of 80 exhausted before the pattern finished" }),
+        About: toolError("the controller board did not answer"),
+      },
+    },
+  });
+  assert.equal(night.sweeps.length, 3, "every tab was swept");
+  assert.equal(night.tab("settings").sweep.judgement.verdict, "could_not_judge");
+  assert.match(night.tab("settings").sweep.judgement.reason, /press budget of 80 exhausted/);
+  assert.equal(night.tab("about").sweep.judgement.verdict, "could_not_judge");
+  assert.match(night.tab("about").sweep.judgement.reason, /controller board did not answer/);
+  assert.equal(night.tab("search").sweep.judgement.verdict, "clean");
+  assert.equal(night.report.exitCode, 1, "a night with a tab it could not judge is not clean");
+  assert.match(night.report.line, /^2 things to look at: The Settings tab could not be judged/);
+  // even a failed sweep leaves its answer in the side file for the morning
+  assert.ok(fs.existsSync(path.join(night.evidenceDir, `overnight-${night.report.stamp}-about-sweep.json`)));
+});
+
+test("a saved walk is replayed on its own tab, by name, and a changed one is a thing to look at whichever build it was saved on", async () => {
+  const now = reply({ checked: [{ name: "w-now", ok: false, buildHashMatch: true, summary: "1 difference(s)", messages: ["step 2: expected X, got Y"] }], errors: [], ok: false });
+  const old = reply({ checked: [{ name: "w-old", ok: false, buildHashMatch: false, summary: "never verified against what is running now" }], errors: [], ok: false });
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"]],
+    listOptions: { walksOf: { settings: ["w-now", "w-old", "w-fine"], about: ["w-about"] } },
+    world: { replays: { "w-now": now, "w-old": old, "w-fine": reply(MATCHED), "w-about": reply(MATCHED) } },
+  });
+  const replays = night.calls.filter((c) => c.name === "deck_replayChecks");
+  assert.deepEqual(replays.map((c) => withoutDeadline(c.args).names), [["w-now"], ["w-old"], ["w-fine"], ["w-about"]], "one call each, by name");
+  assert.ok(replays.every((c) => c.args.checksDir.endsWith("checks") && c.args.only === undefined));
+  // each walk runs on its own tab: Settings's three before About is even reached
+  const between = night.names.slice(night.names.indexOf("deck_replayChecks"), night.names.lastIndexOf("deck_replayChecks"));
+  assert.ok(between.includes("deck_pressButton"), "About was reached by pressing RB after the Settings walks");
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.line, /^2 things to look at: Walk "w-now" on the Settings tab differs from its saved copy \(saved on the build that is on the Deck/);
+  assert.match(night.report.line, /Walk "w-old" on the Settings tab differs from its saved copy \(saved on an older build/);
+  assert.match(night.report.markdown, /Saved walks: 1 matched, 2 changed/);
+  assert.match(night.report.markdown, /\*\*w-old\*\*: changed from the saved walk.*older build/);
+  const about = night.tab("about").walks;
+  assert.deepEqual(about.matched.map((m) => m.name), ["w-about"]);
+});
+
+test("a walk whose replay could not run is could-not-run, not a difference, and the next walk goes on", async () => {
+  const night = await runTabNight({
+    listOptions: { walksOf: { settings: ["w1", "w2"] } },
+    world: { replays: { w1: toolError("the bridge is not reachable"), w2: reply(MATCHED) } },
+  });
+  assert.deepEqual(night.tab("settings").walks.couldNotRun.map((c) => c.name), ["w1"]);
+  assert.deepEqual(night.tab("settings").walks.matched.map((c) => c.name), ["w2"]);
+  assert.equal(night.tab("settings").walks.changed.length, 0);
+  assert.equal(night.report.exitCode, 1);
+});
+
+test("a walk refused by its own file is named in the report and the verdict, exit 1, and nothing is replayed for it", async () => {
+  const night = await runTabNight({
+    listOptions: { walksOf: { settings: ["w-sneaky", "w-fine"] } },
+    walkFiles: { "w-sneaky": savedSequence("w-sneaky", ["DOWN", "A", "B"]) },
+  });
+  assert.deepEqual(night.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.names), [["w-fine"]]);
+  assert.equal(night.report.exitCode, 1);
+  assert.match(night.report.line, /Walk "w-sneaky" on the Settings tab could not run/);
+  assert.match(night.report.markdown, /\*\*w-sneaky\*\*: refused, and not run/);
+  assert.match(night.report.markdown, /its saved file presses A \(step 2\)/);
+  assert.equal(night.report.json.refusedByFile[0].name, "w-sneaky");
+  assert.equal(night.tab("settings").walks.matched.length, 1, "the honest walk beside it was still replayed");
+});
+
+test("a game that appears before a sweep means no sweep and no more presses, and the end steps still run", async () => {
+  // Reads, with --no-install: 1 the start, 2 before opening bonsAI, 3 before reaching the first tab (it is already
+  // showing, so no press), 4 before the sweep. A game shows up at the fourth.
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"]],
+    world: { start: "Settings", ready: (n) => (n >= 4 ? READY_WITH("runningAppId", "fail") : GOOD_READY) },
+  });
+  assert.equal(night.names.includes("deck_sweep"), false, "no sweep started over a game");
+  assert.equal(night.names.includes("deck_pressButton"), false, "no press after the game appeared");
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.equal(night.report.exitCode, 3);
+  assert.match(night.report.json.problems[0], /^the night stopped before the sweep of the Settings tab: a game started running$/);
+  assert.match(night.report.json.notReached.join(" | "), /the sweep of the Settings tab/);
+  assert.match(night.report.json.notReached.join(" | "), /the About tab/, "the tab after it is listed as not reached too");
+});
+
+test("Ctrl-C during the first tab's sweep means the second tab is never started and the end steps still run", async () => {
+  const w = watchedStopper();
+  const night = await runTabNight({
+    tabs: [["settings", "Settings"], ["about", "About"]],
+    world: { start: "Settings" },
+    stopper: w.stopper,
+    onCall: (name) => name === "deck_sweep" && w.proc.emit("SIGINT"),
+  });
+  assert.equal(night.sweeps.length, 1);
+  assert.equal(night.presses.length, 0);
+  assert.equal(night.tab("about").notStarted, "stopped");
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.equal(night.report.exitCode, 3);
+  assert.match(night.report.json.problems[0], /stopped by hand \(Ctrl-C\) before reaching the About tab/);
+  assert.match(night.report.markdown, /## The About tab\nNot started: the night had already stopped\./);
+  w.unwatch();
+});
+
+test("a night that runs out of time part way through a tab's presses stops pressing and still ends cleanly", async () => {
+  const dir = makeTempDir("bonsai-clock-in-tab-");
+  const base = Date.UTC(2026, 10, 23, 2, 0, 0);
+  const handler = deckWithTabs({ start: "Search" });
+  const client = stubClient(handler);
+  // the clock moves ten seconds a call; a one-minute limit passes while About is still being reached
+  const now = () => new Date(base + client.calls.length * 10_000);
+  const report = await runOvernightSlice({
+    nightSet: tabsList([["about", "About"]], { maxMinutes: 1 }),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir: path.join(dir, "evidence"),
+    noInstall: true,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+    buildCommit: "abc1234",
+    now,
+  });
+  const names = client.calls.map((c) => c.name);
+  assert.ok(names.filter((n) => n === "deck_pressButton").length < 5, "it did not press all the way to About");
+  assert.equal(names.includes("deck_sweep"), false);
+  assert.deepEqual(names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.equal(report.exitCode, 3);
+  assert.match(report.json.problems.at(-1), /time limit passed with 1 step not reached/);
+  assert.equal(report.json.tabs[0].notStarted, "time");
+});
+
+test("the build's short commit and whether it was installed are in the report", async () => {
+  const dir = makeTempDir("bonsai-build-note-");
+  const client = stubClient(deckWithTabs({}));
+  const base = {
+    nightSet: tabsList([["settings", "Settings"]]),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir: path.join(dir, "checks"),
+    evidenceDir: path.join(dir, "evidence"),
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+    buildCommit: "c3494c3",
+  };
+  const installed = await runOvernightSlice({ ...base, noInstall: false });
+  assert.deepEqual(installed.json.build, { commit: "c3494c3", installed: true });
+  assert.match(installed.markdown, /Build: c3494c3, installed on the Deck at the start of the night\./);
+  const kept = await runOvernightSlice({ ...base, noInstall: true });
+  assert.deepEqual(kept.json.build, { commit: "c3494c3", installed: false });
+  assert.match(kept.markdown, /Build: c3494c3, not installed by this run\. The run was started with --no-install/);
+});
+
+test("getBuildCommit reads the short hash of a repo, notes uncommitted changes, and gives null where there is no repo", () => {
+  const says = (out) => (_cmd, args) => ({ status: 0, stdout: args.includes("rev-parse") ? "c3494c3d3\n" : out });
+  assert.equal(getBuildCommit("x", says("")), "c3494c3d3");
+  assert.equal(getBuildCommit("x", says(" M scripts/a.mjs\n")), "c3494c3d3 (with changes not yet committed)");
+  assert.equal(getBuildCommit("x", () => ({ status: 128, stdout: "" })), null);
+  assert.equal(getBuildCommit("x", () => ({ status: 0, stdout: "not a hash" })), null);
+  assert.equal(getBuildCommit("x", () => { throw new Error("no git"); }), null);
+  assert.equal(getBuildCommit(os.tmpdir()), null, "a plain folder has no commit");
+});
+
+// ---------------------------------------------------------------------------
+// The look check over SSH: what is run, and what is never put into the command
+// ---------------------------------------------------------------------------
+
+function lookFixture({ env, envFile } = {}) {
+  const dir = makeTempDir("bonsai-look-");
+  fs.mkdirSync(path.join(dir, "scripts"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "scripts", "probe_deck_ui_look.py"), "print('look script')\n");
+  if (envFile !== undefined) fs.writeFileSync(path.join(dir, ".env"), envFile);
+  return { dir, env: env ?? {} };
+}
+function fakeSsh(result) {
+  const calls = [];
+  const spawn = (command, args, options) => {
+    calls.push({ command, args, options });
+    return typeof result === "function" ? result(command, args, options) : result;
+  };
+  return { spawn, calls };
+}
+
+test("the look check runs ssh with the address and one fixed remote command, the script on stdin, and no shell", () => {
+  const { dir } = lookFixture({ envFile: "DECK_USER=deck\nDECK_IP=192.168.86.52\n" });
+  const ssh = fakeSsh({ status: 0, stdout: JSON.stringify({ tab: "Settings", panel: 300, screenHeight: 800, findings: [] }) + "\n", stderr: "" });
+  const out = runLookCheck({ repoRoot: dir, env: {}, spawn: ssh.spawn });
+  assert.deepEqual(out, { ran: true, findings: [], tabSeen: "Settings" });
+  assert.equal(ssh.calls.length, 1);
+  const [call] = ssh.calls;
+  assert.equal(call.command, "ssh");
+  assert.deepEqual(call.args, ["deck@192.168.86.52", "python3 - --json"], "nothing between ssh and the address, and a fixed remote command");
+  assert.equal(LOOK_CHECK_REMOTE_COMMAND, "python3 - --json");
+  assert.equal(call.options.input, "print('look script')\n", "the look script is handed over on standard input");
+  assert.notEqual(call.options.shell, true, "no shell is started on this PC");
+  assert.ok(call.options.timeout > 0);
+});
+
+test("the look check takes the Deck's address the way the shell scripts do: .env first, then the environment", () => {
+  const fromEnvFile = lookFixture({ envFile: `# the Deck${"\n"}export DECK_USER="deck"${"\n"}DECK_IP='10.0.0.7'${"\n"}`, env: { DECK_IP: "1.1.1.1", DECK_USER: "someone" } });
+  assert.deepEqual(readDeckAddress({ repoRoot: fromEnvFile.dir, env: fromEnvFile.env }), { user: "deck", host: "10.0.0.7" }, ".env wins, as in deck-remote-common.sh");
+  const fromEnv = lookFixture({ env: { DECK_IP: "deck.local", DECK_USER: "deck" } });
+  assert.deepEqual(readDeckAddress({ repoRoot: fromEnv.dir, env: fromEnv.env }), { user: "deck", host: "deck.local" });
+  const neither = lookFixture();
+  assert.match(readDeckAddress({ repoRoot: neither.dir, env: {} }).problem, /DECK_USER and DECK_IP are not set in \.env/);
+});
+
+test("the look check refuses an address or user name that is anything but a plain one, and starts no ssh", () => {
+  const bad = [
+    ["a semicolon and a command", { DECK_USER: "deck", DECK_IP: "1.2.3.4; rm -rf ~" }, /not a plain address/],
+    ["a space", { DECK_USER: "deck", DECK_IP: "1.2.3.4 -oProxyCommand=x" }, /not a plain address/],
+    ["a leading dash on the address", { DECK_USER: "deck", DECK_IP: "-oProxyCommand=x" }, /not a plain address/],
+    ["a quote", { DECK_USER: "deck", DECK_IP: "1.2.3.4'" }, /not a plain address/],
+    ["a backtick", { DECK_USER: "deck", DECK_IP: "`id`" }, /not a plain address/],
+    ["a leading dash on the user", { DECK_USER: "-oProxyCommand=x", DECK_IP: "1.2.3.4" }, /not a plain user name/],
+    ["an at sign in the user", { DECK_USER: "a@b", DECK_IP: "1.2.3.4" }, /not a plain user name/],
+  ];
+  for (const [label, env, words] of bad) {
+    const { dir } = lookFixture();
+    const ssh = fakeSsh({ status: 0, stdout: "{}" });
+    const out = runLookCheck({ repoRoot: dir, env, spawn: ssh.spawn });
+    assert.equal(out.ran, false, label);
+    assert.match(out.error, words, label);
+    assert.equal(ssh.calls.length, 0, `${label}: ssh was never started`);
+  }
+});
+
+test("the look check reads exit 1 with findings as findings, and says plainly when it could not run", () => {
+  const { dir } = lookFixture({ envFile: "DECK_USER=deck\nDECK_IP=10.0.0.5\n" });
+  const found = { tab: "About", findings: [{ rule: "light-button", control: "Open" }] };
+  assert.deepEqual(runLookCheck({ repoRoot: dir, env: {}, spawn: fakeSsh({ status: 1, stdout: JSON.stringify(found), stderr: "" }).spawn }), { ran: true, findings: found.findings, tabSeen: "About" });
+  const cases = [
+    ["ssh could not start", { error: new Error("spawn ssh ENOENT") }, /could not be reached over SSH/],
+    ["ssh failed", { status: 255, stdout: "", stderr: "Connection timed out\n" }, /did not run on the Deck \(Connection timed out\)/],
+    ["the panel is not open", { status: 1, stdout: JSON.stringify({ error: "bonsAI panel is not open" }), stderr: "" }, /could not read the panel \(bonsAI panel is not open\)/],
+    ["the answer is not JSON", { status: 0, stdout: "hello", stderr: "" }, /answer could not be read/],
+    ["no answer", { status: 0, stdout: "", stderr: "" }, /answer could not be read/],
+  ];
+  for (const [label, result, words] of cases) {
+    const out = runLookCheck({ repoRoot: dir, env: {}, spawn: fakeSsh(result).spawn });
+    assert.equal(out.ran, false, label);
+    assert.match(out.error, words, label);
+  }
+  const missing = lookFixture({ envFile: "DECK_USER=deck\nDECK_IP=10.0.0.5\n" });
+  fs.rmSync(path.join(missing.dir, "scripts", "probe_deck_ui_look.py"));
+  assert.match(runLookCheck({ repoRoot: missing.dir, env: {}, spawn: fakeSsh({}).spawn }).error, /look check script could not be read/);
+});
+
+// ---------------------------------------------------------------------------
+// The whole command line, against the fake server: the report files and their names
+// ---------------------------------------------------------------------------
+
+test("the command writes the stamped page, the full record and overnight-latest.md, with the pictures and sweep answers beside them", async () => {
+  const { dir, envFor } = writeRepoLikeFolder({ fakeTools: true });
+  const workshop = makeTempDir("bonsai-e2e-workshop-");
+  const logPath = path.join(dir, "log.jsonl");
+  const configPath = path.join(dir, "fake-config.json");
+  const picture = path.join(dir, "shot.png");
+  fs.writeFileSync(picture, "png");
+  const rules = Object.entries(GOOD).map(([name, result]) => ({ name, result }));
+  rules.push({ name: "deck_captureScreenshot", result: { path: picture } });
+  fs.writeFileSync(configPath, JSON.stringify({ toolNames: [...NIGHT_TOOLS], rules }));
+  fs.writeFileSync(
+    path.join(dir, "scripts", "deck_nightly_set.json"),
+    JSON.stringify({
+      formatVersion: 1,
+      maxMinutes: 45,
+      tabs: [{ tab: "settings", barName: "Settings", sweep: { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 }, knownHidden: [], lookCheck: false, picture: true, walks: [] }],
+    })
+  );
+  const saved = { FAKE_MCP_CONFIG: process.env.FAKE_MCP_CONFIG, FAKE_MCP_LOG: process.env.FAKE_MCP_LOG };
+  process.env.FAKE_MCP_CONFIG = configPath;
+  process.env.FAKE_MCP_LOG = logPath;
+  let ran;
+  try {
+    ran = await captureConsole(() => runCli(["--no-install"], { repoRoot: dir, env: envFor(workshop), proc: new EventEmitter() }));
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+  assert.equal(ran.code, 0, ran.output + ran.errors);
+  const folder = path.join(workshop, "test-evidence");
+  const files = fs.readdirSync(folder).sort();
+  const stamped = files.filter((f) => /^overnight-\d{4}-\d{2}-\d{2}-\d{6}\.(md|json)$/.test(f));
+  assert.equal(stamped.length, 2, files.join(", "));
+  assert.ok(files.includes("overnight-latest.md"));
+  const md = stamped.find((f) => f.endsWith(".md"));
+  const stamp = md.slice("overnight-".length, -".md".length);
+  assert.equal(fs.readFileSync(path.join(folder, "overnight-latest.md"), "utf8"), fs.readFileSync(path.join(folder, md), "utf8"));
+  assert.match(fs.readFileSync(path.join(folder, md), "utf8"), /^Clean night: 1 tab walked, nothing hidden, nothing moved\./);
+  assert.ok(fs.existsSync(path.join(folder, `overnight-${stamp}-settings-sweep.json`)), "the sweep's full answer");
+  const record = JSON.parse(fs.readFileSync(path.join(folder, stamped.find((f) => f.endsWith(".json"))), "utf8"));
+  assert.equal(record.tabs[0].picture.ok, true, "the picture was taken and named for the tab");
+  assert.match(record.tabs[0].picture.file, /settings\.png$/);
+  assert.deepEqual(record.build.installed, false);
+  assert.match(ran.output, /Latest copy: .*overnight-latest\.md/);
+  const log = readLog(logPath);
+  assert.ok(log.some((e) => e.name === "deck_readPage") && log.some((e) => e.name === "deck_sweep"));
+  assert.ok(log.filter((e) => e.name === "deck_pressButton").every((e) => e.args.buttons.length === 1 && e.args.buttons[0] === "RB"));
 });
 
 test("the CLI script itself runs standalone (smoke test via node --check)", () => {

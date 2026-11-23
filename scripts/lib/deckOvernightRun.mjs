@@ -14,9 +14,8 @@
  *          used by scripts/deck_ask_rows.mjs. Tested by scripts/deck_overnight_run.test.mjs, which
  *          runs it against a fake stand-in server and never the real Deck.
  * Does not: Touch a game, reload the plugin, write any setting except through the snapshot and restore
- *          pair, or go near the safety stop. It does not walk tabs or take pictures yet (plan 108e,
- *          lane N3 does); until then the body replays only the saved walks the night list names.
- *          Nothing here ever clears the safety stop.
+ *          pair, press any button but RB (and the directions a sweep presses inside its own tool), or go
+ *          near the safety stop. Nothing here ever clears the safety stop.
  * How it works: runOvernightSlice() starts the rig tools server through the stdio client, reads its
  *          tool list, calls the two reading tools, and hands what they said to mayIStart(). On a "no"
  *          it returns a report with started false and no Deck call after the two reads. On a "yes" it
@@ -25,17 +24,25 @@
  *          Before the install, before opening bonsAI and before each walk, mayStartStep() reads the
  *          Deck again (readinessProblem(), same rules, except that a lease marked as this run's own
  *          is not another session) and says no after a failed check, the time limit or a stop by hand.
- *          Every Deck call goes through one wrapper that refuses any tool not in NIGHT_TOOLS and gives
- *          each call a deadline. judgeNight() (scripts/lib/deckNightlySet.mjs) turns the result into
- *          the verdict line and exit code.
+ *          Every Deck call goes through one wrapper that refuses any tool not in NIGHT_TOOLS (and any
+ *          press but RB) and gives each call a deadline. judgeNight() (scripts/lib/deckNightlySet.mjs)
+ *          turns the result into the verdict line and exit code, and buildNightReport()
+ *          (scripts/lib/deckNightReport.mjs) writes the morning report.
+ *          The body, walkTabs(), takes each tab on the night list in turn: it reaches the tab by its
+ *          name on the tab bar (RB, at most seven times, no tab order written anywhere), takes a picture,
+ *          runs the look check over SSH when the list asks, sweeps the tab and judges the sweep, then
+ *          replays the saved walks the list names for it. Each step is asked for first (mayStartStep), so
+ *          a game, the time limit or a Ctrl-C stops it between steps, never inside one. A tab that cannot
+ *          be reached, a sweep that fails and a walk that cannot run are recorded and the next one goes on.
  */
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { McpStdioClient } from "./mcpStdioClient.mjs";
-import { walksDir } from "./workshop.mjs";
-import { selectWalks, judgeNight } from "./deckNightlySet.mjs";
+import { walksDir, readEnvFileSetting, mainCheckoutRoot } from "./workshop.mjs";
+import { selectWalks, judgeNight, judgeSweep } from "./deckNightlySet.mjs";
+import { buildNightReport, nightPartsFromTabs } from "./deckNightReport.mjs";
 
 // ---------------------------------------------------------------------------
 // The fence: the only tools the night may ever call, and how long each call may take
@@ -681,108 +688,313 @@ export function writeReport(reportDir, report, timestampLabel) {
 }
 
 // ---------------------------------------------------------------------------
-// The body (until lane N3: replay the saved walks the night list names)
+// The look check (over SSH, pressing nothing)
 // ---------------------------------------------------------------------------
 
+/** The fixed text run on the Deck: a read-only check of how the open panel looks. Nothing else is ever sent. */
+export const LOOK_CHECK_REMOTE_COMMAND = "python3 - --json";
+const LOOK_CHECK_SCRIPT = path.join("scripts", "probe_deck_ui_look.py");
+const LOOK_CHECK_TIMEOUT_MS = 90_000;
+const DECK_USER_PATTERN = /^[A-Za-z_][A-Za-z0-9_-]{0,31}$/;
+const DECK_HOST_PATTERN = /^(?:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|[0-9A-Fa-f]*:[0-9A-Fa-f:.]*)$/;
+
 /**
- * The body as it stands before lane N3 lands: for each tab in the night list, replay each walk
- * selectWalks() allows (directions only, no heavy steps), one call per walk. Before each replay the walk's
- * own saved file is read and the walk is refused (listed as skipped by rule, nothing called) if it presses
- * anything but a direction: the night list's "directions-only" is a label, the file is the truth. Then
- * `ctx.mayStartStep()` is asked: it re-reads the Deck, and says no once the time limit has passed, the night
- * has been stopped by hand, or a readiness check has failed; the walk is then listed as not reached and so is
- * every walk after it. A walk whose call fails is recorded as could not run and the rest go on; a call
- * outside the fence is a bug and is rethrown.
- * `ctx`: { call, mayStartStep, remainingMs, nightSet, checksDir }. Returns { replays, skipped, notReached },
- * a not-reached entry being { tab, name, text, cause } with cause "time" or "stopped".
+ * The Deck's user and address, taken the way scripts/deck/deck-remote-common.sh takes them: DECK_USER and
+ * DECK_IP from the repo's .env (this checkout's, then the main checkout's when this is a working copy), else
+ * from the environment. Returns { user, host } or { problem } -- a plain sentence. A value that is not a plain
+ * user name or host name (a leading dash, a space, a quote, a semicolon) is refused, so nothing but an address
+ * ever reaches the ssh command.
  */
-export async function replayListedWalks(ctx) {
-  const replays = [];
-  const skipped = [];
-  const notReached = [];
+export function readDeckAddress({ repoRoot, env = process.env }) {
+  const roots = [...new Set([path.resolve(repoRoot), mainCheckoutRoot(repoRoot)])];
+  const pick = (name) => {
+    for (const root of roots) {
+      const fromFile = readEnvFileSetting(path.join(root, ".env"), name);
+      if (fromFile) return fromFile;
+    }
+    return String(env[name] ?? "").trim() || null;
+  };
+  const user = pick("DECK_USER");
+  const host = pick("DECK_IP");
+  if (!user || !host) return { problem: "DECK_USER and DECK_IP are not set in .env, so the Deck's address is not known" };
+  if (!DECK_USER_PATTERN.test(user)) return { problem: "DECK_USER in .env is not a plain user name" };
+  if (!DECK_HOST_PATTERN.test(host)) return { problem: "DECK_IP in .env is not a plain address" };
+  return { user, host };
+}
+
+/**
+ * Runs the look check on the Deck: `ssh <user>@<address> 'python3 - --json'` with scripts/probe_deck_ui_look.py
+ * handed over on standard input, exactly the way that script's own header says. No shell is started on this PC and
+ * no text is joined into a command: the arguments are a list, the remote command is a fixed string, and the only
+ * values that vary are the user and address that readDeckAddress() has checked. Nothing is pressed or changed on the
+ * Deck. Returns { ran: true, findings, tabSeen } when the check ran, or { ran: false, error } when it could not.
+ * `spawn` and `readFile` are seams for the tests.
+ */
+export function runLookCheck({ repoRoot, env = process.env, spawn = spawnSync, readFile = fs.readFileSync }) {
+  const address = readDeckAddress({ repoRoot, env });
+  if (address.problem) return { ran: false, error: address.problem };
+  let script;
+  try {
+    script = readFile(path.join(repoRoot, LOOK_CHECK_SCRIPT), "utf8");
+  } catch (err) {
+    return { ran: false, error: `the look check script could not be read (${err.code ?? err.message})` };
+  }
+  const result = spawn("ssh", [`${address.user}@${address.host}`, LOOK_CHECK_REMOTE_COMMAND], {
+    input: script,
+    encoding: "utf8",
+    timeout: LOOK_CHECK_TIMEOUT_MS,
+    windowsHide: true,
+  });
+  if (result.error) return { ran: false, error: `the Deck could not be reached over SSH (${result.error.message})` };
+  // Exit 0: nothing found. Exit 1: it found something, or could not read the page. Anything else is SSH or Python failing.
+  if (result.status !== 0 && result.status !== 1) {
+    const why = String(result.stderr ?? "").trim().split(/\r?\n/).filter(Boolean).slice(-1)[0] ?? `exit code ${result.status}`;
+    return { ran: false, error: `the look check did not run on the Deck (${why.slice(0, 200)})` };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(String(result.stdout ?? "").trim().split(/\r?\n/).filter(Boolean).slice(-1)[0] ?? "");
+  } catch {
+    return { ran: false, error: "the look check's answer could not be read" };
+  }
+  if (!parsed || typeof parsed !== "object") return { ran: false, error: "the look check's answer could not be read" };
+  if (typeof parsed.error === "string") return { ran: false, error: `the look check could not read the panel (${parsed.error})` };
+  return { ran: true, findings: Array.isArray(parsed.findings) ? parsed.findings : [], tabSeen: parsed.tab };
+}
+
+/** The short commit of the repo the night was started from, with a note when it has changes not yet committed; null when it cannot be read. */
+export function getBuildCommit(repoRoot, spawn = spawnSync) {
+  try {
+    const head = spawn("git", ["-C", repoRoot, "rev-parse", "--short", "HEAD"], { encoding: "utf8", timeout: 10_000, windowsHide: true });
+    const short = String(head.stdout ?? "").trim();
+    if (head.status !== 0 || !/^[0-9a-f]{4,40}$/.test(short)) return null;
+    const dirty = spawn("git", ["-C", repoRoot, "status", "--porcelain", "--untracked-files=no"], { encoding: "utf8", timeout: 10_000, windowsHide: true });
+    return dirty.status === 0 && String(dirty.stdout ?? "").trim() !== "" ? `${short} (with changes not yet committed)` : short;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The body: every tab on the night list, walked, pictured and judged
+// ---------------------------------------------------------------------------
+
+/** The most RB presses spent reaching one tab: the bar holds seven tabs at most. */
+export const MAX_TAB_PRESSES = 7;
+const TAB_SETTLE_MS = 1500;
+
+/**
+ * Read in the plugin's own page: the name the tab bar shows for the tab on screen, and that tab's id. The
+ * bar's own class names (src/features/plugin-shell/TabIndicatorBar.tsx) are the only thing looked at.
+ */
+export const READ_TAB_BAR_EXPRESSION =
+  "(() => { const bar = document.querySelector('.bonsai-scope .bonsai-tab-bar') || document.querySelector('.bonsai-tab-bar');" +
+  " const name = bar && bar.querySelector('.bonsai-tab-bar__name');" +
+  " return { name: name ? name.textContent.trim() : null, tab: bar ? bar.getAttribute('data-bonsai-tab-bar-tab') : null }; })()";
+
+const WHY_NOT_STARTED = { time: "the time limit had passed", stopped: "the night had already stopped" };
+
+/** One fenced call whose failure is an answer, not an exception. A call outside the fence is a bug and is rethrown. */
+async function askDeck(ctx, name, args, options) {
+  try {
+    const raw = await ctx.call(name, args, options);
+    return { ...readToolReply(raw), raw };
+  } catch (err) {
+    if (err instanceof FenceError) throw err;
+    return { isError: true, data: null, text: err.message, failed: true, raw: { content: [{ type: "text", text: err.message }], isError: true } };
+  }
+}
+
+/** A call's deadline: the tool's own longest, cut down to what is left of the night (never under 30 seconds). */
+const deadlineFor = (ctx, name) =>
+  Math.min(NIGHT_TOOL_DEADLINES_MS[name], Math.max(ctx.remainingMs(), SHORTEST_WALK_DEADLINE_MS));
+
+/** The tab bar's name right now: { name } or { error }. */
+async function readTabBarName(ctx) {
+  const reply = await askDeck(ctx, "deck_readPage", { expression: READ_TAB_BAR_EXPRESSION });
+  if (reply.failed) return { error: describeFailure(reply) };
+  const name = reply.data?.value?.name;
+  if (typeof name !== "string" || name.trim() === "") return { error: "the tab bar's name could not be read from the page" };
+  return { name: name.trim() };
+}
+
+/**
+ * Gets the tab named `tabEntry.barName` on screen: read the bar's name, press RB once, read again, until the name
+ * matches or seven presses have gone. No tab order is written down anywhere; the bar says where we are. Returns
+ * { reached: true, presses }, { reached: false, reason, presses }, or { stopped: <the refusal>, presses } when the
+ * night was told to stop part way.
+ */
+async function reachTab(ctx, tabEntry) {
+  let presses = 0;
+  for (;;) {
+    const read = await readTabBarName(ctx);
+    if (read.error) return { reached: false, reason: `the tab bar could not be read (${read.error})`, presses };
+    if (read.name === tabEntry.barName) return { reached: true, presses };
+    if (presses >= MAX_TAB_PRESSES) {
+      return { reached: false, reason: `the tab bar still read "${read.name}" after ${MAX_TAB_PRESSES} presses of RB`, presses };
+    }
+    const go = await ctx.mayStartStep(`pressing RB towards the ${tabEntry.barName} tab`, { recheck: false });
+    if (!go.ok) return { stopped: go, presses };
+    const pressed = await askDeck(ctx, "deck_pressButton", { buttons: ["RB"] });
+    presses += 1;
+    if (pressed.failed) return { reached: false, reason: `RB could not be pressed (${describeFailure(pressed)})`, presses };
+    await ctx.sleep(TAB_SETTLE_MS);
+  }
+}
+
+/** The tab's picture, saved under overnight-<stamp>/ and named for the tab. Returns { ok, file } or { ok: false, error }. */
+async function takePicture(ctx, tabEntry) {
+  const folderName = `overnight-${ctx.stamp}`;
+  const reply = await askDeck(ctx, "deck_captureScreenshot", { outDir: path.join(ctx.evidenceDir, folderName) });
+  if (reply.failed) return { ok: false, error: describeFailure(reply) };
+  const saved = reply.data?.path;
+  if (typeof saved !== "string" || saved === "") return { ok: false, error: "the screenshot tool did not say where the picture was saved" };
+  try {
+    const named = path.join(path.dirname(saved), `${tabEntry.tab}${path.extname(saved) || ".png"}`);
+    fs.renameSync(saved, named);
+    return { ok: true, file: path.join(folderName, path.basename(named)) };
+  } catch {
+    return { ok: true, file: path.join(folderName, path.basename(saved)) };
+  }
+}
+
+/**
+ * Sweeps the tab with the list's own options and judges it. The full answer goes to
+ * overnight-<stamp>-<tab>-sweep.json beside the report; only the totals and findings stay in memory.
+ */
+async function sweepTab(ctx, tabEntry) {
+  const { direction, returnTrip, budget, stallLimit } = tabEntry.sweep;
+  const reply = await askDeck(ctx, "deck_sweep", { direction, returnTrip, budget, stallLimit, writeEvidence: false }, { deadlineMs: deadlineFor(ctx, "deck_sweep") });
+  // A sweep that ran out of presses answers ok:false with a reason, which judgeSweep reads as "could not judge".
+  const answer = reply.isError || reply.data === null ? { ok: false, reason: describeFailure(reply) } : reply.data;
+  const judgement = judgeSweep(tabEntry, answer);
+  let file;
+  try {
+    fs.mkdirSync(ctx.evidenceDir, { recursive: true });
+    file = `overnight-${ctx.stamp}-${tabEntry.tab}-sweep.json`;
+    fs.writeFileSync(path.join(ctx.evidenceDir, file), JSON.stringify(answer, null, 2) + "\n", "utf8");
+  } catch {
+    file = undefined;
+  }
+  return { judgement, stopsVisited: Number(answer?.totals?.stopsVisited) || 0, file, summary: typeof answer?.summary === "string" ? answer.summary : undefined };
+}
+
+/** "the night list calls it directions-only, but its saved file presses A (step 2), ..." from inspectSavedWalk's sentence. */
+function refusedReason(refusal) {
+  const rest = String(refusal).replace(/^skipped by rule: /, "").replace(/^the saved walk file /, "its saved file ");
+  return `the night list calls it directions-only, but ${rest}`;
+}
+
+/** Replays one saved walk and files the outcome under matched, changed or could-not-run in `walks`. */
+async function replayOne(ctx, name, walks) {
+  const reply = await askDeck(ctx, "deck_replayChecks", { checksDir: ctx.checksDir, names: [name] }, { deadlineMs: deadlineFor(ctx, "deck_replayChecks") });
+  const outcome = classifyReplayOutcome(name, reply.raw);
+  if (outcome.status === "matched") walks.matched.push({ name, detail: outcome.detail });
+  else if (outcome.status === "differences") {
+    walks.changed.push({
+      name,
+      detail: outcome.detail,
+      buildHashMatch: outcome.buildHashMatch,
+      messages: outcome.messages,
+      note:
+        outcome.buildHashMatch === false
+          ? "saved on an older build than the one on the Deck, so this may be a planned change"
+          : "saved on the build that is on the Deck, so nothing planned explains it",
+    });
+  } else walks.couldNotRun.push({ name, reason: outcome.reason });
+}
+
+/**
+ * The body: for each tab on the night list, in the list's order, reach it by name, take its picture, run the look
+ * check when the list says so, sweep it and judge the sweep, then replay each saved walk selectWalks() allows (a
+ * walk whose own saved file presses more than directions is refused and named, nothing called for it). Every step
+ * that presses or reads the Deck is asked for first with `ctx.mayStartStep`, which re-reads the Deck and says no
+ * after a failed check, the time limit or a stop by hand; a refused step is listed as not reached, and so is every
+ * step after it. A tab that cannot be reached, a sweep that fails and a walk that cannot run are recorded and the
+ * night goes on; a call outside the fence is a bug and is rethrown. Results are written into `ctx.body` as they come,
+ * so a throw part way keeps what was done. `ctx`: { call, mayStartStep, remainingMs, sleep, nightSet, checksDir,
+ * evidenceDir, stamp, lookCheck, body: { tabs, notReached } }. Returns `ctx.body`.
+ */
+export async function walkTabs(ctx) {
+  const body = ctx.body ?? { tabs: [], notReached: [] };
   for (const tabEntry of ctx.nightSet.tabs) {
+    const result = {
+      tab: tabEntry.tab,
+      barName: tabEntry.barName,
+      reached: false,
+      picture: null,
+      lookCheck: null,
+      sweep: null,
+      walks: { matched: [], changed: [], couldNotRun: [], refused: [], skipped: [], notReached: [] },
+    };
+    body.tabs.push(result);
+    const bar = tabEntry.barName;
+    const skipNote = (what, go) => {
+      body.notReached.push({ tab: tabEntry.tab, cause: go.cause, text: `${what} (${WHY_NOT_STARTED[go.cause]})` });
+    };
+
+    const arrive = await ctx.mayStartStep(`reaching the ${bar} tab`);
+    if (!arrive.ok) {
+      result.notStarted = arrive.cause;
+      skipNote(`the ${bar} tab`, arrive);
+      continue;
+    }
+    const reach = await reachTab(ctx, tabEntry);
+    if (reach.stopped) {
+      result.notStarted = reach.stopped.cause;
+      skipNote(`the ${bar} tab`, reach.stopped);
+      continue;
+    }
+    result.presses = reach.presses;
+    result.reached = reach.reached;
+    if (!reach.reached) {
+      result.reason = reach.reason;
+      continue;
+    }
+
+    if (tabEntry.picture) {
+      const go = await ctx.mayStartStep(`taking a picture of the ${bar} tab`, { recheck: false });
+      if (go.ok) result.picture = await takePicture(ctx, tabEntry);
+      else skipNote(`the picture of the ${bar} tab`, go);
+    }
+
+    if (tabEntry.lookCheck) {
+      const go = await ctx.mayStartStep(`the look check on the ${bar} tab`, { recheck: false });
+      if (go.ok) {
+        try {
+          result.lookCheck = await ctx.lookCheck(tabEntry);
+        } catch (err) {
+          result.lookCheck = { ran: false, error: err.message };
+        }
+      } else skipNote(`the look check on the ${bar} tab`, go);
+    }
+
+    const sweepGo = await ctx.mayStartStep(`the sweep of the ${bar} tab`);
+    if (sweepGo.ok) result.sweep = await sweepTab(ctx, tabEntry);
+    else skipNote(`the sweep of the ${bar} tab`, sweepGo);
+
     const picked = selectWalks(tabEntry, { allowAB: false, allowNeeds: [] });
-    for (const s of picked.skipped) skipped.push({ tab: tabEntry.tab, ...s });
+    result.walks.skipped.push(...picked.skipped);
     for (const name of picked.run) {
       const file = inspectSavedWalk(ctx.checksDir, name, { allowAB: false });
       if (file.refusal) {
-        skipped.push({ tab: tabEntry.tab, name, reason: file.refusal });
+        result.walks.refused.push({ name, reason: refusedReason(file.refusal) });
         continue;
       }
       if (file.found === 0) {
-        replays.push({
-          tab: tabEntry.tab,
-          name,
-          status: "could_not_run",
-          reason: "no saved walk with that name is in the walks folder",
-        });
+        result.walks.couldNotRun.push({ name, reason: "no saved walk with that name is in the walks folder" });
         continue;
       }
       const go = await ctx.mayStartStep(`the saved walk "${name}"`);
       if (!go.ok) {
-        notReached.push({
-          tab: tabEntry.tab,
-          name,
-          cause: go.cause,
-          text: `the saved walk "${name}" on the ${tabEntry.barName} tab (${
-            go.cause === "time" ? "the time limit had passed" : "the night had already stopped"
-          })`,
-        });
+        result.walks.notReached.push({ name, reason: `not started, ${WHY_NOT_STARTED[go.cause]}` });
+        skipNote(`the saved walk "${name}" on the ${bar} tab`, go);
         continue;
       }
-      try {
-        const deadlineMs = Math.min(
-          NIGHT_TOOL_DEADLINES_MS.deck_replayChecks,
-          Math.max(ctx.remainingMs(), SHORTEST_WALK_DEADLINE_MS),
-        );
-        const result = await ctx.call("deck_replayChecks", { checksDir: ctx.checksDir, only: [name] }, { deadlineMs });
-        replays.push({ tab: tabEntry.tab, ...classifyReplayOutcome(name, result) });
-      } catch (err) {
-        if (err instanceof FenceError) throw err;
-        // "a replay that errors is recorded as could not run, and the run continues"
-        replays.push({ tab: tabEntry.tab, name, status: "could_not_run", reason: err.message });
-      }
+      await replayOne(ctx, name, result.walks);
     }
   }
-  return { replays, skipped, notReached };
-}
-
-/** What judgeNight() reads for the walks of each tab (a tab with no walk is not listed until lane N3 walks tabs). */
-function tabPartsFromBody(nightSet, body) {
-  const parts = [];
-  for (const tabEntry of nightSet.tabs) {
-    const mine = (r) => r.tab === tabEntry.tab;
-    const replays = body.replays.filter(mine);
-    const notReached = (body.notReached ?? []).filter(mine);
-    if (replays.length === 0 && notReached.length === 0) continue;
-    parts.push({
-      tab: tabEntry.tab,
-      barName: tabEntry.barName,
-      reached: true,
-      // No sweep is run before lane N3, so there is nothing to find: only the walks can be a thing to look at.
-      judgement: { verdict: "clean", findings: [] },
-      walks: {
-        changed: replays
-          .filter((r) => r.status === "differences")
-          .map((r) => ({
-            name: r.name,
-            note:
-              r.buildHashMatch === false
-                ? "saved on an older build than the one on the Deck"
-                : "saved on the build that is on the Deck",
-          })),
-        couldNotRun: [
-          ...replays.filter((r) => r.status === "could_not_run").map((r) => ({ name: r.name, reason: r.reason })),
-          ...notReached.map((n) => ({
-            name: n.name,
-            reason: n.cause === "time" ? "not started, the time limit had passed" : "not started, the night had stopped",
-          })),
-        ],
-        skipped: body.skipped.filter(mine),
-      },
-    });
-  }
-  return parts;
+  return body;
 }
 
 // ---------------------------------------------------------------------------
@@ -797,9 +1009,10 @@ function stepFromReply(reply) {
 }
 
 /**
- * Runs the whole night end to end and returns { json, markdown, exitCode, verdict, line } (the report is
- * not yet written to disk -- see writeReport). It never throws for a Deck-side failure: every step that
- * can fail is caught and recorded, and the end steps always run once the night has started.
+ * Runs the whole night end to end and returns { json, markdown, exitCode, verdict, line, stamp } (the report
+ * is not yet written to disk -- see writeNightReport in deckNightReport.mjs; `stamp` names its files). It never
+ * throws for a Deck-side failure: every step that can fail is caught and recorded, and the end steps always run
+ * once the night has started.
  *
  * Before every new step after the first ask (the install, opening bonsAI, each walk) the Deck is read again
  * with the same two calls and the same pass rules as "may I start?"; one that no longer passes, the time
@@ -808,8 +1021,10 @@ function stepFromReply(reply) {
  *
  * options: { nightSet (the checked list), mcpConfig, toolsRepo (when given, the tools server's start
  *   command is checked against it first; the command line always gives it), repoRoot, checksDir, noInstall,
- *   pythonCommand, verifyArgs, createClient, now, sleep, runBody, callTimeoutMs, stopper }. `now`, `sleep`
- *   and `runBody` are there for the tests; `runBody(ctx)` returns { replays, skipped, notReached }.
+ *   evidenceDir (where the pictures and the full sweep answers go; the report folder), pythonCommand,
+ *   verifyArgs, createClient, now, sleep, runBody, lookCheck, buildCommit, callTimeoutMs, stopper }. `now`,
+ *   `sleep`, `runBody`, `lookCheck` and `buildCommit` are there for the tests: `runBody(ctx)` fills in and
+ *   returns ctx.body ({ tabs, notReached }, see walkTabs), `lookCheck(tabEntry)` returns what runLookCheck does.
  */
 export async function runOvernightSlice(options) {
   const {
@@ -818,13 +1033,16 @@ export async function runOvernightSlice(options) {
     toolsRepo,
     repoRoot,
     checksDir = walksDir({ repoRoot }),
+    evidenceDir = fs.mkdtempSync(path.join(os.tmpdir(), "bonsai-night-evidence-")),
     noInstall = false,
     pythonCommand = "python",
     verifyArgs = ["scripts/verify.py", "--quick"],
     createClient = (cfg) => new McpStdioClient(cfg),
     now = () => new Date(),
     sleep = defaultSleep,
-    runBody = replayListedWalks,
+    runBody = walkTabs,
+    lookCheck = () => runLookCheck({ repoRoot }),
+    buildCommit = getBuildCommit(repoRoot),
     callTimeoutMs,
     stopper = createStopper(),
   } = options;
@@ -833,6 +1051,7 @@ export async function runOvernightSlice(options) {
   const limitAt = startedAt.getTime() + nightSet.maxMinutes * 60_000;
   const timeUp = () => now().getTime() >= limitAt;
   const remainingMs = () => Math.max(0, limitAt - now().getTime());
+  const stamp = formatTimestampLabel(startedAt);
   const steps = {
     started: false,
     refusal: null,
@@ -840,18 +1059,31 @@ export async function runOvernightSlice(options) {
     snapshot: null,
     install: null,
     open: null,
-    body: { replays: [], skipped: [], notReached: [] },
+    body: { tabs: [], notReached: [] },
     notReached: [],
     problems: [],
     putBack: { settings: null, lock: null },
+  };
+  const finish = (night, quickCheck) => {
+    const report = buildNightReport({
+      startedAt,
+      finishedAt: now(),
+      maxMinutes: nightSet.maxMinutes,
+      night,
+      steps,
+      tabs: steps.body.tabs,
+      notReached: steps.body.notReached.map((n) => n.text),
+      build: { commit: buildCommit, installed: steps.install?.ok === true && steps.install.skipped !== true },
+      quickCheck,
+      mcpConfig,
+    });
+    return { ...report, exitCode: night.exitCode, verdict: night.verdict, line: night.line, stamp };
   };
 
   const refuse = async (client) => {
     await client?.close().catch(() => {});
     const quickCheck = { ok: false, skipped: true, command: `${pythonCommand} ${verifyArgs.join(" ")}` };
-    const night = judgeNight({ started: false, refusal: steps.refusal, tabs: [] });
-    const report = buildReport({ startedAt, finishedAt: now(), mcpConfig, steps, quickCheck, night, maxMinutes: nightSet.maxMinutes });
-    return { ...report, exitCode: night.exitCode, verdict: night.verdict, line: night.line };
+    return finish(judgeNight({ started: false, refusal: steps.refusal, tabs: [] }), quickCheck);
   };
 
   // --- The tools server's start command is checked before it is started. ---
@@ -917,7 +1149,7 @@ export async function runOvernightSlice(options) {
     return { ok: true };
   };
   // The body lists its own walks that are not reached, so this one does not list them as well.
-  const mayStartWalk = (when) => mayStartStep(when, { list: false });
+  const mayStartWalk = (when, opts = {}) => mayStartStep(when, { list: false, ...opts });
 
   // --- The bracket, then the body. A step that fails sets a problem and stops the steps after it. ---
   let holdAttempted = false;
@@ -969,8 +1201,8 @@ export async function runOvernightSlice(options) {
     }
 
     if (problems.length === 0 && steps.open?.ok) {
-      const out = await runBody({ call, mayStartStep: mayStartWalk, remainingMs, nightSet, checksDir, now });
-      steps.body = { replays: out?.replays ?? [], skipped: out?.skipped ?? [], notReached: out?.notReached ?? [] };
+      // The body writes into steps.body as it goes, so a throw part way keeps what was done.
+      await runBody({ call, mayStartStep: mayStartWalk, remainingMs, sleep, nightSet, checksDir, evidenceDir, stamp, lookCheck, body: steps.body, now });
     }
   } catch (err) {
     problems.push(`the night was stopped by an error (${err.message})`);
@@ -1016,8 +1248,7 @@ export async function runOvernightSlice(options) {
   const night = judgeNight({
     started: true,
     broke: problems.length > 0 ? problems.join("; ") : undefined,
-    tabs: tabPartsFromBody(nightSet, steps.body),
+    tabs: nightPartsFromTabs(steps.body.tabs),
   });
-  const report = buildReport({ startedAt, finishedAt: now(), mcpConfig, steps, quickCheck, night, maxMinutes: nightSet.maxMinutes });
-  return { ...report, exitCode: night.exitCode, verdict: night.verdict, line: night.line };
+  return finish(night, quickCheck);
 }

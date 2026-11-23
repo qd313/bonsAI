@@ -18,6 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { EventEmitter } from "node:events";
 
 import {
   readMcpServerConfig,
@@ -35,6 +36,12 @@ import {
   REFUSALS,
   READY_DECLARATION,
   mayIStart,
+  inspectSavedWalk,
+  createStopper,
+  watchForStop,
+  checkToolsServerConfig,
+  expectedToolsRepo,
+  ALLOWED_SERVER_ENV_KEYS,
 } from "./lib/deckOvernightRun.mjs";
 import { checkNightlySet } from "./lib/deckNightlySet.mjs";
 import { main as runCli } from "./deck_overnight_run.mjs";
@@ -402,12 +409,36 @@ function readLog(logPath) {
     .map((line) => JSON.parse(line));
 }
 
+/** A saved walk file as the rig tools write one (shape read from the files in the workshop's checks folder). */
+function savedSequence(name, presses) {
+  return {
+    formatVersion: 2,
+    name,
+    tool: "deck_runSequence",
+    runOptions: { acquireFocus: true, steps: presses.map((press, i) => ({ press, label: `step ${i + 1}` })), stopOnFailure: true },
+    expected: {},
+  };
+}
+function savedSweep(name, runOptions) {
+  return { formatVersion: 2, name, tool: "deck_sweep", runOptions, expected: {} };
+}
+/** Writes one saved walk file per name into checksDir; `fileFor[name]` replaces the content (null: no file). */
+function writeWalks(checksDir, names, fileFor = {}) {
+  fs.mkdirSync(checksDir, { recursive: true });
+  for (const name of names) {
+    const content = name in fileFor ? fileFor[name] : savedSequence(name, ["DOWN", "DOWN", "UP"]);
+    if (content !== null) fs.writeFileSync(path.join(checksDir, `${name}.json`), JSON.stringify(content));
+  }
+}
+const READS = ["deck_status", "deck_checkReady"];
+
 /**
  * Runs a whole night against the fake server. `overrides` replaces a tool's answer ({ throw: "text" } makes it
  * fail); `replay` is the answer to every replay. Returns the report, the server's call log, and a few helpers.
  */
-async function runFakeNight({ walks = [], overrides = {}, replay = MATCHED, noInstall = false, extra = {}, listOptions } = {}) {
+async function runFakeNight({ walks = [], overrides = {}, replay = MATCHED, noInstall = false, extra = {}, listOptions, walkFiles } = {}) {
   const dir = makeTempDir("bonsai-night-");
+  writeWalks(path.join(dir, "checks"), walks, walkFiles);
   const logPath = path.join(dir, "log.jsonl");
   const sentinelPath = path.join(dir, "quick-check-ran.json");
   const configPath = path.join(dir, "fake-config.json");
@@ -464,6 +495,9 @@ const REFUSAL_CASES = [
   ["whether another session drives reads unknown", { deck_checkReady: READY_WITH("noForeignCdpTunnel", "unknown") }, REFUSALS.tunnelUnknown],
   ["this is not the real Deck", { deck_checkReady: READY_WITH("machineKind", "fail") }, REFUSALS.notRealDeck],
   ["the Deck could not be read at all (the status call fails)", { deck_status: { throw: "the tunnel is down" } }, REFUSALS.deckSilent],
+  ["the readiness read itself fails", { deck_checkReady: { throw: "the readiness read hit an error" } }, REFUSALS.deckSilent],
+  ["the awake check reads false", { deck_checkReady: READY_WITH("awake", "fail") }, REFUSALS.deckSilent],
+  ["the awake check cannot be told", { deck_checkReady: READY_WITH("awake", "unknown") }, REFUSALS.deckSilent],
 ];
 
 for (const [label, overrides, sentence] of REFUSAL_CASES) {
@@ -553,18 +587,22 @@ test("mayIStart says yes only when every check passes and no one else holds the 
 test("the bracket runs in order: ask, hold awake, save settings, install, open, walks, put back, let go", async () => {
   const night = await runFakeNight({ walks: ["walkA", "walkB"] });
   assert.deepEqual(night.names, [
-    "deck_status",
-    "deck_checkReady",
+    ...READS,
     "deck_holdAwake",
     "deck_snapshotSettings",
+    ...READS, // the Deck is read again before the install
     "deck_deploy",
+    ...READS, // and before opening bonsAI
     "deck_openPlugin",
+    ...READS, // and before each walk
     "deck_replayChecks",
+    ...READS,
     "deck_replayChecks",
     "deck_restoreSettings",
     "deck_restorePowerSettings",
   ]);
-  const [, , hold, snapshot, , , walk1, walk2] = night.log;
+  const [hold, snapshot] = night.log.filter((e) => ["deck_holdAwake", "deck_snapshotSettings"].includes(e.name));
+  const [walk1, walk2] = night.log.filter((e) => e.name === "deck_replayChecks");
   assert.equal(hold.args.ttlMinutes, 55, "the lock is the time limit plus ten minutes, never 120");
   assert.equal(hold.args.note, "bonsai night run");
   assert.equal(snapshot.args.ttlMinutes, 60, "the settings copy outlives the run by fifteen minutes");
@@ -598,7 +636,10 @@ test("the PC quick check runs after the awake lock has been let go", async () =>
 test("--no-install skips the install and says so", async () => {
   const night = await runFakeNight({ walks: ["walkA"], noInstall: true });
   assert.equal(night.names.includes("deck_deploy"), false);
-  assert.deepEqual(night.names.slice(2, 5), ["deck_holdAwake", "deck_snapshotSettings", "deck_openPlugin"]);
+  assert.deepEqual(
+    night.names.filter((n) => ["deck_holdAwake", "deck_snapshotSettings", "deck_openPlugin"].includes(n)),
+    ["deck_holdAwake", "deck_snapshotSettings", "deck_openPlugin"]
+  );
   assert.equal(night.report.json.install.skipped, true);
   assert.match(night.report.markdown, /Skipped -- the run was started with --no-install/);
   assert.equal(night.report.exitCode, 0);
@@ -627,11 +668,13 @@ test("opening bonsAI gets one more try after ten seconds, and the night goes on 
     if (name === "deck_replayChecks") return reply(MATCHED);
     return reply({ ok: true });
   });
+  const checksDir = path.join(makeTempDir("bonsai-open-retry-"), "checks");
+  writeWalks(checksDir, ["walkA"]);
   const report = await runOvernightSlice({
     nightSet: nightList(["walkA"]),
     mcpConfig: { command: "x", args: [], env: {} },
     repoRoot: os.tmpdir(),
-    checksDir: os.tmpdir(),
+    checksDir,
     createClient: () => client,
     pythonCommand: process.execPath,
     verifyArgs: ["-e", "process.exit(0)"],
@@ -650,11 +693,12 @@ test("a night that cannot open bonsAI walks nothing, puts everything back, and e
   const night = await runFakeNight({ walks: ["walkA"], overrides: { deck_openPlugin: { throw: "the panel never mounted" } } });
   assert.deepEqual(night.delays, [10_000]);
   assert.deepEqual(night.names, [
-    "deck_status",
-    "deck_checkReady",
+    ...READS,
     "deck_holdAwake",
     "deck_snapshotSettings",
+    ...READS,
     "deck_deploy",
+    ...READS,
     "deck_openPlugin",
     "deck_openPlugin",
     "deck_restoreSettings",
@@ -670,6 +714,7 @@ test("a failed install stops before opening or walking, and still puts the setti
   assert.deepEqual(night.names.slice(2), [
     "deck_holdAwake",
     "deck_snapshotSettings",
+    ...READS,
     "deck_deploy",
     "deck_restoreSettings",
     "deck_restorePowerSettings",
@@ -744,6 +789,7 @@ test("a call outside the fence, made from inside the body, is refused, never sen
 
 test("a replay that fails is recorded as could not run, and the next walk still runs", async () => {
   const dir = makeTempDir("bonsai-night-two-");
+  writeWalks(path.join(dir, "checks"), ["walkA", "walkB", "walkC"]);
   const logPath = path.join(dir, "log.jsonl");
   const configPath = path.join(dir, "fake-config.json");
   const rules = [
@@ -785,13 +831,14 @@ test("past the time limit no new walk starts, the end still runs, and the report
   const configPath = path.join(dir, "fake-config.json");
   const rules = [...Object.entries(GOOD).map(([name, result]) => ({ name, result })), { name: "deck_replayChecks", result: MATCHED }];
   fs.writeFileSync(configPath, JSON.stringify({ toolNames: [...NIGHT_TOOLS], rules }));
-  // The clock moves five seconds for every call the Deck server has heard: a one-minute limit runs out
-  // after the sixth walk (six calls of the bracket, then one per walk).
+  // The clock moves five seconds for every call the Deck server has heard: a two-minute limit (24 calls)
+  // runs out before the sixth walk (ten calls of the bracket, reads included, then three per walk).
   const base = Date.UTC(2026, 10, 23, 2, 0, 0);
   const now = () => new Date(base + readLog(logPath).length * 5000);
   const walks = ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10"];
+  writeWalks(path.join(dir, "checks"), walks);
   const report = await runOvernightSlice({
-    nightSet: nightList(walks, { maxMinutes: 1 }),
+    nightSet: nightList(walks, { maxMinutes: 2 }),
     mcpConfig: { command: process.execPath, args: [FAKE_SERVER], env: { FAKE_MCP_CONFIG: configPath, FAKE_MCP_LOG: logPath } },
     repoRoot: dir,
     checksDir: path.join(dir, "checks"),
@@ -801,16 +848,16 @@ test("past the time limit no new walk starts, the end still runs, and the report
     now,
   });
   const names = readLog(logPath).map((e) => e.name);
-  assert.equal(names.filter((n) => n === "deck_replayChecks").length, 6, "walks 7 to 10 never started");
+  assert.equal(names.filter((n) => n === "deck_replayChecks").length, 5, "walks 6 to 10 never started");
   assert.deepEqual(names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"], "the end still ran");
-  assert.equal(report.json.replays.length, 6);
-  assert.equal(report.json.notReached.length, 4);
-  assert.match(report.json.notReached[0], /"w7".*time limit/);
+  assert.equal(report.json.replays.length, 5);
+  assert.equal(report.json.notReached.length, 5);
+  assert.match(report.json.notReached[0], /"w6".*time limit/);
   assert.match(report.markdown, /Not reached: the saved walk "w10"/);
   assert.equal(report.exitCode, 3);
-  assert.match(report.json.problems.at(-1), /the 1-minute time limit passed with 4 steps not reached/);
+  assert.match(report.json.problems.at(-1), /the 2-minute time limit passed with 5 steps not reached/);
   const lastReplay = readLog(logPath).filter((e) => e.name === "deck_replayChecks").at(-1);
-  assert.ok(lastReplay.args.deadlineMs <= 60_000, "a walk's deadline is cut to what is left of the night");
+  assert.ok(lastReplay.args.deadlineMs <= 120_000, "a walk's deadline is cut to what is left of the night");
 });
 
 test("a time limit that runs out during the bracket skips the install, the opening and the body, and still puts everything back", async () => {
@@ -819,7 +866,7 @@ test("a time limit that runs out during the bracket skips the install, the openi
   const configPath = path.join(dir, "fake-config.json");
   fs.writeFileSync(configPath, JSON.stringify({ toolNames: [...NIGHT_TOOLS], rules: Object.entries(GOOD).map(([name, result]) => ({ name, result })) }));
   const base = Date.UTC(2026, 10, 23, 2, 0, 0);
-  const now = () => new Date(base + readLog(logPath).length * 20_000);
+  const now = () => new Date(base + readLog(logPath).length * 15_000);
   const report = await runOvernightSlice({
     nightSet: nightList(["w1"], { maxMinutes: 1 }),
     mcpConfig: { command: process.execPath, args: [FAKE_SERVER], env: { FAKE_MCP_CONFIG: configPath, FAKE_MCP_LOG: logPath } },
@@ -844,18 +891,20 @@ test("a time limit that runs out during the bracket skips the install, the openi
 // The command line wrapper: --dry-run prints the order and starts nothing; the exit codes
 // ---------------------------------------------------------------------------
 
-function writeRepoLikeFolder({ walksOnNightList } = {}) {
+// A repo-like folder whose .mcp.json starts the rig tools the way the night allows (node, on the tools project's
+// own mcp-server/dist/index.js, here a script that only leaves a sentinel file if anything ever starts it).
+function writeRepoLikeFolder({ walksOnNightList, serverOverrides = {} } = {}) {
   const dir = makeTempDir("bonsai-dryrun-");
   const sentinelPath = path.join(dir, "sentinel.txt");
+  const toolsRepo = path.join(dir, "tools", "decky-plugin-studio");
+  const serverScript = path.join(toolsRepo, "mcp-server", "dist", "index.js");
+  fs.mkdirSync(path.dirname(serverScript), { recursive: true });
+  fs.writeFileSync(serverScript, `require('fs').writeFileSync(${JSON.stringify(sentinelPath)}, 'ran')`);
   fs.writeFileSync(
     path.join(dir, ".mcp.json"),
     JSON.stringify({
       mcpServers: {
-        "decky-plugin-studio": {
-          command: process.execPath,
-          args: ["-e", `require('fs').writeFileSync(${JSON.stringify(sentinelPath)}, 'ran')`],
-          env: {},
-        },
+        "decky-plugin-studio": { command: "node", args: [serverScript], env: {}, ...serverOverrides },
       },
     })
   );
@@ -876,7 +925,7 @@ function writeRepoLikeFolder({ walksOnNightList } = {}) {
     ],
   };
   fs.writeFileSync(path.join(dir, "scripts", "deck_nightly_set.json"), JSON.stringify(list));
-  return { dir, sentinelPath };
+  return { dir, sentinelPath, toolsRepo, envFor: (workshop) => ({ BONSAI_WORKSHOP: workshop, BONSAI_DECKY_STUDIO_REPO: toolsRepo }) };
 }
 
 async function captureConsole(fn) {
@@ -896,7 +945,7 @@ async function captureConsole(fn) {
 }
 
 test("--dry-run prints the new order, names the fence, and starts nothing", async () => {
-  const { dir, sentinelPath } = writeRepoLikeFolder({
+  const { dir, sentinelPath, envFor } = writeRepoLikeFolder({
     walksOnNightList: [
       { name: "walkA", presses: "directions-only" },
       { name: "walkB", presses: "a-and-b" },
@@ -906,7 +955,7 @@ test("--dry-run prints the new order, names the fence, and starts nothing", asyn
   fs.mkdirSync(path.join(workshop, "checks"));
   fs.writeFileSync(path.join(workshop, "checks", "walkA.json"), "{}");
 
-  const { code, output } = await captureConsole(() => runCli(["--dry-run"], { repoRoot: dir, env: { BONSAI_WORKSHOP: workshop } }));
+  const { code, output } = await captureConsole(() => runCli(["--dry-run"], { repoRoot: dir, env: envFor(workshop) }));
   assert.equal(code, 0);
   assert.match(output, /Dry run/);
   assert.ok(output.includes(path.join(workshop, "test-evidence")), "the report is planned for the workshop's test-evidence folder");
@@ -938,49 +987,462 @@ test("--dry-run prints the new order, names the fence, and starts nothing", asyn
 });
 
 test("--dry-run with --no-install shows the install skipped", async () => {
-  const { dir } = writeRepoLikeFolder();
+  const { dir, envFor } = writeRepoLikeFolder();
   const workshop = makeTempDir("bonsai-dryrun-workshop-");
-  const { code, output } = await captureConsole(() => runCli(["--dry-run", "--no-install"], { repoRoot: dir, env: { BONSAI_WORKSHOP: workshop } }));
+  const { code, output } = await captureConsole(() => runCli(["--dry-run", "--no-install"], { repoRoot: dir, env: envFor(workshop) }));
   assert.equal(code, 0);
   assert.match(output, /the install is skipped: --no-install/);
   assert.doesNotMatch(output, /call deck_deploy/);
   assert.match(output, /the night list names no saved walks yet/);
 });
 
-test("--dry-run reads this repo's own night list and prints the real tool server's command", async () => {
+test("--dry-run reads this repo's own night list and .mcp.json, and the real start command passes the check", async () => {
   const repoRoot = path.resolve(__dirname, "..");
   const workshop = makeTempDir("bonsai-dryrun-workshop-");
-  const { code, output } = await captureConsole(() => runCli(["--dry-run"], { repoRoot, env: { BONSAI_WORKSHOP: workshop } }));
-  assert.equal(code, 0);
+  const real = readMcpServerConfig(path.join(repoRoot, ".mcp.json"), "decky-plugin-studio");
+  assert.equal(real.command, "node");
+  const { code, output } = await captureConsole(() =>
+    runCli(["--dry-run"], { repoRoot, env: { BONSAI_WORKSHOP: workshop, BONSAI_DECKY_STUDIO_REPO: real.env.DECKY_STUDIO_REPO } })
+  );
+  assert.equal(code, 0, output);
+  assert.doesNotMatch(output, /would refuse to start them/);
   assert.match(output, /deck_holdAwake with \{ ttlMinutes: 55 \}/);
 });
 
 test("with no workshop folder the run stops with the one plain sentence, starts nothing, and exits 2", async () => {
-  const { dir, sentinelPath } = writeRepoLikeFolder();
-  const { code, errors } = await captureConsole(() => runCli([], { repoRoot: dir, env: { BONSAI_WORKSHOP: path.join(dir, "no-such-workshop") } }));
+  const { dir, sentinelPath, envFor } = writeRepoLikeFolder();
+  const { code, errors } = await captureConsole(() => runCli([], { repoRoot: dir, env: envFor(path.join(dir, "no-such-workshop")) }));
   assert.equal(code, 2);
   assert.match(errors, /the workshop repo was not found at .*set BONSAI_WORKSHOP in \.env/);
   assert.equal(fs.existsSync(sentinelPath), false, "nothing may be started when the workshop is missing");
 });
 
 test("an option it does not know stops the run (a misspelt --no-install must never become an install)", async () => {
-  const { dir, sentinelPath } = writeRepoLikeFolder();
+  const { dir, sentinelPath, envFor } = writeRepoLikeFolder();
   const workshop = makeTempDir("bonsai-dryrun-workshop-");
-  const { code, errors } = await captureConsole(() => runCli(["--no-instal"], { repoRoot: dir, env: { BONSAI_WORKSHOP: workshop } }));
+  const { code, errors } = await captureConsole(() => runCli(["--no-instal"], { repoRoot: dir, env: envFor(workshop) }));
   assert.equal(code, 2);
   assert.match(errors, /Unknown option: --no-instal.*Nothing was started/);
   assert.equal(fs.existsSync(sentinelPath), false);
 });
 
 test("a night list with the wrong shape stops the run before anything starts, naming the field", async () => {
-  const { dir, sentinelPath } = writeRepoLikeFolder();
+  const { dir, sentinelPath, envFor } = writeRepoLikeFolder();
   fs.writeFileSync(path.join(dir, "scripts", "deck_nightly_set.json"), JSON.stringify({ formatVersion: 1, maxMinutes: 0, tabs: [] }));
   const workshop = makeTempDir("bonsai-dryrun-workshop-");
-  const { code, errors } = await captureConsole(() => runCli([], { repoRoot: dir, env: { BONSAI_WORKSHOP: workshop } }));
+  const { code, errors } = await captureConsole(() => runCli([], { repoRoot: dir, env: envFor(workshop) }));
   assert.equal(code, 2);
   assert.match(errors, /maxMinutes/);
   assert.match(errors, /Nothing was started/);
   assert.equal(fs.existsSync(sentinelPath), false);
+});
+
+// ---------------------------------------------------------------------------
+// What a saved walk really presses: the night list's "directions-only" is a label, the file is the truth
+// ---------------------------------------------------------------------------
+
+test("inspectSavedWalk refuses any press that is not a direction, whatever the night list calls the walk", () => {
+  const dir = path.join(makeTempDir("bonsai-inspect-"), "checks");
+  writeWalks(dir, ["ok", "pressesA", "pressesB", "lowerA", "inArray", "sweepOk", "sweepLanes", "sweepGuide", "noSteps"], {
+    pressesA: savedSequence("pressesA", ["DOWN", "A", "UP"]),
+    pressesB: savedSequence("pressesB", ["B"]),
+    lowerA: savedSequence("lowerA", ["down", "a"]),
+    inArray: savedSequence("inArray", ["DOWN", ["UP", "A"]]),
+    sweepOk: savedSweep("sweepOk", { direction: "UP", returnTrip: true, lanes: 0, laneButton: "RB" }),
+    sweepLanes: savedSweep("sweepLanes", { direction: "DOWN", lanes: 6, laneButton: "RB" }),
+    sweepGuide: savedSweep("sweepGuide", { direction: "GUIDE" }),
+    noSteps: { formatVersion: 2, name: "noSteps", tool: "deck_runSequence", runOptions: {}, expected: {} },
+  });
+  assert.deepEqual(inspectSavedWalk(dir, "ok"), { found: 1, refusal: null });
+  assert.deepEqual(inspectSavedWalk(dir, "sweepOk"), { found: 1, refusal: null });
+  assert.match(inspectSavedWalk(dir, "pressesA").refusal, /^skipped by rule: the saved walk file presses A \(step 2\), and tonight's run only presses the four direction buttons$/);
+  assert.match(inspectSavedWalk(dir, "pressesB").refusal, /presses B \(step 1\)/);
+  assert.match(inspectSavedWalk(dir, "lowerA").refusal, /presses A \(step 2\)/);
+  assert.match(inspectSavedWalk(dir, "inArray").refusal, /presses A \(step 2\)/);
+  assert.match(inspectSavedWalk(dir, "sweepLanes").refusal, /presses RB \(the shoulder press between lanes\)/);
+  assert.match(inspectSavedWalk(dir, "sweepGuide").refusal, /presses GUIDE/);
+  assert.match(inspectSavedWalk(dir, "noSteps").refusal, /could not be checked for what it presses/);
+  assert.equal(inspectSavedWalk(dir, "pressesA", { allowAB: true }).refusal, null, "a night that allows A and B accepts them");
+  assert.match(inspectSavedWalk(dir, "sweepGuide", { allowAB: true }).refusal, /GUIDE/, "but never anything else");
+  assert.deepEqual(inspectSavedWalk(dir, "no-such-walk"), { found: 0, refusal: null });
+  assert.deepEqual(inspectSavedWalk(path.join(dir, "no-folder"), "ok"), { found: 0, refusal: null });
+});
+
+test("inspectSavedWalk finds a walk by the name inside the file, as the replay tool does, not by the file name", () => {
+  const dir = path.join(makeTempDir("bonsai-inspect-"), "checks");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "innocent-looking.json"), JSON.stringify(savedSequence("walkX", ["A"])));
+  fs.writeFileSync(path.join(dir, "walkX.json"), JSON.stringify(savedSequence("someOtherName", ["DOWN"])));
+  fs.writeFileSync(path.join(dir, "broken.json"), "{ not json");
+  assert.match(inspectSavedWalk(dir, "walkX").refusal, /presses A/);
+  assert.equal(inspectSavedWalk(dir, "someOtherName").refusal, null);
+});
+
+test("a walk labelled directions-only whose file presses A is refused, and nothing is replayed", async () => {
+  const night = await runFakeNight({
+    walks: ["walkA", "walkSneaky"],
+    walkFiles: { walkSneaky: savedSequence("walkSneaky", ["DOWN", "A"]) },
+  });
+  const replays = night.log.filter((e) => e.name === "deck_replayChecks");
+  assert.deepEqual(replays.map((e) => e.args.only), [["walkA"]], "only the honest walk was replayed");
+  assert.deepEqual(night.report.json.skippedByRule.map((s) => s.name), ["walkSneaky"]);
+  assert.match(night.report.json.skippedByRule[0].reason, /^skipped by rule: the saved walk file presses A \(step 2\)/);
+  assert.match(night.report.markdown, /walkSneaky.*skipped by rule: the saved walk file presses A/s);
+});
+
+test("when every listed walk is refused by its file, no replay call is made at all", async () => {
+  const night = await runFakeNight({ walks: ["walkSneaky"], walkFiles: { walkSneaky: savedSequence("walkSneaky", ["A"]) } });
+  assert.equal(night.names.includes("deck_replayChecks"), false);
+  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 3, "no re-read was spent on a walk that was refused");
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+});
+
+test("a listed walk with no saved file is could-not-run, with no call made for it", async () => {
+  const night = await runFakeNight({ walks: ["walkMissing"], walkFiles: { walkMissing: null } });
+  assert.equal(night.names.includes("deck_replayChecks"), false);
+  assert.deepEqual(night.report.json.replays.map((r) => [r.name, r.status]), [["walkMissing", "could_not_run"]]);
+  assert.match(night.report.json.replays[0].reason, /no saved walk with that name is in the walks folder/);
+  assert.equal(night.report.exitCode, 1);
+});
+
+// ---------------------------------------------------------------------------
+// The Deck is read again before each new step
+// ---------------------------------------------------------------------------
+
+const GAME_APPEARED = READY_WITH("runningAppId", "fail");
+
+/** A stub tools server. `ready(n)` and `status(n)` give the n-th (1-based) answer; `onCall(name, n)` runs on each call. */
+function nightHandler({ ready = () => GOOD_READY, status = () => GOOD_STATUS, onCall = () => {}, answers = {} } = {}) {
+  const counts = {};
+  return (name) => {
+    counts[name] = (counts[name] ?? 0) + 1;
+    onCall(name, counts[name]);
+    if (name === "deck_status") return reply(status(counts[name]));
+    if (name === "deck_checkReady") {
+      const answer = ready(counts[name]);
+      return answer === "throw" ? toolError("the readiness read hit an error") : reply(answer);
+    }
+    if (name === "deck_replayChecks") return reply(MATCHED);
+    return reply(answers[name] ?? { ok: true });
+  };
+}
+
+async function runStubNight({ handler, walks = [], walkFiles, nightOptions, stopper, noInstall = false } = {}) {
+  const dir = makeTempDir("bonsai-stub-night-");
+  const checksDir = path.join(dir, "checks");
+  writeWalks(checksDir, walks, walkFiles);
+  const client = stubClient(handler);
+  const report = await runOvernightSlice({
+    nightSet: nightList(walks, nightOptions),
+    mcpConfig: { command: "x", args: [], env: {} },
+    repoRoot: dir,
+    checksDir,
+    noInstall,
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+    ...(stopper ? { stopper } : {}),
+  });
+  return { report, client, names: client.calls.map((c) => c.name) };
+}
+
+test("a game that appears before the install means no install, and the end steps still run", async () => {
+  const night = await runStubNight({ walks: ["w1", "w2"], handler: nightHandler({ ready: (n) => (n >= 2 ? GAME_APPEARED : GOOD_READY) }) });
+  assert.deepEqual(night.names, [
+    ...READS,
+    "deck_holdAwake",
+    "deck_snapshotSettings",
+    ...READS, // the second read, which fails
+    "deck_restoreSettings",
+    "deck_restorePowerSettings",
+  ]);
+  assert.equal(night.report.exitCode, 3);
+  assert.match(night.report.json.problems[0], /^the night stopped before installing the newest build: a game started running$/);
+  assert.match(night.report.line, /a game started running/);
+  assert.equal(night.report.json.putBack.settings.ok, true);
+  assert.equal(night.report.json.putBack.lock.ok, true);
+  assert.equal(night.client.closed, true);
+});
+
+test("a game that appears before the second walk means no second walk, and the end steps still run", async () => {
+  // Reads: 1 the start, 2 before the install, 3 before opening, 4 before walk one, 5 before walk two.
+  const night = await runStubNight({ walks: ["w1", "w2", "w3"], handler: nightHandler({ ready: (n) => (n >= 5 ? GAME_APPEARED : GOOD_READY) }) });
+  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.only), [["w1"]]);
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.equal(night.report.exitCode, 3);
+  assert.match(night.report.json.problems[0], /^the night stopped before the saved walk "w2": a game started running$/);
+  assert.deepEqual(night.report.json.replays.map((r) => r.name), ["w1"]);
+  assert.equal(night.report.json.notReached.length, 2, "the walks after the failed read are listed as not reached");
+  assert.match(night.report.json.notReached[0], /"w2".*the night had already stopped/);
+  assert.match(night.report.markdown, /Not reached: the saved walk "w3"/);
+  assert.equal(night.names.filter((n) => n === "deck_checkReady").length, 5, "no read was made after the first failure");
+});
+
+test("a game that appears before opening bonsAI means bonsAI is not opened", async () => {
+  const night = await runStubNight({ walks: ["w1"], handler: nightHandler({ ready: (n) => (n >= 3 ? GAME_APPEARED : GOOD_READY) }) });
+  assert.equal(night.names.includes("deck_openPlugin"), false);
+  assert.equal(night.names.includes("deck_deploy"), true, "the install had already started when the game appeared");
+  assert.match(night.report.json.problems[0], /^the night stopped before opening bonsAI: a game started running$/);
+  assert.equal(night.report.exitCode, 3);
+});
+
+test("with --no-install the first re-read comes before opening bonsAI", async () => {
+  const night = await runStubNight({ walks: ["w1"], noInstall: true, handler: nightHandler({ ready: (n) => (n >= 2 ? GAME_APPEARED : GOOD_READY) }) });
+  assert.deepEqual(night.names, [...READS, "deck_holdAwake", "deck_snapshotSettings", ...READS, "deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.match(night.report.json.problems[0], /before opening bonsAI/);
+});
+
+test("each other check is read again mid-run too, and says in plain words what changed", async () => {
+  const cases = [
+    ["the safety stop is set", { status: (n) => (n >= 2 ? { ...GOOD_STATUS, automationArmed: false, automationStoppedSince: "x" } : GOOD_STATUS) }, "the safety stop was set"],
+    ["another session holds the Deck", { status: (n) => (n >= 2 ? { ...GOOD_STATUS, lease: { owner: "chat", mine: false } } : GOOD_STATUS) }, "another session started driving the Deck"],
+    ["the board's port shuts", { status: (n) => (n >= 2 ? { ...GOOD_STATUS, bridgePortOpen: false } : GOOD_STATUS) }, "the controller board's port would not open any more"],
+    ["the Deck stops answering", { status: (n) => (n >= 2 ? { ...GOOD_STATUS, deckReachable: false } : GOOD_STATUS) }, "the Deck stopped answering"],
+    ["the readiness read itself fails", { ready: (n) => (n >= 2 ? "throw" : GOOD_READY) }, "the Deck stopped answering"],
+    ["awake reads false", { ready: (n) => (n >= 2 ? READY_WITH("awake", "fail") : GOOD_READY) }, "the Deck stopped answering"],
+    ["whether a game runs cannot be told", { ready: (n) => (n >= 2 ? READY_WITH("runningAppId", "unknown") : GOOD_READY) }, "it could no longer tell whether a game is running"],
+  ];
+  for (const [label, parts, words] of cases) {
+    const night = await runStubNight({ walks: ["w1"], handler: nightHandler(parts) });
+    assert.equal(night.report.exitCode, 3, label);
+    assert.equal(night.names.includes("deck_deploy"), false, label);
+    assert.ok(night.report.json.problems[0].includes(words), `${label}: ${night.report.json.problems[0]}`);
+    assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"], label);
+  }
+});
+
+test("the night's own lease is not another session, but someone else's is", async () => {
+  const ours = await runStubNight({ walks: ["w1"], handler: nightHandler({ status: (n) => (n >= 2 ? { ...GOOD_STATUS, lease: { owner: "this run", mine: true } } : GOOD_STATUS) }) });
+  assert.equal(ours.report.exitCode, 0, "the lease the night's own driving calls take does not stop it");
+  assert.equal(ours.names.includes("deck_replayChecks"), true);
+  // At the very start any lease at all is a refusal: a fresh tools server holds none.
+  const atStart = await runStubNight({ handler: nightHandler({ status: () => ({ ...GOOD_STATUS, lease: { owner: "this run", mine: true } }) }) });
+  assert.equal(atStart.report.exitCode, 2);
+  assert.equal(atStart.report.json.refusal, REFUSALS.anotherSession);
+});
+
+// ---------------------------------------------------------------------------
+// Stopping by hand: Ctrl-C and a stop request
+// ---------------------------------------------------------------------------
+
+function watchedStopper() {
+  const proc = new EventEmitter();
+  const stopper = createStopper();
+  const exits = [];
+  const said = [];
+  const unwatch = watchForStop(stopper, { proc, exit: (code) => exits.push(code), say: (m) => said.push(m) });
+  return { proc, stopper, exits, said, unwatch };
+}
+
+test("Ctrl-C during the install starts no new step, runs both end steps, closes the client, and exits 3 with a stopped-by-hand line", async () => {
+  const w = watchedStopper();
+  const night = await runStubNight({
+    walks: ["w1"],
+    stopper: w.stopper,
+    handler: nightHandler({ onCall: (name) => name === "deck_deploy" && w.proc.emit("SIGINT") }),
+  });
+  assert.deepEqual(night.names, [
+    ...READS,
+    "deck_holdAwake",
+    "deck_snapshotSettings",
+    ...READS,
+    "deck_deploy",
+    "deck_restoreSettings",
+    "deck_restorePowerSettings",
+  ]);
+  assert.equal(night.client.closed, true);
+  assert.equal(night.report.exitCode, 3);
+  assert.match(night.report.json.problems[0], /^stopped by hand \(Ctrl-C\) before opening bonsAI$/);
+  assert.match(night.report.line, /stopped by hand/);
+  assert.match(night.report.markdown, /stopped by hand/);
+  assert.deepEqual(w.exits, [], "one Ctrl-C does not leave at once");
+  assert.equal(w.said.length, 1);
+  assert.match(w.said[0], /Stopping: no new step will start/);
+  w.unwatch();
+  assert.equal(w.proc.listenerCount("SIGINT"), 0);
+  assert.equal(w.proc.listenerCount("SIGTERM"), 0);
+});
+
+test("a second Ctrl-C leaves at once with exit code 3", () => {
+  const w = watchedStopper();
+  w.proc.emit("SIGINT");
+  assert.deepEqual(w.exits, []);
+  w.proc.emit("SIGINT");
+  assert.deepEqual(w.exits, [3]);
+  assert.match(w.said.at(-1), /leaving at once/);
+  w.proc.emit("SIGTERM");
+  assert.deepEqual(w.exits, [3, 3], "a stop request after the first one also leaves at once");
+  w.unwatch();
+});
+
+test("a stop request (SIGTERM) is handled the same way", async () => {
+  const w = watchedStopper();
+  const night = await runStubNight({
+    walks: ["w1"],
+    stopper: w.stopper,
+    handler: nightHandler({ onCall: (name) => name === "deck_openPlugin" && w.proc.emit("SIGTERM") }),
+  });
+  assert.equal(night.names.includes("deck_replayChecks"), false);
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.match(night.report.json.problems[0], /^stopped by hand \(asked to stop\) before the saved walk "w1"$/);
+  assert.equal(night.report.exitCode, 3);
+  w.unwatch();
+});
+
+test("a stop before the settings were saved puts nothing back but still lets the lock go", async () => {
+  const w = watchedStopper();
+  const night = await runStubNight({
+    walks: ["w1"],
+    stopper: w.stopper,
+    handler: nightHandler({ onCall: (name) => name === "deck_holdAwake" && w.proc.emit("SIGINT") }),
+  });
+  assert.deepEqual(night.names, [...READS, "deck_holdAwake", "deck_restorePowerSettings"]);
+  assert.equal(night.names.includes("deck_restoreSettings"), false, "this run saved nothing, so nothing of it is put back");
+  assert.match(night.report.json.problems[0], /stopped by hand \(Ctrl-C\) before saving the plugin's settings/);
+  assert.equal(night.report.exitCode, 3);
+  w.unwatch();
+});
+
+test("a stop during the first walk means the second never starts", async () => {
+  const w = watchedStopper();
+  const night = await runStubNight({
+    walks: ["w1", "w2"],
+    stopper: w.stopper,
+    handler: nightHandler({ onCall: (name) => name === "deck_replayChecks" && w.proc.emit("SIGINT") }),
+  });
+  assert.deepEqual(night.client.calls.filter((c) => c.name === "deck_replayChecks").map((c) => c.args.only), [["w1"]]);
+  assert.deepEqual(night.names.slice(-2), ["deck_restoreSettings", "deck_restorePowerSettings"]);
+  assert.deepEqual(night.report.json.replays.map((r) => r.name), ["w1"]);
+  assert.match(night.report.json.notReached[0], /"w2".*the night had already stopped/);
+  assert.match(night.report.json.problems[0], /stopped by hand \(Ctrl-C\) before the saved walk "w2"/);
+  assert.equal(night.report.exitCode, 3);
+  w.unwatch();
+});
+
+test("a stop that arrives during the very last step is still named, and exits 3", async () => {
+  const w = watchedStopper();
+  const night = await runStubNight({
+    walks: ["w1"],
+    stopper: w.stopper,
+    handler: nightHandler({ onCall: (name) => name === "deck_replayChecks" && w.proc.emit("SIGINT") }),
+  });
+  assert.match(night.report.json.problems[0], /^stopped by hand \(Ctrl-C\) after the last step had started$/);
+  assert.equal(night.report.exitCode, 3);
+  w.unwatch();
+});
+
+test("a stop asked for before the night began holds, saves and presses nothing", async () => {
+  const stopper = createStopper();
+  stopper.request("SIGINT");
+  const night = await runStubNight({ walks: ["w1"], stopper, handler: nightHandler() });
+  assert.deepEqual(night.names, READS, "only the start's two reading calls");
+  assert.match(night.report.json.problems[0], /stopped by hand \(Ctrl-C\) before keeping the Deck awake/);
+  assert.equal(night.report.json.putBack.lock.skipped, true);
+  assert.equal(night.report.exitCode, 3);
+});
+
+// ---------------------------------------------------------------------------
+// The tools server's start command is checked before it is started
+// ---------------------------------------------------------------------------
+
+const TOOLS_REPO = path.join(os.tmpdir(), "rig-tools-checkout", "decky-plugin-studio");
+const TOOLS_SCRIPT = path.join(TOOLS_REPO, "mcp-server", "dist", "index.js");
+const GOOD_SERVER = {
+  command: "node",
+  args: [TOOLS_SCRIPT],
+  env: { DECKY_STUDIO_WORKSPACE: "c:/work", DECKY_STUDIO_REPO: TOOLS_REPO, DEBUG_INGEST_PORT: "7684" },
+};
+
+test("the tools server's start command passes only as node, on the tools project's own script, with the usual three settings", () => {
+  assert.equal(checkToolsServerConfig(GOOD_SERVER, { toolsRepo: TOOLS_REPO }), null);
+  assert.equal(checkToolsServerConfig({ ...GOOD_SERVER, env: {} }, { toolsRepo: TOOLS_REPO }), null);
+  // the same script written another way (a different folder separator, another case on Windows) is the same script
+  assert.equal(checkToolsServerConfig({ ...GOOD_SERVER, args: [TOOLS_SCRIPT.split(path.sep).join("/")] }, { toolsRepo: TOOLS_REPO }), null);
+});
+
+test("the tools server's start command is refused when anything about it is off", () => {
+  const refused = (config) => checkToolsServerConfig(config, { toolsRepo: TOOLS_REPO });
+  const sentence = /^The Deck tools would not be started, because the way they are set to start looks wrong \(.+\)\. Nothing was pressed\.$/;
+  assert.match(refused({ ...GOOD_SERVER, command: "bash" }), sentence);
+  assert.match(refused({ ...GOOD_SERVER, command: "bash" }), /its command is "bash", not node/);
+  assert.match(refused({ ...GOOD_SERVER, command: "C:/tools/node.exe" }), /not node/);
+  assert.match(refused({ ...GOOD_SERVER, args: [] }), /0 arguments instead of just the script/);
+  assert.match(refused({ ...GOOD_SERVER, args: ["--eval", "1", TOOLS_SCRIPT] }), /3 arguments/);
+  assert.match(refused({ ...GOOD_SERVER, args: [path.join(os.tmpdir(), "elsewhere", "index.js")] }), /its script is .*elsewhere/);
+  assert.match(refused({ ...GOOD_SERVER, args: [path.join(TOOLS_REPO, "mcp-server", "dist", "other.js")] }), /its script is/);
+  assert.match(refused({ ...GOOD_SERVER, env: { ...GOOD_SERVER.env, NODE_OPTIONS: "--require evil.js" } }), /it sets NODE_OPTIONS/);
+  assert.match(refused({ ...GOOD_SERVER, env: { PATH: "x", LD_PRELOAD: "y" } }), /it sets PATH, LD_PRELOAD/);
+  assert.match(refused({ ...GOOD_SERVER, env: { ...GOOD_SERVER.env, DECKY_STUDIO_REPO: path.join(os.tmpdir(), "another-project") } }), /DECKY_STUDIO_REPO names/);
+});
+
+test("the real .mcp.json sets only the three allowed settings, on node, with the script of the project it names", () => {
+  const real = readMcpServerConfig(path.resolve(__dirname, "..", ".mcp.json"), "decky-plugin-studio");
+  assert.deepEqual(Object.keys(real.env).sort(), ["DEBUG_INGEST_PORT", "DECKY_STUDIO_REPO", "DECKY_STUDIO_WORKSPACE"]);
+  assert.deepEqual([...ALLOWED_SERVER_ENV_KEYS].sort(), Object.keys(real.env).sort());
+  assert.equal(checkToolsServerConfig(real, { toolsRepo: real.env.DECKY_STUDIO_REPO }), null);
+  assert.equal(expectedToolsRepo({ BONSAI_DECKY_STUDIO_REPO: "d:/rig" }), "d:/rig");
+  assert.equal(expectedToolsRepo({}), path.join(os.homedir(), "decky-plugin-studio"));
+});
+
+test("a night with a wrong start command refuses before any client is made, exits 2, and presses nothing", async () => {
+  let made = 0;
+  const report = await runOvernightSlice({
+    nightSet: nightList(["w1"]),
+    mcpConfig: { ...GOOD_SERVER, command: "bash" },
+    toolsRepo: TOOLS_REPO,
+    repoRoot: os.tmpdir(),
+    checksDir: os.tmpdir(),
+    createClient: () => {
+      made += 1;
+      return stubClient(() => reply({ ok: true }));
+    },
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+  });
+  assert.equal(made, 0, "the tools server was never started");
+  assert.equal(report.exitCode, 2);
+  assert.match(report.json.refusal, /its command is "bash", not node/);
+  assert.equal(report.json.started, false);
+  assert.match(report.markdown, /Did not start: The Deck tools would not be started/);
+});
+
+test("a night with a good start command goes ahead", async () => {
+  const client = stubClient(nightHandler());
+  const report = await runOvernightSlice({
+    nightSet: nightList(),
+    mcpConfig: GOOD_SERVER,
+    toolsRepo: TOOLS_REPO,
+    repoRoot: os.tmpdir(),
+    checksDir: os.tmpdir(),
+    createClient: () => client,
+    pythonCommand: process.execPath,
+    verifyArgs: ["-e", "process.exit(0)"],
+    sleep: async () => {},
+  });
+  assert.equal(report.json.started, true);
+  assert.equal(client.calls.length > 2, true);
+});
+
+test("the command line refuses a wrong start command or an extra environment setting: exit 2, a report that says why, nothing started", async () => {
+  for (const [label, overrides, words] of [
+    ["a command that is not node", { command: "bash" }, /not node/],
+    ["an extra environment setting", { env: { NODE_OPTIONS: "--inspect" } }, /it sets NODE_OPTIONS/],
+  ]) {
+    const { dir, sentinelPath, envFor } = writeRepoLikeFolder({ serverOverrides: overrides });
+    const workshop = makeTempDir("bonsai-badcmd-workshop-");
+    const { code, output } = await captureConsole(() => runCli([], { repoRoot: dir, env: envFor(workshop) }));
+    assert.equal(code, 2, label);
+    assert.match(output, words, label);
+    assert.equal(fs.existsSync(sentinelPath), false, `${label}: nothing was started`);
+    const reports = fs.readdirSync(path.join(workshop, "test-evidence")).filter((f) => f.endsWith(".md"));
+    assert.equal(reports.length, 1, label);
+    assert.match(fs.readFileSync(path.join(workshop, "test-evidence", reports[0]), "utf8"), /Did not start/);
+    // and a dry run says the same without writing anything
+    const dry = await captureConsole(() => runCli(["--dry-run"], { repoRoot: dir, env: envFor(makeTempDir("bonsai-badcmd-dry-")) }));
+    assert.equal(dry.code, 2, label);
+    assert.match(dry.output, /A real run would refuse to start them/);
+  }
 });
 
 test("the exit codes of a whole night: 0 clean, 1 something to look at, 2 did not start, 3 broke", async () => {

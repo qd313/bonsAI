@@ -1601,7 +1601,7 @@ test("each tab is reached by the name on the bar, with RB only, at most seven pr
     assert.equal(read.args.expression, READ_TAB_BAR_EXPRESSION);
     assert.match(read.args.expression, /bonsai-tab-bar__name/);
   }
-  assert.deepEqual(night.delays, Array(9).fill(1500), "the page is given a moment to settle after each press, and not otherwise");
+  assert.deepEqual(night.delays, Array(9).fill(1800), "the page is given a moment to settle after each press, and not otherwise");
   // each tab is swept after it is reached and before the next is begun
   const order = night.names.filter((n) => ["deck_pressButton", "deck_sweep"].includes(n));
   assert.deepEqual(order, [..."RRRRR".split("").map(() => "deck_pressButton"), "deck_sweep", "deck_pressButton", "deck_sweep", ..."RRR".split("").map(() => "deck_pressButton"), "deck_sweep"]);

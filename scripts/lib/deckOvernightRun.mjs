@@ -649,7 +649,8 @@ export function getBuildCommit(repoRoot, spawn = spawnSync) {
 
 /** The most RB presses spent reaching one tab: the bar holds seven tabs at most. */
 export const MAX_TAB_PRESSES = 7;
-const TAB_SETTLE_MS = 1500;
+// 1.8 s: a read taken sooner after a press catches Steam's glide half way (docs/lessons-learned.md, the 1.8 s page-side reads).
+const TAB_SETTLE_MS = 1800;
 
 /**
  * Read in the plugin's own page: the name the tab bar shows for the tab on screen, and that tab's id. The

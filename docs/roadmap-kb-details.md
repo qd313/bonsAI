@@ -42,6 +42,8 @@
 - [Plan 104 sweep K3a notes moved from the knowledge-base roadmap (2026-11-16)](#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
 - [Plan 107 sweep K2 notes moved from the knowledge-base roadmap (2026-11-20)](#plan-107-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
 - [Plan 107 sweep K4 notes moved from the knowledge-base roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
+- [Recomp setup notes (filed 2026-11-23)](#recomp-setup-notes-filed-2026-11-23)
+- [Recomps: the install folder look (filed 2026-11-23)](#recomps-the-install-folder-look-filed-2026-11-23)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -1963,3 +1965,15 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 
 **After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes** (the older body):
   A made-up boss, "Grimthak", got the right opening, then advice borrowed from the nearby Dreadnought notes (`workshop:test-evidence/plan103-P103-HONEST-02.json`). Lane KC's fix is switched on and the maintainer was told; they can ask for it off. An independent second reader read all 24 test answers: with the fix 6 of 6 made-up-boss answers were clean of borrowed detail in both runs (5 of 6 with the two closest calls counted against it); before it, 1 of 6 and 3 of 6. The answer test's own counting script still reads 4 and 3 of 6, because it counts the notes block's header words. **Cost:** 2 of 1,524 test questions lose their right note ("gunner or scout", "romance a woman"). **Not fixed by it:** invented detail after the admission on some made-up bosses. Earlier history: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16).
+
+## Recomp setup notes (filed 2026-11-23)
+
+- ★★★★ `[KB]` **Recomp setup notes: getting native PC ports of console games running** — **OPEN, filed 2026-11-23 (the maintainer's ask); nothing built.** Ask "how do I get Zelda 64: Recompiled going on my Deck?" and get the steps from a note, not from the model's memory: which build to download, which file from your own copy of the game it needs (region and version), where that file goes, adding it to Steam, and the settings that matter in Game Mode. First steps: a list of the ports to cover; a source hunt with a licence check for each (first choice: each port's own project page and its releases page); a rule that bonsAI never says where to get a game file. A recomp is not a Steam game, so its notes must be found by the shortcut's name. The folder look that goes with it: the next section.
+
+**Added 2026-11-23 (the maintainer's ask): a guide file saved on the Desktop.** bonsAI offers to save a checklist for the job as a plain text file with simple formatting (Markdown) on the person's Desktop, on SteamOS, Bazzite and Windows alike. bonsAI writes its plan for getting the recomp, or any game, working into that file, with the step-by-step instructions, and can add to it as the job moves on. This is the first file bonsAI writes to again after making it, so it needs its own rules: one named folder on the Desktop, only files bonsAI made, and an offer the person says yes to each time. The nearest thing already built is "Save a report", which writes a report to the Desktop once. **To decide when planning:** whether the guide also shows up among "Your notes" on the Search tab, so an answer can read it back later; how the offer looks on screen needs a mock-up first.
+
+## Recomps: the install folder look (filed 2026-11-23)
+
+- ★★★★ `[platform]` **Recomps: see the install folder and how the port is started** — **OPEN, filed 2026-11-23 (the maintainer's ask); nothing built.** For a recomp (a console game rebuilt as a PC program) added to Steam as a shortcut, bonsAI reads, never writes, where it is installed and how it is started, so it can say what is missing: the game file not in place, the Windows build picked where a Linux one exists, a launch option Game Mode needs. Needs the "Read game install folders" switch and the folder finder planned in [plan 101](planning/101-deep-mod-ai-hints.md) (not built), plus one new reader for Steam's own list of shortcuts. The notes themselves: [the section above](#recomp-setup-notes-filed-2026-11-23).
+
+**Rule for planning this item (the maintainer, 2026-11-23): the unbuilt parts of plan 101 get a plan of their own first.** When this feature is planned, the parts of [plan 101](planning/101-deep-mod-ai-hints.md) it rests on and that were never built (the "Read game install folders" switch, the folder finder with its allowed-folders rule) are written up as a separate plan, and that plan is a prerequisite: it is built and checked before the recomp folder look starts. The recomp plan names it as its first step.

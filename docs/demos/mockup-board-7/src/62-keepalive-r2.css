@@ -1,0 +1,60 @@
+<style>
+/* ============================================================
+   Board 7, tab 1, round 2 (plan 108b): seven ways to draw the "Free the AI's memory now" button.
+   Round 1's panel and its classes (.b7k-*) are reused as they are; everything new starts with .b7r.
+   The glass look is the plugin's own (styles/settingsGlassButton.ts), as round 1's B button has it.
+   ============================================================ */
+
+/* 2B: a small pill at the right of the slider's own line */
+.b7r-pill { float: right; height: 20px; margin: -2px 0 0 8px; padding: 0 9px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.b7r-pill[data-said="freed"] { color: #86efac; border-color: rgba(134,239,172,.45); }
+.b7r-pill[data-said="none"] { color: #9fb7d5; }
+.qam .b7r-pill[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* 2C: the memory bar is the button */
+.b7r-mem { display: block; width: 100%; padding: 4px 2px 6px; border: 0; border-radius: 4px; background: none; color: #cdd9e6; text-align: left; font-size: 11px; line-height: 15px; }
+.b7r-mem b { color: #9ce7ff; font-weight: 700; }
+.b7r-mem[data-said="none"] b { color: #9fb7d5; }
+.b7r-mem-rail { display: block; position: relative; height: 4px; margin-top: 4px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.b7r-mem-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #77c4da; }
+.qam .b7r-mem[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; box-shadow: none; background: rgba(255,255,255,.05); }
+
+/* 2D: a line that is there only while the AI is in memory */
+.b7r-line { display: block; width: 100%; padding: 5px 4px; border: 0; border-radius: 4px; background: none; color: #cdd9e6; text-align: left; font-size: 12px; line-height: 16px; }
+.b7r-line .go { color: #9ce7ff; font-weight: 700; }
+.b7r-line[data-said="freed"] { color: #86efac; }
+.qam .b7r-line[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 0; box-shadow: none; background: #32373d; color: #fff; }
+
+/* 2E: hold A for one second; the button fills left to right */
+.b7r-hold { position: relative; overflow: hidden; display: flex; align-items: center; width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; font-size: 11px; font-weight: 600; text-align: left;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.b7r-hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(124,214,255,.38); pointer-events: none; }
+.b7r-hold-t { position: relative; }
+.b7r-hold[data-said="freed"] { color: #86efac; border-color: rgba(134,239,172,.45); }
+.b7r-hold[data-said="none"] { color: #9fb7d5; }
+.qam .b7r-hold[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* 2F: a button hint in the strip at the panel's foot */
+.b7r-yhint { display: flex; align-items: center; gap: 6px; margin-top: 5px; color: #dcdedf; }
+.b7r-yhint[hidden] { display: none; }
+.b7r-yhint[data-said="freed"] { color: #86efac; }
+.b7r-yhint[data-said="none"] { color: #9fb7d5; }
+.b7r-y { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #dcdedf; color: #23262e; font-size: 9px; font-weight: 800; line-height: 1; }
+
+/* 2G: a short note after the value, on the slider's own line */
+.b7r-note { color: #ffd299; font-weight: 700; }
+.b7r-note[data-said="freed"] { color: #86efac; }
+.b7r-note[data-said="none"] { color: #9fb7d5; }
+
+/* under each panel: the risk line, and the round headings */
+.b7r-risk { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: rgba(255,210,153,.08); border: 1px solid rgba(255,210,153,.3); }
+.b7r-risk b { color: #ffd299; }
+
+/* the on-screen pad: a Y key shown only while round 2's Y card is the panel in use, and a long press on A must not
+   select text or open a menu on a phone */
+.b6pad button[data-b6pad="Y"] { color: #ffd299; }
+.b6pad button[data-b6pad="Y"][hidden] { display: none; }
+.b6pad button[data-b6pad="A"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>

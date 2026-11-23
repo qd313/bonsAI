@@ -20,7 +20,33 @@ board 6's on-screen D-pad (`../mockup-board-6/src/60-pad.css`, `70-pad.js`), and
 
 | Tab | The call | Plan and calls | Files |
 |---|---|---|---|
-| 1 | What the Keep models loaded row says, and a "Free the AI's memory now" button | 108b, calls b5 and b6 | `61-keepalive.css`, `71-keepalive.js` |
+| 1 | What the Keep models loaded row says, and a "Free the AI's memory now" button | 108b, calls b5 and b6 | `61-keepalive.css`, `71-keepalive.js` (round 1); `62-keepalive-r2.css`, `72-keepalive-r2.js` (round 2) |
+
+## Tab 1's rounds
+
+**Round 1, drawn 2026-11-23** (`p108b-today`, `-A`, `-B`, `-C`): what the row says. Picked: **Like on B** (A's
+plainer help line, plus a "Free the AI's memory now" button under the slider). The note left on B, word for word:
+"Show me some different styles of buttons. Include some outside-the-box types as well". So the words are settled
+(A's, which B also uses); round 2 is the button's style.
+
+**Round 2, drawn 2026-11-23** (`p108b-2A` to `-2G`), above round 1 on the same tab. Each is round 1's A panel with
+one style of button; the cost lines are measured on the drawing when the card comes into view.
+
+- **2A, round 1's B:** a full-width button under the slider. One new stop, 42 points.
+- **2B, a small pill:** "Free now" at the right of "Keep models loaded: 15m"; Up from the knob. One new stop, 0
+  points (18 more for a few seconds while it says "Freed about 5.9 GB").
+- **2C, the memory bar is the button:** "AI in memory: 5.9 GB" over a thin bar; A empties it to "Nothing loaded".
+  One new stop, 39 points.
+- **2D, only there while loaded:** "The AI is in memory (5.9 GB) · Free it"; after A it goes away and the ring moves
+  back to the knob. One stop that comes and goes, 32 points while it shows.
+- **2E, hold to free:** hold A for one second and the button fills left to right; letting go sooner does nothing.
+  Held on the pad's A, on the button itself, or on Enter. One new stop, 42 points.
+- **2F, the Y button:** no new stop; while the ring is on the slider the strip at the bottom adds "Ⓨ Free the AI's
+  memory now" (20 points on the strip). The pad shows a Y key only while this panel is the one in use. Not the first
+  extra button in bonsAI (Y opens Search from the Main tab, the triggers switch chats there), but the first on the
+  Ollama tab and the first button named in a strip.
+- **2G, the slider's first stop frees at once:** no new stop, 0 points; reaching "0" shows "Let go now", then
+  "Freed about 5.9 GB". Today 0 only means "let go after each answer".
 
 ## Adding a tab
 

@@ -3002,4 +3002,6 @@ Plan 108e (finish the controller test rig) ran its go on 2026-11-23, while round
 
 **Answered later, the same day (in the chat):** the safety stop being armed is fine (the night run refuses to start while it is set, as planned). Phone notifications are not wanted. You were near the Deck at about 22:35 UTC for the first sleep test of step 0.
 
-**Still open from plan 108e:** nothing; every call is answered. Calls e3 and e8 still depend on step 0's results: the network wake could not run (the dock has no cable), and the ring-from-a-picture test has not run.
+**Still open from plan 108e:** nothing; every call is answered. Calls e3 and e8 still depend on step 0's results: the network wake could not run (the dock has no cable), and the ring-from-a-picture test ran later and missed its line (next line).
+
+**Call e8, after its test (2026-11-24, the evening of 23 November Deck time):** the test ran and missed its line: the ring was found at 53 percent of stops against the 95 needed, so, as the maintainer's answer says, the ring reader is set aside and nothing is built. Its script stays in the workshop for a later try; evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; parked in [the shelved list](../roadmap-shelved.md).

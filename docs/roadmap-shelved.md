@@ -30,6 +30,10 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
 - ★★ `[QA]` `[platform]` **Handheld runs over Bluetooth** — **shelved 2026-11-23, the maintainer's call (plan 108e, D145 call e1 (a)).** The test rig's runs over Bluetooth on the Deck itself were part of plan 19's two-connection design. The reason for them is gone and no row waits on them, so they come off "Finish the controller test rig" and are parked, not built.
   Unshelves when: the maintainer asks, or a check appears that only a Bluetooth run can do.
 
+- ★★★ `[QA]` `[platform]` **Reading the focus ring from a picture** — **shelved 2026-11-24, the maintainer's call (plan 108e, D145 call e8: "build it if its test passes"; the test missed its line).**
+  A script looked for the D-pad ring in a screenshot of each stop. It found the ring at 34 of 64 stops, 53 percent against the 95 needed; it never called a ring where there was none (56 of 56) and two runs agreed on every stop. It sees only a bright white ring, and on some tabs the ring is grey or sits on a white control. Nothing was built; the script stays in the workshop (`archive/research/plan108e-ring-reader/`) for a later try. Evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; row **P108E-RING-READ** in [testing-plan-108e.md](testing-plan-108e.md).
+  Unshelves when: the maintainer asks, or the rig tools project adds its own way to read a colour inside a control.
+
 - ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** From the popup, the menu would show
   only the answer, large, with the chips, question box and tab bar out of the way. Open, read, close in a couple of
   seconds; B returns to the full panel. The maintainer shelved it: too much UI change, not ready.

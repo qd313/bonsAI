@@ -44,6 +44,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
+- [Finish the controller test rig: older note, moved from the roadmap 2026-11-24](#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -768,3 +769,9 @@ Moved word for word by the plan 108 bookkeeper (round 1 close), to make room in 
 
 **After you stop an answer, leave and come back (the Deck note of 2026-11-20, as it stood):**
   **Deck 2026-11-20 (plan 107 block B2, build `794f77093`): passed by the session's reading, the driver's note kept.** After stop, leave and return, nothing was drawn under the answer; twelve Downs reached a visible chip, the question box and Ask, never Retry, never the hidden Show details copy; the control passes. **The driver wrote UNCLEAR** because one landing inside the answer (after the page scrolled) sat 70 px above the one before; **the session reads that as the normal order inside an answer.** Evidence `workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`.
+
+## Finish the controller test rig: older note, moved from the roadmap 2026-11-24
+
+Moved word for word to make room under the roadmap's size limit.
+
+**Seen 2026-11-20 (plan 107 block C1b):** the rig cannot type into a text field that Steam draws in the Big Picture page (the AI models box's name field); `deck_typeText` works only inside the Quick Access panel, so typed-name checks need a person's hand.

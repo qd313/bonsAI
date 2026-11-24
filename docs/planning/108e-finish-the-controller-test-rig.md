@@ -1,6 +1,8 @@
 # 108e — Finish the controller test rig: the plan
 
-**Status: READY for the maintainer's read, 2026-11-19. Planning only; nothing is built.** Plan 19's list of four
+**Status: ROUND 2 BUILT 2026-11-24; the report is § 10. Owed: a second evening's night, the maintainer's cold read
+of a morning page and the safety-stop check by hand, the posting of the asks on the maintainer's word, and the
+tools-project lanes.** The plan as written on 2026-11-19 follows. Plan 19's list of four
 leftovers was checked against the code, the rig tools' own project, the saved walks and the Deck itself. Two of the
 four have changed shape, one has lost its reason, and a fifth need (waking a sleeping Deck) has shown up three times
 this month.

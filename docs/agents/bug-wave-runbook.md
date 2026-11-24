@@ -94,7 +94,8 @@ on the maintainer's list as "proven by its tests only".
 
 - **Block 0, setup:** confirm no other session is driving; keep the Deck awake; note which screen is live; back
   up the settings; confirm the build; record how Ollama runs and what is installed; **find or make the test chat
-  and write its name in the handover note**; check the parental lock is off.
+  and write its name in the handover note**; check the parental lock is off. **Every block's runbook names that
+  block's own test chat**, even when the block asks no question (plan 108e's blocks had none named).
 - **While the helpers build:** measurements a fix is waiting for, and owed checks that do not depend on tonight's
   fixes.
 - **After the landings:** one deploy, then one check per fix.
@@ -130,6 +131,10 @@ and every Deck block, and is committed, so a look from a phone shows where thing
   wait only moves the cost into the next window. A helper whose inputs are ready starts at once (the maintainer,
   2026-10-25, after plan 100 held twelve helpers for twenty minutes). **Holding a helper back for any reason other
   than the two percent lines is the maintainer's choice alone: the session asks in the chat and does not decide.**
+- **The night command as the last act of an evening** (`node scripts/deck_overnight_run.mjs`; what it does, its exit
+  codes and what it writes are in `.claude/agents/deck-driver.md`, rule 19). Never while a block is running. Release the
+  chat's claim on the Deck first and end only a tunnel this chat's rig tools left open. **The next day's first act** is
+  reading `overnight-latest.md` (or the stamped page, if a refusal ran after the night: it overwrites that copy).
 - Never: push, merge to main, switch branches in the shared folder, stage everything, type a PIN or password,
   press anything on the Deck outside a written check.
 

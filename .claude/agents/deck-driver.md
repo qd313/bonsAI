@@ -131,6 +131,29 @@ save evidence, and report. The checkout path, the scratch folder and the runbook
     large, do not make the same call again: use a narrower read. Pass the row's name as `rowId` on every
     tool call, so the run's own ledger files it.
 
+19. **The night command, when the runbook says to start it.** `node scripts/deck_overnight_run.mjs` (add
+    `--dry-run` to print its plan and start nothing; `--no-install` to test what is already on the Deck). It is
+    a plain script, not an AI: it walks the tabs on `scripts/deck_nightly_set.json`, pictures and sweeps each,
+    presses only RB and the D-pad, saves and puts back the settings, and lets the awake lock go. **Exit codes:**
+    0 clean, 1 something to look at, 2 did not start (nothing pressed), 3 broke part way. **It writes**, into
+    the workshop's `test-evidence/` folder, `overnight-<stamp>.md` (its first line is the verdict) and `.json`,
+    one `overnight-<stamp>-<tab>-sweep.json` per tab and a folder of pictures, and copies the page to
+    `overnight-latest.md`, which every run overwrites, a refusal too, so cite the stamped file. Never start it
+    while a block is running. **Before running it from a chat:** release this chat's claim on the Deck
+    (`deck_releaseMachine`), then end only a tunnel this chat's own rig tools left open (the `ssh.exe` that
+    forwards a local port to the Deck's port 8080; `deck_stopTunnel` has answered `stopped: false`), or it
+    refuses with "Another session is driving the Deck." Never end a tunnel you cannot tie to this chat.
+20. **The film command, for a check the runbook says to film.** `node scripts/deck_film_check.mjs --plan <plan>
+    --row <ROW> --seconds <N>` (5 to 180 seconds; `--quality full` at most 30; `--ledger <file>` adds the rig
+    calls made inside the window). It prints `READY <time>` when the Deck's recorder runs: **press only after
+    that line**; it presses nothing itself. **Exit codes:** 0 filmed, 1 failed after the start, 2 did not start
+    (bad option, no workshop folder, no Deck address), 3 the recorder never started, 4 nothing on the screen
+    moved so no film was made (an answer, not a break; it cleans the Deck). **It writes** `plan<plan>-<ROW>.mkv`
+    and `plan<plan>-<ROW>-film.json` (the READY and end times, bytes, the rig calls) into `test-evidence/`. A
+    film shows looks and press times, not speed: Steam's performance overlay is not drawn into it.
+21. **One LB or RB press per call.** Several in one `deck_pressButton` call moved only one tab (plan 108e,
+    block DN1).
+
 ## Tools
 
 The rig's tools are the `deck_*` tools from decky-plugin-studio (load them with ToolSearch if they are not

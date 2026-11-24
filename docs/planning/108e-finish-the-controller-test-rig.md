@@ -268,3 +268,76 @@ part of what the night run does.
   2026-11-19.)
 - **At the end,** the two write-ups the maintainer asked for: the code-work summary (files, what surprised, what
   would have made it easier), and the plain "how the night run is built" guide.
+
+---
+
+## 10. Round 2 report (2026-11-23 and 24): what was built, what the Deck showed, and how it was done
+
+Run as round 2 of plan 108's session (Opus 5.5), overlapping round 1's last checks on the maintainer's word. Nothing in
+the plugin changed. Nothing pushed; nothing posted to the tools project yet.
+
+### What the maintainer notices now
+
+- **One command before bed, a page in the morning.** `node scripts/deck_overnight_run.mjs` walks the six tabs on the
+  night list (Search, bonsAI, Ollama, Settings, Permissions, About), takes a picture of each, runs the look check,
+  sweeps each with the D-pad, replays only walks named as safe, and writes `overnight-latest.md` in the workshop's
+  evidence folder. Its first line is the verdict: "Clean night: …", "N things to look at: …", or "Did not start: …".
+- **It never starts over a game or another session,** and says so in one sentence, pressing nothing. It saves the
+  settings first and puts them back, holds the Deck awake only for its limit plus ten minutes, re-checks the Deck
+  before each step, stops cleanly on Ctrl-C, and writes "Night started at …, not finished." until it ends.
+- **Known things stay quiet.** The list can mark expected findings (a sideways-scrolling row of game buttons on Search,
+  two nameless parts of the chat on Main), so a night goes red only for something new.
+- **One command films a check:** `node scripts/deck_film_check.mjs --plan <plan> --row <ROW> --seconds <N>` prints
+  `READY`, files the film with each press's time, says "Nothing on the screen moved, so the Deck sent no frames. No
+  film was made." on a still screen, and cleans the Deck afterwards.
+
+### The calls, as answered (filed under D145)
+
+e1 (a) parked; e2 (a) films only; e3 (a) add the wake, cheapest first; e4 (a) by hand now; e6 (a); e7 (a) post three
+(drafted, waiting for the maintainer's word; a fourth found on 24 November); e8 (a) build only if its test passes. e5
+was widened by the maintainer: the night may also start or close a game, touch chats, clear data when a test needs it,
+change models and run first-time setup; none of that is built yet, and each will come with a backup and a checked
+put-back.
+
+### What the Deck showed
+
+| Row | Result |
+|---|---|
+| P108E-WAKE-ROUTES | Timer wake passed (126 s, woke by its alarm, ring unchanged). Network wake could not run: no cable in the dock |
+| P108E-NIGHT-RUN | Ended by itself, every listed tab walked: 4 minutes on 23 November; twice more on 24 November. A second evening on a later date is still owed |
+| P108E-NIGHT-REPORT | The page reads verdict first, plain words, a block per tab (the maintainer's cold read is owed) |
+| P108E-NIGHT-PUTBACK | Passed three times: settings, chat list and chat contents identical, no lock left. Pinned chips unread once |
+| P108E-NIGHT-REFUSES | A game running and another session: both refused, nothing pressed (the rig's log shows only the readiness check). The board's port: could not be staged safely; rests on tests |
+| P108E-NIGHT-CATCHES | Passed: with "God of War" taken off the list, the night went red and named it |
+| P108E-FILM-WALK / -FILM-STILL | Both passed: ten presses inside a 68.7 s film with their times; "nothing moved, no film" on the About tab |
+| P108E-REC-COST | Unclear: Steam's frame counter is not drawn into the film. A side reading during recording gave 41, 43 and 45 frames a second against 45 without, with bonsAI's panel open, so not like for like. The recorder takes most of one processor core. Films are for looks, not speed rows, until measured |
+| P108E-RING-READ | Missed its line (ring found 53 percent against 95): the script sees only a bright white ring, and on some tabs it is grey or on a white control. No false ring, and both runs agreed every time. **Set aside, as call e8 says** |
+
+### Code-work summary
+
+**Files.** New: `scripts/deck_nightly_set.json` (the night list), `scripts/lib/deckNightlySet.mjs` (its reader and
+rules), `scripts/lib/deckNightReport.mjs` (the morning page), `scripts/deck_film_check.mjs` with
+`scripts/lib/deckFilm.mjs` (the film command), and their tests. Rewritten: `scripts/lib/deckOvernightRun.mjs` and
+`scripts/deck_overnight_run.mjs`. The ring reader is a measuring script kept in the workshop
+(`archive/research/plan108e-ring-reader/`), not in the repo.
+
+**What surprised us.**
+- The security reviews earned their keep three times: a walk's own file was never checked against its label, the game
+  check ran only once, and a tab name could steer where files went. All fixed before landing.
+- A chat's own rig tools leave a tunnel to the Deck's debug page open, which the night reads as another session; it
+  had to be ended by hand before each night. This is the fourth drafted ask for the tools project.
+- A nameless block on Main moves with the chat's scroll, so its known box had to cover every position.
+- The dock has a wired socket that may wake the Deck, but no cable; the board shows no wake permission.
+- Steam's overlay is not in a recording, which undid the planned way to measure what filming costs.
+
+**What would have made it easier.** A walk file that carries its own starting point (the second ask); a tunnel that
+closes when its tools are done (the fourth); a runbook template that always names the block's own test chat.
+
+### How it was built (plain words)
+
+The night command is a plain script that uses no AI, so no usage limit can pause it. It starts its own copy of the rig
+tools, asks the Deck whether it may start, and refuses in one sentence if anything is wrong. Then it holds the Deck
+awake, saves the settings, installs the newest build and opens bonsAI. For each tab on its list it presses RB until the
+tab's name shows, takes a picture, runs the look check, walks the tab with the D-pad and judges what it finds against
+the list's known items. At the end it puts the settings back, lets go of the Deck and writes the page. A short list
+says exactly which rig tools it may ever call, and the press tool refuses any button but RB.

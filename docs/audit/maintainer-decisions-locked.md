@@ -2926,7 +2926,7 @@ does not. (c) Let go the moment the panel closes.
 **Recommended: decide after step 0.** (b) only if the test meets both lines in § 5; otherwise (a). (c) would make
 nearly every second question a cold start. *Unanswered: (a), nothing changes.*
 
-**Your answer:** *not answered yet.* It waits for step 0's numbers. Until then (a) stands: one minute, nothing changes.
+**Your answer (settled 2026-11-23 by the test's own line, no go):** **(a), keep the one-minute rule.** The test's line for holding the AI longer beside a game was at least 3,000 MB of free memory. The idle AI beside the light game took free memory down to 1,476 MB, so the answer is no-go. The one-minute rule (D128 call 8) stands as locked, and the two steps that would have changed it (B1 and B2) were not built. Evidence `workshop:test-evidence/plan108b-P108B-S0-IDLE-HOLD.json`.
 
 **b3. After "Ask anyway", let the AI go when the answer ends?** (a) Yes. (b) No, keep the minute.
 **Recommended: (a).** You were just told memory is short. Holding the AI for another minute is the risky part.
@@ -2953,6 +2953,8 @@ button on that tab is real D-pad work.
 
 **Your pick (2026-11-23, the same board):** **yes, a button**, "Free the AI's memory now" (card B). Your note on card B, word for word: "Show me some different styles of buttons. Include some outside-the-box types as well". So the button is wanted, and its style is drawn again in round 2 of the tab. This reverses the lean of "not now" above. The button is real D-pad work: row P108B-TAB-LINE-01 covers a D-pad row for it, there and back.
 
+**Your pick in round 2 (2026-11-23, board 7):** you liked 2B and 2C, then chose **2C, the memory bar**, in your words "2C, the bar". Built and checked on the Deck the same day: a thin bar under the slider shows how much memory the AI holds, and pressing A on it frees that memory.
+
 **b7. One risky reading in step 0: starting God of War on top of a loaded AI.** (a) Skip it; the sum is enough.
 11.9 GB free, less 5.9 for the AI, leaves 6.0; God of War took 7.1 and still swapped. (b) Run it last, with the AI
 unloaded the moment free memory falls under 1,500 MB.
@@ -2960,4 +2962,4 @@ unloaded the moment free memory falls under 1,500 MB.
 
 **Your answer (2026-11-23, in the chat):** **(a), skip God of War.** The sum is enough. ("Yes to the four.")
 
-**Still open from plan 108b:** b2, until step 0's numbers are in. Everything else here is answered.
+**Plan 108b's calls are all answered.** b2 was settled by the test on 2026-11-23 (above).

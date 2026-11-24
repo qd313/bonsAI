@@ -16,6 +16,7 @@ This file tracks resolved issues, hardware-specific overrides, and architectural
 
 - [1. Core Hardware & Performance](#1-core-hardware--performance)
   - [ISSUE: AI Responses are Slow (CPU Inference)](#issue-ai-responses-are-slow-cpu-inference)
+  - [The first question after a game starts takes a few seconds longer](#the-first-question-after-a-game-starts-takes-a-few-seconds-longer)
 - [1a. Permissions tab (blocked actions)](#1a-permissions-tab-blocked-actions)
   - [Permissions grayed out (Kids master lock)](#permissions-grayed-out-kids-master-lock)
   - [Knowledge base (offline strategy cards)](#knowledge-base-offline-strategy-cards)
@@ -122,6 +123,10 @@ If Windows still falls back to CPU after FIX A:
 3. Remove stale/conflicting ROCm override values.
 4. Hard restart Ollama and re-test.
 ---
+
+### The first question after a game starts takes a few seconds longer
+**What you see:** The first question you ask after starting a game is slower to begin.
+**Why:** The AI is let go when a game starts, so the game gets its memory. The next question after that takes a few seconds longer to start, because the AI has to load again. This applies to the Deck's own AI only; an AI on a PC is left alone.
 
 ## 1a. Permissions tab (blocked actions)
 

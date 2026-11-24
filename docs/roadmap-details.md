@@ -13,12 +13,10 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 
 - [The panel stops half way down and the Ask button is out of reach](#the-panel-stops-half-way-down-and-the-ask-button-is-out-of-reach)
 - [Make the preset chips look more like chips](#make-the-preset-chips-look-more-like-chips)
-- [Shipped, QA owed — why each was built this way](#shipped-qa-owed--why-each-was-built-this-way)
-- [Small and cosmetic, as filed](#small-and-cosmetic-as-filed)
 - [Ask / reply items with short entries, as filed](#ask--reply-items-with-short-entries-as-filed)
+- [Dynamic keep-alive / smart unload: round 1 of plan 108b (2026-11-23)](#dynamic-keep-alive--smart-unload-round-1-of-plan-108b-2026-11-23)
 - [Deck health snapshot, Local reply TTS, On-Deck model benchmark](#deck-health-snapshot-local-reply-tts-on-deck-model-benchmark)
 - [First-run ghost New chat label](#first-run-ghost-new-chat-label)
-- [Replace the bonsAI tab icon](#replace-the-bonsai-tab-icon)
 - [Focus / Deck UI items with short entries, as filed](#focus--deck-ui-items-with-short-entries-as-filed)
 - [Permissions / safety items, as filed](#permissions--safety-items-as-filed)
 - [Platform / upstream items, as filed](#platform--upstream-items-as-filed)
@@ -29,7 +27,6 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Give the reclaimed height to the transcript](#give-the-reclaimed-height-to-the-transcript)
 - [The floating panel inside SteamVR](#the-floating-panel-inside-steamvr)
 - [One decision for three items: the SteamVR panel, leaving Decky, and reopening llama.cpp](#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp)
-- [Cost to a running game, second sighting](#cost-to-a-running-game-second-sighting)
 - [Flow 2b bugs](#flow-2b-bugs)
 - [Flow L6 findings](#flow-l6-findings)
 - [Overnight run's first real run](#overnight-runs-first-real-run)
@@ -37,12 +34,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [What bonsAI costs a running game](#what-bonsai-costs-a-running-game)
 - [A faded ghost of the tab bar is left drawn over the chip row after touching the screen](#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen)
 - [A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind](#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind)
-- [With Voice replies on "When I asked by voice", a spoken question's answer may not read itself aloud](#with-voice-replies-on-when-i-asked-by-voice-a-spoken-questions-answer-may-not-read-itself-aloud)
-- [Roadmap clean-up task: trim this file (done 2026-09-15)](#roadmap-clean-up-task-trim-this-file-done-2026-09-15)
 - [Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted](#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted)
-- [Plan 96 notes moved from the roadmap (2026-10-18)](#plan-96-notes-moved-from-the-roadmap-2026-10-18)
-- [Plan 103 sweep K2 notes moved from the roadmap (2026-11-10)](#plan-103-sweep-k2-notes-moved-from-the-roadmap-2026-11-10)
-- [Plan 104 sweep K2 notes moved from the roadmap (2026-11-16)](#plan-104-sweep-k2-notes-moved-from-the-roadmap-2026-11-16)
 - [Plan 105 notes moved from the roadmap (2026-11-17)](#plan-105-notes-moved-from-the-roadmap-2026-11-17)
 - [Cancel and slow controls sweep notes moved from the roadmap (2026-11-19)](#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19)
 - [Cancel and slow controls Deck block notes moved from the roadmap (2026-11-19)](#cancel-and-slow-controls-deck-block-notes-moved-from-the-roadmap-2026-11-19)
@@ -51,6 +43,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20)
+- [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -173,25 +166,6 @@ current state.
 
 [Plan](../../bonsAI-workshop/archive/60-chip-button-restyle.md) · evidence `workshop:test-evidence/plan60-QA-chip-button.json`.
 
-## Shipped, QA owed — why each was built this way
-
-Only one note from this heading is still open. The rest is in [archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
-
-- ★★★ **KB download Cancel** — shipped 2026-08-05; **KB-CANCEL-01 — not testable as written, and that is the blocker.** **To run this row at all the download has to be slowed** — throttle the link (`tc qdisc`), point the fetch at a stalled host, or add a dev-only delay. Until then the six frontend tests are the only coverage and the D-pad-reach half (the part unit tests cannot judge) is unproven.
-
-## Small and cosmetic, as filed
-
-*Moved 2026-11-19: the blocks of entries that have since closed are in [the archive](archive/roadmap-details-closed.md#blocks-of-closed-entries-from-small-and-cosmetic-as-filed-moved-2026-11-19).*
-
-- ★ **The active chip in Show details is hard to spot** — no focus ring, and the "Chip 1 of 6" counter is easy to miss. Filed by the maintainer.
-
-- ★ **The question overlay is a few pixels out of line** with the native text field underneath it, most visible on a three-line question and on
-  the empty-field placeholder.
-
-- ★ **Focus ring gets clipped on grid layouts** — **OPEN, found 2026-08-27.** Tiles sit flush against the edge of their grid, so the
-  highlight around a focused tile is cut off instead of drawn in full. Most visible on the AI character picker; check any other
-  screen that lays tiles out in a grid. Needs each grid to leave a margin outside its own edge for the ring to fit.
-
 ## Ask / reply items with short entries, as filed
 
 - ★★★ **Custom model in Pull Models picker** (custom pull + Ask pin + New badges)
@@ -221,6 +195,18 @@ Only one note from this heading is still open. The rest is in [archive/roadmap-t
 - ★★★★ **Session context and user stash** (deck-first context)
   - **Goal:** Live session facts + user-editable stash notes for Ask; no embeddings/cloud.
   - **Not in scope:** vector DBs; cloud sync.
+
+## Dynamic keep-alive / smart unload: round 1 of plan 108b (2026-11-23)
+
+What the test to find out showed on the Deck on 2026-11-23, in plain words. The light game was Deep Rock Galactic: Survivor. Nothing here is a product result; each reading is "measured as written". The plan: [plan 108b](planning/108b-keep-alive-and-smart-unload.md), its report is section 10; the rows: [testing-plan-108b.md](testing-plan-108b.md).
+
+- **Steam tells the plugin a game started** about one second after Play, with the panel closed (three launches of three). Evidence `workshop:test-evidence/plan108b-P108B-S0-NOTICE.json`.
+- **With no game running,** the first words of an answer came after about 9 seconds when the AI had to load, and after about 1 second when it was already loaded. A warm answer is about 7 seconds sooner. **Beside the light game** the cold half could not run: the plugin's own low-memory warning stopped the question (6,601 MB free, 729 MB would have been left), so there is no warm number there. Evidence `workshop:test-evidence/plan108b-P108B-S0-COLD-WARM.json`.
+- **An idle AI beside the light game** took free memory from about 7,150 MB to 1,476 MB within 30 seconds, and the stop line unloaded it. The line for holding the AI longer beside a game was at least 3,000 MB. So the test said no-go: the one-minute rule stays and the two steps that would have held it longer (B1, B2) were not built. The game's frame rate with the AI loaded is unclear, because the stop line ended the reading before frames were taken. Evidence `workshop:test-evidence/plan108b-P108B-S0-IDLE-HOLD.json`.
+- **Starting the game on top of a loaded AI** took free memory down to about 2,200 MB and pushed 955 MB into swap. A clean start (AI not loaded) never went below about 7,600 MB. Evidence `workshop:test-evidence/plan108b-P108B-S0-GAME-START.json`. God of War was not run (D145 call b7).
+- **A loaded AI survived two minutes of sleep** with its timer unchanged; the next answer was instant. The sleep was shorter than the timer, so a timer that runs out during a sleep is not shown. Evidence `workshop:test-evidence/plan108b-P108B-S0-SLEEP.json`.
+- **The Ollama tab's room** was measured on both screens for the memory bar's lane: `workshop:test-evidence/plan108b-P108B-M-TAB.json` (the outside screen) and `workshop:test-evidence/plan108b-P108B-M-TAB-own.json` (the Deck's own screen).
+- **After the build** (block S1, build `51de12f4befa`): starting a game let the AI go under a second later, free memory up about 4.2 GB; an answer being written finished first; "Ask anyway" let the AI go 0.04 seconds after the answer. The Developer warm-up never ran on the Deck, because it only warms models of 3 billion parameters or fewer and the starter model reports 4.6 billion (`workshop:test-evidence/plan108b-P108B-WARMUP-01.json`); the roadmap has a bug for that limit.
 
 ## Deck health snapshot, Local reply TTS, On-Deck model benchmark
 
@@ -259,17 +245,6 @@ Only one note from this heading is still open. The rest is in [archive/roadmap-t
     thing a new user sees says what the button does.
   - **Board 6c-A; deliberately not built.** Locked decision: the create position is the literal
     `[+]`, re-confirmed on board 8f. Same rule as above — reopen the decision before building it.
-
-## Replace the bonsAI tab icon
-
-- ★★ **Replace the bonsAI tab icon with the redesign's**
-  - **Goal:** The Main tab's glyph becomes the redesign's mark rather than the current tree drawing,
-    which reads as a smudge at tab size. Expect to simplify it — flatter, more silhouette than
-    illustration — because it is rendered at **14px** on a 300px column.
-  - **It has to be an inline SVG path, not the PNG.** `BonsaiTreeTabIcon`
-    ([icons.tsx:61](../src/shared/icons/icons.tsx#L61)) draws inline so the glyph inherits `currentColor`
-    and the active-tab fill treatment; `assets/logo.png` cannot do either. Budget for a trace, not a
-    file swap. Geometry is pinned by `icons.bonsaiGeometry.test.tsx`, so update that in the same change.
 
 ## Focus / Deck UI items with short entries, as filed
 
@@ -449,23 +424,6 @@ answer's corner: 297 points for the answer. Every option drawn is in [the drawin
 
 *Moved out of the roadmap on 2026-09-21, superseded by the current summary there.*
 
-## Cost to a running game, second sighting
-
-**2026-09-26 (plan 70 flow 0).** Deep Rock Galactic: Survivor, sitting at its own title screen,
-fell from 60 to 4 frames a second (250 ms for a frame, read off Steam's own overlay) while an answer was
-being written, with both the answering model and the note-search model loaded at once. Memory stayed
-above the line: at least 1,821 MB was still free out of 14,804 with the game and both models loaded
-together. Measured at the title screen, not during a mission, so a real level may cost more. Evidence
-`workshop:test-evidence/plan70-FLOW0-MEMORY.json` (+ `-game.png`, `-answer.png`).
-
-**Whether two models loaded causes trouble with a game running: measured 2026-09-26, same evidence.**
-1.8 GB was still free with the game at its title screen and both models loaded, so under D112's rule
-the memory safety check stays unbuilt — the room did not actually run tight.
-
-**A third sighting, 2026-09-26 (plan 70 flow 2a).** During the SCR-05 check (no game running this
-time), Steam's own performance overlay recorded the Deck's screen freezing for as long as 7.6 seconds
-at some point between two readings.
-
 ## Flow 2b bugs
 
 Only the open sightings from plan 70's flow 2b + 2e D-pad walks (2026-09-26) stay here. The closed ones, with their
@@ -552,6 +510,9 @@ Older dated notes moved here from the roadmap entry on 2026-09-30 (docs sweep 5,
   **2026-10-02 (plan 79):** in a live mission, stopped on a level-up menu, the panel held about 69 frames a second while answers
   arrived, and the game 43 to 44 against 45 idle. Not yet tried in a real fight. Evidence `workshop:test-evidence/plan79-SCR-10-MISSION.json`.
 
+**Step 0 of plan 108b, 2026-11-23 (the readings that bear on this entry), in plain words:**
+  An idle AI beside the light game (Deep Rock Galactic: Survivor) took free memory from about 7,150 MB to 1,476 MB within 30 seconds (`workshop:test-evidence/plan108b-P108B-S0-IDLE-HOLD.json`). Starting the game on top of a loaded AI took free memory down to about 2,200 MB and pushed 955 MB into swap, while a clean start never went below about 7,600 MB (`workshop:test-evidence/plan108b-P108B-S0-GAME-START.json`). With no game, the first words came after about 9 seconds cold and about 1 second warm; beside the game the cold question was stopped by the plugin's own low-memory warning (`workshop:test-evidence/plan108b-P108B-S0-COLD-WARM.json`). So the AI costs a game real memory even when idle, and letting it go when a game starts is worth about 4.2 GB (`workshop:test-evidence/plan108b-P108B-GAME-START-01.json`). The frame rate with the AI loaded beside a game was not taken, and the Deck's God of War case was skipped by the maintainer's call.
+
 ## A faded ghost of the tab bar is left drawn over the chip row after touching the screen
 
 Older dated notes moved here from the roadmap entry on 2026-10-01 (docs sweep 14, plan 78), to bring the roadmap under its size limit. Nothing was removed.
@@ -568,16 +529,6 @@ Moved here from the roadmap entry on 2026-10-02 (docs sweep, plan 79), to keep t
 
   **2026-09-29 (plan 77 block 2, row P77-OLLAMA-NOBOX-NOTE):** the box half PASSED: the Update, Tier 1 and Tier 2 boxes open on "Not now" and B returns the ring. The parental-lock half **still owed**: it needs Steam Family View with a PIN, so it is on the maintainer's checks page; the no-box half rests on unit tests. Evidence `workshop:test-evidence/plan77-BLOCK2-CHATS-BACKEND.json`.
 
-## With Voice replies on "When I asked by voice", a spoken question's answer may not read itself aloud
-
-Moved here from the roadmap entry on 2026-10-02 (docs sweep 3, plan 79), to keep the roadmap under its size limit. Nothing was removed.
-
-  Limits: a retry of a spoken question counts as typed and is not read (plan 78 questions item 8). The read-through's finding 5 (the setting's copy reset for a moment on every panel open, so an answer finishing in the first moments was not read) is fixed in `27a450ed`, proven by its unit test only, because the moment is too short to hit on purpose on the Deck or by hand. Finding 6 (developer builds only) is still only possible.
-
-## Roadmap clean-up task: trim this file (done 2026-09-15)
-
-**Clean-up task — trim this file. Done 2026-09-15.** The write-up (what it cost to read, the sizes before and after, and what was left on purpose) is in [archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
-
 ## Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted
 
 Moved here from the roadmap entry on 2026-10-03 (plan 81 paperwork 8), to keep the entry short. Nothing was removed.
@@ -585,55 +536,6 @@ Moved here from the roadmap entry on 2026-10-03 (plan 81 paperwork 8), to keep t
 In block 3d a reload during a game's start was also followed by the game's window never coming to the front (twice: Deep Rock Galactic: Survivor, Half-Life 2). Related: the entry above about the Home screen in front of a game.
 
 **2026-10-03 (plan 81, Deck block 6, build `7e963807`):** a developer reload with a game running did not freeze Steam in either try, so the 2026-10-01 freeze was not reproduced. With plenty of memory the Decky tab was missing for about 1 min 40 s until Quick Access was closed and reopened; with the AI loaded and 2.4 to 3.4 GB free the plugin was back in about 45 s. The maintainer's call on marking it accepted is open (plan 81, question 3). Evidence `workshop:test-evidence/plan81-P81-RELOAD-LOOK.json`.
-
-## Plan 96 notes moved from the roadmap (2026-10-18)
-
-Older dated notes moved here, word for word, to keep the roadmap under its size limit.
-
-*Moved 2026-11-19: the blocks of entries that have since closed are in [the archive](archive/roadmap-details-closed.md#blocks-of-closed-entries-from-plan-96-notes-moved-from-the-roadmap-2026-10-18-moved-2026-11-19).*
-
-**Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words (older note):**
-
-  **Look check run on the Deck 2026-10-18 (plan 96 block M, build `a1b00906`, before these fixes):** Settings, Permissions, Search, Developer (sections closed) and Ollama clean; About's Steam-drawn language dropdown reads as a light button (Steam's own control); Main's findings were the transcript's own rows and the chips (now exempt). Evidence `workshop:test-evidence/plan96-QA-LOOK-Main.json`, and the same name ending `-Settings`, `-Permissions`, `-Search`, `-Developer`, `-Ollama` and `-About`.
-
-## Plan 103 sweep K2 notes moved from the roadmap (2026-11-10)
-
-Older entries and sentences moved here word for word by the plan 103 bookkeeper sweep K2, each headed by where it stood.
-
-*Moved 2026-11-19: the blocks of entries that have since closed are in [the archive](archive/roadmap-details-closed.md#blocks-of-closed-entries-from-plan-103-sweep-k2-notes-moved-from-the-roadmap-2026-11-10-moved-2026-11-19).*
-
-**Bugs: Show details strip entry, as it stood:**
-
-- ★★ `[focus]` `[chat]` **Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed** — **OPEN, found 2026-10-22 (plan 99 filming, build `8c23813e`, the Deck's own screen, a game running).**
-  On the clip-2 chat (a Strategy chat with a tick list) the strip was reachable, and the Session tab showed "Sum up this chat" greyed with "the whole chat still fits". On the 4-turn and 8-turn chats the driver tried, Down from "Hide details" jumped into the chip ladder, and three tries never reached the strip, which was visible on screen.
-  Root cause not known. Whether it depends on the chat's shape is the first thing to measure. Against plan 71's line it is not a trap: 0.6.0 ships with it, and it is a known problem for 0.6.1.
-  Evidence `workshop:test-evidence/plan99-FILMING-SIGHTINGS.md` (section 1). These are sightings by the deck-driver while filming, not a verification row.
-
-**Verify: summing-up entry, the old closing sentence:**
-
-The reading row P103-M-SUMUP was not taken (the Deck was stuck).
-
-## Plan 104 sweep K2 notes moved from the roadmap (2026-11-16)
-
-Moved word for word by sweep K2 of plan 104. Each block names the entry it stood in; the entry keeps its place, moved to Verify or Done, or is a call on the knowledge-base roadmap.
-
-*Moved 2026-11-19: the blocks of entries that have since closed are in [the archive](archive/roadmap-details-closed.md#blocks-of-closed-entries-from-plan-104-sweep-k2-notes-moved-from-the-roadmap-2026-11-16-moved-2026-11-19).*
-
-**Bugs entry: a long chat was not summed up and nothing said why (as it stood)**
-
-- ★ `[chat]` **A long chat was not summed up and nothing said why; the "summed itself up before this answer" row sits under its answer** — **OPEN, found 2026-11-10 (plan 103 Deck block D1, row P103-SUMUP-01, UNCLEAR).**
-  The long test chat was not summed up, and neither the screen nor the log gave a reason (the test chat did sum up, with a log line and a row on screen). First word 11.8 s, done 19.8 s. Evidence `workshop:test-evidence/plan103-P103-SUMUP-01.json` and `-try2.json`. **2026-11-14:** the plan 105 chat's lookup found no fault (no summary was due; that path writes nothing); plan 104 lane B2 confirms it and adds a log line saying why.
-
-**Bugs entry: the Ollama tab's Update button starts an update with no confirm box (as K1 wrote it; now a call, see the knowledge-base roadmap)**
-
-- ★★ `[ollama]` **The Ollama tab's Update button starts a real Ollama update at once, with no confirm box** — **OPEN, found 2026-11-15 (plan 104 Deck block D0a, row P104-KB-THREADS-01).**
-  A driver pressed A on it expecting a box (the row said one opens). The Deck's Ollama went from 0.40.9 to 0.40.16 at once, and Cancel 50 seconds later did not undo it. The first answer after it timed out at 180 s and the second took 100 s (usually about 20). Evidence `workshop:test-evidence/plan104-P104-KB-THREADS-01-try2.json`.
-
-**Bugs entry: a question asked while a heavy game runs can freeze the Deck (as it stood)**
-
-- ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **OPEN, found 2026-11-09 about 20:15 EST (plan 103 block D0a).**
-  A picture question with God of War running: the lowest reading in the evidence was 970 MB of memory available (about 900 MB at the end), SSH stopped answering, and the maintainer restarted the Deck by hand. Both picture tries that night timed out, at 181.1 and 181.2 s (`workshop:test-evidence/plan103-P102-PICTURE-01-try2.json`). The plugin should check free memory before loading the AI and say so instead of loading. Evidence `workshop:planning/assets/103-handover-D0a.md`. **Readings 2026-11-15 (block D0a, nothing asked over a game):** available memory 11,962 MB idle, 5,649 with the AI loaded, 8,682 with Deep Rock Galactic: Survivor, 4,885 with God of War and 2,172 MB of swap in use (`workshop:test-evidence/plan104-P104-M-MEMORY-try2.json`).
-  **Plan 104 lane G1; your call of 2026-11-14 (D141 call 9): warn, then let me ask anyway.** bonsAI loads nothing, shows a warning and offers a way to send the question regardless; the limit comes from block D0's readings. (Your 2026-11-10 wish to talk about it in a separate chat is answered.)
 
 ## Plan 105 notes moved from the roadmap (2026-11-17)
 
@@ -709,7 +611,7 @@ Moved word for word by the docs sweep after the cancel and slow controls round, 
 
 *Verify entry: Show details, the D-pad and the tab strip (the 2026-11-10 note, as it stood)*
 
-  **Deck 2026-11-10 (plan 103 block D2, build `3eabdfa27ab3`):** Down from "Hide details" lands on the strip 3 of 3 with no notes line, on the notes line then the strip 3 of 3 with one, and the same with a game running; the page never read out of focus (about 95 reads; about 125 across all of block D2). Not run: two fresh chats, an older answer, a covered answer. **P103-DETAILS-STRIP-01** stays owed for those, and the out-of-focus half rests on its tests until a Deck try catches the page out of focus (`workshop:test-evidence/plan103-P103-DETAILS-STRIP-01.json`, `-try2.json`). The original sighting: `workshop:test-evidence/plan99-FILMING-SIGHTINGS.md` (section 1). Older text: [roadmap-details.md](roadmap-details.md#plan-103-sweep-k2-notes-moved-from-the-roadmap-2026-11-10).
+  **Deck 2026-11-10 (plan 103 block D2, build `3eabdfa27ab3`):** Down from "Hide details" lands on the strip 3 of 3 with no notes line, on the notes line then the strip 3 of 3 with one, and the same with a game running; the page never read out of focus (about 95 reads; about 125 across all of block D2). Not run: two fresh chats, an older answer, a covered answer. **P103-DETAILS-STRIP-01** stays owed for those, and the out-of-focus half rests on its tests until a Deck try catches the page out of focus (`workshop:test-evidence/plan103-P103-DETAILS-STRIP-01.json`, `-try2.json`). The original sighting: `workshop:test-evidence/plan99-FILMING-SIGHTINGS.md` (section 1). Older text: [roadmap-details.md](archive/roadmap-details-closed.md#plan-103-sweep-k2-notes-moved-from-the-roadmap-2026-11-10).
 
 *Features entry: Finish the controller test rig (the 2026-11-17 driver tools note, as it stood)*
 
@@ -717,7 +619,7 @@ Moved word for word by the docs sweep after the cancel and slow controls round, 
 
 *Verify entry: sweep every tab for lopsided buttons (the 2026-10-18 look check note, as it stood)*
 
-  **Deck 2026-10-18 (plan 96 block F, build `24f5c300`):** the look check on Main found nothing; that was the Main run still owed after `bba825e5` (`workshop:test-evidence/plan96-QA-LOOK4-main.json`). The "AI is not set up" answer variant could not be made by the rig (it needs A on a text box). **Still owed:** the same run on the monitor (the ask names both screens). Older notes: [roadmap-details.md](roadmap-details.md#plan-96-notes-moved-from-the-roadmap-2026-10-18).
+  **Deck 2026-10-18 (plan 96 block F, build `24f5c300`):** the look check on Main found nothing; that was the Main run still owed after `bba825e5` (`workshop:test-evidence/plan96-QA-LOOK4-main.json`). The "AI is not set up" answer variant could not be made by the rig (it needs A on a text box). **Still owed:** the same run on the monitor (the ask names both screens). Older notes: [roadmap-details.md](archive/roadmap-details-closed.md#plan-96-notes-moved-from-the-roadmap-2026-10-18).
 
 *Verify entry: Steam's on-screen keyboard for Rename chat (the 2026-10-22 Deck note, as it stood)*
 
@@ -740,7 +642,7 @@ Two dated Deck notes moved word for word out of Verify entries to keep the roadm
 Moved to make room, word for word. Nothing deleted.
 
 **A question asked while a heavy game runs can use all the Deck's memory and freeze it** (the older dated note):
-**The maintainer's answer (2026-11-14, D141 call 1): "Should warn with ask anyway"** (a plain warning that there is not enough free memory with the game open, and a button that loads the AI regardless). The plugin now reads free memory before the AI loads. When too little would be left it shows "Not enough free memory to start the AI..." with an "Ask anyway" button, and "Sum up this chat" says when it has no memory to run in. **Deck 2026-11-15 (block D1):** P104-MEMORY-01 showed the warning (its ring part UNCLEAR, a new Bugs entry) and P104-MEMORY-02 passed; full readings in [Detail](roadmap-details.md#cancel-and-slow-controls-deck-block-notes-moved-from-the-roadmap-2026-11-19). **The ring part is fixed and passed on the outside screen on 2026-11-16** (plan 104 lane G1b, row P104-M5-WARNING-FOCUS, build `d27f3400cb1d`, God of War running: one Up from the question box put the ring on "Ask anyway", the whole button inside the pane; evidence `workshop:test-evidence/plan104-P104-M5-WARNING-FOCUS.json`). **Still left:** the Deck's own screen (that pass was on the outside screen), and pressing the button beside a heavy game. **Nobody pressed "Ask anyway" beside a heavy game:** in MEMORY-01 (God of War) the button was only walked to, and in MEMORY-02 it was pressed beside a light game with the limit raised by hand. Evidence `workshop:test-evidence/plan104-P104-MEMORY-01.json`, `plan104-P104-MEMORY-02.json`; older readings and the original text: [Detail](roadmap-details.md#plan-104-sweep-k2-notes-moved-from-the-roadmap-2026-11-16).
+**The maintainer's answer (2026-11-14, D141 call 1): "Should warn with ask anyway"** (a plain warning that there is not enough free memory with the game open, and a button that loads the AI regardless). The plugin now reads free memory before the AI loads. When too little would be left it shows "Not enough free memory to start the AI..." with an "Ask anyway" button, and "Sum up this chat" says when it has no memory to run in. **Deck 2026-11-15 (block D1):** P104-MEMORY-01 showed the warning (its ring part UNCLEAR, a new Bugs entry) and P104-MEMORY-02 passed; full readings in [Detail](roadmap-details.md#cancel-and-slow-controls-deck-block-notes-moved-from-the-roadmap-2026-11-19). **The ring part is fixed and passed on the outside screen on 2026-11-16** (plan 104 lane G1b, row P104-M5-WARNING-FOCUS, build `d27f3400cb1d`, God of War running: one Up from the question box put the ring on "Ask anyway", the whole button inside the pane; evidence `workshop:test-evidence/plan104-P104-M5-WARNING-FOCUS.json`). **Still left:** the Deck's own screen (that pass was on the outside screen), and pressing the button beside a heavy game. **Nobody pressed "Ask anyway" beside a heavy game:** in MEMORY-01 (God of War) the button was only walked to, and in MEMORY-02 it was pressed beside a light game with the limit raised by hand. Evidence `workshop:test-evidence/plan104-P104-MEMORY-01.json`, `plan104-P104-MEMORY-02.json`; older readings and the original text: [Detail](archive/roadmap-details-closed.md#plan-104-sweep-k2-notes-moved-from-the-roadmap-2026-11-16).
 
 **The Ollama tab looks dated: fold Cancel into the buttons and modernise the look** (the older dated note):
 **Deck 2026-11-17 (plan 106 block W1, build `4dfa35f7e`), row P105-OLLAMA-BUTTONS-01: partly passed.** The ring is on Cancel at once, the bar sits at the panel's foot with the ring fully visible above it, the version after is 0.40.16. The card's site line was cut off (filed in Bugs; the site names since fixed). **Still owed:** the "Turn on internet downloads?" box and the ring back on Update after a finish (`workshop:test-evidence/plan106-P105-OLLAMA-BUTTONS-01.json`). **Deck 2026-11-20 (plan 107 block A1b, the Deck's own screen): the box half UNCLEAR:** the box opened with the right title, B closed it and nothing downloaded, but the ring was not back on Update because Quick Access closes itself when the box opens (in Bugs; `workshop:test-evidence/plan107-P105-OLLAMA-BUTTONS-01.json`).
@@ -847,3 +749,22 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 
 **Done list, the paragraph under it** (as it stood before sweep K7; the first sentence of sweep K7 said the two Done lines of sweep K6 moved to the archive):
   Every older Closed block is in the archive, copied line for line: [the done lists](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-19-plan-108-bookkeeping-second-part) (each move has its own heading there), [the completed features](archive/roadmap-completed.md#done-lines-moved-from-roadmapmd-2026-11-02-plan-102-pre-go-audit), and the closes of 2026-11-20 before sweep K5 in [the fixed bugs](archive/roadmap-bugs-fixed.md#closed-2026-11-20-plan-107-sweep-k4). The six Done lines of sweeps K4 and K5 (the update card, the voice build and its Cancel, the card site line, the library line) were moved on 2026-11-20 (plan 107 sweep K6, size trim) to [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-20-plan-107-sweep-k6-size-trim), copied line for line. Which block moved when is in [the long notes](roadmap-details.md#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20). The next close is added above this line, newest first.
+
+## Plan 108 notes moved from the roadmap (2026-11-23)
+
+Moved word for word by the plan 108 bookkeeper (round 1 close), to make room in the roadmap. Each block names the entry it stood in; the entry keeps a shorter note and a link here. Nothing deleted.
+
+**A question asked while a heavy game runs can use all the Deck's memory and freeze it (the Deck note of 2026-11-20, as it stood):**
+  **Deck 2026-11-20 (plan 107 block Z, the OUTSIDE screen live, build `34dfb8d91fac`, God of War running):** the warning showed (about 3,871 MB free, about 5,872 MB needed) and the ring part PASSES (one Down then one Up reaches "Ask anyway"; Down from the warning's words reaches it). **The press, MEASURED:** the AI loaded, free memory fell to 1,323 MB with about 6,600 MB of swap in use, and after 180.2 seconds the plugin showed "Ollama did not finish within 180 seconds for model gemma4:e2b-it-qat." No answer; the Deck did not freeze; the game was closed afterwards. **An open call for the maintainer:** is a three-minute wait ending in a failure acceptable, and should the warning say an answer is unlikely; it needs a drawing first. **Still owed:** the Deck's own screen half of "Ask anyway" (`workshop:test-evidence/plan107-P107-ASK-ANYWAY-HEAVY-01.json`, `workshop:test-evidence/plan107-P107-ASK-ANYWAY-HEAVY-01-press.json`).
+
+**The box before the first downloads (the Deck note of 2026-11-20, as it stood):**
+  **Fixed 2026-11-09 (plan 103 lane F2).** **Plan 107 lane N1 (2026-11-20, `a1f0e8534`) shortened the box to 59 to 95 words in its four forms, nothing to scroll: "More below" no longer shows.** **Deck 2026-11-20 (plan 107 block W1, the Deck's own screen, build `e7478cc84df3`), the downloads-off form ("Turn on internet downloads?"):** it fits (124 to 410 inside 40 to 492), nothing scrolls, all six sites are named and Cancel installs nothing; its body is 102 words, above the 95 the step list expected (N1's pick said about 80): a point for the maintainer, not a new bug (`workshop:test-evidence/plan107-P103-STARTER-BOX-01-try2.json`). **Still owed:** the downloads-on form ("Also install the starter models?") and the ring's return after Cancel; rows **P103-STARTER-BOX-01** and **P107-N1-SHORT-BOX-01**. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+**The voice engine's Reinstall (the Deck note of 2026-11-20, as it stood):**
+  Owes row **P107-R1-REINSTALL-01** in [testing-plan-107.md](testing-plan-107.md), the size line only. **Deck 2026-11-20 (plan 107 block C2b, build `606388d72`): both halves PASS** (about 91 s; a Cancel while building left a state Install recovered from). **Size line UNCLEAR:** the 500 MB build image was already on the Deck; it needs a Deck with no build image (the wipe keeps podman's images). **For the maintainer:** a cancelled Reinstall leaves no engine and no speech model until Install is pressed (the line under the button says so) (`workshop:test-evidence/plan107-P107-R1-REINSTALL-01.json`).
+
+**Show details strip (the Deck note of 2026-11-09, as it stood):**
+  The strip and the chip grid now have their own D-pad stops, and a chip-to-chip step moves the ring while the page lacks focus. **Deck 2026-11-09 (plan 103 block D0b, old build, 15 tries):** the strip was reached by one Down when the newest answer had no notes line above it; with one, the first Down landed on the notes line and the second on the strip. The page never lost focus, so the strip was always reachable and the sighting's "cannot be reached" did not happen (`workshop:test-evidence/plan103-P103-M-DETAILS-STRIP.json`).
+
+**After you stop an answer, leave and come back (the Deck note of 2026-11-20, as it stood):**
+  **Deck 2026-11-20 (plan 107 block B2, build `794f77093`): passed by the session's reading, the driver's note kept.** After stop, leave and return, nothing was drawn under the answer; twelve Downs reached a visible chip, the question box and Ask, never Retry, never the hidden Show details copy; the control passes. **The driver wrote UNCLEAR** because one landing inside the answer (after the page scrolled) sat 70 px above the one before; **the session reads that as the normal order inside an answer.** Evidence `workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`.

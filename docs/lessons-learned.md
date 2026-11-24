@@ -838,6 +838,15 @@ block beside a grey one. Any button that should keep the plugin's colours needs 
 ring class, and a popup needs the ring rule in the popup stylesheet, since the plugin's own box's stylesheet does not
 reach it.
 
+**On the folded tabs, "Open all" and the help strip are pinned to the bottom of the plugin's box, and on the Deck Steam
+moves the whole box.** A driver read that as the list scrolling. In plan 108b the measurement settled it: everything moved
+up by the same 72 points while the list was already at its end. Read the numbers before you judge which part moved.
+
+**A mock-up drawn in a stand-in font can hide controls that Steam's real font pushes under a pinned bar.** Board 7's
+first drawings (plan 108b) looked fine, but in Steam's own font the new controls sat under "Open all"; the maintainer's
+screenshots caught it (2026-11-23). Before asking for a pick, check the live page, or draw in a taller stand-in, and
+look at the bottom of the tab.
+
 ---
 
 ## 6. Tooling traps on this machine

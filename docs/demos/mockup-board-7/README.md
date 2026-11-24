@@ -22,6 +22,15 @@ board 6's on-screen D-pad (`../mockup-board-6/src/60-pad.css`, `70-pad.js`), and
 |---|---|---|---|
 | 1 | What the Keep models loaded row says, and a "Free the AI's memory now" button | 108b, calls b5 and b6 | `61-keepalive.css`, `71-keepalive.js` (round 1); `62-keepalive-r2.css`, `72-keepalive-r2.js` (round 2) |
 | 2 | 108b: before and after. What round 1 changed, as a person notices it: the Ollama tab (pressable), a game starting, "Ask anyway", the warm-up, and what did not change. Nothing to pick; a comment box on each card (store id `ba108b`) | 108b, end of round 1 | `63-before-after.css`, `73-before-after.js` |
+| 3 | 108e: before and after. What round 2 changed, as a person notices it. Nothing in the plugin changed; the night run's morning page, how a night starts and refuses, and the film command did. Four cards: the morning page (the first night against the 23 November night, then the same night judged with the known list), starting a night, films of a check, and what the night may do on the Deck. Nothing to pick; a comment box on each card (store id `ba108e`) | 108e, end of round 2 | `64-ba108e.css`, `74-ba108e-a-text.js`, `74-ba108e-b-cards.js` |
+
+Tab 3's two report pages are copied word for word from the workshop's test-evidence folder (`overnight-2026-09-26-200443.md`,
+shown to its fifth walk line, and `overnight-2026-11-23-192106.md`, whole) into `74-ba108e-a-text.js`; do not retype
+them. The refusal sentences, the "not finished" page and the still-screen sentence come from `scripts/lib/` (the file and
+line are in the head of `74-ba108e-b-cards.js`). Numbers marked "measured" are the Deck's own readings of 23 November
+(workshop evidence `plan108e-P108E-NIGHT-RUN.json`, `-NIGHT-PUTBACK.json`, `-NIGHT-REFUSES.json`, `-FILM-WALK.json`,
+`-FILM-WALK-film.json`, `-FILM-STILL.json` and `-WAKE-ROUTES.json`). The "judged again" note is not a re-run on the Deck:
+it is the page's own wording for the four known items, from the shipped night list and the report tests.
 
 Tab 2's "after" side is drawn from the code as it landed at tip `6e9b23caa` (every word on its panel is the plugin's
 own), with the Deck checks of 23 November as its proof; its "before" side is the parent commits. Numbers marked

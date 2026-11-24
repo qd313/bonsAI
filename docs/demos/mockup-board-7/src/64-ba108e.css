@@ -1,0 +1,54 @@
+<style>
+/* ============================================================
+   Board 7, tab 3 (plan 108e, end of round 2): before and after.
+   Nothing in the plugin changed. What changed is the night run's morning page, how a night starts and refuses, and
+   the film command. The pair, side, tag, note, steps and "measured" looks are tab 2's (.b7b-*, 63-before-after.css);
+   everything new starts with .b7e so it cannot touch another tab.
+   ============================================================ */
+
+/* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
+#tab-ba108e .pickbar, #tab-ba108e .opt-tag, #summary-ba108e { display: none; }
+
+/* a report page, as it reads on the PC: a light document, not Steam's dark screen */
+.b7e-page { background: #f7f5ef; color: #23262b; border-radius: 8px; padding: 14px 16px 16px; font-family: var(--font-body, system-ui, sans-serif); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; min-width: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.b7e-page h1 { margin: 0 0 6px; font-size: 17px; line-height: 1.25; color: #14171b; }
+.b7e-page h2, .b7e-page summary { margin: 12px 0 3px; font-size: 14px; font-weight: 700; color: #14171b; }
+.b7e-page p { margin: 3px 0; }
+.b7e-page ul { margin: 3px 0 3px; padding-left: 20px; }
+.b7e-page li { margin: 2px 0; }
+.b7e-page code { font-family: var(--font-mono, monospace); font-size: 12px; background: rgba(0,0,0,.07); border-radius: 3px; padding: 0 3px; }
+.b7e-page details { margin: 0; border-top: 1px solid rgba(0,0,0,.1); }
+.b7e-page details:first-of-type { border-top: 0; }
+.b7e-page summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 2px 0; }
+.b7e-page summary::-webkit-details-marker { display: none; }
+.b7e-page summary::before { content: "▸"; color: #5b6573; font-size: 12px; width: 12px; }
+.b7e-page details[open] > summary::before { content: "▾"; }
+.b7e-page details > div { padding: 0 0 8px 19px; }
+.b7e-page .b7e-gap { margin-top: 8px; color: #5b6573; font-style: italic; }
+.b7e-tapnote { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+
+/* the verdict line: the first line of tonight's page, the thing a person reads first */
+.b7e-verdict { margin: 0 0 10px; padding: 9px 11px; border-radius: 6px; font-weight: 700; font-size: 14px; border-left: 5px solid #c0841a; background: #fbefd5; color: #3a2a06; }
+.b7e-verdict.clean { border-left-color: #2f8f4e; background: #dff3e5; color: #0f3a1d; }
+
+/* a terminal: what the command prints, plain */
+.b7e-term { margin: 0; padding: 10px 12px; border-radius: 8px; background: #101319; color: #d7dde6; font-family: var(--font-mono, monospace); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px var(--card-line); }
+.b7e-term .cmd { color: #9fd3a8; display: block; }
+.b7e-term .out { display: block; margin-top: 6px; }
+.b7e-term .dim { color: #8a94a3; }
+.b7e-term .bad { color: #ff9b9b; }
+
+/* a short list under a tag: what the night may do, and what it may not yet */
+.b7e-list { margin: 0; padding-left: 20px; display: grid; gap: 5px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.b7e-list b { color: var(--ink); }
+.b7e-tag2 { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; background: var(--card-line); color: var(--ink); }
+.b7e-tag2.today { background: var(--leaf); color: var(--leaf-ink); }
+.b7e-tag2.later { background: #3c5d86; color: #fff; }
+.b7e-tag2.not { background: var(--no); color: #fff; }
+.b7e-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; align-items: start; }
+
+/* a small re-judged note under the page */
+.b7e-rejudge { display: grid; gap: 8px; min-width: 0; }
+.b7e-cap { margin: 0; font-size: 13px; color: var(--ink-2); }
+.b7e-cap b { color: var(--ink); }
+</style>

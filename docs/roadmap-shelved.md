@@ -27,6 +27,9 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
 - ★★ `[docs]` **The licence file says nothing about the game characters or what is downloaded later** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** A reader of the licence file would not learn that the 31 characters' names belong to their games' owners and that the plugin is not linked to them, nor the licences of what it downloads when asked (Ollama, the speech engine and models, the two starter models). Nothing in the zip needs this: it is a gap in what people are told, not a breach. The fix is two short paragraphs in `NOTICE`. [Review report](planning/assets/105-review-report.md#the-findings-most-important-first), entry 4.
   Unshelves when: the maintainer asks for the paragraphs.
 
+- ★★ `[QA]` `[platform]` **Handheld runs over Bluetooth** — **shelved 2026-11-23, the maintainer's call (plan 108e, D145 call e1 (a)).** The test rig's runs over Bluetooth on the Deck itself were part of plan 19's two-connection design. The reason for them is gone and no row waits on them, so they come off "Finish the controller test rig" and are parked, not built.
+  Unshelves when: the maintainer asks, or a check appears that only a Bluetooth run can do.
+
 - ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** From the popup, the menu would show
   only the answer, large, with the chips, question box and tab bar out of the way. Open, read, close in a couple of
   seconds; B returns to the full panel. The maintainer shelved it: too much UI change, not ready.

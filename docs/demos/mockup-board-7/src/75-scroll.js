@@ -40,6 +40,15 @@ const B7T4_MS = 180;
 const B7T4_SPEEDS = [[120, "Fast"], [180, "Middle"], [260, "Slow"]];
 const B7T4_SHOW_GAP_MS = 1000;
 const B7T4_SHOW_TURNS = 4;
+/* Slow motion, for the board only: every slide, fade and blur takes 6 times as long, so the five can be told apart.
+   On by default (the maintainer could not see the difference at real speed, 2026-11-23). While it is on, a Show me
+   or Play all press waits for the motion to finish (its length plus 0.3 s, never under a second), so no motion is cut
+   short by the next press. */
+const B7T4_SLOW_BY = 6;
+const B7T4_VIEW = { slow: true };
+const b7t4Factor = () => (B7T4_VIEW.slow ? B7T4_SLOW_BY : 1);
+const b7t4Gap = (ms) => (B7T4_VIEW.slow ? Math.max(B7T4_SHOW_GAP_MS, ms * B7T4_SLOW_BY + 300) : B7T4_SHOW_GAP_MS);
+const b7t4Secs = (ms) => (ms / 1000).toFixed(2).replace(/0$/, "");
 
 /* the rows' longer text, word for word (settingsTabFolds.ts:84-98) */
 const B7T4_HELP = {
@@ -189,7 +198,7 @@ function b7t4Panel(opt, hear) {
     } else if (opt === "C") kf = [{ opacity: 0.5 }, { opacity: 1 }];
     else if (opt === "D") kf = [{ filter: "blur(3px)" }, { filter: "blur(0px)" }];
     if (!kf) return;
-    const a = inner.animate(kf, { duration: ms, easing: B7T4_EASE });
+    const a = inner.animate(kf, { duration: ms * b7t4Factor(), easing: B7T4_EASE });
     const done = () => { if (s.anim === a) s.anim = null; };
     a.onfinish = done; a.oncancel = done;
     s.anim = a;
@@ -243,13 +252,14 @@ function b7t4Panel(opt, hear) {
     s.presses += 1;
     const moved = place(next);
     if (moved) s.turns += 1;
+    const len = (ms) => (B7T4_VIEW.slow ? `${b7t4Secs(ms * B7T4_SLOW_BY)} s in slow motion (${b7t4Secs(ms)} s on the Deck)` : `${b7t4Secs(ms)} s`);
     const how = !moved ? "the page stayed still."
       : `the page moved ${Math.round(Math.abs(moved))} points` + ({
         today: ", all in one frame.",
-        A: `, sliding over ${(s.ms / 1000).toFixed(2)} s.`,
-        B: s.hop >= Math.round(Math.abs(moved)) ?", all at once." : s.hop ? `: a hop of ${s.hop} points at once, then a slide for the rest.` : ", sliding.",
-        C: " at once, and the list came back from half strength.",
-        D: " at once, and the list sharpened from a blur.",
+        A: `, sliding over ${len(s.ms)}.`,
+        B: s.hop >= Math.round(Math.abs(moved)) ? ", all at once." : s.hop ? `: a hop of ${s.hop} points at once, then a slide for the rest, over ${len(B7T4_MS)}.` : `, sliding over ${len(B7T4_MS)}.`,
+        C: ` at once, and the words came back from half strength over ${len(B7T4_MS)}.`,
+        D: ` at once, and the words sharpened from a blur over ${len(B7T4_MS)}.`,
       })[opt];
     tell(`${key}: ${how}`);
     counts.forEach((f) => f());
@@ -301,10 +311,17 @@ function b7t4Panel(opt, hear) {
         if (s.turns !== before && onStep) onStep(dir, turned);
         if (dir === "Down" && turned >= B7T4_SHOW_TURNS) { dir = "Up"; turnsAt = s.turns; }
         else if ((dir === "Up" && (turned >= B7T4_SHOW_TURNS || sc.scrollTop === 0)) || n > 80) { onDone && onDone(); return; }
-        timers.push(setTimeout(tick, B7T4_SHOW_GAP_MS));
+        timers.push(setTimeout(tick, b7t4Gap(s.ms)));
       };
-      timers.push(setTimeout(tick, B7T4_SHOW_GAP_MS));
+      timers.push(setTimeout(tick, b7t4Gap(s.ms)));
     },
+    /* one press with no message, for Play all; hands back how far the page moved */
+    step(dir) {
+      const before = sc.scrollTop;
+      Deck.press(root, dir);
+      return sc.scrollTop - before;
+    },
+    atTop() { return sc.scrollTop === 0; },
   };
   root.b7t4 = api;
   Deck.setRing(root, Deck.stops(root)[0], { scroll: false });
@@ -318,7 +335,7 @@ function b7t4Switch(label, on, onFlip) {
   return h("span", { class: "b7t4-sw" }, b);
 }
 
-function b7t4Card(opt, cost) {
+function b7t4Card(opt, cost, more) {
   return () => {
     const said = h("span", { class: "b7t4-said", "aria-live": "polite" }, "The ring starts on the first section line, at the top of the list.");
     const tell = (t) => { said.textContent = t || ""; };
@@ -334,7 +351,7 @@ function b7t4Card(opt, cost) {
     show.addEventListener("click", () => {
       if (show.getAttribute("aria-pressed") === "true") { api.stopShow(); showing(false); tell("Stopped. Press Show me to watch from the start."); return; }
       showing(true);
-      tell("Watch the list: one press a second. The page stays still while the ring is in the middle part, then moves.");
+      tell(B7T4_VIEW.slow ? "Watch the list: a press every second or so, in slow motion. The page stays still while the ring is in the middle part, then moves." : "Watch the list: one press a second. The page stays still while the ring is in the middle part, then moves.");
       api.show((dir, n) => {
         said.textContent += ` (Move ${n} of ${B7T4_SHOW_TURNS} on the way ${dir === "Down" ? "down" : "back up"}.)`;
       },() => { showing(false); tell("That was four page moves down and four back up. Press Show me to watch again."); });
@@ -353,23 +370,129 @@ function b7t4Card(opt, cost) {
         b.addEventListener("click", () => {
           api.setMs(ms);
           btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-          tell(`${name}: each slide now takes ${(ms / 1000).toFixed(2)} of a second (${ms} ms). Walk to the edge to see it.`);
+          tell(`${name}: on the Deck each slide would take ${b7t4Secs(ms)} s (${ms} ms)` + (B7T4_VIEW.slow ? `; here, in slow motion, ${b7t4Secs(ms * B7T4_SLOW_BY)} s.` : ".") + " Walk to the edge to see it.");
         });
         return b;
       });
       ctl.append(h("span", { class: "b7t4-speed", role: "group", "aria-label": "How long a slide takes" }, h("span", {}, "Slide length:"), ...btns));
     }
     ctl.append(said, count);
-    return [panel, ctl, h("p", { class: "b7t4-cost" }, h("b", {}, "What it costs: "), cost)];
+    return [h("p", { class: "opt-desc" }, more), panel, ctl, h("p", { class: "b7t4-cost" }, h("b", {}, "What it costs: "), cost)];
   };
 }
 
-/* the one line under the cards */
+/* ---------- the top of the tab: slow motion, and all five side by side ---------- */
+const B7T4_OPTS = [["today", "Today"], ["A", "A: a slide"], ["B", "B: hop, then slide"], ["C", "C: jump and dim"], ["D", "D: jump and blur"]];
+/* below this size five across are too small to read, so only the two picked are shown, larger */
+const B7T4_TWO_BELOW = 0.6;
+
+function b7t4Top() {
+  const slow = b7t4Switch("Slow motion (6× slower), so you can see the difference; on the Deck it is fast", B7T4_VIEW.slow, (on) => {
+    B7T4_VIEW.slow = on;
+    status.textContent = on ? "Slow motion is on: every slide, dim and blur takes 6 times as long." : "Slow motion is off: every motion is at the Deck's real speed.";
+  });
+  const status = h("span", { class: "b7t4-said" }, "");
+
+  /* five more panels, one per option, small enough to sit side by side */
+  const cells = B7T4_OPTS.map(([opt, name], i) => {
+    const panel = b7t4Panel(opt, null);
+    const fit = h("div", { class: "b7t4-fit" }, panel);
+    const cell = h("div", { class: "b7t4-cell" + (i < 2 ? " picked" : ""), "data-opt": opt }, h("b", { class: "b7t4-cell-name" }, name), fit);
+    return { opt, name, panel, fit, cell };
+  });
+  const row = h("div", { class: "b7t4-row" }, ...cells.map((c) => c.cell));
+  const picks = ["today", "A"];
+  const pickBtns = cells.map((c) => {
+    const b = h("button", { type: "button", "aria-pressed": String(picks.includes(c.opt)) }, c.name);
+    b.addEventListener("click", () => {
+      if (picks.includes(c.opt)) return;
+      picks.shift(); picks.push(c.opt);
+      cells.forEach((x, k) => { x.cell.classList.toggle("picked", picks.includes(x.opt)); pickBtns[k].setAttribute("aria-pressed", String(picks.includes(x.opt))); });
+      b7t4FitRow();
+      B7T4_TOP.restart(`Now showing ${picks.map((o) => cells.find((x) => x.opt === o).name).join(" and ")}, both back at the start.`);
+    });
+    return b;
+  });
+  const picker = h("div", { class: "b7t4-picker", role: "group", "aria-label": "Which two to show" }, h("span", {}, "Which two to watch:"), ...pickBtns);
+
+  const said = h("span", { class: "b7t4-said", "aria-live": "polite" }, "All five start at the top of the list, with the ring on the first section line.");
+  const play = h("button", { type: "button", class: "b7t4-show", "aria-pressed": "false" }, "▶ Play all five at once");
+  const timers = [];
+  const stopPlay = (text) => {
+    while (timers.length) clearTimeout(timers.pop());
+    play.setAttribute("aria-pressed", "false"); play.textContent = "▶ Play all five at once";
+    if (text) said.textContent = text;
+  };
+  play.addEventListener("click", () => {
+    if (play.getAttribute("aria-pressed") === "true") { stopPlay("Stopped. Press Play all five at once to watch from the start."); return; }
+    play.setAttribute("aria-pressed", "true"); play.textContent = "■ Stop";
+    b7t4FitRow();
+    cells.forEach((c) => c.panel.b7t4.reset());
+    let dir = "Down", moves = 0, n = 0;
+    said.textContent = "Down is pressed on all five together. Watch them when the page moves.";
+    const tick = () => {
+      let moved = 0;
+      cells.forEach((c) => { const m = c.panel.b7t4.step(dir); if (c.opt === "today") moved = m; });
+      n += 1;
+      if (moved) {
+        moves += 1;
+        said.textContent = `The page moved (${moves} of ${B7T4_SHOW_TURNS} on the way ${dir === "Down" ? "down" : "back up"}). Compare the five now.`;
+      } else said.textContent = `${dir} on all five: the page stayed still.`;
+      if (dir === "Down" && moves >= B7T4_SHOW_TURNS) { dir = "Up"; moves = 0; }
+      else if ((dir === "Up" && (moves >= B7T4_SHOW_TURNS || cells[0].panel.b7t4.atTop())) || n > 80) {
+        stopPlay("That was four page moves down and four back up on all five. Press Play all five at once to watch again.");
+        return;
+      }
+      timers.push(setTimeout(tick, b7t4Gap(B7T4_MS)));
+    };
+    timers.push(setTimeout(tick, b7t4Gap(B7T4_MS)));
+  });
+  const again = h("button", { type: "button" }, "Start again");
+  again.addEventListener("click", () => B7T4_TOP.restart("Back to the start on all five."));
+
+  B7T4_TOP.row = row;
+  B7T4_TOP.cells = cells;
+  /* a hidden panel cannot be pressed or scrolled, so whenever which panels show changes, all five start again together */
+  B7T4_TOP.restart = (text) => { stopPlay(text); cells.forEach((c) => c.panel.b7t4.reset()); };
+  return B7T4_TOP.box = h("div", { class: "b7t4-top" },
+    h("p", { class: "b7t4-lead" }, "These differences are small at real speed. Pick by how each feels in slow motion; the Deck test then checks which of your picks Steam leaves alone."),
+    h("div", { class: "b7t4-ctl b7t4-slowrow" }, slow, status),
+    h("h3", { class: "b7t4-cmp-h" }, "All five side by side"),
+    h("div", { class: "b7t4-ctl" }, play, again, picker, said),
+    row);
+}
+
+/* Shrink the side-by-side panels to fit the row: five across on a wide screen, the two picked on a narrow one.
+   The page rule reads only the list's own points, so a smaller panel turns its page exactly like a full one. */
+const B7T4_TOP = { row: null, cells: [], box: null };
+function b7t4FitRow() {
+  const row = B7T4_TOP.row;
+  if (!row || !row.clientWidth) return;
+  const gap = 10, all = B7T4_TOP.cells.length;
+  const fitFor = (n) => Math.min(1, (row.clientWidth - gap * (n - 1)) / (n * PANEL.w));
+  const narrow = fitFor(all) < B7T4_TWO_BELOW;
+  const changed = B7T4_TOP.box.classList.contains("two") !== narrow;
+  B7T4_TOP.box.classList.toggle("two", narrow);
+  if (changed && B7T4_TOP.restart) B7T4_TOP.restart(narrow ? "The screen is narrow, so two panels show at a time; pick which two." : "All five show side by side.");
+  const z = fitFor(narrow ? 2 : all);
+  for (const c of B7T4_TOP.cells) c.fit.style.zoom = String(Math.floor(z * 100) / 100);
+}
+addEventListener("resize", () => b7t4FitRow());
+
+/* the one line at the top of the tab (straight under its title) and the one line under the cards; the kit draws
+   neither place, so they are put in once the page is built */
 function b7t4Under() {
   const panel = document.getElementById("tab-t4");
-  if (!panel || panel.querySelector(".b7t4-under")) return;
-  const grid = panel.querySelector(".opts");
-  if (grid) grid.after(h("p", { class: "b7t4-under" }, "With Steam's Reduce Motion on, every choice moves like Today."));
+  if (!panel) return;
+  const title = panel.querySelector(".brief h2"), lead = panel.querySelector(".b7t4-lead");
+  if (title && lead && title.nextElementSibling !== lead) title.after(lead);
+  const slowRow = panel.querySelector(".b7t4-slowrow");
+  if (lead && slowRow && lead.nextElementSibling !== slowRow) lead.after(slowRow);
+  if (!panel.querySelector(".b7t4-under")) {
+    const grid = panel.querySelector(".opts");
+    if (grid) grid.after(h("p", { class: "b7t4-under" }, "With Steam's Reduce Motion on, every choice moves like Today."));
+  }
+  b7t4FitRow();
 }
 document.addEventListener("DOMContentLoaded", () => setTimeout(b7t4Under, 0));
 if (document.readyState !== "loading") setTimeout(b7t4Under, 0);
@@ -377,7 +500,8 @@ if (document.readyState !== "loading") setTimeout(b7t4Under, 0);
 TABS.push({
   id: "t4", n: 4, name: "108a: page turns", stars: 3,
   title: "108a: how the page moves when the ring nears the edge",
-  onShow: b7t4Under,
+  onShow: () => setTimeout(b7t4Under, 0),
+  controls: b7t4Top,
   today: [
     "On a long tab such as Settings, the page stays still while the white ring moves down the list. When the ring nears the bottom, the page jumps up by about a third of the screen (138 points) in a single frame.",
     "That happens on about one press in three or four. It feels like a snap.",
@@ -387,22 +511,22 @@ TABS.push({
     "How the move should look: today's jump, a slide (at three speeds), a short hop then a slide, a jump with a quick fade, or a jump with a quick blur.",
     "Press Like on every one you could live with, and say in a comment which comes first. A measurement on the Deck then decides which of your likes can be built.",
   ],
-  howto: "The easy way: press Show me under a panel and watch. The ring walks down one press a second until the page has moved four times, then back up. To try it yourself, tap a panel, then use the pad at the bottom of the page or the arrow keys: Down and Up walk the ring. Every section is drawn open so the list is long. Flip “Show where the page stays still” to see the part of the screen the ring moves in before the page moves.",
+  howto: "The easy way: press Play all five at once just below and watch the five side by side (on a phone, pick which two). Or press Show me under one panel. The ring walks down until the page has moved four times, then back up. Slow motion is on, so each motion is easy to see; on the Deck it is 6 times faster. To try it yourself, tap a panel, then use the pad at the bottom of the page or the arrow keys: Down and Up walk the ring. Every section is drawn open so the list is long. Flip “Show where the page stays still” to see the part of the screen the ring moves in before the page moves.",
   options: [
     { id: "today", label: "Today", today: true, title: "Today: the page jumps",
-      desc: "For comparison. When the page moves, it is in its new place on the next frame.",
-      build: b7t4Card("today", "nothing changes.") },
+      desc: "Watch for: the list jumps to its new place.",
+      build: b7t4Card("today", "nothing changes.", "For comparison. When the page moves, it is in its new place on the next frame.") },
     { id: "A", label: "A", title: "A slide",
-      desc: "The same move, drawn as a slide with the same easing as the tab change on LB and RB. Pick its length under the panel: fast, middle (the tab change's own) or slow. A press during a slide moves the ring at once.",
-      build: b7t4Card("A", "a small change; the Deck test must show Steam leaves it alone.") },
+      desc: "Watch for: the list slides to its new place.",
+      build: b7t4Card("A", "a small change; the Deck test must show Steam leaves it alone.", "The same move, drawn as a slide with the same easing as the tab change on LB and RB. Pick its length under the panel: fast, middle (the tab change's own) or slow. A press during a slide moves the ring at once.") },
     { id: "B", label: "B", title: "A short hop, then a slide",
-      desc: "The first part of the move happens at once, just far enough to bring the ringed row into the comfortable part (in this list, from a few points to about 60). The rest slides, as in A. This is what A becomes if Steam will not leave a full slide alone.",
-      build: b7t4Card("B", "a small change; the Deck test must show Steam leaves it alone.") },
+      desc: "Watch for: the list jumps a little, then slides the rest.",
+      build: b7t4Card("B", "a small change; the Deck test must show Steam leaves it alone.", "The first part of the move happens at once, just far enough to bring the ringed row into the comfortable part (in this list, from a few points to about 60). The rest slides, as in A. This is what A becomes if Steam will not leave a full slide alone.") },
     { id: "C", label: "C", title: "A jump with a quick fade",
-      desc: "The page jumps as today, and the list dims to half strength and comes back over about a fifth of a second.",
-      build: b7t4Card("C", "cannot upset Steam; the cheapest.") },
+      desc: "Watch for: the list jumps, and the words dim for a moment.",
+      build: b7t4Card("C", "cannot upset Steam; the cheapest.", "The page jumps as today, and the list dims to half strength and comes back over about a fifth of a second on the Deck.") },
     { id: "D", label: "D", title: "A jump with a quick blur",
-      desc: "The page jumps as today, and the list is blurred for a moment and sharpens over about a fifth of a second.",
-      build: b7t4Card("D", "cannot upset Steam; the most drawing work for the Deck, measured before it is built.") },
+      desc: "Watch for: the list jumps, and the words blur for a moment.",
+      build: b7t4Card("D", "cannot upset Steam; the most drawing work for the Deck, measured before it is built.", "The page jumps as today, and the list is blurred for a moment and sharpens over about a fifth of a second on the Deck.") },
   ],
 });

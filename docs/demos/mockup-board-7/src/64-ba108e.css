@@ -1,54 +1,64 @@
 <style>
 /* ============================================================
-   Board 7, tab 3 (plan 108e, end of round 2): before and after.
-   Nothing in the plugin changed. What changed is the night run's morning page, how a night starts and refuses, and
-   the film command. The pair, side, tag, note, steps and "measured" looks are tab 2's (.b7b-*, 63-before-after.css);
-   everything new starts with .b7e so it cannot touch another tab.
+   Board 7, tab 3 (plan 108e, end of round 2): before and after, in plain words.
+   Round 2 changed nothing in the plugin; it finished the test robot for the Deck. Everything here starts with .b7e
+   so it cannot touch another tab (this tab brings its own Before / After tag, so it does not lean on tab 2's).
    ============================================================ */
 
 /* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
 #tab-ba108e .pickbar, #tab-ba108e .opt-tag, #summary-ba108e { display: none; }
 
+/* Before / After tags and the sides they sit on */
+.b7e-tag { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; background: var(--card-line); color: var(--ink); }
+.b7e-tag.after { background: var(--leaf); color: var(--leaf-ink); }
+.b7e-side { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.b7e-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; align-items: start; }
+.b7e-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; align-items: start; }
+.b7e-note { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.b7e-note b { color: var(--ink); }
+.b7e-meas { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--q-gold, #ffd299); border: 1px solid color-mix(in srgb, var(--q-gold, #ffd299) 45%, transparent); border-radius: 999px; padding: 0 7px; white-space: nowrap; vertical-align: 1px; }
+
+/* card 1: three steps in a row, arrows between them (a column with down arrows on a narrow screen) */
+.b7e-strip { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.b7e-stepbox { display: grid; gap: 6px; align-content: start; padding: 12px 14px 14px; border-radius: 12px; background: var(--board-2); border: 1px solid var(--card-line); min-width: 0; }
+.b7e-when { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--leaf); }
+.b7e-big { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.b7e-stepbox p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.b7e-arrow { align-self: center; font-size: 26px; color: var(--ink-3); line-height: 1; }
+@media (max-width: 760px) {
+  .b7e-strip { grid-template-columns: minmax(0, 1fr); }
+  .b7e-arrow { justify-self: center; transform: rotate(90deg); }
+}
+
 /* a report page, as it reads on the PC: a light document, not Steam's dark screen */
-.b7e-page { background: #f7f5ef; color: #23262b; border-radius: 8px; padding: 14px 16px 16px; font-family: var(--font-body, system-ui, sans-serif); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; min-width: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
-.b7e-page h1 { margin: 0 0 6px; font-size: 17px; line-height: 1.25; color: #14171b; }
-.b7e-page h2, .b7e-page summary { margin: 12px 0 3px; font-size: 14px; font-weight: 700; color: #14171b; }
+.b7e-page { background: #f7f5ef; color: #23262b; border-radius: 8px; padding: 12px 14px 12px; font-family: var(--font-body, system-ui, sans-serif); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; min-width: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.b7e-page h2 { margin: 10px 0 3px; font-size: 14px; font-weight: 700; color: #14171b; }
+.b7e-page h2:first-child { margin-top: 0; }
 .b7e-page p { margin: 3px 0; }
 .b7e-page ul { margin: 3px 0 3px; padding-left: 20px; }
-.b7e-page li { margin: 2px 0; }
-.b7e-page code { font-family: var(--font-mono, monospace); font-size: 12px; background: rgba(0,0,0,.07); border-radius: 3px; padding: 0 3px; }
-.b7e-page details { margin: 0; border-top: 1px solid rgba(0,0,0,.1); }
-.b7e-page details:first-of-type { border-top: 0; }
-.b7e-page summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 7px; min-height: 36px; margin: 0; padding: 2px 0; }
-.b7e-page summary::-webkit-details-marker { display: none; }
-.b7e-page summary::before { content: "▸"; color: #5b6573; font-size: 12px; width: 12px; }
-.b7e-page details[open] > summary::before { content: "▾"; }
-.b7e-page details > div { padding: 0 0 8px 19px; }
-.b7e-page .b7e-gap { margin-top: 8px; color: #5b6573; font-style: italic; }
-.b7e-tapnote { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.b7e-page li { margin: 3px 0; }
+.b7e-page .b7e-gap { margin-top: 6px; color: #5b6573; font-style: italic; }
 
-/* the verdict line: the first line of tonight's page, the thing a person reads first */
-.b7e-verdict { margin: 0 0 10px; padding: 9px 11px; border-radius: 6px; font-weight: 700; font-size: 14px; border-left: 5px solid #c0841a; background: #fbefd5; color: #3a2a06; }
-.b7e-verdict.clean { border-left-color: #2f8f4e; background: #dff3e5; color: #0f3a1d; }
+/* the verdict line: the first line of the page, the thing a person reads first */
+.b7e-verdict { margin: 0 0 10px; padding: 9px 11px; border-radius: 6px; font-weight: 700; font-size: 13.5px; line-height: 1.4; border-left: 5px solid #c0841a; background: #fbefd5; color: #3a2a06; overflow-wrap: anywhere; }
+.b7e-verdict.clean { border-left-color: #2f8f4e; background: #dff3e5; color: #0f3a1d; font-size: 15px; margin: 0; }
 
-/* a terminal: what the command prints, plain */
-.b7e-term { margin: 0; padding: 10px 12px; border-radius: 8px; background: #101319; color: #d7dde6; font-family: var(--font-mono, monospace); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px var(--card-line); }
-.b7e-term .cmd { color: #9fd3a8; display: block; }
-.b7e-term .out { display: block; margin-top: 6px; }
-.b7e-term .dim { color: #8a94a3; }
-.b7e-term .bad { color: #ff9b9b; }
+/* the real picture the robot took */
+.b7e-fig { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.b7e-fig img { display: block; width: 100%; max-width: 400px; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--card-line); }
+.b7e-fig figcaption { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
 
-/* a short list under a tag: what the night may do, and what it may not yet */
-.b7e-list { margin: 0; padding-left: 20px; display: grid; gap: 5px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
-.b7e-list b { color: var(--ink); }
-.b7e-tag2 { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; background: var(--card-line); color: var(--ink); }
-.b7e-tag2.today { background: var(--leaf); color: var(--leaf-ink); }
-.b7e-tag2.later { background: #3c5d86; color: #fff; }
-.b7e-tag2.not { background: var(--no); color: #fff; }
-.b7e-trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; align-items: start; }
+/* a terminal: the one command, plain */
+.b7e-term { margin: 0; padding: 10px 12px; border-radius: 8px; background: #101319; color: #9fd3a8; font-family: var(--font-mono, monospace); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px var(--card-line); }
 
-/* a small re-judged note under the page */
-.b7e-rejudge { display: grid; gap: 8px; min-width: 0; }
-.b7e-cap { margin: 0; font-size: 13px; color: var(--ink-2); }
-.b7e-cap b { color: var(--ink); }
+/* short lines with a tick or a number in front */
+.b7e-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.b7e-line { position: relative; padding: 9px 12px 10px 40px; border-radius: 10px; background: var(--board-2); border: 1px solid color-mix(in srgb, var(--leaf) 45%, transparent); font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+.b7e-line::before { content: "✓"; position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: var(--leaf); color: var(--leaf-ink); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.b7e-line b { color: var(--ink); }
+.b7e-line.plain { border-color: var(--card-line); }
+.b7e-line.plain::before { content: counter(b7eline); counter-increment: b7eline; background: var(--card-line); color: var(--ink); }
+.b7e-lines.count { counter-reset: b7eline; }
+.b7e-line.bad { border-color: color-mix(in srgb, var(--no) 55%, transparent); }
+.b7e-line.bad::before { content: "✕"; background: var(--no); color: #fff; }
 </style>

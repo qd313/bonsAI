@@ -79,3 +79,16 @@ the strip is below the screen when the ring first reaches the slider, and one Do
 - Never copy or edit the kit or board 6's pad: `build.sh` reads them where they are.
 - `build.sh` still holds board 6's four font ids (`FONT_*`). The session replaces them with this page's own copies
   when it first publishes, then republishes to the same page so the saved picks and the fonts stay connected.
+
+## The maintainer's notes of 2026-11-24, and what was redrawn
+
+- **Tab 4 (scrolling, plan 108a):** Like on A, B, C and D, with "i dont know the difference" on each. Redrawn with a
+  slow-motion switch (on by default, 6 times slower), a "Play all five at once" row, and a line under each card on
+  what to watch for.
+- **Tab 1, round 3 (`p108b-3A` to `-3C`):** what the memory bar says when pressed, from the note on tab 2: "Freeing
+  memory…" at the press, then what was freed and what the next answer costs (about 8 s, measured on the Deck).
+- **Tab 2:** the warm-up card rewritten in plain words (the note: "I don't understand what is happening here"); two
+  sketches marked "An idea for later: not built": the memory bar split into bonsAI, the game, Steam and free
+  (`ba108b-idea-split`), and "Use a lighter model" in the low-memory warning (`ba108b-idea-lighter`).
+- **Tab 3:** redrawn as a plain story (the note: "I have no idea what you are trying to show me there"): one command
+  before bed, the robot alone overnight, one page in the morning, with one real picture the robot took.

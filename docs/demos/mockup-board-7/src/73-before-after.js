@@ -278,24 +278,41 @@ function b7bAskAnywayCard() {
   };
 }
 
-/* ---------- card 4: the warm-up ---------- */
+/* ---------- card 4: the warm-up (rewritten 2026-11-24 after the note "I don't understand what is happening here") ----------
+   The switch's name: src/features/developer/developerTabFolds.ts:79; off unless turned on: bonsaiSettingsSchema.ts
+   (dev_preload_ask_model, "Off by default"). It only warms a model of 3 billion parameters or fewer (developerTabFolds.ts:97),
+   and the Deck's model reports 4.6 billion, so on today's Deck it never runs (plan 108b § 10, P108B-WARMUP-01). */
+/* a clock face with the share of an hour the AI stays filled in; 0 minutes is an empty face */
+function b7bClock(minutes, cls) {
+  const a = (minutes / 60) * 2 * Math.PI;
+  const x = (18 + 15 * Math.sin(a)).toFixed(2), y = (18 - 15 * Math.cos(a)).toFixed(2);
+  const wedge = minutes > 0 ? `<path d="M18 18 L18 3 A15 15 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y} Z" class="w"/>` : "";
+  return h("span", { class: "b7b-clk " + cls, "aria-hidden": "true",
+    html: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" class="f"/>${wedge}<path d="M18 18 L18 7" class="hand"/><circle cx="18" cy="18" r="1.6" class="hub"/></svg>` });
+}
+/* one picture line: your setting (a small slider) and how long the warmed AI stays (a clock) */
+function b7bWarmLine(value, pct, minutes, said, kind) {
+  const slider = h("span", { class: "b7b-ms" },
+    h("span", { class: "b7b-ms-l" }, "Your setting: ", h("b", {}, value)),
+    h("span", { class: "b7b-ms-t", "aria-hidden": "true" }, h("span", { class: "b7b-ms-f", style: `width:${pct}%` }), h("span", { class: "b7b-ms-k", style: `left:${pct}%` })));
+  return h("div", { class: "b7b-wl " + kind },
+    slider, h("span", { class: "b7b-wl-arrow", "aria-hidden": "true" }, "→"),
+    h("span", { class: "b7b-wl-out" }, b7bClock(minutes, kind), h("span", {}, said)));
+}
 function b7bWarmCard() {
-  return () => {
-    const scale = (...rows) => h("div", { class: "b7b-time" }, ...rows, b7bAxis("0", "5 min", "10 min", "15 min"));
-    return [
-      h("div", { class: "b7b-pair" },
-        h("div", { class: "b7b-side" }, b7bTag(false), scale(
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "15m")), 5, 15, "5 min"),
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "15m"), ", a game running"), 5, 15, "5 min"),
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "0")), 5, 15, "5 min")),
-          h("p", { class: "b7b-note" }, "The warmed AI stayed for Ollama's own five minutes, whatever the slider said; even at “0”.")),
-        h("div", { class: "b7b-side" }, b7bTag(true), scale(
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "15m")), 15, 15, "15 min"),
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "15m"), ", a game running"), 1, 15, "1 min"),
-          b7bTime(h("span", {}, "Slider at ", h("b", {}, "0")), 0, 15, "nothing is warmed")),
-          h("p", { class: "b7b-note" }, "It stays as long as the slider says, one minute while a game runs, and at “0” nothing is warmed."))),
-    ];
-  };
+  return () => [
+    h("p", { class: "b7b-lead" }, h("b", {}, "What it is: "), "a switch on the Developer tab, “Warm the Ask model at boot”, that loads the AI as the Deck starts, so your first question is quick. It is off unless you turn it on, and most people never do."),
+    h("div", { class: "b7b-pair" },
+      h("div", { class: "b7b-side" }, b7bTag(false),
+        h("p", { class: "b7b-line" }, "It kept the AI loaded for 5 minutes, whatever your “Keep models loaded” setting said."),
+        b7bWarmLine("15m", 58.3, 5, "kept 5 min", "bad"),
+        b7bWarmLine("0", 0, 5, "kept 5 min", "bad")),
+      h("div", { class: "b7b-side" }, b7bTag(true),
+        h("p", { class: "b7b-line" }, "It keeps the AI as long as your setting says, and at “0” it does not load it at all."),
+        b7bWarmLine("15m", 58.3, 15, "kept 15 min", "good"),
+        b7bWarmLine("0", 0, 0, "not loaded", "good"))),
+    h("p", { class: "b7b-note" }, "On today's Deck the switch does nothing yet: it only loads small models, and the Deck's model is bigger. That is a small bug of its own."),
+  ];
 }
 
 /* ---------- card 5: what did not change ---------- */
@@ -305,6 +322,81 @@ function b7bSameCard() {
     h("li", {}, h("b", {}, "The AI on a PC is never touched."), " None of this lets a PC's AI go, and with the AI on a PC there is no bar."),
     h("li", {}, h("b", {}, "The one-minute rule beside a game stays."), " The Deck test showed that even a light game left too little memory with the AI loaded: free memory fell to about 1.5 GB.", b7bMeasured()),
     h("li", {}, h("b", {}, "No new setting."), " The bar is the only new thing to press."))];
+}
+
+/* ---------- ideas for later: two sketches, not built (added 2026-11-24 from the maintainer's notes) ---------- */
+const b7bIdeaHead = (note) => [
+  h("p", { class: "b7b-idea" }, "An idea for later: not built"),
+  h("p", { class: "b7b-quote" }, h("b", {}, "Your note: "), "“" + note + "”"),
+];
+
+/* the split memory bar. Sizes from plan 108b § 3 (the Deck, 2026-11-15): the AI about 5.9 GB; 11,962 MB free with
+   nothing running and 8,682 MB with Deep Rock Galactic: Survivor, so the game about 3.3 GB; the Deck can use about
+   14.8 GB, so Steam and the Deck itself about 2.8 GB; what is left, about 2.8 GB, matches § 3's "2.4 to 2.8 GB" */
+const B7B_SPLIT = [
+  { k: "ai", name: "bonsAI's AI", gb: 5.9 },
+  { k: "game", name: B7B_GAME, gb: 3.3 },
+  { k: "deck", name: "Steam and the Deck", gb: 2.8 },
+  { k: "free", name: "Free", gb: 2.8 },
+];
+function b7bSplitIdeaCard() {
+  return () => {
+    const total = B7B_SPLIT.reduce((s, x) => s + x.gb, 0);
+    const said = h("p", { class: "b7b-note b7b-said" }, "Tap a part of the bar, or a name under it.");
+    const parts = [], keys = [];
+    const pick = (i) => {
+      parts.forEach((p, j) => p.classList.toggle("on", j === i));
+      keys.forEach((k, j) => k.classList.toggle("on", j === i));
+      const x = B7B_SPLIT[i];
+      said.textContent = x.k === "ai" ? "bonsAI's AI: 5.9 GB. A on the bar frees this part, as today."
+        : x.k === "game" ? `${x.name}: about 3.3 GB, from the Deck's own readings. bonsAI cannot take memory from a running game.`
+        : x.k === "deck" ? "Steam and the Deck itself: about 2.8 GB. Always there."
+        : "Free: about 2.8 GB. bonsAI keeps at least 2 GB of this back before it loads the AI.";
+    };
+    B7B_SPLIT.forEach((x, i) => {
+      parts.push(h("button", { type: "button", class: "b7b-sp-part " + x.k, style: `width:${(x.gb / total) * 100}%`, "aria-label": `${x.name} ${x.gb} GB` }));
+      keys.push(h("button", { type: "button", class: "b7b-sp-key " + x.k }, h("i", { "aria-hidden": "true" }), h("span", { class: "n" }, x.name), h("b", {}, x.gb.toFixed(1) + " GB")));
+    });
+    [...parts, ...keys].forEach((el, n) => el.addEventListener("click", () => pick(n % B7B_SPLIT.length)));
+    const sketch = h("div", { class: "qam b7b-mini b7b-sp" },
+      h("div", { class: "b7b-sp-head" }, "Memory in use: ", h("b", {}, (total - 2.8).toFixed(1) + " GB"), " of 14.8 GB"),
+      h("div", { class: "b7b-sp-rail" }, ...parts),
+      h("div", { class: "b7b-sp-keys" }, ...keys));
+    return [
+      ...b7bIdeaHead("Mark in the bar what is bonsAI, what is the game, so the user know exactly whats taking up the memory and if they want to allocate more to bonsAI, they can"),
+      b7bWrap(sketch), said,
+      h("p", { class: "b7b-note" }, "The bar under the slider would show four parts with their sizes: bonsAI's AI, the game, Steam and the Deck, and what is free. Sizes are the Deck's own, with Deep Rock Galactic: Survivor running. The Deck's memory is shared, so “more for bonsAI” in practice means closing the game or using a smaller model; the bar could say so."),
+    ];
+  };
+}
+
+/* "Use a lighter model" beside "Ask anyway", in the same warning (words: ollama_memory_guard.py:227-230, as card 3).
+   Speed is the question box's quick mode (src/features/ask/bar/askMode.ts), its green #4ade80; qwen2.5:1.5b is the
+   smaller model the plugin already suggests for Speed (py_modules/backend/ask/ollama_stream_failures.py:79). */
+function b7bLighterIdeaCard() {
+  return () => {
+    const warn = "Not enough free memory to start the AI. The Deck has about 6,601 MB free and the AI needs about 5,872 MB, so loading it would leave only about 729 MB (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
+    const bubble = aBubble2([warn], { stopEach: false });
+    const any = h("button", { type: "button", class: "b7b-any" }, "Ask anyway");
+    const light = h("button", { type: "button", class: "b7b-any b7b-light" }, "Use a lighter model");
+    const sub = h("span", { class: "b7b-light-sub" }, "Switches to Speed and answers with a smaller model.");
+    bubble.insertBefore(h("div", { class: "b7b-foot b7b-foot2" }, any, light, sub), bubble.querySelector(".k2-bspeak"));
+    const said = h("p", { class: "b7b-note b7b-said" }, "Tap either button.");
+    const timers = [];
+    const reset = () => { while (timers.length) clearTimeout(timers.pop()); light.textContent = "Use a lighter model"; delete light.dataset.busy; };
+    any.addEventListener("click", () => { reset(); said.textContent = "“Ask anyway” is unchanged: it asks again with the usual model, even though memory is short."; });
+    light.addEventListener("click", () => {
+      reset();
+      light.textContent = "Loading a lighter model…"; light.dataset.busy = "";
+      said.textContent = "The question box switches to Speed, and the smaller model loads in place of the usual one…";
+      timers.push(setTimeout(() => { reset(); said.textContent = "…and it answers. A smaller model needs much less memory, so it should fit beside the game, but that is not measured. Its answers are shorter and plainer."; }, 2200));
+    });
+    return [
+      ...b7bIdeaHead("Add an option to switch to speed mode and load a lighter model to answer"),
+      b7bWrap(h("div", { class: "qam b7b-mini" }, bubble)), said,
+      h("p", { class: "b7b-note" }, "The warning's words are the Deck's of 23 November; “Ask anyway” stays as it is. One catch: the Deck has one model today, so a lighter one has to be downloaded first. The plugin already names qwen2.5:1.5b for Speed, about 1 GB to download on Ollama's site."),
+    ];
+  };
 }
 
 TABS.push({
@@ -318,7 +410,7 @@ TABS.push({
   deciding: [
     "Nothing to pick on this tab: it shows what changed. If something looks wrong or should change, leave a comment on that card.",
   ],
-  howto: "Card 1 can be pressed: press Show me under a panel, or tap a panel and use the pad at the bottom of the page. On the After side, Down from the slider's knob reaches the memory bar and A frees it; the switches under it put the AI in memory, start an answer, or move the AI to a PC. Cards 2 to 4 are pictures.",
+  howto: "Card 1 can be pressed: press Show me under a panel, or tap a panel and use the pad at the bottom of the page. On the After side, Down from the slider's knob reaches the memory bar and A frees it; the switches under it put the AI in memory, start an answer, or move the AI to a PC. Cards 2 to 4 are pictures. The two ideas at the end are sketches you can tap, not built.",
   options: [
     { id: "ollama", label: "1", title: "1. The Ollama tab: plainer words, and a memory bar",
       desc: "What you notice: the slider's text says what it does, and a thin bar under it shows how much memory the AI holds. A on the bar frees it.",
@@ -330,10 +422,17 @@ TABS.push({
       desc: "What you notice: after an answer you asked for anyway, the AI leaves within seconds instead of a minute.",
       build: b7bAskAnywayCard() },
     { id: "warm", label: "4", title: "4. The warm-up at start (Developer tab)",
-      desc: "Only if “Warm the Ask model at boot” is on, and right after a first install. What you notice: the warmed AI now leaves when the slider says.",
+      desc: "A switch most people never turn on. What changed: it now keeps to your “Keep models loaded” setting.",
       build: b7bWarmCard() },
     { id: "same", label: "5", title: "5. What did not change",
       desc: "So you know what to expect as before.",
       build: b7bSameCard() },
+    { id: "idea-split", label: "Idea", group: "ideas", groupTitle: "Ideas for later: not built. Two of your notes ask for something new; these sketches keep the idea as a picture",
+      title: "Idea: the bar shows what is bonsAI, what is the game, and what is free",
+      desc: "From your note on card 2. Not built in this round.",
+      build: b7bSplitIdeaCard() },
+    { id: "idea-lighter", label: "Idea", group: "ideas", title: "Idea: “Use a lighter model” in the low-memory warning",
+      desc: "From your note on card 3. Not built in this round.",
+      build: b7bLighterIdeaCard() },
   ],
 });

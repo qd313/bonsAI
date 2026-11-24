@@ -1,0 +1,89 @@
+<style>
+/* ============================================================
+   Board 7, tab 4 (plan 108a, call a2): how the page moves when the ring walks out of the comfortable part
+   of a long tab. Everything here starts with .b7t4 so it cannot touch another tab.
+   The section block, its line and the strip are tab 1's (61-keepalive.css), which copy the plugin's own
+   (folded-tabs/foldedTabs.ts); the switch row is Steam's own ToggleField with no description, as DenseRow draws it.
+   ============================================================ */
+.b7t4 .qam { position: relative; }
+
+/* the pane: Steam's scroll box under the tab bar (430 points on the Deck's own screen), and the list inside it.
+   The list is what the motion draws on, as the plan draws on the tab body; it clips what it draws so a slide
+   can never make the pane's scroll range longer or shorter. */
+.b7t4-pane { position: relative; flex: 1 1 auto; min-height: 0; }
+.b7t4-sc { position: absolute; inset: 0; padding: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; scroll-behavior: auto; overscroll-behavior: contain; }
+.b7t4-sc::-webkit-scrollbar { display: none; }
+.b7t4-list { position: relative; overflow: clip; }
+.b7t4-in { will-change: transform; }
+
+/* a section: the block, its line, its body (tab 1's look) */
+.b7t4-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #26313e; }
+.b7t4-sec.last { margin-bottom: 4px; }
+.b7t4-line { display: flex; align-items: center; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px 4px 0 0; background: #1b2531; color: #fff; text-align: left; }
+.b7t4-ln { flex: 0 1 auto; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+.b7t4-ls { flex: 1 1 0; min-width: 0; margin-left: 6px; font-size: 11px; height: 1.3em; line-height: 1.3em; color: #8b929a; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b7t4-lc { flex: none; width: 10px; margin-left: 6px; font-size: 11px; color: #9ce7ff; }
+.qam .b7t4-line[data-stop].ring { background: #32373d; color: #fff; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.qam .b7t4-line.ring .b7t4-ls { color: #dcdedf; }
+.b7t4-body { padding: 2px 0 6px; }
+
+/* a switch row: Steam's own, one line */
+.b7t4-tog { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; background: none; color: #dcdedf; text-align: left; font-size: 16px; line-height: 22px; }
+.b7t4-tog > span:first-child { flex: 1; min-width: 0; }
+.qam .b7t4-tog[data-stop].ring { outline: none; box-shadow: none; background: #32373d; color: #fff; }
+.qam .b7t4-tog.ring .t-sw { box-shadow: 0 0 0 1px #32373d, 0 0 0 3px #8b929a; }
+
+/* a row of choice buttons: the row's name is not drawn, the strip shows it */
+.b7t4-opts { display: flex; gap: 6px; padding: 6px 12px; }
+.b7t4-opt { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 3px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #e8eef5; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b7t4-opt.on { border-color: rgba(156,231,255,.55); background: rgba(56,189,248,.12); }
+.qam .b7t4-opt[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* a glass button, and the two Clear buttons side by side */
+.b7t4-gb { display: inline-flex; align-items: center; min-height: 38px; margin: 4px 12px; padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.04) 100%); color: #e8eef5; font-size: 12px; font-weight: 600; text-align: left; }
+.b7t4-pair { display: flex; gap: 8px; padding: 4px 12px; }
+.b7t4-pair .b7t4-gb { margin: 0; flex: 1 1 0; min-width: 0; min-height: 34px; justify-content: center; }
+.qam .b7t4-gb[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.b7t4-txt { padding: 2px 12px 4px; font-size: 12px; line-height: 1.45; color: #9fb7d5; }
+
+/* the end of the list: tab 1's room under the last section, Close all, then the strip at its foot (61-keepalive.css) */
+.b7t4-tail { min-height: 214px; display: flex; flex-direction: column; justify-content: flex-end; }
+.b7t4-dock { display: flex; flex-direction: column; align-items: stretch; }
+.b7t4-all { align-self: flex-end; margin: 0 10px 8px 0; height: 28px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%), #0e141b; color: #e8eef5; font-size: 11px; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.55); }
+.b7t4-all i { font-style: normal; font-size: 13px; }
+.qam .b7t4-all[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 3px 10px rgba(0,0,0,.55); }
+.b7t4-strip { box-sizing: border-box; background: #23262e; border-top: 1px solid #3d4450; padding: 6px 12px 8px; font-size: 11px; line-height: 15px; color: #dcdedf; }
+.b7t4-strip[hidden] { display: none; }
+.b7t4-strip-l { display: block; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+
+/* "Show where the page stays still": the two edges of Steam's band, drawn over the pane */
+.b7t4-band { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.b7t4-band[hidden] { display: none; }
+.b7t4-band i { position: absolute; left: 0; right: 0; background: rgba(255,196,0,.10); }
+.b7t4-band i.top { top: 0; border-bottom: 1px dashed rgba(255,196,0,.8); }
+.b7t4-band i.bot { bottom: 0; border-top: 1px dashed rgba(255,196,0,.8); }
+
+/* under each panel: Show me, Start again, the card's switches, what the last press did, the counts */
+.b7t4-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b7t4-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b7t4-ctl button.b7t4-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b7t4-ctl button.b7t4-show[aria-pressed="true"] { background: transparent; color: var(--leaf); }
+.b7t4-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.b7t4-count { flex-basis: 100%; font-size: 13px; color: var(--ink-3); }
+.b7t4-count b { font-family: var(--font-mono); color: var(--leaf); font-weight: 600; }
+.b7t4-sw { display: inline-flex; align-items: center; gap: 8px; }
+.b7t4-sw button { display: inline-flex; align-items: center; gap: 8px; }
+.b7t4-pill { width: 36px; height: 20px; border-radius: 10px; background: #3d4450; position: relative; flex: none; }
+.b7t4-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 120ms; }
+.b7t4-sw [aria-pressed="true"] .b7t4-pill { background: #1a9fff; }
+.b7t4-sw [aria-pressed="true"] .b7t4-pill::after { left: 18px; }
+
+/* option A's speed: three buttons, one pressed */
+.b7t4-speed { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.b7t4-speed > span { color: var(--ink-2); }
+.b7t4-ctl .b7t4-speed button[aria-pressed="true"] { background: color-mix(in srgb, var(--leaf) 18%, transparent); border-color: var(--leaf); color: var(--ink); font-weight: 600; }
+
+.b7t4-cost { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7t4-cost b { color: var(--leaf); }
+.b7t4-under { margin: 14px 0 0; font-size: 15px; color: var(--ink); padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--card-line); }
+</style>

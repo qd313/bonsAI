@@ -437,7 +437,7 @@ function nightList(walkNames = [], { maxMinutes = 45, pressesOf = {}, lookCheck 
 }
 
 /** A night list of several tabs, in the order given: [[tab, barName], ...]. */
-function tabsList(tabs, { maxMinutes = 45, lookCheck = false, picture = false, walksOf = {}, knownHidden = {} } = {}) {
+function tabsList(tabs, { maxMinutes = 45, lookCheck = false, picture = false, walksOf = {}, knownHidden = {}, knownLook = {} } = {}) {
   return checkNightlySet({
     formatVersion: 1,
     maxMinutes,
@@ -446,6 +446,7 @@ function tabsList(tabs, { maxMinutes = 45, lookCheck = false, picture = false, w
       barName,
       sweep: { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 },
       knownHidden: knownHidden[tab] ?? [],
+      knownLook: knownLook[tab] ?? [],
       lookCheck,
       picture,
       walks: (walksOf[tab] ?? []).map((name) => ({ name, presses: "directions-only" })),
@@ -1733,6 +1734,34 @@ test("the look check runs for each tab only when the list says so, and what it f
   const off = [];
   await runTabNight({ listOptions: { lookCheck: false }, lookCheck: async (e) => off.push(e.tab) });
   assert.deepEqual(off, [], "never run when the list says not to");
+});
+
+test("the look check's known findings are set aside by the night list: they do not count, and a new one still does", async () => {
+  const doom = { label: "Doom 64: Retribution", kind: "touches-panel-edge", why: "a row that scrolls sideways", row: "P108E-NIGHT-RUN" };
+  const edge = (control) => ({ rule: "touches-panel-edge", control, left: 260, right: -78 });
+  const known = await runTabNight({
+    listOptions: { lookCheck: true, knownLook: { settings: [doom] } },
+    lookCheck: async () => ({ ran: true, findings: [edge("Doom 64: Retribution")] }),
+  });
+  assert.equal(known.report.exitCode, 0, "a known look finding is not a failure");
+  assert.deepEqual(known.tab("settings").lookCheck.findings, []);
+  assert.deepEqual(known.tab("settings").lookCheck.knownSeen, [doom]);
+  assert.match(known.report.markdown, /Known, not counted: "Doom 64: Retribution"/);
+
+  const fresh = await runTabNight({
+    listOptions: { lookCheck: true, knownLook: { settings: [doom] } },
+    lookCheck: async () => ({ ran: true, findings: [edge("Doom 64: Retribution"), edge("Something new")] }),
+  });
+  assert.equal(fresh.report.exitCode, 1);
+  assert.match(fresh.report.line, /"Something new": it is pressed against the edge of the panel/);
+  assert.doesNotMatch(fresh.report.line, /Doom/);
+
+  const gone = await runTabNight({
+    listOptions: { lookCheck: true, knownLook: { settings: [doom] } },
+    lookCheck: async () => ({ ran: true, findings: [] }),
+  });
+  assert.equal(gone.report.exitCode, 0, "a known finding that has gone is good news, never a failure");
+  assert.match(gone.report.markdown, /Good news: "Doom 64: Retribution"/);
 });
 
 test("a look check that cannot run, or throws, is a thing to look at, and the night goes on to the next tab", async () => {

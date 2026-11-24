@@ -41,7 +41,7 @@ import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { McpStdioClient } from "./mcpStdioClient.mjs";
 import { walksDir, readEnvFileSetting, mainCheckoutRoot } from "./workshop.mjs";
-import { selectWalks, judgeNight, judgeSweep } from "./deckNightlySet.mjs";
+import { selectWalks, judgeNight, judgeSweep, judgeLook } from "./deckNightlySet.mjs";
 import { buildNightReport, nightPartsFromTabs, writeNotFinishedNote } from "./deckNightReport.mjs";
 
 // ---------------------------------------------------------------------------
@@ -876,7 +876,9 @@ export async function walkTabs(ctx) {
       const go = await ctx.mayStartStep(`the look check on the ${bar} tab`, { recheck: false });
       if (go.ok) {
         try {
-          result.lookCheck = await ctx.lookCheck(tabEntry);
+          const look = await ctx.lookCheck(tabEntry);
+          // Findings the night list already knows (knownLook) are set aside, so only new ones reach the verdict.
+          result.lookCheck = look?.ran === true ? { ...look, ...judgeLook(tabEntry, look) } : look;
         } catch (err) {
           result.lookCheck = { ran: false, error: err.message };
         }

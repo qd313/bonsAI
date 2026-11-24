@@ -2,8 +2,8 @@
  * Title: The night list and its rules
  * Purpose: The unattended night run of the controller test rig needs a short written list of what to
  *          walk (scripts/deck_nightly_set.json: six tabs, each with how to sweep it, which half-hidden
- *          stops are already known, and which saved walks belong to it) and a set of plain rules for
- *          reading the results. This file reads and checks the list (a wrong shape is an error that
+ *          stops, look check findings and nameless stops are already known, and which saved walks
+ *          belong to it) and a set of plain rules for reading the results. This file reads and checks the list (a wrong shape is an error that
  *          names the field), judges one tab's sweep (a control a person could not see, a loop, an
  *          unnamed control, or "could not judge"), picks the saved walks a night may replay (skipping,
  *          with a reason, any walk that presses A or B, or relies on a heavy step, that tonight does
@@ -40,6 +40,12 @@ const PRESS_KINDS = ["directions-only", "a-and-b"];
 const DIRECTIONS = ["UP", "DOWN", "LEFT", "RIGHT"];
 // A stop that is not "visible" is one of these. The list's knownHidden entries use them too.
 const HIDDEN_VERDICTS = ["partial", "covered", "offscreen"];
+// The look check's own kinds (the `rule` of each finding in scripts/probe_deck_ui_look.py). The list's knownLook
+// entries use them too; a kind that is not one of these could never match, so it is refused.
+export const LOOK_KINDS = ["text-does-not-fit", "light-button", "touches-panel-edge", "lopsided", "still-spinner"];
+// A known nameless stop is matched by its box, give or take this many points on each edge: selectors change
+// between builds and boxes are steadier, but a box can still move a little.
+export const KNOWN_BOX_TOLERANCE = 12;
 // The awake lock the night takes is the run's limit plus ten minutes and the tool clamps a lock at 480
 // minutes, so a list asking for more than this could never be held for the whole run.
 const MAX_MINUTES_LIMIT = 465;
@@ -82,6 +88,39 @@ function checkKnownHidden(list, where, source) {
     if (!isText(entry.why)) fail(source, `${at}.why`, "must say in a few words why it is hidden");
     if (!isText(entry.row)) fail(source, `${at}.row`, "must name the check row that tracks it");
     return { label: entry.label, verdict: entry.verdict, why: entry.why, row: entry.row };
+  });
+}
+
+function checkKnownLook(list, where, source) {
+  if (!Array.isArray(list)) fail(source, where, "must be a list (it may be empty)");
+  return list.map((entry, i) => {
+    const at = `${where}[${i}]`;
+    if (!isObject(entry)) fail(source, at, "must be an object with label, kind, why and row");
+    if (!isText(entry.label)) fail(source, `${at}.label`, "must be the control's name as the look check reports it");
+    if (!LOOK_KINDS.includes(entry.kind)) fail(source, `${at}.kind`, `must be one of ${LOOK_KINDS.join(", ")}`);
+    if (!isText(entry.why)) fail(source, `${at}.why`, "must say in a few words why it looks like this");
+    if (!isText(entry.row)) fail(source, `${at}.row`, "must name the check row that tracks it");
+    return { label: entry.label, kind: entry.kind, why: entry.why, row: entry.row };
+  });
+}
+
+function checkKnownUnlabeled(list, where, source) {
+  if (!Array.isArray(list)) fail(source, where, "must be a list (it may be empty)");
+  return list.map((entry, i) => {
+    const at = `${where}[${i}]`;
+    if (!isObject(entry)) fail(source, at, "must be an object with near, why and row");
+    if (!isObject(entry.near)) fail(source, `${at}.near`, "must be a box with x, y, w and h");
+    for (const side of ["x", "y", "w", "h"]) {
+      if (typeof entry.near[side] !== "number" || !Number.isFinite(entry.near[side])) {
+        fail(source, `${at}.near.${side}`, "must be a number (a point on the screen)");
+      }
+    }
+    if (entry.near.w <= 0) fail(source, `${at}.near.w`, "must be a width above 0");
+    if (entry.near.h <= 0) fail(source, `${at}.near.h`, "must be a height above 0");
+    if (!isText(entry.why)) fail(source, `${at}.why`, "must say in a few words why the control has no name");
+    if (!isText(entry.row)) fail(source, `${at}.row`, "must name the check row that tracks it");
+    const { x, y, w, h } = entry.near;
+    return { near: { x, y, w, h }, why: entry.why, row: entry.row };
   });
 }
 
@@ -150,6 +189,8 @@ export function checkNightlySet(raw, source = "the night list") {
     barNames.add(entry.barName);
     const sweep = checkSweep(entry.sweep, `${at}.sweep`, source);
     const knownHidden = checkKnownHidden(entry.knownHidden ?? [], `${at}.knownHidden`, source);
+    const knownLook = checkKnownLook(entry.knownLook ?? [], `${at}.knownLook`, source);
+    const knownUnlabeled = checkKnownUnlabeled(entry.knownUnlabeled ?? [], `${at}.knownUnlabeled`, source);
     if (typeof entry.lookCheck !== "boolean") fail(source, `${at}.lookCheck`, "must be true or false");
     if (typeof entry.picture !== "boolean") fail(source, `${at}.picture`, "must be true or false");
     const walks = checkWalks(entry.walks ?? [], `${at}.walks`, source, walkNames);
@@ -158,6 +199,8 @@ export function checkNightlySet(raw, source = "the night list") {
       barName: entry.barName,
       sweep,
       knownHidden,
+      knownLook,
+      knownUnlabeled,
       lookCheck: entry.lookCheck,
       picture: entry.picture,
       walks,
@@ -215,7 +258,39 @@ function hiddenStopsOf(reply) {
 }
 
 function couldNotJudge(reason) {
-  return { verdict: "could_not_judge", reason, findings: [], knownHiddenSeen: [], knownHiddenGone: [] };
+  return { verdict: "could_not_judge", reason, findings: [], knownHiddenSeen: [], knownHiddenGone: [], knownUnlabeledSeen: [], knownUnlabeledGone: [] };
+}
+
+const insideKnownBox = (rect, near) =>
+  isObject(rect) &&
+  ["x", "y", "w", "h"].every((side) => typeof rect[side] === "number" && Math.abs(rect[side] - near[side]) <= KNOWN_BOX_TOLERANCE);
+
+/** The stops the ring rested on that had no name, once each (one row per stop and leg, so the same control repeats). */
+function namelessStopsOf(reply) {
+  const seen = new Map();
+  for (const stop of Array.isArray(reply.stops) ? reply.stops : []) {
+    if (!isObject(stop) || normalizeLabel(stop.label) !== "") continue;
+    const key = String(stop.focusKey ?? stop.selector ?? JSON.stringify(stop.rect ?? stop.index));
+    if (!seen.has(key)) seen.set(key, stop);
+  }
+  return [...seen.values()];
+}
+
+/**
+ * Judges the look check's findings for one tab against the tab's knownLook. `lookCheck` is what the look check
+ * returned ({ ran, findings: [{ rule, control, ... }] }). Returns { findings (the ones not known), knownSeen,
+ * knownGone }. A finding is known when its control's name and its rule (kind) both match an entry. A known entry
+ * the look check did not report is gone, which is good news and never a failure.
+ */
+export function judgeLook(tabEntry, lookCheck) {
+  const known = tabEntry.knownLook ?? [];
+  const all = Array.isArray(lookCheck?.findings) ? lookCheck.findings : [];
+  const matches = (entry, f) => normalizeLabel(entry.label) === normalizeLabel(f?.control) && entry.kind === f?.rule;
+  return {
+    findings: all.filter((f) => !known.some((k) => matches(k, f))),
+    knownSeen: known.filter((k) => all.some((f) => matches(k, f))),
+    knownGone: known.filter((k) => !all.some((f) => matches(k, f))),
+  };
 }
 
 /**
@@ -223,9 +298,11 @@ function couldNotJudge(reason) {
  * Returns { verdict: "clean" | "findings" | "could_not_judge", findings, knownHiddenSeen, knownHiddenGone }
  * (plus `reason` when it could not judge). The rules:
  *  - a stop that was focused and not fully visible, whose label is not in knownHidden, is a finding;
- *  - cycles over 0 is a finding; unlabeledStops over 0 is a finding;
+ *  - cycles over 0 is a finding; unlabeledStops over 0 is a finding, except nameless stops whose box is inside a
+ *    knownUnlabeled box (give or take KNOWN_BOX_TOLERANCE points on each edge): those are known and not counted;
  *  - a reply that is not ok, was stopped, or visited no stop cannot be judged, and says why;
- *  - a knownHidden stop that was not seen is reported as gone. That is good news, never a failure.
+ *  - a knownHidden stop that was not seen is reported as gone. That is good news, never a failure; a
+ *    knownUnlabeled box with no nameless stop in it is reported as gone the same way.
  */
 export function judgeSweep(tabEntry, sweepReply) {
   if (!isObject(sweepReply)) return couldNotJudge("The sweep gave no answer.");
@@ -278,10 +355,17 @@ export function judgeSweep(tabEntry, sweepReply) {
       message: `The ring went round in a loop on ${totals.cycles} leg${totals.cycles === 1 ? "" : "s"} of the walk instead of reaching the end`,
     });
   }
-  if (totals.unlabeledStops > 0) {
+  const knownBoxes = tabEntry.knownUnlabeled ?? [];
+  const nameless = namelessStopsOf(sweepReply);
+  const inKnownBox = nameless.filter((stop) => knownBoxes.some((k) => insideKnownBox(stop.rect, k.near)));
+  const knownUnlabeledSeen = knownBoxes.filter((k) => nameless.some((stop) => insideKnownBox(stop.rect, k.near)));
+  const knownUnlabeledGone = knownBoxes.filter((k) => !nameless.some((stop) => insideKnownBox(stop.rect, k.near)));
+  const unlabeledTotal = Number(totals.unlabeledStops) || 0;
+  const unknownUnlabeled = Math.max(0, unlabeledTotal - Math.min(inKnownBox.length, unlabeledTotal));
+  if (unknownUnlabeled > 0) {
     findings.push({
       kind: "unlabeled",
-      message: `${totals.unlabeledStops} control${totals.unlabeledStops === 1 ? "" : "s"} the ring rested on had no name the rig could read`,
+      message: `${unknownUnlabeled} control${unknownUnlabeled === 1 ? "" : "s"} the ring rested on had no name the rig could read`,
     });
   }
 
@@ -290,6 +374,8 @@ export function judgeSweep(tabEntry, sweepReply) {
     findings,
     knownHiddenSeen,
     knownHiddenGone,
+    knownUnlabeledSeen,
+    knownUnlabeledGone,
   };
 }
 

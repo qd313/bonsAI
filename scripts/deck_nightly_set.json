@@ -7,6 +7,20 @@
       "barName": "Search",
       "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
       "knownHidden": [],
+      "knownLook": [
+        {
+          "label": "Doom 64: Retribution",
+          "kind": "touches-panel-edge",
+          "why": "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose",
+          "row": "P108E-NIGHT-RUN"
+        },
+        {
+          "label": "God of War",
+          "kind": "touches-panel-edge",
+          "why": "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose",
+          "row": "P108E-NIGHT-RUN"
+        }
+      ],
       "lookCheck": true,
       "picture": true,
       "walks": []
@@ -16,6 +30,18 @@
       "barName": "bonsAI",
       "sweep": { "direction": "DOWN", "returnTrip": true, "budget": 80, "stallLimit": 2 },
       "knownHidden": [],
+      "knownUnlabeled": [
+        {
+          "near": { "x": 86, "y": 109, "w": 245, "h": 29 },
+          "why": "two parts of the chat the rig cannot read a name for; filed as a one-star bug, 2026-11-24",
+          "row": "P108E-NIGHT-RUN"
+        },
+        {
+          "near": { "x": 63, "y": 127, "w": 245, "h": 225 },
+          "why": "two parts of the chat the rig cannot read a name for; filed as a one-star bug, 2026-11-24",
+          "row": "P108E-NIGHT-RUN"
+        }
+      ],
       "lookCheck": true,
       "picture": true,
       "walks": []

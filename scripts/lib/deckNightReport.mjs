@@ -71,6 +71,11 @@ export function describeLookFinding(finding) {
   return `${control}: ${words}`;
 }
 
+/** Where a known nameless control sits, in plain words: `about x 86, y 109, 245 wide and 29 high`. */
+function describeBox(near) {
+  return `about x ${near.x}, y ${near.y}, ${near.w} wide and ${near.h} high`;
+}
+
 function describeStep(step, doneText, notDoneText) {
   if (!step) return "Not reached.";
   if (step.skipped) return `Skipped. ${sentence(step.reason)}.`;
@@ -86,7 +91,8 @@ function refusedLine(w) {
  * One tab's block. `t` is one entry of the run's tab results:
  *   { tab, barName, reached, reason?, presses?, notStarted? ("time" | "stopped"),
  *     picture: null | { ok, file?, error? },
- *     lookCheck: null | { ran, findings: [{ rule, control, ... }], error? },
+ *     lookCheck: null | { ran, findings: [{ rule, control, ... }] (the ones not on the night list's knownLook),
+ *                         knownSeen?, knownGone? (knownLook entries, from judgeLook), error? },
  *     sweep: null | { judgement (what judgeSweep returned), stopsVisited, file? },
  *     walks: { matched: [{ name, detail }], changed: [{ name, note, detail, messages? }],
  *              couldNotRun: [{ name, reason }], refused: [{ name, reason }], skipped: [{ name, reason }],
@@ -138,6 +144,16 @@ function tabBlock(t) {
       for (const k of j.knownHiddenGone ?? []) {
         lines.push(`- Good news: "${plainText(k.label)}" was on the known list and is no longer hidden. Take it off the list.`);
       }
+      for (const k of j.knownUnlabeledSeen ?? []) {
+        lines.push(
+          `- Known, not counted: a control with no name the rig can read, ${describeBox(k.near)} (${noFinalStop(k.why)}; tracked by ${plainText(k.row)}).`,
+        );
+      }
+      for (const k of j.knownUnlabeledGone ?? []) {
+        lines.push(
+          `- Good news: the control with no name ${describeBox(k.near)} is no longer seen. Take it off the list.`,
+        );
+      }
     }
     if (sweep.file) lines.push(`The full answer of the walk is kept in ${plainText(sweep.file)}.`);
   }
@@ -145,10 +161,24 @@ function tabBlock(t) {
   const look = t.lookCheck;
   if (look) {
     if (!look.ran) lines.push(`The look check could not run: ${noFinalStop(look.error ?? "no reason was given")}.`);
-    else if ((look.findings ?? []).length === 0) lines.push("The look check found nothing.");
     else {
-      lines.push(`The look check found ${plural(look.findings.length, "thing", "things")}:`);
-      for (const f of look.findings) lines.push(`- ${describeLookFinding(f)}.`);
+      const knownSeen = look.knownSeen ?? [];
+      if ((look.findings ?? []).length === 0) {
+        lines.push(knownSeen.length === 0 ? "The look check found nothing." : "The look check found nothing new.");
+      } else {
+        lines.push(`The look check found ${plural(look.findings.length, "thing", "things")}:`);
+        for (const f of look.findings) lines.push(`- ${describeLookFinding(f)}.`);
+      }
+      for (const k of knownSeen) {
+        lines.push(
+          `- Known, not counted: ${describeLookFinding({ rule: k.kind, control: k.label })} (${noFinalStop(k.why)}; tracked by ${plainText(k.row)}).`,
+        );
+      }
+      for (const k of look.knownGone ?? []) {
+        lines.push(
+          `- Good news: ${describeLookFinding({ rule: k.kind, control: k.label })} was on the known list and is no longer seen. Take it off the list.`,
+        );
+      }
     }
   }
 

@@ -22,6 +22,8 @@ import {
   checkNightlySet,
   readNightlySet,
   judgeSweep,
+  judgeLook,
+  LOOK_KINDS,
   selectWalks,
   judgeNight,
 } from "./lib/deckNightlySet.mjs";
@@ -153,6 +155,19 @@ test("a wrong shape is an error that names the field", () => {
     [nightList({ tabs: [tabEntry({ knownHidden: {} })] }), "tabs[0].knownHidden"],
     [nightList({ tabs: [tabEntry({ knownHidden: [{ label: "x", verdict: "partial", row: "R1" }] })] }), "tabs[0].knownHidden[0].why"],
     [nightList({ tabs: [tabEntry({ knownHidden: [{ label: "x", verdict: "visible", why: "w", row: "R1" }] })] }), "tabs[0].knownHidden[0].verdict"],
+    [nightList({ tabs: [tabEntry({ knownLook: {} })] }), "tabs[0].knownLook"],
+    [nightList({ tabs: [tabEntry({ knownLook: ["x"] })] }), "tabs[0].knownLook[0]"],
+    [nightList({ tabs: [tabEntry({ knownLook: [{ kind: "lopsided", why: "w", row: "R1" }] })] }), "tabs[0].knownLook[0].label"],
+    [nightList({ tabs: [tabEntry({ knownLook: [{ label: "x", kind: "crooked", why: "w", row: "R1" }] })] }), "tabs[0].knownLook[0].kind"],
+    [nightList({ tabs: [tabEntry({ knownLook: [{ label: "x", kind: "lopsided", row: "R1" }] })] }), "tabs[0].knownLook[0].why"],
+    [nightList({ tabs: [tabEntry({ knownLook: [{ label: "x", kind: "lopsided", why: "w" }] })] }), "tabs[0].knownLook[0].row"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: "none" })] }), "tabs[0].knownUnlabeled"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ why: "w", row: "R1" }] })] }), "tabs[0].knownUnlabeled[0].near"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ near: { x: 1, y: 2, w: 3 }, why: "w", row: "R1" }] })] }), "tabs[0].knownUnlabeled[0].near.h"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ near: { x: "1", y: 2, w: 3, h: 4 }, why: "w", row: "R1" }] })] }), "tabs[0].knownUnlabeled[0].near.x"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ near: { x: 1, y: 2, w: 0, h: 4 }, why: "w", row: "R1" }] })] }), "tabs[0].knownUnlabeled[0].near.w"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ near: { x: 1, y: 2, w: 3, h: 4 }, row: "R1" }] })] }), "tabs[0].knownUnlabeled[0].why"],
+    [nightList({ tabs: [tabEntry({ knownUnlabeled: [{ near: { x: 1, y: 2, w: 3, h: 4 }, why: "w" }] })] }), "tabs[0].knownUnlabeled[0].row"],
     [nightList({ tabs: [tabEntry({ walks: [{ name: "w", presses: "sometimes" }] })] }), "tabs[0].walks[0].presses"],
     [nightList({ tabs: [tabEntry({ walks: [{ presses: "directions-only" }] })] }), "tabs[0].walks[0].name"],
     [nightList({ tabs: [tabEntry({ walks: [{ name: "w", presses: "directions-only", needs: "game" }] })] }), "tabs[0].walks[0].needs"],
@@ -284,6 +299,128 @@ test("judgeSweep: cycles and unnamed stops are findings", () => {
   );
   assert.equal(out.verdict, "findings");
   assert.deepEqual(out.findings.map((f) => f.kind).sort(), ["cycle", "unlabeled"]);
+});
+
+// --- known look findings and known nameless stops -------------------------
+
+const DOOM = { label: "Doom 64: Retribution", kind: "touches-panel-edge", why: "a scrolling row", row: "P108E-NIGHT-RUN" };
+const GOW = { label: "God of War", kind: "touches-panel-edge", why: "a scrolling row", row: "P108E-NIGHT-RUN" };
+const edge = (control, rule = "touches-panel-edge") => ({ rule, control, left: 260, right: -78 });
+
+test("judgeLook: a known look finding does not count, and an unknown one does", () => {
+  const entry = tabEntry({ knownLook: [DOOM, GOW] });
+  const out = judgeLook(entry, { ran: true, findings: [edge("Doom 64: Retribution"), edge("Brand new game")] });
+  assert.deepEqual(out.findings.map((f) => f.control), ["Brand new game"]);
+  assert.deepEqual(out.knownSeen, [DOOM]);
+  assert.deepEqual(out.knownGone, [GOW], "the one not reported is gone");
+});
+
+test("judgeLook: the same control with a different kind of finding is not known", () => {
+  const entry = tabEntry({ knownLook: [DOOM] });
+  const out = judgeLook(entry, { ran: true, findings: [edge("Doom 64: Retribution", "text-does-not-fit")] });
+  assert.equal(out.findings.length, 1);
+  assert.deepEqual(out.knownSeen, []);
+});
+
+test("judgeLook: known entries that were not seen are gone, and nothing is a failure", () => {
+  const out = judgeLook(tabEntry({ knownLook: [DOOM, GOW] }), { ran: true, findings: [] });
+  assert.deepEqual(out.findings, []);
+  assert.deepEqual(out.knownSeen, []);
+  assert.deepEqual(out.knownGone, [DOOM, GOW]);
+});
+
+test("judgeLook: with nothing on the list every finding counts, and the label's spacing does not matter", () => {
+  assert.equal(judgeLook(tabEntry(), { ran: true, findings: [edge("A")] }).findings.length, 1);
+  const spaced = judgeLook(tabEntry({ knownLook: [DOOM] }), { ran: true, findings: [edge("Doom 64:   Retribution ")] });
+  assert.deepEqual(spaced.findings, []);
+});
+
+test("LOOK_KINDS are the kinds scripts/probe_deck_ui_look.py reports", () => {
+  const source = fs.readFileSync(path.join(HERE, "probe_deck_ui_look.py"), "utf8");
+  const reported = [...source.matchAll(/rule:\s*'([a-z-]+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual([...LOOK_KINDS].sort(), [...new Set(reported)]);
+});
+
+const NOWHERE = { x: 86, y: 109, w: 245, h: 29 };
+const KNOWN_BOX = { near: NOWHERE, why: "two parts the rig cannot read", row: "P108E-NIGHT-RUN" };
+const namelessStop = (rect, key = "k1") => ({ index: 3, leg: "DOWN", label: "", focusKey: key, selector: key, rect });
+const namedStop = (label) => ({ index: 1, leg: "DOWN", label, focusKey: label, rect: { x: 10, y: 10, w: 50, h: 20 } });
+const unlabeledReply = (stops, count) => sweepReply({ totals: { ...sweepReply().totals, unlabeledStops: count }, stops });
+
+test("judgeSweep: a nameless stop inside a known box does not count, and one outside it does", () => {
+  const entry = tabEntry({ knownUnlabeled: [KNOWN_BOX] });
+  const inside = judgeSweep(entry, unlabeledReply([namelessStop({ x: 90, y: 115, w: 240, h: 35 })], 1));
+  assert.equal(inside.verdict, "clean");
+  assert.deepEqual(inside.knownUnlabeledSeen, [KNOWN_BOX]);
+  assert.deepEqual(inside.knownUnlabeledGone, []);
+
+  const outside = judgeSweep(entry, unlabeledReply([namelessStop({ x: 86, y: 300, w: 245, h: 29 })], 1));
+  assert.equal(outside.verdict, "findings");
+  assert.deepEqual(outside.findings.map((f) => f.kind), ["unlabeled"]);
+  assert.match(outside.findings[0].message, /^1 control the ring rested on had no name/);
+  assert.deepEqual(outside.knownUnlabeledGone, [KNOWN_BOX]);
+});
+
+test("judgeSweep: the box is matched give or take 12 points on each edge, and no more", () => {
+  const entry = tabEntry({ knownUnlabeled: [KNOWN_BOX] });
+  const at = (over) => judgeSweep(entry, unlabeledReply([namelessStop({ ...NOWHERE, ...over })], 1)).verdict;
+  assert.equal(at({ x: NOWHERE.x + 12 }), "clean");
+  assert.equal(at({ y: NOWHERE.y - 12 }), "clean");
+  assert.equal(at({ w: NOWHERE.w + 12 }), "clean");
+  assert.equal(at({ h: NOWHERE.h - 12 }), "clean");
+  assert.equal(at({ x: NOWHERE.x + 13 }), "findings");
+  assert.equal(at({ y: NOWHERE.y - 13 }), "findings");
+  assert.equal(at({ w: NOWHERE.w + 13 }), "findings");
+  assert.equal(at({ h: NOWHERE.h - 13 }), "findings");
+});
+
+test("judgeSweep: a known and a new nameless stop together: only the new one counts; the same stop on two legs is one", () => {
+  const entry = tabEntry({ knownUnlabeled: [KNOWN_BOX] });
+  const stops = [
+    namelessStop(NOWHERE, "a"),
+    { ...namelessStop(NOWHERE, "a"), leg: "UP" },
+    namelessStop({ x: 5, y: 5, w: 40, h: 40 }, "b"),
+    namedStop("Fine"),
+  ];
+  const out = judgeSweep(entry, unlabeledReply(stops, 2));
+  assert.deepEqual(out.findings.map((f) => f.message), ["1 control the ring rested on had no name the rig could read"]);
+  assert.deepEqual(out.knownUnlabeledSeen, [KNOWN_BOX]);
+});
+
+test("judgeSweep: a known nameless box with nothing in it is gone, and is not a failure", () => {
+  const out = judgeSweep(tabEntry({ knownUnlabeled: [KNOWN_BOX] }), unlabeledReply([namedStop("Fine")], 0));
+  assert.equal(out.verdict, "clean");
+  assert.deepEqual(out.knownUnlabeledGone, [KNOWN_BOX]);
+  assert.deepEqual(out.knownUnlabeledSeen, []);
+});
+
+test("judgeSweep: with no stops in the reply, nameless stops all count as before, known list or not", () => {
+  const out = judgeSweep(tabEntry({ knownUnlabeled: [KNOWN_BOX] }), unlabeledReply([], 2));
+  assert.equal(out.verdict, "findings");
+  assert.match(out.findings[0].message, /^2 controls the ring rested on had no name/);
+});
+
+test("judgeSweep: a sweep that could not be judged carries empty known lists", () => {
+  const out = judgeSweep(tabEntry({ knownUnlabeled: [KNOWN_BOX] }), sweepReply({ ok: false, reason: "x" }));
+  assert.deepEqual([out.knownUnlabeledSeen, out.knownUnlabeledGone], [[], []]);
+});
+
+test("the shipped list marks the two Search edge buttons and the two nameless bonsAI stops, nothing else", () => {
+  const list = readNightlySet(SHIPPED_LIST);
+  for (const t of list.tabs) {
+    if (t.tab !== "search") assert.deepEqual(t.knownLook, [], `${t.tab}: no known look findings`);
+    if (t.tab !== "main") assert.deepEqual(t.knownUnlabeled, [], `${t.tab}: no known nameless stops`);
+  }
+  const search = list.tabs.find((t) => t.tab === "search");
+  assert.deepEqual(search.knownLook.map((k) => [k.label, k.kind, k.row]), [
+    ["Doom 64: Retribution", "touches-panel-edge", "P108E-NIGHT-RUN"],
+    ["God of War", "touches-panel-edge", "P108E-NIGHT-RUN"],
+  ]);
+  const main = list.tabs.find((t) => t.tab === "main");
+  assert.deepEqual(main.knownUnlabeled.map((k) => [k.near, k.row]), [
+    [{ x: 86, y: 109, w: 245, h: 29 }, "P108E-NIGHT-RUN"],
+    [{ x: 63, y: 127, w: 245, h: 225 }, "P108E-NIGHT-RUN"],
+  ]);
 });
 
 test("judgeSweep: a sweep that was stopped, did not finish, or landed on nothing cannot be judged", () => {

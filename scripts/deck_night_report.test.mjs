@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { buildNightReport, writeNightReport, nightPartsFromTabs, plainText, describeLookFinding } from "./lib/deckNightReport.mjs";
-import { judgeSweep, judgeNight, checkNightlySet } from "./lib/deckNightlySet.mjs";
+import { judgeSweep, judgeLook, judgeNight, checkNightlySet } from "./lib/deckNightlySet.mjs";
 
 // --- fixtures -------------------------------------------------------------
 
@@ -232,6 +232,58 @@ test("what the look check found is in the verdict, in words a person would say",
   assert.match(out.markdown, /- "Test connection": its words do not fit inside it\./);
   assert.equal(describeLookFinding({ rule: "made-up-rule", control: "Go" }), '"Go": it broke the look rule "made-up-rule"');
   assertPlain(out.markdown);
+});
+
+const DOOM = { label: "Doom 64: Retribution", kind: "touches-panel-edge", why: "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose", row: "P108E-NIGHT-RUN" };
+const GOW = { label: "God of War", kind: "touches-panel-edge", why: "a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose", row: "P108E-NIGHT-RUN" };
+const EDGE = (control) => ({ rule: "touches-panel-edge", control, left: 260, right: -78 });
+
+/** A tab result whose look check was split by the night list's knownLook the way the night does it. */
+function tabWithKnownLook(known, findings) {
+  const entry = { ...entryFor("search", "Search"), knownLook: known };
+  return tabResult("search", "Search", { lookCheck: { ran: true, findings, ...judgeLook(entry, { ran: true, findings }) } });
+}
+
+test("a known look finding is listed as known and does not count; one that has gone is good news", () => {
+  const out = nightOf([tabWithKnownLook([DOOM, GOW], [EDGE("Doom 64: Retribution")])]);
+  assert.equal(out.night.exitCode, 0);
+  assert.match(out.markdown.split("\n")[0], /^Clean night/);
+  assert.match(out.markdown, /The look check found nothing new\./);
+  assert.match(out.markdown, /- Known, not counted: "Doom 64: Retribution": it is pressed against the edge of the panel \(a row of game buttons that scrolls sideways; the last one shown is cut at the edge on purpose; tracked by P108E-NIGHT-RUN\)\./);
+  assert.match(out.markdown, /- Good news: "God of War": it is pressed against the edge of the panel was on the known list and is no longer seen\. Take it off the list\./);
+  assertPlain(out.markdown);
+});
+
+test("a look finding that is not on the known list still makes the night red, next to a known one", () => {
+  const out = nightOf([tabWithKnownLook([DOOM], [EDGE("Doom 64: Retribution"), EDGE("A brand new game")])]);
+  assert.equal(out.night.exitCode, 1);
+  assert.match(out.markdown.split("\n")[0], /^1 thing to look at: Search tab: look check: "A brand new game": it is pressed against the edge of the panel\./);
+  assert.doesNotMatch(out.markdown.split("\n")[0], /Doom/);
+  assert.match(out.markdown, /The look check found 1 thing:/);
+  assert.match(out.markdown, /- Known, not counted: "Doom 64: Retribution"/);
+});
+
+test("a known nameless stop is listed as known and does not count; a known box with nothing in it is good news; a new one is a finding", () => {
+  const KNOWN = [
+    { near: { x: 86, y: 109, w: 245, h: 29 }, why: "two parts of the chat the rig cannot read a name for", row: "P108E-NIGHT-RUN" },
+    { near: { x: 300, y: 400, w: 20, h: 20 }, why: "an old one", row: "P108E-OLD" },
+  ];
+  const stop = (rect, key) => ({ label: "", focusKey: key, rect });
+  const reply = (stops, count) => ({ ok: true, totals: { stopsVisited: 13, cycles: 0, unlabeledStops: count }, notVisible: [], stops });
+  const plain = nightOf([tabResult("main", "bonsAI", { reply: reply([stop({ x: 86, y: 109, w: 245, h: 29 }, "a")], 1) })]);
+  assert.equal(plain.night.exitCode, 1, "without the list the stop counts");
+
+  const entry = { ...entryFor("main", "bonsAI"), knownUnlabeled: KNOWN };
+  const judged = (r) => tabResult("main", "bonsAI", { sweep: { judgement: judgeSweep(entry, r), stopsVisited: 13 } });
+  const quiet = nightOf([judged(reply([stop({ x: 86, y: 109, w: 245, h: 29 }, "a")], 1))]);
+  assert.equal(quiet.night.exitCode, 0);
+  assert.match(quiet.markdown, /- Known, not counted: a control with no name the rig can read, about x 86, y 109, 245 wide and 29 high \(two parts of the chat the rig cannot read a name for; tracked by P108E-NIGHT-RUN\)\./);
+  assert.match(quiet.markdown, /- Good news: the control with no name about x 300, y 400, 20 wide and 20 high is no longer seen\. Take it off the list\./);
+
+  const fresh = nightOf([judged(reply([stop({ x: 86, y: 109, w: 245, h: 29 }, "a"), stop({ x: 5, y: 600, w: 40, h: 40 }, "b")], 2))]);
+  assert.equal(fresh.night.exitCode, 1);
+  assert.match(fresh.markdown.split("\n")[0], /^1 thing to look at: bonsAI tab: 1 control the ring rested on had no name the rig could read\./);
+  assertPlain(quiet.markdown);
 });
 
 test("a look check that could not run, and a picture that could not be taken, are things to look at with the reason", () => {

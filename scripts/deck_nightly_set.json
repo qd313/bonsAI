@@ -37,7 +37,7 @@
           "row": "P108E-NIGHT-RUN"
         },
         {
-          "near": { "x": 63, "y": 127, "w": 245, "h": 225 },
+          "near": { "x": 63, "y": 40, "w": 245, "h": 320 },
           "why": "two parts of the chat the rig cannot read a name for; filed as a one-star bug, 2026-11-24",
           "row": "P108E-NIGHT-RUN"
         }
@@ -53,7 +53,7 @@
       "knownHidden": [],
       "lookCheck": true,
       "picture": true,
-      "walks": []
+      "walks": [{ "name": "p108e-night-ollama", "presses": "directions-only" }]
     },
     {
       "tab": "settings",
@@ -62,7 +62,7 @@
       "knownHidden": [],
       "lookCheck": true,
       "picture": true,
-      "walks": []
+      "walks": [{ "name": "p108e-night-settings", "presses": "directions-only" }]
     },
     {
       "tab": "permissions",
@@ -71,7 +71,7 @@
       "knownHidden": [],
       "lookCheck": true,
       "picture": true,
-      "walks": []
+      "walks": [{ "name": "p108e-night-permissions", "presses": "directions-only" }]
     },
     {
       "tab": "about",
@@ -80,7 +80,7 @@
       "knownHidden": [],
       "lookCheck": true,
       "picture": true,
-      "walks": []
+      "walks": [{ "name": "p108e-night-about", "presses": "directions-only" }]
     }
   ]
 }

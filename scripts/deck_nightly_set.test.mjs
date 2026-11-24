@@ -97,7 +97,7 @@ function throwsNaming(fn, text) {
 
 // --- the shipped list -----------------------------------------------------
 
-test("the shipped list reads: six tabs in order, 45 minutes, no developer, nothing preset", () => {
+test("the shipped list reads: six tabs in order, 45 minutes, no developer, the walks block DN2 saved", () => {
   const list = readNightlySet(SHIPPED_LIST);
   assert.equal(list.formatVersion, 1);
   assert.equal(list.maxMinutes, 45);
@@ -109,7 +109,12 @@ test("the shipped list reads: six tabs in order, 45 minutes, no developer, nothi
   for (const t of list.tabs) {
     assert.deepEqual(t.sweep, { direction: "DOWN", returnTrip: true, budget: 80, stallLimit: 2 });
     assert.deepEqual(t.knownHidden, [], `${t.tab}: block DN fills knownHidden, not this lane`);
-    assert.deepEqual(t.walks, [], `${t.tab}: block DN saves the fresh walks, not this lane`);
+    // Block DN2 (2026-11-24) saved one fresh walk per tab; four steady tabs name theirs. Main and Search do not:
+    // their contents (the open chat, the recent-games row) change with ordinary use, so a replay would differ.
+    const expectedWalks = ["ollama", "settings", "permissions", "about"].includes(t.tab)
+      ? [{ name: `p108e-night-${t.tab}`, presses: "directions-only", needs: [] }]
+      : [];
+    assert.deepEqual(t.walks, expectedWalks, `${t.tab}: the walks block DN2 saved`);
     assert.equal(t.lookCheck, true);
     assert.equal(t.picture, true);
   }
@@ -419,7 +424,7 @@ test("the shipped list marks the two Search edge buttons and the two nameless bo
   const main = list.tabs.find((t) => t.tab === "main");
   assert.deepEqual(main.knownUnlabeled.map((k) => [k.near, k.row]), [
     [{ x: 86, y: 109, w: 245, h: 29 }, "P108E-NIGHT-RUN"],
-    [{ x: 63, y: 127, w: 245, h: 225 }, "P108E-NIGHT-RUN"],
+    [{ x: 63, y: 40, w: 245, h: 320 }, "P108E-NIGHT-RUN"],
   ]);
 });
 

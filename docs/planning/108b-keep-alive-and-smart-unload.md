@@ -1,7 +1,7 @@
 # 108b — Dynamic keep-alive and smart unload: the plan
 
 **Status: BUILT 2026-11-23 (round 1 of plan 108's session); the report is § 10. Owed: the maintainer's evening feel
-(P108B-HAND-01) and a call on the warm-up row.** The plan as written on 2026-11-19 follows. The roadmap entry asks for
+(P108B-HAND-01).** The plan as written on 2026-11-19 follows. The roadmap entry asks for
 a test before anything is built. Reading the code showed that most of the idea has been built since, in three
 pieces, without that test. This plan says what is left, starts with the test, and keeps the build small.
 
@@ -311,7 +311,7 @@ maintainer liked 2B and 2C and chose 2C, the memory bar.
 | P108B-ASK-ANYWAY-01 | PASS: let go 0.04 s after the answer's end; no warning once the test file was removed |
 | P108B-TAB-LINE-01 | PASS: every stop fully visible on the Deck's own screen, there and back; the three presses as drawn; the mid-answer press as written |
 | QA-LOOK-01 (Ollama tab) | PASS: no finding |
-| P108B-WARMUP-01 | UNCLEAR: the boot warm-up only warms models of 3 billion parameters or fewer, and the Deck's only model reports 4.6 billion, so it never ran. Rests on the lane's tests. |
+| P108B-WARMUP-01 | UNCLEAR: the boot warm-up only warms models of 3 billion parameters or fewer, and the Deck's only model reports 4.6 billion, so it never ran. Closed on the lane's tests, on the maintainer's word ("Yes, close it", 2026-11-23); the size limit is a one-star Bugs entry of its own. |
 | P108B-GAME-START-PC | NOT RUN, the session's call: the unload's address is a constant, proven by tests and the security read |
 | P108B-HAND-01 | Owed: the maintainer's evening feel |
 

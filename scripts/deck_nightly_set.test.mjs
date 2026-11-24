@@ -426,6 +426,29 @@ test("judgeNight: a tab never reached, or one that could not be judged, stops th
   assert.ok(b.things[0].includes("could not be judged"));
 });
 
+test("judgeNight: a tab whose sweep could not be judged still has its other findings counted", () => {
+  const unjudged = {
+    verdict: "could_not_judge",
+    reason: "The sweep did not finish: press budget of 80 exhausted.",
+    findings: [
+      { kind: "look", message: 'look check: "Test connection": its words do not fit inside it' },
+      { kind: "picture", message: "no picture could be taken (the screenshot tool refused)" },
+    ],
+    knownHiddenSeen: [],
+    knownHiddenGone: [],
+  };
+  const out = judgeNight({ started: true, tabs: [reachedTab("about", unjudged)] });
+  assert.equal(out.exitCode, EXIT_FINDINGS);
+  assert.equal(out.things.length, 3, "the sweep that could not be judged, the look finding and the picture");
+  assert.ok(out.things[0].includes("could not be judged"));
+  assert.ok(out.things.some((t) => t.includes('About tab: look check: "Test connection"')));
+  assert.ok(out.things.some((t) => t.includes("no picture could be taken")));
+  assert.match(out.line, /^3 things to look at: .*could not be judged.*Test connection.*no picture could be taken/);
+  // and with no extra findings it reads exactly as before
+  const plain = judgeNight({ started: true, tabs: [reachedTab("about", { ...unjudged, findings: [] })] });
+  assert.equal(plain.things.length, 1);
+});
+
 test("judgeNight: known half-hidden stops still there, or gone, never change a clean night", () => {
   const seen = { ...CLEAN, knownHiddenSeen: [{ label: "x" }], knownHiddenGone: [{ label: "y" }] };
   const out = judgeNight({ started: true, tabs: [reachedTab("settings", seen)] });

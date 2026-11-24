@@ -339,9 +339,12 @@ function thingsFromTab(t) {
   const judgement = t.judgement;
   if (!judgement) {
     things.push(`The ${name} tab was reached but not judged.`);
-  } else if (judgement.verdict === "could_not_judge") {
-    things.push(`The ${name} tab could not be judged: ${withoutFinalStop(judgement.reason ?? "no reason was given")}.`);
   } else {
+    if (judgement.verdict === "could_not_judge") {
+      things.push(`The ${name} tab could not be judged: ${withoutFinalStop(judgement.reason ?? "no reason was given")}.`);
+    }
+    // A sweep that could not be judged can still come with findings from other checks on the tab (the look check, the
+    // picture): they are counted too, never hidden behind "could not be judged".
     for (const f of judgement.findings ?? []) things.push(`${name} tab: ${withoutFinalStop(f.message)}.`);
   }
   const walks = t.walks ?? {};

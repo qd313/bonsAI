@@ -251,6 +251,22 @@ test("a clean look check and a named picture say so", () => {
   assert.match(out.markdown, /The look check found nothing\./);
 });
 
+test("when the sweep could not be judged, what the look check found and a missing picture still count in the verdict", () => {
+  const stopped = judgeSweep(entryFor("about", "About"), { ok: false, reason: "press budget of 80 exhausted before the pattern finished" });
+  const finding = { rule: "text-does-not-fit", control: "Test connection" };
+  const out = nightOf([
+    tabResult("about", "About", {
+      sweep: { judgement: stopped, stopsVisited: 0 },
+      lookCheck: { ran: true, findings: [finding] },
+      picture: { ok: false, error: "the screenshot tool refused" },
+    }),
+  ]);
+  assert.equal(out.night.exitCode, 1);
+  assert.match(out.markdown.split("\n")[0], /^3 things to look at: The About tab could not be judged: .*; About tab: no picture could be taken \(the screenshot tool refused\); About tab: look check: "Test connection": its words do not fit inside it\./);
+  assert.match(out.markdown, /The look check found 1 thing:/, "and the page still lists them");
+  assertPlain(out.markdown);
+});
+
 // --- steps, stops and plain words -----------------------------------------
 
 test("a time limit that passed lists what was not reached and the tab that never started", () => {

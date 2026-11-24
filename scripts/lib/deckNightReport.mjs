@@ -188,8 +188,8 @@ function tabBlock(t) {
  * should look at that is not the sweep's own finding is added to the tab's findings: a picture that could not
  * be taken, a look check that could not run, and each thing the look check found. A saved walk refused because
  * its own file presses more than directions counts as one that could not run, so the night is not called clean.
- * A tab that was never started is left out: a night that stopped part way is already "broke". (When a tab's
- * sweep could not be judged, judgeNight words that alone; the look check's findings still show in the page.)
+ * A tab that was never started is left out: a night that stopped part way is already "broke". When a tab's sweep
+ * could not be judged, the verdict says so and also counts the look check's findings and the picture problem.
  */
 export function nightPartsFromTabs(tabs) {
   return tabs
@@ -209,10 +209,13 @@ export function nightPartsFromTabs(tabs) {
         }
       }
       let judgement = t.sweep?.judgement;
-      if (judgement && judgement.verdict !== "could_not_judge") {
+      if (judgement && judgement.verdict === "could_not_judge") {
+        // still "could not be judged", and the other checks' findings ride along so the verdict counts them
+        judgement = { ...judgement, findings: [...(judgement.findings ?? []), ...extra] };
+      } else if (judgement) {
         const findings = [...(judgement.findings ?? []), ...extra];
         judgement = { ...judgement, verdict: findings.length > 0 ? "findings" : "clean", findings };
-      } else if (!judgement && extra.length > 0) {
+      } else if (extra.length > 0) {
         judgement = { verdict: "findings", findings: extra };
       }
       return {

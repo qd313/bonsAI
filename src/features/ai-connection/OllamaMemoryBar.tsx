@@ -4,7 +4,7 @@
  * Purpose: Board 7 tab 1, card 2C (plan 108b, the maintainer's pick, "the memory bar is the button"): a thin bar
  * under the slider. Its line reads "AI in memory: 5.9 GB" with a rail filled by that share of the Deck's memory, or
  * "Nothing loaded". The bar is a D-pad stop: A lets the Deck's own AI go, the fill empties, and the line says what
- * happened ("Freed about 5.9 GB", then "Nothing loaded"; "Nothing was loaded" when nothing was). While an answer is
+ * happened ("Freeing memory…" at the press, then "Freed 5.9 GB · next answer about 8 s slower" for 4 s, then "Nothing loaded"; "Nothing was loaded" when nothing was; board 7 round 3, card 3A). While an answer is
  * being written A lets nothing go: the line reads "The AI is answering. It will be let go when it finishes." and the
  * let-go happens by itself when the answer ends. With the ring on it the strip says what it is and what A does.
  *
@@ -81,8 +81,10 @@ function Words({ view }: { view: MemoryBarView }): React.ReactElement {
   switch (view.kind) {
     case "loaded":
       return <>{MEMORY_BAR_WORDS.loaded}{bold(memoryBarGb(view.bytes), NUMBER)}</>;
+    case "freeing":
+      return bold(MEMORY_BAR_WORDS.freeing, NUMBER);
     case "freed":
-      return bold(`${MEMORY_BAR_WORDS.freed}${memoryBarGb(view.bytes)}`, FREED);
+      return <>{bold(`${MEMORY_BAR_WORDS.freed}${memoryBarGb(view.bytes)}`, FREED)}{MEMORY_BAR_WORDS.freedCost}</>;
     case "nothingWas":
       return bold(MEMORY_BAR_WORDS.nothingWas, SAID_NONE);
     case "answering":

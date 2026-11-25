@@ -4,7 +4,7 @@
  * Purpose: The state behind the thin bar under the Keep models loaded slider (plan 108b, board 7 card 2C, the
  * maintainer's pick, "the memory bar is the button"): how much memory the Deck's own AI holds now ("AI in memory:
  * 5.9 GB", or "Nothing loaded"), and A on it, which lets the AI go. Every word is the drawing's
- * (docs/demos/mockup-board-7/src/72-keepalive-r2.js, card 2C, and round 1's "Freed about" and "Nothing was loaded"),
+ * (docs/demos/mockup-board-7/src/72-keepalive-r2.js, card 2C, and round 1's "Nothing was loaded", round 3 card 3A's "Freeing memory…" and freed line (76-bar-words.js)),
  * except the line while an answer is being written, which is the plan's brief (108b-lane-briefs.md, D2).
  *
  * Used for: OllamaMemoryBar.tsx, the bar itself.
@@ -30,8 +30,10 @@ import { bytesToGb } from "../models/pullModelCatalog";
 
 /** The Deck's memory, for the bar's length: the drawing's 16 GB (B7R_DECK_GB). */
 const MEMORY_BAR_FULL_GB = 16;
-/** How long a press's own words ("Freed about 5.9 GB", "Nothing was loaded") stay: the drawing's 2.5 s. */
+/** How long "Nothing was loaded" stays: the drawing's 2.5 s. */
 export const MEMORY_BAR_SAY_MS = 2500;
+/** How long the freed line ("Freed 5.9 GB · next answer about 8 s slower") stays: card 3A's 4 s. */
+export const MEMORY_BAR_FREED_MS = 4000;
 /** The slow reading while the bar is on screen, and the quicker one while a let-go waits for an answer. */
 export const MEMORY_BAR_REFRESH_MS = 10_000;
 export const MEMORY_BAR_WAITING_REFRESH_MS = 3_000;
@@ -45,7 +47,10 @@ export const MEMORY_BAR_WORDS = {
   loaded: "AI in memory: ",
   none: "Nothing loaded",
   nothingWas: "Nothing was loaded",
-  freed: "Freed about ",
+  freeing: "Freeing memory…",
+  freed: "Freed ",
+  /* "8 s" is fixed: the Deck's reading of 23 November (about 9 s to the first words cold, about 1 warm, no game). */
+  freedCost: " · next answer about 8 s slower",
   answering: "The AI is answering. It will be let go when it finishes.",
 } as const;
 
@@ -53,6 +58,7 @@ export const MEMORY_BAR_WORDS = {
 export type MemoryBarView =
   | { kind: "loaded"; bytes: number }
   | { kind: "none" }
+  | { kind: "freeing" }
   | { kind: "freed"; bytes: number }
   | { kind: "nothingWas" }
   | { kind: "answering"; bytes: number };
@@ -109,7 +115,7 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
 
   /* A press's words, for a moment, then "Nothing loaded" at once and a fresh reading. */
   const say = useCallback(
-    (shown: MemoryBarView) => {
+    (shown: MemoryBarView, ms: number) => {
       saying.current = true;
       setView(shown);
       window.clearTimeout(sayTimer.current);
@@ -118,7 +124,7 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
         if (!alive.current) return;
         setView({ kind: "none" });
         void read();
-      }, MEMORY_BAR_SAY_MS);
+      }, ms);
     },
     [read],
   );
@@ -127,12 +133,13 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
     (reply: PressReply, before: MemoryBarView) => {
       pressing.current = false;
       setEmptying(false);
-      if (reply.state === "let_go") return say({ kind: "freed", bytes: bytesFrom(reply.freed_bytes) });
-      if (reply.state === "nothing_loaded") return say({ kind: "nothingWas" });
+      if (reply.state === "let_go") return say({ kind: "freed", bytes: bytesFrom(reply.freed_bytes) }, MEMORY_BAR_FREED_MS);
+      if (reply.state === "nothing_loaded") return say({ kind: "nothingWas" }, MEMORY_BAR_SAY_MS);
       if (reply.state === "waiting") {
         const held = bytesFrom(reply.loaded_bytes) || (before.kind === "loaded" ? before.bytes : 0);
         return setView({ kind: "answering", bytes: held });
       }
+      if (before.kind === "loaded") setView(before); /* leave "Freeing memory…" even if the read below fails */
       void read(); /* refused or failed: show what is really loaded */
     },
     [read, say],
@@ -142,7 +149,10 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
     if (pressing.current || saying.current) return;
     pressing.current = true;
     const before = viewRef.current;
-    if (before.kind === "loaded") setEmptying(true);
+    if (before.kind === "loaded") {
+      setEmptying(true);
+      setView({ kind: "freeing" }); /* the words change at the press, not when the back end answers */
+    }
     callDeckyWithTimeout<[], PressReply>("free_ollama_memory_now", [], PRESS_TIMEOUT_MS).then(
       (reply) => alive.current && settle(reply ?? {}, before),
       () => alive.current && settle({ state: "failed" }, before),

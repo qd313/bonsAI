@@ -17,7 +17,7 @@ import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OllamaMemoryBar } from "./OllamaMemoryBar";
-import { MEMORY_BAR_REFRESH_MS, MEMORY_BAR_SAY_MS, MEMORY_BAR_WAITING_REFRESH_MS } from "./useOllamaMemoryBar";
+import { MEMORY_BAR_FREED_MS, MEMORY_BAR_REFRESH_MS, MEMORY_BAR_SAY_MS, MEMORY_BAR_WAITING_REFRESH_MS } from "./useOllamaMemoryBar";
 import { OllamaTab } from "./OllamaTab";
 import { ollamaProps } from "../../test-harness/ringTestProps";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -96,19 +96,24 @@ describe("what the bar reads", () => {
 });
 
 describe("A on the bar", () => {
-  it("loaded and all quiet: the rail empties at the press, then 'Freed about 5.9 GB', then 'Nothing loaded'", async () => {
+  it("loaded and all quiet: 'Freeing memory…' at the press, then 'Freed 5.9 GB · next answer about 8 s slower' for 4 s, then 'Nothing loaded'", async () => {
     reading(LOADED);
     let answer: (v: unknown) => void = () => {};
     setRpcHandler(FREE, () => new Promise((r) => (answer = r)));
     const b = await mount();
     fireEvent.click(b.bar());
     expect(b.fill(), "the rail empties at the press itself, before the back end answers").toBe("0%");
+    expect(b.words(), "the words change at the press, not when the back end answers").toBe("Freeing memory…");
+    await tick(1500);
+    expect(b.words(), "still waiting for the back end").toBe("Freeing memory…");
     reading(0);
     answer({ state: "let_go", freed_bytes: LOADED, loaded_bytes: 0 });
     await settle();
-    expect(b.words()).toBe("Freed about 5.9 GB");
+    expect(b.words()).toBe("Freed 5.9 GB · next answer about 8 s slower");
     expect(b.fill()).toBe("0%");
-    await tick(MEMORY_BAR_SAY_MS);
+    await tick(MEMORY_BAR_FREED_MS - 1);
+    expect(b.words(), "the freed line stays the full 4 s").toBe("Freed 5.9 GB · next answer about 8 s slower");
+    await tick(1);
     expect(b.words()).toBe("Nothing loaded");
     expect(calls(FREE)).toBe(1);
   });
@@ -121,6 +126,7 @@ describe("A on the bar", () => {
     fireEvent.click(b.bar());
     await settle();
     expect(b.words()).toBe(ANSWERING);
+    expect(b.words()).not.toContain("Freeing");
     expect(parseFloat(b.fill())).toBeCloseTo((5.9 / 16) * 100, 3);
     await tick(MEMORY_BAR_WAITING_REFRESH_MS);
     expect(b.words(), "still answering: the let-go waits").toBe(ANSWERING);
@@ -136,6 +142,7 @@ describe("A on the bar", () => {
     fireEvent.click(b.bar());
     await settle();
     expect(b.words()).toBe("Nothing was loaded");
+    expect(b.words()).not.toContain("Freeing");
     await tick(MEMORY_BAR_SAY_MS);
     expect(b.words()).toBe("Nothing loaded");
   });

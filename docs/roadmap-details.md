@@ -16,6 +16,7 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [Ask / reply items with short entries, as filed](#ask--reply-items-with-short-entries-as-filed)
 - [Dynamic keep-alive / smart unload: round 1 of plan 108b (2026-11-23)](#dynamic-keep-alive--smart-unload-round-1-of-plan-108b-2026-11-23)
 - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you)
+  - [The direction the maintainer set (2026-11-24)](#the-direction-the-maintainer-set-2026-11-24)
 - [The memory bar shows what is using the memory](#the-memory-bar-shows-what-is-using-the-memory)
 - [Deck health snapshot, Local reply TTS, On-Deck model benchmark](#deck-health-snapshot-local-reply-tts-on-deck-model-benchmark)
 - [First-run ghost New chat label](#first-run-ghost-new-chat-label)
@@ -38,11 +39,9 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 - [A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind](#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind)
 - [Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted](#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted)
 - [Plan 105 notes moved from the roadmap (2026-11-17)](#plan-105-notes-moved-from-the-roadmap-2026-11-17)
-- [Plan 107 sweep K3 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k3-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
-- [Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 - [Finish the controller test rig: older note, moved from the roadmap 2026-11-24](#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24)
 - [Plan 108 sweep notes moved from the roadmap (2026-11-24)](#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)
@@ -240,6 +239,19 @@ Filed 2026-11-24 by the maintainer. OPEN: nothing built; it needs a plan and dra
    - shorter answers while a game is running, the full answer one press away;
    - lean on the notes: if the offline notes cover the question, the small model is enough; if not, step up.
 7. **Related entries.** "Dynamic keep-alive / smart unload" (in Verify, [plan 108b](planning/108b-keep-alive-and-smart-unload.md)); [The memory bar shows what is using the memory](#the-memory-bar-shows-what-is-using-the-memory) (below); the model-picking entries "How fast is this model on this Deck" and "LAN custom model pull" in the roadmap's Features list.
+
+### The direction the maintainer set (2026-11-24)
+
+The maintainer's words, exactly: "I like a lot of those ideas, even the out of box ones. Im debating whether it should be a 4th mode or a separate setting that allows bonsai to adjust a lot of these settings and prevent some of these warning messages. Regardless of the path, if it works well enough, well depreciate some of these use facing settings and push auto mode to make the ux much simpler like other leading ai chat apps. Also with a successful auto mode, we can start to decouple which ai models go with which mode. The downloaded ai model list would get more important and we could incorporate the feature for the separate priority list for different modes (but even that could go away in the future)"
+
+1. **The open call (not decided).** Auto could be a fourth mode on the mode chip, or a separate setting that lets bonsAI adjust many settings and hold back some warnings. Both shapes are to be drawn on a mock-up board before the maintainer chooses.
+2. **The session's suggestion, for the plan to weigh.** One switch, shown on the mode chip as "Auto". It sits where people already choose, but behind it is a setting that also manages memory, keeping the AI loaded, the warm-up and the warnings. Picking Speed, Strategy or Expert by hand is the override for answers.
+3. **The direction if Auto works well.**
+   - Auto becomes the default for new installs once a measured bar is met: answers as good as a hand-picked mode on a fixed question set, and fewer warnings shown;
+   - several settings people see today move under an "advanced" fold, or are retired;
+   - the UX gets as simple as leading AI chat apps.
+4. **Models and modes come apart.** A mode becomes a way of answering (length, depth, how hard it thinks). The model is picked separately, by what fits and what the question needs. The list of downloaded models becomes the pool Auto chooses from, so it matters more. A separate model order per mode can exist as an advanced option for a while, and may go away later.
+5. **How models are ordered today (found in the code, nothing added).** There is no model order per mode yet. The answer mode changes the prompt only; the shipped starting order is the same for Speed, Strategy and Expert (`_text_safe_chain` in `py_modules/backend/ollama/ollama_routing.py` drops the mode on purpose). The person keeps two orders, one for text questions and one for questions with a picture (the settings `text_model_routing_order` and `vision_model_routing_order`), and `resolve_routing_order` in the same file reads the saved one, or builds a first one from what is installed, then drops heavy models unless the high-memory switch is on. Each installed model row in the AI models box shows its place in that order with up and down buttons ([D129](audit/maintainer-decisions-locked.md#d129--locked-2026-10-12-raised-2026-10-12--plans-90-to-92-the-search-tab-your-notes-the-models-box-column-and-the-denser-tabs-the-calls); the order's earlier calls are in [the locked calls](audit/maintainer-decisions-locked.md), search "try order"). Related roadmap entry: [On-Deck model benchmark](roadmap.md) (rank installed models by measured speed, cut down to a readout, [plan 43](../../bonsAI-workshop/planning/43-model-speed-readout.md)). So a per-mode order would be new work, not a switch that exists.
 
 ## The memory bar shows what is using the memory
 
@@ -631,19 +643,6 @@ Moved word for word by sweep K0 of plan 105 to make room in the roadmap. Each bl
 
   **2026-11-16 (plan 104 block D2c):** saved walks that depend on chat contents cannot be replayed on a changed chat: four replayed and none matched (the test chat had changed since they were saved, and a replay sets up no start of its own); the two Ollama-tab walks were not run. Evidence `workshop:test-evidence/plan104-P104-D2C4-REPLAYS.json`.
 
-## Plan 107 sweep K3 notes moved from the roadmap (2026-11-20)
-
-Moved to make room, word for word. Nothing deleted.
-
-**A question asked while a heavy game runs can use all the Deck's memory and freeze it** (the older dated note):
-**The maintainer's answer (2026-11-14, D141 call 1): "Should warn with ask anyway"** (a plain warning that there is not enough free memory with the game open, and a button that loads the AI regardless). The plugin now reads free memory before the AI loads. When too little would be left it shows "Not enough free memory to start the AI..." with an "Ask anyway" button, and "Sum up this chat" says when it has no memory to run in. **Deck 2026-11-15 (block D1):** P104-MEMORY-01 showed the warning (its ring part UNCLEAR, a new Bugs entry) and P104-MEMORY-02 passed; full readings in [Detail](archive/roadmap-details-closed.md#cancel-and-slow-controls-deck-block-notes-moved-from-the-roadmap-2026-11-19). **The ring part is fixed and passed on the outside screen on 2026-11-16** (plan 104 lane G1b, row P104-M5-WARNING-FOCUS, build `d27f3400cb1d`, God of War running: one Up from the question box put the ring on "Ask anyway", the whole button inside the pane; evidence `workshop:test-evidence/plan104-P104-M5-WARNING-FOCUS.json`). **Still left:** the Deck's own screen (that pass was on the outside screen), and pressing the button beside a heavy game. **Nobody pressed "Ask anyway" beside a heavy game:** in MEMORY-01 (God of War) the button was only walked to, and in MEMORY-02 it was pressed beside a light game with the limit raised by hand. Evidence `workshop:test-evidence/plan104-P104-MEMORY-01.json`, `plan104-P104-MEMORY-02.json`; older readings and the original text: [Detail](archive/roadmap-details-closed.md#plan-104-sweep-k2-notes-moved-from-the-roadmap-2026-11-16).
-
-**The Ollama tab looks dated: fold Cancel into the buttons and modernise the look** (the older dated note):
-**Deck 2026-11-17 (plan 106 block W1, build `4dfa35f7e`), row P105-OLLAMA-BUTTONS-01: partly passed.** The ring is on Cancel at once, the bar sits at the panel's foot with the ring fully visible above it, the version after is 0.40.16. The card's site line was cut off (filed in Bugs; the site names since fixed). **Still owed:** the "Turn on internet downloads?" box and the ring back on Update after a finish (`workshop:test-evidence/plan106-P105-OLLAMA-BUTTONS-01.json`). **Deck 2026-11-20 (plan 107 block A1b, the Deck's own screen): the box half UNCLEAR:** the box opened with the right title, B closed it and nothing downloaded, but the ring was not back on Update because Quick Access closes itself when the box opens (in Bugs; `workshop:test-evidence/plan107-P105-OLLAMA-BUTTONS-01.json`).
-
-**Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip** (the older dated note):
-**Deck 2026-11-15 (plan 104 block D0c, row P103-DETAILS-STRIP-01):** with the page in focus, cases a, b and d passed 3 of 3 each (the strip after the notes line, or straight after Hide details); case c is closed: older answers draw no strip, by design (plan 62, section 3c; the Bugs entry was closed 2026-11-16). Out of focus: COULD NOT RUN twice (block D0c: the launcher refused; block D1b: the page kept the window's focus and lost it only while Steam's own "Delete chat?" box was open, a state the walks cannot be run in). That half stays proven by tests only, on your list. Evidence `workshop:test-evidence/plan104-P103-DETAILS-STRIP-01.json`, `-try2.json`, `plan104-P104-M-LOSTFOCUS-try2.json`.
-
 ## Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)
 
 Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
@@ -730,19 +729,6 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 
 **Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** (the Deck runs of 2026-11-20):
   **Deck 2026-11-20 (plan 107 block B1):** half passed (header and ring right; the second line's words wrong, because the Deck used +). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20). **Deck 2026-11-20 (plan 107 blocks B2 and B3, build `794f77093`):** run 2 could not produce the toast (the menu did not list the placed chat; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try2.json`). Run 3: toast, header "New chat" and ring on the name pass; the second line still read "You are back in the chat you were in." twice, because the Deck used + (fixed in the entry below; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). A fourth run (block B4) passed the + route; the LT new-chat route is still owed.
-
-## Plan 107 sweep K7 notes moved from the roadmap (2026-11-20)
-
-Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
-
-**The first popup says the download is about 4.6 GB; the real total is about 6.1 GB** (the body of the entry):
-  The popup says "Install Ollama downloads it and the starter models, about 4.6 GB". The 4.6 GB is the two models alone. With Ollama itself (about 1.5 GB; it unpacks to 2.4 GB on disk) the download is about 6.1 GB, and about 6.9 GB with the speech models (about 230 MB) and the voice engine's image (about 500 MB). The Ollama tab's "about 4.5 GiB" leaves Ollama out too. A person is told a number about 1.5 GB short and needs more free space still. A different point from the GB and GiB pair the maintainer chose to leave on 2026-10-22. Lane D3 replaced both texts (below). Sizes looked up 2026-11-16: [plan 105 § 12](planning/105-main-roadmap-wave-bugs-verify-and-features.md).
-
-**Chat controls that did not react or failed silently** (the Deck note of 2026-11-19):
-  **Deck 2026-11-19 (build `bf446f1bc`, `workshop:test-evidence/cancel1118-CHATS.json`), row CANCEL1118-CHATS PART:** opening another saved chat never showed the other chat's words under the new name, both ways (an empty answer area for 46 ms, then the right words), and "Deleting…" showed on the button with no failure message. **Still owed:** a true double press on + (the rig's presses were a few hundred ms apart and gave one chat; proven by tests only) and "Sum up this chat" turning busy at the press (the button was greyed out in the test chat).
-
-**Done list, the paragraph under it** (as it stood before sweep K7; the first sentence of sweep K7 said the two Done lines of sweep K6 moved to the archive):
-  Every older Closed block is in the archive, copied line for line: [the done lists](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-19-plan-108-bookkeeping-second-part) (each move has its own heading there), [the completed features](archive/roadmap-completed.md#done-lines-moved-from-roadmapmd-2026-11-02-plan-102-pre-go-audit), and the closes of 2026-11-20 before sweep K5 in [the fixed bugs](archive/roadmap-bugs-fixed.md#closed-2026-11-20-plan-107-sweep-k4). The six Done lines of sweeps K4 and K5 (the update card, the voice build and its Cancel, the card site line, the library line) were moved on 2026-11-20 (plan 107 sweep K6, size trim) to [the archive](archive/roadmap-done-v0.5.0.md#moved-from-roadmapmd-2026-11-20-plan-107-sweep-k6-size-trim), copied line for line. Which block moved when is in [the long notes](roadmap-details.md#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20). The next close is added above this line, newest first.
 
 ## Plan 108 notes moved from the roadmap (2026-11-23)
 

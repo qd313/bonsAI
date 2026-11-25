@@ -11,6 +11,7 @@ deleted, and notes for finished work go word for word to [archive/roadmap-detail
 - [Moved from the roadmap: consolidation of 2026-11-24](#moved-from-the-roadmap-consolidation-of-2026-11-24)
   - [Verify: bugs that need verification](#verify-bugs-that-need-verification)
   - [Verify: features that need verification](#verify-features-that-need-verification)
+  - [Features](#features)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
@@ -458,3 +459,126 @@ The lines that left the roadmap entry, word for word:
   A Search tab of its own, to the left of Main, and Y on the Main tab opens it (check first that Y is free there). One find box searches your chats, the settings bonsAI can open, your own notes and the game notes, and a row of games narrows it. Word buttons built from your questions let the D-pad pick a word with no typing. A on a match jumps to it, with "Back to where you were".
   Before a word is picked, the tab lists every note you have kept, for every game, with on and off switches: the one home for notes (see **Session context and user stash**). **Decided 2026-10-12 (D129 call 7):** the Steam settings search, the settings card above the question box, moves onto the Search tab.
   Not chosen: a find line inside "N earlier", saying "find" to the mic, and the small version alone (find in the chats menu plus "You asked this before"). Was two stars. [Mock-up board, tab 8](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR) · [notes](demos/mockup-board/README.md) · older drawing: option 4 at https://claude.ai/artifact/CjiVzMEe8UipPda2kS2q18. What plan 92 built and the Deck passes: [archive](archive/roadmap-trimmed-2026-10-roadmap.md#plan-96-note-what-plan-92-built-of-the-search-tab)
+
+### Features
+
+#### Two small build-setup tidy-ups left, deferred on purpose in 2026-08
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[platform]` **Two small build-setup tidy-ups left, deferred on purpose in 2026-08** — **PARTIAL, carried over 2026-09-24 from plan 24 when it was archived.**
+  Nothing a person would notice. **Done 2026-10-02 (plan 79):** the version file is written only when it really changes (`b4e838a2`, `49fc8894`), and the old `pnpm.peerDependencyRules` block is gone from `package.json` (`f3541fd`).
+  **Still open, for the first session after 0.6.0:** name the package manager's version in `package.json`, and move `packages/bonsai-mcp` off npm. Both need a GitHub run to prove, which a session cannot make (plan 79, question 13). [Plan § 5](../../bonsAI-workshop/archive/24-track-a-ci-baseline.md).
+
+#### The stand-in PC: a deploy makes Decky draw an error screen, and afterwards Steam no longer acts on the rig's Guide button
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[QA]` `[platform]` **The stand-in PC: a deploy makes Decky draw an error screen, and afterwards Steam no longer acts on the rig's Guide button** — **OPEN, seen 2026-11-19 (plan 107, block S0; the Decky error was seen the same way in plan 105). Controller rig and stand-in.**
+  Putting a build on the stand-in PC restarts Decky, and Decky then draws its own error screen ("Cannot read properties of undefined (reading 'Title')", in Decky's own code) for every plugin until Steam restarts. After the Steam restart Steam no longer acted on the virtual controller's Guide button (the Quick Access chord and a bare Guide press did nothing; a D-pad press still moved the ring), so the stand-in block of plan 107 could not run.
+  Evidence `workshop:test-evidence/plan107-standin-P107-S0-SETUP-STANDIN.json` and `workshop:test-evidence/plan107-standin-P107-S0-SETUP-STANDIN-try2.json`. **The stand-in block of plan 107 was not run (2026-11-20): Steam on this PC no longer hears the pretend controller's Guide button after a restart; still owed.** See also "Finish the controller test rig" and "Stand-in Decks on the maintainer's PC" below.
+
+#### Headline first: every answer opens with one line that stands alone
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[reply]` **Headline first: every answer opens with one line that stands alone** — **PARTIAL: built 2026-11-17 (plan 105 lane P1, `45182bad2`) then switched ON as the house style the same day (`2c8145fd9`, the maintainer's call, [D143](audit/maintainer-decisions-locked.md#d143--locked-2026-11-17-raised-2026-11-17--plan-106-plan-105s-wrap-up-the-eight-calls) call 2) ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip), D142 call 5). Filed 2026-09-08.**
+  The model opens each answer with one short sentence that carries the point and gives nothing away. Measured on this PC with it on: 35 to 39 percent of first sentences stood alone, against 14 to 16 percent before; facts kept 69.5 percent, against 68.8 to 72.0 before. But on ending questions the opening line sometimes gave a little away (four of six Red Dead ending answers said Arthur has "a final confrontation"), and answers with nothing contradicted were 92.6 to 96.3 percent, against 98 to 100 before.
+  The maintainer's answer (2026-11-17): on, with no setting. Row **P105-HEADLINE-01** in [testing.md](testing.md) stays open. Notes now win over it (Done, plan 106 lane H1). [Detail](roadmap-details.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
+  **Deck 2026-11-17 (plan 106 block W1):** two questions PASS, the ending question UNCLEAR (`workshop:test-evidence/plan106-P105-HEADLINE-01.json`). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### Spoilers by voice
+
+The lines that left the roadmap entry, word for word:
+
+  When a spoken answer reaches a hidden spoiler it says so and waits; "go on" unhides and reads it, anything else skips it. The block on screen unhides with the spoken one, so the two never disagree. The Deck alone is enough to test. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+  **2026-10-16:** it needed the spoken answers of Read aloud, which plan 86 step 3 removed (`8bcf0160`, `181c30ef`). It waits for a call on whether it stands.
+
+#### Voice follow-ups
+
+The lines that left the roadmap entry, word for word:
+
+  For a few seconds after a spoken answer ends, the mic listens for four words: again, go on, stop, next. A short rising tone when it opens, a short falling tone when it closes. One setting, off by default.
+  Hangs off the middle position of the Voice replies setting ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip)). [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md) · [Second look § 3](../../bonsAI-workshop/planning/52-frame-features-second-look.md#3-voice-follow-ups-a-sound-a-short-listen-a-few-words).
+  **2026-10-16:** Read aloud and the Voice replies setting this hung off were removed in plan 86 step 3 (`8bcf0160`, `181c30ef`). It waits for a call on a new home or a retirement.
+
+#### What bonsAI costs a running game
+
+The lines that left the roadmap entry, word for word:
+
+  Writing an answer takes about a third of the frame rate in God of War (31 to 20 and back), and the answer itself slows to about a third of its speed. Memory is the other half: 206 MB spare before the model loaded. Giving the model more room costs nothing in frames.
+  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  The real questions: what to reserve, and whether to say plainly what a question costs. Pairs with keep-alive. **Measured 2026-11-23 (plan 108b step 0):** an idle AI beside a light game took free memory down to 1,476 MB; starting a game lets it go (about 4.2 GB back). Older notes and the readings: [roadmap-details.md](roadmap-details.md#what-bonsai-costs-a-running-game).
+
+#### Headset mode
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★ `[voice]` **Headset mode** — **OPEN, filed 2026-09-08; waits on Wake-word listening and the Frame ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3).**
+  One switch turns on the wake word, reads every new answer aloud, and asks the model to answer for the ear: two or three sentences, no lists. Made for a visor on your face and a Deck across the room. No headset is being bought for now. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
+  **2026-10-16:** it read every new answer aloud, and Read aloud was removed in plan 86 step 3 (`8bcf0160`, `181c30ef`). It waits for a call on whether it stands.
+
+#### Connection doctor
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★★ `[ask]` **Connection doctor** — **OPEN, planned 2026-09-05, calls locked ([D64](audit/maintainer-decisions-archive.md#d64--locked-2026-09-05-raised-2026-09-05--the-connection-doctor-and-the-health-report-seven-calls-before-go)); the look picked on the mock-up board 2026-10-11 (option C of round 2).**
+  Planned in September: when an Ask fails, a **Fix this** button runs the checks the plugin already has, shows the one that failed and offers one next step, with a button that lands on that control in the Ollama tab. Nothing changes without a press.
+  Picked: the failed answer says what went wrong in one plain line, with the exact error folded away under it, and offers **Fix it for me** first. It opens a sheet over the panel that shows the checks as they run, then lists every step it will take, ticks each one off and has a Stop button that works at any moment; then it asks the question again.
+  **Allowed as an exception** to D64's "nothing changes without a press" (the maintainer, 2026-10-11), **as long as Stop works**: Stop must end the run at any step and change nothing after it. That is a pass condition for every Deck check of this feature.
+  It also holds **Save a report** (a button and a typed command): a read-only report of the setup, written to the Desktop (the old **Deck health snapshot**). [Plan](../../bonsAI-workshop/planning/39-connection-doctor.md) · [Mock-up board, tab 6](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR) · [notes](demos/mockup-board/README.md).
+
+#### Session context and user stash
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★★ `[ask]` **Session context and user stash** — **PARTIAL; the notes half is BUILT 2026-10-12 (phase 1 complete): [plan 90](../../bonsAI-workshop/planning/90-search-tab-and-your-notes.md), built under [plan 92](../../bonsAI-workshop/planning/92-feature-night-search-notes-models-tabs.md) ([D129](audit/maintainer-decisions-locked.md#d129--locked-2026-10-12-raised-2026-10-12--plans-90-to-92-the-search-tab-your-notes-the-models-box-column-and-the-denser-tabs-the-calls)); picked on the mock-up board 2026-10-11 (option B of round 2). The live half (phase 2, the session bundle) stays on the backlog.** The live half exists: the Session context strip shows how many turns the chat carries, with a Clear button ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip)).
+  Short notes in your own words that Ask reads, like "I'm on a Steel Soul run". No embeddings, no cloud. Notes are heard by a small word rule on the question, with no extra trip to the AI; typing "remember …" opens the same card (D129 call 5). Picked: no button on every answer. When a question says something worth keeping, a small card under the answer offers a short note: Keep, Edit or Not now, for this game or every game. The same card comes up when you ask for a note yourself.
+  An answer that read your notes says so in one line, and pressing it opens them. Every note, for every game, lives on the Search tab (see **Search in bonsAI**). Not chosen: a notes list under Show details, a notes button by the question box. [Mock-up board, tab 7](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR) · [notes](demos/mockup-board/README.md). What plan 92 built and the Deck passes: [archive](archive/roadmap-trimmed-2026-10-roadmap.md#plan-96-note-what-plan-92-built-of-the-session-notes)
+
+#### Give the reclaimed height to the transcript
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★★ `[layout]` `[tabs]` **Give the reclaimed height to the transcript** — **PARTIAL, steps 2 to 7 built and checked on the Deck's own screen 2026-10-09 ([plan 84](../../bonsAI-workshop/planning/84-more-room-for-the-answer.md), calls in [D126](audit/maintainer-decisions-locked.md#d126--locked-2026-10-08-raised-2026-10-08--plan-84-more-room-for-the-answer-the-calls-from-seven-mockup-rounds)).**
+  On the Deck's own screen the answer now has 295 points of height instead of 204 (the plan said 297; the chips row is 32 points, not 30). The tab bar sits in the empty strip at the top, the chat's name sits beside Decky's back arrow, the ask area folds into the question box, and Read aloud moved into the answer's corner. Evidence: [step 1](../../bonsAI-workshop/test-evidence/plan84-STEP1-DECK-TESTS.json) · [steps 2 and 3](../../bonsAI-workshop/test-evidence/plan84-STEPS2-3-DECK.json) · [steps 4, 5 and 7](../../bonsAI-workshop/test-evidence/plan84-STEPS4-5-7-DECK.json) · [step 6](../../bonsAI-workshop/test-evidence/plan84-STEP6-DECK.json).
+  Still owed: the touch check of the tab bar failed by hand 2026-10-18 (row **P84-TABS-02**, see the Bugs entry on the ghost of the tab bar), the chats menu's actions and a reduced-motion look at a long chat name on the Deck, the run of every row on the TV, and step 9 (reading mode, a test to find out, its own short plan). Rows: [testing-manual.md](testing-manual.md#plan-84--more-room-for-the-answer-plan-84).
+  [Drawing](https://claude.ai/artifact/EoRoxs11bVjfyBZ28tkM5P) · [Detail](roadmap-details.md#give-the-reclaimed-height-to-the-transcript).
+
+#### Finish the controller test rig
+
+The lines that left the roadmap entry, word for word:
+
+  Left: a second evening of the night run (the first passed 2026-11-23; row **OVERNIGHT-RUN-01** stays open); the maintainer's cold read of the morning page and the safety-stop check by hand; posting the drafted asks (call e7) and the tools-project lanes (a wake from the board, a recording that can start and stop); the heavy night steps the maintainer allowed (games, chats, data, models, setup), each with a backup and a checked put-back; the scheduled start after ten good nights. **Round 2 (2026-11-23):** the night command, its page and the film command passed on the Deck; the ring read from a picture is parked ([shelved](roadmap-shelved.md); full reading in [Detail](roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). [Plan 19](planning/19-controller-macro-test-rig.md).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19) and [the 2026-11-20 sighting](roadmap-details.md#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24).
+  [Detail](roadmap-details.md#overnight-runs-first-real-run) · [Program](../../bonsAI-workshop/planning/21-ai-owned-testing-program.md) · [History](roadmap-details.md#controller-macro-test-rig-and-live-view).
+
+#### On-Deck model benchmark
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★★★ `[ollama]` **On-Deck model benchmark** — **OPEN, cut down on 2026-09-06; the call to retire it is open ([D75](audit/maintainer-decisions-locked.md#d75--open-raised-2026-09-06--the-model-speed-readout-six-calls-before-anything-is-built)).**
+  The idea: rank installed models by measured speed and offer that as the try order. Its own test said: if timings do not hold still, shrink it to a one-time readout. That readout is now its own three-star entry, [plan 43](../../bonsAI-workshop/planning/43-model-speed-readout.md).
+  Desk study of this quarter's models: [plan 41](../../bonsAI-workshop/planning/41-deck-model-survey.md) (calls [D72](audit/maintainer-decisions-archive.md#d72--locked-2026-09-05-raised-2026-09-05--newer-models-for-the-deck-what-to-pull-and-measure)). [Detail](roadmap-details.md#deck-health-snapshot-local-reply-tts-on-deck-model-benchmark).
+
+#### The floating panel inside SteamVR
+
+The lines that left the roadmap entry, word for word:
+
+  bonsAI's panel floating over any VR game, drawn by a small PC program, not a Decky plugin. **Locked rule ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule)):** it goes only through SteamVR's own panel door and never touches the game, to avoid an anti-cheat ban.
+  Bench 2026-09-12: a sample answer appeared in the headset view. Still unknown: pointing at it (needs a real headset) and whether the notification card drew. [Findings](../../bonsAI-workshop/planning/53-steamvr-bench-findings.md) · [Detail](roadmap-details.md#the-floating-panel-inside-steamvr).
+
+#### Stand-in Decks on the maintainer's PC
+
+The lines that left the roadmap entry, word for word:
+
+  Up to four virtual Decks so several AI sessions can test at once instead of queuing for the one Deck. Built: one stand-in, this PC on Windows (Steam's Big Picture with Decky), in use since 2026-10-10 (`workshop:test-evidence/plan87-S-S0-SETUP.json`); a stand-in's result never counts as a Deck pass. Not built: the rest of the plan. Comes after the controller test rig. [Plan 67](planning/67-stand-in-decks.md).
+
+#### One decision for three items: the SteamVR panel, leaving Decky, and reopening llama.cpp
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★★★★ `[platform]` **One decision for three items: the SteamVR panel, leaving Decky, and reopening
+  llama.cpp** — **OPEN, filed 2026-09-08. Not yet ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip), 2026-09-12): nothing is built until the maintainer says.**
+  The question: does bonsAI grow a second way to run? Today the Python side has no network door, so a PC panel would have a screen and no brain.
+  The price is known: the Python side ran on a Windows PC and all nine calls came back working. Still missing: a starter program and a way for a panel to reach it. [Detail](roadmap-details.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).

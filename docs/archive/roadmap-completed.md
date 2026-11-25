@@ -2176,7 +2176,7 @@ Copied word for word from [roadmap.md](../roadmap.md), with the closing result a
   **Deck 2026-11-17 (blocks D3b and W1):** the third Left goes out from the paperclip, an answer paragraph, "N earlier", the slider, "Show details", "Suggest as a tip", the first chip and "Hide details"; the tab bar wraps (`workshop:test-evidence/plan105-P105-LEFT-TO-MENU-01-d3b.json`, `plan106-P105-LEFT-TO-MENU-01.json`). **Still owed:** the dock copy's own wording; row **P105-LEFT-TO-MENU-01** (the related Show details fix is its own entry above).
   Spamming Left on the D-pad should eventually leave bonsAI's controls and land on the Quick Access Menu's own side list, the way other plugins let you out.
   Built: two Lefts in a row hold and the third goes out to Steam's menu, from the ask strip, the chat (answers, "N earlier", day lines), the chips, the sliders and the Search tab; a held Left never leaves; the tab bar still wraps. Since plan 105 the third Left in a row goes out on purpose (the wording of the old row LEFT-HOLDS-STILL-01).
-  Older notes, word for word: [Detail](roadmap-details.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+  Older notes, word for word: [Detail](roadmap-details-closed.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
   **Closed 2026-11-20 (plan 107 sweep K2): the dock copy's own "Show details" line passed on the Deck's own screen on the second try (plan 107 block A1b, build `ecbfaf7bb`).** Two Lefts held, the third reached Steam's side menu, Right came back. Evidence `workshop:test-evidence/plan107-P105-LEFT-TO-MENU-01-try2.json`.
 
 ## Closed 2026-11-20 (plan 107 sweep K6)

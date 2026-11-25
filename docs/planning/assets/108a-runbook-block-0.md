@@ -27,7 +27,10 @@ install throws or returns `ok: false`, write the error, do 0a by hand reads only
 
 Presses: one at a time, at least a second apart, D-pad only, except the one A on "Open all" where the steps say.
 `take()` after every leg (after every eight presses if a take comes back cut short). The second opinion read the script
-before this block; if its answer named a change, the session has written it here: **(none yet)**.
+before this block; its answer (2026-11-24) was "run it", with two changes now in the briefs' script: it ends by itself after ten
+minutes with no `take()`, and it no longer reads the whole page's text when nothing holds the ring. **A reload of the
+plugin does not remove the script**; only `stop()` does (or a Steam restart). Never reload the plugin while it is
+installed. After every `stop()`, read `typeof window.__p108a` and expect "undefined".
 
 ## 0a Today, as it is (row P108A-M-TODAY), mode `record`
 

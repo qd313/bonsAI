@@ -140,9 +140,10 @@ measurement of Steam; no check is passed on it; the script is removed at the end
   if (W.__p108a) return { ok: true, already: true, mode: W.__p108a.mode };
   const PANE = '[class*="TabContentsScroll"]';
   const S = { mode: "record", ms: 180, hop: 0, rows: [], cap: 6000, anim: null, focusAt: -1e9, hot: 0,
-    lastPane: null, last: 0, pSt: -1, pTop: -1, pLab: "", pTs: 0 };
+    lastPane: null, last: 0, pSt: -1, pTop: -1, pLab: "", pTs: 0, lastTake: performance.now() };
   const r1 = (n) => Math.round(n * 10) / 10;
-  const label = (el) => (el ? ((el.getAttribute("aria-label") || el.textContent || "") + "").trim().slice(0, 40) : "none");
+  const label = (el) => (!el || el === document.body || el === document.documentElement ? "none"
+    : ((el.getAttribute("aria-label") || el.textContent || "") + "").trim().slice(0, 40));
   const ringEl = () => document.querySelector(".gpfocus") || document.activeElement;
   const px = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
 
@@ -180,6 +181,7 @@ measurement of Steam; no check is passed on it; the script is removed at the end
 
   const frame = (ts) => {
     if (W.__p108a !== S) return;
+    if (ts - S.lastTake > 600000) { S.stop(); return; } // ten minutes with no take(): end by itself
     const ring = ringEl();
     const p = (ring && ring.closest && ring.closest(PANE)) || S.lastPane;
     const st = p ? r1(p.scrollTop) : -1;
@@ -195,7 +197,7 @@ measurement of Steam; no check is passed on it; the script is removed at the end
     W.requestAnimationFrame(frame);
   };
 
-  S.take = () => { const out = S.rows; S.rows = []; return out; };
+  S.take = () => { S.lastTake = performance.now(); const out = S.rows; S.rows = []; return out; };
   S.set = (mode, ms) => { S.mode = mode; if (ms) S.ms = ms; return { mode: S.mode, ms: S.ms }; };
   S.stop = () => {
     document.removeEventListener("scroll", onScroll, true);
@@ -238,7 +240,9 @@ drawn start and the hop, both directions); it has never run on the Deck. If the 
   the glide started only as far out as keeps the ring's control inside the band (the rest is the hop); `fade`;
   `blur`. A draw row is `["draw", time, mode, moved px, drawn-from px, length ms]`.
 - **Calls:** `window.__p108a.set("flip", 180)` sets the mode and length; `window.__p108a.take()` hands back the rows
-  and empties the list; `window.__p108a.stop()` removes everything. A reload of the panel also removes it.
+  and empties the list; `window.__p108a.stop()` removes everything. **A reload of the plugin does not remove it** (it lives in Steam's page;
+  the second opinion of 2026-11-24): only `stop()`, ten minutes with no `take()`, or a Steam restart end it. After the
+  last `stop()`, read `typeof window.__p108a` and expect "undefined".
 - A leg of 26 presses is about 1,200 rows. If a `take()` comes back cut short, take after every eight presses.
 - Presses are one at a time, at least a second apart, D-pad only (no A except the one press on "Open all").
 

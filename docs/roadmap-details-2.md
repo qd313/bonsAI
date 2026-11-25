@@ -12,11 +12,12 @@ deleted, and notes for finished work go word for word to [archive/roadmap-detail
   - [Verify: bugs that need verification](#verify-bugs-that-need-verification)
   - [Verify: features that need verification](#verify-features-that-need-verification)
   - [Features](#features)
+  - [Bugs](#bugs)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
 
-On 2026-11-24 the roadmap was cut from about 100 KB to about 75 KB so that each entry reads in a few plain sentences.
+On 2026-11-24 the roadmap was cut from about 100 KB to about 71 KB so that each entry reads in a few plain sentences.
 Every line that left an entry is below, word for word, under that entry's title: dated results, commit hashes,
 evidence file names, long histories and earlier sightings. The entry keeps its stars, tags, title, status word, where
 it stands now, what is owed, its plan links and one link to its block here. No star, status or decision changed.
@@ -582,3 +583,65 @@ The lines that left the roadmap entry, word for word:
   llama.cpp** — **OPEN, filed 2026-09-08. Not yet ([D99](audit/maintainer-decisions-locked.md#d99--locked-2026-09-12--after-the-frame-bench-two-not-yet-reading-aloud-goes-with-a-three-way-setting-and-a-clear-button-in-the-session-context-strip), 2026-09-12): nothing is built until the maintainer says.**
   The question: does bonsAI grow a second way to run? Today the Python side has no network door, so a PC panel would have a screen and no brain.
   The price is known: the Python side ran on a Windows PC and all nine calls came back working. Still missing: a starter program and a way for a panel to reach it. [Detail](roadmap-details.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).
+
+### Bugs
+
+#### The chat counter read "chat 2 of 6" for a while after a placed chat was removed
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[chat]` **The chat counter read "chat 2 of 6" for a while after a placed chat was removed** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B1; also seen in the row P107-A4-CHAT-UNREADABLE-01 run).**
+  The test chat's sub-line still counted the removed chat. It corrected itself on the next answer ("chat 1 of 5"). Evidence `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01.json`; handover `workshop:planning/assets/107-handover-B1.md`. **Seen again 2026-11-20 (plan 107 block B3):** pressing + saves an empty "New chat" slot that the plugin drops later, so the count is off meanwhile (`workshop:planning/assets/107-handover-B3.md`).
+
+#### Three of six Pyro answers ended with the AI's own sentence telling the player to check out the bonsAI repository
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[reply]` **Three of six Pyro answers ended with the AI's own sentence telling the player to check out the bonsAI repository** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B1, row P107-S1-PYRO-CHIP-01, build `07d48537d`); for the maintainer's eye.**
+  Answers 3, 4 and 6 (Stardew Valley, Elden Ring, Valheim) ended with a sentence of the AI's own, such as "check out the bonsAI repository". It is not one of the five fixed chip lines, so the Pyro row passed, but it is the same kind of nudge. Evidence `workshop:test-evidence/plan107-P107-S1-PYRO-CHIP-01.json`.
+
+#### Three small gaps left from the stopped-answer fix
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[focus]` **Three small gaps left from the stopped-answer fix** — **OPEN, filed 2026-11-20 (plan 107 lane FL's second opinion; the fix landed as it was).**
+  (1) Up from the chips skips a stopped answer that has nothing under it. (2) Down from Copy is left to Steam in that state. (3) With no chips row, the press could reach the hidden dock copy of Show details. Found by reading; not seen on the Deck. **Gap (1) seen on the Deck 2026-11-20 (plan 107 block B2):** Up from the question box skipped the answer (`workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`).
+
+#### Other size watchers made in the plugin's own window may react late on the Deck
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[focus]` **Other size watchers made in the plugin's own window may react late on the Deck** — **OPEN, noted 2026-11-17 (plan 106 lane F1's finding).**
+  In the plugin's own window a size change is not driven by the panel's frames, so a watcher can answer a moment late; lane F1 had to change the sections walk for that. The other watchers built the same way may do the same on the Deck: the help strip's placement, the download card, the Main tab's layout and the panel height guard. Nothing seen yet; no row.
+  **Measured 2026-11-20 (plan 107 block C1):** nothing answered late; measured, not seen, and lane FW did not run. A yes-or-no for the maintainer. Row **P107-FW-LATE-WATCHERS-01**: not run. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### On the Developer tab with no test chips pinned, the last row ("Frozen test chips") can sit under the Open all band at the bottom of the page
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[tabs]` **On the Developer tab with no test chips pinned, the last row ("Frozen test chips") can sit under the Open all band at the bottom of the page** — **OPEN, found 2026-11-17 (plan 105 lane C2's walk tests); measured on the Deck 2026-11-19: not seen.**
+  It happens with the new "Open sections as you walk" switch off too. Since the Animations section was removed, "Logging & exports" is the last section, and it is a long one. Found in the lane's tests; no Deck run yet.
+  **Measured 2026-11-19 (plan 107):** the last row clears the band by 45.9 px at least; measured, not seen, no fix lane ran. A yes-or-no for the maintainer. Row **P107-FT-DEV-TAIL-01**: no lane ran. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### Five small things from the wipe block, for the maintainer's eye (none is a bug yet)
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ui]` `[first-run]` **Five small things from the wipe block, for the maintainer's eye (none is a bug yet)** — **OPEN, seen 2026-11-20 on the Deck (plan 107 block W).**
+  The first-time popup says Ollama is "about 1.5 GB" (its download) while it takes 2.49 GB once unpacked. After the first-time setup's OK, Quick Access stays on the tab it was on and the run card shows only on Main. After a wipe, Steam's start-up spinner shows for about 40 seconds and the popup appears only once the plugin is opened. The "Plugin data cleared" toast was seen the second wipe, not the first. The first-time card shows no line for the two speech models while they download. Evidence `workshop:test-evidence/plan107-CANCEL1118-CLEAR-ALL.json`, `plan107-P105-FIRST-RUN-STEPS-01.json`, `plan107-P107-SM-SPEECH-PROGRESS-01.json`.
+
+#### Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second
+
+The lines that left the roadmap entry, word for word:
+
+  Today's clips were filmed with the recorder's default setting, which saves an older video format (VP8): at most 45 frames a second, with flat colours smeared. The GIFs are cut further, to 10 frames a second and 128 colours.
+  **Block R of plan 107 (the clips) was not run on 2026-11-20; still owed.** **Refilm with the recorder's full-quality setting and the AI on the PC.** Tested 2026-10-17 on the monitor: 60 frames a second while idle and about 33 while an answer writes (the PC writes one in about 4 s, so clips stay short). The 33 is likely the screen's own drawing limit, not the recorder's: the old setting got about 31 on the same monitor. With the AI on the Deck, it fell to about 12.
+  Animated WebP looked best for the README: the spoiler clip at quality 90 and 30 frames a second was 5.6 MB, against 3.2 MB for today's GIF.
+  **Plans 97 and 105:** not refilmed; stays open. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens, and afterwards the ring is on the tab strip
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[focus]` **On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens, and afterwards the ring is on the tab strip** — **OPEN, found 2026-11-20 on the Deck (plan 107 blocks A1b and A2, build `ecbfaf7bb`).**
+  Seen with the "Turn on internet downloads?" box, the AI models box, the "Remove knowledge base?" box and the notes sheet; the ring starts on the tab strip afterwards. Not yet known whether it is Steam's own behaviour on the small screen. (Block B4 saw Quick Access come back by itself after the AI models box closed.) [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).

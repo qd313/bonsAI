@@ -8,6 +8,9 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 [archive/roadmap-details-closed.md](archive/roadmap-details-closed.md) and, since 2026-10-03, to the trimmed archives
 [archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md) and its sister files.
 
+This file is near its size limit. A second file, [roadmap-details-2.md](roadmap-details-2.md), holds the text moved by the
+roadmap's consolidation of 2026-11-24 and takes new long notes when this one has no room.
+
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
 **Contents**
 
@@ -775,14 +778,3 @@ Moved word for word by the bookkeeper while adding the Auto mode and memory bar 
 
 **AI model downloads are handed on to a storage site (the Deck note of 2026-11-20, as it stood):**
   **Deck 2026-11-20 (block W1, the Deck's own screen, build `e7478cc84df3`):** the "Turn on internet downloads?" box named all six sites, `cloudflarestorage.com` among them, and so did the first-time popup (`workshop:test-evidence/plan107-P103-STARTER-BOX-01-try2.json`, `plan107-P105-FIRST-RUN-STEPS-01.json`); the other forms are not yet seen.
-- ★ `[ollama]` `[ui]` **The first-time setup card's small print left out `githubusercontent.com`** — **VERIFY, fixed 2026-11-20 (plan 107 lane O3, `773c1c180`). Was OPEN, found 2026-11-20 on the Deck (plan 107 block W2a, row P105-FIRST-RUN-STEPS-01, build `e7478cc84df3`).**
-  The card's line "Stop works at any moment. Downloads come from ..." named eight sites and left out `githubusercontent.com`, the file site GitHub hands Ollama's download to, though the first-time popup named it. The card now builds the list from the one the popup uses. Unit-tested only so far; the Deck has not seen the fix. Evidence for the sighting `workshop:test-evidence/plan107-P105-FIRST-RUN-STEPS-01.json`.
-  Owes row **P107-O3-SETUP-CARD-SITES-01** in [testing-plan-107.md](testing-plan-107.md) (Deck; needs another first-time setup).
-- ★ `[focus]` `[ollama]` **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel** — **VERIFY, fixed 2026-11-20 (plan 107 lane X2, `13aa41e83`, `97c27e437`, `7185b67fc`; the maintainer's pick, D144). Was OPEN, found by lane X1's helper before it removed X: three tabs had no route to Cancel.**
-  Down from each tab's last control lands on the bar's Cancel; Up or B goes back. The second opinion said land as is. **Unproven, for the maintainer:** Permissions under parental controls (greyed switches). Owes row **P107-X2-CANCEL-ROUTES-01** in [testing-plan-107.md](testing-plan-107.md) (Deck). **Deck 2026-11-20 (blocks B4 and C2): Permissions, Search and About PASS** (full reading in [Detail](roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). **Still not measured:** Search's other two shapes, About from the QR code, X in three more places, Quick Access reopened mid-job. [Full note](roadmap-details.md#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20).
-- ★ `[voice]` `[ollama]` **Security leftovers from plan 106's reading of the download and voice-build code** — **VERIFY: all nine fixed since 2026-11-20 (plan 106; session log `workshop:planning/assets/106-session-log.md`).**
-  The last, (6) X pressed anywhere on a tab could stop a long voice build without asking, is closed by lane X2: X stops nothing now. (1), (3), (4): lane V1; (2), (7), (8): lane V2; (5), (9): lane O1 (their Verify entries are below).
-- ★★ `[KB]` **Cancel on the knowledge library download waited on the network (up to two minutes when stalled, and for the whole "Looking up the newest library" step)** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `798e83d3c`, `cbaa0658a`).**
-  Now the lookup is dropped at once and a stalled read is woken. Measured over SSH by the session, 2026-11-18/19: shutting the connection wakes a stuck read at once (0.000 s). Still open: the wait while a connection is still being opened (see Bugs).
-  Owes **CANCEL1118-LIB-CANCEL, by hand** (library removed or a newer one published): cancel mid-download; the card ends within about a second with "Download cancelled. Nothing was installed". No Deck run yet.
-  **Deck 2026-11-20 (plan 107 block C1, build `07d48537d`): COULD NOT RUN.** The library is 5.9 MB; the whole Update lasted 1.56 s and ended by itself, so there was no part-way moment (`workshop:test-evidence/plan107-CANCEL1118-LIB-CANCEL.json`).

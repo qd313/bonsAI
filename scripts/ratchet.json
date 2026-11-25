@@ -184,6 +184,17 @@
     "ceiling": 100,
     "added_2026_10_03": "plan 80 split the roadmap into these files; the roadmap's own best was reset by the same change"
   },
+  "doc_size_kb_roadmap_details_2": {
+    "label": "Living doc size: roadmap long notes, second file",
+    "best": 85.18,
+    "target": 50,
+    "start_2026_11_24": 85.18,
+    "direction": "lower_is_better",
+    "measured_by": "byte count of docs/roadmap-details-2.md, divided by 1024",
+    "advisory": true,
+    "advisory_reason": "opened 2026-11-24 when the roadmap consolidation moved its old lines here word for word; the ceiling stops it ballooning, as for the first long-notes file",
+    "ceiling": 100
+  },
   "doc_size_kb_testing": {
     "label": "Living doc size: testing",
     "best": 114.05,

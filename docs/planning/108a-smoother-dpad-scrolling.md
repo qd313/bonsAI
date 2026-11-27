@@ -1,6 +1,6 @@
 # 108a — Smoother D-pad scrolling: the plan
 
-**Status: READY for the maintainer's read, 2026-11-19. Planning only; nothing is built.** One drawing you can press
+**Status 2026-11-27: step 0 and the side-by-side run are done (B, a short hop then a glide, passed its line; calls a1 to a4 are filed under D145). B is being built (lane G); the Deck block D1 is next.** Earlier status, 2026-11-19: READY for the maintainer's read; planning only. One drawing you can press
 and one measurement on the Deck come before any code. The build after them is small: one helper, one landing.
 
 **Where to pick up.** Read §§ 1, 4 and 5. Answer the four calls in § 4 (or say "yes to all"), then say "Run plan

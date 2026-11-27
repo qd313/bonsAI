@@ -2905,7 +2905,7 @@ option). It stays, switched off. No screen shows it.
 
 **Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
 
-### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, and plan 108e (finish the controller test rig), e1 to e8
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, and plan 108a (smoother D-pad scrolling), a1 to a4
 
 This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
 
@@ -3005,3 +3005,40 @@ Plan 108e (finish the controller test rig) ran its go on 2026-11-23, while round
 **Still open from plan 108e:** nothing; every call is answered. Calls e3 and e8 still depend on step 0's results: the network wake could not run (the dock has no cable), and the ring-from-a-picture test ran later and missed its line (next line).
 
 **Call e8, after its test (2026-11-24, the evening of 23 November Deck time):** the test ran and missed its line: the ring was found at 53 percent of stops against the 95 needed, so, as the maintainer's answer says, the ring reader is set aside and nothing is built. Its script stays in the workshop for a later try; evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; parked in [the shelved list](../roadmap-shelved.md).
+
+### Plan 108a's calls (added 2026-11-27, after step 0 and the side-by-side run of [plan 108a](../planning/108a-smoother-dpad-scrolling.md))
+
+Plan 108a's calls, word for word from its section 4, each with your answer under it. a1, a3 and a4 were left unanswered, so the plan's "left unanswered" choice stands.
+
+**a1. Where it goes first.**
+(a) The six plain tabs only. (b) The Main tab and the small text boxes in the same go.
+**Recommended: (a).** On the plain tabs one place moves the page, so it is one small, safe change you can feel on the Deck before deciding about the rest. Main moves the page from many places and would need its own measurement.
+Left unanswered: (a).
+
+**Your answer:** left unanswered, so **(a), the six plain tabs only.**
+
+**a2. How the move should feel. Needs a drawing first.** Not asked in words. A tab on mock-up board 7 lets you walk the same list with the arrow keys under each choice: today's jump; a glide (at three speeds); a short hop, then a glide; a jump with a quick fade; a jump with a quick blur. Mark Like on every one you could live with and say which comes first. The build takes the first one on your list that the Deck measurement allows (§ 5).
+Left unanswered: the measurement still runs, and nothing is built.
+
+**Your pick (2026-11-24, board 7, tab 4):** **B, "a short hop, then a glide".** Your note: "tab 4: B".
+
+**The first measurement of B (2026-11-24).** The page's frames had gaps of 52 to 54 ms against a line of 50 ms, but the plain page had gaps over 50 ms as well (55.6 ms with nothing drawn). So the second opinion asked for a side-by-side run of B against the plain page, with a new line written before it ran.
+
+**Your approval of the new line (2026-11-26, "Approve and run").** B passes if: (1) its count of page turns with a frame gap over 50 ms is no higher than the plain page's; (2) its longest gap is no longer than the plain page's; (3) it averages 45 frames a second or more while drawing; (4) no failure of "Steam adds no move in the next 1.5 s" or "same end place as the plain page within 1 point".
+
+**The result (block 0d, 2026-11-26; `workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json` and `-rows.json`):** (1) 6 page turns against 6; (2) longest gap 53.3 ms against 57.0 ms; (3) 85.0 frames a second over 1,160 drawn frames; (4) end place: 0 failures in 72 page turns. "Steam adds no move": 6 of 72 page turns of B drifted 1 to 3 points, and the same 6 drifted on the plain page with nothing drawn (Developer, Down, the 5th and 8th page turn of each round). That drift is today's page, not B; it is filed as a small bug in the roadmap.
+
+**Your word (2026-11-27):** **"Build b".** You counted the six drifts as today's page and not B, so B is built (lane G).
+
+**a3. While a game is running.**
+(a) The same motion, unless it costs the panel more than 5 frames a second; then it is held while a game runs, the way the tab's page slide is held today. (b) Always held while a game runs. (c) Always on.
+**Recommended: (a).** You open the panel mid-game more than anywhere else, so it should move there if it can afford to. Left unanswered: (a).
+
+**Your answer:** left unanswered, so **(a).** With a game running (Deep Rock Galactic: Survivor, on its title screen), B cost about 9.7 frames a second against the plain page (`workshop:test-evidence/plan108a-P108A-M-GAME.json`), more than the 5 allowed. So B is built and **held while a game runs**. The measurement was thin (two plain runs differed by 4 frames a second); it is read again in the Deck check of the build (row P108A-GLIDE-03).
+
+**a4. The Reduce Motion check.** Steam's Reduce Motion switch lives in Steam's own settings. In plan 70 you let the Deck driver switch it on for three checks and off again; in plan 61 it stayed on your own page.
+(a) The driver switches it on for one check and back off, reading the switch before and after. (b) It stays on your page. **Recommended: (a).** It is one check and it is put back. Left unanswered: (b).
+
+**Your answer:** left unanswered, so **(b).** The Reduce Motion check stays on your own page: row P108A-REDUCED-01 in [testing-manual.md](../testing-manual.md).
+
+**Still open from plan 108a:** nothing; every call is answered or settled by its default.

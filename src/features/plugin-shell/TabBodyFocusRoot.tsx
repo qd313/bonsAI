@@ -10,7 +10,8 @@
  *         the same call Steam's `Tabs` makes on its own content container.
  *         It also keeps a few lines of clear space above the first heading, so it is not left under the
  *         pane's top fade (plan 87, B9), and turns the page by a step, before Steam's own scroll, when the
- *         ring walks near the pane's edge (plan 87 B10, plan 89; useTabBodyFocusScroll).
+ *         ring walks near the pane's edge (plan 87 B10, plan 89; useTabBodyFocusScroll). That turn is drawn as a
+ *         short hop and a glide of this body over 180 ms, unless motion is held (plan 108a, tabTurnMotion.ts).
  *         On a real tab switch it also wears a class saying which side the page comes in from, and the
  *         stylesheet glides it in (plan 97 G1, tabGlide.ts); the class is fixed when the body is built.
  * Does not: Style anything or claim any press but Up at the top; every other move stays with the controls
@@ -24,6 +25,7 @@ import { registerNavFocus, unregisterNavFocus, takeNavFocus, type NavRefHolder }
 import type { BonsaiTabId } from "./tabTitles";
 import { useTabBodyFocusScroll } from "../../shared/dpad/useTabBodyFocusScroll";
 import { tabGlideClass, takeTabGlide } from "./tabGlide";
+import { createTabTurnMotion } from "./tabTurnMotion";
 
 /**
  * Clear space above the first thing in a tab, in px. The top of the pane fades over about 20 px (read off
@@ -49,7 +51,10 @@ export function TabBodyFocusRoot({ id, children }: TabBodyFocusRootProps): React
   const setRootEl = useCallback((el: HTMLElement | null) => {
     rootEl.current = el;
   }, []);
-  useTabBodyFocusScroll(rootEl, id);
+  /* One page-turn drawing per body, drawn on its root; stopped at once when the body goes away. */
+  const [turnMotion] = useState(() => createTabTurnMotion(() => rootEl.current));
+  useEffect(() => () => turnMotion.settle(), [turnMotion]);
+  useTabBodyFocusScroll(rootEl, id, turnMotion);
   /* Asked once, as the body is built: a switch gives a direction, a rebuild in place or reduced motion gives none. */
   const [glide] = useState(() => takeTabGlide(id));
   useEffect(() => {

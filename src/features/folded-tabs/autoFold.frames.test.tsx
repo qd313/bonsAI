@@ -15,6 +15,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { call } from "@decky/api";
+import { Router } from "@decky/ui";
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
@@ -179,5 +180,62 @@ describe("the ringed row read at every frame after a landing that changes a sect
     expect(where.textContent).toContain(LATE_LINE);
     expect(scrolls.every((s) => s === scroll)).toBe(true);
     w.unmount();
+  });
+
+  it("a landing that holds a row draws nothing (plan 108a): walking Ollama down and up, no held row slides, though plain page turns are drawn", async () => {
+    /*
+     * The page turn's drawing (tabTurnMotion.ts) with a stand-in for the element's own animate(), which jsdom lacks.
+     * The pane's own `scroll` event is sent straight after every press and at every frame read, so a drawing that was
+     * asked for would start. Presses 0.6 s apart, as on the Deck. Some held landings here also turn the page by the
+     * plan's own step (Down onto Keep models loaded, Up onto Custom timeouts: 137.6 px), the case the rule is for.
+     * The test setup's Steam has a game running, which holds every drawing still: here nothing runs.
+     */
+    const originalRunningApp = Router.MainRunningApp;
+    (Router as { MainRunningApp: unknown }).MainRunningApp = null;
+    const proto = HTMLElement.prototype as { animate?: unknown };
+    let drawings = 0;
+    proto.animate = () => {
+      drawings += 1;
+      return { cancel: () => {}, onfinish: null, oncancel: null };
+    };
+    try {
+      switchOn();
+      const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+      const pane = w.container.querySelector<HTMLElement>("[data-pane]")!;
+      const scroll = () => pane.dispatchEvent(new Event("scroll"));
+      w.enter();
+      const heldTurns: string[] = [];
+      const drawnWhileHeld: string[] = [];
+      let drawnElsewhere = 0;
+      for (const direction of ["down", "up"] as const) {
+        for (let i = 0; i < BOUND; i++) {
+          const before = drawings;
+          const l = w.press(direction);
+          if (!l) break;
+          scroll();
+          const name = `${direction} onto ${l.name}`;
+          if (Math.abs(l.held) > 1) {
+            const base = l.stop.getBoundingClientRect().top;
+            const readings = await readEachFrame(READ_MS, () => {
+              scroll();
+              return l.stop.getBoundingClientRect().top;
+            });
+            expect(framesOff(readings, base, LIMIT_PX), name).toEqual([]);
+            if (l.pageMoved >= 20) heldTurns.push(name);
+            if (drawings > before) drawnWhileHeld.push(name);
+          } else {
+            drawnElsewhere += drawings - before;
+          }
+          await settle(600);
+        }
+      }
+      expect(heldTurns.length, "held landings whose own plan also turned the page").toBeGreaterThan(0);
+      expect(drawnElsewhere, "the plain page turns were drawn").toBeGreaterThan(0);
+      expect(drawnWhileHeld, "held landings drawn sliding").toEqual([]);
+      w.unmount();
+    } finally {
+      Reflect.deleteProperty(proto, "animate");
+      (Router as { MainRunningApp: unknown }).MainRunningApp = originalRunningApp;
+    }
   });
 });

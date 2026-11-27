@@ -14,9 +14,18 @@
  *           the middle of the pane, one partly outside moved to the nearest edge) are modelled three ways
  *           (`steam`), so a plan that only works under one is caught: "nearest" always moves the nearest edge
  *           to the band's, "centerIfHidden" centres a control wholly outside the band, "center" centres any
- *           control that is not wholly inside. It does not animate: the pane is where Steam leaves it once
- *           its glide is over. The pane's top fade is a number (`TOP_FADE_PX`), read off the maintainer's
+ *           control that is not wholly inside. It does not animate Steam's glide: the pane is where Steam leaves
+ *           it once its glide is over. The pane's top fade is a number (`TOP_FADE_PX`), read off the maintainer's
  *           screenshot, because jsdom paints nothing.
+ * The page turn's drawing (plan 108a, `motion`): the tab body's root gets a stand-in for the element's own animate()
+ *           that shifts every box by the drawing's start (`place`, the one place boxes are made) from the moment it is
+ *           called until it is cancelled. It never finishes by itself, so any box read later, by Steam's modelled scroll
+ *           or by the plugin at the next press, is still the drawn box unless the plugin stopped the drawing first; and
+ *           a root drawn lower makes the pane's range longer by as much while it lasts, as a browser counts a moved
+ *           child, the pane being pulled back inside the true range when it stops. The pane's `scroll` event is sent
+ *           after the landing, when the pane moved, before Steam's own scroll looks (on the Deck it comes at the next
+ *           frame, Steam's glide about 30 ms later). Each landing's `top` and `bottom` are the true box, as a reader
+ *           sees it once the drawing is over; `drawn` is the shift still drawn when the press was read.
  */
 import React from "react";
 import { act, render } from "@testing-library/react";
@@ -71,6 +80,17 @@ interface TabWalkOptions {
   focusVia?: "steam" | "plain" | "helper";
   /** Walk Down to the last control and back Up at once (the default); false leaves the walking to `press`. */
   autoWalk?: boolean;
+  /** Give the tab body's root the stand-in animate() that draws page turns (see the header); off by default. */
+  motion?: boolean;
+}
+
+/** One drawing the plugin started on the tab body's root: at which press, from where, and for how long. */
+interface WalkDrawing {
+  press: number;
+  /** The drawing's start, in px (a glide's first `translateY`; 0 for a fade or a blur). */
+  start: number;
+  duration: number;
+  easing: string;
 }
 
 interface Landing {
@@ -84,9 +104,11 @@ interface Landing {
   steamMoved: number;
   /** Where the pane stands once the plugin and Steam are done. */
   scrollAfter: number;
-  /** The control's top and bottom on the screen once the pane has settled. */
+  /** The control's top and bottom on the screen once the pane has settled (and any drawing is over). */
   top: number;
   bottom: number;
+  /** With `motion`: the shift a drawing still drew when the press was read, after Steam's scroll (0: none). */
+  drawn: number;
 }
 
 interface TabWalk {
@@ -110,6 +132,10 @@ interface TabWalk {
   pressSideways: (i: number, k: number) => number;
   /** Put the ring on stop `i` right after a tap, which Steam's own scroll looks after; returns how far the pane moved. */
   tap: (i: number) => number;
+  /** With `motion`: every drawing started, in order. */
+  drawings: WalkDrawing[];
+  /** With `motion`: the presses at which the plugin read a box or the pane's range while a drawing was still on. */
+  readsWhileDrawn: number[];
   unmount: () => void;
 }
 
@@ -175,7 +201,27 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
   const inset = spacer ? parseFloat(spacer.style.height) || 0 : 0;
 
   let scrollTop = 0;
-  const maxScroll = () => Math.max(0, inset + geometry.contentHeight - opts.viewport);
+  /* The page turn's drawing (`motion`): the shift every box is drawn with now, and who is reading. */
+  let drawn = 0;
+  let kitReading = false;
+  const drawings: WalkDrawing[] = [];
+  const readsWhileDrawn = new Set<number>();
+  const landings: Landing[] = [];
+  /** A read by the plugin (not by this kit's Steam, browser or recorder) while a drawing is on is noted by press. */
+  const noteRead = () => {
+    if (drawn !== 0 && !kitReading) readsWhileDrawn.add(landings.length);
+  };
+  const kitRead = <T,>(read: () => T): T => {
+    kitReading = true;
+    try {
+      return read();
+    } finally {
+      kitReading = false;
+    }
+  };
+  /* A root drawn lower reaches further down: the browser counts the moved box in the pane's range while it is drawn. */
+  const scrollHeight = () => inset + geometry.contentHeight + Math.max(0, drawn);
+  const maxScroll = () => Math.max(0, scrollHeight() - opts.viewport);
   Object.defineProperty(pane, "scrollTop", {
     configurable: true,
     get: () => scrollTop,
@@ -183,12 +229,44 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
       scrollTop = Math.max(0, Math.min(maxScroll(), v));
     },
   });
-  Object.defineProperty(pane, "scrollHeight", { configurable: true, get: () => inset + geometry.contentHeight });
+  Object.defineProperty(pane, "scrollHeight", {
+    configurable: true,
+    get: () => {
+      noteRead();
+      return scrollHeight();
+    },
+  });
   Object.defineProperty(pane, "clientHeight", { configurable: true, value: opts.viewport });
   pane.getBoundingClientRect = () => bareRect(PANE_TOP, opts.viewport);
   const place = (el: HTMLElement, top: number, height: number) => {
-    el.getBoundingClientRect = () => bareRect(PANE_TOP + inset + top - scrollTop, height);
+    el.getBoundingClientRect = () => {
+      noteRead();
+      return bareRect(PANE_TOP + inset + top - scrollTop + drawn, height);
+    };
   };
+  const root = pane.querySelector<HTMLElement>("[data-bonsai-tab-body]");
+  if (opts.motion && root) {
+    let current: object | null = null;
+    root.animate = ((keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
+      const start = Number(/translateY\((-?[\d.]+)px\)/.exec(String(keyframes[0]?.transform ?? ""))?.[1] ?? 0);
+      const drawing = {
+        onfinish: null as (() => void) | null,
+        oncancel: null as (() => void) | null,
+        cancel: () => {
+          if (current !== drawing) return;
+          current = null;
+          drawn = 0;
+          /* The room the drawing added is gone: the browser pulls the pane back inside the true range. */
+          scrollTop = Math.min(scrollTop, maxScroll());
+          drawing.oncancel?.();
+        },
+      };
+      current = drawing;
+      drawn = start;
+      drawings.push({ press: landings.length, start, duration: Number(options.duration), easing: String(options.easing) });
+      return drawing as unknown as Animation;
+    }) as unknown as HTMLElement["animate"];
+  }
   place(heading, HEADING[0], HEADING[1]);
   stops.forEach((el, i) => place(el, geometry.stops[i]![0], geometry.stops[i]![1]));
   /** The element the ring lands on for stop `i`: its wrapper when it has one, else the stop. */
@@ -211,11 +289,11 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
   };
   stops.forEach((_, i) => steamElement(i));
 
-  /** Steam's own scroll-into-view for the control the ring just landed on. */
+  /** Steam's own scroll-into-view for the control the ring just landed on (it sees the box as drawn). */
   const steamScrolls = (el: HTMLElement) => {
     const bandTop = PANE_TOP + STEAM_PAD_TOP;
     const bandBottom = PANE_TOP + opts.viewport - STEAM_PAD_BOTTOM;
-    const r = el.getBoundingClientRect();
+    const r = kitRead(() => el.getBoundingClientRect());
     if (r.top >= bandTop - 0.5 && r.bottom <= bandBottom + 0.5) return;
     const overlaps = r.bottom > bandTop && r.top < bandBottom;
     if (opts.steam === "nearest" || (opts.steam === "centerIfHidden" && overlaps)) {
@@ -228,15 +306,19 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
   nativeScroll = (el) => {
     const bandTop = PANE_TOP + STEAM_PAD_TOP;
     const bandBottom = PANE_TOP + opts.viewport - STEAM_PAD_BOTTOM;
-    const r = el.getBoundingClientRect();
+    const r = kitRead(() => el.getBoundingClientRect());
     if (r.top >= bandTop - 0.5 && r.bottom <= bandBottom + 0.5) return;
     if (r.bottom > bandTop && r.top < bandBottom) pane.scrollTop += r.top < bandTop ? r.top - bandTop : r.bottom - bandBottom;
     else pane.scrollTop += r.top + r.height / 2 - (PANE_TOP + opts.viewport / 2);
   };
 
-  const landings: Landing[] = [];
-  const headingTop = () => heading.getBoundingClientRect().top - PANE_TOP;
+  /** The heading's top relative to the pane's, once any drawing is over. */
+  const headingTop = () => kitRead(() => heading.getBoundingClientRect().top) - drawn - PANE_TOP;
   const headingAtFirst: number[] = [];
+  /** The pane's own `scroll` event, sent when the pane has moved since `from`, as the browser sends it at the next frame. */
+  const scrolled = (from: number) => {
+    if (scrollTop !== from) pane.dispatchEvent(new Event("scroll"));
+  };
   const land = (i: number, direction: Landing["direction"], k = 0): number => {
     const el = onLine(i, k);
     const before = scrollTop;
@@ -245,11 +327,23 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
       else if (opts.focusVia === "helper") focusInTabBody(el);
       else el.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     });
+    scrolled(before);
     const planned = scrollTop;
     steamScrolls(k === 0 ? steamElement(i) : el);
-    const r = el.getBoundingClientRect();
+    scrolled(planned);
+    const r = kitRead(() => el.getBoundingClientRect());
     const steamMoved = Math.abs(scrollTop - planned);
-    landings.push({ press: landings.length, stop: i, direction, moved: Math.abs(scrollTop - before), steamMoved, scrollAfter: scrollTop, top: r.top, bottom: r.bottom });
+    landings.push({
+      press: landings.length,
+      stop: i,
+      direction,
+      moved: Math.abs(scrollTop - before),
+      steamMoved,
+      scrollAfter: scrollTop,
+      top: r.top - drawn,
+      bottom: r.bottom - drawn,
+      drawn,
+    });
     if (i === 0) headingAtFirst.push(headingTop());
     return scrollTop;
   };
@@ -290,6 +384,10 @@ export function walkTab(opts: TabWalkOptions): TabWalk {
         el.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       });
       return scrollTop - before;
+    },
+    drawings,
+    get readsWhileDrawn() {
+      return Array.from(readsWhileDrawn);
     },
     unmount: () => view.unmount(),
   };

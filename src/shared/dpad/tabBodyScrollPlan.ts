@@ -14,7 +14,7 @@
  *         stays on one line, still scrolled 100.8, 81.2 and 64.1 px, because the spreading looked ahead even
  *         when the ring had not moved down at all.
  * Does not: Touch the DOM or Steam; it is arithmetic on boxes. Does not place Main's answer sections, which the
- *           answer walk places itself. Does not glide: see useTabBodyFocusScroll for why the step is instant.
+ *           answer walk places itself. Does not glide: the step is one write, drawn as a slide by tabTurnMotion.ts.
  *
  * How it works: the "calm range" is every pane position at which the control lies wholly inside the band. A
  * landing whose pane position is already in it moves nothing: a sideways press, or a Down onto a control that is

@@ -3,18 +3,23 @@
  * Purpose: When the ring lands on a control in one of the plain tabs, leave the pane still if the control is
  *          comfortably in view, and otherwise turn the page by one step first, so Steam's own scroll-into-view
  *          finds nothing to do.
- * Used for: TabBodyFocusRoot, around the Ollama, Settings, Permissions, Developer and About tabs.
+ * Used for: TabBodyFocusRoot, around the Search, Ollama, Settings, Permissions, Developer and About tabs.
  * Solves: A D-pad step that scrolled the tab half a screen (plan 87, B10): Steam moves a control that lies
  *         wholly outside its padded band to the middle of the pane. Then the page moving at nearly every press,
  *         Left and Right on one line included, and jumping to its end at the last control (plan 89): the plan
  *         (tabBodyScrollPlan.ts) now moves only when the control is out of the band.
  * Does not: Move the ring, scroll Main (its answer sections and dock have their own placement), or react to a
- *           tap or the mouse (Steam's own scroll handles those). Does not animate. Steam looks at the control
- *           the moment focus lands and scrolls it in itself if it is outside its band; a glide of ours would
- *           still have it outside, and Steam would scroll it too (to the middle, if it were wholly outside). The Deck shows Steam acting on that
- *           moment: where the plan left a row a few px outside Steam's band, Steam glided it in itself
- *           (4 to 8 px over 3 or 4 frames, plan89-M1-TAB-WALK.json). Nothing yet shows Steam leaving a pane we
- *           glide alone, so the step is instant.
+ *           tap or the mouse (Steam's own scroll handles those). Does not scroll smoothly: the page still moves
+ *           in one write. Steam looks at the control the moment focus lands and scrolls it in itself if it is
+ *           outside its band (to the middle, if it is wholly outside); a real smooth scroll would still have it
+ *           outside at that look. The Deck shows Steam acting on that moment: where the plan left a row a few px
+ *           outside Steam's band, Steam glided it in itself (4 to 8 px over 3 or 4 frames, plan89-M1-TAB-WALK.json).
+ *           What a person sees instead is a drawing of the turn (plan 108a, tabTurnMotion.ts): the page has already
+ *           moved, and the tab body is painted where it was, or only as far back as keeps the ringed row inside the
+ *           band, then slides to its true place. Steam leaves that drawing alone: in the deciding run on the Deck's
+ *           own screen, 72 drawn page turns each ended exactly where the plain page ends, and the only later moves
+ *           (1 to 3 points, at Developer's 5th and 8th Down page turn) came the same with nothing drawn
+ *           (workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json).
  *
  * How it works: two entry points, both ending in the same plan. A `focusin` listener in the capture phase on
  * the tab body, so it runs before Steam's own scroll (which comes after the focus event, and glides); and
@@ -33,6 +38,11 @@
  *
  * Held stops (plan 105, "Open sections as you walk"): when a landing makes the folded tab open or close a section
  * above the ringed control, `holdTabBodyStop` keeps that control where it is on screen across the redraw.
+ *
+ * Drawn page turns (plan 108a): the tab body may hand in a motion (TabBodyFocusRoot passes tabTurnMotion.ts's). Its
+ * `settle` is the first thing `placeFor` and `holdTabBodyStop` do, so no box and no range is ever measured while a
+ * drawing is on; after its write, `placeFor` hands a real page turn to the motion's `turned` with the ringed row's box
+ * and the band it was planned in, in screen y, unless a row is being held in place, which is never drawn sliding.
  */
 import { useEffect, type RefObject } from "react";
 import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
@@ -125,7 +135,9 @@ function stopBox(stop: HTMLElement, root: HTMLElement, pane: HTMLElement, stops:
  * The pane's place for focus having landed on `target`, or null to leave it (not a plain stop, no pane, no
  * range to scroll). `lastTop` is where the ring was before, which says which way it is travelling: down, up, or
  * along one line (Left and Right), which has no next control. Null (the ring has not been in this body yet) is
- * down, the way in from the tab bar.
+ * down, the way in from the tab bar. Besides the place, it hands back what the page turn's drawing needs: the
+ * ringed row's box the plan kept in the band (`top`, `bottom`, in the pane's own coordinates), the pane's top on
+ * the screen, and that band on the screen, its bottom raised by whatever covers the pane's bottom (the help strip).
  */
 function scrollPlaceFor(
   root: HTMLElement,
@@ -133,7 +145,7 @@ function scrollPlaceFor(
   lastTop: number | null,
   coveredBelow: number,
   watch: LandingWatch | undefined,
-): { scrollTop: number; top: number } | null {
+): { scrollTop: number; top: number; bottom: number; paneTop: number; bandTop: number; bandBottom: number } | null {
   const pane = findTabContentsScroll(root);
   if (!pane || pane === target) return null;
   const viewport = pane.clientHeight;
@@ -163,9 +175,14 @@ function scrollPlaceFor(
   const below = others.filter((o) => o.box.top > current.top + 1).sort((a, b) => a.box.top - b.box.top);
   const way = lastTop === null || current.top > lastTop + 1 ? below : current.top < lastTop - 1 ? above : [];
   const next = way[0];
+  const paneTop = pane.getBoundingClientRect().top;
 
   return {
     top: current.top,
+    bottom: current.bottom,
+    paneTop,
+    bandTop: paneTop + padTop,
+    bandBottom: paneTop + viewport - padBottom,
     scrollTop: planTabBodyScroll({
       current,
       next: next?.box,
@@ -212,6 +229,23 @@ export function watchTabBodyLandings(
   };
 }
 
+/** The ringed row's top and bottom and the band the plan kept it in, in screen y once the pane has moved. */
+export interface TabBodyTurnRow {
+  top: number;
+  bottom: number;
+  bandTop: number;
+  bandBottom: number;
+}
+
+/**
+ * How a tab body draws its page turns (tabTurnMotion.ts makes the one TabBodyFocusRoot passes in). `turned` is told
+ * of a page turn just written; `settle` stops any drawing at once, so the boxes read after it are the true ones.
+ */
+export interface TabBodyTurnMotion {
+  settle(): void;
+  turned(pane: HTMLElement, movedBy: number, row: TabBodyTurnRow): void;
+}
+
 /** What one tab body remembers between landings. */
 interface BodyState {
   root: HTMLElement;
@@ -226,12 +260,20 @@ interface BodyState {
   landings: number;
   /** The control holdTabBodyStop is keeping in place, and its top on the screen as the plan left it. */
   held: { el: HTMLElement; top: number } | null;
+  /** How this body draws a page turn (TabBodyFocusRoot's tabTurnMotion.ts), when it does. */
+  motion: TabBodyTurnMotion | undefined;
 }
 
 const bodies = new Set<BodyState>();
 
-/** Plan and write the pane's place for focus landing on `target`; false when nothing was planned. */
+/**
+ * Plan and write the pane's place for focus landing on `target`; false when nothing was planned. Any drawing of the
+ * last page turn is stopped first, before the landing watcher is asked or anything is measured: a box read while it
+ * runs is the drawn box, and a body drawn lower makes the pane's range longer. A page turn this plan writes is then
+ * handed to the motion to draw, unless a row is being held in place.
+ */
 function placeFor(body: BodyState, target: HTMLElement): boolean {
+  body.motion?.settle();
   body.landings += 1;
   const watch = body.tabId === null ? undefined : landingWatchers.get(body.tabId);
   const pointer = performance.now() - body.lastPointerAt < POINTER_QUIET_MS;
@@ -241,9 +283,17 @@ function placeFor(body: BodyState, target: HTMLElement): boolean {
   if (!place) return false;
   body.lastTop = place.top;
   const pane = findTabContentsScroll(body.root);
+  const from = pane?.scrollTop ?? 0;
   if (pane && Math.abs(place.scrollTop - pane.scrollTop) >= 1) pane.scrollTop = place.scrollTop;
   /* A control held across a redraw still to come is kept where this plan has just put it. */
   if (body.held?.el === target) body.held.top = target.getBoundingClientRect().top;
+  /* The page turn is drawn (the row and the band in screen y now the pane has moved); never while a row is held. */
+  const movedBy = pane ? pane.scrollTop - from : 0;
+  if (pane && movedBy !== 0 && body.held === null) {
+    const shift = place.paneTop - pane.scrollTop;
+    const row = { top: place.top + shift, bottom: place.bottom + shift, bandTop: place.bandTop, bandBottom: place.bandBottom };
+    body.motion?.turned(pane, movedBy, row);
+  }
   return true;
 }
 
@@ -347,6 +397,8 @@ export function holdTabBodyStop(el: HTMLElement): () => void {
   const body = Array.from(bodies).find((b) => b.root !== el && b.root.contains(el));
   const pane = body ? findTabContentsScroll(body.root) : null;
   if (!body || !pane) return () => {};
+  /* A page turn still being drawn is stopped first, so the boxes noted below are the true ones. */
+  body.motion?.settle();
   const before = contentBox(el, pane).top;
   const held = { el, top: el.getBoundingClientRect().top };
   body.held = held;
@@ -363,11 +415,15 @@ export function holdTabBodyStop(el: HTMLElement): () => void {
   };
 }
 
-export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, tabId?: string): void {
+/**
+ * Plan the pane's place at every landing in the tab body `rootRef` holds. `tabId` names its landing watcher, if it has
+ * one; `motion` draws its page turns (TabBodyFocusRoot passes one; without it every turn is instant).
+ */
+export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, tabId?: string, motion?: TabBodyTurnMotion): void {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const body: BodyState = { root, tabId: tabId ?? null, lastTop: null, lastPointerAt: -Infinity, planned: null, landings: 0, held: null };
+    const body: BodyState = { root, tabId: tabId ?? null, lastTop: null, lastPointerAt: -Infinity, planned: null, landings: 0, held: null, motion };
     bodies.add(body);
 
     const onPointer = () => {
@@ -398,5 +454,5 @@ export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, ta
       root.removeEventListener("pointerdown", onPointer, true);
       bodies.delete(body);
     };
-  }, [rootRef, tabId]);
+  }, [rootRef, tabId, motion]);
 }

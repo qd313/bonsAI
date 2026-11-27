@@ -9,13 +9,21 @@
  *          ring is never on a control twice in one leg, and the first heading is below the pane's top fade.
  *          Run against the controls' real positions (test-harness/tabBodyDeckGeometry.ts) with Steam's own
  *          scroll-into-view modelled three ways, because the Deck's exact rule is not known.
- * Used for: TabBodyFocusRoot.tsx, useTabBodyFocusScroll.ts, tabBodyScrollPlan.ts.
- * Does not: Animate, or know what Steam does with a press nobody claims; the Deck rows measure that.
+ *          Plan 108a, lane G: with the page turn drawn (a short hop, then a glide; tabTurnMotion.ts), every press
+ *          still ends with the page and the ringed control exactly where they end with nothing drawn, and the plugin
+ *          never measures a box while a drawing is on (settle() comes first).
+ * Used for: TabBodyFocusRoot.tsx, useTabBodyFocusScroll.ts, tabBodyScrollPlan.ts, tabTurnMotion.ts.
+ * Does not: Paint, or know what Steam does with a press nobody claims; the Deck rows measure that. The drawing is
+ *           the kit's stand-in for animate(), which shifts every box until it is cancelled (tabBodyWalk.tsx).
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
+import { Router } from "@decky/ui";
 import { TabBodyFocusRoot } from "./TabBodyFocusRoot";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
+import { TAB_TURN_MIN_PX, TAB_TURN_MS } from "./tabTurnMotion";
+import { TAB_GLIDE_EASE } from "./tabGlide";
+import { stubReducedMotion } from "../../test-harness/reducedMotion";
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
@@ -252,5 +260,83 @@ describe("focus that comes from a tap", () => {
     const w = walkTab({ tab: "settings", viewport: MONITOR_PANE_PX, steam: "nearest" });
     expect(w.tap(8)).toBe(0);
     w.unmount();
+  });
+});
+
+describe("the page turn drawn as a short hop, then a glide (plan 108a, lane G)", () => {
+  /* The test setup's Steam starts with a game running, which holds the drawing still; here nothing runs. */
+  const originalRunningApp = Router.MainRunningApp;
+  const setRunningApp = (app: unknown) => {
+    (Router as { MainRunningApp: unknown }).MainRunningApp = app;
+  };
+  beforeEach(() => setRunningApp(null));
+  afterEach(() => {
+    setRunningApp(originalRunningApp);
+    vi.unstubAllGlobals();
+  });
+
+  /** What a reader sees a second after each press, once any drawing is over: the stop, the pane's place, the box. */
+  const placesOf = (w: ReturnType<typeof walkTab>) =>
+    w.landings.map((l) => `${l.direction} ${l.stop}: scroll ${l.scrollAfter}, box ${l.top.toFixed(6)} to ${l.bottom.toFixed(6)}`);
+
+  /*
+   * The kit's drawing never finishes by itself, so every press comes while the last page turn's drawing still shows:
+   * the walk is also the "presses faster than the glide" case (row P108A-GLIDE-02). Without settle() first in the
+   * plan, the next press measures the drawn boxes and the longer range, and the page ends somewhere else.
+   */
+  for (const tab of TABS) {
+    for (const steam of RULES) {
+      it(`${tab}, Steam's rule "${steam}": every press ends where it ends with nothing drawn, and nothing is measured mid-drawing`, () => {
+        let drawn = 0;
+        for (const viewport of [MONITOR_PANE_PX, OWN_SCREEN_PANE_PX]) {
+          for (const steamTarget of ["leaf", "row"] as const) {
+            for (const focusVia of ["steam", "helper"] as const) {
+              const how = `${viewport} px pane, Steam on the ${steamTarget}, focus by ${focusVia}`;
+              const off = walkTab({ tab, viewport, steam, steamTarget, focusVia });
+              off.unmount();
+              const on = walkTab({ tab, viewport, steam, steamTarget, focusVia, motion: true });
+              on.unmount();
+              expect(placesOf(on), how).toEqual(placesOf(off));
+              expect(on.readsWhileDrawn, `${how}: presses at which the plugin read a box mid-drawing`).toEqual([]);
+              for (const d of on.drawings) {
+                expect(on.landings[d.press]!.moved, `${how}: press ${d.press} turned the page`).toBeGreaterThanOrEqual(TAB_TURN_MIN_PX);
+                expect([d.duration, d.easing], how).toEqual([TAB_TURN_MS, TAB_GLIDE_EASE]);
+              }
+              /* The hop keeps the ringed control inside Steam's band as drawn: Steam's own scroll never adds a move. */
+              expect(on.landings.filter((l) => l.drawn !== 0 && l.steamMoved > 0).map((l) => l.press), how).toEqual([]);
+              drawn += on.drawings.length;
+            }
+          }
+        }
+        expect(drawn, "page turns were drawn: the stand-in was reached").toBeGreaterThan(0);
+      });
+    }
+  }
+
+  it("with Steam's Reduce Motion on, a whole walk of every tab draws nothing and ends every press as with the motion off", () => {
+    stubReducedMotion(true);
+    for (const tab of TABS) {
+      for (const steam of RULES) {
+        for (const viewport of [MONITOR_PANE_PX, OWN_SCREEN_PANE_PX]) {
+          const off = walkTab({ tab, viewport, steam });
+          off.unmount();
+          const on = walkTab({ tab, viewport, steam, motion: true });
+          on.unmount();
+          expect(on.drawings, `${tab} / ${steam} / ${viewport}`).toEqual([]);
+          expect(placesOf(on), `${tab} / ${steam} / ${viewport}`).toEqual(placesOf(off));
+        }
+      }
+    }
+  });
+
+  it("with a game running in the lighter mode, a whole walk of every tab draws nothing", () => {
+    setRunningApp({ appid: 1145350, display_name: "Hades II" });
+    for (const tab of TABS) {
+      for (const steam of RULES) {
+        const on = walkTab({ tab, viewport: OWN_SCREEN_PANE_PX, steam, motion: true });
+        on.unmount();
+        expect(on.drawings, `${tab} / ${steam}`).toEqual([]);
+      }
+    }
   });
 });

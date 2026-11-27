@@ -1,0 +1,72 @@
+<style>
+/* ============================================================
+   Board 7, tab 5 (plan 108a, end of the round): before and after, as a person notices it.
+   Card 1's two panels are tab 4's own (b7t4Panel in 75-scroll.js, styled by 65-scroll.css), and so are its
+   switch and button row (b7t4Switch, .b7t4-ctl); everything new here starts with .b7t5 so it cannot touch another tab.
+   The Before / Now tags, the lines with a tick and the "checked on your Deck" pill copy tab 3's look (64-ba108e.css).
+   ============================================================ */
+
+/* nothing is picked on this tab: no Like / Not this, no "Option" tag, no picks line. The comment box stays. */
+#tab-ba108a .pickbar, #tab-ba108a .opt-tag, #summary-ba108a { display: none; }
+
+.b7t5-tag { justify-self: start; align-self: flex-start; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 9px; border-radius: 4px; background: var(--card-line); color: var(--ink); }
+.b7t5-tag.now { background: var(--leaf); color: var(--leaf-ink); }
+.b7t5-note { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.b7t5-note b { color: var(--ink); }
+.b7t5-meas { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--q-gold, #ffd299); border: 1px solid color-mix(in srgb, var(--q-gold, #ffd299) 45%, transparent); border-radius: 999px; padding: 0 7px; white-space: nowrap; vertical-align: 1px; }
+
+/* the stage: the kit's dark backdrop (.deck-wrap's), with two cells side by side. Only the panel or film in a cell
+   is shrunk to fit (b7t5Fit), so the tag and the line under it stay readable on a phone. */
+.b7t5-stage { padding: 14px 6px; border-radius: 10px; background: radial-gradient(120% 80% at 50% 0%, #1b2632 0%, #0b1016 75%); overflow: hidden; }
+.b7t5-row { display: flex; justify-content: center; align-items: flex-start; gap: 16px; min-width: 0; }
+.b7t5-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.b7t5-fit { padding: 6px; }
+.b7t5-watch { margin: 0; font-size: 13.5px; line-height: 1.4; color: #dfe7ee; max-width: 300px; }
+.b7t5-watch b { color: #fff; }
+
+/* under the stage: what the last press did, and the one line about where the page ends */
+.b7t5-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.b7t5-under { margin: 0; font-size: 15px; color: var(--ink); padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--card-line); }
+
+/* the films: drawn at the panel's true size, 300 by 453 points */
+.b7t5-vid { display: block; width: 300px; height: 453px; background: #0e141b; border-radius: 4px; object-fit: contain; }
+
+/* the tab names in a row: green where the page slides, grey where it does not */
+.b7t5-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.b7t5-tabs li { font-size: 13.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--leaf) 55%, transparent); background: color-mix(in srgb, var(--leaf) 14%, transparent); color: var(--ink); }
+.b7t5-tabs li.not { border-color: var(--card-line); border-style: dashed; background: transparent; color: var(--ink-3); }
+
+/* short lines with a tick, a dash or a number in front */
+.b7t5-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: b7t5line; }
+.b7t5-line { position: relative; padding: 9px 12px 10px 40px; border-radius: 10px; background: var(--board-2); border: 1px solid color-mix(in srgb, var(--leaf) 45%, transparent); font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+.b7t5-line::before { content: "✓"; position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: var(--leaf); color: var(--leaf-ink); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.b7t5-line b { color: var(--ink); }
+.b7t5-line.same { border-color: var(--card-line); }
+.b7t5-line.same::before { content: "–"; background: var(--card-line); color: var(--ink); }
+.b7t5-line.num { border-color: var(--card-line); }
+.b7t5-line.num::before { content: counter(b7t5line); counter-increment: b7t5line; background: var(--card-line); color: var(--ink); }
+.b7t5-h { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--ink-3); }
+
+/* card 5: the Deck's own picture beside the order a person sees the words in */
+.b7t5-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+.b7t5-fig { margin: 0; display: grid; gap: 8px; justify-items: center; min-width: 0; }
+.b7t5-fig img { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 453; border-radius: 4px; background: #0e141b; box-shadow: 0 0 0 1px var(--card-line); }
+.b7t5-fig figcaption { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.b7t5-steps { display: grid; gap: 8px; align-content: start; }
+/* each step's words in the bar's own colours and size (OllamaMemoryBar.tsx, as tab 1 draws them) */
+.b7t5-bar { display: block; padding: 7px 10px; border-radius: 4px; background: #23262e; box-shadow: inset 0 0 0 1px #3d4450; font-family: var(--q-font); font-size: 12px; line-height: 16px; color: #cdd9e6; }
+.b7t5-bar b { font-weight: 700; }
+.b7t5-bar .go { color: #9ce7ff; }
+.b7t5-bar .ok { color: #86efac; }
+.b7t5-bar .none { color: #9ce7ff; }
+.b7t5-when { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+
+/* card 6: the closing line */
+.b7t5-left { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); padding: 10px 14px; border-radius: 0 8px 8px 0; border-left: 3px solid var(--leaf); background: color-mix(in srgb, var(--leaf) 8%, transparent); }
+
+@media (max-width: 420px) {
+  #tab-ba108a .opt { padding: 12px 6px; }
+  .b7t5-row { gap: 8px; }
+  .b7t5-fit { padding: 3px; }
+}
+</style>

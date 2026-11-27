@@ -3030,6 +3030,8 @@ Left unanswered: the measurement still runs, and nothing is built.
 
 **Your word (2026-11-27):** **"Build b".** You counted the six drifts as today's page and not B, so B is built (lane G).
 
+*Note added 2026-11-27, after Deck block D1 (the quote above stands as it was said):* the drift was about 7 to 8 points on the page's place, not 1 to 3. Developer, Down, the same two page turns: 122.7 settling to 114.7, and 108.0 settling to 100.7, the same end places as the plain page in block 0d (`workshop:test-evidence/plan108a-P108A-GLIDE-01.json`, `workshop:test-evidence/plan108a-P108A-GLIDE-01-rows.json`). Block 0d's reading counted something narrower. It is still today's page and not B: the same presses drifted the same way on the plain page.
+
 **a3. While a game is running.**
 (a) The same motion, unless it costs the panel more than 5 frames a second; then it is held while a game runs, the way the tab's page slide is held today. (b) Always held while a game runs. (c) Always on.
 **Recommended: (a).** You open the panel mid-game more than anywhere else, so it should move there if it can afford to. Left unanswered: (a).

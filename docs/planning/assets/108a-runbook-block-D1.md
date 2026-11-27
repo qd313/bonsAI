@@ -28,8 +28,8 @@ plugin while the script is installed or while a game runs.**
 **The yardstick for "the same place as today"** is the plain page's walks in block 0d:
 `plan108a-P108A-M-PAIRED-try2-rows.json` (the `record` legs, three rounds, Settings and Developer with every section
 open, from the tab bar down to the last control and back). Match each press by tab, direction and press number.
-**Known and not a finding:** on Developer, Down, the 5th and 8th page turn, the page drifts 1 to 3 points after the
-jump. The plain page did exactly the same in 0d. Write those presses down with their drift, mark them "known, as the
+**Known and not a finding:** on Developer, Down, the 5th and 8th page turn, the page drifts about 7 to 8 points after the
+jump (corrected 2026-11-27: this block measured 122.7 settling to 114.7 and 108.0 settling to 100.7; block 0d's "1 to 3" counted something narrower). The plain page did exactly the same in 0d. Write those presses down with their drift, mark them "known, as the
 plain page", and do not count them against a row.
 
 ## D1.0 Setup (row P108A-D1-SETUP)

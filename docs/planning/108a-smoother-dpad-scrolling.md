@@ -1,6 +1,6 @@
 # 108a — Smoother D-pad scrolling: the plan
 
-**Status 2026-11-27: step 0 and the side-by-side run are done (B, a short hop then a glide, passed its line; calls a1 to a4 are filed under D145). B is being built (lane G); the Deck block D1 is next.** Earlier status, 2026-11-19: READY for the maintainer's read; planning only. One drawing you can press
+**Status 2026-11-27: BUILT, every Deck row passed; waiting on the maintainer's two hand checks (P108A-EYE-01 and P108A-REDUCED-01). B, a short hop then a glide, landed in `e451a55b9` and was checked on the Deck in block D1 the same day; the report is section 10.** Earlier status, 2026-11-27 morning: step 0 and the side-by-side run done, calls a1 to a4 filed under D145. Earlier still, 2026-11-19: READY for the maintainer's read; planning only. One drawing you can press
 and one measurement on the Deck come before any code. The build after them is small: one helper, one landing.
 
 **Where to pick up.** Read §§ 1, 4 and 5. Answer the four calls in § 4 (or say "yes to all"), then say "Run plan
@@ -257,3 +257,38 @@ The free-play sweep of the Main tab (QA-FREE-PLAY-01) is not owed: this plan doe
   what would have made it easier), and the plain "how it was built" guide.
 - **Stars.** Three is right for the first step: small in code, but the same pages failed on the Deck twice in
   October before a measurement fixed them. If call a1 is (b), it is four.
+
+---
+
+## 10. Round report (2026-11-27): what was built, what the Deck showed, and how it was done
+
+Run in one day as round 1 of plan 108a: step 0 and the side-by-side run in the morning, the build at midday, the Deck block D1 after it. Nothing pushed.
+
+### What a person notices now
+
+- **Walking a long tab with the D-pad, the page slides to its new place instead of jumping.** It first makes a short hop, then glides for about a sixth of a second. This is the look you picked on mock-up board 7 (B). It is on Search, Ollama, Settings, Permissions, Developer and About. Main and the small text boxes are not changed (call a1).
+- **The page ends in exactly the same place at the same press.** Only what you see on the way there is different. Pressing again in the middle of a slide moves the ring at once.
+- **It does not slide while a game runs,** where it would have cost the panel about 10 frames a second (call a3), and **it does not slide with Steam's Reduce Motion on.**
+- **Rows that are held in place do not slide.** With "Open sections as you walk" on, the four held landings did not move at all.
+
+### The calls, as answered (filed under D145)
+
+a1 and a3 and a4 were left unanswered, so the plan's choices stand: a1 (a), the six plain tabs only; a3 (a), the same motion unless it costs more than 5 frames a second (it did, so it is held while a game runs); a4 (b), the Reduce Motion check stays on your own page. a2: you picked B on board 7, then approved the pass line for the side-by-side run, then said "Build b".
+
+### What was measured
+
+- **Step 0, 2026-11-24.** Today's page jumps in one frame on Settings, Developer and the Ollama tab. A page turn is about 137 points. Steam added no move of its own after any of the four drawn motions. With a game running, B cost about 9.7 frames a second against the plain page (the margin was thin). Evidence `workshop:test-evidence/plan108a-P108A-M-TODAY.json`, `-M-PROBE.json`, `-M-GAME.json`.
+- **The side-by-side run, 2026-11-26 (block 0d).** B against the plain page, 72 page turns each. B had 6 page turns with a frame gap over 50 ms against the plain page's 6, a longest gap of 53.3 ms against 57.0 ms, and 85 frames a second while drawing. Every end place matched. Evidence `workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json`.
+- **The Deck block D1, 2026-11-27 (build `3f89c8bcb78c`, the Deck's own screen).** GLIDE-01: 24 page turns on Settings and Developer, each drawn for 148 to 167 ms, ending where the plain page ends, none larger than 138 points. GLIDE-02: ten fast presses ended where ten slow ones do. GLIDE-03: with a game running, ten page turns were not drawn. GLIDE-04: the four held landings stayed within 0.1 point; the fifth (Settings, Down onto "AI voice and personality") slid, which the session called a pass because on this small screen it is an ordinary page turn, not a held row (plan 106 had measured it on a taller screen). GLIDE-05: Search, Ollama, Permissions and About, every control fully visible and one move per press. The look check passed on five tabs; Search has the two known chip findings, and the outside-screen half could not run (no outside screen was live). The memory bar's new words (plan 108b's P108B-BAR-WORDS-01) passed in the same block, on the millisecond log. Films of the page before and after, and slowed clips for the drawing, are beside the evidence (looks only).
+
+### What is left
+
+- **Your two hand checks:** P108A-EYE-01 (does it look the way you picked, with and without a game) and P108A-REDUCED-01 (Reduce Motion on: every move in one go). Both are in [testing-manual.md](../testing-manual.md). Your word on the first closes the roadmap entry.
+- **The look check's outside-screen half,** when an outside screen is live.
+
+### What was filed
+
+- **The Developer tab's small drift** is corrected: about 7 to 8 points, not 1 to 3, and it looks like Steam's own small glide-in. Still today's page, not the slide (roadmap, Bugs).
+- **A one-star bug from the second opinion:** with "Open sections as you walk" on, a held row can lose its put-back, and then that tab draws no slides until the next held landing is put back. Page turns stay instant, as before (roadmap, Bugs; not seen on the Deck).
+- **Two notes on your hand checks:** if Reduce Motion fails, the one-line fix is to read it from the pane's own window; and a page turn within 180 ms of a tab switch could cut the tab's own slide short, so look for it.
+- **A line for `focus-graph.md`** (page turns are drawn; a box read within a quarter of a second of a press is the drawn box; rig rows wait a second) and a changelog line.

@@ -132,6 +132,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **Walking a long tab with the D-pad, the page now slides to its new place instead of jumping.** On Search, Ollama, Settings, Permissions, Developer and About the page takes about a sixth of a second to move, after a short hop. It ends in the same place as before. It stays instant while a game runs and with Reduce Motion on.
 - **"Ask anyway" shows it was pressed.** The button reads "Asking…" the moment you press it, and a second press does nothing.
 - **Clear on the question box keeps the "Was this helpful?" row.** Helpful, Not really and Suggest as a tip stay under the answer after you clear the box.
 - **Stop in the middle of an answer ends at once, even if the connection has gone quiet.** The chat summary gives up just as quickly instead of waiting for a stalled connection.

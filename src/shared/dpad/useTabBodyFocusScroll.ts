@@ -18,8 +18,8 @@
  *           moved, and the tab body is painted where it was, or only as far back as keeps the ringed row inside the
  *           band, then slides to its true place. Steam leaves that drawing alone: in the deciding run on the Deck's
  *           own screen, 72 drawn page turns each ended exactly where the plain page ends, and the only later moves
- *           (1 to 3 points, at Developer's 5th and 8th Down page turn) came the same with nothing drawn
- *           (workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json).
+ *           (about 7 to 8 points, at Developer's 5th and 8th Down page turn, Steam's own glide-in) came the same
+ *           with nothing drawn (workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json, plan108a-P108A-GLIDE-01.json).
  *
  * How it works: two entry points, both ending in the same plan. A `focusin` listener in the capture phase on
  * the tab body, so it runs before Steam's own scroll (which comes after the focus event, and glides); and

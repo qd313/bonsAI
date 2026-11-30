@@ -1,5 +1,6 @@
 """Unit tests for chat_slot_service."""
 
+import json
 import tempfile
 import unittest
 
@@ -747,6 +748,74 @@ class ChatSlotServiceTests(unittest.TestCase):
         reloaded = load_slot(self.settings_dir, sid)
         assert reloaded is not None
         self.assertEqual(reloaded["summary"], summary)
+
+    def _summary_with(self, **extra):
+        return dict(
+            text="The player is fighting Wheatley.", covers_through_turn_id="t-9", turns_covered=12,
+            oldest_turns_unread=0, hidden_notes_left_out=0, written_at="2026-09-25T00:00:00Z",
+            seconds=4.5, model="qwen2.5:7b", **extra,
+        )
+
+    def test_a_valid_spoiler_chance_survives_save_and_load(self):
+        slot = create_slot(self.settings_dir, label="rated summary")
+        sid = slot["id"]
+        rating = {"level": "high", "reasons": ["ending_in_the_open", "answers_with_spoilers_on"]}
+        summary = self._summary_with(spoiler_chance=rating)
+        self.assertEqual(save_slot_summary(self.settings_dir, sid, summary)["summary"], summary)
+        # A question saved into the chat afterwards must not lose the rating either.
+        self.assertEqual(
+            append_turn(self.settings_dir, sid, role="user", text="what now")["summary"]["spoiler_chance"],
+            rating,
+        )
+        reloaded = load_slot(self.settings_dir, sid)
+        assert reloaded is not None
+        self.assertEqual(reloaded["summary"], summary)
+
+    def test_a_hostile_spoiler_chance_is_dropped_or_cleaned(self):
+        slot = create_slot(self.settings_dir, label="hostile rating")
+        sid = slot["id"]
+        boss = "Moth Queen"
+        cases = [
+            ({"level": "banana", "reasons": []}, None),
+            ({"level": "high", "reasons": "ending_in_the_open"}, None),
+            ({"level": "med", "reasons": None}, None),
+            ("high", None),
+            (["high"], None),
+            (
+                {"level": "high", "reasons": ["ending_in_the_open"] * 60},
+                {"level": "high", "reasons": ["ending_in_the_open"]},
+            ),
+            (
+                {"level": "med", "reasons": ["made_up_code", boss, 7, None, "hidden_notes"]},
+                {"level": "med", "reasons": ["hidden_notes"]},
+            ),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                saved = save_slot_summary(self.settings_dir, sid, self._summary_with(spoiler_chance=raw))
+                assert saved is not None
+                summary = saved["summary"]
+                assert summary is not None
+                if expected is None:
+                    self.assertNotIn("spoiler_chance", summary)
+                else:
+                    self.assertEqual(summary["spoiler_chance"], expected)
+                self.assertNotIn(boss, json.dumps(summary))
+
+    def test_a_summary_saved_before_the_rating_existed_loads_and_saves_unchanged(self):
+        slot = create_slot(self.settings_dir, label="older summary")
+        sid = slot["id"]
+        older = self._summary_with()
+        saved = save_slot_summary(self.settings_dir, sid, older)
+        assert saved is not None
+        self.assertEqual(saved["summary"], older)
+        self.assertNotIn("spoiler_chance", saved["summary"])
+        reloaded = load_slot(self.settings_dir, sid)
+        assert reloaded is not None
+        self.assertEqual(reloaded["summary"], older)
+        again = save_slot_summary(self.settings_dir, sid, reloaded["summary"])
+        assert again is not None
+        self.assertEqual(again["summary"], older)
 
     def test_a_summary_with_no_text_is_dropped_entirely(self):
         slot = create_slot(self.settings_dir, label="blank summary")

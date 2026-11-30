@@ -62,6 +62,7 @@ import uuid
 from typing import Any
 
 from backend.chats.chat_summary_failure import normalize_summary_mark
+from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
 from backend.ask.ollama_service import REASONING_CUT_NOTE, REASONING_TEXT_CAP_CHARS
 
@@ -317,6 +318,12 @@ def _normalize_summary(raw: Any) -> dict[str, Any] | None:
     suggested = " ".join(str(raw.get("suggested_title") or "").split())[:MAX_SUGGESTED_TITLE_CHARS]
     if suggested:
         summary["suggested_title"] = suggested
+    # Plan 108c: how likely the summary is to spoil the game. Kept only as a level plus known codes
+    # (``clean_spoiler_chance``); "absent, not empty", so a summary written before this key existed
+    # loads and saves as it always did.
+    chance = clean_spoiler_chance(raw.get("spoiler_chance"))
+    if chance is not None:
+        summary["spoiler_chance"] = chance
     return summary
 
 

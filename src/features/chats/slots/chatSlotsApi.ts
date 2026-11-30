@@ -93,6 +93,11 @@ export type ChatMemorySummary = {
    * answered, or the person typed this chat's title by hand). Never applied by itself.
    */
   suggested_title?: string;
+  /**
+   * Plan 108c: how likely this summary is to spoil the game, with the short codes that say why.
+   * A summary written before this build has none, so treat it as unknown, not as "low".
+   */
+  spoiler_chance?: { level: "low" | "med" | "high"; reasons: string[] };
 };
 
 export type ChatSlotSummary = {

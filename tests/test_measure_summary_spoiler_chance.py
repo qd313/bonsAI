@@ -112,7 +112,10 @@ class FixtureChatTests(_ScriptCase):
             self.assertFalse(any(strip_fenced_blocks(t["text"])[1] for t in self.case(open_chat)["slot"]["turns"]))
         carried = self.case("carried")["previous_summary"]
         self.assertEqual(carried["spoiler_chance"]["level"], "high")
-        self.assertIsNone(sanitize_slot({**self.raw[5], "summary": carried})["summary"].get("spoiler_chance"))
+        # Lane B (plan 108c) made the saved-chat cleaner keep a rating, so the older summary's
+        # rating now survives a save as well.
+        kept = sanitize_slot({**self.raw[5], "summary": carried})["summary"]
+        self.assertEqual(kept["spoiler_chance"], carried["spoiler_chance"])
 
     def test_a_spoiler_phrase_sits_where_the_summary_can_see_it(self):
         for chat_id in RISKY:

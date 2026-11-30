@@ -68,6 +68,7 @@ from backend.chats.chat_summary_plan import (  # noqa: F401 -- re-exported for t
     plan_summary,
 )
 from backend.chats.chat_summary_failure import REASON_TIMED_OUT, explain_failed_call, failed_mark
+from backend.chats.chat_summary_spoiler_chance import rate_summary_spoiler_chance
 from backend.chats.chat_summary_tidy import known_games_of_chat, tidy_summary_text
 from backend.chats.chat_summary_title import (
     clean_suggested_title,
@@ -404,6 +405,12 @@ async def write_chat_summary(
 
     previous = plan.previous or {}
     covers_through_turn_id = str(plan.covered_turns[-1].get("id") or "") if plan.covered_turns else ""
+    # Maintainer's call c1 (what the rating means) is open, so hidden notes are not counted yet.
+    chance = rate_summary_spoiler_chance(
+        covered_turns=plan.covered_turns, summary_text=cleaned, previous=plan.previous,
+        chat_turns=(chat or {}).get("turns") or [*plan.covered_turns, *plan.kept_turns],
+        count_hidden_notes=False,
+    )
     summary = {
         "text": cleaned,
         "covers_through_turn_id": covers_through_turn_id,
@@ -415,17 +422,19 @@ async def write_chat_summary(
         "written_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seconds": round(elapsed, 1),
         "model": str(model_name or ""),
+        "spoiler_chance": chance,
     }
     if suggested_title:
         summary["suggested_title"] = suggested_title
     logger.info(
         "chat_summary: written in %.1f s — covered %d turns, %d unread, ~%d input tokens, "
-        "model %s",
+        "model %s, spoiler chance %s (%s)",
         elapsed,
         covered_n,
         plan.oldest_turns_unread,
         input_tokens,
         model_name,
+        chance["level"], ",".join(chance["reasons"]) or "none",
     )
     return SummaryOutcome(status="written", summary=summary, seconds=elapsed, error="")
 

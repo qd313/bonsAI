@@ -25,17 +25,20 @@ from backend.chats.chat_summary_service import (  # noqa: E402
     SummaryOutcome,
     reset_last_memory_allowance,
 )
+from fake_ollama_stream import one_line_reply  # noqa: E402
 from main import Plugin  # noqa: E402
 
 _FIXED_MODEL_AND_WINDOW = ("test-model", 16384, "http://127.0.0.1:11434/api/chat")
 
 
-def _seed_chat(settings_dir: str, *, turns: int, label: str = "chat") -> str:
+def _seed_chat(settings_dir: str, *, turns: int, label: str = "chat", opening: tuple = ()) -> str:
     """A chat with ``turns`` question/answer pairs, long enough that a real ``plan_summary``
     call (the default memory allowance, since no real Ask has planned one this session) says
     it has outgrown its room once ``turns`` is large."""
     slot = create_slot(settings_dir, label=label)
     sid = slot["id"]
+    for role, text in opening:  # turns the chat starts with, before the numbered ones
+        append_turn(settings_dir, sid, role=role, text=text)
     for i in range(turns):
         append_turn(settings_dir, sid, role="user", text=f"question number {i}")
         append_turn(settings_dir, sid, role="assistant", text=f"answer number {i} " * 20)
@@ -208,6 +211,47 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
         after = load_slot(self.tmp, sid)
         self.assertEqual(after["summary"]["text"], summary["text"])
         self.assertEqual(len(after["turns"]), turn_count_before, "the button must save no turn")
+
+    async def test_the_button_saves_the_spoiler_chance_the_summary_call_gave(self) -> None:
+        rating = {"level": "high", "reasons": ["ending_in_the_open"]}
+        summary = {
+            "text": "The player asked how the story ends.",
+            "covers_through_turn_id": "x",
+            "spoiler_chance": rating,
+        }
+
+        async def _write(*_a, **_k):
+            return SummaryOutcome(status="written", summary=summary, seconds=1.0, error="")
+
+        self._patched(write_chat_summary=_write)
+        sid = _seed_chat(self.tmp, turns=60)
+
+        await self.plugin.sum_up_chat_slot(sid)
+        await self.plugin._background_task
+
+        self.assertEqual(load_slot(self.tmp, sid)["summary"]["spoiler_chance"], rating)
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    async def test_the_button_path_rates_a_real_summary_call_and_saves_it(self, mock_socket) -> None:
+        # The real summary writer, a faked model reply: the same ``write_chat_summary`` an Ask
+        # uses rates the summary, and the button's save keeps the rating.
+        mock_socket.return_value = one_line_reply("Notes about the story.")
+        self._patched()
+        opening = (
+            ("user", "How does the story end?"),
+            ("assistant", "The hero gives up the crown. " * 20),
+        )
+        sid = _seed_chat(self.tmp, turns=60, opening=opening)
+
+        ack = await self.plugin.sum_up_chat_slot(sid)
+        self.assertTrue(ack.get("accepted"))
+        await self.plugin._background_task
+
+        self.assertEqual(self.plugin._background_state.get("status"), "completed")
+        self.assertEqual(
+            load_slot(self.tmp, sid)["summary"]["spoiler_chance"],
+            {"level": "high", "reasons": ["ending_in_the_open"]},
+        )
 
     async def test_a_failed_call_finishes_failed_with_the_plain_line(self) -> None:
         async def _write(*_a, **_k):

@@ -31,20 +31,21 @@ import { pressLeft } from "../../test-harness/steamLeftPress";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { resetDetailsSlotStore, takeChipSlotFocus } from "../answer/details/detailsSlotStore";
-import { resetFreshScreenshotForTests } from "../media/freshScreenshot";
+import { refreshFreshScreenshot, resetFreshScreenshotForTests } from "../media/freshScreenshot";
 import { steamGlide, WALK_RULES, type SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import { buildSection4Section } from "../../styles/sections/section-4";
 
 type Handlers = Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight", (e?: unknown) => unknown>>;
 type NavEl = HTMLElement & { __nav?: Handlers };
 
-const hoisted = vi.hoisted(() => ({ transfers: [] as HTMLElement[] }));
+const hoisted = vi.hoisted(() => ({ transfers: [] as HTMLElement[], boxDeclines: 0 }));
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
   /* Keeps the move handlers on the element, and gives `navRef` Steam's TakeFocus: the ring goes to the
-     container's first live child. Every transfer is recorded. */
-  const withNav = (Base: React.ElementType) =>
+     container's first live child. Every transfer is recorded. `boxDeclines` makes Steam decline that many
+     transfers to the question box first (the stand-in's box has no field for the plain hop to land on). */
+  const withNav = (Base: React.ElementType, isBox = false) =>
     React.forwardRef<HTMLElement, Record<string, unknown>>(function NavStub(props, ref) {
       const { navRef, ...rest } = props as Record<string, unknown> & { navRef?: { current: unknown } };
       const setRef = (el: HTMLElement | null) => {
@@ -56,6 +57,10 @@ vi.mock("@decky/ui", async () => {
           if (navRef) {
             navRef.current = {
               TakeFocus: () => {
+                if (isBox && hoisted.boxDeclines > 0) {
+                  hoisted.boxDeclines -= 1;
+                  return false;
+                }
                 const target = el.querySelector<HTMLElement>("button:not([disabled]), [tabindex]") ?? el;
                 target.focus();
                 hoisted.transfers.push(target);
@@ -72,7 +77,7 @@ vi.mock("@decky/ui", async () => {
   return {
     ...stubs,
     Focusable: withNav(stubs.Focusable),
-    TextField: withNav(stubs.TextField),
+    TextField: withNav(stubs.TextField, true),
     Button: withNav(stubs.Button),
   };
 });
@@ -198,6 +203,7 @@ beforeEach(() => {
   vi.mocked(toaster.toast).mockClear();
   setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem()] }));
   hoisted.transfers = [];
+  hoisted.boxDeclines = 0;
   attached.length = 0;
   aboveTheChat.length = 0;
   /* The stops above the chat, as Steam's graph holds them: a press that reaches one is recorded. */
@@ -473,6 +479,105 @@ describe("the row never changes under the ring by itself", () => {
     expect(hoisted.transfers).toEqual([]);
     expect(nameOf(ring())).toBe("question box");
     expect(suggestionChips()).not.toBeNull();
+  });
+
+  it("if Steam declines that hand-over, the chip goes anyway and the ring is handed on once it is gone", async () => {
+    await openMain();
+    press("onMoveUp");
+    hoisted.transfers = [];
+    hoisted.boxDeclines = 1;
+    view.rerender(<Harness allowed={false} />);
+    await settle();
+    expect(hoisted.boxDeclines).toBe(0);
+    expect(offerChip()).toBeNull();
+    expect(nameOf(ring()), "the ring was left on nothing").toBe("question box");
+    expect(hoisted.transfers.map(nameOf)).toEqual(["question box"]);
+  });
+
+  it("a second look that finds the same picture (a new object) has neither left nor arrived: nothing moves", async () => {
+    await openMain();
+    press("onMoveUp");
+    hoisted.transfers = [];
+    await act(async () => {
+      await refreshFreshScreenshot({ allowed: true, now: Date.now() + 6_000 });
+    });
+    view.rerender(<Harness />);
+    await settle();
+    expect(hoisted.transfers).toEqual([]);
+    expect(nameOf(ring())).toBe("screenshot offer");
+    expect(offerChip()).not.toBeNull();
+  });
+});
+
+describe("the clock never moves the ring", () => {
+  /** Two minutes and a little: the listed picture was saved ten seconds before the panel opened. */
+  const PAST_THE_WINDOW_MS = 115_000;
+
+  async function openOnTheClock() {
+    root = document.createElement("div");
+    root.className = "bonsai-scope";
+    document.body.appendChild(root);
+    view = render(<Harness />, { container: root });
+    root.querySelectorAll<HTMLElement>('[data-decky-ui="TextField"]').forEach((el) => el.setAttribute("tabindex", "0"));
+    act(() => questionBox().focus());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+    expect(offerChip()).not.toBeNull();
+  }
+  function wait(ms: number) {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("the two minutes run out with the ring on the offer: chip and ring stay; Down, and the chip is gone, the chips back", async () => {
+    await openOnTheClock();
+    press("onMoveUp");
+    expect(nameOf(ring())).toBe("screenshot offer");
+    hoisted.transfers = [];
+
+    wait(PAST_THE_WINDOW_MS);
+    expect(offerChip(), "the clock took the chip from under the ring").not.toBeNull();
+    expect(nameOf(ring())).toBe("screenshot offer");
+    expect(hoisted.transfers).toEqual([]);
+
+    press("onMoveDown");
+    wait(10);
+    expect(nameOf(ring())).toBe("question box");
+    expect(offerChip()).toBeNull();
+    expect(suggestionChips()).not.toBeNull();
+  });
+
+  it("A on the offer after the two minutes, the ring having stayed on it, still attaches it", async () => {
+    await openOnTheClock();
+    press("onMoveUp");
+    wait(PAST_THE_WINDOW_MS);
+    act(() => {
+      fireEvent.click(offerChip()!);
+    });
+    wait(600);
+    expect(attached).toHaveLength(1);
+    expect(attached[0]?.path).toBe(freshItem().path);
+    expect(nameOf(ring())).toBe("question box");
+    expect(offerChip()).toBeNull();
+  });
+
+  it("the two minutes run out with the ring elsewhere: the chip goes and nothing else moves", async () => {
+    await openOnTheClock();
+    hoisted.transfers = [];
+    wait(PAST_THE_WINDOW_MS);
+    expect(offerChip()).toBeNull();
+    expect(suggestionChips()).not.toBeNull();
+    expect(nameOf(ring())).toBe("question box");
+    expect(hoisted.transfers).toEqual([]);
   });
 });
 

@@ -34,6 +34,8 @@
  *    offer, "attach" leaves a mark `takePendingOwnCapture()` hands out once, "today" ignores it.
  * 4. `markFreshScreenshotHandled()` forgets the offer if it is that path and remembers the last 20
  *    paths so none is offered twice.
+ * 5. `getFreshScreenshotOffer()` drops a picture past its window; `getScreenshotOfferPastWindow()`
+ *    does not, for the hook's one case: the ring resting on the offer when the two minutes run out.
  *
  * Gotchas: The picture's time (`mtime`) is in seconds, the window is in milliseconds. A picture
  * copied into Steam's folder gets the copy's time, so it counts as just taken (the Deck driver's
@@ -164,6 +166,15 @@ export function markFreshScreenshotHandled(path: string): void {
 /** The picture on offer, or null. A picture that has aged past the window is no longer offered. */
 export function getFreshScreenshotOffer(now: number = Date.now()): ScreenshotItem | null {
   return offer && isFresh(offer, now) ? offer : null;
+}
+
+/**
+ * The picture on offer even after its window, for one caller only: the hook keeps it while the ring
+ * rests on it, so the clock never changes the chip under the ring (`useFreshScreenshotOffer.ts`).
+ * Still null once it is used, cleared (permission off) or replaced.
+ */
+export function getScreenshotOfferPastWindow(): ScreenshotItem | null {
+  return offer;
 }
 
 export function subscribeFreshScreenshot(listener: () => void): () => void {

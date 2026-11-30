@@ -25,13 +25,18 @@
  * 1. An offer that arrives while the ring is anywhere in the row (a suggestion chip, the Show details
  *    line, the AI's own chip) waits until the ring leaves the row, so the chip a person is standing on
  *    is not swapped for the offer under them. The offer arrives a moment after the panel opens.
- * 2. An offer that goes for any other reason than A (an answer starts being written, the permission is
- *    switched off, the two minutes run out) while the ring is on it first hands the ring to the
- *    question box by Steam's transfer, once, and then goes. It is never kept on screen with no offer
- *    behind it: A there would attach nothing. The dock does not scroll, so this hand-over moves no
- *    page; it is the one stop down the person's own Down would have reached.
- * 3. A on the chip hands the ring to the question box first, while there is still a chip to leave
- *    from, then attaches; `pressThenHandRingOn` hands it on again if the ring was left on nothing.
+ * 2. The clock never moves the ring: while the ring rests on the offer, the two minutes do not end it
+ *    (the row hands the hook `ringOnOffer`); it stays, still attachable, and goes once the ring leaves
+ *    the chip. The row is looked at again after every move of the ring while the chip shows.
+ * 3. An offer that goes because the person did something else (an answer starts being written, the
+ *    permission is switched off) while the ring is on it first hands the ring to the question box by
+ *    Steam's transfer, then goes: a kept chip would show a picture the person just switched off. If
+ *    Steam declines, the chip goes anyway and the ring is handed on again once the chip is gone, as
+ *    the A press does. The dock does not scroll, so this hand-over moves no page.
+ * 4. A on the chip attaches while the ring still rests on it, then hands the ring to the question box
+ *    before the chip goes; `pressThenHandRingOn` hands it on again if the ring was left on nothing.
+ * Offers are compared by the picture's path, not by object: the store makes a new object on every
+ * look, and a second look at the same picture has neither left nor arrived.
  *
  * Does not: Decide whether there is an offer (useFreshScreenshotOffer.ts and freshScreenshot.ts do,
  * and only with the permission on and the Kids lock off), build the attachment, or show a notice of its own: the hook's
@@ -77,11 +82,16 @@ function ringInside(el: HTMLElement | null): boolean {
   return Boolean(ring && el?.contains(ring));
 }
 
+/** The same picture, whatever the object: the store makes a new one on every look. */
+function samePicture(a: ScreenshotItem | null, b: ScreenshotItem | null): boolean {
+  return (a?.path ?? null) === (b?.path ?? null);
+}
+
 /**
  * In: the row's host (where the ring counts as "on the row"), the chip's own container, the newest
  * offer from the hook, and the hand-over to the question box. Out: the offer the row should draw now.
- * Can go wrong: if Steam declines the hand-over, the offer still goes after that one try (the ring is
- * then left where Steam leaves it), so nothing waits on the ring for ever.
+ * Can go wrong: if Steam declines the hand-over, the offer still goes, and the ring is handed on once
+ * more after the chip is gone; nothing waits on the ring for ever.
  */
 export function useFreshShotHeldForRing(
   rowRef: RefObject<HTMLElement | null>,
@@ -93,26 +103,34 @@ export function useFreshShotHeldForRing(
   const handedOver = useRef(false);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
 
-  if (drawn.current !== newest) {
+  if (samePicture(drawn.current, newest)) {
+    drawn.current = newest;
+  } else {
     const ringOnOffer = drawn.current !== null && !handedOver.current && ringInside(chipRef.current);
     const arrivalWaits = newest !== null && ringInside(rowRef.current);
     if (!ringOnOffer) drawn.current = arrivalWaits ? null : newest;
   }
-  if (drawn.current === newest) handedOver.current = false;
+  if (samePicture(drawn.current, newest)) handedOver.current = false;
 
-  /* Point 2 of the header: the offer under the ring is going; the ring leaves it first, by Steam's transfer. */
-  const ringMustMove = drawn.current !== null && drawn.current !== newest;
+  /* Point 3 of the header: the offer under the ring is going; the ring leaves it first, by Steam's transfer. */
+  const ringMustMove = drawn.current !== null && !samePicture(drawn.current, newest);
   useEffect(() => {
     if (!ringMustMove) return;
     handedOver.current = true;
-    handRingToBox();
-    redraw();
-  }, [ringMustMove, handRingToBox]);
+    const chip = chipRef.current;
+    if (handRingToBox()) {
+      redraw();
+      return;
+    }
+    /* Steam declined: the chip goes anyway, and the ring is handed on again once it is gone. */
+    pressThenHandRingOn(chip, redraw, () => void handRingToBox());
+  }, [ringMustMove, handRingToBox, chipRef]);
 
-  /* Point 1: an offer waiting for the ring to leave the row is looked at again after every move of the ring. */
-  const waiting = drawn.current !== newest;
+  /* Points 1 and 2: an offer waiting for the ring to leave the row, and one kept for the ring past its two
+     minutes, both change only when the ring moves, so the row is looked at again after every move. */
+  const watchRing = drawn.current !== null || !samePicture(drawn.current, newest);
   useEffect(() => {
-    if (!waiting) return undefined;
+    if (!watchRing) return undefined;
     const page = rowRef.current?.ownerDocument ?? document;
     let later = 0;
     /* Read once the move is over: while focus leaves, the page names no element yet. */
@@ -127,7 +145,7 @@ export function useFreshShotHeldForRing(
       page.removeEventListener("focusin", afterRingMoves, true);
       page.removeEventListener("focusout", afterRingMoves, true);
     };
-  }, [waiting, rowRef]);
+  }, [watchRing, rowRef]);
 
   return drawn.current;
 }
@@ -186,9 +204,10 @@ export function FreshScreenshotChip(props: {
           pressThenHandRingOn(
             pressed,
             () => {
-              /* The chip goes with this press: the ring leaves it first (header, point 3). */
-              if (elementHasGamepadFocus(pressed)) focusQuestionBox();
+              /* Attach while the ring still rests on the chip (a chip kept past its two minutes is still
+                 attachable then), then the ring leaves it before the chip goes (header, point 4). */
               onAttach();
+              if (elementHasGamepadFocus(pressed)) focusQuestionBox();
             },
             () => void focusQuestionBox(),
           );

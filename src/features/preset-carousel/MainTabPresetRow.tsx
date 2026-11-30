@@ -42,6 +42,7 @@ import {
 import { textPx } from "../../styles/textPx";
 import type { AskAttachment } from "../../types/bonsaiUi";
 import { useFreshScreenshotOffer } from "../media/useFreshScreenshotOffer";
+import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { FreshScreenshotChip, useFreshShotHeldForRing } from "./FreshScreenshotChip";
 
 /** What the screenshot offer needs from the Main tab (plan 108f). */
@@ -216,9 +217,11 @@ export function MainTabPresetRow({
      person is standing on (useChipsHeldUnderRing.ts, plan 93). */
   const newestChips = useMemo(() => ({ seeds: suggestedPrompts, token: askRestartToken }), [suggestedPrompts, askRestartToken]);
   const chips = useChipsHeldUnderRing(presetCarouselHostRef, newestChips);
-  /* The screenshot just taken (plan 108f, option C): looked for when the panel opens, only with the permission on. */
-  const { offer, attachOffer } = useFreshScreenshotOffer({ ...screenshotOffer, isAsking });
+  /* The screenshot just taken (plan 108f, option C): looked for when the panel opens, only with the permission on.
+     It does not run out while the ring rests on it (FreshScreenshotChip.tsx, point 2). */
   const offerChipRef = useRef<HTMLDivElement | null>(null);
+  const ringOnOffer = useCallback(() => elementHasGamepadFocus(offerChipRef.current), []);
+  const { offer, attachOffer } = useFreshScreenshotOffer({ ...screenshotOffer, isAsking, ringOnOffer });
   const shownOffer = useFreshShotHeldForRing(presetCarouselHostRef, offerChipRef, offer, focusUnifiedTextField);
 
   return (

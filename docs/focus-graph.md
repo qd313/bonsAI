@@ -579,16 +579,21 @@ question box
   chip and the chips use, so every way down into the row (the answer's last stop, the reply row, the first-time
   card, all through `takeChipSlotFocus` or "preset-carousel") lands on it, the same stop Up from the box met. Down
   from the chat's name on an empty chat still goes straight to the question box, as it does for the chips.
-- **A on the offer** hands the ring to the question box by Steam's transfer first, then attaches the picture
-  (the hook's `attachOffer`: the same attachment and the same "Screenshot attached" notice as the picker). The
+- **A on the offer** attaches the picture while the ring still rests on it, then hands the ring to the question
+  box by Steam's transfer before the chip goes (the hook's `attachOffer`: the same attachment and the same
+  "Screenshot attached" notice as the picker). The
   offer goes, the chips come back, the picture's row shows under the box and the paperclip shows "1". If the ring
   was left on nothing, `pressThenHandRingOn` hands it to the question box once the chip is gone.
 - **Nothing in the row changes under the ring by itself** (`useFreshShotHeldForRing`). The offer arrives a moment
   after the panel opens: if the ring is anywhere in the row then (a suggestion chip, the Show details line, the
-  AI's own chip), the offer waits until the ring leaves the row. If the offer goes for another reason than A (an
-  answer starts being written, the permission is switched off, the two minutes run out) while the ring is on it,
-  the ring is handed to the question box first, once, and then the offer goes. It is never kept on screen with no
-  offer behind it, since A there would attach nothing; the dock does not scroll, so the hand-over moves no page.
+  AI's own chip), the offer waits until the ring leaves the row. The clock never moves the ring: while the ring
+  rests on the offer the two minutes do not end it; it stays, still attachable, and goes once the ring leaves
+  the chip, moving nothing else. If the offer goes because the person did something else (an answer starts being
+  written, the permission is switched off) while the ring is on it, the ring is handed to the question box first
+  and then the offer goes, since a kept chip would show a picture the person just switched off; if Steam declines
+  that hand-over, the chip goes anyway and the ring is handed on again once it is gone. The dock does not scroll,
+  so the hand-over moves no page. A second look that finds the same picture changes nothing (offers are told apart
+  by the picture's path).
 - **Where the ring starts is unchanged:** on the question box. The switch "the ring starts on the offer" was drawn
   on the board and not picked.
 - **Backed by tests on the stand-in** (`FreshScreenshotChip.test.tsx`, `freshShotChipNav.test.ts`); the Deck rows

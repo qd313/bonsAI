@@ -216,6 +216,40 @@ describe("the offer runs out", () => {
     unmount();
     expect(vi.getTimerCount()).toBe(timersBefore);
   });
+
+  it("does not run out while the ring rests on it: it stays and still attaches, and goes once the ring leaves", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(1_800_000_000_000);
+    const item = freshItem("/shots/a.jpg", 100);
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [item] }));
+    let ringOn = true;
+    const setSelectedAttachment = vi.fn<(a: AskAttachment | null) => void>();
+    const { result, rerender } = renderHook(() =>
+      useFreshScreenshotOffer({
+        allowed: true,
+        isAsking: false,
+        hasAttachment: false,
+        setSelectedAttachment,
+        ringOnOffer: () => ringOn,
+      }),
+    );
+    await act(async () => {});
+    await act(async () => {});
+    act(() => {
+      vi.setSystemTime(1_800_000_000_000 + 25_000);
+      vi.advanceTimersByTime(25_000);
+    });
+    expect(result.current.offer?.path).toBe("/shots/a.jpg");
+
+    ringOn = false;
+    rerender();
+    expect(result.current.offer).toBeNull();
+
+    ringOn = true;
+    rerender();
+    act(() => result.current.attachOffer());
+    expect(setSelectedAttachment).toHaveBeenCalledWith(expect.objectContaining({ path: "/shots/a.jpg" }));
+  });
 });
 
 describe("bonsAI's own capture (call f3: offer)", () => {

@@ -13,7 +13,8 @@
  * Solves: Gives the screen one object to read ("is there a picture to offer, and may I show it?")
  * so the offer's rules live in one place: hidden while a question is being answered or a picture is
  * already attached (hidden, not thrown away), used up when a question goes out without it, and gone
- * once the permission is off.
+ * once the permission is off. The two-minute clock never ends it while the ring rests on it (the
+ * caller's `ringOnOffer`): it stays, still attachable, until the ring leaves.
  *
  * Does not: Draw the offer, take focus, read the Kids lock (the caller passes `allowed`, the already
  * gated permission), or attach anything on its own except the "attach" case above.
@@ -29,6 +30,7 @@ import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import {
   FRESH_SCREENSHOT_WINDOW_MS,
   getFreshScreenshotOffer,
+  getScreenshotOfferPastWindow,
   markFreshScreenshotHandled,
   refreshFreshScreenshot,
   subscribeFreshScreenshot,
@@ -41,7 +43,19 @@ export type UseFreshScreenshotOfferOptions = {
   isAsking: boolean;
   hasAttachment: boolean;
   setSelectedAttachment: (attachment: AskAttachment | null) => void;
+  /**
+   * True while Steam's ring rests on the offer. The offer then does not run out at the two-minute
+   * mark: it stays, and can still be attached, until the ring leaves it, because the clock must never
+   * change the chip under the ring (plan 108f). Read at every render and at the press. Left out: the
+   * offer runs out on time. The permission going off or a question going out still end it at once.
+   */
+  ringOnOffer?: () => boolean;
 };
+
+/** The offer as the screen may show it: fresh, or past its window while the ring rests on it. */
+function currentOffer(ringOnOffer: (() => boolean) | undefined): ScreenshotItem | null {
+  return getFreshScreenshotOffer() ?? (ringOnOffer?.() ? getScreenshotOfferPastWindow() : null);
+}
 
 function attachmentFromItem(item: ScreenshotItem): AskAttachment {
   return {
@@ -61,17 +75,19 @@ function attachmentFromItem(item: ScreenshotItem): AskAttachment {
  * 1. Re-renders when the store changes, and once more when the offered picture passes the window.
  * 2. On mount and when `allowed` changes, refreshes (a no-op call-wise when `allowed` is false).
  * 3. When `isAsking` turns true, the waiting offer is marked handled.
- * 4. `offer` is null while asking or while something is attached.
+ * 4. `offer` is null while asking or while something is attached. Past the window it is null too,
+ *    unless `ringOnOffer` says the ring rests on it; the screen re-renders when the ring moves.
  */
 export function useFreshScreenshotOffer({
   allowed,
   isAsking,
   hasAttachment,
   setSelectedAttachment,
+  ringOnOffer,
 }: UseFreshScreenshotOfferOptions): { offer: ScreenshotItem | null; attachOffer: () => void } {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
-  const latest = useRef({ allowed, isAsking, hasAttachment });
-  latest.current = { allowed, isAsking, hasAttachment };
+  const latest = useRef({ allowed, isAsking, hasAttachment, ringOnOffer });
+  latest.current = { allowed, isAsking, hasAttachment, ringOnOffer };
 
   useEffect(() => subscribeFreshScreenshot(rerender), []);
 
@@ -88,11 +104,11 @@ export function useFreshScreenshotOffer({
 
   useEffect(() => {
     if (!isAsking) return;
-    const waiting = getFreshScreenshotOffer();
+    const waiting = currentOffer(latest.current.ringOnOffer);
     if (waiting) markFreshScreenshotHandled(waiting.path);
   }, [isAsking]);
 
-  const shown = allowed && !isAsking && !hasAttachment ? getFreshScreenshotOffer() : null;
+  const shown = allowed && !isAsking && !hasAttachment ? currentOffer(ringOnOffer) : null;
 
   const shownPath = shown?.path ?? null;
   const shownMtime = shown?.mtime ?? 0;
@@ -106,7 +122,7 @@ export function useFreshScreenshotOffer({
   const attachOffer = useCallback(() => {
     const now = latest.current;
     if (!now.allowed || now.isAsking || now.hasAttachment) return;
-    const item = getFreshScreenshotOffer();
+    const item = currentOffer(now.ringOnOffer);
     if (!item) return;
     setSelectedAttachment(attachmentFromItem(item));
     markFreshScreenshotHandled(item.path);

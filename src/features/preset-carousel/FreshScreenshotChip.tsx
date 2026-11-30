@@ -39,7 +39,9 @@
  *
  * Gotchas: The chip look's stylesheet rule sets 8 px of padding on each side with `!important`
  * (presetChipLabel.ts), which an inline style cannot undo; the drawing has 3 px at the left, so the
- * picture is pulled 5 px into that padding. The small picture is the back end's preview; on the Deck,
+ * picture is pulled 5 px into that padding. Under the ring the chips' pale blue fill applies as it is,
+ * and the words brighten by one rule of their own in section-4.ts (the class `bonsai-fresh-shot-chip`
+ * names this chip there). The small picture is the back end's preview; on the Deck,
  * with no image library there, it is the whole file as text, drawn at 34 by 21.
  */
 import React, { useEffect, useReducer, useRef, type CSSProperties, type RefObject } from "react";

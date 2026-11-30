@@ -33,6 +33,7 @@ import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFo
 import { resetDetailsSlotStore, takeChipSlotFocus } from "../answer/details/detailsSlotStore";
 import { resetFreshScreenshotForTests } from "../media/freshScreenshot";
 import { steamGlide, WALK_RULES, type SteamScrollRule } from "../../test-harness/deckAnswerWalk";
+import { buildSection4Section } from "../../styles/sections/section-4";
 
 type Handlers = Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight", (e?: unknown) => unknown>>;
 type NavEl = HTMLElement & { __nav?: Handlers };
@@ -266,6 +267,19 @@ describe("what the offer looks like (board 7, tab 6, card C)", () => {
     expect(chip.style.gap).toBe("7px");
     /* Long words are cut with "…", never wrapped onto a second line. */
     expect([words.style.whiteSpace, words.style.textOverflow, words.style.overflow]).toEqual(["nowrap", "ellipsis", "hidden"]);
+  });
+
+  it("its words brighten to the chips' ringed colour while the ring is on it, the way the chips' labels do", () => {
+    const css = buildSection4Section();
+    const chip = "button.bonsai-preset-glass.bonsai-fresh-shot-chip";
+    const rule = new RegExp(
+      `\\.bonsai-scope ${chip.replace(/\./g, "\\.")}\\.gpfocus,\\s*` +
+        `:root:not\\(:has\\(\\.gpfocus\\)\\) \\.bonsai-scope ${chip.replace(/\./g, "\\.")}:focus-visible\\s*\\{([^}]*)\\}`,
+    );
+    const body = css.match(rule)?.[1] ?? "";
+    expect(body, "no ringed rule for the offer chip").toMatch(/color:\s*#eef7fd\s*!important/);
+    /* Only the words' colour: the pale blue fill is the chips' own ringed rule, already matching this chip. */
+    expect(body.replace(/\/\*[\s\S]*?\*\//g, "").trim()).toBe("color: #eef7fd !important;");
   });
 
   it("the Show details line is not drawn while the offer owns the row, as with the help chip", async () => {

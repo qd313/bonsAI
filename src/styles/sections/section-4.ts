@@ -257,6 +257,12 @@ export function buildSection4Section(): string {
         :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass:focus-visible .bonsai-preset-chip-label {
           color: #eef7fd !important;
         }
+        /* The screenshot offer in the chips' place (FreshScreenshotChip.tsx, plan 108f) has no label span: its words
+           take the chip's own colour, so the chip itself brightens, as board 7 draws it. */
+        .bonsai-scope button.bonsai-preset-glass.bonsai-fresh-shot-chip.gpfocus,
+        :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass.bonsai-fresh-shot-chip:focus-visible {
+          color: #eef7fd !important;
+        }
 
         /*
           The "ran out of chips" edge cue (roadmap [chips], filed 2026-09-04). Left/Right already

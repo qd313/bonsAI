@@ -3,12 +3,12 @@
  *
  * Purpose: The thin screen layer over `freshScreenshot.ts`. When the panel opens on the Main tab, this
  * checks (once, at most every five seconds) whether a screenshot was taken in the last two minutes
- * and hands back that picture as `offer`, plus `attachOffer()` for the press that attaches it. Nothing
+ * and hands back that picture as `offer`, plus `attachOffer` for the press that attaches it. Nothing
  * is attached without a press, with one exception that is off today: if the maintainer's call f3 is
  * ever switched to "attach", bonsAI's own capture is attached on the next open.
  *
- * Used for: Lane C of plan 108f mounts it from the row above the question box. Not mounted anywhere
- * yet.
+ * Used for: MainTabPresetRow.tsx, the row above the question box, mounts it and draws the offer as
+ * FreshScreenshotChip.tsx (plan 108f, lane C).
  *
  * Solves: Gives the screen one object to read ("is there a picture to offer, and may I show it?")
  * so the offer's rules live in one place: hidden while a question is being answered or a picture is
@@ -18,7 +18,7 @@
  * Does not: Draw the offer, take focus, read the Kids lock (the caller passes `allowed`, the already
  * gated permission), or attach anything on its own except the "attach" case above.
  *
- * Gotchas: `attachOffer()` builds the attachment in the same shape and with the same notice as the
+ * Gotchas: `attachOffer` builds the attachment in the same shape and with the same notice as the
  * picker's `onSelectRecentScreenshot` in `useScreenshotBrowser.ts` (that file is another lane's to
  * keep small); change both together.
  */

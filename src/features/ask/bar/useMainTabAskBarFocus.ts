@@ -39,6 +39,7 @@ import React, { useCallback, useMemo } from "react";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { takeDetailsSlotLineFocus } from "../../answer/details/detailsSlotStore";
 import { takeInjectChipFocus } from "../../preset-carousel/injectChipNav";
+import { takeFreshShotChipFocus } from "../../preset-carousel/freshShotChipNav";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { panelLacksFocus, plainHop, transferHop } from "../../../shared/dpad/lostFocusHop";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
@@ -70,7 +71,8 @@ export type MainTabAskBarFocusRefs = {
  *    input.
  * 3. focusAiCharacterAvatar() — the character picture, when it is showing.
  * 4. focusFirstPresetChip() — up into the suggestion row above the Ask bar:
- *    the still-open help chip if there is one, otherwise the first suggestion
+ *    the still-open help chip if there is one, else the screenshot offer
+ *    while it holds the row (plan 108f), otherwise the first suggestion
  *    chip, with the same take-Steam's-transfer-first approach as step 1.
  * 5. focusAskPrimary() — the small Ask button itself, by Steam's transfer onto its
  *    own nav node ("ask-primary", AskStripSendButtons.tsx), else through its own
@@ -184,6 +186,8 @@ export function useMainTabAskBarFocus(
       help.focus();
       return elementHasGamepadFocus(help);
     }
+    /* The screenshot just taken, while it holds the chips' place (FreshScreenshotChip.tsx, plan 108f). */
+    if (takeFreshShotChipFocus()) return true;
     /* The Show details line, while it holds the chip's place (DetailsSlot.tsx); else the chips. */
     if (takeDetailsSlotLineFocus()) return true;
     if (takeNavFocus("preset-carousel")) return true;

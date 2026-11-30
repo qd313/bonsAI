@@ -545,6 +545,55 @@ that empties the box (only while the box has words), the small ASK. The game tag
 - **Not backed by a device row yet.** The bookkeeper owns `docs/testing.md`; rows P84-ASK-01 and P84-ASK-02
   (plan 84 § 6) are in the lane report.
 
+### The screenshot offer in the chips' place (plan 108f)
+
+For two minutes after a screenshot is saved, and only with "Read game & screenshot context" on (the Kids lock
+off), the row above the question box holds one full-width chip instead of the two suggestion chips: the picture
+small at its left, then "Attach the screenshot you just took" (board 7, tab 6, card C, the maintainer's pick).
+Code: `FreshScreenshotChip.tsx` and `freshShotChipNav.ts` (the chip and its handle), `MainTabPresetRow.tsx` (the
+row's third face), `useMainTabAskBarFocus.ts` (the box's Up). The offer itself comes from
+`useFreshScreenshotOffer.ts` (src/features/media).
+
+```
+stop above the dock (the newest answer's last stop, the chat's name)
+   ^ Up: chipRowExitUp, as from the chips          | Down: takeChipSlotFocus finds the offer ("preset-carousel")
+[picture] Attach the screenshot you just took     <- Left: two hold, the third goes to Steam's menu; Right holds
+   | Down                                          ^ Up
+the AI's own suggestion chip, when it shows
+   | Down                                          ^ Up
+question box
+```
+
+- **The row's owner, in order.** The help chip first (while it shows, nothing is offered); else the offer, while
+  one waits; else the slot with the suggestion chips and its Show details line. While the offer owns the row the
+  slot is not drawn at all, exactly as under the help chip, so the answer's own Show details line is the one on
+  screen. The AI's own chip under the row is unchanged.
+- **Up from the question box** tries: a refusal's button, the AI's own chip, the help chip, **the offer**, the
+  slot's Show details line, the chips (`focusFirstPresetChip`). The offer has its own handle
+  (`takeFreshShotChipFocus`), asked for right after the help chip, because the Show details line's memory of a walk
+  can outlive the slot it belongs to.
+- **Up from the offer** leaves the row upward the way the chips do (`chipRowExitUp`): the slot above is not drawn
+  while the offer owns the row. **Down** goes to the AI's own chip when it shows, else the question box (the row's
+  `leaveRowDown`). **Left** is a dead end (`leftAtEdge("fresh-shot-chip")`), **Right** holds.
+- **Down into the row from above.** The offer's container also registers as "preset-carousel", the id the help
+  chip and the chips use, so every way down into the row (the answer's last stop, the reply row, the first-time
+  card, all through `takeChipSlotFocus` or "preset-carousel") lands on it, the same stop Up from the box met. Down
+  from the chat's name on an empty chat still goes straight to the question box, as it does for the chips.
+- **A on the offer** hands the ring to the question box by Steam's transfer first, then attaches the picture
+  (the hook's `attachOffer`: the same attachment and the same "Screenshot attached" notice as the picker). The
+  offer goes, the chips come back, the picture's row shows under the box and the paperclip shows "1". If the ring
+  was left on nothing, `pressThenHandRingOn` hands it to the question box once the chip is gone.
+- **Nothing in the row changes under the ring by itself** (`useFreshShotHeldForRing`). The offer arrives a moment
+  after the panel opens: if the ring is anywhere in the row then (a suggestion chip, the Show details line, the
+  AI's own chip), the offer waits until the ring leaves the row. If the offer goes for another reason than A (an
+  answer starts being written, the permission is switched off, the two minutes run out) while the ring is on it,
+  the ring is handed to the question box first, once, and then the offer goes. It is never kept on screen with no
+  offer behind it, since A there would attach nothing; the dock does not scroll, so the hand-over moves no page.
+- **Where the ring starts is unchanged:** on the question box. The switch "the ring starts on the offer" was drawn
+  on the board and not picked.
+- **Backed by tests on the stand-in** (`FreshScreenshotChip.test.tsx`, `freshShotChipNav.test.ts`); the Deck rows
+  are P108F-OFFER-01 to 04 and P108F-OWN-01 (plan 108f), owned by the bookkeeper.
+
 ### The tab bar, T3 (plan 84 step 4)
 
 Plan 84 step 4 redraws the tab bar as design "T3" and deletes the drop-down strip of tab icons that used to

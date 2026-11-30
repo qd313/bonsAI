@@ -6,14 +6,16 @@
  * dismisses it, this row shows a single "How to use bonsAI" help chip instead
  * of suggestions; after that it hands over to the animated preset chips, and
  * it can also show one extra chip: a hint offering to fold the running game
- * into the question, or a suggestion the AI itself put forward.
+ * into the question, or a suggestion the AI itself put forward. For two
+ * minutes after a screenshot (plan 108f), one chip offering to attach it takes
+ * the suggestion chips' place (FreshScreenshotChip.tsx).
  *
  * Used for: MainTab, in the row directly above the Ask bar.
  *
  * Solves: Keeps how the chips arrive (decode, or plain swaps when the system asks
  * for less motion) and which Ask mode is preferred wired up in one place instead of crowding the main screen file,
- * and gives the help chip the whole row to itself rather than stacking it
- * above the chips — the row stays the same height either way.
+ * and gives the help chip, or the screenshot offer, the whole row to itself rather
+ * than stacking it above the chips — the row stays the same height either way.
  *
  * Does not: Own the chips' own animation timing — see MainTabPresetAnimatedChips().
  * The suggestion text itself comes from the presets data file, not from here.
@@ -38,6 +40,18 @@ import {
   rememberModalReturnFocus,
 } from "../../shared/dpad/modalReturnFocusRegistry";
 import { textPx } from "../../styles/textPx";
+import type { AskAttachment } from "../../types/bonsaiUi";
+import { useFreshScreenshotOffer } from "../media/useFreshScreenshotOffer";
+import { FreshScreenshotChip, useFreshShotHeldForRing } from "./FreshScreenshotChip";
+
+/** What the screenshot offer needs from the Main tab (plan 108f). */
+export type ScreenshotOfferInputs = {
+  /** The Media library permission after the Kids lock (index.tsx's gated capabilities); false: no look, no offer. */
+  allowed: boolean;
+  hasAttachment: boolean;
+  setSelectedAttachment: (attachment: AskAttachment | null) => void;
+};
+const NO_SCREENSHOT_OFFER: ScreenshotOfferInputs = { allowed: false, hasAttachment: false, setSelectedAttachment: () => {} };
 
 /**
  * The help chip's own focus container. The chip sits alone in the row, so it needs the same two things the
@@ -110,6 +124,8 @@ export type MainTabPresetRowProps = {
   useLocalKnowledgeBase?: boolean;
   /** "One suggestion chip" setting: the row shows one chip with the whole column. Off by default. */
   presetSingleChip?: boolean;
+  /** The screenshot just taken. Left out: nothing is looked for and nothing is offered. */
+  screenshotOffer?: ScreenshotOfferInputs;
 };
 
 /*
@@ -131,7 +147,9 @@ export type MainTabPresetRowProps = {
  *    chips' rotation timer restarts even when the new suggestions happen to
  *    read exactly the same as the old ones.
  * 3. Draw the row's host element. Inside it: the help chip while it has not
- *    been dismissed, otherwise MainTabPresetAnimatedChips() with the current
+ *    been dismissed; else, while a screenshot just taken is on offer, the one
+ *    chip offering it (it waits while the ring is on the row, see
+ *    FreshScreenshotChip.tsx); otherwise MainTabPresetAnimatedChips() with the current
  *    suggestions and how they arrive, inside DetailsSlot(), which swaps in
  *    the answer's Show details line while that line is out of sight.
  * 4. After that: an extra chip if the game handed one in, a same-sized blank
@@ -149,6 +167,7 @@ export function MainTabPresetRow({
   presetCarouselHostRef,
   useLocalKnowledgeBase = false,
   presetSingleChip = false,
+  screenshotOffer = NO_SCREENSHOT_OFFER,
 }: MainTabPresetRowProps) {
   const hadInjectChipRef = useRef(false);
   useEffect(() => {
@@ -197,6 +216,10 @@ export function MainTabPresetRow({
      person is standing on (useChipsHeldUnderRing.ts, plan 93). */
   const newestChips = useMemo(() => ({ seeds: suggestedPrompts, token: askRestartToken }), [suggestedPrompts, askRestartToken]);
   const chips = useChipsHeldUnderRing(presetCarouselHostRef, newestChips);
+  /* The screenshot just taken (plan 108f, option C): looked for when the panel opens, only with the permission on. */
+  const { offer, attachOffer } = useFreshScreenshotOffer({ ...screenshotOffer, isAsking });
+  const offerChipRef = useRef<HTMLDivElement | null>(null);
+  const shownOffer = useFreshShotHeldForRing(presetCarouselHostRef, offerChipRef, offer, focusUnifiedTextField);
 
   return (
     <div
@@ -229,6 +252,15 @@ export function MainTabPresetRow({
             How to use bonsAI
           </Button>
         </HelpChipRoot>
+      ) : shownOffer ? (
+        /* The offer owns the row as the help chip does: the slot, its chips and its Show details line are not drawn. */
+        <FreshScreenshotChip
+          offer={shownOffer}
+          rootRef={offerChipRef}
+          leaveDown={leaveRowDown}
+          focusQuestionBox={focusUnifiedTextField}
+          onAttach={attachOffer}
+        />
       ) : (
         /* While an answer's own Show details line is out of sight, it takes the chips' place. */
         <DetailsSlot focusUnifiedTextField={leaveRowDown}>

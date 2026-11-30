@@ -395,6 +395,12 @@ export function MainTab(props: MainTabProps) {
             isAsking={props.isAsking}
             focusUnifiedTextField={focusUnifiedTextField}
             presetCarouselHostRef={presetCarouselHostRef}
+            /* mediaLibraryEnabled is already the permission after the Kids lock (index.tsx's gatedCapabilities). */
+            screenshotOffer={{
+              allowed: props.mediaLibraryEnabled === true,
+              hasAttachment: Boolean(props.selectedAttachment),
+              setSelectedAttachment: props.setSelectedAttachment,
+            }}
           />
         </PanelSectionRow>
 

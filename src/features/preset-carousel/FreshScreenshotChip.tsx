@@ -1,0 +1,214 @@
+/**
+ * Title: The screenshot just taken, offered in the suggestion chips' place
+ *
+ * Purpose: A player takes a screenshot with Steam's own button, opens bonsAI on the Main tab, and wants
+ * to ask about it. Finding that picture used to take five presses and a wait through the paperclip's
+ * menu. Now, for two minutes after the picture was saved, the row above the question box holds one
+ * full-width chip instead of the two suggestion chips: the picture small at its left and the words
+ * "Attach the screenshot you just took". Up from the question box reaches it and A attaches the
+ * picture; the chips come back and the ring is on the question box, ready for the question. This is
+ * option C on mock-up board 7, tab 6, the maintainer's pick for plan 108f.
+ *
+ * Used for: MainTabPresetRow.tsx, which draws `FreshScreenshotChip` as the row's third face (after the
+ * help chip, before the suggestion chips) and decides what it shows with `useFreshShotHeldForRing`.
+ * The offer itself comes from `useFreshScreenshotOffer` (src/features/media), mounted by the row.
+ *
+ * Solves: The chip is its own focus container, with Steam's nav node registered twice: as the offer's
+ * own handle (freshShotChipNav.ts, so the box's Up names its place in the order) and as
+ * "preset-carousel", the id the help chip and the chips use, so every way down into the row finds it.
+ * Its moves: Up leaves the row upward exactly as the chips do (`chipRowExitUp()`), because nothing of
+ * the slot above is drawn while the offer owns the row; Down goes to the AI's own suggestion chip when
+ * it shows, else the question box (the row's own Down, handed in); Left is a dead end (two Lefts hold,
+ * the third goes to Steam's menu, leftEdge.ts); Right holds.
+ *
+ * The row never changes under the ring by itself (`useFreshShotHeldForRing`):
+ * 1. An offer that arrives while the ring is anywhere in the row (a suggestion chip, the Show details
+ *    line, the AI's own chip) waits until the ring leaves the row, so the chip a person is standing on
+ *    is not swapped for the offer under them. The offer arrives a moment after the panel opens.
+ * 2. An offer that goes for any other reason than A (an answer starts being written, the permission is
+ *    switched off, the two minutes run out) while the ring is on it first hands the ring to the
+ *    question box by Steam's transfer, once, and then goes. It is never kept on screen with no offer
+ *    behind it: A there would attach nothing. The dock does not scroll, so this hand-over moves no
+ *    page; it is the one stop down the person's own Down would have reached.
+ * 3. A on the chip hands the ring to the question box first, while there is still a chip to leave
+ *    from, then attaches; `pressThenHandRingOn` hands it on again if the ring was left on nothing.
+ *
+ * Does not: Decide whether there is an offer (useFreshScreenshotOffer.ts and freshScreenshot.ts do,
+ * and only with the permission on and the Kids lock off), build the attachment, or show a notice of its own: the hook's
+ * `attachOffer` sets exactly what the picker sets and says "Screenshot attached".
+ *
+ * Gotchas: The chip look's stylesheet rule sets 8 px of padding on each side with `!important`
+ * (presetChipLabel.ts), which an inline style cannot undo; the drawing has 3 px at the left, so the
+ * picture is pulled 5 px into that padding. The small picture is the back end's preview; on the Deck,
+ * with no image library there, it is the whole file as text, drawn at 34 by 21.
+ */
+import React, { useEffect, useReducer, useRef, type CSSProperties, type RefObject } from "react";
+import { Button, Focusable } from "@decky/ui";
+
+import type { ScreenshotItem } from "../../types/bonsaiUi";
+import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { leftAtEdge } from "../../shared/dpad/leftEdge";
+import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
+import { elementHasGamepadFocus, uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
+import { textPx } from "../../styles/textPx";
+import { chipRowExitUp } from "./presetRowFocusNav";
+import { PRESET_CHIP_HEIGHT_PX } from "./presetRowLayout";
+import { registerFreshShotChipNav, unregisterFreshShotChipNav } from "./freshShotChipNav";
+
+/** The words on the chip and its spoken name (the plan's wording, drawn on board 7). */
+const FRESH_SHOT_OFFER_WORDS = "Attach the screenshot you just took";
+
+/** The drawing's small picture: 34 by 21, 2 px corners, cropped to fill (68-share.css, `.b7t6-thumb`). */
+const PICTURE_STYLE: CSSProperties = {
+  flex: "none",
+  width: 34,
+  height: 21,
+  borderRadius: 2,
+  objectFit: "cover",
+  display: "block",
+  marginLeft: -5,
+};
+
+/** Whether Steam's ring is on `el` or inside it. */
+function ringInside(el: HTMLElement | null): boolean {
+  const ring = uiGamepadFocusElement();
+  return Boolean(ring && el?.contains(ring));
+}
+
+/**
+ * In: the row's host (where the ring counts as "on the row"), the chip's own container, the newest
+ * offer from the hook, and the hand-over to the question box. Out: the offer the row should draw now.
+ * Can go wrong: if Steam declines the hand-over, the offer still goes after that one try (the ring is
+ * then left where Steam leaves it), so nothing waits on the ring for ever.
+ */
+export function useFreshShotHeldForRing(
+  rowRef: RefObject<HTMLElement | null>,
+  chipRef: RefObject<HTMLElement | null>,
+  newest: ScreenshotItem | null,
+  handRingToBox: () => boolean,
+): ScreenshotItem | null {
+  const drawn = useRef<ScreenshotItem | null>(null);
+  const handedOver = useRef(false);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+
+  if (drawn.current !== newest) {
+    const ringOnOffer = drawn.current !== null && !handedOver.current && ringInside(chipRef.current);
+    const arrivalWaits = newest !== null && ringInside(rowRef.current);
+    if (!ringOnOffer) drawn.current = arrivalWaits ? null : newest;
+  }
+  if (drawn.current === newest) handedOver.current = false;
+
+  /* Point 2 of the header: the offer under the ring is going; the ring leaves it first, by Steam's transfer. */
+  const ringMustMove = drawn.current !== null && drawn.current !== newest;
+  useEffect(() => {
+    if (!ringMustMove) return;
+    handedOver.current = true;
+    handRingToBox();
+    redraw();
+  }, [ringMustMove, handRingToBox]);
+
+  /* Point 1: an offer waiting for the ring to leave the row is looked at again after every move of the ring. */
+  const waiting = drawn.current !== newest;
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const page = rowRef.current?.ownerDocument ?? document;
+    let later = 0;
+    /* Read once the move is over: while focus leaves, the page names no element yet. */
+    const afterRingMoves = () => {
+      window.clearTimeout(later);
+      later = window.setTimeout(redraw, 0);
+    };
+    page.addEventListener("focusin", afterRingMoves, true);
+    page.addEventListener("focusout", afterRingMoves, true);
+    return () => {
+      window.clearTimeout(later);
+      page.removeEventListener("focusin", afterRingMoves, true);
+      page.removeEventListener("focusout", afterRingMoves, true);
+    };
+  }, [waiting, rowRef]);
+
+  return drawn.current;
+}
+
+/** The chip's own focus container: the help chip's twin, with the offer's handle as well (see the header). */
+function FreshShotChipRoot(props: {
+  rootRef: RefObject<HTMLDivElement | null>;
+  leaveDown: () => boolean;
+  children: React.ReactNode;
+}) {
+  const navRef = useRef<NavRefHolder["current"]>(null);
+  useEffect(() => {
+    registerFreshShotChipNav(navRef);
+    registerNavFocus("preset-carousel", navRef);
+    return () => {
+      unregisterFreshShotChipNav(navRef);
+      unregisterNavFocus("preset-carousel", navRef);
+    };
+  }, []);
+  return (
+    <Focusable
+      ref={props.rootRef}
+      {...({
+        navRef,
+        onMoveUp: () => chipRowExitUp(),
+        onMoveDown: () => props.leaveDown() === true,
+        onMoveLeft: (evt: unknown) => leftAtEdge("fresh-shot-chip", evt),
+        onMoveRight: () => true,
+      } as Record<string, unknown>)}
+    >
+      {props.children}
+    </Focusable>
+  );
+}
+
+/**
+ * The one chip, as drawn on board 7 (card C): 26 tall and the row's whole width, in the suggestion
+ * chips' look, the picture 34 by 21 at its left, a 7 px gap, then the words, cut with "…" if they do
+ * not fit. `leaveDown` is the row's Down; `focusQuestionBox` hands the ring to the question box by
+ * Steam's transfer; `onAttach` is the hook's `attachOffer`.
+ */
+export function FreshScreenshotChip(props: {
+  offer: ScreenshotItem;
+  rootRef: RefObject<HTMLDivElement | null>;
+  leaveDown: () => boolean;
+  focusQuestionBox: () => boolean;
+  onAttach: () => void;
+}) {
+  const { offer, rootRef, leaveDown, focusQuestionBox, onAttach } = props;
+  return (
+    <FreshShotChipRoot rootRef={rootRef} leaveDown={leaveDown}>
+      <Button
+        className="bonsai-preset-glass bonsai-fresh-shot-chip"
+        onClick={(e: MouseEvent) => {
+          const pressed = e.currentTarget as HTMLElement | null;
+          pressThenHandRingOn(
+            pressed,
+            () => {
+              /* The chip goes with this press: the ring leaves it first (header, point 3). */
+              if (elementHasGamepadFocus(pressed)) focusQuestionBox();
+              onAttach();
+            },
+            () => void focusQuestionBox(),
+          );
+        }}
+        style={{
+          width: "100%",
+          minHeight: PRESET_CHIP_HEIGHT_PX,
+          gap: 7,
+          fontSize: textPx(11),
+          color: "#c4d3e2",
+        }}
+        aria-label={FRESH_SHOT_OFFER_WORDS}
+      >
+        {offer.preview_data_uri ? (
+          <img src={offer.preview_data_uri} alt="" style={PICTURE_STYLE} />
+        ) : (
+          <span aria-hidden style={{ ...PICTURE_STYLE, background: "rgba(255, 255, 255, 0.06)" }} />
+        )}
+        <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left" }}>
+          {FRESH_SHOT_OFFER_WORDS}
+        </span>
+      </Button>
+    </FreshShotChipRoot>
+  );
+}

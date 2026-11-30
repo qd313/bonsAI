@@ -1,0 +1,116 @@
+<style>
+/* ============================================================
+   Board 7, tab 8 (plan 108c, calls c1 to c8): a spoiler-chance rating on the chat's summary card.
+   Every rule here starts with .b7t8 so it cannot touch another tab.
+   Sizes and colours are the plugin's own, read 2026-11-30 at tip d5041f50a:
+     the Session box: padding 8 10, 8 round, gap 6, the blue-grey edge (answer/details/SessionContextStrip.tsx 225-240)
+     a turn row: padding 6 8, 6 round, 11 px (SessionContextStrip.tsx 302-313)
+     Sum up, the card, its head, lines, text box (190 at most), More below row (18) and foot
+       (styles/sections/section-6.ts 756-855)
+     the cover: the answer's spoiler cover, padding 10 12, 8 round, 12 px title, 11 px line under it
+       (answer/markdown/MainTabBonsaiAiMarkdownChunk.tsx 515-552)
+   Every font size is written as N px times --b7t8-ts, the drawing's own Text size step (1 is Normal, 1.15 Large),
+   the way the plugin's textPx does, so the measuring copy can be drawn at Large.
+   Drawn, not read: the tag's and the levels' colours, and the Session box's 6-point side margins in the chat column.
+   ============================================================ */
+.b7t8 [hidden] { display: none !important; }
+.b7t8 .k2-scroll { padding: 4px 0 10px; }
+
+/* the dashed Session chip the box hangs from */
+.b7t8-chiprow { display: flex; justify-content: flex-end; padding: 0 6px; }
+.b7t8-schip { height: 22px; padding: 0 8px; border-radius: 4px; border: 1px dashed rgba(125,211,252,.55); background: rgba(56,189,248,.10);
+  color: #cfe6f7; font-size: calc(10px * var(--b7t8-ts, 1)); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+
+/* the Session box */
+.b7t8-box { position: relative; margin: 8px 6px 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid rgba(100,140,180,.28); background: rgba(14,22,32,.55); }
+.b7t8-sumup { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 0; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.08); background: transparent; color: #8fa8c4; font-size: calc(11px * var(--b7t8-ts, 1)); font-weight: 700; white-space: nowrap; }
+.qam .b7t8-sumup[data-stop].ring { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(255,255,255,.12); color: #dce8f4; }
+.b7t8-row { width: 100%; text-align: left; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.08); background: transparent;
+  font-size: calc(11px * var(--b7t8-ts, 1)); line-height: 1.25; color: #dce8f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b7t8-row.on { border-color: rgba(125,211,252,.55); background: rgba(56,189,248,.12); }
+.qam .b7t8-row[data-stop].ring { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: none; }
+
+/* the card */
+.b7t8-card { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(125,211,252,.3);
+  background: rgba(14,22,32,.55); font-size: calc(11px * var(--b7t8-ts, 1)); line-height: 1.45; color: #dce8f4; font-weight: 400; }
+.qam .b7t8-card[data-stop].ring { outline: 2px solid rgba(255,255,255,.9); outline-offset: 2px; box-shadow: none; }
+.b7t8-head { display: flex; justify-content: space-between; gap: 8px; font-size: calc(10px * var(--b7t8-ts, 1)); font-weight: 700; letter-spacing: .03em;
+  color: #9fb7d5; margin-bottom: 6px; }
+.b7t8-head-r { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 6px; text-align: right; min-width: 0; }
+.b7t8-text { max-height: 190px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.b7t8-text::-webkit-scrollbar { display: none; }
+.b7t8-lines { margin: 0; padding-left: 14px; list-style: disc; }
+.b7t8-lines li { margin: 0 0 3px; }
+.b7t8-more { height: 18px; line-height: 18px; font-size: calc(10px * var(--b7t8-ts, 1)); color: #8fa8c4; text-align: center; white-space: nowrap; overflow: hidden; }
+.b7t8-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.07); font-size: calc(10px * var(--b7t8-ts, 1)); line-height: 1.4; color: #8fa8c4; }
+.b7t8-foot-r { display: block; margin-bottom: 3px; }
+.b7t8-foot-r.quiet b { color: #a9bccf; font-weight: 600; }
+
+/* the rating's colours, by level */
+.b7t8-lv { font-weight: 700; }
+.b7t8-lv.low { color: #9fd8a8; } .b7t8-lv.medium { color: #f2cf84; } .b7t8-lv.high { color: #ff9a8a; }
+.b7t8-tag { display: inline-block; padding: 0 5px; border-radius: 999px; border: 1px solid; font-size: calc(10px * var(--b7t8-ts, 1)); line-height: 1.2; font-weight: 700; white-space: nowrap; vertical-align: top; }
+.b7t8-tag.low { color: #9fd8a8; border-color: rgba(129,199,132,.45); background: rgba(129,199,132,.10); }
+.b7t8-tag.medium { color: #f2cf84; border-color: rgba(242,207,132,.5); background: rgba(242,207,132,.10); }
+.b7t8-tag.high { color: #ff9a8a; border-color: rgba(241,106,90,.55); background: rgba(241,106,90,.14); }
+
+/* the cover, in the answer's cover look */
+.b7t8-cover { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(150,187,223,.45); background: rgba(24,40,58,.55); }
+.b7t8-cover-t { font-size: calc(12px * var(--b7t8-ts, 1)); font-weight: 600; line-height: 1.35; color: rgba(220,232,245,.92); }
+.b7t8-cover-s { font-size: calc(11px * var(--b7t8-ts, 1)); line-height: 1.25; color: rgba(190,205,220,.75); margin-top: 4px; }
+
+/* the copy the sizes are read from: the same card, out of sight, in the same column */
+.b7t8-mhost { position: absolute; left: 10px; right: 10px; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
+
+/* Part 2: the small example cards, drawn at true size outside a panel */
+.b7t8-mini { width: 300px; max-width: 100%; padding: 8px 6px; background: var(--q-bg); font-family: var(--q-font); border-radius: 4px; }
+.b7t8-mini .b7t8-card { cursor: default; }
+.b7t8-mini-wrap { display: flex; justify-content: center; overflow-x: auto; }
+.b7t8-ex { display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-line); }
+.b7t8-ex h5 { margin: 0; font-size: 15px; color: var(--ink); }
+.b7t8-ex ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); }
+.b7t8-ex ol li { margin: 0 0 3px; }
+.b7t8-reads { margin: 0; font-size: 14px; color: var(--ink); }
+.b7t8-reads b { color: var(--leaf); }
+.b7t8-other { margin: 0; font-size: 13px; color: var(--ink-3); }
+
+/* Part 3: the other questions */
+.b7t8-rest { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.b7t8-rest b { color: var(--ink); }
+.b7t8-rest em { font-style: normal; color: var(--leaf); }
+
+/* the board's own controls: the story, the switches, Show me, what just happened, the sizes */
+.b7t8-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7t8-recs { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+.b7t8-recs b { color: var(--leaf); }
+.b7t8-rec { justify-self: start; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--leaf-ink); background: var(--leaf); }
+.b7t8-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 13px; color: var(--ink-2); }
+.b7t8-seg > span:first-child { min-width: 4.5em; }
+.b7t8-seg button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; text-align: left; }
+.b7t8-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--leaf) 22%, transparent); border-color: var(--leaf); color: var(--ink); font-weight: 600; }
+.b7t8-seg button:disabled { opacity: .45; cursor: default; }
+.b7t8-wording { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-line); display: grid; gap: 6px; }
+.b7t8-wording p { margin: 0; font-size: 13px; color: var(--ink-3); }
+.b7t8-caps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.b7t8-cap { min-width: 30px; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--card-line); display: inline-grid; place-items: center;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink); transition: background .2s, color .2s, border-color .2s; }
+.b7t8-cap.done { border-color: var(--leaf); color: var(--leaf); }
+.b7t8-cap.on { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+.b7t8-ctl { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.b7t8-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b7t8-ctl button.b7t8-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b7t8-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.b7t8-meas { margin: 0; font-size: 14px; color: var(--ink); display: grid; gap: 4px; }
+.b7t8-meas table { border-collapse: collapse; font-size: 13px; width: 100%; }
+.b7t8-meas th, .b7t8-meas td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--card-line); vertical-align: top; }
+.b7t8-meas th { color: var(--ink-3); font-weight: 600; }
+.b7t8-meas td b { font-family: var(--font-mono); color: var(--leaf); font-weight: 600; }
+.b7t8-meas td.over b { color: var(--no, #e07a6a); }
+.b7t8-meas small { color: var(--ink-3); font-size: 12.5px; }
+.b7t8-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.b7t8-cost { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b7t8-cost b { color: var(--leaf); }
+</style>

@@ -2905,7 +2905,7 @@ option). It stays, switched off. No screen shows it.
 
 **Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
 
-### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, and plan 108a (smoother D-pad scrolling), a1 to a4
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, and plan 108f (SteamOS Share path), f1 to f4
 
 This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
 
@@ -3044,3 +3044,35 @@ Left unanswered: the measurement still runs, and nothing is built.
 **Your answer:** left unanswered, so **(b).** The Reduce Motion check stays on your own page: row P108A-REDUCED-01 in [testing-manual.md](../testing-manual.md).
 
 **Still open from plan 108a:** nothing; every call is answered or settled by its default.
+
+### Plan 108f's calls (added 2026-11-29, at the go of [plan 108f](../planning/108f-steamos-share-path.md))
+
+Plan 108f's calls, word for word from its section 4, each with your answer under it. The picks were read on 2026-11-29 from mock-up board 7, tab 6.
+
+**f1. Where the offer sits. Needs a drawing first** (board 7, this plan's tab; every option pressable).
+
+- **Today:** no offer.
+- **A. In the paperclip's menu,** as a first line, with a small dot on the paperclip. Three presses. No height. Easy to miss unless you know the dot.
+- **B. Its own chip between the suggestion chips and the question box,** where the AI's own suggestion chip sits. Two presses. About 30 points of height, only while it waits. The suggestion chips stay.
+- **C. In the suggestion chip's place,** the way the help chip takes it. Two presses. No height. The suggestion chips are hidden while it waits.
+- **D. A row under the question box,** where the attached picture's row goes, with Attach and No thanks. Three presses. About 50 points while it waits.
+- **A switch on B, C and D: the ring starts on the offer** when the panel opens. One press. Typing a question then takes one press more to reach the box.
+
+**I recommend B.** It is seen without knowing where to look, it is two presses, and it copies the one come-and-go chip in that spot that is already built and passed on the Deck. Its cost is height, and only while an offer waits.
+**If left unanswered:** nothing you can see is built. Only the faster picker can land.
+
+**Your pick (2026-11-29, mock-up board 7, tab 6):** **C, "in the suggestion chip's place".** You marked Like on card C only. The drawing shows the offer taking the suggestion chips' place while it waits, the way the help chip does; two presses (Up, A). The switch "the ring starts on the offer when the panel opens" was not turned on as a pick, so it is **not built**: the ring keeps starting where it does today.
+
+**f2. How long a screenshot counts as "just taken".** (a) One minute. (b) Two minutes. (c) Five minutes. The time runs from the screenshot to the moment the panel opens. Once shown, the offer stays until you attach it, send a question, or close the menu. **I recommend (b):** long enough to open the menu at your own pace, short enough that an old picture is not offered. **If left unanswered:** (b).
+
+**Your answer:** left unanswered, so **(b), two minutes.**
+
+**f3. After bonsAI's own "Close menu & take screenshot". Drawn on the same tab.** (a) As today: saved, and you find it yourself. (b) Offered, like any fresh screenshot. (c) Attached by itself when you come back, with its Remove button. **I recommend (c):** that press already asked bonsAI for the picture, and it is the one case where attaching without a second press matches what you did. **If left unanswered:** (b), the careful one.
+
+**Your pick (2026-11-29, the same board):** **(b), offered like any fresh screenshot.** You marked Like on that card. The plan had recommended (c); (c) is not built.
+
+**f4. A notice right after any Steam screenshot** ("Ask bonsAI about this screenshot"). **Drawn for the eye only.** (a) Not built. (b) Built, with a Settings switch that starts off. (c) Built, on. **I recommend (a) for now:** Steam already shows its own notice for every screenshot, so this would be a second one each time; it depends on the Steam signal that step 0 only records; and a Settings switch costs about 18 files. **If left unanswered:** (a).
+
+**Your pick (2026-11-29, the same board):** you liked the notice ("Ask bonsAI about this screenshot" after a Steam screenshot). By the plan's section 8, that makes it a small plan of its own, once step 0 has shown that Steam's "screenshot written" signal arrives (row P108F-S0-NOTIFY). Whether its Settings switch starts off or on is asked then, with a drawing. **Not built in this plan.** It is filed as a Features idea in the roadmap.
+
+**Still open from plan 108f:** nothing; every call is answered or settled by its default. Step 0 (the test on the Deck) was started on 2026-11-29 and stopped before it measured anything, because the Deck was needed; it is still owed.

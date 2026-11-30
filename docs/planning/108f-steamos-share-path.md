@@ -1,6 +1,6 @@
 # 108f — SteamOS Share path: the plan
 
-**Status: READY for the maintainer's read, 2026-11-19. Planning only; nothing is built.** The short version: Steam's
+**Status, 2026-11-29: the calls are answered (f1 = C, in the suggestion chip's place; f2 left unanswered, so two minutes; f3 = (b), offered; f4 liked, but a plan of its own later; see D145). Step 0 waits for the Deck, which the maintainer needed on the evening it was started. Lane A is building.** *Earlier:* READY for the maintainer's read, 2026-11-19. Planning only; nothing is built. The short version: Steam's
 own Share screen gives a plugin nothing to hold on to, so the faster way starts one step earlier, at the screenshot
 itself. When you have just taken one, bonsAI offers it by the question box and one press attaches it.
 

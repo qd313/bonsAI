@@ -4,8 +4,9 @@ Purpose: Given the older turns a summary covers, the summary's own words and the
 replaced, work out a low / medium / high chance that reading the summary spoils the game, plus the
 short codes that say why. Also holds the one cleaner for a saved rating, so whoever saves or reads
 one keeps only a level and known codes.
-Used for: nothing yet. The summary writer and the saved-chat cleaner will call it in a later
-step; today it is a stand-alone piece with its own tests.
+Used for: the summary writer (chat_summary_service.write_chat_summary) rates each new summary
+with it, and the saved-chat cleaner (chat_slot_service._normalize_summary) keeps a saved rating
+only through clean_spoiler_chance.
 Solves: A summary is written from answers whose spoilers were covered, but its own words are not
 covered, so nothing tells a person (or the plugin) that a summary may hold a story ending or a
 boss's name they never typed.

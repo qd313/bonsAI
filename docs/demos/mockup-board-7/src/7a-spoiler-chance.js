@@ -480,7 +480,7 @@ function b7t8Top() {
 }
 
 TABS.push({
-  id: "p108c", n: 8, name: "108c: spoiler chance", stars: 4,
+  id: "p108c", n: 8, name: "108c: spoiler chance", stars: 3,
   title: "108c: how likely the chat's summary is to hold a spoiler",
   controls: b7t8Top,
   today: [

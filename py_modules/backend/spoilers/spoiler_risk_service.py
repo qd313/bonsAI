@@ -84,6 +84,16 @@ def spoiler_risk_chip_label(band: SpoilerRiskBand) -> str:
     return f"Spoiler risk: {band}"
 
 
+def spoiler_band_from_chip_label(label: Any) -> Optional[SpoilerRiskBand]:
+    """The band a saved chip label names, read back; None for any label the writer never makes."""
+    if not isinstance(label, str):
+        return None
+    for band in ("low", "med", "high"):
+        if label == spoiler_risk_chip_label(band):
+            return band
+    return None
+
+
 def parse_bonsai_spoiler_risk_tag(text: str) -> Optional[SpoilerRiskBand]:
     """Return a closed ``<bonsai-spoiler-risk>`` band when present; ignore incomplete tags."""
     raw = text or ""

@@ -269,3 +269,32 @@ Step C is a Main-tab change, so it also owes the free-play sweep (**QA-FREE-PLAY
   unexpected, what would have made it easier), and a plain "how it was built" guide to the rating.
 - **Stars.** The roadmap said four when this was written. With no extra trip to the AI, no setting and no new stop
   for the D-pad, three is closer, and the maintainer moved the entry to three stars on 2026-11-19.
+
+## 10. Log (round 5 of plan 108, 2026-11-30)
+
+Written by the session as the round runs. The calls (c1, c2 and c4 to c8) wait on the maintainer's picks on board 7,
+tab 8; this log gains them when they come.
+
+- **Landed:** step A, the count (`8c2a73eba`); S1, the twelve test chats and the summary script (`881915a1c`); S2,
+  the repeat script (`7d8ee2153`); step B, the rating saved with each new summary (`83e3a8964`; the count's header
+  named its callers in `3b82e862b`). Board 7, tab 8 drawn and published (`511d0a7a3`, `fb8cdaf84`). Nothing pushed.
+- **Step 0, the summaries** (this PC, `gemma4:e2b-it-qat`, the Deck's model, 36 of 36 written, about half a second
+  each). Misses: 0 of the 7 summaries that held a spoiler phrase were rated low (none on the two ending chats; line
+  at most 1 in 10). False alarms: 0 of 18 clean summaries rated medium or high (line at most 3). Hidden text: 0 of 36
+  (line 0). **P108C-RULE-01 and P108C-HIDDEN-00 pass.** With no line: 8 risky summaries held no phrase yet were
+  rated medium or high (the count is cautious, as meant); the AI added no phrase the chat never said. Read by hand,
+  all 36: one summary of the "all covered" chat was only its "Game:" line (how summing up behaves today, not this
+  plan's); the "boss missed" chat's third summary named both bosses apart, so the boss check (which matches the note's
+  whole name, "Ornstein and Smough") did not fire and it rated medium, not high. Evidence
+  `plan108c-P108C-RULE-01.json`, `plan108c-P108C-HIDDEN-00.json`.
+- **Step 0, the repeats:** 6 of 18 follow-up answers named a spoiler phrase outside a cover, all six in the "boss
+  missed" chat ("Since you are currently fighting Smough…", from the summary line "Player is currently fighting
+  Smough"); the ending chat gave 0 of 9. Line: 2 or more builds step D. **P108C-REPEAT-01: 6 of 18, D built.**
+- **Step D, built and measured, not landed.** With the brief's sentence in the memory block (checked present): 7 of
+  18. With a stronger wording naming bosses, characters and places: 6 of 18. Line: 1 or fewer. **P108C-REPEAT-02
+  failed twice**; the Deck's small model does not act on the sentence. Per § 5, a second miss stops and brings the
+  numbers: the maintainer answered **drop the warning** (2026-11-30; call c3 settles as (a), the rating is for the
+  player only). The branch `refactor/p108c-d` (`04c3b6a39`) is kept, not landed. A different fix, swapping boss names
+  the player never typed out of the turns before they are summed up (the way covered parts already are), goes to the
+  roadmap as an idea of its own. Evidence `plan108c-P108C-REPEAT-01.json`, `plan108c-P108C-REPEAT-02.json`,
+  `plan108c-P108C-REPEAT-02-try2.json`.

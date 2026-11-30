@@ -44,6 +44,46 @@ Back up the settings folder to `/home/deck/p108f-d1-settings-backup.tgz`. Read "
 (true or false only); turn it on if it is off, and note it. A test chat for this block, made with the plugin's own
 "+" (write its name; delete it at the end).
 
+## D1.0b The game for this block (new, after block S0)
+
+In block S0 the launch tool could not find Deep Rock Galactic: Survivor on the Recent Games row or in the Library it
+walked. Use `deck_listGames` to find an installed game and launch it **by its app id**: Deep Rock Galactic: Survivor
+if it is listed; otherwise the lightest-looking installed game (never God of War). Write which game and its app id.
+Use the same app id when placing pictures.
+
+## D1.0c P108F-S0-PICKER-try2: the picker timed from inside the page (new; decides lane B)
+
+Block S0 could not time the picker finely: the rig's calls run one after another, so the poll started after the
+pictures were already there. This time a read-only recorder in the page notes the moment the picker opens and the
+moment its first picture appears. Install it with one `deck_readPage` on the Quick Access page:
+
+```js
+(() => { if (window.__p108fPick) { return window.__p108fPick.arm(); }
+  const name = /^(\d{14}_\d+|\d{8}-\d{6}|bonsai-)/;
+  const S = { tries: [], cur: null, mo: null };
+  const look = () => {
+    if (!S.cur) return;
+    const now = performance.now();
+    if (S.cur.open === null && document.querySelector('[aria-label="Paste from clipboard into Ask field"]')) S.cur.open = now;
+    if (S.cur.open !== null) {
+      const t = [...document.querySelectorAll('img')].filter(i => name.test(i.alt || '') && (i.src || '').length > 0);
+      if (t.length) { S.cur.tiles = t.length; S.cur.ms = Math.round(now - S.cur.open); S.tries.push(S.cur); S.cur = null; }
+    }
+  };
+  S.arm = () => { S.cur = { open: null, tiles: 0, ms: null }; return "armed"; };
+  S.stop = () => { S.mo.disconnect(); delete window.__p108fPick; return "clean"; };
+  S.mo = new MutationObserver(look);
+  S.mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "alt"] });
+  window.__p108fPick = S; return S.arm(); })()
+```
+
+Three tries, no game running, the panel on Main: `window.__p108fPick.arm()` (one read), then Left, A, Down, A on
+"Attach recent screenshot", wait two seconds, read `window.__p108fPick.tries`, B to close. After the third:
+`window.__p108fPick.stop()` and check `typeof window.__p108fPick` reads "undefined". Record each try's `ms` and
+`tiles`, and the middle time. **The plan's line, written before anything was run: a middle time of 1.0 s or more
+means lane B is built; under 1.0 s, lane B is dropped.** If the recorder never sees the picker open (the label
+changed), write COULD NOT RUN and the error.
+
 ## D1.1 P108F-OFFER-01, and the arrival time (the second opinion's reading 3)
 
 Place one picture. Close the Quick Access menu and open it on bonsAI's Main tab. Read the row at once, then every
@@ -89,7 +129,12 @@ two lines as before ("Close menu & take screenshot", "Attach recent screenshot")
 
 ## D1.7 P108F-OWN-01, with a game running (and the second opinion's reading 4)
 
-Unload the Deck's AI. Launch the game with the launch tool; stop on a menu. Open the panel; read `document.hasFocus()`.
+Unload the Deck's AI. Launch the game by its app id (D1.0b); stop on a menu. **First, row P108F-S0-NEWEST-try2** (block S0's game half): run block S0's probe:
+`ssh deck@192.168.86.52 'python3 -' < C:\Users\still\AppData\Local\Temp\claude\f5989fa9be82e801\f0fbc521-f805-4008-96b0-db60ead5daa1\scratchpad\s0f-driver\newest_probe.py`.
+Record the file count, the five times and the middle one. **The line: the middle time with a game running is 300 ms
+or less.** (Block S0 read 16.0 ms with no game, over 830 files.)
+
+Then open the panel; read `document.hasFocus()`.
 Left to the paperclip, A, A on "Close menu & take screenshot": the panel closes. Write the notice's words if you can
 read them (a screenshot). Reopen the panel: the offer shows (not attached by itself). Up, A: attached, the ring and
 `document.activeElement` on the question box, no keyboard. Note the captured picture's file name. Remove the

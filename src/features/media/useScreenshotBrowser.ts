@@ -23,6 +23,7 @@ import { Navigation, Router } from "@decky/ui";
 import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
+import { noteOwnCapture, ownCaptureNoticeBody } from "./freshScreenshot";
 
 type RecentScreenshotsResponse = {
   success: boolean;
@@ -92,7 +93,9 @@ export type UseScreenshotBrowserOptions = {
  *    most recent screenshots, then removes duplicates before storing them.
  * 3. `onTakeScreenshot()` checks permission first, asks Steam to take and
  *    save a screenshot, closes the side menu so the flash is not hidden
- *    behind it, shows a toast either way, and reloads the list on success.
+ *    behind it, shows a toast either way, hands the new picture to the
+ *    just-taken-screenshot offer (`freshScreenshot.ts`, Media library
+ *    permission only), and reloads the list on success.
  * 4. `onOpenScreenshotBrowser()` opens the panel and loads the list, but
  *    only when permission is granted — otherwise it shows an inline
  *    message instead of calling the backend at all.
@@ -183,9 +186,11 @@ export function useScreenshotBrowser({
         return;
       }
       setMediaError("");
+      // Attaching needs the Media library permission, so only then is the picture offered.
+      if (mediaLibraryAccess) noteOwnCapture(response.item);
       toaster.toast({
         title: "Screenshot saved",
-        body: "Find it under Attach → Attach recent screenshot.",
+        body: mediaLibraryAccess ? ownCaptureNoticeBody() : "Find it under Attach → Attach recent screenshot.",
         duration: 3200,
       });
       await loadRecentScreenshots(24);

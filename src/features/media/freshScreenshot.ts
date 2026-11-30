@@ -137,6 +137,16 @@ export function noteOwnCapture(
   }
 }
 
+/**
+ * The second line of the "Screenshot saved" notice after bonsAI's own capture, per call f3. Only for
+ * a player with the Media library permission on; `useScreenshotBrowser.ts` keeps its old line otherwise.
+ */
+export function ownCaptureNoticeBody(behaviour: OwnCaptureBehaviour = OWN_CAPTURE_BEHAVIOUR): string {
+  if (behaviour === "offer") return "Open bonsAI again: it is offered by the question box.";
+  if (behaviour === "attach") return "It is attached to your next question.";
+  return "Find it under Attach → Attach recent screenshot.";
+}
+
 /** The mark "attach" leaves, handed out once and only while the picture is still inside the window. */
 export function takePendingOwnCapture(now: number = Date.now()): ScreenshotItem | null {
   const item = pendingOwn;

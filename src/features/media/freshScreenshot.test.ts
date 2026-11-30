@@ -20,6 +20,7 @@ import {
   getFreshScreenshotOffer,
   markFreshScreenshotHandled,
   noteOwnCapture,
+  ownCaptureNoticeBody,
   refreshFreshScreenshot,
   resetFreshScreenshotForTests,
   subscribeFreshScreenshot,
@@ -291,5 +292,14 @@ describe("listeners", () => {
     stop();
     noteOwnCapture(item("/shots/b.jpg", 0), "offer", NOW_MS);
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the notice line after bonsAI's own capture", () => {
+  it("says what happens next in each behaviour, and the default is the 'offer' line", () => {
+    expect(ownCaptureNoticeBody("offer")).toBe("Open bonsAI again: it is offered by the question box.");
+    expect(ownCaptureNoticeBody("attach")).toBe("It is attached to your next question.");
+    expect(ownCaptureNoticeBody("today")).toBe("Find it under Attach → Attach recent screenshot.");
+    expect(ownCaptureNoticeBody()).toBe(ownCaptureNoticeBody("offer"));
   });
 });

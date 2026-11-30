@@ -2905,7 +2905,7 @@ option). It stays, switched off. No screen shows it.
 
 **Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
 
-### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, and plan 108f (SteamOS Share path), f1 to f4
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, plan 108f (SteamOS Share path), f1 to f4, and plan 108c (spoiler-chance rating for the chat's summary), c3 only
 
 This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
 
@@ -3076,3 +3076,15 @@ Plan 108f's calls, word for word from its section 4, each with your answer under
 **Your pick (2026-11-29, the same board):** you liked the notice ("Ask bonsAI about this screenshot" after a Steam screenshot). By the plan's section 8, that makes it a small plan of its own, once step 0 has shown that Steam's "screenshot written" signal arrives (row P108F-S0-NOTIFY). Whether its Settings switch starts off or on is asked then, with a drawing. **Not built in this plan.** It is filed as a Features idea in the roadmap.
 
 **Still open from plan 108f:** nothing; every call is answered or settled by its default. Step 0 (the test on the Deck) was started on 2026-11-29 and stopped before it measured anything, because the Deck was needed; it is still owed.
+
+**Section 4, plan 108c's calls, so far only c3** ([plan 108c](../planning/108c-spoiler-chance-for-the-chat-summary.md), section 4; its log is section 10). Plan 108c's step 0 ran on 2026-11-30. Calls c1, c2 and c4 to c8 wait on mock-up board 7, tab 8, and are added here when you pick.
+
+**c3. Should the AI be warned about a risky summary?**
+(a) No. The rating is for you only. (b) Yes: when the rating is medium or high, one sentence goes with the summary telling the AI not to repeat story details from it unless you ask. (c) Let the number decide: build (b) only if step 0 finds the AI repeating a swept-up spoiler in 2 or more of 18 tries.
+**I recommended (c).** The sentence costs well under a second of reading and no extra trip, but it changes what the AI is told, so it should earn its place. *If left unanswered:* (c).
+
+**What happened (2026-11-30):** (c) was the standing answer, so the number decided. The number said build the warning: with a risky summary in the AI's memory, 6 of 18 plain follow-up answers repeated a spoiler outside a cover, all six in the chat where a boss the player never typed had reached the summary (line: 2 or more). The warning was built and failed twice: 7 of 18 with the plan's sentence, then 6 of 18 with a stronger wording naming bosses, characters and places (line: 1 or fewer). The Deck's small AI does not act on the sentence. Evidence `workshop:test-evidence/plan108c-P108C-REPEAT-01.json`, `plan108c-P108C-REPEAT-02.json` and `plan108c-P108C-REPEAT-02-try2.json`.
+
+**Your answer (2026-11-30, in the chat):** "Yes, drop it." **So c3 is settled as (a): the rating is for the player only.** The warning is not landed (its branch, `refactor/p108c-d`, is kept). A different fix, swapping boss names the player never typed out of a chat before it is summed up, is filed in the roadmap as an idea of its own.
+
+**Still open from plan 108c:** c1, c2 and c4 to c8, which wait on board 7, tab 8. Until they are picked their recommendations stand (c1 a, c2 the mix, c4 a, c5 a, c6 none, c7 a, c8 a), and nothing about the rating shows on screen yet.

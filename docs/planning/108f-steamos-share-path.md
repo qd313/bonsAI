@@ -1,6 +1,6 @@
 # 108f — SteamOS Share path: the plan
 
-**Status, 2026-11-29: the calls are answered (f1 = C, in the suggestion chip's place; f2 left unanswered, so two minutes; f3 = (b), offered; f4 liked, but a plan of its own later; see D145). Step 0 waits for the Deck, which the maintainer needed on the evening it was started. Lane A is building.** *Earlier:* READY for the maintainer's read, 2026-11-19. Planning only; nothing is built. The short version: Steam's
+**Status, 2026-11-29 night: BUILT and on the Deck, passed in part; see section 10. Lanes A and C are landed on the experimental branch; lane B was dropped by the plan's own line and is kept unlanded on branch refactor/p108f-b. The calls are answered (f1 = C, in the suggestion chip's place; f2 left unanswered, so two minutes; f3 = (b), offered; f4 liked, but a plan of its own later; see D145). Still owed: the own-screenshot check and the game half of the newest-picture timing (the rig, when the account is not playing on another computer), and your hand checks P108F-HAND-01 and P108F-KIDS-01.** *Earlier:* READY for the maintainer's read, 2026-11-19. Planning only; nothing is built. The short version: Steam's
 own Share screen gives a plugin nothing to hold on to, so the faster way starts one step earlier, at the screenshot
 itself. When you have just taken one, bonsAI offers it by the question box and one press attaches it.
 
@@ -246,3 +246,38 @@ somewhere else on Windows):
   plan's walk on Main after 108a has landed.
 - **At the end,** the two write-ups the maintainer asked for: the code-work summary (files changed, what surprised,
   what would have made it easier), and the plain "how it was built" guide for this feature.
+
+## 10. Round report (2026-11-29): what was built, what the Deck showed, and what is left
+
+Run in one evening as round 4 of plan 108: step 0 on the Deck, the build, then the Deck block D1 (build `a8b4a85d4980`, the Deck's own screen). Nothing pushed. The security reviewer found nothing, and the second opinion said safe to land, twice.
+
+### What a person notices now
+
+- **Right after you take a screenshot, bonsAI offers it in the row above the question box.** It takes the suggestion chips' place (your pick, card C on board 7). Press Up, then A, and it is attached; the ring and focus end on the question box and the chips come back.
+- **The offer stays for two minutes.** It shows only with "Read game & screenshot context" on, and with Steam's Kids lock on it does not show. The same picture is not offered twice after you send it.
+- **bonsAI's own "Close menu & take screenshot" is offered like any other screenshot** (call f3, b). It does not attach itself.
+- **Two small fixes came with it:** the offer's words brighten when the ring is on it, and the two-minute clock never moves the ring off the offer.
+
+### What was measured
+
+- **Finding the newest screenshot** with no game running: the middle of five readings was 16.0 ms over 830 files. The line is 300 ms. The game half could not run (see below).
+- **The picker's first picture:** 492 ms cold, then 0 and 0. The line is one second, so lane B is dropped. Only the first try was a cold read.
+- **Room above the question box:** the row is 31 px high and the paperclip's menu is 72 px with nothing to spare below it, so a third menu line would have to open upward.
+- **Steam's Share menu** has six lines and hands nothing to a plugin. Steam's page has three screenshot functions (a last-screenshot read, a path read and a "screenshot taken" signal), but with no real screenshot taken no notice arrived.
+- **On the Deck, block D1:** the offer arrived 222 ms and 453 ms after the panel appeared (P108F-OFFER-01, passed). OFFER-02, 03 and 04 passed. The sweep of 24 stops found none out of view, and the look check on the Deck's own screen found nothing. The second opinion's readings: with the ring on the offer, the offer stayed past two minutes and A still attached it (passed).
+- Evidence: `workshop:test-evidence/plan108f-*.json`, every row in [testing-plan-108f.md](../testing-plan-108f.md).
+
+### What is left
+
+- **The own-screenshot check (P108F-OWN-01) and the game half of the newest-picture timing could not run.** Launching the game reached Steam's warning that your account was already playing on another computer, and continuing would have disconnected that session. The driver backed out. Both are owed to the rig, on a day the account is not in use elsewhere.
+- **Your hand checks:** P108F-HAND-01 (take a screenshot with Steam + R1 in a game, then see it offered in bonsAI) and P108F-KIDS-01 (no offer with the Kids lock on). Both are in [testing-manual.md](../testing-manual.md). Your word on the first, with the owed Deck rows, closes the roadmap entry.
+- **The outside-screen half** of the sweep and the look check, when an outside screen is live.
+- **The arrival race is unclear:** the rig cannot press inside the 0.2 to 0.5 second window, so whether a press can beat the offer's arrival was not tested.
+- **Lane B** (the picker's pictures from Steam's small copies) is built on branch `refactor/p108f-b`, not landed. It is ready if the picker is ever measured slow, and it would also lighten the offer's one full-picture read each time the panel opens.
+
+### What was filed
+
+- **One thing to watch in your eye check:** once, when the offer left in a chat that had no suggestion chips, the chat moved about 50 points. Seen once, not a bug yet.
+- **Two rig findings** in [mcp-setup.md](../mcp-setup.md): the rig cannot test anything inside a sub-second window (a press-and-read tool would be needed), and the game list reply holds all 273 titles. The Steam + R1 finding there gained what step 0 learned.
+- **The notice after a Steam screenshot (call f4)** is still its own small plan. Whether Steam sends the signal after a real screenshot is not known until your press in a game.
+- **The roadmap entry "SteamOS Share path"** moved to Verify, a troubleshooting line and a changelog line were added.

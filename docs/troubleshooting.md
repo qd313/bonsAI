@@ -579,6 +579,7 @@ Then `sudo systemctl restart avahi-daemon` and ensure `OLLAMA_HOST=0.0.0.0` and 
 - **"The picture was too big for the AI to read":** the AI closed its answer with nothing while reading your picture. Set **Attachment quality (vision)** to **Low** in Settings, or attach a smaller screenshot.
 - **Image preprocessing fallback warning:** install Pillow in plugin runtime if you need guaranteed resize/compression behavior on very large captures.
 - **Model rejects image input:** switch to an Ollama vision-capable model.
+- **The question box does not offer the screenshot I just took:** a screenshot taken in the last two minutes is offered by the question box, only with **Permissions → Read game & screenshot context** on. With the permission off, or with Steam's Kids lock on, bonsAI does not look for one. Up, then A attaches the offer.
 
 ---
 

@@ -68,6 +68,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **The screenshot you just took is offered by the question box.** Right after you take a screenshot, bonsAI offers it in the row above the question box: Up, then A attaches it. It shows for two minutes, only with "Read game & screenshot context" on, and not twice for the same picture.
 - **The Deck's AI gives memory back to a starting game.** Starting a game now frees the AI's memory, and "Ask anyway" lets the AI go when its answer ends. The Ollama tab's slider explains itself, a memory bar under it shows how much memory the AI holds and frees it when you press A, and the start-up warm-up follows the slider.
 - **A "No notes for this game" line under every answer about a game the library holds nothing on.** With a game such as Stardew Valley, the answer now ends with "No notes for this game — this answer is from the model's own knowledge." in every mode.
 - **Half-Life 2 and Black Mesa notes.** 15 Half-Life 2 notes (headcrab and zombie kinds, the Antlion Guard, weapons, health kits and chargers) and 12 Black Mesa notes arrive with the next library update. Checked on the Deck on 2026-11-16: two Half-Life 2 questions and two Black Mesa questions each brought up one of the new notes.

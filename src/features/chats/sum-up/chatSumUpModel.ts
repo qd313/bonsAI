@@ -3,8 +3,9 @@
  *
  * Purpose: The pure half of plan 68's screen: given a chat's saved summary, its turns, and whether
  * the back end says there is anything to sum up, work out every word the Session tab shows — the
- * button's label, the line saying why it is greyed out, the summary card's header, its lines and
- * its footer — and which of the chat's turns the AI still carries word for word.
+ * button's label, the line saying why it is greyed out, the summary card's header, its lines, its
+ * footer and the spoiler-chance line at the footer's top (plan 108c) — and which of the chat's turns
+ * the AI still carries word for word.
  *
  * Used for: SessionSumUpSection.tsx (the button and the card) and useChatSlots.ts (which turns come
  * after the summary).
@@ -133,6 +134,44 @@ export function summaryCardFooter(summary: ChatMemorySummary, questionsKept: num
     parts.push(`${plural(summary.hidden_notes_left_out, "hidden note", "hidden notes")} left out`);
   }
   return parts.join(" · ");
+}
+
+/** The three levels a saved rating may carry (chat_summary_spoiler_chance.LEVELS); the screen says "medium" for "med". */
+const SPOILER_CHANCE_LEVELS = ["low", "med", "high"] as const;
+
+/**
+ * Plan 108c: the one sentence each reason code shows, in the order the back end keeps the codes
+ * (chat_summary_spoiler_chance.KNOWN_REASONS), word for word from board 7, tab 8. These four, and the
+ * level's words, are the only things a rating can put on screen, so a saved rating can never show a
+ * name. "hidden_notes" has none: under call c1 (a) it is never counted.
+ */
+const SPOILER_CHANCE_REASONS: ReadonlyArray<readonly [code: string, sentence: string]> = [
+  ["ending_in_the_open", "An ending was answered in the open."],
+  ["names_a_hidden_boss", "It names a boss you did not ask about."],
+  ["answers_with_spoilers_on", "Some answers were given with spoilers on."],
+  ["risky_answers_uncovered", "Some risky answers had nothing covered."],
+];
+
+/**
+ * In: the summary, whose `spoiler_chance` is read as untrusted (it comes from a saved file).
+ * Out: the foot's first line as board 7, tab 8, look A draws it: the saved `level` (for the colour),
+ * its `words` ("Summary's spoiler chance: medium"), and at medium and high the `reason` sentence of
+ * the first known code in the fixed order, else null. Null when there is no valid rating (none, a
+ * level outside the three, reasons not a list): the card is then exactly as it was before plan 108c.
+ * The words name the summary (the maintainer's wording, 2026-12-01) because the newest answer's own
+ * "Spoilers: low" chip sits in the row just above the card and the line must not read as that
+ * answer's rating. Matched by equality against fixed lists, never looked up by key, so a code such
+ * as "constructor" or a boss's name shows nothing.
+ */
+export function summaryCardSpoilerChance(summary: ChatMemorySummary | null | undefined) {
+  const raw: unknown = summary?.spoiler_chance;
+  if (!raw || typeof raw !== "object") return null;
+  const { level, reasons } = raw as { level?: unknown; reasons?: unknown };
+  const known = SPOILER_CHANCE_LEVELS.find((l) => l === level);
+  if (!known || !Array.isArray(reasons)) return null;
+  const first = known === "low" ? undefined : SPOILER_CHANCE_REASONS.find(([code]) => reasons.includes(code));
+  const words = `Summary's spoiler chance: ${known === "med" ? "medium" : known}`;
+  return { level: known, words, reason: first?.[1] ?? null };
 }
 
 /**

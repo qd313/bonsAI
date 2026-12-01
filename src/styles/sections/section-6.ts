@@ -827,8 +827,11 @@ ${buildReplyRatingChoicesSection()}
          * Normal, so the whole card fits between the pane's top and the dock on both screens: at its
          * tallest (Large text, title line wrapped, the More below row) it is 265.35 points, and with the
          * reveal's 8 above and below, 281.35 of the 299 the Deck's own screen leaves (610 on a monitor).
-         * Fixed points, never a share of the screen. SessionSumUpSection.cardFit.test.tsx works it out
-         * again from these rules. Down and Up scroll it (SessionSumUpSection.tsx).
+         * The spoiler-chance line (plan 108c) is part of the footer, inside these 190 points, so it leaves
+         * the tallest card as it was: it lengthens only what scrolls, and a short card grows by its 17
+         * points (one line at Normal) or 31 (two) until the 190 cap. Fixed points, never a share of the
+         * screen. SessionSumUpSection.cardFit.test.tsx works it out again from these rules. Down and Up
+         * scroll it (SessionSumUpSection.tsx).
          */
         .bonsai-scope .bonsai-sumup-card-text {
           max-height: 190px;
@@ -853,6 +856,16 @@ ${buildReplyRatingChoicesSection()}
           line-height: 1.4;
           color: #8fa8c4;
         }
+        /*
+         * The summary's spoiler chance, the footer's first line (plan 108c, board 7 tab 8, look A, as drawn):
+         * the level's words in bold, in the level's own colour (medium is the plugin's warning yellow), then
+         * the reason in the footer's muted blue.
+         */
+        .bonsai-scope .bonsai-sumup-card-chance { margin-bottom: 3px; }
+        .bonsai-scope .bonsai-sumup-card-chance-level { font-weight: 700; }
+        .bonsai-scope .bonsai-sumup-card-chance-level--low { color: #9fd8a8; }
+        .bonsai-scope .bonsai-sumup-card-chance-level--med { color: #f2cf84; }
+        .bonsai-scope .bonsai-sumup-card-chance-level--high { color: #ff9a8a; }
         /*
          * The note under the answer that came right after summing up: the waiting line's muted
          * blue, a squeeze icon in the session blue. A stop only on the newest answer.

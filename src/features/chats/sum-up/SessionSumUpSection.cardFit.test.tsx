@@ -9,7 +9,8 @@
  *          band, its last 51 points of text behind the dock, and the next Down left it for Rename.
  *          Two halves. First the card's height as arithmetic, every number read back out of the built stylesheet (the
  *          plan 84 lesson in docs/lessons-learned.md), for both screens, at every Text size, with its title line on one
- *          line or two. Then a walk on both screens in their measured numbers: Steam's glide after every landing under
+ *          line or two, and (plan 108c) with the spoiler-chance line at the footer's top, which stays inside the text's
+ *          limit. Then a walk on both screens in their measured numbers: Steam's glide after every landing under
  *          each of deckAnswerWalk.ts's rules (and none), then the plugin's own lift off the dock, bounded, no stop twice.
  * Used for: SessionSumUpSection.tsx (the card, its scrolling text and its Down and Up) and the card's rules in
  *           styles/sections/section-6.ts.
@@ -139,6 +140,55 @@ describe("the card's height, worked out from its own rules, fits between the pan
     const p = cardParts(1, 1);
     expect(p.frame + p.head + LONG_TEXT_PTS).toBeCloseTo(669, 5);
     expect(p.frame + p.head + Math.min(LONG_TEXT_PTS, p.textLimit) + p.more).toBeCloseTo(246.5, 5);
+  });
+
+  /*
+   * Plan 108c, look A: the spoiler-chance line ("Summary's spoiler chance: high · An ending was answered in the open.")
+   * is the footer's first line, so it is inside the text's 190-point limit. Its height is the footer's 10-point words
+   * at 1.4 and the 3 points under it: 17 on one line (low), 31 on two (high with its reason, as measured on board 7's
+   * drawing), 35.2 on two at Large; checked up to three lines, in case Steam's font wraps it once more. A card whose
+   * text fits grows by that much until its text reaches the limit; from then on it is the tallest card above, 246.5
+   * on Normal and 265.35 at Large with the title wrapped (281.35 of the Deck's 299 with the reveal's room), exactly as
+   * before the line.
+   */
+  it("the spoiler-chance line sits inside the text's limit, so however tall it makes the text, the card is never taller than before", () => {
+    const foot = declared(`${CARD}-foot`);
+    const ratingLine = (scale: number, lines: number) =>
+      lines * fontPts(foot.get("font-size"), scale) * Number(foot.get("line-height")) +
+      pts(declared(`${CARD}-chance`).get("margin-bottom"), "the gap under the rating line");
+    expect(ratingLine(1, 1)).toBeCloseTo(17, 5);
+    expect(ratingLine(1, 2)).toBeCloseTo(31, 5);
+    expect(ratingLine(TEXT_SCALE.large, 2)).toBeCloseTo(35.2, 5);
+
+    const { container } = render(
+      <SessionSumUpSection
+        state={{ ...summedUp(), summary: { ...SUMMARY, spoiler_chance: { level: "high", reasons: ["ending_in_the_open"] } } }}
+        answerInFlight={false}
+        onMoveUpFromButton={() => true}
+        onMoveDownPastSection={() => false}
+      />,
+    );
+    expect(container.querySelector(`.bonsai-sumup-card-text > .bonsai-sumup-card-foot > .bonsai-sumup-card-chance`)).not.toBeNull();
+
+    for (const scale of Object.values(TEXT_SCALE)) {
+      for (const headLines of [1, 2]) {
+        const p = cardParts(scale, headLines);
+        const card = (textPts: number) => p.frame + p.head + Math.min(textPts, p.textLimit) + (textPts > p.textLimit ? p.more : 0);
+        for (const todaysText of [0, 60, 120, 159, 173, 180, 189.9, 190, 313, LONG_TEXT_PTS]) {
+          for (const lines of [1, 2, 3]) {
+            const rated = card(todaysText + ratingLine(scale, lines));
+            const at = `text ${todaysText} at ${scale}, title on ${headLines}, rating on ${lines}`;
+            expect(rated, at).toBeLessThanOrEqual(tallest(p) + 1e-9);
+            expect(rated, at).toBeGreaterThanOrEqual(card(todaysText));
+          }
+        }
+      }
+    }
+    // The biggest jump: today's 180 points of text fit (218.5); with a two-line rating it scrolls, at the tallest.
+    const normal = cardParts(1, 1);
+    expect(normal.frame + normal.head + 180).toBeCloseTo(218.5, 5);
+    expect(tallest(normal)).toBeCloseTo(246.5, 5);
+    expect(tallest(cardParts(TEXT_SCALE.large, 2))).toBeCloseTo(265.35, 5);
   });
 });
 

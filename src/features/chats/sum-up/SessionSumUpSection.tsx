@@ -32,10 +32,12 @@
  * line while more is below. It is a stop so that text can be read: with the ring on it, Down and Up
  * move the text a step and the ring stays. Before plan 104 it had no height limit: on a long chat it
  * was 669 points in a 610-point band, its last lines behind the dock, and the next Down left it for
- * Rename (workshop:test-evidence/plan104-P104-M-SESSION-CARD.json). Down from the last thing here
- * does whatever `onMoveDownPastSection` says: the first turn row when there is one, else (plan 72)
- * the way out of the whole panel that the chip ladder's last Down uses; the caller decides when to
- * consume it.
+ * Rename (workshop:test-evidence/plan104-P104-M-SESSION-CARD.json). The foot's first line may carry
+ * the summary's spoiler chance (plan 108c, board 7 tab 8, look A): words inside the scrolling text,
+ * not a stop, so the graph above is unchanged and a long summary's line is read at the text's end.
+ * Down from the last thing here does whatever `onMoveDownPastSection` says: the first turn row when
+ * there is one, else (plan 72) the way out of the whole panel that the chip ladder's last Down uses;
+ * the caller decides when to consume it.
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
@@ -62,6 +64,7 @@ import {
   summaryCardFooter,
   summaryCardLines,
   summaryCardMeta,
+  summaryCardSpoilerChance,
   sumUpButtonView,
   titleOfferQuestion,
   type ChatSumUpState,
@@ -270,6 +273,7 @@ export function SessionSumUpSection(props: {
   const { state, answerInFlight, onMoveUpFromButton, onMoveDownPastSection } = props;
   const view = sumUpButtonView({ state, answerInFlight });
   const summary = state?.summary ?? null;
+  const chance = summaryCardSpoilerChance(summary);
 
   const press = () => {
     if (view.disabled || !state) return;
@@ -401,6 +405,15 @@ export function SessionSumUpSection(props: {
               ))}
             </ul>
             <div className="bonsai-sumup-card-foot">
+              {/* Plan 108c, look A: the rating is the foot's first line, so on a long summary it is read last. */}
+              {chance ? (
+                <div className="bonsai-sumup-card-chance">
+                  <b className={`bonsai-sumup-card-chance-level bonsai-sumup-card-chance-level--${chance.level}`}>
+                    {chance.words}
+                  </b>
+                  {chance.reason ? ` · ${chance.reason}` : null}
+                </div>
+              ) : null}
               {summaryCardFooter(summary, state?.questionsAfterSummary ?? 0)}
             </div>
           </div>

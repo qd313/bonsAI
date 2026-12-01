@@ -31,7 +31,7 @@ Who drew what, and from which lines of the code: [the briefs](../../planning/ass
 | 3 | Two counts that can mislead: the notes line "(+1 more)", and the chat counter after + | `p109-t3`; `t3-today`, `t3-A`, `t3-B`, `t3-c-today`, `t3-c-A` | `63-counts.css`, `73-counts.js` |
 | 4 | The notes sheet opened from an answer: every note, the read ones first, or only the read ones (pressable) | `p109-t4`; `t4-today`, `t4-A`, `t4-B` | `64-notes-sheet.css`, `74-notes-sheet.js` |
 | 5 | A covered ending and its follow-up choice (pressable) | `p109-t5`; `t5-today`, `t5-A`, `t5-B` | `65-ending.css`, `75-ending.js` |
-| 6 | A made-up "final boss": is the honest "I have no notes" sentence covered too (pressable) | `p109-t6`; `t6-today`, `t6-A`, `t6-B` | `66-madeup.css`, `76-madeup.js` |
+| 6 | A made-up "final boss": is the honest "I have no notes" sentence covered too (pressable) | `p109-t6`; `t6-today`, `t6-A`, `t6-B`, `t6-A-safe` | `66-madeup.css`, `76-madeup.js` |
 | 7 | "Ask anyway" beside a heavy game: the three-minute wait that ends in a failure (pressable, time sped up) | `p109-t7`; `t7-today`, `t7-A`, `t7-B`, `t7-C` | `67-heavy.css`, `77-heavy.js` |
 | 8 | First-time setup, four small things, one row each (row b pressable) | `p109-t8`; `t8-a-today`, `t8-a-A`, `t8-b-today`, `t8-b-A`, `t8-c-today`, `t8-c-A`, `t8-d-today`, `t8-d-A` | `68-firstrun.css`, `78-firstrun.js` |
 

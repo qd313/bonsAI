@@ -22,6 +22,9 @@
 /* the fixed "No close match" line, drawn after the cover: a dash, then the line in italics */
 .b8t6-ans p.b8t6-nomatch { margin-top: 6px; color: rgba(238,241,244,.82); }
 .b8t6-nomatch i { font-style: italic; }
+/* "A, made safe": the same line, first in the answer, above the closed cover */
+.b8t6-ans p.b8t6-nomatch-top { margin-top: 0; }
+.b8t6-ans > p.b8t6-nomatch-top + .b8t6-cover, .b8t6-ans > p.b8t6-nomatch-top + .b8t6-open { margin-top: 6px; }
 .b8t6 .k2-turn { margin: 0 6px 8px 0; }
 .b8t6 .k2-game { max-width: 120px; }
 
@@ -30,6 +33,9 @@
 .b8t6-seen b { color: var(--ink); }
 .b8t6-risk { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--q-amber, #f2cf84); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .b8t6-risk b { color: var(--ink); }
+.b8t6-risk.b8t6-risk-ok { border-left-color: var(--q-green, #8fd19e); }
+/* the "on hold" note at the top of the tab */
+.b8t6-hold { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--q-amber, #f2cf84); font-size: 14px; line-height: 1.45; color: var(--ink); }
 .b8t6-ctl { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .b8t6-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line);
   background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }

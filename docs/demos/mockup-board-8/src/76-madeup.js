@@ -38,9 +38,9 @@ function b8t6Panel(look, tell) {
   const para = (t, start) => h("p", { "data-stop": "", "data-start": start ? "" : null }, t);
 
   function draw(ring) {
-    /* what sits behind the cover: everything today; all but the first sentence on A; nothing on B */
-    const covered = look === "today" ? [B8T6_HONEST, ...B8T6_REST] : look === "A" ? B8T6_REST : [];
-    const above = look === "today" ? [] : look === "A" ? [para(B8T6_HONEST)] : [B8T6_HONEST, ...B8T6_REST].map((t, i) => para(t, i === 0));
+    /* what sits behind the cover: everything today and on "safe"; all but the first sentence on A; nothing on B */
+    const covered = look === "today" || look === "safe" ? [B8T6_HONEST, ...B8T6_REST] : look === "A" ? B8T6_REST : [];
+    const above = look === "today" || look === "safe" ? [] : look === "A" ? [para(B8T6_HONEST)] : [B8T6_HONEST, ...B8T6_REST].map((t, i) => para(t, i === 0));
     let box = null;
     if (covered.length && st.open) {
       hide = h("button", { type: "button", class: "b8t6-hide", "data-stop": "", onclick: () => setOpen(false) }, B8T6_COVER.hide);
@@ -50,8 +50,10 @@ function b8t6Panel(look, tell) {
         h("span", { class: "b8t6-cover-t" }, B8T6_COVER.title), h("span", { class: "b8t6-cover-s" }, B8T6_COVER.sub));
       box = cover;
     }
-    const bubble = h("div", { class: "k2-answer b8t6-ans" }, ...above, box,
-      h("p", { class: "b8t6-nomatch" }, "— ", h("i", {}, B8T6_NOMATCH)),
+    /* "safe": the plugin's own fixed line moves above the closed cover; on the other cards it sits under it */
+    const nomatch = h("p", { class: "b8t6-nomatch" + (look === "safe" ? " b8t6-nomatch-top" : "") }, look === "safe" ? null : "— ", h("i", {}, B8T6_NOMATCH));
+    const bubble = h("div", { class: "k2-answer b8t6-ans" }, ...(look === "safe" ? [nomatch] : []), ...above, box,
+      ...(look === "safe" ? [] : [nomatch]),
       h("span", { class: "k2-bspeak", html: ICONS2.speaker }), h("span", { class: "k2-copy", html: ICONS2.copy }));
     sc.replaceChildren(h("div", { class: "k2-turn" }, qBubble2(B8T6_Q), bubble, ...rateRow()));
     if (ring && covered.length) Deck.setRing(root, st.open ? hide : cover);
@@ -61,8 +63,11 @@ function b8t6Panel(look, tell) {
     st.open = open;
     draw(true);
     if (open) tell(look === "A" ? "A opens the cover. The general advice under the honest sentence shows."
+      : look === "safe" ? "A opens the cover. Now you read the AI's own words, starting with “I have no specific notes on Grimthak…”."
       : "A opens the cover. Only now do you read that the AI has no notes on Grimthak.");
-    else tell(look === "A" ? "The cover closes. The honest sentence stays in view above it." : "The cover closes. Only the cover and the “No close match” line show.");
+    else tell(look === "A" ? "The cover closes. The honest sentence stays in view above it."
+      : look === "safe" ? "The cover closes. The plugin's own “No close match” line stays in view above it."
+      : "The cover closes. Only the cover and the “No close match” line show.");
   }
 
   /* B anywhere in the open cover closes it, as in the plugin */
@@ -80,16 +85,21 @@ const B8T6_SEEN = {
   today: "only “Spoiler — tap to show” and the “No close match” line. The sentence saying the AI has no notes is hidden.",
   A: "“I have no specific notes on Grimthak…” first, then the cover over the rest, then the “No close match” line.",
   B: "the whole answer at once, honest sentence first. There is no cover to open.",
+  safe: "the plugin's own line “No close match in my notes…” first, then the closed cover. Everything the AI wrote is behind it.",
 };
 const B8T6_START = {
   today: "The ring is on the cover. Press A to open it.",
   A: "The ring is on the cover, under the honest sentence. Press A to open it.",
   B: "Nothing is covered. Up and Down move through the answer.",
+  safe: "The ring is on the cover, under the “No close match” line. Press A to open it.",
 };
 const B8T6_RISK = {
   A: "The first sentence must never give anything away. If the AI starts with a real name or a twist, it shows in the open.",
-  B: "An answer that admits it has no notes can still guess at an ending, and that guess would show in the open.",
+  B: "Could show the real ending if the AI knows the game.",
+  safe: "Safe: only the plugin's own words sit outside the cover.",
 };
+/* the lead in front of each risk line; the safe card's line already says "Safe" */
+const B8T6_RISK_LEAD = { A: "What could go wrong: ", B: "What could go wrong: ", safe: null };
 
 function b8t6Card(look) {
   return () => {
@@ -99,7 +109,7 @@ function b8t6Card(look) {
     const again = h("button", { type: "button", onclick: () => { deck.b8t6.reset(); tell(B8T6_START[look]); } }, "Start again");
     return [
       h("p", { class: "b8t6-seen" }, h("b", {}, look === "B" ? "Before you press anything, you see " : "Before you open the cover, you see "), B8T6_SEEN[look]),
-      B8T6_RISK[look] ? h("p", { class: "b8t6-risk" }, h("b", {}, "What could go wrong: "), B8T6_RISK[look]) : null,
+      B8T6_RISK[look] ? h("p", { class: "b8t6-risk" + (look === "safe" ? " b8t6-risk-ok" : "") }, B8T6_RISK_LEAD[look] ? h("b", {}, B8T6_RISK_LEAD[look]) : null, B8T6_RISK[look]) : null,
       deck,
       h("div", { class: "b8t6-ctl" }, again, said),
     ];
@@ -119,6 +129,14 @@ TABS.push({
     "Should an answer that says it has no notes still be covered whole?",
     "On 17 November you asked that an answer about an ending be covered whole. Here that rule hides the one sentence a person most needs to see first: that the AI does not know this boss.",
   ],
+  /* the "on hold" note: the kit draws controls() under "How to try it"; it is moved to the top of the tab once drawn */
+  controls: () => {
+    const note = h("p", { class: "b8t6-hold" }, h("b", {}, "Your pick of B is on hold. "),
+      "B cannot be made safe: the plugin decides the cover before the AI writes, and it cannot tell a made-up boss from a real one missing from its notes, so the AI could name a real ending in the open. ",
+      h("b", {}, "Please pick again"), " — the new card “A, made safe” is at the end.");
+    setTimeout(() => { const brief = note.closest(".brief"); brief && brief.prepend(note); }, 0);
+    return note;
+  },
   howto: "Tap a panel, or use the pad at the bottom of the page. Where there is a cover, the ring starts on it. Press A (Enter) to open it. Press A on “Spoiler — tap to hide”, or B (Esc), to close it. Grimthak is made up, so nothing on this tab spoils a real game.",
   options: [
     { id: "t6-today", label: "Today", today: true, title: "Everything is covered",
@@ -130,5 +148,8 @@ TABS.push({
     { id: "t6-B", label: "B", title: "No cover when the AI says it has no notes",
       desc: "There is nothing to spoil, so nothing is covered: you read the whole answer at once, with no press. No new words.",
       build: b8t6Card("B") },
+    { id: "t6-A-safe", label: "A, made safe", title: "The whole answer is covered; only the plugin's own line sits above it",
+      desc: "Everything the AI wrote stays behind the cover, its honest first sentence too. The plugin's fixed line “No close match in my notes…” moves from under the cover to above it, so you know before opening. No new words.",
+      build: b8t6Card("safe") },
   ],
 });

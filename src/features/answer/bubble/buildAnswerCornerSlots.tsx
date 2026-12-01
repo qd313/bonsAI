@@ -14,7 +14,8 @@
  *       under a warning with a button at the bubble's foot ("Ask anyway", "Open the Ollama tab"):
  *       button ─ Right ─▶ Copy, and Left from Copy comes back to the button
  *       Down from Copy: the first choice button or the checklist's step 1,
- *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn)
+ *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn),
+ *         else the answer's own way down past the bubble (what is under the turn)
  *       Up from Copy: the answer's last section
  *
  * Used for: buildAnswerBubbleElement.tsx, once per finished answer.
@@ -64,6 +65,8 @@ export type AnswerCornerArgs = {
   streaming: boolean;
   /** When set, Copy shows (finished answers only). */
   getAnswerCopyText?: () => string;
+  /** The bubble's own Down past the whole answer (its last section's way down when nothing is left inside). */
+  downPastAnswer: () => boolean;
 };
 
 export type AnswerCorners = {
@@ -93,7 +96,7 @@ function takeThenFocus(nav: NavHolder, stop: "copy"): boolean {
  * handler) is simply skipped, so a route into it answers false and the caller falls back.
  */
 export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
-  const { answerKey, streaming, getAnswerCopyText } = args;
+  const { answerKey, streaming, getAnswerCopyText, downPastAnswer } = args;
   const copyNavRef: NavHolder = { current: null };
   const showCornerCopy = Boolean(getAnswerCopyText) && !streaming;
 
@@ -112,7 +115,13 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
    * `focusDownFromAnswerCorner`). The summed-up note is above the answer since plan 107 T1, so not on this way. This answer's own turn, found the way the last
    * section's Down finds it, so both Downs reach the same stop.
    */
-  const downOutOfCorner = () => focusDownFromAnswerCorner(queryTurnSlot(answerKey) ?? queryLiveTurnSlot());
+  /*
+   * With none of those drawn (a stopped answer reopened after leaving its chat), the answer's own way down past the
+   * bubble, the one its last section takes: on to what is under the turn. Left unclaimed, the press went to Steam's own
+   * pick (plan 109 FA, the second opinion's call; plan109-M-GAPS.json part 1 read the first chip, by Steam's guess).
+   */
+  const downOutOfCorner = () =>
+    focusDownFromAnswerCorner(queryTurnSlot(answerKey) ?? queryLiveTurnSlot()) || downPastAnswer();
 
   const slots = (
     <>

@@ -51,6 +51,7 @@ const KEPT = [LONG("1. Learn her moves first."), LONG("2. Heal only after her ne
 /** The sighting's shape: the answer's last stop is a tap-to-define word, not a section. */
 const KEPT_ENDING_ON_A_WORD = [LONG("1. Learn her moves first."), "2. Try kiting her round the arena."].join("\n\n");
 const RETRY = "Retry same prompt";
+const COPY = "Copy reply text";
 const CHIPS = "suggestion chips";
 const ROW = "summed-up row";
 const STAMP =
@@ -191,6 +192,28 @@ describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
         /* The stand-in's own Up from a section that holds a tap-to-define word has no stop to step to (a stop here
            is an innermost node, and that section holds one), so that shape's walk is not asked to reach the top. */
         if (!shape.glossary) expect(up[up.length - 1], up.join(" > ")).toBe(CHAT_NAME);
+      } finally {
+        clearGlossary();
+      }
+    });
+
+    /*
+     * Plan 109 FA (the second opinion's call): Down from the Copy icon with nothing drawn under the answer was claimed
+     * by no handler, so the ring went wherever Steam's own pick sent it (on the Deck the first chip, part 1). It now
+     * goes the named way the answer's last part goes down: the chips are handed the ring by the plugin.
+     */
+    it.each(RULES)("%s glide: Down from the Copy icon is claimed and hands the ring to the chips", async (rule) => {
+      try {
+        const s = drawScreen(shape);
+        const { onScreen } = glideEveryPress(page(), rule);
+        page().setFocused(true);
+        s.put(COPY);
+        page().setFocused(focused);
+        const transfersBefore = page().transfers.length;
+        expect(await s.press("onMoveDown"), "no handler claimed Down from Copy").toBe("claimed");
+        onScreen();
+        expect(s.nameOf(page().ring())).toBe(CHIPS);
+        expect(page().transfers.slice(transfersBefore).map((el) => s.nameOf(el))).toContain(CHIPS);
       } finally {
         clearGlossary();
       }

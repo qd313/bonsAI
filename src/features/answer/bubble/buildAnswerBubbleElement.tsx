@@ -391,6 +391,7 @@ export function buildAnswerBubbleElement(
     answerKey,
     streaming,
     getAnswerCopyText,
+    downPastAnswer: () => moveDownPastBubble(),
   });
 
   /*

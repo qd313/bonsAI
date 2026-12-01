@@ -4,9 +4,10 @@
  * Purpose: What the Ask button and the Stop button do with the D-pad ring once pressed. A press of
  * Ask fires the question and hands the ring on (to the question box after a send, back to Ask
  * itself when the box was empty); a press of Stop cancels the answer and hands the ring to the
- * question box.
+ * question box. A press of the microphone in the short moment after Stop turned back into it is read
+ * as the Stop the person meant, not as a new recording.
  *
- * Used for: MainTabUnifiedAskBar.tsx's Ask button and its Stop button.
+ * Used for: MainTabUnifiedAskBar.tsx's Ask button, its Stop button and the microphone in Stop's place.
  *
  * Solves: Without a hand-off the ring was left on nothing (Ask) or on a control that changed its
  * meaning under it (Stop turning back into the microphone). Kept out of the component body so the
@@ -19,19 +20,34 @@
  *    ring to the question box through Steam's own transfer if there was a question, else keep it
  *    on Ask.
  * 2. handleStopPress: cancel, then take the ring to the question box.
+ * 3. handleMicPress: remember when isAsking last went from true to false; a press within
+ *    STOP_TURNS_MIC_GRACE_MS of that does what Stop does with the ring and starts nothing, a later
+ *    press calls onMicInput as before.
  */
-import { useCallback } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 
+/*
+ * How long after an answer ends a press on the corner button still counts as the Stop it was meant
+ * for (plan 109, Deck block A2, 2026-12-01: the answer finished between the read of "Stop generation"
+ * and the A press, and the A started a recording). 600 ms covers a press already on its way: seeing
+ * the icon change and holding back takes a person about 400 to 500 ms, and the Deck adds its own press
+ * delay. It stays short enough that someone who sees the microphone and means to use it is almost
+ * never held back, and if they are, the next press works.
+ */
+export const STOP_TURNS_MIC_GRACE_MS = 600;
+
+/** The press handlers for the Ask button, the Stop button and the microphone that takes Stop's place. */
 export function useAskBarPressHandlers(args: {
   isAsking: boolean;
   unifiedInput: string;
   onAskOllama: () => void | Promise<void>;
   onCancelAsk: () => void;
+  onMicInput: () => void;
   focusAskPrimary: () => boolean;
 }) {
-  const { isAsking, unifiedInput, onAskOllama, onCancelAsk, focusAskPrimary } = args;
+  const { isAsking, unifiedInput, onAskOllama, onCancelAsk, onMicInput, focusAskPrimary } = args;
 
   /*
    * Every press of the Ask button used to leave nothing highlighted, with a real question and an
@@ -71,5 +87,22 @@ export function useAskBarPressHandlers(args: {
     takeNavFocus("unified-input");
   }, [onCancelAsk]);
 
-  return { handleAskPress, handleStopPress };
+  // Stamped in a layout effect so the time is set before any press can reach the new microphone.
+  const wasAskingRef = useRef(isAsking);
+  const askEndedAtRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (wasAskingRef.current && !isAsking) askEndedAtRef.current = Date.now();
+    wasAskingRef.current = isAsking;
+  }, [isAsking]);
+
+  const handleMicPress = useCallback(() => {
+    const endedAt = askEndedAtRef.current;
+    if (endedAt !== null && Date.now() - endedAt < STOP_TURNS_MIC_GRACE_MS) {
+      takeNavFocus("unified-input");
+      return;
+    }
+    onMicInput();
+  }, [onMicInput]);
+
+  return { handleAskPress, handleStopPress, handleMicPress };
 }

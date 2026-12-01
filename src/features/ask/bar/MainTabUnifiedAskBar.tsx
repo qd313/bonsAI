@@ -249,9 +249,9 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
     onFocusHandlersReady?.({ focusUnifiedTextField });
   }, [onFocusHandlersReady, focusUnifiedTextField]);
 
-  // What Ask and Stop do with the ring once pressed lives in useAskBarPressHandlers (src/hooks).
-  const { handleAskPress, handleStopPress } = useAskBarPressHandlers({
-    isAsking, unifiedInput, onAskOllama, onCancelAsk, focusAskPrimary,
+  // What Ask, Stop and the mic do with the ring once pressed lives in useAskBarPressHandlers.
+  const { handleAskPress, handleStopPress, handleMicPress } = useAskBarPressHandlers({
+    isAsking, unifiedInput, onAskOllama, onCancelAsk, onMicInput, focusAskPrimary,
   });
 
   /*
@@ -789,10 +789,10 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
                   onMoveRight: rightFromMicOrStop,
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
-                    onMicInput();
+                    handleMicPress();
                   },
                 } as Record<string, unknown>)}
-                onClick={onMicInput}
+                onClick={handleMicPress}
                 aria-label={
                   voiceStarting
                     ? "Starting voice input"

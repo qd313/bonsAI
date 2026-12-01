@@ -57,9 +57,11 @@ export type ChatTitleChatRow = {
 export type ChatTitleChat = {
   /** The words in Decky's bar: the open chat's name, or "New chat". */
   name: string;
-  /** Where the open chat sits among the saved chats, newest first, from 1; 0 at the new-chat spot. */
+  /** Where the open chat sits in the menu's list, newest first, from 1; 0 at the new-chat spot. */
   place: number;
-  /** How many saved chats there are. */
+  /** The number "chat N of M" shows: the open chat's spot among the chats with a question in them; 0 when it has none. */
+  savedPlace?: number;
+  /** How many chats hold a question: an empty chat is never counted. */
   count: number;
   /** A new chat nothing has been asked in yet: the small line reads "not saved yet". */
   unsaved: boolean;
@@ -163,6 +165,7 @@ function sameChat(a: ChatTitleChat | null, b: ChatTitleChat | null): boolean {
   return (
     a.name === b.name &&
     a.place === b.place &&
+    a.savedPlace === b.savedPlace &&
     a.count === b.count &&
     a.unsaved === b.unsaved &&
     a.answerInFlight === b.answerInFlight &&

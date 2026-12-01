@@ -66,9 +66,10 @@ import { rememberChatTitleRoot } from "./deckyTitleParts";
 import { useNameRowBalance } from "./nameRowBalance";
 import { TITLE_TAB_STRIP_CSS, TitleTabStrip } from "./TitleTabStrip";
 
-/** The small line under the name: "chat 2 of 5", or "not saved yet" for a new chat. */
-export function chatCountLine(chat: Pick<ChatTitleChat, "unsaved" | "place" | "count">): string {
-  return chat.unsaved || chat.place < 1 ? "not saved yet" : `chat ${chat.place} of ${chat.count}`;
+/** The small line under the name: "chat 2 of 5", or "not saved yet" for a chat with nothing asked in it. */
+export function chatCountLine(chat: Pick<ChatTitleChat, "unsaved" | "place" | "savedPlace" | "count">): string {
+  const number = chat.savedPlace ?? chat.place;
+  return chat.unsaved || number < 1 ? "not saved yet" : `chat ${number} of ${chat.count}`;
 }
 
 /** The menu arrow after the name (the drawing's `ICON.down`). */

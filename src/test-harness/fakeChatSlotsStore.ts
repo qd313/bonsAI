@@ -5,7 +5,7 @@
  *          call takes a little while and reads the list when it ENDS, as the real back end does: a delete
  *          that is still on its way when the rebuilt plugin asks for the chat is the race the Deck showed.
  * Used for: afterDeleteRebuild.test.tsx (through afterBoxHarness.tsx) only. Not part of the plugin.
- * Does not: Keep summaries, or grow a chat: a chat the test seeded has one question and one answer that
+ * Does not: Keep summaries (beyond a turn count, which the chat counter reads), or grow a chat: a chat the test seeded has one question and one answer that
  *           name it ("Question in <label>") unless its name starts with "Empty"; a chat the plugin makes is empty.
  */
 import type { ChatSlot, ChatSlotSummary } from "../features/chats/slots/chatSlotsApi";
@@ -67,6 +67,7 @@ const summary = (c: ChatSlot): ChatSlotSummary => ({
   label: c.label,
   created_at: c.created_at,
   updated_at: c.updated_at,
+  turn_count: c.turns.length,
 });
 
 export const fakeChatSlotsApi = {

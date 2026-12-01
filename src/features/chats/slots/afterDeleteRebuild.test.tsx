@@ -148,7 +148,7 @@ describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
 
     it("the delete icon on the open chat, then Delete: the next chat is open, the name row is drawn, the ring is on the name", async () => {
       const w = await openWorld(when, ["Empty first", "second", "third", "fourth"], "second");
-      expect(w.nameShown()).toContain("second, chat 2 of 4");
+      expect(w.nameShown()).toContain("second, chat 1 of 3");
 
       putSteamRingOn(w.q(".bonsai-chat-title__name"));
       press(w.q(".bonsai-chat-title__icon--delete") as SteamEl, "onOKButton");
@@ -159,7 +159,7 @@ describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
 
       expect(fakeChatIds()).not.toContain(idOf("second"));
       expect(w.nameShown()).not.toBeNull();
-      expect(w.nameShown()).toContain("Empty first, chat 1 of 3");
+      expect(w.nameShown()).toContain("Empty first, not saved yet");
       expect(w.threadShown()).toBe("");
       expect(w.ringIs()).toBe("the chat's name");
       expect(downFromName()).toBe(true);
@@ -180,7 +180,7 @@ describe.each<RebuildWhen>(["as the box opens", "as the box closes"])(
       await advance(2000);
 
       expect(fakeChatIds()).not.toContain(idOf("second"));
-      expect(w.nameShown()).toContain("Empty first, chat 1 of 3");
+      expect(w.nameShown()).toContain("Empty first, not saved yet");
       expect(w.threadShown()).toBe("");
       expect(w.ringIs()).toBe("the chat's name");
     });

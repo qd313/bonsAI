@@ -14,10 +14,13 @@ import { cleanup, render } from "@testing-library/react";
 vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTab } from "../../main-tab/MainTab";
-import { ChatTitleView } from "./ChatTitleView";
+import { ChatTitleView, chatCountLine } from "./ChatTitleView";
 import { baseMainTabProps, chatRow as row, FIVE_CHATS as FIVE } from "../../../test-harness/chatTitleTestFixtures";
 import { getChatTitleState, resetChatTitleStore, setChatTitleTab } from "./chatTitleStore";
 import { buildChatTitleChat, type ChatTitleSource } from "./useChatTitlePublisher";
+
+/** A saved chat that holds a question, as the back end's list says it. */
+const asked = <T extends object>(r: T) => ({ ...r, turn_count: 4 });
 
 function source(over: Partial<ChatTitleSource> = {}): ChatTitleSource {
   return {
@@ -59,7 +62,7 @@ describe("what the name row says", () => {
   });
 
   it("a chat made with New chat and nothing asked yet is not saved yet; once asked, it is chat n of m", () => {
-    const list = [row("n", "New chat"), ...FIVE];
+    const list = [{ ...row("n", "New chat"), turn_count: 0 }, ...FIVE.map(asked)];
     expect(buildChatTitleChat(source({ summaries: list, activeSlotId: "n", transcriptEmpty: true }))).toMatchObject({
       name: "New chat",
       place: 1,
@@ -68,9 +71,31 @@ describe("what the name row says", () => {
     expect(buildChatTitleChat(source({ summaries: list, activeSlotId: "n", transcriptEmpty: false }))!.unsaved).toBe(false);
   });
 
-  it("an empty chat someone renamed is kept, so it is not 'not saved yet'", () => {
-    const list = [row("n", "Raid night"), ...FIVE];
-    expect(buildChatTitleChat(source({ summaries: list, activeSlotId: "n", transcriptEmpty: true }))!.unsaved).toBe(false);
+  it("an empty chat is never counted: the count and the place number skip it", () => {
+    const list = [{ ...row("n", "Hollow Knight"), turn_count: 0 }, ...FIVE.map(asked)];
+    /* Another chat open: the empty one in front does not push it from chat 2 of 5 to chat 3 of 6. */
+    expect(buildChatTitleChat(source({ summaries: list, activeSlotId: "b" }))).toMatchObject({ place: 3, savedPlace: 2, count: 5 });
+    expect(chatCountLine(buildChatTitleChat(source({ summaries: list, activeSlotId: "b" }))!)).toBe("chat 2 of 5");
+  });
+
+  it("any open chat with no question reads 'not saved yet', named after a game or renamed by hand too", () => {
+    for (const label of ["Hollow Knight", "Raid night"]) {
+      const list = [{ ...row("n", label), turn_count: 0 }, ...FIVE.map(asked)];
+      const c = buildChatTitleChat(source({ summaries: list, activeSlotId: "n", transcriptEmpty: true }))!;
+      expect(c).toMatchObject({ unsaved: true, savedPlace: 0, count: 5 });
+      expect(chatCountLine(c)).toBe("not saved yet");
+    }
+  });
+
+  it("a chat whose first answer is still being written keeps counting, so the number never jumps", () => {
+    const list = [{ ...row("n", "New chat"), turn_count: 0 }, { ...row("g", "Other"), turn_count: 0 }, ...FIVE.map(asked)];
+    /* Open: the question is on screen, the list has not heard of it yet. */
+    const open = buildChatTitleChat(source({ summaries: list, activeSlotId: "n", transcriptEmpty: false, answerInFlight: true }))!;
+    expect(open).toMatchObject({ unsaved: false, savedPlace: 1, count: 6 });
+    expect(chatCountLine(open)).toBe("chat 1 of 6");
+    /* Another chat open, this one still being written into: still counted. */
+    const away = buildChatTitleChat(source({ summaries: list, activeSlotId: "b", generatingSlotId: "g" }))!;
+    expect(away).toMatchObject({ savedPlace: 3, count: 6 });
   });
 
   it("waits for the list rather than calling a saved chat New chat while the list loads", () => {

@@ -695,8 +695,15 @@ async def run_game_ai_request(
         # known now, so the AI is told too (kb_notes_turn_flags.py); the footer step below still writes the line.
         # Plan 104 lane H1: behind a switch the notes of such a turn are then kept from the AI, and the screen
         # and the log say so (notes_for_the_ai). It reads the stacked turn's facts, so it comes after the stacking.
+        # Plan 109 lane KF1 (off unless HELD_BACK_CARRY_ON): a bare follow-up after a held-back turn is treated like
+        # it. Judged after the search, so a follow-up that names a found note's thing is not carried.
+        carried_hold_back = kb_memory_eligible and kb_domain == "strategy" and kb_followup_memory.held_back_carries_on(
+            question_for_retrieval, app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
+            chat_id=chat_id, names_a_thing=bool(extract_strategy_asked_entity(
+                question_for_retrieval, known_entities=kb_card_names(kb_text), game_name=app_name or text_resolved_title)))
         notes_turn_flags = prompt_turn_flags(ask_mode, kb_transparency, kb_coverage_transparency, text_resolved_title,
-                                             question_for_kb_search, kb_attached_notes, question_is_courtesy_or_junk)
+                                             question_for_kb_search, kb_attached_notes, question_is_courtesy_or_junk,
+                                             carried_hold_back)
         notes_for_ai = notes_for_the_ai(notes_turn_flags, proton_text=proton_attachment_text,
                                         context=early_context_combined, kb_transparency=kb_transparency,
                                         kb_attached_notes=kb_attached_notes)
@@ -753,20 +760,23 @@ async def run_game_ai_request(
         # Follow-up memory, step one: remember this question's named thing (or, failing that,
         # the top attached note's own name) for the *next* Strategy/Expert question about this
         # game -- never during a troubleshooting question or Speed, gated the same way the
-        # search-words augmentation above is.
-        if kb_memory_eligible and kb_domain == "strategy":
+        # search-words augmentation above is. Plan 109 lane KF1: a Speed game question stores no
+        # subject but does clear the held-back mark, and a held-back or carried turn sets it;
+        # record_turn says when the chat's saved record changed, so every clear is saved too.
+        if kb_domain == "strategy" and not question_is_courtesy_or_junk:
+            held_or_carried = notes_for_ai.held_back or carried_hold_back
             # Plan 107 lane KC: a held-back note never reached the AI, so its name is not what the turn was about.
-            followup_subject = strategy_spoiler_asked_entity or (
-                "" if notes_for_ai.held_back else next(iter(kb_card_names(kb_text)), "")
-            )
-            kb_followup_memory.remember(
+            followup_subject = (strategy_spoiler_asked_entity or (
+                "" if held_or_carried else next(iter(kb_card_names(kb_text)), "")
+            )) if kb_memory_eligible else ""
+            if kb_followup_memory.record_turn(
                 app_id=app_id,
                 app_name=app_name,
                 text_resolved_title=text_resolved_title,
                 subject=followup_subject,
                 chat_id=chat_id,
-            )
-            if followup_subject and chat_id:
+                held_back=kb_memory_eligible and held_or_carried,
+            ) and chat_id:
                 await chat_turn_recorder.save_chat_subject(
                     plugin, chat_id, kb_followup_memory.snapshot(chat_id)
                 )
@@ -1006,6 +1016,7 @@ async def run_game_ai_request(
                 kb_coverage_transparency=kb_coverage_transparency, text_resolved_title=text_resolved_title,
                 question_for_kb_search=question_for_kb_search, kb_attached_notes=kb_attached_notes,
                 courtesy_turn=question_is_courtesy_or_junk, notes_held_back=notes_for_ai.held_back,
+                carried_hold_back=carried_hold_back,
             )
 
             # D112 #7, the spoiler safety net. Run last, after the honesty footers above, so a

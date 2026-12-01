@@ -54,6 +54,7 @@ def prompt_turn_flags(
     question_for_kb_search: str,
     kb_attached_notes: list[dict[str, Any]],
     courtesy_turn: bool = False,
+    carried_hold_back: bool = False,
 ) -> frozenset[str]:
     """The named facts about this turn for the prompt: ``TURN_FLAG_NOTES_DO_NOT_COVER`` when
     either honesty line will show on the finished reply, nothing otherwise. With it comes
@@ -67,9 +68,15 @@ def prompt_turn_flags(
     In Speed mode the footer never shows, so by default no Speed turn is flagged. With
     ``ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON`` set, a Speed turn is read by the Strategy rules
     (the footer step is not changed and still writes nothing in Speed).
+
+    ``carried_hold_back`` (plan 109 lane KF1, kb_followup_memory.held_back_carries_on): a bare
+    follow-up after a held-back turn. It gets both facts, as that turn did, whatever its own search
+    found; the footer step is told the same, so it ends the reply with "No close match" too.
     """
     if courtesy_turn:
         return frozenset()
+    if carried_hold_back:
+        return frozenset({TURN_FLAG_NOTES_DO_NOT_COVER, TURN_FLAG_NAMED_THING_NOT_IN_NOTES})
     if ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON and (ask_mode or "").strip().lower() == "speed":
         ask_mode = "strategy"
     attached = bool(kb_transparency.get("kb_attached"))

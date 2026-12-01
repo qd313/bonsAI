@@ -20,6 +20,15 @@ typically via extract_strategy_asked_entity in ollama_prompts.py, the same detec
 spoiler-consent check already uses. Write a chat's subject to disk itself -- the caller does that
 with `snapshot()`'s result (see chat_turn_recorder.save_chat_subject); this module only ever
 reads a saved subject back in, once per chat per process, via `seed()`.
+
+Plan 109 lane KF1, behind ``HELD_BACK_CARRY_ON`` (off): the same record also keeps one yes/no mark,
+"the last game question had its notes held back" (kb_notes_turn_flags.notes_for_the_ai). After
+"I have no notes on Zorblax" the remembered subject is blank, so a bare "what about the second
+phase?" searched on its own words, found a loosely matching boss note and was handed it with no
+mark at all. With the mark set for this game, a follow-up that names nothing is treated like the
+turn before it (``held_back_carries_on``). Any game question that is not itself held back clears
+the mark (``record_turn``); a thank-you or a second bare follow-up keeps it. Saved with the chat
+like the subject, so a restart reads it back.
 """
 
 from __future__ import annotations
@@ -87,6 +96,10 @@ _lock = threading.Lock()
 # ollama_prompts.FOLLOWUP_SUBJECT_NOTE_TEMPLATE) whenever recall() finds a subject, so both
 # defaults above sit on top of that, unchanged.
 DROP_RUNNERUP_ENV = "BONSAI_KB_FOLLOWUP_DROP_RUNNERUP"
+# Plan 109 lane KF1: carry a held-back turn's "no notes" on to the bare follow-up after it (see the
+# module docstring). Off until it is measured; read when a turn runs, not when this file loads, so a
+# test or the answer test (scripts/kb/eval_kb_answers.py --held-back-carry on) can flip it.
+HELD_BACK_CARRY_ON = False
 SEND_PREV_QA_ENV = "BONSAI_KB_FOLLOWUP_SEND_PREV_QA"
 
 
@@ -112,12 +125,15 @@ class _Memory:
     # below) and this lane leaves untouched.
     prev_question: str = ""
     prev_answer: str = ""
+    # Plan 109 lane KF1: the last game question in this chat had its notes held back. Only ever set
+    # with HELD_BACK_CARRY_ON; a record holding it may have a blank subject.
+    held_back: bool = False
 
 
 # One record per chat id ("" is the fallback entry for an Ask with no chat -- see the module
-# docstring). A key's presence means a non-blank subject is remembered for it; recall() and
-# forget() both remove the key rather than leaving a blanked-out record behind, so `seed()`'s
-# "no record yet" check stays a plain membership test.
+# docstring). A key's presence means a non-blank subject, or the held-back mark, is remembered for
+# it; recall() and forget() both remove the key rather than leaving a blanked-out record behind, so
+# `seed()`'s "no record yet" check stays a plain membership test.
 _memories: dict[str, _Memory] = {}
 
 
@@ -286,21 +302,77 @@ def seed(chat_id: str, subject_dict: Optional[dict]) -> None:
             return
         game_key = str(subject_dict.get("game_key") or "").strip()
         subject = str(subject_dict.get("subject") or "").strip()
-        if not game_key or not subject:
+        held_back = subject_dict.get("held_back") is True
+        if not game_key or not (subject or held_back):
             return
-        _memories[key] = _Memory(game_key=game_key, subject=subject)
+        _memories[key] = _Memory(game_key=game_key, subject=subject, held_back=held_back)
 
 
 def snapshot(chat_id: str) -> Optional[dict]:
     """This chat's remembered subject as ``{"game_key", "subject"}``, for saving into its chat
     file -- or ``None`` when nothing is remembered for it, which callers save as the chat's
-    ``subject`` becoming ``None`` (forgotten) rather than an empty dict.
+    ``subject`` becoming ``None`` (forgotten) rather than an empty dict. ``"held_back": True`` is
+    added only when that mark is set (plan 109 lane KF1), so a record without it saves as before.
     """
     with _lock:
         mem = _memories.get(_key(chat_id))
         if mem is None:
             return None
-        return {"game_key": mem.game_key, "subject": mem.subject}
+        saved = {"game_key": mem.game_key, "subject": mem.subject}
+        if mem.held_back:
+            saved["held_back"] = True
+        return saved
+
+
+def record_turn(
+    *, app_id: str, app_name: str, text_resolved_title: str, subject: str, chat_id: str = "",
+    held_back: bool = False,
+) -> bool:
+    """After a game question: store its subject (``remember``) and set or clear the held-back mark.
+    True when this chat's saved record changed and must be written again, so every clear is saved too.
+
+    ``held_back`` (plan 109 lane KF1) says this turn's notes were held back, or that it carried the
+    turn before's on. With ``HELD_BACK_CARRY_ON`` it replaces the record with this turn's own subject
+    (blank allowed) and the mark, so an older boss is not carried past a "no notes" turn. Any other
+    turn clears a mark left by an earlier one. With the switch off this is ``remember`` exactly.
+    """
+    if held_back and HELD_BACK_CARRY_ON:
+        game_key = _normalize_game_key(
+            app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title
+        )
+        if game_key:
+            with _lock:
+                _memories[_key(chat_id)] = _Memory(
+                    game_key=game_key, subject=str(subject or "").strip(), held_back=True
+                )
+            return True
+    remember(app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
+             subject=subject, chat_id=chat_id)
+    cleared = False
+    with _lock:
+        mem = _memories.get(_key(chat_id))
+        if mem is not None and mem.held_back:
+            mem.held_back, cleared = False, True
+            if not mem.subject:
+                _memories.pop(_key(chat_id), None)
+    return bool(str(subject or "").strip()) or cleared
+
+
+def held_back_carries_on(
+    question: str, *, names_a_thing: bool, app_id: str, app_name: str, text_resolved_title: str,
+    chat_id: str = "",
+) -> bool:
+    """True when this turn is to be treated like the held-back turn before it (plan 109 lane KF1):
+    the switch is on, this chat's mark is set for this game, the question reads as a follow-up and it
+    names nothing. ``names_a_thing`` is judged after the search, so a found note's name counts."""
+    if not HELD_BACK_CARRY_ON or names_a_thing or not looks_like_followup(question):
+        return False
+    game_key = _normalize_game_key(
+        app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title
+    )
+    with _lock:
+        mem = _memories.get(_key(chat_id))
+        return bool(game_key) and mem is not None and mem.held_back and mem.game_key == game_key
 
 
 def augment_search_words(question_for_retrieval: str, *, remembered_subject: str) -> str:

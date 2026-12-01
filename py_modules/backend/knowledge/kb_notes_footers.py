@@ -47,6 +47,7 @@ def append_kb_notes_footers(
     kb_attached_notes: list[dict[str, Any]],
     courtesy_turn: bool = False,
     notes_held_back: bool = False,
+    carried_hold_back: bool = False,
 ) -> str:
     """``response_text`` with whichever of the three notes footers this turn earns appended.
 
@@ -61,6 +62,10 @@ def append_kb_notes_footers(
 
     ``notes_held_back`` (plan 104 lane H1) says the notes were found but kept from the AI. The lines are
     still decided from what the search found, so "No close match" still shows; only the log line changes.
+
+    ``carried_hold_back`` (plan 109 lane KF1): a bare follow-up treated like the held-back turn before it.
+    Its own search may have found a close-looking note, but the AI was told the notes do not cover it
+    (kb_notes_turn_flags.prompt_turn_flags), so a turn that found notes ends "No close match" all the same.
     """
     if courtesy_turn:
         return response_text
@@ -91,7 +96,7 @@ def append_kb_notes_footers(
         text_resolved_title=text_resolved_title,
         question_for_kb_search=question_for_kb_search,
         kb_attached_notes=kb_attached_notes,
-    )
+    ) or (carried_hold_back and bool(kb_transparency.get("kb_attached")) and not show_not_in_notes)
     # The third line (plan 104 lane H2): the library holds nothing for the game. It needs a game
     # the library does not hold and the two above need one it does, so it never stacks with
     # them; the `not` terms say so in the code as well.

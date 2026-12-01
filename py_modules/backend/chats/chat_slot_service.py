@@ -332,17 +332,25 @@ def _normalize_subject(raw: Any) -> dict[str, Any] | None:
     ``{game_key, subject}`` pair ``kb_followup_memory`` keeps today, now stored per chat. Both
     parts are required: a game with no remembered subject, or a subject with no game to attach it
     to, is not something a reader could ever use, so it is dropped here rather than kept half-full.
+
+    Plan 109 lane KF1: ``"held_back": True`` (the last game question had its notes held back) is kept
+    when set, and then a blank subject is kept with it -- the mark is the record's whole use there.
+    Absent, not false, on every other record, so a file saved before the mark existed reads the same.
     """
     if not isinstance(raw, dict):
         return None
     game_key = str(raw.get("game_key") or "").strip()
     subject = str(raw.get("subject") or "").strip()
-    if not game_key or not subject:
+    held_back = raw.get("held_back") is True
+    if not game_key or not (subject or held_back):
         return None
-    return {
+    cleaned: dict[str, Any] = {
         "game_key": game_key[:MAX_SUBJECT_GAME_KEY_LEN],
         "subject": subject[:MAX_SUBJECT_TEXT_LEN],
     }
+    if held_back:
+        cleaned["held_back"] = True
+    return cleaned
 
 
 def _normalize_turn(raw: Any) -> dict[str, Any] | None:

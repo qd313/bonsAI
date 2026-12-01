@@ -68,6 +68,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **A spoiler chance for the chat's summary.** After a chat sums itself up, the summary card now says how likely the summary is to hold a spoiler: "Summary's spoiler chance: low", "medium" or "high", coloured by level, with a short reason at medium and high. Older summaries show nothing until they are summed up again.
 - **The screenshot you just took is offered by the question box.** Right after you take a screenshot, bonsAI offers it in the row above the question box: Up, then A attaches it. It shows for two minutes, only with "Read game & screenshot context" on, and not twice for the same picture.
 - **The Deck's AI gives memory back to a starting game.** Starting a game now frees the AI's memory, and "Ask anyway" lets the AI go when its answer ends. The Ollama tab's slider explains itself, a memory bar under it shows how much memory the AI holds and frees it when you press A, and the start-up warm-up follows the slider.
 - **A "No notes for this game" line under every answer about a game the library holds nothing on.** With a game such as Stardew Valley, the answer now ends with "No notes for this game — this answer is from the model's own knowledge." in every mode.

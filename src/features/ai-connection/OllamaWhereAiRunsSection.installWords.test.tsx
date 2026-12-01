@@ -135,14 +135,14 @@ describe("The words around the install (F13)", () => {
     // The short box (plan 107, board 6 tab 9): one line a site, "sites · what · size".
     const ollama = text.indexOf("ollama.com, github.com, githubusercontent.com · Ollama");
     const registry = text.indexOf("registry.ollama.ai, cloudflarestorage.com · the models");
-    const speech = text.indexOf("huggingface.co · the speech models");
+    const speech = text.indexOf("huggingface.co · speech models");
     expect(ollama).toBeGreaterThanOrEqual(0);
     expect(ollama).toBeLessThan(registry);
     expect(registry).toBeLessThan(speech);
     // The starter set also builds the voice engine, so the box names its image site before anything starts.
-    const engine = text.indexOf("ghcr.io, archive.ubuntu.com, security.ubuntu.com and the sites they hand off to · the voice engine");
+    const engine = text.indexOf("ghcr.io, archive.ubuntu.com, security.ubuntu.com and sites they hand off to · voice engine and compilers");
     expect(engine).toBeGreaterThan(speech);
-    expect(text).toContain("The voice engine downloads even with the microphone permission off.");
+    expect(text).toContain("The voice engine downloads even with microphone permission off.");
   });
 
   it("with downloads on, Cancel is said to install Ollama only", async () => {

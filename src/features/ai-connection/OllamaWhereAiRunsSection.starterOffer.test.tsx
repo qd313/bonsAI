@@ -102,10 +102,10 @@ describe("Install Ollama with no models installed", () => {
     expect(text).not.toContain("qwen2.5vl");
     expect(text).not.toContain("nomic-embed-text");
     expect(text).toContain("the models");
-    expect(text).toContain("the speech models");
-    expect(text).toContain("the voice engine");
+    expect(text).toContain("speech models");
+    expect(text).toContain("voice engine and compilers");
     // The total counts Ollama itself and the voice engine, not the models alone (plan 105, § 12).
-    expect(text).toContain("Ollama and the starter set are about 6.9 GB:");
+    expect(text).toContain("About 6.9 GB in all:");
     expect(text).toContain("ollama.com, github.com, githubusercontent.com · Ollama · about 1.5 GB");
     expect(text).not.toContain("GiB");
     expect(text).toContain("huggingface.co");

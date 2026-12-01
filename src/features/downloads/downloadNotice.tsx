@@ -86,6 +86,8 @@ const SIZE_NOT_KNOWN = "size not known ahead of time";
 /** What a yes to "Turn on internet downloads?" means; the short box says it first. */
 const closingWords =
   "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Permissions.";
+/** The same sentence in the short box (plan 109, board 8 tab 8 card A): fewer words, the same facts. */
+const shortClosingWords = "Internet downloads are off. Once on, they start only from a download button. Turn them off in Permissions.";
 const CLOSING_STYLE = { color: "#c5d4e3" } as const;
 
 type PermissionBridge = {
@@ -341,7 +343,7 @@ export function confirmDownload(notices: DownloadNotice[], opts: DownloadBoxOpti
           <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45, textAlign: "left" }}>
             {compact ? (
               <>
-                {asking ? <div style={{ ...CLOSING_STYLE, marginBottom: 8 }}>{closingWords}</div> : null}
+                {asking ? <div style={{ ...CLOSING_STYLE, marginBottom: 8 }}>{shortClosingWords}</div> : null}
                 {compact.lead}
                 {notices.map((n, i) => (
                   <div key={n.site} style={{ marginBottom: i < notices.length - 1 ? 3 : 8 }} data-bonsai-download-notice-line="1">

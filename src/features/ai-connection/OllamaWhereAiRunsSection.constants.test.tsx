@@ -9,6 +9,6 @@ describe("Tier 1 essentials size line", () => {
   it("does not call the download FOSS", () => {
     expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).not.toMatch(/FOSS/i);
     // The short box (plan 107): the size alone, with no list of the pieces.
-    expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).toBe("Ollama and the starter set are about 6.9 GB:");
+    expect(LOCAL_SETUP_SIZE_TIER1_ESSENTIALS_GIB).toBe("About 6.9 GB in all:");
   });
 });

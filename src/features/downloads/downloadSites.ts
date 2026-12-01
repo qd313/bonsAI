@@ -158,7 +158,7 @@ export const SPEECH_MODELS_NOTICE: DownloadNotice = {
   site: HUGGING_FACE_SITE,
   what: "the tiny.en and base.en speech models",
   size: SPEECH_MODELS_DOWNLOAD_SIZE.label,
-  short: { what: "the speech models" },
+  short: { what: "speech models" },
 };
 
 /**
@@ -182,7 +182,7 @@ export const VOICE_ENGINE_NOTICE: DownloadNotice = {
   what: `the voice engine's build image, which then fetches its compilers from ${VOICE_BUILD_PACKAGE_SITES_LONG}`,
   size: VOICE_ENGINE_DOWNLOAD_SIZE.label,
   // The short box names the same three sites, and the same hand-off, in one line (plan 107, board 6 tab 9).
-  short: { sites: `ghcr.io, ${VOICE_BUILD_PACKAGE_SITES.join(", ")} and the sites they hand off to`, what: "the voice engine, plus the compilers it builds with" },
+  short: { sites: `ghcr.io, ${VOICE_BUILD_PACKAGE_SITES.join(", ")} and sites they hand off to`, what: "voice engine and compilers" },
 };
 
 /** The library's size is only known once its list file has been fetched. */

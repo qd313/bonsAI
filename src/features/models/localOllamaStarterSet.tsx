@@ -69,7 +69,7 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
 /**
  * The box's size sentence: the total of every piece it downloads, Ollama included when the box installs it too
  * (plan 105, § 12: the old "about 4.5 GiB in all" was the models alone), and nothing that was left out.
- * Plan 107 (board 6 tab 9): one short line, "The starter set is about 5.3 GB:", with no list of the pieces; the site lines
+ * Plan 107 (board 6 tab 9): one short line, "About 5.3 GB in all:", with no list of the pieces; the site lines
  * under it say what comes from where.
  */
 export function starterSetSizeLine(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): string {
@@ -79,7 +79,7 @@ export function starterSetSizeLine(withOllama: boolean, leftOut: readonly Starte
     ...(leftOut.includes("note_search") ? [] : [NOTE_SEARCH_MODEL_DOWNLOAD_SIZE]),
     ...(leftOut.includes("voice") ? [] : [SPEECH_MODELS_DOWNLOAD_SIZE, VOICE_ENGINE_DOWNLOAD_SIZE]),
   ];
-  return `${withOllama ? "Ollama and the starter set are" : "The starter set is"} ${totalDownloadSize(parts)}:`;
+  return `${totalDownloadSize(parts).replace(/^about/, "About")} in all:`;
 }
 
 const BRIGHT = { color: "#c5d4e3" };
@@ -101,9 +101,9 @@ export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = f
     lead: <div style={{ marginBottom: 4 }}>{starterSetSizeLine(engineAlreadyAsked, leftOut)}</div>,
     after: (
       <>
-        {voice ? <div style={{ ...BRIGHT, marginBottom: 8 }}>The voice engine downloads even with the microphone permission off.</div> : null}
+        {voice ? <div style={{ ...BRIGHT, marginBottom: 8 }}>The voice engine downloads even with microphone permission off.</div> : null}
         {leftOutLine ? <div style={{ ...BRIGHT, marginBottom: 8 }}>{leftOutLine}</div> : null}
-        <div>It can take a while. Keep the Deck awake and online.{cancel}</div>
+        <div>Keep the Deck awake and online; it takes a while.{cancel}</div>
       </>
     ),
   };

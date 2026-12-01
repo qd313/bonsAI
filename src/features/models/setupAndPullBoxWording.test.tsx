@@ -62,7 +62,7 @@ describe("wording of the install and pull boxes", () => {
         {words.after}
       </div>,
     );
-    expect(container.textContent).toContain("Ollama and the starter set are about 6.9 GB:");
+    expect(container.textContent).toContain("About 6.9 GB in all:");
     expect(container.textContent).not.toMatch(/FOSS/);
     // Cancel is how a person declines (the "Not now" button is gone); the sentence says what it does.
     expect(container.textContent).toContain("Cancel or B installs Ollama only.");

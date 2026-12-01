@@ -1,5 +1,6 @@
 /**
- * Title: Down from a stopped answer with nothing drawn under it goes on down, never back up to Retry (plan 107 FL)
+ * Title: Down from a stopped answer with nothing drawn under it goes on down, never back up to Retry (plan 107 FL);
+ *        Up from the chips comes into it, never straight to Retry (plan 109 FA)
  * Purpose: Pin the come-back loop at the level the Deck check looks at. Stop an answer, leave that chat and come back:
  *          the kept part was saved with no details, and leaving cleared the last exchange, the "stopped" mark and the
  *          live details copy, so nothing is drawn under the answer (no Helpful row, no Show details). Down from the
@@ -9,10 +10,13 @@
  *          "summed itself up" row, which lane T1 moved above the answer so it no longer catches the press.
  *          The real transcript is drawn into the panel's page with the chat's name above it and the dock's chips and
  *          question box under it; Steam's glide runs after every press (three rules), with and without the page's
- *          focus; every walk is bounded and visits no stop twice.
+ *          focus; every walk is bounded and visits no stop twice. Plan 109 FA adds the way up: on the Deck Up from a
+ *          chip went to Retry at the turn's top and skipped the answer (workshop:test-evidence/plan109-M-GAPS.json).
  * Used for: buildAnswerBubbleElement.tsx (the answer's Down past its last stop), liveTurnFocusGraph.ts
- *           (`focusDownFromLiveAnswerBubble`), MainTabChatTranscript.tsx (what is drawn under a turn).
- * Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped.
+ *           (`focusDownFromLiveAnswerBubble`, `focusBottomOfNewestReply`), MainTabChatTranscript.tsx (what is
+ *           drawn under a turn).
+ * Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped; before
+ *         plan 109 FA's fix Up from the chips landed on Retry.
  * Does not: Model Decky's real bar (the chat's name is a stand-in stop above the pane) or the dock's Show details
  *           copy (the chips stand for the dock's slot, whichever face it shows).
  */
@@ -114,10 +118,15 @@ function stoppedBubble(): HTMLElement {
   return bubbles[bubbles.length - 1]!;
 }
 
+/** The names of the stopped answer's words: its sections and any tap-to-define word (not the Copy corner). */
+function answerStopNames(s: TranscriptWalk): string[] {
+  const inside = s.stops().filter((el) => stoppedBubble().contains(el)).map(s.nameOf);
+  return inside.filter((n) => n.startsWith("section ") || n.startsWith("word:"));
+}
+
 /** The answer's last section's name. */
 function lastSection(s: TranscriptWalk): string {
-  const inside = s.stops().filter((el) => stoppedBubble().contains(el)).map(s.nameOf);
-  return inside.filter((n) => n.startsWith("section ")).pop()!;
+  return answerStopNames(s).filter((n) => n.startsWith("section ")).pop()!;
 }
 
 const RULES: SteamScrollRule[] = ["top", "padded", "center"];
@@ -174,9 +183,41 @@ describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
         expect(down, down.join(" > ")).toContain(last);
         expect(scrolled(), "the walk never made Steam scroll: the glide was not tested").toBeGreaterThan(0);
 
-        /* Up is left as it was (the fix is Down's alone): the walk back only proves it visits no stop twice. */
+        /* The walk back: the chips' Up comes into the answer (plan 109 FA), never straight to Retry, no stop twice. */
         const up = await walkOnScreen(page(), s, "onMoveUp", CHAT_NAME, onScreen);
         if (process.env.WALK_DEBUG) console.log("UP  ", _label, focused, rule, up.join(" > "));
+        expect(up.slice(0, 2), up.join(" > ")).toEqual([QUESTION_BOX, CHIPS]);
+        expect(answerStopNames(s), up.join(" > ")).toContain(up[2]);
+        /* The stand-in's own Up from a section that holds a tap-to-define word has no stop to step to (a stop here
+           is an innermost node, and that section holds one), so that shape's walk is not asked to reach the top. */
+        if (!shape.glossary) expect(up[up.length - 1], up.join(" > ")).toBe(CHAT_NAME);
+      } finally {
+        clearGlossary();
+      }
+    });
+
+    /*
+     * Plan 109 FA, the Deck's reading (workshop:test-evidence/plan109-M-GAPS.json, part 1, read twice): Up from a chip
+     * went to "Retry same prompt" at the turn's top and skipped the answer. With nothing drawn under the answer, its
+     * last part is the stop right above the dock.
+     */
+    it.each(RULES)("%s glide: Up from the chips lands on the answer's last part, never on Retry", async (rule) => {
+      try {
+        const s = drawScreen(shape);
+        const { onScreen } = glideEveryPress(page(), rule);
+        page().setFocused(true);
+        s.put(CHIPS);
+        page().setFocused(focused);
+        await s.press("onMoveUp");
+        onScreen();
+        const landed = s.nameOf(page().ring());
+        expect(landed).not.toBe(RETRY);
+        /* The last part: the answer's last section itself, or a tap-to-define word inside it. */
+        const sections = stoppedBubble().querySelectorAll<HTMLElement>(".bonsai-answer-stop");
+        expect(sections[sections.length - 1]!.contains(page().ring()), `landed on ${landed}`).toBe(true);
+        /* With the page's focus gone the stand-in's transfer onto a section holding a word lands on the word while the
+           page's focus stays on the section; the ring is what Steam presses from, and it is in the last part. */
+        if (focused) expect(s.nameOf(page().active()), "the page's focus is not where the ring is").toBe(landed);
       } finally {
         clearGlossary();
       }

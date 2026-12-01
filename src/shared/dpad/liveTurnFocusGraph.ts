@@ -331,7 +331,8 @@ export function focusOwnBonsaiRow(el: HTMLElement | null | undefined): boolean {
  * stops come first — its open question's chips, else (a chat with no such questions) the summary card or
  * the Sum up button (plan 68: the last stop, not the top) — and only then the chips themselves, whose
  * stop lands on the open chip. Then the notes block, then the Show details line, then an answer still
- * writing (its last section), then the reply's utility row. Each one reports false
+ * writing (its last section), then a finished answer with nothing under it (`focusUpIntoNewestAnswer`),
+ * then the reply's utility row. Each one reports false
  * when it is not mounted, so a closed panel, a reply with no notes and an empty chat all fall
  * through cleanly.
  */
@@ -352,7 +353,27 @@ export function focusBottomOfNewestReply(): boolean {
   }
   if (focusReplyShowDetails(slot)) return true;
   if (focusLiveAnswerFromBelow(slot)) return true;
+  if (focusUpIntoNewestAnswer(slot)) return true;
   return focusReplyUtilityRow(slot);
+}
+
+/**
+ * Up from the dock into a finished answer with nothing drawn under it: the strategy checklist's last step or the
+ * last choice button when this turn draws them (they sit under the answer), else the answer's last part. A
+ * stopped answer reopened after leaving its chat has no Helpful row and no Show details, so the chain went on to
+ * Retry at the turn's top: on the Deck Up from a chip skipped the answer, read twice
+ * (workshop:test-evidence/plan109-M-GAPS.json, part 1, plan 109 FA). False when `slot` draws no answer (a closed
+ * question), so the utility row is still the last try. The key is the one the bubble was drawn with.
+ */
+function focusUpIntoNewestAnswer(slot: HTMLElement): boolean {
+  // focus-patterns-allow: reads which answer this turn drew (its key), inside the turn's own slot; the landing is the registry's.
+  const drawn = slot.querySelectorAll<HTMLElement>("[data-bonsai-answer-key]");
+  const answerKey = drawn.length > 0 ? drawn[drawn.length - 1].getAttribute("data-bonsai-answer-key") : null;
+  if (!answerKey) return false;
+  // focus-patterns-allow: asks whether this turn draws a checklist (the steps' own nav nodes are not per turn), not a target.
+  const hasChecklist = Boolean(slot.querySelector(".bonsai-strategy-checklist-panel"));
+  if (hasChecklist && focusStrategyChecklistToggle(slot, "last")) return true;
+  return focusLastStrategyBranchFromBelow(slot) || focusLastAnswerChunk(answerKey);
 }
 
 /**

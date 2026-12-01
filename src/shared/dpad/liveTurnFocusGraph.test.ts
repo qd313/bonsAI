@@ -478,6 +478,24 @@ describe("liveTurnFocusGraph", () => {
       expect(document.activeElement?.id).toBe("stop-show-details");
     });
 
+    /* Plan 109 FA: a finished answer with nothing drawn under it but its choices: the last choice, not Retry. */
+    it("with nothing under the answer but its choice buttons, lands on the last choice, not Retry", () => {
+      resetReplyStops();
+      mountLiveTurn(`
+        <div class="bonsai-chat-turn-slot">
+          <button id="retry">Retry</button>
+          <div class="bonsai-chat-ai-bubble"><div data-bonsai-answer-key="t-1"></div></div>
+          <div class="bonsai-strategy-branch-picker">
+            <button class="bonsai-strategy-branch-btn" id="choice-a">A</button>
+            <button class="bonsai-strategy-branch-btn" id="choice-b">B</button>
+          </div>
+        </div>
+      `);
+      registerReplyStop("retry", document.getElementById("retry"));
+      expect(focusBottomOfNewestReply()).toBe(true);
+      expect(document.activeElement?.id).toBe("choice-b");
+    });
+
     it("reports false with no reply on screen at all, so the chat slot row still gets the press", () => {
       resetReplyStops();
       mountLiveTurn(`<div class="bonsai-main-tab-dock"></div>`);

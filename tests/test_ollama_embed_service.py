@@ -51,6 +51,39 @@ class OllamaEmbedServiceTests(unittest.TestCase):
             self.assertTrue(nomic_embed_available("127.0.0.1:11434"))
             self.assertFalse(nomic_embed_available("127.0.0.1:11434", model="bge-m3"))
 
+    def test_one_failed_tags_read_does_not_switch_meaning_search_off_for_the_ttl(self):
+        # Ollama busy for one moment: the /api/tags read times out. That is "could not ask", not "the
+        # model is not installed", so it must not be remembered. The next Ask reads again and finds it.
+        reads = []
+
+        def fake_urlopen(req, timeout=None):
+            reads.append(1)
+            if len(reads) == 1:
+                raise TimeoutError("busy")
+            resp = mock.MagicMock()
+            resp.__enter__.return_value = resp
+            resp.read.return_value = json.dumps({"models": [{"name": "nomic-embed-text:latest"}]}).encode()
+            return resp
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            self.assertFalse(nomic_embed_available("127.0.0.1:11434"))
+            self.assertTrue(nomic_embed_available("127.0.0.1:11434"))
+        self.assertEqual(len(reads), 2)
+
+    def test_a_failed_read_after_a_good_one_keeps_the_last_good_answer(self):
+        with mock.patch(
+            "backend.knowledge.ollama_embed_service.list_installed_ollama_tags",
+            return_value=["nomic-embed-text:latest"],
+        ):
+            self.assertTrue(nomic_embed_available("127.0.0.1:11434"))
+        from backend.knowledge import ollama_embed_service as embed
+
+        with embed._AVAILABILITY_LOCK:
+            key, (stamp, value) = next(iter(embed._AVAILABILITY_CACHE.items()))
+            embed._AVAILABILITY_CACHE[key] = (stamp - embed._AVAILABILITY_TTL_SECONDS - 1, value)  # expired
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("busy")):
+            self.assertTrue(nomic_embed_available("127.0.0.1:11434"))
+
     # --- Task prefixes ---
     #
     # These pair with the document prefix baked by scripts/kb/build_rag_db.py. A change on one

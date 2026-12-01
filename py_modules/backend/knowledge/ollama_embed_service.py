@@ -21,6 +21,7 @@ from backend.ollama.ollama_reply_limits import read_error_body, read_json_capped
 from backend.ollama.ollama_urls import OllamaAddressRefused, build_ollama_embed_url
 from backend.knowledge.knowledge_base_schema import DEFAULT_EMBEDDING_MODEL
 from backend.ollama.local_ollama_setup_service import list_installed_ollama_tags
+from backend.ollama.ollama_tags_read_state import clear_tags_read_failure, tags_read_failed_on_this_thread
 
 
 class OllamaEmbedError(Exception):
@@ -138,7 +139,15 @@ def nomic_embed_available(
         if cached is not None and now - cached[0] < _AVAILABILITY_TTL_SECONDS:
             return cached[1]
 
+    clear_tags_read_failure()
     tags = list_installed_ollama_tags(base, timeout_seconds=timeout_seconds)
+    if not tags and tags_read_failed_on_this_thread():
+        # Ollama did not answer (busy, timed out). That says nothing about whether the model is
+        # installed, so it is not remembered: the next Ask asks again. This Ask keeps the last
+        # answer that did come from a real read, if there was one.
+        with _AVAILABILITY_LOCK:
+            last = _AVAILABILITY_CACHE.get(key)
+        return bool(last and last[1])
     available = _model_tag_matches(tags, model)
 
     with _AVAILABILITY_LOCK:

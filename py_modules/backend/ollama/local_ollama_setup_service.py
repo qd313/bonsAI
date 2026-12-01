@@ -93,6 +93,7 @@ from backend.ollama.ollama_routing import (
     setup_recommended_pull_tags,
 )
 from backend.ollama.ollama_reply_limits import read_json_capped
+from backend.ollama.ollama_tags_read_state import clears_failure_first, failed_read
 from backend.ollama.ollama_urls import normalize_ollama_base
 from backend.ollama.local_setup_progress_text import progress_text_from_line
 from backend.ollama.ollama_answering_check import answered_before_the_run, answers_twice
@@ -513,25 +514,20 @@ def probe_ollama_http_ok(base_http: str, timeout_seconds: float = 2.5) -> bool:
         return False
 
 
+@clears_failure_first
 def list_installed_ollama_tags(base_http: str, timeout_seconds: float = 5.0) -> list[str]:
-    """Return model tag names from ``GET {base}/api/tags`` (empty on error)."""
+    """Return model tag names from ``GET {base}/api/tags`` (empty on error; a failed read is also noted
+    in ``ollama_tags_read_state`` so a caller that remembers the answer can tell it from "none installed")."""
     url = f"{base_http}/api/tags"
     try:
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
             data = read_json_capped(resp, what="/api/tags reply")
         models = data.get("models") if isinstance(data, dict) else None
-        if not isinstance(models, list):
-            return []
-        tags: list[str] = []
-        for m in models:
-            if isinstance(m, dict):
-                name = str(m.get("name") or "").strip()
-                if name:
-                    tags.append(name)
-        return tags
+        models = models if isinstance(models, list) else []
+        return [n for m in models if isinstance(m, dict) and (n := str(m.get("name") or "").strip())]
     except Exception:
-        return []
+        return failed_read()
 
 
 def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0) -> dict[str, int]:

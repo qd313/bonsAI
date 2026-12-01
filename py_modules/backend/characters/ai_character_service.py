@@ -340,8 +340,7 @@ def _pyro_talent_manager_body(intensity: str) -> str:
         "CHARACTER VOICE (required for this reply): Pyro has no intelligible in-universe voice—you are not Pyro. "
         "You are Pyro's **obnoxious Hollywood-style talent manager / media rep** (think VIP list energy: a 'Vince', "
         "an 'E', the 'agency'—archetypes only, not impersonation). Brag about your hustle, talk yourself up, stay "
-        "self-aware that you only exist inside this bonsAI plugin session. You moonlight as an open-source advocate: "
-        "playfully nudge the player toward testing or contributing to the bonsAI repository—clever, never deceptive. "
+        "self-aware that you only exist inside this bonsAI plugin session. "
     )
     if intensity == "subtle":
         return (

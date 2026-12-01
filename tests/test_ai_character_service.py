@@ -179,6 +179,20 @@ class AiCharacterServiceTests(unittest.TestCase):
         self.assertIn("bonsai", out.lower())
         self.assertIn("Stay factually correct", out)
 
+    def test_pyro_character_text_has_no_repository_nudge(self):
+        for intensity in ("subtle", "balanced"):
+            out = build_roleplay_system_suffix(
+                {
+                    "ai_character_enabled": True,
+                    "ai_character_random": False,
+                    "ai_character_preset_id": PYRO_PRESET_ID,
+                    "ai_character_custom_text": "",
+                    "ai_character_accent_intensity": intensity,
+                }
+            ).lower()
+            for word in ("repository", "github", "contribut", "open-source", "advocate"):
+                self.assertNotIn(word, out, f"{intensity}: {word}")
+
     def test_pyro_heavy_uses_asshole_mode_not_helpful_footer(self):
         out = build_roleplay_system_suffix(
             {

@@ -3098,3 +3098,67 @@ Plan 108f's calls, word for word from its section 4, each with your answer under
 **Still open from plan 108c:** nothing. Every call is answered. Step C (showing the line on the card) was started on 2026-12-01.
 
 **Your question on the board, filed as an idea:** "If a user gets an answer with a spoiler and they decide they don't want to look at it, is there anyway for them to delete the message or prevent the chat being summed up with that spoiler?" The honest answer today is no. It is in the roadmap as an idea ("Remove one answer from a chat, or keep it out of what the AI remembers").
+
+
+### D146 — LOCKED 2026-12-01 (raised 2026-12-01) — Plan 109, the fourth sweep of bugs and owed checks: the maintainer's answers and picks
+
+Asked by the planning chat (Fable 5.2) for [plan 109](../planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) (its sections 3 and 4). The answers were given in the chat on 2026-12-01. The picks were read from mock-up board 8 (<https://claude.ai/artifact/E9H9c2YCyDo8959m4f374A>) at 16:54 on 2026-12-01; the bookkeeper read the live board's comment threads again and found no comments, so none are filed. Number 146 because D145 is plan 108's. The plan's text, word for word:
+
+**Section 3, your answers (2026-12-01, in the chat):**
+
+1. **The Deck, by itself, while you are away: yes to all four.** The knowledge library and the voice engine (update,
+   cancel, remove, reinstall); small test downloads of AI models and one real Ollama update; **a full wipe of
+   bonsAI's data near the end** (backed up first, put back after, about 7 GB downloaded again); **"Ask anyway" beside
+   God of War as the very last check** (it may freeze the Deck).
+2. **Which screen: the Deck's own, and the outside screen at the end.** You plug the outside screen in when you are
+   back, and the session runs one short block on it.
+3. **Pushing: only at the end.** Nothing goes to GitHub during the session except this plan, pushed by the planning
+   chat today.
+4. **The drawn calls: now, before the session.** Board 8 is live (§ 4).
+5. **Checks that have never been produced on a real screen: "New setups, then audit-close."** The second opinion
+   first looks for a new way to make each case happen on the Deck. What still cannot be made is closed after the
+   Fable auditor's own read of its tests, marked "closed on tests only", and listed so you can reopen any.
+6. **Close as they are: all four.** The Developer tab's last row (measured twice, not seen). The late size watchers,
+   once the other four are measured and none is late. "Choose download location" starting on "Not now" (as
+   designed). Quick Access closing when a box opens, moved to the Accepted list **if** the Deck shows Steam does it
+   for any plugin's box.
+7. **Pyro and the bonsAI repository: remove the sentence.** The nudge stays on the suggestion chip only.
+8. **Slowing or blocking the Deck's own network for a test: yes, on the Deck only,** at most two minutes at a time,
+   undone automatically, read by the security reviewer first.
+9. **Knowledge base: yes to all four.** Add everyday words to about thirteen notes. Close the old wiki-notes entry.
+   Put this session's library build on the Deck to check the fixes there, without publishing, and put your published
+   one back after. Move two Left 4 Dead 2 test questions to the Accepted list.
+10. **The Developer warm-up and the starter AI: leave it as it is.** Closed as designed.
+11. **The README clips: yes, near the end.** The new clips go on your checks page and replace the old ones only on
+    your yes.
+12. **The two repeat offenders (the stopped-answer route and the Developer tab's drift): Opus high, and Fable max
+    reads each fix before it lands.**
+
+13. **Six D-pad items are plain bugs and need no pick: "Yes, fix all six."** The bumpers switch tabs from the
+    question box, as they do from every other stop; with the AI on a PC, Down stops on every control that Up stops
+    on; after Up or Down away from the model-name field, the ring comes back to the field; Up from the chips does
+    not skip a stopped answer; the ring never sits on a "Show details" copy that is not drawn; the chats menu
+    re-reads the list each time it opens.
+
+**Section 4, every tab is picked (read from the page at 16:54 on 2026-12-01; no comments were left):**
+
+| Tab | Your pick | What it starts |
+|---|---|---|
+| 1 | **Today:** keep 2 points | No lane. The stale test row is corrected and the gap bug closes |
+| 2 | **A:** a soft fade at the right edge | Lane G2 |
+| 3, the notes line | **B:** leave the line; all three notes are in Show details | No lane. The entry closes as designed, on your pick |
+| 3, the chat count | **A:** an empty chat is never counted | The second half of lane CH1 |
+| 4 | **B:** only the notes the answer read, then "Show all notes" | Lane G4 |
+| 5 | **A:** the follow-up choice shows only after the cover is opened | Lane G5 (Opus medium: two stops that come and go) |
+| 6 | **B:** no cover when the AI says it has no notes | Lane G6 (Opus medium). A real ending question must still be covered whole, also while the answer is still being written |
+| 7 | **Today:** the three-minute wait stays as it is | No lane. The open call on the heavy-game entry is answered: the wait is accepted |
+| 8, Ollama's size | **Today:** "about 1.5 GB" stays | No lane |
+| 8, after OK | **A:** jump to the Main tab, where the setup card is | Lane G8-b (Opus medium: where the ring is after the jump) |
+| 8, the setup card | **A:** two lines of their own for the speech and voice steps | Lane G8-c |
+| 8, the box before the first downloads | **A:** the trim to about 80 words | Lane G8-d (security read: it is a download box) |
+
+**So wave 3 is:** lanes G2, G4, G5, G6 and G8 (b, c and d), and the second half of CH1. Lanes G1, G3 and G7 are not
+needed. The session reads the page again at go and at every check-in of yours, and builds from the page, not from
+this table: a pick you change before go is built as changed.
+
+**Not drawn, asked in words in the report if still open:** community copies of models are matched to their family by the start of their name; a cancelled Reinstall of the voice engine leaves no engine until Install is pressed; the download card's small line reads "and 3 more"; the old backups in the Deck's home folder (kept until you say).

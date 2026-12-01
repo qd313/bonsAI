@@ -6,9 +6,11 @@ download" for up to two minutes. The lookup writes nothing to disk, so the run n
 """
 
 import asyncio
+import ssl
 import threading
 import time
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs
@@ -68,6 +70,77 @@ class CancelDuringTheLookupTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.2)
             self.assertEqual(state["phase"], "cancelled")
             self.assertEqual(logger.exceptions, 0)
+
+
+class _CertFailingSites:
+    """Every secure open fails on its certificate; `calls` holds the context each open was made with."""
+
+    def __init__(self, hold: threading.Event | None = None) -> None:
+        self.calls: list = []
+        self.hold = hold
+
+    def urlopen(self, _request, timeout=None, context=None):
+        self.calls.append(context)
+        if self.hold is not None and len(self.calls) == 1:
+            self.hold.wait(30)  # the first site has not answered when the Cancel is pressed
+        raise urllib.error.URLError(ssl.SSLCertVerificationError("CERTIFICATE_VERIFY_FAILED"))
+
+    def patches(self):
+        return (
+            patch("backend.core.tls_ca_fallback.urllib.request.urlopen", side_effect=self.urlopen),
+            patch("backend.core.tls_ca_fallback.os.path.isfile", return_value=True),
+            patch("backend.core.tls_ca_fallback.ssl.create_default_context", return_value=object()),
+        )
+
+
+class ACancelledLookupMakesNoFurtherConnectionTests(unittest.IsolatedAsyncioTestCase):
+    """The lookup is abandoned on Cancel, but its thread runs on: it must not retry or ask the second site."""
+
+    async def test_a_lookup_cancelled_while_waiting_makes_no_certificate_retry_and_asks_no_second_site(self) -> None:
+        release = threading.Event()
+        self.addCleanup(release.set)
+        sites = _CertFailingSites(hold=release)
+        state = svc.new_rag_corpus_download_state()
+        cancel = asyncio.Event()
+        p1, p2, p3 = sites.patches()
+        with p1, p2, p3:
+            task = asyncio.create_task(
+                svc.run_rag_corpus_download(
+                    install_dir="x",
+                    state=state,
+                    logger=_Logger(),
+                    cancel_event=cancel,
+                    manifest_url_hf="https://first.invalid/m.json",
+                    manifest_url_github="https://second.invalid/m.json",
+                )
+            )
+            for _ in range(40):
+                await asyncio.sleep(0.05)
+                if sites.calls:
+                    break
+            self.assertEqual(len(sites.calls), 1, "the lookup never reached the first site")
+            cancel.set()
+            await asyncio.wait_for(task, timeout=3)
+            self.assertEqual(state["phase"], "cancelled")
+            release.set()  # the abandoned lookup's connect now fails on its certificate
+            await asyncio.sleep(0.5)
+        self.assertEqual(len(sites.calls), 1, "the abandoned lookup made another connection after the Cancel")
+
+    def test_without_a_cancel_the_lookup_still_retries_and_still_asks_the_second_site(self) -> None:
+        sites = _CertFailingSites()
+        p1, p2, p3 = sites.patches()
+        with p1, p2, p3, self.assertRaises(RuntimeError):
+            svc.fetch_remote_manifest(hf_url="https://first.invalid/m.json", github_url="https://second.invalid/m.json")
+        self.assertEqual(len(sites.calls), 4)  # each site: the normal open, then the retry with the system's list
+
+    def test_the_give_up_check_stops_the_retry_and_the_second_site(self) -> None:
+        sites = _CertFailingSites()
+        p1, p2, p3 = sites.patches()
+        with p1, p2, p3, self.assertRaises(RuntimeError):
+            svc.fetch_remote_manifest(
+                hf_url="https://first.invalid/m.json", github_url="https://second.invalid/m.json", give_up=lambda: True
+            )
+        self.assertEqual(len(sites.calls), 1)
 
 
 if __name__ == "__main__":

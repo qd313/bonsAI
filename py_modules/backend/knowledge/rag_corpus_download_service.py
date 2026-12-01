@@ -110,9 +110,11 @@ MANIFEST_FETCH_TIMEOUT_S = 60.0
 MANIFEST_MIRROR_COUNT = 2
 
 
-def _fetch_json_url(url: str, timeout: float = MANIFEST_FETCH_TIMEOUT_S) -> dict[str, Any]:
+def _fetch_json_url(
+    url: str, timeout: float = MANIFEST_FETCH_TIMEOUT_S, *, give_up: Optional[Callable[[], bool]] = None
+) -> dict[str, Any]:
     req = urllib.request.Request(url, headers={"User-Agent": "bonsAI/1.0"})
-    with urlopen_with_ca_fallback(req, timeout=timeout) as resp:
+    with urlopen_with_ca_fallback(req, timeout=timeout, give_up=give_up) as resp:
         return parse_manifest_json(json.loads(resp.read().decode("utf-8")))
 
 
@@ -120,13 +122,18 @@ def fetch_remote_manifest(
     *,
     hf_url: str = DEFAULT_MANIFEST_HF_URL,
     github_url: str = DEFAULT_MANIFEST_GITHUB_URL,
+    give_up: Optional[Callable[[], bool]] = None,
 ) -> dict[str, Any]:
+    # `give_up` (optional) says True once a Cancel was pressed while this lookup was being waited on: the
+    # lookup is then abandoned, so it makes no certificate retry and does not ask the second site.
     failures: list[str] = []
     for label, url in (("huggingface", hf_url), ("github", github_url)):
         if not url:
             continue
+        if failures and give_up is not None and give_up():
+            break
         try:
-            manifest = _fetch_json_url(url)
+            manifest = _fetch_json_url(url, give_up=give_up)
             return manifest
         except Exception as exc:
             detail = f"{label}: {type(exc).__name__}: {exc}"
@@ -483,7 +490,9 @@ async def run_rag_corpus_download(
         # The lookup writes nothing, so a Cancel stops waiting for it at once instead of after its
         # two sites' 60-second limits; the thread finishes alone and its answer is thrown away.
         manifest = await call_unless_cancelled(
-            lambda: fetch_remote_manifest(hf_url=manifest_url_hf, github_url=manifest_url_github),
+            lambda: fetch_remote_manifest(
+                hf_url=manifest_url_hf, github_url=manifest_url_github, give_up=cancel_event.is_set
+            ),
             cancel_event,
         )
         state["manifest_version"] = str(manifest.get("version") or "")

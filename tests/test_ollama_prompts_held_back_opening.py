@@ -39,7 +39,13 @@ def _every_marked_turn(on: bool):
 
 class HeldBackTurnOpeningTests(unittest.TestCase):
     def setUp(self):
-        for target in (patch.object(reply_style_blocks, "HEADLINE_FIRST_ON", True), _switch(True, "g")):
+        # The hold-back tests read the headline order's rule as plan 107 left it; the plan 109 switch has its own
+        # tests below, which turn it on inside the test.
+        for target in (
+            patch.object(reply_style_blocks, "HEADLINE_FIRST_ON", True),
+            _switch(True, "g"),
+            _every_marked_turn(False),
+        ):
             target.start()
             self.addCleanup(target.stop)
 

@@ -340,7 +340,12 @@ NOTES_LEFT_OUT_ON = True
 # Plan 109 lane KH1: the Headline-first order steps aside on every turn that carries the honest sentence, not only
 # on a held-back one. A turn only the two scores doubt keeps its notes and the sentence, and the later order still
 # asked for a different first sentence. Read when a prompt is built, not when this file loads.
-HEADLINE_ASIDE_ON_EVERY_MARKED_TURN = False
+# ON since 2026-12-01. Measured on this PC with the answer test, 71 questions, three tries, seeds 0 and 1000, switch
+# off then on (24 answers per run are ones no note can answer): said so in its own words 8 and 9 of 24 off, 8 and 10
+# on; facts kept 121 and 118 of 177 off, 120 and 118 on (one answer fewer on seed 0, none on seed 1000); borrowed
+# detail from the notes 3 and 3 of 12 off, 4 and 3 on; answers as if it knew 8 and 6 off, 7 and 6 on. The prompt is
+# 4 characters shorter on average (7494.9 to 7490.4): only a few answers carry the sentence and the order together.
+HEADLINE_ASIDE_ON_EVERY_MARKED_TURN = True
 # Plan 104 lane H1, version two, same turns and same landing rule as the switch above: the notes stay in what the AI is
 # sent, but on a marked turn the order "Ground answers in the attached strategy/compat cards when relevant" is swapped for
 # ``NOTES_FENCE_LINE``, one sentence. Only that sentence changes; the order about hiding spoilers and every other line

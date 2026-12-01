@@ -112,7 +112,9 @@ class NotesFencePromptTests(unittest.TestCase):
                     self.assertEqual(build_prompt(**kw), build_prompt(turn_flags=frozenset(), **kw))
 
     def test_with_the_switch_off_a_marked_turn_changes_no_saved_fingerprint(self):
-        with _switch(True, "g"), _fence(False):
+        # The headline order's own step-aside (plan 109 lane KH1) is a second change on a marked turn, tested in
+        # test_ollama_prompts_held_back_opening.py; it is held off here so only the sentence can differ.
+        with _switch(True, "g"), _fence(False), patch.object(ollama_prompts, "HEADLINE_ASIDE_ON_EVERY_MARKED_TURN", False):
             for name, kw in prompt_cases():
                 with self.subTest(case=name):
                     plain = build_prompt(**kw)

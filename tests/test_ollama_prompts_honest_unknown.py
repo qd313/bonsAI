@@ -273,7 +273,9 @@ class HonestUnknownSentenceTests(unittest.TestCase):
                     self.assertEqual(build_prompt(**kw), build_prompt(turn_flags=frozenset(), **kw))
 
     def test_the_sentence_is_one_added_line_after_the_notes_and_before_the_mode_orders(self):
-        with _switch(True, "a"):
+        # The headline order's own step-aside (plan 109 lane KH1) is another change on a marked turn and has its
+        # tests in test_ollama_prompts_held_back_opening.py; here only the sentence is under test.
+        with _switch(True, "a"), patch.object(ollama_prompts, "HEADLINE_ASIDE_ON_EVERY_MARKED_TURN", False):
             flagged = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
         plain = _build(_PLAIN_CARD)
         wording = HONEST_UNKNOWN_WORDINGS["a"]

@@ -4,8 +4,7 @@
  * Purpose: "Pull 1/2 — gemma4:e2b-it-qat · Downloading 6e4c…: 43% 1.9 GB/4.3 GB", "Installing Ollama…",
  * "Starting Ollama service…": the words a running setup shows, read from the back end's status.
  *
- * Used for: useLocalOllamaSetupFlow.tsx (the Ollama tab's status line) and the first-time setup's card on the Main
- * tab (main-tab/FirstRunSetupCard.tsx), so both say the same thing about the same run.
+ * Used for: the first-time setup's card on the Main tab (main-tab/FirstRunSetupCard.tsx) only.
  *
  * Solves: The wording lived inside the Ollama tab's hook, where the Main tab's card could not reach it.
  *
@@ -29,9 +28,11 @@ export function localSetupStageLine(st: LocalOllamaSetupStatus | null): string {
   if (stage === "pull" && !st.current_tag) {
     // After the AI models the back end leaves current_tag empty and the speech models, then the voice engine, run:
     // they get a line of their own, in the style of "Installing Ollama…" (the percent still moves the bar).
+    // Before the first model is named (the start of the model step) an AI-model piece still waits: keep "Pull 0/2".
     const pieces = st.starter_pieces ?? {};
-    if (pieces.speech === "waiting") return "Downloading the speech models…";
-    if (pieces.voice === "waiting") return "Building the voice engine…";
+    const modelsWaiting = pieces.answer === "waiting" || pieces.note_search === "waiting";
+    if (!modelsWaiting && pieces.speech === "waiting") return "Downloading the speech models…";
+    if (!modelsWaiting && pieces.voice === "waiting") return "Building the voice engine…";
   }
   if (stage === "pull" && (st.total_pull_steps ?? 0) > 0) {
     const cur = st.current_tag ? ` — ${st.current_tag}` : "";

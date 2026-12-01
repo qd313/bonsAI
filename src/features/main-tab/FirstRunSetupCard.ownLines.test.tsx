@@ -91,4 +91,16 @@ describe("the setup card's line for the speech and voice steps", () => {
     );
     await waitFor(() => expect(card()).toContain("Pull 1/2 — gemma4:e2b-it-qat"));
   });
+
+  it("at the start of the model step, before a model is named, it keeps 'Pull 0/2', not the speech line", async () => {
+    await showCard(
+      during({
+        pull_step: 0,
+        progress_text: "",
+        starter_pieces: { ollama: "done", answer: "waiting", note_search: "waiting", speech: "waiting", voice: "waiting" },
+      }),
+    );
+    await waitFor(() => expect(card()).toContain("Pull 0/2"));
+    expect(card()).not.toContain("Downloading the speech models…");
+  });
 });

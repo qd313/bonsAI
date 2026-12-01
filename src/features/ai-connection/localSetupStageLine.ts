@@ -26,6 +26,13 @@ const STAGE_WORDS: Record<string, string> = {
 export function localSetupStageLine(st: LocalOllamaSetupStatus | null): string {
   if (!st || st.phase !== "running") return "";
   const stage = st.stage ?? "";
+  if (stage === "pull" && !st.current_tag) {
+    // After the AI models the back end leaves current_tag empty and the speech models, then the voice engine, run:
+    // they get a line of their own, in the style of "Installing Ollama…" (the percent still moves the bar).
+    const pieces = st.starter_pieces ?? {};
+    if (pieces.speech === "waiting") return "Downloading the speech models…";
+    if (pieces.voice === "waiting") return "Building the voice engine…";
+  }
   if (stage === "pull" && (st.total_pull_steps ?? 0) > 0) {
     const cur = st.current_tag ? ` — ${st.current_tag}` : "";
     const progress = st.progress_text ? ` · ${st.progress_text}` : "";

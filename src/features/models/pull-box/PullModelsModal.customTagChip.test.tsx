@@ -17,7 +17,8 @@
  * moves the ring to the "×"; the "×" collapses back to the chip and returns the ring to it; Left from
  * the "×" reaches the field in at most two presses, with nothing typed and with a name typed; a further
  * Left from the field follows the strip's own rule; A on the field is left to Steam's text field (its
- * keyboard); B anywhere in the row closes just the row; A on Pull with a typed name starts the pull.
+ * keyboard); B anywhere in the row closes just the row; A on Pull with a typed name starts the pull; and
+ * (plan 109 lane PB) Up or Down back onto the open row lands on its field, not its "×".
  *
  * Does not: prove Steam's keyboard opens (jsdom has none), nor that the ring moves on the device; the
  * Deck row does. A greyed Decky button takes the ring on the Deck (measured 2026-09-16 and 2026-10-12,
@@ -159,6 +160,16 @@ function walkLeftToField(limit = 4): string[] {
   }
   return seen;
 }
+/** Right presses from the field until the "×", every landing named once. */
+function walkRightToClose(): void {
+  const seen = [nameOf(at())];
+  for (let i = 0; i < 3 && nameOf(at()) !== CLOSE; i++) {
+    const next = press("Right");
+    expect(seen, `${next} visited twice`).not.toContain(next);
+    seen.push(next);
+  }
+  expect(nameOf(at())).toBe(CLOSE);
+}
 /** One of Steam's buttons as Steam delivers it: the stop's own handler, then each container around it. */
 function deliver(el: HTMLElement, name: string): boolean {
   const evt = { stopPropagation: () => {}, preventDefault: () => {} };
@@ -258,16 +269,34 @@ describe("the D-pad inside the open row reaches the field (Deck 2026-11-18)", ()
     await openRow();
     const upFromClose = press("Up");
     expect(upFromClose).not.toMatch(/model name/);
-    // Down from that word comes back to the open row, landing on its ×.
-    expect(press("Down")).toBe(CLOSE);
+    // Down from that word comes back to the open row, landing on its field (plan 109 lane PB).
+    expect(press("Down")).toBe(FIELD);
+    walkRightToClose();
     const downFromClose = press("Down");
     expect(downFromClose).not.toMatch(/model name/);
-    expect(press("Up")).toBe(CLOSE);
-    walkLeftToField();
+    expect(press("Up")).toBe(FIELD);
     expect(press("Up")).toBe(upFromClose);
-    expect(press("Down")).toBe(CLOSE);
-    walkLeftToField();
+    expect(press("Down")).toBe(FIELD);
     expect(press("Down")).toBe(downFromClose);
+  });
+
+  /*
+   * Plan 109 lane PB (Deck 2026-12-01, plan109-M-PULL.json): with the row open, Up then Down came back to the
+   * "×", never to the field, because the strip's landing for this stop was the "×". The pass on the Deck: Up then
+   * Down, and Down then Up, from the field ends on the field. Each walk is bounded and names every landing once.
+   */
+  it("Up then Down, and Down then Up, from the field end on the field", async () => {
+    await openRow();
+    walkLeftToField();
+    for (const [there, back] of [["Up", "Down"], ["Down", "Up"]] as const) {
+      const seen = [FIELD];
+      const away = press(there);
+      expect(away, `${there} from the field left the row`).not.toMatch(/model name/);
+      expect(seen).not.toContain(away);
+      seen.push(away);
+      expect(press(back), `${there} then ${back} from the field`).toBe(FIELD);
+      expect(at().tagName).toBe("INPUT");
+    }
   });
 
   it("A on the field is Steam's (its keyboard); B in the row closes just the row", async () => {

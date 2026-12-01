@@ -11,8 +11,10 @@
  * place, instead of inside the box's own file, which is at its size limit.
  *
  * Does not: Decide the column's walk. The column hands in its four moves for this stop (`nav`) and is
- * told which element the ring should land on (`bindStop`): the chip while closed, the "×" while open
- * (never greyed, so a press on it always does something; the Pull button starts greyed).
+ * told which element the ring should land on (`bindStop`): the chip while closed, the field while open
+ * (`OPEN_ROW_LANDING`), so Up then Down from the field comes back to the field (plan 109 lane PB; it was
+ * the "×", Deck 2026-12-01). Opening the row still puts the ring on the "×" (never greyed, so a press on it
+ * always does something; the Pull button starts greyed), where Steam's keyboard was seen not to open.
  *
  * Focus: Open, the field, Pull and "×" are one horizontal Focusable, so Left and Right between them are
  * Steam's own: the "×" never hears Left and the field never hears Right (plan 107, Deck 2026-11-18: the
@@ -31,6 +33,13 @@ import { focusAndReveal } from "./pullModelsBoxMemory";
 
 type OkRuns = (fn: () => void) => (evt: { stopPropagation: () => void }) => void;
 
+/**
+ * Where the strip's Up or Down lands on the open row. "field" is the brief's pick. If the Deck shows the ring
+ * on the field opening Steam's keyboard by itself, switch this one word to "pull" (the Pull button, a stop
+ * even while greyed).
+ */
+const OPEN_ROW_LANDING: "field" | "pull" = "field";
+
 /** The chip while closed; the field, Pull and "×" while open. See the header for the walk and B. */
 export function PullModelsCustomTagEntry(props: {
   pullBusy: boolean;
@@ -48,6 +57,12 @@ export function PullModelsCustomTagEntry(props: {
   const [busy, setBusy] = useState(false);
   const chipRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLElement | null>(null);
+  const pullRef = useRef<HTMLElement | null>(null);
+  /** The open row's landing for the strip's moves (see OPEN_ROW_LANDING). */
+  const openLanding = (row: HTMLElement | null): HTMLElement | null =>
+    OPEN_ROW_LANDING === "pull"
+      ? pullRef.current
+      : row?.querySelector<HTMLElement>("input") ?? null; // focus-patterns-allow: element-scoped query on this row's own wrapper, for the input Steam's text field draws (as OllamaWhereAiRunsSection's address box).
   const focusChip = (): boolean => focusAndReveal(chipRef.current);
 
   const { onPullCustomTag } = usePullModelCustomTagPull({
@@ -110,7 +125,7 @@ export function PullModelsCustomTagEntry(props: {
   return (
     <div className="bonsai-pullmodels-custom-tag">
       <Focusable
-        ref={(el: HTMLDivElement | null) => bindStop(closeRef.current, el)}
+        ref={(el: HTMLDivElement | null) => bindStop(openLanding(el), el)}
         flow-children="horizontal"
         className="bonsai-pullmodels-custom-tag-row"
         {...({
@@ -129,6 +144,9 @@ export function PullModelsCustomTagEntry(props: {
           style={{ flex: "1 1 auto", minWidth: 0 }}
         />
         <Button
+          ref={(el: HTMLElement | null) => {
+            pullRef.current = el;
+          }}
           className="bonsai-pullmodels-chip bonsai-pullmodels-custom-pull-btn"
           disabled={!canPull}
           onClick={press(pull)}

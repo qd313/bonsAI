@@ -98,6 +98,15 @@ describe("what the name row says", () => {
     expect(away).toMatchObject({ savedPlace: 3, count: 6 });
   });
 
+  it("a new chat whose answer just finished, unread, before the list is re-read, keeps the same count", () => {
+    const list = [{ ...row("n", "New chat"), turn_count: 0 }, ...FIVE.map(asked)];
+    /* On chat "b": while the answer is written (marked writing), then the instant it ends (marked unread, list stale). */
+    const writing = buildChatTitleChat(source({ summaries: list, activeSlotId: "b", generatingSlotId: "n" }))!;
+    const finished = buildChatTitleChat(source({ summaries: list, activeSlotId: "b", unreadSlotIds: new Set(["n"]) }))!;
+    expect(chatCountLine(writing)).toBe("chat 3 of 6");
+    expect(chatCountLine(finished)).toBe("chat 3 of 6");
+  });
+
   it("waits for the list rather than calling a saved chat New chat while the list loads", () => {
     expect(buildChatTitleChat(source({ summaries: [], activeSlotId: "b" }))).toBeNull();
   });

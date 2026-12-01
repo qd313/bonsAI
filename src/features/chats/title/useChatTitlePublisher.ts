@@ -61,11 +61,14 @@ export function chatPlace(
  * A chat with no question in it, as a person sees it: the back end says it holds no turns, and nothing is
  * on its way into it. A chat whose first answer is still being written has no saved turns in the list yet
  * (the list is re-read when the answer lands) but is not empty: it keeps counting, so the number never
- * jumps. A row from a back end that sends no turn count is taken as used.
+ * jumps, and neither does a chat whose finished answer is waiting unread. A row from a back end that sends no turn count is taken as used.
  */
 function isEmptyChat(row: ChatListRow, src: ChatTitleSource): boolean {
   if (row.turn_count !== 0) return false;
   if (row.id === src.generatingSlotId) return false;
+  /* The "being written" mark clears when the answer ends and the unread mark is set in the same step, but
+     the list is re-read a moment later: in that gap the chat still has no saved turn, and is not empty. */
+  if (src.unreadSlotIds?.has(row.id)) return false;
   return row.id !== src.activeSlotId || (src.transcriptEmpty && !src.answerInFlight);
 }
 

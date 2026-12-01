@@ -34,7 +34,9 @@ import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
  * and the A press, and the A started a recording). 600 ms covers a press already on its way: seeing
  * the icon change and holding back takes a person about 400 to 500 ms, and the Deck adds its own press
  * delay. It stays short enough that someone who sees the microphone and means to use it is almost
- * never held back, and if they are, the next press works.
+ * never held back. If they are, the held-back press moves the ring to the question box (what Stop
+ * does), so they walk the ring back down to the microphone and press A again. Timed with the
+ * steady clock (performance.now), so a change of the Deck's wall clock cannot stretch or skip it.
  */
 export const STOP_TURNS_MIC_GRACE_MS = 600;
 
@@ -91,13 +93,13 @@ export function useAskBarPressHandlers(args: {
   const wasAskingRef = useRef(isAsking);
   const askEndedAtRef = useRef<number | null>(null);
   useLayoutEffect(() => {
-    if (wasAskingRef.current && !isAsking) askEndedAtRef.current = Date.now();
+    if (wasAskingRef.current && !isAsking) askEndedAtRef.current = performance.now();
     wasAskingRef.current = isAsking;
   }, [isAsking]);
 
   const handleMicPress = useCallback(() => {
     const endedAt = askEndedAtRef.current;
-    if (endedAt !== null && Date.now() - endedAt < STOP_TURNS_MIC_GRACE_MS) {
+    if (endedAt !== null && performance.now() - endedAt < STOP_TURNS_MIC_GRACE_MS) {
       takeNavFocus("unified-input");
       return;
     }

@@ -79,6 +79,8 @@ describe("Stop turning into Voice input under the ring (plan 109, Deck block A2)
     const onMicInput = vi.fn();
     const { getByLabelText } = renderAnswerThatEnds(onMicInput);
     vi.advanceTimersByTime(200);
+    // Something earlier in the render already hands the ring to the box; only the press's own hand-off counts.
+    spy.mockClear();
     fireEvent.click(getByLabelText("Voice input"));
     expect(onMicInput).not.toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith("unified-input");

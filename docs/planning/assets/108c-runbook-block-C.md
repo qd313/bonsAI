@@ -97,6 +97,41 @@ press **Stop** (while a summary runs, the Ask bar's button is Stop; put the ring
 pressing "Sum up again" once more completes and shows the line again. Write how long it took from the press to Stop's
 effect.
 
+## C.6b P108C-STOP, second way: Stop the first summary of a fresh chat (added 2026-12-01 after block C)
+
+Block C's C.6 could not run: right after a summary, "Sum up again" stays greyed ("This chat is already summed up. Ask
+more, then you can sum up again.") until the turns the summary does not cover no longer fit in the AI's memory, so
+there was nothing to Stop. A fresh chat's **first** summary can be stopped instead. One fresh `deck-driver`, about 40
+minutes; the build is the same (hash `0219952433c8`), the rules above apply.
+
+1. **Setup.** `deck_status` (stop armed, no claim); `deck_holdAwake` 40 minutes; the hash; no game running; the live
+   screen. Back up the settings folder to `/home/deck/p108c-c6b-settings-backup.tgz`. Note which chat is open.
+2. **Place a fresh chat** from the shared checkout:
+   `python scripts/deck_place_chat.py --host deck@192.168.86.52 C:\Users\still\AppData\Local\Temp\claude\f5989fa9be82e801\f0fbc521-f805-4008-96b0-db60ead5daa1\scratchpad\p108c-chat-clean.json`
+   ("Placed: 108c clean test"). Write the id. Switch to it from another chat. Over SSH, read whether its saved chat
+   has a summary (expected: none).
+3. **Find the way to Stop first, without starting anything.** Show details, the Session chip, ring on "Sum up this
+   chat" (do not press A). Find the shortest presses from there to the Ask bar's button (one way: Up to "Hide details",
+   A to close the box, then Down to the question box and Right to the button; **never A on the question box**). Write
+   the presses, then walk back to "Sum up this chat" and open the Session view again if you closed it.
+4. **Start and Stop.** A on "Sum up this chat"; as soon as it reads "Summing up", run the presses from step 3 in one
+   `deck_runSequence`, the last one A on the Ask bar's button while it reads Stop. Write the times: the A on Sum up,
+   the A on Stop, and when the button stopped saying "Summing up". The Deck's AI is unloaded at the start, so the first
+   summary takes longer than block C's 9 seconds (the model has to load), which leaves room.
+5. **Read.** Over SSH: the chat's summary (expected: still none, so no rating either). On screen: no card "What the AI
+   remembers", and the button reads "Sum up this chat" and can be pressed again. One screenshot.
+6. **Then once more without Stop.** A on "Sum up this chat", wait for the card (up to 3 minutes), scroll its text to
+   the end: the foot's first line reads "Summary's spoiler chance: low". Over SSH: the summary's `written_at` and
+   `spoiler_chance` (expected `low`, no codes).
+7. **Pass when:** after Stop nothing was saved (no summary, no rating), nothing on screen says a summary exists, and
+   the next press completes with the line. If the summary finished before Stop landed, write it as **too slow**, place
+   the chat file once more (a second fresh chat), and try steps 3 to 6 again as `-try2`; after two too-slow tries,
+   stop and say so.
+8. **Put back.** Remove each chat placed here with `--remove <id>`; switch back to the chat that was open; close the
+   panel; unload the Deck's AI; compare the settings folder with this backup (name any difference beyond the placed
+   chats); release the hold and any claim; the safety stop armed. Add a "C.6b" part to the handover
+   `108c-handover-C.md` (do not rewrite block C's part). Evidence `plan108c-P108C-STOP-C6b.json`.
+
 ## C.7 QA-FREE-PLAY-01 and QA-LOOK-01 on the Session view (rows QA-FREE-PLAY-01-p108c, QA-LOOK-01-p108c)
 
 On the risky chat's Session view: the free-play sweep (`deck_sweep`) and the look probe, as the helper file describes

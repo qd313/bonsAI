@@ -112,7 +112,7 @@ function onSameLine(target: HTMLElement, stop: HTMLElement | null | undefined): 
 }
 
 /** The control the ring is on, held across the redraw the last change asks for, and the store version it waits for. */
-let held: { tab: string; version: number; putBack: () => void } | null = null;
+let held: { tab: string; version: number; putBack: () => void; release: () => void } | null = null;
 
 /**
  * A D-pad landing on `target` in section `section` of tab `tab` (useHelpStrip's watcher). With the switch on, open
@@ -139,7 +139,11 @@ export function foldOnLanding(tab: string, target: HTMLElement, section: string)
    * again by its own focus event) before the redraw of its change, and that hold must survive.
    */
   const unchanged = now.size === next.size && Array.from(next).every((s) => now.has(s));
-  if (!unchanged) held = { tab, version: foldedTabsVersion() + 1, putBack: holdTabBodyStop(target) };
+  if (!unchanged) {
+    /* A hold still waiting for its redraw is never put back now: let it go, or its tab draws no page turns. */
+    held?.release();
+    held = { tab, version: foldedTabsVersion() + 1, ...holdTabBodyStop(target) };
+  }
   /* Unchanged, the store announces nothing and nothing redraws; it only notes the tab no longer stands at its start. */
   setOpenSections(tab, order, next);
 }
@@ -147,13 +151,14 @@ export function foldOnLanding(tab: string, target: HTMLElement, section: string)
 /**
  * After a folded tab of `tab` redraws (FoldedSection's layout effect): if the redraw is the one the last landing's
  * change asked for, put the ringed control back where it was on screen, once. A later change (A on a line, Open all)
- * means the held place no longer applies, and it is dropped.
+ * means the held place no longer applies, and it is let go (release), so the tab's page turns are drawn again.
  */
 export function applyHeldFoldStop(tab: string): void {
   if (!held || held.tab !== tab) return;
-  const { version, putBack } = held;
+  const { version, putBack, release } = held;
   held = null;
   if (foldedTabsVersion() === version) putBack();
+  else release();
 }
 
 /** Test seam: no chains, nothing held. */

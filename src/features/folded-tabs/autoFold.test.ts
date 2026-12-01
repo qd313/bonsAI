@@ -7,10 +7,47 @@
  *          line of an open section opens the one above (where Up from the Open all button lands); the ring's own
  *          section never closes.
  * Used for: autoFold.ts (sectionsOpenAfterLanding).
- * Does not: Walk a real tab (the *.autoFoldWalk tests do) or measure the page.
+ *          Plan 109, lane AF1: a landing's held row is let go when the redraw that was to put it back never came for
+ *          it (another change of the folds came first), so the next page turn is still drawn; tested on the real
+ *          Ollama tab with the page-turning motion counted.
+ * Does not: Walk a whole tab (the autoFold.walk* tests do) or measure the page.
  */
-import { describe, expect, it } from "vitest";
+import { act, cleanup } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+/** Every page turn the plugin handed the page-turning motion to draw (how far the page moved), as the Deck's drawing is told. */
+const turnLog = vi.hoisted(() => [] as number[]);
+
+vi.mock("@decky/ui", async () => {
+  const stubs = await import("../../test-harness/fakeDeckyUi");
+  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
+  const { createElement } = await import("react");
+  /* Steam's switch row: a stop of its own that keeps the move handlers it is given, as Decky's ToggleField does. */
+  const ToggleField = (p: Record<string, unknown>) => {
+    const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
+    return createElement(SteamRingFocusable, { ...rest, focusable: true, "aria-label": stubs.wordsOf(label), "data-decky-ui": "ToggleField" });
+  };
+  return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
+});
+vi.mock("../plugin-shell/tabTurnMotion", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../plugin-shell/tabTurnMotion")>();
+  return {
+    ...real,
+    createTabTurnMotion: (...args: Parameters<typeof real.createTabTurnMotion>) => {
+      const motion = real.createTabTurnMotion(...args);
+      return {
+        settle: motion.settle,
+        turned: (...turn: Parameters<typeof motion.turned>) => {
+          turnLog.push(turn[1]);
+          motion.turned(...turn);
+        },
+      };
+    },
+  };
+});
+
+import { BOUND, DECK_PANE, OLLAMA_CASE, resetAutoFoldWalk, switchOn, walk as walkTab } from "../../test-harness/autoFoldWalk";
+import { isSectionOpen, setAllSections, setOpenSections } from "./foldedTabsStore";
 import { sectionsOpenAfterLanding, type WalkPlace } from "./autoFold";
 
 const ORDER = ["a", "b", "c", "d"];
@@ -98,5 +135,53 @@ describe("what the rule leaves alone", () => {
   it("a section the chain does not know changes nothing", () => {
     const open = new Set(["a", "c"]);
     expect([...sectionsOpenAfterLanding(ORDER, open, line("zz"))].sort()).toEqual(["a", "c"]);
+  });
+});
+
+describe("a held landing whose redraw never came for it (plan 109, lane AF1)", () => {
+  beforeEach(() => {
+    resetAutoFoldWalk();
+    turnLog.length = 0;
+  });
+  afterEach(() => cleanup());
+
+  /** Presses Down on the Ollama tab until the ring lands on a held row (the page stayed put under it); how many presses it took. */
+  function pressesToFirstHold(): number {
+    switchOn();
+    const probe = walkTab(OLLAMA_CASE, DECK_PANE, "nearest");
+    probe.enter();
+    for (let presses = 1; presses <= BOUND; presses++) {
+      const landing = probe.press("down");
+      if (!landing) break;
+      if (Math.abs(landing.held) > 1) {
+        probe.unmount();
+        return presses;
+      }
+    }
+    throw new Error("the walk never landed on a held row");
+  }
+
+  it("draws the next page turn when another change of the folds came between the landing and its redraw", () => {
+    const presses = pressesToFirstHold();
+    resetAutoFoldWalk();
+    switchOn();
+    const w = walkTab(OLLAMA_CASE, DECK_PANE, "nearest");
+    w.enter();
+    for (let i = 0; i < presses - 1; i++) w.press("down");
+    /* The held landing and one more change of the folds (Open all, then back to the same sections) before any redraw. */
+    act(() => {
+      w.press("down");
+      const kept = new Set(OLLAMA_CASE.ids.filter((id) => isSectionOpen(OLLAMA_CASE.tabId, OLLAMA_CASE.ids, id)));
+      setAllSections(OLLAMA_CASE.tabId, OLLAMA_CASE.ids, true);
+      setOpenSections(OLLAMA_CASE.tabId, OLLAMA_CASE.ids, kept);
+    });
+    turnLog.length = 0;
+    const next = w.press("down");
+    if (!next) throw new Error("the ring had nowhere to go");
+    /* A press that moved the page and held nothing is a page turn, and the page-turning motion is told of it. */
+    expect(next.held, "this press holds no row").toBe(0);
+    expect(Math.abs(next.pageMoved), "this press moved the page").toBeGreaterThan(1);
+    expect(turnLog.length, "the page-turning motion was handed the turn").toBeGreaterThan(0);
+    w.unmount();
   });
 });

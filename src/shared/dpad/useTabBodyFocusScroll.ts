@@ -392,18 +392,25 @@ function keepHeldStop(body: BodyState, pane: HTMLElement, el: HTMLElement, want:
  * more (keepHeldStop): a later growth of the page is put back before it is drawn, and Steam's glide about ten
  * frames later. The browser's own scroll anchoring is off while the switch that makes these changes is on
  * (foldedTabs.ts), so it never adds a correction of its own.
+ *
+ * `release` is for a hold that will never be put back (the redraw it waited for did not come, or a newer hold took
+ * its place): it only lets go of the note, so the next page turn is drawn again (placeFor draws none while a row is
+ * held). It leaves the pane and the plan's remembered place alone.
  */
-export function holdTabBodyStop(el: HTMLElement): () => void {
+export function holdTabBodyStop(el: HTMLElement): { putBack: () => void; release: () => void } {
   const body = Array.from(bodies).find((b) => b.root !== el && b.root.contains(el));
   const pane = body ? findTabContentsScroll(body.root) : null;
-  if (!body || !pane) return () => {};
+  if (!body || !pane) return { putBack: () => {}, release: () => {} };
   /* A page turn still being drawn is stopped first, so the boxes noted below are the true ones. */
   body.motion?.settle();
   const before = contentBox(el, pane).top;
   const held = { el, top: el.getBoundingClientRect().top };
   body.held = held;
-  return () => {
+  const release = () => {
     if (body.held === held) body.held = null;
+  };
+  const putBack = () => {
+    release();
     if (!el.isConnected) return;
     const moved = contentBox(el, pane).top - before;
     const drifted = el.getBoundingClientRect().top - held.top;
@@ -413,6 +420,7 @@ export function holdTabBodyStop(el: HTMLElement): () => void {
     if (Math.abs(drifted) >= 0.5) pane.scrollTop = pane.scrollTop + drifted;
     keepHeldStop(body, pane, el, el.getBoundingClientRect());
   };
+  return { putBack, release };
 }
 
 /**

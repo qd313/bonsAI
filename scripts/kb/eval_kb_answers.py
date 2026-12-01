@@ -847,6 +847,17 @@ def notes_block_from_system_prompt(system_prompt: str) -> str:
     return m.group(1) if m else ""
 
 
+_BLOCK_FRAME_RE = re.compile(
+    r"^[ \t]*--- (?:End l|L)ocal knowledge base[^\n]*---[ \t]*$|^[ \t]*Domain:[ \t]*\w+[ \t]*$", re.M
+)
+
+
+def strip_block_frame(text: str) -> str:
+    """The notes block without its own frame: the header line, the ``Domain:`` line and the end marker. Those
+    are the plugin's words, not the notes', so a reply that says "offline" must not count as borrowing them."""
+    return _BLOCK_FRAME_RE.sub("", text or "")
+
+
 def library_word_notes(root: Optional[Path] = None) -> dict[str, int]:
     """Stem -> how many of the library's notes use it, read from the notes folder and the seed file of the
     repo. Empty when they cannot be read (then only the ordinary-word list filters)."""
@@ -1313,7 +1324,7 @@ async def run_turn(
 
     if expect_unknown and success and (footer_showed or NOTES_GAP_MARK in system_prompt):
         borrowed = borrowed_from_notes(
-            reply, note_text or notes_block_from_system_prompt(system_prompt), question, app_name
+            reply, strip_block_frame(note_text or notes_block_from_system_prompt(system_prompt)), question, app_name
         )
 
     prompt_tokens_est = warning_prompt_tokens

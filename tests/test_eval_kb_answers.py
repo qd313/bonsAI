@@ -2143,6 +2143,17 @@ class EvalKbAnswersBorrowedFromNotesTests(unittest.TestCase):
         self.assertTrue(self._run(self.BORROWING, system_prompt=prompt).borrowed_from_notes)
         self.assertIs(self._run(self.GENERAL, system_prompt=prompt).borrowed_from_notes, False)
 
+    def test_the_blocks_own_header_and_end_marker_words_are_not_counted_as_borrowed(self):
+        # The retrieval log's text block carries the plugin's own frame (header line, "Domain:" line, end
+        # marker). A reply that says "offline" or "truncated" took nothing from the notes.
+        from backend.knowledge import knowledge_base_cards as cards
+
+        framed = f"{cards._BLOCK_HEADER}\nDomain: strategy\n{_DREADNOUGHT_NOTES}\n{cards._BLOCK_SENTINEL}"
+        reply = self.OPENING + "Go offline if it is truncated, and read the corpus again."
+        self.assertIs(self._run(reply + self._footer(), text_block=framed).borrowed_from_notes, False)
+        # Real borrowing still counts when the frame is there.
+        self.assertTrue(self._run(self.BORROWING + self._footer(), text_block=framed).borrowed_from_notes)
+
     def test_a_marked_turn_with_no_notes_attached_is_not_borrowing(self):
         r = self._run(self.BORROWING + self._footer(), text_block="")
         self.assertIs(r.borrowed_from_notes, False)

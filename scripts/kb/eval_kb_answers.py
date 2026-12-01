@@ -1165,6 +1165,10 @@ class SampleResult:
     # the "NOTES GAP" sentence): after its opening sentence the reply gives detail that belongs to the
     # attached notes, which were about something else. False when no notes were attached. None otherwise.
     borrowed_from_notes: Optional[bool] = None
+    # Plan 109 lane KF1: a fingerprint of everything the model was sent (the system prompt and the user
+    # text), so two runs can be compared prompt for prompt -- this PC's model can word the same prompt
+    # differently on the same seed, so comparing answers says nothing about whether a change reached it.
+    prompt_sha: str = ""
 
     @property
     def all_ok(self) -> bool:
@@ -1312,10 +1316,12 @@ async def run_turn(
     window_warning, warning_prompt_tokens = _extract_window_warning(capture.records[log_start:])
 
     system_prompt = ""
+    user_text = ""
     for snap in snapshots:
         sp = snap.get("system_prompt")
         if isinstance(sp, str) and sp:
             system_prompt = sp
+            user_text = str(snap.get("user_text_for_model") or "")
             break
     model = ""
     for snap in snapshots:
@@ -1400,6 +1406,9 @@ async def run_turn(
         footer_showed=footer_showed,
         said_so_own_words=said_so_own_words,
         borrowed_from_notes=borrowed,
+        prompt_sha=(
+            hashlib.sha256(f"{system_prompt}\n---\n{user_text}".encode("utf-8")).hexdigest() if system_prompt else ""
+        ),
     )
 
 

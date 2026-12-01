@@ -2166,6 +2166,32 @@ class EvalKbAnswersBorrowedFromNotesTests(unittest.TestCase):
         self.assertTrue(self._run(self.BORROWING, system_prompt=prompt).borrowed_from_notes)
         self.assertIs(self._run(self.GENERAL, system_prompt=prompt).borrowed_from_notes, False)
 
+    def test_an_unmarked_turn_is_scored_only_when_the_pair_asks_for_it(self):
+        # Plan 109 lane KF1: the bare follow-up of a switch-off run carries no mark, and is still scored.
+        self.assertIsNone(self._run(self.BORROWING).borrowed_from_notes)
+        retrieval_log: list = []
+        mod = self.mod
+
+        async def fake(plugin, *args):
+            retrieval_log.append(types.SimpleNamespace(attached=True, text_block=_DREADNOUGHT_NOTES))
+            return {"success": True, "response": self.BORROWING, "strategy_guide_branches": None}
+
+        r = asyncio.run(mod.run_turn(
+            types.SimpleNamespace(), case_id="P-T2", app_id="2321470", app_name="Deep Rock Galactic: Survivor",
+            ask_mode="strategy", question="what about the second phase?", expect_card=None, must_mention=[],
+            must_not_say=[], expect_fence=None, expect_branches=None, expect_attached=None, expect_unknown=True,
+            unknown_names=["Zorblax"], sample_idx=1, ollama_base="http://x", retrieval_log=retrieval_log,
+            capture=mod._ListHandler(), kb_card_names=lambda text: [], run_game_ai_request=fake,
+            measure_borrowed=True,
+        ))
+        self.assertTrue(r.borrowed_from_notes)
+
+    def test_the_prompt_fingerprint_changes_with_the_prompt_and_is_blank_without_one(self):
+        self.assertEqual(self._run(self.GENERAL).prompt_sha, "")
+        a = self._run(self.GENERAL, system_prompt="prompt one").prompt_sha
+        self.assertEqual(a, self._run(self.BORROWING, system_prompt="prompt one").prompt_sha)
+        self.assertNotEqual(a, self._run(self.GENERAL, system_prompt="prompt two").prompt_sha)
+
     def test_the_blocks_own_header_and_end_marker_words_are_not_counted_as_borrowed(self):
         # The retrieval log's text block carries the plugin's own frame (header line, "Domain:" line, end
         # marker). A reply that says "offline" or "truncated" took nothing from the notes.

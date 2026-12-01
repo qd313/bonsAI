@@ -9,6 +9,10 @@ model obeys the later one: measured on this PC on 2026-11-20, a made-up Hollow K
 headline about how to beat it in 6 answers of 6. On a held-back turn there are no notes to keep
 details from, so the Headline-first order is left out of that turn and nothing else changes.
 
+Plan 109 lane KH1: the same later order also outranked the honest sentence on a marked turn that keeps its
+notes (the two scores doubt the match, no named thing). Behind its own switch the order now leaves every
+turn that carries the honest sentence; the notes on such a turn are not touched.
+
 The prompt builder and its stand-in notes are the honest-opening test's.
 """
 
@@ -27,6 +31,10 @@ _GAP = HONEST_UNKNOWN_WORDINGS["g"]
 
 def _held_back(on: bool):
     return patch.object(ollama_prompts, "NOTES_LEFT_OUT_ON", on)
+
+
+def _every_marked_turn(on: bool):
+    return patch.object(ollama_prompts, "HEADLINE_ASIDE_ON_EVERY_MARKED_TURN", on)
 
 
 class HeldBackTurnOpeningTests(unittest.TestCase):
@@ -51,14 +59,45 @@ class HeldBackTurnOpeningTests(unittest.TestCase):
         self.assertIn(_HEADLINE, kept)
         self.assertEqual(held, kept.replace(f"\n\n{reply_style_blocks.HEADLINE_FIRST_LINE}\n", ""))
 
-    def test_a_turn_only_the_scores_doubt_keeps_the_headline_order(self):
-        # Its notes stay with the AI, and they may be the right ones: nothing about its prompt changes.
-        with _held_back(True):
+    def test_the_hold_back_switch_changes_nothing_on_a_turn_only_the_scores_doubt(self):
+        # Its notes stay with the AI, and they may be the right ones: the hold-back switch leaves its prompt alone.
+        with _every_marked_turn(False), _held_back(True):
             on = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
-        with _held_back(False):
+        with _every_marked_turn(False), _held_back(False):
             off = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
         self.assertIn(_HEADLINE, on)
         self.assertEqual(on, off)
+
+    def test_a_turn_only_the_scores_doubt_loses_the_headline_order_when_the_every_marked_turn_switch_is_on(self):
+        # Plan 109 lane KH1: the honest sentence is on this prompt, so the later Headline-first order must not
+        # outrank it. The notes stay in the prompt; only the one order leaves.
+        with _held_back(True), _every_marked_turn(True):
+            text = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
+        self.assertIn(_GAP, text)
+        self.assertIn("Some tactics text here.", text)
+        self.assertNotIn(_HEADLINE, text)
+
+    def test_the_every_marked_turn_switch_removes_only_the_headline_order_from_a_scores_only_turn(self):
+        with _every_marked_turn(True):
+            aside = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
+        with _every_marked_turn(False):
+            kept = _build(_PLAIN_CARD, turn_flags=_FLAGGED)
+        self.assertIn(_HEADLINE, kept)
+        self.assertEqual(aside, kept.replace(f"\n\n{reply_style_blocks.HEADLINE_FIRST_LINE}\n", ""))
+
+    def test_with_the_every_marked_turn_switch_off_a_scores_only_turn_keeps_the_headline_order(self):
+        with _every_marked_turn(False):
+            self.assertIn(_HEADLINE, _build(_PLAIN_CARD, turn_flags=_FLAGGED))
+
+    def test_a_turn_the_plugin_does_not_mark_keeps_the_headline_order_whatever_the_switch_says(self):
+        for on in (True, False):
+            with self.subTest(on=on), _every_marked_turn(on):
+                self.assertIn(_HEADLINE, _build(_PLAIN_CARD))
+
+    def test_with_the_honest_sentence_off_a_marked_turn_keeps_the_headline_order(self):
+        # No honest sentence on the turn means nothing for the headline to outrank.
+        with _switch(False, "g"), _every_marked_turn(True):
+            self.assertIn(_HEADLINE, _build(_PLAIN_CARD, turn_flags=_FLAGGED))
 
     def test_with_the_hold_back_switch_off_a_named_turn_keeps_the_headline_order(self):
         with _held_back(False):

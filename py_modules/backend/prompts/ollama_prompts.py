@@ -337,6 +337,10 @@ HONEST_UNKNOWN_IN_SPEED_ON = False
 # with no note at all (the Quillgrave answers still describe made-up phases after the admission).
 # Read when a turn is built, not when this file loads, so a test or a measuring script can flip it.
 NOTES_LEFT_OUT_ON = True
+# Plan 109 lane KH1: the Headline-first order steps aside on every turn that carries the honest sentence, not only
+# on a held-back one. A turn only the two scores doubt keeps its notes and the sentence, and the later order still
+# asked for a different first sentence. Read when a prompt is built, not when this file loads.
+HEADLINE_ASIDE_ON_EVERY_MARKED_TURN = False
 # Plan 104 lane H1, version two, same turns and same landing rule as the switch above: the notes stay in what the AI is
 # sent, but on a marked turn the order "Ground answers in the attached strategy/compat cards when relevant" is swapped for
 # ``NOTES_FENCE_LINE``, one sentence. Only that sentence changes; the order about hiding spoilers and every other line
@@ -398,12 +402,14 @@ def _headline_steps_aside(turn_flags: Collection[str]) -> bool:
     different first sentence, "keeping every detail from the notes"; the small model obeys the later order, so
     a made-up boss got a headline about how to beat it instead of the admission (6 answers of 6 in Expert
     mode, this PC, 2026-11-20). With no notes on the turn there is no detail to keep, so the order is left
-    out there. Every other turn, a turn only the scores doubt included, keeps it."""
-    return (
-        bool(NOTES_LEFT_OUT_ON)
-        and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
-        and bool(_honest_unknown_line(turn_flags))
-    )
+    out there. With ``HEADLINE_ASIDE_ON_EVERY_MARKED_TURN`` on (plan 109 lane KH1) the order also leaves a marked
+    turn that keeps its notes, because the honest sentence is on that prompt too and the later order outranks it.
+    Every other turn keeps it."""
+    if not _honest_unknown_line(turn_flags):
+        return False
+    if HEADLINE_ASIDE_ON_EVERY_MARKED_TURN:
+        return True
+    return bool(NOTES_LEFT_OUT_ON) and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
 
 
 def _honest_unknown_line(turn_flags: Collection[str]) -> str:

@@ -214,7 +214,7 @@ component ("SD card", "controller layout", "remote play") rather than only the s
 
 1. **Permissions** tab → enable **Voice input (microphone)**.
 2. **Settings → Voice input** → keep **base.en** (the default, more accurate) or pick **tiny.en** (lighter, less accurate) → **Install voice engine** (pulls whisper-cli via podman on SteamOS, then downloads the GGUF model).
-3. If install fails, ensure **podman** is available (`which podman`) or place **`bin/whisper-cli`** in the plugin manually. See [`bin/README.md`](../bin/README.md).
+3. If install fails, ensure **podman** is available (`which podman`), then press **Install voice engine** again. A program placed by hand in the plugin's `bin` folder is not used: the engine is always built on the Deck, into the settings folder's `voice_bin`. See [`bin/README.md`](../bin/README.md).
 
 **Symptom:** Install fails with `libwhisper.so.1` / `podman cp` “no such file or directory” under `/app/build/src/…`.
 

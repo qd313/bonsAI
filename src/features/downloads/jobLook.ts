@@ -120,20 +120,6 @@ export function buildJobLookSection(): string {
         .bonsai-scope button.bonsai-job-cancel[data-stopping="true"] {
           background: rgba(248, 113, 113, 0.28);
         }
-        /* The X key's own glyph beside the word: X cancels from anywhere. */
-        .bonsai-scope .bonsai-job-key {
-          display: inline-grid;
-          place-items: center;
-          min-width: 14px;
-          height: 14px;
-          padding: 0 3px;
-          border-radius: 3px;
-          background: #c9d1da;
-          color: #1a1d21;
-          font-size: ${textPx(9)};
-          font-weight: 800;
-          font-style: normal;
-        }
         .bonsai-scope .bonsai-job-progress {
           position: relative;
           flex: none;

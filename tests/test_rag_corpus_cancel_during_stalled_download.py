@@ -236,6 +236,153 @@ class AnAbandonedOpenDoesNotStartASecondConnection(unittest.TestCase):
         self.assertEqual((len(calls), result), (2, "answer"))
 
 
+STILL_CLOSING = "Still closing earlier connections. Try again in a minute."
+
+
+def _waiting_threads() -> int:
+    return sum(1 for t in threading.enumerate() if t.name == "open-unless-cancelled" and t.is_alive())
+
+
+def _wait_until_none_waiting() -> None:
+    deadline = time.monotonic() + 5
+    while _waiting_threads() and time.monotonic() < deadline:
+        time.sleep(0.02)
+
+
+def _leave_waiting(count: int, opener) -> None:
+    """Start `count` opens that a Cancel (already up) walks away from, leaving each open's thread waiting."""
+    from backend.core.call_unless_cancelled import CancelledWhileWaiting
+    from backend.core.open_unless_cancelled import open_unless_cancelled
+
+    cancel = threading.Event()
+    cancel.set()
+    for _ in range(count):
+        try:
+            open_unless_cancelled(opener, cancel)
+        except CancelledWhileWaiting:
+            pass
+
+
+class TooManyAbandonedConnectionsAreRefusedTests(_RunAndCancel, unittest.IsolatedAsyncioTestCase):
+    """Each Cancel on a connect that never returns leaves one thread waiting for it; past four they are refused."""
+
+    def setUp(self) -> None:
+        _wait_until_none_waiting()
+        self.stuck, self.opened = threading.Event(), []
+        self.addCleanup(_wait_until_none_waiting)
+        self.addCleanup(self.stuck.set)
+
+    def _never_connects(self, *_a, **_k):
+        self.opened.append(1)
+        self.stuck.wait(30)
+        raise OSError("timed out")
+
+    async def _one_download(self, cancel_when_opened: bool) -> dict:
+        state = svc.new_rag_corpus_download_state()
+        cancel = asyncio.Event()
+        before = len(self.opened)
+        with tempfile.TemporaryDirectory() as d, patch.object(
+            svc, "fetch_remote_manifest", lambda **_k: _manifest_for("http://x.invalid/lib")
+        ), patch.object(svc, "_free_bytes", return_value=0), patch.object(
+            svc, "urlopen_with_ca_fallback", self._never_connects
+        ):
+            task = asyncio.create_task(
+                svc.run_rag_corpus_download(install_dir=d, state=state, logger=_Logger(), cancel_event=cancel)
+            )
+            self.addCleanup(task.cancel)
+            if cancel_when_opened:
+                for _ in range(60):
+                    await asyncio.sleep(0.05)
+                    if len(self.opened) > before:
+                        break
+                cancel.set()
+            await asyncio.wait_for(asyncio.shield(task), timeout=4)
+        return state
+
+    async def _four_cancelled_downloads(self) -> None:
+        for _ in range(4):
+            await self._one_download(cancel_when_opened=True)
+        self.assertEqual((len(self.opened), _waiting_threads()), (4, 4))
+
+    async def test_the_fifth_download_is_refused_in_plain_words_and_starts_no_connection(self) -> None:
+        await self._four_cancelled_downloads()
+        state = await self._one_download(cancel_when_opened=False)
+        self.assertEqual((state["phase"], state["error"]), ("failed", STILL_CLOSING))
+        self.assertEqual(len(self.opened), 4, "a fifth connection was started while four were still being waited on")
+        self.assertEqual(_waiting_threads(), 4)
+
+    async def test_a_download_is_allowed_again_once_the_waiting_threads_have_finished(self) -> None:
+        await self._four_cancelled_downloads()
+        self.stuck.set()  # the four abandoned connects now give up on their own
+        _wait_until_none_waiting()
+        self.stuck.clear()
+        state = await self._one_download(cancel_when_opened=True)
+        self.assertEqual(state["phase"], "cancelled")
+        self.assertEqual(len(self.opened), 5, "the new download was refused after the old threads had ended")
+
+
+class TheCountOfWaitingThreadsGoesDownOnEveryPathTests(unittest.TestCase):
+    """If one path forgot to count a thread out, the fifth open would be refused for the rest of the session."""
+
+    def setUp(self) -> None:
+        _wait_until_none_waiting()
+        self.addCleanup(_wait_until_none_waiting)
+
+    def _four_more_opens_fit_and_the_fifth_does_not(self) -> None:
+        from backend.core.open_unless_cancelled import open_unless_cancelled
+
+        stuck = threading.Event()
+        self.addCleanup(stuck.set)
+        _wait_until_none_waiting()
+        _leave_waiting(4, lambda: stuck.wait(30))  # all four fit: no path before this left one counted
+        with self.assertRaises(RuntimeError) as ctx:
+            open_unless_cancelled(lambda: "x", threading.Event())
+        self.assertEqual(str(ctx.exception), STILL_CLOSING)
+
+    def test_an_open_that_answers_in_time_is_counted_out(self) -> None:
+        from backend.core.open_unless_cancelled import open_unless_cancelled
+
+        for _ in range(6):
+            self.assertEqual(open_unless_cancelled(lambda: "answer", threading.Event()), "answer")
+        self._four_more_opens_fit_and_the_fifth_does_not()
+
+    def test_an_open_that_fails_in_time_is_counted_out(self) -> None:
+        from backend.core.open_unless_cancelled import open_unless_cancelled
+
+        def fails():
+            raise OSError("refused")
+
+        for _ in range(6):
+            with self.assertRaises(OSError):
+                open_unless_cancelled(fails, threading.Event())
+        self._four_more_opens_fit_and_the_fifth_does_not()
+
+    def test_an_abandoned_open_that_answers_late_or_fails_late_is_counted_out(self) -> None:
+        for outcome in ("answer", "error"):
+            release = threading.Event()
+
+            def late(outcome=outcome, release=release):
+                release.wait(30)
+                if outcome == "error":
+                    raise OSError("late")
+                return type("Resp", (), {"close": lambda self: None})()
+
+            _leave_waiting(3, late)
+            release.set()
+            _wait_until_none_waiting()
+        self._four_more_opens_fit_and_the_fifth_does_not()
+
+    def test_a_thread_that_could_not_be_started_is_not_counted(self) -> None:
+        from backend.core.open_unless_cancelled import open_unless_cancelled
+
+        with patch.object(threading.Thread, "start", side_effect=RuntimeError("can't start new thread")):
+            for _ in range(6):
+                with self.assertRaises(RuntimeError) as ctx:
+                    open_unless_cancelled(lambda: "x", threading.Event())
+                self.assertNotEqual(str(ctx.exception), STILL_CLOSING)
+        self._four_more_opens_fit_and_the_fifth_does_not()
+
+
 class _EmptyAfterCancel:
     """A read the Cancel cut short comes back empty, exactly like a finished file does."""
 

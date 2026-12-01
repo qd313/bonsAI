@@ -157,6 +157,40 @@ class ACancelBeforeTheSiteHasAnsweredEndsTheSecondChoiceDownloadAtOnce(unittest.
             self.assertEqual(os.listdir(folder), [])
 
 
+class PastFourAbandonedConnectionsTheSecondChoiceDownloadIsRefusedInPlainWords(unittest.TestCase):
+    """Each Cancel on a connect that never returns leaves one thread waiting; a fifth open is not started."""
+
+    def test_the_fifth_open_is_refused_and_no_connection_is_started(self):
+        from backend.core.call_unless_cancelled import CancelledWhileWaiting
+        from backend.core.open_unless_cancelled import open_unless_cancelled
+
+        stuck, opened = threading.Event(), []
+        self.addCleanup(stuck.set)
+
+        def never_connects(*_a, **_k):
+            opened.append(1)
+            stuck.wait(30)
+            raise OSError("timed out")
+
+        gone = threading.Event()
+        gone.set()
+        for _ in range(4):  # four Cancels, each leaving its connect waiting
+            with self.assertRaises(CancelledWhileWaiting):
+                open_unless_cancelled(never_connects, gone)
+        with tempfile.TemporaryDirectory() as folder, patch.object(svc.shutil, "which", return_value=None):
+            part = os.path.join(folder, "ggml.bin.part")
+            with patch.object(svc, "urlopen_with_ca_fallback", never_connects):
+                with self.assertRaises(RuntimeError) as ctx:
+                    svc._download_model_file("https://x.invalid/model.bin", part, threading.Event(), None, 20_000_000)
+            self.assertEqual(str(ctx.exception), "Still closing earlier connections. Try again in a minute.")
+            self.assertEqual(os.listdir(folder), [])
+        self.assertLessEqual(len(opened), 4, "a fifth connection was started while four were still being waited on")
+        stuck.set()
+        deadline = time.monotonic() + 5  # leave no waiting thread counted for the next test
+        while time.monotonic() < deadline and any(t.name == "open-unless-cancelled" for t in threading.enumerate()):
+            time.sleep(0.02)
+
+
 class TheWatcherThatWakesABlockedRead(unittest.TestCase):
     def test_a_cancel_aborts_the_live_response_and_the_watcher_ends_with_the_block(self):
         cancel, connection = threading.Event(), LiveResponse()

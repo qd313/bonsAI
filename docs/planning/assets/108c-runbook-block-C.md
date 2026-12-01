@@ -10,12 +10,12 @@ new build.
 do not deploy.
 
 **What changed, in plain words.** After a chat is summed up, the summary card ("What the AI remembers") has one new
-line at the **top of its foot**, inside the text that scrolls: "Spoiler chance: low", "Spoiler chance: medium" or
-"Spoiler chance: high", in bold and coloured by level (low green #9fd8a8, medium amber #f2cf84, high red #ff9a8a). At
+line at the **top of its foot**, inside the text that scrolls: "Summary's spoiler chance: low", "Summary's spoiler chance:
+medium" or "Summary's spoiler chance: high", in bold and coloured by level (low green #9fd8a8, medium amber #f2cf84, high red #ff9a8a). At
 medium and high it goes on with " · " and one reason, one of: "An ending was answered in the open." / "It names a boss
 you did not ask about." / "Some answers were given with spoilers on." / "Some risky answers had nothing covered."
 Then today's foot follows ("Plus the newest 2 turns, word for word", and "· 1 hidden note left out" when it applies).
-A summary written before this build has **no line at all**. On a long summary the line is seen only after scrolling
+The words name the summary because the newest answer's own chip ("Spoilers: low") sits just above the card (the maintainer's pick, 2026-12-01). A summary written before this build has **no line at all**. On a long summary the line is seen only after scrolling
 the card's text to its end (Down twice on block M's chat). Nothing else on the card changed: Down and Up scroll its
 text 96 points at a time, **A still does nothing on the card**, there is no tag in the head and no cover.
 
@@ -51,7 +51,7 @@ Switch to a placed chat **from another chat** every time (the plugin does not re
 
 1. Open "Placed: 108c risky test" (the old one). Show details, then the Session chip. **Do not press Sum up yet.**
 2. Read the card: the head, the turn count line, the foot's words. Measure the card's box as block M did (top,
-   bottom, height in points). **Pass when:** there is no "Spoiler chance" line anywhere on the card, the foot reads
+   bottom, height in points). **Pass when:** there is no "Summary's spoiler chance" line anywhere on the card, the foot reads
    as it did in block M, the card's height is within 2 points of block M's 245.8, and nothing looks broken. One
    screenshot.
 3. Then press "Sum up again" (ring on it, A), wait for the card (up to 3 minutes), scroll the card's text to its end
@@ -67,7 +67,7 @@ Switch to a placed chat **from another chat** every time (the plugin does not re
    the foot's first line, its words exactly, the computed `color` of its bold part, its box, and whether that box is
    wholly inside the text box's visible area; the card's box; the text box's box, `scrollHeight` and `clientHeight`;
    the dock's top. Over SSH, the chat's `spoiler_chance`.
-3. **Pass when:** the line reads "Spoiler chance: high · An ending was answered in the open." (or, if the saved
+3. **Pass when:** the line reads "Summary's spoiler chance: high · An ending was answered in the open." (or, if the saved
    codes differ, the first reason in the order ending, boss, spoilers on, nothing covered: write which), in the high
    colour; the line names no boss and says nothing of the story beyond the fixed sentence; it is in view at the
    text's end; the card's bottom is above the dock. One screenshot with the line in view.
@@ -84,7 +84,7 @@ Compare each landing with block M's (the handover `108c-handover-M.md`): name an
 ## C.5 P108C-CARD-LOW: the clean chat
 
 Open "Placed: 108c clean test". Show details, the Session chip, "Sum up this chat". Scroll the card's text to its end.
-**Pass when:** the foot's first line reads "Spoiler chance: low" and nothing after it on that line, in the low
+**Pass when:** the foot's first line reads "Summary's spoiler chance: low" and nothing after it on that line, in the low
 colour. Over SSH, its `spoiler_chance` (expected level `low`, no codes). One screenshot with the line in view.
 
 ## C.6 P108C-STOP: Stop during a summary saves nothing

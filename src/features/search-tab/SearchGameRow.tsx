@@ -9,6 +9,9 @@
  *
  * Solves: Keeps the row's drawing and its stops in one file.
  *
+ * Also: When more chips wait to the right, the row's right edge fades softly (board 8 tab 2, card A); the
+ * fade goes once the row is scrolled to its end, so the last chip is whole and never covered.
+ *
  * Does not: Narrow anything; the tab holds the picked game and searchModel.ts does the narrowing.
  */
 import React from "react";
@@ -26,8 +29,22 @@ export type SearchGameRowProps = {
 
 export function SearchGameRow({ nav, games, game, onPick }: SearchGameRowProps): React.ReactElement {
   const buttons: Array<string | null> = [null, ...games];
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const [more, setMore] = React.useState(false);
+  const measure = React.useCallback(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    setMore(el.scrollWidth > el.clientWidth + 1 && el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }, []);
+  React.useLayoutEffect(measure, [measure, games.length]);
   return (
-    <div className="bonsai-search__games" data-bonsai-search-games="true">
+    <div
+      ref={rowRef}
+      className="bonsai-search__games"
+      data-bonsai-search-games="true"
+      data-fade={more ? "more" : "end"}
+      onScroll={measure}
+    >
       {buttons.map((title, col) => {
         const on = title === null ? game === null : game !== null && game.toLowerCase() === title.toLowerCase();
         return (

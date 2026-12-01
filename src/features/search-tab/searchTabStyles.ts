@@ -60,6 +60,10 @@ ${T} .bonsai-search__games {
   scrollbar-width: none;
   padding-bottom: 1px;
 }
+${T} .bonsai-search__games[data-fade="more"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
 ${T} .bonsai-search__games::-webkit-scrollbar {
   display: none;
 }

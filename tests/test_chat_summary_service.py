@@ -18,6 +18,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 install_fcntl_and_decky_stubs()
 
 from backend.chats.chat_memory_service import build_memory_lines
+from backend.chats.chat_slot_service import sanitize_slot
 from backend.chats.chat_summary_service import (
     MIN_KEPT_TURNS,
     SUMMARY_INPUT_CAP_TOKENS,
@@ -404,6 +405,32 @@ class WriteChatSummaryTests(unittest.TestCase):
         mock_urlopen.return_value = one_line_reply("Notes updated.")
 
         outcome = self._run(self._plan_for(turns, previous=previous), turns)
+
+        self.assertEqual(
+            outcome.summary["spoiler_chance"],
+            {"level": "high", "reasons": ["ending_in_the_open"]},
+        )
+
+    @patch("backend.ask.ollama_chat_stream.open_reporting_socket")
+    def test_an_old_unrated_summary_with_an_early_ending_is_rated_high_when_summed_again(self, mock_urlopen):
+        # A chat summed up on the build before ratings: its summary has no rating, and the ending
+        # was answered in the open early on. The newly covered turns hold no ending.
+        slot = sanitize_slot({"id": "chat-old", "turns": [
+            {"id": "q0", "role": "user", "text": "How does the story end?"},
+            {"id": "a0", "role": "assistant", "text": "The hero gives up the crown and leaves."},
+            {"id": "q1", "role": "user", "text": "Where is the shop?"},
+            {"id": "a1", "role": "assistant", "text": "Left of the gate."},
+            {"id": "q2", "role": "user", "text": "Which sword is best?"},
+            {"id": "a2", "role": "assistant", "text": "The long one."},
+        ]})
+        turns = slot["turns"]
+        previous = {"text": "Earlier notes.", "covers_through_turn_id": "a1"}
+        plan = SummaryPlan(
+            needed=True, covered_turns=turns[4:], kept_turns=[], oldest_turns_unread=0, previous=previous,
+        )
+        mock_urlopen.return_value = one_line_reply("Notes updated.")
+
+        outcome = self._run(plan, turns)
 
         self.assertEqual(
             outcome.summary["spoiler_chance"],

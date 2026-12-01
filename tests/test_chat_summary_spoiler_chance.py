@@ -347,6 +347,76 @@ class CarryForwardTests(unittest.TestCase):
                 self.assertEqual(_rate(self.clean, previous=hostile), {"level": "low", "reasons": []})
 
 
+class OlderSummaryWithoutARatingTests(unittest.TestCase):
+    """A summary written before ratings existed carries nothing, so the old turns are counted."""
+
+    def setUp(self):
+        # The ending was asked and answered in the open early on; the newest two turns are clean.
+        self.chat = _turns(
+            _q("How does the story end?", id="q0"),
+            _a(OPEN_ANSWER, id="a0"),
+            _q("Where is the shop?", id="q1"),
+            _a("Left of the gate.", id="a1"),
+            _q("Which sword is best?", id="q2"),
+            _a("The long one.", id="a2"),
+        )
+        self.new_turns = self.chat[4:]
+        self.unrated = {"text": "Old notes.", "covers_through_turn_id": "a1"}
+
+    def _again(self, previous, *, covered=None, chat=None):
+        return rate_summary_spoiler_chance(
+            covered_turns=self.new_turns if covered is None else covered,
+            chat_turns=self.chat if chat is None else chat,
+            summary_text="Notes.",
+            previous=previous,
+        )
+
+    def test_an_unrated_older_summary_counts_the_old_ending_answer(self):
+        self.assertEqual(self._again(self.unrated), {"level": "high", "reasons": ["ending_in_the_open"]})
+
+    def test_an_unreadable_older_rating_counts_like_none(self):
+        for odd in ("banana", {"level": "extreme", "reasons": []}, None):
+            with self.subTest(odd=odd):
+                self.assertEqual(
+                    self._again({**self.unrated, "spoiler_chance": odd})["level"], "high"
+                )
+
+    def test_a_rated_older_summary_counts_only_the_new_turns_and_carries_its_rating(self):
+        previous = {**self.unrated, "spoiler_chance": {"level": "low", "reasons": []}}
+        self.assertEqual(self._again(previous), {"level": "low", "reasons": []})
+
+    def test_no_older_summary_is_unchanged(self):
+        self.assertEqual(self._again(None), {"level": "low", "reasons": []})
+
+    def test_a_last_covered_id_the_chat_does_not_hold_falls_back_to_the_covered_turns(self):
+        elsewhere = _turns(_q("Hello?", id="x0"), _a("Hi.", id="x1"))
+        self.assertEqual(self._again(self.unrated, chat=elsewhere), {"level": "low", "reasons": []})
+
+    def test_a_last_covered_turn_with_no_id_falls_back_to_the_covered_turns(self):
+        no_ids = [{k: v for k, v in turn.items() if k != "id"} for turn in self.new_turns]
+        self.assertEqual(self._again(self.unrated, covered=no_ids), {"level": "low", "reasons": []})
+
+    def test_an_empty_chat_falls_back_to_the_covered_turns(self):
+        self.assertEqual(self._again(self.unrated, chat=[]), {"level": "low", "reasons": []})
+
+    def test_turns_after_the_last_covered_one_are_not_counted(self):
+        # The kept tail holds an ending answer the summary does not cover: not its business here.
+        tail = _turns(_q("How does it end?", id="q3"), _a(OPEN_ANSWER, id="a3"))
+        clean = _turns(
+            _q("Where is the shop?", id="c0"), _a("Left of the gate.", id="c1"),
+            _q("Which sword?", id="c2"), _a("The long one.", id="c3"),
+        )
+        again = self._again(self.unrated, covered=clean[2:], chat=[*clean, *tail])
+        self.assertEqual(again, {"level": "low", "reasons": []})
+
+    def test_a_hostile_older_summary_never_raises(self):
+        for previous in ("banana", ["x"], 7, True, {"spoiler_chance": "banana"}, {"spoiler_chance": ["high"]}):
+            for chat in (self.chat, None, "banana", [None, "x", 3]):
+                with self.subTest(previous=repr(previous), chat=type(chat).__name__):
+                    result = self._again(previous, chat=chat if chat is not None else [])
+                    self.assertIn(result["level"], LEVELS)
+
+
 class CleanSpoilerChanceTests(unittest.TestCase):
     def test_a_good_rating_comes_back(self):
         self.assertEqual(

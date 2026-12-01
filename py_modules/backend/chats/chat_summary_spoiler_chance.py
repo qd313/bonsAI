@@ -21,7 +21,10 @@ How it works:
     spoilers allowed, two or more risky answers left uncovered, and (only when switched on) hidden
     notes in the covered answers.
  3. The level is the highest any true check gives, else low; a rating on the summary being
-    replaced is carried forward, so a summary never rates lower than the one it grew from.
+    replaced is carried forward, so a summary never rates lower than the one it grew from. When
+    the summary being replaced has no readable rating (written before ratings existed), nothing
+    can be carried, so every chat turn up to the last covered one is counted instead of only the
+    newly covered ones.
  4. ``clean_spoiler_chance()`` is the one door for a saved rating: a level from ``LEVELS`` and a
     list of codes from ``KNOWN_REASONS``, in that order, no repeats, or nothing.
 """
@@ -147,6 +150,23 @@ def _whole_number(value: Any) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
+def _turns_to_count(covered_turns: Any, chat_turns: Any, previous: Any) -> Any:
+    """The turns to rate: ``covered_turns``, or the chat up to the last covered turn when the older
+    summary has no readable rating to carry. Falls back to ``covered_turns`` whenever it cannot tell."""
+    if not isinstance(previous, dict) or clean_spoiler_chance(previous.get("spoiler_chance")) is not None:
+        return covered_turns
+    if not isinstance(covered_turns, list) or not covered_turns or not isinstance(chat_turns, list):
+        return covered_turns
+    last = covered_turns[-1]
+    last_id = last.get("id") if isinstance(last, dict) else None
+    if not isinstance(last_id, str) or not last_id:
+        return covered_turns
+    for index, turn in enumerate(chat_turns):
+        if isinstance(turn, dict) and turn.get("id") == last_id:
+            return chat_turns[: index + 1]
+    return covered_turns
+
+
 def rate_summary_spoiler_chance(
     *,
     covered_turns: list,
@@ -159,9 +179,12 @@ def rate_summary_spoiler_chance(
 
     ``covered_turns`` are the turns the summary covers; ``chat_turns`` every turn the chat has (to
     know what the person typed; when empty, ``covered_turns`` is used); ``previous`` the summary
-    being folded in, or None. Never raises: anything that is not a dict or a string is skipped.
+    being folded in, or None. When ``previous`` is a summary with no readable rating (written before
+    ratings existed), the whole chat up to the last covered turn is counted, since no rating was
+    carried for what that summary folded in. Never raises: anything that is not a dict or a string
+    is skipped.
     """
-    answers = _counted_answers(covered_turns)
+    answers = _counted_answers(_turns_to_count(covered_turns, chat_turns, previous))
     summary = _words(summary_text)
     true_reasons: set[str] = set()
 

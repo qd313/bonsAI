@@ -484,6 +484,56 @@ describe("the ring around the slot", () => {
   );
 });
 
+/*
+ * Plan 109 FA (the second opinion's call): the ring is never left on the slot's copy of the line while it is not drawn.
+ * The hand-over above runs only at a swap, so a ring that reaches the copy while it is already hidden (Steam reads no
+ * CSS, and its own step can land there) was never moved. The slot's regular check hands it to the chips, else to the
+ * question box, within one tick (a third of a second), also when the answer has no live line to stand in for.
+ */
+describe("the ring is never left on the slot's copy while it is hidden", () => {
+  /** Steam's own step onto the copy: the ring lands on it with no handler of ours asked. */
+  const landOnCopy = () => act(() => slotLine().focus());
+  const THIRD_OF_A_SECOND = 333;
+
+  it("ring on the shown copy, the ring leaves, the copy hides, the ring put back: a chip within a third of a second", () => {
+    renderChat();
+    scrollChatTo(300);
+    focusQuestionBox();
+    press("onMoveUp");
+    expect(nameOf(ring())).toBe("slot line");
+    focusQuestionBox(); // the ring leaves the copy
+    scrollChatTo(560); // the real line comes on screen: the slot shows the chip, the copy is hidden
+    expect(slotHolds()).toBe("chip");
+    landOnCopy();
+    expect(visible(slotLine()), "the copy is hidden").toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(THIRD_OF_A_SECOND);
+    });
+    expect(nameOf(ring())).toBe("chip");
+    expect(ringVisible()).toBe(true);
+  });
+
+  it("with no live line to stand in for (a question being answered greys it), the ring on the hidden copy goes to a chip", () => {
+    renderChat(true);
+    scrollChatTo(300);
+    expect(slotHolds()).toBe("chip");
+    landOnCopy();
+    act(() => {
+      vi.advanceTimersByTime(THIRD_OF_A_SECOND);
+    });
+    expect(nameOf(ring())).toBe("chip");
+  });
+
+  it("leaves a ring on the shown copy where it is", () => {
+    renderChat();
+    scrollChatTo(300);
+    expect(slotHolds()).toBe("line: Show details ↓");
+    landOnCopy();
+    settle();
+    expect(nameOf(ring())).toBe("slot line");
+  });
+});
+
 describe("A, B and Hide details ↑ on the slot's line", () => {
   it.each(["top", "padded"] as const)(
     "A opens the details under the real line, puts that line 8 px from the top, and the ring ends on it (%s glide)",

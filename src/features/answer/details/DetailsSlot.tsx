@@ -46,6 +46,10 @@
  *    the slot keeps the chips until the ring leaves them (or a finger scrolls the chat). Handing the
  *    ring to the line at that moment moved it off the chip by itself and the page jumped about 215 px
  *    (plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B); nothing in the dock changes under the ring.
+ * 8. The ring is never left on the line's copy while it is hidden (plan 109 FA). Point 5 moves it only
+ *    at a swap; a ring that reaches the copy while it is already hidden (Steam's own step reads no CSS)
+ *    stayed on a stop nobody could see. Every measure, the regular tick too, and also when there is no
+ *    live line to stand in for, hands such a ring to the chips, else to the question box.
  *
  * Does not: Open the details itself (the real line's own handler does, in the chat under that
  * line), and B is left to Steam on the slot, as it is on a chip.
@@ -161,6 +165,16 @@ function nextWalkMemory(before: boolean | null, seen: Measured): boolean | null 
   return before ?? seen.entryLine;
 }
 
+/**
+ * Point 8: with the copy hidden, a ring on it goes to the chips (Steam's transfer onto their own node), else the
+ * question box. Asked of the ring itself, not of the measurement, so it holds when there is no live line at all.
+ */
+function moveRingOffHiddenCopy(host: HTMLElement | null): void {
+  const ring = uiGamepadFocusElement();
+  if (!ring || !host?.contains(ring) || !ring.closest(".bonsai-details-slot__line")) return;
+  if (!takeNavFocus("preset-carousel")) takeNavFocus("unified-input");
+}
+
 /** The face the slot holds, re-measured on scroll, focus, the real line's changes and a slow tick. */
 function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotFace {
   const [face, setFace] = useState<SlotFace>({ showLine: false, open: false });
@@ -191,6 +205,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
       setSlotShowsLine(next.showLine);
       heldRef.current = markRealLine(heldRef.current, next.showLine);
       setFace((prev) => (prev.showLine === next.showLine && prev.open === next.open ? prev : next));
+      if (!next.showLine) moveRingOffHiddenCopy(hostRef.current);
     };
     const soon = () => {
       if (!frame) frame = requestAnimationFrame(measure);

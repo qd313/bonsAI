@@ -43,11 +43,13 @@
  *    (plan 91; its width and the list's columns are the constants below,
  *    which a test reads back to check the list still fits), the model table itself (its
  *    header row and each model's row of columns), the pull/install/
- *    delete buttons, and, tacked onto the very end and unrelated to
- *    everything above it, a small on-screen debug overlay.
+ *    delete buttons, and, appended at the very end and unrelated to
+ *    everything above it, the on-screen debug overlay's rules (they live in
+ *    developer/debugOverlayStylesheet.ts).
  */
 import { buildChatSlotModalStylesheet } from "../../chats/slots/chatSlotModal";
 import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
+import { buildDebugOverlayStylesheet } from "../../developer/debugOverlayStylesheet";
 
 /**
  * In: nothing.
@@ -869,37 +871,5 @@ export function buildPullModelsStylesheet(): string {
           padding: 12px 0;
         }
 
-        /* Opt-in ingest debug HUD (Developer → On-screen debug HUD). */
-        .bonsai-scope .bonsai-debug-overlay {
-          position: fixed !important;
-          left: 4px !important;
-          bottom: 4px !important;
-          z-index: 99999 !important;
-          max-width: min(96vw, 380px) !important;
-          max-height: 28vh !important;
-          overflow: hidden !important;
-          pointer-events: none !important;
-          font-family: monospace !important;
-          font-size: ${textPx(9)} !important;
-          line-height: 1.25 !important;
-          color: rgba(167, 243, 208, 0.88) !important;
-          background: rgba(0, 0, 0, 0.28) !important;
-          border: 1px solid rgba(82, 216, 138, 0.22) !important;
-          border-radius: 4px !important;
-          padding: 4px 6px !important;
-          white-space: pre-wrap !important;
-          word-break: break-word !important;
-          backdrop-filter: blur(2px) !important;
-        }
-        .bonsai-scope .bonsai-debug-overlay__header {
-          color: rgba(110, 231, 183, 0.9) !important;
-          margin-bottom: 2px !important;
-        }
-        .bonsai-scope .bonsai-debug-overlay__line {
-          color: rgba(167, 243, 208, 0.82) !important;
-        }
-        .bonsai-scope .bonsai-debug-overlay__line--idle {
-          color: rgba(148, 163, 184, 0.85) !important;
-          font-style: italic !important;
-        }`;
+${buildDebugOverlayStylesheet()}`;
 }

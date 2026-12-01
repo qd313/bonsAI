@@ -37,6 +37,45 @@ LEFT_4_DEAD_2_CASES = (
 )
 
 
+OTHER_CASES = (
+    (
+        "V2-BLIND-H07",
+        "the big mech suit I climbed into just stopped moving on me, why",
+        "377160",
+        "",
+        "Power armor and fusion cores",
+        "mech suit",
+    ),
+    ("V2-BLINDT-03", "what should I bring if the flyers are giving me trouble", "2321470", "", "Mactera", "flyers"),
+    (
+        "V2-P102-MEAN-19",
+        "organising a bank raid with my buddies",
+        "3240220",
+        "",
+        "Heists: the approach and the crew",
+        "bank raid",
+    ),
+    ("V2-BLINDT-40", "how do I choose the right door in the final area", "1145360", "", "Temple of Styx", "door"),
+    ("V2-S-BG3-01", "best class for first playthrough in Baldur's Gate 3", "", "Baldur's Gate 3", "Party composition", "classes"),
+    (
+        "V2-BLINDT-W4-033",
+        "just bought cyberpunk 2077, what should I do first in Cyberpunk 2077",
+        "",
+        "Cyberpunk 2077",
+        "Starting out in Cyberpunk 2077",
+        "bought",
+    ),
+    (
+        "V2-P102-MEAN-20",
+        "how do I romance a woman in this game in Grand Theft Auto IV",
+        "",
+        "Grand Theft Auto IV",
+        "Girlfriends",
+        "woman",
+    ),
+)
+
+
 _LIBRARY = {}
 
 
@@ -90,6 +129,9 @@ class EverydayWordsTests(unittest.TestCase):
 
     def test_left_4_dead_2_sentences(self):
         self.check(LEFT_4_DEAD_2_CASES)
+
+    def test_other_games_sentences(self):
+        self.check(OTHER_CASES)
 
 
 if __name__ == "__main__":

@@ -107,6 +107,8 @@ const AnswerSection = memo(
         {...({
           ...p.nav,
           navRef,
+          /* A plain name for the rig and screen readers; never the answer's own words (spoilers). */
+          "aria-label": `Answer, part ${index + 1}`,
           "data-bonsai-chunk-index": String(index),
           ...(live ? { "data-bonsai-stream-preview": "true" } : {}),
         } as Record<string, unknown>)}

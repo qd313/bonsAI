@@ -1,0 +1,50 @@
+<style>
+/* ============================================================
+   Board 8, tab 3 (plan 109): two counts that can mislead. The notes block's colours and sizes are the
+   plugin's own (buildKbNotesBlockElement.tsx: border rgba(214,174,116,.4), fill rgba(214,174,116,.07), name
+   #dcc493, count and source #a8916a, arrow #d6ae74, 11 px, padding 7 by 10, corners 8). The name row is the
+   kit's (.k2-namerow and friends). Everything new here starts with .b8t3.
+   ============================================================ */
+
+/* the foot of an answer */
+.b8t3-sc { display: flex; flex-direction: column; gap: 6px; padding: 8px 0 8px; }
+.b8t3-reply { display: flex; align-items: center; gap: 6px; margin: 0 29px 0 5px; }
+.b8t3-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; font-size: 10px; font-weight: 600;
+  color: var(--q-ink-2); border: 1px solid rgba(255,255,255,.14); border-radius: 4px; background: rgba(255,255,255,.03); }
+.b8t3-ico { display: inline-flex; width: 11px; height: 11px; }
+.b8t3-ico svg { width: 11px; height: 11px; }
+.b8t3-det { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--q-ink-2); }
+
+/* the gold "From the notes" block, closed */
+.b8t3-kb { margin: 2px 29px 0 5px; border-radius: 8px; border: 1px solid rgba(214,174,116,.4); background: rgba(214,174,116,.07); }
+.b8t3-kb-h { display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; font-size: 11px; line-height: 1.35; }
+.b8t3-kb-r1 { display: flex; align-items: center; gap: 8px; }
+.b8t3-kb-nm { display: flex; min-width: 0; align-items: baseline; gap: 4px; flex: 1 1 auto; }
+.b8t3-kb-nm b { color: #dcc493; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b8t3-kb-ct { color: #a8916a; flex: 0 0 auto; white-space: nowrap; }
+.b8t3-kb-chev { color: #d6ae74; flex: 0 0 auto; }
+.b8t3-kb-src { color: #a8916a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Show details, drawn simply */
+.b8t3-details { margin: 0 29px 0 5px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px;
+  background: rgba(255,255,255,.03); font-size: 10px; color: var(--q-ink-2); }
+.b8t3-det-h { font-weight: 700; color: var(--q-ink); margin-bottom: 3px; }
+.b8t3-details ul { margin: 0; padding-left: 14px; }
+.b8t3-details li + li { margin-top: 1px; }
+
+/* new words: a dashed outline */
+.b8t3-new { outline: 1px dashed rgba(156,231,255,.75); outline-offset: 1px; border-radius: 2px; }
+
+/* the line under a drawing */
+.b8t3-note { margin: 8px 2px 0; font-size: 13px; color: var(--ink-2); }
+.b8t3-note.b8t3-key::before { content: ""; display: inline-block; width: 18px; height: 9px; margin-right: 6px; vertical-align: middle;
+  border: 1px dashed rgba(156,231,255,.9); border-radius: 2px; }
+
+/* call two: the top of the panel at four moments */
+.b8t3-moments { display: flex; flex-direction: column; gap: 10px; width: 300px; }
+.b8t3-cap { margin: 0 0 4px; font-size: 11.5px; line-height: 1.3; color: #c8d4e0; }
+.b8t3-cap b { color: #fff; }
+.qam.b8t3-strip { height: 48px; }
+/* the moment the count is one too many: a mark of ours around the small line, not the plugin's look */
+.b8t3-warn .k2-sub { box-shadow: 0 0 0 1px #f2cf84; border-radius: 3px; padding: 0 2px; }
+</style>

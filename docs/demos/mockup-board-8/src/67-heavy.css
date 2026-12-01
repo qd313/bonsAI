@@ -1,0 +1,33 @@
+<style>
+/* ============================================================
+   Board 8, tab 7 (plan 109): "Ask anyway" beside a heavy game.
+   The button inside the warning's bubble is the look picked on board 6, tab 8 (look E, the softer fill), copied here
+   from board 6's 68-small.css because board 6's tab files are not loaded on this page. Everything is .b8t7-.
+   ============================================================ */
+
+/* the button at the foot of the warning's own bubble, under a thin line in the bubble's edge colour */
+.b8t7-foot { display: flex; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.22); }
+.b8t7-any { display: inline-flex; align-items: center; gap: 8px; flex: none; width: auto; min-height: 32px; box-sizing: border-box;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34); color: #d4e2f2;
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.qam .b8t7-any[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.b8t7-any.busy { color: rgba(200,218,240,.72); }
+
+/* the small turning ring beside "Asking…" */
+.b8t7-spin { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: b8t7-turn .8s linear infinite; }
+@keyframes b8t7-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .b8t7-spin { animation: none; } }
+
+/* the answer while it waits */
+.b8t7-think { color: #c9c2a0; font-style: italic; }
+
+/* under the panel: what the last press did, the line about time, Start again */
+.b8t7-log { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 8px 4px 0; line-height: 1.45; min-height: 4.4em; }
+.b8t7-log b { color: var(--ink, #fff); }
+.b8t7-speed { font-size: 12px; color: var(--ink-3, #8b929a); margin: 2px 4px 0; font-style: italic; }
+.b8t7-ctl { display: flex; gap: 8px; margin: 6px 4px 0; }
+.b8t7-ctl button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; }
+.b8t7-ctl button:hover { color: var(--ink, #fff); }
+.b8t7-newwords { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b8t7-newwords b { color: var(--ink, #fff); }
+</style>

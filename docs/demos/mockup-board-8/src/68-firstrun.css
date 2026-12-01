@@ -1,0 +1,73 @@
+<style>
+/* ============================================================
+   Board 8, tab 8 (plan 109): first-time setup, four small things.
+   Sizes and colours are the plugin's own: the first-time popup (firstRunChecklist.tsx, firstRunBoxLayout.ts: words
+   574 points wide, rows 36 tall), the setup card (FirstRunSetupCard.tsx CARD_STYLE) and the two-button box
+   (TwoButtonConfirmModal.tsx, downloadNotice.tsx). Everything is .b8t8-.
+   ============================================================ */
+
+/* a Steam popup, at its size on the Deck (the words are 574 points wide) */
+.b8t8-pop { width: 616px; box-sizing: border-box; padding: 18px 21px 16px; background: #23262e; border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6); color: #cdd9e6; font-family: var(--q-font); font-size: 12px; line-height: 1.4; text-align: left; }
+.b8t8-ptitle { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.45; margin-bottom: 6px; }
+.b8t8-list { border-top: 1px solid #1f2933; }
+.b8t8-head { display: flex; justify-content: space-between; align-items: baseline; height: 16px; margin: 6px 0 2px; font-size: 10px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: #8b929a; }
+.b8t8-head b { color: #fff; letter-spacing: 0; text-transform: none; font-size: 11.5px; font-weight: 400; }
+.b8t8-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 36px; border-bottom: 1px solid #1b2026; }
+.b8t8-tick { justify-self: center; display: flex; }
+.b8t8-nm { font-size: 13px; color: #fff; line-height: 1.2; font-weight: 600; min-width: 0; }
+.b8t8-nm small { display: block; font-size: 10.5px; font-weight: 400; color: #9fb7d5; margin-top: 1px; }
+.b8t8-tag { font-size: 10.5px; line-height: 1; padding: 4px 8px; border-radius: 12px; border: 1px solid rgba(156,231,255,.35); background: rgba(156,231,255,.08); color: #9ce7ff; white-space: nowrap; }
+.b8t8-tag.stack span { display: block; }
+.b8t8-cut { font-size: 11px; color: #6b7c90; font-style: italic; padding-top: 6px; }
+mark.b8t8-mark { background: rgba(251,191,36,.18); color: inherit; border-radius: 2px; outline: 1px dashed rgba(251,191,36,.6); outline-offset: 1px; }
+
+/* the panel with the first-time popup drawn small over it */
+.b8t8-scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 10px; }
+.b8t8-pbox { width: 100%; background: #23262e; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.b8t8-pbox .b8t8-ptitle { font-size: 14px; margin: 0; line-height: 1.3; }
+.b8t8-pmid { font-size: 11px; line-height: 1.4; color: #8fa0b4; font-style: italic; border: 1px dashed #3d4450; border-radius: 3px; padding: 8px; }
+.b8t8-prow { display: flex; gap: 6px; }
+.b8t8-pb { flex: 1 1 0; min-width: 0; min-height: 40px; border-radius: 2px; font-size: 11px; line-height: 1.2; padding: 3px 4px; border: 1px solid rgba(255,255,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; }
+.b8t8-pb.ok { border: 0; background: #1a6fb5; color: #fff; }
+.qam .b8t8-pb[data-stop].ring, .qam .b8t8-stop[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* the first-time setup's card on the empty chat (FirstRunSetupCard.tsx) */
+.b8t8-card { margin: 4px 0 0; padding: 8px 10px 9px; border-radius: 6px; border: 1px solid rgba(156,231,255,.3); background: rgba(10,15,21,.55);
+  font-size: 11px; line-height: 1.35; color: #cdd9e6; box-sizing: border-box; width: 100%; text-align: left; }
+.b8t8-ct { font-size: 12.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.b8t8-cl { color: #9ce7ff; min-height: 30px; overflow-wrap: anywhere; }
+.b8t8-cl.new { outline: 1px dashed rgba(251,191,36,.6); outline-offset: 1px; }
+.b8t8-cbar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); margin: 6px 0; overflow: hidden; }
+.b8t8-cbar i { display: block; height: 100%; background: rgba(156,231,255,.7); }
+.b8t8-cn { font-size: 10px; color: #8fa0b4; margin-bottom: 6px; }
+.b8t8-stop { display: block; width: 100%; height: 30px; border-radius: 3px; font-size: 12px; font-weight: 600; padding: 0;
+  border: 1px solid rgba(248,113,113,.45); background: rgba(48,24,26,.65); color: #fecaca; font-family: var(--q-font); }
+
+/* three moments of the card, in a strip as wide as the plugin's column */
+.b8t8-col { width: 300px; background: var(--q-bg); padding: 4px 6px 10px; box-sizing: border-box; font-family: var(--q-font); }
+.b8t8-when { font-size: 11px; color: #8b929a; margin: 10px 2px 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+
+/* the two-button box (TwoButtonConfirmModal.tsx) */
+.b8t8-bwords > div { color: #9fb7d5; }
+.b8t8-bwords .bright { color: #c5d4e3; }
+.b8t8-bwords .site { margin-bottom: 3px; } .b8t8-bwords .site.last { margin-bottom: 8px; }
+.b8t8-bwords .gap { margin-bottom: 8px; } .b8t8-bwords .lead { margin-bottom: 4px; }
+.b8t8-brow { display: flex; gap: 8px; margin-top: 10px; }
+.b8t8-bact, .b8t8-bsafe { flex: 1; height: 32px; border-radius: 2px; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.b8t8-bact { background: #3d4450; color: #dcdedf; }
+.b8t8-bsafe { border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; }
+
+/* on the page, under a drawing */
+.b8t8-note { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 6px 4px 0; line-height: 1.45; }
+.b8t8-note b { color: var(--ink, #fff); }
+.b8t8-count { font-size: 14px; font-weight: 700; color: var(--ink, #fff); margin: 6px 4px 0; }
+.b8t8-log { font-size: 12.5px; color: var(--ink-2, #c7d1db); margin: 8px 4px 0; line-height: 1.45; min-height: 3em; }
+.b8t8-log b { color: var(--ink, #fff); }
+.b8t8-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 4px 0; }
+.b8t8-ctl button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; }
+.b8t8-ctl button:hover { color: var(--ink, #fff); }
+.b8t8-ctl button[hidden] { display: none; }
+</style>

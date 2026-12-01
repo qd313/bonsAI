@@ -1,0 +1,47 @@
+<style>
+/* ============================================================
+   Board 8, tab 2 (plan 109): the game chips on the Search tab, cut by the panel's right edge.
+   Sizes and colours copied from the plugin's Search tab stylesheet (searchTabStyles.ts): the tab's
+   padding 0 6px 8px and 5px gaps, the game row (one row, no wrap, 4px gap, scrolls sideways, no
+   scrollbar), a game chip (22 high, at most 130 wide, round ends, 10px words), the picked one gold,
+   the find box, the word buttons and the hint line. Everything here starts with .b8t2.
+   ============================================================ */
+
+.b8t2-pane { padding: 0; }
+.b8t2-tab { display: flex; flex-direction: column; gap: 5px; padding: 0 6px 8px; color: #e8eef5; }
+.b8t2-title { padding: 4px 2px 2px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #a8b4c4; }
+
+/* the game row */
+.b8t2-games { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+.b8t2-games::-webkit-scrollbar { display: none; }
+.b8t2-game { flex: 0 0 auto; display: inline-flex; align-items: center; box-sizing: border-box; max-width: 130px; height: 22px; padding: 0 8px;
+  border-radius: 11px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #a8b4c4; font-size: 10px; white-space: nowrap; }
+.b8t2-game span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.b8t2-game.on { background: rgba(250,204,21,.12); border-color: rgba(250,204,21,.5); color: #facc15; }
+.qam .b8t2-tab [data-stop].ring { outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+
+/* option A: a soft fade at the right edge while more chips wait that way; gone at the row's end */
+.b8t2-fade .b8t2-games { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.b8t2-fade .b8t2-games.at-end { -webkit-mask-image: none; mask-image: none; }
+
+/* option B: the chips wrap onto a second line */
+.b8t2-wrap .b8t2-games { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
+
+/* the find box and the word buttons */
+.b8t2-find { display: flex; flex-direction: column; gap: 5px; }
+.b8t2-box { position: relative; height: 30px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06);
+  display: flex; align-items: center; padding: 0 8px 0 28px; font-size: 12px; color: rgba(232,238,245,.45); text-align: left; width: 100%; }
+.b8t2-mag { position: absolute; left: 8px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; color: #9ce7ff; }
+.b8t2-mag svg { width: 13px; height: 13px; display: block; }
+.b8t2-words { display: flex; gap: 5px; }
+.b8t2-word { flex: 1 1 0; min-width: 0; height: 24px; padding: 0 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05);
+  color: #dce8f4; font-size: 10.5px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.b8t2-word small { font-size: 8.5px; color: #6b7c90; }
+.b8t2-hint { margin: 0; padding: 2px; font-size: 10px; line-height: 1.35; color: #6b7c90; }
+
+/* under each panel */
+.b8t2-said { margin: 8px 0 0; min-height: 2.8em; font-size: 13px; color: #c8d4e0; }
+.b8t2-said b { color: #fff; }
+.b8t2-cost { margin: 4px 0 0; font-size: 13px; color: #c8d4e0; }
+.b8t2-new { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: rgba(111,211,255,.14); color: #6fd3ff; font-size: 11px; font-weight: 700; }
+</style>

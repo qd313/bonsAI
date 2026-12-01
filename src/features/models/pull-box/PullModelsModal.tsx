@@ -104,7 +104,7 @@
  *   entirely, so they are found by searching the page for a button with a
  *   matching label (findModalFooterButton()) rather than by a ref.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type RefCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent, type RefCallback } from "react";
 import { Button, ConfirmModal, Focusable } from "@decky/ui";
 import {
   PULL_MODEL_CATALOG,
@@ -221,7 +221,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const footerPullRef = useRef<HTMLElement | null>(null);
   const selectCellRefs = useRef<(HTMLElement | null)[]>([]);
   const deleteCellRefs = useRef<(HTMLElement | null)[]>([]);
-  const { listRef, headerRef: listHeaderRef, clearForRow: clearListHeader } = useListHeaderClearance();
+  const { listRef, headerRef: listHeaderRef, clearForRow: clearListHeader, showListEnd } = useListHeaderClearance();
 
   // Lifted into usePullModelCatalogRefresh. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
@@ -786,6 +786,14 @@ export function PullModelsModal(props: PullModelsModalProps) {
               ref={listRef}
               className="bonsai-pullmodels-list"
               aria-busy={loadingMeta}
+              // Steam's own moves into the list (Up from Done) land without focusRowCell; clear the header and edge for them too.
+              onFocus={(e: FocusEvent<HTMLElement>) => clearListHeader(e.target, false)}
+              // The ring leaving the list from the last model (Down to Done): show the list's end, the legend after the last row.
+              onBlur={(e: FocusEvent<HTMLElement>) => {
+                const last = rowTotal - 1;
+                const fromLast = e.target === selectCellRefs.current[last] || e.target === deleteCellRefs.current[last];
+                if (fromLast && !listRef.current?.contains(e.relatedTarget as Node | null)) showListEnd();
+              }}
               {...({ navRef: listNavRef } as Record<string, unknown>)}
             >
               {rowTotal > 0 ? (
@@ -817,10 +825,11 @@ export function PullModelsModal(props: PullModelsModalProps) {
                   {offBigCount} bigger {offBigCount === 1 ? "model is" : "models are"} off: turn off Fits this Deck.
                 </div>
               ) : null}
+              {/* After the last model, so it takes none of the list's window (plan 109 lane PB). */}
+              <div className="bonsai-pullmodels-legend">
+                Dimmed: your licence setting would not use it.{copyWhy ? ` ${copyWhy}` : ""} <i>Orange edge: slow on a Deck. Red edge: too big for this Deck.</i>
+              </div>
             </Focusable>
-            <div className="bonsai-pullmodels-legend">
-              Dimmed: your licence setting would not use it.{copyWhy ? ` ${copyWhy}` : ""} <i>Orange edge: slow on a Deck. Red edge: too big for this Deck.</i>
-            </div>
           </Focusable>
         </BonsaiModalScope>
   );

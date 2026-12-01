@@ -253,10 +253,15 @@ export function buildPullModelsStylesheet(): string {
           --bonsai-pullmodels-row-border: rgba(72, 98, 124, 0.35);
           --bonsai-pullmodels-accent: #9ce7ff;
         }
+        /* Plan 109 lane PB (Deck 2026-12-01, plan109-M-PULL.json): on the Deck's own screen the list's window was
+           42.8 tall, 25.6 of it the column-header row, so a ringed 34.7 row was half cut on every row. The gaps
+           here, in the strip and in the column below are 4 (they were 6, 6 and 4), the legend sits after the last
+           model inside the list, and the open typed-name field is a 26 line like its Pull and "×" (Steam drew it
+           46). The window is now 69.1, 67.1 with the field open (PullModelsModal.listRoom.test.tsx). */
         .bonsai-scope .bonsai-pullmodels-shell {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 4px;
           width: 100%;
           min-width: 0;
           max-width: 100%;
@@ -309,6 +314,21 @@ export function buildPullModelsStylesheet(): string {
           font-size: ${textPx(11)} !important;
           min-height: 26px !important;
         }
+        /* Steam's text field pads its input and its own row; here it is one 26 line, no taller than Pull. */
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="gamepaddialog_Field"] {
+          padding: 0 !important;
+          margin: 0 !important;
+          min-height: 0 !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="gamepaddialog_Field"]::after,
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="FieldLabel"] {
+          display: none !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row input {
+          height: 26px !important;
+          padding: 0 8px !important;
+          box-sizing: border-box !important;
+        }
         .bonsai-scope .bonsai-pullmodels-custom-pull-btn {
           flex-shrink: 0 !important;
           min-height: 26px !important;
@@ -337,7 +357,7 @@ export function buildPullModelsStylesheet(): string {
         .bonsai-scope .bonsai-pullmodels-main {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 4px;
           flex: 1 1 auto;
           min-height: 0;
           min-width: 0;
@@ -409,7 +429,7 @@ export function buildPullModelsStylesheet(): string {
           flex-wrap: wrap;
           align-items: center;
           gap: 4px;
-          padding-top: 4px;
+          padding-top: 2px;
         }
         .bonsai-scope .bonsai-pullmodels-find-label {
           flex-basis: 100%;
@@ -443,8 +463,10 @@ export function buildPullModelsStylesheet(): string {
           color: var(--bonsai-pullmodels-accent) !important;
           border-style: dashed !important;
         }
+        /* After the last model, inside the list: it takes none of the window's room and never covers a row. */
         .bonsai-scope .bonsai-pullmodels-legend {
           flex: none;
+          padding: 4px 2px 2px;
           font-size: ${textPx(9.5)};
           line-height: 1.3;
           color: #8fa8c4;

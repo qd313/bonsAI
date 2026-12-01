@@ -1,5 +1,5 @@
 /**
- * Title: Keep a model row clear of the list's sticky column-header row
+ * Title: Keep a model row clear of the list's sticky column-header row and its bottom edge
  *
  * Purpose: The AI models list has a sticky "Pull / Model / Size ..." header row at its top. The Deck's
  * scroll-into-view treats that strip as free space and does nothing for a row that is already partly
@@ -9,8 +9,13 @@
  *
  * Used for: `PullModelsModal.tsx` (`focusRowCell`), through `useListHeaderClearance`.
  *
- * Does not: scroll toward the bottom edge (the Deck's own scroll already handles that), and does not
- * decide where the ring goes.
+ * The bottom edge too (plan 109 lane PB, Deck 2026-12-01): Steam scrolls the ringed button into view, not
+ * its row, so the row's 5 px of padding under the button stayed cut at the list's bottom edge. A pass
+ * that finds the row clear of the header scrolls the list down by whatever of the row is below the edge.
+ * `showListEnd` is the other bottom scroll: when Down leaves the last model, the list goes to its end so
+ * the legend after the last row shows.
+ *
+ * Does not: decide where the ring goes.
  *
  * How it works: the hook hands the screen a ref for the list, a ref for the header row and `clearForRow`.
  * `clearHeader` is one measured pass. `scheduleClearHeader` runs it now and again on the
@@ -33,9 +38,17 @@ function clearHeader(list: HTMLElement, header: HTMLElement, target: HTMLElement
     list.scrollTop = 0;
     return true;
   }
-  const hidden = header.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
-  if (hidden <= 0 || list.scrollTop <= 0) return false;
-  list.scrollTop = Math.max(0, list.scrollTop - hidden);
+  const box = row.getBoundingClientRect();
+  const hidden = header.getBoundingClientRect().bottom - box.top;
+  if (hidden > 0) {
+    if (list.scrollTop <= 0) return false;
+    list.scrollTop = Math.max(0, list.scrollTop - hidden);
+    return true;
+  }
+  // Below the bottom edge, by no more than the room above the row, so the row never goes under the header.
+  const below = Math.min(box.bottom - list.getBoundingClientRect().bottom, -hidden);
+  if (below <= 0.5) return false;
+  list.scrollTop += below;
   return true;
 }
 
@@ -70,5 +83,11 @@ export function useListHeaderClearance() {
     cancelRef.current =
       listRef.current && headerRef.current ? scheduleClearHeader(listRef.current, headerRef.current, target, first) : null;
   }, []);
-  return { listRef, headerRef, clearForRow };
+  /** Down off the last model: scroll the list to its end, so the legend after the last row is in view. */
+  const showListEnd = useCallback(() => {
+    cancelRef.current?.();
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, []);
+  return { listRef, headerRef, clearForRow, showListEnd };
 }

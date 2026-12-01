@@ -563,6 +563,14 @@ A Cancel flag is only looked at between steps, so a stalled read or a request wa
 
 **When a driver's verdict and the session owner's differ, the owner writes a short note file beside the driver's (the same row name plus `-owner-note`) with the proof, and the documents cite the note.** The driver's own file stays as it was, so a reader can see both (2026-11-19, `cancel1118-UPDATE-CARD-owner-note.json`).
 
+**A runbook that sums up the same chat twice must plan for "Sum up again" being greyed straight after a summary.** Plan 108c block C (2026-12-01) could not run its old-chat second half or its Stop check: right after a summary the button is off until the turns the summary does not cover no longer fit in the AI's memory, and two more questions did not change that. Use a fresh chat for each summary you need, or Stop the first one. Evidence `workshop:test-evidence/plan108c-P108C-OLD-CHAT.json`, `plan108c-P108C-STOP.json`.
+
+**A runbook must not end a press sequence with A on a button that can change under it.** Plan 108c C.6b try 1: the Stop button turned back into the microphone button before the last A landed, and the A started voice input (nothing was sent). The helper file's rule wins: read the ring, then A alone. Where a race needs speed, the runbook names the risk and the recovery. Evidence `workshop:test-evidence/plan108c-P108C-STOP-C6b.json`.
+
+**`deck_sweep`'s default stall limit of 2 stops at a stop whose Down scrolls content, such as the summary card.** On the card Down scrolls the text twice before leaving it, so the first sweep ended after 5 presses with 2 stops; a limit of 5 crossed it (96 presses, 83 stops). Use 5 there. Evidence `workshop:test-evidence/plan108c-QA-FREE-PLAY-01-p108c.json`.
+
+**`deck_walkTo` with a save name writes a file into the repo's `runs/` folder.** It happened again in plan 108c block C (the driver moved the file out). An earlier case is in the keep-awake lesson above. Pass no save name in a session's runs.
+
 ## 4. Briefing helpers
 
 **Tell the helper what is allowed to stay.** Hand over a list of things a tool flagged without

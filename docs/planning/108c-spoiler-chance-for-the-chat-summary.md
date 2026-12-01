@@ -319,3 +319,38 @@ Written by the session as the round runs.
 - **A fix landed with it (`cd427285e`).** The second opinion found that a chat summed up before this build, when
   summed up again, counted only the newest turns, so an ending answered early could read low. Now, when the older
   summary has no rating, every turn up to the last covered one is counted.
+- **Block C on the Deck (2026-12-01, build bundle hash 0219952433c8, the Deck's own screen 854 x 454, scale 1.5,
+  Normal text, through the rig).** Passed: the high line (card 245.8 high, bottom 343.4 against the dock at 351, text
+  end at scroll 154), the low line, the D-pad walk (A on the card does nothing; the landings match block M's), and
+  both sweeps on the Deck's own screen (96 presses, 83 stops, 0 not visible, 0 cycles; the look probe found nothing).
+  The old-chat card has no line and is 245.8 high, as in block M. Could not run: the old chat summed up again, and
+  Stop in block C's own step C.6, because "Sum up again" stays greyed right after a summary until the turns the
+  summary does not cover overflow the AI's memory (two more questions and a reload were not enough; 34 uncovered
+  turns still fit). The old-chat second half is proven by its tests only and awaits the maintainer's word. The outside
+  screen was not tested. Evidence `plan108c-P108C-CARD-HIGH.json`, `-CARD-LOW.json`, `-CARD-DPAD.json`,
+  `-OLD-CHAT.json`, `-STOP.json`, `plan108c-QA-FREE-PLAY-01-p108c.json`, `plan108c-QA-LOOK-01-p108c.json`.
+- **C.6b: Stop on a fresh chat (2026-12-01).** The runbook put the last A inside one press sequence, against the
+  helper file's rule that A is never the last press of a sequence. On try 1 the summary finished about 12 s after the
+  press and Stop landed 13.5 s after it, so the button had already turned back and the last A pressed the microphone
+  button; voice input started, a second A stopped it, and nothing was sent. On try 2 (a second fresh chat, the AI
+  unloaded first) Stop landed about 9 to 10 s after the press: nothing was saved, no card showed, and the next press
+  completed with "Summary's spoiler chance: low". **P108C-STOP passes by C.6b try 2.** The helper's rule wins next
+  time. Evidence `plan108c-P108C-STOP-C6b.json`, `plan108c-P108C-STOP-C6b-try2.json`.
+- **Board 7 tab 9, "108c: before and after".** Published as version 1796157815-2145 (commit `841b2ebe9`). The before
+  picture is block M's old-build picture, because block C took none of the old foot.
+- **Round 5 report.**
+  - **What a person notices:** after a chat sums itself up, the card ends with "Summary's spoiler chance: low",
+    "medium" or "high", coloured, with one short reason at medium and high. On a long summary you see it after
+    scrolling to the end of the card's text. A chat summed up before this build shows no line until it is summed up
+    again.
+  - **What landed:** steps A, B and C, and the old-chat fix (`cd427285e`). **Dropped by the maintainer's word:** step D,
+    the warning to the AI. Its branch `refactor/p108c-d` at `04c3b6a39` is kept, not landed.
+  - **What passed on the Deck:** the high line, the low line, the D-pad rows, Stop (by C.6b try 2), the old card's
+    first half, and the free-play sweep and look probe on the Deck's own screen.
+  - **What is left:** summing an old chat up again and seeing it rated (proven by its tests only, awaiting the
+    maintainer's word); the outside-screen half of the two sweeps; and the maintainer's own P108C-EYES-01 and
+    P108C-LOOK-01.
+  - **Clean-ups left:** the temporary branch `base/p108c-fix`, and three settings backups on the Deck at
+    `/home/deck/p108c-m-settings-backup.tgz`, `/home/deck/p108c-c-settings-backup.tgz` and
+    `/home/deck/p108c-c6b-settings-backup.tgz`, about 214 MB each.
+  - **Nothing pushed.**

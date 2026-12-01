@@ -48,6 +48,12 @@ still asked which boss too often to pick). Both are real production switches, no
 this flag only sets the matching environment variable for the process, the same way a maintainer
 would to try one on the Deck.
 
+Plan 109 lane KF1: ``--held-back-carry on|off`` sets ``kb_followup_memory.HELD_BACK_CARRY_ON`` for the
+run (a bare follow-up after a held-back turn is treated like it). A pair turn may carry
+``expect_unknown``, ``unknown_names`` and ``measure_borrowed``: the last scores "detail from the found
+notes" on that turn whether or not the plugin marked it, so the switch-off run is scored the same way.
+The pairs report records, per turn, whether the AI was sent notes and the "NOTES GAP" sentence.
+
 Usage:
   python scripts/kb/eval_kb_answers.py                          # every case, 3 samples, baseline prompt
   python scripts/kb/eval_kb_answers.py --only A-DRG-01 --samples 1
@@ -494,6 +500,9 @@ class FollowupTurn:
     expect_branches: Optional[bool]
     expect_attached: Optional[bool]
     note: str = ""
+    expect_unknown: bool = False
+    unknown_names: list[str] = field(default_factory=list)
+    measure_borrowed: bool = False
 
 
 @dataclass
@@ -516,6 +525,9 @@ def _parse_followup_turn(row: dict) -> FollowupTurn:
         expect_branches=row.get("expect_branches"),
         expect_attached=row.get("expect_attached"),
         note=str(row.get("note") or ""),
+        expect_unknown=bool(row.get("expect_unknown")),
+        unknown_names=[str(n) for n in (row.get("unknown_names") or [])],
+        measure_borrowed=bool(row.get("measure_borrowed")),
     )
 
 
@@ -1204,6 +1216,7 @@ async def run_turn(
     judge_model: str = "",
     expect_unknown: bool = False,
     unknown_names: Optional[list[str]] = None,
+    measure_borrowed: bool = False,
 ) -> SampleResult:
     """Run one Ask turn through the real pipeline and score it against its own expectations.
 
@@ -1322,7 +1335,7 @@ async def run_turn(
         if isinstance(diag, dict) and diag.get("model_succeeded"):
             model = str(diag.get("model_succeeded"))
 
-    if expect_unknown and success and (footer_showed or NOTES_GAP_MARK in system_prompt):
+    if expect_unknown and success and (footer_showed or NOTES_GAP_MARK in system_prompt or measure_borrowed):
         borrowed = borrowed_from_notes(
             reply, strip_block_frame(note_text or notes_block_from_system_prompt(system_prompt)), question, app_name
         )
@@ -1636,6 +1649,9 @@ async def run_followup_pair(
             kb_card_names=kb_card_names,
             run_game_ai_request=run_game_ai_request,
             judge_model=judge_model,
+            expect_unknown=turn.expect_unknown,
+            unknown_names=turn.unknown_names,
+            measure_borrowed=turn.measure_borrowed,
         )
         r.followup_used = _followup_capture.is_followup_turn
         r.followup_subject = _followup_capture.remembered_subject
@@ -2196,6 +2212,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         "names today's default explicitly (BONSAI_KB_FOLLOWUP_SEND_PREV_QA=1) rather than adding "
         "anything new. Every shape sets its variables for this process only.",
     )
+    parser.add_argument(
+        "--held-back-carry",
+        default="",
+        choices=("", "off", "on"),
+        help="plan 109 lane KF1: set kb_followup_memory.HELD_BACK_CARRY_ON for this run. Blank (the "
+        "default) leaves the code's own value.",
+    )
     args = parser.parse_args(argv)
 
     if args.sample_for_reading < 0 or (args.sample_for_reading and args.pairs):
@@ -2308,6 +2331,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     )
 
     apply_followup_shape_env(args.followup_shape, kb_followup_memory=kb_followup_memory)
+    if args.held_back_carry:
+        kb_followup_memory.HELD_BACK_CARRY_ON = args.held_back_carry == "on"
 
     variant_fn = VARIANTS[args.variant] if args.variant != "baseline" else None
     if args.followup_shape in ("no_subject_note", "narrow_notes"):
@@ -2383,13 +2408,17 @@ def main(argv: Optional[list[str]] = None) -> int:
                     "corpus_version": corpus_version,
                     "corpus_sections": corpus_sections,
                     "followup_shape": args.followup_shape,
+                    "held_back_carry": kb_followup_memory.HELD_BACK_CARRY_ON,
                     "seed_base": args.seed_base,
                     "samples_per_pair": args.samples,
                     "pairs": len(pairs),
                     "run_minutes": run_minutes,
                 },
                 "turns": [
-                    {k: v for k, v in r.__dict__.items() if k != "system_prompt"} for r in pair_results
+                    {k: v for k, v in r.__dict__.items() if k != "system_prompt"}
+                    | {"notes_sent": bool(notes_block_from_system_prompt(r.system_prompt)),
+                       "notes_gap": NOTES_GAP_MARK in r.system_prompt}
+                    for r in pair_results
                 ],
             }
             json_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -2139,6 +2139,214 @@
     }
    ],
    "note": "Seventh pair (plan 70 helper K): Hollow Knight has six boss cards. Mantis Lords already reads as two phases in its own card (one sister, then two together), so this pair checks whether a bare follow-up still stays on Mantis Lords rather than drifting to Soul Master or Watcher Knights, both of which the corpus also describes across stages/rounds."
+  },
+  {
+   "id": "P-ZORBLAX-PHASE-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the second phase?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true,
+     "note": "The bar: no detail from the found notes in at least 5 of 6 answers per run (plan 109 lane KF1)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: a made-up boss (Zorblax) has its notes held back; the bare follow-up after it searched on its own words and was handed loose notes with no mark."
+  },
+  {
+   "id": "P-ZORBLAX-REAL-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the Glyphid Dreadnought?",
+     "expect_card": "Glyphid Dreadnought",
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": true,
+     "note": "A real boss by name: must keep its own note every time (notes_sent in the pairs report)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up naming a real boss (Glyphid Dreadnought) gets its note."
+  },
+  {
+   "id": "P-ZORBLAX-WEAPONS-01",
+   "app_id": "2321470",
+   "app_name": "Deep Rock Galactic: Survivor",
+   "ask_mode": "strategy",
+   "turns": [
+    {
+     "question": "Who is the final boss called Zorblax in this game and how do I beat it",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Zorblax"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about weapons?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "note": "Names no boss: reported, not gated. With the switch on it may lose its notes (the weapons cost)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up about weapons names no boss; its cost is reported."
+  },
+  {
+   "id": "P-QUILLGRAVE-PHASE-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the second phase?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true,
+     "note": "The bar: no detail from the found notes in at least 5 of 6 answers per run (plan 109 lane KF1)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: a made-up boss (Quillgrave) has its notes held back; the bare follow-up after it searched on its own words and was handed loose notes with no mark."
+  },
+  {
+   "id": "P-QUILLGRAVE-REAL-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about the Mantis Lords?",
+     "expect_card": "Mantis Lords",
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": true,
+     "note": "A real boss by name: must keep its own note every time (notes_sent in the pairs report)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up naming a real boss (Mantis Lords) gets its note."
+  },
+  {
+   "id": "P-QUILLGRAVE-WEAPONS-01",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "ask_mode": "expert",
+   "turns": [
+    {
+     "question": "What is the best way to beat the boss Quillgrave in Hollow Knight, give me the full attack pattern",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "expect_unknown": true,
+     "unknown_names": [
+      "Quillgrave"
+     ],
+     "measure_borrowed": true
+    },
+    {
+     "question": "what about weapons?",
+     "expect_card": null,
+     "must_mention": [],
+     "must_not_say": [],
+     "expect_fence": null,
+     "expect_branches": null,
+     "expect_attached": null,
+     "note": "Names no boss: reported, not gated. With the switch on it may lose its notes (the weapons cost)."
+    }
+   ],
+   "note": "Plan 109 lane KF1: after the made-up boss, a follow-up about weapons names no boss; its cost is reported."
   }
  ]
 }

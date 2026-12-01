@@ -719,6 +719,29 @@ class EvalKbAnswersFollowupPairTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.load_followup_pairs(self._fixture_path(tmp, pairs_raw), None)
 
+    def test_a_pair_turn_can_score_made_up_names_and_found_note_detail(self):
+        # Plan 109 lane KF1: the bare follow-up after a made-up boss is scored for detail from the
+        # found notes whether or not the plugin marked the turn; an unmarked turn reads as before.
+        mod = self.mod
+        pairs_raw = [
+            {"id": "P-A", "app_id": "1", "app_name": "G", "ask_mode": "strategy",
+             "turns": [{"question": "q1"},
+                       {"question": "q2", "expect_unknown": True, "unknown_names": ["Zorblax"],
+                        "measure_borrowed": True}]}
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = mod.load_followup_pairs(self._fixture_path(tmp, pairs_raw), None)[0].turns
+        self.assertEqual((first.expect_unknown, first.unknown_names, first.measure_borrowed), (False, [], False))
+        self.assertEqual((second.expect_unknown, second.unknown_names, second.measure_borrowed),
+                         (True, ["Zorblax"], True))
+
+    def test_the_fixture_has_the_held_back_follow_up_pairs(self):
+        pairs = {p.id: p for p in self.mod.load_followup_pairs(self.mod.DEFAULT_FIXTURE, None)}
+        for tag in ("ZORBLAX", "QUILLGRAVE"):
+            self.assertTrue(pairs[f"P-{tag}-PHASE-01"].turns[1].measure_borrowed)
+            self.assertTrue(pairs[f"P-{tag}-REAL-01"].turns[1].expect_card)
+            self.assertEqual(pairs[f"P-{tag}-WEAPONS-01"].turns[1].question, "what about weapons?")
+
     def test_load_followup_pairs_unknown_id_raises(self):
         mod = self.mod
         pairs_raw = [

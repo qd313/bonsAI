@@ -8,6 +8,8 @@
  * one Show details reads, so the line and the "Your notes" chip can never disagree. With nothing read and
  * nothing off, there is no line at all.
  *
+ * Plan 109: A hands the sheet the ids of the notes this answer read, so it opens on just those.
+ *
  * Used for: MainTabChatTranscript.tsx, on the open archived turn, between the question and the answer.
  *
  * Solves: Tells the person, where they are reading, that their notes shaped this answer, and is the way in
@@ -59,7 +61,8 @@ const RETURN_EVERY_MS = 60;
 /** How long the line must hold the ring, undisturbed, before the claim is over. */
 const RETURN_SETTLED_MS = 1000;
 
-export type NotesRead = { read: number; off: number };
+/** `readIds` are the notes this answer read (the sheet opens on just those, plan 109); a test may leave them out. */
+export type NotesRead = { read: number; off: number; readIds?: readonly string[] };
 
 /** What a turn's saved record says about notes; zeros on a turn saved before notes existed. */
 export function notesReadFromSnapshot(
@@ -67,7 +70,10 @@ export function notesReadFromSnapshot(
 ): NotesRead {
   const read = Array.isArray(snapshot?.user_notes_attached) ? snapshot.user_notes_attached.length : 0;
   const off = typeof snapshot?.user_notes_off_count === "number" ? snapshot.user_notes_off_count : 0;
-  return { read, off };
+  const readIds = Array.isArray(snapshot?.user_notes_attached)
+    ? snapshot.user_notes_attached.map((n) => n.id).filter((id): id is string => typeof id === "string" && id !== "")
+    : [];
+  return { read, off, readIds };
 }
 
 /** The line's words: "Read 1 of your notes", "Read 2 of your notes", "Your notes are all off", or null for no line. */
@@ -140,7 +146,7 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
   if (label === null) return null;
   const open = () => {
     beginSheet(turnKey);
-    openUserNotesSheet();
+    openUserNotesSheet(notes.readIds);
   };
   const up = () => upToQuestion(turnKey);
   const down = () => downToAnswer(turnKey);

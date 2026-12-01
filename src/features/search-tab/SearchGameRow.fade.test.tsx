@@ -42,6 +42,18 @@ describe("the game row's right-edge fade", () => {
     expect(row.getAttribute("data-fade")).toBe("more");
   });
 
+  it("shows the first time the row is drawn, before anything is scrolled", () => {
+    const sw = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400);
+    const cw = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
+    try {
+      const { container } = render(<SearchGameRow nav={nav} games={["A", "B"]} game={null} onPick={vi.fn()} />);
+      expect(container.querySelector(".bonsai-search__games")!.getAttribute("data-fade")).toBe("more");
+    } finally {
+      sw.mockRestore();
+      cw.mockRestore();
+    }
+  });
+
   it("does not show when every chip fits", () => {
     const { container } = render(<SearchGameRow nav={nav} games={["A"]} game={null} onPick={vi.fn()} />);
     const row = container.querySelector(".bonsai-search__games")!;

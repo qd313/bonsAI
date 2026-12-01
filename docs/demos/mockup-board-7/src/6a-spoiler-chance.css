@@ -18,6 +18,10 @@
 
 /* the dashed Session chip the box hangs from */
 .b7t8-chiprow { display: flex; justify-content: flex-end; padding: 0 6px; }
+/* Part 4: two chips, left to right as on the Deck: the answer's own spoiler chip, then Session */
+.b7t8-chiprow.two { justify-content: flex-start; gap: 6px; }
+.b7t8-achip { height: 22px; padding: 0 9px; border-radius: 11px; border: 1px solid rgba(220,230,240,.38); background: transparent;
+  color: #dfe6ee; font-size: calc(10px * var(--b7t8-ts, 1)); font-weight: 500; white-space: nowrap; }
 .b7t8-schip { height: 22px; padding: 0 8px; border-radius: 4px; border: 1px dashed rgba(125,211,252,.55); background: rgba(56,189,248,.10);
   color: #cfe6f7; font-size: calc(10px * var(--b7t8-ts, 1)); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
 
@@ -114,3 +118,8 @@
 .b7t8-cost { margin: 0; font-size: 14px; color: var(--ink); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
 .b7t8-cost b { color: var(--leaf); }
 </style>
+
+/* Part 4: the Deck's own picture beside the drawing */
+.b7t8-fig { margin: 0 0 10px; }
+.b7t8-fig img { display: block; width: 300px; height: auto; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); }
+.b7t8-fig figcaption { margin-top: 6px; font-size: 12px; color: #b9c6d3; max-width: 300px; }

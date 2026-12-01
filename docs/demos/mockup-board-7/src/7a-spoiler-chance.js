@@ -97,7 +97,7 @@ function b7t8Parts(look, level) {
 /* One summary card. st: { level, reason, open, cover (0 or 1) }. */
 function b7t8Card(look, st, { scale = 1, long = false, stop = true } = {}) {
   const p = b7t8Parts(look, st.level);
-  const words = b7t8Words(st.level);
+  const words = typeof st.words === "function" ? st.words(st.level) : b7t8Words(st.level);
   const reason = B7T8_REASONS[st.reason];
   const covered = !!p.cover && !st.open;
   const head = h("div", { class: "b7t8-head" }, h("span", {}, B7T8_HEAD),
@@ -143,7 +143,9 @@ function b7t8Panel(look, st, hear) {
   const rows = B7T8_ROWS.map((q, i) => h("button", { class: "b7t8-row" + (i === B7T8_ROWS.length - 1 ? " on" : ""), type: "button", "data-stop": "" }, q));
   const mhost = h("div", { class: "b7t8-mhost", "aria-hidden": "true" });
   const box = h("div", { class: "b7t8-box" }, sumup, ...rows, mhost);
-  sc.append(h("div", { class: "b7t8-chiprow" }, schip), box);
+  /* Part 4 only: the newest answer's own spoiler chip, beside the Session chip, as on the Deck (block M's picture). */
+  const achip = st.chip ? h("button", { class: "b7t8-achip", type: "button", "data-stop": "" }, st.chip) : null;
+  sc.append(h("div", { class: "b7t8-chiprow" + (achip ? " two" : "") }, achip, schip), box);
   const holder = h("div", { style: "display:contents" }, tabBar2(0), nameRow2("Hollow Knight help", 1, 8, { stop: false }), h("div", { class: "k2-gap" }), sc,
     dock2({ game: "Hollow Knight" }));
   const root = deckFrame({ body: holder, header: false });
@@ -464,6 +466,68 @@ function b7t8RestCard() {
   ];
 }
 
+/* ---------- Part 4: next to the answer's own chip (added 2026-12-01, after the pick) ---------- */
+/* Block M's picture of the Deck (2026-11-30) shows a chip the parts above left out: the row the Session chip sits in
+   also holds the newest answer's own spoiler chip ("Spoilers: low", chip_short_labels.spoiler_short_label). It rates
+   the newest answer only; the card's new line rates the summary. Drawn here so the two can be seen together. */
+const B7T8_PAIR_WORDS = { a: (lv) => `Spoiler chance: ${lv}`, b: (lv) => `Summary's spoiler chance: ${lv}` };
+function b7t8PairCard(which) {
+  return () => {
+    const said = h("span", { class: "b7t8-said", "aria-live": "polite" });
+    const st = { level: "high", reason: "ending", open: false, cover: 0, chip: "Spoilers: low", words: B7T8_PAIR_WORDS[which] };
+    const panel = b7t8Panel("A", st, (t) => { said.textContent = t || ""; });
+    const reads = h("p", { class: "b7t8-reads" });
+    const sayReads = () => {
+      reads.replaceChildren(h("b", {}, "On screen together: "), `the chip “${st.chip}” above the box, and “${st.words(st.level)}` +
+        (st.level === "low" ? "”" : ` · ${B7T8_REASONS[st.reason]}”`) + " in the card's foot.");
+    };
+    sayReads();
+    /* As on the Deck once the card's text is scrolled to its end: Down onto the card, then Down until the text stops.
+       The Session chip's row stays in view (measured on this drawing: the chips at the pane's top, the line above the dock). */
+    const toLine = () => {
+      const a = panel.b7t8;
+      a.reset();
+      a.press("Down");
+      for (let i = 0; i < 4; i++) {
+        const t = panel.querySelector(".b7t8-card .b7t8-text");
+        if (!t || t.scrollTop >= t.scrollHeight - t.clientHeight - 1) break;
+        a.press("Down");
+      }
+      /* This frame is about 30 points shorter here than the Deck (block M's picture shows the chips, Sum up and the
+         whole card at once), so bring the chips' row back to the pane's top: the line stays above the question box. */
+      const chipsBack = () => {
+        const sc = panel.querySelector(".scroll"), row = panel.querySelector(".b7t8-chiprow");
+        const off = (row.getBoundingClientRect().top - sc.getBoundingClientRect().top) / b7t8Zoom();
+        if (off < 0) sc.scrollTop = Math.max(0, sc.scrollTop + off - 2);
+      };
+      /* after the reveal that bringing the card whole has started */
+      setTimeout(chipsBack, 450);
+    };
+    let seen = false;
+    b7t8WhenSeen(panel, () => { if (!seen) { seen = true; toLine(); } });
+    const levelSeg = b7t8Seg("Card", [["low", "Low"], ["medium", "Medium"], ["high", "High"]], st.level, (lv) => { st.level = lv; toLine(); sayReads(); });
+    const chipSeg = b7t8Seg("Chip", [["Spoilers: low", "“Spoilers: low”"], ["Spoilers: high", "“Spoilers: high”"]], st.chip, (c) => {
+      st.chip = c; panel.querySelector(".b7t8-achip").textContent = c; sayReads();
+    });
+    const out = [];
+    if (which === "b") out.push(h("p", { class: "b7t8-rec" }, "Recommended"));
+    out.push(h("p", { class: "b7t8-story" }, which === "a"
+      ? "On the Deck, the row above the Session box also holds the newest answer's own spoiler chip, “Spoilers: low” in the picture the Deck took on 30 November. That chip rates only the last answer. The new line rates what the AI remembers. They can disagree: an ending answered early in the chat makes the summary high, while the newest answer, a tip about battery life, reads low."
+      : "The same line, with one word saying it is about the summary and not the newest answer. The reason after it does not change."));
+    if (which === "a") {
+      out.push(h("figure", { class: "b7t8-fig" },
+        h("img", { src: "media/b7t8-deck-chip-above-card.png", alt: "The Deck on 30 November: the chip Spoilers: low, then Session · 32, above Sum up again and the summary card", width: "300", height: "415", loading: "lazy" }),
+        h("figcaption", {}, h("b", {}, "Your Deck today"), " (30 November, the test chat): the newest answer's chip “Spoilers: low” sits right above the card.")));
+    }
+    out.push(h("p", { class: "b7t8-watch" }, "Drawn after Down twice, the way the Deck shows it once the card's text is scrolled to its end: the line in view under the chips. The bottom edge of the card tucks under the question box here; on the Deck there is room for it."),
+      panel, levelSeg, chipSeg, reads,
+      h("p", { class: "b7t8-cost" }, h("b", {}, "What it costs to build: "), which === "a"
+        ? "nothing more: this is what is being built now."
+        : "one word more in the line, nothing else. The line already wraps onto two lines at medium and high, so the card grows by nothing more than it does today."));
+    return out;
+  };
+}
+
 /* the story above the cards, and the words switch */
 function b7t8Top() {
   const note = h("p", {}, "");
@@ -491,6 +555,7 @@ TABS.push({
     "Part 1: how the rating looks (a line in the foot, a tag in the head, covered at high, or the mix), and which words.",
     "Part 2: what the rating means. This one needs your own word.",
     "Part 3: the other six questions, each with a recommendation.",
+    "Part 4 (added 1 December, after your picks): the line next to the newest answer's own spoiler chip.",
   ],
   howto: "Under each panel, pick Low, Medium or High and a reason, then press Show me: the keys light up as they are pressed, slowly, and the line under the panel says what each did. To try it yourself, tap a panel, then use the pad at the bottom of the page: the ring starts on Sum up again. The words switch above changes every card at once. Every panel is the Deck's real size; the heights under each are measured from the drawing.",
   options: [
@@ -513,5 +578,10 @@ TABS.push({
       desc: "One line for what the AI remembers, one for the whole chat.", build: b7t8MeanCard("c") },
     { id: "rest", group: "c3-c8", groupTitle: "Part 3: the other six questions: go with the recommendations?", label: "“yes to the rest”",
       title: "The other questions: go with the recommendations?", desc: "One line each, with what the plan recommends.", build: b7t8RestCard() },
+    { id: "pair-a", group: "c2-pair", groupTitle: "Part 4: next to the answer's own spoiler chip (added 1 December)", label: "As picked",
+      title: "As you picked: “Spoiler chance: high”",
+      desc: "The chip above the box rates the newest answer; the line in the card rates the summary. Both say spoiler.", build: b7t8PairCard("a") },
+    { id: "pair-b", group: "c2-pair", label: "Name the summary", title: "“Summary's spoiler chance: high” · recommended",
+      desc: "One word more, so the line cannot be read as the newest answer's rating.", build: b7t8PairCard("b") },
   ],
 });

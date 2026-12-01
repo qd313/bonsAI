@@ -396,13 +396,22 @@
       "main_revision": "173159",
       "lines": [
         {
-          "line": "Summary: A throwable that covers a large area in flames for roughly 15 to 17 seconds, spreading as it burns. Any infected touching the fire burns, and common infected that charge into it burn up.",
+          "line": "Summary: A throwable bottle of fuel with a burning rag that covers a large area in flames for roughly 15 to 17 seconds, spreading as it burns. Any infected touching the fire burns, and common infected that charge into it burn up.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Molotov_Cocktail",
               "revision": "173159",
               "quoted": [
                 "The Molotov Cocktail is a throwable weapon that engulfs an area with flames for approximately 15 to 17 seconds. The area of effect is quite large and spreads over time before self-extinguishing. The fire will burn all Infected that come into contact with it. Common Infected who run into the flames will burn to cinders, flailing wildly in the process."
+              ]
+            },
+            {
+              "page": "https://left4dead.fandom.com/wiki/Molotov_Cocktail",
+              "revision": "173159",
+              "part_of_page": "Trivia",
+              "quoted": [
+                "a burning piece of cloth and a bottle filled with igneous fuel",
+                "the rag of the Molotov will automatically ignite"
               ]
             }
           ]
@@ -446,7 +455,7 @@
       "main_revision": "172888",
       "lines": [
         {
-          "line": "Summary: A throwable bomb whose bright red light and loud beeping pull common infected toward it, going off 6 seconds after the throw. Its blast reaches only about three to four metres on Normal, yet a well-placed one can kill 20 or more.",
+          "line": "Summary: A throwable bomb, sometimes written as one word, pipebomb, whose bright red light and loud beeping pull common infected toward it, going off 6 seconds after the throw. Its blast reaches only about three to four metres on Normal, yet a well-placed one can kill 20 or more.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Pipe_Bomb",
@@ -459,7 +468,7 @@
           ]
         },
         {
-          "line": "Uses: Use it to clear a space where common infected are loosely gathered, save one for a big horde, or pull enemies off a teammate who is incapacitated or covered in bile. One is enough: only the first one thrown draws them.",
+          "line": "Uses: Use it to clear a space where common infected are loosely gathered, save one to distract a big horde, or pull enemies off a teammate who is incapacitated or covered in bile. One is enough: only the first one thrown draws them.",
           "drawn_from": [
             {
               "page": "https://left4dead.fandom.com/wiki/Pipe_Bomb",

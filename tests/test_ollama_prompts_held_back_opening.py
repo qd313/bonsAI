@@ -119,5 +119,22 @@ class HeldBackTurnOpeningTests(unittest.TestCase):
                     self.assertEqual(build_prompt(**kw), before)
 
 
+class HeadlineStepsAsideOnEveryMarkedTurnStaysOnTests(unittest.TestCase):
+    """Plan 109 lane KH1, pinned the way the other prompt switches are: nothing here patches the new switch."""
+
+    def test_the_switch_is_on(self):
+        self.assertTrue(ollama_prompts.HEADLINE_ASIDE_ON_EVERY_MARKED_TURN)
+
+    def test_a_scores_only_marked_turn_has_no_headline_order_in_each_of_the_nine_saved_cases(self):
+        # Marked by the two scores alone, so the notes stay; with the switch as shipped, the one order leaves.
+        with patch.object(reply_style_blocks, "HEADLINE_FIRST_ON", True), _switch(True, "g"):
+            for name, kw in prompt_cases():
+                with self.subTest(case=name):
+                    self.assertIn(_HEADLINE, build_prompt(**kw))
+                    marked = build_prompt(turn_flags=_FLAGGED, **kw)
+                    self.assertIn(_GAP, marked)
+                    self.assertNotIn(_HEADLINE, marked)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -22,7 +22,9 @@
  *
  * Does not: Load, switch, rename or delete a chat itself. The actions it holds are the Main tab's
  * own, handed in; this file only keeps them where the name row can reach them. Does not move
- * Steam's ring either.
+ * Steam's ring either. Does not read the saved chats: the chat list hook hands in its own re-read
+ * (`registerChatListRefresh`) and opening the chats menu calls it, so the menu and the counter are
+ * right after a chat was added or removed behind the plugin's back (plan 109).
  *
  * Gotchas:
  * - A publish carries an owner (any object, one per Main tab copy). Clearing only clears when the
@@ -117,6 +119,8 @@ const INITIAL: ChatTitleState = {
 let state: ChatTitleState = INITIAL;
 let owner: object | null = null;
 let tabBarOwner: object | null = null;
+/** The chat list's own re-read, handed in by the chat list hook (see `registerChatListRefresh`). */
+let chatListRefresh: { owner: object; run: () => unknown } | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: ChatTitleState): void {
@@ -224,11 +228,31 @@ export function clearTabBar(who: object): void {
   set({ ...state, tabBar: null });
 }
 
-/** Open or close the chats menu. Opens only on the Main tab, with a chat to show. */
+/**
+ * The chat list hook: its re-read of the saved chats, so the menu can ask for a fresh list each time it
+ * opens (plan 109 CH1). The list is otherwise only re-read after the screen's own create, rename, delete
+ * or answer, so a chat added or removed behind the plugin's back (a script, a restore) was missed until a
+ * reload. `who` names the hook copy; only that copy's own clean-up (the returned function) clears it.
+ */
+export function registerChatListRefresh(who: object, run: () => unknown): () => void {
+  chatListRefresh = { owner: who, run };
+  return () => {
+    if (chatListRefresh?.owner === who) chatListRefresh = null;
+  };
+}
+
+/** Open or close the chats menu. Opens only on the Main tab, with a chat to show; each opening re-reads the list. */
 export function setChatsMenuOpen(open: boolean): void {
   const next = open && state.tab === "main" && state.chat !== null;
   if (next === state.menuOpen) return;
   set({ ...state, menuOpen: next });
+  if (next) {
+    try {
+      void Promise.resolve(chatListRefresh?.run()).catch(() => undefined);
+    } catch {
+      /* A failed re-read leaves the list as it was; the menu still opens. */
+    }
+  }
 }
 
 /**
@@ -255,5 +279,6 @@ export function resetChatTitleStore(): void {
   state = INITIAL;
   owner = null;
   tabBarOwner = null;
+  chatListRefresh = null;
   listeners.clear();
 }

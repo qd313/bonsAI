@@ -44,6 +44,24 @@ export function fakeChatIds(): string[] {
   return chats.map((c) => c.id);
 }
 
+/** A chat put on disk or taken off it behind the plugin's back, as a script or a restore does (plan 109 CH1). */
+export function placeFakeChatBehindTheBack(label: string, asked = true): string {
+  clock += 1;
+  const id = `chat-${label.replace(/\W+/g, "-").toLowerCase()}`;
+  const turns = asked
+    ? [
+        { id: `q-${id}`, role: "user" as const, text: `Question in ${label}` },
+        { id: `a-${id}`, role: "assistant" as const, text: `Answer in ${label}` },
+      ]
+    : [];
+  chats = [{ id, label, created_at: clock, updated_at: clock, turns }, ...chats];
+  return id;
+}
+
+export function removeFakeChatBehindTheBack(id: string): void {
+  chats = chats.filter((c) => c.id !== id);
+}
+
 const summary = (c: ChatSlot): ChatSlotSummary => ({
   id: c.id,
   label: c.label,

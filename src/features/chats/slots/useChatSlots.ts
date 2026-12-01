@@ -18,7 +18,7 @@
  * Does not: Send a question to the AI, or check on an answer that is
  * still being written — a separate hook owns that.
  */
-import { useCallback, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
 import { toaster } from "@decky/api";
 
@@ -45,6 +45,7 @@ import { useChatSumUpJob } from "../sum-up/useChatSumUpJob";
 import { MAX_CHAT_SLOTS } from "./chatSlotLimit";
 import { saveActiveChatSlotId } from "../../plugin-shell/pluginStorage";
 import { patchPendingSessionActiveSlot } from "../../plugin-shell/bonsaiSessionSurvival";
+import { registerChatListRefresh } from "../title/chatTitleStore";
 
 type OpenChatMemory = {
   slotId: string | null;
@@ -239,6 +240,11 @@ export function useChatSlots({
     setSummaries(rows);
     return rows;
   }, []);
+
+  /* The chats menu re-reads the list each time it opens (chatTitleStore.ts): a chat added or removed behind
+     the plugin's back is otherwise missed until a reload (plan 109 CH1). */
+  const refreshOwnerRef = useRef<object>({});
+  useEffect(() => registerChatListRefresh(refreshOwnerRef.current, refreshSummaries), [refreshSummaries]);
 
   /*
    * The dingleberry sweep (decision D42, option 2, locked 2026-08-31): a chat that was created

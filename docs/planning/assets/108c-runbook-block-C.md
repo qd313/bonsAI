@@ -54,10 +54,12 @@ Switch to a placed chat **from another chat** every time (the plugin does not re
    bottom, height in points). **Pass when:** there is no "Summary's spoiler chance" line anywhere on the card, the foot reads
    as it did in block M, the card's height is within 2 points of block M's 245.8, and nothing looks broken. One
    screenshot.
-3. Then press "Sum up again" (ring on it, A), wait for the card (up to 3 minutes), scroll the card's text to its end
+3. Then press "Sum up again" (ring on it, A). If it is greyed out (nothing new to sum up since block M), write the
+   words it shows, ask one short real question in this chat ("What is a good first tip for Portal on the Deck?"),
+   wait for the answer to end, and try again. Wait for the card (up to 3 minutes), scroll the card's text to its end
    and read the foot's first line. Write the words and the colour (computed `color` of the bold part). Over SSH, read
    this chat's summary `written_at` and `spoiler_chance`. **Expected:** the line now shows, at high (the chat holds an
-   ending answered with spoilers allowed). This is the plan's call c7: no rating until a chat is summed up again.
+   ending answered with spoilers allowed). This is the plan's call c7: no rating until a chat is summed up again. (The fix landed with this build counts the old summary's turns too when the old summary has no rating; before it, this would have read low.)
 
 ## C.3 P108C-CARD-HIGH: the risky chat on the new build
 

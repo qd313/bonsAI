@@ -248,6 +248,11 @@ before it lands.
 The picks are read from the live page by the first bookkeeper sweep and filed under D146. A tab with no pick starts
 no lane. Each lane re-reads the picked card's words on the page and builds exactly those.
 
+**Picked on 2026-12-01 (read at 16:54):** tab 1 Today, tab 2 A, tab 3 B for the notes line and A for the chat count,
+tab 4 B, tab 5 A, tab 6 B, tab 7 Today, tab 8 Today for (a) and A for (b), (c) and (d). **So the lanes that run are
+G2 (the fade), G4 (only the read notes, then "Show all notes"), G5 in its A form, G6 in its B form, G8-b, G8-c,
+G8-d, and the second half of CH1.** G1, G3 and G7 do not run; the bookkeeper closes or rewords their entries.
+
 | Lane | Board tab | If picked | Model | Owns | Notes |
 |---|---|---|---|---|---|
 | G1 | 1, the gap under the chips | A or B: the gap becomes 5 or 8 | Sonnet medium | `src/shared/constants.ts` (`DOCK_ROW_GAP_PX`), `src/styles/sections/section-4.ts`, `section-4.test.ts` | "Today" picked: no lane; the bookkeeper corrects the stale test row (it asks 8; the design is 2) |

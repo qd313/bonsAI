@@ -35,7 +35,7 @@ independent read), and end with both lists as short as honesty allows.
 
 | List | Today | What this plan can close | What is likely left, and why |
 |---|---|---|---|
-| Main roadmap, Bugs | 29 | 3 close on your answers of today; 2 more after one Deck look each; about 16 get a fix; up to 7 more through your picks on board 8; the README clips are refilmed | **About 2 to 7.** The README entry until you say yes to the new clips; the Developer tab's drift and "Down needs two presses" if no cause is found; anything left unpicked on the board |
+| Main roadmap, Bugs | 29 | 3 close on your answers of today; 2 more after one Deck look each; about 16 get a fix; 7 more through your picks on board 8 (2 close as they are, 5 get a fix); the README clips are refilmed | **About 2 to 6.** The README entry until you say yes to the new clips; the Developer tab's drift and "Down needs two presses" if no cause is found; any fix that misses its bar |
 | Main roadmap, Verify | 56 | about 3 by paperwork (they already passed); about 16 to 20 by the rig; up to about 11 on their tests after the auditor's read | **About 16 to 24,** of which about 15 wait only on you (a locked account, a finger, your eye, an evening's feel). Each new fix of this session adds one entry until its own Deck check passes |
 | Knowledge base, Bugs | 4 | 1 closes on your word; 1 if three wording fixes measure right; the other two get four tries between them | **0 to 2** |
 | Knowledge base, Deck checks | 7 | 1 by paperwork, 1 by the rig, up to 4 on their tests | **1 to 2** (the Doom 64 check, unless a way to start that game is found) |
@@ -75,11 +75,11 @@ runs that check itself wherever the rig can.
 12. **The two repeat offenders (the stopped-answer route and the Developer tab's drift): Opus high, and Fable max
     reads each fix before it lands.**
 
-**Read by the session as bugs that need no pick** (say so before go if you disagree with any): the bumpers should
-switch tabs from the question box, as they do from every other stop; with the AI on a PC, Down should stop on every
-control that Up stops on; after Up or Down away from the model-name field, the ring should come back to the field;
-Up from the chips should not skip a stopped answer; the ring should never sit on a "Show details" copy that is not
-drawn; the chats menu should re-read the list each time it opens.
+13. **Six D-pad items are plain bugs and need no pick: "Yes, fix all six."** The bumpers switch tabs from the
+    question box, as they do from every other stop; with the AI on a PC, Down stops on every control that Up stops
+    on; after Up or Down away from the model-name field, the ring comes back to the field; Up from the chips does
+    not skip a stopped answer; the ring never sits on a "Show details" copy that is not drawn; the chats menu
+    re-reads the list each time it opens.
 
 ## 4. Your picks on board 8
 
@@ -100,7 +100,7 @@ reads the page and files the picks, with your comments word for word, under D146
 | 7 | "Ask anyway" beside a heavy game waits three minutes and then fails | Today, A (the warning says an answer is unlikely), B (the wait ends after one minute, in plain words), C (both) | Lane G7, checked in the last block |
 | 8 | First-time setup, four small things: Ollama's size; where you are after OK; the setup card's words for the speech and voice steps; the 102-word box | Today and A for each | Lane G8, checked in the wipe block |
 
-**Picked so far (read from the page at 16:43 on 2026-12-01; no comments were left):**
+**Every tab is picked (read from the page at 16:54 on 2026-12-01; no comments were left):**
 
 | Tab | Your pick | What it starts |
 |---|---|---|
@@ -111,11 +111,15 @@ reads the page and files the picks, with your comments word for word, under D146
 | 4 | **B:** only the notes the answer read, then "Show all notes" | Lane G4 |
 | 5 | **A:** the follow-up choice shows only after the cover is opened | Lane G5 (Opus medium: two stops that come and go) |
 | 6 | **B:** no cover when the AI says it has no notes | Lane G6 (Opus medium). A real ending question must still be covered whole, also while the answer is still being written |
+| 7 | **Today:** the three-minute wait stays as it is | No lane. The open call on the heavy-game entry is answered: the wait is accepted |
+| 8, Ollama's size | **Today:** "about 1.5 GB" stays | No lane |
+| 8, after OK | **A:** jump to the Main tab, where the setup card is | Lane G8-b (Opus medium: where the ring is after the jump) |
+| 8, the setup card | **A:** two lines of their own for the speech and voice steps | Lane G8-c |
+| 8, the box before the first downloads | **A:** the trim to about 80 words | Lane G8-d (security read: it is a download box) |
 
-Tabs 7 ("Ask anyway" beside a heavy game) and 8 (first-time setup) had no pick yet at that time.
-
-The session reads the page again at go and at every check-in of yours, and builds from the page, not from this
-table.
+**So wave 3 is:** lanes G2, G4, G5, G6 and G8 (b, c and d), and the second half of CH1. Lanes G1, G3 and G7 are not
+needed. The session reads the page again at go and at every check-in of yours, and builds from the page, not from
+this table: a pick you change before go is built as changed.
 
 **Not drawn, asked in words in the report if still open:** community copies of models are matched to their family
 by the start of their name; a cancelled Reinstall of the voice engine leaves no engine until Install is pressed; the
@@ -196,8 +200,9 @@ Facts, files and pass sentences for each: [assets/109-lane-briefs.md](assets/109
 | PC1 | With the AI on a PC, Down stops on every control | Opus medium | its measurement in block P |
 | KF1 | A bare follow-up after "I have no notes" is not handed loose notes | Opus medium | second opinion S5. Forecast: maybe |
 
-**Wave 3, started by your picks on board 8:** lanes G1 to G8, one per tab (the table at the end of the briefs
-file). A tab with no pick starts nothing.
+**Wave 3, started by your picks on board 8** (§ 4): lanes G2, G4, G5, G6 and G8 (b, c and d), and the second half
+of CH1. Their files and models are in the table at the end of the briefs file. They start at go, each after the
+lane it shares a file with.
 
 **Landing** is one at a time through one queue with `scripts/land_lane.sh`, back end before screen, the full checks
 once per landing, **and only after the auditor has read the change** (§ 8). Lanes that share a file never land back
@@ -316,9 +321,9 @@ take, clips to your checks page.
 **The end.** A smoke test on the final build. The six saved walks saved again (P104-WALKS-RESAVE-01). Test chats,
 test chips and test models removed, the game closed, the AI unloaded, Internet downloads as you had it.
 
-**Block Z, last of the unattended blocks.** The Deck's AI unloaded, God of War started, a question asked. It checks
-what your pick on tab 7 built; with no pick it takes one picture of the warning on the Deck's own screen and presses
-nothing. If the Deck freezes, the session stops all Deck work and tells you.
+**Block Z, last of the unattended blocks.** The Deck's AI unloaded, God of War started, a question asked. You picked
+"Today" on tab 7, so nothing new is built for it: the block takes one picture of the warning on the Deck's own
+screen and does **not** press "Ask anyway" again (the press was measured on 20 November). If the Deck freezes, the session stops all Deck work and tells you.
 
 **Block O, when you are back and plug the outside screen in.** The five outside-screen halves of the free-play
 sweep and the look check (plans 108a, 108c, 108f), the outside half of QA-LOOK-01, and, if block A showed that
@@ -399,7 +404,8 @@ monthly reads.
 
 ## 14. Before you say go
 
-1. **Finish your picks on board 8** (§ 4). Anything unpicked is not built.
+1. **Your picks on board 8 are all in** (§ 4). Change any of them before go if you like; the session builds from
+   the page.
 2. **On the Deck:** leave the official charger in and the outside screen unplugged. In Steam's settings, turn the
    Deck's own auto-sleep off while it is plugged in.
 3. **On this PC:** keep it plugged in; pause Windows updates for the night, so it does not restart itself; check

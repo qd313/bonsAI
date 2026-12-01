@@ -55,7 +55,7 @@ maintainer's word of 2026-12-01", never "verified on the Deck".
 | 33 | A Cancel that fails leaves "Stopping" | P106-OLLAMA-CANCEL-01 | Tests only | The failed-Cancel half cannot be made. Auditor |
 | 34 | The starter box fits the screen | P103-STARTER-BOX-01 | Rig, in the wipe | Same box as entry 23 |
 | 35 | The voice build's compiler check, and sites named | P105-JOB-CARD-ELSEWHERE-01 | Rig, slow route | The library-card half, as entry 6 |
-| 36 | A question beside a heavy game | P107-ASK-ANYWAY-HEAVY-01 | Rig + call | The own-screen ring half, with entry 12. The three-minute wait is board 8, tab 7 |
+| 36 | A question beside a heavy game | P107-ASK-ANYWAY-HEAVY-01 | Rig + call | The own-screen ring half, with entry 12. The three-minute wait was accepted as it is (board 8, tab 7, picked 2026-12-01) |
 | 37 | The tab bar's ghost after touch | TAB-BAR-GHOST-01 | Yours | A finger on the screen, one minute |
 
 ## Features that need verification (roadmap.md, 19)

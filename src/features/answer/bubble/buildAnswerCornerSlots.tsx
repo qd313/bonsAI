@@ -11,6 +11,8 @@
  *     └──────────────────────────────────────────────┘
  *       last section ─ Right ─▶ Copy
  *                    ◀─ Left ── Copy
+ *       under a warning with a button at the bubble's foot ("Ask anyway", "Open the Ollama tab"):
+ *       button ─ Right ─▶ Copy, and Left from Copy comes back to the button
  *       Down from Copy: the first choice button or the checklist's step 1,
  *         Helpful, the first "What went wrong?" choice, Show details (the first one drawn)
  *       Up from Copy: the answer's last section
@@ -41,6 +43,8 @@ import React from "react";
 import { Focusable } from "@decky/ui";
 import { ReplyCopyButton } from "../reply-actions/ReplyCopyButton";
 import { focusLastAnswerChunk } from "./answerBubbleNavigation";
+import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
 import { focusRegisteredReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import {
   focusDownFromAnswerCorner,
@@ -96,6 +100,13 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
   const rightIntoCorner = () => (showCornerCopy ? takeThenFocus(copyNavRef, "copy") : false);
   const upOutOfCorner = () => focusLastAnswerChunk(answerKey);
   /*
+   * Left: the button at the bubble's own foot when this answer draws one (its Right is Copy, so Left mirrors it),
+   * else the answer's last section as before. On the Deck Left from Copy under the low-memory warning went to the
+   * words, not to "Ask anyway" beside it (workshop:test-evidence/plan109-M-GAPS.json, part 2, plan 109 FA). The
+   * button's own nav node, so the landing is Steam's transfer; false when this bubble holds no button.
+   */
+  const leftOutOfCorner = () => takeAnswerFootButton(getRegisteredAnswerBubble(answerKey)) || upOutOfCorner();
+  /*
    * Down out of the corner: the first choice button or the checklist's first step (plan 103 F1: without them
    * Down skipped the whole list onto Helpful on the Deck), then the reply row (liveTurnFocusGraph.ts,
    * `focusDownFromAnswerCorner`). The summed-up note is above the answer since plan 107 T1, so not on this way. This answer's own turn, found the way the last
@@ -111,11 +122,11 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
           className="bonsai-reply-copy-corner-slot"
           {...({
             navRef: copyNavRef,
-            onMoveLeft: () => upOutOfCorner(),
+            onMoveLeft: () => leftOutOfCorner(),
             onMoveUp: () => upOutOfCorner(),
             onMoveDown: () => downOutOfCorner(),
             onButtonDown: (button: unknown) => {
-              if (isDeckDirectionLeftEvent(button)) return upOutOfCorner();
+              if (isDeckDirectionLeftEvent(button)) return leftOutOfCorner();
               if (isDownDeckButtonEvent(button)) return downOutOfCorner();
               return false;
             },

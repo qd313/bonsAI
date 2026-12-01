@@ -48,6 +48,7 @@ const WARNING =
 const NO_AI =
   "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
 const ROW = "summed-up row";
+const COPY = "Copy reply text";
 const STAMP =
   ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note";
 
@@ -291,5 +292,57 @@ describe.each(MESSAGES)("Left on the button under $label", (m) => {
     expect(leftsAt(footButton(m)!, world)).toEqual(["held", "held", "out"]);
     const words = s.stops().find((el) => el.classList.contains("bonsai-answer-stop"))!;
     expect(leftsAt(words, world)).toEqual(["held", "held", "out"]);
+  });
+});
+
+/*
+ * Plan 109 FA, the Deck's reading (workshop:test-evidence/plan109-M-GAPS.json, part 2): Right from the warning's words
+ * went to Copy, and Left from Copy went back to the words, not to "Ask anyway" beside it. Copy and the button share the
+ * bubble's foot, and Right from the button is Copy, so Left from Copy comes back to the button.
+ */
+describe.each(MESSAGES)("Left from the Copy icon under $label", (m) => {
+  describe.each(["live", "reloaded"] as Turn[])("on the %s turn", (turn) => {
+    describe.each([
+      ["with the page's focus", true],
+      ["with the page's focus gone", false],
+    ])("%s", (_f, focused) => {
+      it.each(["top", "padded", "center"] as SteamScrollRule[])(
+        "%s glide: lands on the button, and Right from the button comes back to Copy",
+        async (rule) => {
+          const s = drawScreen(m, turn);
+          const { onScreen } = glideEveryPress(page(), rule);
+          page().setFocused(true);
+          s.put(m.button);
+          page().setFocused(focused);
+          expect(await s.press("onMoveRight")).toBe("claimed");
+          onScreen();
+          expect(s.nameOf(page().ring())).toBe(COPY);
+          expect(await s.press("onMoveLeft")).toBe("claimed");
+          onScreen();
+          expect(s.nameOf(page().ring())).toBe(m.button);
+          expect(await s.press("onMoveRight")).toBe("claimed");
+          expect(s.nameOf(page().ring())).toBe(COPY);
+        },
+      );
+
+      it("Up from Copy still goes to the message's words", async () => {
+        const s = drawScreen(m, turn);
+        page().setFocused(true);
+        s.put(COPY);
+        page().setFocused(focused);
+        expect(await s.press("onMoveUp")).toBe("claimed");
+        expect(s.nameOf(page().ring())).toMatch(/^section /);
+      });
+    });
+  });
+});
+
+describe("Left from the Copy icon under an ordinary answer", () => {
+  it("still goes to the answer's words: there is no button to come back to", async () => {
+    const answer = "Block the troll's overhead slam, then hit its legs.";
+    const s = drawScreen(MESSAGES[0]!, "live", { ollamaResponse: answer, lastExchange: { question: QUESTION, answer } });
+    s.put(COPY);
+    expect(await s.press("onMoveLeft")).toBe("claimed");
+    expect(s.nameOf(page().ring())).toMatch(/^section /);
   });
 });

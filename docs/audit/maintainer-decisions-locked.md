@@ -2905,7 +2905,7 @@ option). It stays, switched off. No screen shows it.
 
 **Filing note.** Answer 7's rename check is not filed as passed: the plan's sentence stands, that it is filed as passed by the maintainer's hand only once they confirm that it was with the outside controller and the keyboard came up.
 
-### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, plan 108f (SteamOS Share path), f1 to f4, and plan 108c (spoiler-chance rating for the chat's summary), c3 only
+### D145 — PARTLY LOCKED 2026-11-23 (raised 2026-11-19) — Plan 108's calls, added letter by letter as each plan runs. Held so far: plan 108b (keep-alive and smart unload), b1 to b7, plan 108e (finish the controller test rig), e1 to e8, plan 108a (smoother D-pad scrolling), a1 to a4, plan 108f (SteamOS Share path), f1 to f4, and plan 108c (spoiler-chance rating for the chat's summary), c1 to c8 (c3 on 2026-11-30, the rest on 2026-12-01)
 
 This is the one decision number for all seven plans of plan 108 ([the front page](../planning/108-seven-feature-plans.md), section 3): calls a1 to a4, b1 to b7, and so on to g9. The other letters are added here as each plan runs. Plan 108b ran its go on 2026-11-23. Its calls, word for word from [plan 108b](../planning/108b-keep-alive-and-smart-unload.md) section 4, each with your answer under it. "Warn, with Ask anyway" (D141 calls 9 and 21) stands as it is. b2 would change the one-minute rule (D128 call 8) if (b) or (c) is picked; (a) keeps that call as locked.
 
@@ -3077,7 +3077,7 @@ Plan 108f's calls, word for word from its section 4, each with your answer under
 
 **Still open from plan 108f:** nothing; every call is answered or settled by its default. Step 0 (the test on the Deck) was started on 2026-11-29 and stopped before it measured anything, because the Deck was needed; it is still owed.
 
-**Section 4, plan 108c's calls, so far only c3** ([plan 108c](../planning/108c-spoiler-chance-for-the-chat-summary.md), section 4; its log is section 10). Plan 108c's step 0 ran on 2026-11-30. Calls c1, c2 and c4 to c8 wait on mock-up board 7, tab 8, and are added here when you pick.
+**Section 4, plan 108c's calls** ([plan 108c](../planning/108c-spoiler-chance-for-the-chat-summary.md), section 4; its log is section 10). Plan 108c's step 0 ran on 2026-11-30. Calls c1, c2 and c4 to c8 were picked on mock-up board 7, tab 8, on 2026-12-01 (their answers are at the end of this section).
 
 **c3. Should the AI be warned about a risky summary?**
 (a) No. The rating is for you only. (b) Yes: when the rating is medium or high, one sentence goes with the summary telling the AI not to repeat story details from it unless you ask. (c) Let the number decide: build (b) only if step 0 finds the AI repeating a swept-up spoiler in 2 or more of 18 tries.
@@ -3087,4 +3087,14 @@ Plan 108f's calls, word for word from its section 4, each with your answer under
 
 **Your answer (2026-11-30, in the chat):** "Yes, drop it." **So c3 is settled as (a): the rating is for the player only.** The warning is not landed (its branch, `refactor/p108c-d`, is kept). A different fix, swapping boss names the player never typed out of a chat before it is summed up, is filed in the roadmap as an idea of its own.
 
-**Still open from plan 108c:** c1, c2 and c4 to c8, which wait on board 7, tab 8. Until they are picked their recommendations stand (c1 a, c2 the mix, c4 a, c5 a, c6 none, c7 a, c8 a), and nothing about the rating shows on screen yet.
+**Your picks (2026-12-01, about 00:50 UTC, mock-up board 7, tab 8):**
+
+**c1. What the rating means.** **(a):** the rating says what the AI remembers of this chat may hold a spoiler. Hidden notes do not raise it.
+
+**c2. How the rating looks on the card.** **Look A.** One line at the top of the card's foot: "Spoiler chance: low", "Spoiler chance: medium" or "Spoiler chance: high", coloured by level. At medium and high the line goes on with " · " and one reason sentence, one of: "An ending was answered in the open." / "It names a boss you did not ask about." / "Some answers were given with spoilers on." / "Some risky answers had nothing covered." There is no tag in the card's head and no cover, and A on the card still does nothing. The wording is the board's default; you did not pick one of the other two wordings. You were told before picking that the foot sits inside the card's scrolling text, so on a long summary the line is seen only after scrolling to the end, and you picked A anyway. Because no cover was picked, the "starts covered" part of lane B's brief is not built and never will be for this plan.
+
+**c4. (a).** **c5. (a).** **c6. none.** **c7. (a).** **c8. (a).** Yes to every recommendation the plan made ("yes to all six" on the board; c3 was already settled). The plan's section 4 holds the wording of each call.
+
+**Still open from plan 108c:** nothing. Every call is answered. Step C (showing the line on the card) was started on 2026-12-01.
+
+**Your question on the board, filed as an idea:** "If a user gets an answer with a spoiler and they decide they don't want to look at it, is there anyway for them to delete the message or prevent the chat being summed up with that spoiler?" The honest answer today is no. It is in the roadmap as an idea ("Remove one answer from a chat, or keep it out of what the AI remembers").

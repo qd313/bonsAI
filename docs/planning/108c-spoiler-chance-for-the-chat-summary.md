@@ -204,10 +204,10 @@ built.
 
 | Row | What is pressed | What must be seen |
 |---|---|---|
-| **P108C-M-CARD** (before step C) | Place the "risky" test chat, open it, Show details, the Session chip, Sum up this chat | A measurement only: where the card's edges and the dock sit on today's build |
-| **P108C-CARD-HIGH** | The same, on the new build | The rating reads high with its reason; the reason names no boss and no ending; the card is covered if that was picked |
-| **P108C-CARD-LOW** | The "clean" test chat, summed up | Low, shown the way the pick says (or nothing) |
-| **P108C-CARD-DPAD** | Ring onto the card, A, Down to the end, Up to the top, Down past it | A opens a covered card and the ring stays on it; every stop is fully visible above the dock; no stop is visited twice |
+| **P108C-M-CARD** (before step C) | Place the "risky" test chat, open it, Show details, the Session chip, Sum up this chat | A measurement only: where the card's edges and the dock sit on today's build. **Measured 2026-11-30 on the Deck** (card 145.4 to 391.3, dock top 399, text box 190 tall with 123 of scroll, the foot inside the scrolling text) |
+| **P108C-CARD-HIGH** | The same, on the new build | The foot's first line reads "Spoiler chance: high · An ending was answered in the open." in the high colour, reached by scrolling to the text's end; the reason names no boss and no ending |
+| **P108C-CARD-LOW** | The "clean" test chat, summed up | The foot's line reads "Spoiler chance: low" alone, in the low colour |
+| **P108C-CARD-DPAD** | Ring onto the card, Down to the end, Up to the top, Down past it, and A once on the card | A does nothing (as today); every stop is fully visible above the dock; no stop is visited twice; the rating line comes into view at the text's end |
 | **P108C-OLD-CHAT** | Open a chat that was summed up before the build | The card as it was, no rating, nothing broken |
 | **P108C-STOP** | Sum up, then Stop before it finishes | No summary and no rating are saved; the next try works |
 
@@ -218,8 +218,8 @@ Step C is a Main-tab change, so it also owes the free-play sweep (**QA-FREE-PLAY
 
 - **P108C-EYES-01.** On a long chat of your own, press Sum up this chat. Does the rating match what you remember of
   that chat?
-- **P108C-LOOK-01.** The card at high on the Deck's own screen: is the tag easy to read, and is the cover clearly a
-  cover?
+- **P108C-LOOK-01.** The card on the Deck's own screen: is the rating line easy to read, is its colour clear, and is
+  it fine that on a long summary you only see it after scrolling down?
 
 ## 7. What could go wrong, and what stops the work
 
@@ -272,8 +272,7 @@ Step C is a Main-tab change, so it also owes the free-play sweep (**QA-FREE-PLAY
 
 ## 10. Log (round 5 of plan 108, 2026-11-30)
 
-Written by the session as the round runs. The calls (c1, c2 and c4 to c8) wait on the maintainer's picks on board 7,
-tab 8; this log gains them when they come.
+Written by the session as the round runs.
 
 - **Landed:** step A, the count (`8c2a73eba`); S1, the twelve test chats and the summary script (`881915a1c`); S2,
   the repeat script (`7d8ee2153`); step B, the rating saved with each new summary (`83e3a8964`; the count's header
@@ -298,3 +297,11 @@ tab 8; this log gains them when they come.
   the player never typed out of the turns before they are summed up (the way covered parts already are), goes to the
   roadmap as an idea of its own. Evidence `plan108c-P108C-REPEAT-01.json`, `plan108c-P108C-REPEAT-02.json`,
   `plan108c-P108C-REPEAT-02-try2.json`.
+- **The picks (2026-12-01, about 00:50 UTC, board 7, tab 8).** c1 is (a): the rating means what the AI remembers of the
+  chat may hold a spoiler, and hidden notes do not raise it. c2 is look A: one line at the top of the card's foot,
+  "Spoiler chance: low", "medium" or "high", coloured by level, with one reason sentence after " · " at medium and high.
+  No tag, no cover, and A on the card still does nothing. The wording is the board's default. The maintainer was told
+  the foot sits inside the scrolling text, so on a long summary the line shows only after scrolling to the end, and
+  picked A anyway. c4 (a), c5 (a), c6 none, c7 (a), c8 (a): yes to all the plan's recommendations. Lane B's item 4
+  (the "starts covered" part) is not needed and never will be for this plan. Step C was started on 2026-12-01 in its
+  own copy of the repo. The maintainer's board question about removing one spoiler answer is filed as a roadmap idea.

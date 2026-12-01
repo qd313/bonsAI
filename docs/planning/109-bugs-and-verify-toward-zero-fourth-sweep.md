@@ -443,6 +443,14 @@ monthly reads.
 
 *(The session writes here: a few lines after go, after every landing and after every Deck block.)*
 
+**2026-12-01, about 17:10 (go, second start).** The first chat for this plan was stopped by the maintainer (it had
+been opened outside the bonsAI folder). It left nine copies of the repo: D1, PY1 and X1 had finished one commit each;
+AF1 and SC1 had half-done work, kept and handed to new helpers; CH1, KG1, K0 and A0 had not begun. This chat runs on
+Opus 5.5 xhigh (the plan asked high). Usage at go: five-hour 64 percent, week 28, Fable's own week 13.
+Started: K0 (bookkeeper), A0 (auditor, Fable high), S1 (second opinion, Fable max), AF1, SC1, CH1, KG1 (Sonnet high),
+the step-list writer for blocks A and B (Sonnet medium), Deck block 0 (driver, Sonnet medium), and A1 for D1, X1, PY1
+(auditor). This PC's keep-awake started for 14 hours.
+
 ## 17. Report
 
 *(The session writes here at the end: § 11 says what it holds.)*

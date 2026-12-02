@@ -468,6 +468,22 @@ Pyro: 10 of 10 answers on this PC's AI named no repository (old helper, short st
 - **Not built:** QB (not reproduced), DR (second opinion), G1, G3, G7 (picks), G6 (held).
 - Usage at the stop: five-hour 84 then 100 percent; week 45; Fable's week 34.
 
+**00:25, 2 December.** Landed since (17 more, 36 in all, every check green, each read by the auditor first): FA
+(the stopped answer, four fixes and a guard change after the Fable max read), KF1 (switch off: the maintainer's call),
+NM1 second half (plus one older test that looked for the question by its words), K1 and K2 (bookkeeper sweeps 2 and
+3), RO1 (new bug: the ring's frame on a tall answer ran over the question box; sent back once), G5, G8-b, PC1 (plus
+the saved-PCs row), QB2 (new shape of "Down needs two presses": after an answer, nothing held the ring).
+- **Deck:** two deploys (7007ca682, e002afce1). Block B: ten-chats delete list passed; "Ask anyway" made one ask, two
+  looks unclear. Block C: network script passed its first use; card line, two-jobs chip, library cancel part way and
+  cancel while connecting passed; the cap's check could not reach the step it guards (tests carry it). Block P: the PC
+  walk measured (Down skipped two stops), then fixed. Block K: tonight's library found the right note for 9 of 10
+  everyday-word questions on the Deck; the published library put back byte for byte. Block D1: chat list and count,
+  Pyro, the late Stop press, every stop named, the tall frame, the notes sheet, and the covered ending all passed.
+- **Found and fixed on the way:** block 0's backup sat untracked in the workshop repo (which has a GitHub remote);
+  moved to a private folder outside both repos. The wipe steps were read by the auditor and patched (six changes).
+- **Not built, by the second opinion:** DR (unseen with the slide on) and G6-B (cannot be made safe).
+- Usage at 00:00: five-hour 84 percent (no new helpers until 03:20); week 56; Fable's week 43.
+
 ## 17. Report
 
 *(The session writes here at the end: § 11 says what it holds.)*

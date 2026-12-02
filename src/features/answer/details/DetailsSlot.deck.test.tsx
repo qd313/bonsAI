@@ -455,10 +455,19 @@ describe("the ring around the slot", () => {
     focusQuestionBox();
     press("onMoveUp");
     expect(nameOf(ring())).toBe("slot line");
+    /* Whether the chip was drawn at the instant the ring arrived on it, not only once things settled (plan 109 FA). */
+    const drawnOnArrival: boolean[] = [];
+    const onArrive = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(".bonsai-details-slot__chips")) drawnOnArrival.push(visible(slotChips()));
+    };
+    document.addEventListener("focusin", onArrive, true);
     scrollChatTo(560); // a finger scrolls the chat: the real line comes on screen
+    document.removeEventListener("focusin", onArrive, true);
     expect(slotHolds()).toBe("chip");
     expect(nameOf(ring())).toBe("chip");
     expect(ringVisible()).toBe(true);
+    expect(drawnOnArrival.length, "the ring was handed to a chip").toBeGreaterThan(0);
+    expect(drawnOnArrival, "the chip was hidden when the ring arrived on it").not.toContain(false);
     scrollChatTo(300);
     expect(nameOf(ring())).toBe("slot line");
     expect(ringVisible()).toBe(true);

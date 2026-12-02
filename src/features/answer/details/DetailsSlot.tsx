@@ -168,10 +168,13 @@ function nextWalkMemory(before: boolean | null, seen: Measured): boolean | null 
 /**
  * Point 8: with the copy hidden, a ring on it goes to the chips (Steam's transfer onto their own node), else the
  * question box. Asked of the ring itself, not of the measurement, so it holds when there is no live line at all.
+ * Only once the copy has really lost its shown mark: at a swap the measure runs before the redraw, and acting then
+ * handed the ring to a chip still hidden at that instant. Point 5's hand-over, after the redraw, does that move.
  */
 function moveRingOffHiddenCopy(host: HTMLElement | null): void {
   const ring = uiGamepadFocusElement();
-  if (!ring || !host?.contains(ring) || !ring.closest(".bonsai-details-slot__line")) return;
+  const copy = ring?.closest<HTMLElement>(".bonsai-details-slot__line");
+  if (!ring || !copy || !host?.contains(ring) || copy.classList.contains("bonsai-details-slot__line--shown")) return;
   if (!takeNavFocus("preset-carousel")) takeNavFocus("unified-input");
 }
 

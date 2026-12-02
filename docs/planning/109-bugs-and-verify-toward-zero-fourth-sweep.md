@@ -451,6 +451,23 @@ Started: K0 (bookkeeper), A0 (auditor, Fable high), S1 (second opinion, Fable ma
 the step-list writer for blocks A and B (Sonnet medium), Deck block 0 (driver, Sonnet medium), and A1 for D1, X1, PY1
 (auditor). This PC's keep-awake started for 14 hours.
 
+**22:20, after the five-hour stop.** Landed, every check green, each read by the auditor first (19): PY1, D1, X1, KG1,
+K0, AF1, SC1, CH1 (both halves, plus a count dip the auditor found), NM1 (first half), G2 (plus a first-draw test),
+TA1 (security read: safe), G4, G8-d (security read: clean), G8-c (plus a gap fix), PB, NB1 (new bug, below), KH1
+(switch on; the answer test has only one question on its path: 1 of 6 to 3 of 6), KN1 (second reader's three fixes).
+Pyro: 10 of 10 answers on this PC's AI named no repository (old helper, short stand-in prompt; the Deck check is owed).
+- **Deck:** block 0 passed (backups, three test chats). A1, A2, A3 measured: the question box's bumpers worked 19 of
+  19 and Down from the box 71 of 71 (not reproduced); the Developer tab's 8-point settle is real and its cause found;
+  the AI models list was 42.8 points (half of every row cut); the stopped answer's Up skips to Retry and Left from
+  Copy misses "Ask anyway"; the 29-point unnamed stop is the question row. Block B1 was cut off by the usage stop.
+- **Second opinions:** S1 (eight new test setups; network script spec), S3 (stopped answer), S4 (drift: do not
+  build; unseen with the slide on), S5 (follow-up design), and G6-B: **card B cannot be built safely** (a real
+  ending could show uncovered), so the lane is held and a safe card is drawn on board 8, tab 6, for a new pick.
+- **New bugs found:** Stop turns into the voice button when an answer ends, so a late press starts a recording (fixed,
+  NB1); the ring's outline on a tall answer runs over the question box (owed one helper round).
+- **Not built:** QB (not reproduced), DR (second opinion), G1, G3, G7 (picks), G6 (held).
+- Usage at the stop: five-hour 84 then 100 percent; week 45; Fable's week 34.
+
 ## 17. Report
 
 *(The session writes here at the end: § 11 says what it holds.)*

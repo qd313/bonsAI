@@ -652,3 +652,7 @@ The lines that left the roadmap entry on 2026-12-01 (plan 109 sweep K1), word fo
 
 - ★ `[focus]` **On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns** — **OPEN, found 2026-11-26 (plan 108a block 0d); size corrected 2026-11-27.**
   After the 5th and 8th page turn going down, in every round, the page moves a little on its own a moment later. It happens with or without the new slide, so it is today's page, not the new motion. **Size, corrected:** block 0d's reading of "1 to 3 points" counted something narrower. The Deck run of 2026-11-27 measured about 7 to 8 points on the page's place (122.7 settling to 114.7, and 108.0 settling to 100.7), the same end places as the plain page. It looks like Steam's own small glide-in when the plan leaves the row a few points outside Steam's band (the 4 to 8 point glide already described in the header of `useTabBodyFocusScroll.ts`). Evidence `workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json` (and its `-rows.json`) and `workshop:test-evidence/plan108a-P108A-GLIDE-01.json`.
+
+The test numbers that left the roadmap entry on 2026-12-02 (plan 109 sweep 4), word for word:
+
+- A narrow fix is known, and lane DR is not built. Its test: the plan fed press 6 (row 378 to 458, page at 137.33, pane 430, margins 118 and 154.7) answers 260 today and must answer 252 or less. The second opinion advised not to build it.

@@ -5,7 +5,7 @@ Written 2026-12-01 by the planning chat (Fable 5.2), from [roadmap.md](../roadma
 every owed check, the Deck's state read the same afternoon, and the maintainer's answers in the chat. Plain language
 on purpose: this file is for the maintainer first.
 
-**Status: READY, waiting for "go".** Nothing in it is built. Decision number D146 and the row prefix `P109-` are
+**Status: RAN 2026-12-01 to 2026-12-02; report in § 17; nothing pushed.** Decision number D146 and the row prefix `P109-` are
 taken by this plan.
 
 **Who runs it:** a fresh chat on **Opus 5.5 at high effort**, opened in the bonsAI folder and told "Run plan 109"
@@ -484,6 +484,191 @@ the saved-PCs row), QB2 (new shape of "Down needs two presses": after an answer,
 - **Not built, by the second opinion:** DR (unseen with the slide on) and G6-B (cannot be made safe).
 - Usage at 00:00: five-hour 84 percent (no new helpers until 03:20); week 56; Fable's week 43.
 
+**06:30, the end.** After the reset: G5b, G5c (sent back once: a dead end on "tap to hide"), PB2 (new bug: the models
+list's header showed the rows under it) and sweeps 4 and 5 landed; three more deploys. Deck blocks D (split over five
+drivers), W (backup, two wipes, the whole first-time setup, the put-back: everything back), P2 (the PC walk after its
+fix), Z (God of War: the warning, no freeze) and the end (smoke test passed; three of six walks re-saved; test chats
+removed except one kept for the other three walks). The auditor's read of the never-produced checks closed seven on
+tests only and kept three open; its read of the report draft corrected it before it was written. The final quick
+check passes. The Deck's keep-awake hold is released. Usage at 06:00: five-hour about 60 percent; week 59; Fable's
+week 45. Report: § 17.
+
 ## 17. Report
 
-*(The session writes here at the end: § 11 says what it holds.)*
+Written 2026-12-02 about 06:30 by the chat that ran the plan (Opus 5.5). **65 commits on `experimental` since the
+plan, nothing pushed.** 33 landings (28 fix lanes and 5 bookkeeper sweeps), each read by the Fable auditor before it
+landed. One landing failed the full checks once (an older test looked for a question by its words) and was fixed
+within minutes; every other landing passed first time. The final quick check passes.
+
+**The lists, before and after:** main roadmap Bugs 29 → 13 (forecast 2 to 6); Verify 56 → 50 (forecast 16 to 24);
+knowledge-base Bugs 4 → 2; knowledge-base Deck checks 7 → 8. Bugs fell less than forecast because five new bugs were
+found and filed tonight, and several checks could not make their case.
+
+### 17.1 What needs you
+
+1. **The push.** In a terminal: `$env:BONSAI_ALLOW_PUSH=1`, then `git push origin experimental` (65 commits).
+2. **Board 8, two new picks** (<https://claude.ai/artifact/E9H9c2YCyDo8959m4f374A>, in a web browser):
+   - **Tab 6, the made-up final boss.** Your pick (no cover when the AI says it has no notes) cannot be built
+     safely: the plugin decides the cover before the AI writes and cannot tell a made-up boss from a real one missing
+     from its notes, so a real ending could show uncovered. A safe card, "A, made safe", is drawn. Pick it, or Today.
+   - **Tab 9, the AI models box.** To make every model row show whole, the colour key moved to the end of the list.
+     That changed what you see before it was drawn; it is drawn now. Keep it, or put the key back (rows cut again).
+3. **Calls in words (nothing on screen changes):**
+   - **The follow-up-after-"no notes" switch** is built and **off**. On, a bare "what about the second phase?" after
+     "I have no notes on that boss" got no stray notes and said so in 12 of 12 answers. The cost: "what about
+     weapons?" right after a made-up boss also lost its good note (3 of 3). The auditor advises off for now.
+   - **The headline rule's step-aside is on** (the honest "no notes" opening is no longer outranked). Say if you
+     want it off.
+   - **The Developer tab's settle:** on some page turns the page goes 8 points too far and eases back within a
+     twentieth of a second, hidden inside the slide. The second opinion advised not to build the known small fix.
+     Watch it once with Reduce Motion on, then park it or keep it open.
+   - **Publish the new library?** Tonight's note words reach players only when a new library is published.
+   - **"Gunner or scout"** still gets "No close match": no source the plugin may use names the four classes. Give
+     the names in your own words, or leave it.
+   - **An empty chat made with a game running** is no longer counted and reads "not saved yet", but stays on disk
+     until deleted. Enough, or remove it when you leave it?
+   - **With the AI on a PC,** the AI models box lists the Deck's own two models, not the PC's 32. Meant?
+   - **The download bar** arrives about an eighth of a second after the Main tab draws (the question box then jumps)
+     and lingers about 4 seconds after "Download cancelled". File them, or leave them?
+   - **The size watchers:** three of four measured, none late; the fourth (the help strip) never drew. Accept three?
+   - **The About tab's "Follow system" dropdown** is drawn white among dark controls. Your eye.
+   - **Three calls the plan promised in words:** community copies of models are matched to their family by the start
+     of their name; a cancelled voice-engine Reinstall leaves no engine until Install is pressed; the download card's
+     small line reads "and 3 more". Keep each as it is?
+4. **On the Deck, left for you:** Ollama is now 0.40.19 (was 0.40.16; the setup installed it, as the plan allowed).
+   The test chat "Say hello in one short sentence for plan 109 block A1" is still there on purpose: three of the six
+   saved walks still need it to be saved again; delete it after, or now. The browser keeps the PC address you typed
+   (harmless while the AI runs on the Deck). The Deck runs tonight's final build. Its keep-awake hold is released.
+5. **Delete when you like:** the backups on the Deck (`~/p109w-*`, `~/p109-*`, about 1.5 GB, and an older 208 MB
+   one) and on this PC in `Documents/bonsAI-private-backups/` (they hold your settings, with your Steam key, and your
+   chats; they sit outside both repos on purpose).
+6. **Found while running:** block 0's backup had been saved inside the workshop repo, which has a GitHub remote, and
+   was not ignored. Nothing was pushed; it was moved to the private folder and the folder is ignored locally.
+7. **Not done tonight:** the README clips were not refilmed (your yes of 1 December stands for another session); the
+   outside-screen checks wait for you to plug the screen in; the night command was not run (it is morning). Hand
+   checks only you can do: bumpers right after typing with Steam's own keyboard; a finger tap on "Clear all data";
+   Doom 64; the pictures on the checks page.
+
+### 17.2 Fixed and seen working on the Deck
+
+- **The stopped answer** (third time on the list): Up from the chips lands on the answer, Down from Copy reaches the
+  chips in one press, Left from Copy on a warning reaches "Ask anyway", the ring never sits on the hidden "Show
+  details" (one stopped answer, read from two chips).
+- **The chat counter and the chats menu:** the menu re-reads the list when it opens; an empty chat is never counted;
+  the number holds steady while a first answer is written.
+- **Pyro** no longer plugs the bonsAI repository (two answers on the Deck, ten on this PC).
+- **A press meant for Stop** just as an answer ends no longer starts a voice recording (found and fixed tonight).
+- **After an answer sent with Enter,** the ring is on the question box, so the first press or letter works.
+- **The AI models box:** every model row the ring lands on shows whole (list 42.8 → 69.2 points); Up or Down back
+  to the typed-name field lands on it; Steam's keyboard does not open by itself; the header row no longer shows the
+  rows under it (found and fixed tonight).
+- **With the AI on a PC,** Down stops on every control Up does, with the address typed and with it empty.
+- **The notes sheet** opened from "Read 1 of your notes" lists only that note, then "Show all notes".
+- **A covered ending** shows its follow-up choice only after the cover is opened, and Up from the choice now walks
+  back to "tap to hide" and out (on an answer with no underlined word).
+- **The game chips on Search** fade at the right edge while more wait.
+- **Every stop on Main has a name** ("Answer, part 2", "Your question"), never the words.
+- **The ring's frame on a tall answer** ends at the bottom bar instead of boxing the question box (found and fixed
+  tonight); one case left in 17.4.
+- **First-time setup:** Main opened with the ring on the question box; the setup card says "Downloading the speech
+  models…" then "Building the voice engine…"; the box before the first downloads is 83 words, every site named
+  (read with Internet downloads off).
+- **Tonight's library** on the Deck: 8 of the planned questions found their note with no "No close match" ("pipebomb",
+  "the bottle with the rag", "counter", "mech suit"…), plus "bank raid" and "the flyers" with the game's name typed.
+  Your published library was put back byte for byte.
+- **Page turns still slide** on all six tabs; the full wipe, setup and put-back worked; God of War showed its
+  warning without a freeze; the smoke test passed.
+
+### 17.3 Landed, Deck check still owed
+
+- **The covered-ending walk with an underlined word** in the answer: before the last fix, the Deck showed Up from the
+  choice skipping the word; the fix landed and passed on an answer without a word. Still open: Down from the question
+  into an opened cover lands on the answer, not on "tap to hide".
+- **The saved-PC and found-PC cases** of the PC walk (no saved PC on the Deck, not added on purpose).
+- **The headline step-aside** (on): the answer test has only one question it changes (it opened honestly 1 of 6 times
+  before, 3 of 6 after).
+- **Meaning search** no longer switches itself off after one slow reply (tests only, nothing on screen).
+- **Three of the six saved walks** re-saved; the other three wait for the test chat (17.1, point 4).
+
+### 17.4 Failed or unclear, and why
+
+- **"Plugin data cleared" never shows** after Clear all data; "Session cleared" shows instead (both wipes). New bug.
+- **The tall-answer frame:** when a tall answer part is lined up at its top, the frame still runs 17 to 33 points
+  under the bottom bar and fades there. Your eye: fine, or fix?
+- **During an answer,** the first Down from the question box still does nothing (after the answer it is fixed).
+- **One lost first press** in the free-play walk (Down on the knowledge-search line); "Show details" read twice in a
+  row (the line and its copy in the dock share a name).
+- **The chats menu** lists one more chat than the counter (the empty one, by design?).
+- **One of two typo wordings** ("vortigant") still gets "No close match"; the other finds the note.
+- **The stopped-answer repeat** made its case 5 of 6 times (the sixth answer finished before Stop).
+- **Unclear on the Deck:** "Asking…" under "Ask anyway" (too fast to catch); the slow-answer line (the first answer
+  took 5 seconds); two smooth-scroll landings the route could not reach; a new captured error on the Developer tab
+  (a screen-measuring loop warning, first seen tonight, not looked into).
+- **Not reproduced:** the bumpers from the question box (19 of 19 worked; closed) and Down from the box (71 of 71).
+- **Could not run:** Quick Access under another plugin's box (bonsAI is the only plugin installed).
+
+### 17.5 Closed on tests only, by your word of 2026-12-01
+
+Each after the auditor's own read; reopen any (listed under "Closed on tests only" at the top of the plan 109 test
+list): the cap on connections left waiting after Cancel; "Clearing…" from the press; how fast Cancel ends while
+connecting and during the library download; "Sum up this chat" busy at the press; the "summed itself up" row; the
+Search fade with one or two games; the jump to Main from an open Settings tab. Kept open by the auditor: the help
+strip's size watcher, the slow-answer line (seen on the Deck on 20 November in another case), Quick Access under a box.
+
+### 17.6 Not built, and why
+
+The made-up-boss card as picked (cannot be made safe, 17.1); the Developer tab's settle (second opinion); a bumper
+fix (not reproduced); the chip gap, the notes line and the heavy-game wait (your picks kept today's look).
+
+### 17.7 Usage
+
+The five-hour window passed your 75-percent line twice and reached 100 percent once (22:20); new helpers waited for
+the reset except once, on your "fire it now". The week reached 59 percent; Fable's own week 45 percent (under the
+50-percent warning line). The Deck drivers ran out of memory at about half a block each (their tools return 4,000 to
+25,000 characters a call), so blocks were split across two or three drivers.
+
+### 17.8 The code work (for the AGENTS.md trial)
+
+| Lane | What changed | Where |
+|---|---|---|
+| FA | Up from the chips stops on a stopped answer; Left from Copy tries "Ask anyway" first; Down from Copy uses the answer's own way down; a guard moves the ring off the hidden "Show details" copy once it truly lost its shown mark | `src/shared/dpad/liveTurnFocusGraph.ts`, `src/features/answer/bubble/buildAnswerCornerSlots.tsx`, `buildAnswerBubbleElement.tsx`, `src/features/answer/details/DetailsSlot.tsx` |
+| CH1 | The chats menu re-reads the list through a refresh the slots hook registers with the title store; `isEmptyChat` skips chats with no question (but not one being answered or unread) | `src/features/chats/title/chatTitleStore.ts`, `useChatTitlePublisher.ts`, `src/features/chats/slots/useChatSlots.ts` |
+| NB1, QB2 | 600 ms after Stop turns into the mic, a press does what Stop would; when an answer ends and nothing holds the ring, it goes to the question box (Quick Access open, no popup) | `src/features/ask/bar/useAskBarPressHandlers.ts`, `MainTabUnifiedAskBar.tsx` |
+| PB, PB2 | The open typed-name row lands on its field; the legend moved inside the list, gaps trimmed, the field held at 26 px, the list scrolls a row clear of its bottom; the header row is solid | `src/features/models/pull-box/PullModelsCustomTagEntry.tsx`, `PullModelsModal.tsx`, `pullModelsListClearance.ts`, `gamepadAndPullModels.ts` (debug overlay styles split to `src/features/developer/debugOverlayStylesheet.ts` to stay under 800 lines) |
+| PC1 | Down from "Start the AI with the Deck" walks saved PCs, the Save row, the address box; found PCs get refs and names | `src/features/ai-connection/OllamaWhereAiRunsSection.tsx`, `OllamaSavedHostsRows.tsx` |
+| G5, G5b, G5c | The follow-up choice waits for a drawn, shut cover at the answer's top to open; Up from its first button uses the answer's way in from below, where an open cover's hide line replaces its section's box (never twice: Up from the hide line leaves) | `src/features/strategy/strategyBranchesBehindCover.ts`, `src/shared/dpad/spoilerFenceRegistry.ts`, `src/features/answer/bubble/answerBubbleHideLineUp.ts`, `answerBubbleWordsUp.ts`, `src/features/answer/transcript/MainTabChatTranscript.tsx`, `src/features/answer/markdown/MainTabBonsaiAiMarkdownChunk.tsx` |
+| G4 | The notes sheet opens on the read note ids, then "Show all notes" | `src/features/user-notes/UserNotesSheet.tsx`, `NotesReadLine.tsx` |
+| G2 | A 28 px fade on the chips row while it overflows and is not at its end (measured on first draw and on scroll) | `src/features/search-tab/SearchGameRow.tsx`, `searchTabStyles.ts` |
+| G8-b/c/d | OK asks the shell to land on Main and hands the ring to the question box (a leftover request is dropped); the setup card picks its line from the starter pieces; the starter box's words trimmed | `src/features/ai-connection/first-run/FirstRunWhereAiRunsModal.tsx`, `src/features/plugin-shell/useBonsaiPluginShell.ts`, `src/features/ai-connection/localSetupStageLine.ts`, `src/features/models/localOllamaStarterSet.tsx`, `src/features/downloads/downloadNotice.tsx`, `downloadSites.ts` |
+| RO1, NM1 | Answer sections draw their own frame (Steam's ring off on them) and the wrapper no longer clips; answer sections and the question row get plain names | `src/features/answer/bubble/buildAnswerSections.tsx`, `answerBubble.ts`, `src/features/answer/markdown/answerMarkdownFormatting.ts`, `src/features/answer/transcript/buildTurnHeaderElement.tsx`, `scripts/deck_nightly_set.json` |
+| AF1 | `holdTabBodyStop` returns a release that clears a hold whose redraw never came | `src/features/folded-tabs/autoFold.ts`, `src/shared/dpad/useTabBodyFocusScroll.ts` |
+| SC1, KG1 | A cap of four opens left waiting after Cancel (file download step); a cancelled lookup asks no second site; a failed model-list read is not cached as "not installed" | `py_modules/backend/core/open_unless_cancelled.py`, `py_modules/backend/knowledge/rag_corpus_download_service.py`, `ollama_embed_service.py`, `py_modules/backend/ollama/ollama_tags_read_state.py`, `scripts/kb/eval_kb_answers.py` |
+| KH1, KF1 | The headline rule steps aside on every marked turn (on); a per-chat "held back" mark carried to a bare follow-up (off), saved with the chat and cleared on another game | `py_modules/backend/prompts/ollama_prompts.py`, `py_modules/backend/knowledge/kb_followup_memory.py`, `py_modules/backend/ask/game_ai_request.py`, `py_modules/backend/chats/chat_slot_service.py` |
+| KN1, PY1, D1, X1 | Everyday words in ten notes; Pyro's repository sentence removed; two documents corrected; an unused style removed | `data/kb/notes/left-4-dead-2*.json`, `data/kb/strategy_seed.json`, `py_modules/backend/characters/ai_character_service.py`, `bin/README.md`, `docs/troubleshooting.md`, `src/features/downloads/jobLook.ts` |
+| TA1 | A test-only script that blocks or slows the Deck's network to the download sites for at most two minutes and undoes itself (security read: safe) | `scripts/deck/deck_netblock.py` |
+
+**What popped up, and how it was handled:**
+- The first chat for this plan was opened outside the folder. It left half-done copies, which were kept and finished.
+- The auditor caught a wrong or unsafe brief five times (the made-up-boss card, the chats menu's wiring, a test file
+  that could not see a slide, notes outside the notes folder, the scope of the Cancel cap).
+- Five fixes were sent back once after the audit: the frame lost its sides, a walk fix made a dead end, the chat
+  count dipped, a test proved nothing, and the follow-up mark was not saved on a game change.
+- One landing broke an older test (fixed in minutes).
+- The Deck's memory-heavy tool replies forced blocks to be split.
+- One slip of mine: I sent one correction to the wrong helper; it noticed and ignored it.
+
+**What would have made it easier:** the picks made before go, as tonight, saved hours. A second plugin on the Deck
+would let the Quick Access check run. Shorter replies from the rig's walk and open tools would let one driver finish
+a block.
+
+### 17.9 How the plan landed in the code (a short guide)
+
+- **D-pad fixes** live where the stop is drawn: answer stops in `src/features/answer/` (bubble, corner, details,
+  transcript), the question bar in `src/features/ask/bar/`, tab bodies in `src/shared/dpad/`. Each has a walk test that
+  models Steam's scroll and never visits a stop twice.
+- **Chats** keep one copy of the list in the slots hook; the title store and the menu read it.
+- **First-time setup** is the popup in `ai-connection/first-run/`, the shell's tab state in `plugin-shell/`, and the
+  card's words in `ai-connection/localSetupStageLine.ts`.
+- **The knowledge base** changes are data (`data/kb/`) plus two switches in the prompt and follow-up code; the
+  library must be rebuilt and published for players to get the data.
+- **Downloads** go through `core/open_unless_cancelled.py`, which now caps waiting connections.

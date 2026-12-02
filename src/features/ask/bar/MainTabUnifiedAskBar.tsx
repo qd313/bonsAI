@@ -250,7 +250,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
   }, [onFocusHandlersReady, focusUnifiedTextField]);
 
   // What Ask, Stop and the mic do with the ring once pressed lives in useAskBarPressHandlers.
-  const { handleAskPress, handleStopPress, handleMicPress, micOrStopRef } = useAskBarPressHandlers({
+  const { handleAskPress, handleStopPress, handleMicPress } = useAskBarPressHandlers({
     isAsking, unifiedInput, onAskOllama, onCancelAsk, onMicInput, focusAskPrimary,
   });
 
@@ -743,7 +743,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             <StripNavStop id="ask-mic" downToBar={stripDownToBar}>
             {isAsking ? (
               <Button
-                ref={micOrStopRef}
                 className="bonsai-askbar-target bonsai-unified-input-corner-right"
                 {...({
                   onMoveLeft: () => focusAskModeButton(),
@@ -775,7 +774,6 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
               </Button>
             ) : (
               <Button
-                ref={micOrStopRef}
                 className={
                   "bonsai-askbar-target bonsai-unified-input-corner-right" +
                   (voiceStarting

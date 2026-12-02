@@ -24,6 +24,8 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 
 const QUESTION = "What is the first boss in God of War";
+/* The question row is named by its plain label, never its words (plan 109, NM1). */
+const QUESTION_STOP = "Your question";
 const WARNING =
   "Not enough free memory to start the AI. The Deck has about 3,500 MB free and the AI needs about 5,800 MB, so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
 const ASK_ANYWAY = "Ask anyway";
@@ -175,7 +177,7 @@ describe.each([
 ])("the Ask anyway row as a D-pad stop, %s", (_label, focused) => {
   it("is reached walking Down from the question, no stop twice, and Down from it goes on to the dock, never back up", async () => {
     const s = draw();
-    s.put(QUESTION);
+    s.put(QUESTION_STOP);
     page().setFocused(focused);
     const trail = await s.walk("onMoveDown", ASK_ANYWAY);
     expect(trail[trail.length - 1]).toBe(ASK_ANYWAY);
@@ -192,7 +194,7 @@ describe.each([
     const s = draw();
     s.put(ASK_ANYWAY);
     page().setFocused(focused);
-    const trail = await s.walk("onMoveUp", QUESTION);
+    const trail = await s.walk("onMoveUp", QUESTION_STOP);
     expect(trail[0]).toBe(ASK_ANYWAY);
     expect(trail).not.toContain(DOCK);
     expect(trail.length).toBeGreaterThan(1);

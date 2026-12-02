@@ -209,6 +209,17 @@ export function buildAnswerBubbleSection(): string {
           border-left-color: rgba(150, 187, 223, 0.9) !important;
           background: rgba(64, 93, 124, 0.22) !important;
         }
+        /* The thin frame around the section holding the ring, drawn by the section because Steam's own
+           ring is off on it (noFocusRing in buildAnswerSections.tsx). Steam drew this frame on a layer
+           above the whole panel, so on a section taller than the chat it ran down over "Show details"
+           and the question box (plan 109, block A3, workshop:test-evidence/plan109-M-NAMES-2.json).
+           Drawn here, the chat's scroll box clips it and the sticky bottom bar covers it, like the
+           text. Same look as Steam's, measured from that picture: 2 px of white at half strength,
+           2 px outside the section. Steam's ring only, never the page's focus, as Steam's was. */
+        .bonsai-scope .bonsai-chat-ai-bubble .bonsai-answer-stop.gpfocus {
+          outline: 2px solid rgba(255, 255, 255, 0.5) !important;
+          outline-offset: 2px !important;
+        }
         .bonsai-scope .bonsai-spoiler-reveal-target {
           background: #0a0a0a !important;
           border-color: rgba(80, 80, 80, 0.55) !important;

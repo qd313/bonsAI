@@ -107,6 +107,9 @@ const AnswerSection = memo(
         {...({
           ...p.nav,
           navRef,
+          /* Steam's frame is drawn above the whole panel and ran over the question box on a section
+             taller than the chat (plan 109, block A3); the section draws it itself (answerBubble.ts). */
+          noFocusRing: true,
           /* A plain name for the rig and screen readers; never the answer's own words (spoilers). */
           "aria-label": `Answer, part ${index + 1}`,
           "data-bonsai-chunk-index": String(index),

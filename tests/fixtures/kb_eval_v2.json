@@ -10449,8 +10449,7 @@
       "skill_level": "intermediate",
       "input_style": "natural",
       "note": "Written 2026-11-02 to measure the meaning search alone: no content word of the note's name or card",
-      "expect_section": "Heists: the approach and the crew",
-      "meaning_only": true
+      "expect_section": "Heists: the approach and the crew"
     },
     {
       "id": "V2-P102-MEAN-20",
@@ -10465,8 +10464,7 @@
       "skill_level": "intermediate",
       "input_style": "natural",
       "note": "Written 2026-11-02 to measure the meaning search alone: no content word of the note's name or card",
-      "expect_section": "Girlfriends",
-      "meaning_only": true
+      "expect_section": "Girlfriends"
     },
     {
       "id": "V2-P102-MEAN-21",

@@ -645,3 +645,10 @@ The lines that left the roadmap entry, word for word:
 
 - ★★ `[focus]` **On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens, and afterwards the ring is on the tab strip** — **OPEN, found 2026-11-20 on the Deck (plan 107 blocks A1b and A2, build `ecbfaf7bb`).**
   Seen with the "Turn on internet downloads?" box, the AI models box, the "Remove knowledge base?" box and the notes sheet; the ring starts on the tab strip afterwards. Not yet known whether it is Steam's own behaviour on the small screen. (Block B4 saw Quick Access come back by itself after the AI models box closed.) [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns
+
+The lines that left the roadmap entry on 2026-12-01 (plan 109 sweep K1), word for word:
+
+- ★ `[focus]` **On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns** — **OPEN, found 2026-11-26 (plan 108a block 0d); size corrected 2026-11-27.**
+  After the 5th and 8th page turn going down, in every round, the page moves a little on its own a moment later. It happens with or without the new slide, so it is today's page, not the new motion. **Size, corrected:** block 0d's reading of "1 to 3 points" counted something narrower. The Deck run of 2026-11-27 measured about 7 to 8 points on the page's place (122.7 settling to 114.7, and 108.0 settling to 100.7), the same end places as the plain page. It looks like Steam's own small glide-in when the plan leaves the row a few points outside Steam's band (the 4 to 8 point glide already described in the header of `useTabBodyFocusScroll.ts`). Evidence `workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json` (and its `-rows.json`) and `workshop:test-evidence/plan108a-P108A-GLIDE-01.json`.

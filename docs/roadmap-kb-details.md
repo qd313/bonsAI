@@ -44,6 +44,7 @@
 - [Plan 107 sweep K4 notes moved from the knowledge-base roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-knowledge-base-roadmap-2026-11-20)
 - [Recomp setup notes (filed 2026-11-23)](#recomp-setup-notes-filed-2026-11-23)
 - [Recomps: the install folder look (filed 2026-11-23)](#recomps-the-install-folder-look-filed-2026-11-23)
+- [Plan 109 sweep K1: notes moved from the knowledge-base roadmap (2026-12-01)](#plan-109-sweep-k1-notes-moved-from-the-knowledge-base-roadmap-2026-12-01)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -1977,3 +1978,19 @@ Moved to make room, word for word; a short note of the same entry stays in the r
 - ★★★★ `[platform]` **Recomps: see the install folder and how the port is started** — **OPEN, filed 2026-11-23 (the maintainer's ask); nothing built.** For a recomp (a console game rebuilt as a PC program) added to Steam as a shortcut, bonsAI reads, never writes, where it is installed and how it is started, so it can say what is missing: the game file not in place, the Windows build picked where a Linux one exists, a launch option Game Mode needs. Needs the "Read game install folders" switch and the folder finder planned in [plan 101](planning/101-deep-mod-ai-hints.md) (not built), plus one new reader for Steam's own list of shortcuts. The notes themselves: [the section above](#recomp-setup-notes-filed-2026-11-23).
 
 **Rule for planning this item (the maintainer, 2026-11-23): the unbuilt parts of plan 101 get a plan of their own first.** When this feature is planned, the parts of [plan 101](planning/101-deep-mod-ai-hints.md) it rests on and that were never built (the "Read game install folders" switch, the folder finder with its allowed-folders rule) are written up as a separate plan, and that plan is a prerequisite: it is built and checked before the recomp folder look starts. The recomp plan names it as its first step.
+
+## Plan 109 sweep K1: notes moved from the knowledge-base roadmap (2026-12-01)
+
+The lines that left the Left 4 Dead 2 entry when lane KN1 moved it to the Deck-check list, word for word:
+
+- ★ `[KB]` **Left 4 Dead 2: four test questions still lose their note** — **OPEN, found 2026-11-10 (plan 103 lane V3); not seen on the Deck. All three mix-ups are fixed: the Speed and Tank ones passed on the Deck 2026-11-16 (rows P104-VERSUS-SPEED-01 and P104-VERSUS-TANK-01), the Hunter one was fixed by plan 107 lane KA on 2026-11-19 and passed on the Deck 2026-11-20 (`workshop:test-evidence/plan107-P107-KA-HUNTER-01.json`). Two of the six rows, V2-PARA-S03 and V2-BLINDT-19, moved to Accepted on 2026-12-01 (D146 answer 9).**
+  Plan 104 lane V4 fixed the mix-ups it could, but none of the six test rows got its note back, each for its own reason (the lane's report; the row ids: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)).
+  **2026-11-19 (plan 107 lane KA): row `V2-S-L4D2-29` ("counter boomer smoker combo") was not fixed by that lane.** The right note ("Answering combined special attacks in versus") is 6th: people say "counter" and the note says "Answering". It needs a wording change in the note or in the word search, not a change to the ranking.
+
+The lines that left the "No close match" entry and the "Four small gaps" entry in the same sweep, word for word:
+
+- ★ `[KB]` **The "No close match" line shows over a right note when the question shares no word with it** — **OPEN, found 2026-11-16 (plan 104 lanes R1 and V4, their reports); the typo case fixed 2026-11-20 (plan 107 lane KC, `e486e8390`).**
+  The Fallout 4 "mech suit" question (right note "Power armor and fusion cores" first; meaning score 0.58, under the line's 0.65) and the Left 4 Dead 2 hard-hat zombie question show the line. Before, a wrong note that shared a word kept the line quiet; the line reads a word match as support.
+  **2026-11-20 (lane KC, landed with its switch OFF, `e486e8390` to `8e1179eac`):** a typo in a name no longer brings "No close match" over the right note; that part is active now. The helper's own measurement for the whole fix: "No close match" over a right note falls from 27 to 10 of 1,524 test questions. **Deck 2026-11-20 (plan 107 block B2):** the typo question ("vortigant in Black Mesa") did not attach the Vortigaunt note; not judged until the Deck's published library is checked for that note (row P104-HONEST-03).
+- ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **OPEN, found 2026-11-20 (plan 107 lane KC's report).**
+  (1) Headline first weakens the honest opening on marked turns that keep their notes. (2) The answer test counts the notes block's header line as note text, so its borrowed-detail count over-reads. (3) The meaning search switches itself off for 30 seconds after one slow reply, which voided one of the lane's runs. (4) A bare follow-up can still be handed loose notes.

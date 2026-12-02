@@ -35,6 +35,8 @@ from backend.prompts.ollama_prompts import (  # noqa: E402
 from test_game_ai_request_story_game_named import (  # noqa: E402
     _DRG_APP_ID,
     _DRG_APP_NAME,
+    _HK_APP_ID,
+    _HK_APP_NAME,
     SmallLibraryAskSetup,
     _FakePlugin,
 )
@@ -104,11 +106,11 @@ class HeldBackFollowupTests(SmallLibraryAskSetup, unittest.TestCase):
         shutil.rmtree(self.chats, ignore_errors=True)
         super().tearDown()
 
-    def _ask(self, question, chat_id=None) -> _Turn:
+    def _ask(self, question, chat_id=None, app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME) -> _Turn:
         plugin = _ChatPlugin(self.settings, self.chats, chat_id or self.chat_a)
         result = asyncio.run(
             run_game_ai_request(
-                plugin, question, "127.0.0.1:11434", app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME,
+                plugin, question, "127.0.0.1:11434", app_id=app_id, app_name=app_name,
                 ask_mode="strategy",
             )
         )
@@ -185,6 +187,17 @@ class HeldBackFollowupTests(SmallLibraryAskSetup, unittest.TestCase):
             self.assertEqual(self._saved_subject(), {"game_key": f"appid:{_DRG_APP_ID}", "subject": "", "held_back": True})
             kb_followup_memory.forget()  # a plugin restart loses every in-memory record
             self._assert_held_back(self._ask(_BARE))
+
+    def test_a_question_about_another_game_clears_the_saved_mark_too(self):
+        # The auditor's case: a Strategy question about another game that names nothing (and finds no
+        # note) dropped the mark in memory only, so after a restart the first game's bare follow-up was
+        # still treated as held back.
+        with _carry(True):
+            self._ask(_MADE_UP)
+            self._ask("how do I get more money", app_id=_HK_APP_ID, app_name=_HK_APP_NAME)
+            self.assertIsNone(self._saved_subject())
+            kb_followup_memory.forget()  # a plugin restart: the next request reads the chat file
+            self._assert_given_the_note(self._ask(_BARE))
 
     def test_an_old_chat_file_without_the_mark_behaves_as_today(self):
         path = chat_slot_service.slot_path(self.chats, self.chat_a)

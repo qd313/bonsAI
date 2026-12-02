@@ -135,6 +135,11 @@ class _Memory:
 # it; recall() and forget() both remove the key rather than leaving a blanked-out record behind, so
 # `seed()`'s "no record yet" check stays a plain membership test.
 _memories: dict[str, _Memory] = {}
+# Plan 109 lane KF1: chats whose held-back mark recall() dropped on a game change. That drop happens in
+# memory only, so record_turn() reports it once as a change the caller must save; without this a restart
+# read the old mark back from the chat file. Only a marked record goes in, so with HELD_BACK_CARRY_ON off
+# (no record is ever marked) nothing here changes what is saved.
+_dropped_marks: set[str] = set()
 
 
 def _key(chat_id: str) -> str:
@@ -243,6 +248,8 @@ def recall(
             return ""
         if not game_key or game_key != mem.game_key:
             _memories.pop(key, None)
+            if mem.held_back:
+                _dropped_marks.add(key)
             return ""
         return mem.subject
 
@@ -279,8 +286,10 @@ def forget(chat_id: Optional[str] = None) -> None:
     with _lock:
         if chat_id is None:
             _memories.clear()
+            _dropped_marks.clear()
             return
         _memories.pop(_key(chat_id), None)
+        _dropped_marks.discard(_key(chat_id))
 
 
 def seed(chat_id: str, subject_dict: Optional[dict]) -> None:
@@ -345,11 +354,13 @@ def record_turn(
                 _memories[_key(chat_id)] = _Memory(
                     game_key=game_key, subject=str(subject or "").strip(), held_back=True
                 )
+                _dropped_marks.discard(_key(chat_id))
             return True
     remember(app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
              subject=subject, chat_id=chat_id)
-    cleared = False
     with _lock:
+        cleared = _key(chat_id) in _dropped_marks
+        _dropped_marks.discard(_key(chat_id))
         mem = _memories.get(_key(chat_id))
         if mem is not None and mem.held_back:
             mem.held_back, cleared = False, True

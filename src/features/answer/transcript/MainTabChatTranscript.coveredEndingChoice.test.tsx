@@ -1,0 +1,277 @@
+/**
+ * Title: On a covered ending answer, the follow-up choice shows only after the cover is opened (plan 109 G5, card A)
+ * Purpose: Pin board 8 tab 5's pick A at the level the Deck check looks at: what is drawn and where Steam's ring
+ *          goes. An ending question's whole answer sits behind one cover (spoilers/ending_question_cover.py); the
+ *          AI's follow-up question and its "A." / "B." buttons were drawn under the shut cover, in plain view, and
+ *          their words can hint at the ending (Deck, 20 November, "How does Hollow Knight end?", both tries).
+ *          With the cover shut the choice is not drawn and not a stop; A on the cover opens it, the ring goes to
+ *          "Spoiler — tap to hide" and the choice appears under the answer, reachable by Down; B closes the cover
+ *          and the choice goes with it.
+ *          The real transcript is drawn into the panel's page with the chat's name above it and the dock's chips
+ *          and question box under it; Steam's glide runs after every press (three rules); every walk is bounded
+ *          and visits no stop twice; the ring is checked to be on a drawn stop after every press and after A and B.
+ * Used for: MainTabChatTranscript.tsx (the choice's gate), strategyBranchesBehindCover.ts (the gate itself).
+ * Solves: Before the fix the shut cover's walk went cover > "A." > "B." and the choice's words were on screen.
+ * Does not: Model the stream (the choice is never drawn while an answer is still arriving), or a touch tap.
+ */
+import React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { act } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  CHAT_NAME,
+  QUESTION_BOX,
+  drawChatNameAbove,
+  drawDockUnder,
+  glideEveryPress,
+  transcriptPanelEachTest,
+  walkOnScreen,
+  type TranscriptWalk,
+} from "../../../test-harness/transcriptPanelWalk";
+import { DECK_SCREEN, steamGlide, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
+import { chatProps } from "../../../test-harness/earlierListTestKit";
+import { repoRoot } from "../../../test-harness/repoPaths";
+import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
+import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiMarkdownChunk";
+import type { AskThreadCollapsedTurn, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
+
+/*
+ * Steam's Focusable on the panel's page, and its A: the stand-in keeps the move handlers only, so the cover's own
+ * `onActivate` (what A calls on the Deck) is kept on the element here, for `pressA` below.
+ */
+vi.mock("@decky/ui", async () => {
+  const base = await (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi();
+  const Inner = base.Focusable as React.ElementType;
+  const Focusable = React.forwardRef<HTMLElement, Record<string, unknown>>(function WithActivate(props, ref) {
+    const keep = (el: HTMLElement | null) => {
+      if (el) (el as HTMLElement & { __activate?: unknown }).__activate = props.onActivate;
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+    };
+    return <Inner {...props} ref={keep} />;
+  });
+  return { ...base, Focusable };
+});
+
+import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
+
+type Case = { name: string; question: string; finished: string };
+const CASES = (
+  JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "ending-cover-answers.json"), "utf-8")) as { cases: Case[] }
+).cases;
+
+/** What the Deck showed on 20 November (plan 107 block A2, row P106-ENDING-COVER-01, try 1). */
+const BRANCHES: StrategyGuideBranchesPayload = {
+  question: "What is your current focus in Hollow Knight?",
+  options: [
+    { id: "explore", label: "Exploring the kingdom and finding abilities" },
+    { id: "final", label: "Preparing for the final confrontation" },
+  ],
+};
+/* The choice buttons by their letter: a stop's own words are cut to 40 letters, too short to tell A from its words. */
+const A = "A.";
+const B = "B.";
+const COVER = "cover";
+const HIDE = "tap to hide";
+const STAMP =
+  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note, .bonsai-kb-notes-block";
+
+/** Two older questions above, so the turn starts lower and the walk has to scroll. */
+const OLDER: AskThreadCollapsedTurn[] = [
+  { id: "t-a", question: "where is the first charm", answer: "In the Crossroads." },
+  { id: "t-b", question: "where is Greenpath", answer: "Past the Crossroads, to the west." },
+];
+
+const panel = transcriptPanelEachTest();
+const page = () => panel.page();
+beforeEach(() => resetSpoilerFenceOpenCountForTests());
+
+function names(el: HTMLElement): string | null {
+  if (el.classList.contains("bonsai-strategy-branch-btn")) return el.textContent?.trim().slice(0, 2) ?? null;
+  if (el.closest(".bonsai-spoiler-reveal-target")) return COVER;
+  if (el.closest(".bonsai-spoiler-collapse-target")) return HIDE;
+  if (el.classList.contains("bonsai-answer-stop")) return `section ${el.getAttribute("data-bonsai-chunk-index")}`;
+  if (el.classList.contains("bonsai-chat-turn-row-body")) return `question:${el.textContent?.slice(0, 16)}`;
+  if (el.classList.contains("bonsai-chat-turn-row-header")) return `older row:${el.textContent?.slice(0, 16)}`;
+  return null;
+}
+
+function endingTurn(c: Case, answer = c.finished): AskThreadCollapsedTurn {
+  return { id: "t-end", question: c.question, answer };
+}
+
+function props(turn: AskThreadCollapsedTurn): MainTabChatTranscriptProps {
+  return chatProps(
+    {
+      askMode: "strategy",
+      strategySpoilerMaskingEnabled: true,
+      strategyGuideBranches: BRANCHES,
+      onStrategyBranchPick: () => {},
+      lastExchange: { question: turn.question, answer: turn.answer },
+    },
+    [...OLDER, turn],
+    turn.id,
+  );
+}
+
+function drawScreen(turn: AskThreadCollapsedTurn): TranscriptWalk {
+  const s = panel.draw(<MainTabChatTranscript {...props(turn)} />, STAMP, names);
+  drawChatNameAbove(page());
+  drawDockUnder(page(), s, chipRowExitUp);
+  return s;
+}
+
+/** The ring is on a stop that is drawn: connected, inside the page, and one of the stops Steam can see. */
+function ringIsOnADrawnStop(s: TranscriptWalk): string {
+  const ring = page().ring();
+  expect(ring, "the ring is on nothing").not.toBeNull();
+  expect(ring!.isConnected, `the ring sits on a stop that is not drawn (${s.nameOf(ring)})`).toBe(true);
+  return s.nameOf(ring);
+}
+
+/**
+ * A on the ring, as Steam delivers it on the Deck: the Focusable's own `onActivate`, on the ring or around it. Under a
+ * glide rule Steam then scrolls the stop the ring landed on into view (the Deck's dock top, as glideEveryPress has it).
+ */
+async function pressA(rule?: SteamScrollRule): Promise<void> {
+  await act(async () => {
+    for (let el = page().ring() as (HTMLElement & { __activate?: () => void }) | null; el; el = el.parentElement as typeof el) {
+      if (typeof el.__activate === "function") {
+        el.__activate();
+        break;
+      }
+    }
+    await Promise.resolve();
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const pane = page().host.querySelector<HTMLElement>(".TabContentsScroll")!;
+  const ring = page().ring();
+  if (rule && ring && pane.contains(ring)) steamGlide(ring, pane, rule, { paneTop: DECK_SCREEN.paneTop, dockTop: 290 });
+}
+
+const choiceOnScreen = () => page().host.querySelectorAll(".bonsai-strategy-branch-picker").length;
+const RULES: SteamScrollRule[] = ["top", "padded", "center"];
+
+describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
+  it("draws no follow-up choice while the cover is shut: none of its words, no stop", () => {
+    const s = drawScreen(endingTurn(c));
+    const text = page().host.textContent ?? "";
+    expect(choiceOnScreen()).toBe(0);
+    expect(text).not.toContain(BRANCHES.question);
+    const stopNames = s.stops().map(s.nameOf);
+    expect(stopNames).toContain(COVER);
+    expect(stopNames).not.toContain(A);
+    expect(stopNames).not.toContain(B);
+  });
+
+  it("still waits behind the cover when the back end's footer follows it", () => {
+    const s = drawScreen(endingTurn(c, `${c.finished}\n\n*Sources: the game's own wiki.*`));
+    expect(choiceOnScreen()).toBe(0);
+    expect(s.stops().map(s.nameOf)).toContain(COVER);
+  });
+
+  it.each(RULES)("%s glide: shut, Down from the chat's name meets the cover and never A or B; Up is the mirror", async (rule) => {
+    const s = drawScreen(endingTurn(c));
+    const { onScreen, scrolled } = glideEveryPress(page(), rule);
+    s.put(CHAT_NAME);
+    const down = await walkOnScreen(page(), s, "onMoveDown", QUESTION_BOX, onScreen);
+    if (process.env.WALK_DEBUG) console.log("SHUT DOWN", rule, down.join(" > "));
+    expect(down[down.length - 1], down.join(" > ")).toBe(QUESTION_BOX);
+    expect(down, down.join(" > ")).toContain(COVER);
+    expect(down, down.join(" > ")).not.toContain(A);
+    expect(down, down.join(" > ")).not.toContain(B);
+    expect(scrolled(), "the walk never made Steam scroll: the glide was not tested").toBeGreaterThan(0);
+
+    /* Up from the question box comes back to the cover with no choice on the way. (Up from the cover itself is the
+       answer's own walk, unchanged here, and the stand-in cannot follow it: its stop is the cover's inner button.) */
+    const up = await walkOnScreen(page(), s, "onMoveUp", COVER, onScreen);
+    if (process.env.WALK_DEBUG) console.log("SHUT UP  ", rule, up.join(" > "));
+    expect(up, up.join(" > ")).toEqual([QUESTION_BOX, "suggestion chips", "Show details", "Suggest as a tip", COVER]);
+  });
+
+  it.each(RULES)("%s glide: A on the cover puts the ring on tap to hide, then the choice appears and Down reaches A and B", async (rule) => {
+    const s = drawScreen(endingTurn(c));
+    const { onScreen } = glideEveryPress(page(), rule);
+    s.put(COVER);
+    await pressA(rule);
+    expect(ringIsOnADrawnStop(s), "A did not hand the ring to the open cover's hide line").toBe(HIDE);
+    onScreen();
+    expect(choiceOnScreen(), "the choice did not appear once the cover was opened").toBe(1);
+    expect(page().host.textContent).toContain(BRANCHES.question);
+
+    const down = await walkOnScreen(page(), s, "onMoveDown", QUESTION_BOX, onScreen);
+    if (process.env.WALK_DEBUG) console.log("OPEN DOWN", rule, down.join(" > "));
+    expect(down[down.length - 1], down.join(" > ")).toBe(QUESTION_BOX);
+    const at = down.indexOf(A);
+    expect(at, down.join(" > ")).toBeGreaterThan(0);
+    expect(down[at + 1], down.join(" > ")).toBe(B);
+
+    /* Up from A goes back into the answer: the section that holds the open cover (the whole answer is one section).
+       The stand-in has no Up of its own from a section holding a button, so the walk stops there. */
+    const up = await walkOnScreen(page(), s, "onMoveUp", HIDE, onScreen);
+    if (process.env.WALK_DEBUG) console.log("OPEN UP  ", rule, up.join(" > "));
+    expect(up.slice(-3, -1), up.join(" > ")).toEqual([B, A]);
+    expect(["section 0", HIDE], up.join(" > ")).toContain(up[up.length - 1]);
+  });
+
+  it("B on tap to hide closes the cover: the ring goes back on the cover and the choice goes with it", async () => {
+    const s = drawScreen(endingTurn(c));
+    s.put(COVER);
+    await pressA();
+    expect(choiceOnScreen()).toBe(1);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    expect(await s.button("onCancelButton")).toBe(true);
+    expect(ringIsOnADrawnStop(s)).toBe(COVER);
+    expect(choiceOnScreen()).toBe(0);
+    expect(s.stops().map(s.nameOf)).not.toContain(A);
+  });
+});
+
+/*
+ * The live turn draws the same gate. Only the shut half is pinned here: in this stand-in A on a live turn's cover does
+ * not open it, with or without a choice (seen while writing this test; not this change's). On the Deck the finished
+ * answer becomes its saved twin at once (useChatSlots.applySlotTranscript), which is the turn walked above.
+ */
+describe("the same on the live turn, before the chat reload makes it a saved one", () => {
+  it("holds the choice back while the cover is shut", () => {
+    const c = CASES[0]!;
+    const live = chatProps(
+      {
+        askMode: "strategy",
+        strategySpoilerMaskingEnabled: true,
+        strategyGuideBranches: BRANCHES,
+        onStrategyBranchPick: () => {},
+        askThreadDisplayQuestion: c.question,
+        ollamaResponse: c.finished,
+        lastExchange: { question: c.question, answer: c.finished },
+      },
+      [],
+      "live",
+    );
+    const s = panel.draw(<MainTabChatTranscript {...live} />, STAMP, names);
+    expect(s.stops().map(s.nameOf)).toContain(COVER);
+    expect(choiceOnScreen()).toBe(0);
+  });
+});
+
+describe("an answer that does not open with a cover keeps its choice in view", () => {
+  it("draws the choice under an answer whose cover sits after a plain first sentence", () => {
+    const turn: AskThreadCollapsedTurn = {
+      id: "t-boss",
+      question: "how do I get past the Watcher Knights",
+      answer: "Fight them one at a time.\n\n```bonsai-spoiler\nA second one joins at half health.\n```",
+    };
+    drawScreen(turn);
+    expect(choiceOnScreen()).toBe(1);
+  });
+
+  it("draws the choice when covers are switched off, even on an ending answer", () => {
+    const turn = endingTurn(CASES[0]!);
+    panel.draw(<MainTabChatTranscript {...props(turn)} strategySpoilerMaskingEnabled={false} />, STAMP, names);
+    expect(choiceOnScreen()).toBe(1);
+  });
+});

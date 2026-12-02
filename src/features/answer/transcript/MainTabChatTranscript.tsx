@@ -233,6 +233,7 @@ import { useKbNotesFold } from "../../knowledge-library/useKbNotesFold";
 import { useReasoningFoldState } from "../reasoning/useReasoningFoldState";
 import { usePermHintNavTargets } from "./usePermHintNavTargets";
 import { useSpoilerFenceRecheck } from "../../spoilers/useSpoilerFenceRecheck";
+import { strategyBranchesWaitForCover } from "../../strategy/strategyBranchesBehindCover";
 import {
   buildChatSummaryNoteElement,
   buildChatSummaryWarningElement,
@@ -959,8 +960,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * siblings sit in the same order in either branch. `liveTurnFocusGraph` reads them out of whatever
    * slot it is handed, so nothing there needs to change.
    */
-  const renderStrategyBranchPicker = (placementKey: string) => {
+  const renderStrategyBranchPicker = (placementKey: string, answer: string, facts: TurnSpoilerFacts) => {
     if (!strategyBranchesReady || !strategyGuideBranches || !onStrategyBranchPick) return null;
+    /* An answer that opens with a shut cover (an ending question's): no choice until it is opened (plan 109 G5). */
+    if (strategyBranchesWaitForCover(answer, strategySpoilerMaskingEnabled, facts)) return null;
     /* Steam's nav node for the buttons, so Up from the row below can hand the ring in (plan 72 A-4). */
     const pickerNav: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null } = { current: null };
     registerStrategyBranchPickerNav(pickerNav);
@@ -1312,7 +1315,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                  * them off an older expanded turn would offer branches for an answer that is no
                  * longer on screen.
                  */
-                turnPiece("branches", isNewestArchivedTurn ? renderStrategyBranchPicker(turn.id) : null),
+                turnPiece("branches", isNewestArchivedTurn ? renderStrategyBranchPicker(turn.id, turn.answer, archivedSpoilerFacts(turn, turnIndex)) : null),
                 turnPiece("checklist", isNewestArchivedTurn ? renderStrategyChecklist(turn.id) : null),
                 /*
                  * Show details on an expanded archived turn. Without this the control is
@@ -1556,7 +1559,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   liveGlossaryKey
                 )
               : null),
-            turnPiece("branches", expandedTurnKey === "live" ? renderStrategyBranchPicker("live") : null),
+            turnPiece("branches", expandedTurnKey === "live" ? renderStrategyBranchPicker("live", liveResponseBody, liveSpoilerFacts) : null),
             turnPiece("checklist", expandedTurnKey === "live" ? renderStrategyChecklist("live") : null),
             turnPiece("actions", expandedTurnKey === "live" &&
             !isAsking &&

@@ -567,11 +567,13 @@ export function buildPullModelsStylesheet(): string {
           width: 100%;
           max-width: 100%;
         }
+        /* Fully opaque, in Steam's own box colour: at 96% the rows scrolling under it showed through (Deck D2,
+           plan 109 lane PB2; PullModelsModal.headerOpaque.test.tsx). */
         .bonsai-scope .bonsai-pullmodels-table-row--head {
           position: sticky;
           top: 0;
           z-index: 1;
-          background: rgba(8, 14, 22, 0.96);
+          background: rgb(14, 20, 27);
           border-bottom: 1px solid rgba(72, 98, 124, 0.45);
           font-size: ${textPx(10)};
           font-weight: 700;

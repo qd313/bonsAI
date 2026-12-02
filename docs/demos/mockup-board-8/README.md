@@ -34,6 +34,7 @@ Who drew what, and from which lines of the code: [the briefs](../../planning/ass
 | 6 | A made-up "final boss": is the honest "I have no notes" sentence covered too (pressable) | `p109-t6`; `t6-today`, `t6-A`, `t6-B`, `t6-A-safe` | `66-madeup.css`, `76-madeup.js` |
 | 7 | "Ask anyway" beside a heavy game: the three-minute wait that ends in a failure (pressable, time sped up) | `p109-t7`; `t7-today`, `t7-A`, `t7-B`, `t7-C` | `67-heavy.css`, `77-heavy.js` |
 | 8 | First-time setup, four small things, one row each (row b pressable) | `p109-t8`; `t8-a-today`, `t8-a-A`, `t8-b-today`, `t8-b-A`, `t8-c-today`, `t8-c-A`, `t8-d-today`, `t8-d-A` | `68-firstrun.css`, `78-firstrun.js` |
+| 9 | The AI models box before and after the list-room fix (commit 4af884764), drawn after it landed: keep the colour key at the list's end, or put it back under the list (pressable). Like on `t9-now` = keep it as now; Like on `t9-before` = put it back | `p109-t9`; `t9-before`, `t9-now` | `69-models-box.css`, `79-models-box.js` |
 
 ## What the drawers could not take from the code (read before building a pick)
 

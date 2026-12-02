@@ -89,6 +89,7 @@ The lines that left the roadmap entry, word for word:
 
 - ★ `[ui]` **Clear all data looked frozen while it wiped (the box stayed up for minutes with nothing changing)** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `99fd152fd`, `fcf5e72ae`).**
   Now the button reads "Clearing…" from the press; the box itself is unchanged. **Deck 2026-11-20 (plan 107 block W1; two wipes):** "Clearing…" showed and the first-time popup opened. **Still owed: "from the press"** (full reading in [Detail](roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)). Row **CANCEL1118-CLEAR-ALL**, by hand.
+  **Closed 2026-12-02 (plan 109 sweep 5):** the wipe worked twice on the Deck (block W); "Clearing..." from the press is closed on tests only, by the maintainer's word of 2026-12-01. New open bug: "Plugin data cleared" never showed (roadmap Bugs).
 
 #### Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words
 
@@ -143,6 +144,7 @@ The lines that left the roadmap entry, word for word:
   This held for the knowledge library and the speech model's second-choice download. Now Cancel while connecting ends within a second. The security reviewer read it: land as is. Two optional follow-ups are in Bugs ("Two small gaps left from the security read of Cancel while connecting").
   **Proof is partly tests only:** the Deck can reach the lookup step only; the download's own connect and the speech model's fallback are proven by socket tests. Owes row **P107-D1-CANCEL-CONNECT-01** in [testing-plan-107.md](testing-plan-107.md) (Deck).
   **Deck 2026-11-20: not run.** The library is 5.9 MB and installs in about 1.5 s, so there was no moment to cancel and no bar (`workshop:test-evidence/plan107-CANCEL1118-LIB-CANCEL.json`); the unreachable-site route is not built. Still owed.
+  **Closed 2026-12-02 (plan 109 sweep 5):** the end passed on the Deck 2026-12-01; the timing is closed on tests only, by the maintainer's word of 2026-12-01.
 
 #### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do
 
@@ -162,6 +164,7 @@ The lines that left the roadmap entry, word for word:
   The row's words say "before this answer" but it was drawn under it. Now it sits right above the answer it speaks of (the maintainer's pick, D144, board 6, choice A). Down from the question, the notes line or the reasoning line lands on the row, then on the answer's first section; Up from the answer's first section lands on the row by name. A second opinion said land after one change (Up as a fixed move onto the row), which was made. Unit-tested only so far.
   Owes row **P107-T1-SUMMARY-ROW-01** in [testing-plan-107.md](testing-plan-107.md) (Deck). Extra reads there: Down from the question, from the notes line and from the reasoning line; Up from the first section, from a cover that is the answer's first stop and from a glossary word's section.
   **Deck 2026-11-20 (plan 107 block B3, build `794f77093`): COULD NOT RUN.** The placed chat held 94 turns and did not sum itself up. It needs a real long chat: the maintainer's list (`workshop:test-evidence/plan107-P107-T1-SUMMARY-ROW-01.json`).
+  **Closed 2026-12-02 (plan 109 sweep 5):** closed on tests only, by the maintainer's word of 2026-12-01; the Deck never got a chat that summed itself up.
 
 #### The download card's one line of site names is cut off with "…"
 
@@ -218,6 +221,7 @@ The lines that left the roadmap entry, word for word:
 - ★ `[ollama]` `[ui]` **The first-time setup card's small print left out `githubusercontent.com`** — **VERIFY, fixed 2026-11-20 (plan 107 lane O3, `773c1c180`). Was OPEN, found 2026-11-20 on the Deck (plan 107 block W2a, row P105-FIRST-RUN-STEPS-01, build `e7478cc84df3`).**
   The card's line "Stop works at any moment. Downloads come from ..." named eight sites and left out `githubusercontent.com`, the file site GitHub hands Ollama's download to, though the first-time popup named it. The card now builds the list from the one the popup uses. Unit-tested only so far; the Deck has not seen the fix. Evidence for the sighting `workshop:test-evidence/plan107-P105-FIRST-RUN-STEPS-01.json`.
   Owes row **P107-O3-SETUP-CARD-SITES-01** in [testing-plan-107.md](testing-plan-107.md) (Deck; needs another first-time setup).
+  **Closed 2026-12-02 (plan 109 sweep 5):** passed on the Deck (block W); the card names githubusercontent.com after github.com.
 
 #### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel
 
@@ -241,6 +245,7 @@ The lines that left the roadmap entry, word for word:
   Now the lookup is dropped at once and a stalled read is woken. Measured over SSH by the session, 2026-11-18/19: shutting the connection wakes a stuck read at once (0.000 s). Still open: the wait while a connection is still being opened (see Bugs).
   Owes **CANCEL1118-LIB-CANCEL, by hand** (library removed or a newer one published): cancel mid-download; the card ends within about a second with "Download cancelled. Nothing was installed". No Deck run yet.
   **Deck 2026-11-20 (plan 107 block C1, build `07d48537d`): COULD NOT RUN.** The library is 5.9 MB; the whole Update lasted 1.56 s and ended by itself, so there was no part-way moment (`workshop:test-evidence/plan107-CANCEL1118-LIB-CANCEL.json`).
+  **Closed 2026-12-02 (plan 109 sweep 5):** the part-way Cancel passed on the Deck 2026-12-01; the lookup half is closed on tests only, by the maintainer's word of 2026-12-01.
 
 #### Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed
 

@@ -6,7 +6,7 @@
  * Deck". The popup closes, Quick Access shows the Main tab with the setup's card and its Stop, and Steam's own ring is
  * on the question box with no press needed (the card draws it there: "The ring is on the question box"). Up walks
  * the chips to the card's Stop and on to the tab bar; Down walks back. Not now and B keep today's behaviour: the
- * person stays on the tab they were on.
+ * person stays on the tab they were on, and a B during OK's save leaves no jump waiting for the next box's close.
  *
  * Used for: useBonsaiPluginShell.ts (the jump on the popup's close) and FirstRunWhereAiRunsModal.tsx (OK asks for it).
  *
@@ -69,8 +69,6 @@ const BOXES: Record<string, { box: [number, number]; inPane: boolean }> = {
   "Stop the setup": { box: [196, 226], inPane: true },
   Chips: { box: [266, 292], inPane: false },
   "Question box": { box: [300, 336], inPane: false },
-  "Screenshot quality": { box: [96, 130], inPane: false },
-  "Text size": { box: [134, 168], inPane: false },
 };
 
 let mainPane: HTMLElement | null = null;
@@ -123,10 +121,20 @@ function SettingsBody() {
   );
 }
 
+/** Where the AI runs as the popup opens (off this Deck, OK's save first, held open), and the shell on screen now. */
+const scene = {
+  aiOnDeck: true,
+  releaseSave: null as null | (() => void),
+  liveShell: null as null | ReturnType<typeof useBonsaiPluginShell>,
+};
+const saveSettingsNow = (patch?: unknown) =>
+  patch && !scene.aiOnDeck ? new Promise<void>((done) => (scene.releaseSave = done)) : undefined;
+
 /** The plugin screen as index.tsx wires the parts this touches: the shell, the restore, the first-run gate. */
 function PluginScreen() {
   const snapRef = useRef(buildInitialSessionSnapshot);
   const shell = useBonsaiPluginShell({ getSessionSnapshot: () => snapRef.current() });
+  scene.liveShell = shell;
   snapRef.current = () => ({ ...buildInitialSessionSnapshot(), currentTab: shell.currentTab });
   useSessionRestoreAfterRemount({
     pluginDataClearSeenRef: useRef(0),
@@ -142,10 +150,10 @@ function PluginScreen() {
     hydrateFromSettings: noop,
     restoreSessionSnapshot: noop,
   } as never);
-  useDisclaimerAndLocalRuntimeGates(true, true, {
+  useDisclaimerAndLocalRuntimeGates(true, scene.aiOnDeck, {
     onBeforeDeckyModal: shell.captureSessionBeforeModal,
     onCompleteDeckyModalClose: shell.onCompleteDeckyModalClose,
-    saveSettingsNow: noop,
+    saveSettingsNow,
     whereAiRuns: {
       ollamaLocalAutostart: false,
       ollamaIp: "",
@@ -200,11 +208,7 @@ class World {
   showBox(el: React.ReactElement): { Close: () => void } {
     if (this.when === "as the box opens") queueMicrotask(() => this.throwAwayAndBuild());
     const boxHost = document.body.appendChild(document.createElement("div"));
-    queueMicrotask(() =>
-      act(() => {
-        this.unmountBox = render(el, { container: boxHost }).unmount;
-      }),
-    );
+    queueMicrotask(() => act(() => void (this.unmountBox = render(el, { container: boxHost }).unmount)));
     let closed = false;
     return {
       Close: () => {
@@ -284,20 +288,23 @@ async function openOnSettings(when: RebuildWhen): Promise<World> {
   return world;
 }
 
-/** Left twice from Not now, then A on OK: the presses on the Deck. */
-async function pressOk(): Promise<void> {
+/** Left twice from Not now, then A on OK: the presses on the Deck; then `ms` of time. */
+async function pressOk(ms = 500): Promise<void> {
   act(() => void pressPopup("onMoveLeft"));
   expect(ringIs()).toBe("Use the AI on my PC");
   act(() => void pressPopup("onMoveLeft"));
   expect(ringIs()).toBe("OK, install on this Deck");
   await act(async () => void pressPopup("onOKButton"));
-  await advance(500);
+  await advance(ms);
 }
 
 let world: World | null = null;
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: false });
+  scene.aiOnDeck = true;
+  scene.releaseSave = null;
+  scene.liveShell = null;
   window.localStorage.clear();
   resetFakeDeckyRpc();
   resetNavFocusRegistry();
@@ -360,19 +367,32 @@ describe.each(ORDERS)("OK on the first-time popup, Decky rebuilding the screen %
 });
 
 describe.each(ORDERS)("Not now and B keep today's behaviour (Decky rebuilding %s)", (when) => {
-  it("Not now: the popup closes and the person stays on Settings", async () => {
+  it.each(["Not now", "B"])("%s: the popup closes and the person stays on Settings", async (how) => {
     world = await openOnSettings(when);
-    await act(async () => void pressPopup("onOKButton"));
+    await act(async () => void (how === "B" ? pressB(document.body) : pressPopup("onOKButton")));
     await advance(500);
     expect(world.tabShown()).toBe("settings");
     expect(ringIs()).not.toBe("Question box");
   });
 
-  it("B: the popup closes and the person stays on Settings", async () => {
+  it("OK, then B before OK's save answers, then another box closes: the person is never thrown to Main", async () => {
+    scene.aiOnDeck = false; // OK must save "the AI runs on this Deck" before it starts, and the save is held open
     world = await openOnSettings(when);
+    await pressOk(0);
+    expect(scene.releaseSave).not.toBeNull();
     await act(async () => pressB(document.body));
+    await advance(200);
+    expect(world.tabShown()).toBe("settings");
+    // The save answers: OK's own close comes after the box is already gone.
+    await act(async () => scene.releaseSave!());
+    await advance(200);
+    expect(world.tabShown()).toBe("settings");
+    // Later another box (a confirm box, the character picker) opens and closes on Settings.
+    act(() => {
+      scene.liveShell!.captureSessionBeforeModal();
+      scene.liveShell!.onCompleteDeckyModalClose(noop);
+    });
     await advance(500);
     expect(world.tabShown()).toBe("settings");
-    expect(ringIs()).not.toBe("Question box");
   });
 });

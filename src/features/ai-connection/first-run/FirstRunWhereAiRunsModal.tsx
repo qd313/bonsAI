@@ -41,7 +41,7 @@ import {
   patchPendingSessionSettingsSnapshot,
   peekBonsaiSessionPendingRestore,
 } from "../../plugin-shell/bonsaiSessionSurvival";
-import { jumpToMainOnNextModalClose } from "../../plugin-shell/useBonsaiPluginShell";
+import { cancelJumpToMainOnModalClose, jumpToMainOnNextModalClose } from "../../plugin-shell/useBonsaiPluginShell";
 import { internetDownloadsSwitchState, setInternetDownloadsFromSwitch } from "../../downloads/downloadNotice";
 import { beginFirstRunSetup } from "../../main-tab/firstRunSetupStore";
 import { rememberStarterLeftOut, type StarterLeftOut } from "../../models/starterSetLeftOut";
@@ -200,6 +200,9 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
       // Plan 109 G8-b: the close lands on the Main tab, where the card and its Stop are, ring on the question box.
       jumpToMainOnNextModalClose();
       onClose();
+      // A close takes the jump at once. If B or Not now closed the box during the save above, this close did
+      // nothing and no close took it: drop it, or the next box to close anywhere would throw the person to Main.
+      cancelJumpToMainOnModalClose();
     })();
   };
 

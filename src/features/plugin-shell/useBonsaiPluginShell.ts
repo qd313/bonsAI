@@ -61,6 +61,10 @@ const mainJumpListeners = new Set<() => void>();
 export function jumpToMainOnNextModalClose(): void {
   jumpToMainOnClose = true;
 }
+/** Drops a jump that no close took (the popup was already closed by B or Not now while OK was saving). */
+export function cancelJumpToMainOnModalClose(): void {
+  jumpToMainOnClose = false;
+}
 
 /** Steam's transfer onto the question box, tried until the Main tab has drawn it (a miss leaves the ring alone). */
 function ringOntoQuestionBox(delaysMs: number[] = [0, 120, 320]): void {

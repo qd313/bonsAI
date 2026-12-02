@@ -112,10 +112,12 @@ export function wordStepUp(
   /*
    * Every word of the section before the walk's place passed (on its first word, or on its box with none left
    * ahead): an opened cover's "tap to hide" line at the section's head stands in for the box, the stop Down
-   * left first (answerBubbleHideLineUp.ts).
+   * left first (answerBubbleHideLineUp.ts). Only from a word or the box: with the ring on the hide line itself
+   * (or anything else) this step is over, and the press goes on up as from the box, out of the section.
    */
+  const fromBelowHide = onWord || ring === section;
   const wordsAhead = afterDown ?? findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", from);
-  const hide = wordsAhead ? null : hideLineInPlaceOfBox(section, scroll);
+  const hide = fromBelowHide && !wordsAhead ? hideLineInPlaceOfBox(section, scroll) : null;
   if (hide && focusSpoilerFence(hide)) {
     upWalk = null;
     return true;

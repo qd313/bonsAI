@@ -159,6 +159,36 @@ async function pressA(rule?: SteamScrollRule): Promise<void> {
 const choiceOnScreen = () => page().host.querySelectorAll(".bonsai-strategy-branch-picker").length;
 const RULES: SteamScrollRule[] = ["top", "padded", "center"];
 
+/**
+ * Up from "tap to hide" until the ring leaves the answer: no press claimed while the ring stays put and the pane
+ * does not move (the first G5c fix made the hide line a dead end: every further Up claimed, nothing moved), and the
+ * stop it leaves to is not one already walked.
+ */
+async function upOutOfTheAnswer(s: TranscriptWalk, scrolled: () => number, trail: string[]): Promise<string> {
+  for (let i = 0; i < 10; i++) {
+    const ring = page().ring();
+    const shown = scrolled();
+    const how = await s.press("onMoveUp");
+    expect(how === "declined" || page().ring() !== ring || scrolled() !== shown, `Up claimed on ${s.nameOf(ring)} and nothing moved`).toBe(true);
+    /*
+     * Declined on a stop the stand-in cannot step from (the hide line's Focusable holds its button, so the stand-in
+     * counts the button as the stop): Steam's own step up is the stop drawn before that button.
+     */
+    if (how === "declined" && page().ring() === ring && ring) {
+      const all = s.stops();
+      const prev = all[all.findIndex((el) => ring.contains(el)) - 1];
+      expect(prev, `nothing above ${s.nameOf(ring)} for Steam to step to`).toBeTruthy();
+      act(() => page().steamMove(prev!));
+    }
+    const now = page().ring();
+    if (now && !now.closest(".bonsai-chat-ai-bubble")) {
+      expect(trail, `${s.nameOf(now)} visited twice: ${trail.join(" > ")}`).not.toContain(s.nameOf(now));
+      return s.nameOf(now);
+    }
+  }
+  throw new Error(`Up never left the answer: ${trail.join(" > ")}`);
+}
+
 describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
   it("draws no follow-up choice while the cover is shut: none of its words, no stop", () => {
     const s = drawScreen(endingTurn(c));
@@ -225,9 +255,9 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
    * went to "Answer, part 1" and skipped tap to hide. Up from A lands on tap to hide, and the walk between them is
    * the same both ways.
    */
-  it.each(RULES)("%s glide: cover open, Up from A lands on tap to hide, the mirror of Down", async (rule) => {
+  it.each(RULES)("%s glide: cover open, Up from A lands on tap to hide, the mirror of Down, and Up goes on out", async (rule) => {
     const s = drawScreen(endingTurn(c));
-    const { onScreen } = glideEveryPress(page(), rule);
+    const { onScreen, scrolled } = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
     expect(ringIsOnADrawnStop(s)).toBe(HIDE);
@@ -241,6 +271,7 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
     if (process.env.WALK_DEBUG) console.log("B UP     ", rule, up.join(" > "));
     expect(up, up.join(" > ")).toEqual([B, A, HIDE]);
     expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    await upOutOfTheAnswer(s, scrolled, up);
   });
 
   it("B on tap to hide closes the cover: the ring goes back on the cover and the choice goes with it", async () => {
@@ -275,10 +306,10 @@ const BENCH_ANSWER =
 
 describe("an ending answer with an underlined word under its cover", () => {
   afterEach(() => clearGlossary());
-  it.each(RULES)("%s glide: cover open, Down tap to hide > word > A > B, Up B > A > word > tap to hide", async (rule) => {
+  it.each(RULES)("%s glide: cover open, Down tap to hide > word > A > B, Up B > A > word > tap to hide > out", async (rule) => {
     primeGlossary(HK_APP, [BENCH]);
     const s = drawScreen({ ...endingTurn(CASES[0]!, BENCH_ANSWER), appId: HK_APP });
-    const { onScreen } = glideEveryPress(page(), rule);
+    const { onScreen, scrolled } = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
     expect(ringIsOnADrawnStop(s)).toBe(HIDE);
@@ -292,6 +323,8 @@ describe("an ending answer with an underlined word under its cover", () => {
     if (process.env.WALK_DEBUG) console.log("WORD UP  ", rule, up.join(" > "));
     expect(up, up.join(" > ")).toEqual([B, A, WORD, HIDE]);
     expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    const out = await upOutOfTheAnswer(s, scrolled, up);
+    if (process.env.WALK_DEBUG) console.log("WORD OUT ", rule, out);
   });
 });
 

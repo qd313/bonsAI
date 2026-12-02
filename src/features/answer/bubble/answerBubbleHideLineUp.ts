@@ -14,7 +14,8 @@
  * Solves: Up from the first word landed on the section's box, a stop Down never made, and Up from the box then
  * left the answer without the hide line.
  *
- * Does not: Move the ring itself, or change Down. A hide line deeper in a section (text or a word above it) is left
+ * Does not: Move the ring itself, or change Down, or offer the line the ring is already on (Up from the line goes
+ * on out of the section, as from the box). A hide line deeper in a section (text or a word above it) is left
  * to the box, as before: landing on it would skip what is above it.
  *
  * How it works: `hideLineInPlaceOfBox()` names the open cover's hide line of `section` when it sits at the head of
@@ -26,6 +27,7 @@
  */
 import { findFirstOpenCoverHideLineIn } from "../../../shared/dpad/spoilerFenceRegistry";
 import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
+import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { CUT_TOLERANCE_PX, bandHeightOf, elementIsWhollyInBandOf, isCoverAtHead } from "./answerBubbleBandGeometry";
 
 /** Room left above the hide line when Up scrolls it down onto the screen (the cover's own, answerBubbleCoverUp.ts). */
@@ -34,7 +36,9 @@ const HIDE_TOP_PAD_PX = 8;
 /** The opened cover's "tap to hide" line that stands in for `section`'s box going Up, brought onto the screen, or null. */
 export function hideLineInPlaceOfBox(section: HTMLElement, scroll: HTMLElement): HTMLElement | null {
   const hide = findFirstOpenCoverHideLineIn(section);
-  if (!hide || !isCoverAtHead(section, hide, scroll)) return null;
+  /* Never the line the ring is already on: offering it again claims the press and moves nothing (a dead end). */
+  const ring = uiGamepadFocusElement();
+  if (!hide || (ring && hide.contains(ring)) || !isCoverAtHead(section, hide, scroll)) return null;
   if (findNextDrgGlossaryTermChipInView(section, () => true, "up", hide)) return null;
   if (elementIsWhollyInBandOf(hide, scroll)) return hide;
   const lift = scroll.getBoundingClientRect().top + HIDE_TOP_PAD_PX - hide.getBoundingClientRect().top;

@@ -61,15 +61,54 @@ describe.each(SHAPES)("an opened ending cover ($name)", (shape) => {
     expect(down[down.length - 1], down.join(" > ")).toBe("A");
 
     expect(a.enterFromBelow(), "Up from A did not land in the answer").toBe(true);
-    const up = ["A", nameOf()];
-    for (let i = 0; i < 40 && document.activeElement !== hide; i++) {
-      if (!a.up()) break;
-      if (nameOf() !== up[up.length - 1]) {
-        expect(up, `${nameOf()} visited twice going Up: ${up.join(" > ")}`).not.toContain(nameOf());
-        up.push(nameOf());
-      }
-    }
+    const up = walkUpAndOut(a, ["A", nameOf()], nameOf);
     if (process.env.WALK_DEBUG) console.log(shape.name, rule, "DOWN", down.join(" > "), "| UP", up.join(" > "));
     expect(up, `Down was ${down.join(" > ")}`).toEqual([...down].reverse());
   });
+});
+
+/**
+ * Up until the answer gives the press back (Steam then moves the ring out of it): no stop twice, and no press
+ * claimed while the ring stays put and the panel does not move (a dead end; the first version of this fix made
+ * "tap to hide" one, every further Up claimed and nothing moving).
+ */
+function walkUpAndOut(a: ReturnType<typeof deckAnswer>, trail: string[], nameOf: () => string): string[] {
+  for (let i = 0; i < 40; i++) {
+    const ring = document.activeElement;
+    const shown = a.pane.scrollTop;
+    if (!a.up()) return trail;
+    const moved = document.activeElement !== ring;
+    expect(moved || a.pane.scrollTop !== shown, `Up claimed on ${nameOf()} and nothing moved: ${trail.join(" > ")}`).toBe(true);
+    if (moved) {
+      expect(trail, `${nameOf()} visited twice going Up: ${trail.join(" > ")}`).not.toContain(nameOf());
+      trail.push(nameOf());
+    }
+  }
+  throw new Error(`Up never left the answer: ${trail.join(" > ")}`);
+}
+
+/*
+ * An opened cover in a MIDDLE section (the auditor's walk): Up from the row under the answer climbs through the
+ * last section, the middle one's word and hide line, the first section, then leaves the answer, no stop twice.
+ */
+describe("an opened cover in the middle section of three", () => {
+  const SECTIONS: Box[] = [[250, 330], [340, 520], [530, 620]];
+  it.each(RULES.flatMap((rule) => [[rule, true], [rule, false]] as const))(
+    "%s glide (a word in it: %s): Up from below reaches the section above and leaves",
+    (rule, withWord) => {
+      const a = deckAnswer(SECTIONS, 140, rule);
+      const names = new Map<HTMLElement, string>();
+      a.stops.forEach((el, i) => names.set(el, `section ${i + 1}`));
+      const hide = a.hideLine(a.stops[1]!, [348, 363]);
+      registerOpenCoverHideLine("middle", hide);
+      names.set(hide, "tap to hide");
+      if (withWord) names.set(a.word(a.stops[1]!, [430, 445]), "word");
+      const nameOf = () => names.get(document.activeElement as HTMLElement) ?? "?";
+
+      expect(a.enterFromBelow()).toBe(true);
+      const up = walkUpAndOut(a, ["below", nameOf()], nameOf);
+      if (process.env.WALK_DEBUG) console.log("middle", rule, withWord, up.join(" > "));
+      expect(up).toEqual(["below", "section 3", ...(withWord ? ["word"] : []), "tap to hide", "section 1"]);
+    },
+  );
 });

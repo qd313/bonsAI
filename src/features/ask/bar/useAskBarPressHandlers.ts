@@ -23,10 +23,14 @@
  * 3. handleMicPress: remember when isAsking last went from true to false; a press within
  *    STOP_TURNS_MIC_GRACE_MS of that does what Stop does with the ring and starts nothing, a later
  *    press calls onMicInput as before.
+ * 4. The moment isAsking goes from true to false (the answer finished, with no press), look where
+ *    Steam's ring is. On nothing, or on the corner button (micOrStopRef, Stop turned microphone):
+ *    take it to the question box through Steam's own transfer. Anywhere else: leave it alone.
  */
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { elementHasGamepadFocus, getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
 /*
  * How long after an answer ends a press on the corner button still counts as the Stop it was meant
@@ -39,6 +43,25 @@ import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
  * steady clock (performance.now), so a change of the Deck's wall clock cannot stretch or skip it.
  */
 export const STOP_TURNS_MIC_GRACE_MS = 600;
+
+/*
+ * Where the ring goes when an answer finishes with no press (plan 109 lane QB2). Measured on the Deck
+ * 2026-12-01 in four blocks (workshop:test-evidence/plan109-M-BOX.json, plan109-M-BOX-2.json): a question
+ * sent with the keyboard's Enter leaves the ring on nothing -- the Enter path blurs the box to close the
+ * keyboard, and nothing claims the ring after -- so once the answer was in, the first Down only placed the
+ * ring, typing was refused, and the first RB changed no tab, every time. With the ring on Stop, the same
+ * button turns into the microphone under it (see handleStopPress). Both go to the question box, where a
+ * person goes next (a follow-up). A ring the person put anywhere else during the answer is theirs: left
+ * alone. Never while the page is hidden (Quick Access closed): its reopen has its own claim
+ * (useAskBarInitialRingClaim.ts).
+ */
+function ringIsUnownedOrOn(el: HTMLElement | null): boolean {
+  const doc = getUiDocument();
+  if (doc.visibilityState === "hidden") return false;
+  const owner = uiGamepadFocusElement();
+  if (!owner || owner === doc.body) return true;
+  return elementHasGamepadFocus(el);
+}
 
 /** The press handlers for the Ask button, the Stop button and the microphone that takes Stop's place. */
 export function useAskBarPressHandlers(args: {
@@ -89,11 +112,16 @@ export function useAskBarPressHandlers(args: {
     takeNavFocus("unified-input");
   }, [onCancelAsk]);
 
-  // Stamped in a layout effect so the time is set before any press can reach the new microphone.
+  // Stamped in a layout effect so the time is set, and the ring placed, before any press can reach them.
   const wasAskingRef = useRef(isAsking);
   const askEndedAtRef = useRef<number | null>(null);
+  /** The corner button, Stop while an answer is written and the microphone after (the same element). */
+  const micOrStopRef = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
-    if (wasAskingRef.current && !isAsking) askEndedAtRef.current = performance.now();
+    if (wasAskingRef.current && !isAsking) {
+      askEndedAtRef.current = performance.now();
+      if (ringIsUnownedOrOn(micOrStopRef.current)) takeNavFocus("unified-input");
+    }
     wasAskingRef.current = isAsking;
   }, [isAsking]);
 
@@ -106,5 +134,5 @@ export function useAskBarPressHandlers(args: {
     onMicInput();
   }, [onMicInput]);
 
-  return { handleAskPress, handleStopPress, handleMicPress };
+  return { handleAskPress, handleStopPress, handleMicPress, micOrStopRef };
 }

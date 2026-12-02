@@ -23,6 +23,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   captureBonsaiSessionForModal,
+  patchPendingSessionSurvival,
   peekBonsaiSessionPendingRestore,
   type BonsaiSessionSurvivalSnapshot,
 } from "./bonsaiSessionSurvival";
@@ -37,15 +38,38 @@ import { resolveResumeTab, saveLastTab } from "./pluginStorage";
 import { scheduleFoldedTabArrival } from "../folded-tabs/foldedTabArrival";
 import { closeAllFoldedSections } from "../folded-tabs/foldedTabsStore";
 import {
+  clearModalReturnFocus,
   peekModalReturnFocus,
   restoreModalReturnFocusWithRetry,
 } from "../../shared/dpad/modalReturnFocusRegistry";
+import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 
 /**
  * If Decky unmounts plugin `Content` when `showModal` closes, React state resets to defaults; this
  * outlives the component so `useLayoutEffect` can restore the tab on the next mount.
  */
 let __bonsaiTabRestoreAfterModal: string | null = null;
+
+/**
+ * OK on the first-time setup popup (plan 109, lane G8-b; board 8, tab 8, card A): the popup's close lands on the
+ * Main tab, where the setup's card and its Stop are, with Steam's ring on the question box, whichever tab the person
+ * was on. Set by the popup just before it closes; read once by the close. Every shell on screen hears the jump, so
+ * a screen Decky rebuilt while the popup was open (it came back on the old tab from the note) moves too.
+ */
+let jumpToMainOnClose = false;
+const mainJumpListeners = new Set<() => void>();
+export function jumpToMainOnNextModalClose(): void {
+  jumpToMainOnClose = true;
+}
+
+/** Steam's transfer onto the question box, tried until the Main tab has drawn it (a miss leaves the ring alone). */
+function ringOntoQuestionBox(delaysMs: number[] = [0, 120, 320]): void {
+  const [wait, ...rest] = delaysMs;
+  if (wait === undefined) return;
+  window.setTimeout(() => {
+    if (!takeNavFocus("unified-input")) ringOntoQuestionBox(rest);
+  }, wait);
+}
 
 /**
  * In: nothing.
@@ -170,17 +194,37 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
     postPickerTabLockRef.current = { until: Date.now() + 750, tab: back };
   }, []);
 
+  useEffect(() => {
+    const toMain = () => setCurrentTab("main");
+    mainJumpListeners.add(toMain);
+    return () => void mainJumpListeners.delete(toMain);
+  }, []);
+
   const finalizeShowModalAndRestoreActiveTab = useCallback(
     (close: () => void) => {
+      const jump = jumpToMainOnClose;
+      jumpToMainOnClose = false;
+      if (jump) {
+        // The note taken as the popup opened names the old tab; a screen rebuilt from it must come back on Main.
+        characterPickerReturnTabRef.current = "main";
+        patchPendingSessionSurvival({ currentTab: "main" });
+        clearModalReturnFocus();
+      }
       const back = characterPickerReturnTabRef.current;
-      bonsaiDebugLog("index.tsx:finalizeModal", "modal close", "H4", { backTab: back });
+      bonsaiDebugLog("index.tsx:finalizeModal", "modal close", "H4", { backTab: back, jump });
       __bonsaiTabRestoreAfterModal = back;
       armPostPickerTabLock(back);
       setCurrentTab(back);
+      if (jump) mainJumpListeners.forEach((toMain) => toMain());
       close();
       window.setTimeout(() => {
         setCurrentTab(back);
         __bonsaiTabRestoreAfterModal = null;
+        if (jump) {
+          mainJumpListeners.forEach((toMain) => toMain());
+          window.requestAnimationFrame(() => ringOntoQuestionBox());
+          return;
+        }
         // Focus last: the tab has to be active and its controls mounted before the opener can be
         // focused, and after a Content remount the ref callbacks only re-register on that mount.
         // A miss is a no-op, which is exactly the behavior this had before.

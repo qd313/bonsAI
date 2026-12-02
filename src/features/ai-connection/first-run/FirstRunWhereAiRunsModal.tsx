@@ -8,7 +8,8 @@
  * (FirstRunDownloadsSwitch.tsx); one row of three buttons, "OK, install on this Deck", "Use the AI on my PC" and
  * "Not now"; and one short beta line. OK is grey until the switch is on, and a press on grey OK moves the ring to
  * the switch and does nothing else. OK starts every ticked download (the starter set, with what was unticked left
- * out) and closes the box. "Use the AI on my PC" opens the second screen (FirstRunPcScreen.tsx). "Not now", and B,
+ * out), closes the box and jumps to the Main tab, where the setup's card is, with the ring on the question box (plan
+ * 109, lane G8-b; board 8, tab 8, card A). "Use the AI on my PC" opens the second screen (FirstRunPcScreen.tsx). "Not now", and B,
  * close the box and change nothing: nothing downloads, and the switch stays as the person left it.
  *
  * Used for: useDisclaimerAndLocalRuntimeGates.tsx, which opens it once on a first open (it replaced the Beta Notice
@@ -40,6 +41,7 @@ import {
   patchPendingSessionSettingsSnapshot,
   peekBonsaiSessionPendingRestore,
 } from "../../plugin-shell/bonsaiSessionSurvival";
+import { jumpToMainOnNextModalClose } from "../../plugin-shell/useBonsaiPluginShell";
 import { internetDownloadsSwitchState, setInternetDownloadsFromSwitch } from "../../downloads/downloadNotice";
 import { beginFirstRunSetup } from "../../main-tab/firstRunSetupStore";
 import { rememberStarterLeftOut, type StarterLeftOut } from "../../models/starterSetLeftOut";
@@ -195,6 +197,8 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
       // The back end checks its own file before it starts: the AI on this Deck must be on disk first.
       if (!onDeck) await setAiOnDeck(true);
       beginFirstRunSetup(leaveOut);
+      // Plan 109 G8-b: the close lands on the Main tab, where the card and its Stop are, ring on the question box.
+      jumpToMainOnNextModalClose();
       onClose();
     })();
   };

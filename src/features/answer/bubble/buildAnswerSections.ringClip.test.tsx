@@ -8,14 +8,16 @@
  *          section and the section draws the same frame itself: then the chat's scroll box clips it like the
  *          text, and the bottom bar (sticky, stacked above the transcript) covers it.
  * Used for: The answer sections in buildAnswerSections.tsx and their focus rule in answerBubble.ts.
- * Does not: Measure pixels; jsdom has no layout. It checks the two things that decide what a person sees:
- *           which layer draws the frame, and that the section is not lifted above the bar.
+ * Does not: Measure pixels; jsdom has no layout. It checks the things that decide what a person sees:
+ *           which layer draws the frame, that the section is not lifted above the bar, and that the
+ *           wrapper flush around the sections does not cut the frame's sides off.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import { buildAnswerBubbleElement } from "./buildAnswerBubbleElement";
 import { buildAnswerBubbleSection } from "./answerBubble";
+import { buildAnswerMarkdownFormattingSection } from "../markdown/answerMarkdownFormatting";
 import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry";
 import { registerAnswerBubbleEl } from "../../../shared/dpad/answerBubbleElRegistry";
 
@@ -27,7 +29,8 @@ const BODY = [1, 2, 3, 4].map((n) => `${n}. **Part ${n}**\n\n${PART}`).join("\n\
 /** The Main tab's shape: the scroll box, the transcript with the answer, and the sticky dock below it. */
 function renderTallAnswerAboveDock() {
   const style = document.createElement("style");
-  style.textContent = buildAnswerBubbleSection();
+  /* Both sheets, in the order section-6.ts joins them: the markdown one styles the wrapper around the sections. */
+  style.textContent = buildAnswerMarkdownFormattingSection() + buildAnswerBubbleSection();
   document.head.appendChild(style);
   const el = buildAnswerBubbleElement({ body: BODY, streaming: false, spoilerMaskingEnabled: false, maxWidthCss: "100%", answerKey: KEY });
   const view = render(
@@ -75,6 +78,13 @@ describe("the ring on a tall answer section (plan 109, block A3)", () => {
     /* Never lifted onto a layer of its own, which would put the frame back above the sticky bar. */
     expect(["", "auto"]).toContain(ringed.zIndex);
     expect(["", "static"]).toContain(ringed.position);
+    /* The wrapper right around the sections sits flush against them: if it clipped, the frame drawn
+       2 px outside a section would lose its sides (auditor, 2026-12-01). The bubble clips instead; it
+       has 8 px above and below and 10 px at the sides, room for the 4 px frame. */
+    const stack = stop.closest<HTMLElement>(".bonsai-ai-response-stack")!;
+    expect(getComputedStyle(stack).overflow).toBe("visible");
+    const bubble = stop.closest<HTMLElement>(".bonsai-chat-ai-bubble")!;
+    expect(getComputedStyle(bubble).overflow).toBe("hidden");
     stop.classList.remove("gpfocus");
     expect(getComputedStyle(stop).getPropertyValue("outline")).not.toMatch(/solid/);
   });

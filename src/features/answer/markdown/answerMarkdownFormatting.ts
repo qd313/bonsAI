@@ -39,6 +39,13 @@ export function buildAnswerMarkdownFormattingSection(): string {
           border-radius: 4px;
           overflow: hidden;
         }
+        /* Inside a bubble the wrapper must not clip: the sections sit flush against it and the frame
+           around the section holding the ring is drawn 2 px outside it (answerBubble.ts), so a clip
+           here cut off its sides (plan 109, block A3). The bubble around it still clips, with 8 px
+           above and below and 10 px at the sides; wide code scrolls inside its own block. */
+        .bonsai-scope .bonsai-ai-response-stack.bonsai-ai-response-stack--in-bubble {
+          overflow: visible !important;
+        }
 
         .bonsai-scope .bonsai-ai-response-stack .bonsai-ai-response-chunk {
           background: transparent !important;

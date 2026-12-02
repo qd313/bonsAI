@@ -233,7 +233,7 @@ import { useKbNotesFold } from "../../knowledge-library/useKbNotesFold";
 import { useReasoningFoldState } from "../reasoning/useReasoningFoldState";
 import { usePermHintNavTargets } from "./usePermHintNavTargets";
 import { useSpoilerFenceRecheck } from "../../spoilers/useSpoilerFenceRecheck";
-import { strategyBranchesWaitForCover } from "../../strategy/strategyBranchesBehindCover";
+import { focusOpenCoverHideLine, strategyBranchesCoverState } from "../../strategy/strategyBranchesBehindCover";
 import {
   buildChatSummaryNoteElement,
   buildChatSummaryWarningElement,
@@ -963,7 +963,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const renderStrategyBranchPicker = (placementKey: string, answer: string, facts: TurnSpoilerFacts) => {
     if (!strategyBranchesReady || !strategyGuideBranches || !onStrategyBranchPick) return null;
     /* An answer that opens with a shut cover (an ending question's): no choice until it is opened (plan 109 G5). */
-    if (strategyBranchesWaitForCover(answer, strategySpoilerMaskingEnabled, facts)) return null;
+    const coverState = strategyBranchesCoverState(answer, strategySpoilerMaskingEnabled, facts);
+    if (coverState === "shut") return null;
     /* Steam's nav node for the buttons, so Up from the row below can hand the ring in (plan 72 A-4). */
     const pickerNav: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null } = { current: null };
     registerStrategyBranchPickerNav(pickerNav);
@@ -971,10 +972,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
      * Up from the FIRST button leaves the choices: onto the answer's last section, the stop Down came from
      * (the summed-up row is drawn above the answer since plan 107 T1). The handler sits on this
      * Focusable because a Decky button does not forward move props (the deckNav below never runs on
-     * the Deck). Up from any other button is Steam's own step to the button above.
+     * the Deck). Up from any other button is Steam's own step to the button above. Behind an opened ending
+     * cover, Up goes to its "tap to hide" line, where Down came from (plan 109 G5b).
      */
     const upOutOfChoices = () => {
-      if (!ringIsOnFirstStrategyBranch(queryTurnSlot(placementKey) ?? queryLiveTurnSlot())) return false;
+      const slot = queryTurnSlot(placementKey) ?? queryLiveTurnSlot();
+      if (!ringIsOnFirstStrategyBranch(slot)) return false;
+      if (coverState === "open" && focusOpenCoverHideLine(placementKey, slot)) return true;
       return focusLastAnswerChunk(placementKey);
     };
     /*

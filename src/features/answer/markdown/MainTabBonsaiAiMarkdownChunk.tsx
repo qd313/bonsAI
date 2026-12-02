@@ -61,7 +61,7 @@ import { isValidElement, memo, useCallback, useEffect, useMemo, useRef, useState
 import ReactMarkdown from "react-markdown";
 import { Focusable } from "@decky/ui";
 
-import { focusSpoilerFence, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
+import { focusSpoilerFence, registerOpenCoverHideLine, registerSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { isOkDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
 import {
   GLOSSARY_HIT_CLASS,
@@ -571,6 +571,7 @@ function BonsaiSpoilerFence(props: {
         className="bonsai-spoiler-collapse-target"
         ref={(el: HTMLElement | null) => {
           collapseElRef.current = el;
+          registerOpenCoverHideLine(fenceIdRef.current, el);
         }}
         onActivate={gamepadCollapse}
         onButtonDown={(evt: unknown) => {

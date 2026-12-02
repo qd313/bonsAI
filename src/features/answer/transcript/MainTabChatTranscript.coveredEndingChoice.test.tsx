@@ -210,12 +210,34 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
     expect(at, down.join(" > ")).toBeGreaterThan(0);
     expect(down[at + 1], down.join(" > ")).toBe(B);
 
-    /* Up from A goes back into the answer: the section that holds the open cover (the whole answer is one section).
-       The stand-in has no Up of its own from a section holding a button, so the walk stops there. */
+    /* Up from A goes back to the open cover's "tap to hide" line, where Down came from (plan 109 G5b). */
     const up = await walkOnScreen(page(), s, "onMoveUp", HIDE, onScreen);
     if (process.env.WALK_DEBUG) console.log("OPEN UP  ", rule, up.join(" > "));
     expect(up.slice(-3, -1), up.join(" > ")).toEqual([B, A]);
-    expect(["section 0", HIDE], up.join(" > ")).toContain(up[up.length - 1]);
+    expect(up[up.length - 1], up.join(" > ")).toBe(HIDE);
+  });
+
+  /*
+   * The Deck, 2 December (block D1b, plan109-P109-G5-COVER-01.json): Down went tap to hide > A > B, but Up from A
+   * went to "Answer, part 1" and skipped tap to hide. Up from A lands on tap to hide, and the walk between them is
+   * the same both ways.
+   */
+  it.each(RULES)("%s glide: cover open, Up from A lands on tap to hide, the mirror of Down", async (rule) => {
+    const s = drawScreen(endingTurn(c));
+    const { onScreen } = glideEveryPress(page(), rule);
+    s.put(COVER);
+    await pressA(rule);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    onScreen();
+
+    const down = await walkOnScreen(page(), s, "onMoveDown", B, onScreen);
+    if (process.env.WALK_DEBUG) console.log("HIDE DOWN", rule, down.join(" > "));
+    expect(down, down.join(" > ")).toEqual([HIDE, A, B]);
+
+    const up = await walkOnScreen(page(), s, "onMoveUp", HIDE, onScreen);
+    if (process.env.WALK_DEBUG) console.log("B UP     ", rule, up.join(" > "));
+    expect(up, up.join(" > ")).toEqual([B, A, HIDE]);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
   });
 
   it("B on tap to hide closes the cover: the ring goes back on the cover and the choice goes with it", async () => {

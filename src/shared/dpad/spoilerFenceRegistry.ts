@@ -47,6 +47,8 @@ type FenceEntry = {
 };
 
 const fences = new Map<string, FenceEntry>();
+/** Each OPEN cover's "Spoiler — tap to hide" line, by the same id: the stop the ring goes back to from below. */
+const hideLines = new Map<string, HTMLElement>();
 
 /**
  * Ref callback: element on mount, null on unmount or once the fence opens. `reveal` is the fence's own
@@ -160,7 +162,24 @@ export function focusSpoilerFence(el: HTMLElement | null): boolean {
   return el ? focusStopHonestly(el, "answer-cover") : false;
 }
 
+/** Ref callback for an open cover's "tap to hide" line: the element while it is drawn, null once it goes. */
+export function registerOpenCoverHideLine(id: string, el: HTMLElement | null): void {
+  if (el) hideLines.set(id, el);
+  else hideLines.delete(id);
+}
+
+/** The first open cover's "tap to hide" line inside `container`, in reading order, or null. */
+export function findFirstOpenCoverHideLineIn(container: HTMLElement | null): HTMLElement | null {
+  let first: HTMLElement | null = null;
+  for (const el of hideLines.values()) {
+    if (!container?.contains(el)) continue;
+    if (!first || first.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING) first = el;
+  }
+  return first;
+}
+
 /** Test-only reset. */
 export function resetSpoilerFenceRegistry(): void {
   fences.clear();
+  hideLines.clear();
 }

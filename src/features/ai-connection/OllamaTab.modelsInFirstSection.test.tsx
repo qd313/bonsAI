@@ -10,9 +10,9 @@
  *          section closed, and only the first open as on a first visit. Up from the floating Open all button lands on
  *          the tab's new last control. A on "AI models" opens the box; the box closing rebuilds the tab, so the test
  *          unmounts and mounts a new tab between the press and the return, and the ring comes back to the new button.
- *          Three more states are walked the same way: an update running on the Deck (Cancel, AI models, the
- *          connection line), the AI on a PC with PCs found on the network listed, and the AI on a PC with no
- *          address typed (Test connection greyed).
+ *          Four more states are walked the same way: an update running on the Deck (Cancel, AI models, the
+ *          connection line), the AI on a PC with PCs found on the network listed, the AI on a PC with one saved
+ *          PC, and the AI on a PC with no address typed (Test connection greyed).
  *
  * Used for: OllamaTab.tsx, OllamaWhereAiRunsSection.tsx, OllamaLocalSetupBlock.tsx, OllamaModelsButton.tsx,
  *           useOllamaTabFocus.ts, ollamaTabFolds.ts.
@@ -274,7 +274,7 @@ describe("the Ollama tab walked with the D-pad", () => {
   }
 });
 
-describe("three more states, walked with Steam's scroll, bounded, no stop twice", () => {
+describe("four more states, walked with Steam's scroll, bounded, no stop twice", () => {
   for (const steam of RULES) {
     it(`an update running on the Deck, Steam's rule "${steam}": Cancel, then AI models, then the connection line, and back up the same way`, async () => {
       setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.40.2", models: ["a:1"] }));
@@ -312,6 +312,23 @@ describe("three more states, walked with Steam's scroll, bounded, no stop twice"
       const downFirst = firstSection(order);
       expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, TEST, "Use Desk PC", "Use Laptop", MODELS]);
       expect(order[order.length - 1]).toBe("Close all sections");
+      const up = w.walk("up");
+      const back = names(up);
+      expect(repeats(up), back.join(" | ")).toBe(0);
+      expect(firstSectionUp(back)).toEqual([...downFirst].reverse());
+      w.unmount();
+    });
+
+    it(`the AI on a PC with one saved PC, Steam's rule "${steam}": Down stops on the saved PC's button between the second switch and the Save row; Up comes back the same way`, () => {
+      setAllSections(OLLAMA_FOLD_TAB, ALL, true);
+      const w = walk(steam, { ...STATES[1]!.over, namedOllamaHosts: [{ label: "Desk PC", host: "192.168.1.30" }] });
+      expect(w.container.textContent).toContain("Saved Ollama hosts (LAN)");
+      const down = [w.enter(), ...w.walk("down")];
+      const order = names(down);
+      expect(repeats(down), order.join(" | ")).toBe(0);
+      /* The saved PCs' row sits above the Save row, so Down names it first; Down skipped it before plan 109 lane PC1. */
+      const downFirst = firstSection(order);
+      expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, "Desk PC", SAVE, ADDRESS, TEST, MODELS]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);

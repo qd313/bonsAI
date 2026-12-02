@@ -70,7 +70,8 @@
  *   Steam's own automatic layout guess does not follow it correctly here.
  *   While a setup runs, the job card's Cancel stands in for Install/Update,
  *   and the chain is Start-at-boot toggle → Cancel → AI models → Test connection.
- *   With the AI on a PC the chain is Start-at-boot toggle → Save row → PC address → Test connection
+ *   With the AI on a PC the chain is Start-at-boot toggle → saved PCs' row (with saved PCs) →
+ *   Save row → PC address → Test connection
  *   (Find LAN while Test is greyed; Right from Test reaches Find LAN beside it, Left comes back) →
  *   each found PC's row → AI models, the section's last stop; Up walks the same stops back.
  * - The "AI models" button (OllamaModelsButton.tsx) is the one way into the
@@ -155,6 +156,16 @@ function takeRowThenFocus(node: { current: SteamNode }, target: HTMLElement | nu
   }
   if (!elementHasGamepadFocus(target)) focusInTabBody(target);
   return true;
+}
+
+/** Steam's own transfer onto another row's node: the only safe move across rows. False with no node, or a refusal. */
+function takeSteamNode(node: SteamNode): boolean {
+  if (!node || typeof node.TakeFocus !== "function") return false;
+  try {
+    return node.TakeFocus(true) !== false;
+  } catch {
+    return false;
+  }
 }
 
 const STOP_QUERY = "[tabindex], button, input";
@@ -322,16 +333,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /* The input inside Steam's text field: a `ref` on the field itself would hold Steam's component, not an element. */
   const addressInputRef = useRef<HTMLInputElement | null>(null);
   const saveRowNavRef = useRef<SteamNode>(null);
+  /* The saved PCs' row above the Save row (drawn only with saved PCs): one stop going Up and Down, another row. */
+  const savedRowNavRef = useRef<SteamNode>(null);
   const takeAddress = useCallback((): boolean => takeRowThenFocus(addressNavRef, addressInputRef.current), []);
-  const takeSaveRow = useCallback((): boolean => {
-    const node = saveRowNavRef.current;
-    if (!node || typeof node.TakeFocus !== "function") return false;
-    try {
-      return node.TakeFocus(true) !== false;
-    } catch {
-      return false;
-    }
-  }, []);
+  const takeSaveRow = useCallback((): boolean => takeSteamNode(saveRowNavRef.current), []);
+  const takeSavedRow = useCallback(
+    (): boolean => namedOllamaHosts.length > 0 && takeSteamNode(savedRowNavRef.current),
+    [namedOllamaHosts.length],
+  );
   /* The connection row's Steam nodes, so a move onto Test connection (Down from the address, Left from Find LAN) is a transfer. */
   const testRowNavRef = useRef<SteamNode>(null);
   const takeTestConnection = useCallback(
@@ -437,14 +446,15 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   }, [focusLocalToggle]);
 
   /*
-   * Down from "Start the AI with the Deck". With the AI on a PC: the Save row under it, then (Save row gone) the PC
-   * address box, the stops Up already visits; it went straight to Test connection past both (Deck, plan 109 block P).
+   * Down from "Start the AI with the Deck". With the AI on a PC: the saved PCs' row when there are saved PCs, else the
+   * Save row, else the PC address box, the stops Up visits; it went straight to Test connection past them all (Deck,
+   * plan 109 block P).
    */
   const handleMoveDownFromAutostartToggle = useCallback((): boolean => {
     if (ollamaLocalOnDeck && localSetupEntryRef.current?.enterFromTop()) return true;
-    if (!ollamaLocalOnDeck && (takeSaveRow() || takeAddress())) return true;
+    if (!ollamaLocalOnDeck && (takeSavedRow() || takeSaveRow() || takeAddress())) return true;
     return moveDownToTestOrOn();
-  }, [moveDownToTestOrOn, ollamaLocalOnDeck, takeAddress, takeSaveRow]);
+  }, [moveDownToTestOrOn, ollamaLocalOnDeck, takeAddress, takeSavedRow, takeSaveRow]);
 
   useLayoutEffect(() => {
     const local = consumeOllamaTabLocalPending();
@@ -703,6 +713,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             onPersistOllamaIp={onPersistOllamaIp}
             saveRowNavRef={saveRowNavRef}
             onMoveDownFromSave={takeAddress}
+            onMoveUpFromSave={() => takeSavedRow() || focusAutostartToggle()}
+            savedRowNavRef={savedRowNavRef}
+            onMoveUpFromSaved={focusAutostartToggle}
+            onMoveDownFromSaved={takeSaveRow}
           />
         ) : null}
         <PanelSectionRow>

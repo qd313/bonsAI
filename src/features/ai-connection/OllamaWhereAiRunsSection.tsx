@@ -70,8 +70,9 @@
  *   Steam's own automatic layout guess does not follow it correctly here.
  *   While a setup runs, the job card's Cancel stands in for Install/Update,
  *   and the chain is Start-at-boot toggle → Cancel → AI models → Test connection.
- *   With the AI on a PC the connection row's Down goes to AI models, the section's
- *   last stop, and AI models' Up comes back to Test connection (Find LAN while Test is greyed).
+ *   With the AI on a PC the chain is Start-at-boot toggle → Save row → PC address → Test connection
+ *   (Find LAN while Test is greyed; Right from Test reaches Find LAN beside it, Left comes back) →
+ *   each found PC's row → AI models, the section's last stop; Up walks the same stops back.
  * - The "AI models" button (OllamaModelsButton.tsx) is the one way into the
  *   AI models box and its one return-focus owner ("ollama-models-hub"): only one
  *   copy is drawn, by the setup block on the Deck or below the connection row on a PC.
@@ -348,12 +349,32 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * connection row. With the AI on this Deck the setup block draws it instead, under Update.
    */
   const pcModelsRef = useRef<OllamaModelsButtonHandle>(null);
-  /** Down out of the connection row: with the AI on a PC the AI models button under it, else on to the next section. */
-  const moveDownPastConnection = useCallback((): boolean => {
+  /** Down to the AI models button with the AI on a PC, else on to the next section. */
+  const moveDownToModelsOrOn = useCallback((): boolean => {
     if (!ollamaLocalOnDeck && pcModelsRef.current?.take()) return true;
     onMoveDownFromConnectionRow?.();
     return true;
   }, [ollamaLocalOnDeck, onMoveDownFromConnectionRow]);
+
+  /*
+   * The PCs Find LAN found, one row each ("Use <name>", "Save"), between the connection row and AI models. Each row
+   * is its own Focusable with its own Steam node, so Down and Up hand the ring from row to row through Steam's
+   * transfer, then a plain focus on the row's Use if that did not land it. Steam's own move, and the hand-wired
+   * Down from the connection row, passed over them (plan 109 lane PC1).
+   */
+  const foundCount = findLanShown ? mdnsHosts.length : 0;
+  const foundRowNavs = useRef<{ current: SteamNode }[]>([]);
+  const foundUseBtns = useRef<(HTMLButtonElement | null)[]>([]);
+  const foundRowNav = (i: number) => (foundRowNavs.current[i] ??= { current: null });
+  const takeFoundRow = useCallback(
+    (i: number): boolean => i >= 0 && i < foundCount && takeRowThenFocus(foundRowNav(i), foundUseBtns.current[i]),
+    [foundCount],
+  );
+  /** Down out of the connection row: the first found PC when the list shows, else AI models, else the next section. */
+  const moveDownPastConnection = useCallback(
+    (): boolean => takeFoundRow(0) || moveDownToModelsOrOn(),
+    [moveDownToModelsOrOn, takeFoundRow],
+  );
 
   /** Down from the last button of the chain: Test connection, or (it is disabled while a setup runs) on past it. */
   const moveDownToTestOrOn = useCallback((): boolean => {
@@ -371,10 +392,15 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     return moveDownPastConnection();
   }, [findLanShown, moveDownPastConnection, takeFindLan, takeTestConnection, testConnectionGreyed]);
 
-  /** Up from the AI models button with the AI on a PC: Test connection, else Find LAN (Test greyed), else the address. */
-  const handleMoveUpFromPcModels = useCallback(
+  /** Up onto the connection row from under it: Test connection, else Find LAN (Test greyed), else the address. */
+  const moveUpToConnectionRow = useCallback(
     (): boolean => (!testConnectionGreyed && takeTestConnection()) || takeFindLan() || takeAddress() || takeSaveRow(),
     [takeAddress, takeFindLan, takeSaveRow, takeTestConnection, testConnectionGreyed],
+  );
+  /** Up from the AI models button with the AI on a PC: the last found PC when the list shows, else the connection row. */
+  const handleMoveUpFromPcModels = useCallback(
+    (): boolean => takeFoundRow(foundCount - 1) || moveUpToConnectionRow(),
+    [foundCount, moveUpToConnectionRow, takeFoundRow],
   );
 
   /** Right from Test connection: Find LAN. Left from Find LAN: Test connection. */
@@ -410,10 +436,15 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     return focusLocalToggle();
   }, [focusLocalToggle]);
 
+  /*
+   * Down from "Start the AI with the Deck". With the AI on a PC: the Save row under it, then (Save row gone) the PC
+   * address box, the stops Up already visits; it went straight to Test connection past both (Deck, plan 109 block P).
+   */
   const handleMoveDownFromAutostartToggle = useCallback((): boolean => {
     if (ollamaLocalOnDeck && localSetupEntryRef.current?.enterFromTop()) return true;
+    if (!ollamaLocalOnDeck && (takeSaveRow() || takeAddress())) return true;
     return moveDownToTestOrOn();
-  }, [moveDownToTestOrOn, ollamaLocalOnDeck]);
+  }, [moveDownToTestOrOn, ollamaLocalOnDeck, takeAddress, takeSaveRow]);
 
   useLayoutEffect(() => {
     const local = consumeOllamaTabLocalPending();
@@ -857,14 +888,23 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
           <PanelSectionRow>
             <div style={{ fontSize: textPx(11), color: "#9fb7d5", marginBottom: 6 }}>Found on LAN (mDNS)</div>
             <Focusable flow-children="vertical" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {mdnsHosts.map((entry) => (
+              {mdnsHosts.map((entry, i) => (
                 <Focusable
                   key={`${entry.label}-${entry.host}`}
                   flow-children="horizontal"
                   style={{ display: "flex", flexWrap: "wrap", gap: 6 }}
+                  {...focusableMoves(
+                    () => takeFoundRow(i - 1) || moveUpToConnectionRow(),
+                    () => takeFoundRow(i + 1) || moveDownToModelsOrOn(),
+                  )}
+                  {...({ navRef: foundRowNav(i) } as Record<string, unknown>)}
                 >
                   <Button
                     className={FOCUS_RING_BTN_CLASS}
+                    ref={(el) => {
+                      foundUseBtns.current[i] = el as HTMLButtonElement | null;
+                    }}
+                    aria-label={`Use ${entry.label}`}
                     onClick={() => {
                       onOllamaIpChange(entry.host);
                       onPersistOllamaIp(entry.host);
@@ -882,6 +922,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                   <Button
                     className={FOCUS_RING_BTN_CLASS}
                     disabled={namedOllamaHosts.length >= MAX_NAMED_OLLAMA_HOSTS}
+                    aria-label={`Save ${entry.label} as a quick host`}
                     onClick={() => {
                       const host = entry.host.trim();
                       const label =

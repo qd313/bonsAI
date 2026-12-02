@@ -25,13 +25,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
+  const { SteamRingFocusable, putSteamRingOn } = await import("../../test-harness/steamRing");
   /* Steam's switch row: a stop of its own that keeps the move handlers it is given, as Decky's ToggleField does. */
   const ToggleField = (p: Record<string, unknown>) => {
     const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
     return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" />;
   };
-  return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
+  /*
+   * Steam's text field: one stop (the input), its move handlers on it, and a nav node that lands on it (the shape
+   * OllamaWhereAiRunsSection.findLanUp.test.tsx draws). The generic stub draws no input, which hid the PC address box
+   * from every walk here; the Deck walks it (plan 109 block P).
+   */
+  const TextField = (p: Record<string, unknown>) => {
+    const holder = p.navRef as { current: unknown } | undefined;
+    return (
+      <input
+        aria-label="PC address"
+        data-decky-ui="TextField"
+        tabIndex={0}
+        value={String(p.value ?? "")}
+        onChange={() => {}}
+        ref={(el) => {
+          if (!el) return;
+          const nav: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(p)) if (/^onMove/.test(k)) nav[k] = v;
+          (el as unknown as { __nav: unknown }).__nav = nav;
+          if (holder) holder.current = { TakeFocus: () => (putSteamRingOn(el), true) };
+        }}
+      />
+    );
+  };
+  return { ...stubs, Focusable: SteamRingFocusable, ToggleField, TextField };
 });
 
 import { OllamaTab, type OllamaTabProps } from "./OllamaTab";
@@ -105,6 +129,9 @@ const CANCEL = "Cancel local Ollama setup";
 const TEST = "Test connection to Ollama";
 const FIND = "Find Ollama on LAN via mDNS";
 const SAVE = "Save current PC address as quick host";
+const ADDRESS = "PC address";
+const RUN = "Run AI on this Deck";
+const START = "Start the AI with the Deck";
 /** The stops of the first section in a walk: everything before the Knowledge base line. */
 const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Knowledge base (offline)"));
 /** The first section's stops on the way up: everything after the Knowledge base line. */
@@ -202,12 +229,14 @@ describe("the Ollama tab walked with the D-pad", () => {
         expect(back.filter((n) => n === MODELS)).toHaveLength(1);
         expect(lineName(back[back.length - 1]!)).toBe("AI & models");
         /*
-         * Up through the first section is Down's order turned round. With the AI on a PC, Up also stops on the Save row,
-         * which Down skips today (Down from the second switch goes straight to Test connection; found, not this lane's).
+         * Up through the first section is Down's order turned round, every stop in it. With the AI on a PC, Down from
+         * the second switch went straight to Test connection, past the Save row and the PC address box that Up visits
+         * (Deck, plan 109 block P, P109-PC1-PC-DOWN-WALK-01): now Down names them too, in the order on screen.
          */
         const downFirst = order.slice(0, kbLine);
         const kbUp = back.findIndex((n) => lineName(n) === "Knowledge base (offline)");
-        const upFirst = back.slice(kbUp + 1).filter((n) => n !== "Save current PC address as quick host");
+        const upFirst = back.slice(kbUp + 1);
+        if (!s.over.ollamaLocalOnDeck) expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, TEST, MODELS]);
         expect(upFirst).toEqual([...downFirst].reverse());
         expect(upFirst[0]).toBe(s.over.ollamaLocalOnDeck ? order[at + 1] : MODELS);
         w.unmount();
@@ -267,7 +296,7 @@ describe("three more states, walked with Steam's scroll, bounded, no stop twice"
       w.unmount();
     });
 
-    it(`the AI on a PC with found PCs listed, Steam's rule "${steam}": Down from Test connection still reaches AI models, then the next section; Up comes back to Test connection`, async () => {
+    it(`the AI on a PC with found PCs listed, Steam's rule "${steam}": Down stops on each found PC's Use between Test connection and AI models; Up comes back the same way`, async () => {
       withFoundPcs();
       markSettingsLoaded();
       setAllSections(OLLAMA_FOLD_TAB, ALL, true);
@@ -279,33 +308,30 @@ describe("three more states, walked with Steam's scroll, bounded, no stop twice"
       const down = [w.enter(), ...w.walk("down")];
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
-      /* As before this lane, the hand-wired Down from the connection row passes over the found PCs' buttons. */
-      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", TEST, MODELS]);
+      /* Every control once, in the order on screen: the found PCs sit between the connection row and AI models. */
+      const downFirst = firstSection(order);
+      expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, TEST, "Use Desk PC", "Use Laptop", MODELS]);
       expect(order[order.length - 1]).toBe("Close all sections");
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);
-      expect(firstSectionUp(back).slice(0, 2)).toEqual([MODELS, TEST]);
+      expect(firstSectionUp(back)).toEqual([...downFirst].reverse());
       w.unmount();
     });
 
-    it(`the AI on a PC with no address typed, Steam's rule "${steam}": Down from the second switch lands on AI models; Up from it reaches Find LAN and the rows above`, () => {
+    it(`the AI on a PC with no address typed, Steam's rule "${steam}": Down passes the Save row, the address box and Find LAN to AI models; Up comes back the same way`, () => {
       setAllSections(OLLAMA_FOLD_TAB, ALL, true);
       const w = walk(steam, { ollamaLocalOnDeck: false, ollamaIp: "", effectiveOllamaPcIp: "" });
       const down = [w.enter(), ...w.walk("down")];
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
-      /* Test connection is greyed with no address, so Down skips it and lands on AI models. */
-      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", MODELS]);
+      /* Test connection is greyed with no address, so the row's stop is Find LAN beside it. */
+      const downFirst = firstSection(order);
+      expect(downFirst.slice(1), order.join(" | ")).toEqual([RUN, START, SAVE, ADDRESS, FIND, MODELS]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);
-      /*
-       * Up from AI models: Find LAN (Test is greyed), then the address box, else the Save row. The harness's text field
-       * is not a stop (Steam's real one is: OllamaWhereAiRunsSection.findLanUp.test.tsx pins Up from Find LAN onto it),
-       * so here the walk goes on to the Save row.
-       */
-      expect(firstSectionUp(back).slice(0, 3)).toEqual([MODELS, FIND, SAVE]);
+      expect(firstSectionUp(back)).toEqual([...downFirst].reverse());
       w.unmount();
     });
   }

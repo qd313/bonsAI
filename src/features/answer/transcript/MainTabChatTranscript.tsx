@@ -233,7 +233,7 @@ import { useKbNotesFold } from "../../knowledge-library/useKbNotesFold";
 import { useReasoningFoldState } from "../reasoning/useReasoningFoldState";
 import { usePermHintNavTargets } from "./usePermHintNavTargets";
 import { useSpoilerFenceRecheck } from "../../spoilers/useSpoilerFenceRecheck";
-import { focusOpenCoverHideLine, strategyBranchesCoverState } from "../../strategy/strategyBranchesBehindCover";
+import { strategyBranchesCoverState } from "../../strategy/strategyBranchesBehindCover";
 import {
   buildChatSummaryNoteElement,
   buildChatSummaryWarningElement,
@@ -973,12 +973,11 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
      * (the summed-up row is drawn above the answer since plan 107 T1). The handler sits on this
      * Focusable because a Decky button does not forward move props (the deckNav below never runs on
      * the Deck). Up from any other button is Steam's own step to the button above. Behind an opened ending
-     * cover, Up goes to its "tap to hide" line, where Down came from (plan 109 G5b).
+     * cover the entry lands on the cover's last underlined word, else its "tap to hide" line, the stop Down
+     * passed last (plan 109 G5c, answerBubbleHideLineUp.ts).
      */
     const upOutOfChoices = () => {
-      const slot = queryTurnSlot(placementKey) ?? queryLiveTurnSlot();
-      if (!ringIsOnFirstStrategyBranch(slot)) return false;
-      if (coverState === "open" && focusOpenCoverHideLine(placementKey, slot)) return true;
+      if (!ringIsOnFirstStrategyBranch(queryTurnSlot(placementKey) ?? queryLiveTurnSlot())) return false;
       return focusLastAnswerChunk(placementKey);
     };
     /*

@@ -45,7 +45,9 @@ import {
   findNextDrgGlossaryTermChipInView, focusDrgGlossaryTermChip, isDrgGlossaryTermChip,
 } from "../../../shared/dpad/glossaryTermRegistry";
 import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
+import { focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { hideLineInPlaceOfBox } from "./answerBubbleHideLineUp";
 
 /**
  * In `section`, the words before `from` are still ahead: `from` is the last word passed, or null (every
@@ -107,6 +109,17 @@ export function wordStepUp(
     showWordWholly(word, scroll);
     return true;
   }
+  /*
+   * Every word of the section before the walk's place passed (on its first word, or on its box with none left
+   * ahead): an opened cover's "tap to hide" line at the section's head stands in for the box, the stop Down
+   * left first (answerBubbleHideLineUp.ts).
+   */
+  const wordsAhead = afterDown ?? findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", from);
+  const hide = wordsAhead ? null : hideLineInPlaceOfBox(section, scroll);
+  if (hide && focusSpoilerFence(hide)) {
+    upWalk = null;
+    return true;
+  }
   /* On the section's first word: its box, the first stop Down made there, once its top is no more than a
      screen above (until then the press reads the section upward; the landing brings the top under the
      header), and not when Up already landed on it coming in. */
@@ -139,6 +152,13 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
   if (word && focusDrgGlossaryTermChip(word)) {
     upWalk = { section, from: word, boxLanded: false };
     showWordWholly(word, scroll);
+    return true;
+  }
+  /* A section with no word: an opened cover's "tap to hide" line at its head stands in for the box. */
+  const noWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", null);
+  const hide = noWord ? hideLineInPlaceOfBox(section, scroll) : null;
+  if (hide && focusSpoilerFence(hide)) {
+    upWalk = null;
     return true;
   }
   if (!focusAnswerStop(section)) return false;

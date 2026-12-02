@@ -18,7 +18,7 @@ import React from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   CHAT_NAME,
@@ -35,6 +35,7 @@ import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiMarkdownChunk";
+import { clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
 import type { AskThreadCollapsedTurn, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 
 /*
@@ -75,8 +76,9 @@ const A = "A.";
 const B = "B.";
 const COVER = "cover";
 const HIDE = "tap to hide";
+const WORD = "word:bench";
 const STAMP =
-  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note, .bonsai-kb-notes-block";
+  ".bonsai-drg-glossary-term, .bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note, .bonsai-kb-notes-block";
 
 /** Two older questions above, so the turn starts lower and the walk has to scroll. */
 const OLDER: AskThreadCollapsedTurn[] = [
@@ -89,6 +91,7 @@ const page = () => panel.page();
 beforeEach(() => resetSpoilerFenceOpenCountForTests());
 
 function names(el: HTMLElement): string | null {
+  if (el.classList.contains("bonsai-drg-glossary-term")) return `word:${el.querySelector(".bonsai-drg-glossary-term-text")?.textContent?.trim().toLowerCase()}`;
   if (el.classList.contains("bonsai-strategy-branch-btn")) return el.textContent?.trim().slice(0, 2) ?? null;
   if (el.closest(".bonsai-spoiler-reveal-target")) return COVER;
   if (el.closest(".bonsai-spoiler-collapse-target")) return HIDE;
@@ -250,6 +253,45 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
     expect(ringIsOnADrawnStop(s)).toBe(COVER);
     expect(choiceOnScreen()).toBe(0);
     expect(s.stops().map(s.nameOf)).not.toContain(A);
+  });
+});
+
+/*
+ * The Deck, 2 December (block P2, plan109-P109-G5B-COVER-UP-01-try2.json): an opened ending answer with an underlined
+ * tap-to-define word ("bench"). Down went tap to hide > bench > A, but Up from A jumped back to tap to hide and skipped
+ * the word. Up is the exact mirror of Down: B > A > the word > tap to hide.
+ */
+const HK_APP = "367520";
+const BENCH = {
+  id: "bench",
+  term: "bench",
+  peek: "A seat where you rest and save.",
+  full: "A bench is where you rest, save your game and change your charms.",
+  gameTitle: "Hollow Knight",
+};
+const BENCH_ANSWER =
+  "```bonsai-spoiler\nRest at a bench before the last fight, then strike the Hollow Knight down.\n\n" +
+  "The story then concludes with the player ascending to the Light.\n```";
+
+describe("an ending answer with an underlined word under its cover", () => {
+  afterEach(() => clearGlossary());
+  it.each(RULES)("%s glide: cover open, Down tap to hide > word > A > B, Up B > A > word > tap to hide", async (rule) => {
+    primeGlossary(HK_APP, [BENCH]);
+    const s = drawScreen({ ...endingTurn(CASES[0]!, BENCH_ANSWER), appId: HK_APP });
+    const { onScreen } = glideEveryPress(page(), rule);
+    s.put(COVER);
+    await pressA(rule);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    onScreen();
+
+    const down = await walkOnScreen(page(), s, "onMoveDown", B, onScreen);
+    if (process.env.WALK_DEBUG) console.log("WORD DOWN", rule, down.join(" > "));
+    expect(down, down.join(" > ")).toEqual([HIDE, WORD, A, B]);
+
+    const up = await walkOnScreen(page(), s, "onMoveUp", HIDE, onScreen);
+    if (process.env.WALK_DEBUG) console.log("WORD UP  ", rule, up.join(" > "));
+    expect(up, up.join(" > ")).toEqual([B, A, WORD, HIDE]);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
   });
 });
 

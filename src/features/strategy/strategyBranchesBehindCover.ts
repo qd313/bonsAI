@@ -7,8 +7,7 @@
  * used to be drawn under the shut cover in plain view (Deck, 20 November, both tries). The maintainer's pick on
  * board 8 tab 5 (plan 109, card A): the choice shows only once the cover is opened, and goes again when it is shut.
  *
- * Used for: MainTabChatTranscript.tsx, deciding whether to draw the follow-up choice under the newest answer, and
- * where Up from its first button goes.
+ * Used for: MainTabChatTranscript.tsx, deciding whether to draw the follow-up choice under the newest answer.
  *
  * Solves: the choice's words on screen before the person chose to see the ending, and two D-pad stops under a
  * cover with nothing readable above them.
@@ -27,8 +26,9 @@
  * 3. A drawn cover holds the choice back until it is opened: `anySpoilerFenceOpen()` is the live answer (only one
  *    turn's answer is drawn at a time, see its own comment), and the transcript re-draws on every open and close
  *    (useSpoilerFenceRecheck.ts), so the choice comes and goes with the cover.
- * 4. With the cover open, Up from the choice's first button lands on "tap to hide" (`focusOpenCoverHideLine`), the
- *    mirror of Down, which goes from that line to the first button.
+ * 4. With the cover open, Up from the choice's first button is the answer's own entry from below, which lands on
+ *    the cover's last underlined word, else its "tap to hide" line: the stop Down passed last
+ *    (answer/bubble/answerBubbleHideLineUp.ts, plan 109 G5c).
  *
  * Gotchas:
  *  - The ring: A on the cover hands the ring to "Spoiler — tap to hide" (the cover's own code) before the choice is
@@ -36,8 +36,6 @@
  *    not drawn.
  */
 import { anySpoilerFenceOpen } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
-import { takeAnswerBubbleNavFocus } from "../../shared/dpad/answerBubbleElRegistry";
-import { findFirstOpenCoverHideLineIn, focusSpoilerFence } from "../../shared/dpad/spoilerFenceRegistry";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import { expandOneLineSpoilerFences } from "../spoilers/expandOneLineSpoilerFences";
 import {
@@ -52,8 +50,8 @@ const LEADING_COVER_RE = /^```bonsai-spoiler[^\n]*\n[\s\S]*?\n```/i;
 /**
  * Where the follow-up choice stands against the answer's leading cover: "none" when there is no drawn, kept cover
  * at the head of the answer (the choice is drawn as before), "shut" while that cover is shut (the choice is not
- * drawn), "open" once it is opened (the choice is drawn, and Up from its first button goes back to the cover's
- * "tap to hide" line).
+ * drawn), "open" once it is opened (the choice is drawn; Up from its first button walks back up into the opened
+ * cover, see this file's header, point 4).
  */
 export function strategyBranchesCoverState(
   answer: string | null | undefined,
@@ -66,17 +64,4 @@ export function strategyBranchesCoverState(
   const cover = LEADING_COVER_RE.exec(text)?.[0] ?? text;
   if (!answerKeepsAShutCover(cover, true, spoilerOptsFromFacts(facts))) return "none";
   return anySpoilerFenceOpen() ? "open" : "shut";
-}
-
-/**
- * Up from the choice's first button while the cover is open: onto the cover's "tap to hide" line, the stop Down came
- * from (Deck, 2 December, block D1b: Up went to the answer's section and skipped it). Steam's own transfer into the
- * answer's container first, then the line itself, the way the answer's own walk lands on a cover. False when the
- * line is not drawn, so the caller lands on the answer's last section as before.
- */
-export function focusOpenCoverHideLine(answerKey: string, slot: HTMLElement | null): boolean {
-  const hide = findFirstOpenCoverHideLineIn(slot);
-  if (!hide) return false;
-  takeAnswerBubbleNavFocus(answerKey);
-  return focusSpoilerFence(hide);
 }

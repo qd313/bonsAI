@@ -410,20 +410,16 @@ test("judgeSweep: a sweep that could not be judged carries empty known lists", (
   assert.deepEqual([out.knownUnlabeledSeen, out.knownUnlabeledGone], [[], []]);
 });
 
-test("the shipped list marks the two Search edge buttons and the one nameless bonsAI stop not yet named, nothing else", () => {
+test("the shipped list marks the two Search edge buttons and no nameless stop anywhere", () => {
   const list = readNightlySet(SHIPPED_LIST);
   for (const t of list.tabs) {
     if (t.tab !== "search") assert.deepEqual(t.knownLook, [], `${t.tab}: no known look findings`);
-    if (t.tab !== "main") assert.deepEqual(t.knownUnlabeled, [], `${t.tab}: no known nameless stops`);
+    assert.deepEqual(t.knownUnlabeled, [], `${t.tab}: no known nameless stops`);
   }
   const search = list.tabs.find((t) => t.tab === "search");
   assert.deepEqual(search.knownLook.map((k) => [k.label, k.kind, k.row]), [
     ["Doom 64: Retribution", "touches-panel-edge", "P108E-NIGHT-RUN"],
     ["God of War", "touches-panel-edge", "P108E-NIGHT-RUN"],
-  ]);
-  const main = list.tabs.find((t) => t.tab === "main");
-  assert.deepEqual(main.knownUnlabeled.map((k) => [k.near, k.row]), [
-    [{ x: 86, y: 109, w: 245, h: 29 }, "P108E-NIGHT-RUN"],
   ]);
 });
 

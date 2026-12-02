@@ -121,6 +121,10 @@ export type BuildTurnHeaderElementArgs = {
  * at most one entry is ever live. Removal checks identity, the same rule navFocusRegistry keeps, so
  * an old header's late unmount cannot wipe the new one's entry.
  */
+/* A plain name for the question row. Never the question's words: a long question gave the rig no
+   readable name at all (plan 109, block A3), and a label made of the words could spoil. */
+const QUESTION_ROW_LABEL = "Your question";
+
 const questionTextByTurn = new Map<string, HTMLElement>();
 type SteamNavHolder = { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null | undefined };
 /** The question text's own Steam nav node, by turn: the target of a transfer from outside the row. */
@@ -329,6 +333,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         ref={outerRef}
         onActivate={onActivate}
         aria-expanded={expanded}
+        aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
         {...headerNavHandlers}
         {...cutCueHandlers}
@@ -402,6 +407,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         onActivate={onActivate}
         onOKButton={onActivate}
         aria-expanded={expanded}
+        aria-label={QUESTION_ROW_LABEL}
         data-bonsai-turn-id={turnId}
         {...({
           navRef: questionTextNav(turnId),

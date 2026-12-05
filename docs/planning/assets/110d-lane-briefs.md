@@ -42,7 +42,9 @@ The plan: [110d-notice-after-a-steam-screenshot.md](../110d-notice-after-a-steam
 - Event name `bonsai_new_screenshot`; one argument, a dict `{"seq": <int, from 1, counting up since this load>,
   "mtime": <float, the newest new picture's file time in seconds>}`. Sent with `await decky.emit(name, payload)`.
 - Setting key `screenshot_notice_enabled` (bool; true only when explicitly `True`; default from pick d2). Lane S1
-  adds it to both settings sides; NA only reads it.
+  adds it to both settings sides (schema, normalizers, payload, contracts); NA only reads it. S1 writes **no**
+  published-value file for it: a file nobody reads yet fails the unused-exports count. Lane NC writes that file and
+  its one publish line, with the row that reads it (110a's briefs, rule 6 and S1's section).
 - Constants, in the back end's new module: `WATCH_TICK_S = 1.0`; `BURST_QUIET_S = 10.0` (a picture within 10 s of
   the last message sends nothing and restarts the 10 s); `OWN_CAPTURE_GRACE_S = 3.0`; `FRESH_WINDOW_S = 120.0` and
   `CLOCK_ALLOWANCE_S = 5.0`, the same as the screen's `FRESH_SCREENSHOT_WINDOW_MS` and `CLOCK_ALLOWANCE_S`
@@ -466,16 +468,17 @@ the stand-in's model of Steam's scroll, visiting the new stop once, with the per
 **What to build.** A row in its own small file (`SettingsTabScreenshotNoticeRow.tsx`, in the shape of
 `SettingsTabChatTextSizeRow.tsx`) inside the drawn section (`SettingsTab.tsx:210-225` for the first section); the
 greyed state with a way to the permission, copied from `VoiceInputSettingsSection.tsx:264-266`, `:346-352`
-(`PermissionDenyAction`); the value and setter from lane S1's published-value file (the shape of
-`openSectionsAsYouWalkSignal.ts`, commit `4621169fe`); the gated permission as one new tab property
-`mediaLibraryAccessEnabled` beside `microphoneAccessEnabled` (`src/index.tsx:946`,
-`plugin-shell/tabs/useSettingsTabPayload.tsx:51`, `:85`, `:109`) unless S1's file carries it (the count is 201, best
-215, so one is allowed; say it in the report); the section's summary and help words in `settingsTabFolds.ts`
+(`PermissionDenyAction`); the value and setter from a published-value file **you write** (the shape of
+`openSectionsAsYouWalkSignal.ts`, commit `4621169fe`, published at `usePluginSettings.ts` L361-363: your one publish
+line goes there, landed after S1); the gated permission through that same file or an object the tab already receives
+(look at how `microphoneAccessEnabled` reaches it: `src/index.tsx:946`,
+`plugin-shell/tabs/useSettingsTabPayload.tsx:51`, `:85`, `:109`). **No new tab property:** the count of things passed
+to a tab may only shrink (`105-helper-rules.md` rule 4; 201 today by `node scripts/shell_seam.mjs`). If the permission
+cannot reach the row without one, stop and report; the session decides. The section's summary and help words in `settingsTabFolds.ts`
 (`:36-43`, `:84-85`, `:121-122`) as drawn; one entry in `search-tab/bonsaiSettingsIndex.ts` (the shape of `:74`).
 
-**Files owned.** The new row file and its test; `SettingsTab.tsx`; `settingsTabFolds.ts`; `bonsaiSettingsIndex.ts`;
-`useSettingsTabPayload.tsx` and the one line in `src/index.tsx` (only if the property is needed);
-`src/test-harness/ringTestProps.ts` (the new property's default). **Not yours:** the settings schema, normalizers,
+**Files owned.** The new row file and its test; the new published-value file and its test; the one publish line in
+`usePluginSettings.ts`; `SettingsTab.tsx`; `settingsTabFolds.ts`; `bonsaiSettingsIndex.ts`. **Not yours:** the settings schema, normalizers,
 payload and contract files (lane S1), `PermissionsTab.tsx` (lane WE), `SettingsTabDataSection.tsx` and
 `useSessionResetActions.tsx` (lane BG2), any Python file.
 
@@ -485,11 +488,11 @@ payload and contract files (lane S1), `PermissionsTab.tsx` (lane WE), `SettingsT
 `src/test-harness/tabBodyDeckGeometry.ts` (Deck sizes the walks use); `git grep -n "Screenshot quality" -- src` if the
 drawing renames the section.
 
-**Light checks before each commit:** as NB, with your own test files; `node scripts/shell_seam.mjs` if you add the
-property (201 today; must stay at or under 215).
+**Light checks before each commit:** as NB, with your own test files; `node scripts/shell_seam.mjs` (201 today; it
+must not grow).
 
 **Report.** Commits; the walk test and the line it guards; the exact presses from the tab's top to the switch and the
-landing of each; whether the property was added; what a person will notice.
+landing of each; how the permission reaches the row; what a person will notice.
 
 **Deck measurement it waits for.** P110D-S0-ROOM. Lane S1 landed. Pick d2.
 

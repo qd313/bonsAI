@@ -20,9 +20,10 @@ this plan's and win where they differ.
 3. **A lane that talks to the internet** (WA, WB, WD) names in its report every host it can contact, what it sends to
    each, the time and size limits, and what happens on Stop, on a refusal and when the Kids lock comes on. Nothing is
    queued or retried after a refusal. The security reviewer and the second opinion read it before it lands.
-4. **The search key never leaves the settings file and the one request that needs it.** It is never returned to the
-   screen in full (the last four characters at most), never put in an error message, a log, a chat file, Show
-   details or a report.
+4. **The search key lives in a file of its own in the plugin's settings folder, and leaves it only for the one
+   request that needs it.** It is never in `settings.json` (that whole file is sent to the screen on every load).
+   It is never returned to the screen in full (the last four characters at most), never put in an error message, a
+   log, a chat file, Show details or a report.
 5. **A lane that reads the process list or watches a folder** (MA, NA) hands the screen numbers and file names it
    already may see, and nothing else: no process name, no command line, no path outside Steam's screenshot folders.
    It checks its permission before it reads. The security reviewer reads it before it lands.
@@ -39,3 +40,17 @@ this plan's and win where they differ.
     push. The bookkeeper is the exception for the roadmap, testing, changelog and decisions files.
 11. **Plain words** in every label, message, commit message and report. Your report ends with one line the
     maintainer could read: what a person will notice.
+12. **Two ratchet counts are at their best today** (measured 2026-12-05 with `scripts/ratchet.py`'s own functions):
+    back-end methods the screen never calls, 1; screen exports nobody uses, 21. So a new back-end method lands with
+    its screen caller, and a new screen export with its first user, in the same landing. A Python module with no
+    caller yet is fine.
+13. **Nothing new is passed to a tab** (`105-helper-rules.md` rule 4: the count may only shrink; 201 today by
+    `node scripts/shell_seam.mjs`). A value reaches a tab through a published-value file in the shape of
+    `src/features/settings/openSectionsAsYouWalkSignal.ts`, written by the lane whose row first reads it. If that
+    cannot work, stop and report.
+14. **Three files are nearly full, and each lane has a share** (`scripts/growth_limits.json`; code lines, comments
+    and docstrings not counted): `main.py` 1685 of 1710 (AJ 8, NA 6, MA 3, WE 2);
+    `py_modules/backend/ask/game_ai_request.py` 792 of 800 (WD 5, AJ 2);
+    `py_modules/backend/answer/transparency_service.py` 793 of 800 (AF1 3, WF 3). A lane not named there adds
+    nothing to those files. Going over your share means stop and report; never raise a limit. New code goes into a
+    new file.

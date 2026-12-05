@@ -5,6 +5,34 @@ helpers read the code at tip `cb88ba1ea`; this page is their findings, kept so n
 **Every line number here is a pointer, not a promise: re-find it in your own copy before you build on it.** Paths are
 from the repo root; `src/…` paths are under `src/features/` unless they start with `src/`.
 
+## 0. Corrections (found by the four plan writers the same day; these win over the text below)
+
+- **Reply limits.** Strategy has the longest reply limit (1,600), not Expert (1,200).
+- **The small "last resort" model.** The code only puts it at the low-priority end of the list of models to try; it
+  is not a special case.
+- **A repeated question is answered from memory** (plan 108b found the answer cache). A Deck test that compares
+  models uses a new chat and new wording for each.
+- **Candidates for the small model.** The small Llama and Gemma 3 models are hidden on default installs by the
+  open-source rule, so they cannot be candidates. The three chosen are in 110b, § 5 (3.7 GB together).
+- **Auto does need a screen change beyond the menu.** Strategy's choice buttons and checklist look at the menu's
+  mode, not the answer's own; under Auto they would vanish (lane AK).
+- **The mode menu has no per-row hints.** The grey hint sits in the empty question box.
+- **Auto's model swap** happens at the memory check, a moment after the mode is picked, because that is where the
+  list of models to try is known. Still before anything loads.
+- **The Show details record copies named fields one by one** (`answer/transparency_service.py` L912-971), so a new
+  feature needs its one line there. A saved chat turn keeps only six fields (L372-392), so anything shown on an old
+  answer must be read from a chip.
+- **The key cannot live in `settings.json`:** the whole settings file is sent to the screen on every load. It gets
+  a file of its own in the settings folder (helper rule 4).
+- **The 15-minute store** goes in the plugin's runtime folder, which Clear all data wipes on every system; the other
+  cache folder is wiped on Linux only.
+- **No "connection report" exists** (the Connection doctor is not built).
+- **The test list named below for seam contracts** is no longer kept in the repo; `tests/test_seam_contracts.py`
+  pins no settings or permission function today. Re-check before relying on either statement.
+- **The plugin has no switch for any notice today,** and an open panel does not notice a new screenshot. Both are
+  new work in 110d.
+- **The memory bar today** is a share of a fixed 16 GB; in the plugin's own unit the Deck's total reads 14.5 GB.
+
 ## 1. Web permission
 
 **Permissions today.**

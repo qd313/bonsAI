@@ -102,7 +102,8 @@ collide in the settings files), then WB, WC, MA.
 **Wave 2, the joins and the screen work:** AJ lands first, then WD (same busy file: the second is re-read against
 the first). Straight after AJ: AK and AF1. The screen lanes start when their pick, their measurement and the piece
 under them are all in: WE, WF, AC, AD, AE, AF2, MB, NB, NC. **Auto's landing order:** AA, AB, S1, AJ, AK, AF1, AC,
-AD, AE, AF2.
+AD, AE, AF2. **The web's landing order:** WG, WA, S1, WB, WC, then (after AJ) WD, WE, WF. WE may be built early but
+lands after WD, so no build on the Deck ever shows a switch that does nothing.
 
 **Wave 3, after each feature's last landing:** one build onto the Deck, that feature's checks, the free walk and the
 look check on every tab it touched; a fix round for anything that fails; a second opinion on anything that fails
@@ -140,13 +141,30 @@ bar and the notice, then the owed checks, then the refilm and the wipe.
 | BG3 | The first Down during an answer: a look, and a fix only if the Deck can make it happen | Opus medium | A Deck measurement |
 | K | Roadmap, test rows, changelog, troubleshooting, the README's and AGENTS.md's "nothing leaves the Deck" words | The bookkeeper | Each landing, each Deck block |
 
+**S1's brief is in three places,** and the session hands the lane all three: the web's values and the key's file in
+110a's briefs, "auto" as a saved mode in 110b's, and the notice's switch value in 110d's.
+
 **Busy files.** The file that runs a question (AJ, then WD); the settings files (S1 alone); the Main tab's answer
 bubble (WF, AD, AF2: one at a time, each re-read against the last); the question bar's file (AC and BG3); the
-plugin's main back-end file (AJ, WD, MA, NA: small additions, landed one at a time). **That main back-end file is
-nearly at its size limit:** about 25 lines of room for all four lanes together (NA needs about 6, MA about 3), so
-each brief says how many lines it may add, and anything more goes into a file of its own. Three more files are close
-to their limits (the file that builds a request, the Show details file, the screen's ask file); the briefs cap those
-the same way.
+plugin's main back-end file (AJ, WE, MA, NA: small additions, landed one at a time).
+
+**Three busy files are nearly at their size limits, so every lane has a share, and the shares fit:**
+
+| File | Room left | Shares |
+|---|---|---|
+| The plugin's main back-end file | 25 lines | AJ 8, NA 6, MA 3, WE 2 (19 in all) |
+| The file that runs a question | 8 lines | WD 5, AJ 2 (7 in all) |
+| The Show details file | 7 lines | AF1 3, WF 3 (6 in all) |
+
+Anything more goes into a file of its own. A lane that needs more than its share stops and reports. The session
+then makes room first: one small change that moves code out of the full file with no change in behaviour (Sonnet
+medium, read by the auditor). **No size limit is raised without your word.** The screen's ask file is close too
+(17 lines left); the Auto briefs cap it the same way.
+
+**Two counts are already at their best, so pieces land in pairs:** a new back-end method lands together with the
+screen code that calls it, and a new piece of screen code together with its first user. That is why the key's
+back-end door lands with the Permissions row (WE), and why the notice's switch (NC) writes its own small value file.
+Nothing new is passed to a tab; a value reaches a tab through a small file of its own, as the last new setting did.
 
 ## 6. The Deck, in blocks
 
@@ -182,8 +200,13 @@ chat. No driver starts if the usage window could fill before it ends (not past 6
      watching costs. The lines: all ten seen within 3 seconds; at most 0.6 seconds of processor time in the ten
      minutes, and no single look longer than 50 thousandths of a second. Also recorded: where a tap on a notice
      lands (it may land on Decky's list of plugins, not inside bonsAI).
-3. **Measurements for the screen builders:** sizes around the Permissions rows, the mode menu, the warning's foot,
-   the Ollama tab's bar, and the Settings rows around the notice switches.
+3. **Measurements for the screen builders:** sizes around the Permissions rows, an answer's foot and its Show
+   details chips, the mode menu, the warning's foot, the Ollama tab's bar, and the Settings rows around the notice's
+   switch.
+   **The pretend search service** runs on this PC and the Deck reaches it through a tunnel, as "your own search
+   server". At the end of every block that used it: the tunnel closed, the address emptied, no key file left on the
+   Deck. "Search the web" is never on with Ollama picked while the made-up test key is saved, because that would
+   send the made-up key to Ollama's real site.
 4. **While the builders work, the owed checks,** in the eight groups of
    [the code look, § 5](assets/110-code-look.md#5-the-owed-deck-checks-the-rig-can-run-alone): no-game groups first,
    then the AI on this PC (with the README refilm), then the game-running group.
@@ -256,7 +279,8 @@ whether Opus should take over the auditing.
   a real key, press anything on the Deck outside a written check, ask a test question in one of your chats, print
   the settings file's values, publish a library, reload the plugin under a running game, hold a ready helper back
   for any reason but the two usage lines, delete anything of yours that is not in a backup made that hour, leave a
-  network rule on the Deck, leave a search key or the pretend service's address in the Deck's settings.
+  network rule on the Deck, leave a search key, a key file, the pretend service's address or its tunnel on the Deck,
+  raise a file's size limit.
 
 ## 12. Before you say go
 
@@ -272,7 +296,8 @@ whether Opus should take over the auditing.
    start the app with the push switch on (`BONSAI_ALLOW_PUSH=1`).
 6. **If you are still at the Deck in the first ten minutes after go:** the session tells you when its listener is
    ready; then press Steam + R1 once in a game. It only records whether Steam sends a signal. Nothing waits on it.
-7. **Open a new chat in the bonsAI folder, pick Opus 5.5 at high effort, and say "Run plan 110".**
+7. **Open a new chat in the bonsAI folder, pick Opus 5.5 at high effort, and say "Run plan 110".** Best after
+   7 pm on 5 December, when the usage window is fresh (§ 9).
 
 **Eleven calls no drawing can show.** Each has an answer that holds if you say nothing, so write back only where you
 disagree. The full wording is in each feature's plan, § 4.
@@ -298,8 +323,10 @@ disagree. The full wording is in each feature's plan, § 4.
   is off until switched on, the box says so plainly, and the bookkeeper rewords those sentences when it lands. The
   licence reviewer reads this before it lands.
 - **The plugin kept a key once before.** Your Steam Web API key lived in the settings until that feature was removed
-  in plan 86. The search key is kept the same way (on the Deck only), is never shown in full, never written to a
-  log, a chat or a report, and is wiped by Clear all data. The security reviewer reads every line that touches it.
+  in plan 86. The search key is kept on the Deck only, in a small file of its own beside the settings. It is not in
+  the settings file itself, because the whole settings file is handed to the screen every time the panel loads. The
+  key is never shown in full, never written to a log, a chat or a report, and is wiped by Clear all data. The
+  security reviewer reads every line that touches it.
 - **Backups will hold the key.** Any settings backup the session makes goes to the private folder outside both
   repos, as last time.
 - **Brave's search is left out:** its free plan ended this year and it now needs a payment card.

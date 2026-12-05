@@ -1,0 +1,265 @@
+# Plan 110: the drawing briefs for mock-up board 9
+
+Board 9 (`docs/demos/mockup-board-9`) holds the four features of
+[plan 110](../110-four-features-and-a-deck-check-wave.md), drawn before any of them is built. Six tabs. One drawer
+per feature; each drawer owns only its own files. The code facts are in [110-code-look.md](110-code-look.md): read
+your feature's section first, then re-find every word you copy in the code itself.
+
+## Rules for every drawer
+
+1. **Your files only.** Tab N is two files in `docs/demos/mockup-board-9/src/`: `6N-<name>.css` (wrapped in
+   `<style>`) and `7N-<name>.js` (ending in one `TABS.push`). Never touch the kit (`../mockup-board-2/src`), the pad
+   (`../mockup-board-6/src`), `50-body.html`, `build.sh`, another tab's files, or anything outside the board folder.
+   Prefix every name with `b9tN` / `B9TN`. Copy what you need from an older tab's file; do not call another tab.
+2. **Learn the pattern from board 8:** `docs/demos/mockup-board-8/README.md` ("Adding a tab"), and one or two of its
+   tabs (`68-firstrun.css` + `78-firstrun.js` for several calls on one tab; `67-heavy.css` + `77-heavy.js` for a
+   played-out story; `69-models-box.css` + `79-models-box.js` for a list with a D-pad walk). Board 7's
+   `73-before-after.js` and `78-share.js` hold the two earlier sketches named below.
+3. **True size, real words.** A panel is the plugin's 300-point column in Steam's font and colours, from the kit.
+   Words that exist today are copied from the code, character for character; say in the file's header where each
+   came from. New words are the ones in this brief. Where a new sentence is longer than about 25 words, show its word
+   count under the card.
+4. **"Today" is the first card of every call.** Each choice sits beside what is already on that screen (its real
+   neighbours at true size), so it can be judged in place.
+5. **Everything works by tap.** No keyboard is assumed. A choice about presses has a "Show me" button that plays the
+   presses. A stand-in box says what it is and has a Close button. A motion or timing choice plays in slow motion by
+   default. Under each card, one line says what to look for.
+6. **Everyday words** on the page. No file names, no function names, no session words. A call that no screen shows is
+   labelled "you can skip this".
+7. **Picks.** Store id `p110-tN`. Option ids are given below (`<call>-<choice>`, for example `a1-A`); a pick's id on
+   the page becomes `p110-t1-a1-A`. Each call has its own row of cards with its own Like / Not this buttons, as on
+   board 8's tab 8. Mark the recommended card with the small "suggested" mark and one line of why.
+8. **Check your tab alone:** `ONLY=N sh build.sh check-tN.html` in the board folder builds a page with only your
+   tab. Run `node --check` on your `.js` file, then load the check page in a script (jsdom is in the repo's
+   packages) or read it over, and confirm your `TABS.push` runs with no error. **Do not open the Browser pane:** the
+   one running the session checks every tab by tap afterwards. Do not publish.
+9. **Hand back:** the two file names, each call's option ids, anything you could not take from the code (so the
+   README can say so), and anything in this brief that the code contradicts. Never write files with a PowerShell
+   redirect; use the Write tool. Start every shell command from the absolute repo path.
+
+## Tab 1 — Searching the web: switching it on (`61-web-on.css`, `71-web-on.js`, store `p110-t1`)
+
+The maintainer chose a real web search with the person's own key (2026-12-05). This tab is the Permissions tab and
+what hangs off it. Draw the Permissions tab at true size with its four real rows (`PermissionsTab.tsx`).
+
+**Call a1: the new row and its box.** Options `a1-today`, `a1-A`, `a1-B`.
+- Today: four rows, no web row.
+- The new row, in the same row style, last in the list: title "Search the web"; small line when off: "Off. Answers
+  come from this Deck only."; when on: "On. Questions about what is new are also searched on the web."
+- Switching it on opens a box (the plugin's own two-button box: Cancel on the right, the ring starts on Cancel):
+  - `a1-A`, short: title "Turn on web search?"; words: "When a question is about something new, like a patch or an
+    event, bonsAI sends your question and the game's name to your search service. Nothing else leaves the Deck."
+    Buttons "Turn on" and "Cancel".
+  - `a1-B`, fuller: the same, then: "Your search key stays on this Deck. Steam's Kids lock switches this off. You can
+    switch it off here at any time."
+- Suggested: `a1-A`. Show the word count under both.
+- Also draw, as a small state strip under the row (no pick): the row under Steam's Kids lock (off, greyed, with the
+  tab's real lock banner).
+
+**Call a2: which search services, and where the key goes.** Options `a2-A`, `a2-B`, `a2-C`.
+Under the switch, once it is on, the row grows a small set-up part:
+- `a2-A`, Ollama's search only: one row "Search key" reading "Not set"; pressing it opens Steam's keyboard (a
+  stand-in box with a Close button); afterwards it reads "Key saved · ends in 4f2a" with a "Remove" button. Small
+  line: "Free with an Ollama account."
+- `a2-B`, Ollama's search or your own search server (suggested): a row "Search with" that switches between "Ollama
+  (free account, a key)" and "My own search server (an address, no key)". With the second, the row under it is
+  "Server address" (for example `192.168.1.20:8888`), typed the way the PC's address is typed on the Ollama tab
+  today; small line "For people who run SearXNG on a PC at home."
+- `a2-C`, the same as B plus a third service: "Tavily (1,000 free searches a month, a key)".
+- Under the cards, one plain note, not a card: "Brave's search is left out: it now needs a payment card."
+- Why B is suggested: one service most people can use for free, and one that needs no account at all and that the
+  test rig can check from start to finish.
+
+**Call a3: how a key gets onto the Deck.** Options `a3-A`, `a3-B`, `a3-C`.
+- `a3-A`: typed with Steam's keyboard (show the keyboard stand-in and "about 40 characters, once").
+- `a3-B`: read from a file: a button "Read key from file", with the line "Put your key in a file named
+  web-search-key.txt in bonsAI's folder, from Desktop mode or a PC." After the read: "Key saved · ends in 4f2a. The
+  file was deleted."
+- `a3-C`, both (suggested): the typed row, with "Read key from file" as a smaller second button.
+- The key is never shown in full anywhere. Draw that: the saved state shows only its last four characters.
+
+**Call a4: Steam's own news, with no key.** Options `a4-A`, `a4-B`.
+- `a4-A` (suggested): with Web on and no search key yet, bonsAI still reads Steam's own news page for the running
+  game (patch notes and announcements). The row's small line reads "On. Steam news only, until a search service is
+  set up."
+- `a4-B`: no key, no web: the small line reads "On, but not set up yet. Add a search service below."
+- What to look for: A works for everyone the moment the switch is on, and only the game's number leaves the Deck.
+
+## Tab 2 — Searching the web: while it answers (`62-web-answer.css`, `72-web-answer.js`, store `p110-t2`)
+
+The Main tab at true size, with a game running (Deep Rock Galactic: Survivor) and the question "What changed in the
+latest patch?". Take the status line, the bubble, the turn header and Show details from the code.
+
+**Call a5: the line while it searches.** Options `a5-A`, `a5-B`. A "Show me" plays: the question is sent, the line
+shows for two seconds (slowed), the answer arrives. Stop is on screen the whole time and ends it at once: play that
+too ("Show me Stop").
+- `a5-A` (suggested): "Searching the web…", in the same place and style as today's "Searching knowledge base…".
+- `a5-B`: the line names what is sent: "Searching the web: deep rock galactic survivor patch…" (it wraps to two
+  lines; show that).
+- State strip (no pick): the search takes too long. After eight seconds the line becomes "The web did not answer in
+  time. Answering from this Deck." and the answer follows.
+
+**Call a6: the mark on an answer that used the web.** Options `a6-today`, `a6-A`, `a6-B`.
+- `a6-today`: nothing on the bubble; only Show details tells.
+- `a6-A` (suggested): one small line at the bubble's foot: "From the web · today 3:42 pm".
+- `a6-B`: a small "Web" mark in the turn's header row, beside what is there today.
+
+**Call a7: Show details.** Options `a7-A`, `a7-B`. A new chip "Web · 3 pages" beside the real chips; opened, it
+reads "Searched for: deep rock galactic survivor latest patch", then one row per page.
+- `a7-A` (suggested): each row is the page's title, the site's name and "read today 3:42 pm".
+- `a7-B`: the same plus the full address under each title (it wraps to two or three lines at this width; show that).
+- Use three believable rows: Steam's news post "1.2 - Patch & Steam Awards season" (store.steampowered.com), a wiki
+  page, and a forum thread.
+
+**Call a8: when the web gives nothing.** Options `a8-A`, `a8-B`.
+- `a8-A`: nothing is said; the answer comes from the Deck as today.
+- `a8-B` (suggested): one quiet line in Show details: "Web: no answer in time, so this came from this Deck only."
+
+**Call a9: when a search runs at all.** Options `a9-A`, `a9-B`. Pressable: three example questions as buttons; a
+press plays what happens.
+- `a9-A`, as agreed in July: by itself, only when the question looks like it is about now ("What changed in the
+  latest patch?" searches; "How do I beat the Dreadnought?" does not; "Is there an event this week?" searches).
+- `a9-B` (suggested): the same, and a question that says "search the web" always searches ("Search the web: best
+  build for the Driller").
+- Label under the row: a search uses one of your searches with your search service each time.
+
+## Tab 3 — Auto mode: where it lives (`63-auto-where.css`, `73-auto-where.js`, store `p110-t3`)
+
+The Main tab's ask bar with the mode chip and its open menu, from `MainTabUnifiedAskBar.tsx` and
+`MainTabAskModeMenuPopover.tsx`, with the real hints (`askModeHints.ts`) and colours (`askMode.ts`). Every card is
+pressable with the pad: open the menu, move, pick.
+
+**Call b1: the shape.** Options `b1-today`, `b1-A`, `b1-B`, `b1-C`.
+- `b1-today`: the menu with Speed, Strategy, Expert.
+- `b1-A` (suggested): a fourth line in the menu, first in the list: "Auto", hint "bonsAI picks for each question".
+  The chip reads "Auto".
+- `b1-B`: no change to the menu; a switch on the Settings tab, "Let bonsAI choose the mode", and while it is on the
+  chip reads "Auto" and its menu's three lines are greyed with one line "Auto is on in Settings".
+- `b1-C`: A, and a small list on the Settings tab, "What Auto may do", with two switches that start on: "Pick the
+  mode for each question" and "Use a small model when memory is short".
+- Why A is suggested: Auto sits where people already choose, and picking Speed, Strategy or Expert by hand is how
+  you take over again. C becomes worth it when Auto can do more.
+
+**Call b2: Auto's colour and the chip's words.** Options `b2-A`, `b2-B`, `b2-C`.
+Each mode has its own colour today; Auto needs one that is none of them.
+- `b2-A` (suggested): Steam's highlight blue (`#9ce7ff`); the chip always reads "Auto".
+- `b2-B`: a soft violet (`#c4b5fd`); the chip always reads "Auto".
+- `b2-C`: the chip reads "Auto" until it has picked, then shows the pick in that mode's own colour: "Auto ·
+  Strategy".
+- What to look for: C tells you the pick without opening anything, but the chip changes by itself.
+
+## Tab 4 — Auto mode: what you see when it decides (`64-auto-decides.css`, `74-auto-decides.js`, store `p110-t4`)
+
+**Call b3: how an answer says what Auto picked.** Options `b3-A`, `b3-B`. The Main tab with one answered question
+("How do I beat the Dreadnought?").
+- `b3-A`: only in Show details: a chip "Auto · Strategy" that opens to "Auto picked Strategy: this reads like a boss
+  question."
+- `b3-B` (suggested): the same chip, and a small mark in the turn's header row: "Auto · Strategy".
+
+**Call b4: memory is short, Auto is on.** Options `b4-today`, `b4-A`. Pressable story with "Show me".
+- `b4-today`: the low-memory warning in full, with "Ask anyway" (the real words, with the numbers 6,601 MB free and
+  5,872 MB needed).
+- `b4-A` (suggested): no warning. The answer arrives from the small model, with one line at the bubble's foot:
+  "Answered with the small model. The game is using most of the memory." Show details names the model.
+
+**Call b5: memory is short, Auto is off: the warning offers Auto.** Options `b5-today`, `b5-A`, `b5-B`, `b5-C`.
+- `b5-today`: the warning with one button, "Ask anyway".
+- `b5-A`: two buttons side by side, "Switch to Auto" first, then "Ask anyway". The ring lands on "Switch to Auto".
+- `b5-B`: the two buttons stacked, "Switch to Auto" on top.
+- `b5-C` (suggested): B, with the warning's words trimmed to: "Not enough free memory to start the AI beside this
+  game. Auto can answer with a smaller model. Asking anyway may freeze the Deck." Show both word counts.
+- Pressing "Switch to Auto" in the played story: the chip turns to "Auto" and the same question is answered by the
+  small model.
+
+**Call b6: the small model is not on the Deck yet.** Options `b6-A`, `b6-B`.
+- `b6-A` (suggested): picking Auto, or pressing "Switch to Auto", opens a box: "Auto needs a small model (1.4 GB).
+  Download it now?" with "Download" and "Not now". "Not now" keeps Auto on: it still picks the mode, and the
+  low-memory warning shows as today until the model is there.
+- `b6-B`: no box. Auto starts at once, and one line under the mode menu reads "Small model missing (1.4 GB)" with a
+  "Download" button.
+- The size is the candidate's download size; the real model is picked by a test on the Deck. Say so in small print.
+
+**Call b7: seven ideas for later.** Options `b7-1` to `b7-7`; each card has three buttons, "Build now", "Later",
+"Never" (ids `b7-1-now`, `b7-1-later`, `b7-1-never`, and so on), and a one-picture story of what you would see. Under
+each, one line on what it needs first.
+1. **"Not really" answers again, one step up.** After "Not really", Auto asks again with the next mode up and says
+   so. Needs: bonsAI to read those presses, which nothing does today.
+2. **Use the PC's AI when the Deck is short of memory.** Needs: a quiet check that the PC still answers.
+3. **Shorter answers while a game runs,** with "Show the full answer" one press away.
+4. **Hold the question until the game closes,** then answer and show a notice. Needs: a way to keep a question
+   waiting.
+5. **A quick answer now, a better one later:** the small model answers; when memory frees up, a notice says "A better
+   answer is ready". Needs: the same waiting list.
+6. **Learn per game:** if your questions for a game keep needing Strategy, Auto starts there for that game.
+7. **Small model on battery, the big one when plugged in.** Needs: a read of the battery, which nothing does today.
+- All seven start on "Later"; version one is calls b1 to b6.
+
+## Tab 5 — The memory bar (`65-membar.css`, `75-membar.js`, store `p110-t5`)
+
+The Ollama tab at true size around the "Keep models loaded" row, with today's bar (`OllamaMemoryBar.tsx`,
+`useOllamaMemoryBar.ts`). Board 7's sketch is the starting point (`73-before-after.js`, `b7bSplitIdeaCard`).
+Example numbers: bonsAI's AI 5.9 GB, the game (Deep Rock Galactic: Survivor) 3.3 GB, Steam and the Deck 2.8 GB, free
+2.8 GB, of 14.8 GB. The whole bar stays one button: A frees the AI's memory, as today.
+
+**Call c1: the look.** Options `c1-today`, `c1-A`, `c1-B`, `c1-C`. Under each card, its height in points beside
+today's 39.
+- `c1-today`: "AI in memory: 5.9 GB" and the thin single-colour bar.
+- `c1-A`: a head line "Memory: 12.0 of 14.8 GB in use", a thicker bar in four colours, and a key of four rows, one
+  per part, each with its colour, name and size.
+- `c1-B` (suggested): the same bar and head line, with the key in two columns of two.
+- `c1-C`: the bar and one line under it: "AI 5.9 · game 3.3 · Steam and the Deck 2.8 · free 2.8 GB".
+- Colours: the AI `#77c4da`; the game `#f0a35e`; Steam and the Deck `#5c6573`; free as soft green stripes. Never
+  the Speed green or the Expert red.
+
+**Call c2: other states of the bar you picked.** No pick except the last row. A row of buttons that switches the
+example on cards A, B and C at once: "A game is running" (four parts), "No game" (three parts), "The AI is not
+loaded" (its part is empty; the head line still shows), "Freeing memory…" and "Freed 5.9 GB · next answer about 8 s
+slower" (today's real words).
+- The one pick, options `c2-A`, `c2-B`: with "Read game & screenshot context" off, or under the Kids lock: `c2-A`
+  (suggested) the game is folded into one part, "Everything else 6.1 GB"; `c2-B` the game's part is still drawn and
+  sized, but named only "A game".
+
+**Call c3: "give more to bonsAI".** Options `c3-today`, `c3-A`, `c3-B`. Shown when free memory is less than the AI
+needs.
+- `c3-today`: nothing more.
+- `c3-A` (suggested): one line under the bar: "To give bonsAI more: close the game, or pick a smaller model."
+- `c3-B`: the line, and a button "Pick a smaller model" that opens the AI models box.
+- Say on the page, plainly: bonsAI cannot take memory from a running game.
+
+**Call c4: the same bar inside the low-memory warning.** Options `c4-now`, `c4-later`. One card: the warning bubble
+with a small four-colour bar above its words, so the warning shows why. Buttons "Build now" and "Later"; suggested
+"Later".
+
+## Tab 6 — A notice after a Steam screenshot (`66-shot-notice.css`, `76-shot-notice.js`, store `p110-t6`)
+
+Start from board 7's drawing (`78-share.js`, `b7t6NoticeCard`; styles in `68-share.css`): the whole Deck screen with
+a game and the notices in the corner. It must still play with "Show me" in slow motion.
+
+**Call d1: the words.** Options `d1-A`, `d1-B`.
+- `d1-A` (suggested, the drawing the maintainer liked): Steam's "Screenshot taken", then bonsAI's notice with the
+  logo, "bonsAI", and "Ask bonsAI about this screenshot".
+- `d1-B`: the same with shorter words: "Ask about this screenshot".
+- Say under the cards: Steam shows its own notice first; bonsAI's follows about a second later and stays about five
+  seconds.
+
+**Call d2: the switch, and how it starts.** Options `d2-off`, `d2-on`. Draw the switch where the plugin's other
+notice switches live (find the reply-ready notice's switch in the Settings tab and put this one right after it; say
+in your report where that is). Words: "Offer to ask about new screenshots"; small line "A notice after each Steam
+screenshot. Needs 'Read game & screenshot context'."
+- `d2-off` (suggested): it starts off. Nobody gets a second notice on every screenshot without asking for it.
+- `d2-on`: it starts on.
+- State strip (no pick): with "Read game & screenshot context" off, the switch is greyed with the line "Turn on
+  'Read game & screenshot context' first."
+
+**Call d3: what a tap on the notice does.** Options `d3-A`, `d3-B`. Pressable with "Show me": the tap, the Quick
+Access Menu opening on bonsAI's Main tab.
+- `d3-A`: the picture is offered in the suggestion chips' place, as today's offer ("Attach the screenshot you just
+  took"); Up, then A attaches it.
+- `d3-B` (suggested): the picture is already attached, with its Remove button, and the ring is on the question box.
+  The tap was the yes.
+
+**Call d4: when no notice shows.** Options `d4-A`, `d4-B`. A played story, three screenshots taken within ten
+seconds.
+- `d4-A` (suggested): one notice for the burst, about the newest picture; and no notice at all while bonsAI's panel
+  is open (the offer is already there).
+- `d4-B`: a notice for every screenshot.

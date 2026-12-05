@@ -1,0 +1,68 @@
+# bonsAI board 9: plan 110, drawn
+
+Clickable mock-ups of the four features of
+[plan 110](../../planning/110-four-features-and-a-deck-check-wave.md), drawn before any of them is built: searching
+the web, Auto mode, the memory bar that shows who is using the memory, and a notice after a Steam screenshot. Each
+choice is drawn at the Deck's real size in Steam's own font and colours, on the density board's kit. Started
+2026-12-05 under the project rule that a call which changes what a person sees or presses is drawn before it is asked
+(AGENTS.md, "Writing to the maintainer").
+
+**Live page (private to the maintainer):** https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML
+(slug `944b4c2b-fd7b-4517-8120-fd6590bd4cef`)
+
+Picks (**Like** / **Not this**) and comments are saved inside that page, not in this folder. Open it in a web
+browser signed in to claude.ai, not in the Claude app's own panel. A session reads the picks from the page's own
+store (collections `picks` and `comments`; a pick's id is `<store id>-<option id>`, for example `p110-t3-b1-A`).
+
+`bonsai-board-9.html` is made by `sh build.sh` from the parts in `src/`, the kit in `../mockup-board-2/src` and
+board 6's on-screen D-pad, and is not stored in git. `ONLY=3 sh build.sh check-t3.html` builds a page with tab 3
+alone. The four font ids in `build.sh` are this page's own copies. To look at it on this PC:
+`python -m http.server 8799 --bind 127.0.0.1 --directory docs/demos/mockup-board-9`, then open
+`http://localhost:8799/bonsai-board-9.html` (the fonts and the saved picks only work on the live page).
+
+## The tabs
+
+Who drew what, and from which words: [the briefs](../../planning/assets/110-mockup-briefs.md). A "suggested" card
+carries a small green mark.
+
+| Tab | Title | Store id | Calls and option ids | Files |
+|---|---|---|---|---|
+| 1 | Web search: switching it on | `p110-t1` | a1: `a1-today`, `a1-A`, `a1-B` · a2: `a2-A`, `a2-B`, `a2-C` · a3: `a3-A`, `a3-B`, `a3-C` · a4: `a4-A`, `a4-B` | `61-web-on.css`, `71-web-on.js` |
+| 2 | Web search: while it answers | `p110-t2` | a5: `a5-A`, `a5-B` · a6: `a6-today`, `a6-A`, `a6-B` · a7: `a7-A`, `a7-B` · a8: `a8-A`, `a8-B` · a9: `a9-A`, `a9-B` | `62-web-answer.css`, `72-web-answer.js` |
+| 3 | Auto: where it lives | `p110-t3` | b1: `b1-today`, `b1-A`, `b1-B`, `b1-C` · b2: `b2-today`, `b2-A`, `b2-B`, `b2-C` | `63-auto-where.css`, `73-auto-where.js` |
+| 4 | Auto: when it decides | `p110-t4` | b3: `b3-today`, `b3-A`, `b3-B` · b4: `b4-today`, `b4-A` · b5: `b5-today`, `b5-A`, `b5-B`, `b5-C` · b6: `b6-today`, `b6-A`, `b6-B` · b7: `b7-1` to `b7-7`, each saved as `b7-N-now`, `b7-N-later` or `b7-N-never` | `64-auto-decides.css`, `74-auto-decides.js` |
+| 5 | The memory bar | `p110-t5` | c1: `c1-today`, `c1-A`, `c1-B`, `c1-C` · c2: `c2-A`, `c2-B` · c3: `c3-today`, `c3-A`, `c3-B` · c4: `c4-later`, `c4-now` | `65-membar.css`, `75-membar.js` |
+| 6 | Screenshot notice | `p110-t6` | d1: `d1-today`, `d1-A`, `d1-B` · d2: `d2-today`, `d2-off`, `d2-on` · d3: `d3-today`, `d3-A`, `d3-B` · d4: `d4-today`, `d4-A`, `d4-B` | `66-shot-notice.css`, `76-shot-notice.js` |
+
+Suggested: a1-A, a2-B, a3-C, a4-A, a5-A, a6-A, a7-A, a8-B, a9-B, b1-A, b2-A, b3-B, b4-A, b5-C, b6-A, every b7 on
+"later", c1-B, c2-A, c3-A, c4-later, d1-A, d2-off, d3-B, d4-A.
+
+## What the drawers could not take from the code (read before building a pick)
+
+- **Tabs 1 and 2.** The box's width comes from board 8's drawing. The answers, the three web pages, the key's last
+  four characters and the server address are examples. Today's "searching" line quotes the question when there is one
+  ("Searching knowledge base for "…" in <game>."); the short form shows only with no question. The "Web · 3 pages"
+  chip is drawn first among the chips, the quiet line of a8 under the chips, and the "From the web" line above the
+  bubble's speaker and copy icons: none of those places is decided. The new Permissions row is the first on that tab
+  whose small line changes with its state.
+- **Tab 3.** The real mode menu shows three names and no hints; the hint is the grey sentence in the empty question
+  box, so Auto's ("Ask anything. bonsAI picks the mode.") is drawn there. The chip is held to 76 points wide today,
+  so "Auto · Strategy" (b2-C) is drawn with that limit lifted and the game's name cut sooner. On b1-B the switch's
+  section is drawn first on the Settings tab under the switch's own name.
+- **Tab 4.** Today the foot of an answer only ever holds a button; b4-A's line of words there is new. The newest
+  question carries no small tag today; b3-B's mark uses the tag older questions carry. The screen spots the
+  low-memory warning by its exact opening sentence, so b5-C's shorter words need that check changed. In b5-B and
+  b5-C, Up from the question box is drawn landing on "Switch to Auto". In b6-A the ring starts on "Not now". The
+  small model's name and size (qwen3:1.7b, 1.4 GB) are the candidate's; a test on the Deck picks the real one.
+- **Tab 5.** Nothing in the plugin measures a game's memory today: every size is an example. Heights measured by the
+  page with a stand-in font: A 110, B 80, C 63 points against today's 39; with c3's line 112, with its button 150;
+  c4 makes the warning 43 points taller. Look C's line of sizes may wrap: check it on the live page. In look B long
+  names are cut to one line. Today's bar is a share of a fixed 16 GB; the new bar is out of the Deck's real total.
+  The room at the tab's end must be raised for any new look.
+- **Tab 6.** The plugin has no switch for any notice today; the new one is drawn in the Settings tab's first
+  section, "Screenshot quality", whose name then no longer fits. That tab's rows carry no small line under them, so
+  the switch's longer words are drawn in the strip at the foot. Steam's own "Screenshot taken" notice (its words,
+  how long it stays, where it sits with Quick Access open) is drawn from memory. Today an open panel does not notice
+  a new picture; d4-A needs the new watch to update the offer too.
+- **Every tab.** The kit's tab bar shows a Developer icon where the Deck shows Search, and the real tabs have a
+  little more space above their first section.

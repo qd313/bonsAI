@@ -1,0 +1,153 @@
+<style>
+/* ============================================================
+   Board 9, tab 5 (plan 110): the memory bar shows what is using the memory.
+   Sizes and colours are the plugin's own:
+     today's bar        src/features/ai-connection/OllamaMemoryBar.tsx (BAR_STYLE, RAIL_STYLE, FILL_STYLE, the
+                        6-point gap above it, the number #9ce7ff, freed #86efac, "nothing" #9fb7d5)
+     the folded section, its line, the strip, Open all
+                        folded-tabs/foldedTabs.ts and FoldAllButton.tsx, copied from board 7's drawing of the same
+                        tab (mockup-board-7/src/61-keepalive.css)
+     the room under the last section   ollamaTabFolds.ts OLLAMA_FOLD_TAIL_PX (8 + 28 + 8 + a six-line strip
+                        of 118 + 10 = 172)
+     the four-part bar  board 7's sketch (mockup-board-7/src/63-before-after.css, .b7b-sp-*): an 8-point rail
+     the warning bubble the kit's answer bubble and board 7's foot line and soft button
+   Part colours (the brief): the AI #77c4da, the game #f0a35e, Steam and the Deck #5c6573, free soft green stripes.
+   Everything here starts with .b9t5.
+   ============================================================ */
+.b9t5 .qam { position: relative; }
+.b9t5-sc { padding: 0; }
+
+/* a section: the block, its line, its body */
+.b9t5-sec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
+.b9t5-sec[data-open="true"] { box-shadow: 0 0 0 1px #26313e; }
+.b9t5-sec.b9t5-last { margin-bottom: 4px; }
+.b9t5-line { display: flex; align-items: center; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px; background: #1b2531; color: #b7b9bb; text-align: left; }
+.b9t5-sec[data-open="true"] .b9t5-line { color: #fff; border-radius: 4px 4px 0 0; }
+.b9t5-ln { flex: 0 1 auto; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d7dadd; }
+.b9t5-sec[data-open="true"] .b9t5-ln { color: #fff; }
+.b9t5-ls { flex: 1 1 0; min-width: 0; margin-left: 6px; font-size: 11px; height: 1.3em; line-height: 1.3em; color: #8b929a; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b9t5-lc { flex: none; width: 10px; margin-left: 6px; font-size: 11px; color: #9ce7ff; }
+.qam .b9t5-line[data-stop].ring { background: #32373d; color: #fff; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.qam .b9t5-line.ring .b9t5-ls { color: #dcdedf; }
+.b9t5-body { padding: 2px 0 6px; }
+
+/* Custom timeouts: Steam's switch row, then its live line */
+.b9t5-tog { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 0; background: none; color: #dcdedf; text-align: left; font-size: 16px; line-height: 22px; }
+.b9t5-tog > span:first-child { flex: 1; min-width: 0; }
+.qam .b9t5-tog[data-stop].ring { outline: none; box-shadow: none; background: #32373d; color: #fff; }
+.qam .b9t5-tog.ring .t-sw { box-shadow: 0 0 0 1px #32373d, 0 0 0 3px #8b929a; }
+.b9t5-def { padding: 0 12px 6px; font-size: 12px; line-height: 1.4; color: #cdd9e6; }
+.b9t5-def .b9t5-w { color: #ffd299; font-weight: 700; } .b9t5-def .b9t5-t { color: #9ce7ff; font-weight: 700; } .b9t5-def .b9t5-s { color: rgba(255,255,255,.35); }
+
+/* Keep models loaded: the slider's own line and its track box */
+.b9t5-row { display: flex; flex-direction: column; padding: 4px 12px 2px; }
+.b9t5-head { font-size: 13px; line-height: 1.35; color: #cdd9e6; padding-left: 2px; margin-bottom: 6px; }
+.b9t5-head b { color: #9ce7ff; font-weight: 700; }
+.b9t5-shell { border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); padding: 14px 10px 10px; }
+.b9t5-track { position: relative; height: 34px; }
+.b9t5-trail { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.2); }
+.b9t5-tfill { position: absolute; left: 0; top: 14px; height: 6px; border-radius: 999px; background: rgba(124,214,255,.45); pointer-events: none; }
+.b9t5-knob { position: absolute; top: 0; width: 32px; height: 40px; margin-left: -16px; z-index: 2; display: flex; justify-content: center; padding-top: 4px; border: 0; background: none; }
+.b9t5-dot { width: 18px; height: 18px; margin-top: 3px; border-radius: 999px; border: 2px solid #77c4da; background: #0f2a34; }
+.qam .b9t5-knob[data-stop].ring { outline: none; box-shadow: none; }
+.b9t5-knob.ring .b9t5-dot { border-color: #9ce7ff; box-shadow: 0 0 0 2px rgba(124,214,255,.22); outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; }
+
+/* the memory bar: a 6-point gap, then the button (4 of padding, the words, the rail, 6 of padding) */
+.b9t5-block { display: block; }
+.b9t5-gap { padding-top: 6px; }
+.b9t5-mem { display: block; width: 100%; margin: 0; padding: 4px 2px 6px; border: 0; border-radius: 4px; background: transparent; color: #cdd9e6; text-align: left; font-size: 11px; font-weight: 400; line-height: 15px; }
+.b9t5-mem > span { display: block; }
+.qam .b9t5-mem[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; box-shadow: none; background: rgba(255,255,255,.05); }
+.b9t5-mem b { font-weight: 700; color: #9ce7ff; }
+.b9t5-mem b.b9t5-ok { color: #86efac; }
+.b9t5-mem b.b9t5-none { color: #9fb7d5; }
+/* today: a 4-point rail, filled out of 16 GB */
+.b9t5-rail1 { position: relative; height: 4px; margin-top: 4px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+.b9t5-fill1 { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #77c4da; transition: width 700ms ease; }
+/* the new looks: an 8-point rail of up to four parts, out of 14.8 GB */
+.b9t5-rail { display: flex !important; height: 8px; margin: 5px 0 6px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.14); }
+.b9t5-mem.b9t5-c .b9t5-rail { margin: 4px 0 5px; }
+.b9t5-p { display: block; height: 100%; flex: none; transition: width 700ms ease, background-color 700ms ease; }
+.b9t5-p + .b9t5-p { box-shadow: inset 1px 0 0 #0e141b; }
+.b9t5-p.b9t5-ai { background: #77c4da; }
+.b9t5-p.b9t5-game { background: #f0a35e; }
+.b9t5-p.b9t5-deck { background: #5c6573; }
+.b9t5-p.b9t5-free { background: repeating-linear-gradient(135deg, rgba(134,239,172,.45) 0 4px, rgba(134,239,172,.15) 4px 8px); }
+.b9t5-p.b9t5-ai.b9t5-empty { background: transparent; box-shadow: inset 0 0 0 1px #77c4da; }
+/* the key: A one row per part, B two columns of two */
+.b9t5-key { display: grid !important; gap: 0 10px; }
+.b9t5-key.b9t5-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.b9t5-k { display: flex; align-items: flex-start; gap: 5px; min-width: 0; }
+.b9t5-k i, .b9t5-ci i { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-top: 3px; }
+.b9t5-k .b9t5-n { flex: 1 1 auto; min-width: 0; }
+.b9t5-key.b9t5-two .b9t5-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b9t5-k b { flex: none; color: #e8eef5; font-weight: 700; }
+.b9t5-k b.b9t5-none { color: #9fb7d5; font-weight: 400; }
+.b9t5-ai > i { background: #77c4da; } .b9t5-game > i { background: #f0a35e; } .b9t5-deck > i { background: #5c6573; }
+.b9t5-free > i { background: repeating-linear-gradient(135deg, rgba(134,239,172,.7) 0 2px, rgba(134,239,172,.25) 2px 4px); }
+/* C: one line of sizes */
+.b9t5-ci { white-space: nowrap; }
+.b9t5-ci i { width: 7px; height: 7px; margin: 0 3px 0 0; vertical-align: 0; }
+.b9t5-ci b { color: #e8eef5; font-weight: 700; }
+
+/* call c3: the line under the bar, and the button that opens the AI models box */
+.b9t5-tip { font-size: 11px; line-height: 15px; color: #f2cf84; padding: 2px 2px 0; }
+.b9t5-pick { display: flex; align-items: center; width: 100%; min-height: 32px; margin-top: 6px; padding: 6px 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; font-size: 11px; font-weight: 600; text-align: left; }
+.qam .b9t5-pick[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+
+/* the end of the list: the room; then the dock over the pane's bottom (a band of the panel's colour, Open all,
+   the strip), as foldedTabs.ts draws it today */
+.b9t5-tail { height: 172px; }
+.b9t5-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; align-items: stretch; padding-top: 8px; background: #0e141b; }
+.b9t5-all { align-self: flex-end; margin: 0 10px 8px 0; height: 28px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 4px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%), #0e141b; color: #e8eef5; font-size: 11px; font-weight: 600; box-shadow: 0 3px 10px rgba(0,0,0,.55); }
+.b9t5-all i { font-style: normal; font-size: 13px; }
+.qam .b9t5-all[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 3px 10px rgba(0,0,0,.55); }
+.b9t5-strip { box-sizing: border-box; background: #23262e; border-top: 1px solid #3d4450; padding: 6px 12px 8px; font-size: 11px; line-height: 15px; color: #dcdedf; }
+.b9t5-strip[hidden] { display: none; }
+.b9t5-strip-l { display: block; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+
+/* a stand-in box over the panel, with its Close button */
+.b9t5-scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.62); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.b9t5-scrim[hidden] { display: none; }
+.b9t5-box { width: 100%; background: #23262e; border-radius: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.6); padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.b9t5-box-t { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+.b9t5-box-m { font-size: 11px; line-height: 1.4; color: #8fa0b4; font-style: italic; border: 1px dashed #3d4450; border-radius: 3px; padding: 8px; }
+.b9t5-close { min-height: 36px; border-radius: 2px; font-size: 12px; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); color: #e8eef5; }
+.qam .b9t5-close[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; }
+
+/* call c4: the warning bubble's foot, its soft button, and the small bar above its words */
+.b9t5-foot { display: flex; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.25); }
+.b9t5-any { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34);
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); color: #d4e2f2; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.qam .b9t5-any[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; }
+.b9t5-wbar { margin: 0 0 7px; }
+.b9t5-wrail { position: relative; display: flex; height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.b9t5-wrail .b9t5-p:first-child { border-radius: 999px 0 0 999px; }
+.b9t5-wrail .b9t5-p:last-of-type { border-radius: 0 999px 999px 0; }
+.b9t5-need { position: absolute; top: -2px; bottom: -2px; border: 1.5px dashed #77c4da; border-radius: 3px; pointer-events: none; }
+.b9t5-wkey { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 4px; font-size: 10px; line-height: 13px; color: #cdd9e6; }
+.b9t5-wkey .b9t5-ci i { width: 7px; height: 7px; }
+.b9t5-wkey .b9t5-needk i { background: none; box-shadow: inset 0 0 0 1.5px #77c4da; }
+
+/* on the page, under a panel */
+.b9t5-sug { margin: 0 4px 8px; font-size: 13px; color: var(--ink-2, #c7d1db); line-height: 1.45; }
+/* the "suggested" mark: the same green pill on all six tabs */
+.b9t5-sugmark { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--leaf, #86efac); color: var(--leaf-ink, #0e141b); vertical-align: 1px; }
+.b9t5-moments { margin: 8px 4px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2, #c7d1db); }
+.b9t5-moments > span { flex-basis: 100%; }
+.b9t5-moments button, .b9t5-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line, #3d4450); background: transparent; color: var(--ink-2, #c7d1db); cursor: pointer; touch-action: manipulation; text-align: left; }
+.b9t5-moments button[aria-pressed="true"] { border-color: var(--leaf, #7ad37a); color: var(--ink, #fff); background: color-mix(in srgb, var(--leaf, #7ad37a) 14%, transparent); }
+.b9t5-ctl { margin: 8px 4px 0; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b9t5-ctl button.b9t5-show { background: var(--leaf, #7ad37a); border-color: var(--leaf, #7ad37a); color: var(--leaf-ink, #10200f); font-weight: 600; }
+.b9t5-said { flex-basis: 100%; font-size: 13px; color: var(--ink, #fff); min-height: 1.5em; line-height: 1.45; }
+.b9t5-meas { margin: 8px 4px 0; font-size: 14px; color: var(--ink, #fff); }
+.b9t5-meas b { font-family: var(--font-mono, monospace); color: var(--leaf, #7ad37a); font-weight: 600; }
+.b9t5-look { margin: 6px 4px 0; font-size: 13px; color: var(--ink-2, #c7d1db); line-height: 1.45; }
+.b9t5-look b { color: var(--ink, #fff); }
+.b9t5-plain { margin: 6px 4px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink, #fff); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--card-line, #3d4450); }
+@media (prefers-reduced-motion: reduce) { .b9t5-p, .b9t5-fill1 { transition: none; } }
+@media (max-width: 420px) {
+  #tab-p110-t5 .opt { padding: 12px 6px; }
+  #tab-p110-t5 .deck-wrap { padding: 10px 0; }
+}
+</style>

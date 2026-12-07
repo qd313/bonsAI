@@ -34,10 +34,7 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
   A script looked for the D-pad ring in a screenshot of each stop. It found the ring at 34 of 64 stops, 53 percent against the 95 needed; it never called a ring where there was none (56 of 56) and two runs agreed on every stop. It sees only a bright white ring, and on some tabs the ring is grey or sits on a white control. Nothing was built; the script stays in the workshop (`archive/research/plan108e-ring-reader/`) for a later try. Evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; row **P108E-RING-READ** in [testing-plan-108e.md](testing-plan-108e.md).
   Unshelves when: the maintainer asks, or the rig tools project adds its own way to read a colour inside a control.
 
-- ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** From the popup, the menu would show
-  only the answer, large, with the chips, question box and tab bar out of the way. Open, read, close in a couple of
-  seconds; B returns to the full panel. The maintainer shelved it: too much UI change, not ready.
-  [Decision D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) · [Mockup and press list](../../bonsAI-workshop/planning/52-frame-features-second-look.md#6-glance-view-the-brief-and-the-mockup) · [Drawing](https://claude.ai/code/artifact/c48fb3e2-38ef-4c91-997c-c515353eec96).
+- ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** The maintainer shelved it: too much UI change, not ready. Full note, word for word: [Detail](roadmap-details.md#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110).
   Unshelves when: the maintainer says so.
 
 - ★★★ `[KB]` **KB download Cancel, the Deck check** — **shelved 2026-09-19.** The Cancel button stays; the maintainer said
@@ -52,12 +49,15 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
 - ★★★ `[KB]` **KB visual maps (your screenshot, marked)** — **shelved 2026-11-14 (D141 call 16): measured, not built.** Nothing draws anything in a reply today. The marks test (this PC, 22 boss pictures, four picture models, three tries each, graded by two Opus helpers by one written rule) needed 7 out of 10 or more on at least 15 pictures; the best average over 66 tries was 2.95 (`qwen3.5:4b`) and at most 5 of 22 pictures had any try at 7 or more. Grades `workshop:screenshots/plan103-marks/qwen3.5-4b/grades.json`; the test is `scripts/kb/eval_screenshot_marks.py`. [Detail](roadmap-kb-details.md#kb-visual-maps) · [Mock-up board, tab 5](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR)
   Unshelves when: a picture model the Deck can run averages 7 or more on at least 15 of the 22 boss pictures, graded by Opus by the written rule.
 
+- ★★★★ `[perms]` **Web permission** — **shelved 2026-12-06, the maintainer's call ([plan 110](planning/110-four-features-and-a-deck-check-wave.md), § 2 answer 1).**
+  An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). It needs the person's own search key or their own search server.
+  [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).
+  Unshelves when: the maintainer asks for it.
+
 - ★★★★★ `[perms]` `[shelved]` **VAC Phase 2: opponent IDs** *— **shelved 2026-10-16.** Show who you are playing against so you can check their ban record, when the game's data allows it. The Steam ban lookup it stood on was removed in plan 86 step 3 (`357e5b55`), so the idea has nothing to build on. Moved here by the maintainer's call ([plan 86 § 4 call 12](planning/86-clean-up-round-three.md)).*
   Unshelves when: the maintainer wants a ban lookup back.
 
-- ★★★★★ `[platform]` **Global quick-launch macro** — **shelved 2026-09-19.** The maintainer said drop it. It never ran on
-  real hardware. The Guide-chord notes stay in [troubleshooting.md](troubleshooting.md) § 5.
-  [Decision D113](audit/maintainer-decisions-locked.md#d113--locked-2026-09-19-raised-2026-09-18--plan-61-automated-verification-session-the-thirteen-questions).
+- ★★★★★ `[platform]` **Global quick-launch macro** — **shelved 2026-09-19.** The maintainer said drop it. Full note, word for word: [Detail](roadmap-details.md#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110).
   Unshelves when: the maintainer says so.
 
 ## Watched sightings

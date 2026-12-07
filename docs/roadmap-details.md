@@ -48,6 +48,7 @@ roadmap's consolidation of 2026-11-24 and takes new long notes when this one has
 - [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 - [Finish the controller test rig: older note, moved from the roadmap 2026-11-24](#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24)
 - [Plan 108 sweep notes moved from the roadmap (2026-11-24)](#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)
+- [Notes moved from the shelved roadmap, 2026-12-06 (plan 110)](#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -323,8 +324,11 @@ The bar was built in [plan 108b](planning/108b-keep-alive-and-smart-unload.md).
 
 - ★★★★ **Web permission** (Ask live search + online deps)
   - **Goal:** Opt-in capability for live web answers; offline Ask + local KB when off.
-  - **Status:** Discovery locked; docs only. [web-permission-discovery.md](planning/web-permission-discovery.md).
+  - **Status:** Discovery locked; docs only; shelved 2026-12-06. [web-permission-discovery.md](planning/web-permission-discovery.md).
   - **Depends on:** Capability Permission Center; Kids master lock (shipped — forces Web off when that key lands).
+  - **Shelved 2026-12-06 (the maintainer's call, [plan 110](planning/110-four-features-and-a-deck-check-wave.md), § 2 answer 1).** Nothing was built. A full plan was written and is kept: [plan 110a](planning/110a-web-permission.md). The switch, its box and what an answer shows were drawn on [mock-up board 9](demos/mockup-board-9/README.md), tabs 1 and 2; no pick was made on them.
+  - What the plan found: a real web search needs the person's own key or their own search server, because search services give programs no free way in. Steam's own news needs no key.
+  - The maintainer's lean for the later version: Ollama's search (a free account and a key from ollama.com), and a search server the person runs themselves. Open question for that version: can that server run on the Deck itself? Most likely yes, in a container, at a cost in memory. Not tried.
 
 - ★★★★★ **VAC Phase 2 opponent IDs** (lobby/session API research)
   - **GitHub:** [bonsAI Issues](https://github.com/qd313/bonsAI/issues) — issue TBD.
@@ -778,3 +782,16 @@ Moved word for word by the bookkeeper while adding the Auto mode and memory bar 
 
 **AI model downloads are handed on to a storage site (the Deck note of 2026-11-20, as it stood):**
   **Deck 2026-11-20 (block W1, the Deck's own screen, build `e7478cc84df3`):** the "Turn on internet downloads?" box named all six sites, `cloudflarestorage.com` among them, and so did the first-time popup (`workshop:test-evidence/plan107-P103-STARTER-BOX-01-try2.json`, `plan107-P105-FIRST-RUN-STEPS-01.json`); the other forms are not yet seen.
+
+## Notes moved from the shelved roadmap, 2026-12-06 (plan 110)
+
+Moved word for word to make room in the shelved roadmap.
+
+- ★★★★★ `[platform]` **Global quick-launch macro** — **shelved 2026-09-19.** The maintainer said drop it. It never ran on
+  real hardware. The Guide-chord notes stay in [troubleshooting.md](troubleshooting.md) § 5.
+  [Decision D113](audit/maintainer-decisions-locked.md#d113--locked-2026-09-19-raised-2026-09-18--plan-61-automated-verification-session-the-thirteen-questions).
+
+- ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** From the popup, the menu would show
+  only the answer, large, with the chips, question box and tab bar out of the way. Open, read, close in a couple of
+  seconds; B returns to the full panel. The maintainer shelved it: too much UI change, not ready.
+  [Decision D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) · [Mockup and press list](../../bonsAI-workshop/planning/52-frame-features-second-look.md#6-glance-view-the-brief-and-the-mockup) · [Drawing](https://claude.ai/code/artifact/c48fb3e2-38ef-4c91-997c-c515353eec96).

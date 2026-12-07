@@ -135,6 +135,10 @@ Presses, from the moment the screenshot is taken:
   open. `d4-B`: a notice for every screenshot. **I suggest d4-A.** **If left unanswered:** d4-A, the choice with
   fewer notices; d4-B is the one that needs your yes.
 
+**Picked on 2026-12-06:** d1-**B** ("Ask about this screenshot", not the suggested A); d3-B; d4-A. On d2 both cards
+were liked, with the note "No idea the difference between A and B", so d2 is drawn again on board 9's tab 7 as a
+story of the day the update arrives. The switch (lane NC) waits on that pick.
+
 **In words, because no screen shows it** (you can skip this):
 
 - **d5, the Kids lock while the panel is closed.** Today bonsAI's hidden half hears about Steam's Kids lock only after

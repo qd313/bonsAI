@@ -1,6 +1,7 @@
 # 110 — Four features and a Deck check wave: the front page
 
-**Status: WAITING FOR YOUR PICKS, 2026-12-05. Planning only; nothing is built.** Four roadmap features are planned
+**Status: PICKS PARTLY IN, 2026-12-06 (§ 2a). Still waited for: the two web tabs, and the new tab 7. Planning only;
+nothing is built.** Four roadmap features are planned
 here, with the owed Deck checks the rig can run while they are built. Each feature has its own short plan; this page
 is the session: who does what, in what order, and what you do before you leave.
 
@@ -42,6 +43,36 @@ the checks still owed from earlier plans.
    "Plugin data cleared" message, and a look at the first Down during an answer.
 7. **The usage line was not answered, so your standing rule holds:** no new helper once a five-hour window passes 75
    percent, or the week 90 percent.
+
+## 2a. Your picks on board 9 (read from the page on 2026-12-06)
+
+Tabs 3 to 6 were picked on; tabs 1 and 2 (searching the web) have no pick yet. Four cards were not clear enough or
+drew a request, so they are drawn again on a new **tab 7, "Second look"** (the brief is the last section of
+[the drawing briefs](assets/110-mockup-briefs.md)).
+
+| Call | Your pick | What it means for the build |
+|---|---|---|
+| a1 to a9, searching the web | None yet | Nothing of the web search that you can see is built until these are picked |
+| b1, where Auto lives | A, as suggested | A fourth line in the mode menu, first in the list |
+| b2, the button's colour and words | B and C both liked, with a question | Violet is settled. Whether the button also names the last pick is asked again on tab 7, as a played chat |
+| b3, how an answer says what Auto picked | None. Your note: "I don't see the difference between option A and B" | Drawn again on tab 7 with the difference outlined |
+| b4, memory short with Auto on | None | The small model still answers and Show details names it. The line at the foot of the answer is not built unless you like b4-A on tab 4 |
+| b5, the warning offers Auto | A liked. Your notes: too wordy; C's words are better; can the memory bar be in it | Drawn again on tab 7: the bar, C's short words, the two buttons side by side |
+| b6, the small model is missing | A, as suggested | A box offers the download |
+| b7, seven ideas for later | Later: 1, 2, 3, 5, 6, 7. Never: 4 (hold the question until the game closes) | Nothing is built now. Your notes: idea 5 should say "a more thorough answer", not "a better answer"; idea 6 is not important to you |
+| b11, a short follow-up (new) | Asked on tab 7 | Holds if you say nothing: each question is read by itself |
+| c1, the bar's look | **A**, a key of four rows (the suggestion was B) | The bar is 110 points high in the drawing, where today's is 39 |
+| c2, the bar with the game switch off | None | A holds: the game is counted in "Everything else" |
+| c3, when the AI would not fit | None | Nothing more than today |
+| c4, the bar inside the low-memory warning | **Now** (the suggestion was later) | Lane MC is on. It is drawn together with b5 on tab 7 |
+| d1, the notice's words | **B**, "Ask about this screenshot" (the suggestion was A) | The shorter words are built |
+| d2, how the switch starts | Off and On both liked. Your note: "No idea the difference between A and B" | Drawn again on tab 7 as a story of the day the update arrives |
+| d3, what a tap does | B, as suggested | The picture is already attached |
+| d4, when no notice shows | A, as suggested | One notice for a burst; none while bonsAI is open |
+
+**What waits on tab 7:** the Auto button's piece (b2), the mark in the question's row (b3), the warning's new look
+with its bar (b5 and c4), the notice's switch (d2), and the follow-up rule (b11). Everything else on tabs 3 to 6 can
+be built from the picks above.
 
 ## 3. The four features
 
@@ -127,13 +158,13 @@ bar and the notice, then the owed checks, then the refilm and the wipe.
 | AJ | "Auto" joins the path of a question: the mode at the very start, the swap to the small model a moment later at the memory check, the pick reported and saved | **Opus high** | AA, AB, S1 |
 | AK | The screen follows each answer's own mode (so Strategy's choice buttons and checklist still show under Auto); a suggestion chip leaves Auto on | Sonnet high | AJ |
 | AC | "Auto" in the mode menu and on the chip | Opus medium | S1, picks b1 and b2, the Deck's sizes |
-| AD | The low-memory warning's second button, "Switch to Auto" | Opus medium | AJ, pick b5, the Deck's sizes |
+| AD | The low-memory warning's second button, "Switch to Auto" | Opus medium | AJ, the pick on tab 7 (b5), the Deck's sizes |
 | AE | The box that offers the small model's download | Sonnet high (Opus medium if pick b6-B) | AB, AC, pick b6 |
 | AF1 | "Auto · Strategy" and its reason under Show details | Sonnet high | AJ, pick b3 |
 | AF2 | The small mark in the question's row; the line under a small-model answer | Opus medium | AF1, picks b3 and b4, the Deck's sizes |
 | MA | The back end reads the game's memory and the Deck's total | Sonnet high | The Deck's memory test; the security reviewer |
 | MB | The four-part bar | Opus medium | MA, picks c1 to c3, the Deck's sizes |
-| MC | Only if you pick c4 "now": the small bar inside the low-memory warning | Opus medium | MB, AD landed |
+| MC | The small bar inside the low-memory warning (you picked c4 "now" on 2026-12-06) | Opus medium | MB, AD landed, the pick on tab 7 (b5) |
 | NA | The folder watch, behind the switch, the permission and the Kids lock | Sonnet high | Nothing; the security reviewer |
 | NB | The notice, the tap, and bonsAI opening with the picture | Opus medium | NA, picks d1, d3 and d4 |
 | NC | The notice's switch on the Settings tab | Opus medium | S1, pick d2, the Deck's sizes |
@@ -296,8 +327,8 @@ whether Opus should take over the auditing.
    start the app with the push switch on (`BONSAI_ALLOW_PUSH=1`).
 6. **If you are still at the Deck in the first ten minutes after go:** the session tells you when its listener is
    ready; then press Steam + R1 once in a game. It only records whether Steam sends a signal. Nothing waits on it.
-7. **Open a new chat in the bonsAI folder, pick Opus 5.5 at high effort, and say "Run plan 110".** Best after
-   7 pm on 5 December, when the usage window is fresh (§ 9).
+7. **Open a new chat in the bonsAI folder, pick Opus 5.5 at high effort, and say "Run plan 110".** Best at the
+   start of a fresh usage window (§ 9).
 
 **Eleven calls no drawing can show.** Each has an answer that holds if you say nothing, so write back only where you
 disagree. The full wording is in each feature's plan, § 4.

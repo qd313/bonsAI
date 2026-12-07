@@ -263,3 +263,103 @@ seconds.
 - `d4-A` (suggested): one notice for the burst, about the newest picture; and no notice at all while bonsAI's panel
   is open (the offer is already there).
 - `d4-B`: a notice for every screenshot.
+
+## Tab 7 — Second look: four cards redrawn from the maintainer's notes (`67-second-look.css`, `77-second-look.js`, store `p110-t7`)
+
+Added 2026-12-06, after the maintainer picked on tabs 3 to 6 and left notes. Four cards did not do their job: two
+did not show their difference, one raised a question, and one drew a request for a new mix. This tab draws those four
+again. Prefix `b9t7` / `B9T7`. The tab's name in the bar: "Second look". Its opening lines say, in everyday words:
+"You left notes on four cards. Here they are again, drawn so the difference shows."
+
+**Two changes to the rules for this tab only.** (1) Tab 7 **may call** the drawing functions that tabs 3 to 6 define
+(the page is one script), because it redraws their cards; it never edits their files. So it is checked with the
+**whole** board (`sh build.sh check-all.html`, no `ONLY`), not alone. (2) No card may differ from its neighbour in a
+way that takes hunting: every pair sits side by side in one card, and a **"Show the difference"** button (on at the
+start) outlines the one place that differs, in both panels, with a slow pulse. One line under the pair says the
+difference in words.
+
+**What the maintainer picked and wrote** (their words, from the page's store):
+- b2: liked `b2-B` (violet) and `b2-C` ("Auto · Strategy" after a pick). Note on b2-C: "When will Auto change modes?
+  Could it change modes mid conversation? Can you give me a list of most likely scenarios".
+- b3: no pick. Note on b3-B: "I don't see the difference between option A and B".
+- b5: liked `b5-A` (two buttons side by side). Note on b5-A: "Message is too wordy. Anyway we can have an option like
+  C, but also visual, work in the memory bar we're building?" Note on b5-C: "This wording is better than A and B".
+  On tab 5 they liked `c4-now` (the bar inside the warning) and `c1-A` (the bar with a key of four rows).
+- d2: liked both `d2-off` and `d2-on`. Note on d2-on: "No idea the difference between A and B".
+- d1: liked `d1-B`, so the notice's words on this tab are "Ask about this screenshot".
+
+**Call b2 again: the Auto button over one chat.** Options `b2-B`, `b2-BC`. This card answers the maintainer's
+question by playing it. One chat with Auto on, played question by question with a "Next question" button and a
+"Show me" that plays them all slowly. Two panels side by side, the same chat, differing only in the button in the
+question box:
+- `b2-B`: the button is violet (`#c4b5fd`) and always reads "Auto".
+- `b2-BC`: violet "Auto" until the first answer; after each answer it reads "Auto · <mode>" in that mode's own colour,
+  and stays so until the next answer. A new chat starts on "Auto" again.
+- The chat, in this order (questions and reasons from `110b-lane-briefs.md`, lane AA; the reason is what Show details
+  will say):
+  1. "Can I pause during a run?" → Speed. "This reads like a quick question."
+  2. "How do I beat the Dreadnought?" → Strategy. "This reads like a boss question."
+  3. The choice button "I'm at: the bridge" under that Strategy answer → Strategy. "This carries on a Strategy
+     answer."
+  4. "thanks, that helped!" → Speed. "This reads like a quick question."
+  5. "The game crashes on launch since the last update." → Expert. "This reads like a crash or log question."
+  6. "Give me the full build for the Gunner, every upgrade in order." → Expert. "You asked for every detail."
+- Beside the two panels (a page element, plainly not part of the plugin), a list titled "What Auto picked, and why"
+  that fills in one row per question as the chat plays: the question, the mode in its colour, the reason.
+- Under the card, in words: "Auto reads each question by itself, so the mode can change from one question to the next
+  in the same chat. It never changes in the middle of an answer. A mode you pick by hand turns Auto off until you
+  pick Auto again."
+- Suggested: none; the maintainer liked both. Say what to look for: "With B the button never changes. With B + C it
+  tells you the last pick without opening anything, and changes by itself after an answer."
+
+**Call b11 (new): a short follow-up.** Options `b11-A`, `b11-B`. The same chat after question 2's Strategy answer;
+the person types "And its second phase?". Two panels side by side:
+- `b11-A`: each question is read by itself. This one has no boss word, so it goes to Speed and gets a short answer.
+  (This is what the rules do as written today.)
+- `b11-B` (suggested): a short follow-up that leans on the last answer stays in that answer's mode, so it stays in
+  Strategy, with the reason "This carries on the last answer."
+- The answers are examples; draw the Speed one as two short lines and the Strategy one with its steps, so the
+  difference is the answer's shape, and outline the mode mark too.
+
+**Call b3 again: where you see what Auto picked.** Options `b3-A`, `b3-B`. One card, two panels side by side, Show
+details **closed** in both, the same answered question ("How do I beat the Dreadnought?").
+- `b3-A`: nothing on the question or the answer says the mode. You open Show details to learn it.
+- `b3-B`: the question's row carries the small mark "Auto · Strategy" (tab 4's `b9t4-tag`). Show details still says
+  why.
+- "Show the difference" outlines the mark in B and the same empty place in A. Add a 2× close-up of that corner under
+  each panel, labelled "close-up". A "Show details" button under each panel opens it, to show both have the same chip
+  there.
+- Suggested: `b3-B`. One line: "If you pick the button that names the last pick (b2, B + C), this mark is what still
+  tells you the mode of older answers."
+
+**Call b5 again, with the memory bar: the low-memory warning as asked.** Options `b5-today`, `b5-X1`, `b5-X2`. Auto
+is off, memory is short. Start from tab 4's `b9t4MemPanel` and tab 5's `b9t5WarnBar`.
+- `b5-today`: today's full warning and one button, for comparison.
+- `b5-X1`: a small bar at the top of the warning, then b5-C's short words ("Not enough free memory to start the AI
+  beside this game. Auto can answer with a smaller model. Asking anyway may freeze the Deck."), then "Switch to Auto"
+  and "Ask anyway" **side by side**, the ring landing on "Switch to Auto".
+- `b5-X2`: the same bar; the words cut to what the bar does not already say: "The AI does not fit beside this game.
+  Asking anyway may freeze the Deck."; the same two buttons side by side.
+- **The bar** (one example for all three cards, Deep Rock Galactic: Survivor, total 14.5 GB): the game 4.4 GB, Steam
+  and the Deck 3.5 GB, free 6.6 GB. Under or on the free part, two marks that show the point at a glance: "the AI
+  needs 5.9 GB" (too much: bonsAI keeps 2 GB free for the game) and "Auto's small model needs 2.0 GB" (fits). Tab 5's
+  colours. Try the key as one wrapped line first (tab 5's c4 drawing); if it reads badly at 300 points, a key of
+  short rows. The page measures each warning bubble's height and prints it under the card beside today's, and
+  measures that the two buttons fit side by side in Steam's font.
+- A state strip, no pick: (i) Auto is already on but the small model is not downloaded, or the question has a
+  picture: the same warning with the bar and **one** button, "Ask anyway"; (ii) "Read game & screenshot context" is
+  off: the bar shows "Everything else 7.9 GB" in place of the game and Steam's parts.
+- Pressing "Switch to Auto" plays what tab 4 plays: the button turns to "Auto" and the small model answers.
+- Suggested: `b5-X1`. "Asking anyway may freeze the Deck." stays in every option: it is the safety line.
+
+**Call d2 again: the notice's switch, on the day the update arrives.** Options `d2-off`, `d2-on`. The two cards on
+tab 6 drew the same switch and differed only in where it started, which did not show. Draw it as a story instead,
+two columns side by side, each the whole Deck screen from tab 6 with a game running: "The update has just arrived.
+You have not opened Settings. You take a screenshot."
+- `d2-off` (suggested): Steam's "Screenshot taken" shows, and nothing else. Under it, small: the switch as it sits
+  after the update, off, and "To get the notice: Settings, then switch it on."
+- `d2-on`: Steam's notice, then bonsAI's "Ask about this screenshot", after every screenshot from the first day, for
+  everyone who already has "Read game & screenshot context" on. Under it: the switch, on, and "To stop it: Settings,
+  then switch it off."
+- "Show me" plays both columns together in slow motion. One line under the pair: "The switch is the same either way
+  and you can flip it at any time. The pick is only how it starts."

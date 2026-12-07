@@ -1,6 +1,7 @@
 # 110b — Auto mode: the plan
 
-**Status: WAITING FOR YOUR PICKS on board 9, tabs 3 and 4, 2026-12-05. Planning only; nothing is built.** Auto is a
+**Status: PICKS PARTLY IN, 2026-12-06 (§ 4); b2, b3, b5 and the new b11 wait on board 9's tab 7. Planning only;
+nothing is built.** Auto is a
 fourth choice beside Speed, Strategy and Expert. It picks the mode from each question's words, and when a game leaves
 too little memory it answers with a small AI model instead of the warning. Version one is what you said yes to on
 2026-12-05 (the front page, § 2, answer 3); every other idea is a "later" card on tab 4.
@@ -140,6 +141,17 @@ model; version one takes the first step (when memory is short, Auto picks the mo
   the menu. **If left unanswered:** no offer; download it from the Ollama tab like any model.
 - **b7. Seven ideas for later,** each "Build now", "Later" or "Never". **Suggested: all Later;** four need something
   that does not exist yet. A "Build now" becomes its own plan after this session. **If left unanswered:** Later.
+
+- **b11 (new, 2026-12-06; drawn on tab 7). A short follow-up typed after an answer** ("And its second phase?" after
+  a boss answer). `b11-A` each question is read by itself, so this one goes to Speed (what the rules do as written) ·
+  `b11-B` a short follow-up that leans on the last answer stays in that answer's mode, with the reason "This carries
+  on the last answer." **Suggested: b11-B.** It reuses the follow-up check the notes search already has
+  (`looks_like_followup`, `kb_followup_memory.py:211`); lane AA gains one rule and one argument (the last answer's
+  mode), and lane AJ hands that mode in. **If left unanswered:** b11-A.
+
+**Picked on 2026-12-06** (the front page, § 2a, has the full table): b1-A; b2 violet, with "also name the last pick"
+asked again on tab 7; b3 and b5 drawn again on tab 7; b4 no pick; b6-A; b7 all Later but idea 4, which is Never.
+Idea 5's words, when it is built, are "a more thorough answer", not "a better answer" (the maintainer's note).
 
 **Calls in words** (no screen shows these):
 

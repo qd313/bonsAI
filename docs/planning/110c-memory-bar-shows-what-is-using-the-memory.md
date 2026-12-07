@@ -124,6 +124,10 @@ No new press, no new setting, no new permission.
 | c3 | When the AI would not fit: today; A, one line; B, the line and a "Pick a smaller model" button | A. B adds a new D-pad stop | Nothing more, as today |
 | c4 | The same bar inside the low-memory warning: now or later | Later. The warning would have to carry numbers, and Auto mode's work on that warning (plan 110b) comes first | Later |
 
+**Picked on 2026-12-06:** c1-**A** (the key of four rows, not the suggested B); c4 **now**, so the bar also goes
+inside the low-memory warning (lane MC), drawn together with Auto's warning on board 9's tab 7. No pick on c2 or c3,
+so c2-A holds and nothing more is shown when the AI would not fit.
+
 ### Calls in words (no screen shows these)
 
 **c5. The bar's name and help words in the strip at the bottom of the panel.** Today: "AI in memory", and "How much

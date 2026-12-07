@@ -176,11 +176,11 @@ installs stay on Speed; no answer mode list changes.
 after choosing Auto and reopening the panel, the button still reads "Auto". **Test at that level:**
 `src/features/settings/usePluginSettings.readBack.test.ts` (or a sibling) saving `ask_mode: "auto"` reads back
 "auto", and `tests/test_settings_service.py` keeps "auto" through `normalize_settings`; and a Python test loads a
-settings file from before plan 110 and gets `ask_mode` unchanged and `screenshot_notice_enabled` as pick d2 says.
+settings file from before plan 110 and gets `ask_mode` unchanged and `screenshot_notice_enabled` false (pick d2-off).
 
 **The notice's share (plan 110d; its briefs' contract line wins on detail).** `screenshot_notice_enabled`: a bool,
-true only when explicitly `True` (the string `"true"` stays false), default from pick d2 (asked again on board 9's
-tab 7; no pick means stop and ask the session). Add it to both settings sides: schema, normalizers, payload and the
+true only when explicitly `True` (the string `"true"` stays false), default **false** (pick d2-off, made on board
+9's tab 7 on 2026-12-06). Add it to both settings sides: schema, normalizers, payload and the
 contract files (`tests/contracts/settings-defaults.json`, `settings-hostile-inputs.json`), and the fixtures the last
 new setting touched (`git grep -n "sections_open_as_you_walk\|sectionsOpenAsYouWalk" -- src tests` lists every
 place). **No published-value file:** its reader would be a screen export nobody uses until lane NC (helper rule
@@ -207,7 +207,8 @@ the change.
   `MainTabChatTranscript.tsx:314`; `useReplyFeedbackChips.ts:41`; `useStrategyChecklistSession.ts:38`;
   `MainTabAskModeMenuPopover.tsx:42` (`selectedId`); `src/index.tsx` (`setAskMode`). The tables indexed by the
   panel's mode (`askMode.ts:27-70`, `askModeHints.ts:20-24`) gain an `auto` entry: label "Auto"; colours from pick
-  b2 (if not in, b2-A's `#9ce7ff` and its rgba steps, which AC replaces); hint from the b1-A card's words.
+  b2-B, the board's soft violet `#c4b5fd` with rgba steps in the pattern of the three modes' own entries (AC checks
+  them against the drawing); hint from the b1-A card's words.
 - If the ripple is larger than this list, stop and report: the session may move the ripple and the three table
   entries to AC, landed together with S1.
 
@@ -233,7 +234,8 @@ list test passes (below).
 **Files you own (new):** `py_modules/backend/ask/auto_mode_rules.py`, `tests/test_auto_mode_rules.py`,
 `tests/fixtures/auto_mode_questions.json` (the 40 below, verbatim, with marks and kinds).
 
-**Shape.** `pick_ask_mode(question: str, *, game_in_context: bool = True) -> AutoPick`, a frozen dataclass
+**Shape.** `pick_ask_mode(question: str, *, game_in_context: bool = True, last_mode: str | None = None) -> AutoPick`,
+a frozen dataclass
 `(mode, reason_key, reason)`; `AUTO_REASONS: dict[str, str]`, each under 12 words, ending with a full stop, and
 containing no word from the question. Suggested order, first match wins:
 1. a choice button's question (`is_strategy_followup_question`, `strategy_guide_parse.py:191`) → strategy,
@@ -249,7 +251,11 @@ containing no word from the question. Suggested order, first match wins:
    encounter, ahead, skill points, tips for) → strategy, with a reason per kind: `boss` "this reads like a boss
    question." (the board's words), `stuck` "this reads like you are stuck.", `choice` "this reads like a choice
    between upgrades.", `place` "this reads like a level or puzzle question.";
-6. otherwise → speed, `quick`: "this reads like a quick question."
+6. **a short follow-up (b11-B, picked 2026-12-06):** `last_mode` is one of the three modes and
+   `looks_like_followup(question)` (`kb_followup_memory.py:211`, read-only for you) is true → `last_mode`, `carry`:
+   "this carries on the last answer." It sits here on purpose: rules 2 to 5 win over it, so a thank-you, a crash
+   word or a boss word is never carried on;
+7. otherwise → speed, `quick`: "this reads like a quick question."
 
 The reused functions are read-only for you: if one needs a change, stop and report. Measure the cost: 1,000 picks
 must take under 1 second on this PC (the Deck line is under 5 ms a pick), and say what importing the compat router
@@ -278,15 +284,24 @@ Gunner, every upgrade in order. [detail] · 37 Explain exactly how the damage nu
 [detail] · 38 List every step of the true ending quest. [detail] · 39 Compare all three weapons with their exact
 stats. [detail] · 40 Walk me through the whole crafting tree in detail. [detail]
 
-**The list test.** At least 34 of the 40 agree, and none of 29 to 35 picks Speed. It reads any extra questions in the
-same file (the session's 20 arrive later) and applies the plan's line to the whole file.
+**The carry-on list (9 pairs, hand-marked, for rule 6; in the same fixture file under its own key).** Each is the
+last mode, then the question, then the mode it must give. C1 strategy · "And its second phase?" → strategy · C2
+strategy · "What about the adds?" → strategy · C3 expert · "And the same for the Scout?" → expert · C4 expert ·
+"How about for the Driller?" → expert · C5 strategy · "thanks, that helped!" → speed · C6 strategy · "The game
+crashes when I fight him." → expert · C7 speed · "How do I beat it?" → strategy · C8 strategy · "Does this game
+have cloud saves?" → speed · C9 no last mode · "And its second phase?" → speed.
+
+**The list test.** At least 34 of the 40 agree, and none of 29 to 35 picks Speed. The 40 are asked with no last
+mode. It reads any extra questions in the same file (the session's 20 arrive later) and applies the plan's line to
+the whole file. **All nine carry-on pairs agree;** the reason key is `carry` in C1 to C4 and in no other pair and no
+practice question. Extra carry-on pairs in the file (the auditor's four arrive later) are read the same way.
 
 **Must not touch:** `ask_payload.py`, `main.py`, any screen file, the reused classifiers.
 
 **Searches before you commit:** `git grep -n "auto_mode_rules\|pick_ask_mode" -- tests src py_modules` (only yours);
 `git grep -n "is_courtesy_or_junk_phrase\|question_targets_compat_corpus" tests/test_seam_contracts.py` (expect none).
 
-**Report:** the 40 picks with each miss and why; the time per pick; the reason table.
+**Report:** the 40 picks with each miss and why; the nine carry-on pairs; the time per pick; the reason table.
 
 ---
 
@@ -344,6 +359,9 @@ P110B-STOP-01 (Stop during a small-model answer ends it within a second). **Test
 question gives `ask_mode == "strategy"` in the accept reply, the pending and the finished state, and the prompt
 builder was called with "strategy"; with memory faked short, the models tried were exactly the small one and the
 finished state's `auto_pick.small_model` names it; with a Stop during the extra memory read, no chat call was made.
+**And for the follow-up rule (b11-B):** two questions in one chat, a boss question and then "And its second
+phase?": the second's `ask_mode` is "strategy" and its pick's reason key is `carry`; the same second question in
+another chat gives "speed"; a Strategy question sent by hand and then the follow-up sent as "auto" gives "strategy".
 
 **What to build.**
 1. New `py_modules/backend/ask/auto_mode_join.py`: `resolve_auto_choice(raw_payload, parsed_question, ask_mode)`
@@ -351,6 +369,14 @@ finished state's `auto_pick.small_model` names it; with a Stop during the extra 
    turned "auto" into `speed`), calls AA's `pick_ask_mode`, and logs one line: `auto_mode: picked <mode> (<reason_key>)
    in <ms> ms`. Also `auto_pick_for_request(plugin, request_id)` (reads the pending state) and
    `auto_state_fields(result)` (the two keys for the finished state).
+   **The follow-up rule (b11-B, picked 2026-12-06), in the same file:** one word per chat kept in memory, the mode
+   that chat's last question ran in. `resolve_auto_choice` reads the chat's id from the raw payload
+   (`chat_turn_recorder.parse_chat_slot_id`, as `main.py:1734` does), hands the remembered mode to
+   `pick_ask_mode(..., last_mode=...)`, then remembers the mode it returns, **also when the mode was sent by hand**
+   (a later follow-up under Auto carries on from it). A lock around the dict, as `kb_followup_memory.py` keeps its
+   own; at most 64 chats, the oldest dropped; only one of the three mode words is ever stored, nothing of the
+   question. Nothing is written to disk, so a restarted plugin starts with none. This adds no line to `main.py`
+   and none to `game_ai_request.py`.
 2. `main.py`: right after `:1673`, before the opening line at `:1812`, `ask_mode, auto_pick = resolve_auto_choice(...)`;
    `auto_pick=auto_pick` into `pending_background_state` (`:1821-1830`); `"ask_mode": ask_mode` in the accept reply
    (`:1880-1890`, for AK); `**auto_state_fields(result)` in the finished state (`:1581-1618`); `notice="low_memory"`
@@ -422,7 +448,9 @@ And a chip with `preferAskMode: "strategy"` tapped under Auto leaves the saved m
 ## AC — Auto in the mode menu and on the button (Opus medium; after S1, picks b1 and b2, and P110B-M-MENU)
 
 **Goal.** The menu and the button as the picked cards draw them. **The drawing is the design;** where it and these
-words disagree, the drawing wins and your report says so. Written for b1-A and b2-A.
+words disagree, the drawing wins and your report says so. Written for b1-A and b2-A; **picked on 2026-12-06: b1-A
+and b2-B** (soft violet, `#c4b5fd` on the board; the button always reads "Auto" and never names the last pick).
+Tab 7's b2 card is the drawing for the button. The "b2-C if picked" lines below are not built.
 
 **The pass on the Deck.** P110B-MENU-01 and QA-FREE-PLAY-01 with the menu open (every row in view, none twice).
 **Test at that level:** `src/features/ask/bar/MainTabAskModeMenuPopover.test.tsx`: Auto is the first row; A on it
@@ -454,7 +482,11 @@ Settings"; the session rewrites this section first. **If b1-C:** b1-A plus the t
 ## AD — "Switch to Auto" in the warning (Opus medium; after AJ, pick b5, and P110B-M-FOOT)
 
 **Goal.** The warning's foot draws "Switch to Auto" as the picked card does, found by the real marker; a press saves
-Auto and asks the same question again. Written for b5-C.
+Auto and asks the same question again. Written for b5-C, **which is no longer the pick: the warning's look is being
+picked on board 9's tab 8** (two sentences, the two buttons side by side, and perhaps one plain bar under the words;
+the bar is lane MC's). The session rewrites this section for that pick before the lane starts. What holds whatever
+is picked: the real marker, the two buttons side by side with the ring landing on "Switch to Auto" (b5-A, liked on
+tab 4), and the words coming from the back end.
 
 **The pass on the Deck.** P110B-SMALL-02, and QA-FREE-PLAY-01 with the two buttons showing. **Test at that level:**
 modelled on `MainTabChatTranscript.answerFootButton.test.tsx` and `.lowMemoryRow.test.tsx`: the newest saved turn
@@ -530,6 +562,9 @@ and when the small model answered, a second line naming it with the two memory n
 ---
 
 ## AF2 — The mark in the question's row and the line at the answer's foot (Opus medium; after AF1 and AD)
+
+**Since 2026-12-06: b3-A is picked, so the mark in the question's row is not built. This lane runs only if b4-A is
+picked on board 9's tab 8, and then builds the foot line alone.** Read the rest with the mark struck out.
 
 **Goal.** b3-B's small mark "Auto · <Mode>" in the question's row; b4-A's line "Answered with the small model. The
 game is using most of the memory." at the foot of an answer the small model wrote. Neither is a D-pad stop.

@@ -1,6 +1,7 @@
 # 110c — The memory bar shows what is using the memory: the plan
 
-**Status: WAITING FOR YOUR PICKS, 2026-12-05. Planning only; nothing is built.** Part of
+**Status: PICKS IN BUT ONE, 2026-12-06 (§ 4): the bar's look inside the low-memory warning waits on board 9's
+tab 8. Planning only; nothing is built.** Part of
 [plan 110](110-four-features-and-a-deck-check-wave.md). The calls drawn on mock-up board 9, tab 5, are listed in § 4
 and are picked on the board; this page does not ask them again in words.
 
@@ -125,8 +126,11 @@ No new press, no new setting, no new permission.
 | c4 | The same bar inside the low-memory warning: now or later | Later. The warning would have to carry numbers, and Auto mode's work on that warning (plan 110b) comes first | Later |
 
 **Picked on 2026-12-06:** c1-**A** (the key of four rows, not the suggested B); c4 **now**, so the bar also goes
-inside the low-memory warning (lane MC), drawn together with Auto's warning on board 9's tab 7. No pick on c2 or c3,
-so c2-A holds and nothing more is shown when the AI would not fit.
+inside the low-memory warning (lane MC). Its first drawing there, on board 9's tab 7, was turned down as too complex
+("A sentence or two first, visualizations at the bottom of the response. Maybe show an overflow on the bar"), so it
+is drawn again on tab 8: one plain bar under two sentences, in two looks, beside the words alone. **Lane MC builds
+the look picked there, and is not built if the words alone are picked.** No pick on c2 or c3, so c2-A holds and
+nothing more is shown on the Ollama tab when the AI would not fit.
 
 ### Calls in words (no screen shows these)
 
@@ -153,7 +157,7 @@ seen c2-A's card used this way.
 | S0 | Step 0: can the game's memory be read, honestly and cheaply; the sizes around the bar | The Deck driver (Sonnet medium), from a written runbook | Block 0 of the Deck | P110C-S0-FIND, -ADD, -COST, -ROOM |
 | MA | The back end hands the bar the four parts and the total, numbers only | Sonnet high | S0's find and cost lines, and which way of counting passed its add-up lines; the security reviewer before it lands | Its own tests; the P110C-BAR rows after MB |
 | MB | The bar as you picked it | Opus medium | MA landed; your picks c1 to c3 (and c5 if answered); S0's sizes | P110C-BAR rows, P110C-FREE-01, P110C-COST-01, the walk and the look |
-| MC | Only if c4 is "now": the small bar inside the low-memory warning | Opus medium | MB; 110b's lane AD landed (the warning's real field) | P110C-WARN-01 |
+| MC | The small bar inside the low-memory warning (c4 "now", picked); its look is the pick on board 9's tab 8 | Opus medium | MB; 110b's lane AD landed (the warning's real field); the pick on tab 8 | P110C-WARN-01 |
 | K | The paperwork | The bookkeeper (Sonnet medium) | Each landing and each Deck block | — |
 
 **The order.** S0 runs in wave 0 with the other tests to find out. MA starts the moment S0's find and cost lines

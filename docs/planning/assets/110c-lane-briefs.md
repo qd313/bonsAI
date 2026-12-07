@@ -497,11 +497,15 @@ written from them; anything in the drawing you could not build; one line: what a
 
 ## MC — The small bar inside the low-memory warning (only if c4 is "now"; Opus medium)
 
-**Not built unless the maintainer picks c4 "now".** Then the session writes this section in full after plan 110b's
+**c4 "now" was picked on 2026-12-06. The look is the pick on board 9's tab 8** (call b5: `b5-room` or `b5-membar`;
+with `b5-words` this lane is not built). The bar sits **under** the warning's two sentences, not above them, and
+is far plainer than the Ollama tab's: one bar, at most two short lines, no key rows. The session writes this
+section in full after plan 110b's
 lane AD has landed, because both change the warning's foot (`answer/transcript/ChatTranscriptHintRows.tsx`
 L178-278) and the warning must first carry real numbers rather than plain text (`ollama_memory_guard.py`
-L219-231; 110b's brief for AD). The pass would be: on the Deck, with the warning showing, a four-part bar above its
-words matches the Ollama tab's bar to 0.1 GB, and the warning's buttons and D-pad route are unchanged (row
+L219-231; 110b's brief for AD). The pass would be: on the Deck, with the warning showing, the picked bar under its
+words agrees with the Ollama tab's bar to 0.1 GB (for `b5-room`: its two numbers agree with the warning's own), the
+red stretch is as wide as the numbers say, and the warning's buttons and D-pad route are unchanged (row
 P110C-WARN-01).
 
 ---

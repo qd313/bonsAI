@@ -41,7 +41,7 @@ The plan: [110d-notice-after-a-steam-screenshot.md](../110d-notice-after-a-steam
 
 - Event name `bonsai_new_screenshot`; one argument, a dict `{"seq": <int, from 1, counting up since this load>,
   "mtime": <float, the newest new picture's file time in seconds>}`. Sent with `await decky.emit(name, payload)`.
-- Setting key `screenshot_notice_enabled` (bool; true only when explicitly `True`; default from pick d2). Lane S1
+- Setting key `screenshot_notice_enabled` (bool; true only when explicitly `True`; default false, pick d2-off on 2026-12-06). Lane S1
   adds it to both settings sides (schema, normalizers, payload, contracts); NA only reads it. S1 writes **no**
   published-value file for it: a file nobody reads yet fails the unused-exports count. Lane NC writes that file and
   its one publish line, with the row that reads it (helper rules 12 and 13; S1's brief is the S1 section of

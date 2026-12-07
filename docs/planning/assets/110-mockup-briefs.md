@@ -363,3 +363,89 @@ You have not opened Settings. You take a screenshot."
   then switch it off."
 - "Show me" plays both columns together in slow motion. One line under the pair: "The switch is the same either way
   and you can flip it at any time. The pick is only how it starts."
+
+## Tab 8 — The warning, simpler: the low-memory warning a third time, and b4 again (`68-warning-simpler.css`, `78-warning-simpler.js`, store `p110-t8`)
+
+Added 2026-12-06, after the maintainer picked on tab 7. Four of its five calls are settled (b2-B, b11-B, b3-A,
+d2-off). The fifth, the low-memory warning, was turned down twice: "Not this" on `b5-today` and on `b5-X1`, and on
+`b5-X2` this note (their words, from the page's store):
+
+> "All of this is too complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two
+> first, visualizations at the bottom of the response. Maybe show an overflow on the bar"
+
+So this tab draws that one warning again, much simpler, and asks one call that never got a pick (b4). Prefix `b9t8` /
+`B9T8`. The tab's name in the bar: "Warning, simpler". Its opening lines, in everyday words: "You said the warning
+with the bar was still too complex: a sentence or two first, the picture at the bottom, maybe an overflow on the bar.
+Here it is again, three ways. Tab 7's other four cards are settled; this is the only tab waiting for you."
+
+**Rules for this tab.** Tab 7's two rule changes hold (it may call the drawing functions of tabs 3 to 7; it is
+checked with the whole board, `sh build.sh check-all.html`; every set of options sits side by side in one card with
+a "Show the difference" button, on at the start). One more: in `77-second-look.js` you may change **only** the b5
+card's own opening words, so that card says "Replaced by tab 8. No pick needed here." Nothing else in another tab's
+file.
+
+**What "simpler" means here, as a hard limit.** In every option the warning's bubble holds, top to bottom: (1) the
+words, **two sentences**; (2) the picture, if the option has one: **one bar and at most two short lines under it**,
+nothing above it, no second bar, no rows of marks; (3) at the foot, where today's one button sits, "Switch to Auto"
+and "Ask anyway" **side by side**, the ring landing on "Switch to Auto" on Up from the question box. If a look cannot
+be read inside that limit, say so in your hand-back; do not add a row to rescue it.
+
+**The words, the same in all three options** (so the options differ only in the picture): "The AI does not fit
+beside this game, but Auto's smaller AI does. Asking anyway may freeze the Deck." With only one button (the states
+below): "The AI does not fit beside this game. Asking anyway may freeze the Deck." The last sentence is the safety
+line and stays in every drawing. Show the word count under the card.
+
+**The numbers, one example for the whole tab** (tab 7's, Deep Rock Galactic: Survivor): the Deck's memory 14.5 GB;
+the game 4.4; Steam and the Deck 3.5; free 6.6. The AI needs 5.9 GB. bonsAI keeps 2 GB free for the game, so the room
+for the AI beside this game is 4.6 GB, and the AI is 1.3 GB too big. Auto's smaller AI needs 2.0 GB and fits. **Be
+honest about the overflow:** 5.9 is less than the 6.6 that is free, so the AI does not run past the end of the Deck's
+whole memory; it runs into the 2 GB kept for the game. Each look below says where its overflow honestly is.
+
+**Call b5, third look.** Options `b5-words`, `b5-room`, `b5-membar`. Auto is off (the button shows a mode picked by
+hand, as on tab 7), memory is short, the same question as tab 7.
+- `b5-words`: the two sentences and the two buttons. No picture. This is the base to judge the pictures against.
+- `b5-room`: **one bar whose whole length is the room the AI may use beside this game (4.6 GB).** The AI's need
+  (5.9 GB) is drawn from the bar's left end in the AI's colour and runs **past the bar's right end**; the stretch
+  past the end (1.3 GB) is red and plainly sticks out beyond the track, whose end must stay visible. Under it one
+  small line: "The AI needs 5.9 GB. Room beside this game: 4.6 GB." Nothing else.
+- `b5-membar` (suggested): **the Ollama tab's bar, thin and without its key rows** (tab 5's colours and order, the
+  look picked there, c1-A): the game, Steam and the Deck, then the AI's part **added** as it would sit if it loaded.
+  The last 2 GB of the bar is what bonsAI keeps free for the game; the AI's part reaches 1.3 GB into it, and that
+  stretch is red. Under the bar, at most two short lines: one that names the parts with their colour dots ("The game
+  4.4 · Steam and the Deck 3.5 · the AI 5.9 GB"), one that says the point ("Too big by 1.3 GB: 2 GB stay free for
+  the game."). Why suggested: it is the bar the maintainer asked for, and it is the only look that shows what is
+  using the memory, which is what tells a person that closing the game would help. `b5-room` is the fallback if this
+  still reads as too much.
+- "Show the difference" outlines the picture's place in all three panels (in `b5-words`, the empty place).
+- The page measures each warning bubble's height in points and prints it under the card beside today's warning
+  (tab 7 measured today's at 208 on a local copy), and measures that the two buttons fit side by side in Steam's
+  font. Say under the card that these numbers are only true on the live page.
+- A state strip, no pick, drawn on `b5-membar` and on `b5-room`: (i) Auto is already on but its smaller AI is not
+  downloaded, or the question has a picture: the one-button words and **one** button, "Ask anyway"; (ii) "Read game
+  & screenshot context" is off, so the game's share is not known: `b5-membar` shows one part, "Everything else
+  7.9 GB", in place of the game and Steam's parts; `b5-room` does not change (say so: it is a point in its favour).
+- Pressing "Switch to Auto" plays what tab 7 plays, with the picks now made: the button in the question box turns
+  violet and reads "Auto" (b2-B), the same question goes again by itself, and the smaller AI answers. **Do not draw
+  a line at the foot of that answer in this card:** whether there is one is the next call.
+- Under the card, one line of what to look for: "Does the picture tell you something the two sentences do not, at a
+  glance? If not, pick the words alone."
+
+**Call b4 again: memory is short and Auto is on, so the smaller AI answers. Does the answer say so?** Options
+`b4-none`, `b4-A`. This call sat on tab 4 and got no pick; with b3-A picked (the mode is named only in Show
+details), it now decides whether **anything** on such an answer says a smaller AI wrote it. Two panels side by side,
+the same question, the same short answer from the smaller AI (tab 4's example answer), Show details closed in both.
+- `b4-none`: nothing on the answer. You open Show details to learn that the smaller AI wrote it.
+- `b4-A` (suggested): one quiet line at the foot of the answer, tab 4's words: "Answered with the small model. The
+  game is using most of the memory." Not a button, not a stop for the D-pad.
+- "Show the difference" outlines the foot of the answer in both. A "Show details" button under each panel opens it,
+  to show that both name the smaller AI there.
+- Why suggested, in one line on the page: "The smaller AI's answers are shorter and plainer. Without the line,
+  nothing on the answer says why, unless you open Show details."
+- If neither is picked, `b4-none` holds (the plan's rule: no pick, not built).
+
+**Check and hand back** as rule 8 and rule 9 say, with tab 7's change: build the whole board
+(`sh build.sh check-all.html`), `node --check` on your `.js`, load the check page in jsdom and confirm every
+`TABS.push` still runs with no error, tab 7's included. Also say whether the tab bar still shows eight tabs without
+breaking at a phone's width (it scrolls sideways; the last tab must be reachable). Update the board's `README.md`:
+the tab's row in the table with every option id, the "Suggested" line, and a "Tab 8" bullet under what could not be
+taken from the code. Do not open the Browser pane, do not publish, do not commit, do not stage.

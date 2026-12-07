@@ -1,6 +1,6 @@
 # 110d — A notice after a Steam screenshot: the plan
 
-**Status, 2026-12-05: planning only; nothing is built.** Part of [plan 110](110-four-features-and-a-deck-check-wave.md).
+**Status, 2026-12-06: every drawn pick is in (d1-B, d2-off, d3-B, d4-A). Planning only; nothing is built.** Part of [plan 110](110-four-features-and-a-deck-check-wave.md).
 Take a screenshot in a game and bonsAI offers, in a small notice, to answer a question about it. A tap opens bonsAI
 with the picture.
 
@@ -135,9 +135,10 @@ Presses, from the moment the screenshot is taken:
   open. `d4-B`: a notice for every screenshot. **I suggest d4-A.** **If left unanswered:** d4-A, the choice with
   fewer notices; d4-B is the one that needs your yes.
 
-**Picked on 2026-12-06:** d1-**B** ("Ask about this screenshot", not the suggested A); d3-B; d4-A. On d2 both cards
-were liked, with the note "No idea the difference between A and B", so d2 is drawn again on board 9's tab 7 as a
-story of the day the update arrives. The switch (lane NC) waits on that pick.
+**Picked on 2026-12-06:** d1-**B** ("Ask about this screenshot", not the suggested A); d3-B; d4-A; and **d2-off**,
+picked on board 9's tab 7, where the call was drawn again as a story of the day the update arrives (on tab 6 both
+cards were liked, with the note "No idea the difference between A and B"). So the switch starts off for everyone,
+lane S1's default is false, and lane NC no longer waits on a pick.
 
 **In words, because no screen shows it** (you can skip this):
 
@@ -254,7 +255,7 @@ notice layer is read every 200 milliseconds.
 - **First acts.** Re-check plan 108f's files at the tip (`freshScreenshot.ts`, `useFreshScreenshotOffer.ts`,
   `MainTabPresetRow.tsx` L224, `useScreenshotBrowser.ts` L175-193, `bonsaiReplySurface.ts`). Read tab 6's picks from the
   page, and where d2's drawing put the switch. Tell lane S1 the key `screenshot_notice_enabled` (true only when
-  explicitly true; default from d2) and that its value reaches the Settings tab through a small published-value file
+  explicitly true; default false, pick d2-off) and that its value reaches the Settings tab through a small published-value file
   (the shape of `openSectionsAsYouWalkSignal.ts`, commit `4621169fe`), not a new tab property. If the maintainer is at
   the Deck in the first ten minutes, run S0-STEAM's listener and the twin, then ask for the one press (front page
   § 12, item 6).

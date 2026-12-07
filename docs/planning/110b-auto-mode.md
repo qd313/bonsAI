@@ -1,7 +1,7 @@
 # 110b — Auto mode: the plan
 
-**Status: PICKS PARTLY IN, 2026-12-06 (§ 4); b2, b3, b5 and the new b11 wait on board 9's tab 7. Planning only;
-nothing is built.** Auto is a
+**Status: PICKS IN BUT ONE, 2026-12-06 (§ 4). The low-memory warning (b5) is drawn a third time on board 9's tab 8,
+and b4 is asked again there. Planning only; nothing is built.** Auto is a
 fourth choice beside Speed, Strategy and Expert. It picks the mode from each question's words, and when a game leaves
 too little memory it answers with a small AI model instead of the warning. Version one is what you said yes to on
 2026-12-05 (the front page, § 2, answer 3); every other idea is a "later" card on tab 4.
@@ -12,7 +12,7 @@ hand-marked list of questions on this PC.
 
 **Files:** the briefs [assets/110b-lane-briefs.md](assets/110b-lane-briefs.md); the helper rules
 [assets/110-helper-rules.md](assets/110-helper-rules.md); the code read [assets/110-code-look.md](assets/110-code-look.md)
-§ 2; the front page [110](110-four-features-and-a-deck-check-wave.md). Decision D147; calls b1 to b10; rows
+§ 2; the front page [110](110-four-features-and-a-deck-check-wave.md). Decision D147; calls b1 to b11; rows
 `P110B-`; evidence `plan110b-<ROW>.json`. **The roadmap entry:** ★★★★ `[ask]` `[ollama]` **Auto mode: bonsAI picks
 the mode and the model for you** — "OPEN, filed 2026-11-24 by the maintainer; nothing built; needs a plan and
 drawings first." Written by plan writer b (Opus 5.5) on `experimental` at tip `cb88ba1ea`, from the entry and its two
@@ -147,11 +147,27 @@ model; version one takes the first step (when memory is short, Auto picks the mo
   `b11-B` a short follow-up that leans on the last answer stays in that answer's mode, with the reason "This carries
   on the last answer." **Suggested: b11-B.** It reuses the follow-up check the notes search already has
   (`looks_like_followup`, `kb_followup_memory.py:211`); lane AA gains one rule and one argument (the last answer's
-  mode), and lane AJ hands that mode in. **If left unanswered:** b11-A.
+  mode), and lane AJ hands that mode in. **If left unanswered:** b11-A. **Picked: b11-B;** what that changes in the
+  build is in § 5, "The follow-up rule".
 
-**Picked on 2026-12-06** (the front page, § 2a, has the full table): b1-A; b2 violet, with "also name the last pick"
-asked again on tab 7; b3 and b5 drawn again on tab 7; b4 no pick; b6-A; b7 all Later but idea 4, which is Never.
-Idea 5's words, when it is built, are "a more thorough answer", not "a better answer" (the maintainer's note).
+**Picked on 2026-12-06** (the front page, § 2a, has the full table; tabs 3 and 4 first, then tab 7):
+
+- **b1-A.** A fourth line in the mode menu, first in the list.
+- **b2-B** (tab 7). The button is soft violet and always reads "Auto". It never names the last pick.
+- **b3-A** (tab 7). What Auto picked is named only in Show details. The small mark in the question's row is not
+  built.
+- **b4: no pick yet; asked again on tab 8** (`b4-none`, `b4-A`). With b3-A picked, this call now decides whether
+  anything on a small-model answer says so without opening Show details. If it stays unpicked, there is no foot
+  line and lane AF2 does not run.
+- **b5: not settled.** "Not this" on today's warning and on tab 7's X1, and on X2 this note: "All of this is too
+  complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two first,
+  visualizations at the bottom of the response. Maybe show an overflow on the bar". Drawn a third time on tab 8
+  (`b5-words`, `b5-room`, `b5-membar`): two sentences, then one plain bar, then the two buttons side by side. Lanes
+  AD and MC wait on that pick. Lane AB's marker does not wait.
+- **b6-A.** A box offers the download.
+- **b7:** all Later but idea 4, which is Never. Idea 5's words, when it is built, are "a more thorough answer", not
+  "a better answer" (the maintainer's note).
+- **b11-B** (tab 7). A short follow-up carries on in the last answer's mode.
 
 **Calls in words** (no screen shows these):
 
@@ -171,21 +187,40 @@ Idea 5's words, when it is built, are "a more thorough answer", not "a better an
 |---|---|---|---|---|
 | 0 | The two tests to find out | The Deck driver (Sonnet medium); the auditor writes 20 held-back questions | The rig; AA for the rules half | P110B-S0 rows |
 | S1 | "Auto" kept as your saved mode, both sides; new installs stay on Speed | Sonnet high (shared lane; this plan's share is in the briefs) | Pick b1 | Tests only |
-| AA | The choosing rules: a question in, a mode and a reason out; 40 hand-marked questions | Sonnet high | Nothing | P110B-S0-RULES |
+| AA | The choosing rules: a question in, a mode and a reason out; 40 hand-marked questions; a short follow-up carries on (b11-B) | Sonnet high | Nothing | P110B-S0-RULES |
 | AB | Memory short: the small model answers; the warning gains a real marker | Sonnet high | Nothing to start; the Deck test confirms the model | P110B-SMALL-01 |
-| AJ | Auto joins the path: the mode at the start, the swap at the memory check, the pick reported and saved | **Opus high** | AA, AB, S1 | P110B-PICK-01, -STOP-01 |
+| AJ | Auto joins the path: the mode at the start, the swap at the memory check, the pick reported and saved; the chat's last mode kept for the follow-up rule | **Opus high** | AA, AB, S1 | P110B-PICK-01, -STOP-01, -FOLLOW-01 |
 | AK | The screen follows each answer's own mode; chips keep Auto | Sonnet high | AJ | P110B-STRATEGY-01 |
-| AC | Auto in the mode menu and on the button | Opus medium | S1, b1, b2, the menu's sizes | P110B-MENU-01 |
-| AD | "Switch to Auto" in the warning | Opus medium | AJ, b5, the foot's sizes | P110B-SMALL-02 |
+| AC | Auto in the mode menu and on the button | Opus medium | S1, b1 and b2 (both in: A, B), the menu's sizes | P110B-MENU-01 |
+| AD | "Switch to Auto" in the warning | Opus medium | AJ, b5 (the pick on tab 8), the foot's sizes | P110B-SMALL-02 |
 | AE | The box that offers the download | Sonnet high (Opus medium if b6-B) | AB, AC, b6 | P110B-SMALL-03 |
-| AF1 | "Auto · Strategy" in Show details, with its line | Sonnet high | AJ, b3 | P110B-PICK-01 |
-| AF2 | The mark in the question's row; the line at the foot | Opus medium | AF1, b3, b4, the foot's sizes | P110B-SMALL-01 |
+| AF1 | "Auto · Strategy" in Show details, with its line | Sonnet high | AJ, b3 (in: A) | P110B-PICK-01 |
+| AF2 | The line at the foot of a small-model answer, **only if b4-A is picked on tab 8;** otherwise this lane does not run. The mark in the question's row is not built (b3-A) | Opus medium | AF1, b4, the foot's sizes | P110B-SMALL-01 |
 | K | The paperwork | The bookkeeper (Sonnet medium) | Each landing and Deck block | — |
 
 **Changes to the front page:** AK is new; AF is split; AB starts at once with the leading candidate's name as one
 constant the Deck test confirms; AE also waits on AC. **Order:** step 0's Deck half, AA and AB at go; the rules half
 when AA hands back; AJ when AA, AB and S1 have landed; then AK and AF1; the screen lanes when pick, measurement and
-the piece below are in. **Landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2.
+the piece below are in. **Landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2 (if it runs).
+
+**The follow-up rule (b11-B, picked 2026-12-06).** A short question that leans on the answer before it ("And its
+second phase?") stays in the mode of that chat's last question, with the reason "This carries on the last answer."
+
+- **Where it sits in the rules:** last but one, just before "otherwise Speed". A thank-you still goes to Speed, a
+  crash word still goes to Expert, and a boss word still goes to Strategy, whatever came before; only a question that
+  would otherwise have fallen to Speed by default is carried on. "Short and leaning" is the check the notes search
+  already has (`looks_like_followup`, `kb_followup_memory.py:211`: at most 8 words with "it", "its", "that", "him",
+  "her" or "them", or an opening like "what about" or "and the").
+- **Where the last mode comes from:** lane AJ keeps one word per chat in memory (the mode the chat's last question
+  ran in, picked by Auto or by hand) and hands it to the rules. Nothing of the question is kept. A chat reopened
+  after the plugin restarts has none, and its first follow-up is read by itself.
+- **Why it matters more than it looks** (found in the code on 2026-12-06): the notes search remembers what a chat
+  was about only for Strategy and Expert questions (`game_ai_request.py:568-573`). Read by itself, "And its second
+  phase?" would go to Speed and lose that memory, so the answer would not know which boss "its" means. Carried on,
+  it keeps it.
+- **The known soft spot:** "What is that red bar?" after a Strategy answer is short and leans on "that", so it is
+  carried on and gets a longer answer than it needs. The second opinion's question S2 is asked about exactly these.
+- **Its test lines** join step 0's (below), and its Deck check is P110B-FOLLOW-01.
 
 **Step 0's lines, written before anything is measured.**
 
@@ -199,6 +234,9 @@ the piece below are in. **Landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, 
   passes,** the small-model half stops and you are asked.
 - **The choosing rules** (this PC, no AI, seconds): agree with the hand marks on at least 51 of 60 questions (85
   percent) and on at least 16 of the 20 the builder never saw; send no question marked crash, log or Proton to Speed.
+  **And the carry-on list** (b11-B): nine hand-marked pairs of a last mode and a question, in lane AA's brief; all
+  nine must agree. The auditor adds four pairs the builder never saw; at least three must agree, and no thank-you
+  may be carried on.
 - **Sizes for the screen builders:** the mode menu and the room above it; the warning's bubble with its foot.
 
 ## 6. The checks
@@ -214,7 +252,7 @@ free memory minus 4,000 MB (the usual model fails it, the small one passes), rem
   "Auto · Speed", "Auto · Strategy", "Auto · Expert" with reasons; each pick's log line says under 5 ms and holds no
   word of the question.
 - **P110B-SMALL-01.** Deep Rock Galactic: Survivor running, Auto on, small model installed; one question. Pass: no
-  warning; the foot line (b4); Show details names the small model; free memory, read each second, never under
+  warning; the foot line, if b4-A was picked; Show details names the small model; free memory, read each second, never under
   2,000 MB; first word within 15 seconds. The one check with a real game.
 - **P110B-SMALL-02.** Memory short, Speed by hand; a question gives the warning with "Switch to Auto"; Up from the
   question box and the presses the drawing plays, then A. Pass: the button reads "Auto"; the same question is
@@ -225,6 +263,9 @@ free memory minus 4,000 MB (the usual model fails it, the small one passes), rem
   removed: a quick question is answered in Strategy, no Auto line.
 - **P110B-STRATEGY-01.** No game, Auto on, a boss question naming the game. Pass: Strategy picked; its choice buttons
   show; one press answers in Strategy ("this carries on a Strategy answer"); a checklist, if any, is drawn.
+- **P110B-FOLLOW-01** (b11-B; in the same block as P110B-STRATEGY-01). No game, Auto on, a new test chat: a boss
+  question naming the game, then typed "And its second phase?", then "thanks, that helped!". Pass: Show details on
+  the second answer reads "Auto · Strategy" with "This carries on the last answer."; on the third, "Auto · Speed".
 - **P110B-STOP-01.** Memory short, Auto on; Stop two seconds after the first word. Pass: no new word within a second;
   the turn is marked stopped; the next question asks normally.
 - **P110B-PC-01** (in the front page's "AI on this PC" group). Auto on, switch at 64,000: this PC's model answers, no
@@ -240,8 +281,8 @@ of each look check.
 
 ## 7. What could go wrong, and what stops the work
 
-- **The small model's answers are thinner.** Beside a game you get a weaker answer instead of none; the foot line and
-  Show details say so; step 0's usable-answers line keeps a poor model out. It may also lose Strategy's choice
+- **The small model's answers are thinner.** Beside a game you get a weaker answer instead of none; Show details says
+  so, and the foot line too if you pick it (b4); step 0's usable-answers line keeps a poor model out. It may also lose Strategy's choice
   buttons; step 0 records that per model.
 - **A slow small model must never fall back to the big one.** The swap leaves it alone in the list; a test proves it,
   and the second opinion is asked before that piece lands.
@@ -268,17 +309,18 @@ of each look check.
 
 ## 9. For the one running the session
 
-- **First acts.** Re-find the briefs' lines at the tip, above all § 3 points 3 and 8. Read board 9's tab 3 and 4
-  picks from the page. In Deck block 0 also read the free disk (3.7 GB needed), the installed models, and whether a
+- **First acts.** Re-find the briefs' lines at the tip, above all § 3 points 3 and 8. Read board 9's picks from
+  the page (tabs 3, 4, 7 and 8; a later tab wins over an earlier one on the same call). In Deck block 0 also read the free disk (3.7 GB needed), the installed models, and whether a
   model order is saved (yes or no). Lane S1's whole brief is now the S1 section of this plan's briefs (searching the
   web was shelved on 2026-12-06; the lanes WD, WE and WF named below are not in this run).
 - **Reviewers.** The security reviewer reads AB, AJ and AE before they land (five questions, end of the briefs). The
   licence reviewer reads AE once the model is chosen: is its licence what the catalog says, and does offering it by
   name fit the open-source rule. Second opinion **S2** after the rules' measurement ("the 60 marks, the picks and the
-  misses: good enough to ship, and which misses would a player notice?") and **S3** before AJ lands ("does Stop
+  misses: good enough to ship, and which misses would a player notice? And the follow-up rule: is it in the right
+  place in the order, and which carried-on questions would get a longer answer than they need?") and **S3** before AJ lands ("does Stop
   still end everything at once; can the swap leave a bigger model in the try list; does anything past the start still
   see 'auto'?"). The auditor: A1 every lane, A2 step 0's blind judging, A3 the closed-on-tests rows.
-- **The bookkeeper is handed:** this plan's share of D147 (b1 to b7 as picked, b8 to b10 as answered); the rows of
+- **The bookkeeper is handed:** this plan's share of D147 (b1 to b7 and b11 as picked, b8 to b10 as answered); the rows of
   § 6 into `docs/testing-plan-110.md` (P110B-HAND-01 and -TOUCH-01 also on the "checks only you can do" page); the
   entry to Verify once AJ, AC and AD land, naming the rows, then Done; the b7 cards kept in its long notes; one
   troubleshooting line; a changelog line.

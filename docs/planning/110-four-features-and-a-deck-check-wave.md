@@ -1,7 +1,8 @@
 # 110 — Four features and a Deck check wave: the front page
 
 **Status: THREE FEATURES, 2026-12-06. Searching the web was shelved by the maintainer that day (§ 2, answer 1), so
-its lanes, checks and reviews are out of this session. Still waited for: the picks on board 9's tab 7. Planning only;
+its lanes, checks and reviews are out of this session. Tab 7's picks are in (§ 2a). Still waited for: one card,
+the low-memory warning, drawn a third time on board 9's tab 8, where b4 is asked again too. Planning only;
 nothing is built.** Four roadmap features were planned
 here, with the owed Deck checks the rig can run while they are built. Each feature has its own short plan; this page
 is the session: who does what, in what order, and what you do before you leave.
@@ -49,42 +50,48 @@ still owed from earlier plans. A fourth, searching the web, was planned here and
 7. **The usage line was not answered, so your standing rule holds:** no new helper once a five-hour window passes 75
    percent, or the week 90 percent.
 
-## 2a. Your picks on board 9 (read from the page on 2026-12-06)
+## 2a. Your picks on board 9 (read from the page on 2026-12-06, twice)
 
-Tabs 3 to 6 were picked on; tabs 1 and 2 (searching the web) need none, because that feature is shelved. Four cards were not clear enough or
-drew a request, so they are drawn again on a new **tab 7, "Second look"** (the brief is the last section of
-[the drawing briefs](assets/110-mockup-briefs.md)).
+Tabs 3 to 6 were picked on first; tabs 1 and 2 (searching the web) need none, because that feature is shelved. Four
+cards were not clear enough or drew a request, so they were drawn again on **tab 7, "Second look"**, and you picked
+there the same evening. A pick on a later tab wins over the same call's pick on an earlier one. One card is still
+not settled, the low-memory warning; it is drawn a third time on **tab 8, "Warning, simpler"** (both briefs are the
+last sections of [the drawing briefs](assets/110-mockup-briefs.md)).
 
 | Call | Your pick | What it means for the build |
 |---|---|---|
 | a1 to a9, searching the web | None; the feature is shelved (§ 2, answer 1) | Nothing is built. Tabs 1 and 2 need no pick |
 | b1, where Auto lives | A, as suggested | A fourth line in the mode menu, first in the list |
-| b2, the button's colour and words | B and C both liked, with a question | Violet is settled. Whether the button also names the last pick is asked again on tab 7, as a played chat |
-| b3, how an answer says what Auto picked | None. Your note: "I don't see the difference between option A and B" | Drawn again on tab 7 with the difference outlined |
-| b4, memory short with Auto on | None | The small model still answers and Show details names it. The line at the foot of the answer is not built unless you like b4-A on tab 4 |
-| b5, the warning offers Auto | A liked. Your notes: too wordy; C's words are better; can the memory bar be in it | Drawn again on tab 7: the bar, C's short words, the two buttons side by side |
+| b2, the button's colour and words | **B** (tab 7; on tab 3 you liked B and C) | The button is soft violet and always reads "Auto". It never names the last pick |
+| b3, how an answer says what Auto picked | **A** (tab 7; the suggestion was B) | Only Show details names the mode. The small mark in the question's row is not built |
+| b4, memory short with Auto on | None yet. **Asked again on tab 8** | The small model still answers and Show details names it. With b3-A picked, nothing else on such an answer says a smaller AI wrote it, unless you like the line at its foot (b4-A) |
+| b5, the warning offers Auto | **Not settled.** Tab 7: "Not this" on today's warning and on X1; on X2 your note: "All of this is too complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two first, visualizations at the bottom of the response. Maybe show an overflow on the bar" | **Drawn a third time on tab 8:** two sentences, then one plain bar, then the two buttons side by side. Settled so far: two buttons side by side (tab 4), and today's warning does not stay as it is |
 | b6, the small model is missing | A, as suggested | A box offers the download |
 | b7, seven ideas for later | Later: 1, 2, 3, 5, 6, 7. Never: 4 (hold the question until the game closes) | Nothing is built now. Your notes: idea 5 should say "a more thorough answer", not "a better answer"; idea 6 is not important to you |
-| b11, a short follow-up (new) | Asked on tab 7 | Holds if you say nothing: each question is read by itself |
+| b11, a short follow-up (new) | **B**, as suggested (tab 7) | A short follow-up ("And its second phase?") stays in the last answer's mode. Lanes AA and AJ each gain a small piece (110b, § 5) |
 | c1, the bar's look | **A**, a key of four rows (the suggestion was B) | The bar is 110 points high in the drawing, where today's is 39 |
 | c2, the bar with the game switch off | None | A holds: the game is counted in "Everything else" |
 | c3, when the AI would not fit | None | Nothing more than today |
-| c4, the bar inside the low-memory warning | **Now** (the suggestion was later) | Lane MC is on. It is drawn together with b5 on tab 7 |
+| c4, the bar inside the low-memory warning | **Now** (the suggestion was later) | Lane MC is on, unless you pick the words alone on tab 8. Its look is the pick on tab 8 (b5) |
 | d1, the notice's words | **B**, "Ask about this screenshot" (the suggestion was A) | The shorter words are built |
-| d2, how the switch starts | Off and On both liked. Your note: "No idea the difference between A and B" | Drawn again on tab 7 as a story of the day the update arrives |
+| d2, how the switch starts | **Off**, as suggested (tab 7) | Nobody gets the new notice until they switch it on in Settings |
 | d3, what a tap does | B, as suggested | The picture is already attached |
 | d4, when no notice shows | A, as suggested | One notice for a burst; none while bonsAI is open |
 
-**What waits on tab 7:** the Auto button's piece (b2), the mark in the question's row (b3), the warning's new look
-with its bar (b5 and c4), the notice's switch (d2), and the follow-up rule (b11). Everything else on tabs 3 to 6 can
-be built from the picks above.
+**What waits on tab 8:** the low-memory warning's look (b5, and with it the bar inside the warning, c4), and whether
+a small-model answer says so at its foot (b4). Two lanes wait on the first (AD and MC) and one on the second (AF2).
+Everything else can be built from the picks above.
+
+**Found while writing the follow-up pick in:** today the notes search remembers what a chat was about only for
+Strategy and Expert questions. Under Auto, a follow-up read by itself would have gone to Speed and lost that memory.
+Your pick (b11-B) avoids it.
 
 ## 3. The four features
 
 | Plan | What you would notice | Stars | First, a test to find out | Board 9 |
 |---|---|---|---|---|
 | [110a](110a-web-permission.md) **Shelved 2026-12-06; not in this session** | Switch on "Search the web" and a question about a new patch or an event is looked up first; the answer says so and lists its pages | ★★★★ | None now. (Planned: how long Steam's news and a search take from the Deck; which questions count as "about now"; whether the AI obeys an instruction planted in a web snippet) | Tabs 1 and 2, no pick needed |
-| [110b](110b-auto-mode.md) | Pick "Auto" and bonsAI chooses the mode for each question, and answers with a small model when a game leaves too little memory, instead of warning | ★★★★ | On the Deck: three small models tried beside a game; on this PC, in seconds and with no AI: the choosing rules against a hand-marked list of 60 questions, 20 of them never shown to the builder | Tabs 3 and 4 |
+| [110b](110b-auto-mode.md) | Pick "Auto" and bonsAI chooses the mode for each question, and answers with a small model when a game leaves too little memory, instead of warning | ★★★★ | On the Deck: three small models tried beside a game; on this PC, in seconds and with no AI: the choosing rules against a hand-marked list of 60 questions, 20 of them never shown to the builder | Tabs 3, 4, 7 and 8 |
 | [110c](110c-memory-bar-shows-what-is-using-the-memory.md) | The Ollama tab's bar shows four parts: bonsAI's AI, the game, Steam and the Deck, and free | ★★★ | On the Deck: can the game's memory be read, and do the four parts add up | Tab 5 |
 | [110d](110d-notice-after-a-steam-screenshot.md) | Take a screenshot in a game and a notice offers "Ask bonsAI about this screenshot"; a tap opens bonsAI with the picture | ★★ | On the Deck: how fast a new picture is seen, and what watching costs | Tab 6 |
 
@@ -136,7 +143,7 @@ collide in the settings files), then MA.
 
 **Wave 2, the join and the screen work:** AJ lands first. Straight after AJ: AK and AF1. The screen lanes start
 when their pick, their measurement and the piece under them are all in: AC, AD, AE, AF2, MB, MC, NB, NC. **Auto's
-landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2. Then MC, after MB and AD.
+landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2 (if it runs). Then MC, after MB and AD.
 
 **Wave 3, after each feature's last landing:** one build onto the Deck, that feature's checks, the free walk and the
 look check on every tab it touched; a fix round for anything that fails; a second opinion on anything that fails
@@ -147,22 +154,22 @@ then the owed checks, then the refilm and the wipe.
 
 | Lane | What it builds | Who | Waits on |
 |---|---|---|---|
-| S1 | Both new stored values in one change: "auto" as a saved mode, and the notice's switch | Sonnet high | Pick b1 (in: A), the pick on tab 7 (d2) |
-| AA | The choosing rules: question in, mode and reason out; measured against a hand-marked list | Sonnet high | Nothing |
+| S1 | Both new stored values in one change: "auto" as a saved mode, and the notice's switch | Sonnet high | Picks b1 and d2 (both in: A, off) |
+| AA | The choosing rules: question in, mode and reason out; measured against a hand-marked list; a short follow-up carries on the last answer's mode (b11-B) | Sonnet high | Nothing |
 | AB | When memory is short, the small model answers instead of the warning; the warning gains a real marker the screen can read | Sonnet high | Nothing to start; the Deck's small-model test confirms the model |
-| AJ | "Auto" joins the path of a question: the mode at the very start, the swap to the small model a moment later at the memory check, the pick reported and saved | **Opus high** | AA, AB, S1 |
+| AJ | "Auto" joins the path of a question: the mode at the very start, the swap to the small model a moment later at the memory check, the pick reported and saved; the chat's last mode kept for the follow-up rule | **Opus high** | AA, AB, S1 |
 | AK | The screen follows each answer's own mode (so Strategy's choice buttons and checklist still show under Auto); a suggestion chip leaves Auto on | Sonnet high | AJ |
-| AC | "Auto" in the mode menu and on the chip | Opus medium | S1, picks b1 and b2, the Deck's sizes |
-| AD | The low-memory warning's second button, "Switch to Auto" | Opus medium | AJ, the pick on tab 7 (b5), the Deck's sizes |
+| AC | "Auto" in the mode menu and on the chip | Opus medium | S1, picks b1 and b2 (both in: A, B), the Deck's sizes |
+| AD | The low-memory warning's second button, "Switch to Auto" | Opus medium | AJ, the pick on tab 8 (b5), the Deck's sizes |
 | AE | The box that offers the small model's download | Sonnet high (Opus medium if pick b6-B) | AB, AC, pick b6 |
-| AF1 | "Auto · Strategy" and its reason under Show details | Sonnet high | AJ, pick b3 |
-| AF2 | The small mark in the question's row; the line under a small-model answer | Opus medium | AF1, picks b3 and b4, the Deck's sizes |
+| AF1 | "Auto · Strategy" and its reason under Show details | Sonnet high | AJ, pick b3 (in: A) |
+| AF2 | The line under a small-model answer, **only if you like b4-A on tab 8;** otherwise this lane does not run. The small mark in the question's row is not built (b3-A) | Opus medium | AF1, the pick on tab 8 (b4), the Deck's sizes |
 | MA | The back end reads the game's memory and the Deck's total | Sonnet high | The Deck's memory test; the security reviewer |
 | MB | The four-part bar | Opus medium | MA, picks c1 to c3, the Deck's sizes |
-| MC | The small bar inside the low-memory warning (you picked c4 "now" on 2026-12-06) | Opus medium | MB, AD landed, the pick on tab 7 (b5) |
+| MC | The small bar inside the low-memory warning (you picked c4 "now" on 2026-12-06) | Opus medium | MB, AD landed, the pick on tab 8 (b5); not built if that pick is the words alone |
 | NA | The folder watch, behind the switch, the permission and the Kids lock | Sonnet high | Nothing; the security reviewer |
 | NB | The notice, the tap, and bonsAI opening with the picture | Opus medium | NA, picks d1, d3 and d4 |
-| NC | The notice's switch on the Settings tab | Opus medium | S1, pick d2, the Deck's sizes |
+| NC | The notice's switch on the Settings tab | Opus medium | S1, pick d2 (in: off), the Deck's sizes |
 | BG1, BG2 | The Developer tab's stray error entry; the missing "Plugin data cleared" message | Sonnet high | Nothing |
 | BG3 | The first Down during an answer: a look, and a fix only if the Deck can make it happen | Opus medium | A Deck measurement |
 | K | Roadmap, test rows, changelog, troubleshooting | The bookkeeper | Each landing, each Deck block |
@@ -247,7 +254,9 @@ only; A4 the backup and put-back steps before the wipe; A5 a sample of each book
 **The second opinion, three bounded questions, each logged in § 14** (the numbers are kept from when there were
 five; S1 and S4 were about the web search and went out with it):
 
-- **S2, Auto's choosing rules** after their measurement: are they good enough to ship, and what do they get wrong.
+- **S2, Auto's choosing rules** after their measurement: are they good enough to ship, and what do they get wrong;
+  and the follow-up rule (b11-B): is it in the right place, and which carried-on questions get a longer answer
+  than they need.
 - **S3, the join** (AJ) before it lands.
 - **S5, on demand:** any fix that fails its Deck check twice, with the measurement.
 
@@ -298,9 +307,9 @@ whether Opus should take over the auditing.
 ## 12. Before you say go
 
 1. **Pick on board 9:** <https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML>, in a web browser signed in to
-   claude.ai (a phone is fine; it works by tap). Seven tabs; tab 7, "Second look", was added on 2026-12-06 and asks
-   again the four calls your notes said were not clear (§ 2a). **Tab 7 is the only one still waiting for picks;**
-   tabs 1 and 2 are the shelved web search and need none. Each call has a card marked "suggested". The tab list and
+   claude.ai (a phone is fine; it works by tap). Eight tabs. **Tab 8, "Warning, simpler", is the only one still
+   waiting for picks:** the low-memory warning drawn a third time, and one call from tab 4 asked again (§ 2a). Tabs 3
+   to 7 are picked; tabs 1 and 2 are the shelved web search and need none. Each call has a card marked "suggested". The tab list and
    every option id are in [the board's notes](../demos/mockup-board-9/README.md).
 2. **On the Deck:** the official charger in, the outside screen unplugged, and in Steam's settings the Deck's own
    auto-sleep off while it is plugged in. Make sure Steam is not running a game on another computer (last time that

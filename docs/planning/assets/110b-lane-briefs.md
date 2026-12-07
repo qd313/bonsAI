@@ -151,6 +151,10 @@ Strategy, 5 Expert (at least 3 marked crash, log or Proton), 3 hard ones (a game
 hands back, the session runs AA's `pick_ask_mode` over them with a one-off command and records each pick. With
 AA's own 40 that is 60. Pass: at least 51 of 60 agree, at least 16 of the 20, and no crash/log/Proton-marked question
 picks Speed. Then the bookkeeper adds the 20 to AA's fixture, so the test holds all 60 from then on.
+**For the follow-up rule (b11-B, picked 2026-12-06)** the auditor also writes four held-back carry-on pairs (a last
+mode, a short question, the mode a player needs), at least one of them a thank-you after a Strategy answer and one a
+short question that is not a follow-up. Run the same way, with `last_mode` handed in. Pass: at least 3 of the 4
+agree, and the thank-you is not carried on. They join AA's nine in the fixture afterwards.
 
 **S0-3, sizes (rows P110B-M-MENU, P110B-M-FOOT), the live screen, recorded only.** M-MENU: the menu open; the
 rectangles of `.bonsai-ask-mode-trigger`, `.bonsai-ask-mode-menu-surface`, each `.bonsai-ask-mode-menu-item`, the

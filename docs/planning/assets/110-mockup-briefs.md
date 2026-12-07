@@ -407,7 +407,9 @@ hand, as on tab 7), memory is short, the same question as tab 7.
 - `b5-room`: **one bar whose whole length is the room the AI may use beside this game (4.6 GB).** The AI's need
   (5.9 GB) is drawn from the bar's left end in the AI's colour and runs **past the bar's right end**; the stretch
   past the end (1.3 GB) is red and plainly sticks out beyond the track, whose end must stay visible. Under it one
-  small line: "The AI needs 5.9 GB. Room beside this game: 4.6 GB." Nothing else.
+  small line: "Too big by 1.3 GB: needs 5.9, room for 4.6." Nothing else. (As drawn after the by-tap check:
+  the room is an outlined trough and the AI's bar breaks out through its end; the first wording of the line, "The
+  AI needs 5.9 GB. Room beside this game: 4.6 GB.", wrapped to a second line.)
 - `b5-membar` (suggested): **the Ollama tab's bar, thin and without its key rows** (tab 5's colours and order, the
   look picked there, c1-A): the game, Steam and the Deck, then the AI's part **added** as it would sit if it loaded.
   The last 2 GB of the bar is what bonsAI keeps free for the game; the AI's part reaches 1.3 GB into it, and that

@@ -136,7 +136,8 @@ from the page; start `python scripts/keep_awake.py --hours 14`.
   needs no AI.
 - Builders that need no measurement and no pick: AA, AB, NA, BG1, BG2. (AB starts with the leading small model's
   name in one place; the Deck test confirms or changes it.)
-- The auditor writes the 20 questions the rules' builder never sees.
+- The auditor writes the 20 questions the rules' builder never sees, and four follow-up pairs for the follow-up
+  rule (b11-B).
 
 **Wave 1, as the tests and picks arrive:** S1 (both new stored values, in one change, so two features do not
 collide in the settings files), then MA.

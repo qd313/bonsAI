@@ -788,7 +788,7 @@ TABS.push({
 
     { id: "b5-today", label: "Today", today: true, group: "b9t7-b5", groupTitle: "Call b5 again, with the memory bar: the low-memory warning as asked",
       title: "Today, and the warning with the bar, two ways",
-      desc: "Auto is off and memory is short. You asked for the shorter words of option C on tab 4, the two buttons side by side, and the memory bar inside the warning.",
+      desc: "Replaced by tab 8. No pick needed here.",
       build: b9t7WarnCard },
     { id: "b5-X1", label: "X1", group: "b9t7-b5", title: "The bar, the shorter words you liked, two buttons side by side", desc: "", build: b9t7Drop },
     { id: "b5-X2", label: "X2", group: "b9t7-b5", title: "The bar, the words cut further, two buttons side by side", desc: "", build: b9t7Drop },

@@ -451,3 +451,5 @@ the same question, the same short answer from the smaller AI (tab 4's example an
 breaking at a phone's width (it scrolls sideways; the last tab must be reachable). Update the board's `README.md`:
 the tab's row in the table with every option id, the "Suggested" line, and a "Tab 8" bullet under what could not be
 taken from the code. Do not open the Browser pane, do not publish, do not commit, do not stage.
+
+**Picked on 2026-12-07** (read from the page's store): `b5-room` and `b4-A`. Nothing else on the board waits.

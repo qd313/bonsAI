@@ -330,7 +330,11 @@ leading candidate; the Deck test confirms or changes this one line), `AUTO_SMALL
 `ollama_ask_extras.py:102-104` reads them). `why_not` values: `picture`, `not_installed`, `licence`, `also_short`,
 `cannot_read`. In `ollama_memory_guard.py`, only: the refusal at `:271-273` gains
 `"low_memory": {"available_mb", "needed_mb", "left_mb", "limit_mb"}` (numbers only), and the need uses
-`LOAD_FACTOR_BY_TAG.get(model, LOAD_SIZE_FACTOR)` at `:210`. New `src/features/ask/auto/autoSmallModel.ts` (the tag and
+`LOAD_FACTOR_BY_TAG.get(model, LOAD_SIZE_FACTOR)` at `:210`. **And since the pick `b5-room` (2026-12-07), a third
+small change there:** `low_memory_words(marker: dict) -> str`, which builds today's words from the marker's four
+numbers; `low_memory_message(verdict)` calls it, so nothing a person reads changes in your lane (test: its words
+for the marker are exactly today's). Lane AJ calls it again once it knows whether "Switch to Auto" is offered, and
+lane AD changes what it returns. New `src/features/ask/auto/autoSmallModel.ts` (the tag and
 the label); new `tests/test_auto_small_model.py` and `tests/test_auto_small_model_parity.py` (pattern
 `tests/test_starter_tag_parity.py`).
 
@@ -366,6 +370,10 @@ finished state's `auto_pick.small_model` names it; with a Stop during the extra 
 **And for the follow-up rule (b11-B):** two questions in one chat, a boss question and then "And its second
 phase?": the second's `ask_mode` is "strategy" and its pick's reason key is `carry`; the same second question in
 another chat gives "speed"; a Strategy question sent by hand and then the follow-up sent as "auto" gives "strategy".
+**And for the warning as picked (`b5-room`):** with memory faked short, a question sent as "speed" with the small
+model installed comes back with `offer_auto` true; with a picture, false; with the small model also short, false;
+sent as "auto" and refused, false. The saved turn read back holds the notice and the same five fields; a saved turn
+with text where a number should be comes back with the notice and no numbers.
 
 **What to build.**
 1. New `py_modules/backend/ask/auto_mode_join.py`: `resolve_auto_choice(raw_payload, parsed_question, ask_mode)`
@@ -383,9 +391,9 @@ another chat gives "speed"; a Strategy question sent by hand and then the follow
    and none to `game_ai_request.py`.
 2. `main.py`: right after `:1673`, before the opening line at `:1812`, `ask_mode, auto_pick = resolve_auto_choice(...)`;
    `auto_pick=auto_pick` into `pending_background_state` (`:1821-1830`); `"ask_mode": ask_mode` in the accept reply
-   (`:1880-1890`, for AK); `**auto_state_fields(result)` in the finished state (`:1581-1618`); `notice="low_memory"`
-   when the result has the marker, in the saved-turn call (`:1631-1647`). `ask_game_ai` (`:1491`): the mode half only.
-   At most 8 net code lines in `main.py`.
+   (`:1880-1890`, for AK); `**auto_state_fields(result)` in the finished state (`:1581-1618`);
+   `low_memory=result.get("low_memory")` in the saved-turn call (`:1631-1647`; one argument, and the recorder writes
+   the notice from it, step 6). `ask_game_ai` (`:1491`): the mode half only. At most 8 net code lines in `main.py`.
 3. `background_request_state.py`: `auto_pick` and `low_memory` keys, None by default (`:83`-style comment), and the
    pending parameter.
 4. `ollama_ask_service.py:330`: when `short` is not None and the request has an Auto pick, call AB's
@@ -393,11 +401,26 @@ another chat gives "speed"; a Strategy question sent by hand and then the follow
    two memory numbers; otherwise return `short` with `small_model`, `small_model_installed` and `picture` added to
    its `low_memory`. When not short, `ollama_extras["auto_pick"]` is the pick as made. The request id is
    `active_request_id`, read at `:160` (`plugin_inst._active_request_id()`).
+   **Since the pick `b5-room` (2026-12-07): whether the warning offers "Switch to Auto" is decided here, once, and
+   the words follow it.** For a request with no Auto pick that comes back `short`, call AB's `small_model_instead`
+   (with `requires_vision`, in scope at `:326`) only to learn whether a swap would work, and set
+   `short["low_memory"]["offer_auto"]`: true when it returns a model, or `why_not == "not_installed"` (the box of
+   b6-A then offers the download); false for `picture`, `licence`, `also_short` and `cannot_read`. For a request
+   with an Auto pick it is always false. Then `short["response"] = low_memory_words(short["low_memory"])` (AB's
+   function in `ollama_memory_guard.py`; until lane AD lands it returns today's words). Nothing is loaded and
+   nothing is downloaded by this extra call; a Stop during it ends the question as in step 4's own swap.
 5. `game_ai_request.py:1123-1166`: two keys, `auto_pick` and `low_memory`, from `ollama_result`. No other line.
 6. `chat_turn_recorder.py:124-157` and `chat_slot_service.py` (`:425-435`, `:742-764`): an assistant turn may carry
    `notice: "low_memory"`, kept only with exactly that value (the `outcome` rule's pattern).
+   **Since the pick `b5-room` (2026-12-07) the turn also keeps the marker's numbers,** because the bar inside the
+   warning (110c's lane MC) must still draw after the panel is closed and reopened: `low_memory: {"available_mb",
+   "needed_mb", "left_mb", "limit_mb", "offer_auto"}`, kept only beside that notice, only when the four are whole
+   numbers from 0 to 1,048,576 (`left_mb` may be negative, down to -1,048,576) and `offer_auto` is a real boolean;
+   anything else drops the whole dict and keeps the notice. `record_assistant_turn` (`chat_turn_recorder.py:136`,
+   beside `outcome`) takes the marker dict as one new argument and writes the notice from it.
 7. Types only: `src/types/backgroundAsk.ts` (`auto_pick?`, `low_memory?` on the status, `ask_mode?` on the accept
-   reply), `src/features/chats/slots/chatSlotsApi.ts:71` (`notice?: "low_memory"` beside `outcome?`). Saved turns
+   reply), `src/features/chats/slots/chatSlotsApi.ts:71` (`notice?: "low_memory"` and `low_memory?` with its five
+   fields, beside `outcome?`). Saved turns
    reach the screen in that shape; `outcome` is read only at `chatSlotTurns.ts:147`, with no mapping between, so
    adding the field is the whole screen change. Say in the report if you find a mapping that drops it.
 
@@ -486,17 +509,38 @@ Settings"; the session rewrites this section first. **If b1-C:** b1-A plus the t
 ## AD — "Switch to Auto" in the warning (Opus medium; after AJ, pick b5, and P110B-M-FOOT)
 
 **Goal.** The warning's foot draws "Switch to Auto" as the picked card does, found by the real marker; a press saves
-Auto and asks the same question again. Written for b5-C, **which is no longer the pick: the warning's look is being
-picked on board 9's tab 8** (two sentences, the two buttons side by side, and perhaps one plain bar under the words;
-the bar is lane MC's). The session rewrites this section for that pick before the lane starts. What holds whatever
-is picked: the real marker, the two buttons side by side with the ring landing on "Switch to Auto" (b5-A, liked on
-tab 4), and the words coming from the back end.
+Auto and asks the same question again. Written for b5-C; **picked on 2026-12-07: `b5-room`** (board 9, tab 8). The
+block below is the pick, and wins over anything after it that disagrees.
+
+**For the pick, `b5-room`.**
+- **The words are two sentences,** returned by `low_memory_words` (`ollama_memory_guard.py`; lane AB adds it, lane
+  AJ calls it once `offer_auto` is known; you change only what it returns). With `offer_auto` true: "The AI does not
+  fit beside this game, but Auto's smaller AI does. Asking anyway may freeze the Deck." With it false: "The AI does
+  not fit beside this game. Asking anyway may freeze the Deck." Today's long words, with their numbers and their
+  advice, are no longer written (the maintainer's "Not this" on tab 7); the numbers live in the marker and in lane
+  MC's bar.
+- **The second button is drawn only on `offer_auto`,** read from the marker (the live status, or the saved turn).
+  You do not decide it: lane AJ does, so the words and the button can never disagree. A warning with no marker (a
+  chat saved before) keeps its old words and "Ask anyway" alone.
+- **Two openings are pinned.** `LOW_MEMORY_MESSAGE_START` ("Not enough free memory to start the AI.") stays, for
+  chats saved before. Add `LOW_MEMORY_MESSAGE_START_SHORT = "The AI does not fit"` on both sides, in the same
+  parity test (`tests/test_ollama_memory_guard.py:280`). `isLowMemoryTurn(marker, text)`: the marker first, then
+  either opening, so a warning whose marker was lost on the way still gets its button.
+- **The two buttons sit side by side,** "Switch to Auto" first, the ring landing on it on Up from the question
+  box; Left and Right between them, then Right to Copy; Down back to the question box (b5-A, liked on tab 4; drawn
+  again on tab 8, whose "Show me" is the route).
+- **The bar is not yours.** Lane MC adds it between the words and the foot after you land. End the bubble's body
+  with the words and leave the foot as the drawing has it.
+- **A state the drawing does not show: no game is running.** "Beside this game" is then not true. If whether a game
+  is running is at hand where the words are built, write "in the free memory" in its place; if it would need a new
+  argument through a file that is not yours, build as drawn and say so in your report.
 
 **The pass on the Deck.** P110B-SMALL-02, and QA-FREE-PLAY-01 with the two buttons showing. **Test at that level:**
 modelled on `MainTabChatTranscript.answerFootButton.test.tsx` and `.lowMemoryRow.test.tsx`: the newest saved turn
-carries `notice: "low_memory"`, the panel is on Speed → both buttons; Up from the question box lands where the
+carries `notice: "low_memory"` with `offer_auto` true → both buttons; with it false, or with no numbers → "Ask
+anyway" alone; Up from the question box lands where the
 drawing's "Show me" lands; A on "Switch to Auto" calls the mode setter with "auto", then re-asks once, never arming
-"Ask anyway"; Auto already on, or a picture question → "Ask anyway" alone; a saved turn with the old words and no
+"Ask anyway" (Auto already on, or a picture question, reaches you as `offer_auto` false); a saved turn with the old words and no
 marker → "Ask anyway" (chats saved before).
 
 **What to build.**
@@ -509,13 +553,12 @@ marker → "Ask anyway" (chats saved before).
    Right, then Right to Copy). Up and Down out keep today's chains (`docs/focus-graph.md:505-521`); update that
    paragraph.
 3. `MainTabChatTranscript.tsx:1698-1699` and `:579-585`: pass the marker and the switch press (at most 10 lines).
-4. **b5-C's words** come from the back end: `low_memory_message` (`ollama_memory_guard.py:219-231`) takes whether
-   Auto is off and the question has no picture; only then the shorter words; otherwise today's.
-   `LOW_MEMORY_MESSAGE_START` changes on both sides only if the shorter words' opening differs (the parity test).
+4. **The words:** the block above (`low_memory_words`, the two sentences, the second pinned opening). The old
+   plan for b5-C's words is not built.
 
 **Files you own:** `lowMemoryNotice.ts`, `ChatTranscriptHintRows.tsx`, `MainTabChatTranscript.tsx` (those lines),
-`buildAnswerBubbleElement.tsx:490-495` if the foot's props change, `ollama_memory_guard.py` (the words function only,
-b5-C), `docs/focus-graph.md` (the foot paragraph), the tests. **Not yours:** AB's swap, the orchestration.
+`buildAnswerBubbleElement.tsx:490-495` if the foot's props change, `ollama_memory_guard.py` (what
+`low_memory_words` returns, and the second opening's constant), `docs/focus-graph.md` (the foot paragraph), the tests. **Not yours:** AB's swap, the orchestration.
 
 **Searches:** `git grep -ln "Ask anyway\|isLowMemoryAnswer\|AnswerFootButton\|answer-row-button" -- src tests`
 (`useAskAtChatLimit.test.tsx` and `useBonsaiAskOrchestration.chatLimit.test.ts` name them too); `tests/test_ollama_memory_guard.py`.
@@ -567,8 +610,12 @@ and when the small model answered, a second line naming it with the two memory n
 
 ## AF2 — The mark in the question's row and the line at the answer's foot (Opus medium; after AF1 and AD)
 
-**Since 2026-12-06: b3-A is picked, so the mark in the question's row is not built. This lane runs only if b4-A is
-picked on board 9's tab 8, and then builds the foot line alone.** Read the rest with the mark struck out.
+**Picked: b3-A (2026-12-06) and b4-A (2026-12-07, board 9's tab 8). So this lane runs, and builds the foot line
+alone; the mark in the question's row is not built.** Read the rest with the mark struck out. The drawing is tab
+8's b4 card: one quiet line, the card's words, at the foot of the bubble of an answer the small model wrote; not a
+button, never a D-pad stop. **A state the drawing does not show:** with no game running, "The game is using most
+of the memory." is not true; if the turn's own data says no game was running, show the first sentence alone; if
+that is not at hand, build as drawn and say so in your report.
 
 **Goal.** b3-B's small mark "Auto · <Mode>" in the question's row; b4-A's line "Answered with the small model. The
 game is using most of the memory." at the foot of an answer the small model wrote. Neither is a D-pad stop.
@@ -601,7 +648,8 @@ Handed as in the plan's § 9. Also, after S0-2: the session's 20 held-back quest
 3. With the Kids lock on or Internet downloads off, does the back end refuse the box's download, and does the screen
    say so plainly? (AE)
 4. Can the swap load a model when free memory could not be read, or when the AI is on a PC? (AB)
-5. Can a saved chat with a strange `notice` value do anything but show or hide a button? (AJ)
+5. Can a saved chat with a strange `notice` value, or strange numbers beside it, do anything but show or hide a
+   button and draw a bar of bounded length? (AJ; 110c's lane MC)
 
 **The licence reviewer** reads AE once the model is chosen: is its licence what the catalog says
 (`pullModelCatalog.ts:214-222` for qwen3:1.7b; `pullModelCatalogAdded.ts:30-37` for qwen3.5:0.8b;

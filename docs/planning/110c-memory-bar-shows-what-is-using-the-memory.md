@@ -1,7 +1,6 @@
 # 110c — The memory bar shows what is using the memory: the plan
 
-**Status: PICKS IN BUT ONE, 2026-12-06 (§ 4): the bar's look inside the low-memory warning waits on board 9's
-tab 8. Planning only; nothing is built.** Part of
+**Status: EVERY DRAWN PICK IS IN, 2026-12-07 (§ 4). Planning only; nothing is built.** Part of
 [plan 110](110-four-features-and-a-deck-check-wave.md). The calls drawn on mock-up board 9, tab 5, are listed in § 4
 and are picked on the board; this page does not ask them again in words.
 
@@ -128,8 +127,10 @@ No new press, no new setting, no new permission.
 **Picked on 2026-12-06:** c1-**A** (the key of four rows, not the suggested B); c4 **now**, so the bar also goes
 inside the low-memory warning (lane MC). Its first drawing there, on board 9's tab 7, was turned down as too complex
 ("A sentence or two first, visualizations at the bottom of the response. Maybe show an overflow on the bar"), so it
-is drawn again on tab 8: one plain bar under two sentences, in two looks, beside the words alone. **Lane MC builds
-the look picked there, and is not built if the words alone are picked.** No pick on c2 or c3, so c2-A holds and
+was drawn again on tab 8, and **on 2026-12-07 you picked the room bar there** (`b5-room`): one outlined bar that is
+the room beside the game, with the AI's bar breaking out of its end in red, and one line under it. Lane MC builds
+that. It is not the Ollama tab's four-part bar made small, and it needs nothing from lanes MA and MB: its two
+numbers are the warning's own. No pick on c2 or c3, so c2-A holds and
 nothing more is shown on the Ollama tab when the AI would not fit.
 
 ### Calls in words (no screen shows these)
@@ -157,16 +158,16 @@ seen c2-A's card used this way.
 | S0 | Step 0: can the game's memory be read, honestly and cheaply; the sizes around the bar | The Deck driver (Sonnet medium), from a written runbook | Block 0 of the Deck | P110C-S0-FIND, -ADD, -COST, -ROOM |
 | MA | The back end hands the bar the four parts and the total, numbers only | Sonnet high | S0's find and cost lines, and which way of counting passed its add-up lines; the security reviewer before it lands | Its own tests; the P110C-BAR rows after MB |
 | MB | The bar as you picked it | Opus medium | MA landed; your picks c1 to c3 (and c5 if answered); S0's sizes | P110C-BAR rows, P110C-FREE-01, P110C-COST-01, the walk and the look |
-| MC | The small bar inside the low-memory warning (c4 "now", picked); its look is the pick on board 9's tab 8 | Opus medium | MB; 110b's lane AD landed (the warning's real field); the pick on tab 8 | P110C-WARN-01 |
+| MC | The room bar inside the low-memory warning (c4 "now"; the look picked on board 9's tab 8) | Opus medium | 110b's lanes AJ and AD landed (the saved numbers; the warning's new words and foot). Not MB | P110C-WARN-01 |
 | K | The paperwork | The bookkeeper (Sonnet medium) | Each landing and each Deck block | — |
 
 **The order.** S0 runs in wave 0 with the other tests to find out. MA starts the moment S0's find and cost lines
 pass, and builds the cheapest way of counting that passed. MB starts when MA has landed, the pick is in and S0's sizes
-are in. MC exists only if you pick c4 "now", and then waits behind 110b's warning work, because both change the
-same answer bubble.
+are in. MC waits behind 110b's warning work (lanes AJ and AD), because both change the
+same answer bubble. Since the pick of the room bar it no longer waits on MB.
 
 **Changes to the front page's lane table:** MA adds no new back-end method; it touches the plugin's main back-end
-file in one place, the bar's existing method (about three lines). MC is new and only built on c4 "now". The memory
+file in one place, the bar's existing method (about three lines). MC is new (c4 "now", picked). The memory
 test's line is reworded (§ 6, "Step 0").
 
 ## 6. The checks
@@ -295,7 +296,7 @@ not fail. The 5 percent moves to line 3, where it can catch a game share that re
 - **Busy files.** `main.py` (MA's few lines in `get_ollama_memory_in_use`, L1247-1249; land one at a time with WD and
   NA). `src/test-harness/fakeDeckyRpc.ts` (MB changes one reply, L136; other lanes may add methods there: re-read).
   The answer bubble's foot (`answer/transcript/ChatTranscriptHintRows.tsx`) only for MC, after AD, WF and AF.
-- **Landing order:** MA (after the security reviewer and the auditor), then MB, then MC if picked. Back end before
+- **Landing order:** MA (after the security reviewer and the auditor), then MB. MC lands apart, after 110b's lane AD. Back end before
   screen.
 - **Models, named by hand at every start:** the driver Sonnet medium; MA Sonnet high; MB and MC Opus medium; the
   security reviewer Sonnet high.

@@ -1,7 +1,6 @@
 # 110b — Auto mode: the plan
 
-**Status: PICKS IN BUT ONE, 2026-12-06 (§ 4). The low-memory warning (b5) is drawn a third time on board 9's tab 8,
-and b4 is asked again there. Planning only; nothing is built.** Auto is a
+**Status: EVERY DRAWN PICK IS IN, 2026-12-07 (§ 4). Planning only; nothing is built.** Auto is a
 fourth choice beside Speed, Strategy and Expert. It picks the mode from each question's words, and when a game leaves
 too little memory it answers with a small AI model instead of the warning. Version one is what you said yes to on
 2026-12-05 (the front page, § 2, answer 3); every other idea is a "later" card on tab 4.
@@ -156,14 +155,16 @@ model; version one takes the first step (when memory is short, Auto picks the mo
 - **b2-B** (tab 7). The button is soft violet and always reads "Auto". It never names the last pick.
 - **b3-A** (tab 7). What Auto picked is named only in Show details. The small mark in the question's row is not
   built.
-- **b4: no pick yet; asked again on tab 8** (`b4-none`, `b4-A`). With b3-A picked, this call now decides whether
-  anything on a small-model answer says so without opening Show details. If it stays unpicked, there is no foot
-  line and lane AF2 does not run.
-- **b5: not settled.** "Not this" on today's warning and on tab 7's X1, and on X2 this note: "All of this is too
-  complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two first,
-  visualizations at the bottom of the response. Maybe show an overflow on the bar". Drawn a third time on tab 8
-  (`b5-words`, `b5-room`, `b5-membar`): two sentences, then one plain bar, then the two buttons side by side. Lanes
-  AD and MC wait on that pick. Lane AB's marker does not wait.
+- **b4-A** (tab 8, 2026-12-07). One quiet line at the foot of an answer the small model wrote: "Answered with the
+  small model. The game is using most of the memory." Lane AF2 builds it.
+- **b5: the room bar** (`b5-room`, tab 8, 2026-12-07; the suggestion was the memory bar). The road there: "Not
+  this" on today's warning and on tab 7's X1, and on X2 the note "All of this is too complex. I think we can use the
+  memory bar, but we need to simplify it more. A sentence or two first, visualizations at the bottom of the
+  response. Maybe show an overflow on the bar". What is built: two sentences ("The AI does not fit beside this game,
+  but Auto's smaller AI does. Asking anyway may freeze the Deck."); then one outlined bar that is the room beside the
+  game, with the AI's bar breaking out of its end in red, and one line ("Too big by 1.3 GB: needs 5.9, room for
+  4.6."); then "Switch to Auto" and "Ask anyway" side by side. Lane AD builds the words and the buttons, lane MC
+  the bar (110c). What the pick changes underneath is in § 5, "The warning as picked".
 - **b6-A.** A box offers the download.
 - **b7:** all Later but idea 4, which is Never. Idea 5's words, when it is built, are "a more thorough answer", not
   "a better answer" (the maintainer's note).
@@ -192,16 +193,35 @@ model; version one takes the first step (when memory is short, Auto picks the mo
 | AJ | Auto joins the path: the mode at the start, the swap at the memory check, the pick reported and saved; the chat's last mode kept for the follow-up rule | **Opus high** | AA, AB, S1 | P110B-PICK-01, -STOP-01, -FOLLOW-01 |
 | AK | The screen follows each answer's own mode; chips keep Auto | Sonnet high | AJ | P110B-STRATEGY-01 |
 | AC | Auto in the mode menu and on the button | Opus medium | S1, b1 and b2 (both in: A, B), the menu's sizes | P110B-MENU-01 |
-| AD | "Switch to Auto" in the warning | Opus medium | AJ, b5 (the pick on tab 8), the foot's sizes | P110B-SMALL-02 |
+| AD | The warning's two sentences, and "Switch to Auto" beside "Ask anyway" | Opus medium | AJ, b5 (in: the room bar), the foot's sizes | P110B-SMALL-02 |
 | AE | The box that offers the download | Sonnet high (Opus medium if b6-B) | AB, AC, b6 | P110B-SMALL-03 |
 | AF1 | "Auto · Strategy" in Show details, with its line | Sonnet high | AJ, b3 (in: A) | P110B-PICK-01 |
-| AF2 | The line at the foot of a small-model answer, **only if b4-A is picked on tab 8;** otherwise this lane does not run. The mark in the question's row is not built (b3-A) | Opus medium | AF1, b4, the foot's sizes | P110B-SMALL-01 |
+| AF2 | The quiet line at the foot of a small-model answer (b4-A). The mark in the question's row is not built (b3-A) | Opus medium | AF1, b4 (in: A), the foot's sizes | P110B-SMALL-01 |
 | K | The paperwork | The bookkeeper (Sonnet medium) | Each landing and Deck block | — |
 
 **Changes to the front page:** AK is new; AF is split; AB starts at once with the leading candidate's name as one
 constant the Deck test confirms; AE also waits on AC. **Order:** step 0's Deck half, AA and AB at go; the rules half
 when AA hands back; AJ when AA, AB and S1 have landed; then AK and AF1; the screen lanes when pick, measurement and
-the piece below are in. **Landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2 (if it runs).
+the piece below are in. **Landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2.
+
+**The warning as picked (`b5-room`, 2026-12-07).** What the pick changes underneath, beyond the look:
+
+- **Whether "Switch to Auto" is offered is decided once, in the back end, and the words follow it.** It is offered
+  when the question was not sent as Auto, has no picture, and the smaller AI would fit (or only needs downloading,
+  which the box of b6-A then offers). Otherwise the warning has one button and its first sentence stops at "beside
+  this game." So the words can never promise a button that is not there. Lane AJ decides it; lane AD draws it.
+- **The warning's numbers are saved with the chat,** not only shown live, so the bar still draws after the panel
+  is closed and reopened: four whole numbers and one yes-or-no, checked on the way in. Lane AJ.
+- **Today's long words go.** New warnings carry the two sentences; the numbers live in the bar. A chat saved before
+  keeps its old words and its one button, and is still found by its old opening words.
+- **The bar needs nothing from the memory bar's own work.** Its two numbers (what the AI needs, and the room: free
+  memory less the 2 GB kept back) are the warning's own. So lane MC waits on AJ and AD only (110c, § 5).
+- **Three states no drawing shows,** with what is built if nothing else is said. (1) Even the smaller AI would not
+  fit: one button and the shorter sentence. (2) No game is running: "in the free memory" in place of "beside this
+  game" where the code can tell, and the line under a small-model answer keeps its first sentence only. (3) Almost
+  nothing is free: the bar's outline is a short stub and all of the AI's bar is red.
+- **Two names for one thing, built as drawn:** the warning says "Auto's smaller AI"; the line under the answer says
+  "the small model".
 
 **The follow-up rule (b11-B, picked 2026-12-06).** A short question that leans on the answer before it ("And its
 second phase?") stays in the mode of that chat's last question, with the reason "This carries on the last answer."
@@ -252,9 +272,10 @@ free memory minus 4,000 MB (the usual model fails it, the small one passes), rem
   "Auto · Speed", "Auto · Strategy", "Auto · Expert" with reasons; each pick's log line says under 5 ms and holds no
   word of the question.
 - **P110B-SMALL-01.** Deep Rock Galactic: Survivor running, Auto on, small model installed; one question. Pass: no
-  warning; the foot line, if b4-A was picked; Show details names the small model; free memory, read each second, never under
+  warning; the foot line (b4-A); Show details names the small model; free memory, read each second, never under
   2,000 MB; first word within 15 seconds. The one check with a real game.
-- **P110B-SMALL-02.** Memory short, Speed by hand; a question gives the warning with "Switch to Auto"; Up from the
+- **P110B-SMALL-02.** Memory short, Speed by hand; a question gives the warning as picked on tab 8 (its two
+  sentences, "Switch to Auto" beside "Ask anyway", and the room bar once lane MC has landed); Up from the
   question box and the presses the drawing plays, then A. Pass: the button reads "Auto"; the same question is
   answered by the small model; no second warning.
 - **P110B-SMALL-03.** Memory short; the small model removed over SSH. Pick Auto: the box. "Not now": still "Auto", and
@@ -281,8 +302,8 @@ of each look check.
 
 ## 7. What could go wrong, and what stops the work
 
-- **The small model's answers are thinner.** Beside a game you get a weaker answer instead of none; Show details says
-  so, and the foot line too if you pick it (b4); step 0's usable-answers line keeps a poor model out. It may also lose Strategy's choice
+- **The small model's answers are thinner.** Beside a game you get a weaker answer instead of none; Show details and
+  the foot line say so (b4-A); step 0's usable-answers line keeps a poor model out. It may also lose Strategy's choice
   buttons; step 0 records that per model.
 - **A slow small model must never fall back to the big one.** The swap leaves it alone in the list; a test proves it,
   and the second opinion is asked before that piece lands.

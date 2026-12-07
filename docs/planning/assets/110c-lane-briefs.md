@@ -495,18 +495,51 @@ written from them; anything in the drawing you could not build; one line: what a
 
 ---
 
-## MC — The small bar inside the low-memory warning (only if c4 is "now"; Opus medium)
+## MC — The room bar inside the low-memory warning (Opus medium; after 110b's lanes AJ and AD)
 
-**c4 "now" was picked on 2026-12-06. The look is the pick on board 9's tab 8** (call b5: `b5-room` or `b5-membar`;
-with `b5-words` this lane is not built). The bar sits **under** the warning's two sentences, not above them, and
-is far plainer than the Ollama tab's: one bar, at most two short lines, no key rows. The session writes this
-section in full after plan 110b's
-lane AD has landed, because both change the warning's foot (`answer/transcript/ChatTranscriptHintRows.tsx`
-L178-278) and the warning must first carry real numbers rather than plain text (`ollama_memory_guard.py`
-L219-231; 110b's brief for AD). The pass would be: on the Deck, with the warning showing, the picked bar under its
-words agrees with the Ollama tab's bar to 0.1 GB (for `b5-room`: its two numbers agree with the warning's own), the
-red stretch is as wide as the numbers say, and the warning's buttons and D-pad route are unchanged (row
-P110C-WARN-01).
+**Picked: c4 "now" (2026-12-06) and the look `b5-room` (2026-12-07, board 9's tab 8). The drawing is the design;**
+where it and these words disagree, the drawing wins and your report says so. This is not the Ollama tab's four-part
+bar made small, and it reads nothing from lanes MA and MB.
+
+**Goal.** Inside the low-memory warning's bubble, under its two sentences and above its buttons: one outlined bar
+that is the room beside the game; the AI's bar inside it, breaking out through its right end; the stretch outside
+the outline in red; and one line under it, the card's words with the turn's own numbers: "Too big by 1.3 GB: needs
+5.9, room for 4.6."
+
+**The numbers are the warning's own** (the turn's `low_memory`: the live status, or the saved turn, which keeps
+them since 110b's lane AJ): need = `needed_mb`; room = `available_mb - limit_mb`, never under 0; over = need - room.
+Shown in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (use its helper if lane MB has
+landed; do not wait for it). The outline's length is room / need of the line and the red stretch is over / need,
+both from the numbers, never by eye. Clamp every share to 0 to 100 percent, so strange saved numbers can only draw a
+bar of bounded length.
+
+**The pass on the Deck.** P110C-WARN-01: memory made short with the test switch (110b, § 6), a question asked in
+Speed. Pass: under the two sentences the bar and its line show; the line's three numbers agree with the warning's
+own to 0.1 GB; the red stretch's share of the bar is over / need to within one point of length; the two buttons and
+the D-pad route are as lane AD left them (the bar is not a stop); after the panel is closed and reopened, the same
+bar and the same numbers show. **Test at that level:** a turn with `notice: "low_memory"` and the Deck's own
+numbers (6,601 free, 5,872 needed, 729 left, 2,000 kept) draws an outline 78.4 percent of the line (4,601 / 5,872),
+a red stretch of 21.6 percent, and the line "Too big by 1.2 GB: needs 5.7, room for 4.5."; the same turn read back
+from a saved chat draws the same; a turn with the notice and no numbers (a chat saved before, or numbers dropped as
+strange) draws no bar and no line; the bar and its line add no focusable, and a bounded walk through the turn visits
+no stop twice.
+
+**States the drawing does not show.** Room 0 (free memory at or under what is kept back): the outline is a stub
+8 points long at the left, all of the AI's bar is red, and the line reads "Too big by 5.7 GB: needs 5.7, room for
+0." One button (`offer_auto` false): the bar and its line are the same. Say in your report how each looks on the
+Deck's screen.
+
+**What to build.** One small new file beside `lowMemoryNotice.ts` (`src/features/answer/transcript/`), pure:
+numbers in, the bar and its line out; mounted in the warning's bubble after the words, where lane AD left the body
+(`buildAnswerBubbleElement.tsx`). Colours and sizes from the board (`docs/demos/mockup-board-9/src/68-warning-simpler.css`,
+the room bar): the AI's `#77c4da` (the Ollama tab's bar), the red `#f87171` (re-find it in `askMode.ts`, where the
+drawer took it from Expert's colour), the outline 12 points high with the AI's bar 6 inside it, the line in the foot
+line's type. Check them against P110B-M-FOOT's measured sizes.
+
+**Files you own:** the new file and its test; the one mount in the bubble. **Not yours:** the warning's words and
+buttons (AD), the marker and the saved numbers (AJ), the Ollama tab's bar (MB). No D-pad stop is added, so
+`docs/focus-graph.md` does not change; say so in the report. **Busy file:** the answer bubble, one at a time with AD
+and AF2, each re-read against the last. **Before landing:** the security reviewer's question 5 (110b's briefs).
 
 ---
 

@@ -34,8 +34,15 @@ carries a small green mark.
 | 5 | The memory bar | `p110-t5` | c1: `c1-today`, `c1-A`, `c1-B`, `c1-C` · c2: `c2-A`, `c2-B` · c3: `c3-today`, `c3-A`, `c3-B` · c4: `c4-later`, `c4-now` | `65-membar.css`, `75-membar.js` |
 | 6 | Screenshot notice | `p110-t6` | d1: `d1-today`, `d1-A`, `d1-B` · d2: `d2-today`, `d2-off`, `d2-on` · d3: `d3-today`, `d3-A`, `d3-B` · d4: `d4-today`, `d4-A`, `d4-B` | `66-shot-notice.css`, `76-shot-notice.js` |
 
+| 7 | Second look (added 2026-12-06, from the maintainer's notes on tabs 3 to 6) | `p110-t7` | b2 again: `b2-B`, `b2-BC` · b11 (new): `b11-A`, `b11-B` · b3 again: `b3-A`, `b3-B` · b5 again, with the memory bar: `b5-today`, `b5-X1`, `b5-X2` · d2 again: `d2-off`, `d2-on` | `67-second-look.css`, `77-second-look.js` |
+
 Suggested: a1-A, a2-B, a3-C, a4-A, a5-A, a6-A, a7-A, a8-B, a9-B, b1-A, b2-A, b3-B, b4-A, b5-C, b6-A, every b7 on
-"later", c1-B, c2-A, c3-A, c4-later, d1-A, d2-off, d3-B, d4-A.
+"later", c1-B, c2-A, c3-A, c4-later, d1-A, d2-off, d3-B, d4-A. On tab 7: b11-B, b3-B, b5-X1, d2-off; none on b2.
+
+**Tab 7 replaces four earlier calls.** A pick on tab 7 wins over the same call's pick on tabs 3 to 6 (b2, b3, b5,
+d2). It calls drawing functions from tabs 3 to 6, so it is checked with the whole board (`sh build.sh
+check-all.html`), never with `ONLY=7`. Each of its cards holds its options side by side, with one Like / Not this row
+per option under the pair.
 
 ## What the drawers could not take from the code (read before building a pick)
 
@@ -64,5 +71,14 @@ Suggested: a1-A, a2-B, a3-C, a4-A, a5-A, a6-A, a7-A, a8-B, a9-B, b1-A, b2-A, b3-
   the switch's longer words are drawn in the strip at the foot. Steam's own "Screenshot taken" notice (its words,
   how long it stays, where it sits with Quick Access open) is drawn from memory. Today an open panel does not notice
   a new picture; d4-A needs the new watch to update the offer too.
+- **Tab 7.** Every answer in its chats is an example, and so is the second choice button ("I'm at: the caves").
+  "Was this helpful?" and Show details are left out of the played chat so the button is easier to watch. The bar's
+  sizes are examples (the game 4.4, Steam and the Deck 3.5, free 6.6 of 14.5 GB). The words on the bar's marks ("too
+  much", "fits", "2 GB kept for the game") are the drawer's, not decided. With the small model missing, X1's words
+  still say "Auto can answer with a smaller model", which would not be true then: those words are not decided. The
+  Auto button is violet everywhere on this tab. Steam's own notice is drawn in the same place in both columns of the
+  switch story; on the Deck it may sit lower when it is alone. Heights and "do the two buttons fit side by side"
+  are measured by the page and are true only on the live page, in Steam's font (a local copy read 208, 246 and 217
+  points for today's warning, X1 and X2).
 - **Every tab.** The kit's tab bar shows a Developer icon where the Deck shows Search, and the real tabs have a
   little more space above their first section.

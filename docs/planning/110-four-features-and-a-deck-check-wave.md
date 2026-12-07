@@ -316,8 +316,8 @@ whether Opus should take over the auditing.
 ## 12. Before you say go
 
 1. **Pick on board 9:** <https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML>, in a web browser signed in to
-   claude.ai (a phone is fine; it works by tap). Six tabs, about 22 small picks; each one has a card marked
-   "suggested". The tab list and every option id are in [the board's notes](../demos/mockup-board-9/README.md).
+   claude.ai (a phone is fine; it works by tap). Seven tabs; tab 7, "Second look", was added on 2026-12-06 and asks
+   again the four calls your notes said were not clear (§ 2a). Each call has a card marked "suggested". The tab list and every option id are in [the board's notes](../demos/mockup-board-9/README.md).
 2. **On the Deck:** the official charger in, the outside screen unplugged, and in Steam's settings the Deck's own
    auto-sleep off while it is plugged in. Make sure Steam is not running a game on another computer (last time that
    blocked a game from starting).

@@ -17,13 +17,12 @@ this plan's and win where they differ.
 2. **Never type, print, log or store a real key, password or PIN.** Tests use a made-up key that exists only in the
    test. No test, fixture, log line, error message, commit message or report carries a real one. If you find a real
    one anywhere, stop and report where, without repeating it.
-3. **A lane that talks to the internet** (WA, WB, WD) names in its report every host it can contact, what it sends to
-   each, the time and size limits, and what happens on Stop, on a refusal and when the Kids lock comes on. Nothing is
-   queued or retried after a refusal. The security reviewer and the second opinion read it before it lands.
-4. **The search key lives in a file of its own in the plugin's settings folder, and leaves it only for the one
-   request that needs it.** It is never in `settings.json` (that whole file is sent to the screen on every load).
-   It is never returned to the screen in full (the last four characters at most), never put in an error message, a
-   log, a chat file, Show details or a report.
+3. **No lane in this run adds code that talks to the internet.** Searching the web (plan 110a, lanes WA to WG) was
+   shelved on 2026-12-06. If your work seems to need a new request off the Deck, stop and report. (AE's download of
+   the small model uses the plugin's existing download path and adds none.)
+4. **No search key, no key file, no `web_search` value and nothing under `py_modules/backend/web/`** is built in
+   this run. Where your brief still names a lane WA to WG as sharing a file or landing before you, read it as
+   absent.
 5. **A lane that reads the process list or watches a folder** (MA, NA) hands the screen numbers and file names it
    already may see, and nothing else: no process name, no command line, no path outside Steam's screenshot folders.
    It checks its permission before it reads. The security reviewer reads it before it lands.
@@ -49,8 +48,8 @@ this plan's and win where they differ.
     `src/features/settings/openSectionsAsYouWalkSignal.ts`, written by the lane whose row first reads it. If that
     cannot work, stop and report.
 14. **Three files are nearly full, and each lane has a share** (`scripts/growth_limits.json`; code lines, comments
-    and docstrings not counted): `main.py` 1685 of 1710 (AJ 8, NA 6, MA 3, WE 2);
-    `py_modules/backend/ask/game_ai_request.py` 792 of 800 (WD 5, AJ 2);
-    `py_modules/backend/answer/transparency_service.py` 793 of 800 (AF1 3, WF 3). A lane not named there adds
+    and docstrings not counted): `main.py` 1685 of 1710 (AJ 8, NA 6, MA 3);
+    `py_modules/backend/ask/game_ai_request.py` 792 of 800 (AJ 2);
+    `py_modules/backend/answer/transparency_service.py` 793 of 800 (AF1 3). A lane not named there adds
     nothing to those files. Going over your share means stop and report; never raise a limit. New code goes into a
     new file.

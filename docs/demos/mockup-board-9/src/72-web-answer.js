@@ -280,13 +280,15 @@ b9t2After("a5", h("h4", {}, "When the search takes too long (a state, not a pick
 b9t2After("a9", h("p", {}, B9T2_COST));
 
 TABS.push({
-  id: "p110-t2", n: 2, name: "Web search: while it answers", stars: 2,
-  title: "Searching the web: what you see while it answers, and after",
+  /* shelved by the maintainer on 2026-12-06: the tab stays as drawn, for a later version, and says it needs no pick */
+  id: "p110-t2", n: 2, name: "Shelved · Web search: while it answers", stars: 2,
+  title: "Shelved, no pick needed · Searching the web: what you see while it answers, and after",
   today: [
     "While bonsAI works on a question, one line under the question says what it is doing, for example searching the knowledge base. Stop, in the question box's strip, ends it at once.",
     "An answer does not say where it came from. Show details, under it, lists what the AI was given, one chip each.",
   ],
   deciding: [
+    "Nothing now. You shelved searching the web on 6 December, so this tab needs no pick. The drawings are kept for a later version.",
     "(a5) The line while it searches: short, or naming what is sent?",
     "(a6) A mark on an answer that used the web: none, a line at the bubble's foot, or a tag on the question?",
     "(a7) The new Web chip in Show details: titles and sites, or the full addresses too?",

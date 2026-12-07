@@ -1,6 +1,22 @@
 # 110a — Searching the web: the plan
 
-**Status: WAITING FOR YOUR PICKS, 2026-12-05. Planning only; nothing is built.** One of the four features of
+**Status: SHELVED on 2026-12-06 by the maintainer ("Yes, shelve it"). Nothing is built, and nothing in this plan
+runs under plan 110.** The plan below is finished and kept as written, so a later version can start from it.
+
+**Why it was shelved, and the lean for later.** A real web search needs an account and a key with a search service,
+or a search server of your own; that was more than wanted for now. For the later version the maintainer leans
+towards Ollama's search (a free account and a key from ollama.com) and a search server the person runs themselves.
+**One question to test first, then:** can that server run on the Deck itself? Most likely yes: the free search
+software runs in a container, and SteamOS has shipped the tool for that since version 3.5. It would use memory all
+the time (one report says about 500 MB), it is set up by hand in Desktop mode, and the big search sites it asks
+sometimes block it. Not tried. No pick was made on board 9's tabs 1 and 2, and calls a10 to a13 were not answered.
+
+**When this plan is picked up again:** re-check every line number and the three services on the web; S1's brief
+below still carries the web's stored values and the key's file, but plan 110's own settings lane was moved to
+[110b's briefs](assets/110b-lane-briefs.md) and may have landed; the room left in the three nearly full files will
+have changed.
+
+*As written on 2026-12-05:* **WAITING FOR YOUR PICKS. Planning only; nothing is built.** One of the four features of
 [plan 110](110-four-features-and-a-deck-check-wave.md). You pick a1 to a9 on mock-up board 9, tabs 1 and 2; a10 to
 a13 are in words (§ 4). Decision D147 (all of plan 110). Rows `P110A-…`, evidence files `plan110a-<ROW>.json`.
 Builders' briefs, lanes S1 and WG included: [assets/110a-lane-briefs.md](assets/110a-lane-briefs.md). Rules every

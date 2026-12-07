@@ -44,7 +44,8 @@ The plan: [110d-notice-after-a-steam-screenshot.md](../110d-notice-after-a-steam
 - Setting key `screenshot_notice_enabled` (bool; true only when explicitly `True`; default from pick d2). Lane S1
   adds it to both settings sides (schema, normalizers, payload, contracts); NA only reads it. S1 writes **no**
   published-value file for it: a file nobody reads yet fails the unused-exports count. Lane NC writes that file and
-  its one publish line, with the row that reads it (110a's briefs, rule 6 and S1's section).
+  its one publish line, with the row that reads it (helper rules 12 and 13; S1's brief is the S1 section of
+  `110b-lane-briefs.md` since searching the web was shelved on 2026-12-06).
 - Constants, in the back end's new module: `WATCH_TICK_S = 1.0`; `BURST_QUIET_S = 10.0` (a picture within 10 s of
   the last message sends nothing and restarts the 10 s); `OWN_CAPTURE_GRACE_S = 3.0`; `FRESH_WINDOW_S = 120.0` and
   `CLOCK_ALLOWANCE_S = 5.0`, the same as the screen's `FRESH_SCREENSHOT_WINDOW_MS` and `CLOCK_ALLOWANCE_S`

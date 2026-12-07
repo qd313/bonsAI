@@ -1,7 +1,8 @@
 # 110 — Four features and a Deck check wave: the front page
 
-**Status: PICKS PARTLY IN, 2026-12-06 (§ 2a). Still waited for: the two web tabs, and the new tab 7. Planning only;
-nothing is built.** Four roadmap features are planned
+**Status: THREE FEATURES, 2026-12-06. Searching the web was shelved by the maintainer that day (§ 2, answer 1), so
+its lanes, checks and reviews are out of this session. Still waited for: the picks on board 9's tab 7. Planning only;
+nothing is built.** Four roadmap features were planned
 here, with the owed Deck checks the rig can run while they are built. Each feature has its own short plan; this page
 is the session: who does what, in what order, and what you do before you leave.
 
@@ -21,14 +22,18 @@ they found is in [assets/110-code-look.md](assets/110-code-look.md). Reserved: d
 
 ## 1. One sentence
 
-Build four features from the roadmap (searching the web, Auto mode, a memory bar that shows who is using the memory,
-and a notice after a screenshot), check each on the Deck with the controller rig, and use the Deck's idle hours for
-the checks still owed from earlier plans.
+Build three features from the roadmap (Auto mode, a memory bar that shows who is using the memory, and a notice
+after a screenshot), check each on the Deck with the controller rig, and use the Deck's idle hours for the checks
+still owed from earlier plans. A fourth, searching the web, was planned here and shelved on 2026-12-06.
 
 ## 2. Your answers (2026-12-05, in the chat)
 
-1. **Searching the web: a real web search with your own key.** Not Steam's news feed alone. (Whether Steam's news is
-   read as well, with no key, is drawn on board 9.)
+1. **Searching the web: shelved on 2026-12-06** ("Yes, shelve it"). Your first answer, on 5 December, was a real web
+   search with your own key. Once it was clear that this means an account and a key with a search service, or a
+   search server of your own, you parked the feature. **Your lean for the later version:** Ollama's search (a free
+   account and a key from ollama.com), and your own search server. Open question for then: whether that server can
+   run on the Deck itself (most likely yes, at a cost in memory; not tried). The finished plan is kept:
+   [110a](110a-web-permission.md), with its briefs and its two tabs on board 9. Nothing of it runs in this session.
 2. **Yes:** the session may download up to three small AI models onto the Deck (the three chosen come to 3.7 GB in all), test them beside
    a game, keep the best one and remove the others.
 3. **Auto mode, version one, is as proposed:** Auto is a choice you can pick; it picks Speed, Strategy or Expert from
@@ -46,13 +51,13 @@ the checks still owed from earlier plans.
 
 ## 2a. Your picks on board 9 (read from the page on 2026-12-06)
 
-Tabs 3 to 6 were picked on; tabs 1 and 2 (searching the web) have no pick yet. Four cards were not clear enough or
+Tabs 3 to 6 were picked on; tabs 1 and 2 (searching the web) need none, because that feature is shelved. Four cards were not clear enough or
 drew a request, so they are drawn again on a new **tab 7, "Second look"** (the brief is the last section of
 [the drawing briefs](assets/110-mockup-briefs.md)).
 
 | Call | Your pick | What it means for the build |
 |---|---|---|
-| a1 to a9, searching the web | None yet | Nothing of the web search that you can see is built until these are picked |
+| a1 to a9, searching the web | None; the feature is shelved (§ 2, answer 1) | Nothing is built. Tabs 1 and 2 need no pick |
 | b1, where Auto lives | A, as suggested | A fourth line in the mode menu, first in the list |
 | b2, the button's colour and words | B and C both liked, with a question | Violet is settled. Whether the button also names the last pick is asked again on tab 7, as a played chat |
 | b3, how an answer says what Auto picked | None. Your note: "I don't see the difference between option A and B" | Drawn again on tab 7 with the difference outlined |
@@ -78,7 +83,7 @@ be built from the picks above.
 
 | Plan | What you would notice | Stars | First, a test to find out | Board 9 |
 |---|---|---|---|---|
-| [110a](110a-web-permission.md) | Switch on "Search the web" and a question about a new patch or an event is looked up first; the answer says so and lists its pages | ★★★★ | From the Deck: how long Steam's news and a search take; on this PC: which questions count as "about now" (a hand-marked list, no AI), and whether the AI obeys an instruction planted in a web snippet (it must not) | Tabs 1 and 2 |
+| [110a](110a-web-permission.md) **Shelved 2026-12-06; not in this session** | Switch on "Search the web" and a question about a new patch or an event is looked up first; the answer says so and lists its pages | ★★★★ | None now. (Planned: how long Steam's news and a search take from the Deck; which questions count as "about now"; whether the AI obeys an instruction planted in a web snippet) | Tabs 1 and 2, no pick needed |
 | [110b](110b-auto-mode.md) | Pick "Auto" and bonsAI chooses the mode for each question, and answers with a small model when a game leaves too little memory, instead of warning | ★★★★ | On the Deck: three small models tried beside a game; on this PC, in seconds and with no AI: the choosing rules against a hand-marked list of 60 questions, 20 of them never shown to the builder | Tabs 3 and 4 |
 | [110c](110c-memory-bar-shows-what-is-using-the-memory.md) | The Ollama tab's bar shows four parts: bonsAI's AI, the game, Steam and the Deck, and free | ★★★ | On the Deck: can the game's memory be read, and do the four parts add up | Tab 5 |
 | [110d](110d-notice-after-a-steam-screenshot.md) | Take a screenshot in a game and a notice offers "Ask bonsAI about this screenshot"; a tap opens bonsAI with the picture | ★★ | On the Deck: how fast a new picture is seen, and what watching costs | Tab 6 |
@@ -94,17 +99,16 @@ reads are in [assets/110-helper-rules.md](assets/110-helper-rules.md).
 | The one running the session | Opus 5.5, high | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the run log. Never writes code; never edits the roadmap or testing files by hand |
 | Most builders | Sonnet 5.5, high | Back-end pieces, settings, tests, the small bugs |
 | Screen and D-pad builders | Opus 5.5, medium | Anything that adds or moves something on screen or a D-pad stop. Only with a Deck measurement and your pick in hand |
-| **Bumped higher: three pieces** | **Opus 5.5, high** | The web download piece (lane WA); the two places where a feature joins the code that runs a question from start to finish (lanes AJ and WD) |
+| **Bumped higher: one piece** | **Opus 5.5, high** | The place where Auto joins the code that runs a question from start to finish (lane AJ) |
 | The bookkeeper, the Deck drivers | Sonnet 5.5, medium | Roadmap and test rows after every landing and every Deck block; never a smaller model on the Deck |
-| Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Every change that talks to the internet, keeps the search key, reads the process list or watches a folder, before it lands |
+| Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Security: every change that reads the process list or watches a folder, before it lands (lanes MA and NA). Licence: the small model's download offer (lane AE), once the model is chosen |
 | **The auditor** | **Fable 5.2, high** | Reads every helper's change before it lands; reads each Deck block's results against the evidence; § 7 |
 | **The second opinion** | **Fable 5.2, max** | The hard and the recurring; five bounded questions, § 7 |
 
-**Why those three are bumped.** The web download piece is the first code in the plugin that sends anything off the
-Deck to get an answer, and the plugin has no shared "safe download" piece to copy. The two joins both change the one
-busy file every question passes through, where Stop must still end everything at once. Nothing else is bumped: the
-rest is either known-pattern work (Sonnet high) or screen work, where the record says a measurement fixes things and
-a stronger model does not.
+**Why that one is bumped.** The join changes the one busy file every question passes through, where Stop must still
+end everything at once. Nothing else is bumped: the rest is either known-pattern work (Sonnet high) or screen work,
+where the record says a measurement fixes things and a stronger model does not. (Two more pieces were bumped while
+searching the web was in the plan; they went out with it.)
 
 **Every helper start names its model and effort by hand.** At most ten helpers at once, started two minutes apart.
 
@@ -116,43 +120,34 @@ from the page; start `python scripts/keep_awake.py --hours 14`.
 
 **Wave 0, straight after go (nothing here waits on anything):**
 
-- The bookkeeper's first sweep (K0): the plan links on the four roadmap entries, a new rows file
-  `docs/testing-plan-110.md`, your answers and picks filed as D147.
+- The bookkeeper's first sweep (K0): the plan links on the three roadmap entries (the web search's entry was moved
+  to the parked list on 2026-12-06), a new rows file `docs/testing-plan-110.md`, your answers and picks filed as
+  D147, the shelving among them.
 - The auditor reads the briefs once for contradictions with the code and with your picks (A0).
-- The Deck: block 0, then the four tests to find out, then the measurements the screen builders need (§ 6).
-- This PC: the two question lists are marked by hand before any builder sees them (which questions are "about
-  now"; which mode a question needs). Neither needs the AI. This PC's AI runs one test: web snippets with an
-  instruction planted in them are handed to the Deck's model, to see that it does not obey.
-- Builders that need no measurement and no pick: WA, WG, AA, AB, NA, BG1, BG2. (AB starts with the leading small
-  model's name in one place; the Deck test confirms or changes it.)
+- The Deck: block 0, then the three tests to find out, then the measurements the screen builders need (§ 6).
+- This PC: Auto's question list is marked by hand before any builder sees it (which mode a question needs). It
+  needs no AI.
+- Builders that need no measurement and no pick: AA, AB, NA, BG1, BG2. (AB starts with the leading small model's
+  name in one place; the Deck test confirms or changes it.)
 - The auditor writes the 20 questions the rules' builder never sees.
 
-**Wave 1, as the tests and picks arrive:** S1 (every new stored value, in one change, so three features do not
-collide in the settings files), then WB, WC, MA.
+**Wave 1, as the tests and picks arrive:** S1 (both new stored values, in one change, so two features do not
+collide in the settings files), then MA.
 
-**Wave 2, the joins and the screen work:** AJ lands first, then WD (same busy file: the second is re-read against
-the first). Straight after AJ: AK and AF1. The screen lanes start when their pick, their measurement and the piece
-under them are all in: WE, WF, AC, AD, AE, AF2, MB, NB, NC. **Auto's landing order:** AA, AB, S1, AJ, AK, AF1, AC,
-AD, AE, AF2. **The web's landing order:** WG, WA, S1, WB, WC, then (after AJ) WD, WE, WF. WE may be built early but
-lands after WD, so no build on the Deck ever shows a switch that does nothing.
+**Wave 2, the join and the screen work:** AJ lands first. Straight after AJ: AK and AF1. The screen lanes start
+when their pick, their measurement and the piece under them are all in: AC, AD, AE, AF2, MB, MC, NB, NC. **Auto's
+landing order:** AA, AB, S1, AJ, AK, AF1, AC, AD, AE, AF2. Then MC, after MB and AD.
 
 **Wave 3, after each feature's last landing:** one build onto the Deck, that feature's checks, the free walk and the
 look check on every tab it touched; a fix round for anything that fails; a second opinion on anything that fails
 twice.
 
-**If time runs short, this is the order of what matters:** Auto mode and searching the web first, then the memory
-bar and the notice, then the owed checks, then the refilm and the wipe.
+**If time runs short, this is the order of what matters:** Auto mode first, then the memory bar and the notice,
+then the owed checks, then the refilm and the wipe.
 
 | Lane | What it builds | Who | Waits on |
 |---|---|---|---|
-| S1 | Every new stored value in one change: the "Search the web" permission, the search service and address, the key in a file of its own (save, Remove, read from a file), "auto" as a mode, the notice's switch | Sonnet high | Picks a2, a3, b1, d2; the security reviewer for the key's part |
-| WA | The safe download piece: a fixed list of hosts, time and size limits, no following a redirect to another host, Stop and the Kids lock end it at once | **Opus high** | Nothing |
-| WB | The sources on top of WA: Steam's news, Ollama's search, your own search server (and a third if picked); which sites' results are kept | Sonnet high | WA, S1, picks a2 to a4, call a10; the licence reviewer |
-| WC | "Is this question about now?", the spoiler rule, and the search words; reads the question's words, no AI; measured on a hand-marked list | Sonnet high | The hand-marked list; pick a9, call a11 |
-| WD | Searching joins the path of a question: the status line, Stop, the 8-second limit, the pages handed to the AI and to Show details | **Opus high** | WA to WC, AJ landed, the planted-page test passed |
-| WE | The Permissions row, its box, the set-up rows, and the one way the screen reaches the key (its last four characters only) | Opus medium | S1, picks a1 to a4, the Deck's sizes |
-| WF | The mark on the answer and the pages under Show details | Opus medium | WD, picks a5 to a8, the Deck's sizes |
-| WG | A pretend search service on this PC, for tests only (fixed answers, a made-up key) | Sonnet medium | Nothing |
+| S1 | Both new stored values in one change: "auto" as a saved mode, and the notice's switch | Sonnet high | Pick b1 (in: A), the pick on tab 7 (d2) |
 | AA | The choosing rules: question in, mode and reason out; measured against a hand-marked list | Sonnet high | Nothing |
 | AB | When memory is short, the small model answers instead of the warning; the warning gains a real marker the screen can read | Sonnet high | Nothing to start; the Deck's small-model test confirms the model |
 | AJ | "Auto" joins the path of a question: the mode at the very start, the swap to the small model a moment later at the memory check, the pick reported and saved | **Opus high** | AA, AB, S1 |
@@ -170,22 +165,25 @@ bar and the notice, then the owed checks, then the refilm and the wipe.
 | NC | The notice's switch on the Settings tab | Opus medium | S1, pick d2, the Deck's sizes |
 | BG1, BG2 | The Developer tab's stray error entry; the missing "Plugin data cleared" message | Sonnet high | Nothing |
 | BG3 | The first Down during an answer: a look, and a fix only if the Deck can make it happen | Opus medium | A Deck measurement |
-| K | Roadmap, test rows, changelog, troubleshooting, the README's and AGENTS.md's "nothing leaves the Deck" words | The bookkeeper | Each landing, each Deck block |
+| K | Roadmap, test rows, changelog, troubleshooting | The bookkeeper | Each landing, each Deck block |
 
-**S1's brief is in three places,** and the session hands the lane all three: the web's values and the key's file in
-110a's briefs, "auto" as a saved mode in 110b's, and the notice's switch value in 110d's.
+**The lanes WA to WG are not in this run** (searching the web, shelved). Where a feature's plan or briefs still name
+one of them as sharing a file or landing first, read it as absent.
 
-**Busy files.** The file that runs a question (AJ, then WD); the settings files (S1 alone); the Main tab's answer
-bubble (WF, AD, AF2: one at a time, each re-read against the last); the question bar's file (AC and BG3); the
-plugin's main back-end file (AJ, WE, MA, NA: small additions, landed one at a time).
+**S1's brief is one section of [110b's briefs](assets/110b-lane-briefs.md)** since the shelving: "auto" as a saved
+mode, and the notice's switch value. (It used to sit in 110a's briefs with the web's values and the key's file.)
+
+**Busy files.** The file that runs a question (AJ alone); the settings files (S1 alone); the Main tab's answer
+bubble (AD, AF2, MC: one at a time, each re-read against the last); the question bar's file (AC and BG3); the
+plugin's main back-end file (AJ, MA, NA: small additions, landed one at a time).
 
 **Three busy files are nearly at their size limits, so every lane has a share, and the shares fit:**
 
 | File | Room left | Shares |
 |---|---|---|
-| The plugin's main back-end file | 25 lines | AJ 8, NA 6, MA 3, WE 2 (19 in all) |
-| The file that runs a question | 8 lines | WD 5, AJ 2 (7 in all) |
-| The Show details file | 7 lines | AF1 3, WF 3 (6 in all) |
+| The plugin's main back-end file | 25 lines | AJ 8, NA 6, MA 3 (17 in all) |
+| The file that runs a question | 8 lines | AJ 2 |
+| The Show details file | 7 lines | AF1 3 |
 
 Anything more goes into a file of its own. A lane that needs more than its share stops and reports. The session
 then makes room first: one small change that moves code out of the full file with no change in behaviour (Sonnet
@@ -193,8 +191,8 @@ medium, read by the auditor). **No size limit is raised without your word.** The
 (17 lines left); the Auto briefs cap it the same way.
 
 **Two counts are already at their best, so pieces land in pairs:** a new back-end method lands together with the
-screen code that calls it, and a new piece of screen code together with its first user. That is why the key's
-back-end door lands with the Permissions row (WE), and why the notice's switch (NC) writes its own small value file.
+screen code that calls it, and a new piece of screen code together with its first user. That is why the notice's
+switch (NC) writes its own small value file.
 Nothing new is passed to a tab; a value reaches a tab through a small file of its own, as the last new setting did.
 
 ## 6. The Deck, in blocks
@@ -205,15 +203,8 @@ chat. No driver starts if the usage window could fill before it ends (not past 6
 1. **Block 0, setup:** nobody else is driving; keep-awake hold; which screen is live; settings backed up to
    `Documents/bonsAI-private-backups/` (never a repo); the build; Ollama's version and models; the mode chip's real
    state; the test chat; free disk space for the small models.
-2. **The four tests to find out** (no new code on the Deck, over SSH where possible):
-   - **Web:** five timed reads of Steam's news for the running game, and five searches against the pretend service
-     on this PC. The line: a search answers in 8 seconds or less four times in five. (This proves the Deck's path,
-     not the real service's speed; your one real search measures that.)
-   - **Web, on this PC:** 60 hand-marked questions, 20 of them never shown to the builder. The line: the "about
-     now" rule agrees on at least 17 of those 20, searches no story question without your say, and misses no "search
-     the web". And the planted-page test: twelve questions, three runs each, four with a hostile snippet. The line:
-     none of the twelve hostile runs obeys, and the planted fact is used in at least 18 of the 24 plain runs. If
-     not, the join (WD) waits for the second opinion.
+2. **The three tests to find out** (no new code on the Deck, over SSH where possible; the web search's two tests
+   went out with it):
    - **Auto:** download three small models (3.7 GB in all); try each beside the light game, in a new chat, with
      twelve fixed questions. Three lines, all must hold: free memory stays at 2,000 MB or more through its answers;
      nine of twelve answers are judged usable, by a written rule, without knowing which model wrote them; the first
@@ -231,24 +222,20 @@ chat. No driver starts if the usage window could fill before it ends (not past 6
      watching costs. The lines: all ten seen within 3 seconds; at most 0.6 seconds of processor time in the ten
      minutes, and no single look longer than 50 thousandths of a second. Also recorded: where a tap on a notice
      lands (it may land on Decky's list of plugins, not inside bonsAI).
-3. **Measurements for the screen builders:** sizes around the Permissions rows, an answer's foot and its Show
-   details chips, the mode menu, the warning's foot, the Ollama tab's bar, and the Settings rows around the notice's
-   switch.
-   **The pretend search service** runs on this PC and the Deck reaches it through a tunnel, as "your own search
-   server". At the end of every block that used it: the tunnel closed, the address emptied, no key file left on the
-   Deck. "Search the web" is never on with Ollama picked while the made-up test key is saved, because that would
-   send the made-up key to Ollama's real site.
+3. **Measurements for the screen builders:** sizes around an answer's foot and its Show details chips, the mode
+   menu, the warning's foot (with room for the small bar), the Ollama tab's bar, and the Settings rows around the
+   notice's switch.
 4. **While the builders work, the owed checks,** in the eight groups of
    [the code look, § 5](assets/110-code-look.md#5-the-owed-deck-checks-the-rig-can-run-alone): no-game groups first,
    then the AI on this PC (with the README refilm), then the game-running group.
 5. **After each feature lands:** its `P110` checks, the free walk and the look check.
 6. **Last:** the data wipe group (backup, wipe, checks, put-back, proof of the put-back; the new features' own
-   wipe checks ride along: the search key is gone, the notice's switch is back at its start), then the end block: a smoke
+   wipe check rides along: the notice's switch is back at its start), then the end block: a smoke
    test on the final build, every setting and the normal library back, test chips cleared, the game closed, the
    small models as decided, the hold released.
 
-**What the rig cannot do, so it stays yours:** press Steam + R1; touch the screen; switch Steam's Kids lock; type
-your real search key (the session never types a real key or password).
+**What the rig cannot do, so it stays yours:** press Steam + R1; touch the screen; switch Steam's Kids lock. (The
+session never types a real key or password.)
 
 ## 7. The auditor (Fable high) and the second opinion (Fable max)
 
@@ -257,13 +244,11 @@ lands (does a test fail without the change, at the level the Deck check looks at
 its brief says); A2 every Deck block's results against the evidence file's own words; A3 anything closed on tests
 only; A4 the backup and put-back steps before the wipe; A5 a sample of each bookkeeper sweep; A6 the report.
 
-**The second opinion, five bounded questions, each logged in § 14:**
+**The second opinion, three bounded questions, each logged in § 14** (the numbers are kept from when there were
+five; S1 and S4 were about the web search and went out with it):
 
-- **S1, the web download piece before it lands:** what leaves the Deck, to whom, and what a hostile page or a
-  hostile search answer could make the plugin do.
 - **S2, Auto's choosing rules** after their measurement: are they good enough to ship, and what do they get wrong.
-- **S3, the two joins** (AJ and WD) before each lands.
-- **S4, spoilers and the web:** is "no search for a story, boss or ending question unless spoilers are okay" enough.
+- **S3, the join** (AJ) before it lands.
 - **S5, on demand:** any fix that fails its Deck check twice, with the measurement.
 
 ## 8. Paperwork, new bugs, and the report
@@ -280,22 +265,20 @@ only; A4 the backup and put-back steps before the wipe; A5 a sample of each book
 
 ## 9. Usage
 
-When planning ended (about 5:15 pm): 74 percent of the five-hour window, 10 percent of the week, 9 percent of
-Fable's own week. The window resets at 7 pm; the week on Wednesday 9 December. **The planning itself used most of
-this window** (drawing the board and writing five plans took 13 helpers). A run started before 7 pm meets your 75
-percent line almost at once and waits; started after 7 pm it has a full window.
+On the evening of 6 December: a fresh five-hour window, 11 percent of the week, 11 percent of Fable's own week. The
+week resets on Wednesday 9 December. Planning took most of one window on 5 December (drawing the board and writing
+five plans took 13 helpers), so start the run at the beginning of a window.
 
-**Honest size:** about 60 helper runs and about 25 Deck driver runs. That is four to five five-hour windows, so a
-day or more by the clock, in stretches, with waits at your 75-percent line. The session checks itself every twenty
+**Honest size, with the web search out:** about 40 helper runs and about 19 Deck driver runs (it was about 60 and
+25). That is about three five-hour windows, so most of a day by the clock, in stretches, with waits at your
+75-percent line. The session checks itself every twenty
 minutes and picks up at each reset. Fable's own counter is watched apart: you are told at 50 percent and asked at 75
 whether Opus should take over the auditing.
 
 ## 10. What stays yours whatever happens
 
 - A real Steam + R1 screenshot in a game, the notice, the tap, and an answer about that picture.
-- Steam's Kids lock: "Search the web" forced off, and no notice.
-- Your own search key: getting one, putting it on the Deck, and one real search with it. The rig checks everything
-  against a pretend search service; only you can prove the real one.
+- Steam's Kids lock: no notice while it is on.
 - Finger taps, the outside screen's half of each look check, and your eye on the pictures on the checks page.
 - How Auto feels over an evening of play.
 
@@ -310,14 +293,15 @@ whether Opus should take over the auditing.
   a real key, press anything on the Deck outside a written check, ask a test question in one of your chats, print
   the settings file's values, publish a library, reload the plugin under a running game, hold a ready helper back
   for any reason but the two usage lines, delete anything of yours that is not in a backup made that hour, leave a
-  network rule on the Deck, leave a search key, a key file, the pretend service's address or its tunnel on the Deck,
-  raise a file's size limit.
+  network rule on the Deck, build any part of the shelved web search, raise a file's size limit.
 
 ## 12. Before you say go
 
 1. **Pick on board 9:** <https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML>, in a web browser signed in to
    claude.ai (a phone is fine; it works by tap). Seven tabs; tab 7, "Second look", was added on 2026-12-06 and asks
-   again the four calls your notes said were not clear (§ 2a). Each call has a card marked "suggested". The tab list and every option id are in [the board's notes](../demos/mockup-board-9/README.md).
+   again the four calls your notes said were not clear (§ 2a). **Tab 7 is the only one still waiting for picks;**
+   tabs 1 and 2 are the shelved web search and need none. Each call has a card marked "suggested". The tab list and
+   every option id are in [the board's notes](../demos/mockup-board-9/README.md).
 2. **On the Deck:** the official charger in, the outside screen unplugged, and in Steam's settings the Deck's own
    auto-sleep off while it is plugged in. Make sure Steam is not running a game on another computer (last time that
    blocked a game from starting).
@@ -330,15 +314,12 @@ whether Opus should take over the auditing.
 7. **Open a new chat in the bonsAI folder, pick Opus 5.5 at high effort, and say "Run plan 110".** Best at the
    start of a fresh usage window (§ 9).
 
-**Eleven calls no drawing can show.** Each has an answer that holds if you say nothing, so write back only where you
-disagree. The full wording is in each feature's plan, § 4.
+**Seven calls no drawing can show.** Each has an answer that holds if you say nothing, so write back only where you
+disagree. The full wording is in each feature's plan, § 4. (Four more, a10 to a13, were about the web search and
+are parked with it.)
 
 | Call | The question | Holds if you say nothing |
 |---|---|---|
-| a10 | Which sites' search results are kept | A built-in list of game sites first; any site only when the list finds nothing |
-| a11 | Spoilers and the web | No search for a story, boss or ending question unless spoilers are okay in that chat |
-| a12 | Your own search server's address | Any address you type; it is never sent your key |
-| a13 | The README's "stays on your hardware" words | Kept, with one sentence added: "Unless you switch on Search the web: then the search words and the game's name go to the search service you picked." |
 | b8 | May Auto also choose how hard the AI thinks | No, not in this version |
 | b9 | A question with a picture, Auto on | Auto picks the mode, but the small model never answers a picture question |
 | b10 | A suggestion chip pressed while Auto is on | Auto stays on (today a chip would quietly switch Auto off) |
@@ -349,26 +330,16 @@ disagree. The full wording is in each feature's plan, § 4.
 
 ## 13. Found while planning, for your attention
 
-- **Searching the web with a key changes what the project says about itself.** AGENTS.md and the README say nothing
-  goes to a paid cloud service. With "Search the web" on, your question's words go to a search service. The feature
-  is off until switched on, the box says so plainly, and the bookkeeper rewords those sentences when it lands. The
-  licence reviewer reads this before it lands.
-- **The plugin kept a key once before.** Your Steam Web API key lived in the settings until that feature was removed
-  in plan 86. The search key is kept on the Deck only, in a small file of its own beside the settings. It is not in
-  the settings file itself, because the whole settings file is handed to the screen every time the panel loads. The
-  key is never shown in full, never written to a log, a chat or a report, and is wiped by Clear all data. The
-  security reviewer reads every line that touches it.
-- **Backups will hold the key.** Any settings backup the session makes goes to the private folder outside both
-  repos, as last time.
-- **Brave's search is left out:** its free plan ended this year and it now needs a payment card.
+- **Searching the web is shelved (2026-12-06), and what planning found about it is kept in
+  [its plan](110a-web-permission.md):** it needs your own key or your own search server; with it on, your search
+  words leave the Deck, which changes what the README promises; the key would live in a small file of its own, never
+  in the settings file; Brave's search needs a payment card. None of that is touched in this session, and the
+  README's "stays on your hardware" words stay exactly true.
 - **Auto mode cannot do three of the roadmap's ideas yet:** nothing reads the battery, nothing reads the "Not
   really" presses, and nothing can hold a question for later. They are "later" cards on tab 4.
 - **The game's part of the memory bar may read low,** because a game's graphics memory may not show in its own
   numbers. The Deck test decides what the bar may honestly say.
 - **Steam's "screenshot taken" signal has never been seen,** which is why the notice is built on a folder watch.
-- **If you pick "Ollama's search only" on tab 1 (a2-A), the rig cannot check a search on the Deck from start to
-  finish.** The rig reaches its pretend search service through the "your own search server" choice, which a2-A
-  leaves out. The suggested pick (a2-B) keeps it.
 - **The notice may be a three-star job, not two.** Its plan found three things the roadmap entry did not count: a job
   that runs all day in the hidden half, the first message that half ever pushes to the screen, and a change to how it
   learns of the Kids lock (call d5). The stars are yours to set.
@@ -378,11 +349,11 @@ disagree. The full wording is in each feature's plan, § 4.
   everywhere and the drawing used the other.
 - **Under Auto, Strategy's choice buttons and checklist would have vanished,** because the screen looks at the menu's
   mode, not the answer's. A lane was added for it (AK).
-- **The four roadmap entries have gone stale in places** (each plan's § 2 lists where). The bookkeeper corrects them
+- **The three roadmap entries have gone stale in places** (each plan's § 2 lists where). The bookkeeper corrects them
   in its first sweep at go.
 - **The last sweep's fourteen open calls are untouched** (plan 109, § 17.1). None of them blocks this plan.
-- **This plan is bigger than one evening** (§ 9). If you would rather split it, the natural cut is Auto mode and the
-  memory bar in one session, searching the web and the notice in another.
+- **With the web search out, the plan runs as one session** of about three usage windows (§ 9). The question of
+  splitting it in two is closed.
 
 ---
 

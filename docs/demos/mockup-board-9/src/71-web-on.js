@@ -300,13 +300,15 @@ b9t1After("a2", h("p", {}, "Brave's search is left out: it now needs a payment c
 
 const B9T1_TWO = ["ollama", "own"];
 TABS.push({
-  id: "p110-t1", n: 1, name: "Web search: switching it on", stars: 2,
-  title: "Searching the web: the switch, the box, the search service and the key",
+  /* shelved by the maintainer on 2026-12-06: the tab stays as drawn, for a later version, and says it needs no pick */
+  id: "p110-t1", n: 1, name: "Shelved · Web search: switching it on", stars: 2,
+  title: "Shelved, no pick needed · Searching the web: the switch, the box, the search service and the key",
   today: [
     "There is no web search. Every answer comes from the AI and the notes on this Deck (or on your PC).",
     "The Permissions tab has four switches. Each one saves the moment you press it; none of them asks first.",
   ],
   deciding: [
+    "Nothing now. You shelved searching the web on 6 December, so this tab needs no pick. The drawings are kept for a later version.",
     "(a1) The new switch, and the box that asks before it turns on: short words, or fuller words?",
     "(a2) Which search services to offer, and where the key or the address goes.",
     "(a3) How a search key gets onto the Deck: typed, read from a file, or both.",

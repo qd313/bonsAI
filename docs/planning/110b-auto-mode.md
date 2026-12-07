@@ -270,7 +270,8 @@ of each look check.
 
 - **First acts.** Re-find the briefs' lines at the tip, above all § 3 points 3 and 8. Read board 9's tab 3 and 4
   picks from the page. In Deck block 0 also read the free disk (3.7 GB needed), the installed models, and whether a
-  model order is saved (yes or no). Hand lane S1's builder this plan's share with 110a's brief.
+  model order is saved (yes or no). Lane S1's whole brief is now the S1 section of this plan's briefs (searching the
+  web was shelved on 2026-12-06; the lanes WD, WE and WF named below are not in this run).
 - **Reviewers.** The security reviewer reads AB, AJ and AE before they land (five questions, end of the briefs). The
   licence reviewer reads AE once the model is chosen: is its licence what the catalog says, and does offering it by
   name fit the open-source rule. Second opinion **S2** after the rules' measurement ("the 60 marks, the picks and the

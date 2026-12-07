@@ -39,6 +39,10 @@ carries a small green mark.
 Suggested: a1-A, a2-B, a3-C, a4-A, a5-A, a6-A, a7-A, a8-B, a9-B, b1-A, b2-A, b3-B, b4-A, b5-C, b6-A, every b7 on
 "later", c1-B, c2-A, c3-A, c4-later, d1-A, d2-off, d3-B, d4-A. On tab 7: b11-B, b3-B, b5-X1, d2-off; none on b2.
 
+**Tabs 1 and 2 are shelved.** The maintainer parked searching the web on 2026-12-06, before picking on them. Both
+tabs stay on the page as drawn, for a later version, with "Shelved" in their names and a first line saying no pick is
+needed. Nothing is built from them.
+
 **Tab 7 replaces four earlier calls.** A pick on tab 7 wins over the same call's pick on tabs 3 to 6 (b2, b3, b5,
 d2). It calls drawing functions from tabs 3 to 6, so it is checked with the whole board (`sh build.sh
 check-all.html`), never with `ONLY=7`. Each of its cards holds its options side by side, with one Like / Not this row

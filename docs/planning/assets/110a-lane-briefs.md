@@ -1,5 +1,10 @@
 # Plan 110a: the briefs, one per helper (searching the web)
 
+**SHELVED on 2026-12-06 with its plan. No lane in this file runs under plan 110:** not WG, WA, WB, WC, WD, WE or WF,
+and not this file's S1 section. Plan 110's settings lane is now the S1 section of
+[110b-lane-briefs.md](110b-lane-briefs.md) (Auto's saved mode and the notice's switch value; no web values, no key
+file). Kept as written for a later version.
+
 How a brief is assembled: the session hands each helper [110-helper-rules.md](110-helper-rules.md), the section
 below with its lane name, the tip hash, the absolute path of its own copy of the repo, the plan id (110a), and for a
 screen lane the Deck's measurement and the board 9 pick. Evidence files are named `plan110a-<ROW>.json` by the

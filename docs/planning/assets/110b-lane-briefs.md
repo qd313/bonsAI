@@ -27,9 +27,9 @@ The plan: [110b-auto-mode.md](../110b-auto-mode.md). Model and effort per lane a
 6. **The small model's name is one constant on each side** (`auto_small_model.py`, `autoSmallModel.ts`), held
    together by a parity test, the way `tests/test_starter_tag_parity.py` holds the starter tag.
 7. **Crowded files: write new code in new small files.** Code lines at the tip (`python scripts/code_line_count.py
-   <file>`; limits in `scripts/growth_limits.json`, 800 for unlisted files): `main.py` 1,685/1,710 (WD, MA and NA add
-   here too: AJ takes at most 8); `py_modules/backend/ask/game_ai_request.py` 792/800 (AJ at most 2, the rest is
-   WD's); `py_modules/backend/answer/transparency_service.py` 793/800 (AF1 at most 3; WF also needs room);
+   <file>`; limits in `scripts/growth_limits.json`, 800 for unlisted files): `main.py` 1,685/1,710 (MA and NA add
+   here too: AJ takes at most 8); `py_modules/backend/ask/game_ai_request.py` 792/800 (AJ at most 2);
+   `py_modules/backend/answer/transparency_service.py` 793/800 (AF1 at most 3);
    `src/features/ask/flow/useBonsaiAskOrchestration.ts` 1,044/1,061 (AK at most 10);
    `src/features/answer/transcript/MainTabChatTranscript.tsx` 1,042/1,104; `src/features/ask/bar/MainTabUnifiedAskBar.tsx`
    842/1,131.
@@ -161,17 +161,40 @@ stacked without the foot going behind the dock.
 
 ---
 
-## S1 — what Auto needs from the shared settings lane (Sonnet high; the session merges this into 110a's S1 brief)
+## S1 — the shared settings lane: Auto's saved mode and the notice's switch value (Sonnet high)
 
-**Goal.** "auto" is a saved value of the existing `ask_mode` key on both sides; new installs stay on Speed; no answer
-mode list changes.
+**This section is S1's whole brief since 2026-12-06,** when searching the web (plan 110a) was shelved. Before that,
+S1's main brief sat in 110a's briefs and also carried the web's stored values and the search key's file. **None of
+that is built:** add no `web_search` permission, no search service or address value, no key file, and nothing under
+`py_modules/backend/web/`.
 
-**The pass on the Deck.** P110B-MENU-01's second half: after choosing Auto and reopening the panel, the button still
-reads "Auto". **Test at that level:** `src/features/settings/usePluginSettings.readBack.test.ts` (or a sibling)
-saving `ask_mode: "auto"` reads back "auto", and `tests/test_settings_service.py` keeps "auto" through
-`normalize_settings`.
+**Goal.** Plan 110's two new stored values in one change, on both sides, with old settings files still loading:
+"auto" is a saved value of the existing `ask_mode` key, and `screenshot_notice_enabled` is the notice's switch. New
+installs stay on Speed; no answer mode list changes.
 
-**Shape for b1-A (the suggestion):**
+**The pass on the Deck.** A build with S1 looks and behaves exactly as before, and P110B-MENU-01's second half:
+after choosing Auto and reopening the panel, the button still reads "Auto". **Test at that level:**
+`src/features/settings/usePluginSettings.readBack.test.ts` (or a sibling) saving `ask_mode: "auto"` reads back
+"auto", and `tests/test_settings_service.py` keeps "auto" through `normalize_settings`; and a Python test loads a
+settings file from before plan 110 and gets `ask_mode` unchanged and `screenshot_notice_enabled` as pick d2 says.
+
+**The notice's share (plan 110d; its briefs' contract line wins on detail).** `screenshot_notice_enabled`: a bool,
+true only when explicitly `True` (the string `"true"` stays false), default from pick d2 (asked again on board 9's
+tab 7; no pick means stop and ask the session). Add it to both settings sides: schema, normalizers, payload and the
+contract files (`tests/contracts/settings-defaults.json`, `settings-hostile-inputs.json`), and the fixtures the last
+new setting touched (`git grep -n "sections_open_as_you_walk\|sectionsOpenAsYouWalk" -- src tests` lists every
+place). **No published-value file:** its reader would be a screen export nobody uses until lane NC (helper rule
+12); NC writes that file and its one publish line.
+
+**Must not touch.** `main.py` beyond L347; `core/capabilities.py`; `PermissionsTab.tsx`; the question path
+(`ask/ask_payload.py`'s `parse_ask_payload`, `ask/game_ai_request.py`).
+
+**Light checks before each commit.** `npx tsc --noEmit`; `npx vitest run <every file the searches named>
+--maxWorkers=2`; `npm run build`; `python -m unittest tests.test_settings_service <the others named>`; headers;
+ratchet; growth. **Report:** each value and every file it touched; the hostile cases; the test that fails without
+the change.
+
+**Shape for b1-A (picked on 2026-12-06):**
 - Back end: in `ask_payload.py` add `AUTO_ASK_MODE = "auto"` and `SAVED_ASK_MODES = VALID_ASK_MODES | {AUTO_ASK_MODE}`
   beside `:36-37`; `main.py:347` passes `valid_ask_modes=SAVED_ASK_MODES` to the settings normalizer (no net line).
   `VALID_ASK_MODES` and `parse_ask_payload` are untouched: until AJ lands, "auto" reaches the back end as `speed`.

@@ -54,6 +54,8 @@ export type UseAskSessionSnapshotActionsArgs = {
   setModelPolicyDisclosure: Dispatch<SetStateAction<ModelPolicyDisclosurePayload | null>>;
   strategyGuideBranchesOwnerSlotIdRef: MutableRefObject<string | null>;
   setStrategyGuideBranches: Dispatch<SetStateAction<StrategyGuideBranchesPayload | null>>;
+  /** The question a choice button quotes back as "Earlier I asked"; set with any buttons put back. */
+  lastStrategyAskQuestionRef: MutableRefObject<string>;
   setStrategyChecklist: Dispatch<SetStateAction<StrategyChecklistState | null>>;
   setElapsedSeconds: Dispatch<SetStateAction<number | null>>;
   setLastApplied: Dispatch<SetStateAction<AppliedResult | null>>;
@@ -240,10 +242,13 @@ export function useAskSessionSnapshotActions(
      * Plan 110: the newest answer's choice buttons, from the chat file. They lived only in memory, so
      * after a reload the chat reopened with its answer and no buttons (Deck, 2026-12-11). No owner is
      * recorded: this runs only while the chat it was read for is the open one (useChatSlots.presentSlot),
-     * and a switch away blanks the buttons.
+     * and a switch away blanks the buttons. The buttons and the question they quote back are always set
+     * together: without it a press quoted the chat left before (or nothing after a reload), and the back
+     * end reads that line for names to uncover and "spoilers are okay".
      */
     if (exchange.strategyGuideBranches) {
       a.strategyGuideBranchesOwnerSlotIdRef.current = null;
+      a.lastStrategyAskQuestionRef.current = exchange.question;
       a.setStrategyGuideBranches(exchange.strategyGuideBranches);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

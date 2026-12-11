@@ -1488,6 +1488,7 @@ export function useBonsaiAskOrchestration(
       setModelPolicyDisclosure,
       strategyGuideBranchesOwnerSlotIdRef,
       setStrategyGuideBranches,
+      lastStrategyAskQuestionRef,
       setStrategyChecklist,
       setElapsedSeconds,
       setLastApplied,

@@ -16,9 +16,11 @@ or put any word of the question into the reason. The reasons are a fixed table
 
 How it works: `pick_ask_mode()` reads at most the first 2,000 characters and hands them to
 `_choose()`, which tries the rules in order and the first match wins: a Strategy choice button's
-own line, a stock thank-you, trouble, a request for every detail, a short cheer, a short "that did
-not work" carried on in the last mode, the Strategy kinds (boss, stuck, choice, place), a short
-follow-up carried on in the last mode, and otherwise Speed. Trouble is read word by word:
+own line, a stock thank-you, trouble, a request for every detail (or "step by step" with no plan or
+tips in it), a step-by-step plan or tips request, a short cheer, a short "that did not work" or
+"tell me more" carried on in the last mode, the Strategy kinds (boss, stuck, choice, place), a short
+follow-up carried on in the last mode (not a new fact about the game that holds "it"), and
+otherwise Speed. Trouble is read word by word:
 `_repair_typos()` takes punctuation off the edges and fixes a one-letter slip in crash, launch or
 freeze, then `_has_trouble_words()` checks each word's family (crash, freeze, hang, "will not
 launch", quit or kick, error, game log) against what owns the verb. It leans broad, because a
@@ -482,6 +484,26 @@ _FAILURE_FOLLOWUP = re.compile(
 )
 _FAILURE_MAX_WORDS = 8
 
+# "Tell me more", "go on", "continue": a request for more of the last answer, whatever its mode.
+# Only the whole short question, so "tell me more about the boss" is read for what it names.
+_CONTINUE_REQUEST = re.compile(
+    r"^(?:(?:ok|okay|so|and|yes|yeah|please|just|can you|could you|can u|go ahead and) )*"
+    r"(?:tell me more|go on|continue|keep going|carry on|more|say more|explain more|elaborate|"
+    r"expand(?: on (?:that|it|this))?|go ahead|proceed)(?: (?:please|pls|then|again))?"
+    r"(?: (?:about|on) (?:it|that|this|them))?$"
+)
+
+# A short question that leans on "it" but asks a fact about the game as a product (price, co-op,
+# length, offline) is a new quick question, not a follow-up on the last answer. "Is it weak to
+# fire?" names nothing of the sort and still carries on. The borrowed follow-up check's own
+# openings ("what about", "and its") are explicit and always carry.
+_GAME_FACT = re.compile(
+    r"\b(?:co-?op|multiplayer|single[- ]?player|offline|online|cross[- ]?play|free|price|cost|costs|"
+    r"worth|genre|hours|released?|dlc|mods?|achievements?|split[- ]?screen|early access|rated|"
+    r"languages?|platforms?|on sale|discount|out yet|controller support|playable)\b"
+)
+_FOLLOWUP_OPENINGS = ("what about", "how about", "and the", "and its")
+
 # "And what about the adds?" starts a follow-up the borrowed check only half knows.
 _AND_FOLLOWUP = re.compile(r"^(?:and|also)\s+(?:what|how|the|its|his|her|their|for|then|does|is|do)\b")
 _FOLLOWUP_MAX_WORDS = 10
@@ -516,10 +538,18 @@ def _is_failure_followup(text: str) -> bool:
     return len(plain.split()) <= _FAILURE_MAX_WORDS and _FAILURE_FOLLOWUP.match(plain) is not None
 
 
+def _is_continue_request(text: str) -> bool:
+    plain = " ".join(_WORD.findall(text.replace("'", "")))
+    return len(plain.split()) <= _FAILURE_MAX_WORDS and _CONTINUE_REQUEST.match(plain) is not None
+
+
 def _is_short_followup(question: str, text: str) -> bool:
-    if looks_like_followup(question):
+    if len(text.split()) <= _FOLLOWUP_MAX_WORDS and _AND_FOLLOWUP.match(text) is not None:
         return True
-    return len(text.split()) <= _FOLLOWUP_MAX_WORDS and _AND_FOLLOWUP.match(text) is not None
+    if not looks_like_followup(question):
+        return False
+    # "Is it co-op?" holds "it" but asks a new fact about the game, not about the last answer.
+    return text.startswith(_FOLLOWUP_OPENINGS) or not (_COUNT_FACT.match(text) or _GAME_FACT.search(text))
 
 
 _MAX_CHARS = 2000
@@ -537,10 +567,11 @@ def pick_ask_mode(
     4. A request for every step, the exact numbers or a formula is Expert. "Step by step" with a
        plan, tips, a guide or a strategy is Strategy; "step by step" alone is Expert.
     5. A short cheer ("that worked", "got him", "perfect, thank you") is a quick question.
-    6. A short "that did not work" / "same thing" / "why" / "then what", after an answer, carries
-       on in that answer's mode.
+    6. A short "that did not work" / "same thing" / "why" / "then what" or "tell me more" / "go on"
+       / "continue", after an answer, carries on in that answer's mode.
     7. A boss, a stuck player, a choice between upgrades or a puzzle is Strategy.
-    8. A short follow-up ("And its second phase?") stays in the last answer's mode.
+    8. A short follow-up ("And its second phase?") stays in the last answer's mode, unless it is a
+       new fact about the game that happens to hold "it" ("Is it co-op?").
     9. Anything else is a quick question: Speed.
 
     Only the first 2,000 characters are read. Anything that is not text, and any error inside,
@@ -580,7 +611,7 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
         return _pick(MODE_EXPERT, "detail")
     if _is_sign_off(text):
         return _pick(MODE_SPEED, "quick")
-    if last_mode in _THREE_MODES and _is_failure_followup(text):
+    if last_mode in _THREE_MODES and (_is_failure_followup(text) or _is_continue_request(text)):
         return _pick(last_mode, "carry")
     if not _COUNT_FACT.match(text):
         for key, pattern in _STRATEGY_KINDS:

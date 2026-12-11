@@ -15,7 +15,7 @@
  * question-and-answer rows the screen shows — see chatSlotTurns.ts for that.
  */
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
-import type { ChatSummaryMark } from "../../../types/bonsaiUi";
+import type { AutoPick, ChatSummaryMark } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency } from "../../../types/inputTransparency";
 
 export type ChatSlotTurn = {
@@ -69,6 +69,12 @@ export type ChatSlotTurn = {
    * answer and on every turn saved before this field existed. Written by `chat_slot_service.py`.
    */
   outcome?: "stopped" | "failed";
+  /**
+   * Auto's pick, on an answer to a question sent as Auto (plan 110b): the mode it chose and why.
+   * Absent when the mode was picked by hand and on every turn saved before this existed. Cleaned
+   * by the back end (`auto_pick_saved.py`): a known mode and reason key, the table's own words.
+   */
+  auto_pick?: AutoPick;
 };
 
 /**

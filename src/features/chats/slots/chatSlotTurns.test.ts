@@ -293,6 +293,23 @@ describe("turnsToCollapsedTurns", () => {
     ]);
     expect(collapsed[0]?.chatSummary).toBeUndefined();
   });
+
+  it("carries Auto's saved pick onto the reopened turn (plan 110b), so Show details can say why", () => {
+    const pick = { mode: "strategy" as const, reason_key: "boss", reason: "this reads like a boss question." };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "How do I beat the Dreadnought?" },
+      { id: "a1", role: "assistant", text: "Hit the weak spot.", auto_pick: pick },
+    ]);
+    expect(collapsed[0]?.autoPick).toEqual(pick);
+  });
+
+  it("leaves autoPick unset for an answer whose mode was picked by hand", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q" },
+      { id: "a1", role: "assistant", text: "answer" },
+    ]);
+    expect(collapsed[0]?.autoPick).toBeUndefined();
+  });
 });
 
 /*

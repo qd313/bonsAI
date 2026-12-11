@@ -123,6 +123,9 @@ export function turnsToCollapsedTurns(
         // When the question was asked, for grouping the "N earlier" list by day (plan 79). The
         // question's own time, else the answer's; left off when the saved turn has neither.
         createdAt: pendingQ.created_at || turn.created_at || undefined,
+        // Plan 110b: Auto's pick, so a reopened chat's Show details can still say why this mode.
+        // This list copies each saved field by name, so a field left out here never reaches the screen.
+        autoPick: turn.auto_pick,
       });
       pendingQ = null;
     }

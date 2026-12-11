@@ -102,6 +102,13 @@ export type TurnReasoning = {
 };
 
 /**
+ * Auto's pick for a question sent as Auto (plan 110b): the answer mode it chose, the key of the
+ * reason, and the reason's words from the back end's fixed table (never words of the question).
+ * Absent or null when the mode was picked by hand. Never "auto" as a mode.
+ */
+export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: string; reason: string };
+
+/**
  * One completed Ask round shown in the session thread.
  *
  * `transparency` is the full snapshot for a turn archived live this session, but a turn
@@ -167,6 +174,11 @@ export type AskThreadCollapsedTurn = {
    * any turn restored without a date; the grouping puts those under "Earlier".
    */
   createdAt?: number;
+  /**
+   * Auto's pick for this answer (plan 110b): the mode it chose and why, straight off the saved
+   * answer's `auto_pick`. Absent when the mode was picked by hand and on older turns.
+   */
+  autoPick?: AutoPick;
 };
 
 /** Accordion key for the Ask transcript: archived turn id, live turn, or all collapsed. */

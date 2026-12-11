@@ -31,6 +31,7 @@ import type {
   StrategyGuideBranchesPayload,
   StrategyChecklistPayload,
   TurnReasoning,
+  AutoPick,
 } from "./bonsaiUi";
 import type { KbAttachedNote, TransparencySnapshot } from "./inputTransparency";
 
@@ -72,6 +73,10 @@ export type BackgroundStartResponse = {
   model?: string | null;
   /** The "Keep this as a note?" offer a typed `remember ...` command answers with (plan 92). */
   note_offer?: NoteOffer | null;
+  /** The mode the question runs in, never "auto": Auto has already picked (plan 110b). */
+  ask_mode?: string;
+  /** Auto's pick, when the question was sent as Auto; null when the mode was picked by hand. */
+  auto_pick?: AutoPick | null;
 };
 
 export type BackgroundRequestStatus = {
@@ -98,6 +103,8 @@ export type BackgroundRequestStatus = {
    * existed, and "" on a keyword command that never asked the model.
    */
   ask_mode?: string | null;
+  /** Auto's pick that chose `ask_mode`, pending and finished; null when picked by hand (plan 110b). */
+  auto_pick?: AutoPick | null;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;
   /** True when this Ask had explicit spoiler consent (toggle and/or backend phrase match). */
   strategy_spoiler_consent_effective?: boolean;

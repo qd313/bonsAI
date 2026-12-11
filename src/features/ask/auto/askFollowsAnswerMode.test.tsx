@@ -18,9 +18,10 @@ import { useTabAndModeGuardEffects } from "../../plugin-shell/useTabAndModeGuard
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../../answer/transcript/MainTabChatTranscript";
 import { MainTabPresetAnimatedChips } from "../../preset-carousel/MainTabPresetAnimatedChips";
 import { chipModeHandler } from "./effectiveAskMode";
+import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
-import type { AskModeChoice } from "../bar/askMode";
+import type { AskModeChoice, AskModeId } from "../bar/askMode";
 import type { AskThreadCollapsedTurn, StrategyChecklistState, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 
 vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
@@ -189,7 +190,7 @@ describe("the transcript on Auto draws Strategy's extras from the answer's own m
     answer: "Keep your distance and let them come to you.",
     transparency: null,
   };
-  function drawn(answerMode: "strategy" | "speed" | undefined) {
+  function drawn(answerMode: AskModeId | undefined) {
     const props = {
       fullBleedRowStyle: {},
       isAsking: false,
@@ -223,6 +224,20 @@ describe("the transcript on Auto draws Strategy's extras from the answer's own m
     const c = drawn("strategy");
     expect(c.querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(1);
     expect(c.querySelectorAll(".bonsai-strategy-branch-btn")).toHaveLength(1);
+  });
+
+  it("draws them again for a chat opened from its saved file, from the pick saved with the answer", () => {
+    const saved = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "how do i deal with the exploders" },
+      {
+        id: "a1",
+        role: "assistant",
+        text: "Keep your distance.",
+        auto_pick: { mode: "strategy", reason_key: "boss", reason: "A boss question." },
+      },
+    ]).collapsed;
+    const c = drawn(lastExchangeFromSavedTurn(saved[0])!.askMode);
+    expect(c.querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(1);
   });
 
   it("draws no checklist under a Speed answer or an answer whose mode is unknown", () => {

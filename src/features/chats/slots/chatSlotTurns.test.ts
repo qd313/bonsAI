@@ -338,6 +338,18 @@ describe("lastExchangeFromSavedTurn", () => {
     expect(ex!.spoilerConsentEffective).toBe(false);
   });
 
+  it("carries the mode Auto picked for the answer, and none for an answer picked by hand", () => {
+    const pick = { mode: "strategy" as const, reason_key: "boss", reason: "A boss question." };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "How do I beat the Dreadnought?" },
+      { id: "a1", role: "assistant", text: "Hit the weak spot.", auto_pick: pick },
+      { id: "u2", role: "user", text: "And then?" },
+      { id: "a2", role: "assistant", text: "Run." },
+    ]);
+    expect(lastExchangeFromSavedTurn(collapsed[0]!)!.askMode).toBe("strategy");
+    expect(lastExchangeFromSavedTurn(collapsed[1]!)!.askMode).toBeUndefined();
+  });
+
   it("gives nothing for a blank answer or the back end's stop placeholder", () => {
     const blank = { id: "t", question: "q", answer: "   " };
     const stopped = { id: "t", question: "q", answer: "Request cancelled." };

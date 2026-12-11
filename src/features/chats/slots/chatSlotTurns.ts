@@ -162,7 +162,7 @@ export function newestSavedAnswerIsFinished(turns: ChatSlotTurn[]): boolean {
  *
  * `question` is the raw saved question, not the friendly caption: Retry re-asks what was really
  * asked, and the flush at the next Ask matches the turn already in the thread by that text. What
- * the saved turn does not record -- the model, the attachments, the ask mode -- is left off; the
+ * the saved turn does not record -- the model and the attachments -- is left off; the
  * chips fall back to the mode the panel is in. Gives nothing for a blank answer or the back end's
  * own stop placeholder, which is a status and not an answer to rate.
  */
@@ -178,5 +178,9 @@ export function lastExchangeFromSavedTurn(
     askedEntity: turn.askedEntity || undefined,
     spoilerConsentEffective: turn.spoilerConsentEffective === true,
     reasoning: turn.reasoning,
+    // The mode Auto picked for this answer (plan 110b lane AK): under Auto the screen decides about
+    // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has
+    // only this saved pick to say it. An answer whose mode was picked by hand carries none.
+    askMode: turn.autoPick?.mode,
   };
 }

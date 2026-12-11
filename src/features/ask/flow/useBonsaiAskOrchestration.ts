@@ -268,7 +268,7 @@ export function useBonsaiAskOrchestration(
    */
   const lastAskContextRef = useRef<{
     attachments: AskAttachmentSnapshot[] | null;
-    askMode: AskModeChoice | null;
+    askMode: AskModeId | null;
     rawQuestion: string;
   }>({ attachments: null, askMode: null, rawQuestion: "" });
 
@@ -758,9 +758,8 @@ export function useBonsaiAskOrchestration(
              * leaves it unset, never Speed -- the chip then follows the panel's own mode.
              */
             const statusMode = ASK_MODE_IDS.find((m) => m === status.ask_mode);
-            // "auto" is never an answer's own mode, so it is not a fallback either (plan 110).
-            const askedWith = ASK_MODE_IDS.find((m) => m === lastAskContextRef.current.askMode);
-            const requestAskMode: AskModeId | undefined = statusMode ?? askedWith;
+            const requestAskMode: AskModeId | undefined =
+              statusMode ?? lastAskContextRef.current.askMode ?? undefined;
             const displayQ = (pendingThreadQuestionDisplayRef.current?.trim() || q).trim();
             pendingThreadQuestionDisplayRef.current = null;
             // Skipped for a foreign slot: otherwise the slot on screen grows a feedback/retry
@@ -1160,7 +1159,8 @@ export function useBonsaiAskOrchestration(
 
       lastAskContextRef.current = {
         attachments: [...attachments],
-        askMode: askModeForRequest,
+        // Only a real answer mode is remembered: "auto" is never an answer's own mode (plan 110).
+        askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
       };
 

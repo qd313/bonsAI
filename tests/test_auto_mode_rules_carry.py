@@ -12,36 +12,27 @@ Does not: Start an answer, read settings or touch the screen.
 
 from __future__ import annotations
 
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py_modules"))
-
-from backend.ask.auto_mode_rules import pick_ask_mode  # noqa: E402
-
-_MODES = ("speed", "strategy", "expert")
+from auto_mode_test_support import MODES, expect_carries, expect_picks, pairs, pick_ask_mode
 
 
 class ContinueAndFactCarryTests(unittest.TestCase):
     """b11-B: a real follow-up carries; a new short fact question does not; "go on" does."""
 
     def test_a_short_fact_question_that_uses_it_is_not_carried_on(self) -> None:
-        for question in (
+        questions = (
             "Is it co-op?",
             "Is it free?",
             "Does it have multiplayer?",
             "Can I play it offline?",
             "How long is it?",
             "Is it worth it?",
-        ):
-            for last in ("strategy", "expert"):
-                with self.subTest(question=question, last=last):
-                    pick = pick_ask_mode(question, last_mode=last)
-                    self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
+        )
+        expect_picks(self, pairs(questions, ("strategy", "expert")), "speed", "quick")
 
     def test_more_ways_of_asking_a_fact_about_the_game_are_not_carried_on(self) -> None:
-        for question, last in (
+        expect_picks(self, (
             ("How much is it?", "strategy"),
             ("When did it come out?", "strategy"),
             ("Is it on Game Pass?", "expert"),
@@ -49,26 +40,20 @@ class ContinueAndFactCarryTests(unittest.TestCase):
             ("Is it open world?", "strategy"),
             ("How big is it?", "strategy"),
             ("Is it online only?", "strategy"),
-        ):
-            with self.subTest(question=question):
-                pick = pick_ask_mode(question, last_mode=last)
-                self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
+        ), "speed", "quick")
 
     def test_a_question_about_the_last_answers_subject_still_carries(self) -> None:
-        for question, last in (
+        expect_carries(self, (
             ("Is it weak to fire?", "strategy"),
             ("What does that mean?", "expert"),
             ("Can you explain that again?", "strategy"),
             ("Why does it do that?", "expert"),
             ("And is it co-op?", "expert"),
             ("What about them?", "strategy"),
-        ):
-            with self.subTest(question=question):
-                pick = pick_ask_mode(question, last_mode=last)
-                self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+        ))
 
     def test_a_question_that_only_holds_a_fact_word_still_carries_on(self) -> None:
-        for question, last in (
+        expect_carries(self, (
             ("How many phases does it have?", "strategy"),
             ("Does it cost stamina?", "strategy"),
             ("Is it worth using the bow on him?", "strategy"),
@@ -77,13 +62,10 @@ class ContinueAndFactCarryTests(unittest.TestCase):
             ("Is that free space enough?", "expert"),
             ("How long does it stay stunned?", "strategy"),
             ("Will mods break it again?", "expert"),
-        ):
-            with self.subTest(question=question):
-                pick = pick_ask_mode(question, last_mode=last)
-                self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+        ))
 
     def test_tell_me_more_go_on_and_continue_keep_the_last_mode(self) -> None:
-        for question in (
+        questions = (
             "tell me more",
             "Tell me more.",
             "go on",
@@ -92,22 +74,16 @@ class ContinueAndFactCarryTests(unittest.TestCase):
             "ok go on",
             "please continue",
             "tell me more about it",
-        ):
-            for last in _MODES:
-                with self.subTest(question=question, last=last):
-                    pick = pick_ask_mode(question, last_mode=last)
-                    self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+        )
+        expect_carries(self, pairs(questions, MODES))
 
     def test_a_request_for_more_with_a_topic_or_a_thank_you_in_front_carries_on(self) -> None:
-        for question, last in (
+        expect_carries(self, (
             ("tell me more about the second phase", "strategy"),
             ("ok thanks, tell me more", "expert"),
             ("more details please", "strategy"),
             ("tell me more about it please", "strategy"),
-        ):
-            with self.subTest(question=question):
-                pick = pick_ask_mode(question, last_mode=last)
-                self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+        ))
         self.assertEqual(pick_ask_mode("cheers, that fixed it", last_mode="expert").reason_key, "quick")
 
     def test_without_a_last_answer_they_are_quick_questions(self) -> None:
@@ -121,10 +97,8 @@ class ContinueAndFactCarryTests(unittest.TestCase):
         self.assertEqual((pick.mode, pick.reason_key), ("strategy", "boss"))
 
     def test_a_thank_you_is_never_carried_on(self) -> None:
-        for question in ("thanks", "thanks, that helped!", "perfect, thank you", "nice one", "cheers"):
-            for last in _MODES:
-                with self.subTest(question=question, last=last):
-                    self.assertEqual(pick_ask_mode(question, last_mode=last).reason_key, "quick")
+        questions = ("thanks", "thanks, that helped!", "perfect, thank you", "nice one", "cheers")
+        expect_picks(self, pairs(questions, MODES), "speed", "quick")
 
 
 if __name__ == "__main__":

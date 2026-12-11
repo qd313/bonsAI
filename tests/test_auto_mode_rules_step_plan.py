@@ -12,13 +12,9 @@ Does not: Start an answer, read settings or touch the screen.
 
 from __future__ import annotations
 
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py_modules"))
-
-from backend.ask.auto_mode_rules import pick_ask_mode  # noqa: E402
+from auto_mode_test_support import expect_picks, pairs, pick_ask_mode
 
 
 class StepByStepPlanTests(unittest.TestCase):
@@ -69,21 +65,16 @@ class StepByStepPlanTests(unittest.TestCase):
             ("Take me through the planetarium puzzle step by step", "place"),
             ("Which upgrade should I take first, step by step?", "choice"),
         ):
-            with self.subTest(question=question):
-                pick = pick_ask_mode(question)
-                self.assertEqual((pick.mode, pick.reason_key), ("strategy", key))
+            expect_picks(self, [(question, None)], "strategy", key)
 
     def test_a_crash_question_never_leaves_expert_or_goes_to_speed(self) -> None:
-        for question in (
+        questions = (
             "Give me step by step tips to stop the game crashing",
             "Give me a step by step plan to fix the freeze on launch",
             "step by step guide: game crashes on startup",
             "Show me the crash log step by step",
-        ):
-            for last in (None, "speed", "strategy"):
-                with self.subTest(question=question, last=last):
-                    pick = pick_ask_mode(question, last_mode=last)
-                    self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"))
+        )
+        expect_picks(self, pairs(questions, (None, "speed", "strategy")), "expert", "trouble")
 
 
 if __name__ == "__main__":

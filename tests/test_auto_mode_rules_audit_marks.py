@@ -13,13 +13,10 @@ Does not: Start an answer, read settings or touch the screen.
 from __future__ import annotations
 
 import json
-import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "py_modules"))
-
-from backend.ask.auto_mode_rules import pick_ask_mode  # noqa: E402
+from auto_mode_test_support import pick_ask_mode
 
 _MARKS = json.loads(
     (Path(__file__).resolve().parent / "fixtures" / "auto_mode_audit_marks.json").read_text(encoding="utf-8")

@@ -1,0 +1,301 @@
+{
+  "_note": "Plan 110b lane AA: 40 hand-marked practice questions (asked with no last mode) and 9 carry-on pairs. Marks are the maintainer's brief, not the function's output. Extra questions and pairs may be added under the same keys; the list test reads them all. Kinds: crash, log, detail, chip, choice button.",
+  "questions": [
+    {
+      "n": 1,
+      "question": "What does the Scout class do best?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 2,
+      "question": "Can I pause during a run?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 3,
+      "question": "What is gold used for in this game?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 4,
+      "question": "How do I open the map?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 5,
+      "question": "Does this game have co-op?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 6,
+      "question": "Which button reloads?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 7,
+      "question": "How long is the main story?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 8,
+      "question": "What does the red bar under my health mean?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 9,
+      "question": "Does this game have cloud saves?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 10,
+      "question": "thanks, that helped!",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 11,
+      "question": "What's the difference between the two currencies?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 12,
+      "question": "How do I change the language?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 13,
+      "question": "Who made this game?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 14,
+      "question": "Is there a photo mode?",
+      "mode": "speed",
+      "kind": ""
+    },
+    {
+      "n": 15,
+      "question": "How do I beat the Dreadnought?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 16,
+      "question": "I keep dying to the second boss, what am I doing wrong?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 17,
+      "question": "I'm stuck on the water temple puzzle.",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 18,
+      "question": "Where do I go after the forest?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 19,
+      "question": "Which upgrade should I take first as an Engineer?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 20,
+      "question": "How do I get past the guards without being seen?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 21,
+      "question": "What's a good plan for the last wave?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 22,
+      "question": "Help me beat this boss or encounter",
+      "mode": "strategy",
+      "kind": "chip"
+    },
+    {
+      "n": 23,
+      "question": "How do I get past this part?",
+      "mode": "strategy",
+      "kind": "chip"
+    },
+    {
+      "n": 24,
+      "question": "I'm stuck — what should I try next?",
+      "mode": "strategy",
+      "kind": "chip"
+    },
+    {
+      "n": 25,
+      "question": "What's ahead (without spoilers)?",
+      "mode": "strategy",
+      "kind": "chip"
+    },
+    {
+      "n": 26,
+      "question": "How should I spend my first skill points?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 27,
+      "question": "Any tips for the timed jumping section?",
+      "mode": "strategy",
+      "kind": ""
+    },
+    {
+      "n": 28,
+      "question": "[Strategy follow-up] I'm at: the bridge.",
+      "mode": "strategy",
+      "kind": "choice button"
+    },
+    {
+      "n": 29,
+      "question": "The game crashes on launch since the last update.",
+      "mode": "expert",
+      "kind": "crash"
+    },
+    {
+      "n": 30,
+      "question": "What does my Proton log say about the last crash?",
+      "mode": "expert",
+      "kind": "chip, log"
+    },
+    {
+      "n": 31,
+      "question": "I get a black screen after the Deck wakes from sleep.",
+      "mode": "expert",
+      "kind": "crash"
+    },
+    {
+      "n": 32,
+      "question": "Any known issues running this on Deck?",
+      "mode": "expert",
+      "kind": "chip, crash"
+    },
+    {
+      "n": 33,
+      "question": "The game stutters every few seconds, how do I fix it?",
+      "mode": "expert",
+      "kind": "crash"
+    },
+    {
+      "n": 34,
+      "question": "Why does Ollama take so long to answer?",
+      "mode": "expert",
+      "kind": "crash"
+    },
+    {
+      "n": 35,
+      "question": "The game won't launch, check my logs.",
+      "mode": "expert",
+      "kind": "log"
+    },
+    {
+      "n": 36,
+      "question": "Give me the full build for the Gunner, every upgrade in order.",
+      "mode": "expert",
+      "kind": "detail"
+    },
+    {
+      "n": 37,
+      "question": "Explain exactly how the damage numbers are worked out, with the formula.",
+      "mode": "expert",
+      "kind": "detail"
+    },
+    {
+      "n": 38,
+      "question": "List every step of the true ending quest.",
+      "mode": "expert",
+      "kind": "detail"
+    },
+    {
+      "n": 39,
+      "question": "Compare all three weapons with their exact stats.",
+      "mode": "expert",
+      "kind": "detail"
+    },
+    {
+      "n": 40,
+      "question": "Walk me through the whole crafting tree in detail.",
+      "mode": "expert",
+      "kind": "detail"
+    }
+  ],
+  "carry_on": [
+    {
+      "id": "C1",
+      "last_mode": "strategy",
+      "question": "And its second phase?",
+      "mode": "strategy"
+    },
+    {
+      "id": "C2",
+      "last_mode": "strategy",
+      "question": "What about the adds?",
+      "mode": "strategy"
+    },
+    {
+      "id": "C3",
+      "last_mode": "expert",
+      "question": "And the same for the Scout?",
+      "mode": "expert"
+    },
+    {
+      "id": "C4",
+      "last_mode": "expert",
+      "question": "How about for the Driller?",
+      "mode": "expert"
+    },
+    {
+      "id": "C5",
+      "last_mode": "strategy",
+      "question": "thanks, that helped!",
+      "mode": "speed"
+    },
+    {
+      "id": "C6",
+      "last_mode": "strategy",
+      "question": "The game crashes when I fight him.",
+      "mode": "expert"
+    },
+    {
+      "id": "C7",
+      "last_mode": "speed",
+      "question": "How do I beat it?",
+      "mode": "strategy"
+    },
+    {
+      "id": "C8",
+      "last_mode": "strategy",
+      "question": "Does this game have cloud saves?",
+      "mode": "speed"
+    },
+    {
+      "id": "C9",
+      "last_mode": null,
+      "question": "And its second phase?",
+      "mode": "speed"
+    }
+  ]
+}

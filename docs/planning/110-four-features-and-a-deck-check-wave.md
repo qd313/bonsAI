@@ -390,6 +390,44 @@ from wave 1, since both its picks are in), and Deck block 0 with the notice's te
 password-free permission the dev tools use was gone, so the keep-awake hold was refused. Nothing was pressed or
 changed. The maintainer was asked to run setup-dev; the Deck waits, the builders go on.
 
+**Setup-dev ran; block 0 done (20:35 to 20:50).** The Deck's own screen; plugin 0.6.0 from 2 December; the Deck's
+Ollama 0.40.19 with the starter and the meaning model; 709 GB free; settings backed up outside the repo. The test
+chat could not be renamed by the rig, so the chat "Say hello in one short sentence." serves as plan 110's test chat.
+**The notice's test to find out:** a placed picture was seen in 1.86 seconds at worst (line 3); ten minutes of
+watching cost 0.13 seconds of processor time (line 0.6), the longest look 1 thousandth of a second (line 50). Both
+pass. **A tap on one of bonsAI's notices opens Quick Access on Decky's list of plugins, not inside bonsAI**, so the
+tap's build waits on a look at what is possible, then the maintainer (§ 13). Steam + R1 not tried (needs a game and
+the maintainer). Found: in the chats menu, Down from New chat skips Rename chat and lands on Delete chat.
+
+**Landings and audits so far.** BG1 landed (`998250f7e`, every check green). BG2 cleared by the auditor and
+landing. AB cleared. NA cleared by the security reviewer and the auditor, with two small fixes asked first (the watch
+stops at once when the Kids lock goes on; limits on how much it remembers). AA sent back once: a line starting "ok"
+or "thanks" skipped the crash rule, so "ok now it crashes on launch" got Speed; fixed. **The blind test of Auto's
+choosing rules (first version): 17 of the 20 held-back questions, 57 of 60 in all, no crash or log question to Speed,
+3 of 4 follow-ups: a pass.** The miss that mattered was the follow-up "And what about his third form?" after a boss
+answer going to Speed. After the fix round the same 20 agree 20 of 20, but they are no longer blind; the second
+opinion (S2) is testing 30 fresh ones.
+
+**Landed by 21:15 on the landing branch** (its own copy, because another chat's uncommitted files keep the shared
+folder from being clean): BG1, BG2, AB, NA (with its fixes), each with every check green; S1 landing. **S2 on the
+choosing rules: "ship with these fixes".** On 30 fresh questions typed the way a Deck player types, 18 agreed, and two
+crash or log questions went to Speed (none allowed); across two blind lists, 10 of 24 broken-game questions went to
+Speed. The kinds missed: typos of the key word, a single "log", "it froze", "keeps closing", a game hung on its
+loading screen, short "still not working" after a troubleshooting answer, and cheers like "that worked" being carried
+on. AA has the kinds (not the questions) for a second fix round; the 30 stay blind for the re-run.
+
+**New bug from the maintainer (21:05):** the page jitters and flickers while an answer streams in. On the roadmap;
+a Fable high helper has it in its own copy. Also on the roadmap: in the chats menu, Down from New chat skips Rename.
+
+**The small models beside Deep Rock Galactic: Survivor (20:55 to 21:15).** Candidate A (`qwen3:1.7b`) ran all twelve
+questions: lowest free memory 2,751 MB (line 2,000: holds); cold first words 12.3, 20.0 and 23.8 seconds (line 15:
+two of three over); the load took 5,106 MB of memory, 2.8 times the warning's own estimate (installed size × 1.42),
+so the estimate is far too low for this model. Strategy's first answer drew no choice buttons. **Candidate B
+(`qwen3.5:0.8b`) crashed Steam** after its first answer: the Deck's log says graphics memory ran out ("No space left
+on device", then gamescope aborted), with ordinary memory still at 1,797 MB free. B also loads a draft model and a
+picture reader. **So the low-memory warning, which watches ordinary memory only, cannot see this kind of crash
+coming.** B is not run again. Candidate C (`qwen2.5:1.5b`) is running with a graphics-memory stop added.
+
 ## 15. Report
 
 *(Written at the end.)*

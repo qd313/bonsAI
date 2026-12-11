@@ -366,13 +366,15 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
            * onButtonDown either). Deleted with the settings-results card's rewiring into real
            * Focusable stops (plan 45 step 3 / plan 56 lane E2); the card itself moved to the Search tab
            * (plan 92), so Enter here only has to keep doing the one thing a physical or on-screen
-           * keyboard's Enter key still means -- submit the question.
+           * keyboard's Enter key still means -- submit the question. It sends through the Ask button's
+           * own hand-off, which puts the ring back on this box by Steam's transfer: sent straight, the
+           * blur left the ring on nothing until the answer ended (plan 110 lane BG3, Deck 2026-12-02).
            */
           if (ev.key === "Enter") {
             ev.preventDefault();
             if (!isAsking && unifiedInput.trim() && ollamaIp.trim()) {
               (ev.currentTarget as HTMLElement).blur();
-              onAskOllama();
+              handleAskPress();
             }
           }
         }}

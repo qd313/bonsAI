@@ -534,7 +534,9 @@ that empties the box (only while the box has words), the small ASK. The game tag
   `useMainTabAskBarFocus.ts`). Hops between the strip's buttons are a plain `focus()` inside one row, through
   each button's own ref, never a class lookup; the hop into the box is Steam's transfer.
 - **What ASK does is unchanged.** A or a tap asks (`useAskBarPressHandlers.ts`), and the ring then goes to the
-  question box; with an empty box it stays on ASK. While an answer is being written ASK is dimmed and cannot
+  question box; with an empty box it stays on ASK. Enter in the box (a keyboard's Enter) sends through the
+  same hand-off, so the ring is on the box at once and the first Down during the answer reaches Stop (plan 110
+  lane BG3; before, it was on nothing until the answer ended). While an answer is being written ASK is dimmed and cannot
   be pressed, and Stop in the mic's place stops the answer and hands the ring to the box. The ring watch after
   a tab switch (`useAskBarInitialRingClaim.ts`, `askBarRingWatch.ts`) hands the ring to the question box,
   never to ASK, so it needed no change; it still runs with the bar.

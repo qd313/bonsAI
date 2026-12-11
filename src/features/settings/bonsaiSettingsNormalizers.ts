@@ -420,6 +420,8 @@ const SIMPLE_FIELDS = {
   }),
   // Sections that open and close as the D-pad walks (plan 105); a Developer experiment, off unless explicitly true.
   sections_open_as_you_walk: boolDefaultFalse,
+  // The notice after a Steam screenshot (plan 110, pick d2-off): off unless explicitly true.
+  screenshot_notice_enabled: boolDefaultFalse,
   // Ask behavior.
   input_sanitizer_user_disabled: boolDefaultFalse,
   latency_timeouts_custom_enabled: boolDefaultFalse,

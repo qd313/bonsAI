@@ -34,6 +34,25 @@ class _Logger:
         return None
 
 
+def _saved_then_loaded(patch: dict) -> tuple[dict, dict]:
+    """What lands in settings.json after saving ``patch`` over a fresh install, and what a restart loads back."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "settings.json"
+        logger = _Logger()
+        current = load_settings(str(path), Plugin._sanitize_settings, logger)
+        save_settings(str(path), tmp, patch, current, Plugin._sanitize_settings, logger)
+        on_disk = json.loads(path.read_text(encoding="utf-8"))
+        return on_disk, load_settings(str(path), Plugin._sanitize_settings, logger)
+
+
+def _loaded_from_old_file(old: dict) -> dict:
+    """What the plugin loads from a settings file written before plan 110."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "settings.json"
+        path.write_text(json.dumps(old), encoding="utf-8")
+        return load_settings(str(path), Plugin._sanitize_settings, _Logger())
+
+
 class AutoSavedModeTests(unittest.TestCase):
     def test_auto_is_saved_but_is_not_one_of_the_three_answer_modes(self) -> None:
         self.assertEqual(AUTO_ASK_MODE, "auto")
@@ -45,13 +64,9 @@ class AutoSavedModeTests(unittest.TestCase):
         self.assertEqual(Plugin._sanitize_settings({"ask_mode": "auto"})["ask_mode"], "auto")
 
     def test_auto_survives_a_save_and_a_load_from_disk(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "settings.json"
-            logger = _Logger()
-            current = load_settings(str(path), Plugin._sanitize_settings, logger)
-            save_settings(str(path), tmp, {"ask_mode": "auto"}, current, Plugin._sanitize_settings, logger)
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["ask_mode"], "auto")
-            self.assertEqual(load_settings(str(path), Plugin._sanitize_settings, logger)["ask_mode"], "auto")
+        on_disk, reloaded = _saved_then_loaded({"ask_mode": "auto"})
+        self.assertEqual(on_disk["ask_mode"], "auto")
+        self.assertEqual(reloaded["ask_mode"], "auto")
 
     def test_hostile_ask_modes_fall_back_to_speed(self) -> None:
         for bad in ("AUTO", " auto", "auto ", "Auto", "autos", "", None, True, 1, ["auto"], {"auto": 1}, "bogus"):
@@ -65,10 +80,7 @@ class AutoSavedModeTests(unittest.TestCase):
 
     def test_a_settings_file_from_before_plan_110_loads_unchanged(self) -> None:
         old = {"ask_mode": "strategy", "reply_verbosity": "detailed", "tab_resume_mode": "always_main"}
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "settings.json"
-            path.write_text(json.dumps(old), encoding="utf-8")
-            loaded = load_settings(str(path), Plugin._sanitize_settings, _Logger())
+        loaded = _loaded_from_old_file(old)
         self.assertEqual(loaded["ask_mode"], "strategy")
         self.assertEqual(loaded["reply_verbosity"], "detailed")
         self.assertEqual(loaded["tab_resume_mode"], "always_main")
@@ -80,6 +92,31 @@ class AutoSavedModeTests(unittest.TestCase):
         """Nothing past the start of a question sees "auto" (brief rule 1)."""
         parsed = parse_ask_payload({"question": "hi", "ask_mode": "auto"}, "")
         self.assertEqual(parsed[5], "speed")
+
+
+class ScreenshotNoticeSwitchTests(unittest.TestCase):
+    """``screenshot_notice_enabled``: the switch for the notice after a Steam screenshot (pick d2-off)."""
+
+    def test_a_new_install_has_it_off(self) -> None:
+        self.assertIs(Plugin._sanitize_settings({})["screenshot_notice_enabled"], False)
+
+    def test_only_a_real_true_turns_it_on(self) -> None:
+        self.assertIs(Plugin._sanitize_settings({"screenshot_notice_enabled": True})["screenshot_notice_enabled"], True)
+        for bad in ("true", "True", "yes", "1", 1, 1.0, [True], {"on": True}, None, False, 0, ""):
+            with self.subTest(value=bad):
+                self.assertIs(Plugin._sanitize_settings({"screenshot_notice_enabled": bad})["screenshot_notice_enabled"], False)
+
+    def test_a_settings_file_from_before_plan_110_loads_it_off_and_touches_nothing_else(self) -> None:
+        old = {"ask_mode": "expert", "reply_verbosity": "detailed"}
+        loaded = _loaded_from_old_file(old)
+        self.assertIs(loaded["screenshot_notice_enabled"], False)
+        self.assertEqual(loaded["ask_mode"], "expert")
+        self.assertEqual(loaded["reply_verbosity"], "detailed")
+
+    def test_on_survives_a_save_and_a_load_from_disk(self) -> None:
+        on_disk, reloaded = _saved_then_loaded({"screenshot_notice_enabled": True})
+        self.assertIs(on_disk["screenshot_notice_enabled"], True)
+        self.assertIs(reloaded["screenshot_notice_enabled"], True)
 
 
 if __name__ == "__main__":

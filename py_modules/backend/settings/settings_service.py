@@ -399,6 +399,9 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     # Developer switch (plan 105): a folded tab's sections open and close as the D-pad walks
     # through them. A screen-only behaviour; the back end only keeps it. Off by default.
     "sections_open_as_you_walk": _bool_default_false,
+    # The notice after a Steam screenshot (plan 110, pick d2-off): off unless explicitly True. The
+    # back end's screenshot watch reads it; the string "true" or a number does not turn it on.
+    "screenshot_notice_enabled": _bool_default_false,
     # Ask behavior.
     "input_sanitizer_user_disabled": _bool_default_false,
     "latency_timeouts_custom_enabled": _bool_default_false,

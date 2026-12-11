@@ -188,6 +188,8 @@ export type BonsaiSettings = {
    * (folded-tabs/autoFold.ts). Off by default.
    */
   sections_open_as_you_walk: boolean;
+  /** Settings switch (plan 110): offer a notice after each Steam screenshot. Off by default; needs screenshot access. */
+  screenshot_notice_enabled: boolean;
   /** Labeled ``host:port`` presets for quick Connection switching (max 4). */
   named_ollama_hosts: NamedOllamaHost[];
   dev_frozen_test_chips: string[];
@@ -246,6 +248,7 @@ export type BonsaiSettingsSnapshotInput = {
   devPreloadAskModel: boolean;
   tabResumeMode: TabResumeMode;
   sectionsOpenAsYouWalk: boolean;
+  screenshotNoticeEnabled: boolean;
   namedOllamaHosts: NamedOllamaHost[];
   devFrozenTestChips: string[];
   voiceSttModel: VoiceSttModelId;

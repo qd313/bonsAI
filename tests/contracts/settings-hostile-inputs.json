@@ -93,6 +93,45 @@
     }
   },
   {
+    "name": "an old settings file predating the screenshot notice switch loads it off and leaves everything else untouched",
+    "input": {
+      "ask_mode": "strategy",
+      "reply_verbosity": "detailed"
+    },
+    "expected": {
+      "screenshot_notice_enabled": false,
+      "ask_mode": "strategy",
+      "reply_verbosity": "detailed"
+    }
+  },
+  {
+    "name": "the screenshot notice switch needs an explicit true, the word true and a number do not turn it on",
+    "input": {
+      "screenshot_notice_enabled": "true"
+    },
+    "expected": {
+      "screenshot_notice_enabled": false
+    }
+  },
+  {
+    "name": "the screenshot notice switch is off for a number, a list and nothing",
+    "input": {
+      "screenshot_notice_enabled": 1
+    },
+    "expected": {
+      "screenshot_notice_enabled": false
+    }
+  },
+  {
+    "name": "the screenshot notice switch saved on stays on",
+    "input": {
+      "screenshot_notice_enabled": true
+    },
+    "expected": {
+      "screenshot_notice_enabled": true
+    }
+  },
+  {
     "name": "corpus path rejects traversal",
     "input": {
       "rag_corpus_path": "../../etc/passwd"

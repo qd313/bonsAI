@@ -62,6 +62,7 @@ function minimalSnapshot(overrides: Partial<BonsaiSessionSurvivalSnapshot> = {})
       showOnscreenDebugHud: false, devForceSessionRagChips: false, devPreloadAskModel: false, devFrozenTestChips: [],
       tabResumeMode: "resume",
       sectionsOpenAsYouWalk: false,
+      screenshotNoticeEnabled: false,
       namedOllamaHosts: [],
       voiceSttModel: "tiny.en",
       useLocalKnowledgeBase: false,

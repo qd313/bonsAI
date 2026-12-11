@@ -167,6 +167,7 @@ const SETTINGS_FIELD_BACKEND_KEY: Record<keyof BonsaiSettingsSnapshotInput, keyo
   devFrozenTestChips: "dev_frozen_test_chips",
   tabResumeMode: "tab_resume_mode",
   sectionsOpenAsYouWalk: "sections_open_as_you_walk",
+  screenshotNoticeEnabled: "screenshot_notice_enabled",
   namedOllamaHosts: "named_ollama_hosts",
   voiceSttModel: "voice_stt_model",
   useLocalKnowledgeBase: "use_local_knowledge_base",

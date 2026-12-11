@@ -78,6 +78,7 @@ function minimalSurvivalSnapshot(
       devFrozenTestChips: [],
       tabResumeMode: "resume",
       sectionsOpenAsYouWalk: false,
+      screenshotNoticeEnabled: false,
       namedOllamaHosts: [],
       voiceSttModel: "tiny.en",
       useLocalKnowledgeBase: false,

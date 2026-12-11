@@ -3251,3 +3251,13 @@ are parked with it.)
 | d5 | The Kids lock while the panel is closed | bonsAI learns of the lock from the moment the plugin loads, for everything, not only for the notice |
 
 **Not asked, and filed so nobody reads it as answered:** the usage line was not answered, so the standing rule holds (no new helper once a five-hour window passes 75 percent, or the week 90 percent). The stars on the screenshot notice (the plan reads three, the roadmap says two) are the maintainer's to set. Searching the web (plan 110a) stays shelved with its finished plan; your lean for the later version is Ollama's search (a free account and a key) or your own search server.
+
+**Section 2b, your answer of 2026-12-10, 21:50: "Drop it for now." Auto's small-model half is dropped.** Plan 110b's own rule (its section 5) said that if no small model passed the Deck test beside a game, the small-model half would stop and you would be asked. None passed. A judge who did not know which model wrote which answer read the twelve answers each: `qwen3:1.7b` gave 3 usable of 12, `qwen2.5:1.5b` gave 2 of 12, and `qwen3.5:0.8b` crashed Steam by running out of graphics memory after its first answer. The line was 9 of 12. The evidence is in the run log, [plan 110 section 14](../planning/110-four-features-and-a-deck-check-wave.md), and in `workshop:test-evidence/plan110b-P110B-S0-MODEL-A.json`, `-MODEL-B.json` and `-MODEL-C.json`.
+
+**What this changes in the answers and picks above:**
+
+1. **Answer 3 (Auto, version one):** Auto picks Speed, Strategy or Expert and nothing else. When memory is short, the plugin shows today's warning. It does not answer with a small model.
+2. **Not built:** "Switch to Auto" in the warning (calls b5 and b6's button), the box that offers the small model's download (b6), and the line under a small-model answer (b4). Call b9 (a picture question never goes to the small model) has nothing left to decide.
+3. **Held for a redraw:** the room bar inside the warning (call c4, lane MC). Its drawn words promise "Auto's smaller AI", so it is drawn again without Auto before anything is built, and you are asked.
+4. **Kept:** a mode picked by hand still always wins (b1 to b3, b10, b11 stand). The three test models are to be removed from the Deck.
+

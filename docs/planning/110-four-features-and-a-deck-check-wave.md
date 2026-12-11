@@ -470,6 +470,25 @@ built and auditing; they land only after the maintainer answers c7. Board 9 tab 
 tap (e1) and the room bar in the warning without Auto (e2), waiting on picks. Deck block 4 (tonight's build on the
 Deck) running.
 
+**Third round, 11 December from 06:00 (after the reset).** Block 4 (build 928f0c438): the menu, Auto's picks, the
+follow-up carry, the notice switch, the first-Down fix (3 of 3) and the smooth follow passed; owed parts went to
+block 5. **Blocks 5 and 5b** (no game): Auto still Auto after a reopen; the three picks with no game; free play and
+the look check on Settings and on the four-line menu; a mode picked by hand wins (the AI had to be unloaded first —
+the test switch is ignored while the model is loaded); the warning's sizes recorded for lane MC (bubble 267 × 200,
+one button, 82 points to the question box); a film of the smooth follow (two jumps outside the writing, at Enter and
+at the end, sent to the maintainer to judge). Two runbook slips of mine cost a re-run (the boss answer was no longer
+the newest; the Developer tab check raised its errors in the wrong window). **Found and fixed:** after a plugin
+restart a Strategy answer lost its choice buttons — an older bug, Strategy by hand too: the buttons were never saved
+with the answer. Fixed (saved with the answer, read back on reopen; the auditor's fix: a restored button quotes its
+own chat's question; security SAFE), landed 275c3f3df, **block 6** passed it under Auto and by hand, plus a chat
+switch, plus the Developer tab check done right. **Auto's rules:** "step by step" plans and tips went to Expert, and
+the carry-on over- and under-carried. Fixed with the auditor's five changes (its 40 fresh questions 28 → 40 of 40,
+now pinned; hand marks 60 of 60; held-back pairs 4 of 4; no crash to Speed), landed 6d928b261; **block 7** passed
+the picks and the five-step follow-up chain, and a tick survives a restart (a typed follow-up starts a new list, by
+design). Bookkeeper sweeps 8f5d0b9ff, 8289fae09, f74bd6ebc: rows recorded, four bugs closed, P110B-S0-RULES PASS.
+Still waiting on the maintainer: c7 (MA + MB land on yes), the tab 9 picks (lanes NB and MC), the Steam-keyboard
+hand check, and the film.
+
 ## 15. Report
 
 *(Written at the end.)*

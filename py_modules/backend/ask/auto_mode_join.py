@@ -21,8 +21,8 @@ How it works: `resolve_auto_choice()` reads the mode the screen sent from the ra
 mode, the reason key and the milliseconds. Either way it then remembers the mode the question will
 run in for that chat (a mode sent by hand too, so a later follow-up under Auto carries on from it).
 The memory is a small dict behind a lock, at most 64 chats with the oldest dropped, keyed by chat
-id ("" for a question with no chat), holding only one of the three mode words. A restarted plugin
-starts with none. Any error inside gives back the mode the payload parser already chose and no pick:
+id cut to 64 characters ("" for a question with no chat), holding only one of the three mode words.
+Clear session forgets the active chat's entry (`forget_mode()`); a restarted plugin starts with none. Any error inside gives back the mode the payload parser already chose and no pick:
 choosing a mode must never stop a question.
 """
 
@@ -42,6 +42,8 @@ from backend.chats.chat_turn_recorder import parse_chat_slot_id
 logger = decky.logger
 
 MAX_REMEMBERED_CHATS = 64
+# A chat id is a 36-character uuid; anything longer is cut, so a strange id cannot grow the memory.
+MAX_CHAT_KEY_CHARS = 64
 
 _lock = threading.Lock()
 _last_mode_by_chat: "OrderedDict[str, str]" = OrderedDict()
@@ -55,22 +57,32 @@ def _sent_as_auto(raw_payload: Any) -> bool:
     return isinstance(raw, str) and raw.strip().lower() == AUTO_ASK_MODE
 
 
+def _key(chat_id: Any) -> str:
+    return str(chat_id or "").strip()[:MAX_CHAT_KEY_CHARS]
+
+
 def last_mode_for_chat(chat_id: str) -> Optional[str]:
     """The mode this chat's last question ran in, or None when nothing is remembered."""
     with _lock:
-        return _last_mode_by_chat.get(str(chat_id or ""))
+        return _last_mode_by_chat.get(_key(chat_id))
 
 
 def remember_mode(chat_id: str, mode: str) -> None:
     """Keep `mode` as this chat's last mode. Only one of the three mode words is ever stored."""
     if not isinstance(mode, str) or mode not in VALID_ASK_MODES:
         return
-    key = str(chat_id or "")
+    key = _key(chat_id)
     with _lock:
         _last_mode_by_chat[key] = mode
         _last_mode_by_chat.move_to_end(key)
         while len(_last_mode_by_chat) > MAX_REMEMBERED_CHATS:
             _last_mode_by_chat.popitem(last=False)
+
+
+def forget_mode(chat_id: str) -> None:
+    """Settings' Clear session: forget this chat's last mode, so a follow-up starts afresh."""
+    with _lock:
+        _last_mode_by_chat.pop(_key(chat_id), None)
 
 
 def reset_for_tests() -> None:

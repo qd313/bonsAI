@@ -309,6 +309,20 @@ class StoppedAndClearedAnswersTests(_RealAskHarness):
         self.assertEqual(saved.get("outcome"), "stopped")
         self.assertEqual(saved.get("auto_pick"), self.PICK)
 
+    async def test_clear_session_forgets_the_chats_last_mode(self) -> None:
+        chat = self._answer_writing()
+        await self.plugin.forget_background_game_ai()
+        self.assertIsNone(join.last_mode_for_chat(chat))
+        after = await self.ask(FOLLOWUP, "auto", chat)
+        self.assertEqual(after["done"]["ask_mode"], "speed")
+        self.assertEqual(after["done"]["auto_pick"]["reason_key"], "quick")
+
+    async def test_clear_session_leaves_other_chats_last_mode_alone(self) -> None:
+        join.remember_mode("another-chat", "expert")
+        self._answer_writing()
+        await self.plugin.forget_background_game_ai()
+        self.assertEqual(join.last_mode_for_chat("another-chat"), "expert")
+
 
 class ChoosingRuleUnitTests(unittest.TestCase):
     """The join on its own: the per-chat memory and the saved pick's cleaning."""
@@ -323,6 +337,14 @@ class ChoosingRuleUnitTests(unittest.TestCase):
         self.assertIsNone(join.last_mode_for_chat("chat-0"))
         self.assertEqual(join.last_mode_for_chat("chat-1"), "strategy")
         self.assertEqual(join.last_mode_for_chat(f"chat-{join.MAX_REMEMBERED_CHATS}"), "strategy")
+
+    def test_a_long_chat_id_is_cut_to_the_same_short_key_everywhere(self) -> None:
+        long_id = "c" * 500
+        join.remember_mode(long_id, "expert")
+        self.assertEqual(join.last_mode_for_chat(long_id), "expert")
+        self.assertEqual(list(join._last_mode_by_chat), ["c" * join.MAX_CHAT_KEY_CHARS])
+        join.forget_mode(long_id)
+        self.assertIsNone(join.last_mode_for_chat(long_id))
 
     def test_only_a_mode_word_is_ever_remembered(self) -> None:
         join.remember_mode("c", "auto")

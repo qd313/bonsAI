@@ -198,7 +198,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
-from backend.ask.auto_mode_join import resolve_auto_choice
+from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
 from backend.ask.ask_payload import (
     coerce_payload_bool,
     parse_ask_payload,
@@ -2057,6 +2057,7 @@ class Plugin:
 
         active_chat_id = str(self._background_state.get("chat_slot_id") or "").strip()
         kb_followup_memory.forget(chat_id=active_chat_id)
+        forget_mode(active_chat_id)  # plan 110b: and the mode a follow-up under Auto would carry on
         if active_chat_id:
             await chat_turn_recorder.save_chat_subject(self, active_chat_id, None)
         forgot.append("followup_subject")

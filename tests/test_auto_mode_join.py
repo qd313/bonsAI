@@ -183,6 +183,31 @@ class StrategyPickEndToEndTests(_RealAskHarness):
             self.assertNotIn(word, picks[0].lower())
 
 
+class ForegroundAskTests(_RealAskHarness):
+    """The foreground Ask (not used by the screen today) gets the mode half: the pick, not the report."""
+
+    async def test_a_boss_question_sent_as_auto_is_answered_in_strategy(self) -> None:
+        out = await self.plugin.ask_game_ai({"question": BOSS, "PcIp": DECK, "ask_mode": "auto"})
+        self.assertTrue(out.get("success"), out)
+        self.assertEqual(self.prompt_modes, ["strategy"])
+
+    async def test_a_refused_question_leaves_the_chats_remembered_mode_alone(self) -> None:
+        join.remember_mode("c1", "strategy")
+        out = await self.plugin.ask_game_ai({"question": QUICK, "PcIp": "", "ask_mode": "auto", "chat_slot_id": "c1"})
+        self.assertFalse(out.get("success"), out)  # no AI address: refused before it is asked
+        self.assertEqual(join.last_mode_for_chat("c1"), "strategy")
+        self.assertEqual(self.prompt_modes, [])
+
+
+class RefusedQuestionsTests(_RealAskHarness):
+    async def test_a_refused_background_question_leaves_the_chats_remembered_mode_alone(self) -> None:
+        join.remember_mode("c1", "strategy")
+        out = await self.plugin.start_background_game_ai(
+            {"question": QUICK, "PcIp": "", "ask_mode": "auto", "chat_slot_id": "c1"})
+        self.assertFalse(out.get("accepted"), out)
+        self.assertEqual(join.last_mode_for_chat("c1"), "strategy")
+
+
 class FollowUpCarriesOnTests(_RealAskHarness):
     """Pick b11-B: a short follow-up keeps the mode the chat's last question ran in."""
 

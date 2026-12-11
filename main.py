@@ -1496,7 +1496,6 @@ class Plugin:
             strategy_checklist_state,
             reply_followup,
         ) = parse_ask_payload(question, PcIp)
-        ask_mode, _auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
         if not parsed_question:
             logger.info("ask_game_ai: rejected (empty question)")
             return Plugin._reject_ask_request("Question is required.", app_id=app_id)
@@ -1519,6 +1518,7 @@ class Plugin:
         if is_https_ollama_address(pc_ip):
             logger.info("ask_game_ai: rejected (https Ollama address)")
             return Plugin._reject_ask_request(HTTPS_NOT_SUPPORTED_MESSAGE, app_id=app_id)
+        ask_mode, _auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
         return await self._execute_game_ai_request(
             parsed_question,
             pc_ip,

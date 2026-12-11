@@ -66,6 +66,9 @@ def _pick(mode: str, reason_key: str) -> AutoPick:
 # in `_has_trouble_words()` below, because a phrase list kept missing the next way of saying it.
 _TROUBLE_PATTERN = re.compile(
     r"\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\b(?:black|white) screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
+    # compatibility questions: the tool, the Proton version, Deck Verified
+    r"|\bcompat(?:ibility)? (?:tool|layer|mode|settings?)\b|\bforce (?:a |the )?(?:proton|compat)|\b(?:use|try|install) (?:proton[- ])?ge\b"
+    r"|\b(?:steam )?deck (?:verified|compatib\w*)\b|\bverified (?:on|for) (?:the )?(?:steam )?deck\b"
     r"|\blog file|\b(?:frame ?rate|fps) drops?\b|\blow fps\b|\berror code\b"
     # went back to the desktop on its own
     r"|\b(?:goes|went|going|falls|fell|bounces|bounced)\s+(?:back\s+)?(?:out\s+)?to\s+(?:the\s+)?(?:desktop|game mode|home screen)\b"
@@ -172,6 +175,10 @@ _OBJECT_START = frozenset({
     "him", "her", "your", "his", "their", "mobs", "foes", "water", "lake", "targets", "opponents",
     "time", "my",
 })
+# "freezes every time", "freezes whenever I open the map": said right after the verb, this is the
+# game freezing, not the player freezing something.
+_REPEAT_WORDS = frozenset({"when", "whenever", "randomly", "sometimes", "always", "again"})
+_REPEAT_NOUNS = frozenset({"time", "run", "boot", "launch", "start", "session"})
 _LOCK_WORDS = frozenset({"lock", "locks", "locked", "locking"})
 _BOOT_VERBS = frozenset({"boot", "boots", "booted", "booting"})
 _SHUT_WORDS = frozenset({"shut", "shuts", "shutting", "shutdown"})
@@ -190,6 +197,12 @@ _WORK_WORDS = frozenset({"work", "works", "working", "worked"})
 _STOPPED = frozenset({"stopped", "stops", "stop", "quit", "quits"})
 _DIED = frozenset({"died", "dies", "dead"})
 _CHEERY_NOT_A_GAME_LOG = frozenset({"quest", "captain", "captains", "captain's", "ship's", "ships"})
+
+
+def _repeats(tokens: list[str], i: int) -> bool:
+    nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+    after = tokens[i + 2] if i + 2 < len(tokens) else ""
+    return nxt in _REPEAT_WORDS or (nxt in ("every", "each") and after in _REPEAT_NOUNS)
 
 
 def _token_is_trouble(tokens: list[str], i: int) -> bool:
@@ -220,19 +233,19 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     if t in _FREEZE_FINITE or t.startswith("freez") and t not in _FREEZE_PARTICIPLE and not t.startswith("freezer"):
         if owned:
             return False
-        if gamething or happening:
+        if gamething or happening or _repeats(tokens, i):
             return True
         return nxt not in _OBJECT_START
     if t in _FREEZE_PARTICIPLE:
         if owned:
             return False
-        if gamething or happening or nxt in ("up", ""):
+        if gamething or happening or nxt in ("up", "") or _repeats(tokens, i):
             return True
         return False
     if t in _HANG_VERBS:
         if owned:
             return False
-        if gamething or happening:
+        if gamething or happening or _repeats(tokens, i):
             return True
         if t == "hang" and nxt in ("on", "out", "around", "with", "in"):
             return False
@@ -249,6 +262,8 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
         return _any_before(tokens, i, _NEGATIONS | frozenset({"stopped", "stops", "isnt", "isn't"}), 2)
     if t in _NEG_VERBS and any(_is_negation(b) for b in tokens[max(0, i - 3):i]):
         return True
+    if t in ("launch", "boot", "startup") and (tokens[i - 1] if i else "") == "no":
+        return True
     if t in _CLOSE_VERBS:
         if not owned and (gamething or _near(tokens, i, _HAPPENING, 3)):
             return True
@@ -257,7 +272,7 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     if t in _KICK_VERBS:
         if (
             not owned
-            and ("me" in rest[:2] or "back" in rest[:2])
+            and ("me" in rest[:2] or "back" in rest[:2] or "out" in rest[:2])
             and ("out" in rest or any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
         ):
             return True
@@ -266,7 +281,7 @@ def _token_is_trouble(tokens: list[str], i: int) -> bool:
     if t in _THROW_VERBS:
         if (
             not owned
-            and "me" in rest[:2]
+            and ("me" in rest[:2] or "out" in rest[:2] or "back" in rest[:2])
             and (any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
         ):
             return True

@@ -591,6 +591,53 @@ class BrokenGameFamilyTests(unittest.TestCase):
                 self.assertNotEqual(pick_ask_mode(question).mode, "expert")
 
 
+class ProbeTwoTests(unittest.TestCase):
+    def _expert(self, question: str) -> None:
+        pick = pick_ask_mode(question)
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"), question)
+
+    def test_a_freeze_followed_by_every_time_or_when_is_the_game_freezing(self) -> None:
+        for question in (
+            "freezes every time",
+            "freezes whenever I open the map",
+            "it freezes sometimes",
+            "freezing each time I start",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in ("which spell freezes enemies when cast", "which spell freezes every enemy"):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "expert")
+
+    def test_kicked_or_thrown_out_to_the_desktop(self) -> None:
+        for question in (
+            "kicked out to desktop",
+            "thrown out to the home screen",
+            "dumped out to the menu",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in ("throws me out of the arena", "the boss throws me out of the arena"):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "expert")
+
+    def test_no_launch(self) -> None:
+        self._expert("no launch")
+        self._expert("no boot")
+        self.assertEqual(pick_ask_mode("is there a launch option?").mode, "speed")
+
+    def test_compatibility_tool_and_deck_verified_are_compatibility_questions(self) -> None:
+        for question in (
+            "which compatibility tool should i force",
+            "is it deck verified",
+            "What Proton version should I use?",
+            "is this game verified for steam deck",
+            "should i use ge",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+
+
 class OrderGuardTests(unittest.TestCase):
     def test_a_thank_you_that_goes_on_to_a_crash_is_expert_after_a_strategy_answer(self) -> None:
         for question in ("ok it crashed again", "thanks but it crashed again", "ok it froze"):

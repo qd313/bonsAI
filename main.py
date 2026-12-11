@@ -1651,6 +1651,9 @@ class Plugin:
                 # Helpful / Retry on half an answer or an error message.
                 outcome="stopped" if cancelled_rq else ("" if success else "failed"),
                 auto_pick=self._background_state.get("auto_pick"),
+                # Plan 110: the choice buttons go into the chat file with the answer, so a chat reopened
+                # after a reload still has them. Only for a finished answer, like the reasoning above.
+                strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
             )
         await self._maybe_app_log(
             "ask.background",

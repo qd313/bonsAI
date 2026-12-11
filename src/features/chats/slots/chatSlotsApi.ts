@@ -15,7 +15,7 @@
  * question-and-answer rows the screen shows — see chatSlotTurns.ts for that.
  */
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
-import type { AutoPick, ChatSummaryMark } from "../../../types/bonsaiUi";
+import type { AutoPick, ChatSummaryMark, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency } from "../../../types/inputTransparency";
 
 export type ChatSlotTurn = {
@@ -75,6 +75,11 @@ export type ChatSlotTurn = {
    * by the back end (`auto_pick_saved.py`): a known mode and reason key, the table's own words.
    */
   auto_pick?: AutoPick;
+  /**
+   * The answer's choice buttons (plan 110), saved so a chat reopened after a reload can draw them
+   * again. Only on an answer that had a real set; cleaned by the back end (`saved_branch_menu.py`).
+   */
+  strategy_guide_branches?: StrategyGuideBranchesPayload;
 };
 
 /**

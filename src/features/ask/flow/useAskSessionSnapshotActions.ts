@@ -236,6 +236,16 @@ export function useAskSessionSnapshotActions(
     a.lastFlushedExchangeQuestionRef.current = exchange.question.trim();
     a.setLastRequestId(null);
     a.setLastExchange(exchange);
+    /*
+     * Plan 110: the newest answer's choice buttons, from the chat file. They lived only in memory, so
+     * after a reload the chat reopened with its answer and no buttons (Deck, 2026-12-11). No owner is
+     * recorded: this runs only while the chat it was read for is the open one (useChatSlots.presentSlot),
+     * and a switch away blanks the buttons.
+     */
+    if (exchange.strategyGuideBranches) {
+      a.strategyGuideBranchesOwnerSlotIdRef.current = null;
+      a.setStrategyGuideBranches(exchange.strategyGuideBranches);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

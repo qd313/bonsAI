@@ -224,6 +224,11 @@ export type LastExchangeSnapshot = {
    * reloading with the same record on the turn itself.
    */
   reasoning?: TurnReasoning;
+  /**
+   * Only on an exchange read back from a saved chat (plan 110): the answer's saved choice buttons, which
+   * the restore puts back on screen. A live exchange never carries them; its buttons come with the status.
+   */
+  strategyGuideBranches?: StrategyGuideBranchesPayload;
 };
 
 /**

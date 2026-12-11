@@ -65,6 +65,7 @@ from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
 from backend.ask.auto_pick_saved import saved_auto_pick
+from backend.chats.saved_branch_menu import saved_branch_menu
 from backend.ask.ollama_service import REASONING_CUT_NOTE, REASONING_TEXT_CAP_CHARS
 
 SCHEMA_VERSION = 1
@@ -439,6 +440,11 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     auto_pick = saved_auto_pick(raw.get("auto_pick"))
     if role == "assistant" and auto_pick is not None:
         turn["auto_pick"] = auto_pick
+    # Plan 110: the answer's choice buttons, so a chat reopened after a reload can draw them again
+    # (they lived only in memory before). Only on an answer, only a real set; absent otherwise.
+    branches = saved_branch_menu(raw.get("strategy_guide_branches"))
+    if role == "assistant" and branches is not None:
+        turn["strategy_guide_branches"] = branches
     return turn
 
 
@@ -748,6 +754,7 @@ def append_turn(
     chat_summary: str = "",
     outcome: str = "",
     auto_pick: dict[str, Any] | None = None,
+    strategy_guide_branches: dict[str, Any] | None = None,
     label: str | None = None,
     logger: Any = None,
 ) -> dict[str, Any] | None:
@@ -771,6 +778,7 @@ def append_turn(
             "chat_summary": chat_summary,
             "outcome": outcome,
             "auto_pick": auto_pick,
+            "strategy_guide_branches": strategy_guide_branches,
             "created_at": int(time.time()),
         }
     )

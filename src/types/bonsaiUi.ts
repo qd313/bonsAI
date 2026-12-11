@@ -179,6 +179,11 @@ export type AskThreadCollapsedTurn = {
    * answer's `auto_pick`. Absent when the mode was picked by hand and on older turns.
    */
   autoPick?: AutoPick;
+  /**
+   * The answer's choice buttons (plan 110), straight off the saved answer's `strategy_guide_branches`,
+   * so a chat reopened after a reload can draw them under its newest answer. Absent when it had none.
+   */
+  strategyGuideBranches?: StrategyGuideBranchesPayload;
 };
 
 /** Accordion key for the Ask transcript: archived turn id, live turn, or all collapsed. */

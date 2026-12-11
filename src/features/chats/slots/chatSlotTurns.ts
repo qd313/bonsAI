@@ -34,6 +34,7 @@ import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { ChatSlotTurn } from "./chatSlotsApi";
 import { normalizeTurnReasoning } from "../../answer/reasoning/reasoningDisplay";
+import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
 
 /**
  * A saved answer, plus the thinking record the computer side writes beside it.
@@ -126,6 +127,9 @@ export function turnsToCollapsedTurns(
         // Plan 110b: Auto's pick, so a reopened chat's Show details can still say why this mode.
         // This list copies each saved field by name, so a field left out here never reaches the screen.
         autoPick: turn.auto_pick,
+        // Plan 110: the choice buttons saved with the answer, read through the same check the live
+        // status goes through. Without this a reload dropped them while the answer came back.
+        strategyGuideBranches: normalizeStrategyGuideBranches(turn.strategy_guide_branches) ?? undefined,
       });
       pendingQ = null;
     }
@@ -182,5 +186,8 @@ export function lastExchangeFromSavedTurn(
     // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has
     // only this saved pick to say it. An answer whose mode was picked by hand carries none.
     askMode: turn.autoPick?.mode,
+    // The newest answer's choice buttons, which the screen keeps beside the exchange, not in it; the
+    // restore moves them there (useAskSessionSnapshotActions). Absent when the answer had none.
+    strategyGuideBranches: turn.strategyGuideBranches,
   };
 }

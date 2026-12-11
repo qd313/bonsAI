@@ -134,6 +134,7 @@ async def record_assistant_turn(
     reasoning: Optional[dict] = None,
     chat_summary: str = "",
     outcome: str = "",
+    auto_pick: Optional[dict] = None,
 ) -> None:
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
@@ -155,6 +156,7 @@ async def record_assistant_turn(
             reasoning=reasoning,
             chat_summary=chat_summary,
             outcome=outcome,
+            auto_pick=auto_pick,
             logger=logger,
         )
 

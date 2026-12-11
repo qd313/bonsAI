@@ -198,6 +198,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
+from backend.ask.auto_mode_join import resolve_auto_choice
 from backend.ask.ask_payload import (
     coerce_payload_bool,
     parse_ask_payload,
@@ -1495,6 +1496,7 @@ class Plugin:
             strategy_checklist_state,
             reply_followup,
         ) = parse_ask_payload(question, PcIp)
+        ask_mode, _auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
         if not parsed_question:
             logger.info("ask_game_ai: rejected (empty question)")
             return Plugin._reject_ask_request("Question is required.", app_id=app_id)
@@ -1647,6 +1649,7 @@ class Plugin:
                 # Marked when it is not a finished answer, so a chat reopened later does not offer
                 # Helpful / Retry on half an answer or an error message.
                 outcome="stopped" if cancelled_rq else ("" if success else "failed"),
+                auto_pick=self._background_state.get("auto_pick"),
             )
         await self._maybe_app_log(
             "ask.background",
@@ -1812,6 +1815,8 @@ class Plugin:
                         note_offer=handled_n.get("note_offer"),
                     )
 
+            # Plan 110b lane AJ: "auto" becomes one of the three modes here, before anything reads it.
+            ask_mode, auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
             self._background_request_seq += 1
             request_id = self._background_request_seq
             self._reset_partial_stream_snapshot(request_id)
@@ -1833,6 +1838,7 @@ class Plugin:
                 chat_slot_id=chat_slot_id or None,
                 app_name=app_name,
                 ask_mode=ask_mode,
+                auto_pick=auto_pick,
             )
             # Plan 70 helper K: the same friendly caption the saved turn header already shows
             # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
@@ -1900,6 +1906,8 @@ class Plugin:
             # The client renders this and never composes its own. Returning it here rather than
             # waiting for the first status poll is what lets composeThinkingBlurb.ts go away.
             "thinking_summary": opening_blurb,
+            "ask_mode": ask_mode,  # the mode it runs in: never "auto" (plan 110b)
+            "auto_pick": auto_pick,
         }
 
     async def dbg_fe_log(self, tag: str = "", data=None):

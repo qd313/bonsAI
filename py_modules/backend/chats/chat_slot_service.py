@@ -64,6 +64,7 @@ from typing import Any
 from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
+from backend.ask.auto_pick_saved import saved_auto_pick
 from backend.ask.ollama_service import REASONING_CUT_NOTE, REASONING_TEXT_CAP_CHARS
 
 SCHEMA_VERSION = 1
@@ -432,6 +433,12 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     outcome = raw.get("outcome")
     if role == "assistant" and outcome in ("stopped", "failed"):
         turn["outcome"] = outcome
+    # Plan 110b lane AJ: when the question was sent as Auto, the pick that chose its mode, so Show
+    # details can say why after a reopen. Kept only on an answer, only with a known mode and reason
+    # key, the reason's words re-read from Auto's own table; absent otherwise, like the marks above.
+    auto_pick = saved_auto_pick(raw.get("auto_pick"))
+    if role == "assistant" and auto_pick is not None:
+        turn["auto_pick"] = auto_pick
     return turn
 
 
@@ -740,6 +747,7 @@ def append_turn(
     reasoning: dict[str, Any] | None = None,
     chat_summary: str = "",
     outcome: str = "",
+    auto_pick: dict[str, Any] | None = None,
     label: str | None = None,
     logger: Any = None,
 ) -> dict[str, Any] | None:
@@ -762,6 +770,7 @@ def append_turn(
             "reasoning": reasoning,
             "chat_summary": chat_summary,
             "outcome": outcome,
+            "auto_pick": auto_pick,
             "created_at": int(time.time()),
         }
     )

@@ -1,0 +1,103 @@
+"""Title: Auto mode joins the path of a question
+
+Purpose: Turns a question sent as "auto" into one of the three real answer modes (Speed, Strategy,
+Expert) at the very start of the question, before anything reads its mode, and hands back the pick
+(the mode, its reason key and the reason's fixed words) so the status, the accept reply and the
+saved chat can say why that mode was chosen.
+Used for: Auto mode (plan 110b, lane AJ). `main.py` calls `resolve_auto_choice()` once per question,
+in both the background Ask and the foreground one. The saved answer's copy of the pick is cleaned
+by `auto_pick_saved.py`.
+Solves: The rest of the question's path (prompt, budget, notes, spoiler, routing, the low-memory
+check) only knows the three modes. With the pick made here, none of it ever sees "auto", so none of
+it had to change. A short follow-up ("And its second phase?") carries on in the mode the chat's last
+question ran in (pick b11-B), because this file remembers that one word per chat.
+Does not: Choose the mode itself (the rules are `auto_mode_rules.pick_ask_mode`), write the saved
+mode, read memory or swap models (the small-model half of Auto was dropped on 2026-12-10), write
+anything to disk, or put any word of the question into a log line, a status field or a saved field.
+
+How it works: `resolve_auto_choice()` reads the mode the screen sent from the raw payload, because
+`parse_ask_payload` has already turned the unknown "auto" into Speed. When it was "auto", it asks
+`pick_ask_mode()` with the chat's remembered last mode, times the pick, and logs one line of the
+mode, the reason key and the milliseconds. Either way it then remembers the mode the question will
+run in for that chat (a mode sent by hand too, so a later follow-up under Auto carries on from it).
+The memory is a small dict behind a lock, at most 64 chats with the oldest dropped, keyed by chat
+id ("" for a question with no chat), holding only one of the three mode words. A restarted plugin
+starts with none. Any error inside gives back the mode the payload parser already chose and no pick:
+choosing a mode must never stop a question.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections import OrderedDict
+from typing import Any, Optional
+
+import decky
+
+from backend.ask.ask_payload import AUTO_ASK_MODE, VALID_ASK_MODES
+from backend.ask.auto_mode_rules import pick_ask_mode
+from backend.chats.chat_turn_recorder import parse_chat_slot_id
+
+logger = decky.logger
+
+MAX_REMEMBERED_CHATS = 64
+
+_lock = threading.Lock()
+_last_mode_by_chat: "OrderedDict[str, str]" = OrderedDict()
+
+
+def _sent_as_auto(raw_payload: Any) -> bool:
+    """Whether the screen sent this question as Auto (same key order as `parse_ask_payload`)."""
+    if not isinstance(raw_payload, dict):
+        return False
+    raw = raw_payload.get("askMode", raw_payload.get("ask_mode"))
+    return isinstance(raw, str) and raw.strip().lower() == AUTO_ASK_MODE
+
+
+def last_mode_for_chat(chat_id: str) -> Optional[str]:
+    """The mode this chat's last question ran in, or None when nothing is remembered."""
+    with _lock:
+        return _last_mode_by_chat.get(str(chat_id or ""))
+
+
+def remember_mode(chat_id: str, mode: str) -> None:
+    """Keep `mode` as this chat's last mode. Only one of the three mode words is ever stored."""
+    if not isinstance(mode, str) or mode not in VALID_ASK_MODES:
+        return
+    key = str(chat_id or "")
+    with _lock:
+        _last_mode_by_chat[key] = mode
+        _last_mode_by_chat.move_to_end(key)
+        while len(_last_mode_by_chat) > MAX_REMEMBERED_CHATS:
+            _last_mode_by_chat.popitem(last=False)
+
+
+def reset_for_tests() -> None:
+    with _lock:
+        _last_mode_by_chat.clear()
+
+
+def resolve_auto_choice(
+    raw_payload: Any, parsed_question: str, ask_mode: str, *, game_in_context: bool = True
+) -> tuple[str, Optional[dict[str, str]]]:
+    """The mode this question runs in, and Auto's pick (`{mode, reason_key, reason}`) or None.
+
+    `ask_mode` is what `parse_ask_payload` gave (Speed for "auto"). A question not sent as Auto
+    keeps it unchanged, and only its mode is remembered for the chat.
+    """
+    try:
+        chat_id = parse_chat_slot_id(raw_payload)
+        if not _sent_as_auto(raw_payload):
+            remember_mode(chat_id, ask_mode)
+            return ask_mode, None
+        last_mode = last_mode_for_chat(chat_id)
+        started = time.perf_counter()
+        pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode)
+        elapsed_ms = (time.perf_counter() - started) * 1000.0
+        logger.info("auto_mode: picked %s (%s) in %.2f ms", pick.mode, pick.reason_key, elapsed_ms)
+        remember_mode(chat_id, pick.mode)
+        return pick.mode, {"mode": pick.mode, "reason_key": pick.reason_key, "reason": pick.reason}
+    except Exception:  # noqa: BLE001 -- choosing a mode must never stop a question
+        logger.exception("auto_mode: pick failed; the question runs in %s", ask_mode)
+        return ask_mode, None

@@ -81,6 +81,11 @@ def new_background_state() -> dict[str, Any]:
         # nothing on the screen remembers which mode it pressed Ask in. "" when no mode applies
         # (a keyword command answered without asking the model).
         "ask_mode": "",
+        # Plan 110b lane AJ: when the question was sent as Auto, the pick that chose ``ask_mode``:
+        # ``{"mode", "reason_key", "reason"}``, the reason's words from Auto's fixed table (no word
+        # of the question). None for a mode picked by hand. Set at admission, carried onto the
+        # finished state, and saved with the answer so Show details can say why after a reopen.
+        "auto_pick": None,
         # Plan 92 lane N2: the offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.
@@ -100,6 +105,7 @@ def pending_background_state(
     app_name: str = "",
     kind: str = "ask",
     ask_mode: str = "",
+    auto_pick: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
     """State published when an Ask -- or, since plan 68 step 4, the *Sum up this chat* button
     running as a job of its own -- is admitted and a background task is about to run."""
@@ -117,6 +123,7 @@ def pending_background_state(
             "chat_slot_id": chat_slot_id,
             "kind": kind,
             "ask_mode": ask_mode,
+            "auto_pick": auto_pick,
         }
     )
     return state

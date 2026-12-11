@@ -452,10 +452,6 @@ so no new helper starts until it resets at 01:00.** For the bookkeeper after the
 two new bugs (empty Strategy answers; an Expert answer running through four length-limit continuations); Auto's
 roadmap entry (small-model half dropped).
 
-## 15. Report
-
-*(Written at the end.)*
-
 **Second round, 11 December from 01:00 (after the reset).** The bookkeeper made room in the roadmap (102.76 → about
 92.7 KB) and filed D147 § 2b, three new bugs and the dropped testing rows. Landed on experimental, each audited and
 with the full sets, build, focus and quick checks green: Auto's choosing rules (with a "how it works" header), the
@@ -473,3 +469,7 @@ a fresh run with a line written first passed: the Ollama tree's working memory o
 built and auditing; they land only after the maintainer answers c7. Board 9 tab 9 drawn and published: the notice's
 tap (e1) and the room bar in the warning without Auto (e2), waiting on picks. Deck block 4 (tonight's build on the
 Deck) running.
+
+## 15. Report
+
+*(Written at the end.)*

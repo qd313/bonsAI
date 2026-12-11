@@ -111,6 +111,26 @@ class ChatSumUpJobTests(ChatSlotJobTestCase):
             await self.plugin.sum_up_chat_slot(chat_id, "192.168.1.20")
         self.assertEqual(seen, ["192.168.1.20"])
 
+    async def test_a_panel_saved_on_auto_runs_the_job_as_speed_never_auto(self) -> None:
+        """Plan 110b: "auto" is a saved choice, not a way of answering. The button has no question
+        for Auto to read, so its "summing up" line is worded as for Speed, the default."""
+        seen: list[str] = []
+        real_publish = Plugin._publish_thinking_phase_key
+
+        def _spy(plugin, request_id, phase, **kwargs):
+            seen.append(str(kwargs.get("ask_mode")))
+            return real_publish(plugin, request_id, phase, **kwargs)
+
+        self._patched(write_chat_summary=_slow_write_returning(asyncio.Event(), SummaryOutcome(
+            status="failed", summary=None, seconds=0.0, error="")))
+        sid = _seed_chat(self.tmp, turns=60)
+        with patch.object(Plugin, "load_settings", return_value={"ask_mode": "auto"}), \
+                patch.object(Plugin, "_publish_thinking_phase_key", _spy):
+            ack = await self.plugin.sum_up_chat_slot(sid)
+        self.assertTrue(ack.get("accepted"))
+        await self.plugin.abort_background_game_ai()
+        self.assertEqual(seen, ["speed"])
+
     async def test_blank_slot_id_is_invalid(self) -> None:
         self._patched()
         result = await self.plugin.sum_up_chat_slot("")

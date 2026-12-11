@@ -28,6 +28,8 @@ import decky
 
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address, normalize_ollama_base
 from backend.chats import chat_turn_recorder
+from backend.ask.ask_payload import DEFAULT_ASK_MODE, VALID_ASK_MODES
+from backend.settings.settings_service import sanitize_ask_mode
 from backend.ask.background_request_state import pending_background_state
 from backend.chats.chat_slot_service import load_slot as chat_load_slot
 from backend.chats.chat_summary_service import (
@@ -125,7 +127,9 @@ async def sum_up_chat_slot(plugin: Any, slot_id: str = "", pc_ip: str = "") -> d
         return {"accepted": False, "status": "low_memory"}
     keep_alive = effective_keep_alive(settings.get("ollama_keep_alive"), url, source="chat sum-up")
     reply_language = resolve_effective_reply_language(settings.get("reply_language"))
-    ask_mode = str(settings.get("ask_mode") or "speed")
+    # The panel's saved mode may be "auto" (plan 110b), which is not a way of answering; with no
+    # question for Auto to read, the job's progress line is worded as for Speed, the default.
+    ask_mode = sanitize_ask_mode(settings.get("ask_mode"), VALID_ASK_MODES, DEFAULT_ASK_MODE)
     app_name = str(chat.get("origin_app_name") or "")
     app_id = str(chat.get("origin_app_id") or "")
 

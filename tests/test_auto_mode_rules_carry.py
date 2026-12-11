@@ -53,6 +53,21 @@ class ContinueAndFactCarryTests(unittest.TestCase):
                 pick = pick_ask_mode(question, last_mode=last)
                 self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
 
+    def test_a_question_that_only_holds_a_fact_word_still_carries_on(self) -> None:
+        for question, last in (
+            ("How many phases does it have?", "strategy"),
+            ("Does it cost stamina?", "strategy"),
+            ("Is it worth using the bow on him?", "strategy"),
+            ("Could a mod cause that?", "expert"),
+            ("Does that happen offline too?", "expert"),
+            ("Is that free space enough?", "expert"),
+            ("How long does it stay stunned?", "strategy"),
+            ("Will mods break it again?", "expert"),
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question, last_mode=last)
+                self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+
     def test_tell_me_more_go_on_and_continue_keep_the_last_mode(self) -> None:
         for question in (
             "tell me more",

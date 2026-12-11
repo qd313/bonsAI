@@ -493,14 +493,28 @@ _CONTINUE_REQUEST = re.compile(
     r"(?: (?:about|on) (?:it|that|this|them))?$"
 )
 
-# A short question that leans on "it" but asks a fact about the game as a product (price, co-op,
-# length, offline) is a new quick question, not a follow-up on the last answer. "Is it weak to
-# fire?" names nothing of the sort and still carries on. The borrowed follow-up check's own
-# openings ("what about", "and its") are explicit and always carry.
-_GAME_FACT = re.compile(
-    r"\b(?:co-?op|multiplayer|single[- ]?player|offline|online|cross[- ]?play|free|price|cost|costs|"
-    r"worth|genre|hours|released?|dlc|mods?|achievements?|split[- ]?screen|early access|rated|"
-    r"languages?|platforms?|on sale|discount|out yet|controller support|playable)\b"
+# A short question that leans on "it" alone and asks a fact about the game as a product (co-op,
+# price, offline, how long it is) is a new quick question, not a follow-up on the last answer.
+# Anything that also leans on "that", "its", "him", "her" or "them", or that asks about the thing
+# just answered ("How many phases does it have?", "Does it cost stamina?", "Could a mod cause
+# that?"), carries on. So the shop words are counted only in shop wording: "cost", "worth" and "free"
+# at the end of the question, "mod" with have/support, "how many" only of hours, players and the like.
+_HAS_IT = re.compile(r"\bit\b")
+_LEANS_ELSEWHERE = re.compile(r"\b(?:that|its|him|her|them)\b")
+_PRODUCT_FACT = re.compile(
+    r"\b(?:co-?op|multiplayer|single[- ]?player|offline|online|cross[- ]?play|price|genre|hours|"
+    r"released?|dlc|achievements?|split[- ]?screen|early access|rated|languages?|platforms?|on sale|"
+    r"discount|out yet|controller support|playable)\b"
+    r"|\bfree(?: to play)?[?.! ]*$|\bfor free\b"
+    r"|\bcosts?(?: (?:money|anything|much))?[?.! ]*$"
+    r"|\bworth (?:it|buying|getting|playing|the money|the price|full price)[?.! ]*$"
+    r"|\b(?:have|has|support|supports|any|with|use) mods?\b|\bmod (?:support|it)\b|\bmodd(?:ing|able)\b"
+)
+_LENGTH_FACT = re.compile(
+    r"^how long (?:is (?:it|the game|the story|the campaign)|to (?:beat|finish|complete)"
+    r"|does it take to (?:beat|finish|complete))\b"
+    r"|^how many (?:hours|players|people|chapters|levels|missions|acts|endings|worlds|gb)\b"
+    r"|^who (?:made|makes|developed|published|voices|plays)\b"
 )
 _FOLLOWUP_OPENINGS = ("what about", "how about", "and the", "and its")
 
@@ -548,8 +562,11 @@ def _is_short_followup(question: str, text: str) -> bool:
         return True
     if not looks_like_followup(question):
         return False
-    # "Is it co-op?" holds "it" but asks a new fact about the game, not about the last answer.
-    return text.startswith(_FOLLOWUP_OPENINGS) or not (_COUNT_FACT.match(text) or _GAME_FACT.search(text))
+    if text.startswith(_FOLLOWUP_OPENINGS):
+        return True
+    # "Is it co-op?" leans on "it" alone and asks a new fact about the game, not about the last answer.
+    new_fact = _HAS_IT.search(text) is not None and _LEANS_ELSEWHERE.search(text) is None
+    return not (new_fact and (_LENGTH_FACT.match(text) or _PRODUCT_FACT.search(text)))
 
 
 _MAX_CHARS = 2000

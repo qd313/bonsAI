@@ -182,6 +182,9 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
         "response_text": plugin._cancelled_response_text(rid, "Request cancelled."),
         "app_id": str(state.get("app_id") or ""),
         "outcome": "stopped",
+        # Plan 110b: an unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the
+        # answer task's own save), so a reopened chat says the same thing whichever won the race.
+        "auto_pick": state.get("auto_pick"),
     }
 
 

@@ -25,8 +25,9 @@ install_fcntl_and_decky_stubs()
 install_pwd_stub()
 
 from backend.ask import auto_mode_join as join  # noqa: E402
+from backend.ask.background_request_state import pending_background_state  # noqa: E402
 from backend.ask.auto_pick_saved import saved_auto_pick  # noqa: E402
-from backend.chats.chat_slot_service import create_slot, load_slot  # noqa: E402
+from backend.chats.chat_slot_service import append_turn, create_slot, load_slot  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from main import Plugin  # noqa: E402
 
@@ -260,6 +261,53 @@ class LowMemoryUnderAutoTests(_RealAskHarness):
         self.assertEqual(auto["done"]["status"], "completed")
         self.assertEqual(self.models_tried, [MODEL])
         self.assertEqual(self.prompt_modes, ["strategy"])
+
+
+class StoppedAndClearedAnswersTests(_RealAskHarness):
+    """One rule for an answer that did not finish: it keeps Auto's pick, whichever way it ended.
+    The answer task's own save already kept it; Stop winning the race and Clear session pressed
+    mid-answer are the other two ways an unfinished answer is saved."""
+
+    PICK = {"mode": "strategy", "reason_key": "boss", "reason": "this reads like a boss question."}
+    RID = 41
+
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        import decky
+
+        for target in (
+            patch.object(decky, "DECKY_PLUGIN_SETTINGS_DIR", self.tmp),
+            patch.object(Plugin, "_strategy_checklist_session_path",
+                         return_value=os.path.join(self.tmp, "strategy_checklist_session.json")),
+        ):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def _answer_writing(self) -> str:
+        """A chat with its question saved and its answer still being written, sent as Auto."""
+        chat = self.new_chat()
+        append_turn(self.tmp, chat, role="user", text=BOSS)
+        self.plugin._background_state = pending_background_state(
+            request_id=self.RID, question=BOSS, app_id="1234", app_context="active", started_at=0.0,
+            chat_slot_id=chat, ask_mode="strategy", auto_pick=dict(self.PICK))
+        self.plugin._reset_partial_stream_snapshot(self.RID)
+        self.plugin._chat_slot_by_request[self.RID] = chat
+        join.remember_mode(chat, "strategy")
+        return chat
+
+    async def test_stop_winning_the_race_keeps_the_pick_on_the_stopped_answer(self) -> None:
+        chat = self._answer_writing()
+        await self.plugin.abort_background_game_ai()
+        saved = self.saved_answer(chat)
+        self.assertEqual(saved.get("outcome"), "stopped")
+        self.assertEqual(saved.get("auto_pick"), self.PICK)
+
+    async def test_clear_session_mid_answer_keeps_the_pick_on_the_stopped_answer(self) -> None:
+        chat = self._answer_writing()
+        await self.plugin.forget_background_game_ai()
+        saved = self.saved_answer(chat)
+        self.assertEqual(saved.get("outcome"), "stopped")
+        self.assertEqual(saved.get("auto_pick"), self.PICK)
 
 
 class ChoosingRuleUnitTests(unittest.TestCase):

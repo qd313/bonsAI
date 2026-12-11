@@ -2004,7 +2004,7 @@ class Plugin:
                             # from `pending_background_state` survives the cancel).
                             app_id=str(self._background_state.get("app_id") or ""),
                             app_name="",
-                            outcome="stopped",
+                            outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
                         )
         await self._maybe_app_log("ask.abort", "background ask abort requested")
         return {"ok": True}

@@ -215,6 +215,7 @@ from backend.ollama.ollama_mdns_discovery_service import (
 )
 from backend.ollama import ollama_game_unload
 from backend.ollama import ollama_local_setup_rpc
+from backend.ollama import memory_split
 from backend.ollama import ollama_memory_guard
 from backend.ollama.ollama_pc_models import prune_after_connection_test
 from backend.ollama import ollama_pull_resume_service
@@ -1252,8 +1253,8 @@ class Plugin:
         return await ollama_game_unload.free_memory_now(self)
 
     async def get_ollama_memory_in_use(self) -> dict:
-        """How much memory the Deck's own AI holds now, for the memory bar. Read only; takes no address."""
-        return await ollama_game_unload.memory_in_use(self)
+        """The memory bar's reading: the AI's share, the Deck's total and free memory, the rest. Numbers only; no address."""
+        return await memory_split.add_memory_split(await ollama_game_unload.memory_in_use(self))
 
     async def fetch_ollama_catalog_metadata(self, tags: Any = None, pc_ip: str = ""):
         """Live sizes from registry.ollama.ai with offline fallback metadata.

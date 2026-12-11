@@ -65,12 +65,12 @@ def _pick(mode: str, reason_key: str) -> AutoPick:
 # weight (crash, freeze, hang, "will not launch", quit/close/kick, game logs) are read word by word
 # in `_has_trouble_words()` below, because a phrase list kept missing the next way of saying it.
 _TROUBLE_PATTERN = re.compile(
-    r"\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\bblack screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
+    r"\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\b(?:black|white) screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
     r"|\blog file|\b(?:frame ?rate|fps) drops?\b|\blow fps\b|\berror code\b"
     # went back to the desktop on its own
     r"|\b(?:goes|went|going|falls|fell|bounces|bounced)\s+(?:back\s+)?(?:out\s+)?to\s+(?:the\s+)?(?:desktop|game mode|home screen)\b"
     # a game that does not appear: "says it's running but nothing shows up"
-    r"|\b(?:says?|saying|shows?|showing)\s+(?:it'?s |it is |its |as )?(?:running|launched|started)\b"
+    r"|\b(?:says?|saying|shows?|showing)\s+(?:it'?s |it is |its |as )?(?:running|launched|started)\b[^.?!]{0,20}\b(?:but|yet|though|however)\b"
     r"|\brunning\b[^.?!]{0,30}\b(?:nothing (?:shows?|happens|appears|comes up|loads)|no (?:window|picture|screen|image)|can'?t see)\b"
     r"|\bnothing (?:happens|appears|shows up|comes up|launches|opens) (?:when|after) i (?:launch|start|click play|press play|open|hit play)\b"
     r"|\b(?:game|app|window|screen)\s+(?:doesn'?t|doesnt|won'?t|wont|never|does not|will not)\s+(?:show up|appear|come up|display)\b"
@@ -126,7 +126,7 @@ _THROW_VERBS = frozenset({
 })
 _HANG_VERBS = frozenset({"hang", "hangs", "hung", "hanging"})
 _HERE_TARGETS = frozenset({"desktop", "home", "steam", "menu", "library"})
-_INTO = frozenset({"into", "onto", "through", "against", "at"})
+_INTO = frozenset({"into", "onto", "through", "against"})
 # A log that is wood, or a login: left to Speed.
 _LOG_NOT_A_GAME_LOG = frozenset({"in", "out", "book", "books", "cabin", "cabins", "house", "pile", "piles", "roll", "flume", "jam"})
 _LOG_ITEM_WORDS = frozenset({
@@ -140,9 +140,13 @@ def _strip_edges(token: str) -> str:
     return token.strip(_EDGE)
 
 
+_SPLIT = re.compile("[\\s,;:!?()\\[\\]{}\"<>*|/\\\\\u2026\u2014\u2013]+")
+
+
 def _tokens(text: str) -> list[str]:
-    """Lower-case words with punctuation taken off their edges ("crashign?" -> "crashign")."""
-    return [t for t in (_strip_edges(w) for w in text.split()) if t]
+    """Lower-case words with punctuation taken off their edges ("crashign?" -> "crashign",
+    "game crashes,what" -> "game", "crashes", "what")."""
+    return [t for t in (_strip_edges(w) for w in _SPLIT.split(text)) if t]
 
 
 def _is_negation(token: str) -> bool:
@@ -158,53 +162,146 @@ def _near(tokens: list[str], i: int, words: frozenset[str], span: int = 3) -> bo
     return any(t in words for t in tokens[max(0, i - span):i + span + 1])
 
 
+_CRASH_WORDS = frozenset({"crash", "crashes", "crashed", "crashing", "crashs"})
+_FREEZE_FINITE = frozenset({"freeze", "freezes", "freezed", "froze"})
+_FREEZE_PARTICIPLE = frozenset({"freezing", "frozen"})
+# What follows a freeze verb when the player is freezing something: "freeze enemies", "freezes the
+# boss", "freeze the lake". Not the game freezing.
+_OBJECT_START = frozenset({
+    "the", "a", "an", "all", "every", "enemies", "enemy", "monsters", "boss", "bosses", "them",
+    "him", "her", "your", "his", "their", "mobs", "foes", "water", "lake", "targets", "opponents",
+    "time", "my",
+})
+_LOCK_WORDS = frozenset({"lock", "locks", "locked", "locking"})
+_BOOT_VERBS = frozenset({"boot", "boots", "booted", "booting"})
+_SHUT_WORDS = frozenset({"shut", "shuts", "shutting", "shutdown"})
+_REFUSE_WORDS = frozenset({"refuse", "refuses", "refused", "refusing"})
+_FAIL_WORDS = frozenset({"fail", "fails", "failed", "failing"})
+_START_NOUNS = frozenset({
+    "launch", "launching", "launches", "launched", "start", "startup", "starting", "starts",
+    "boot", "booting", "load", "loading", "open", "opening", "run", "running",
+})
+_ERROR_WORDS = frozenset({
+    "error", "errors", "errored", "erroring", "segfault", "segfaults", "segfaulted", "segfaulting",
+    "exception", "exceptions", "traceback", "bsod",
+})
+_BROKEN_WORDS = frozenset({"broken", "broke", "bricked", "borked", "busted"})
+_WORK_WORDS = frozenset({"work", "works", "working", "worked"})
+_STOPPED = frozenset({"stopped", "stops", "stop", "quit", "quits"})
+_DIED = frozenset({"died", "dies", "dead"})
+_CHEERY_NOT_A_GAME_LOG = frozenset({"quest", "captain", "captains", "captain's", "ship's", "ships"})
+
+
+def _token_is_trouble(tokens: list[str], i: int) -> bool:
+    """True when word `i` starts a trouble family, read against the few words around it.
+
+    Each family says what owns the verb: a boss, an enemy or a door owns it (not trouble), the
+    game, the Deck, the screen or "it" owns it (trouble), and a freeze verb with an object
+    ("freeze the boss") is the player doing it. Leans broad on purpose; see the section comment.
+    """
+    n = len(tokens)
+    t = tokens[i]
+    nxt = tokens[i + 1] if i + 1 < n else ""
+    owned = _any_before(tokens, i, _INGAME)
+    gamething = _any_before(tokens, i, _GAMETHING)
+    happening = _near(tokens, i, _HAPPENING, 2)
+    rest = tokens[i + 1:i + 6]
+
+    if t in _CRASH_WORDS:
+        # "the boss crashes into me" is a boss moving; "crashes into the desktop" and
+        # "crashes to desktop" are the game falling over.
+        if owned:
+            return False
+        if nxt in _INTO:
+            return any(x in _HERE_TARGETS for x in tokens[i + 2:i + 5]) or "game mode" in " ".join(tokens[i + 2:i + 5])
+        return True
+    if t == "ctd":
+        return True
+    if t in _FREEZE_FINITE or t.startswith("freez") and t not in _FREEZE_PARTICIPLE and not t.startswith("freezer"):
+        if owned:
+            return False
+        if gamething or happening:
+            return True
+        return nxt not in _OBJECT_START
+    if t in _FREEZE_PARTICIPLE:
+        if owned:
+            return False
+        if gamething or happening or nxt in ("up", ""):
+            return True
+        return False
+    if t in _HANG_VERBS:
+        if owned:
+            return False
+        if gamething or happening:
+            return True
+        if t == "hang" and nxt in ("on", "out", "around", "with", "in"):
+            return False
+        return nxt not in _OBJECT_START
+    if t.startswith(("softlock", "hardlock", "lockup")):
+        return True
+    if t in _LOCK_WORDS and not owned:
+        prev = tokens[i - 1] if i else ""
+        if prev in ("hard", "soft"):
+            return True
+        if nxt == "up" and gamething:
+            return True
+    if t == "responding":
+        return _any_before(tokens, i, _NEGATIONS | frozenset({"stopped", "stops", "isnt", "isn't"}), 2)
+    if t in _NEG_VERBS and any(_is_negation(b) for b in tokens[max(0, i - 3):i]):
+        return True
+    if t in _CLOSE_VERBS:
+        if not owned and (gamething or _near(tokens, i, _HAPPENING, 3)):
+            return True
+    if t in _SHUT_WORDS and not owned and (gamething or _near(tokens, i, _HAPPENING, 3)):
+        return True
+    if t in _KICK_VERBS:
+        if (
+            not owned
+            and ("me" in rest[:2] or "back" in rest[:2])
+            and ("out" in rest or any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
+        ):
+            return True
+    if t in _BOOT_VERBS and not owned and "me" in rest[:2] and "out" in rest[:4]:
+        return True
+    if t in _THROW_VERBS:
+        if (
+            not owned
+            and "me" in rest[:2]
+            and (any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
+        ):
+            return True
+    if t in _ERROR_WORDS or t == "fatal":
+        return True
+    if t in _BROKEN_WORDS and gamething:
+        return True
+    if t in _WORK_WORDS:
+        window = tokens[max(0, i - 4):i]
+        wide = tokens[max(0, i - 7):i]
+        if (any(_is_negation(b) for b in window) or any(b in _STOPPED for b in window)) and any(
+            b in _GAMETHING for b in wide
+        ):
+            return True
+    if t in _DIED and gamething and any(x in _START_NOUNS for x in tokens[i + 1:i + 5]):
+        return True
+    if t in _REFUSE_WORDS and not owned and nxt == "to" and (tokens[i + 2] if i + 2 < n else "") in _START_NOUNS:
+        return True
+    if t in _FAIL_WORDS and not owned:
+        if any(x in _START_NOUNS for x in tokens[max(0, i - 2):i] + tokens[i + 1:i + 4]):
+            return True
+    if t in ("log", "logs"):
+        before = tokens[i - 1] if i else ""
+        if (
+            nxt not in _LOG_NOT_A_GAME_LOG
+            and before not in _CHEERY_NOT_A_GAME_LOG
+            and not any(x in _LOG_ITEM_WORDS for x in tokens)
+        ):
+            return True
+    return False
+
+
 def _has_trouble_words(tokens: list[str]) -> bool:
     """True when the words say the game, the Deck or a screen is the thing that broke."""
-    n = len(tokens)
-    for i, t in enumerate(tokens):
-        owned = _any_before(tokens, i, _INGAME)
-        if t.startswith("crash"):
-            # "crashes into me" is a boss moving; "crashes to desktop" is the game falling over.
-            if not owned and not (i + 1 < n and tokens[i + 1] in _INTO):
-                return True
-        elif t == "ctd":
-            return True
-        elif (t.startswith("freez") and not t.startswith("freezer")) or t.startswith("froze"):
-            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 2)):
-                return True
-        elif t in _HANG_VERBS:
-            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 2)):
-                return True
-        elif t == "responding":
-            if _any_before(tokens, i, _NEGATIONS | frozenset({"stopped", "stops", "isnt", "isn't"}), 2):
-                return True
-        elif t in _NEG_VERBS:
-            if any(_is_negation(b) for b in tokens[max(0, i - 3):i]):
-                return True
-        elif t in _CLOSE_VERBS:
-            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 3)):
-                return True
-        elif t in _KICK_VERBS:
-            rest = tokens[i + 1:i + 6]
-            if (
-                not owned
-                and ("me" in rest[:2] or "back" in rest[:2])
-                and ("out" in rest or any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
-            ):
-                return True
-        elif t in _THROW_VERBS:
-            rest = tokens[i + 1:i + 6]
-            if (
-                not owned
-                and "me" in rest[:2]
-                and (any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
-            ):
-                return True
-        elif t in ("log", "logs"):
-            after = tokens[i + 1] if i + 1 < n else ""
-            if after not in _LOG_NOT_A_GAME_LOG and not any(x in _LOG_ITEM_WORDS for x in tokens):
-                return True
-    return False
+    return any(_token_is_trouble(tokens, i) for i in range(len(tokens)))
 
 
 # Proper names and items that hold a trouble word but say nothing about the game falling over.
@@ -220,10 +317,10 @@ _NAME_MASK = re.compile(
 # away (clash, cash, crush, lunch, free, freezer) are never read as typos.
 _TYPO_TARGETS = (
     "crash", "crashes", "crashed", "crashing", "launch", "launches", "launched", "launching",
-    "freeze", "freezed", "freezes", "freezing", "froze",
+    "freeze", "freezed", "freezes", "freezing", "froze", "frozen",
 )
 _TYPO_FIRST_LETTERS = frozenset(w[0] for w in _TYPO_TARGETS)
-_TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freez" + "er")
+_TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freezer", "frieze", "crasher", "crashers")
 
 
 def _within_one(a: str, b: str) -> bool:
@@ -360,7 +457,7 @@ _FOLLOWUP_MAX_WORDS = 10
 # first words: a question that long names its trouble early, and our own rules read all of it.
 _BORROWED_WORDS = 40
 
-_PLAIN_WORDS = re.compile(r"[\u2019]")
+_PLAIN_WORDS = re.compile("[\u2019\u2018\u00b4`]")
 
 
 def _normal(question: str) -> str:

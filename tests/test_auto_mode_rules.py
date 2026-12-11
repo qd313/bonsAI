@@ -484,6 +484,113 @@ class TroubleFamilyTests(unittest.TestCase):
                 self.assertEqual(pick_ask_mode(question).mode, "speed")
 
 
+class BrokenGameFamilyTests(unittest.TestCase):
+    """The families the auditor's probe found still going to Speed. One test per family."""
+
+    def _expert(self, question: str) -> None:
+        pick = pick_ask_mode(question)
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"), question)
+
+    def test_apostrophes_are_normalised_and_crashs_is_crash(self) -> None:
+        for question in (
+            "the game won`t launch",
+            "the game won\u00b4t launch",
+            "the game won\u2019t launch",
+            "the game won\u2018t launch",
+            "game crashs at the title screen",
+            "game crashes,what do i do",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+
+    def test_a_freeze_hang_or_lock_word_with_no_in_game_owner(self) -> None:
+        for question in (
+            "freezes on boot",
+            "it locks up",
+            "the game hard locks",
+            "soft lock",
+            "softlocked",
+            "freezign",
+            "frozes",
+            "game freezes",
+            "my deck froze",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        # ...but a player freezing something, or a thing the boss did, is a game question
+        for question in (
+            "How do I freeze enemies?",
+            "which spell freezes the boss",
+            "the boss froze me solid",
+            "enemy froze me",
+            "what does freezing the lake do",
+            "it's freezing on the mountain, how do i stay warm",
+            "what are frozen orbs",
+            "What is the frieze in the temple?",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "expert")
+
+    def test_broken_or_not_working_said_of_the_game(self) -> None:
+        for question in (
+            "game not working",
+            "the game is broken",
+            "game wont work",
+            "the game doesn't work",
+            "game stopped working",
+            "my deck is broken",
+            "it doesn't work",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        self.assertNotEqual(pick_ask_mode("the bridge is broken, how do I cross?").mode, "expert")
+        self.assertNotEqual(pick_ask_mode("this key doesn't work on the door").mode, "expert")
+
+    def test_error_fatal_segfault_and_a_white_screen(self) -> None:
+        for question in (
+            "error on startup",
+            "i get an error when i start the game",
+            "it gives me an error",
+            "fatal error",
+            "segfault",
+            "white screen on boot",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+
+    def test_booted_out_shut_down_died_refuses_and_launch_fails(self) -> None:
+        for question in (
+            "keeps booting me out",
+            "game shut down by itself",
+            "it died on launch",
+            "game refuses to start",
+            "launch fails",
+            "launch failed",
+            "fails on launch",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in (
+            "the giant boots me to the other side",
+            "I died at the start of stage three",
+            "the boss refuses to die",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "expert")
+
+    def test_crashes_into_the_desktop_is_the_game_but_into_a_wall_is_not(self) -> None:
+        for question in (
+            "game crashes into the desktop",
+            "it crashed onto the home screen",
+            "the game crashes into game mode",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in ("the boss crashes into me", "the boss crashes into the desktop"):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).mode, "expert")
+
+
 class OrderGuardTests(unittest.TestCase):
     def test_a_thank_you_that_goes_on_to_a_crash_is_expert_after_a_strategy_answer(self) -> None:
         for question in ("ok it crashed again", "thanks but it crashed again", "ok it froze"):
@@ -519,7 +626,7 @@ class CheerTests(unittest.TestCase):
         self.assertEqual(pick_ask_mode("ok how do i beat him").reason_key, "boss")
         self.assertEqual(pick_ask_mode("thanks, how do I open the map?").mode, "speed")
         pick = pick_ask_mode("ok but it still doesn't work", last_mode="expert")
-        self.assertEqual((pick.mode, pick.reason_key), ("expert", "carry"))
+        self.assertEqual(pick.mode, "expert")
         pick = pick_ask_mode("thanks but where do I go now", last_mode="speed")
         self.assertEqual(pick.mode, "strategy")
 

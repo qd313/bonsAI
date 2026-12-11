@@ -222,6 +222,151 @@ class StuckPlayerTests(unittest.TestCase):
         self.assertEqual(pick_ask_mode("And what about the second phase?").mode, "speed")
 
 
+class TroubleKindsTests(unittest.TestCase):
+    """The ways a player types that the game is broken. None may reach Speed."""
+
+    def _expert_trouble(self, question: str) -> None:
+        pick = pick_ask_mode(question)
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"), question)
+
+    def test_the_key_word_mistyped(self) -> None:
+        for question in (
+            "the game keeps crashign on startup",
+            "it crahses every time i open it",
+            "my game crsh when i load a save",
+            "wont lanuch at all",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+
+    def test_real_words_one_letter_from_crash_or_launch_are_left_alone(self) -> None:
+        for question in (
+            "How much cash does the shop give?",
+            "What does the clash of swords do?",
+            "Where do I get lunch for the buff?",
+            "How do I crush the barrels?",
+        ):
+            with self.subTest(question=question):
+                self.assertNotEqual(pick_ask_mode(question).reason_key, "trouble")
+
+    def test_one_log_said_as_a_game_log_is_trouble_but_logs_the_item_is_not(self) -> None:
+        for question in (
+            "theres a line in the log that says error",
+            "what does the log say",
+            "the log says missing file",
+            "check my logs",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        for question in ("How do I get oak logs?", "Where do I find more logs for the campfire?"):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).mode, "speed")
+
+    def test_a_freeze_said_plainly(self) -> None:
+        for question in ("it froze", "my game is frozen", "the game froze up on me", "it froze when I pressed A"):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        self.assertEqual(pick_ask_mode("How do I freeze enemies?").mode, "speed")
+
+    def test_a_game_that_closes_or_will_not_load(self) -> None:
+        for question in (
+            "the game keeps closing",
+            "it closes itself after the logo",
+            "game won't load",
+            "my save doesnt load",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        self.assertEqual(pick_ask_mode("the door closes behind me").mode, "speed")
+
+    def test_a_hung_game_is_trouble_not_a_stuck_player(self) -> None:
+        for question in ("stuck on the loading screen", "stuck loading forever", "black screen forever"):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        self.assertEqual(pick_ask_mode("I'm stuck on the second boss").reason_key, "boss")
+
+
+class CheerTests(unittest.TestCase):
+    def test_a_short_cheer_is_a_quick_question_and_is_never_carried_on(self) -> None:
+        for question in ("that worked", "got him", "it worked", "nice one", "perfect, thank you", "I beat him!"):
+            for last in (None, "strategy", "expert"):
+                with self.subTest(question=question, last=last):
+                    pick = pick_ask_mode(question, last_mode=last)
+                    self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
+
+    def test_ok_or_thanks_followed_by_a_question_or_a_complaint_is_not_a_cheer(self) -> None:
+        self.assertEqual(pick_ask_mode("ok how do i beat him").reason_key, "boss")
+        self.assertEqual(pick_ask_mode("thanks, how do I open the map?").mode, "speed")
+        pick = pick_ask_mode("ok but it still doesn't work", last_mode="expert")
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "carry"))
+        pick = pick_ask_mode("thanks but where do I go now", last_mode="speed")
+        self.assertEqual(pick.mode, "strategy")
+
+
+class FailureCarryTests(unittest.TestCase):
+    """After an answer that did not help, a short reply stays in that answer's mode."""
+
+    def test_after_an_expert_answer_these_stay_expert(self) -> None:
+        for question in (
+            "didn't work",
+            "still not working",
+            "same thing",
+            "why",
+            "then what",
+            "ok that didnt work",
+            "what now",
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question, last_mode="expert")
+                self.assertEqual((pick.mode, pick.reason_key), ("expert", "carry"))
+
+    def test_they_carry_on_in_whatever_the_last_mode_was(self) -> None:
+        self.assertEqual(pick_ask_mode("that didn't work", last_mode="strategy").mode, "strategy")
+        self.assertEqual(pick_ask_mode("that didn't work", last_mode="speed").mode, "speed")
+
+    def test_with_no_last_answer_they_are_quick_questions(self) -> None:
+        for question in ("didn't work", "still not working", "why"):
+            self.assertEqual(pick_ask_mode(question).reason_key, "quick")
+
+    def test_a_long_new_question_is_not_swallowed_as_a_failure_follow_up(self) -> None:
+        pick = pick_ask_mode("How do I beat the second boss, the first plan did not work", last_mode="expert")
+        self.assertEqual((pick.mode, pick.reason_key), ("strategy", "boss"))
+
+
+class NeverRaiseTests(unittest.TestCase):
+    def test_anything_that_is_not_text_gives_speed_quick(self) -> None:
+        for value in (None, 5, b"crash", ["crash"], {"q": "crash"}, 1.5, object()):
+            pick = pick_ask_mode(value)  # type: ignore[arg-type]
+            self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"), repr(value))
+
+    def test_an_error_inside_gives_speed_quick(self) -> None:
+        import backend.ask.auto_mode_rules as rules
+
+        original = rules._choose
+        rules._choose = lambda *a, **k: 1 / 0  # type: ignore[assignment]
+        try:
+            pick = pick_ask_mode("the game crashes")
+        finally:
+            rules._choose = original
+        self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
+
+    def test_only_the_first_two_thousand_characters_are_read(self) -> None:
+        self.assertEqual(pick_ask_mode("a " * 1500 + "the game crashes").mode, "speed")
+        self.assertEqual(pick_ask_mode("the game crashes " + "a " * 3000).mode, "expert")
+
+    def test_the_first_real_pick_is_not_slow(self) -> None:
+        # The module warms itself up at import; a pick of a new question must not pay for it.
+        start = time.perf_counter()
+        pick_ask_mode("a brand new question about how to beat the final boss")
+        self.assertLess(time.perf_counter() - start, 0.03)
+
+
+class WhoQuestionTests(unittest.TestCase):
+    def test_who_is_the_final_boss_is_a_fact(self) -> None:
+        self.assertEqual(pick_ask_mode("Who is the final boss?").mode, "speed")
+        self.assertEqual(pick_ask_mode("Who should I pick to beat the final boss?").mode, "strategy")
+
+
 class ReasonTableTests(unittest.TestCase):
     def test_every_reason_is_short_and_ends_with_a_full_stop(self) -> None:
         for key, reason in AUTO_REASONS.items():

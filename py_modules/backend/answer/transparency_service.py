@@ -51,6 +51,7 @@ import re
 from typing import Any, Optional
 
 from backend.answer import chip_short_labels as short
+from backend.answer.auto_mode_chip import auto_mode_chips
 from backend.knowledge.knowledge_base_cards import _COMPAT_GAME_TITLE
 from backend.spoilers.spoiler_risk_service import (
     compute_spoiler_risk_band,
@@ -542,7 +543,7 @@ def build_context_chips_manifest(
     overflow_skips: Optional[list[str]] = None,
 ) -> dict[str, Any]:
     """Assemble ranked context chips for F11 Option C UI from a near-complete snapshot."""
-    chips: list[dict[str, Any]] = []
+    chips: list[dict[str, Any]] = auto_mode_chips(snapshot.get("auto_pick"))  # Auto answers: its chip, first
     rank = 1
 
     if snapshot.get("route") == NOTE_COMMAND_ROUTE:
@@ -953,6 +954,7 @@ def build_ollama_route_snapshot(
         "response_verify": verify_result,
         "reply_verbosity": str(ollama_result.get("reply_verbosity") or "balanced"),
         "ask_mode": str(ollama_result.get("ask_mode") or "speed"),
+        "auto_pick": ollama_result.get("auto_pick"),  # plan 110b: Auto's mode and reason, or None
         # Plan 57: the model's own thinking for this turn. "" / null / 0 on a turn with no
         # thinking (thinking Off, or a model that cannot think) -- the chip below is skipped
         # entirely in that case.

@@ -169,6 +169,7 @@ from backend.spoilers.spoiler_title_profiles import (
     resolve_turn_title_spoiler_profile,
     set_aside_running_game_for_named_story_game,
 )
+from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.answer.transparency_service import (
     build_capability_denied_snapshot,
     build_error_route_snapshot,
@@ -1079,6 +1080,7 @@ async def run_game_ai_request(
                 **user_notes.record(),
                 "tdp_cap_watts": pre_cap if tdp_grounding_requested else None,
                 "ask_mode": ask_mode,
+                "auto_pick": auto_pick_for_request(plugin, token_stream_request_id),
                 "spoiler_risk_signals": spoiler_risk_signals,
                 "spy_lying_active": spy_lying_active,
                 "spy_lies": spy_lies,

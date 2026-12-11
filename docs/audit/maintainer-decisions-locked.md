@@ -3162,3 +3162,92 @@ needed. The session reads the page again at go and at every check-in of yours, a
 this table: a pick you change before go is built as changed.
 
 **Not drawn, asked in words in the report if still open:** community copies of models are matched to their family by the start of their name; a cancelled Reinstall of the voice engine leaves no engine until Install is pressed; the download card's small line reads "and 3 more"; the old backups in the Deck's home folder (kept until you say).
+
+### D147 — LOCKED 2026-12-07 (raised 2026-12-05) — Plan 110, three features and a Deck check wave: the maintainer's answers, picks and the seven calls that hold
+
+Asked by the planning chat (Fable 5.2) for [plan 110](../planning/110-four-features-and-a-deck-check-wave.md) (its sections 2, 2a and 12). The answers were given in the chat on 2026-12-05, and the shelving of searching the web on 2026-12-06. The picks were read from mock-up board 9 (<https://claude.ai/artifact/KK6YHhspAMqzey8vgLZzML>) on 2026-12-06 and 07, three times; a pick on a later tab wins over the same call's pick on an earlier one. Number 147 because D146 is plan 109's. The plan's text, word for word:
+
+**Section 2, your answers (2026-12-05, in the chat; the shelving of 2026-12-06):**
+
+1. **Searching the web: shelved on 2026-12-06** ("Yes, shelve it"). Your first answer, on 5 December, was a real web
+   search with your own key. Once it was clear that this means an account and a key with a search service, or a
+   search server of your own, you parked the feature. **Your lean for the later version:** Ollama's search (a free
+   account and a key from ollama.com), and your own search server. Open question for then: whether that server can
+   run on the Deck itself (most likely yes, at a cost in memory; not tried). The finished plan is kept:
+   [110a](110a-web-permission.md), with its briefs and its two tabs on board 9. Nothing of it runs in this session.
+2. **Yes:** the session may download up to three small AI models onto the Deck (the three chosen come to 3.7 GB in all), test them beside
+   a game, keep the best one and remove the others.
+3. **Auto mode, version one, is as proposed:** Auto is a choice you can pick; it picks Speed, Strategy or Expert from
+   the question's words; when memory is short it answers with the small model and says so, with one press to
+   download that model if it is missing; one line under Show details says what it picked and why; a mode picked by
+   hand always wins. Every other idea is a "later" card on the board that you can pull in.
+4. **The screenshot notice is built on a folder watch:** bonsAI watches Steam's screenshot folder for a new picture.
+   One Steam + R1 press from you in a game also tells us whether Steam's own signal exists (§ 12).
+5. **Every owed check is allowed,** the slow-network script, the AI-on-this-PC checks, the README refilm and the data
+   wipe included. The wipe runs last, with a backup and a put-back.
+6. **The small open bugs are added, and more if needed:** the stray error entry on the Developer tab, the missing
+   "Plugin data cleared" message, and a look at the first Down during an answer.
+7. **The usage line was not answered, so your standing rule holds:** no new helper once a five-hour window passes 75
+   percent, or the week 90 percent.
+
+**Section 2a, your picks on board 9 (read from the page on 2026-12-06 and 07, three times):**
+
+Tabs 3 to 6 were picked on first; tabs 1 and 2 (searching the web) need none, because that feature is shelved. Four
+cards were not clear enough or drew a request, so they were drawn again on **tab 7, "Second look"**, and you picked
+there the same evening. A pick on a later tab wins over the same call's pick on an earlier one. One card was still
+not settled then, the low-memory warning; it was drawn a third time on **tab 8, "Warning, simpler"**, and you picked
+there on 2026-12-07 (both briefs are the last sections of [the drawing briefs](assets/110-mockup-briefs.md)).
+
+| Call | Your pick | What it means for the build |
+|---|---|---|
+| a1 to a9, searching the web | None; the feature is shelved (§ 2, answer 1) | Nothing is built. Tabs 1 and 2 need no pick |
+| b1, where Auto lives | A, as suggested | A fourth line in the mode menu, first in the list |
+| b2, the button's colour and words | **B** (tab 7; on tab 3 you liked B and C) | The button is soft violet and always reads "Auto". It never names the last pick |
+| b3, how an answer says what Auto picked | **A** (tab 7; the suggestion was B) | Only Show details names the mode. The small mark in the question's row is not built |
+| b4, memory short with Auto on | **A**, as suggested (tab 8) | The small model answers, and one quiet line under the answer says so: "Answered with the small model. The game is using most of the memory." Show details names the model |
+| b5, the warning offers Auto | **The room bar** (tab 8; the suggestion was the memory bar). Before that, on tab 7: "Not this" on today's warning and on the first redraw, and your note "All of this is too complex. I think we can use the memory bar, but we need to simplify it more. A sentence or two first, visualizations at the bottom of the response. Maybe show an overflow on the bar" | Two sentences ("The AI does not fit beside this game, but Auto's smaller AI does. Asking anyway may freeze the Deck."); then one outlined bar for the room beside the game, with the AI breaking out of its end in red, and one line ("Too big by 1.3 GB: needs 5.9, room for 4.6."); then "Switch to Auto" and "Ask anyway" side by side |
+| b6, the small model is missing | A, as suggested | A box offers the download |
+| b7, seven ideas for later | Later: 1, 2, 3, 5, 6, 7. Never: 4 (hold the question until the game closes) | Nothing is built now. Your notes: idea 5 should say "a more thorough answer", not "a better answer"; idea 6 is not important to you |
+| b11, a short follow-up (new) | **B**, as suggested (tab 7) | A short follow-up ("And its second phase?") stays in the last answer's mode. Lanes AA and AJ each gain a small piece (110b, § 5) |
+| c1, the bar's look | **A**, a key of four rows (the suggestion was B) | The bar is 110 points high in the drawing, where today's is 39 |
+| c2, the bar with the game switch off | None | A holds: the game is counted in "Everything else" |
+| c3, when the AI would not fit | None | Nothing more than today |
+| c4, the bar inside the low-memory warning | **Now** (the suggestion was later) | Lane MC builds the room bar you picked on tab 8. That bar needs only two numbers the warning already has, so it no longer waits on the memory bar's own work |
+| d1, the notice's words | **B**, "Ask about this screenshot" (the suggestion was A) | The shorter words are built |
+| d2, how the switch starts | **Off**, as suggested (tab 7) | Nobody gets the new notice until they switch it on in Settings |
+| d3, what a tap does | B, as suggested | The picture is already attached |
+| d4, when no notice shows | A, as suggested | One notice for a burst; none while bonsAI is open |
+
+**Nothing waits on the board.** Every lane can be built from the picks above.
+
+**Three states no drawing shows,** each written into the briefs with what is built if you say nothing:
+
+1. **Even the smaller AI would not fit.** The warning then has one button, "Ask anyway", and its first sentence
+   stops at "beside this game." The words never promise a button that is not there.
+2. **No game is running.** "Beside this game" would not be true, so the words say "in the free memory" where the
+   code can tell, and the line under a small-model answer keeps its first sentence only.
+3. **Almost nothing is free.** The bar's outline shrinks to a short stub and all of the AI's bar is red.
+
+**Two names for one thing, built as drawn:** the warning says "Auto's smaller AI" and the line under the answer
+says "the small model". Say so if you want one name in both places.
+
+**Found while writing the follow-up pick in:** today the notes search remembers what a chat was about only for
+Strategy and Expert questions. Under Auto, a follow-up read by itself would have gone to Speed and lost that memory.
+Your pick (b11-B) avoids it.
+
+**Section 12, the seven calls no drawing can show. Each has an answer that holds if you say nothing; "holds if nothing is said" is how they are filed here, and nothing was said by 2026-12-07. The full wording is in each feature's plan, section 4:**
+
+disagree. The full wording is in each feature's plan, § 4. (Four more, a10 to a13, were about the web search and
+are parked with it.)
+
+| Call | The question | Holds if you say nothing |
+|---|---|---|
+| b8 | May Auto also choose how hard the AI thinks | No, not in this version |
+| b9 | A question with a picture, Auto on | Auto picks the mode, but the small model never answers a picture question |
+| b10 | A suggestion chip pressed while Auto is on | Auto stays on (today a chip would quietly switch Auto off) |
+| c5 | The memory bar's name and help words | Today's name and words stay. The plan suggests "Memory" and "What is using the Deck's memory. Press A to free the AI's part. The next answer then takes longer to start." Say yes if you want those |
+| c6 | What counts as "free" on the bar | The same reading the low-memory warning uses, so the two can never disagree |
+| c7 | If the game's share cannot be read honestly | The game is counted in "Everything else"; you are shown the drawing first |
+| d5 | The Kids lock while the panel is closed | bonsAI learns of the lock from the moment the plugin loads, for everything, not only for the notice |
+
+**Not asked, and filed so nobody reads it as answered:** the usage line was not answered, so the standing rule holds (no new helper once a five-hour window passes 75 percent, or the week 90 percent). The stars on the screenshot notice (the plan reads three, the roadmap says two) are the maintainer's to set. Searching the web (plan 110a) stays shelved with its finished plan; your lean for the later version is Ollama's search (a free account and a key) or your own search server.

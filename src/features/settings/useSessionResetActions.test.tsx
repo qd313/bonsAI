@@ -1,0 +1,91 @@
+/**
+ * Title: The two clear buttons show exactly one notice each
+ *
+ * Purpose: Pins what a person sees on screen after the Settings tab's two clear buttons:
+ * *Clear session* shows "Session cleared", and *Clear all plugin data* shows "Plugin data
+ * cleared" and nothing else. The notice is the toaster call, so the test counts those calls.
+ *
+ * Used for: Guarding the fix for plan 110e BG2. Clear all data used to fire "Session cleared"
+ * (from the session reset it runs inside) a moment before "Plugin data cleared", and Steam
+ * showed only the first one.
+ *
+ * Solves: A test one step from the screen (did the reset run) would pass with both notices
+ * still fired. This one reads the notices themselves.
+ *
+ * Does not: Cover the confirmation boxes (the SettingsTab clear-box tests do) or the Deck's
+ * own notice timing, which only the device check can show.
+ */
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { toaster } from "@decky/api";
+
+import { setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import { useSessionResetActions, type UseSessionResetActionsArgs } from "./useSessionResetActions";
+
+function makeArgs(): UseSessionResetActionsArgs {
+  return {
+    chatSlots: { setActiveSlot: vi.fn() },
+    resetAskSessionSlice: vi.fn(),
+    reseedSuggestedPrompts: vi.fn(async () => undefined),
+    uiT: ((key: string) => {
+      const words: Record<string, string> = {
+        "toast.sessionCleared.title": "Session cleared",
+        "toast.sessionCleared.body": "Chat history on this tab was reset.",
+        "toast.clearFailed.title": "Clear failed",
+      };
+      return words[key] ?? key;
+    }) as UseSessionResetActionsArgs["uiT"],
+    setUnifiedInput: vi.fn(),
+    setNavigationMessage: vi.fn(),
+    setSelectedAttachment: vi.fn(),
+    setLastConnectionStatus: vi.fn(),
+    resetOllamaTab: vi.fn(),
+    pauseDebouncedSettingsSave: vi.fn(async () => undefined),
+    syncSettingsFromDisk: vi.fn(async () => undefined),
+    setOllamaIp: vi.fn(),
+    localRuntimeBetaPromptIssuedRef: { current: true },
+    ollamaLocalOnDeckPrevRef: { current: null },
+    resetPluginHelpDismissed: vi.fn(),
+    intentPacks: { refresh: vi.fn(async () => undefined) },
+    showDisclaimerModalAgain: vi.fn(),
+  } as unknown as UseSessionResetActionsArgs;
+}
+
+function toastTitles(): string[] {
+  const calls = vi.mocked(toaster.toast).mock.calls as unknown as Array<[{ title: string }]>;
+  return calls.map((c) => c[0].title);
+}
+
+describe("useSessionResetActions notices", () => {
+  beforeEach(() => {
+    vi.mocked(toaster.toast).mockClear();
+    setRpcHandler("forget_background_game_ai", () => ({ ok: true }));
+  });
+
+  it("Clear all plugin data shows only 'Plugin data cleared'", async () => {
+    const { result } = renderHook(() => useSessionResetActions(makeArgs()));
+    await act(async () => {
+      await result.current.onClearAllPluginData();
+    });
+    expect(toastTitles()).toEqual(["Plugin data cleared"]);
+  });
+
+  it("Clear all plugin data still resets the session and re-asks the first-time popup", async () => {
+    const args = makeArgs();
+    const { result } = renderHook(() => useSessionResetActions(args));
+    await act(async () => {
+      await result.current.onClearAllPluginData();
+    });
+    expect(args.resetAskSessionSlice).toHaveBeenCalledTimes(1);
+    expect(args.chatSlots.setActiveSlot).toHaveBeenCalledWith(null);
+    expect(args.showDisclaimerModalAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it("Clear session on its own shows 'Session cleared' once", () => {
+    const { result } = renderHook(() => useSessionResetActions(makeArgs()));
+    act(() => {
+      result.current.resetPluginSession();
+    });
+    expect(toastTitles()).toEqual(["Session cleared"]);
+  });
+});

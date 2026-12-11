@@ -5,7 +5,7 @@
  * `resetPluginSession` (the Settings tab's *Clear session*, which forgets the current
  * question and answer but keeps every setting) and `onClearAllPluginData` (*Clear all
  * plugin data*, which resets settings, local Ollama models, and everything else, then
- * calls `resetPluginSession` itself as its last step).
+ * runs the same session clear as one of its last steps, without its notice).
  *
  * Used for: The Settings tab's two clear buttons, wired through `useSettingsTabPayload`.
  *
@@ -103,7 +103,14 @@ export function useSessionResetActions({
   intentPacks,
   showDisclaimerModalAgain,
 }: UseSessionResetActionsArgs): SessionResetActions {
-  const resetPluginSession = useCallback(() => {
+  /*
+   * Every step of a session clear, with no notice. *Clear session* adds its own notice below;
+   * *Clear all plugin data* runs this and shows its own, so a person sees one notice, not two
+   * a moment apart (Steam showed only the first, "Session cleared", plan 110e BG2). This is a
+   * separate function, not an argument of `resetPluginSession`, because that one is handed to
+   * a button and would receive the press event as its argument.
+   */
+  const clearSessionState = useCallback(() => {
     /*
      * Tell Python to forget the last answer *first* (D35, option 1, locked 2026-08-27) — and stop a
      * generation still in flight, which is the maintainer's call on D35's open sub-question.
@@ -179,12 +186,16 @@ export function useSessionResetActions({
     setNavigationMessage("");
     setSelectedAttachment(null);
     void reseedSuggestedPrompts("random", undefined, true);
+  }, [chatSlots.setActiveSlot, resetAskSessionSlice, reseedSuggestedPrompts]);
+
+  const resetPluginSession = useCallback(() => {
+    clearSessionState();
     toaster.toast({
       title: uiT("toast.sessionCleared.title"),
       body: uiT("toast.sessionCleared.body"),
       duration: 3800,
     });
-  }, [chatSlots.setActiveSlot, resetAskSessionSlice, reseedSuggestedPrompts, uiT]);
+  }, [clearSessionState, uiT]);
 
   const onClearAllPluginData = useCallback(async () => {
     try {
@@ -204,7 +215,7 @@ export function useSessionResetActions({
       localRuntimeBetaPromptIssuedRef.current = false;
       ollamaLocalOnDeckPrevRef.current = null;
       resetPluginHelpDismissed();
-      resetPluginSession();
+      clearSessionState();
       await intentPacks.refresh();
       showDisclaimerModalAgain();
       toaster.toast({
@@ -222,7 +233,7 @@ export function useSessionResetActions({
   }, [
     syncSettingsFromDisk,
     pauseDebouncedSettingsSave,
-    resetPluginSession,
+    clearSessionState,
     showDisclaimerModalAgain,
     intentPacks.refresh,
     uiT,

@@ -13,6 +13,17 @@ for a crash, a log or a request for every detail.
 Does not: Talk to the AI, read or write the saved mode, change any classifier it borrows,
 or put any word of the question into the reason. The reasons are a fixed table
 (`AUTO_REASONS`), so no question word reaches a log line, a status field or a saved field.
+
+How it works: `pick_ask_mode()` reads at most the first 2,000 characters and hands them to
+`_choose()`, which tries the rules in order and the first match wins: a Strategy choice button's
+own line, a stock thank-you, trouble, a request for every detail, a short cheer, a short "that did
+not work" carried on in the last mode, the Strategy kinds (boss, stuck, choice, place), a short
+follow-up carried on in the last mode, and otherwise Speed. Trouble is read word by word:
+`_repair_typos()` takes punctuation off the edges and fixes a one-letter slip in crash, launch or
+freeze, then `_has_trouble_words()` checks each word's family (crash, freeze, hang, "will not
+launch", quit or kick, error, game log) against what owns the verb. It leans broad, because a
+broken game answered short costs more than a quick fact answered at length. Anything that is not
+text, or any error inside, gives Speed.
 """
 
 from __future__ import annotations

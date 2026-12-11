@@ -132,8 +132,20 @@ function defaultHandlers(): Record<string, RpcHandler> {
     cancel_local_ollama_setup: () => ({ cancel_requested: true }),
     apply_ollama_local_autostart: () => ({ ok: true, changed: true, message: "Started now." }),
     arm_ollama_ask_anyway: () => ({ armed: true }),
-    /* The Ollama tab's memory bar (plan 108b): nothing loaded on this Deck unless a test says otherwise. */
-    get_ollama_memory_in_use: () => ({ reachable: true, loaded_bytes: 0, waiting: false }),
+    /*
+     * The Ollama tab's memory bar (plan 108b): nothing loaded on this Deck unless a test says otherwise. Plan 110c's
+     * keys are there with zeros and no game, and a total of 0 draws today's thin bar, so every other test keeps it.
+     */
+    get_ollama_memory_in_use: () => ({
+      reachable: true,
+      loaded_bytes: 0,
+      waiting: false,
+      total_bytes: 0,
+      free_bytes: 0,
+      other_bytes: 0,
+      game_bytes: null,
+      game_state: "off",
+    }),
     free_ollama_memory_now: () => ({ state: "nothing_loaded", freed_bytes: 0, loaded_bytes: 0 }),
     get_ollama_local_autostart_status: () => ({
       installed: false,

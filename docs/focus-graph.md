@@ -1615,7 +1615,10 @@ tab bar
   own (`OLLAMA_FOLD_TAIL_PX`, 172, for the knob's five-line text). Code: `OllamaMemoryBar.tsx`,
   `useOllamaTabFocus.ts`, `OllamaTab.tsx`. Pinned by `OllamaTab.memoryBarWalk.test.tsx` (both of the Deck's screens,
   three scroll rules, no stop twice, every box above 454 and clear of the strip and the band). Device row:
-  P108B-TAB-LINE-01.
+  P108B-TAB-LINE-01. Since plan 110c the bar can be taller (a head line, three parts and a key of three rows, 89
+  points instead of 33, `OllamaMemorySplit.tsx`) when the back end reports the Deck's total; the inside is words and
+  coloured parts only, so the bar is still one button and one stop with the same Up, Down and A. The same walk test
+  runs it at that height.
 - **The "Lowered notes: N" row (plan 100, lane U)** sits under the knowledge base's Update / Remove row, as its own row with
   a Clear button. It is drawn only while the count is above 0 and has no move handlers (a Focusable hearing A around a
   Decky Button, like Remove), so Down is Steam's column flow: switch, Update, Clear, then the next line. Up from the Reply

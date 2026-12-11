@@ -7,6 +7,10 @@
  *          moment); a failed reading keeps the last one and shows no error; it reads as it appears, every 10 seconds
  *          while the panel shows, and not at all while the panel is closed or once it is gone. With the AI on a PC the
  *          Ollama tab draws no bar and reads nothing.
+ *          Plan 110c (P110C-TAB-BAR, board 9 card c1-A drawn folded as c2-A): a reading with the Deck's total draws
+ *          the head line, three parts with their exact bytes and a key of three rows; a game is always folded into
+ *          "Everything else", whatever the reading says about it; a reading with no total keeps today's bar; the
+ *          press's words stand in for the head line, and freeing moves the AI's part into free.
  * Used for: OllamaMemoryBar.tsx, useOllamaMemoryBar.ts, OllamaTab.tsx.
  * Does not: Walk the D-pad (OllamaTab.memoryBarWalk.test.tsx does) or reach the back end (tests/
  *           test_ollama_free_memory_button.py does): the two methods are answered by the fake back end here.
@@ -27,6 +31,10 @@ import { OLLAMA_FOLD_TAB, OLLAMA_SECTIONS } from "./ollamaTabFolds";
 const GIB = 1024 * 1024 * 1024;
 const LOADED = Math.round(5.9 * GIB);
 const READ = "get_ollama_memory_in_use";
+/* The Deck's numbers, near what it reads: 14.5 GB in all, the AI 5.9, everything else 6.0, free 2.6. */
+const TOTAL = Math.round(14.5 * GIB);
+const OTHER = Math.round(6.0 * GIB);
+const FREE_NOW = TOTAL - LOADED - OTHER;
 const FREE = "free_ollama_memory_now";
 const ANSWERING = "The AI is answering. It will be let go when it finishes.";
 
@@ -43,6 +51,18 @@ const tick = (ms: number) => act(async () => {
   await vi.advanceTimersByTimeAsync(ms);
 });
 const reading = (loaded: number, waiting = false) => setRpcHandler(READ, () => ({ reachable: true, loaded_bytes: loaded, waiting }));
+/** A reading with the Deck's whole memory, as plan 110c's back end answers. */
+const split = (r: { ai: number; total?: number | null; free?: number | null; other?: number | null; game?: number | null; state?: string; waiting?: boolean }) =>
+  setRpcHandler(READ, () => ({
+    reachable: true,
+    loaded_bytes: r.ai,
+    waiting: r.waiting ?? false,
+    total_bytes: r.total === undefined ? TOTAL : r.total,
+    free_bytes: r.free === undefined ? FREE_NOW : r.free,
+    other_bytes: r.other === undefined ? OTHER : r.other,
+    game_bytes: r.game ?? null,
+    game_state: r.state ?? "off",
+  }));
 const calls = (method: string) => getRpcCallLog().filter((c) => c.method === method).length;
 
 async function mount() {
@@ -50,7 +70,15 @@ async function mount() {
   await settle();
   const bar = () => view.container.querySelector<HTMLButtonElement>("[data-bonsai-memory-bar]")!;
   const fill = () => view.container.querySelector<HTMLElement>("[data-bonsai-memory-bar-fill]")!.style.width;
-  return { view, bar, fill, words: () => bar().textContent };
+  const parts = () =>
+    Array.from(view.container.querySelectorAll<HTMLElement>("[data-bonsai-memory-part]")).map((el) => ({
+      part: el.dataset.bonsaiMemoryPart,
+      bytes: Number(el.dataset.bytes),
+      width: parseFloat(el.style.width),
+      background: el.style.background,
+    }));
+  const key = () => Array.from(view.container.querySelectorAll<HTMLElement>("[data-bonsai-memory-key]")).map((el) => el.textContent);
+  return { view, bar, fill, parts, key, words: () => bar().textContent };
 }
 
 beforeEach(() => {
@@ -208,4 +236,97 @@ describe("only with the AI on this Deck", () => {
       expect(calls(READ)).toBe(onDeck ? 1 : 0);
     });
   }
+});
+
+describe("the Deck's whole memory (plan 110c, card c1-A drawn folded)", () => {
+  const head = (used: string) => `Memory: ${used} of 14.5 GB in use`;
+
+  it("a reading with the total: the head line, three parts with their exact bytes and shares, a key of three rows", async () => {
+    split({ ai: LOADED });
+    const b = await mount();
+    expect(b.words()?.startsWith(head("11.9"))).toBe(true);
+    expect(b.parts().map((p) => [p.part, p.bytes])).toEqual([
+      ["ai", LOADED],
+      ["other", OTHER],
+      ["free", FREE_NOW],
+    ]);
+    expect(b.parts()[0]!.width).toBeCloseTo((LOADED / TOTAL) * 100, 2);
+    expect(b.parts()[1]!.width).toBeCloseTo((OTHER / TOTAL) * 100, 2);
+    expect(b.parts()[2]!.width).toBeCloseTo((FREE_NOW / TOTAL) * 100, 2);
+    expect(b.parts()[0]!.background).toBe("rgb(119, 196, 218)");
+    expect(b.parts()[1]!.background).toBe("rgb(92, 101, 115)");
+    expect(b.parts()[2]!.background).toContain("repeating-linear-gradient");
+    expect(b.key()).toEqual(["bonsAI's AI5.9 GB", "Everything else6.0 GB", "Free2.6 GB"]);
+    expect(b.words()).not.toContain("AI in memory");
+  });
+
+  for (const [state, game] of [["off", null], ["unreadable", null], ["no_game", null], ["read", Math.round(3.3 * GIB)]] as const) {
+    it(`the game is folded into "Everything else" with game_state "${state}": no game part, no game word`, async () => {
+      split({ ai: LOADED, other: game ? OTHER - game : OTHER, game, state });
+      const b = await mount();
+      expect(b.parts().map((p) => p.part)).toEqual(["ai", "other", "free"]);
+      expect(b.parts()[1]!.bytes).toBe(OTHER);
+      expect(b.words()?.toLowerCase()).not.toContain("game");
+    });
+  }
+
+  it("the AI not loaded: its row reads 0 GB and the head line stays (no 'Nothing loaded')", async () => {
+    split({ ai: 0, other: OTHER, free: TOTAL - OTHER });
+    const b = await mount();
+    expect(b.words()?.startsWith(head("6.0"))).toBe(true);
+    expect(b.key()[0]).toBe("bonsAI's AI0 GB");
+    expect(b.parts()[0]!.width).toBe(0);
+    expect(b.words()).not.toContain("Nothing loaded");
+  });
+
+  for (const total of [undefined, null, 0] as const) {
+    it(`a reading with ${total === undefined ? "no total at all" : `a total of ${total}`} draws exactly today's bar`, async () => {
+      if (total === undefined) reading(LOADED);
+      else split({ ai: LOADED, total });
+      const b = await mount();
+      expect(b.words()).toBe("AI in memory: 5.9 GB");
+      expect(parseFloat(b.fill())).toBeCloseTo((5.9 / 16) * 100, 3);
+      expect(b.parts()).toEqual([]);
+    });
+  }
+
+  it("A: 'Freeing memory…' stands in for the head line and the AI's part is an outline; the freed line, the AI's part moved into free; then the head line again", async () => {
+    split({ ai: LOADED });
+    let answer: (v: unknown) => void = () => {};
+    setRpcHandler(FREE, () => new Promise((r) => (answer = r)));
+    const b = await mount();
+    fireEvent.click(b.bar());
+    expect(b.words()?.startsWith("Freeing memory…")).toBe(true);
+    expect(b.words()).not.toContain("Memory: ");
+    expect(b.parts()[0]!.background).toBe("transparent");
+    split({ ai: 0, other: OTHER, free: TOTAL - OTHER });
+    answer({ state: "let_go", freed_bytes: LOADED, loaded_bytes: 0 });
+    await settle();
+    expect(b.words()?.startsWith("Freed 5.9 GB · next answer about 8 s slower")).toBe(true);
+    expect(b.parts().map((p) => p.bytes)).toEqual([0, OTHER, FREE_NOW + LOADED]);
+    expect(b.key()[0]).toBe("bonsAI's AI0 GB");
+    await tick(MEMORY_BAR_FREED_MS);
+    expect(b.words()?.startsWith(head("6.0"))).toBe(true);
+  });
+
+  it("A with nothing loaded: 'Nothing was loaded' for a moment, then the head line", async () => {
+    split({ ai: 0, other: OTHER, free: TOTAL - OTHER });
+    const b = await mount();
+    fireEvent.click(b.bar());
+    await settle();
+    expect(b.words()?.startsWith("Nothing was loaded")).toBe(true);
+    await tick(MEMORY_BAR_SAY_MS);
+    expect(b.words()?.startsWith(head("6.0"))).toBe(true);
+  });
+
+  it("while an answer is being written: the answering line stands in for the head line, the parts stay", async () => {
+    split({ ai: LOADED });
+    setRpcHandler(FREE, () => ({ state: "waiting", freed_bytes: 0, loaded_bytes: LOADED }));
+    const b = await mount();
+    split({ ai: LOADED, waiting: true });
+    fireEvent.click(b.bar());
+    await settle();
+    expect(b.words()?.startsWith(ANSWERING)).toBe(true);
+    expect(b.parts()[0]!.bytes).toBe(LOADED);
+  });
 });

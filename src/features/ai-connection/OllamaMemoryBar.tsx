@@ -22,6 +22,12 @@
  * Search puts the ring on the bar by Steam's own transfer. The stop is there while the AI is on this Deck, loaded or
  * not, so the D-pad route never changes under the ring.
  *
+ * The Deck's whole memory (plan 110c, board 9 card c1-A, drawn folded as card c2-A): when the reading carries the
+ * Deck's total, the button holds OllamaMemorySplit.tsx instead of the line and the thin rail: "Memory: 12.0 of 14.5
+ * GB in use", a thicker rail of three parts and a key of three rows, 95 points with the gap instead of 39. While a
+ * press is answered, today's words ("Freeing memory…", the freed line, "Nothing was loaded", the answering line)
+ * stand in for the head line, as drawn. Still one button, so still one stop with the same Up, Down and A.
+ *
  * Does not: Decide where Up and Down go, or talk to the back end itself (the hook does).
  */
 import React, { useState } from "react";
@@ -33,6 +39,7 @@ import { DenseRow } from "../folded-tabs/DenseRow";
 import { prefersReducedMotion } from "../preset-carousel/presetChipShared";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { OLLAMA_ROW_HELP } from "./ollamaTabFolds";
+import { MemorySplitHead, MemorySplitParts } from "./OllamaMemorySplit";
 import { MEMORY_BAR_WORDS, memoryBarFill, memoryBarGb, useOllamaMemoryBar, type MemoryBarView } from "./useOllamaMemoryBar";
 
 /** The Search tab's row id for the bar (bonsaiSettingsIndex.ts). */
@@ -103,7 +110,7 @@ export type OllamaMemoryBarProps = {
 
 /** The bar. See the header for its words, its sizes and where the ring goes. */
 export function OllamaMemoryBar({ hostRef, onMoveUp, onMoveDown }: OllamaMemoryBarProps): React.ReactElement {
-  const { view, emptying, press } = useOllamaMemoryBar(hostRef);
+  const { view, split, emptying, press } = useOllamaMemoryBar(hostRef);
   /* The drawing lightens the bar a touch under the ring; the plugin's ring itself is its settings buttons' (scopeBase.ts). */
   const [ringed, setRinged] = useState(false);
   const navRef = bonsaiSettingRowNav(MEMORY_BAR_ROW);
@@ -119,14 +126,18 @@ export function OllamaMemoryBar({ hostRef, onMoveUp, onMoveDown }: OllamaMemoryB
             style={{ ...BAR_STYLE, background: ringed ? "rgba(255,255,255,0.05)" : "transparent" }}
           >
             <span style={{ display: "block" }}>
-              <Words view={view} />
+              {split && (view.kind === "loaded" || view.kind === "none") ? <MemorySplitHead split={split} /> : <Words view={view} />}
             </span>
-            <span style={RAIL_STYLE} aria-hidden="true">
-              <span
-                data-bonsai-memory-bar-fill=""
-                style={{ ...FILL_STYLE, width: `${fill * 100}%`, transition: prefersReducedMotion() ? "none" : `width ${EMPTY_MS}ms ease` }}
-              />
-            </span>
+            {split ? (
+              <MemorySplitParts split={split} emptying={emptying} />
+            ) : (
+              <span style={RAIL_STYLE} aria-hidden="true">
+                <span
+                  data-bonsai-memory-bar-fill=""
+                  style={{ ...FILL_STYLE, width: `${fill * 100}%`, transition: prefersReducedMotion() ? "none" : `width ${EMPTY_MS}ms ease` }}
+                />
+              </span>
+            )}
           </Button>
         </Focusable>
       </div>

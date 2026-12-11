@@ -18,6 +18,12 @@
  * let-go waits for an answer to end, so "Nothing loaded" follows the answer's end within a few seconds; and once
  * more as a press's own words end. A press answers with what it did, so the bar needs no read for that.
  *
+ * The Deck's whole memory (plan 110c, board 9 card c1-A drawn folded as c2-A): when the reading carries the Deck's
+ * total (`total_bytes`) and what it can hand out at once (`free_bytes`), the hook also hands the bar a split: the AI,
+ * everything else (`other_bytes`, with any game folded in: a game is never shown on its own, call c7) and free. A
+ * reading without the total (an older back end, the stand-in PC) gives no split, and the bar draws exactly today's
+ * look. A freed press moves the AI's part into free until the next reading.
+ *
  * Does not: Talk to a PC's AI or take an address (both back-end methods use the Deck's own, `main.py`); show an error
  * (a failed read keeps the last reading, "Nothing loaded" before the first, and a failed press reads again); or move
  * the ring (OllamaMemoryBar.tsx and the tab do).
@@ -63,7 +69,16 @@ export type MemoryBarView =
   | { kind: "nothingWas" }
   | { kind: "answering"; bytes: number };
 
-type Reading = { reachable?: unknown; loaded_bytes?: unknown; waiting?: unknown };
+type Reading = {
+  reachable?: unknown;
+  loaded_bytes?: unknown;
+  waiting?: unknown;
+  total_bytes?: unknown;
+  free_bytes?: unknown;
+  other_bytes?: unknown;
+  game_bytes?: unknown;
+  game_state?: unknown;
+};
 type PressReply = { state?: unknown; freed_bytes?: unknown; loaded_bytes?: unknown };
 
 const bytesFrom = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
@@ -79,6 +94,23 @@ export function memoryBarFill(view: MemoryBarView): number {
   return Math.max(0, Math.min(1, bytesToGb(bytes) / MEMORY_BAR_FULL_GB));
 }
 
+/** What is using the Deck's memory, in bytes: the AI, everything else (any game included), free; they add up to the total. */
+export type MemorySplit = { totalBytes: number; freeBytes: number; aiBytes: number; otherBytes: number };
+
+/**
+ * The split a reading carries, or null when it has no total or no free figure (today's bar then). The game is always
+ * folded into everything else, whatever `game_state` says: its own number is never shown (plan 110c, call c7).
+ */
+function splitOfReading(r: Reading): MemorySplit | null {
+  const totalBytes = bytesFrom(r.total_bytes);
+  const free = r.free_bytes;
+  if (!totalBytes || typeof free !== "number" || !Number.isFinite(free) || free < 0) return null;
+  const freeBytes = Math.min(free, totalBytes);
+  const aiBytes = bytesFrom(r.loaded_bytes);
+  const other = typeof r.other_bytes === "number" && Number.isFinite(r.other_bytes) ? Math.max(0, r.other_bytes) : Math.max(0, totalBytes - freeBytes - aiBytes);
+  return { totalBytes, freeBytes, aiBytes, otherBytes: other + bytesFrom(r.game_bytes) };
+}
+
 function viewOfReading(r: Reading): MemoryBarView {
   const bytes = bytesFrom(r.loaded_bytes);
   if (!bytes) return { kind: "none" };
@@ -87,6 +119,8 @@ function viewOfReading(r: Reading): MemoryBarView {
 
 export type OllamaMemoryBarState = {
   view: MemoryBarView;
+  /** What is using the Deck's memory, when the reading says; null draws today's bar. */
+  split: MemorySplit | null;
   /** True from a press on a loaded bar until its answer: the fill empties at the press itself. */
   emptying: boolean;
   press: () => void;
@@ -95,6 +129,7 @@ export type OllamaMemoryBarState = {
 /** The bar's reading and its press. `hostRef` is the bar's own element: its page says whether it is on view. */
 export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): OllamaMemoryBarState {
   const [view, setView] = useState<MemoryBarView>({ kind: "none" });
+  const [split, setSplit] = useState<MemorySplit | null>(null);
   const [emptying, setEmptying] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -107,7 +142,10 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
   const read = useCallback(async () => {
     try {
       const r = await callDeckyWithTimeout<[], Reading>("get_ollama_memory_in_use", [], READ_TIMEOUT_MS);
-      if (alive.current && !pressing.current && !saying.current) setView(viewOfReading(r ?? {}));
+      if (alive.current && !pressing.current && !saying.current) {
+        setView(viewOfReading(r ?? {}));
+        setSplit(splitOfReading(r ?? {}));
+      }
     } catch {
       /* the last reading stays: a failed read never shows an error */
     }
@@ -133,7 +171,11 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
     (reply: PressReply, before: MemoryBarView) => {
       pressing.current = false;
       setEmptying(false);
-      if (reply.state === "let_go") return say({ kind: "freed", bytes: bytesFrom(reply.freed_bytes) }, MEMORY_BAR_FREED_MS);
+      if (reply.state === "let_go") {
+        /* The AI's part is free memory now (the drawing's freed moment), until the next reading. */
+        setSplit((s) => (s ? { ...s, freeBytes: Math.min(s.totalBytes, s.freeBytes + s.aiBytes), aiBytes: 0 } : s));
+        return say({ kind: "freed", bytes: bytesFrom(reply.freed_bytes) }, MEMORY_BAR_FREED_MS);
+      }
       if (reply.state === "nothing_loaded") return say({ kind: "nothingWas" }, MEMORY_BAR_SAY_MS);
       if (reply.state === "waiting") {
         const held = bytesFrom(reply.loaded_bytes) || (before.kind === "loaded" ? before.bytes : 0);
@@ -186,5 +228,5 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
     return () => window.clearInterval(id);
   }, [showing, answering, hostRef, read]);
 
-  return { view, emptying, press };
+  return { view, split, emptying, press };
 }

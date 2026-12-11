@@ -7,6 +7,9 @@
  *          way; at every landing in the list the ringed box and its ring are wholly on screen, above the page's
  *          bottom edge (454 on both screens), clear of the strip, and above the Open all band, with the knob's five-line
  *          text in the strip. With the AI on a PC the bar is not drawn and is never a stop.
+ *          Plan 110c: the same walk with the bar in its three-part look (head line, rail, key of three rows), laid out
+ *          at the 89 points its drawing measures: still one stop between the knob and Open all, no stop twice, and the
+ *          taller box wholly on screen, clear of the strip and above the Open all band.
  * Used for: OllamaMemoryBar.tsx, OllamaTab.tsx and useOllamaTabFocus.ts (Down from the knob, the bar's Up and Down,
  *           Connection tuning's last stop), and the Search tab's "free memory" result (bonsaiSettingsIndex.ts), which
  *           opens Connection tuning and puts Steam's ring on the bar.
@@ -17,6 +20,7 @@
  *           bottom anyone sees; on the outside screen the pane ends at 454.
  */
 import { act, cleanup, render } from "@testing-library/react";
+import { useQuickAccessVisible } from "@decky/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", async () => {
@@ -40,7 +44,8 @@ import { walkFoldedTab, type FoldedLanding } from "../../test-harness/foldedTabW
 import { paintedFrom } from "../../test-harness/foldAllCover";
 import type { SteamFocusScroll } from "../../test-harness/tabBodyWalk";
 import { steamRingHolder } from "../../test-harness/steamRing";
-import { resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
+import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import { memorySplitButtonPx } from "./OllamaMemorySplit";
 import { resetBonsaiSettingJump, startBonsaiSettingJump } from "../search-tab/bonsaiSettingJump";
 import { matchBonsaiSettings } from "../search-tab/bonsaiSettingsIndex";
 import { registerSearchTabSwitch, resetSearchJump } from "../search-tab/searchJumpStore";
@@ -61,7 +66,7 @@ const BAR = "AI in memory";
 const KNOB = "Keep models loaded";
 
 /** The tab as the Deck had it: AI & models open (a first visit), then Connection tuning opened by A on its line. */
-function deckWalk(viewport: number, steam: SteamFocusScroll, onDeck = true) {
+function deckWalk(viewport: number, steam: SteamFocusScroll, onDeck = true, stopHeight?: (stop: HTMLElement) => number | undefined) {
   setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, false);
   toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where");
   toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "tuning");
@@ -72,6 +77,7 @@ function deckWalk(viewport: number, steam: SteamFocusScroll, onDeck = true) {
     steam,
     stripHeight: stripHeightFor,
     tail: OLLAMA_FOLD_TAIL_PX,
+    stopHeight,
   });
 }
 
@@ -134,6 +140,51 @@ describe("Down from the knob lands on the memory bar, Down again on Open all, an
     expect(down.filter((n) => n === BAR)).toHaveLength(1);
     w.unmount();
   });
+});
+
+describe("the bar in its three-part look (plan 110c): still one stop, the taller box clear of the band", () => {
+  const GIB = 1024 ** 3;
+  const barHeight = (stop: HTMLElement) => (stop.hasAttribute("data-bonsai-memory-bar") ? memorySplitButtonPx() : undefined);
+  beforeEach(() => {
+    resetFakeDeckyRpc();
+    vi.mocked(useQuickAccessVisible).mockReturnValue(true);
+    setRpcHandler("get_ollama_memory_in_use", () => ({
+      reachable: true,
+      loaded_bytes: Math.round(5.9 * GIB),
+      waiting: false,
+      total_bytes: Math.round(14.5 * GIB),
+      free_bytes: Math.round(2.6 * GIB),
+      other_bytes: Math.round(6.0 * GIB),
+      game_bytes: null,
+      game_state: "off",
+    }));
+  });
+  afterEach(() => {
+    vi.mocked(useQuickAccessVisible).mockReturnValue(false);
+  });
+
+  for (const { screen, viewport } of SCREENS) {
+    for (const steam of RULES) {
+      it(`${screen}, Steam's rule "${steam}": knob, the three-part bar, Open all, and back Up; no stop twice; the bar ${memorySplitButtonPx()} points tall and on screen`, async () => {
+        const w = deckWalk(viewport, steam, true, barHeight);
+        await act(async () => {
+          for (let i = 0; i < 5; i++) await Promise.resolve();
+        });
+        expect(w.container.querySelectorAll("[data-bonsai-memory-part]")).toHaveLength(3);
+        const down = [w.enter(), ...w.walk("down")];
+        const at = names(down);
+        expect(repeats(down), at.join(" | ")).toBe(0);
+        expect(at.slice(at.indexOf(KNOB))).toEqual([KNOB, BAR, "Open all sections"]);
+        const bar = down.find((l) => l.name === BAR)!;
+        expect(bar.bottom - bar.top).toBe(memorySplitButtonPx());
+        const up = w.walk("up");
+        expect(repeats(up), names(up).join(" | ")).toBe(0);
+        expect(names(up).slice(0, 2)).toEqual([BAR, KNOB]);
+        for (const l of [...down, ...up].filter(inList)) checkSeen(l, viewport, `${screen} ${steam} (three-part bar)`);
+        w.unmount();
+      });
+    }
+  }
 });
 
 describe("with the AI on a PC there is no bar", () => {

@@ -99,6 +99,12 @@ export interface FoldedTabWalkOptions {
   tail: number;
   /** Lay the boxes out again at every read, so a redraw inside a press is measured at once (see the header). */
   liveLayout?: boolean;
+  /**
+   * A stop taller than the flow model's guess, at the height its own drawing measures (plan 110c: the memory bar's
+   * three-part look is 89 points, not a button's 38); undefined keeps the guess. A row side by side takes its
+   * tallest stop's height.
+   */
+  stopHeight?: (stop: HTMLElement) => number | undefined;
   /** Drawn in bonsAI's tabs box after the pane, as index.tsx draws the download bar there (plan 105 D4). */
   afterPane?: React.ReactNode;
 }
@@ -216,8 +222,9 @@ export function walkFoldedTab(opts: FoldedTabWalkOptions): FoldedTabWalk {
           }
         };
         collect(el);
-        for (const c of across) place(c, top, 38);
-        y += 38 + GAP;
+        const rowHeight = Math.max(38, ...across.map((c) => opts.stopHeight?.(c) ?? 38));
+        for (const c of across) place(c, top, opts.stopHeight?.(c) ?? 38);
+        y += rowHeight + GAP;
         return;
       }
       if (isStop(el) && !holdsStop(el)) {
@@ -227,7 +234,7 @@ export function walkFoldedTab(opts: FoldedTabWalkOptions): FoldedTabWalk {
             ? 44
             : el.closest("[data-bonsai-reply-verbosity-thumb], [data-bonsai-ollama-keepalive-thumb]") || el.closest(".bonsai-dual-slider")
               ? 40
-              : 38;
+              : (opts.stopHeight?.(el) ?? 38);
         place(el, y, h);
         y += h + GAP;
         return;

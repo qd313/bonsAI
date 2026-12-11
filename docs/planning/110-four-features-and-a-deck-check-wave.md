@@ -379,6 +379,17 @@ are parked with it.)
 
 *(The chat that runs the plan writes here: a few lines after every landing and every Deck block.)*
 
+**2026-12-10, go (Opus 5.5 high, tip `a7bb3f797`).** Checked before starting: no other chat working (one idle
+since 9 December; four uncommitted files from the embedding comparison chat of 6 December, left alone); D147 free;
+usage 0 percent of the five hours, 0 of the week, 0 of Fable's week; the rig ready (pad answers, nobody holding the
+Deck); board 9's picks as in § 2a; this PC kept awake for 14 hours. Wave 0 started: the bookkeeper's first sweep,
+the auditor's read of the briefs and its held-back questions, lanes AA, AB, S1, NA, BG1, BG2 (S1 brought forward
+from wave 1, since both its picks are in), and Deck block 0 with the notice's test to find out.
+
+**Block 0 stopped at its second step.** The Deck had restarted nine minutes before (SteamOS 3.9.8), and the
+password-free permission the dev tools use was gone, so the keep-awake hold was refused. Nothing was pressed or
+changed. The maintainer was asked to run setup-dev; the Deck waits, the builders go on.
+
 ## 15. Report
 
 *(Written at the end.)*

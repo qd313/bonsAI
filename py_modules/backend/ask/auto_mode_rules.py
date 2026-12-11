@@ -55,6 +55,7 @@ AUTO_REASONS: dict[str, str] = {
     "stuck": "this reads like you are stuck.",
     "choice": "this reads like a choice between upgrades.",
     "place": "this reads like a level or puzzle question.",
+    "plan": "this reads like you want a plan or tips.",
     "carry": "this carries on the last answer.",
 }
 
@@ -390,11 +391,17 @@ def _repair_typos(text: str) -> str:
 # "exact" is a request for numbers; "what exactly does the Scout do" is a plain question.
 _DETAIL_PATTERN = re.compile(
     r"\bevery (?:step|upgrade|item|skill|detail|quest|weapon|stat)\b"
-    r"|\bfull (?:[a-z]+ ){0,2}(?:build|guide|walkthrough|list)\b"
+    r"|\bfull (?:[a-z-]+ ){0,4}(?:build|guide|walkthrough|list)\b"
     r"|\bexact\b|\bexplain exactly\b|\bwith (?:the )?(?:numbers|examples?|formulas?|math)\b"
     r"|\bformulas?\b|\bwalk me through\b|\bcompare all\b"
-    r"|\bin (?:full )?detail\b|\bin[- ]depth\b|\bwhole [a-z]+ tree\b|\bstep[- ]by[- ]step\b"
+    r"|\bin (?:full )?detail\b|\bin[- ]depth\b|\bwhole [a-z]+ tree\b"
 )
+
+# "Step by step" asks for steps. With a plan, tips, a guide or a strategy it is a request for help
+# playing (Strategy); on its own ("explain it step by step") it still asks for the full treatment.
+# It is read after the detail rule, so "step by step tips with every detail" stays Expert.
+_STEP_BY_STEP = re.compile(r"\bstep[- ]by[- ]step\b")
+_PLAY_HELP = re.compile(r"\b(?:plans?|tips?|guide|strategy|strategies|tactics|advice|walkthrough|route)\b")
 
 # "How long is it?" and "How many stages are there?" ask for a fact about the game, not for help
 # getting through it. Not when the person asks what they themselves should do.
@@ -527,7 +534,8 @@ def pick_ask_mode(
     2. A stock thank-you, greeting or other junk is a quick question (Speed).
     3. A crash, a freeze, a log, a game that will not open or load, Proton, a stutter or a
        slow-Ollama question is Expert (a common typo of those words counts).
-    4. A request for every step, the exact numbers or a formula is Expert.
+    4. A request for every step, the exact numbers or a formula is Expert. "Step by step" with a
+       plan, tips, a guide or a strategy is Strategy; "step by step" alone is Expert.
     5. A short cheer ("that worked", "got him", "perfect, thank you") is a quick question.
     6. A short "that did not work" / "same thing" / "why" / "then what", after an answer, carries
        on in that answer's mode.
@@ -565,6 +573,10 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
     ):
         return _pick(MODE_EXPERT, "trouble")
     if _DETAIL_PATTERN.search(text):
+        return _pick(MODE_EXPERT, "detail")
+    if _STEP_BY_STEP.search(text):
+        if _PLAY_HELP.search(text):
+            return _pick(MODE_STRATEGY, "plan")
         return _pick(MODE_EXPERT, "detail")
     if _is_sign_off(text):
         return _pick(MODE_SPEED, "quick")

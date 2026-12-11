@@ -18,12 +18,15 @@ anything to disk, or put any word of the question into a log line, a status fiel
 How it works: `resolve_auto_choice()` reads the mode the screen sent from the raw payload, because
 `parse_ask_payload` has already turned the unknown "auto" into Speed. When it was "auto", it asks
 `pick_ask_mode()` with the chat's remembered last mode, times the pick, and logs one line of the
-mode, the reason key and the milliseconds. Either way it then remembers the mode the question will
-run in for that chat (a mode sent by hand too, so a later follow-up under Auto carries on from it).
+mode, the reason key and the milliseconds. Once a background question is answered,
+`remember_answered()` keeps the mode it ran in for that chat (a mode sent by hand too, so a later
+follow-up under Auto carries on from it); a question the low-memory warning stopped, a failed one
+and a stopped one do not move it. The foreground Ask (not used by the screen) reads it only.
 The memory is a small dict behind a lock, at most 64 chats with the oldest dropped, keyed by chat
 id cut to 64 characters ("" for a question with no chat), holding only one of the three mode words.
-Clear session forgets the active chat's entry (`forget_mode()`); a restarted plugin starts with none. Any error inside gives back the mode the payload parser already chose and no pick:
-choosing a mode must never stop a question.
+Clear session forgets the active chat's entry (`forget_mode()`); a restarted plugin starts with
+none. Any error inside gives back the mode the payload parser already chose and no pick: choosing a
+mode must never stop a question.
 """
 
 from __future__ import annotations
@@ -79,6 +82,15 @@ def remember_mode(chat_id: str, mode: str) -> None:
             _last_mode_by_chat.popitem(last=False)
 
 
+def remember_answered(state: dict[str, Any], answered: bool) -> None:
+    """Once a background question has finished: when it was answered, keep the mode it ran in as
+    its chat's last mode (also a mode picked by hand). A question the low-memory warning stopped,
+    a failed one and a stopped one leave the chat's last mode as it was. `state` is the finished
+    background state (its `chat_slot_id` and `ask_mode`)."""
+    if answered:
+        remember_mode(state.get("chat_slot_id") or "", str(state.get("ask_mode") or ""))
+
+
 def forget_mode(chat_id: str) -> None:
     """Settings' Clear session: forget this chat's last mode, so a follow-up starts afresh."""
     with _lock:
@@ -96,19 +108,18 @@ def resolve_auto_choice(
     """The mode this question runs in, and Auto's pick (`{mode, reason_key, reason}`) or None.
 
     `ask_mode` is what `parse_ask_payload` gave (Speed for "auto"). A question not sent as Auto
-    keeps it unchanged, and only its mode is remembered for the chat.
+    keeps it unchanged. Nothing is remembered here: `remember_answered()` does that once the
+    question has been answered.
     """
     try:
-        chat_id = parse_chat_slot_id(raw_payload)
         if not _sent_as_auto(raw_payload):
-            remember_mode(chat_id, ask_mode)
             return ask_mode, None
+        chat_id = parse_chat_slot_id(raw_payload)
         last_mode = last_mode_for_chat(chat_id)
         started = time.perf_counter()
         pick = pick_ask_mode(parsed_question, game_in_context=game_in_context, last_mode=last_mode)
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         logger.info("auto_mode: picked %s (%s) in %.2f ms", pick.mode, pick.reason_key, elapsed_ms)
-        remember_mode(chat_id, pick.mode)
         return pick.mode, {"mode": pick.mode, "reason_key": pick.reason_key, "reason": pick.reason}
     except Exception:  # noqa: BLE001 -- choosing a mode must never stop a question
         logger.exception("auto_mode: pick failed; the question runs in %s", ask_mode)

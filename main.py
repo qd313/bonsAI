@@ -198,7 +198,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
-from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
+from backend.ask.auto_mode_join import forget_mode, remember_answered, resolve_auto_choice
 from backend.ask.ask_payload import (
     coerce_payload_bool,
     parse_ask_payload,
@@ -1624,6 +1624,7 @@ class Plugin:
                 # Plan 92 lane N2: the offer to keep a note, worked out from the question before the AI answered.
                 "note_offer": result.get("note_offer"),
             }
+            remember_answered(self._background_state, success)  # plan 110b: only an answer moves the chat's last mode
             self._clear_partial_stream_snapshot()
         slot_id = self._chat_slot_by_request.pop(request_id, None)
         if slot_id is None:
@@ -1906,8 +1907,7 @@ class Plugin:
             # The client renders this and never composes its own. Returning it here rather than
             # waiting for the first status poll is what lets composeThinkingBlurb.ts go away.
             "thinking_summary": opening_blurb,
-            "ask_mode": ask_mode,  # the mode it runs in: never "auto" (plan 110b)
-            "auto_pick": auto_pick,
+            "ask_mode": ask_mode, "auto_pick": auto_pick,  # the mode it runs in (never "auto") and why (plan 110b)
         }
 
     async def dbg_fe_log(self, tag: str = "", data=None):

@@ -184,6 +184,41 @@ class StrategyPickEndToEndTests(_RealAskHarness):
             self.assertNotIn(word, picks[0].lower())
 
 
+class OnlyAnAnsweredQuestionMovesTheModeTests(_RealAskHarness):
+    """A follow-up carries on from the last question that was answered, not one the low-memory
+    warning stopped before the AI was asked (second reviewer's point 5)."""
+
+    async def test_a_question_stopped_by_the_low_memory_warning_leaves_the_mode_alone(self) -> None:
+        chat = self.new_chat()
+        await self.ask(BOSS, "auto", chat)
+        self.available_mb = 3500
+        refused = await self.ask(QUICK, "speed", chat)
+        self.assertEqual(refused["done"]["status"], "failed")
+        self.assertEqual(join.last_mode_for_chat(chat), "strategy")
+        self.available_mb = 12000
+        after = await self.ask(FOLLOWUP, "auto", chat)
+        self.assertEqual((after["done"]["ask_mode"], after["done"]["auto_pick"]["reason_key"]), ("strategy", "carry"))
+
+    async def test_a_question_answered_through_ask_anyway_moves_the_mode(self) -> None:
+        chat = self.new_chat()
+        await self.ask(BOSS, "auto", chat)
+        self.available_mb = 3500
+        guard.arm_ask_anyway()
+        answered = await self.ask(CRASH, "auto", chat)
+        self.assertEqual(answered["done"]["status"], "completed")
+        self.assertEqual(join.last_mode_for_chat(chat), "expert")
+
+    async def test_a_stopped_answer_leaves_the_mode_alone(self) -> None:
+        chat = self.new_chat()
+        join.remember_mode(chat, "expert")
+        self.plugin._background_state = pending_background_state(
+            request_id=77, question=BOSS, app_id="", app_context="none", started_at=0.0,
+            chat_slot_id=chat, ask_mode="strategy")
+        self.plugin._reset_partial_stream_snapshot(77)
+        await self.plugin.abort_background_game_ai()
+        self.assertEqual(join.last_mode_for_chat(chat), "expert")
+
+
 class ForegroundAskTests(_RealAskHarness):
     """The foreground Ask (not used by the screen today) gets the mode half: the pick, not the report."""
 

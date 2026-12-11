@@ -280,7 +280,7 @@ export type ReplyFollowUpPending = {
   preferredModel: string | null;
   attachments: AskAttachmentSnapshot[];
   spoilerConsentEffective: boolean;
-  askMode: import("../features/ask/bar/askMode").AskModeId;
+  askMode: import("../features/ask/bar/askMode").AskModeChoice;
 };
 
 export type AppendDesktopChatEventPayload = {

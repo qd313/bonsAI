@@ -35,7 +35,7 @@ import {
   DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
   type AiCharacterAccentIntensityId,
 } from "../characters/aiCharacterAccentIntensity";
-import type { AskModeId } from "../ask/bar/askMode";
+import type { AskModeChoice, AskModeId } from "../ask/bar/askMode";
 import { DEFAULT_OLLAMA_KEEP_ALIVE, type OllamaKeepAliveDuration } from "../ai-connection/ollamaKeepAlive";
 import { DEFAULT_REPLY_VERBOSITY, type ReplyVerbosityId } from "./replyVerbosity";
 import { type AskThinkEffortId } from "./askThinkEffort";
@@ -47,7 +47,7 @@ import {
   type ModelPolicyTierId,
 } from "../models/modelPolicy";
 
-export type { AskModeId };
+export type { AskModeChoice, AskModeId };
 export type { OllamaKeepAliveDuration };
 export type { ReplyVerbosityId };
 export type { AskThinkEffortId };
@@ -131,7 +131,7 @@ export type BonsaiSettings = {
   /** How strongly to lean into accent/dialect for character replies (backend system prompt). */
   ai_character_accent_intensity: AiCharacterAccentIntensityId;
   /** Main-tab Ask inference mode (ordered Ollama model fallbacks on the backend). */
-  ask_mode: AskModeId;
+  ask_mode: AskModeChoice;
   /** Ollama `keep_alive` for each Ask (how long the model stays in VRAM on the host after the request). */
   ollama_keep_alive: OllamaKeepAliveDuration;
   /**
@@ -226,7 +226,7 @@ export type BonsaiSettingsSnapshotInput = {
   aiCharacterPresetId: string;
   aiCharacterCustomText: string;
   aiCharacterAccentIntensity: AiCharacterAccentIntensityId;
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   ollamaKeepAlive: OllamaKeepAliveDuration;
   replyVerbosity: ReplyVerbosityId;
   askThinkEffort: AskThinkEffortId;
@@ -294,7 +294,7 @@ export const DEFAULT_DESKTOP_APP_LOG_LEVEL: DesktopAppLogLevel = "off";
 export const DESKTOP_APP_LOG_LEVEL_OPTIONS: DesktopAppLogLevel[] = ["off", "default", "verbose"];
 /** Fixed host:port for on-device Ollama (matches `refactor_helpers.DEFAULT_OLLAMA_*`). */
 export const OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP = "127.0.0.1:11434";
-export const DEFAULT_ASK_MODE: AskModeId = "speed";
+export const DEFAULT_ASK_MODE: AskModeChoice = "speed";
 export const DEFAULT_STRATEGY_SPOILER_MASKING_ENABLED = true;
 
 export const DEFAULT_CAPABILITIES: BonsaiCapabilities = {

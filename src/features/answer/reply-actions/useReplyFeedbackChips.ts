@@ -21,7 +21,7 @@
 import { useCallback, useEffect, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import { toaster } from "@decky/api";
 
-import type { AskModeId } from "../../settings/bonsaiSettingsSchema";
+import type { AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import {
   composeChipAutofillPrefix,
   replyMicroActionById,
@@ -38,7 +38,7 @@ export type UseReplyFeedbackChipsArgs = {
   /** A chip writes the reworded question straight into the Ask box. */
   setUnifiedInput: (value: string) => void;
   /** Falls back to this when the reply does not record which mode produced it. */
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   /**
    * Shared with the Ask hook: a chip writes the parent question and answer here and the submit
    * path reads and clears it. It stays out there because submitting clears it in three places.

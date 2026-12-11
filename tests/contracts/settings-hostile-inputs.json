@@ -138,6 +138,33 @@
     }
   },
   {
+    "name": "ask mode keeps auto, the panel's fourth choice",
+    "input": {
+      "ask_mode": "auto"
+    },
+    "expected": {
+      "ask_mode": "auto"
+    }
+  },
+  {
+    "name": "ask mode auto is matched exactly: other cases and spacing fall back to speed",
+    "input": {
+      "ask_mode": " Auto"
+    },
+    "expected": {
+      "ask_mode": "speed"
+    }
+  },
+  {
+    "name": "ask mode auto is not read from a non-string",
+    "input": {
+      "ask_mode": ["auto"]
+    },
+    "expected": {
+      "ask_mode": "speed"
+    }
+  },
+  {
     "name": "ask mode migrates deep to expert",
     "input": {
       "ask_mode": "deep"

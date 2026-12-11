@@ -34,7 +34,7 @@ import type {
   StrategyChecklistState,
 } from "../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../types/inputTransparency";
-import type { AskModeId } from "../ask/bar/askMode";
+import type { AskModeChoice, AskModeId } from "../ask/bar/askMode";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 import type { ModelPolicyDisclosurePayload } from "../models/modelPolicy";
 import type { AskThreadExpandedTurnKey } from "../../types/bonsaiUi";
@@ -134,7 +134,7 @@ export type MainTabProps = {
   aiCharacterDebugLine?: string | null;
   transparencySnapshot?: TransparencySnapshot | null;
   onRunOriginalAsk?: (rawQuestion: string) => void;
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   onAskModeChange: (mode: AskModeId) => void;
   strategyGuideBranches?: StrategyGuideBranchesPayload | null;
   onStrategyBranchPick?: (opt: { id: string; label: string }) => void;

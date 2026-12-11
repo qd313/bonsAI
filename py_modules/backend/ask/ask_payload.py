@@ -35,6 +35,12 @@ from backend.strategy.strategy_checklist_session_service import normalize_ask_ch
 # removing. main.py re-exports it, so Plugin.VALID_ASK_MODES still works.
 VALID_ASK_MODES = {"speed", "strategy", "expert"}
 DEFAULT_ASK_MODE = "speed"
+# "auto" is a choice the person can save for the panel's mode, not a fourth way of answering:
+# VALID_ASK_MODES stays the three, so nothing past the start of a question ever sees it.
+# The settings file may hold it; until the lane that teaches the question path about Auto
+# lands, a question sent as "auto" is read as a Speed question (parse_ask_payload below).
+AUTO_ASK_MODE = "auto"
+SAVED_ASK_MODES = VALID_ASK_MODES | {AUTO_ASK_MODE}
 
 
 def coerce_payload_bool(value: Any) -> bool:

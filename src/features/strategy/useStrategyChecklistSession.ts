@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
 
-import type { AskModeId } from "../settings/bonsaiSettingsSchema";
+import type { AskModeChoice } from "../settings/bonsaiSettingsSchema";
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import {
   clearStrategyChecklistSession,
@@ -35,7 +35,7 @@ import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSu
  * state and its setter (every write through it is counted, see `writesRef`), the ref that mirrors
  * the state, the disk loader and the running game's AppID.
  */
-export function useStrategyChecklistSession(askMode: AskModeId) {
+export function useStrategyChecklistSession(askMode: AskModeChoice) {
   const survivalPeek = peekBonsaiSessionPendingRestore();
   const [strategyChecklist, setStrategyChecklistRaw] = useState<StrategyChecklistState | null>(
     () => survivalPeek?.strategyChecklist ?? null,

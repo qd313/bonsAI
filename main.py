@@ -345,7 +345,7 @@ class Plugin:
             max_request_timeout_seconds=Plugin.MAX_REQUEST_TIMEOUT_SECONDS,
             valid_persistence_modes=Plugin.VALID_UNIFIED_INPUT_PERSISTENCE_MODES,
             default_persistence_mode=Plugin.DEFAULT_UNIFIED_INPUT_PERSISTENCE_MODE,
-            valid_ask_modes=Plugin.VALID_ASK_MODES,
+            valid_ask_modes=ask_payload.SAVED_ASK_MODES,
             default_ask_mode=Plugin.DEFAULT_ASK_MODE,
         )
 

@@ -17,14 +17,14 @@
 import type { Dispatch, RefObject, SetStateAction } from "react";
 
 import type { AskAttachment } from "../../../types/bonsaiUi";
-import { type AskModeId, type UnifiedInputPersistenceMode } from "../../settings/bonsaiSettingsSchema";
+import { type AskModeChoice, type UnifiedInputPersistenceMode } from "../../settings/bonsaiSettingsSchema";
 
 /** Maps RPC poll payloads into Main-tab AI presentation state (pending vs terminal branches differ sharply). */
 export type UseBonsaiAskOrchestrationArgs = {
   desktopDebugNoteAutoSave: boolean;
   filesystemWrite: boolean;
   strategySpoilerMaskingEnabled: boolean;
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   unifiedInput: string;
   setUnifiedInput: Dispatch<SetStateAction<string>>;
   unifiedInputPersistenceMode: UnifiedInputPersistenceMode;

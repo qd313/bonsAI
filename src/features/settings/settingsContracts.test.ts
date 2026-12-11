@@ -249,6 +249,8 @@ describe("settings contracts", () => {
   it("normalizes ask_mode to allowed ids", () => {
     expect(normalizeSettings({ ask_mode: "expert" }).ask_mode).toBe("expert");
     expect(normalizeSettings({ ask_mode: "deep" }).ask_mode).toBe("expert");
+    expect(normalizeSettings({ ask_mode: "auto" }).ask_mode).toBe("auto");
+    expect(normalizeSettings({ ask_mode: "AUTO" as unknown as string }).ask_mode).toBe(DEFAULT_ASK_MODE);
     expect(normalizeSettings({ ask_mode: "bogus" as unknown as string }).ask_mode).toBe(DEFAULT_ASK_MODE);
   });
 

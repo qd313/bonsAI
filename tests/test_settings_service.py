@@ -243,6 +243,26 @@ class SettingsServiceTests(unittest.TestCase):
             )
             self.assertEqual(sanitized["ask_mode"], mode)
 
+    def test_sanitize_ask_mode_keeps_auto_when_the_saved_set_has_it(self):
+        """Plan 110: "auto" is a saved choice of the panel's mode, kept when the caller's set holds it."""
+        saved = {"speed", "strategy", "expert", "auto"}
+        kept = _sanitize_with_defaults({"ask_mode": "auto"})
+        self.assertEqual(kept["ask_mode"], "speed", "a caller whose set lacks auto still gets the default")
+        out = sanitize_settings(
+            data={"ask_mode": "auto"},
+            default_latency_warning_seconds=15,
+            default_request_timeout_seconds=120,
+            min_latency_warning_seconds=5,
+            max_latency_warning_seconds=300,
+            min_request_timeout_seconds=10,
+            max_request_timeout_seconds=300,
+            valid_persistence_modes={"persist_all", "persist_search_only", "no_persist"},
+            default_persistence_mode="persist_all",
+            valid_ask_modes=saved,
+            default_ask_mode="speed",
+        )
+        self.assertEqual(out["ask_mode"], "auto")
+
     def test_sanitize_ask_mode_migrates_legacy_deep_to_expert(self):
         """Legacy persisted ask_mode deep coerces to expert on load."""
         sanitized = sanitize_settings(

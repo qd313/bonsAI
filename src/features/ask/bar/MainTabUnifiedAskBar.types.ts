@@ -18,7 +18,7 @@
 import React from "react";
 
 import type { AskAttachment, OllamaContextUi } from "../../../types/bonsaiUi";
-import type { AskModeId } from "./askMode";
+import type { AskModeChoice, AskModeId } from "./askMode";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 
 export type MainTabUnifiedAskBarProps = {
@@ -56,7 +56,7 @@ export type MainTabUnifiedAskBarProps = {
   aiCharacterAvatarBadgeLetter?: string | null;
   onOpenCharacterPicker?: () => void;
   aiCharacterDebugLine?: string | null;
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   onAskModeChange: (mode: AskModeId) => void;
   onFocusHandlersReady?: (handlers: { focusUnifiedTextField: () => boolean }) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;

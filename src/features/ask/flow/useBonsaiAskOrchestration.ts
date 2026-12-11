@@ -90,7 +90,7 @@ import { Router } from "@decky/ui";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { BonsaiAskOrchestration } from "./askOrchestration";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
-import { type AskModeId } from "../../settings/bonsaiSettingsSchema";
+import { type AskModeChoice, type AskModeId } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
 import { buildResponseText } from "../../power/appliedTuningText";
 import { detectPromptCategory } from "../../preset-carousel/presets";
@@ -268,7 +268,7 @@ export function useBonsaiAskOrchestration(
    */
   const lastAskContextRef = useRef<{
     attachments: AskAttachmentSnapshot[] | null;
-    askMode: AskModeId | null;
+    askMode: AskModeChoice | null;
     rawQuestion: string;
   }>({ attachments: null, askMode: null, rawQuestion: "" });
 
@@ -758,8 +758,9 @@ export function useBonsaiAskOrchestration(
              * leaves it unset, never Speed -- the chip then follows the panel's own mode.
              */
             const statusMode = ASK_MODE_IDS.find((m) => m === status.ask_mode);
-            const requestAskMode: AskModeId | undefined =
-              statusMode ?? lastAskContextRef.current.askMode ?? undefined;
+            // "auto" is never an answer's own mode, so it is not a fallback either (plan 110).
+            const askedWith = ASK_MODE_IDS.find((m) => m === lastAskContextRef.current.askMode);
+            const requestAskMode: AskModeId | undefined = statusMode ?? askedWith;
             const displayQ = (pendingThreadQuestionDisplayRef.current?.trim() || q).trim();
             pendingThreadQuestionDisplayRef.current = null;
             // Skipped for a foreign slot: otherwise the slot on screen grows a feedback/retry
@@ -1232,7 +1233,7 @@ export function useBonsaiAskOrchestration(
               appId: string;
               appName: string;
               attachments: AskAttachment[];
-              ask_mode: AskModeId;
+              ask_mode: AskModeChoice;
               spoiler_consent: boolean;
               strategy_checklist_state?: ReturnType<typeof strategyChecklistToAskPayload>;
               reply_followup?: {

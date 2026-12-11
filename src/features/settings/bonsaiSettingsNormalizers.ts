@@ -41,7 +41,7 @@ import {
   DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
   type AiCharacterAccentIntensityId,
 } from "../characters/aiCharacterAccentIntensity";
-import { ASK_MODE_IDS, type AskModeId } from "../ask/bar/askMode";
+import { ASK_MODE_CHOICES, type AskModeChoice } from "../ask/bar/askMode";
 import {
   ASK_THINK_EFFORT_IDS,
   DEFAULT_ASK_THINK_EFFORT,
@@ -316,14 +316,14 @@ function normalizeShowDeveloperTab(value: unknown, legacyShowDebugTab?: unknown)
   return false;
 }
 
-const _askModeSet = new Set<string>(ASK_MODE_IDS);
+const _askModeSet = new Set<string>(ASK_MODE_CHOICES);
 
-function normalizeAskMode(value: unknown): AskModeId {
+function normalizeAskMode(value: unknown): AskModeChoice {
   if (value === "deep") {
     return "expert";
   }
   if (typeof value === "string" && _askModeSet.has(value)) {
-    return value as AskModeId;
+    return value as AskModeChoice;
   }
   return DEFAULT_ASK_MODE;
 }

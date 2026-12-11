@@ -193,7 +193,7 @@ import { ThinkingSpinnerIcon } from "../../../shared/icons/icons";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { useStreamScrollPin } from "../stream/useStreamScrollPin";
 import { turnPiece, useLiveTurnTwin } from "./useLiveTurnTwin";
-import type { AskModeId } from "../../ask/bar/askMode";
+import type { AskModeChoice } from "../../ask/bar/askMode";
 import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../../types/backgroundAsk";
 import type { ReplyMicroActionId } from "../reply-actions/replyMicroActions";
 import {
@@ -311,7 +311,7 @@ export type MainTabChatTranscriptProps = {
   onReplyMicroAction?: (chipId: ReplyMicroActionId) => void;
   liveReplyChipUsed?: boolean;
   liveReplyChipError?: string | null;
-  askMode: AskModeId;
+  askMode: AskModeChoice;
   /** When false, troubleshooting-shaped Asks show a dismissible hint to enable game-context permission. */
   gameContextReadEnabled?: boolean;
   /** The open chat, from MainTabProps via the spread: the troubleshooting hint's Dismiss is kept per chat. */

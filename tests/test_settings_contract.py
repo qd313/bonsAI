@@ -13,6 +13,7 @@ import json
 import unittest
 from pathlib import Path
 
+from backend.ask.ask_payload import SAVED_ASK_MODES
 from backend.settings.settings_service import sanitize_settings
 
 CONTRACT_PATH = Path(__file__).parent / "contracts" / "settings-defaults.json"
@@ -27,7 +28,7 @@ PLUGIN_SANITIZE_ARGS = {
     "max_request_timeout_seconds": 600,
     "valid_persistence_modes": {"persist_all", "persist_search_only", "no_persist"},
     "default_persistence_mode": "no_persist",
-    "valid_ask_modes": {"speed", "strategy", "expert"},
+    "valid_ask_modes": SAVED_ASK_MODES,
     "default_ask_mode": "speed",
 }
 

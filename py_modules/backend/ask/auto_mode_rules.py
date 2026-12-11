@@ -16,8 +16,8 @@ or put any word of the question into the reason. The reasons are a fixed table
 
 How it works: `pick_ask_mode()` reads at most the first 2,000 characters and hands them to
 `_choose()`, which tries the rules in order and the first match wins: a Strategy choice button's
-own line, a stock thank-you, trouble, a request for every detail (or "step by step" with no plan or
-tips in it), a step-by-step plan or tips request, a short cheer, a short "that did not work" or
+own line, a stock thank-you, trouble, a request for every detail (or "step by step" with nothing about
+playing in it), a step-by-step plan, tips or boss request, a short cheer, a short "that did not work" or
 "tell me more" carried on in the last mode, the Strategy kinds (boss, stuck, choice, place), a short
 follow-up carried on in the last mode (not a new fact about the game that holds "it"), and
 otherwise Speed. Trouble is read word by word:

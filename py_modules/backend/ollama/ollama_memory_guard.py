@@ -28,7 +28,9 @@ How it works:
    ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check, and remembers that this Ask was
    asked anyway (on this Deck's own AI only): ``take_asked_anyway()``, called once where the Ask ends, reads
    and clears that, so the Deck's AI can be let go once the answer is written (``ollama_game_unload``). Otherwise it writes the numbers
-   into the turn's diagnostics and one log line, and when short returns the refusal's own shape.
+   into the turn's diagnostics and one log line, and when short returns the refusal's own shape, which carries
+   a real ``low_memory`` marker (four whole numbers, no words) so nothing downstream has to find the warning by its
+   opening words. ``low_memory_words(marker)`` builds the words from those four numbers.
 4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
    ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
    (absent) by default; a driver raises it to see the warning on a light game and deletes it after.
@@ -216,19 +218,34 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     return MemoryVerdict(left < limit, available, needed, left, limit, model, False, source)
 
 
-def low_memory_message(verdict: MemoryVerdict) -> str:
-    """The warning, in plain words: what is free, what the AI needs, what helps, and the risk."""
-    outcome = (
-        "loading it would use more than is free"
-        if verdict.left_mb <= 0
-        else f"loading it would leave only about {verdict.left_mb:,} MB"
-    )
+def low_memory_marker(verdict: MemoryVerdict) -> dict[str, int]:
+    """The four numbers of a refusal, and nothing else: the real marker the screen and the chat's saved turn read.
+
+    Whole numbers only, no model name and no words from the question."""
+    return {
+        "available_mb": int(verdict.available_mb),
+        "needed_mb": int(verdict.needed_mb),
+        "left_mb": int(verdict.left_mb),
+        "limit_mb": int(verdict.limit_mb),
+    }
+
+
+def low_memory_words(marker: dict[str, int]) -> str:
+    """The warning, in plain words, built from a marker's four numbers: what is free, what the AI needs, what helps,
+    and the risk."""
+    left_mb = marker["left_mb"]
+    outcome = "loading it would use more than is free" if left_mb <= 0 else f"loading it would leave only about {left_mb:,} MB"
     return (
-        f"{LOW_MEMORY_MESSAGE_START} The Deck has about {verdict.available_mb:,} MB free and the AI needs "
-        f"about {verdict.needed_mb:,} MB, so {outcome} (bonsAI keeps at least {verdict.limit_mb:,} MB back). "
+        f"{LOW_MEMORY_MESSAGE_START} The Deck has about {marker['available_mb']:,} MB free and the AI needs "
+        f"about {marker['needed_mb']:,} MB, so {outcome} (bonsAI keeps at least {marker['limit_mb']:,} MB back). "
         "To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. "
         "Asking anyway may freeze the Deck."
     )
+
+
+def low_memory_message(verdict: MemoryVerdict) -> str:
+    """The warning for one check's verdict, in plain words."""
+    return low_memory_words(low_memory_marker(verdict))
 
 
 def _diagnostics(verdict: MemoryVerdict) -> dict[str, Any]:
@@ -269,7 +286,8 @@ async def ask_memory_warning(
     if not verdict.short:
         return None
     return {
-        "success": False, "response": low_memory_message(verdict), "model_policy_disclosure": None, **reply_extras,
+        "success": False, "response": low_memory_message(verdict), "model_policy_disclosure": None,
+        "low_memory": low_memory_marker(verdict), **reply_extras,
     }
 
 

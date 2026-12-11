@@ -292,6 +292,36 @@ class WarningWordsTests(unittest.TestCase):
             self.assertIn(part, text)
 
 
+    def test_the_words_built_from_the_marker_are_exactly_todays_words(self) -> None:
+        """Plan 110b lane AB: the warning's words now come from four numbers, and read the same as before."""
+        short = guard.MemoryVerdict(
+            short=True, available_mb=3500, needed_mb=5800, left_mb=-2300, limit_mb=2000, model=MODEL,
+            loaded_already=False, need_from="installed size x 1.42",
+        )
+        tight = guard.MemoryVerdict(
+            short=True, available_mb=7000, needed_mb=5872, left_mb=1128, limit_mb=2000, model=MODEL,
+            loaded_already=False, need_from="installed size x 1.42",
+        )
+        self.assertEqual(
+            guard.low_memory_words(guard.low_memory_marker(short)),
+            "Not enough free memory to start the AI. The Deck has about 3,500 MB free and the AI needs about 5,800 MB, "
+            "so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). "
+            "To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. "
+            "Asking anyway may freeze the Deck.",
+        )
+        self.assertIn("loading it would leave only about 1,128 MB", guard.low_memory_words(guard.low_memory_marker(tight)))
+        self.assertEqual(guard.low_memory_message(short), guard.low_memory_words(guard.low_memory_marker(short)))
+
+    def test_the_marker_is_four_whole_numbers_and_no_words(self) -> None:
+        verdict = guard.MemoryVerdict(
+            short=True, available_mb=3500, needed_mb=5872, left_mb=-2372, limit_mb=2000, model=MODEL,
+            loaded_already=False, need_from="installed size x 1.42",
+        )
+        marker = guard.low_memory_marker(verdict)
+        self.assertEqual(marker, {"available_mb": 3500, "needed_mb": 5872, "left_mb": -2372, "limit_mb": 2000})
+        self.assertTrue(all(type(value) is int for value in marker.values()))
+
+
 class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
     """Through the real ``run_ask_ollama``: what the Deck check looks at."""
 
@@ -321,6 +351,22 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         check = out["ask_diagnostics"]["memory_check"]
         self.assertEqual((check["available_mb"], check["short"]), (3500, True))
         self.assertIn("elapsed_seconds", out["ask_diagnostics"])  # the warning ends the turn like the other early returns
+
+    async def test_the_warning_carries_the_real_marker_with_the_checks_numbers(self) -> None:
+        """Plan 110b lane AB: a refusal has a ``low_memory`` marker, so nothing finds the warning by its opening words."""
+        out, _ = await self._ask()
+        marker = out["low_memory"]
+        self.assertEqual(set(marker), {"available_mb", "needed_mb", "left_mb", "limit_mb"})
+        self.assertEqual(marker["available_mb"], 3500)
+        self.assertEqual(marker["needed_mb"], round(4336 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(marker["left_mb"], marker["available_mb"] - marker["needed_mb"])
+        self.assertEqual(marker["limit_mb"], guard.MEMORY_LIMIT_MB)
+        self.assertEqual(out["response"], guard.low_memory_words(marker))
+
+    async def test_an_answer_has_no_marker(self) -> None:
+        self.available_mb = 12000
+        out, _ = await self._ask()
+        self.assertNotIn("low_memory", out)
 
     async def test_already_loaded_answers(self) -> None:
         self.health = _health(loaded={MODEL: 5800})

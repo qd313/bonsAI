@@ -130,6 +130,8 @@ export type OllamaMemoryBarState = {
 export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): OllamaMemoryBarState {
   const [view, setView] = useState<MemoryBarView>({ kind: "none" });
   const [split, setSplit] = useState<MemorySplit | null>(null);
+  const splitRef = useRef(split);
+  splitRef.current = split;
   const [emptying, setEmptying] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -174,7 +176,13 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
       if (reply.state === "let_go") {
         /* The AI's part is free memory now (the drawing's freed moment), until the next reading. */
         setSplit((s) => (s ? { ...s, freeBytes: Math.min(s.totalBytes, s.freeBytes + s.aiBytes), aiBytes: 0 } : s));
-        return say({ kind: "freed", bytes: bytesFrom(reply.freed_bytes) }, MEMORY_BAR_FREED_MS);
+        /*
+         * With the three parts showing, the freed line says the size the AI's row showed (the Ollama server and its
+         * programs, what the Deck's free memory really gets back), not Ollama's own lower report; today's bar keeps
+         * Ollama's number, the one its line showed.
+         */
+        const shown = splitRef.current?.aiBytes ?? 0;
+        return say({ kind: "freed", bytes: shown || bytesFrom(reply.freed_bytes) }, MEMORY_BAR_FREED_MS);
       }
       if (reply.state === "nothing_loaded") return say({ kind: "nothingWas" }, MEMORY_BAR_SAY_MS);
       if (reply.state === "waiting") {

@@ -309,6 +309,24 @@ describe("the Deck's whole memory (plan 110c, card c1-A drawn folded)", () => {
     expect(b.words()?.startsWith(head("6.0"))).toBe(true);
   });
 
+  it("the freed line says the size the AI's row showed, not Ollama's own lower number; today's bar keeps Ollama's", async () => {
+    const OLLAMA_OWN = Math.round(1.7 * GIB);
+    const TRUE_SIZE = Math.round(2.3 * GIB);
+    split({ ai: TRUE_SIZE, other: OTHER, free: TOTAL - OTHER - TRUE_SIZE });
+    setRpcHandler(FREE, () => ({ state: "let_go", freed_bytes: OLLAMA_OWN, loaded_bytes: 0 }));
+    const b = await mount();
+    expect(b.key()[0]).toBe("bonsAI's AI2.3 GB");
+    fireEvent.click(b.bar());
+    await settle();
+    expect(b.words()?.startsWith("Freed 2.3 GB · next answer about 8 s slower")).toBe(true);
+    b.view.unmount();
+    reading(TRUE_SIZE);
+    const today = await mount();
+    fireEvent.click(today.bar());
+    await settle();
+    expect(today.words()).toBe("Freed 1.7 GB · next answer about 8 s slower");
+  });
+
   it("A with nothing loaded: 'Nothing was loaded' for a moment, then the head line", async () => {
     split({ ai: 0, other: OTHER, free: TOTAL - OTHER });
     const b = await mount();

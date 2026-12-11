@@ -313,6 +313,64 @@ class LinksAreNeverFollowed(unittest.TestCase):
             self.assertEqual(sw._subdirs("any"), ["1168310"])
 
 
+class TheGrowthCaps(_TreeCase):
+    """Each limit, with a small number patched in so the test needs only a few files."""
+
+    def _looks(self, watch: sw.ScreenshotWatch, times: int) -> list[dict]:
+        return [m for m in (watch.look() for _ in range(times)) if m]
+
+    def test_a_folder_is_read_only_up_to_the_entry_cap(self) -> None:
+        for i in range(8):
+            self.tree.add(f"p{i}.jpg")
+        with patch.object(sw, "MAX_ENTRIES_LISTED", 3):
+            self.assertEqual(len(sw._list_pictures(self.tree.shots())), 3)
+        self.assertEqual(len(sw._list_pictures(self.tree.shots())), 8)
+
+    def test_no_more_new_pictures_wait_than_the_pending_cap(self) -> None:
+        watch = self._watch()
+        watch.prime()
+        for i in range(6):
+            self.tree.add(f"p{i}.jpg")
+        with patch.object(sw, "MAX_PENDING", 2):
+            watch.look()
+        self.assertEqual(len(watch._pending), 2)
+
+    def test_no_more_folders_are_watched_than_the_folder_cap(self) -> None:
+        for app in range(8):
+            self.tree.add(app=str(100 + app))
+        self.assertGreater(len(sw._discover([self.tree.root])), 10)
+        with patch.object(sw, "MAX_FOLDERS", 5):
+            self.assertLessEqual(len(sw._discover([self.tree.root])), 6)
+
+    def test_no_more_user_folders_are_watched_than_the_folder_cap(self) -> None:
+        for user in range(8):
+            os.makedirs(os.path.join(self.tree.root, str(1000 + user), "760", "remote"))
+        self.assertEqual(len(sw._discover([self.tree.root])), 10)
+        with patch.object(sw, "MAX_FOLDERS", 4):
+            self.assertLessEqual(len(sw._discover([self.tree.root])), 4)
+
+    def test_a_picture_that_stays_empty_is_dropped_and_never_announced_later(self) -> None:
+        watch = self._watch()
+        watch.prime()
+        path = self.tree.add("empty.jpg", size=0)
+        with patch.object(sw, "MAX_EMPTY_LOOKS", 3):
+            self._looks(watch, 5)
+            self.assertEqual(watch._pending, {})
+        with open(path, "wb") as f:
+            f.write(b"x" * 10)
+        self.assertEqual(self._looks(watch, 4), [])
+
+    def test_a_picture_empty_for_fewer_looks_than_the_cap_still_goes_when_it_fills(self) -> None:
+        watch = self._watch()
+        watch.prime()
+        path = self.tree.add("slow.jpg", size=0)
+        with patch.object(sw, "MAX_EMPTY_LOOKS", 5):
+            self._looks(watch, 2)
+            with open(path, "wb") as f:
+                f.write(b"x" * 10)
+            self.assertEqual(len(self._looks(watch, 3)), 1)
+
+
 class TheRunningWatch(_TreeCase):
     """The real task: ``refresh`` starts it, a gate closing ends it, nothing is read while a gate is closed."""
 
@@ -440,6 +498,40 @@ class TheRunningWatch(_TreeCase):
                 self.assertEqual(self.sent, [])
                 self.assertIn(f"screenshot_watch: stopped ({reason})", self.log.lines)
 
+    async def test_a_tick_after_the_kids_lock_goes_on_sends_nothing_even_with_no_refresh(self) -> None:
+        await self._open_gates()
+        task = self._task()
+        await asyncio.sleep(0.2)
+        set_kids_lock_active(True)  # the report arrives; refresh has not been called yet
+        self.tree.add()
+        await asyncio.sleep(0.4)
+        self.assertEqual(self.sent, [])
+        self.assertTrue(task.done(), "the loop ends itself at the next tick")
+        self.assertIsNone(self._task(), "and clears its own place on the plugin")
+
+    async def test_a_message_is_not_sent_if_the_lock_went_on_while_the_look_ran(self) -> None:
+        watch = self._watch()
+
+        def look_then_lock() -> dict:
+            set_kids_lock_active(True)
+            return {"seq": 1, "mtime": 1.0}
+
+        with patch.object(watch, "prime", lambda: None), patch.object(watch, "look", look_then_lock):
+            await asyncio.wait_for(watch.run(), 1.0)
+        self.assertEqual(self.sent, [])
+
+    async def test_a_failure_in_the_first_look_is_logged_by_type_only_and_ends_the_task(self) -> None:
+        watch = self._watch()
+
+        def broken() -> None:
+            raise OSError(f"cannot read {self.tree.root}")
+
+        with patch.object(watch, "prime", broken):
+            await asyncio.wait_for(watch.run(), 1.0)
+        text = " ".join(self.log.lines)
+        self.assertIn("OSError", text)
+        self.assertNotIn(self.tree.root, text)
+
     async def test_asking_twice_keeps_one_task(self) -> None:
         await self._open_gates()
         first = self._task()
@@ -484,13 +576,17 @@ class TheWiringInMain(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
         order: list[str] = []
         with patch.object(sw, "note_lock_reported", lambda: order.append("noted")), patch.object(
             sw, "refresh", AsyncMock(side_effect=lambda *a, **k: order.append("refreshed"))
-        ):
-            await self.plugin.set_kids_lock_state(False)
-        self.assertEqual(order, ["noted", "refreshed"])
+        ), patch("main.stop_running_downloads_if_turned_off", AsyncMock(side_effect=lambda *a: order.append("downloads"))):
+            await self.plugin.set_kids_lock_state(True)
+        self.assertEqual(order, ["noted", "refreshed", "downloads"], "the watch is told before anything else is awaited")
 
     async def test_save_settings_refreshes_with_what_was_saved(self) -> None:
-        with patch.object(sw, "refresh", AsyncMock()) as refresh:
+        order: list[str] = []
+        with patch.object(sw, "refresh", AsyncMock(side_effect=lambda *a, **k: order.append("refreshed"))) as refresh, patch(
+            "main.stop_running_downloads_if_turned_off", AsyncMock(side_effect=lambda *a: order.append("downloads"))
+        ):
             saved = await self.plugin.save_settings({"capabilities": {"media_library_access": True}})
+        self.assertEqual(order, ["refreshed", "downloads"], "the watch is told right after the save")
         refresh.assert_awaited_once()
         self.assertEqual(refresh.await_args.args[:2], (self.plugin, saved))
 
@@ -499,12 +595,13 @@ class TheWiringInMain(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
             await self.plugin._unload()
         stop.assert_awaited_once_with(self.plugin)
 
-    async def test_clear_all_data_refreshes_the_watch_as_cleared(self) -> None:
+    async def test_clear_all_data_stops_the_watch_first_as_cleared(self) -> None:
         import decky as decky_module
 
         defaults = {"screenshot_notice_enabled": False}
-        with patch.object(sw, "refresh", AsyncMock()) as refresh, patch(
-            "main.reset_plugin_disk_and_defaults", return_value=(defaults, 0)
+        order: list[str] = []
+        with patch.object(sw, "refresh", AsyncMock(side_effect=lambda *a, **k: order.append("refreshed"))) as refresh, patch(
+            "main.reset_plugin_disk_and_defaults", side_effect=lambda **_k: order.append("wiped") or (defaults, 0)
         ), patch("main.should_teardown_local_ollama_on_clear", return_value=False), patch.object(
             decky_module, "DECKY_PLUGIN_RUNTIME_DIR", "unused", create=True
         ), patch.object(decky_module, "DECKY_PLUGIN_LOG_DIR", "unused", create=True), patch(
@@ -514,7 +611,7 @@ class TheWiringInMain(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
         ), patch("backend.settings.plugin_data_reset.wipe_proton_experiment_journal", return_value=False):
             await self.plugin.clear_plugin_data()
         refresh.assert_awaited_once()
-        self.assertEqual(refresh.await_args.args, (self.plugin, defaults))
+        self.assertEqual(order, ["refreshed", "wiped"], "the watch is stopped before the wipe starts")
         self.assertEqual(refresh.await_args.kwargs, {"cleared": True})
 
     async def test_a_lock_report_starts_and_a_lock_on_ends_the_real_watch(self) -> None:

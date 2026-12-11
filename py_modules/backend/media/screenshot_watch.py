@@ -68,6 +68,11 @@ OWN_CAPTURE_GRACE_S = 3.0
 # older than this is not announced, because the tap could not find it.
 FRESH_WINDOW_S = 120.0
 CLOCK_ALLOWANCE_S = 5.0
+# Growth caps: a folder with a huge or odd tree must not make the watch grow without end.
+MAX_ENTRIES_LISTED = 20_000  # entries read from one screenshots folder
+MAX_PENDING = 200  # new pictures waiting for their size to settle
+MAX_FOLDERS = 2_000  # folders watched
+MAX_EMPTY_LOOKS = 30  # looks a new picture may stay at size zero before it is dropped
 
 _TASK_ATTR = "_screenshot_watch_task"
 _ROOT, _REMOTE, _GAME, _SHOTS = "root", "remote", "game", "shots"
@@ -180,11 +185,15 @@ def _discover(roots: Iterable[str]) -> dict[str, str]:
         real_root = os.path.realpath(root)
         found[real_root] = _ROOT
         for user in _subdirs(real_root):
+            if len(found) >= MAX_FOLDERS:
+                return found
             remote = os.path.join(real_root, user, "760", "remote")
             if not user.isdigit() or not _is_plain_dir(os.path.join(real_root, user, "760")) or not _is_plain_dir(remote):
                 continue
             found[remote] = _REMOTE
             for app in _subdirs(remote):
+                if len(found) >= MAX_FOLDERS:
+                    return found
                 game = os.path.join(remote, app)
                 found[game] = _GAME
                 shots = os.path.join(game, "screenshots")
@@ -205,7 +214,9 @@ def _list_pictures(folder: str) -> dict[str, int]:
     pictures: dict[str, int] = {}
     try:
         with os.scandir(folder) as it:
-            for entry in it:
+            for read, entry in enumerate(it):
+                if read >= MAX_ENTRIES_LISTED:
+                    break
                 try:
                     if entry.is_symlink() or not entry.is_file(follow_symlinks=False):
                         continue
@@ -243,7 +254,7 @@ class ScreenshotWatch:
         self._watch: dict[str, str] = {}
         self._times: dict[str, Optional[int]] = {}
         self._known: dict[str, dict[str, int]] = {}
-        self._pending: dict[tuple[str, str], int] = {}
+        self._pending: dict[tuple[str, str], tuple[int, int]] = {}  # (size at the last look, looks at size 0)
         self._last_picture_at: Optional[float] = None
         self._emit_failure_logged = False
 
@@ -286,10 +297,12 @@ class ScreenshotWatch:
             pictures = _list_pictures(folder)
             if not capturing:
                 for name in set(pictures) - set(self._known.get(folder, {})):
-                    self._pending[(folder, name)] = -1
+                    if len(self._pending) >= MAX_PENDING:
+                        break  # the rest stay known and are never announced
+                    self._pending[(folder, name)] = (-1, 0)
             self._known[folder] = pictures
         newest: Optional[float] = None
-        for (folder, name), last in list(self._pending.items()):
+        for (folder, name), (last, empty_looks) in list(self._pending.items()):
             try:
                 info = os.lstat(os.path.join(folder, name))
             except OSError:
@@ -302,8 +315,10 @@ class ScreenshotWatch:
                 age = wall - info.st_mtime
                 if -CLOCK_ALLOWANCE_S <= age <= FRESH_WINDOW_S:
                     newest = info.st_mtime if newest is None else max(newest, info.st_mtime)
+            elif info.st_size == 0 and empty_looks + 1 >= MAX_EMPTY_LOOKS:
+                del self._pending[(folder, name)]  # never got any content: give up on it
             else:
-                self._pending[(folder, name)] = info.st_size
+                self._pending[(folder, name)] = (info.st_size, empty_looks + 1 if info.st_size == 0 else 0)
         if newest is None:
             return None
         quiet = self._last_picture_at is None or mono - self._last_picture_at >= self._quiet_s
@@ -319,11 +334,17 @@ class ScreenshotWatch:
                 logger.debug("screenshot_watch: a message could not be sent (%s)", type(exc).__name__)
 
     async def run(self) -> None:
-        """Prime, then look every tick until cancelled. A failing look or message never ends the loop."""
-        await asyncio.to_thread(self.prime)
+        """Prime, then look every tick until cancelled or the Kids lock goes on. A failing look or message never ends the loop."""
+        try:
+            await asyncio.to_thread(self.prime)
+        except Exception as exc:
+            logger.warning("screenshot_watch: the first look failed (%s)", type(exc).__name__)
+            return
         look_failure_logged = False
         while True:
             await asyncio.sleep(self._tick_s)
+            if kids_lock_active():
+                return  # the lock went on: end here, whatever refresh has or has not been told yet
             try:
                 payload = await asyncio.to_thread(self.look)
             except Exception as exc:
@@ -331,7 +352,7 @@ class ScreenshotWatch:
                     look_failure_logged = True
                     logger.warning("screenshot_watch: a look failed (%s)", type(exc).__name__)
                 continue
-            if payload is not None:
+            if payload is not None and not kids_lock_active():
                 await self._send(payload)
 
 

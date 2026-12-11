@@ -853,6 +853,7 @@ class Plugin:
                 sanitize_func=Plugin._sanitize_settings,
                 logger=logger,
             )
+            await screenshot_watch.refresh(self, saved)
             changed = Plugin._settings_change_keys_for_log(current, saved)
             if changed:
                 await self._maybe_app_log(
@@ -867,7 +868,6 @@ class Plugin:
             if prev_mic and not next_mic:
                 await self._stop_voice_transcription_internal()
             await stop_running_downloads_if_turned_off(self, prev_caps, next_caps)
-            await screenshot_watch.refresh(self, saved)
             return saved
 
     async def _reset_voice_install_after_clear(self) -> None:
@@ -891,6 +891,7 @@ class Plugin:
 
     async def clear_plugin_data(self):
         """Remove persisted settings/runtime/logs and return fresh defaults (new-install behavior)."""
+        await screenshot_watch.refresh(self, {}, cleared=True)
         async with self._background_lock:
             task = self._background_task
             self._background_task = None
@@ -967,7 +968,6 @@ class Plugin:
                 "local_ollama_teardown": local_on_deck,
             },
         )
-        await screenshot_watch.refresh(self, defaults, cleared=True)
         return defaults
 
     # --- Chat slots RPC ---
@@ -1041,11 +1041,11 @@ class Plugin:
         """Session Kids master lock from Steam parental `locked` (frontend assertion)."""
         was_active = kids_lock_active()
         set_kids_lock_active(bool(active))
+        screenshot_watch.note_lock_reported()
+        await screenshot_watch.refresh(self)
         if kids_lock_active() and not was_active:
             # The lock denies downloads like the switch going off, so what is running is stopped the same way.
             await stop_running_downloads_if_turned_off(self, {"internet_downloads": True}, {"internet_downloads": False})
-        screenshot_watch.note_lock_reported()
-        await screenshot_watch.refresh(self)
         return {"ok": True, "kids_lock_active": kids_lock_active()}
 
     @staticmethod

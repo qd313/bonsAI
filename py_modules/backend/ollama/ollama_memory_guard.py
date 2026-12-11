@@ -74,6 +74,9 @@ MEMORY_LIMIT_MB = 2000
 # On this PC the starter model reads even lower (0.4: its CPU-side tables are not counted), and plain models
 # ran 1.1 (4,096-token window) to 1.75 (32,768) of their installed size, so the factor is the Deck's.
 LOAD_SIZE_FACTOR = 1.42
+# A model whose own Deck reading is bigger than ``LOAD_SIZE_FACTOR``. Empty here: auto_small_model.py owns the table
+# and hands it over once, when it is imported (``use_load_factors``), so this file never imports that one.
+_load_factor_by_tag: dict[str, float] = {}
 ASK_ANYWAY_SECONDS = 60.0
 MEMORY_LIMIT_ENV = "BONSAI_ASK_MEMORY_LIMIT_MB"
 MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
@@ -102,6 +105,12 @@ class MemoryVerdict:
     model: str
     loaded_already: bool
     need_from: str
+
+
+def use_load_factors(table: dict[str, float]) -> None:
+    """Read each model's own loaded-size factor from ``table`` (the same dict object, so a later edit shows at once)."""
+    global _load_factor_by_tag
+    _load_factor_by_tag = table
 
 
 def reset_for_tests() -> None:
@@ -209,11 +218,12 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     if model in loaded:
         return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
     installed = _mb((health.get("model_sizes") or {}).get(model))
-    estimate = round(installed * LOAD_SIZE_FACTOR)
+    factor = _load_factor_by_tag.get(model, LOAD_SIZE_FACTOR)
+    estimate = round(installed * factor)
     needed = max(remembered or 0, estimate)
     if needed <= 0:
         return None
-    source = "loaded size seen earlier" if remembered and remembered >= estimate else f"installed size x {LOAD_SIZE_FACTOR}"
+    source = "loaded size seen earlier" if remembered and remembered >= estimate else f"installed size x {factor}"
     left = available - needed
     return MemoryVerdict(left < limit, available, needed, left, limit, model, False, source)
 

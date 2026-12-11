@@ -1,0 +1,260 @@
+/**
+ * Title: The follow while an answer writes, frame by frame, on a model of the Deck's two pages
+ *
+ * Purpose: Checks what a person watching a writing answer sees in every drawn frame: the page only ever
+ * moves forward, by no more than the text that arrived, and no new line is first drawn behind the question
+ * box and then hopped into view. This is the level the Deck check reads (the pane's scrollTop and the
+ * answer's end against the question box's top, once a frame).
+ *
+ * Used for: useStreamScrollPin.ts.
+ *
+ * Solves: The older test file's page lays out and reports in the same tick as the commit, with one window.
+ * The Deck has two: the plugin's code runs in one page and the panel is drawn in another. A size observer
+ * made in the plugin's page is not driven by the panel page's frames (useAskBarInitialRingClaim.ts, plan
+ * 81), and on the Deck one never followed a writing answer at all (plan105-P105-M-ANSWER-FOLLOW.json:
+ * scrollTop 0 while the answer grew 345 px). So here the panel is its own page (an iframe), with its own
+ * size observer that reports once a frame when a watched box changed, and the plugin page's observer stays
+ * silent, as on the Deck.
+ *
+ * Does not: Know real heights (the stream is a script of heights, one per frame) or draw anything.
+ *
+ * How it works: `deckPane()` builds the panel page: Steam's scroll pane, the transcript column the follow
+ * watches, the transcript inside it and the question box's dock stuck to the pane's bottom. The pane clamps
+ * its scrollTop to its range whenever it is laid out, as a browser does. `frame()` is one frame of the
+ * panel's page, in a browser's order: timers that came due, this frame's text (React's commit), the scroll
+ * event for a move made since the last frame, the panel page's size observers, then the drawn frame is noted.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+
+import { useStreamScrollPin } from "./useStreamScrollPin";
+
+/** One frame at 60 frames a second, the Deck's own rate. */
+const FRAME_MS = 1000 / 60;
+/** The chat pane on the Deck's own screen (plan109-P105-ANSWER-FOLLOW-01.json: 52 to 454). */
+const PANE_PX = 402;
+/** The question box's dock, stuck to the pane's bottom. */
+const DOCK_PX = 108;
+/** The top of the dock: the lowest point of the pane a person can read. */
+const FOLD_PX = PANE_PX - DOCK_PX;
+/** One line of answer text. */
+const LINE_PX = 21;
+/** Steam's own scroll-padding-bottom on the pane (docs/lessons-learned.md): scrollIntoView honours it. */
+const STEAM_SCROLL_PADDING_BOTTOM_PX = 80;
+/** Frames between two new lines: about 70 px a second, as measured on the Deck (plan 105: 60 to 80). */
+const FRAMES_PER_LINE = 18;
+
+type Sample = { top: number; hidden: number };
+
+function rect(top: number, bottom: number): DOMRect {
+  return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+}
+
+/** The plugin page's size observer: never reports on the panel's page, as on the Deck. */
+class SilentResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+function deckPane(startHeight: number) {
+  const host = document.createElement("iframe");
+  document.body.appendChild(host);
+  const page = host.contentDocument!;
+  const pageWindow = host.contentWindow as unknown as Window & typeof globalThis;
+
+  /* The panel page's own size observer: reports once a frame, for a watched box whose height changed. */
+  type Watch = { callback: () => void; seen: Map<Element, number>; live: boolean };
+  const watches: Watch[] = [];
+  class PageResizeObserver {
+    private readonly watch: Watch;
+    constructor(callback: () => void) {
+      this.watch = { callback, seen: new Map(), live: true };
+      watches.push(this.watch);
+    }
+    observe(el: Element) {
+      this.watch.seen.set(el, Number.NaN);
+    }
+    unobserve(el: Element) {
+      this.watch.seen.delete(el);
+    }
+    disconnect() {
+      this.watch.live = false;
+    }
+  }
+  (pageWindow as unknown as { ResizeObserver: unknown }).ResizeObserver = PageResizeObserver;
+
+  const pane = page.createElement("div");
+  pane.className = "TabContentsScroll";
+  const anchor = page.createElement("div");
+  anchor.className = "bonsai-chat-main-column";
+  const transcript = page.createElement("div");
+  transcript.className = "bonsai-chat-transcript";
+  const dock = page.createElement("div");
+  dock.className = "bonsai-main-tab-dock";
+  anchor.appendChild(transcript);
+  pane.append(anchor, dock);
+  page.body.appendChild(pane);
+
+  /** The transcript's own height: what the answer's text needs. */
+  let written = startHeight;
+  let top = 0;
+  let topAtLastEvent = 0;
+  /* The column is at least as tall as its min-height, like any box. */
+  const columnHeight = () => Math.max(written, parseFloat(anchor.style.minHeight) || 0);
+  const maxTop = () => Math.max(0, columnHeight() + DOCK_PX - PANE_PX);
+  /** The browser lays the pane out: a position past the range is pulled back into it. */
+  const laidOutTop = () => {
+    if (top > maxTop()) top = maxTop();
+    return top;
+  };
+
+  Object.defineProperty(pane, "scrollTop", {
+    configurable: true,
+    get: laidOutTop,
+    set: (next: number) => {
+      top = Math.max(0, Math.min(maxTop(), next));
+    },
+  });
+  Object.defineProperty(pane, "scrollHeight", { configurable: true, get: () => Math.max(PANE_PX, columnHeight() + DOCK_PX) });
+  Object.defineProperty(pane, "clientHeight", { configurable: true, get: () => PANE_PX });
+  pane.getBoundingClientRect = () => rect(0, PANE_PX);
+  anchor.getBoundingClientRect = () => rect(-laidOutTop(), columnHeight() - laidOutTop());
+  transcript.getBoundingClientRect = () => rect(-laidOutTop(), written - laidOutTop());
+  /* Stuck to the pane's bottom whenever the chat is longer than the pane; at its end it sits there anyway. */
+  dock.getBoundingClientRect = () => rect(FOLD_PX, PANE_PX);
+  /* Chrome's block "end": the box's bottom plus its scroll margin on the pane's bottom less its scroll padding. */
+  anchor.scrollIntoView = () => {
+    const margin = parseFloat(anchor.style.scrollMarginBottom || "0") || 0;
+    const wanted = columnHeight() + margin - (PANE_PX - STEAM_SCROLL_PADDING_BOTTOM_PX);
+    top = Math.max(0, Math.min(maxTop(), wanted));
+  };
+
+  const samples: Sample[] = [];
+
+  /** One frame of the panel's page; `commit` is what React writes in it (the answer's new height, the new text). */
+  const frame = (commit?: () => void) => {
+    act(() => {
+      vi.advanceTimersByTime(FRAME_MS);
+    });
+    act(() => {
+      commit?.();
+    });
+    act(() => {
+      const now = laidOutTop();
+      if (now !== topAtLastEvent) {
+        topAtLastEvent = now;
+        pane.dispatchEvent(new pageWindow.Event("scroll"));
+      }
+      for (let pass = 0; pass < 4; pass += 1) {
+        let reported = false;
+        for (const watch of watches) {
+          if (!watch.live) continue;
+          let changed = false;
+          for (const [el, height] of watch.seen) {
+            const next = el.getBoundingClientRect().height;
+            if (next !== height) {
+              watch.seen.set(el, next);
+              changed = true;
+            }
+          }
+          if (changed) {
+            reported = true;
+            watch.callback();
+          }
+        }
+        if (!reported) break;
+      }
+    });
+    const drawnTop = laidOutTop();
+    samples.push({ top: drawnTop, hidden: Math.max(0, written - drawnTop - FOLD_PX) });
+  };
+
+  return {
+    anchorRef: { current: anchor },
+    anchor,
+    samples,
+    frame,
+    /** The answer's text now needs this much height. */
+    setWritten: (height: number) => {
+      written = height;
+    },
+    get written() {
+      return written;
+    },
+  };
+}
+
+/** Mount the follow on a writing answer and run `heights`, one per frame (the same height: nothing new that frame). */
+function writeAnswer(heights: readonly number[], startHeight: number) {
+  const pane = deckPane(startHeight);
+  const hook = renderHook(({ text, asking }: { text: string; asking: boolean }) => useStreamScrollPin(pane.anchorRef, text, asking), {
+    initialProps: { text: "", asking: true },
+  });
+  pane.frame();
+  let text = "";
+  for (const height of heights) {
+    if (height === pane.written) {
+      pane.frame();
+      continue;
+    }
+    text += "x";
+    const next = text;
+    pane.frame(() => {
+      pane.setWritten(height);
+      hook.rerender({ text: next, asking: true });
+    });
+  }
+  return { pane, hook };
+}
+
+/** A plain answer: `seconds` of text, a new line every FRAMES_PER_LINE frames. */
+function plainAnswer(seconds: number, startHeight: number): number[] {
+  const heights: number[] = [];
+  let height = startHeight;
+  for (let f = 1; f <= seconds * 60; f += 1) {
+    if (f % FRAMES_PER_LINE === 0) height += LINE_PX;
+    heights.push(height);
+  }
+  return heights;
+}
+
+/** The frames where the page moved back, as "frame 12: 300 -> 252", for a failure message. */
+function backwardMoves(samples: readonly Sample[]): string[] {
+  const out: string[] = [];
+  for (let i = 1; i < samples.length; i += 1) {
+    if (samples[i]!.top < samples[i - 1]!.top - 0.5) out.push(`frame ${i}: ${samples[i - 1]!.top} -> ${samples[i]!.top}`);
+  }
+  return out;
+}
+
+describe("the follow while an answer writes, frame by frame on the Deck's two pages", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("ResizeObserver", SilentResizeObserver);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    document.body.innerHTML = "";
+  });
+
+  /*
+   * The Deck check's first line. Before: the only thing that looked while an answer wrote on the Deck was a timer,
+   * every 0.4 s, so one or two lines were written behind the question box and then the page hopped by all of them.
+   */
+  it("follows each new line in the frame it appears: no line is drawn behind the question box first", () => {
+    const { pane } = writeAnswer(plainAnswer(10, 250), 250);
+
+    const hiddenFrames = pane.samples.filter((s) => s.hidden > 0.5);
+    expect(hiddenFrames.length, `frames with text behind the question box (worst ${Math.max(0, ...hiddenFrames.map((s) => s.hidden))} px)`).toBe(0);
+
+    expect(backwardMoves(pane.samples)).toEqual([]);
+    const steps = pane.samples.slice(1).map((s, i) => s.top - pane.samples[i]!.top);
+    expect(Math.max(...steps), "the largest move in one frame").toBeLessThanOrEqual(LINE_PX);
+    /* And it did follow: the page ends where the answer ends. */
+    expect(pane.samples[pane.samples.length - 1]!.top).toBe(pane.written + DOCK_PX - PANE_PX);
+  });
+});

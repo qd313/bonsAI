@@ -22,9 +22,28 @@ const SELF_SCROLL_EPSILON_PX = 1;
  * How often, while an answer streams, the follow looks by itself in case the size observer below has
  * stayed quiet. On the Deck 2026-11-17 (plan 105, P105-M-ANSWER-FOLLOW) the page did not move at all
  * while an answer grew by 345 px with the ring on nothing in the chat; the observer is the only thing
- * that looks while streaming, so a look that never comes meant no follow for the whole answer.
+ * that looks while streaming, so a look that never comes meant no follow for the whole answer. Since
+ * 2026-12-10 the observer is the panel page's own (sizeObserverOf), and this is only the safety net: it
+ * also catches the fold moving (the dock changing height), which the observer does not watch.
  */
 const FOLLOW_HEARTBEAT_MS = 400;
+
+/**
+ * The size observer of the page `el` is drawn in, or the plugin page's own when that page has none.
+ *
+ * On the Deck the plugin's code runs in one page and the panel is drawn in another. An observer made in
+ * the plugin's page is not driven by the panel page's frames (useAskBarInitialRingClaim.ts, plan 81), and
+ * for the follow that meant it never reported at all: plan105-P105-M-ANSWER-FOLLOW.json, scrollTop 0 while
+ * an answer grew 345 px. The timer added then (FOLLOW_HEARTBEAT_MS) became the only thing that looked, so
+ * a new line or two was written behind the question box and the page then hopped by all of it, about 2.5
+ * times a second: the jitter reported 2026-12-10. The panel page's own observer reports in the frame the
+ * transcript grew, before that frame is drawn, so the line and the page's move are drawn together.
+ */
+function sizeObserverOf(el: HTMLElement): typeof ResizeObserver | undefined {
+  const own = el.ownerDocument.defaultView?.ResizeObserver;
+  if (typeof own === "function") return own;
+  return typeof ResizeObserver === "undefined" ? undefined : ResizeObserver;
+}
 
 /** The bottom-pinned preset/Ask dock, which covers the foot of the pane while content overflows. */
 const DOCK_SELECTOR = ".bonsai-main-tab-dock";
@@ -204,13 +223,16 @@ export function useStreamScrollPin(
    * It also used to be rebuilt on every commit and to defer each pass to the next frame, by which
    * time React had changed the page again. Declared before the follow effect, so on the commit
    * where streaming starts the follow already knows the observer has it. A runtime with no
-   * ResizeObserver (the test runner) keeps following from every commit, as before.
+   * ResizeObserver (the test runner) keeps following from every commit, as before. The observer is
+   * the one of the page the transcript is drawn in (sizeObserverOf): the plugin page's own never
+   * reported on the Deck.
    */
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
-    if (!enabled || !anchor || typeof ResizeObserver === "undefined") return;
+    const Observer = anchor ? sizeObserverOf(anchor) : undefined;
+    if (!enabled || !anchor || !Observer) return;
     observerFollowsRef.current = true;
-    const ro = new ResizeObserver(() => followRef.current());
+    const ro = new Observer(() => followRef.current());
     ro.observe(anchor);
     const heartbeat = window.setInterval(() => followRef.current(), FOLLOW_HEARTBEAT_MS);
     return () => {

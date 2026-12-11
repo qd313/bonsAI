@@ -25,6 +25,7 @@ import os
 from typing import Any
 
 from backend.core.capabilities import capability_enabled
+from backend.media import screenshot_watch
 from backend.notes.desktop_note_service import (
     append_app_log_sync,
     append_desktop_chat_event_sync,
@@ -254,10 +255,14 @@ async def take_steam_screenshot(self, app_id: str = ""):
             }
         clean_env = self._clean_env()
         loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(
-            None,
-            lambda: take_steam_game_screenshot(str(app_id or ""), clean_env),
-        )
+        screenshot_watch.own_capture_started()
+        try:
+            result = await loop.run_in_executor(
+                None,
+                lambda: take_steam_game_screenshot(str(app_id or ""), clean_env),
+            )
+        finally:
+            screenshot_watch.own_capture_ended()
         if result.get("success") and isinstance(result.get("item"), dict):
             item = dict(result["item"])
             path = str(item.get("path", ""))

@@ -169,6 +169,7 @@ from backend.notes.desktop_note_service import (
     append_desktop_ask_transparency_sync,
 )
 from backend.media import media_desktop_rpc
+from backend.media import screenshot_watch
 from backend.commands.input_sanitizer_service import (
     apply_input_sanitizer_lane,
     classify_sanitizer_command,
@@ -420,6 +421,7 @@ class Plugin:
             ce.set()
         await cancel_and_await(getattr(self, "_local_ollama_setup_task", None))
         await cancel_and_await(getattr(self, "_game_unload_task", None))
+        await screenshot_watch.stop(self)
         await self._stop_voice_transcription_internal()
         vit = getattr(self, "_voice_install_task", None)
         if vit is not None and not vit.done():
@@ -865,6 +867,7 @@ class Plugin:
             if prev_mic and not next_mic:
                 await self._stop_voice_transcription_internal()
             await stop_running_downloads_if_turned_off(self, prev_caps, next_caps)
+            await screenshot_watch.refresh(self, saved)
             return saved
 
     async def _reset_voice_install_after_clear(self) -> None:
@@ -964,6 +967,7 @@ class Plugin:
                 "local_ollama_teardown": local_on_deck,
             },
         )
+        await screenshot_watch.refresh(self, defaults, cleared=True)
         return defaults
 
     # --- Chat slots RPC ---
@@ -1040,6 +1044,8 @@ class Plugin:
         if kids_lock_active() and not was_active:
             # The lock denies downloads like the switch going off, so what is running is stopped the same way.
             await stop_running_downloads_if_turned_off(self, {"internet_downloads": True}, {"internet_downloads": False})
+        screenshot_watch.note_lock_reported()
+        await screenshot_watch.refresh(self)
         return {"ok": True, "kids_lock_active": kids_lock_active()}
 
     @staticmethod

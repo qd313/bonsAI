@@ -455,3 +455,21 @@ roadmap entry (small-model half dropped).
 ## 15. Report
 
 *(Written at the end.)*
+
+**Second round, 11 December from 01:00 (after the reset).** The bookkeeper made room in the roadmap (102.76 → about
+92.7 KB) and filed D147 § 2b, three new bugs and the dropped testing rows. Landed on experimental, each audited and
+with the full sets, build, focus and quick checks green: Auto's choosing rules (with a "how it works" header), the
+notice switch in Settings, the smooth-follow fix for a writing answer, the first-Down fix after Enter (Deck before-
+picture confirmed the bug; the maintainer's Steam-keyboard hand check owed), and Auto end to end — the join (with the
+auditor's three and the second opinion's two fixes: stopped answers keep the pick, Clear forgets the last mode, a
+thank-you keeps it, an unanswered question does not move it), the screen following each answer's mode (plus a
+reopen fix), "Auto · Strategy" in Show details, and Auto as the menu's first line (landed last, in that order). One
+flaky timing test passed on retry. **Deck block 2:** the Deck put back (try order, Speed, test models removed); the
+memory bar's test found no honest way to count the game (line 3 fails every way; cost line fails), so call c7 goes
+to the maintainer with card c2-A, advisor recommending (a); the mode menu has 225 points spare; the first-Down bug
+seen. **Deck block 3:** the AI's own size — the first line (working + graphics memory) failed at 2.1 (double count);
+a fresh run with a line written first passed: the Ollama tree's working memory over the free memory lost = 0.96,
+1.05, 0.96 (Ollama's own number reads 0.72). Lanes MA (back end, security SAFE) and MB (the bar, always folded) are
+built and auditing; they land only after the maintainer answers c7. Board 9 tab 9 drawn and published: the notice's
+tap (e1) and the room bar in the warning without Auto (e2), waiting on picks. Deck block 4 (tonight's build on the
+Deck) running.

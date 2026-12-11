@@ -1,9 +1,10 @@
 /**
- * Title: The Speed / Strategy / Expert menu
+ * Title: The Auto / Speed / Strategy / Expert menu
  *
  * Purpose: The small pop-up list that opens when someone taps the mode chip
- * next to the Ask bar, letting them pick how the AI should answer: Speed,
- * Strategy, or Expert. It draws itself just above that chip, sized to fit
+ * next to the Ask bar, letting them pick how the AI should answer: Auto
+ * (bonsAI picks for each question, plan 110), Speed, Strategy, or Expert.
+ * It draws itself just above that chip, sized to fit
  * its own text, and moves the D-pad ring onto its first row the moment it
  * opens.
  *
@@ -31,7 +32,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@decky/ui";
 import { ASK_LABEL_COLOR, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG, DECK_MENU_PANEL_MIN_WIDTH_PX, DECK_MENU_ROW_PAD_X_PX, DECK_MENU_ROW_PAD_Y_PX, DECK_MENU_ROW_SELECTED_BG } from "../../../shared/constants";
-import { ASK_MODE_IDS, ASK_MODE_LABELS, type AskModeChoice, type AskModeId } from "./askMode";
+import { ASK_MODE_LABELS, ASK_MODE_MENU_IDS, type AskModeChoice } from "./askMode";
 import { textPx } from "../../../styles/textPx";
 
 export type MainTabAskModeMenuPopoverProps = {
@@ -40,7 +41,7 @@ export type MainTabAskModeMenuPopoverProps = {
   hostRef: React.RefObject<HTMLElement | null>;
   firstMenuItemRef: React.MutableRefObject<HTMLElement | null>;
   selectedId: AskModeChoice;
-  onSelect: (mode: AskModeId) => void;
+  onSelect: (mode: AskModeChoice) => void;
   onRequestClose: () => void;
   onFocusModeChip: () => boolean;
 };
@@ -172,7 +173,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
             boxSizing: "border-box",
           }}
         >
-          {ASK_MODE_IDS.map((id, i) => {
+          {ASK_MODE_MENU_IDS.map((id, i) => {
             const isSelected = selectedId === id;
             return (
               <Button
@@ -196,7 +197,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                     return true;
                   },
                   onMoveDown: () => {
-                    if (i === ASK_MODE_IDS.length - 1) return true;
+                    if (i === ASK_MODE_MENU_IDS.length - 1) return true;
                     itemRefs.current[i + 1]?.focus();
                     return true;
                   },

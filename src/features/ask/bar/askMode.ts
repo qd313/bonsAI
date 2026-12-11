@@ -1,5 +1,5 @@
 /**
- * Title: The three Ask modes: Speed, Strategy, Expert
+ * Title: The three Ask modes (Speed, Strategy, Expert) and Auto
  *
  * Purpose: Every question typed into the Ask bar goes out in one of three
  * modes, picked from the small menu above the bar: Speed for a fast plain
@@ -7,6 +7,9 @@
  * the most thorough (and slowest) answer. This file holds the three mode
  * names, and the colors used to tint the Ask bar, its chip, and the
  * "thinking" outline so each mode has its own look.
+ *
+ * Auto (plan 110) is a fourth line in the menu that lets bonsAI pick one of
+ * the three for each question; it has its own soft violet look.
  *
  * Used for: the Ask mode menu, the mode chip on the Ask bar, and the
  * settings clean-up file that reads a saved mode back.
@@ -26,12 +29,18 @@ export const ASK_MODE_IDS: readonly AskModeId[] = ["speed", "strategy", "expert"
 
 /**
  * What the panel's mode can be set to: the three answer modes, or "auto" (plan 110), which is
- * saved like the others but is not a fourth way of answering. ASK_MODE_IDS stays the three, so
- * the mode menu is unchanged until Auto gets its own line there.
+ * saved like the others but is not a fourth way of answering. ASK_MODE_IDS stays the three answer
+ * modes; the mode menu draws ASK_MODE_MENU_IDS, which adds Auto as its first line.
  */
 export type AskModeChoice = AskModeId | "auto";
 
 export const ASK_MODE_CHOICES: readonly AskModeChoice[] = [...ASK_MODE_IDS, "auto"];
+
+/**
+ * The mode menu's rows, top to bottom (plan 110, board 9 pick b1-A): Auto first, then the three
+ * answer modes. Picking Speed, Strategy or Expert by hand turns Auto off again.
+ */
+export const ASK_MODE_MENU_IDS: readonly AskModeChoice[] = ["auto", ...ASK_MODE_IDS];
 
 export const ASK_MODE_LABELS: Record<AskModeChoice, string> = {
   speed: "Speed",

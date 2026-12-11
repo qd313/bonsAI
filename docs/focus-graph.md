@@ -469,6 +469,10 @@ that empties the box (only while the box has words), the small ASK. The game tag
   typed or spoken a question and presses Down most likely wants to send it: Down then A sends, one press
   fewer than before (Down, Down, A). With an empty box ASK still takes the ring; A there sends nothing and
   the ring stays on ASK, and Left reaches the mic, the mode button and the paperclip.
+- **The mode button's menu** opens upward with the ring on its first row: Auto, Speed, Strategy, Expert
+  (plan 110 lane AC put Auto first). Up and Down walk the rows, siblings in one container; Down on Expert holds
+  still; Up from Auto, B, or A on a row closes the menu and hands the ring back to the mode button; Left and Right
+  do nothing.
 - **Up from the mode button, the mic or Stop, the X and ASK goes to the question box,** by Steam's own
   transfer (`takeNavFocus("unified-input")`), the mirror of Down. Up from the paperclip is unchanged: the
   character picture when it shows, else Steam's own step onto the box.

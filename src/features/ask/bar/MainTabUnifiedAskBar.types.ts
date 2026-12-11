@@ -18,7 +18,7 @@
 import React from "react";
 
 import type { AskAttachment, OllamaContextUi } from "../../../types/bonsaiUi";
-import type { AskModeChoice, AskModeId } from "./askMode";
+import type { AskModeChoice } from "./askMode";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 
 export type MainTabUnifiedAskBarProps = {
@@ -57,7 +57,7 @@ export type MainTabUnifiedAskBarProps = {
   onOpenCharacterPicker?: () => void;
   aiCharacterDebugLine?: string | null;
   askMode: AskModeChoice;
-  onAskModeChange: (mode: AskModeId) => void;
+  onAskModeChange: (mode: AskModeChoice) => void;
   onFocusHandlersReady?: (handlers: { focusUnifiedTextField: () => boolean }) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
   /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx, plan 84). */

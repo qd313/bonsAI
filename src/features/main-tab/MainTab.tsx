@@ -135,7 +135,7 @@ export type MainTabProps = {
   transparencySnapshot?: TransparencySnapshot | null;
   onRunOriginalAsk?: (rawQuestion: string) => void;
   askMode: AskModeChoice;
-  onAskModeChange: (mode: AskModeId) => void;
+  onAskModeChange: (mode: AskModeChoice) => void;
   strategyGuideBranches?: StrategyGuideBranchesPayload | null;
   onStrategyBranchPick?: (opt: { id: string; label: string }) => void;
   strategyChecklist?: StrategyChecklistState | null;

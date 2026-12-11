@@ -409,6 +409,15 @@ class SavedPickRoundTripTests(unittest.TestCase):
         self.assertEqual(turn["auto_pick"], {"mode": "strategy", "reason_key": "carry",
                                              "reason": "this carries on the last answer."})
 
+    def test_a_pick_is_kept_only_on_an_answer_never_on_a_question(self) -> None:
+        sid = create_slot(self.tmp, label="chat")["id"]
+        pick = {"mode": "strategy", "reason_key": "boss"}
+        append_turn(self.tmp, sid, role="user", text=BOSS, auto_pick=pick)
+        append_turn(self.tmp, sid, role="assistant", text="Hit the weak spot.", auto_pick=pick)
+        question, answer = load_slot(self.tmp, sid)["turns"]
+        self.assertNotIn("auto_pick", question)
+        self.assertEqual(answer["auto_pick"]["mode"], "strategy")
+
     def test_a_pick_with_junk_is_dropped_and_the_answer_kept(self) -> None:
         turn = self._reopen_with({"mode": "strategy", "reason_key": "<b>boss</b>"})
         self.assertNotIn("auto_pick", turn)

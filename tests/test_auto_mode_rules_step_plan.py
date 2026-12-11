@@ -63,6 +63,16 @@ class StepByStepPlanTests(unittest.TestCase):
                 self.assertEqual(pick_ask_mode(question).mode, "speed")
         self.assertEqual(pick_ask_mode("Give me the full step-by-step guide to the Fire Temple").mode, "expert")
 
+    def test_step_by_step_with_a_boss_or_puzzle_word_but_no_plan_word_is_strategy(self) -> None:
+        for question, key in (
+            ("How do I beat Margit step by step?", "boss"),
+            ("Take me through the planetarium puzzle step by step", "place"),
+            ("Which upgrade should I take first, step by step?", "choice"),
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question)
+                self.assertEqual((pick.mode, pick.reason_key), ("strategy", key))
+
     def test_a_crash_question_never_leaves_expert_or_goes_to_speed(self) -> None:
         for question in (
             "Give me step by step tips to stop the game crashing",

@@ -399,8 +399,9 @@ _DETAIL_PATTERN = re.compile(
     r"|\bin (?:full )?detail\b|\bin[- ]depth\b|\bwhole [a-z]+ tree\b"
 )
 
-# "Step by step" asks for steps. With a plan, tips, a guide or a strategy it is a request for help
-# playing (Strategy); on its own ("explain it step by step") it still asks for the full treatment.
+# "Step by step" asks for steps. With a plan, tips, a guide or a strategy, or with a boss, stuck,
+# choice or puzzle word ("How do I beat Margit step by step?"), it is a request for help playing
+# (Strategy); on its own ("explain it step by step") it still asks for the full treatment.
 # It is read after the detail rule, so "step by step tips with every detail" stays Expert.
 _STEP_BY_STEP = re.compile(r"\bstep[- ]by[- ]step\b")
 _PLAY_HELP = re.compile(r"\b(?:plans?|tips?|guide|strategy|strategies|tactics|advice|walkthrough|route)\b")
@@ -582,7 +583,8 @@ def pick_ask_mode(
     3. A crash, a freeze, a log, a game that will not open or load, Proton, a stutter or a
        slow-Ollama question is Expert (a common typo of those words counts).
     4. A request for every step, the exact numbers or a formula is Expert. "Step by step" with a
-       plan, tips, a guide or a strategy is Strategy; "step by step" alone is Expert.
+       plan, tips, a guide or a strategy, or with a boss, stuck, choice or puzzle word, is Strategy;
+       "step by step" alone is Expert.
     5. A short cheer ("that worked", "got him", "perfect, thank you") is a quick question.
     6. A short "that did not work" / "same thing" / "why" / "then what" or "tell me more" / "go on"
        / "continue", after an answer, carries on in that answer's mode.
@@ -625,6 +627,11 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
     if _STEP_BY_STEP.search(text):
         if _PLAY_HELP.search(text):
             return _pick(MODE_STRATEGY, "plan")
+        # "How do I beat Margit step by step?" asks for the same help without the word plan.
+        if not _COUNT_FACT.match(text):
+            for key, pattern in _STRATEGY_KINDS:
+                if pattern.search(text):
+                    return _pick(MODE_STRATEGY, key)
         return _pick(MODE_EXPERT, "detail")
     if _is_sign_off(text):
         return _pick(MODE_SPEED, "quick")

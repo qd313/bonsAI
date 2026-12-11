@@ -494,6 +494,14 @@ _CONTINUE_REQUEST = re.compile(
     r"(?: (?:about|on) (?:it|that|this|them))?$"
 )
 
+# "Tell me more about the second phase", "ok thanks, tell me more", "more details please": a request
+# for more, with or without a topic the rules do not know. Read after the Strategy kinds, so "tell me
+# more about the boss" is still a boss question.
+_MORE_ABOUT = re.compile(
+    r"^(?:(?:ok|okay|so|and|yes|yeah|please|thanks|thank you|cool|nice|great) )*(?:can you |could you )?"
+    r"(?:tell me more|say more|explain more|more details?|more info|more)(?: please)?(?: (?:about|on) .+)?$"
+)
+
 # A short question that leans on "it" alone and asks a fact about the game as a product (co-op,
 # price, offline, how long it is) is a new quick question, not a follow-up on the last answer.
 # Anything that also leans on "that", "its", "him", "her" or "them", or that asks about the thing
@@ -560,6 +568,9 @@ def _is_continue_request(text: str) -> bool:
 
 def _is_short_followup(question: str, text: str) -> bool:
     if len(text.split()) <= _FOLLOWUP_MAX_WORDS and _AND_FOLLOWUP.match(text) is not None:
+        return True
+    plain = " ".join(_WORD.findall(text.replace("'", "")))
+    if len(plain.split()) <= _FOLLOWUP_MAX_WORDS and _MORE_ABOUT.match(plain) is not None:
         return True
     if not looks_like_followup(question):
         return False

@@ -84,6 +84,18 @@ class ContinueAndFactCarryTests(unittest.TestCase):
                     pick = pick_ask_mode(question, last_mode=last)
                     self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
 
+    def test_a_request_for_more_with_a_topic_or_a_thank_you_in_front_carries_on(self) -> None:
+        for question, last in (
+            ("tell me more about the second phase", "strategy"),
+            ("ok thanks, tell me more", "expert"),
+            ("more details please", "strategy"),
+            ("tell me more about it please", "strategy"),
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question, last_mode=last)
+                self.assertEqual((pick.mode, pick.reason_key), (last, "carry"))
+        self.assertEqual(pick_ask_mode("cheers, that fixed it", last_mode="expert").reason_key, "quick")
+
     def test_without_a_last_answer_they_are_quick_questions(self) -> None:
         for question in ("tell me more", "go on", "continue"):
             self.assertEqual(pick_ask_mode(question).reason_key, "quick")

@@ -20,8 +20,9 @@ How it works: `resolve_auto_choice()` reads the mode the screen sent from the ra
 `pick_ask_mode()` with the chat's remembered last mode, times the pick, and logs one line of the
 mode, the reason key and the milliseconds. Once a background question is answered,
 `remember_answered()` keeps the mode it ran in for that chat (a mode sent by hand too, so a later
-follow-up under Auto carries on from it); a question the low-memory warning stopped, a failed one
-and a stopped one do not move it. The foreground Ask (not used by the screen) reads it only.
+follow-up under Auto carries on from it); a question the low-memory warning stopped, a failed one,
+a stopped one and a thank-you or cheer do not move it. The foreground Ask (not used by the screen)
+reads it only.
 The memory is a small dict behind a lock, at most 64 chats with the oldest dropped, keyed by chat
 id cut to 64 characters ("" for a question with no chat), holding only one of the three mode words.
 Clear session forgets the active chat's entry (`forget_mode()`); a restarted plugin starts with
@@ -39,7 +40,9 @@ from typing import Any, Optional
 import decky
 
 from backend.ask.ask_payload import AUTO_ASK_MODE, VALID_ASK_MODES
+from backend.ask import auto_mode_rules
 from backend.ask.auto_mode_rules import pick_ask_mode
+from backend.knowledge.kb_followup_memory import is_courtesy_or_junk_phrase
 from backend.chats.chat_turn_recorder import parse_chat_slot_id
 
 logger = decky.logger
@@ -82,12 +85,23 @@ def remember_mode(chat_id: str, mode: str) -> None:
             _last_mode_by_chat.popitem(last=False)
 
 
+def _is_thanks_or_cheer(question: str) -> bool:
+    """A thank-you, a greeting or a short cheer ("got him", "that worked"), read the way Auto's
+    rules read them (rules 2 and 5 of `pick_ask_mode`). Read-only use of the rules' own helpers."""
+    try:
+        text = auto_mode_rules._normal(auto_mode_rules._NAME_MASK.sub(" ", question))
+        return is_courtesy_or_junk_phrase(question) or auto_mode_rules._is_sign_off(text)
+    except Exception:  # noqa: BLE001 -- unsure means it is a real question, which moves the mode
+        return False
+
+
 def remember_answered(state: dict[str, Any], answered: bool) -> None:
     """Once a background question has finished: when it was answered, keep the mode it ran in as
     its chat's last mode (also a mode picked by hand). A question the low-memory warning stopped,
-    a failed one and a stopped one leave the chat's last mode as it was. `state` is the finished
-    background state (its `chat_slot_id` and `ask_mode`)."""
-    if answered:
+    a failed one and a stopped one leave the chat's last mode as it was, and so does a thank-you or
+    a cheer (its own answer is Speed, but the next follow-up still carries on from the boss).
+    `state` is the finished background state (its `chat_slot_id`, `ask_mode` and `question`)."""
+    if answered and not _is_thanks_or_cheer(str(state.get("question") or "")):
         remember_mode(state.get("chat_slot_id") or "", str(state.get("ask_mode") or ""))
 
 

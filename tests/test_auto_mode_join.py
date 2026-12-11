@@ -255,6 +255,20 @@ class FollowUpCarriesOnTests(_RealAskHarness):
         self.assertEqual(second["done"]["auto_pick"]["reason_key"], "carry")
         self.assertEqual(self.prompt_modes, ["strategy", "strategy"])
 
+    async def test_a_thank_you_between_keeps_the_boss_mode_for_the_follow_up(self) -> None:
+        chat = self.new_chat()
+        await self.ask(BOSS, "auto", chat)
+        thanks = await self.ask("thanks", "auto", chat)
+        self.assertEqual(thanks["done"]["ask_mode"], "speed")  # its own answer stays Speed
+        after = await self.ask(FOLLOWUP, "auto", chat)
+        self.assertEqual((after["done"]["ask_mode"], after["done"]["auto_pick"]["reason_key"]), ("strategy", "carry"))
+
+    async def test_a_cheer_sent_by_hand_between_keeps_the_boss_mode_too(self) -> None:
+        chat = self.new_chat()
+        await self.ask(BOSS, "auto", chat)
+        await self.ask("got him, perfect thank you", "speed", chat)
+        self.assertEqual(join.last_mode_for_chat(chat), "strategy")
+
     async def test_the_same_follow_up_in_another_chat_is_speed(self) -> None:
         await self.ask(BOSS, "auto", self.new_chat())
         other = await self.ask(FOLLOWUP, "auto", self.new_chat())

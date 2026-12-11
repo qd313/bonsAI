@@ -35,6 +35,7 @@ carries a small green mark.
 | 6 | Screenshot notice | `p110-t6` | d1: `d1-today`, `d1-A`, `d1-B` · d2: `d2-today`, `d2-off`, `d2-on` · d3: `d3-today`, `d3-A`, `d3-B` · d4: `d4-today`, `d4-A`, `d4-B` | `66-shot-notice.css`, `76-shot-notice.js` |
 | 7 | Second look (added 2026-12-06, from the maintainer's notes on tabs 3 to 6) | `p110-t7` | b2 again: `b2-B`, `b2-BC` · b11 (new): `b11-A`, `b11-B` · b3 again: `b3-A`, `b3-B` · b5 again, with the memory bar: `b5-today`, `b5-X1`, `b5-X2` · d2 again: `d2-off`, `d2-on` | `67-second-look.css`, `77-second-look.js` |
 | 8 | Warning, simpler (added 2026-12-06, from the maintainer's note on tab 7's warning) | `p110-t8` | b5, third look: `b5-words`, `b5-room`, `b5-membar` · b4 again: `b4-none`, `b4-A` | `68-warning-simpler.css`, `78-warning-simpler.js` |
+| 9 | Notice tap, room bar (added 2026-12-11, after the Deck test showed a tap can only open Decky's list, and after "Drop it for now" on Auto's small model) | `p110-t9` | e1 (what a tap on the notice does): `e1-A`, `e1-B`, `e1-C` · e2 (the room bar in the warning, without Auto): `e2-A`, `e2-B` | `69-tap-and-room.css`, `79-tap-and-room.js` |
 
 Suggested: a1-A, a2-B, a3-C, a4-A, a5-A, a6-A, a7-A, a8-B, a9-B, b1-A, b2-A, b3-B, b4-A, b5-C, b6-A, every b7 on
 "later", c1-B, c2-A, c3-A, c4-later, d1-A, d2-off, d3-B, d4-A. On tab 7: b11-B, b3-B, b5-X1, d2-off; none on b2. On tab 8: b5-membar (b5-room the fallback), b4-A.

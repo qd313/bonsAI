@@ -1,0 +1,123 @@
+<style>
+/* ============================================================
+   Board 9, tab 9 (plan 110): what a tap on the screenshot notice does, now that a tap can only open Decky's list,
+   and the room bar inside the low-memory warning with no Auto words. Two calls, one row of cards each.
+   Every rule here starts with .b9t9 so it cannot touch another tab. Copied, not shared:
+     the notices, the chips, the offer, the attached row, the toast   from tab 6 (66-shot-notice.css)
+     the warning's foot and its button                                from tab 4 (64-auto-decides.css, .b9t4-foot / .b9t4-any)
+     the room bar (an outlined trough the AI's bar breaks out of)     from tab 8 (68-warning-simpler.css, .b9t8-room)
+   Decky's list of plugins is drawn from memory (Decky's own code is not in this repo): a title row "DECKY" with two
+   icons at its right, then one row per plugin, each an icon and a name.
+   ============================================================ */
+.b9t9 [hidden] { display: none !important; }
+.b9t9 .qam { position: relative; }
+
+/* ---------- the game behind the closed panel, with the two notices ---------- */
+.b9t9-game { position: absolute; inset: 0; z-index: 40; background: #000; }
+.b9t9-game > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b9t9-game-l { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.6); color: #dfe6ee; font-size: 10px; }
+.b9t9-notes { position: absolute; left: 8px; right: 8px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.b9t9-note { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 4px; background: rgba(35,38,46,.96); box-shadow: 0 6px 18px rgba(0,0,0,.6); color: #fff;
+  text-align: left; font-family: var(--q-font); border: 0; width: 100%; transition: opacity .35s, transform .35s ease-out; }
+.b9t9-note.gone { opacity: 0; transform: translateX(110%); }
+.b9t9-note b { display: block; font-size: 13px; line-height: 1.3; font-weight: 700; }
+.b9t9-note small { display: block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+.b9t9-note-pic { flex: none; width: 56px; height: 35px; border-radius: 2px; object-fit: cover; }
+.b9t9-note-logo { flex: none; width: 35px; height: 35px; border-radius: 4px; display: grid; place-items: center; background: #1b2a22; color: #52d88a; }
+.b9t9-note-logo svg { width: 24px; height: 24px; }
+.qam .b9t9-note[data-stop].ring { outline: 2px solid #fff; outline-offset: 2px; }
+.qam .b9t9-open { position: absolute; left: 50%; top: 38%; transform: translateX(-50%); white-space: nowrap; padding: 7px 12px; border-radius: 6px;
+  border: 1px dashed rgba(255,255,255,.7); background: rgba(0,0,0,.62); color: #fff; font-size: 11px; font-weight: 600; z-index: 6; }
+.qam .b9t9-open[data-stop].ring { outline: 2px solid #fff; outline-offset: 2px; }
+.b9t9-tapfx { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.55); z-index: 70; pointer-events: none;
+  animation: b9t9-tap .7s ease-out forwards; }
+@keyframes b9t9-tap { from { transform: scale(.4); opacity: .95; } to { transform: scale(1.5); opacity: 0; } }
+
+/* ---------- Decky's list of plugins, in its Quick Access tab ---------- */
+.b9t9-decky { position: absolute; inset: 0; z-index: 30; background: #0e141b; display: flex; flex-direction: column; font-family: var(--q-font); }
+.b9t9-dk-head { flex: none; display: flex; align-items: center; height: 40px; padding: 0 12px 0 16px; border-bottom: 1px solid #23262e; }
+.b9t9-dk-head b { flex: 1; font-size: 14px; font-weight: 800; letter-spacing: .08em; color: #fff; }
+.b9t9-dk-i { width: 30px; height: 26px; display: grid; place-items: center; border-radius: 3px; background: #23262e; color: #dcdedf; margin-left: 6px; }
+.b9t9-dk-i svg { width: 15px; height: 15px; }
+.b9t9-dk-list { flex: 1; padding: 6px 0; display: flex; flex-direction: column; }
+.b9t9-dk-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 16px; border: 0; background: transparent; color: #dcdedf; font-size: 15px; text-align: left; font-family: inherit; }
+.b9t9-dk-row + .b9t9-dk-row { border-top: 1px solid rgba(255,255,255,.05); }
+.b9t9-dk-ic { flex: none; width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; background: #23262e; color: #8b929a; }
+.b9t9-dk-ic svg { width: 18px; height: 18px; }
+.b9t9-dk-row.ours .b9t9-dk-ic { background: #1b2a22; color: #52d88a; }
+.b9t9-dk-row.other { color: #8b929a; font-style: italic; }
+.qam .b9t9-dk-row[data-stop].ring { outline: none; background: #32373d; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); }
+.b9t9-dk-label { position: absolute; left: 8px; right: 8px; bottom: 8px; font-size: 10px; line-height: 1.35; color: #6b7c90; }
+
+/* ---------- the Main tab's foot: the chips or the offer, the question box, the attached row ---------- */
+.b9t9-host { flex: none; display: grid; gap: 8px; padding-bottom: 6px; min-width: 0; }
+.b9t9-chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; height: 26px; }
+.b9t9-chip, .b9t9-offer { height: 26px; min-width: 0; border-radius: 4px; font-size: 11px; line-height: 1.2; color: #c4d3e2;
+  background: linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%);
+  border: 1px solid rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.4); }
+.b9t9-chip { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.b9t9-offer { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0 8px 0 3px; text-align: left; white-space: nowrap; overflow: hidden; }
+.b9t9-offer span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.b9t9-thumb { flex: none; width: 34px; height: 21px; border-radius: 2px; object-fit: cover; display: block; }
+.qam .b9t9-chip[data-stop].ring, .qam .b9t9-offer[data-stop].ring { outline: none; color: #eef7fd;
+  background: linear-gradient(rgba(56,189,248,.20), rgba(56,189,248,.20)), linear-gradient(180deg, rgba(56,70,84,.5) 0%, rgba(16,22,30,.55) 100%); }
+.b9t9 .b9t9-clip { width: 20px; height: 20px; position: relative; display: inline-flex; align-items: center; justify-content: center; color: #dbe6f3; }
+.b9t9 .b9t9-clip svg { width: 15px; height: 15px; display: block; }
+.b9t9-badge { position: absolute; right: -8px; top: -8px; min-width: 14px; height: 14px; border-radius: 999px; background: #dfeaf6; color: #1d2a38; font-size: 9px; line-height: 14px; font-weight: 700; text-align: center; }
+.b9t9 button.k2-mode { border: 0; }
+.b9t9-att { flex: none; display: flex; align-items: center; gap: 10px; min-height: 38px; border-radius: 8px;
+  border: 1px solid rgba(150,187,223,.62); background: linear-gradient(180deg, rgba(64,93,124,.42) 0%, rgba(48,71,95,.42) 100%); color: #e3edf7; padding: 5px 8px; }
+.b9t9-arrive { animation: b9t9-in .35s ease-out; }
+.b9t9-big { flex: none; width: 58px; height: 34px; border-radius: 4px; object-fit: cover; display: block; }
+.b9t9-att-pv { flex: 1; min-width: 0; min-height: 30px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #e3edf7; text-align: left; }
+.b9t9-att-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.b9t9-att-n { display: block; font-size: 11px; color: #dbe7f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b9t9-att-s { display: block; font-size: 8px; color: #cfdeed; font-weight: 600; margin-top: 2px; }
+.b9t9-att-x { flex: none; width: 36px; min-width: 36px; height: 34px; padding: 0; border: 0; background: transparent; color: #dce8f4; display: flex; align-items: center; justify-content: center; }
+.b9t9-att-x svg { width: 18px; height: 18px; display: block; }
+.qam .b9t9-att-pv[data-stop].ring, .qam .b9t9-att-x[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; border-radius: 4px; }
+@keyframes b9t9-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- the low-memory warning: its foot, its button, the room bar ---------- */
+.b9t9-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.22); }
+.b9t9-any { display: inline-flex; align-items: center; gap: 8px; flex: none; width: auto; min-height: 32px; box-sizing: border-box; white-space: nowrap;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34); color: #d4e2f2;
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.b9t9-any.busy { color: rgba(200,218,240,.72); }
+.qam .b9t9-any[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.b9t9-spin { flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(212,226,242,.25); border-top-color: #d4e2f2; animation: b9t9-turn .8s linear infinite; }
+@keyframes b9t9-turn { to { transform: rotate(360deg); } }
+.b9t9-think { color: #c9c2a0; font-style: italic; }
+.b9t9-pic { margin: 8px 0 0; font-size: 10px; line-height: 13px; color: #cdd9e6; }
+.b9t9-room { position: relative; height: 12px; margin: 2px 0 6px; }
+.b9t9-room > span { position: absolute; }
+.b9t9-track { left: 0; top: 0; bottom: 0; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,.3); border: 1.5px solid rgba(232,238,245,.85); }
+.b9t9-room .b9t9-fill { left: 3px; top: 3px; bottom: 3px; border-radius: 999px 0 0 999px; background: #77c4da; }
+.b9t9-room .b9t9-red { top: 3px; bottom: 3px; border-radius: 0 999px 999px 0; background: #f87171; }
+.b9t9-line { display: block; }
+.b9t9-line b.b9t9-too { color: #f87171; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .b9t9-tapfx, .b9t9-arrive, .b9t9-spin { animation: none; } .b9t9-note { transition: none; } }
+
+/* ---------- on the page, around each drawing ---------- */
+.b9t9-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.b9t9-sug { margin: 0; font-size: 14px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.b9t9-sug-mark { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); }
+.b9t9-caps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.b9t9-cap { min-height: 30px; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--card-line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer;
+  touch-action: manipulation; transition: background .2s, color .2s, border-color .2s; }
+.b9t9-cap.done { border-color: var(--leaf); color: var(--leaf); }
+.b9t9-cap.on { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+.b9t9-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.b9t9-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.b9t9-ctl button.b9t9-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.b9t9-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.b9t9-note-p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.b9t9-note-p b { color: var(--ink); }
+.b9t9-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+@media (max-width: 420px) {
+  #tab-p110-t9 .opt { padding: 12px 6px; }
+  #tab-p110-t9 .deck-wrap { padding: 10px 0; }
+}
+</style>

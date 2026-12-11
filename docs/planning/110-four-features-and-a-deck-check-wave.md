@@ -428,6 +428,30 @@ on device", then gamescope aborted), with ordinary memory still at 1,797 MB free
 picture reader. **So the low-memory warning, which watches ordinary memory only, cannot see this kind of crash
 coming.** B is not run again. Candidate C (`qwen2.5:1.5b`) is running with a graphics-memory stop added.
 
+**Candidate C (21:15 to 21:35):** lowest free memory 5,332 MB, highest graphics memory 6.0 GB of 9, cold first
+words 8.2, 12.4 and 13.8 seconds: lines 1 and 3 hold. Its load took 1.8 times the warning's guess. Nine of twelve
+questions ran; then Steam's screensaver came on and Steam's pages stopped answering (the known Steam screensaver
+fault, not the plugin), with the game still running. Two Strategy answers showed "No response text" although the log
+says the model wrote 341 and 127 characters, and one Expert answer ran five minutes and 15,075 characters through
+four length-limit continuations: two new bugs for the roadmap.
+
+**The blind judging (a Sonnet judge, key opened only after the verdicts; the auditor's re-judge skipped because the
+gap is far past any disagreement):** `qwen3:1.7b` 3 usable of 12; `qwen2.5:1.5b` 2 of 12 (of 9 answered: two empty,
+one looping, the rest with made-up game facts); `qwen3.5:0.8b` none recorded. The line was 9 of 12. **No small model
+passes, so by § 5 of plan 110b the small-model half of Auto stops and the maintainer is asked.** Advisor consulted
+(uncovered decision): if one had passed, the swap would also read graphics memory; `qwen3:1.7b` was already out on
+its first-word times. Lanes AD, AE, AF2 and MC wait on the maintainer's answer; AJ goes on without the swap.
+
+**The maintainer's answer (21:50): "Drop it for now."** Auto version one picks the mode only; when memory is short it
+shows today's warning. Not built: AD ("Switch to Auto" in the warning), AE (the download box), AF2 (the line under a
+small-model answer). MC (the room bar in the warning) is held: its drawn words promise Auto's smaller AI, so a warning
+with the bar and without Auto would be drawn first and asked. AB's landed piece stays, unused and switched off by
+having no caller. The three test models are to be removed from the Deck; the first try failed because the Deck's AI
+server was not answering while Steam's pages were hung. **Usage reached 75 percent of the five-hour window at 21:50,
+so no new helper starts until it resets at 01:00.** For the bookkeeper after the reset: add the answer to D147; the
+two new bugs (empty Strategy answers; an Expert answer running through four length-limit continuations); Auto's
+roadmap entry (small-model half dropped).
+
 ## 15. Report
 
 *(Written at the end.)*

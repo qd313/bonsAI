@@ -29,6 +29,7 @@ import {
   loadStrategyChecklistSession,
 } from "./strategyChecklistPersistence";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
+import { modeChangeClearsChecklist } from "../ask/auto/effectiveAskMode";
 
 /**
  * Owns the checklist state, its disk load and the running-game poll for the Ask hook. Returns the
@@ -93,7 +94,7 @@ export function useStrategyChecklistSession(askMode: AskModeChoice) {
   useEffect(() => {
     const prev = prevAskModeRef.current;
     prevAskModeRef.current = askMode;
-    if (prev === "strategy" && askMode !== "strategy") {
+    if (modeChangeClearsChecklist(prev, askMode)) {
       const appId = Router.MainRunningApp?.appid?.toString() ?? "";
       setStrategyChecklist(null);
       void clearStrategyChecklistSession(appId).catch(() => {});

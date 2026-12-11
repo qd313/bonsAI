@@ -159,6 +159,7 @@ import { useCharacterPickerModal } from "./features/characters/useCharacterPicke
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
+import { chipModeHandler } from "./features/ask/auto/effectiveAskMode";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
 import { useAskAtChatLimit } from "./features/chats/slots/useAskAtChatLimit";
 import { useDisclaimerAndLocalRuntimeGates } from "./features/plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -768,6 +769,8 @@ const Content: React.FC = () => {
     finalizeShowModalAndRestoreActiveTab,
   });
 
+  // A suggestion chip's preferred mode never turns Auto off (plan 110b, lane AK).
+  const onPresetPreferAskMode = useMemo(() => chipModeHandler(askMode, setAskMode), [askMode, setAskMode]);
   const tryOrderHost = useMemo(
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],
@@ -875,7 +878,7 @@ const Content: React.FC = () => {
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode: setAskMode,
+    onPresetPreferAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,

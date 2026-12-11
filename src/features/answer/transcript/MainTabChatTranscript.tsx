@@ -234,6 +234,7 @@ import { useReasoningFoldState } from "../reasoning/useReasoningFoldState";
 import { usePermHintNavTargets } from "./usePermHintNavTargets";
 import { useSpoilerFenceRecheck } from "../../spoilers/useSpoilerFenceRecheck";
 import { strategyBranchesCoverState } from "../../strategy/strategyBranchesBehindCover";
+import { effectiveModeForTurn } from "../../ask/auto/effectiveAskMode";
 import {
   buildChatSummaryNoteElement,
   buildChatSummaryWarningElement,
@@ -843,7 +844,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 
   const strategyChecklistReady =
     !isAsking &&
-    askMode === "strategy" &&
+    effectiveModeForTurn(askMode, lastExchange?.askMode) === "strategy" &&
     Boolean(strategyChecklist?.items.length) &&
     Boolean(onStrategyChecklistToggle);
 

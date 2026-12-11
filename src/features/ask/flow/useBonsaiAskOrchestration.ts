@@ -94,7 +94,7 @@ import { type AskModeChoice, type AskModeId } from "../../settings/bonsaiSetting
 import { ASK_MODE_IDS } from "../bar/askMode";
 import { buildResponseText } from "../../power/appliedTuningText";
 import { detectPromptCategory } from "../../preset-carousel/presets";
-import { STRATEGY_FOLLOWUP_PREFIX } from "../../strategy/strategyGuideFollowup";
+import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
 import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
 import { paintAnswerChecklist } from "../../strategy/strategyChecklistAnswer";
 import {
@@ -1174,13 +1174,13 @@ export function useBonsaiAskOrchestration(
       const appId = runningApp?.appid?.toString() ?? "";
       const appName = runningApp?.display_name ?? "";
 
-      const isStrategyFirstTurn =
-        askModeForRequest === "strategy" && !q.trim().startsWith(STRATEGY_FOLLOWUP_PREFIX);
-      if (isStrategyFirstTurn) {
+      /* A new Strategy question starts a new list. Under Auto the mode is not known until the accept reply. */
+      const startNewChecklist = () => {
         setStrategyChecklist(null);
         strategyChecklistRef.current = null;
         void clearStrategyChecklistSession(appId).catch(() => {});
-      }
+      };
+      if (shouldResetChecklist(askModeForRequest, q)) startNewChecklist();
 
       setIsAsking(true);
       /*
@@ -1277,7 +1277,8 @@ export function useBonsaiAskOrchestration(
                   },
                 }
               : {}),
-            ...(askModeForRequest === "strategy" && !isStrategyFirstTurn && strategyChecklistRef.current
+            ...(shouldSendChecklistState(askModeForRequest, q, Boolean(strategyChecklistRef.current)) &&
+            strategyChecklistRef.current
               ? { strategy_checklist_state: strategyChecklistToAskPayload(strategyChecklistRef.current) }
               : {}),
           },
@@ -1328,6 +1329,7 @@ export function useBonsaiAskOrchestration(
 
         a.setUnifiedInput("");
         a.setSelectedAttachment(null);
+        if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
           if (!isRequestActive(seq)) return;

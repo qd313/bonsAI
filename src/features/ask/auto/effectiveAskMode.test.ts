@@ -1,0 +1,72 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  chipModeHandler,
+  effectiveModeForTurn,
+  modeChangeClearsChecklist,
+  modeKeepsChoiceButtons,
+  shouldResetChecklist,
+  shouldSendChecklistState,
+} from "./effectiveAskMode";
+
+describe("effectiveModeForTurn", () => {
+  it("is the panel's own mode when it was chosen by hand", () => {
+    expect(effectiveModeForTurn("speed", "strategy")).toBe("speed");
+    expect(effectiveModeForTurn("strategy", undefined)).toBe("strategy");
+  });
+  it("is the answer's own mode under Auto, and stays auto while it is unknown", () => {
+    expect(effectiveModeForTurn("auto", "strategy")).toBe("strategy");
+    expect(effectiveModeForTurn("auto", "expert")).toBe("expert");
+    expect(effectiveModeForTurn("auto", undefined)).toBe("auto");
+    expect(effectiveModeForTurn("auto", null)).toBe("auto");
+  });
+});
+
+describe("shouldSendChecklistState", () => {
+  const press = "[Strategy follow-up] I'm at: the tunnels.";
+  it("goes with a choice button's question in Strategy and under Auto, when a list is on screen", () => {
+    expect(shouldSendChecklistState("strategy", press, true)).toBe(true);
+    expect(shouldSendChecklistState("auto", press, true)).toBe(true);
+  });
+  it("never goes with an ordinary question, with no list, or in Speed or Expert", () => {
+    expect(shouldSendChecklistState("auto", "how do i win", true)).toBe(false);
+    expect(shouldSendChecklistState("auto", press, false)).toBe(false);
+    expect(shouldSendChecklistState("speed", press, true)).toBe(false);
+    expect(shouldSendChecklistState("expert", press, true)).toBe(false);
+  });
+});
+
+describe("shouldResetChecklist", () => {
+  it("is true only for a Strategy question no choice button sent", () => {
+    expect(shouldResetChecklist("strategy", "how do i win")).toBe(true);
+    expect(shouldResetChecklist("strategy", "[Strategy follow-up] I'm at: x")).toBe(false);
+    expect(shouldResetChecklist("speed", "how do i win")).toBe(false);
+    expect(shouldResetChecklist("auto", "how do i win")).toBe(false);
+    expect(shouldResetChecklist(undefined, "how do i win")).toBe(false);
+  });
+});
+
+describe("modeChangeClearsChecklist and modeKeepsChoiceButtons", () => {
+  it("keeps the list between Strategy and Auto, clears it on the way to Speed or Expert", () => {
+    expect(modeChangeClearsChecklist("strategy", "auto")).toBe(false);
+    expect(modeChangeClearsChecklist("auto", "strategy")).toBe(false);
+    expect(modeChangeClearsChecklist("speed", "auto")).toBe(false);
+    expect(modeChangeClearsChecklist("strategy", "speed")).toBe(true);
+    expect(modeChangeClearsChecklist("auto", "expert")).toBe(true);
+  });
+  it("keeps the choice buttons in Strategy and Auto only", () => {
+    expect(modeKeepsChoiceButtons("strategy")).toBe(true);
+    expect(modeKeepsChoiceButtons("auto")).toBe(true);
+    expect(modeKeepsChoiceButtons("speed")).toBe(false);
+  });
+});
+
+describe("chipModeHandler", () => {
+  it("passes the chip's mode on, except under Auto", () => {
+    const set = vi.fn();
+    chipModeHandler("speed", set)("strategy");
+    expect(set).toHaveBeenCalledWith("strategy");
+    set.mockClear();
+    chipModeHandler("auto", set)("strategy");
+    expect(set).not.toHaveBeenCalled();
+  });
+});

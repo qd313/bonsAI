@@ -518,6 +518,10 @@ _PRODUCT_FACT = re.compile(
     r"|\bcosts?(?: (?:money|anything|much))?[?.! ]*$"
     r"|\bworth (?:it|buying|getting|playing|the money|the price|full price)[?.! ]*$"
     r"|\b(?:have|has|support|supports|any|with|use) mods?\b|\bmod (?:support|it)\b|\bmodd(?:ing|able)\b"
+    # the same facts said another way: price, release date, a subscription, players, size
+    r"|^how much (?:is|does) it\b|\bc[oa]me out\b|\brelease date\b|\bgame pass\b|\bps plus\b"
+    r"|\b(?:\d|two|three|four)[- ]?players?\b|\bopen[- ]world\b"
+    r"|^how (?:big|large) is it\b|\b(?:file|download|install) size\b"
 )
 _LENGTH_FACT = re.compile(
     r"^how long (?:is (?:it|the game|the story|the campaign)|to (?:beat|finish|complete)"

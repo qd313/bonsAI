@@ -40,6 +40,20 @@ class ContinueAndFactCarryTests(unittest.TestCase):
                     pick = pick_ask_mode(question, last_mode=last)
                     self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
 
+    def test_more_ways_of_asking_a_fact_about_the_game_are_not_carried_on(self) -> None:
+        for question, last in (
+            ("How much is it?", "strategy"),
+            ("When did it come out?", "strategy"),
+            ("Is it on Game Pass?", "expert"),
+            ("Is it 2 player?", "strategy"),
+            ("Is it open world?", "strategy"),
+            ("How big is it?", "strategy"),
+            ("Is it online only?", "strategy"),
+        ):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question, last_mode=last)
+                self.assertEqual((pick.mode, pick.reason_key), ("speed", "quick"))
+
     def test_a_question_about_the_last_answers_subject_still_carries(self) -> None:
         for question, last in (
             ("Is it weak to fire?", "strategy"),

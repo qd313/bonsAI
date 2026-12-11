@@ -286,6 +286,63 @@ class TroubleKindsTests(unittest.TestCase):
         self.assertEqual(pick_ask_mode("I'm stuck on the second boss").reason_key, "boss")
 
 
+class LastRoundTroubleTests(unittest.TestCase):
+    def _expert_trouble(self, question: str) -> None:
+        pick = pick_ask_mode(question)
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"), question)
+
+    def test_wrong_verb_forms_of_freeze(self) -> None:
+        for question in (
+            "my game freezed",
+            "it freezes up",
+            "the game is freezing",
+            "my deck keeps freezing",
+            "freezing randomly",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        # the weather in a cave and a power that freezes enemies are not trouble
+        self.assertEqual(pick_ask_mode("it's freezing in the ice cave").mode, "speed")
+        self.assertEqual(pick_ask_mode("How do I freeze enemies?").mode, "speed")
+
+    def test_crash_to_desktop_said_other_ways(self) -> None:
+        for question in (
+            "it kicks me to desktop",
+            "kicked back to the desktop",
+            "CTD",
+            "ctd on startup",
+            "it goes back to game mode after the logo",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        self.assertEqual(pick_ask_mode("How do I get to the desktop?").mode, "speed")
+
+    def test_a_game_that_runs_but_does_not_appear(self) -> None:
+        for question in (
+            "running but nothing shows up",
+            "it says it's running but nothing happens",
+            "the game wont open",
+            "the window doesn't appear",
+            "nothing happens when I launch it",
+        ):
+            with self.subTest(question=question):
+                self._expert_trouble(question)
+        self.assertEqual(pick_ask_mode("The quest marker doesn't show up").mode, "speed")
+
+    def test_a_title_or_item_with_a_trouble_word_in_its_name_is_not_trouble(self) -> None:
+        for question in (
+            "Crash Bandicoot how many levels",
+            "How many levels does Crash Bandicoot have?",
+            "How do I get the proton pack?",
+            "What is the proton cannon damage?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).mode, "speed")
+        # ...but the same title that then falls over is still trouble
+        self._expert_trouble("Crash Bandicoot keeps crashing")
+        self._expert_trouble("Proton won't run my game")
+
+
 class CheerTests(unittest.TestCase):
     def test_a_short_cheer_is_a_quick_question_and_is_never_carried_on(self) -> None:
         for question in ("that worked", "got him", "it worked", "nice one", "perfect, thank you", "I beat him!"):

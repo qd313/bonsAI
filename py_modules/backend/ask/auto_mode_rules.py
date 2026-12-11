@@ -72,6 +72,8 @@ _TROUBLE_PATTERN = re.compile(
     rf"|\b{_GAME_THING}\s+(?:keeps\s+|just\s+|suddenly\s+|randomly\s+|always\s+)*(?:froze|locks? up|locked up|is frozen|got frozen|gets frozen|was frozen|has frozen)\b"
     rf"|\b(?:game|deck|screen|steam|system|plugin|app|controller)\s+(?:keeps\s+|just\s+|randomly\s+|always\s+)*freez(?:es|ing)\b"
     r"|\bit freezes (?:up|at|on|when|during|after|every|randomly|again)\b"
+    r"|\bfreezed\b|\bstarted freezing\b|\bfreezing (?:randomly|constantly|a lot|all the time|on me|again|mid)\b"
+    r"|\b(?:game|deck|screen|steam|system|plugin|app|controller)\s+(?:is|was|has been|been|started|starts|keeps)\s+(?:\w+\s+)?freez(?:ing|ed)\b"
     r"|\bkeeps? freezing\b|\bfreez(?:es|ing) (?:my|the|up)\b|\bfroze up\b|\bfrozen (?:screen|game|up)\b"
     # a game log
     r"|\blog file|\b(?:error|crash|proton|steam|game|decky|system|plugin|journal|debug)\s+logs?\b"
@@ -84,6 +86,14 @@ _TROUBLE_PATTERN = re.compile(
     r"|\b(?:keeps?|kept)\s+(?:closing|quitting|exiting|shutting down|restarting|rebooting)\b"
     r"|\b(?:game|app|deck|steam)\s+(?:keeps\s+)?(?:closes|closing|quits|exits|shuts down)\b"
     r"|\bcloses? (?:by |on )?(?:itself|its own)\b|\b(?:kicks?|boots?|throws?|dumps?) me (?:back )?(?:out|to)\b"
+    # crash to desktop, said other ways ("CTD", "kicked back to the desktop")
+    r"|\bctd\b|\b(?:kick(?:s|ed)?|boot(?:s|ed)?|throw(?:s|n)?|threw|dump(?:s|ed)?|sent)\b[^.?!]{0,20}\b(?:back )?(?:out )?to (?:the )?(?:desktop|game mode|home screen)\b"
+    r"|\b(?:goes|went|going|falls|fell|bounces|bounced)\s+(?:back\s+)?(?:out\s+)?to\s+(?:the\s+)?(?:desktop|game mode|home screen)\b"
+    # a game that does not appear: "says it's running but nothing shows up"
+    r"|\b(?:says?|saying|shows?|showing)\s+(?:it'?s |it is |its |as )?(?:running|launched|started)\b"
+    r"|\brunning\b[^.?!]{0,30}\b(?:nothing (?:shows?|happens|appears|comes up|loads)|no (?:window|picture|screen|image)|can'?t see)\b"
+    r"|\bnothing (?:happens|appears|shows up|comes up|launches|opens) (?:when|after) i (?:launch|start|click play|press play|open|hit play)\b"
+    r"|\b(?:game|app|window|screen)\s+(?:doesn'?t|doesnt|won'?t|wont|never|does not|will not)\s+(?:show up|appear|come up|display)\b"
     # a hung game: stuck on a loading or black screen is trouble, not a stuck player
     r"|\bstuck (?:on|at|in) (?:the |a |an |my )?(?:loading|load|boot|splash|startup|logo|black|blank|white)\b"
     r"|\bstuck loading\b|\b(?:infinite|endless) loading\b|\bloading (?:forever|never ends)\b"
@@ -94,8 +104,16 @@ _TROUBLE_PATTERN = re.compile(
 # A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word.
 # One letter off (a letter missing, added, wrong, or two next to each other swapped). Real words
 # that sit one letter away are left alone.
+# Proper names and items that hold a trouble word but say nothing about the game falling over.
+# Only whole titles and items are listed: "Crash Bandicoot keeps crashing" still counts.
+_NAME_MASK = re.compile(
+    r"\bcrash (?:bandicoot|team racing|nitro kart|bash|of the titans|twinsanity|tag team racing)\b"
+    r"|\bproton (?:pack|cannon|beam|gun|torpedoes?|grenades?|blaster|rifle|launcher)\b",
+    re.IGNORECASE,
+)
+
 _TYPO_TARGETS = (
-    "crash", "crashes", "crashed", "crashing", "freeze", "freezes", "freezing", "froze",
+    "crash", "crashes", "crashed", "crashing", "freeze", "freezed", "freezes", "freezing", "froze",
     "frozen", "launch", "launches", "launched", "launching",
 )
 _TYPO_FIRST_LETTERS = frozenset(w[0] for w in _TYPO_TARGETS)
@@ -298,6 +316,7 @@ def pick_ask_mode(
 
 
 def _choose(question: str, game_in_context: bool, last_mode: str | None) -> AutoPick:
+    question = _NAME_MASK.sub(" ", question)
     text = _normal(question)
     if is_strategy_followup_question(question):
         return _pick(MODE_STRATEGY, "followup")

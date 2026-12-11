@@ -758,6 +758,11 @@ def append_turn(
     label: str | None = None,
     logger: Any = None,
 ) -> dict[str, Any] | None:
+    """Add one question or answer to a saved chat, cleaned as every saved turn is, and save the chat.
+
+    Keeps the newest 200 turns, names a still-unnamed chat after its first question (or takes
+    ``label``), and gives back the saved chat; None when the chat does not exist or the turn is
+    empty or has no known role."""
     slot = load_slot(settings_dir, slot_id, logger)
     if slot is None:
         return None

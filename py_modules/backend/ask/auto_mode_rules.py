@@ -61,33 +61,13 @@ def _pick(mode: str, reason_key: str) -> AutoPick:
     return AutoPick(mode=mode, reason_key=reason_key, reason=AUTO_REASONS[reason_key])
 
 
-# "crash into me" is a boss doing something, not the game falling over; "freeze enemies" is a
-# power, not the Deck locking up; "oak logs" is an item. Only a game, a Deck or a screen that
-# freezes, a game log being read, or a game that will not open or load counts as trouble.
-_GAME_THING = r"(?:game|deck|screen|steam|system|plugin|app|controller|it|everything)"
-_NEG = r"(?:won'?t|wont|will not|doesn'?t|doesnt|does not|don'?t|dont|can'?t|cant|cannot|fails? to|never)"
+# Trouble words that are not verb families, plus the odd phrase. The families that carry most of the
+# weight (crash, freeze, hang, "will not launch", quit/close/kick, game logs) are read word by word
+# in `_has_trouble_words()` below, because a phrase list kept missing the next way of saying it.
 _TROUBLE_PATTERN = re.compile(
-    r"\bcrash(?:es|ed|ing)?\b(?!\s+(?:in)?to\b)"
-    # a freeze said plainly
-    rf"|\b{_GAME_THING}\s+(?:keeps\s+|just\s+|suddenly\s+|randomly\s+|always\s+)*(?:froze|locks? up|locked up|is frozen|got frozen|gets frozen|was frozen|has frozen)\b"
-    rf"|\b(?:game|deck|screen|steam|system|plugin|app|controller)\s+(?:keeps\s+|just\s+|randomly\s+|always\s+)*freez(?:es|ing)\b"
-    r"|\bit freezes (?:up|at|on|when|during|after|every|randomly|again)\b"
-    r"|\bfreezed\b|\bstarted freezing\b|\bfreezing (?:randomly|constantly|a lot|all the time|on me|again|mid)\b"
-    r"|\b(?:game|deck|screen|steam|system|plugin|app|controller)\s+(?:is|was|has been|been|started|starts|keeps)\s+(?:\w+\s+)?freez(?:ing|ed)\b"
-    r"|\bkeeps? freezing\b|\bfreez(?:es|ing) (?:my|the|up)\b|\bfroze up\b|\bfrozen (?:screen|game|up)\b"
-    # a game log
-    r"|\blog file|\b(?:error|crash|proton|steam|game|decky|system|plugin|journal|debug)\s+logs?\b"
-    r"|\b(?:check|read|send|share|view|paste|attach|upload|show|see|look at)\s+(?:my |the |your |these |those |this )?logs?\b"
-    r"|\blogs? (?:says?|shows?|reads?|output|lines?|entry|entries|messages?|has|have|is full)\b"
-    r"|\b(?:in|into|from) the log\b(?!\s*(?:book|cabin|pile|house))"
-    r"|\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\bblack screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
-    # a game that closes, will not open, or will not load
-    rf"|\b{_NEG}\s+(?:launch|start|open|boot|load|loading|run)\b"
-    r"|\b(?:keeps?|kept)\s+(?:closing|quitting|exiting|shutting down|restarting|rebooting)\b"
-    r"|\b(?:game|app|deck|steam)\s+(?:keeps\s+)?(?:closes|closing|quits|exits|shuts down)\b"
-    r"|\bcloses? (?:by |on )?(?:itself|its own)\b|\b(?:kicks?|boots?|throws?|dumps?) me (?:back )?(?:out|to)\b"
-    # crash to desktop, said other ways ("CTD", "kicked back to the desktop")
-    r"|\bctd\b|\b(?:kick(?:s|ed)?|boot(?:s|ed)?|throw(?:s|n)?|threw|dump(?:s|ed)?|sent)\b[^.?!]{0,20}\b(?:back )?(?:out )?to (?:the )?(?:desktop|game mode|home screen)\b"
+    r"\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\bblack screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
+    r"|\blog file|\b(?:frame ?rate|fps) drops?\b|\blow fps\b|\berror code\b"
+    # went back to the desktop on its own
     r"|\b(?:goes|went|going|falls|fell|bounces|bounced)\s+(?:back\s+)?(?:out\s+)?to\s+(?:the\s+)?(?:desktop|game mode|home screen)\b"
     # a game that does not appear: "says it's running but nothing shows up"
     r"|\b(?:says?|saying|shows?|showing)\s+(?:it'?s |it is |its |as )?(?:running|launched|started)\b"
@@ -98,12 +78,135 @@ _TROUBLE_PATTERN = re.compile(
     r"|\bstuck (?:on|at|in) (?:the |a |an |my )?(?:loading|load|boot|splash|startup|logo|black|blank|white)\b"
     r"|\bstuck loading\b|\b(?:infinite|endless) loading\b|\bloading (?:forever|never ends)\b"
     r"|\b(?:never|won'?t|wont|doesn'?t|doesnt)\s+(?:finish|stops?)\s+loading\b"
-    r"|\b(?:frame ?rate|fps) drops?\b|\blow fps\b|\berror code\b"
+    r"|\bnot responding\b|\bunresponsive\b"
 )
 
-# A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word.
-# One letter off (a letter missing, added, wrong, or two next to each other swapped). Real words
-# that sit one letter away are left alone.
+# ---- Reading trouble word by word -------------------------------------------------------------
+# A broken game answered short is the costly mistake; a quick fact answered at length is mild. So
+# this leans broad: a family of words counts in every verb form unless a clear in-game subject
+# (a boss, an enemy, a door) owns the verb, and "the door won't open" going to Expert is accepted.
+
+_EDGE = ".,;:!?\"'()[]{}<>*_`~|/\\-\u2026\u2014\u2013"
+
+# Who an in-game verb belongs to: "the boss crashes into me", "the door closes behind me".
+_INGAME = frozenset({
+    "boss", "bosses", "enemy", "enemies", "monster", "monsters", "dragon", "dragons", "he", "she",
+    "mob", "mobs", "guard", "guards", "creature", "creatures", "npc", "npcs", "door", "doors",
+    "gate", "gates", "trap", "traps", "they",
+})
+# What the game, the Deck or the screen is called when it is the one doing the verb. "it's" is left
+# out on purpose: "it's freezing in the ice cave" is a place, "it froze" is the game.
+_GAMETHING = frozenset({
+    "game", "games", "deck", "screen", "steam", "it", "thing", "everything", "system", "plugin",
+    "app", "controller", "ui", "menu", "display", "whole", "program", "bonsai", "decky", "client",
+    "window",
+})
+_HAPPENING = frozenset({
+    "random", "randomly", "constant", "constantly", "keeps", "kept", "up", "again", "always",
+    "sometimes", "started", "starts", "suddenly", "unexpectedly", "immediately", "just", "itself",
+    "own",
+})
+_NEGATIONS = frozenset({
+    "not", "never", "cannot", "unable", "failed", "fails", "fail", "failing", "longer",
+})
+_NEG_STEMS = frozenset({"cant", "wont", "wouldnt", "didnt", "doesnt", "dont", "isnt", "arent", "wasnt", "werent", "couldnt", "hasnt", "havent", "shouldnt"})
+_NEG_VERBS = frozenset({
+    "launch", "launches", "launched", "launching", "start", "starts", "started", "starting", "load",
+    "loads", "loaded", "loading", "open", "opens", "opened", "opening", "run", "runs", "running",
+    "boot", "boots", "booted", "booting",
+})
+_CLOSE_VERBS = frozenset({
+    "quit", "quits", "quitting", "closes", "closed", "closing", "exits", "exited", "exiting",
+})
+_KICK_VERBS = frozenset({"kick", "kicks", "kicked", "kicking"})
+_THROW_VERBS = frozenset({
+    "throw", "throws", "threw", "thrown", "throwing", "boot", "boots", "booted", "booting",
+    "dump", "dumps", "dumped", "dumping", "send", "sends", "sent", "sending", "drop", "drops",
+    "dropped", "dropping",
+})
+_HANG_VERBS = frozenset({"hang", "hangs", "hung", "hanging"})
+_HERE_TARGETS = frozenset({"desktop", "home", "steam", "menu", "library"})
+_INTO = frozenset({"into", "onto", "through", "against", "at"})
+# A log that is wood, or a login: left to Speed.
+_LOG_NOT_A_GAME_LOG = frozenset({"in", "out", "book", "books", "cabin", "cabins", "house", "pile", "piles", "roll", "flume", "jam"})
+_LOG_ITEM_WORDS = frozenset({
+    "oak", "birch", "pine", "spruce", "wood", "wooden", "campfire", "campfires", "fire", "firewood",
+    "craft", "crafting", "chop", "chopping", "axe", "tree", "trees", "lumber", "plank", "planks",
+    "burn", "burning", "forest", "harvest", "sawmill", "timber", "bonfire",
+})
+
+
+def _strip_edges(token: str) -> str:
+    return token.strip(_EDGE)
+
+
+def _tokens(text: str) -> list[str]:
+    """Lower-case words with punctuation taken off their edges ("crashign?" -> "crashign")."""
+    return [t for t in (_strip_edges(w) for w in text.split()) if t]
+
+
+def _is_negation(token: str) -> bool:
+    plain = token.replace("'", "")
+    return token in _NEGATIONS or plain in _NEG_STEMS or token.endswith("n't")
+
+
+def _any_before(tokens: list[str], i: int, words: frozenset[str], span: int = 3) -> bool:
+    return any(t in words for t in tokens[max(0, i - span):i])
+
+
+def _near(tokens: list[str], i: int, words: frozenset[str], span: int = 3) -> bool:
+    return any(t in words for t in tokens[max(0, i - span):i + span + 1])
+
+
+def _has_trouble_words(tokens: list[str]) -> bool:
+    """True when the words say the game, the Deck or a screen is the thing that broke."""
+    n = len(tokens)
+    for i, t in enumerate(tokens):
+        owned = _any_before(tokens, i, _INGAME)
+        if t.startswith("crash"):
+            # "crashes into me" is a boss moving; "crashes to desktop" is the game falling over.
+            if not owned and not (i + 1 < n and tokens[i + 1] in _INTO):
+                return True
+        elif t == "ctd":
+            return True
+        elif (t.startswith("freez") and not t.startswith("freezer")) or t.startswith("froze"):
+            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 2)):
+                return True
+        elif t in _HANG_VERBS:
+            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 2)):
+                return True
+        elif t == "responding":
+            if _any_before(tokens, i, _NEGATIONS | frozenset({"stopped", "stops", "isnt", "isn't"}), 2):
+                return True
+        elif t in _NEG_VERBS:
+            if any(_is_negation(b) for b in tokens[max(0, i - 3):i]):
+                return True
+        elif t in _CLOSE_VERBS:
+            if not owned and (_any_before(tokens, i, _GAMETHING) or _near(tokens, i, _HAPPENING, 3)):
+                return True
+        elif t in _KICK_VERBS:
+            rest = tokens[i + 1:i + 6]
+            if (
+                not owned
+                and ("me" in rest[:2] or "back" in rest[:2])
+                and ("out" in rest or any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
+            ):
+                return True
+        elif t in _THROW_VERBS:
+            rest = tokens[i + 1:i + 6]
+            if (
+                not owned
+                and "me" in rest[:2]
+                and (any(x in _HERE_TARGETS for x in rest) or "game mode" in " ".join(rest))
+            ):
+                return True
+        elif t in ("log", "logs"):
+            after = tokens[i + 1] if i + 1 < n else ""
+            if after not in _LOG_NOT_A_GAME_LOG and not any(x in _LOG_ITEM_WORDS for x in tokens):
+                return True
+    return False
+
+
 # Proper names and items that hold a trouble word but say nothing about the game falling over.
 # Only whole titles and items are listed: "Crash Bandicoot keeps crashing" still counts.
 _NAME_MASK = re.compile(
@@ -112,15 +215,15 @@ _NAME_MASK = re.compile(
     re.IGNORECASE,
 )
 
+# A common typo of a trouble word ("crashign", "crahses", "crsh", "lanuch") is read as the word:
+# one letter off, and only against crash, launch, freeze and froze. Real words that sit one letter
+# away (clash, cash, crush, lunch, free, freezer) are never read as typos.
 _TYPO_TARGETS = (
-    "crash", "crashes", "crashed", "crashing", "freeze", "freezed", "freezes", "freezing", "froze",
-    "frozen", "launch", "launches", "launched", "launching",
+    "crash", "crashes", "crashed", "crashing", "launch", "launches", "launched", "launching",
+    "freeze", "freezed", "freezes", "freezing", "froze",
 )
 _TYPO_FIRST_LETTERS = frozenset(w[0] for w in _TYPO_TARGETS)
-_TYPO_REAL_WORDS = frozenset({
-    "cash", "clash", "crass", "crush", "crushes", "crushed", "crushing", "lunch", "lunches",
-    "frees", "freed", "froze", "crashes", "crasher", "crater", "craves", "frozen",
-})
+_TYPO_NEVER = ("clash", "cash", "crush", "lunch", "freeing", "freer", "freed", "frees", "freez" + "er")
 
 
 def _within_one(a: str, b: str) -> bool:
@@ -142,17 +245,23 @@ def _within_one(a: str, b: str) -> bool:
     return short[i:] == long_[i + 1:]
 
 
+def _repair_word(word: str) -> str:
+    n = len(word)
+    if (
+        4 <= n <= 9
+        and word[0] in _TYPO_FIRST_LETTERS
+        and word not in _TYPO_TARGETS
+        and not word.startswith(_TYPO_NEVER)
+    ):
+        for target in _TYPO_TARGETS:
+            if target[0] == word[0] and _within_one(word, target):
+                return target
+    return word
+
+
 def _repair_typos(text: str) -> str:
-    out = []
-    for word in text.split(" "):
-        n = len(word)
-        if 4 <= n <= 9 and word[0] in _TYPO_FIRST_LETTERS and word not in _TYPO_REAL_WORDS and word not in _TYPO_TARGETS:
-            for target in _TYPO_TARGETS:
-                if target[0] == word[0] and _within_one(word, target):
-                    word = target
-                    break
-        out.append(word)
-    return " ".join(out)
+    """The question's words, punctuation off their edges, one-letter typos of trouble words fixed."""
+    return " ".join(_repair_word(w) for w in _tokens(text))
 
 
 # "exact" is a request for numbers; "what exactly does the Scout do" is a plain question.
@@ -323,8 +432,10 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
     if is_courtesy_or_junk_phrase(question):
         return _pick(MODE_SPEED, "quick")
     borrowed = " ".join(question.split()[:_BORROWED_WORDS])
+    repaired = _repair_typos(text)
     if (
-        _TROUBLE_PATTERN.search(_repair_typos(text))
+        _TROUBLE_PATTERN.search(repaired)
+        or _has_trouble_words(repaired.split())
         or question_matches_troubleshooting_log_context(borrowed)
         or user_asks_ollama_bonsai_host_or_latency(borrowed)
         or question_targets_compat_corpus(borrowed, game_in_context=game_in_context)
@@ -347,4 +458,4 @@ def _choose(question: str, game_in_context: bool, last_mode: str | None) -> Auto
 
 # The first pick after a load took 6 to 7 ms (the router and the patterns warm up); one throwaway
 # pick here keeps the first real one under the Deck's 5 ms line.
-pick_ask_mode("warm up: how do I beat the boss? the game crashes")
+pick_ask_mode("warm up: what does the Scout class do best in this game?")

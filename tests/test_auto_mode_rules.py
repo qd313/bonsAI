@@ -15,6 +15,7 @@ Does not: Start an answer, read settings or touch the screen.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import time
 import unittest
@@ -341,6 +342,169 @@ class LastRoundTroubleTests(unittest.TestCase):
         # ...but the same title that then falls over is still trouble
         self._expert_trouble("Crash Bandicoot keeps crashing")
         self._expert_trouble("Proton won't run my game")
+
+
+class TroubleFamilyTests(unittest.TestCase):
+    """Trouble is read by word families in every verb form, leaning broad: a broken game answered
+    short is the costly mistake, a quick fact answered long is mild. Each family has its own
+    phrases here, so none is covered only by a neighbour."""
+
+    def _expert(self, question: str, last_mode=None) -> None:
+        pick = pick_ask_mode(question, last_mode=last_mode)
+        self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"), question)
+
+    def _not_expert(self, question: str) -> None:
+        pick = pick_ask_mode(question)
+        self.assertNotEqual(pick.mode, "expert", question)
+
+    def test_crash_in_every_form_and_to_desktop(self) -> None:
+        for question in (
+            "crashign?",
+            "it crahses.",
+            "the game crashes to desktop",
+            "crash to desktop",
+            "it keeps crashing to desktop",
+            "crashing to desktop",
+            "the game crashed again",
+            "game keeps crashign",
+            "after the crash my save is gone",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+
+    def test_a_boss_that_crashes_into_you_is_not_the_game_crashing(self) -> None:
+        for question in ("the boss crashes into me", "the dragon crashed through the wall"):
+            with self.subTest(question=question):
+                self._not_expert(question)
+
+    def test_launch_typos_are_seen_with_their_negation_and_punctuation(self) -> None:
+        for question in ("wont lanuch?", "it wont lanuch.", "the game doesnt lanuch"):
+            with self.subTest(question=question):
+                self._expert(question)
+
+    def test_freeze_as_something_the_game_does(self) -> None:
+        for question in (
+            "it freezes",
+            "random freezes",
+            "why does my game freeze",
+            "steam deck frozen",
+            "the whole thing froze",
+            "my screen freezes up",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in ("How do I freeze enemies?", "how do I freeze the boss", "it's freezing in the ice cave"):
+            with self.subTest(question=question):
+                self._not_expert(question)
+
+    def test_hang_and_not_responding(self) -> None:
+        for question in (
+            "my game hangs",
+            "it hung on the logo",
+            "the game is hanging",
+            "it hangs on load",
+            "the app is not responding",
+            "game stopped responding",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        self._not_expert("How do I hang the picture in my house?")
+
+    def test_launch_start_load_open_run_with_a_negation(self) -> None:
+        for question in (
+            "is not launching",
+            "didn't launch",
+            "didnt start",
+            "it's not loading",
+            "failed to launch",
+            "it never opens",
+            "the game wouldn't run",
+            "no longer starts",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        # a negation too far from the verb is not about the verb
+        for question in ("I'm not sure where to start", "I don't know how to start"):
+            with self.subTest(question=question):
+                self._not_expert(question)
+
+    def test_the_game_quits_closes_or_kicks_you_out(self) -> None:
+        for question in (
+            "it just quits",
+            "game just closes",
+            "closed on its own",
+            "it kicked me out",
+            "keeps kicking me to desktop",
+            "it kicks me to desktop",
+            "kicked back to the desktop",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in (
+            "the boss kicks me to the wall",
+            "the boss kicks me out of the arena",
+            "throws me out of the arena",
+            "the door closes behind me",
+            "How do I quit the game?",
+            "How do I close the menu?",
+        ):
+            with self.subTest(question=question):
+                self._not_expert(question)
+
+    def test_a_game_log(self) -> None:
+        for question in (
+            "where is the log",
+            "where are logs saved",
+            "do you have my logs",
+            "the log says missing file",
+        ):
+            with self.subTest(question=question):
+                self._expert(question)
+        for question in (
+            "How do I get oak logs?",
+            "Where do I find more logs for the campfire?",
+            "How do I log in?",
+            "What does the log book item do?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).mode, "speed")
+
+    def test_words_one_letter_from_a_trouble_word_stay_speed(self) -> None:
+        for question in (
+            "How many clashes are there?",
+            "what is clashing blades",
+            "Is cashing in gems worth it?",
+            "I cashed in my tokens",
+            "What do I get for freeing the prisoners?",
+            "Where are the freezers the quest wants?",
+            "How do I crush the barrels?",
+            "Where is lunch served?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).mode, "speed")
+
+
+class OrderGuardTests(unittest.TestCase):
+    def test_a_thank_you_that_goes_on_to_a_crash_is_expert_after_a_strategy_answer(self) -> None:
+        for question in ("ok it crashed again", "thanks but it crashed again", "ok it froze"):
+            with self.subTest(question=question):
+                pick = pick_ask_mode(question, last_mode="strategy")
+                self.assertEqual((pick.mode, pick.reason_key), ("expert", "trouble"))
+
+    def test_the_warm_up_runs_at_import(self) -> None:
+        # In a fresh process, count calls to the slow borrowed check while the module loads. With
+        # the warm-up line removed the count is 0 and the first real pick pays 6 to 7 ms.
+        code = (
+            "import sys; sys.path[:0] = [%r]\n"
+            "import backend.knowledge.compat_topic_router as r\n"
+            "calls = []\n"
+            "real = r.question_targets_compat_corpus\n"
+            "r.question_targets_compat_corpus = lambda *a, **k: calls.append(1) or real(*a, **k)\n"
+            "import backend.ask.auto_mode_rules\n"
+            "print(len(calls))\n"
+        ) % str(Path(__file__).resolve().parents[1] / "py_modules")
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+        self.assertGreaterEqual(int(out.stdout.strip().splitlines()[-1]), 1)
 
 
 class CheerTests(unittest.TestCase):

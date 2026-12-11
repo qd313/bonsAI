@@ -73,7 +73,7 @@ describe("the Settings tab with every section closed", () => {
     );
     const summary = (id: string) =>
       container.querySelector(`[data-bonsai-fold-line="${id}"] .bonsai-fold-line__summary`)?.textContent;
-    expect(summary("screenshot")).toBe("Best detail");
+    expect(summary("screenshot")).toBe("Best detail · Offer to ask about new screenshots off");
     expect(summary("voiceinput")).toBe("STT model: base.en");
     expect(summary("data")).toBe("Show Developer tab on");
   });
@@ -158,8 +158,8 @@ describe("the Settings tab's moves out of a section", () => {
       const row = rowFor(container, label)!;
       return (row.querySelector('[data-decky-ui="ToggleField"], [flow-children="horizontal"]') ?? row) as SteamEl;
     };
+    /* Screenshot quality has two rows since plan 110d: SettingsTabScreenshotNoticeRow.test.tsx pins its ends. */
     const rows: Array<[string, string]> = [
-      ["Screenshot quality", "screenshot"],
       ["Text size", "textsize"],
       ["Remember what I typed", "remember"],
       ["Show one chip instead of two", "chips"],

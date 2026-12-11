@@ -54,8 +54,9 @@ describe("Settings tab walk with the Text size row", () => {
         "Set text size to Normal",
         "Set text size to Large",
       ]);
-      // Right under Screenshot quality (its last choice), right above Remember what I typed.
-      expect(names[first - 1]).toBe("Set screenshot quality to Best detail");
+      // Right under Screenshot quality (its last stop, the screenshot notice's switch: plan 110d), right above Remember what I typed.
+      expect(names[first - 1]).toBe("Offer to ask about new screenshots");
+      expect(names[first - 2]).toBe("Set screenshot quality to Best detail");
       expect(names[first + 4]).toBe("Remember what I typed");
     });
   }

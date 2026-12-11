@@ -44,6 +44,7 @@ const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollam
 /** In the order a person meets them: the Settings tab top to bottom, then Ollama, then Permissions. */
 export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Screenshot quality", words: ["screenshot", "screenshots", "picture", "image", "vision", "detail", "save memory", "balanced"], tab: "settings", section: "screenshot", row: "screenshot-quality" },
+  { label: "Offer to ask about new screenshots", words: ["notice", "notification", "new screenshot", "screenshot taken", "offer", "ask about", "steam screenshot"], tab: "settings", section: "screenshot", row: "screenshot-notice" },
   { label: "Text size", words: ["text", "font", "bigger", "smaller", "large", "small", "zoom", "readable"], tab: "settings", section: "textsize", row: "text-size" },
   { label: "Remember what I typed", words: ["remember", "typed", "draft", "question box", "keep", "forget"], tab: "settings", section: "remember", row: "remember-typed" },
   { label: "Story spoilers", words: ["spoiler", "spoilers", "story", "strategy mode", "hide", "mask", "reveal", "hide spoilers until i tap"], tab: "settings", section: "spoilers", row: "spoiler-tier" },

@@ -1817,7 +1817,8 @@ tab bar
 
 - **Stops:** the section lines; in an open section, one per control: each switch; ONE stop for a row of buttons
   side by side (Screenshot quality, Text size, the two speech models, the two Clear buttons: Left
-  and Right walk them, Down and Up leave the row); the character picker button; the Accent intensity control; the
+  and Right walk them, Down and Up leave the row); the screenshot notice's switch under the quality buttons
+  (below); the character picker button; the Accent intensity control; the
   voice install button (and the Open Permissions button above the models while the microphone is off); and the
   floating button. The paragraphs, the voice engine's status lines and the summaries are not stops.
 - **Moves, handed in by the tab** (`SettingsTab.tsx`): Up from a section's first control goes to its line
@@ -1828,8 +1829,21 @@ tab bar
   section (the voice models to the install button, the character switch to the picker to the accent control, the
   Developer switch to the Clear pair) nothing is written: the one `FoldedColumn` around every line and control
   walks them by Steam's own step along its vertical flow. The line's Down into an open section, and Up into the
-  open section above, go to the section's first and last control (`useSettingsTabFocus.ts`): the three
-  single-row choice sections enter on their first button from either side.
+  open section above, go to the section's first and last control (`useSettingsTabFocus.ts`): Text size, a
+  single-row choice section, enters on its first button from either side.
+- **The screenshot notice's switch** (plan 110d, lane NC; `SettingsTabScreenshotNoticeRow.tsx`): "Offer to ask
+  about new screenshots", right under the three Screenshot quality buttons in the same section (board 9, call d2).
+  One stop, Steam's `ToggleField`. The buttons' row carries only Up (to the line); Down from the buttons to the
+  switch is Steam's own step along the column; the switch's moves sit on the `Focusable` around it
+  (`navOnWrapper`), which carries only Down (to Text size's line); Up from the switch is Steam's own step back to
+  the buttons. Up from Text size's line into the open section enters on the switch, its last control
+  (`useSettingsTabFocus.ts`: Screenshot quality is no longer a one-row section). While "Read game & screenshot
+  context" is off the switch is greyed (45% opacity) with one line under it, but never `disabled`: it stays a stop,
+  and A on it opens the Permissions tab on that row instead of changing anything. Its wrapper hands its nav node to
+  the Search tab's jump (`bonsaiSettingRowNav("screenshot-notice")`). Driver hooks:
+  `[data-bonsai-screenshot-notice-row="true"]` (`[data-greyed="true"]` while greyed), the line
+  `[data-bonsai-screenshot-notice-greyed="true"]`. Test: `SettingsTabScreenshotNoticeRow.test.tsx` (the walk, only
+  that section open and every section open, the permission on and off, three scroll rules).
 - **The Text size row** carries only Up and Down now. Left and Right are Steam's own and move the ring along
   Tiny / Small / Normal / Large, the pane not at all (plan 89; `SettingsTab.textSizeWalk.test.tsx`, and the Deck
   check). A on a button saves the choice.

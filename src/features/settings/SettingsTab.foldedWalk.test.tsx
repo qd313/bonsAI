@@ -114,6 +114,8 @@ describe("the folded Settings tab, every section open", () => {
   const expectedOrder = [
     /^Screenshot quality/,
     "Set screenshot quality to Save memory",
+    /* The screenshot notice's switch under the quality buttons (plan 110d, board 9 call d2). */
+    "Offer to ask about new screenshots",
     /^Text size/,
     "Set text size to Tiny",
     /^Remember what I typed/,

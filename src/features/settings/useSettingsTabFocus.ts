@@ -21,7 +21,7 @@
  * these.
  *
  * Gotchas: A control is "the innermost thing Steam navigates": a Focusable wrapped around a button is not
- * a stop of its own, the button inside it is. The three single-row choice sections enter on their first
+ * a stop of its own, the button inside it is. The single-row choice sections (Text size) enter on their first
  * button from either side, so Up from the line below does not land on the far end of the row; the spoiler tier row enters on its Default button.
  */
 import { useCallback, useMemo, useRef } from "react";
@@ -34,8 +34,11 @@ import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 /** What Steam navigates inside a section body. */
 const STOP_SELECTOR = "[tabindex], button, input";
 
-/** Sections that are one row of buttons: the ring enters on the first button from above and from below. */
-const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["screenshot", "textsize"]);
+/**
+ * Sections that are one row of buttons: the ring enters on the first button from above and from below. Screenshot
+ * quality left this set in plan 110d: its last control is the screenshot notice's switch, entered from below.
+ */
+const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsize"]);
 
 /**
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,

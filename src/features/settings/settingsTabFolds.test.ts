@@ -3,7 +3,8 @@
  * Purpose: Pin plan 91 § 3c / plan 92 T1's first piece: the nine Settings sections in order,
  *          each section's one-line summary against the density board's own drawing
  *          (docs/demos/mockup-board-2/src/44-tabs.js, `sectionSummary`, fed the state 42-tabs-data.js draws),
- *          and every row's longer text word for word against that data file.
+ *          and every row's longer text word for word against that data file; the screenshot notice's switch
+ *          (plan 110d) against board 9's card (docs/demos/mockup-board-9/src/76-shot-notice.js).
  * Used for: settingsTabFolds.ts.
  * Does not: Draw the tab or walk it (SettingsTab.foldedWalk.test.tsx does).
  */
@@ -12,6 +13,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  SCREENSHOT_NOTICE_GREYED,
+  SCREENSHOT_NOTICE_LABEL,
   SETTINGS_FOLD_TAB,
   SETTINGS_ROW_HELP,
   SETTINGS_SECTIONS,
@@ -30,6 +33,7 @@ const drawn = readFileSync(DRAWING_STATE, "utf8");
  */
 const DRAWN: SettingsFoldValues = {
   screenshotAttachmentPreset: "low",
+  screenshotNotice: false,
   chatTextSize: "normal",
   rememberTyped: false,
   spoilerMasking: true,
@@ -65,7 +69,8 @@ describe("the Settings tab's sections", () => {
 describe("the Settings tab's summaries, by the drawing's rule", () => {
   it("read exactly as the drawing's sectionSummary reads them in the state it draws", () => {
     expect(settingsSectionSummaries(DRAWN)).toEqual({
-      screenshot: "Save memory",
+      /* The switch under the quality buttons is newer than this drawing: its words are board 9's (the test below). */
+      screenshot: "Save memory · Offer to ask about new screenshots off",
       textsize: "Normal",
       remember: "off",
       spoilers: "How much to hide: Default · Hide spoilers until I tap on",
@@ -79,6 +84,7 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
   it("follow each setting: a choice shows its pick, a lone switch shows on or off, the section's own name is dropped", () => {
     const flipped = settingsSectionSummaries({
       screenshotAttachmentPreset: "max",
+      screenshotNotice: true,
       chatTextSize: "large",
       rememberTyped: true,
       spoilerMasking: false,
@@ -89,7 +95,7 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
       showDeveloperTab: false,
     });
     expect(flipped).toEqual({
-      screenshot: "Best detail",
+      screenshot: "Best detail · Offer to ask about new screenshots on",
       textsize: "Large",
       remember: "on",
       spoilers: "How much to hide: Hide less · Hide spoilers until I tap off",
@@ -98,6 +104,21 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
       character: "off",
       data: "Show Developer tab off",
     });
+  });
+});
+
+describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d2)", () => {
+  const board9 = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-9", "src", "76-shot-notice.js"), "utf8");
+  const drawnConst = (name: string) => new RegExp(`const ${name} = "([^"]+)";`).exec(board9)?.[1];
+
+  it("keeps the card's name, strip line and greyed line word for word", () => {
+    expect(SCREENSHOT_NOTICE_LABEL).toBe(drawnConst("B9T6_SW"));
+    expect(SETTINGS_ROW_HELP.screenshotNotice).toBe(drawnConst("B9T6_SW_HELP"));
+    expect(SCREENSHOT_NOTICE_GREYED).toBe(drawnConst("B9T6_SW_GREY"));
+  });
+
+  it("keeps the section's name: the drawing leaves it \"Screenshot quality\"", () => {
+    expect(SETTINGS_SECTIONS[0]).toEqual({ id: "screenshot", title: "Screenshot quality" });
   });
 });
 

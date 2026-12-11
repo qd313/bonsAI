@@ -26,7 +26,11 @@
  *
  *     ┌─ Settings tab ─────────────────────────────────────┐
  *     │ Screenshot quality     <- Save memory / Balanced /    │
- *     │                           Best detail                 │
+ *     │                           Best detail, then the       │
+ *     │                           screenshot notice's switch, │
+ *     │                           its own file, see           │
+ *     │                           SettingsTabScreenshotNotice-│
+ *     │                           Row                         │
  *     │ Text size              <- Small / Normal / Large,     │
  *     │                           its own file, see           │
  *     │                           SettingsTabChatTextSizeRow  │
@@ -66,6 +70,8 @@ import { VoiceInputSettingsSection } from "../voice/VoiceInputSettingsSection";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { SettingsTabChatTextSizeRow, type ChatTextSizeSetting } from "./SettingsTabChatTextSizeRow";
 import { SettingsTabChoiceRow } from "./SettingsTabChoiceRow";
+import { SettingsTabScreenshotNoticeRow } from "./SettingsTabScreenshotNoticeRow";
+import { useScreenshotNotice } from "./screenshotNoticeSignal";
 import { SettingsTabSpoilerTierRow, type SpoilerTierSetting } from "./SettingsTabSpoilerTierRow";
 import { SettingsTabCharacterSection } from "../characters/SettingsTabCharacterSection";
 import { SettingsTabDataSection } from "./SettingsTabDataSection";
@@ -173,8 +179,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onClearAllPluginData,
 }) => {
   const { chain, bodyRef } = useSettingsTabFocus();
+  const [screenshotNotice] = useScreenshotNotice();
   const summaries = settingsSectionSummaries({
     screenshotAttachmentPreset,
+    screenshotNotice: screenshotNotice.on,
     chatTextSize: chatTextSizeSetting.value,
     rememberTyped: unifiedInputPersistenceMode === "persist_all",
     spoilerMasking: strategySpoilerMaskingEnabled,
@@ -220,8 +228,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               }))}
               value={screenshotAttachmentPreset}
               onPick={setScreenshotAttachmentPreset}
-              nav={both("screenshot")}
+              nav={{ onMoveUp: up("screenshot") }}
             />
+            {/* Board 9, call d2: the screenshot notice's switch right under the buttons. Down from the buttons to it is Steam's own step. */}
+            <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />
           </PanelSection>,
         )}
 

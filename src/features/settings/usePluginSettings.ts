@@ -116,6 +116,7 @@ import { saveTabResumeMode } from "../plugin-shell/pluginStorage";
 import { markSettingsLoaded } from "./settingsLoadedSignal";
 import { publishDeveloperTabShown } from "./developerTabSignal";
 import { publishOpenSectionsAsYouWalk } from "./openSectionsAsYouWalkSignal";
+import { publishScreenshotNotice } from "./screenshotNoticeSignal";
 
 /**
  * THE one field list left in this file: every key of `BonsaiSettingsSnapshotInput` (the
@@ -363,6 +364,11 @@ export function usePluginSettings() {
   useEffect(() => {
     publishOpenSectionsAsYouWalk(settings.sectionsOpenAsYouWalk, fieldSetters.setSectionsOpenAsYouWalk);
   }, [settings.sectionsOpenAsYouWalk, fieldSetters]);
+
+  // The Settings switch for the notice after a Steam screenshot, with the permission it needs (screenshotNoticeSignal.ts).
+  useEffect(() => {
+    publishScreenshotNotice(settings.screenshotNoticeEnabled, settings.capabilities.media_library_access, fieldSetters.setScreenshotNoticeEnabled);
+  }, [settings.screenshotNoticeEnabled, settings.capabilities.media_library_access, fieldSetters]);
 
   /**
    * What a save's response does: the response is the whole file as it is now, so it becomes the

@@ -2,7 +2,8 @@
  * Title: The Settings tab's folded sections: their names, their summaries, and the rows' longer text
  *
  * Purpose: What the folded Settings tab (plan 91 § 2b, § 3c; plan 92 T1) says about itself: the eight
- * sections in order (Screenshot quality, Text size, Remember what I typed, Story spoilers,
+ * sections in order (Screenshot quality, which also holds the screenshot notice's switch since plan 110d,
+ * Text size, Remember what I typed, Story spoilers,
  * Suggestion chips, Voice input, AI voice & personality, Data), each one's summary line
  * from the current settings, and the longer text of each row that the help strip shows, word for word
  * as the tab used to print it under or above the row.
@@ -80,9 +81,19 @@ export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
   "base.en": "base.en (more accurate, recommended)",
 };
 
+/**
+ * The switch under the Screenshot quality buttons (plan 110d, lane NC) and the line under it while "Read game &
+ * screenshot context" is off: board 9, tab 6, call d2 (B9T6_SW and B9T6_SW_GREY in
+ * docs/demos/mockup-board-9/src/76-shot-notice.js), word for word.
+ */
+export const SCREENSHOT_NOTICE_LABEL = "Offer to ask about new screenshots";
+export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Read game & screenshot context' first.";
+
 /** The rows' longer text, as the tab printed it before it folded. */
 export const SETTINGS_ROW_HELP = {
   screenshot: "For vision questions — lower quality uses less memory.",
+  /* Board 9, tab 6, call d2 (B9T6_SW_HELP in docs/demos/mockup-board-9/src/76-shot-notice.js), word for word. */
+  screenshotNotice: "A notice after each Steam screenshot. Needs 'Read game & screenshot context'.",
   textSize:
     "How big the words are, everywhere in bonsAI: the tabs, the chat, the chips, the question box and Settings. Rows keep their height, so a long chat name is cut off sooner on Large.",
   remember: "On puts back what you typed in the question box when you reopen the plugin. Off clears it each time.",
@@ -105,6 +116,8 @@ export function accentIntensityHelp(id: AiCharacterAccentIntensityId): string {
 
 export interface SettingsFoldValues {
   screenshotAttachmentPreset: ScreenshotAttachmentPreset;
+  /** The "Offer to ask about new screenshots" switch, in the same section as the quality buttons (board 9, d2). */
+  screenshotNotice: boolean;
   chatTextSize: ChatTextSize;
   rememberTyped: boolean;
   spoilerMasking: boolean;
@@ -120,6 +133,7 @@ export function settingsSectionSummaries(v: SettingsFoldValues): Record<Settings
   return {
     screenshot: summarizeSection("Screenshot quality", [
       { kind: "choice", label: "Screenshot quality", value: SCREENSHOT_PRESET_LABEL[v.screenshotAttachmentPreset] },
+      { kind: "switch", label: SCREENSHOT_NOTICE_LABEL, on: v.screenshotNotice },
     ]),
     textsize: summarizeSection("Text size", [{ kind: "choice", label: "Text size", value: CHAT_TEXT_SIZE_LABEL[v.chatTextSize] }]),
     remember: summarizeSection("Remember what I typed", [{ kind: "switch", label: "Remember what I typed", on: v.rememberTyped }]),

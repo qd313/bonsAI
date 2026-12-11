@@ -393,7 +393,7 @@ def _repair_typos(text: str) -> str:
 # "exact" is a request for numbers; "what exactly does the Scout do" is a plain question.
 _DETAIL_PATTERN = re.compile(
     r"\bevery (?:step|upgrade|item|skill|detail|quest|weapon|stat)\b"
-    r"|\bfull (?:[a-z-]+ ){0,4}(?:build|guide|walkthrough|list)\b"
+    r"|\bfull (?:[a-z]+ ){0,2}(?:step[- ]by[- ]step )?(?:build|guide|walkthrough|list)\b"
     r"|\bexact\b|\bexplain exactly\b|\bwith (?:the )?(?:numbers|examples?|formulas?|math)\b"
     r"|\bformulas?\b|\bwalk me through\b|\bcompare all\b"
     r"|\bin (?:full )?detail\b|\bin[- ]depth\b|\bwhole [a-z]+ tree\b"

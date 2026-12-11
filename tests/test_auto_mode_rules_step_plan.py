@@ -54,6 +54,15 @@ class StepByStepPlanTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertEqual(pick_ask_mode(question).mode, "expert")
 
+    def test_full_in_an_ordinary_sentence_is_not_a_request_for_the_full_guide(self) -> None:
+        for question in (
+            "Is full auto good for this build?",
+            "Can I get a full refund if the guide says it's unsupported?",
+        ):
+            with self.subTest(question=question):
+                self.assertEqual(pick_ask_mode(question).mode, "speed")
+        self.assertEqual(pick_ask_mode("Give me the full step-by-step guide to the Fire Temple").mode, "expert")
+
     def test_a_crash_question_never_leaves_expert_or_goes_to_speed(self) -> None:
         for question in (
             "Give me step by step tips to stop the game crashing",

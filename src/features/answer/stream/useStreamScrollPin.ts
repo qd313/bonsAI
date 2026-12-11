@@ -11,6 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
+import { keepFollowFloor, releaseFollowFloor } from "./followFloor";
 
 /** How far the end of the transcript may sit below the fold and still count as "being watched". */
 const FOLLOW_SLACK_PX = 48;
@@ -209,7 +210,15 @@ export function useStreamScrollPin(
   useLayoutEffect(() => {
     /* Not at the finish: a person who scrolled up to read keeps that pin, so the foot of the answer
        is not brought up from under them (plan 105). The next answer clears it as it begins. */
-    if (enabled) pinnedTopRef.current = null;
+    if (!enabled) return;
+    pinnedTopRef.current = null;
+    const column = anchorRef.current;
+    /* The floor under a writing answer (followFloor.ts) goes in the commit that ends the answer, before
+       that commit is drawn: the finished transcript is exactly as tall as its content. */
+    return () => {
+      releaseFollowFloor(column);
+      releaseFollowFloor(anchorRef.current);
+    };
   }, [anchorRef, enabled]);
 
   /*
@@ -234,6 +243,9 @@ export function useStreamScrollPin(
     observerFollowsRef.current = true;
     const ro = new Observer(() => followRef.current());
     ro.observe(anchor);
+    /* Its content too: under the floor (followFloor.ts) the column keeps its height when the text gets
+       shorter, and a real collapse has to be seen in its own frame to let the floor go. */
+    if (anchor.lastElementChild) ro.observe(anchor.lastElementChild);
     const heartbeat = window.setInterval(() => followRef.current(), FOLLOW_HEARTBEAT_MS);
     return () => {
       observerFollowsRef.current = false;
@@ -321,6 +333,9 @@ export function useStreamScrollPin(
     const tailBelowFold = () => anchor.getBoundingClientRect().bottom - visibleBottom(scroll);
 
     const follow = () => {
+      /* While the answer writes, the transcript under a page that follows never gets shorter for a
+         moment: at the end of its range the browser would pull the page back by as much (followFloor.ts). */
+      if (enabled) keepFollowFloor(anchor, pinnedTopRef.current == null);
       if (pinnedTopRef.current != null) {
         /* The user's position. Steam's scroller recorded it when they scrolled, so unlike a
            position of our own choosing it does not need re-asserting — holding here means only

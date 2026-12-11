@@ -219,6 +219,11 @@ function plainAnswer(seconds: number, startHeight: number): number[] {
   return heights;
 }
 
+/** `heights` with passing changes laid over it: from frame `from`, for `frames` frames, the answer is `by` px taller (shorter when negative). */
+function withDips(heights: readonly number[], dips: ReadonlyArray<{ from: number; frames: number; by: number }>): number[] {
+  return heights.map((height, f) => dips.reduce((h, d) => (f >= d.from && f < d.from + d.frames ? h + d.by : h), height));
+}
+
 /** The frames where the page moved back, as "frame 12: 300 -> 252", for a failure message. */
 function backwardMoves(samples: readonly Sample[]): string[] {
   const out: string[] = [];
@@ -256,5 +261,48 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
     expect(Math.max(...steps), "the largest move in one frame").toBeLessThanOrEqual(LINE_PX);
     /* And it did follow: the page ends where the answer ends. */
     expect(pane.samples[pane.samples.length - 1]!.top).toBe(pane.written + DOCK_PX - PANE_PX);
+  });
+
+  /*
+   * The Deck check's second line. A writing answer does not only grow: it gets a little shorter for a moment
+   * when text settles into its final shape (Deck 2026-10-14: a few px, about seven times in one answer;
+   * 2026-10-22: +48 px, then back over half a second). The follow keeps the page at its very end, and a page
+   * at its end that gets shorter is pulled back by the browser itself, then followed forward again.
+   */
+  it("never moves back when the answer gets a little shorter for a moment", () => {
+    const heights = withDips(plainAnswer(10, 250), [
+      { from: 100, frames: 6, by: -12 },
+      { from: 200, frames: 30, by: 48 },
+      { from: 320, frames: 20, by: -40 },
+      { from: 450, frames: 2, by: -6 },
+    ]);
+    const { pane } = writeAnswer(heights, 250);
+
+    expect(backwardMoves(pane.samples)).toEqual([]);
+    expect(pane.samples.filter((s) => s.hidden > 0.5).length, "frames with text behind the question box").toBe(0);
+    /* The room a dip left under the text was filled by the lines after it: the page ends where the answer ends. */
+    expect(pane.samples[pane.samples.length - 1]!.top).toBe(pane.written + DOCK_PX - PANE_PX);
+  });
+
+  it("closes the page up at once when far more than a passing dip goes (an opened turn closed): no blank stretch is held", () => {
+    const grown = plainAnswer(4, 250);
+    const tall = grown[grown.length - 1]!;
+    const { pane } = writeAnswer([...grown, tall - 300, tall - 300, tall - 300], 250);
+
+    const last = pane.samples[pane.samples.length - 1]!;
+    expect(last.top).toBe(Math.max(0, pane.written + DOCK_PX - PANE_PX));
+    expect(pane.anchor.getBoundingClientRect().height).toBe(pane.written);
+  });
+
+  it("holds nothing once the answer ends: the transcript is as tall as its text", () => {
+    const heights = withDips(plainAnswer(4, 250), [{ from: 236, frames: 10, by: -30 }]);
+    const { pane, hook } = writeAnswer(heights, 250);
+    /* The answer ended in the middle of a dip: the column is still held 30 px taller than the text. */
+    expect(pane.anchor.getBoundingClientRect().height).toBe(pane.written + 30);
+
+    pane.frame(() => hook.rerender({ text: "done", asking: false }));
+
+    expect(pane.anchor.style.minHeight).toBe("");
+    expect(pane.anchor.getBoundingClientRect().height).toBe(pane.written);
   });
 });

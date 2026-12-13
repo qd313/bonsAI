@@ -5,8 +5,8 @@ screen one small message per burst of new pictures, so the screen can tell the p
 taken, tap to ask about it". The message is the event ``bonsai_new_screenshot`` with ``{"seq", "mtime"}``
 and nothing else: no path, no file name, no folder, no game number, no Steam user number.
 Used for: main.py. ``save_settings`` and ``set_kids_lock_state`` call ``refresh`` (and
-``set_kids_lock_state`` first ``note_lock_reported``), ``clear_plugin_data`` calls ``refresh`` after the
-wipe, ``_unload`` calls ``stop``. ``media_desktop_rpc.take_steam_screenshot`` calls ``own_capture_started``
+``set_kids_lock_state`` first ``note_lock_reported``), ``clear_plugin_data`` calls ``refresh`` before and
+after the wipe, ``_unload`` calls ``stop``. ``media_desktop_rpc.take_steam_screenshot`` calls ``own_capture_started``
 and ``own_capture_ended`` around bonsAI's own capture.
 Solves: A picture taken with Steam's own button (Steam + R1) was only found when the person opened bonsAI
 and asked. This is the half of the notice that sees the picture appear; the screen half (plan 110d, lane

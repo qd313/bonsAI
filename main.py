@@ -948,6 +948,8 @@ class Plugin:
             logger=logger,
             rag_corpus_path=rag_path,
         )
+        # Again after the wipe: a save or a lock report in between may have restarted the watch.
+        await screenshot_watch.refresh(self, defaults, cleared=True)
         reset_intent_packs_file(
             Plugin._intent_packs_path(),
             decky.DECKY_PLUGIN_SETTINGS_DIR,

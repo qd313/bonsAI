@@ -610,9 +610,15 @@ class TheWiringInMain(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
             "backend.settings.plugin_data_reset.wipe_bonsai_cache_dir", return_value=False
         ), patch("backend.settings.plugin_data_reset.wipe_proton_experiment_journal", return_value=False):
             await self.plugin.clear_plugin_data()
-        refresh.assert_awaited_once()
-        self.assertEqual(order, ["refreshed", "wiped"], "the watch is stopped before the wipe starts")
-        self.assertEqual(refresh.await_args.kwargs, {"cleared": True})
+        self.assertEqual(refresh.await_count, 2)
+        self.assertEqual(
+            order,
+            ["refreshed", "wiped", "refreshed"],
+            "the watch is stopped before the wipe starts and again after it, so a save or lock report in between cannot leave it running",
+        )
+        self.assertEqual(refresh.await_args_list[0].kwargs, {"cleared": True})
+        self.assertEqual(refresh.await_args_list[1].args[1:], (defaults,), "the second refresh reads the wiped defaults")
+        self.assertEqual(refresh.await_args_list[1].kwargs, {"cleared": True})
 
     async def test_a_lock_report_starts_and_a_lock_on_ends_the_real_watch(self) -> None:
         tree = _Tree()

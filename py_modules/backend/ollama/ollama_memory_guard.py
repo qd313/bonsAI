@@ -29,8 +29,10 @@ How it works:
    asked anyway (on this Deck's own AI only): ``take_asked_anyway()``, called once where the Ask ends, reads
    and clears that, so the Deck's AI can be let go once the answer is written (``ollama_game_unload``). Otherwise it writes the numbers
    into the turn's diagnostics and one log line, and when short returns the refusal's own shape, which carries
-   a real ``low_memory`` marker (four whole numbers, no words) so nothing downstream has to find the warning by its
-   opening words. ``low_memory_words(marker)`` builds the words from those four numbers.
+   a real ``low_memory`` marker (four whole numbers, no words). ``low_memory_words(marker)`` builds the words from
+   those four numbers. The screen still goes by the words: the marker reaches neither its status nor the saved
+   chat, so the "Ask anyway" button finds the warning by its opening words and the room bar inside the warning
+   (lowMemoryRoomBar.tsx) reads the four numbers back out of them. Tests pin both against these words.
 4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
    ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
    (absent) by default; a driver raises it to see the warning on a light game and deletes it after.
@@ -242,7 +244,11 @@ def low_memory_marker(verdict: MemoryVerdict) -> dict[str, int]:
 
 def low_memory_words(marker: dict[str, int]) -> str:
     """The warning, in plain words, built from a marker's four numbers: what is free, what the AI needs, what helps,
-    and the risk."""
+    and the risk.
+
+    The screen's room bar (src/features/answer/transcript/lowMemoryRoomBar.tsx) reads the four numbers back out of
+    these words, live and from a saved chat; rewording the sentence with the numbers means changing its pattern too
+    (tests/test_ollama_memory_guard.py, WarningWordsTests, ties the two)."""
     left_mb = marker["left_mb"]
     outcome = "loading it would use more than is free" if left_mb <= 0 else f"loading it would leave only about {left_mb:,} MB"
     return (

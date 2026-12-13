@@ -18,21 +18,20 @@
 import { act } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { CHAT_NAME, QUESTION_BOX as BOX, glideEveryPress, transcriptPanelEachTest, walkOnScreen } from "../../../test-harness/transcriptPanelWalk";
 import {
-  CHAT_NAME,
-  QUESTION_BOX as BOX,
-  drawChatNameAbove,
-  drawDockUnder,
-  glideEveryPress,
-  transcriptPanelEachTest,
-  walkOnScreen,
-  type TranscriptWalk,
-} from "../../../test-harness/transcriptPanelWalk";
+  SUMMED_UP_ROW as ROW,
+  WARNING_QUESTION as QUESTION,
+  WARNING_STAMP as STAMP,
+  drawWarningScreen,
+  walkThroughWarning,
+  warningStopName as names,
+  warningTurnProps,
+  type WarningTurn as Turn,
+} from "../../../test-harness/warningBubbleScreen";
 import type { SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
-import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
-import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { leftsAt } from "../../../test-harness/steamLeftPress";
 import { resetLeftEdgeForTests } from "../../../shared/dpad/leftEdge";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
@@ -42,15 +41,11 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 
-const QUESTION = "how do I get past the first troll fight";
 const WARNING =
   "Not enough free memory to start the AI. The Deck has about 3,401 MB free and the AI needs about 5,872 MB, so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
 const NO_AI =
   "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
-const ROW = "summed-up row";
 const COPY = "Copy reply text";
-const STAMP =
-  ".bonsai-answer-stop, .bonsai-chat-turn-row-body, .bonsai-chat-turn-row-header, .bonsai-chat-details-divider, .bonsai-chat-summary-note";
 
 type Message = { label: string; text: string; button: string; over: Partial<MainTabChatTranscriptProps> };
 const MESSAGES: Message[] = [
@@ -58,51 +53,12 @@ const MESSAGES: Message[] = [
   { label: "\"The AI is not set up\"", text: NO_AI, button: "Open the Ollama tab", over: { onNavigateToOllama: () => {} } },
 ];
 
-/** The two ways the message is on screen: just answered (the live turn), or reloaded as the newest saved turn with
- *  the "summed itself up" row above it (plan 107 T1). */
-type Turn = "live" | "reloaded";
-function props(m: Message, turn: Turn, over: Partial<MainTabChatTranscriptProps> = {}): MainTabChatTranscriptProps {
-  if (turn === "live") {
-    return chatProps(
-      {
-        ollamaResponse: m.text,
-        askThreadDisplayQuestion: QUESTION,
-        lastExchange: { question: QUESTION, answer: m.text },
-        liveReplyFeedbackRating: null,
-        onRetryLastResponse: () => {},
-        ...m.over,
-        ...over,
-      },
-      [],
-      "live",
-    );
-  }
-  const turns: AskThreadCollapsedTurn[] = [{ id: "t1", question: QUESTION, answer: m.text, chatSummary: "written" }];
-  return chatProps({ ollamaResponse: "", askThreadDisplayQuestion: "", lastExchange: null, ...m.over, ...over }, turns, "t1");
-}
-
 const panel = transcriptPanelEachTest();
 const page = () => panel.page();
 
-function names(el: HTMLElement): string | null {
-  if (el.classList.contains("bonsai-chat-summary-note")) return ROW;
-  if (el.classList.contains("bonsai-answer-stop")) return `section ${el.getAttribute("data-bonsai-chunk-index")}`;
-  if (el.classList.contains("bonsai-chat-turn-row-body")) return "question";
-  return null;
-}
-
-/**
- * The chat's name above, the transcript, the dock's chips (their real Up) and a question box under them. The box's Up
- * asks for the button under a refusal before the chips, the order the real box keeps (useMainTabAskBarFocus).
- */
-function drawScreen(m: Message, turn: Turn, over: Partial<MainTabChatTranscriptProps> = {}): TranscriptWalk {
-  const s = panel.draw(<MainTabChatTranscript {...props(m, turn, over)} />, STAMP, names);
-  drawChatNameAbove(page());
-  drawDockUnder(page(), s, chipRowExitUp);
-  const box = s.byName(BOX) as HTMLElement & { __nav?: Record<string, unknown> };
-  box.__nav!.onMoveUp = () => takeNavFocus("answer-row-button") || takeNavFocus("preset-carousel");
-  return s;
-}
+/** The chat's name above, the message (live, or reloaded with the "summed itself up" row above it), the dock and box. */
+const drawScreen = (m: Message, turn: Turn, over: Partial<MainTabChatTranscriptProps> = {}) =>
+  drawWarningScreen(panel, warningTurnProps(m.text, turn, { ...m.over, ...over }, true));
 
 const footButton = (m: Message) =>
   Array.from(page().host.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === m.button) ?? null;
@@ -136,23 +92,10 @@ describe.each(MESSAGES)("the button under $label", (m) => {
         "%s glide: down from the chat's name meets the button right after the message's words and goes on down; up from the box lands on it first",
         async (rule) => {
           const s = drawScreen(m, turn);
-          const { onScreen, scrolled } = glideEveryPress(page(), rule);
-          s.put(CHAT_NAME);
-          page().setFocused(focused);
-          const down = await walkOnScreen(page(), s, "onMoveDown", BOX, onScreen);
-          const at = down.indexOf(m.button);
-          expect(at, down.join(" > ")).toBeGreaterThan(0);
-          expect(down[at - 1], down.join(" > ")).toMatch(/^section /);
-          expect(down[down.length - 1], down.join(" > ")).toBe(BOX);
+          const { down, at } = await walkThroughWarning(page(), s, rule, focused, m.button);
           /* Never back up into the turn after the button: no section, no question, no summed-up row. */
           expect(down.slice(at + 1).some((n) => n !== BOX && /^(section |question|summed-up)/.test(n)), down.join(" > ")).toBe(false);
           if (turn === "reloaded") expect(down.indexOf(ROW), down.join(" > ")).toBeLessThan(at);
-          expect(scrolled(), "the walk never made Steam scroll: the glide was not tested").toBeGreaterThan(0);
-
-          const up = await walkOnScreen(page(), s, "onMoveUp", CHAT_NAME, onScreen);
-          expect(up[1], up.join(" > ")).toBe(m.button);
-          expect(up[2], up.join(" > ")).toMatch(/^section /);
-          expect(up[up.length - 1], up.join(" > ")).toBe(CHAT_NAME);
         },
       );
 

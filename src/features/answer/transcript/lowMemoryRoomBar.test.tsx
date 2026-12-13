@@ -73,6 +73,11 @@ describe("the room bar's numbers", () => {
     expect(bar.overPct).toBeGreaterThan(0);
   });
 
+  it("numbers over 1,048,576 MB are not a reading: no bar", () => {
+    expect(readRoomBar(warning(2100, 1_048_577, 2000))).toBeNull();
+    expect(readRoomBar(warning(2_000_000, 1_999_999, 2000))).toBeNull();
+  });
+
   it("strange but consistent numbers still draw a bar of bounded length", () => {
     const bar = readRoomBar(warning(2100, 1_000_000, 2000))!;
     expect(bar.roomPct).toBeGreaterThanOrEqual(0);

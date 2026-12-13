@@ -31,7 +31,7 @@
  *    red is over / needed, each held to 0..100 percent, measured from the line's right end. Room 0, or a room that
  *    rounds to 0.0 GB, draws an 8-point stub of outline and all of the AI's bar red, and the line says "room for 0".
  *    An overflow that rounds to 0.0 is written "0.1" and its red is never under 3 points, so the line never says the
- *    AI is too big by nothing.
+ *    AI is too big by nothing. A number over 1,048,576 MB (1 TB) is not a reading: no bar.
  * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (memoryBarGb).
  *
  * Does not: Hold focus (plain boxes, no D-pad stop, so the route through the warning is unchanged), decide when the
@@ -64,6 +64,8 @@ export type RoomBar = {
 };
 
 const MIB = 1024 * 1024;
+/** No Deck has more than this (1 TB); a bigger number is not a reading, so no bar. */
+const MAX_MB = 1_048_576;
 const gb = (mb: number): string => memoryBarGb(mb * MIB).replace(/ GB$/, "");
 /** A size in tenths of a GB, as the line writes it (5.7 GB is 57). */
 const tenths = (mb: number): number => Math.round(parseFloat(gb(mb)) * 10);
@@ -80,7 +82,8 @@ export function readRoomBar(text: string | null | undefined): RoomBar | null {
   const need = whole(m[2]);
   const left = whole(m[3]);
   const kept = whole(m[4]);
-  if (free === null || need === null || kept === null || ![free, need, kept].every(Number.isSafeInteger)) return null;
+  if (free === null || need === null || kept === null) return null;
+  if (![free, need, kept].every((n) => Number.isSafeInteger(n) && n <= MAX_MB)) return null;
   if (left === null ? free - need > 0 : left !== free - need) return null;
   const room = Math.max(0, free - kept);
   const over = need - room;

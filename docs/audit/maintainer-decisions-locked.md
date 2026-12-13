@@ -3267,5 +3267,12 @@ are parked with it.)
 
 1. **Call c7:** answered, way (a). No game part is ever shown, with the switch on or off. The "(the game's part)" name drawn as way (b) is not built.
 2. **Call c2:** unchanged and now moot: with the game always folded in, "A game" is never named.
-3. **Still open:** the room bar inside the low-memory warning (lane MC) waits on your pick on board 9, tab 9, and the hand check P110C-HAND-01.
+3. **Still open (as of 2c; the first part is answered in 2d):** the room bar inside the low-memory warning (lane MC) waited on your pick on board 9, tab 9, and the hand check P110C-HAND-01 is still owed.
 
+
+**Section 2d, your answers of 2026-12-12 on board 9, tab 9: calls e1 and e2.** The tab was drawn on 2026-12-11, after the Deck test showed that a tap on a notice can open only Decky's own list of plugins, not bonsAI ([plan 110d](../planning/110d-notice-after-a-steam-screenshot.md), `workshop:test-evidence/plan110d-P110D-S0-TAP.json`).
+
+1. **e1-A, what a tap on the notice does.** A tap opens Decky's own list. You then press A on bonsAI's row, and bonsAI opens with the picture already attached. bonsAI holds the picture until it opens. This replaces the earlier wording that a tap shows bonsAI's Main tab (call d3-B is otherwise unchanged: the picture is attached, with its Remove button).
+2. **e2-A, the room bar in the low-memory warning, without Auto.** The warning stays as it is today, with the room bar added under its words (the look you picked on 2026-12-07, `b5-room`). No words about Auto's smaller AI.
+
+**What this changes:** lane NB built the tap as e1-A, and lane MC built the room bar as e2-A; both landed on 2026-12-12 (`48bf6bcc6` and `5edb99052`). The sentence in the notice plan that says "a tap shows bonsAI's Main tab within 2 seconds" no longer applies. The two Deck results are in [testing-plan-110.md](../testing-plan-110.md) (rows P110D-TAP-01 and P110C-WARN-01).

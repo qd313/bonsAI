@@ -133,7 +133,9 @@ that. It is not the Ollama tab's four-part bar made small, and it needs nothing 
 numbers are the warning's own. No pick on c2 or c3, so c2-A holds and
 nothing more is shown on the Ollama tab when the AI would not fit.
 
-**Call c7 answered 2026-12-12: "Yes, fold it in"** (decision [D147](../audit/maintainer-decisions-locked.md), section 2c). The game is counted in "Everything else" (way (a), card c2-A). Lanes MA and MB were built that way and landed (`455224d43`, `e9856dab4`, `23fc19731`); the bar passed its Deck rows on 2026-12-12 (rows in [testing-plan-110.md](../testing-plan-110.md)). Lane MC (the room bar inside the warning) still waits on your pick on board 9, tab 9.
+**Call c7 answered 2026-12-12: "Yes, fold it in"** (decision [D147](../audit/maintainer-decisions-locked.md), section 2c). The game is counted in "Everything else" (way (a), card c2-A). Lanes MA and MB were built that way and landed (`455224d43`, `e9856dab4`, `23fc19731`); the bar passed its Deck rows on 2026-12-12 (rows in [testing-plan-110.md](../testing-plan-110.md)). Lane MC (the room bar inside the warning) waited on your pick on board 9, tab 9; it is answered below.
+
+**Call e2 answered 2026-12-12: e2-A** (board 9, tab 9; [D147](../audit/maintainer-decisions-locked.md) section 2d). The warning stays as it is today, with the room bar added under its words. No words about Auto. Lane MC built it and it landed `5edb99052`; row P110C-WARN-01 passed on the Deck the same night, except the Large text size, which was not run, and one finding about the question scrolling out of view (rows in [testing-plan-110.md](../testing-plan-110.md); the finding is in the roadmap's Bugs).
 
 ### Calls in words (no screen shows these)
 

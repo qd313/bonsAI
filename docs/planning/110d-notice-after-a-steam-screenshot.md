@@ -140,6 +140,12 @@ picked on board 9's tab 7, where the call was drawn again as a story of the day 
 cards were liked, with the note "No idea the difference between A and B"). So the switch starts off for everyone,
 lane S1's default is false, and lane NC no longer waits on a pick.
 
+**Call e1 answered 2026-12-12: e1-A** (board 9, tab 9; [D147](../audit/maintainer-decisions-locked.md) section 2d).
+The Deck test showed a tap on a notice can open only Decky's own list. So a tap opens that list; you press A on
+bonsAI's row; bonsAI opens with the picture already attached (d3-B), and bonsAI holds the picture until it opens.
+Lane NB built it that way and it landed `48bf6bcc6`; row P110D-TAP-01 passed on the Deck the same night (rows in
+[testing-plan-110.md](../testing-plan-110.md)). Where this plan says a tap "opens bonsAI", read this path.
+
 **In words, because no screen shows it** (you can skip this):
 
 - **d5, the Kids lock while the panel is closed.** Today bonsAI's hidden half hears about Steam's Kids lock only after

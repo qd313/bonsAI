@@ -77,6 +77,7 @@ import {
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
 import {
   focusDownFromLiveAnswerBubble,
@@ -487,6 +488,8 @@ export function buildAnswerBubbleElement(
             onDrgGlossaryExplainFurther,
           })}
         </div>
+        {/* The room bar under the low-memory warning's words (plan 110c, board 9 card e2-A); not a stop. */}
+        {streaming ? null : <LowMemoryRoomBar text={body} />}
         {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble (plan 107 L1); nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}

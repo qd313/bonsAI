@@ -1,0 +1,142 @@
+/**
+ * Title: The room bar inside the low-memory warning
+ *
+ * Purpose: Board 9, tab 9, card e2-A as picked (2026-12-12, "Today's warning plus the room bar"): under the warning's
+ * words, one outlined bar that is the room beside the game, the AI's bar inside it running out through its right end,
+ * the stretch outside the outline in red, and one line: "Too big by 1.2 GB: needs 5.7, room for 4.5." The look is the
+ * drawing's (docs/demos/mockup-board-9/src/79-tap-and-room.js, b9t9RoomBar, and 69-tap-and-room.css); the colours are
+ * the Ollama tab's bar (#77c4da) and Expert's red (#f87171, askMode.ts).
+ *
+ * Used for: buildAnswerBubbleElement.tsx, inside the answer bubble, after the words and before the foot that holds
+ * "Ask anyway".
+ *
+ * Solves: Seeing at a glance how far the AI runs past the room the game leaves, with the warning's own numbers.
+ *
+ * How it works:
+ *
+ *     |<------------------ the line's whole width = what the AI needs ------------------>|
+ *     ( outline: the room = free - kept back )
+ *     [ AI's colour, inside the outline     ][ red: the stretch past the outline's end   ]
+ *     Too big by 1.2 GB: needs 5.7, room for 4.5.
+ *
+ * 1. The numbers are read from the warning's own words. The back end builds those words from four whole numbers
+ *    (ollama_memory_guard.py, low_memory_words: free, needed, left, kept back), and the words are what the live turn
+ *    shows and what a saved chat keeps, so the live bar and the reopened bar are drawn from the same text. (The back
+ *    end's `low_memory` marker reaches neither the screen's status nor the saved turn today.)
+ * 2. Checked on the way in: "left" must equal free minus needed (or the words must say "more than is free" when it is
+ *    not above 0), what is needed must be above 0, and the AI must really run past the room. Anything else draws no
+ *    bar and no line, never a guess. A chat saved with other words draws no bar either.
+ * 3. room = free - kept back, never under 0; over = needed - room. The outline is room / needed of the line and the
+ *    red is over / needed, each held to 0..100 percent. Room 0 draws an 8-point stub of outline and all of the AI's
+ *    bar red, and the line says "room for 0".
+ * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (memoryBarGb).
+ *
+ * Does not: Hold focus (plain boxes, no D-pad stop, so the route through the warning is unchanged), decide when the
+ * warning shows, or draw the button.
+ */
+import React from "react";
+
+import { textPx } from "../../../styles/textPx";
+import { memoryBarGb } from "../../ai-connection/useOllamaMemoryBar";
+import { isLowMemoryAnswer } from "./lowMemoryNotice";
+
+/** The words low_memory_words builds, with its four numbers. */
+const WARNING_NUMBERS =
+  /The Deck has about ([\d,]+) MB free and the AI needs about ([\d,]+) MB, so (?:loading it would use more than is free|loading it would leave only about ([\d,]+) MB) \(bonsAI keeps at least ([\d,]+) MB back\)/;
+
+/** The drawing's sizes, in points (69-tap-and-room.css: .b9t9-pic, .b9t9-room, .b9t9-track, .b9t9-fill). */
+const SIZE = { gapAbove: 8, barAbove: 2, barBelow: 6, barTall: 12, inset: 3, stub: 8, border: 1.5, line: 13 } as const;
+const AI = "#77c4da";
+const RED = "#f87171";
+
+export type RoomBar = {
+  /** Share of the line the outline takes (room / needed), 0..100. */
+  roomPct: number;
+  /** Share of the line the red takes (over / needed), 0..100. */
+  overPct: number;
+  /** The three numbers as written: "1.2", "5.7", "4.5" (room 0 is "0"). */
+  over: string;
+  need: string;
+  room: string;
+};
+
+const MIB = 1024 * 1024;
+const gb = (mb: number): string => memoryBarGb(mb * MIB).replace(/ GB$/, "");
+const whole = (s: string | undefined): number | null => (s === undefined ? null : Number(s.replace(/,/g, "")));
+const share = (part: number, of: number): number => Math.max(0, Math.min(100, (part / of) * 100));
+
+/* In: an answer's text. Out: the bar's shares and the line's numbers, or null when it is not the warning or its numbers
+   do not hold together. */
+export function readRoomBar(text: string | null | undefined): RoomBar | null {
+  if (!isLowMemoryAnswer(text)) return null;
+  const m = WARNING_NUMBERS.exec(text as string);
+  if (!m) return null;
+  const free = whole(m[1]);
+  const need = whole(m[2]);
+  const left = whole(m[3]);
+  const kept = whole(m[4]);
+  if (free === null || need === null || kept === null || ![free, need, kept].every(Number.isSafeInteger)) return null;
+  if (left === null ? free - need > 0 : left !== free - need) return null;
+  const room = Math.max(0, free - kept);
+  const over = need - room;
+  if (need <= 0 || over <= 0) return null;
+  return { roomPct: share(room, need), overPct: share(over, need), over: gb(over), need: gb(need), room: room === 0 ? "0" : gb(room) };
+}
+
+const BAR: React.CSSProperties = { position: "relative", height: SIZE.barTall, margin: `${SIZE.barAbove}px 0 ${SIZE.barBelow}px` };
+const PART: React.CSSProperties = { position: "absolute", top: SIZE.inset, bottom: SIZE.inset };
+
+/* In: the bubble's answer text. Out: the bar and its line, or nothing when the text carries no usable numbers. */
+export function LowMemoryRoomBar(props: { text: string }) {
+  const bar = readRoomBar(props.text);
+  if (!bar) return null;
+  const stub = bar.roomPct === 0;
+  return (
+    <div
+      className="bonsai-room-bar"
+      style={{ margin: `${SIZE.gapAbove}px 0 0`, fontSize: textPx(10), lineHeight: `${SIZE.line}px`, color: "#cdd9e6" }}
+    >
+      <div
+        className="bonsai-room-bar__bar"
+        role="img"
+        aria-label={`The room beside this game, ${bar.room} GB. The AI needs ${bar.need} GB and runs ${bar.over} GB past its end.`}
+        style={BAR}
+      >
+        <span
+          className="bonsai-room-bar__room"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: stub ? SIZE.stub : `${bar.roomPct}%`,
+            boxSizing: "border-box",
+            borderRadius: 999,
+            background: "rgba(0,0,0,.3)",
+            border: `${SIZE.border}px solid rgba(232,238,245,.85)`,
+          }}
+        />
+        {stub ? null : (
+          <span
+            className="bonsai-room-bar__ai"
+            style={{ ...PART, left: SIZE.inset, right: `${bar.overPct}%`, borderRadius: "999px 0 0 999px", background: AI }}
+          />
+        )}
+        <span
+          className="bonsai-room-bar__over"
+          style={{
+            ...PART,
+            left: stub ? SIZE.inset : `${bar.roomPct}%`,
+            width: stub ? `calc(100% - ${SIZE.inset}px)` : `${bar.overPct}%`,
+            borderRadius: stub ? 999 : "0 999px 999px 0",
+            background: RED,
+          }}
+        />
+      </div>
+      <span className="bonsai-room-bar__line" style={{ display: "block" }}>
+        <b style={{ color: RED, fontWeight: 700 }}>{`Too big by ${bar.over} GB:`}</b>
+        {` needs ${bar.need}, room for ${bar.room}.`}
+      </span>
+    </div>
+  );
+}

@@ -1,0 +1,92 @@
+/**
+ * Title: The room bar's numbers and look, from the warning's own words (plan 110c, lane MC)
+ * Purpose: Pin the brief's worked numbers and the states the drawing does not show: the Deck's own warning (6,601 free,
+ *          5,872 needed, 729 left, 2,000 kept) gives an outline 78.4 percent of the line, a red stretch of 21.6 percent
+ *          and "Too big by 1.2 GB: needs 5.7, room for 4.5."; room 0 gives an 8-point stub and all of the AI's bar red;
+ *          words without numbers, or numbers that do not hold together, give no bar and no line.
+ * Used for: lowMemoryRoomBar.tsx.
+ * Solves: The numbers are worked out by hand once here, so a rounding or share change shows up as a failed line.
+ * Does not: Draw the transcript (MainTabChatTranscript.lowMemoryRoomBar.test.tsx does, live and reopened).
+ */
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { LowMemoryRoomBar, readRoomBar } from "./lowMemoryRoomBar";
+
+/* The words low_memory_words builds (ollama_memory_guard.py), for four numbers. */
+function warning(free: number, need: number, kept: number, left = free - need): string {
+  const f = (n: number) => n.toLocaleString("en-US");
+  const outcome = left <= 0 ? "loading it would use more than is free" : `loading it would leave only about ${f(left)} MB`;
+  return (
+    `Not enough free memory to start the AI. The Deck has about ${f(free)} MB free and the AI needs about ${f(need)} MB, ` +
+    `so ${outcome} (bonsAI keeps at least ${f(kept)} MB back). To make room, close the game, pick a smaller model on ` +
+    "the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck."
+  );
+}
+
+afterEach(cleanup);
+
+describe("the room bar's numbers", () => {
+  it("the Deck's own warning: outline 78.4%, red 21.6%, and the card's line with the turn's numbers", () => {
+    const bar = readRoomBar(warning(6601, 5872, 2000))!;
+    expect(bar.roomPct).toBeCloseTo(78.35, 1); // 4,601 / 5,872
+    expect(bar.overPct).toBeCloseTo(21.65, 1); // 1,271 / 5,872
+    expect(bar.roomPct + bar.overPct).toBeCloseTo(100, 6);
+    expect([bar.over, bar.need, bar.room]).toEqual(["1.2", "5.7", "4.5"]);
+  });
+
+  it("room 0 (free at or under what is kept back): no outline share, all red, room for 0", () => {
+    for (const free of [2000, 1500]) {
+      const bar = readRoomBar(warning(free, 5872, 2000))!;
+      expect(bar.roomPct).toBe(0);
+      expect(bar.overPct).toBe(100);
+      expect([bar.over, bar.need, bar.room]).toEqual(["5.7", "5.7", "0"]);
+    }
+  });
+
+  it("no bar for an ordinary answer, for a warning without its numbers, or for numbers that do not hold together", () => {
+    expect(readRoomBar("Block the troll's slam, then hit its legs.")).toBeNull();
+    expect(readRoomBar("Not enough free memory to start the AI. Close the game and try again.")).toBeNull();
+    expect(readRoomBar(warning(6601, 5872, 2000, 900)), "left is not free minus needed").toBeNull();
+    expect(readRoomBar(warning(9000, 5872, 2000)), "the AI fits in the room: nothing runs over").toBeNull();
+    expect(readRoomBar(warning(6601, 0, 2000)), "nothing needed").toBeNull();
+    expect(readRoomBar(null)).toBeNull();
+  });
+
+  it("strange but consistent numbers still draw a bar of bounded length", () => {
+    const bar = readRoomBar(warning(2100, 9_000_000, 2000))!;
+    expect(bar.roomPct).toBeGreaterThanOrEqual(0);
+    expect(bar.overPct).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("the room bar as drawn", () => {
+  const part = (c: HTMLElement, name: string) => c.querySelector<HTMLElement>(`.bonsai-room-bar__${name}`);
+
+  it("draws the outline, the AI's bar inside it, the red past its end and the line, with no stop", () => {
+    const { container } = render(<LowMemoryRoomBar text={warning(6601, 5872, 2000)} />);
+    const room = part(container, "room")!;
+    expect(parseFloat(room.style.width)).toBeCloseTo(78.35, 1);
+    expect(room.style.height || "").toBe("");
+    expect(part(container, "bar")!.style.height).toBe("12px");
+    expect(part(container, "ai")!.style.right).toBe(part(container, "over")!.style.width);
+    expect(part(container, "ai")!.style.background).toContain("119, 196, 218"); // #77c4da
+    expect(part(container, "over")!.style.left).toBe(room.style.width);
+    expect(part(container, "over")!.style.background).toContain("248, 113, 113"); // #f87171
+    expect(part(container, "line")!.textContent).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+    expect(container.querySelector("button, [tabindex]"), "the bar is not a D-pad stop").toBeNull();
+  });
+
+  it("room 0: an 8-point stub of outline, no AI colour, the whole bar red", () => {
+    const { container } = render(<LowMemoryRoomBar text={warning(1800, 5872, 2000)} />);
+    expect(part(container, "room")!.style.width).toBe("8px");
+    expect(part(container, "ai")).toBeNull();
+    expect(part(container, "over")!.style.width).toBe("calc(100% - 3px)");
+    expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
+  });
+
+  it("draws nothing at all when the words carry no numbers", () => {
+    const { container } = render(<LowMemoryRoomBar text="Not enough free memory to start the AI." />);
+    expect(container.innerHTML).toBe("");
+  });
+});

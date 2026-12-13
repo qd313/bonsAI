@@ -123,6 +123,7 @@ import {
 import { useUnifiedInputSurface } from "./features/ask/bar/useUnifiedInputSurface";
 import { PluginErrorBoundary } from "./features/plugin-shell/PluginErrorBoundary";
 import { startGameSessionWatch } from "./features/ai-connection/gameSessionWatch";
+import { startKidsLockReport } from "./features/permissions/kidsLockAtLoad";
 import { DECKY_TAB_TITLES, type BonsaiTabId } from "./features/plugin-shell/tabTitles";
 import { TabIndicatorBar } from "./features/plugin-shell/TabIndicatorBar";
 import { HiddenTabHeaderTrap } from "./features/plugin-shell/useHiddenTabHeaderTrap";
@@ -1224,6 +1225,7 @@ const Root: React.FC = () => (
 
 export default definePlugin(() => {
   const stopGameSessionWatch = startGameSessionWatch(); // Steam's game notices reach the back end while the panel is closed
+  const stopKidsLockReport = startKidsLockReport(); // the back end hears Steam's Kids lock from load, panel open or not (plan 110d d5-A)
   return {
     name: "bonsAI",
     /* The chat's name on the Main tab, the bonsAI wordmark elsewhere (plan 84 step 5). */
@@ -1236,6 +1238,7 @@ export default definePlugin(() => {
     ),
     onDismount() {
       stopGameSessionWatch();
+      stopKidsLockReport();
     },
   };
 });

@@ -18,12 +18,16 @@ import {
   FRESH_SCREENSHOT_WINDOW_MS,
   OWN_CAPTURE_BEHAVIOUR,
   getFreshScreenshotOffer,
+  markAttachNextOffer,
   markFreshScreenshotHandled,
   noteOwnCapture,
   ownCaptureNoticeBody,
   refreshFreshScreenshot,
   resetFreshScreenshotForTests,
+  requestFreshScreenshotRecheck,
   subscribeFreshScreenshot,
+  subscribeFreshScreenshotRecheck,
+  takeAttachNextOffer,
   takePendingOwnCapture,
 } from "./freshScreenshot";
 
@@ -301,5 +305,42 @@ describe("the notice line after bonsAI's own capture", () => {
     expect(ownCaptureNoticeBody("attach")).toBe("It is attached to your next question.");
     expect(ownCaptureNoticeBody("today")).toBe("Find it under Attach → Attach recent screenshot.");
     expect(ownCaptureNoticeBody()).toBe(ownCaptureNoticeBody("offer"));
+  });
+});
+
+describe("the notice after a Steam screenshot (plan 110d)", () => {
+  it("a forced look makes one call inside the five seconds, where an unforced one makes none", async () => {
+    answerWith([item("/shots/a.jpg", 1)]);
+    await refreshFreshScreenshot({ allowed: true, now: NOW_MS });
+    await refreshFreshScreenshot({ allowed: true, now: NOW_MS + 1000 });
+    expect(listCalls()).toHaveLength(1);
+    requestFreshScreenshotRecheck();
+    await refreshFreshScreenshot({ allowed: true, now: NOW_MS + 2000 });
+    expect(listCalls()).toHaveLength(2);
+  });
+
+  it("a forced look asks nothing of the back end by itself and tells the open panel's hook", () => {
+    const heard = vi.fn();
+    const unsub = subscribeFreshScreenshotRecheck(heard);
+    requestFreshScreenshotRecheck();
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(listCalls()).toHaveLength(0);
+    unsub();
+    requestFreshScreenshotRecheck();
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it("the tap's mark is taken once", () => {
+    expect(takeAttachNextOffer(NOW_MS)).toBe(false);
+    markAttachNextOffer(NOW_MS);
+    expect(takeAttachNextOffer(NOW_MS + 30_000)).toBe(true);
+    expect(takeAttachNextOffer(NOW_MS + 30_001)).toBe(false);
+  });
+
+  it("the mark is held past 30 seconds, up to the two-minute window, and not after", () => {
+    markAttachNextOffer(NOW_MS);
+    expect(takeAttachNextOffer(NOW_MS + FRESH_SCREENSHOT_WINDOW_MS)).toBe(true);
+    markAttachNextOffer(NOW_MS);
+    expect(takeAttachNextOffer(NOW_MS + FRESH_SCREENSHOT_WINDOW_MS + 1)).toBe(false);
   });
 });

@@ -12,8 +12,10 @@ import { cleanup, renderHook } from "@testing-library/react";
 vi.mock("@decky/ui", () => ({ Navigation: {}, QuickAccessTab: {} }));
 
 import {
+  isBonsaiPanelVisible,
   isReplySurfaceVisible,
   resetReplySurfaceState,
+  useBonsaiPanelVisibility,
   useReplySurfaceVisibility,
 } from "./bonsaiReplySurface";
 
@@ -39,5 +41,28 @@ describe("useReplySurfaceVisibility", () => {
 
     unmount();
     expect(isReplySurfaceVisible()).toBe(false);
+  });
+});
+
+describe("useBonsaiPanelVisibility (plan 110d: no screenshot notice while the panel shows)", () => {
+  afterEach(() => {
+    cleanup();
+    resetReplySurfaceState();
+  });
+
+  it("follows the panel on any tab, and is false when the panel says it is hidden", () => {
+    const { rerender } = renderHook(({ visible }) => useBonsaiPanelVisibility(visible), {
+      initialProps: { visible: true },
+    });
+    expect(isBonsaiPanelVisible()).toBe(true);
+    rerender({ visible: false });
+    expect(isBonsaiPanelVisible()).toBe(false);
+  });
+
+  it("clears when the panel unmounts, so a closed panel never reads as showing", () => {
+    const { unmount } = renderHook(() => useBonsaiPanelVisibility(true));
+    expect(isBonsaiPanelVisible()).toBe(true);
+    unmount();
+    expect(isBonsaiPanelVisible()).toBe(false);
   });
 });

@@ -17,7 +17,9 @@ import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import {
   getFreshScreenshotOffer,
+  markAttachNextOffer,
   noteOwnCapture,
+  requestFreshScreenshotRecheck,
   resetFreshScreenshotForTests,
 } from "./freshScreenshot";
 import { useFreshScreenshotOffer } from "./useFreshScreenshotOffer";
@@ -289,5 +291,97 @@ describe("bonsAI's own capture, the 'attach' branch (call f3, built and tested b
     const { setSelectedAttachment } = mount({ hasAttachment: true });
     await act(async () => {});
     expect(setSelectedAttachment).not.toHaveBeenCalled();
+  });
+});
+
+describe("after a tap on the notice (plan 110d, call d3-B)", () => {
+  it("attaches the newest fresh picture once when bonsAI opens, with no extra notice", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer();
+    const { setSelectedAttachment, result } = mount();
+    await waitFor(() => expect(setSelectedAttachment).toHaveBeenCalledTimes(1));
+    expect(setSelectedAttachment.mock.calls[0][0]).toMatchObject({ path: "/shots/new.jpg", source: "recent" });
+    expect(toaster.toast).not.toHaveBeenCalled();
+    expect(result.current.offer).toBeNull(); // used, so not offered again
+  });
+
+  it("attaches nothing and makes no call while the permission reads off", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer();
+    const { setSelectedAttachment } = mount({ allowed: false });
+    await act(async () => {});
+    expect(listCalls()).toHaveLength(0);
+    expect(setSelectedAttachment).not.toHaveBeenCalled();
+  });
+
+  it("the mark waits through a first render with the permission off, as when the saved settings arrive late", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer();
+    const { setSelectedAttachment, rerender } = mount({ allowed: false });
+    await act(async () => {});
+    rerender({ allowed: true, isAsking: false, hasAttachment: false });
+    await waitFor(() => expect(setSelectedAttachment).toHaveBeenCalledTimes(1));
+    expect(setSelectedAttachment.mock.calls[0][0]?.path).toBe("/shots/new.jpg");
+  });
+
+  it("attaches nothing while a question is going", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer();
+    const { setSelectedAttachment } = mount({ isAsking: true });
+    await waitFor(() => expect(listCalls()).toHaveLength(1));
+    await act(async () => {});
+    expect(setSelectedAttachment).not.toHaveBeenCalled();
+  });
+
+  it("without a tap, opening only offers the picture, as today", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    const { setSelectedAttachment, result } = mount();
+    await waitFor(() => expect(result.current.offer?.path).toBe("/shots/new.jpg"));
+    expect(setSelectedAttachment).not.toHaveBeenCalled();
+  });
+
+  it("the tapped picture takes the place of one already attached", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer();
+    const { setSelectedAttachment } = mount({ hasAttachment: true });
+    await waitFor(() => expect(setSelectedAttachment).toHaveBeenCalledTimes(1));
+    expect(setSelectedAttachment.mock.calls[0][0]?.path).toBe("/shots/new.jpg");
+  });
+
+  it("a tap's mark older than two minutes attaches nothing", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer(Date.now() - 121_000);
+    const { setSelectedAttachment, result } = mount();
+    await waitFor(() => expect(result.current.offer?.path).toBe("/shots/new.jpg"));
+    expect(setSelectedAttachment).not.toHaveBeenCalled();
+  });
+
+  it("a mark still waits 60 seconds after the tap (bonsAI holds the picture until it opens)", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/new.jpg")] }));
+    markAttachNextOffer(Date.now() - 60_000);
+    const { setSelectedAttachment } = mount();
+    await waitFor(() => expect(setSelectedAttachment).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe("a new screenshot while the panel shows (plan 110d, call d4-A)", () => {
+  it("looks again at once when asked, inside the five seconds, and offers the new picture", async () => {
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [] }));
+    const { result, setSelectedAttachment } = mount();
+    await waitFor(() => expect(listCalls()).toHaveLength(1));
+    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem("/shots/now.jpg")] }));
+    act(() => requestFreshScreenshotRecheck());
+    await waitFor(() => expect(result.current.offer?.path).toBe("/shots/now.jpg"));
+    expect(listCalls()).toHaveLength(2);
+    expect(setSelectedAttachment).not.toHaveBeenCalled(); // offered, not attached: no tap
+  });
+
+  it("with the permission off a forced look still makes no call", async () => {
+    const { result } = mount({ allowed: false });
+    await act(async () => {});
+    act(() => requestFreshScreenshotRecheck());
+    await act(async () => {});
+    expect(listCalls()).toHaveLength(0);
+    expect(result.current.offer).toBeNull();
   });
 });

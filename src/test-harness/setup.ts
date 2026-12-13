@@ -11,6 +11,8 @@ vi.mock("@decky/api", () => ({
   call: vi.fn((method: string, ...args: unknown[]) => dispatchFakeRpc(method, args)),
   definePlugin: (fn: () => unknown) => fn(),
   useQuickAccessVisible: vi.fn(() => false),
+  addEventListener: vi.fn((_event: string, listener: unknown) => listener),
+  removeEventListener: vi.fn(),
   toaster: {
     toast: vi.fn((data: unknown) => ({
       data,

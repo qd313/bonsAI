@@ -36,6 +36,11 @@
  *    paths so none is offered twice.
  * 5. `getFreshScreenshotOffer()` drops a picture past its window; `getScreenshotOfferPastWindow()`
  *    does not, for the hook's one case: the ring resting on the offer when the two minutes run out.
+ * 6. The notice after a Steam screenshot (plan 110d): `requestFreshScreenshotRecheck()` lifts the
+ *    five-second wait and tells the open panel's hook to look again; a tap on the notice also leaves
+ *    `markAttachNextOffer()`, which the hook takes once (`takeAttachNextOffer()`) when bonsAI opens,
+ *    to attach the newest fresh picture from the listing. The mark is held until bonsAI opens, at
+ *    most the two-minute window (board 9, tab 9, e1-A: "bonsAI is holding the picture").
  *
  * Gotchas: The picture's time (`mtime`) is in seconds, the window is in milliseconds. A picture
  * copied into Steam's folder gets the copy's time, so it counts as just taken (the Deck driver's
@@ -66,7 +71,9 @@ let pendingOwn: ScreenshotItem | null = null;
 let handled: string[] = [];
 let lastCheckAt: number | null = null;
 let generation = 0;
+let attachMarkAt: number | null = null;
 const listeners = new Set<() => void>();
+const recheckListeners = new Set<() => void>();
 
 function notify(): void {
   listeners.forEach((fn) => fn());
@@ -177,6 +184,37 @@ export function getScreenshotOfferPastWindow(): ScreenshotItem | null {
   return offer;
 }
 
+/**
+ * Asks for a fresh look now: the five-second wait is lifted and the open panel's hook (if any) looks
+ * again with its own gated permission. Nothing is asked of the back end here.
+ */
+export function requestFreshScreenshotRecheck(): void {
+  lastCheckAt = null;
+  recheckListeners.forEach((fn) => fn());
+}
+
+export function subscribeFreshScreenshotRecheck(listener: () => void): () => void {
+  recheckListeners.add(listener);
+  return () => {
+    recheckListeners.delete(listener);
+  };
+}
+
+/** A tap on the screenshot notice: attach the newest fresh picture the next time bonsAI opens. */
+export function markAttachNextOffer(now: number = Date.now()): void {
+  attachMarkAt = now;
+}
+
+/**
+ * True once, when the tap's mark is still live (no older than the two-minute window); the mark is
+ * gone after this call either way.
+ */
+export function takeAttachNextOffer(now: number = Date.now()): boolean {
+  const at = attachMarkAt;
+  attachMarkAt = null;
+  return at !== null && now - at >= 0 && now - at <= FRESH_SCREENSHOT_WINDOW_MS;
+}
+
 export function subscribeFreshScreenshot(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
@@ -191,5 +229,7 @@ export function resetFreshScreenshotForTests(): void {
   handled = [];
   lastCheckAt = null;
   generation = 0;
+  attachMarkAt = null;
   listeners.clear();
+  recheckListeners.clear();
 }

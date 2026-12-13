@@ -116,7 +116,11 @@ import {
   peekBonsaiSessionPendingRestore,
   type BonsaiSessionSurvivalSnapshot,
 } from "./features/plugin-shell/bonsaiSessionSurvival";
-import { consumePendingFocusMainTab, useReplySurfaceVisibility } from "./features/answer/notices/bonsaiReplySurface";
+import {
+  consumePendingFocusMainTab,
+  useBonsaiPanelVisibility,
+  useReplySurfaceVisibility,
+} from "./features/answer/notices/bonsaiReplySurface";
 import {
   BonsaiSvgIcon,
 } from "./shared/icons/icons";
@@ -124,6 +128,7 @@ import { useUnifiedInputSurface } from "./features/ask/bar/useUnifiedInputSurfac
 import { PluginErrorBoundary } from "./features/plugin-shell/PluginErrorBoundary";
 import { startGameSessionWatch } from "./features/ai-connection/gameSessionWatch";
 import { startKidsLockReport } from "./features/permissions/kidsLockAtLoad";
+import { startScreenshotNoticeWatch } from "./features/media/screenshotNoticeWatch";
 import { DECKY_TAB_TITLES, type BonsaiTabId } from "./features/plugin-shell/tabTitles";
 import { TabIndicatorBar } from "./features/plugin-shell/TabIndicatorBar";
 import { HiddenTabHeaderTrap } from "./features/plugin-shell/useHiddenTabHeaderTrap";
@@ -230,6 +235,7 @@ const Content: React.FC = () => {
   const quickAccessVisible = useQuickAccessVisible();
 
   useReplySurfaceVisibility(quickAccessVisible && currentTab === "main");
+  useBonsaiPanelVisibility(quickAccessVisible); // no screenshot notice while the panel shows (plan 110d d4-A)
 
   useLayoutEffect(() => {
     if (consumePendingFocusMainTab()) {
@@ -1226,6 +1232,7 @@ const Root: React.FC = () => (
 export default definePlugin(() => {
   const stopGameSessionWatch = startGameSessionWatch(); // Steam's game notices reach the back end while the panel is closed
   const stopKidsLockReport = startKidsLockReport(); // the back end hears Steam's Kids lock from load, panel open or not (plan 110d d5-A)
+  const stopScreenshotNotice = startScreenshotNoticeWatch(); // bonsAI's notice after a Steam screenshot (plan 110d)
   return {
     name: "bonsAI",
     /* The chat's name on the Main tab, the bonsAI wordmark elsewhere (plan 84 step 5). */
@@ -1239,6 +1246,7 @@ export default definePlugin(() => {
     onDismount() {
       stopGameSessionWatch();
       stopKidsLockReport();
+      stopScreenshotNotice();
     },
   };
 });

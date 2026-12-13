@@ -35,6 +35,14 @@ describe("the room bar's numbers", () => {
     expect([bar.over, bar.need, bar.room]).toEqual(["1.2", "5.7", "4.5"]);
   });
 
+  it("the line always adds up: the overflow is the rounded need minus the rounded room", () => {
+    // 5,940 MB is 5.8 GB and 4,660 MB is 4.6 GB; the true overflow, 1,280 MB, would round to 1.3 on its own.
+    const bar = readRoomBar(warning(6660, 5940, 2000))!;
+    expect([bar.over, bar.need, bar.room]).toEqual(["1.2", "5.8", "4.6"]);
+    const { container } = render(<LowMemoryRoomBar text={warning(6660, 5940, 2000)} />);
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.2 GB: needs 5.8, room for 4.6.");
+  });
+
   it("room 0 (free at or under what is kept back): no outline share, all red, room for 0", () => {
     for (const free of [2000, 1500]) {
       const bar = readRoomBar(warning(free, 5872, 2000))!;

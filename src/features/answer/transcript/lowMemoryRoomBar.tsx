@@ -26,7 +26,8 @@
  * 2. Checked on the way in: "left" must equal free minus needed (or the words must say "more than is free" when it is
  *    not above 0), what is needed must be above 0, and the AI must really run past the room. Anything else draws no
  *    bar and no line, never a guess. A chat saved with other words draws no bar either.
- * 3. room = free - kept back, never under 0; over = needed - room. The outline is room / needed of the line and the
+ * 3. room = free - kept back, never under 0; over = needed - room. The line writes the overflow as the rounded need
+ *    minus the rounded room, so its three numbers always add up (5.8 - 4.6 = 1.2, never 1.3). The outline is room / needed of the line and the
  *    red is over / needed, each held to 0..100 percent. Room 0 draws an 8-point stub of outline and all of the AI's
  *    bar red, and the line says "room for 0".
  * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (memoryBarGb).
@@ -62,6 +63,8 @@ export type RoomBar = {
 
 const MIB = 1024 * 1024;
 const gb = (mb: number): string => memoryBarGb(mb * MIB).replace(/ GB$/, "");
+/** A size in tenths of a GB, as the line writes it (5.7 GB is 57). */
+const tenths = (mb: number): number => Math.round(parseFloat(gb(mb)) * 10);
 const whole = (s: string | undefined): number | null => (s === undefined ? null : Number(s.replace(/,/g, "")));
 const share = (part: number, of: number): number => Math.max(0, Math.min(100, (part / of) * 100));
 
@@ -80,7 +83,15 @@ export function readRoomBar(text: string | null | undefined): RoomBar | null {
   const room = Math.max(0, free - kept);
   const over = need - room;
   if (need <= 0 || over <= 0) return null;
-  return { roomPct: share(room, need), overPct: share(over, need), over: gb(over), need: gb(need), room: room === 0 ? "0" : gb(room) };
+  /* The line's overflow is the rounded need minus the rounded room, so its three numbers always add up. */
+  const overTenths = tenths(need) - tenths(room);
+  return {
+    roomPct: share(room, need),
+    overPct: share(over, need),
+    over: (overTenths / 10).toFixed(1),
+    need: gb(need),
+    room: room === 0 ? "0" : gb(room),
+  };
 }
 
 const BAR: React.CSSProperties = { position: "relative", height: SIZE.barTall, margin: `${SIZE.barAbove}px 0 ${SIZE.barBelow}px` };

@@ -20,6 +20,7 @@ import {
   setReplySurfaceVisible,
   useBonsaiPanelVisibility,
 } from "../answer/notices/bonsaiReplySurface";
+import { BonsaiSvgIcon } from "../../shared/icons/icons";
 import { resetFreshScreenshotForTests, subscribeFreshScreenshotRecheck, takeAttachNextOffer } from "./freshScreenshot";
 import {
   NEW_SCREENSHOT_EVENT,
@@ -32,7 +33,7 @@ const lock = vi.hoisted(() => ({ read: false as boolean | undefined }));
 vi.mock("../permissions/kidsLockAtLoad", () => ({ kidsLockReadAtLoad: () => lock.read }));
 
 const toast = vi.mocked(toaster.toast);
-type ToastArg = { title?: string; body?: string; duration?: number; onClick?: () => void };
+type ToastArg = { title?: string; body?: string; duration?: number; logo?: unknown; onClick?: () => void };
 
 /** The listener the watch handed `addEventListener`, as Decky would call it. */
 function deliver(payload: unknown = { seq: 1, mtime: Date.now() / 1000 }) {
@@ -68,6 +69,8 @@ describe("the notice after a Steam screenshot", () => {
     expect(SCREENSHOT_NOTICE_BODY).toBe("Ask about this screenshot");
     expect(shown.duration).toBe(5000);
     expect(typeof shown.onClick).toBe("function");
+    // Decky draws a logo only when one is passed; the drawing shows bonsAI's.
+    expect((shown.logo as { type?: unknown } | undefined)?.type).toBe(BonsaiSvgIcon);
   });
 
   it("shows nothing while the Kids lock reads on", () => {

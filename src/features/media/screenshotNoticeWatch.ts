@@ -21,11 +21,13 @@
  * bonsAI's other notices ("Reply ready" keeps its own handle): it replaces only its own earlier one.
  *
  * Gotchas: Decky has no way to open one plugin's panel; `openBonsaiReplyFromToast` opens Quick
- * Access on Decky's tab and marks "open on Main", as the reply notice does. Which icon Steam draws
- * beside the notice is not known from the code (no `logo` is passed, like the reply notice).
+ * Access on Decky's tab and marks "open on Main", as the reply notice does. Decky draws a logo beside
+ * a notice only when one is passed, so bonsAI's logo is passed, as drawn on board 9.
  */
+import { createElement } from "react";
 import { addEventListener, removeEventListener, toaster, type ToastNotification } from "@decky/api";
 
+import { BonsaiSvgIcon } from "../../shared/icons/icons";
 import { isBonsaiPanelVisible, openBonsaiReplyFromToast } from "../answer/notices/bonsaiReplySurface";
 import { kidsLockReadAtLoad } from "../permissions/kidsLockAtLoad";
 import { markAttachNextOffer, requestFreshScreenshotRecheck } from "./freshScreenshot";
@@ -70,6 +72,7 @@ function showNotice(): void {
     title: SCREENSHOT_NOTICE_TITLE,
     body: SCREENSHOT_NOTICE_BODY,
     duration: SCREENSHOT_NOTICE_MS,
+    logo: createElement(BonsaiSvgIcon, { size: 26 }), // the same mark and size the plugin entry hands Decky
     onClick: onNoticeTap,
   });
 }

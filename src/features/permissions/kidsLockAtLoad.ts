@@ -21,7 +21,8 @@
  *
  * How it works:
  * 1. `subscribeSteamParental` calls back with `{ locked }` or `undefined`; only the first is used.
- * 2. Each answer is queued, so the back end hears them in Steam's order.
+ * 2. Each answer is queued, so the back end hears them in Steam's order; an answer that is no longer
+ *    Steam's newest when its turn comes (or between retries) is dropped, never sent late.
  * 3. The first report of a load is retried (four tries in about 30 seconds) because the back end
  *    may still be starting; later reports get `pushKidsLockState`'s own one retry.
  */
@@ -55,7 +56,9 @@ export function startKidsLockReport(): () => void {
     });
 
   const report = async (locked: boolean): Promise<void> => {
-    if (stopped) return;
+    // Only Steam's newest answer is ever sent: a queued or retried older one is dropped, so a slow
+    // back end can never hear a stale "unlocked" after "locked" (audit of lane NB).
+    if (stopped || lockRead !== locked) return;
     if (firstLanded) {
       await pushKidsLockState(locked);
       return;
@@ -64,7 +67,7 @@ export function startKidsLockReport(): () => void {
       if (await pushKidsLockState(locked)) break;
       if (stopped || attempt >= FIRST_REPORT_RETRY_DELAYS_MS.length) break;
       await wait(FIRST_REPORT_RETRY_DELAYS_MS[attempt]);
-      if (stopped) return;
+      if (stopped || lockRead !== locked) return; // a newer answer is queued and takes over the retries
     }
     firstLanded = true;
   };

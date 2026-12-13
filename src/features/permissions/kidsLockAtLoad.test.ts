@@ -119,7 +119,23 @@ describe("startKidsLockReport", () => {
     await flush();
     expect(lockCalls()).toEqual([[false], [false]]);
     await vi.advanceTimersByTimeAsync(FIRST_REPORT_RETRY_DELAYS_MS[0]);
-    expect(lockCalls()).toEqual([[false], [false], [false], [true]]);
+    expect(lockCalls()).toEqual([[false], [false], [true]]);
+  });
+
+  it("back end slow, the lock turns on during the retries: no stale 'off' is sent after the 'on'", async () => {
+    call.mockRejectedValue(new Error("not up"));
+    stop = startKidsLockReport();
+    answer(false);
+    await flush();
+    expect(lockCalls()).toEqual([[false], [false]]);
+    answer(true); // the lock goes on while the first report waits to retry
+    const sentBeforeOn = lockCalls().length;
+    await vi.advanceTimersByTimeAsync(FIRST_REPORT_RETRY_DELAYS_MS[0]);
+    call.mockResolvedValue({ ok: true });
+    await vi.advanceTimersByTimeAsync(120_000);
+    const sentAfterOn = lockCalls().slice(sentBeforeOn).map((c) => c[0]);
+    expect(sentAfterOn).not.toContain(false);
+    expect(sentAfterOn[sentAfterOn.length - 1]).toBe(true);
   });
 
   it("stop ends the Steam subscription and any waiting retry", async () => {

@@ -61,8 +61,20 @@ describe("the room bar's numbers", () => {
     expect(readRoomBar(null)).toBeNull();
   });
 
+  it("a room that rounds to 0.0 GB is room 0: no outline share, all red, room for 0", () => {
+    const bar = readRoomBar(warning(2040, 5872, 2000))!; // 40 MB of room
+    expect([bar.roomPct, bar.overPct]).toEqual([0, 100]);
+    expect([bar.over, bar.need, bar.room]).toEqual(["5.7", "5.7", "0"]);
+  });
+
+  it("an overflow that rounds to 0.0 is written 0.1, never 0.0, with the need and the room as they round", () => {
+    const bar = readRoomBar(warning(6700, 4720, 2000))!; // 20 MB over: 4.6 needed, 4.6 of room
+    expect([bar.over, bar.need, bar.room]).toEqual(["0.1", "4.6", "4.6"]);
+    expect(bar.overPct).toBeGreaterThan(0);
+  });
+
   it("strange but consistent numbers still draw a bar of bounded length", () => {
-    const bar = readRoomBar(warning(2100, 9_000_000, 2000))!;
+    const bar = readRoomBar(warning(2100, 1_000_000, 2000))!;
     expect(bar.roomPct).toBeGreaterThanOrEqual(0);
     expect(bar.overPct).toBeLessThanOrEqual(100);
   });
@@ -79,7 +91,8 @@ describe("the room bar as drawn", () => {
     expect(part(container, "bar")!.style.height).toBe("12px");
     expect(part(container, "ai")!.style.right).toBe(part(container, "over")!.style.width);
     expect(part(container, "ai")!.style.background).toContain("119, 196, 218"); // #77c4da
-    expect(part(container, "over")!.style.left).toBe(room.style.width);
+    expect(part(container, "over")!.style.right).toBe("0px");
+    expect(parseFloat(room.style.width) + parseFloat(part(container, "over")!.style.width)).toBeCloseTo(100, 6);
     expect(part(container, "over")!.style.background).toContain("248, 113, 113"); // #f87171
     expect(part(container, "line")!.textContent).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
     expect(container.querySelector("button, [tabindex]"), "the bar is not a D-pad stop").toBeNull();
@@ -90,6 +103,19 @@ describe("the room bar as drawn", () => {
     expect(part(container, "room")!.style.width).toBe("8px");
     expect(part(container, "ai")).toBeNull();
     expect(part(container, "over")!.style.width).toBe("calc(100% - 3px)");
+    expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
+  });
+
+  it("a tiny overflow still shows: the red is at least 3 points and the line says 0.1", () => {
+    const { container } = render(<LowMemoryRoomBar text={warning(6700, 4720, 2000)} />);
+    expect(part(container, "over")!.style.minWidth).toBe("3px");
+    expect(part(container, "line")!.textContent).toBe("Too big by 0.1 GB: needs 4.6, room for 4.6.");
+  });
+
+  it("a room that rounds to 0.0 is drawn as the 8-point stub, all red", () => {
+    const { container } = render(<LowMemoryRoomBar text={warning(2040, 5872, 2000)} />);
+    expect(part(container, "room")!.style.width).toBe("8px");
+    expect(part(container, "ai")).toBeNull();
     expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
   });
 

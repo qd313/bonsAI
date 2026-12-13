@@ -28,8 +28,10 @@
  *    bar and no line, never a guess. A chat saved with other words draws no bar either.
  * 3. room = free - kept back, never under 0; over = needed - room. The line writes the overflow as the rounded need
  *    minus the rounded room, so its three numbers always add up (5.8 - 4.6 = 1.2, never 1.3). The outline is room / needed of the line and the
- *    red is over / needed, each held to 0..100 percent. Room 0 draws an 8-point stub of outline and all of the AI's
- *    bar red, and the line says "room for 0".
+ *    red is over / needed, each held to 0..100 percent, measured from the line's right end. Room 0, or a room that
+ *    rounds to 0.0 GB, draws an 8-point stub of outline and all of the AI's bar red, and the line says "room for 0".
+ *    An overflow that rounds to 0.0 is written "0.1" and its red is never under 3 points, so the line never says the
+ *    AI is too big by nothing.
  * 4. Sizes in GB to one decimal, MB / 1024, rounded the way the Ollama tab's bar rounds (memoryBarGb).
  *
  * Does not: Hold focus (plain boxes, no D-pad stop, so the route through the warning is unchanged), decide when the
@@ -46,7 +48,7 @@ const WARNING_NUMBERS =
   /The Deck has about ([\d,]+) MB free and the AI needs about ([\d,]+) MB, so (?:loading it would use more than is free|loading it would leave only about ([\d,]+) MB) \(bonsAI keeps at least ([\d,]+) MB back\)/;
 
 /** The drawing's sizes, in points (69-tap-and-room.css: .b9t9-pic, .b9t9-room, .b9t9-track, .b9t9-fill). */
-const SIZE = { gapAbove: 8, barAbove: 2, barBelow: 6, barTall: 12, inset: 3, stub: 8, border: 1.5, line: 13 } as const;
+const SIZE = { gapAbove: 8, barAbove: 2, barBelow: 6, barTall: 12, inset: 3, stub: 8, border: 1.5, line: 13, minRed: 3 } as const;
 const AI = "#77c4da";
 const RED = "#f87171";
 
@@ -83,14 +85,17 @@ export function readRoomBar(text: string | null | undefined): RoomBar | null {
   const room = Math.max(0, free - kept);
   const over = need - room;
   if (need <= 0 || over <= 0) return null;
-  /* The line's overflow is the rounded need minus the rounded room, so its three numbers always add up. */
-  const overTenths = tenths(need) - tenths(room);
+  /* The line's overflow is the rounded need minus the rounded room, so its three numbers always add up; it never
+     reads 0.0 (the AI does run over), so at least 0.1. A room that rounds to 0.0 is drawn and written as room 0. */
+  const roomTenths = tenths(room);
+  const overTenths = Math.max(1, tenths(need) - roomTenths);
+  const roomZero = roomTenths === 0;
   return {
-    roomPct: share(room, need),
-    overPct: share(over, need),
+    roomPct: roomZero ? 0 : share(room, need),
+    overPct: roomZero ? 100 : share(over, need),
     over: (overTenths / 10).toFixed(1),
     need: gb(need),
-    room: room === 0 ? "0" : gb(room),
+    room: roomZero ? "0" : gb(room),
   };
 }
 
@@ -137,8 +142,9 @@ export function LowMemoryRoomBar(props: { text: string }) {
           className="bonsai-room-bar__over"
           style={{
             ...PART,
-            left: stub ? SIZE.inset : `${bar.roomPct}%`,
+            right: 0,
             width: stub ? `calc(100% - ${SIZE.inset}px)` : `${bar.overPct}%`,
+            minWidth: SIZE.minRed,
             borderRadius: stub ? 999 : "0 999px 999px 0",
             background: RED,
           }}

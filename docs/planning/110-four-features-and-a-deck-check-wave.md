@@ -491,6 +491,18 @@ hand check, and the film.
 
 **Fourth round, 12 December.** The maintainer answered c7 "Yes, fold it in" (the game is counted in "Everything else"; card c2-A; [D147](../audit/maintainer-decisions-locked.md) section 2c). Lanes MA and MB landed (`455224d43`, `e9856dab4`, `23fc19731`). **Block 8** (build `23fc19731`, the memory bar on the Deck): BAR-01, BAR-02, BAR-03 (second try), BAR-OFF-01 and COST-01 passed; FREE-01 passed in part ("Freeing memory…" not seen); the Ollama tab's free-play sweep and look check passed on the Deck's own screen. The bar reads 89 points high. With a game, the plugin lets the AI go about a minute after an answer. Evidence `workshop:test-evidence/plan110-P110C-*-b8.json`. Still waiting on the maintainer: the tab 9 picks (lane MC), P110C-HAND-01.
 
+**Fifth round, 12 December evening.** The maintainer picked e1-A and e2-A on board 9 tab 9 (D147 section 2d). Lane
+MC (the room bar in the warning; audit: reading the numbers from the sentence accepted with a Python test pinning it,
+plus five fixes) landed `5edb99052`. Lane NB (the notice, its tap, the Kids lock from load; audit two fixes, security
+SAFE with one ★ fix in Clear all data) landed `48bf6bcc6`. **Block 9** ran 110d's step 0 late (it was owed before NA
+landed): new pictures seen within 2 s, ten minutes of watching about 0.16 s, and a notice tap opens Decky's list —
+the e1-A path. **Block 10:** the notice rows passed (one notice within 2 s with the logo, one per burst, the tap path
+to bonsAI with the picture attached, none with the switch or the permission off, with a game, 0.49 s per ten
+minutes); bonsAI's own capture gives no notice, its offer came late (likely the hold-under-the-ring rule; recheck
+owed). The room bar passed its line (numbers, red share, alignment, route, reopen, room 0); finding: with the ring on
+"Ask anyway" the question above scrolls out of view (a ★ bug). Sweep `e7ea6cdd2`. Every planned feature is now built
+and Deck-checked; left: the maintainer's hand checks, the wipe group, and this report.
+
 ## 15. Report
 
 *(Written at the end.)*

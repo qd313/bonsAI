@@ -281,6 +281,24 @@ class WarningWordsTests(unittest.TestCase):
         self.assertIsNotNone(found)
         self.assertEqual(found.group(1), guard.LOW_MEMORY_MESSAGE_START)  # type: ignore[union-attr]
 
+    def test_the_screens_room_bar_reads_the_four_numbers_back_out_of_the_words(self) -> None:
+        """Plan 110c lane MC: the room bar in the warning reads its numbers from these words. Its pattern is read out of
+        lowMemoryRoomBar.tsx and run over both endings; the numbers it finds must be the marker's, so a reworded
+        sentence fails here instead of quietly dropping the bar from the screen."""
+        ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
+              / "lowMemoryRoomBar.tsx").read_text(encoding="utf-8")
+        found = re.search(r"const WARNING_NUMBERS =\s*/(.+)/;", ts)
+        self.assertIsNotNone(found, "the room bar's pattern is not where this test looks for it")
+        pattern = re.compile(found.group(1))  # type: ignore[union-attr]
+        for free, need, kept in ((3500, 5872, 2000), (6601, 5872, 2000), (12_345, 11_000, 2000)):
+            marker = {"available_mb": free, "needed_mb": need, "left_mb": free - need, "limit_mb": kept}
+            words = guard.low_memory_words(marker)
+            got = pattern.search(words)
+            self.assertIsNotNone(got, words)
+            numbers = [None if g is None else int(g.replace(",", "")) for g in got.groups()]  # type: ignore[union-attr]
+            left = marker["left_mb"] if marker["left_mb"] > 0 else None  # "more than is free" carries no number
+            self.assertEqual(numbers, [free, need, left, kept], words)
+
     def test_the_warning_says_what_is_free_what_is_needed_what_helps_and_the_risk(self) -> None:
         verdict = guard.MemoryVerdict(
             short=True, available_mb=3500, needed_mb=5800, left_mb=-2300, limit_mb=2000, model=MODEL,

@@ -49,6 +49,9 @@ const WARNING_NUMBERS =
 
 /** The drawing's sizes, in points (69-tap-and-room.css: .b9t9-pic, .b9t9-room, .b9t9-track, .b9t9-fill). */
 const SIZE = { gapAbove: 8, barAbove: 2, barBelow: 6, barTall: 12, inset: 3, stub: 8, border: 1.5, line: 13, minRed: 3 } as const;
+/** Where the warning's words start inside the bubble: each answer section's 2-point marker border and 6-point
+ *  padding (answerBubble.ts, .bonsai-answer-stop). The drawing lines the bar and its line up with the words. */
+const WORDS_INDENT = 8;
 const AI = "#77c4da";
 const RED = "#f87171";
 
@@ -113,7 +116,7 @@ export function LowMemoryRoomBar(props: { text: string }) {
   return (
     <div
       className="bonsai-room-bar"
-      style={{ margin: `${SIZE.gapAbove}px 0 0`, fontSize: textPx(10), lineHeight: `${SIZE.line}px`, color: "#cdd9e6" }}
+      style={{ margin: `${SIZE.gapAbove}px 0 0`, paddingLeft: WORDS_INDENT, fontSize: textPx(10), lineHeight: `${SIZE.line}px`, color: "#cdd9e6" }}
     >
       <div
         className="bonsai-room-bar__bar"

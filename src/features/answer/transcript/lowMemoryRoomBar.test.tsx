@@ -12,6 +12,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LowMemoryRoomBar, readRoomBar } from "./lowMemoryRoomBar";
+import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 
 /* The words low_memory_words builds (ollama_memory_guard.py), for four numbers. */
 function warning(free: number, need: number, kept: number, left = free - need): string {
@@ -122,6 +123,13 @@ describe("the room bar as drawn", () => {
     expect(part(container, "room")!.style.width).toBe("8px");
     expect(part(container, "ai")).toBeNull();
     expect(part(container, "line")!.textContent).toBe("Too big by 5.7 GB: needs 5.7, room for 0.");
+  });
+
+  it("lines up with the warning's words: indented by each section's marker border and padding, as drawn", () => {
+    const rule = /\.bonsai-chat-ai-bubble \.bonsai-answer-stop \{([^}]*)\}/.exec(buildAnswerBubbleSection())![1]!;
+    const words = parseFloat(/border-left:\s*([\d.]+)px/.exec(rule)![1]!) + parseFloat(/padding-left:\s*([\d.]+)px/.exec(rule)![1]!);
+    const { container } = render(<LowMemoryRoomBar text={warning(6601, 5872, 2000)} />);
+    expect(parseFloat(part(container, "bar")!.parentElement!.style.paddingLeft)).toBe(words);
   });
 
   it("draws nothing at all when the words carry no numbers", () => {

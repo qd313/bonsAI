@@ -259,7 +259,7 @@ The maintainer's words, exactly: "I like a lot of those ideas, even the out of b
 
 ## The memory bar shows what is using the memory
 
-Filed 2026-11-24 by the maintainer. OPEN: nothing built.
+Filed 2026-11-24 by the maintainer. **Built 2026-12-11 (plan 110c) and in Verify; Deck results 2026-12-12 are in [testing-plan-110.md](testing-plan-110.md).** The text below is the original ask. Your answer to call c7 (2026-12-12, [D147](audit/maintainer-decisions-locked.md)) put the game inside "Everything else", so the bar shows three parts, not the four sketched here.
 
 The maintainer's note on board 7, word for word: "Mark in the bar what is bonsAI, what is the game, so the user know exactly whats taking up the memory and if they want to allocate more to bonsAI, they can". Sketch: [board 7](https://claude.ai/artifact/XQKZYJTyu7ZtWjmZND56qz), tab 2, card `ba108b-idea-split`. It shows four parts, of about 14.8 GB:
 - bonsAI's AI, about 5.9 GB;

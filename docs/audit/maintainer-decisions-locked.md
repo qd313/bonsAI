@@ -3261,3 +3261,11 @@ are parked with it.)
 3. **Held for a redraw:** the room bar inside the warning (call c4, lane MC). Its drawn words promise "Auto's smaller AI", so it is drawn again without Auto before anything is built, and you are asked.
 4. **Kept:** a mode picked by hand still always wins (b1 to b3, b10, b11 stand). The three test models are to be removed from the Deck.
 
+**Section 2c, your answer of 2026-12-12: call c7, "Yes, fold it in." The game is counted in "Everything else".** The memory bar's test (plan 110c, step 0) found no honest way to read the game's own share of memory: the left-over number moved by 1,437 to 2,969 MB when a game ran, against a limit of 740 MB, and one full read cost 136.5 ms of processor time against a limit of 30 (`workshop:test-evidence/plan110-P110C-S0-ADD.json`, `-S0-COST.json`). Call c7 asked what the bar says then; the plan's way out (a) was to fold the game into "Everything else", the look of card c2-A on board 9, tab 5. You answered yes to that, and the bar was built that way (three parts: the AI, everything else, free; commits `455224d43`, `e9856dab4`, `23fc19731`).
+
+**What this changes in the answers and picks above:**
+
+1. **Call c7:** answered, way (a). No game part is ever shown, with the switch on or off. The "(the game's part)" name drawn as way (b) is not built.
+2. **Call c2:** unchanged and now moot: with the game always folded in, "A game" is never named.
+3. **Still open:** the room bar inside the low-memory warning (lane MC) waits on your pick on board 9, tab 9, and the hand check P110C-HAND-01.
+

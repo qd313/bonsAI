@@ -133,6 +133,8 @@ that. It is not the Ollama tab's four-part bar made small, and it needs nothing 
 numbers are the warning's own. No pick on c2 or c3, so c2-A holds and
 nothing more is shown on the Ollama tab when the AI would not fit.
 
+**Call c7 answered 2026-12-12: "Yes, fold it in"** (decision [D147](../audit/maintainer-decisions-locked.md), section 2c). The game is counted in "Everything else" (way (a), card c2-A). Lanes MA and MB were built that way and landed (`455224d43`, `e9856dab4`, `23fc19731`); the bar passed its Deck rows on 2026-12-12 (rows in [testing-plan-110.md](../testing-plan-110.md)). Lane MC (the room bar inside the warning) still waits on your pick on board 9, tab 9.
+
 ### Calls in words (no screen shows these)
 
 **c5. The bar's name and help words in the strip at the bottom of the panel.** Today: "AI in memory", and "How much

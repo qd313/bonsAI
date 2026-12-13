@@ -489,6 +489,8 @@ design). Bookkeeper sweeps 8f5d0b9ff, 8289fae09, f74bd6ebc: rows recorded, four 
 Still waiting on the maintainer: c7 (MA + MB land on yes), the tab 9 picks (lanes NB and MC), the Steam-keyboard
 hand check, and the film.
 
+**Fourth round, 12 December.** The maintainer answered c7 "Yes, fold it in" (the game is counted in "Everything else"; card c2-A; [D147](../audit/maintainer-decisions-locked.md) section 2c). Lanes MA and MB landed (`455224d43`, `e9856dab4`, `23fc19731`). **Block 8** (build `23fc19731`, the memory bar on the Deck): BAR-01, BAR-02, BAR-03 (second try), BAR-OFF-01 and COST-01 passed; FREE-01 passed in part ("Freeing memory…" not seen); the Ollama tab's free-play sweep and look check passed on the Deck's own screen. The bar reads 89 points high. With a game, the plugin lets the AI go about a minute after an answer. Evidence `workshop:test-evidence/plan110-P110C-*-b8.json`. Still waiting on the maintainer: the tab 9 picks (lane MC), P110C-HAND-01.
+
 ## 15. Report
 
 *(Written at the end.)*

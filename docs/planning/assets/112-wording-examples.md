@@ -191,12 +191,13 @@ the number is wrong. Say so.
 
 ### 9. Seven helper files that are one file — `.claude/agents/bugfix-lane*.md`
 
-**Before:** seven files, 439 lines. Six of them repeat the first one's 56 lines of rules word for word; only the
-name, the model and the effort line differ. Four are Opus versions no routing table mentions. The shared rules
-also tell a helper to run its own full baseline and the quick check before every commit, which the runbook
-forbids (twelve helpers doing that once took the PC to 23 GB).
+**Before:** seven files, 509 lines. Six of them repeat the first one's 66 lines of rules word for word; only the
+name, the model and the effort line differ. Four are Opus versions no routing table mentions. Until 2026-12-14
+the shared rules also told a helper to run its own full baseline and the quick check before every commit, which
+the runbook forbids (twelve helpers doing that once took the PC to 23 GB). Correcting that meant making the same
+edit seven times.
 
-**After:** one rules page, about 60 lines, and three nine-line wrappers. The rules page carries this table:
+**After:** one rules page, about 70 lines, and three nine-line wrappers. The rules page carries this table:
 
 | Helper | Model and effort | Use for |
 |---|---|---|
@@ -204,7 +205,7 @@ forbids (twelve helpers doing that once took the PC to 23 GB).
 | `bugfix-lane-sonnet-medium` | Sonnet 5.5, medium | a mechanical fix: known cause, one obvious way |
 | `bugfix-lane-haiku-high` | Haiku 5.5, high | a mechanical one-star fix; exact line ranges; stop at 80,000 tokens |
 
-439 lines become about 95, and the rule that disagreed with the runbook is fixed in one place.
+509 lines become about 105, and the next rule that needs correcting is corrected in one place.
 
 ### 10. A paragraph of rules becomes a list — `docs/agents/bug-wave-runbook.md`, lines 47 to 53
 

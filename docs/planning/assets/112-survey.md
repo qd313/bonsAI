@@ -79,7 +79,7 @@ the tabs table.
 | DOCUMENTATION_INDEX.md 3, 15, 26 | CLAUDE.md orients; decisions "D1–D15"; the RAG plan is active | CLAUDE.md holds hooks and agents only; the file holds D90 to D147; the plan looks finished |
 | glossary.md 10, 14; mcp-setup.md 8, 27, 131-142 | Preview mocks and tools | Removed in plan 86 |
 | testing-automated.md 30, 36, 42 | `src/utils/`, `src/data/`, "ROUTING-01…04" | None exist |
-| `bugfix-lane*.md`, `feature-lane.md`, `kb-lane.md` (rules 2 and 7) | Run a full baseline first and `verify.py --quick` before every commit; install packages unless the task says the packages folder is a link | The runbook (39-53) and clean-up-helpers (29-35): one baseline for all helpers, never the quick check, never an install |
+| `bugfix-lane*.md`, `feature-lane.md`, `kb-lane.md` (rules 2 and 7) | Run a full baseline first and `verify.py --quick` before every commit; install packages unless the task says the packages folder is a link | The runbook (39-53) and clean-up-helpers (29-35): one baseline for all helpers, never the quick check, never an install. **Since this survey:** the bug-fix files' two rules were corrected on 2026-12-14 (light checks before a commit; no test set at the start when the session already ran the baseline). `feature-lane.md` and `kb-lane.md` are unchanged |
 | four lane files | "Read CLAUDE.md" for the method-naming rule | It is in AGENTS.md 101-103 |
 | `bookkeeper-guard.py` 5, 106 | The bookkeeper is "Sonnet 5 high" | Sonnet 5.5 medium |
 | `deck-driver.md` 170 | `scripts/probe_deck_*.py` | One file: `probe_deck_ui_look.py` |

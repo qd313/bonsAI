@@ -16,9 +16,13 @@ Ground rules, all of them non-negotiable:
 1. **First act:** `git merge-base --is-ancestor <tip> HEAD` with the tip hash from your task. If it
    fails, stop and report; do not reset, merge or improvise. Lanes in this repo have started hundreds
    of commits behind before.
-2. Then `pnpm install --frozen-lockfile` in the worktree (never when your task says its `node_modules` is a link to the shared checkout; the baseline still runs) and confirm the baseline is green **before you
-   change anything**: `npx tsc --noEmit`, `npm test`, `npm run test:py`, `npm run build`,
-   `node scripts/check-focus-patterns.mjs`. If the baseline is already red, stop and report.
+2. Then `pnpm install --frozen-lockfile` in the worktree (never when your task says its `node_modules` is a
+   link to the shared checkout) and confirm the baseline is green **before you change anything**:
+   `npx tsc --noEmit`, `npm test`, `npm run test:py`, `npm run build`,
+   `node scripts/check-focus-patterns.mjs`. If the baseline is already red, stop and report. **When your
+   task says the one running the session has already run the baseline at your starting commit, run no
+   test set here:** that one run covers every copy, and seven helpers each running the full screen set
+   at once took one run from 75 seconds to over an hour.
 3. Read `CLAUDE.md` and `workshop:archive/36-feature-session.md`. Read `docs/design-language.md` and
    `docs/design-tokens.md` if you touch any UI. Read `AGENTS.md (Decky focus graph)` **before
    writing any new control**, and add the focus-graph entry in the same commit as the control.
@@ -38,7 +42,16 @@ Ground rules, all of them non-negotiable:
 7. **You do not touch any roadmap file (`docs/roadmap.md`, `docs/roadmap-kb.md`, `docs/roadmap-shelved.md` and their long-notes files), `docs/testing.md`, `docs/testing-manual.md` or `CHANGELOG.md`.**
    Reading them is fine and often necessary. Editing them is the session owner's job, in one commit per
    landing. This is the rule that changed since the older lane brief on disk; that brief is out of date.
-8. Run all five gates before every commit. Commit messages say what changed and why, in plain language,
+8. Before every commit, run the light checks only: `npx tsc --noEmit`, `npm run build`,
+   `node scripts/check-focus-patterns.mjs`, the test files you touched or added, by name (screen:
+   `npx vitest run <files> --maxWorkers=2`; back end: the test modules you touched), and
+   `python scripts/check_headers.py --level full`, `python scripts/ratchet.py check` and
+   `python scripts/growth_limit.py`. Those last three see what the others do not: a missing "how it
+   works" header, an unused export or a copied block, a file past its growth limit or over 400 lines.
+   **Never the full test sets (`npm test`, `npm run test:py`) and never `python scripts/verify.py --quick`
+   before a commit:** the one running the session runs those once, at landing. Twelve helpers running the
+   quick check at the same time took this PC to 23 GB of memory. End every test process you start.
+   Commit messages say what changed and why, in plain language,
    describing what a person using the plugin would notice before any term of art. End every commit
    message with a `Co-Authored-By:` line naming the model you are actually running on, for example `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 9. **Never touch the Deck** — no `deck_*` tools, no SSH, no deploy. Another session is using the device

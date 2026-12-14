@@ -43,8 +43,9 @@ The plugin works. The clutter around it has grown back since October's clean-up
 - **The helper files drift from the runbook.** Seven bug-fix helper files are one file seven times. Until
   2026-12-14 all seven told a helper to run the quick check before every commit, which the runbook forbids
   (twelve helpers doing it once took the PC to 23 GB). Those lines were corrected that day, by hand, seven
-  times over, so that plan 111 runs on the right rules. The feature and knowledge-base helper files still
-  tell a helper to run the full test sets before every commit.
+  times over, so that plan 111 runs on the right rules. The feature and knowledge-base helper files, which
+  told a helper to run the full test sets before every commit, were corrected the same way: nine edits for
+  one rule.
 - **The comments tell the code's history instead of what it does.** About 2,500 comment lines in the app name
   a plan number, a date or a test row. A 25-line function has 31 lines of story above it.
 - **A few files are too big to hold in your head.** The chat transcript is one function of about 1,350 lines;
@@ -150,8 +151,9 @@ is what the session follows. None of these changes what a player sees, so none n
    helpers at the end of this plan. Haiku for mechanical one-star fixes has been "on trial" for 67 days and the
    second-opinion helper for 62.
    **Answer: fold them, adopt both trials and drop the word "trial".**
-   One part is already done: the two rules in those seven files that disagreed with the runbook were corrected
-   on 2026-12-14, on the maintainer's word, so that plan 111 runs on the right rules (§ 1).
+   One part is already done: the two rules that disagreed with the runbook were corrected on 2026-12-14, on
+   the maintainer's word, in those seven files and in the feature and knowledge-base helper files, so that
+   plan 111 runs on the right rules (§ 1).
 9. **Checking scripts.** Plan 86 said to ask before retiring any.
    **Answer: keep everything `verify.py` runs** (the size limits and the growth limit are what stop the regrowth
    this plan cleans up); move one-off scripts that nothing calls to the workshop, each named in the report.

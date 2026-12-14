@@ -503,6 +503,125 @@ owed). The room bar passed its line (numbers, red share, alignment, route, reope
 "Ask anyway" the question above scrolls out of view (a ★ bug). Sweep `e7ea6cdd2`. Every planned feature is now built
 and Deck-checked; left: the maintainer's hand checks, the wipe group, and this report.
 
+**Sixth round, 14 December (finish).** Deck block 11, two drivers. The offer after bonsAI's own screenshot was
+rechecked: it again showed only after the first D-pad press; the cause is the plan 108 rule (an offer never arrives
+under the ring), older than this plan; filed as a ★ bug with a call for the maintainer. The data-wipe group: backup
+checked on both machines, Clear all data, the notice switch back off with no notice, "Plugin data cleared" seen by
+the text watcher (the wipe took under half a second, too fast for the pictures), then a full reinstall and put-back
+(Ollama now 0.40.22). The large-text look at the warning did not run. Report below.
+
 ## 15. Report
 
-*(Written at the end.)*
+*(Written 2026-12-14 by the chat that ran the plan, Opus 5.5 high. Nothing is pushed; the maintainer pushes.)*
+
+### 15.1 What you need to do next
+
+1. **Push** `experimental` when you are happy (about 90 commits since the start, `a7bb3f797`).
+2. **Your hand checks**, each a few minutes with the Deck in your hands:
+   - **Auto for an evening:** play with Auto on and see whether the modes it picks feel right.
+   - **Touch:** tap the mode menu and Auto's line with a finger.
+   - **The memory bar:** open the Ollama tab during a game and say whether the three parts make sense.
+   - **A real screenshot:** Steam + R1 in a game, tap the notice with a finger, pick bonsAI; then once more with the
+     Kids lock on (no notice should come).
+   - **The Steam keyboard:** type a question with Steam's own keyboard, press Enter, then Down once: the highlight
+     should land on Stop.
+   The rows for each are in the plan 110 test list, marked "the maintainer's hands".
+3. **Three calls** (nothing is built for them until you answer):
+   - **The film of an answer being written:** do the two jumps (one at Enter, one at the end) bother you?
+   - **The offer after bonsAI's own screenshot** waits for the first D-pad press when bonsAI reopens (see 15.3).
+     Where should the highlight be when the offer appears: on the offer, or on the question box? This will be drawn
+     before you are asked.
+   - **The notice's stars:** the roadmap gives it two stars; the notice's own plan reads it as three (a job that runs all day). Yours to set.
+4. **Delete when you like:** on the Deck, the wipe's backup files in your home folder (`p110w-backup.tgz`,
+   `p110w-logs.tgz`, `p110w-notes.json`, `p110w-postwipe`, `p110w-stage`) and the copy on this PC in
+   `bonsAI-private-backups\p110w\`; two real screenshots bonsAI's own button made in Deep Rock Galactic: Survivor's
+   folder during the checks (`20261212-221007.jpg`, `20261214-161555.jpg`).
+
+### 15.2 What was built and seen working on the Deck
+
+**Auto** (pick "Auto" and bonsAI chooses Speed, Strategy or Expert for each question). The first line of the mode
+menu. Shown under each answer as "Auto · Strategy" in Show details. On this PC: 60 of 60 hand-marked questions, 20 of
+20 held back from the builders, all four follow-up pairs, and 40 of 40 fresh questions written by the auditor; no
+crash or log question ever goes to Speed; the slowest choice takes about 1 thousandth of a second. On the Deck: the
+three kinds of question picked right with no game, a follow-up carried five steps, a mode picked by hand wins, Auto
+stays Auto after a restart, Strategy's buttons and checklist work under Auto.
+
+**The memory bar** on the Ollama tab: "Memory: X of Y GB in use" with three parts, bonsAI's AI, everything else (the
+game, Steam and the Deck together, your call c7) and free. On the Deck its AI part matched a direct reading (2.1 against
+2.07 GB), it updates, it folds away, and reading it costs about a tenth of a second per ten minutes.
+
+**The room bar** inside the low-memory warning (your pick e2-A): under the warning's words a bar shows how much the
+AI needs against the room left, the part that does not fit in red, with a line like "Too big by 1.3 GB: needs 5.7,
+room for 4.4". On the Deck the numbers agreed with the sentence, the red share was right to a third of a point, it
+lines up with the words, the highlight never stops on it, and it looks the same after reopening.
+
+**The notice after a Steam screenshot** (a switch in Settings, off at the start): with it on, a new screenshot brings
+one notice with bonsAI's logo, "Ask about this screenshot", within about 2 seconds; several at once bring one notice.
+A tap opens Decky's list (Steam allows no closer route); pick bonsAI and it opens with the picture already attached
+(your pick e1-A). No notice while bonsAI is open, with the switch off, with the game-and-screenshot permission off, or
+after bonsAI's own screenshot button. Watching costs about half a second of processor time per ten minutes. After
+Clear all data the switch is off again and no notice comes.
+
+**The small bugs:** a writing answer is followed smoothly with no step back (the jitter you reported; 0 steps back
+in 150 samples); the first Down after sending with Enter reaches Stop (3 of 3); a harmless "ResizeObserver" notice
+no longer shows as an error on the Developer tab; "Plugin data cleared" (not "Session cleared") after Clear all data;
+Strategy's choice buttons now survive a plugin restart (an older bug, found and fixed in this plan); the Kids lock is
+read correctly the moment bonsAI loads.
+
+### 15.3 What failed or is not finished, and why
+
+- **Auto's smaller AI was dropped** ("Drop it for now", D147). None of three small models was good enough beside a
+  game: at best 3 usable answers of 12 against a line of 9, and one crashed Steam by running out of graphics memory.
+  So when memory is short, Auto shows today's warning instead of switching to a smaller AI.
+- **The memory bar cannot count the game on its own:** no reading of the game's memory added up honestly and cheaply,
+  so the game is folded into "Everything else" (your call c7).
+- **The offer after bonsAI's own screenshot waits for a press.** Seen twice. When bonsAI reopens, its highlight lands
+  on the suggestion row, and the picture arrives a moment later. An older rule (from plan 108) never draws a new offer
+  right where the highlight sits, so it waits until you press the D-pad once. Not caused by this plan's work. Your
+  call above decides where the highlight goes instead; on the roadmap as a one-star bug.
+- **With the room bar, the warning is taller:** while the highlight is on "Ask anyway", your question above is
+  scrolled out of view (it comes back when you go up). On the roadmap as a one-star bug.
+- **Not run:** the warning with the large text size (twice out of time); the 1, 2 and 4 second pictures of "Plugin
+  data cleared" (the wipe took under half a second, so the box was gone before the first picture; the text watcher
+  saw only the right words).
+
+### 15.3a The data wipe and the put-back (14 December)
+
+Everything of bonsAI's on the Deck was backed up (218 MB, checked by size and hash on the Deck and on this PC, and a
+dry run of the put-back), then wiped with Clear all data. After the wipe the notice switch was off and no notice came,
+and the message read "Plugin data cleared". Then the AI was reinstalled and everything put back: both models, the
+library (2026.11.10), the voice engine, your 9 chats, your notes and the settings file exactly as before. The test
+chat answered "Hello." **One change you will see:** the reinstall brought Ollama 0.40.22 (it was 0.40.19).
+
+### 15.4 Found along the way
+
+- **The low-memory warning cannot see a graphics-memory crash coming** (it watches ordinary memory only). One small
+  model crashed Steam with 1.8 GB of ordinary memory still free. On the roadmap.
+- **The warning's size guess is far too low for some models:** a load took 2.8 times the estimate. On the roadmap.
+- **Two answer bugs seen with a small model:** Strategy answers shown as "No response text" although the model wrote
+  text, and an Expert answer that ran five minutes through four length-limit continuations. On the roadmap.
+- **In the chats menu, Down from New chat skips Rename chat.** On the roadmap.
+- **The room bar reads its numbers from the warning's sentence** (a test pins it). Before that sentence is ever
+  shortened or translated, the numbers should travel on their own. On the roadmap.
+- **The bar counts a gigabyte as 1,024 MB,** like the rest of bonsAI, so it reads 5.7 GB where the drawing said 5.9.
+- **A tap on any Decky notice opens Decky's list,** never the plugin itself. That is why the tap goes through the
+  list.
+
+### 15.5 What is left
+
+- Your hand checks and three calls (15.1).
+- **The older owed Deck checks** (the eight groups in the code look, from plans 103 to 109) were not reached: the
+  Deck's hours went to the four features. They carry over to the next round, unchanged.
+- **The outside screen:** no check in this plan ran on a TV or monitor.
+- Searching the web (110a) stays shelved.
+
+### 15.6 How it was built (plain)
+
+One chat (Opus 5.5 high) ran the plan and wrote no code. Each piece was built by a helper in its own copy of the
+code, read by an auditor on Fable high (and the security reviewer where it touches files, permissions or Steam), fixed,
+then landed on `experimental` only after every check passed: the screen and back-end tests, the build, the focus
+check and the quick check. A bookkeeper helper kept the roadmap, the test list and the changelog current after every
+landing. The Deck checks were run by one driver at a time with the controller rig, from a written step list, each
+result saved with pictures. Auto's rules were tested blind: questions the builders never saw were marked first and
+opened only after the rules were done. The data wipe used a full backup checked by size and hash on the Deck and on
+this PC, a dry run of the put-back, and the put-back itself.

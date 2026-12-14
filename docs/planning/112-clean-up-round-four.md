@@ -40,8 +40,8 @@ The plugin works. The clutter around it has grown back since October's clean-up
   guide tells players that bonsAI changes the Deck's power limit; it stopped doing that. The player guide does
   not mention Auto mode, the memory bar or Text size.
 - **The helper files disagree with the runbook.** Seven bug-fix helper files are one file seven times, and all
-  of them still tell a helper to install packages and run the quick check before every commit, which is what
-  once took the PC to 23 GB.
+  of them still tell a helper to run the quick check before every commit. The runbook forbids that: twelve
+  helpers doing it once took the PC to 23 GB.
 - **The comments tell the code's history instead of what it does.** About 2,500 comment lines in the app name
   a plan number, a date or a test row. A 25-line function has 31 lines of story above it.
 - **A few files are too big to hold in your head.** The chat transcript is one function of about 1,350 lines;

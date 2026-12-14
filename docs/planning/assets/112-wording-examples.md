@@ -193,7 +193,7 @@ the number is wrong. Say so.
 
 **Before:** seven files, 439 lines. Six of them repeat the first one's 56 lines of rules word for word; only the
 name, the model and the effort line differ. Four are Opus versions no routing table mentions. The shared rules
-also tell a helper to install packages and to run the quick check before every commit, which the runbook
+also tell a helper to run its own full baseline and the quick check before every commit, which the runbook
 forbids (twelve helpers doing that once took the PC to 23 GB).
 
 **After:** one rules page, about 60 lines, and three nine-line wrappers. The rules page carries this table:

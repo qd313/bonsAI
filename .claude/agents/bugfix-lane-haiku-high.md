@@ -12,9 +12,12 @@ Ground rules, all of them non-negotiable:
 
 1. First act: `git merge-base --is-ancestor <tip> HEAD` with the tip hash from your task. If it fails,
    stop and report; do not reset, merge or improvise.
-2. Then `pnpm install --frozen-lockfile` in the worktree (never when your task says its `node_modules` is a link to the shared checkout; the baseline still runs) and confirm the baseline is green before you
-   change anything: `npx tsc --noEmit`, `npm test`, `npm run test:py`, `npm run build`,
-   `node scripts/check-focus-patterns.mjs`.
+2. Then `pnpm install --frozen-lockfile` in the worktree (never when your task says its `node_modules` is a
+   link to the shared checkout) and confirm the baseline is green before you change anything:
+   `npx tsc --noEmit`, `npm test`, `npm run test:py`, `npm run build`,
+   `node scripts/check-focus-patterns.mjs`. **When your task says the one running the session has already
+   run the baseline at your starting commit, run no test set here:** that one run covers every copy, and
+   seven helpers each running the full screen set at once took one run from 75 seconds to over an hour.
 3. Read `CLAUDE.md`, the ground rules at the top of `workshop:archive/26-thursday-bugfix-sesh.md`
    (a `workshop:` path is a file in the workshop repo, read from the folder `C:\Users\still\Documents\bonsAI-workshop` on this PC, or wherever `BONSAI_WORKSHOP` in `.env` says; a path under `docs/` loses the `docs/` there), and
    `AGENTS.md (Decky focus graph)` if the fix touches focus. Read each bug's roadmap entry, its
@@ -44,9 +47,16 @@ Ground rules, all of them non-negotiable:
    merge clashes in the previous session. Instead, put in your report: which roadmap entry each commit
    fixes, the QA row it owes, and one plain-language sentence of what a person would notice — the driver
    writes the rows from that.
-7. Run all five gates and `python scripts/verify.py --quick` before every commit. The quick check sees
-   what the gates do not: a missing "how it works" header, a file past its growth limit or over 400
-   lines. If your fix pushes a file over a limit, move a self-contained piece out in its own commit
+7. Before every commit, run the light checks only: `npx tsc --noEmit`, `npm run build`,
+   `node scripts/check-focus-patterns.mjs`, the test files you touched or added, by name (screen:
+   `npx vitest run <files> --maxWorkers=2`; back end: the test modules you touched), and
+   `python scripts/check_headers.py --level full`, `python scripts/ratchet.py check` and
+   `python scripts/growth_limit.py`. Those last three see what the others do not: a missing "how it
+   works" header, an unused export or a copied block, a file past its growth limit or over 400 lines.
+   **Never the full test sets (`npm test`, `npm run test:py`) and never `python scripts/verify.py --quick`
+   before a commit:** the one running the session runs those once, at landing. Twelve helpers running the
+   quick check at the same time took this PC to 23 GB of memory. End every test process you start.
+   If your fix pushes a file over a limit, move a self-contained piece out in its own commit
    rather than raising the limit. Commit messages: what changed and why, plain language, and
    end with a `Co-Authored-By:` line naming the model you are actually running on, for example `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`.
 8. Never touch the Deck (no `deck_*` tools, no SSH, no deploy). Never `git push`. Never `git rebase -i`.

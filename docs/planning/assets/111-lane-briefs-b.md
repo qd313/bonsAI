@@ -494,6 +494,52 @@ changes under the ring). What is wrong is only where the ring is when the panel 
 
 ---
 
+## 15. On the Deck's own screen the AI models box shows one model row at a time (lane MR)
+
+Added by the planning chat on 2026-12-14, evening. Found through the maintainer's comment on board 10, tab 4 ("This
+mock-up is broken, I can only see one line below the filters"): the drawing was true to the Deck. **No roadmap entry
+exists yet; the first paperwork sweep files it.**
+
+**What a person sees.** The box opens with its title, "Advanced", the top line, two switches, the word chips, "Type a
+name", "Try order for" and its note, then the list: the column names and one model row, cut at the bottom, then Done
+and Cancel. The rest of the list is seen one row at a time by walking. On an outside screen about seven rows show.
+
+**Evidence (the Deck's own pictures, workshop repo):** `test-evidence/screenshots/plan109-P109-P-AI-ON-PC-01-models-box.png`
+(the AI on a PC, 1 December: one row) and `test-evidence/screenshots/plan109-P109-PB2-HEADER-STRIP-01-open.png` (the
+AI on the Deck, 2 December: one row and the top of a second). Outside screen:
+`test-evidence/plan105-P105-MODELS-BOX-01-top.png` (about seven rows). Not yet counted on today's build: block M, M5.
+
+**Why (read at tip `e28d608ed`, the first fact checked by the planning chat).** The box's body is capped by
+`HUB_BODY_MAX_HEIGHT = "min(calc(100vh - 270px), 520px)"` (`src/features/models/OllamaModelsHubModal.tsx`, line 95,
+used at line 323; the comment above it explains the 270). On the Deck's own screen that is about 264 points, and the
+list gets only what the filters above it leave. Plan 109 lane PB made the ringed row fully visible inside that
+window (`src/features/models/pull-box/pullModelsListClearance.ts`); nobody asked whether one row is enough.
+
+- **Maintainer decision first: yes, board 10, tab 4, call n1.** `n1-today`: nothing is built; the entry closes as it
+  is (1 model in view). `n1-A`: the tools that narrow the list fold away: "Advanced" on the title's line, the word
+  chips and "Type a name" behind one row that opens them (3 models in view on the drawing; one more press to reach
+  the words; while the words are open the list is back to today's size). `n1-B`: nothing folds; the top of the box
+  scrolls away with the list (7 models in view once the ring is in the list, 1 as the box opens; the two switches and
+  the count are out of sight while you are in the list). **Nothing is built without a pick.**
+- **What each would need (the drawer's read of the code; re-check at go).** A is the larger change and the D-pad order
+  changes: "Advanced" has to move into the dialog's title, which today is plain text, and the folded row is a new
+  stop. B is smaller and keeps the D-pad order: the list stops scrolling by itself and the whole body scrolls instead;
+  `pullModelsListClearance.ts` needs reworking, and the column names must stay in view while the list is walked.
+- **Files a fix would own:** `OllamaModelsHubModal.tsx`, `pull-box/pullModelsListClearance.ts`, their tests, and
+  `docs/focus-graph.md` if a stop is added or moved. Measure the sizes at go.
+- **Changes what a person sees or presses?** Yes. Layout and D-pad work: block M's count goes in the task text.
+- **Deck check:** the Deck's own screen, the AI on the Deck and then on this PC. Open the box and count the model rows
+  whose whole name shows; walk Down ten rows with the film on. **Pass:** the count matches the picked card (give or
+  take one for Steam's real font), the ringed row is whole on every press, the column names never cover a row, Done
+  and Cancel are in view, Up from the first model returns to the stop above it, and the free-play sweep of the box
+  finds every stop once. Then the same on the outside screen when the maintainer is back (block O): still about seven
+  rows or more.
+- **Suggested helper:** Opus medium.
+- **Shares files with:** item 8 (lane MP, where the PC's models sit), same box. MR lands first; MP is cut from the
+  new tip. The presses to the first PC model on tab 4's cards are one fewer each if n1-A is picked.
+
+---
+
 ## Which items share files or a cause
 
 - **One cause, two symptoms:** item 5 (the game-named chat and the leftover file).

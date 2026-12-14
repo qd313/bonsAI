@@ -33,7 +33,7 @@ carries a small green mark.
 | 1 | Show details, the walk | `p111-t1` | f1: `f1-today`, `f1-A` · f2: `f2-today`, `f2-A`, `f2-B` | `61-details-walk.css`, `71-details-walk.js` |
 | 2 | The low-memory warning and the question above it | `p111-t2` | g1: `g1-today`, `g1-A`, `g1-B`, `g1-C` | `62-warning-fit.css`, `72-warning-fit.js` |
 | 3 | The download bar, when it comes and goes | `p111-t3` | h1: `h1-today`, `h1-A` · h2: `h2-today`, `h2-A`, `h2-B` | `63-bar-timing.css`, `73-bar-timing.js` |
-| 4 | The AI models box when the AI runs on a PC | `p111-t4` | i1: `i1-today`, `i1-A`, `i1-B` | `64-models-on-pc.css`, `74-models-on-pc.js` |
+| 4 | The AI models box: one model in view on the Deck, and where the PC's models are (redrawn 2026-12-14 evening) | `p111-t4` | n1: `n1-today`, `n1-A`, `n1-B` · i1: `i1-today`, `i1-A`, `i1-B` | `64-models-on-pc.css`, `74-models-on-pc.js` |
 | 5 | A made-up final boss | `p111-t5` | j1: `j1-today`, `j1-A` (board 8's "A, made safe") | `65-made-up-boss.css`, `75-made-up-boss.js` |
 | 6 | Four small looks | `p111-t6` | k1: `k1-today`, `k1-A` · k2: `k2-today`, `k2-A` · k3: `k3-today`, `k3-A` · k4: `k4-today`, `k4-A` | `66-small-looks.css`, `76-small-looks.js` |
 | 7 | Your own screenshot, offered again | `p111-t7` | m1: `m1-today`, `m1-A`, `m1-B` | `67-own-shot-offer.css`, `77-own-shot-offer.js` |
@@ -43,6 +43,23 @@ i1, j1, k1, k2, k3 or m1. Tabs 1 to 4 are listed here from the briefs page; thei
 
 ## What the drawers could not take from the code (read before building a pick)
 
+- **Tab 4 (redrawn after the maintainer's "I can only see one line below the filters").** The first drawing was
+  true: on the Deck's own screen the box's body is capped at `min(100vh - 270px, 520px)` (264 points there;
+  `OllamaModelsHubModal.tsx`, the `HUB_BODY_MAX_HEIGHT` line), and the list only gets what the strip above it leaves,
+  which is the column names and one row. The tab now opens by saying so, with the Deck's own picture of 1 December
+  under the first card (cropped to the box, 660 wide, inlined as a JPEG of about 55 KB). Each first-call card counts
+  its models in view from the drawing (a model counts when its whole name shows): today 1, A 3, B 7 once the ring
+  is in the list (1 as the box opens). What each would need: **n1-A** is the larger change and changes the walk:
+  "Advanced" would have to move into Steam's dialog title (today a plain title string), and a new row that opens the
+  words and "Type a name" adds a stop (one more press to reach the words, one fewer to reach the list). **n1-B**
+  keeps the walk: the body already scrolls; the list would stop scrolling on its own, the column names would stick
+  to the body's top, and the list's own scroll helper (`pullModelsListClearance.ts`) and its tests would be reworked,
+  plus a scroll to the top on Up from the first model. On the second call the cards show the top line and the list
+  alone, drawn about seven rows tall (marked as taller than the box shows it), and count Down presses from Advanced
+  to the first PC model: 20, 20 and 5 (one fewer each with n1-A). New words, not in the code: n1-A's row "Pick a
+  word or type a name", i1-A's "Installed on this Deck" and "On the PC 32 · … GB", i1-B's "On this Deck". The 32
+  PC models, the 14 Deck rows and their places are examples. On a screen narrower than the box each drawing starts
+  shrunk to fit. Not measured: Large text.
 - **Tab 5.** The words are board 8's, as that board took them from the code; the last sentence inside the cover is a
   sample line. The earlier pick (no cover at all when the AI says it has no notes) is not drawn again: the plugin
   decides the cover from the question, before the AI writes, so a real ending could show uncovered. The tab says so
@@ -55,7 +72,11 @@ i1, j1, k1, k2, k3 or m1. Tabs 1 to 4 are listed here from the briefs page; thei
   run that measured the frame. The page measures how far the frame runs under the bar (26 points with a stand-in
   font; 17 to 33 on the Deck). The Deck's picture shows the frame's sides fading just above the bar; nothing in the
   code draws a fade, so the drawing cuts the frame at the bar. k2-A's line along the bar is the frame's own colour and
-  width.
+  width (2 points of white at half strength, `answerBubble.ts` lines 219-222). Redrawn 14 December after "No idea what
+  the difference is": each card now has a "Look closer" picture, and a strip above both cards puts the two side by
+  side. Each picture is the same panel again, four times bigger, posed after the first Down and framed where part 3's
+  frame meets the bar; the dashed yellow box is the page's own marker, not the plugin's. The true-size cards did
+  differ before the redraw (measured: a 2-point line on A, none on today); it was just too thin to see.
 - **Tab 6, k3.** The answer, "bench", the question in the follow-up and its first choice are the Deck's own words; the
   second choice is from another run of the same check. The look of the follow-up box is drawn from the Deck's
   pictures. Today's walk is what the code does since 2 December; it has not been run on the Deck with an underlined

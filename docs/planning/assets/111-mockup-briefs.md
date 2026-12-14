@@ -104,3 +104,49 @@ P110D-OWN-01; evidence `plan110d-P110D-OWN-01-b11.json` under `test-evidence/` i
   ring moves onto it, so one A attaches the picture. Each card plays the reopening with "Show me" and says how many
   presses it takes to attach the picture. No suggestion from the plan: say on the cards which one keeps the 108f
   rule whole (no row changes under the ring) and which one bends it.
+
+## Redraws after the maintainer's first look (2026-12-14, evening)
+
+The maintainer picked on tabs 1, 2, 3, 5, 6 (three of four calls) and 7, and left two comments, word for word:
+
+- On tab 4 as a whole: "This mock-up is broken, I can only see one line below the filters".
+- On tab 6, card k2-A: "No idea what the difference is between the 2 options".
+
+### Tab 4, redrawn (same files `64-models-on-pc.css`, `74-models-on-pc.js`, same store id `p111-t4`)
+
+**The drawing was true, and that is the finding.** On the Deck's own screen the real AI models box shows one model
+row at a time: see the Deck's own pictures `test-evidence/screenshots/plan109-P109-P-AI-ON-PC-01-models-box.png`
+(the AI on a PC, 1 December) and `test-evidence/screenshots/plan109-P109-PB2-HEADER-STRIP-01-open.png` (the AI on
+the Deck, 2 December) in the workshop repo. On an outside screen about seven rows show
+(`test-evidence/plan105-P105-MODELS-BOX-01-top.png`). No roadmap entry says so. A person who sees it for the first
+time takes it for a broken drawing, so the tab must say it first, in one plain sentence, and prove it with the
+Deck's own picture.
+
+The tab now holds two calls, in this order:
+
+- **n1, how many models you can see at once on the Deck's own screen.** `n1-today`: the box as the Deck shows it,
+  one row in view, with the Deck's own picture under it. `n1-A`: the tools that narrow the list fold away:
+  "Advanced" moves onto the title's line, and the word chips with "Type a name" sit behind one row that opens
+  them, so the list gets the room. `n1-B`: nothing is folded; the top of the box scrolls away with the list, so
+  once the ring walks into the list the list fills the box, and Up from the first row brings the top back. Each
+  card counts its own rows in view (the page measures, not the brief) and says what it costs: A adds a press to
+  reach the word chips; B hides the two switches and the count while you are in the list.
+- **i1, where the PC's models are** (the same three options and ids as before: `i1-today`, `i1-A` the top line
+  names both places, `i1-B` the PC's models first). Drawn so the difference shows whatever is picked on n1: each
+  card shows the box's top line, and under it the list alone, about seven rows tall, at the place where the Deck's
+  rows end and the PC's begin, with a plain label that the list is shown taller than the box shows it today. Each
+  card says how many presses of Down it takes from the box's first stop to the first of the PC's models.
+
+No suggestion on either call. Both must be judged by tap on a phone; no card may depend on scrolling a small area
+with a finger.
+
+### Tab 6, call k2 only, redrawn (inside `66-small-looks.css`, `76-small-looks.js`; ids `k2-today`, `k2-A` kept)
+
+At true size the two cards differ by one thin line where the frame meets the bottom bar, and nobody can see it.
+Keep both cards at true size, and add to each a "Look closer" picture: the spot where the frame's left side meets
+the bar, magnified about four times, with one arrow or one plain label on the thing that differs (today: the
+frame's sides carry on under the bar and the frame has no bottom edge; A: one line closes the frame along the bar).
+Above the two cards, one comparison strip with both magnified pictures side by side, so the difference is seen at
+a glance without scrolling between cards. Say in one plain sentence how small it is at true size (the line's real
+thickness in points, read from the code or the drawing). The other three calls on tab 6 (k1, k3, k4) carry the
+maintainer's picks and are not touched.

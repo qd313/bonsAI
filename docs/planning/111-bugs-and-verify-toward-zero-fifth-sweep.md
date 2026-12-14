@@ -41,7 +41,7 @@ both lists as short as honesty allows.
 
 | List | Today | What this plan can close or move | What is likely left, and why |
 |---|---|---|---|
-| Main roadmap, Bugs | 22 | 3 or 4 close on a measurement or on the answers in § 16; about 9 get a fix; 7 are design calls on board 10 (each pick starts a fix or closes the entry) | **About 3 to 7.** The README clips until your yes; the graphics-memory crash if its guard cannot be proven without crashing the Deck; "No response text." if its cause is not found; Quick Access closing under a box if it is Steam's own and you do not accept it; any fix that misses its bar |
+| Main roadmap, Bugs | 22, and 23 once the first paperwork sweep files the one found on board 10 (the AI models box shows one model at a time, § 15) | 3 or 4 close on a measurement or on the answers in § 16; about 9 get a fix; 8 are design calls on board 10 (each pick starts a fix or closes the entry) | **About 3 to 7.** The README clips until your yes; the graphics-memory crash if its guard cannot be proven without crashing the Deck; "No response text." if its cause is not found; Quick Access closing under a box if it is Steam's own and you do not accept it; any fix that misses its bar |
 | Main roadmap, Verify | 58 entries, 78 owed pieces | 7 pieces by paperwork (they already passed); about 21 by the rig now; 6 after tonight's fixes; 4 in the wipe block; 10 on the outside screen when you are back | **About 20 to 28 entries,** of which about 15 wait only on you (about 3 hours 15 minutes of hand checks: a finger, Steam's keyboard, a child account, your eye) and 8 wait on your yes-or-no to "closed on tests only". Each new fix adds one entry until its own Deck check passes |
 | Knowledge base, Bugs | 2 | Both hang on your word (§ 16, calls 11 and 12); one side find gets a helper | **0 to 2** |
 | Knowledge base, Deck checks | 8 | 1 by the rig; 1 waits on a switch that is off by your call; 5 have never made their case and go on your yes-or-no list; 1 needs Doom 64: Retribution played once | **6 or 7,** unless you say yes to the tests-only list |
@@ -86,9 +86,9 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 | 1 | Show details: the note between "Hide details" and the chips, and a long Session list that takes about 29 presses to walk | Note: Today, A (the note is not a stop). List: Today, A (the list is one stop; A steps in, B steps out), B (the newest five, then "Show all") | Lane SD |
 | 2 | The low-memory warning is now so tall that the question above it scrolls out of view while the ring is on "Ask anyway" | Today, A (one shorter sentence), B (drop the line under the bar), C (accept it) | Lane WF; C closes the entry as accepted |
 | 3 | The download bar: it arrives a moment late on Main, so the question box jumps; and it stays 4 seconds after "Download cancelled" | Arriving: Today, A (no jump). Leaving: Today, A (2 seconds), B (goes at the next press) | Lane DB |
-| 4 | The AI models box when the AI runs on a PC: the top line counts the Deck's own models, and the PC's sit further down | Today, A (the top line names both), B (the PC's models first) | Lane MP; Today closes the entry as designed |
+| 4 | The AI models box (redrawn after your comment). First: on the Deck's own screen it shows one model at a time. Then: with the AI on a PC, the top line counts the Deck's own models and the PC's sit further down | Models in view: Today (1), A (the tools that narrow the list fold away; 3), B (the top of the box scrolls away with the list; 7 once the ring is in the list). The PC's models: Today, A (the top line names both), B (the PC's models first) | Lanes MR (models in view) and MP (the PC's models); a Today closes that entry as it is |
 | 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
-| 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar; whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
+| 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar (redrawn after your comment, with the spot shown four times bigger); whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
 | 7 | After bonsAI's own "Close menu & take screenshot", the picture is not offered when you open bonsAI again until you press Down (the bug plan 110 filed on 14 December) | Today (3 presses to attach it), A (the ring starts on the question box, so the offer shows at once; 2 presses), B (the offer takes the chips' place and the ring moves onto it; 1 press) | Lane SO; Today closes the entry as designed |
 
 **What the drawers found, worth knowing before you pick** (each card says the same in its own words):
@@ -99,7 +99,13 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 - **Tab 2.** Measured in the drawing: today the question only just fits at Normal text and is out of view at Large.
   Both shorter versions (A and B) keep it in view at both sizes. A needs one new sentence, which is on the card.
 - **Tab 3.** Ending the bar at the next press (B) needs a new check in the code; the other options are small.
-- **Tab 4.** The plugin already reads the PC's list of models, so A and B are both small changes.
+- **Tab 4.** The box really shows one model at a time on the Deck's own screen (about seven on an outside
+  screen); the Deck's own picture is under the first card. For more models in view, B is the smaller change and
+  keeps the D-pad order; A is the larger one, adds a stop, and costs one more press to reach the word chips. For
+  the PC's models: the plugin already reads the PC's list, so A and B are both small. Reaching the first of the
+  PC's models takes 20 presses of Down today and 5 with "the PC's models first".
+- **Tab 6, the frame.** The two looks differ by one line 2 points thick, white at half strength. At true size
+  that is a hairline, which is why the first drawing showed no difference.
 - **Tab 6.** The white dropdown is Steam's own look for the control the ring is on; making it dark (A) means
   overriding Steam's colour on Steam's own control, which a Steam update can undo. Under the Kids lock, the other
   locked switches have no line of their own, so A's line "Parental controls keep screenshot notices off." is new
@@ -107,6 +113,36 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 - **Tab 7.** Nothing is broken in the code: it is your own rule from plan 108f at work (a row never changes while
   the ring is on it). On reopening the ring lands on the chips, so the offer waits. Today and A keep that rule
   whole. B bends it, and it would be the only place where the plugin moves the ring by itself.
+
+### Your picks, read from the page on 14 December at 18:40
+
+Ten picks and two comments were on the page. The titles are the cards' own; your comments are word for word. The
+session still reads the page again at go, and builds from the page.
+
+| Tab | The call | Your pick | What it starts |
+|---|---|---|---|
+| 1 | The note on the way to the chips | **Today:** "The note is a stop: two Downs to the first chip" | Nothing is built for the note; that half of the entry closes as it is |
+| 1 | A long list of questions | **B:** "The newest five, then 'Show all 25'" | Lane SD builds it |
+| 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
+| 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
+| 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
+| 4 | The AI models box with the AI on a PC | **No pick.** Your comment: "This mock-up is broken, I can only see one line below the filters" | Redrawn the same evening; see under this table |
+| 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
+| 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
+| 6 | The frame of a tall part of an answer | **No pick.** Your comment on card A: "No idea what the difference is between the 2 options" | Redrawn the same evening; see under this table |
+| 6 | An opened ending cover: the walk | **Today:** "Down stops on the underlined word" (Down goes "tap to hide", then the underlined word, then the first choice; Up goes back the same way) | The underlined word stays a stop. Lane CV builds only what the Deck shows is still not so: the last Deck run had Up skipping the word, and the fix made after it was never re-run (block M, M3) |
+| 6 | The screenshot switch under the Kids lock | **A:** "Greyed and off, with one line under it" ("Parental controls keep screenshot notices off.") | Lane KL |
+| 7 | bonsAI's own screenshot, offered on reopening | **B:** "The offer takes the chips' place and the ring moves onto it" (one A attaches the picture) | Lane SO. This is one written exception to your plan 108f rule that a row never changes while the ring is on it, and the only place where the plugin moves the ring by itself; the lane writes the exception into that rule's own page |
+
+**Still to pick (redrawn and live since 14 December, 18:50):**
+
+- **Tab 4, two calls:** how many models you can see at once in the AI models box, then where the PC's models are.
+  Your comment was right about what you saw and it is not the drawing: on the Deck's own screen the real box shows
+  one model row under its filters. That is filed as a bug of its own (§ 15) and tab 4 is now built around it.
+- **Tab 6, the frame of a tall part of an answer.** The two cards now each have a picture of the spot four times
+  bigger, and a side-by-side strip above them.
+
+With no pick, nothing is built for these and their entries stay open.
 
 ## 5. What a player notices after this plan
 
@@ -126,7 +162,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 |---|---|---|
 | The one running the session | Opus 5.5, extra-high | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the run log. Never writes code; never edits the roadmap or testing files by hand |
 | Fix helpers | Sonnet 5.5, high | Every fix with a known cause that is not D-pad, layout or a spoiler cover; every knowledge-base lane; the find-out jobs |
-| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, SO, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
+| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, SO, MR, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
 | The two bumped fixes | **Opus 5.5, high; Fable max reads the design and the fix** | Lane GM (the graphics-memory guard) and lane CV (the ending cover's walk) |
 | The bookkeeper, the Deck drivers, the step-list writer | Sonnet 5.5, medium | As their own files say: they follow written steps. Never a smaller model on the Deck |
 | Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Read every memory-reading, download, build and install change before it lands or is used |
@@ -186,9 +222,12 @@ at the tip the session starts from.
 | CM | The chats menu's Down from New chat | Opus medium, only if the Deck shows a real fault | its recorded walk (call 5) |
 | QA | Quick Access closing when one of bonsAI's boxes opens | Opus medium, only if the Deck shows it is bonsAI's doing | its measurement with a second plugin, and second opinion S5 (call 6) |
 
-**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF, KL and SO. Each starts at go
+**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF, KL, SO and MR. Each starts at go
 if its pick is in, after the lane it shares a file with. Lane SO (tab 7; its facts are item 14 of the second briefs
-file) is D-pad work on Opus medium; it shares a file only with lane QA, and only if QA turns out to need a fix. Two
+file) is D-pad work on Opus medium; it shares a file only with lane QA, and only if QA turns out to need a fix.
+Lane MR (tab 4's first call, more models in view in the AI models box; item 15 of the same file) is layout work on
+Opus medium with block M's count in its task text; it shares the box's file with lane MP, so MR lands first and MP
+is cut from the new tip. Two
 notes from the drawings: the screen finds the warning by its exact first sentence, so lane WF (a shorter sentence)
 lands only after RN and changes that test with it; and
 if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is then Opus medium
@@ -258,7 +297,7 @@ and named; every later block's step list names its own test chat. Kids lock off.
 | M2 | A slow Expert answer: the first Down from the question box while it is still being written, ten tries | FD |
 | M3 | An opened ending cover on an answer with an underlined word: Down from the question box, then Up from the first button (the last fix was never re-run on such an answer) | CV |
 | M4 | The help strip's size watcher: one pull on Settings while a bar comes and goes | call 7 |
-| M5 | The AI models box with the AI on this PC, scrolled to its end: is the "On the PC" group there, with the PC's models | tab 4 |
+| M5 | The AI models box on the Deck's own screen: how many model rows are in view as it opens, with the AI on the Deck and with the AI on this PC (one each on 1 and 2 December). Then, with the AI on this PC, scrolled to its end: is the "On the PC" group there, with the PC's models | tab 4, lanes MR and MP |
 | M6 | A second small plugin installed: does Quick Access also close when its box opens, and where is the ring after | QA, S5 |
 | M7 | The small model `qwen2.5:1.5b` pulled again: Strategy questions until "No response text." shows, then the Deck's log for that answer | NR |
 | M8 | **Last in the block, the risky one.** No game: each test model loaded, ordinary memory and graphics memory read before and after. Then beside a light game, with a stop set first: the load is ended if graphics memory passes the stop line. Steam may be restarted if its pages hang | MG, GM, S2 |
@@ -316,6 +355,9 @@ auditor samples them. Everything is committed on this PC; nothing is pushed unti
 - Nothing to do for "Plugin data cleared": plan 110's last sweep already moved it from Bugs to Verify.
 - The new bug plan 110 filed on 14 December (the picture offered late after bonsAI's own screenshot) gets its
   pick from board 10, tab 7, written into its entry.
+- A new Bugs entry, found on board 10 on 14 December: on the Deck's own screen the AI models box shows one model
+  row at a time under its filters (about seven on an outside screen). Evidence: the Deck's own pictures of
+  1 and 2 December named in the second briefs file, item 15. It needs your pick on tab 4.
 - The seven paperwork closes in the owed-checks file (group A), each with its evidence named.
 - The twelve stale lines listed there, each made true (for example: two Verify entries still point at bugs that
   were fixed and passed on 2 December; three say the job-card row is owed, though it passed on 1 December).
@@ -388,7 +430,11 @@ picks on board 10; and the yes-or-no list at the end.
   notice's check after a wipe passed. And **one new bug was filed:** after bonsAI's own "Close menu & take
   screenshot", the picture is not offered on reopening until the first D-pad press. It needs your pick, so it was
   drawn the same evening as tab 7 of board 10. The Bugs count is still 22: one out, one in.
-- **About half the "bugs" are questions.** Of the 22, seven are design calls now on board 10 and about six more
+- **A bug found by your own comment on the board.** You wrote that tab 4's drawing was broken because only one
+  line showed under the filters. The drawing was true: on the Deck's own screen the real AI models box shows one
+  model at a time, and has done since at least 1 December (two of the Deck's own pictures show it). Nobody had
+  filed it. It is now a bug of its own, drawn on tab 4, and gets lane MR from your pick.
+- **About half the "bugs" are questions.** Of the 23, eight are design calls now on board 10 and about six more
   wait on a yes-or-no in § 16, not on a fix.
 - **One bug may be a wrong expectation.** In the chats menu the code sends Down from New chat to "Sum up this
   chat", with Rename to the right of New chat. The Deck records the walk first (call 5).

@@ -197,9 +197,12 @@ const KS_TALL_PARTS = [
 ];
 const KS_TALL_GAME = "No game";
 
-/* look: "today" (the frame is cut by the bar) | "A" (a lower edge is drawn at the bar) */
-function ksTallPanel(look, report) {
-  const parts = KS_TALL_PARTS.map((bits, i) => h("div", { class: "ks-part", "data-stop": "", "data-start": i === 1 ? "" : null, "aria-label": `Answer, part ${i + 1}` },
+/* look: "today" (the frame is cut by the bar) | "A" (a lower edge is drawn at the bar).
+   mag: 0 for the true-size panel inside the card (the page's own size setting applies); a number for the same panel
+   drawn that many times bigger inside a "Look closer" picture, where the page's size setting does not reach. */
+function ksTallPanel(look, report, { mag = 0 } = {}) {
+  const Z = () => mag || ksZoom();
+  const parts = KS_TALL_PARTS.map((bits, i) => h("div", { class: "ks-part", "data-stop": "", "data-start": i === 1 && !mag ? "" : null, "aria-label": `Answer, part ${i + 1}` },
     ...bits.map((b) => (Array.isArray(b) ? h("p", { class: "ks-ph" }, b[0]) : h("p", {}, b)))));
   const bubble = h("div", { class: "k2-answer ks-tall" }, ...parts,
     h("span", { class: "k2-bspeak", html: ICONS2.speaker }), h("span", { class: "k2-copy", html: ICONS2.copy }));
@@ -219,7 +222,7 @@ function ksTallPanel(look, report) {
   function measure() {
     const p = cur();
     if (!p) { edge.hidden = true; return; }
-    const z = ksZoom(), r = p.getBoundingClientRect(), s = sc.getBoundingClientRect(), q = qam.getBoundingClientRect();
+    const z = Z(), r = p.getBoundingClientRect(), s = sc.getBoundingClientRect(), q = qam.getBoundingClientRect();
     const under = (r.bottom - s.bottom) / z + OUT;
     const over = (s.top - r.top) / z + OUT;
     if (look === "A" && under > 0.5) {
@@ -238,7 +241,7 @@ function ksTallPanel(look, report) {
 
   /* line a part up at its top (8 points under the chat's top) or its bottom (its frame on the bar's top edge) */
   function align(p, where, smooth = true) {
-    const z = ksZoom(), r = p.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    const z = Z(), r = p.getBoundingClientRect(), s = sc.getBoundingClientRect();
     const dy = where === "top" ? (r.top - s.top) / z - 8 : (r.bottom - s.bottom) / z + OUT;
     /* its own short glide on timers: a browser's smooth scroll can stall in a page that is not in front */
     clearInterval(glide);
@@ -260,7 +263,7 @@ function ksTallPanel(look, report) {
     const i = parts.indexOf(stop);
     if (i < 0) return;
     e.preventDefault();
-    const z = ksZoom(), r = stop.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    const z = Z(), r = stop.getBoundingClientRect(), s = sc.getBoundingClientRect();
     if (key === "Down" && (r.bottom - s.bottom) / z + OUT > 1) { align(stop, "bottom"); return; }
     if (key === "Up" && (s.top - r.top) / z + 8 > 1) { align(stop, "top"); return; }
     const n = parts[i + (key === "Down" ? 1 : -1)];
@@ -277,10 +280,73 @@ function ksTallPanel(look, report) {
     reset() { Deck.setRing(root, parts[1], { scroll: false }); align(parts[1], "top", false); measure(); },
     down: () => Deck.press(root, "Down"),
     up: () => Deck.press(root, "Up"),
+    /* the moment the two looks differ: the ring on part 3, lined up at its top (the first Down from the start) */
+    pose() { Deck.setRing(root, parts[2], { scroll: false }); align(parts[2], "top", false); measure(); },
+    /* where part 3's frame, on its left, meets the top of the bottom bar, in the panel's own points */
+    spot() {
+      const z = Z(), o = root.getBoundingClientRect(), r = parts[2].getBoundingClientRect(), s = sc.getBoundingClientRect();
+      return { x: (r.left - o.left) / z - OUT, y: (s.bottom - o.top) / z };
+    },
   };
-  /* the tab may be hidden when this is built, so line up part 2 as soon as the drawing has a size */
-  const wait = setInterval(() => { if (sc.clientHeight > 0) { clearInterval(wait); root.ks.reset(); } }, 250);
+  /* the tab may be hidden when this is built, so line up part 2 (or, in a Look closer picture, part 3) as soon as
+     the drawing has a size */
+  const wait = setInterval(() => { if (sc.clientHeight > 0) { clearInterval(wait); if (mag) root.ks.pose(); else root.ks.reset(); } }, 250);
   return root;
+}
+
+/* "Look closer": the same panel again, four times bigger, framed on the spot where part 3's frame meets the bar,
+   with one label on what differs. Look only: no stops, no ring walk, nothing to press. */
+const KS_MAG = 4;
+function ksLoupe(look, { short = false } = {}) {
+  const panel = ksTallPanel(look, null, { mag: KS_MAG });
+  const inner = h("div", { class: "ks-lp-in" }, panel);
+  const label = h("span", { class: "ks-lp-lab" }, look === "A" ? "↑ This line closes the frame"
+    : short ? "↑ Nothing in the box: no bottom edge" : "↑ Nothing in the box: the sides go on under the bar, with no bottom edge");
+  /* the page's own yellow box (not part of the drawing) around the 2 points just above the bar, the same place in
+     both pictures: A's line is inside it, today's frame has nothing there */
+  const mark = h("span", { class: "ks-lp-mark" });
+  const win = h("div", { class: "ks-lp-win", "aria-hidden": "true", inert: true }, inner, mark, label);
+  function place() {
+    if (!panel.isConnected || win.clientWidth === 0) return;
+    const { x, y } = panel.ks.spot(), W = win.clientWidth, H = win.clientHeight, bar = H * 0.42;
+    inner.style.left = (W * 0.24 - x * KS_MAG) + "px";
+    inner.style.top = (bar - y * KS_MAG) + "px";
+    /* the panel may not sit exactly at the corner of its holder: measure where it landed and take up any gap */
+    const o = panel.getBoundingClientRect(), I = inner.getBoundingClientRect();
+    inner.style.left = (parseFloat(inner.style.left) - (o.left - I.left)) + "px";
+    inner.style.top = (parseFloat(inner.style.top) - (o.top - I.top)) + "px";
+    mark.style.left = (W * 0.24 - 6) + "px";
+    mark.style.top = (bar - 2 * KS_MAG - 6) + "px";
+    mark.style.height = (2 * KS_MAG + 12) + "px";
+    label.style.top = (bar + 12) + "px";
+  }
+  /* line up again whenever the drawing changes size: the tab shown, the fonts loaded, the phone turned */
+  let tick = 0;
+  const again = () => { if (!tick) tick = setTimeout(() => { tick = 0; if (win.clientWidth) { panel.ks.pose(); place(); } }, 60); };
+  if (typeof ResizeObserver !== "undefined") { const ro = new ResizeObserver(again); ro.observe(win); ro.observe($(".ks-tall", panel)); }
+  const wait = setInterval(() => { if (win.clientWidth > 0) { clearInterval(wait); again(); } }, 250);
+  return win;
+}
+const KS_THIN = "At true size this line is only 2 points thick, white at half strength, so on the Deck's screen the two looks differ by one hairline.";
+/* the two Look closer pictures side by side, above both cards */
+function ksLoupeStrip() {
+  const fig = (look, name) => h("figure", { class: "ks-lp-fig" }, ksLoupe(look, { short: true }), h("figcaption", {}, name));
+  return h("section", { class: "ks-lp-strip", "aria-label": "Look closer: Today and A side by side" },
+    h("p", { class: "ks-lp-head" }, h("b", {}, "Look closer. "), "Where the tall part's frame (the one with the ring) meets the bottom bar, after the first Down, four times bigger. The yellow box marks the same spot in both."),
+    h("div", { class: "ks-lp-pair" }, fig("today", "Today"), fig("A", "A")),
+    h("p", { class: "ks-lp-small" }, KS_THIN));
+}
+/* the strip is built with the first card; once the card is on the page, move it above both cards */
+function ksLoupeStripAboveCards() {
+  const strip = ksLoupeStrip();
+  let tries = 0;
+  const move = setInterval(() => {
+    const grid = strip.closest(".opts");
+    if (!grid) { if (++tries > 100) clearInterval(move); return; }
+    clearInterval(move);
+    grid.parentNode.insertBefore(strip, grid);
+  }, 50);
+  return strip;
 }
 function ksTallCard(look) {
   return () => {
@@ -312,7 +378,12 @@ function ksTallCard(look) {
       },
     });
     panel = ksTallPanel(look, report);
-    const out = [panel, ctl.row, read];
+    const closer = h("figure", { class: "ks-lp-card" },
+      h("figcaption", {}, h("b", {}, "Look closer: "), "the bottom left of the tall part's frame after the first Down, four times bigger."),
+      ksLoupe(look));
+    const out = [];
+    if (look === "today") out.push(ksLoupeStripAboveCards());
+    out.push(panel, ctl.row, read, closer);
     if (look === "A") {
       out.push(ksNote("The line along the bar says “this part ends here” although it goes on below; the words themselves are cut by the bar the same way they are today. The fix helper advised against it for that reason."),
         ksWatch("Look at the bottom of part 3 after the first Down: a closed frame, with more words under the bar."));

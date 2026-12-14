@@ -1,7 +1,7 @@
 # Plan 111: the briefs the drawings on board 10 were made from
 
 Written 2026-12-14 by the planning chat. Board 10 lives in `docs/demos/mockup-board-10/`; its page frame and build
-script are already there. Six tabs, one or more calls each. The code facts behind each call are in
+script are already there. Seven tabs (the seventh added the same evening), one or more calls each. The code facts behind each call are in
 [111-lane-briefs-a.md](111-lane-briefs-a.md) (the low-memory warning, the Kids lock switch) and
 [111-lane-briefs-b.md](111-lane-briefs-b.md) (everything else): read your call's brief there before drawing, and take
 every word on a card from the code, not from this page.
@@ -89,3 +89,18 @@ every word on a card from the code, not from this page.
 - **k4, the Kids lock and the "Offer to ask about new screenshots" switch.** `k4-today`: under the lock the switch
   still looks usable. `k4-A`: greyed, with the same line the other locked switches show (take it from the code).
   Suggested: `k4-A`.
+
+## Tab 7, store id `p111-t7`: bonsAI's own screenshot, offered on reopening (`67-own-shot-offer.css`, `77-own-shot-offer.js`)
+
+Added 2026-12-14, after plan 110's last Deck block filed a new bug that needs a pick: "After bonsAI's own 'Close menu
+& take screenshot', the picture is not offered on reopening until the first D-pad press" (roadmap.md, Bugs; row
+P110D-OWN-01; evidence `plan110d-P110D-OWN-01-b11.json` under `test-evidence/` in the workshop repo).
+
+- **m1, where the ring is when the offer appears.** Today the offer waits for the ring to leave the chip row (the
+  plan 108f rule, so a row never changes under the ring). On reopening, the ring lands on the chip row and the
+  picture arrives a moment later, so the offer shows only after one Down. `m1-today`: as it is. `m1-A`: after
+  bonsAI's own capture the panel reopens with the ring on the question box, so the offer shows at once above it; Up,
+  then A attaches it, as with any offered screenshot. `m1-B`: the offer takes the chip row's place at once and the
+  ring moves onto it, so one A attaches the picture. Each card plays the reopening with "Show me" and says how many
+  presses it takes to attach the picture. No suggestion from the plan: say on the cards which one keeps the 108f
+  rule whole (no row changes under the ring) and which one bends it.

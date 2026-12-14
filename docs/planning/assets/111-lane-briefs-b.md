@@ -451,6 +451,49 @@ not met.
 
 ---
 
+## 14. After bonsAI's own "Close menu & take screenshot", the picture is not offered on reopening until the first D-pad press (lane SO)
+
+Added by the planning chat on 2026-12-14, after the lookups above: plan 110's last Deck block filed this bug the same
+evening (roadmap.md, Bugs; row **P110D-OWN-01**; `workshop:test-evidence/plan110d-P110D-OWN-01-b11.json` and its two
+pictures). The facts below were read at tip `ec285b765`, first by the drawer of board 10's tab 7 and then checked
+line by line by the planning chat.
+
+**What happens.** A on "Close menu & take screenshot" closes the paperclip's menu without handing the ring to anything
+(`src/features/ask/bar/MainTabAttachMenuPopover.tsx`, `onOKButton`, about lines 205 to 209: `onSelect(item.id)` then
+`onRequestClose()`; Up from the first row and B both also call `onFocusPaperclip()`, lines 189 to 193 and 211 to
+213). The panel closes for the capture. On reopening, Steam puts the ring on the first suggestion chip, and the ring
+watch leaves a ring that is already on a plugin control where it is (`src/features/ask/bar/askBarRingWatch.ts`,
+about lines 69 to 80). The picture is found about 0.2 to 0.5 seconds after the panel appears (plan 108f, section
+10). The offer then waits, because an offer that arrives while the ring is anywhere in the chip row is held until
+the ring leaves the row (`src/features/preset-carousel/FreshScreenshotChip.tsx`, the comment at lines 24 to 27 and
+the code at about 106 to 112: `arrivalWaits = newest !== null && ringInside(rowRef.current)`). On the Deck: no offer
+in 20.7 seconds with no press; the offer at once after one Down.
+
+**So this is the plan 108f rule working as written, not a broken line.** The maintainer picked that rule (a row never
+changes under the ring). What is wrong is only where the ring is when the panel reopens after bonsAI's own capture.
+
+- **Maintainer decision first: yes, board 10, tab 7** (store id `p111-t7`, call m1). `m1-today`: nothing is built and
+  the entry closes as designed (3 presses to attach: Down, Up, A). `m1-A`: after bonsAI's own capture the panel
+  reopens with the ring on the question box, so the offer shows at once (2 presses: Up, A); the rule stays whole.
+  `m1-B`: the offer takes the chip row at once and the ring is moved onto it (1 press: A); this bends the rule, and
+  the plugin does not move the ring by itself anywhere else. **Nothing is built without a pick.**
+- **Files a fix would own.** For m1-A: `MainTabAttachMenuPopover.tsx` (or the place its `onSelect` for the capture
+  item is handled, `src/features/media/useScreenshotBrowser.ts`) and possibly `askBarRingWatch.ts`, so the reopening
+  after an own capture puts the ring on the question box. For m1-B: `FreshScreenshotChip.tsx` and the row that hosts
+  it (`MainTabPresetRow.tsx`). Neither is near a size limit as far as this look went; measure at go.
+- **Changes what a person sees or presses?** Yes (where the ring is on reopening). D-pad work: a Deck measurement
+  goes in the task text, and the evidence file above already is one.
+- **Deck check (the row's own second half):** a light game at its title screen, the notice switch on, "Read game &
+  screenshot context" on. bonsAI's "Close menu & take screenshot"; reopen the panel; press nothing. **Pass:** the
+  offer "Attach the screenshot you just took" is on screen within 4 seconds of the panel appearing, the ring is where
+  the pick says, and the number of presses to attach matches the pick's card. Two runs. Also once with an ordinary
+  reopening (no capture): the ring starts where it does today. Clean up the real screenshot left in the game's folder.
+- **Suggested helper:** Opus medium (D-pad).
+- **Shares files with:** item 9 (lane QA) only if that one turns out to need a fix in `askBarRingWatch.ts`. No other
+  brief names these files.
+
+---
+
 ## Which items share files or a cause
 
 - **One cause, two symptoms:** item 5 (the game-named chat and the leftover file).

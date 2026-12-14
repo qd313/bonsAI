@@ -2,6 +2,16 @@
 
 Tip `f8bb8a102` (branch `experimental`), 2026-12-14. Read-only sort by a lookup helper; nothing was run, nothing on the Deck was touched.
 
+**Changed after this sort (plan 110, block 11, the same evening; added by the planning chat).** Three lines below are
+no longer true as written, and the plan's own counts already include it (58 entries, 78 pieces: A 7, B 21, C 6, D 4,
+E 10, F 22, G 8):
+- **B11 (row P110D-OWN-01, second half) is now group C.** It was rechecked and is still unclear; its cause is a new
+  Bugs entry ("the picture is not offered on reopening until the first D-pad press"), which needs a pick (board 10,
+  tab 7) and a fix (lane SO) before the row can run.
+- **Group D, row P110D-WIPE-01 passed** on 2026-12-14 (`workshop:test-evidence/plan110d-P110D-WIPE-01-b11.json`).
+- **Group D, row P110E-BG2-TOAST-01:** the words passed on 2026-12-14 by a watcher, and the entry is now in Verify.
+  Only the pictures at 1, 2 and 4 seconds are owed, or the maintainer's word that the watcher is enough.
+
 **Sources:** [roadmap.md](../../roadmap.md) "Verify" (lines 211 to 347: 37 bug entries and 20 feature entries, 57 in all), the long notes in
 [roadmap-details-2.md](../../roadmap-details-2.md), the row lists
 ([testing-plan-110.md](../../testing-plan-110.md), [-109](../../testing-plan-109.md), [-108c](../../testing-plan-108c.md),

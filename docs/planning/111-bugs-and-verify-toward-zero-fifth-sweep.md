@@ -8,6 +8,10 @@ on purpose: this file is for the maintainer first.
 **Status: PLANNED 2026-12-14. Not started.** Decision number D148, mock-up board 10 and the row prefix `P111-` are
 taken by this plan. Plan 112 (the clean-up) is another chat's and runs after this one.
 
+**Brought up to date the same evening.** Plan 110 ended while this plan was being finished, and its last Deck block
+changed three roadmap entries (§ 15, first item). The counts, the wipe block and board 10 below already include
+that; the lookup files under `assets/` were sorted before it and say so at their top.
+
 **Who runs it:** a fresh chat on **Opus 5.5 at extra-high effort**, opened in the bonsAI folder and told "Run plan
 111". Helpers that fix: **Sonnet 5.5 at high**. D-pad, layout and spoiler-cover fixes: **Opus 5.5 at medium**. Two
 fixes are bumped higher (§ 6). **Fable 5.2 at high is the auditor** of every helper's work; **Fable 5.2 at max is
@@ -37,8 +41,8 @@ both lists as short as honesty allows.
 
 | List | Today | What this plan can close or move | What is likely left, and why |
 |---|---|---|---|
-| Main roadmap, Bugs | 22 | 1 is already fixed and only needs its paperwork and a Deck look; 3 or 4 close on a measurement or on the answers in § 16; about 9 get a fix; 6 are design calls on board 10 (each pick starts a fix or closes the entry) | **About 3 to 7.** The README clips until your yes; the graphics-memory crash if its guard cannot be proven without crashing the Deck; "No response text." if its cause is not found; Quick Access closing under a box if it is Steam's own and you do not accept it; any fix that misses its bar |
-| Main roadmap, Verify | 57 entries, 79 owed pieces | 7 pieces by paperwork (they already passed); about 22 by the rig now; 5 after tonight's fixes; 5 in the wipe block; 10 on the outside screen when you are back | **About 20 to 28 entries,** of which about 15 wait only on you (about 3 hours 15 minutes of hand checks: a finger, Steam's keyboard, a child account, your eye) and 8 wait on your yes-or-no to "closed on tests only". Each new fix adds one entry until its own Deck check passes |
+| Main roadmap, Bugs | 22 | 3 or 4 close on a measurement or on the answers in § 16; about 9 get a fix; 7 are design calls on board 10 (each pick starts a fix or closes the entry) | **About 3 to 7.** The README clips until your yes; the graphics-memory crash if its guard cannot be proven without crashing the Deck; "No response text." if its cause is not found; Quick Access closing under a box if it is Steam's own and you do not accept it; any fix that misses its bar |
+| Main roadmap, Verify | 58 entries, 78 owed pieces | 7 pieces by paperwork (they already passed); about 21 by the rig now; 6 after tonight's fixes; 4 in the wipe block; 10 on the outside screen when you are back | **About 20 to 28 entries,** of which about 15 wait only on you (about 3 hours 15 minutes of hand checks: a finger, Steam's keyboard, a child account, your eye) and 8 wait on your yes-or-no to "closed on tests only". Each new fix adds one entry until its own Deck check passes |
 | Knowledge base, Bugs | 2 | Both hang on your word (§ 16, calls 11 and 12); one side find gets a helper | **0 to 2** |
 | Knowledge base, Deck checks | 8 | 1 by the rig; 1 waits on a switch that is off by your call; 5 have never made their case and go on your yes-or-no list; 1 needs Doom 64: Retribution played once | **6 or 7,** unless you say yes to the tests-only list |
 
@@ -85,6 +89,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 | 4 | The AI models box when the AI runs on a PC: the top line counts the Deck's own models, and the PC's sit further down | Today, A (the top line names both), B (the PC's models first) | Lane MP; Today closes the entry as designed |
 | 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
 | 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar; whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
+| 7 | After bonsAI's own "Close menu & take screenshot", the picture is not offered when you open bonsAI again until you press Down (the bug plan 110 filed on 14 December) | Today (3 presses to attach it), A (the ring starts on the question box, so the offer shows at once; 2 presses), B (the offer takes the chips' place and the ring moves onto it; 1 press) | Lane SO; Today closes the entry as designed |
 
 **What the drawers found, worth knowing before you pick** (each card says the same in its own words):
 
@@ -99,6 +104,9 @@ at go and at every check-in of yours, and builds from the page, not from this ta
   overriding Steam's colour on Steam's own control, which a Steam update can undo. Under the Kids lock, the other
   locked switches have no line of their own, so A's line "Parental controls keep screenshot notices off." is new
   wording for you to judge.
+- **Tab 7.** Nothing is broken in the code: it is your own rule from plan 108f at work (a row never changes while
+  the ring is on it). On reopening the ring lands on the chips, so the offer waits. Today and A keep that rule
+  whole. B bends it, and it would be the only place where the plugin moves the ring by itself.
 
 ## 5. What a player notices after this plan
 
@@ -118,7 +126,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 |---|---|---|
 | The one running the session | Opus 5.5, extra-high | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the run log. Never writes code; never edits the roadmap or testing files by hand |
 | Fix helpers | Sonnet 5.5, high | Every fix with a known cause that is not D-pad, layout or a spoiler cover; every knowledge-base lane; the find-out jobs |
-| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
+| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, SO, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
 | The two bumped fixes | **Opus 5.5, high; Fable max reads the design and the fix** | Lane GM (the graphics-memory guard) and lane CV (the ending cover's walk) |
 | The bookkeeper, the Deck drivers, the step-list writer | Sonnet 5.5, medium | As their own files say: they follow written steps. Never a smaller model on the Deck |
 | Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Read every memory-reading, download, build and install change before it lands or is used |
@@ -146,7 +154,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 the session's model if nothing is passed). At most ten helpers at once, starts two minutes apart. **The usage lines
 are yours (answer 4):** no new helper past 75 percent of the five-hour window or 90 percent of the week; the
 counters are read before every batch and written in the run log; a ready helper is never held back for any other
-reason. At planning time (2026-12-14, 16:30): the week 29 percent, Fable's own week 31 percent; **the week resets
+reason. When planning ended (2026-12-14, 17:05): the week 37 percent, Fable's own week 38 percent; **the week resets
 on Wednesday 16 December at 08:00.** Fable's own counter is watched apart: the session tells you at 60 percent and
 asks at 80 whether Opus should take over the auditing.
 
@@ -178,9 +186,11 @@ at the tip the session starts from.
 | CM | The chats menu's Down from New chat | Opus medium, only if the Deck shows a real fault | its recorded walk (call 5) |
 | QA | Quick Access closing when one of bonsAI's boxes opens | Opus medium, only if the Deck shows it is bonsAI's doing | its measurement with a second plugin, and second opinion S5 (call 6) |
 
-**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF and KL. Each starts at go if
-its pick is in, after the lane it shares a file with. Two notes from the drawings: the screen finds the warning by
-its exact first sentence, so lane WF (a shorter sentence) lands only after RN and changes that test with it; and
+**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF, KL and SO. Each starts at go
+if its pick is in, after the lane it shares a file with. Lane SO (tab 7; its facts are item 14 of the second briefs
+file) is D-pad work on Opus medium; it shares a file only with lane QA, and only if QA turns out to need a fix. Two
+notes from the drawings: the screen finds the warning by its exact first sentence, so lane WF (a shorter sentence)
+lands only after RN and changes that test with it; and
 if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is then Opus medium
 with a Deck measurement.
 
@@ -260,7 +270,7 @@ and named; every later block's step list names its own test chat. Kids lock off.
 | 1A | No game: the chats and the AI (a true double press on +, the notes switch and Keep at the press, Stop on a stalled answer, the stopped-answer repeat, "Sum up again" on an old chat) | 6 light |
 | 1B | No game: the warning shown with the memory test file ("Asking…", the button's place, two character colours, Large text), the Developer tab's page turns, the look check on every tab | 7 light |
 | 2 | Downloads: the slow library route gives a bar that lasts two minutes, so the Main-bar Cancel rows can run; the voice Reinstall's size line; Cancel in the steps before a model download | 2 heavy, 4 light |
-| 3 | A light game running: the memory bar's "Freeing memory…", the free-play sweep and look check with a game, the notice's late offer | 1 heavy, 2 light |
+| 3 | A light game running: the memory bar's "Freeing memory…", the free-play sweep and look check with a game. (The picture offered late after bonsAI's own screenshot is now a bug of its own, lane SO; its check runs in block D after the fix) | 1 heavy, 1 light |
 | 4 | The AI on this PC: Search for "models", and a game start with the AI on a PC | 2 heavy |
 
 **Block D, after each batch of landings:** one deploy, never under a running game, then one check per fix (its pass
@@ -271,10 +281,12 @@ back and its version setting checked (a put-back has two halves). **Block R, the
 recorder's full-quality setting, the AI on this PC, new wording for every take, clips to your checks page.
 
 **Block W, the wipe, near the end.** The steps are read by the auditor before the first press. Backup checked by
-size, fingerprint and listing, with a dry run of the put-back. Then: "Plugin data cleared" shows after Clear all
-data (fixed on 10 December, never seen on the Deck); the downloads-on box "Also install the starter models?" fits
-the screen and names every site; the first-time setup with the second language; the screenshot notice stays off
-after a wipe; your settings, chats, notes and library put back and compared with block 0's notes.
+size, fingerprint and listing, with a dry run of the put-back. Then: the downloads-on box "Also install the
+starter models?" fits the screen and names every site (no driver has ever seen this form); the first-time setup
+with the second language; pictures of "Plugin data cleared" at 1, 2 and 4 seconds after the wipe (the words passed
+on 14 December by a watcher; only the pictures are owed, or your word that the watcher is enough); your settings,
+chats, notes and library put back and compared with block 0's notes. The screenshot notice staying off after a wipe
+passed on 14 December and is not run again.
 
 **Block H, last of the unattended blocks: "Ask anyway" beside God of War.** It has only ever been pressed once on
 this build's kind of warning, and it can freeze the Deck, so it runs after everything else is put back. If the
@@ -301,7 +313,9 @@ auditor samples them. Everything is committed on this PC; nothing is pushed unti
 
 **K0, the bookkeeper's first sweep, before any lane:**
 - Decision D148: § 3 word for word, the picks on board 10 with your comments word for word, and § 16 as answered.
-- "Plugin data cleared" moves from Bugs to Verify (fixed in `93aba29f4` on 10 December; the wipe block checks it).
+- Nothing to do for "Plugin data cleared": plan 110's last sweep already moved it from Bugs to Verify.
+- The new bug plan 110 filed on 14 December (the picture offered late after bonsAI's own screenshot) gets its
+  pick from board 10, tab 7, written into its entry.
 - The seven paperwork closes in the owed-checks file (group A), each with its evidence named.
 - The twelve stale lines listed there, each made true (for example: two Verify entries still point at bugs that
   were fixed and passed on 2 December; three say the job-card row is owed, though it passed on 1 December).
@@ -353,8 +367,8 @@ picks on board 10; and the yes-or-no list at the end.
 
 ## 14. Before you say go
 
-1. **Plan 110's chat has ended** (its report written, the Deck let go). The session checks this itself and reads
-   the roadmap again from the new tip.
+1. **Plan 110's chat has ended.** True since the evening of 14 December: its report is committed and nobody holds
+   the Deck. The session still checks this itself and reads the roadmap again from the tip it starts on.
 2. **Your picks on board 10** (§ 4). Without a pick, that entry stays open and nothing is built for it.
 3. **§ 16:** write back only where you disagree with what holds if you say nothing.
 4. **On the Deck:** the official charger in, the outside screen unplugged, and in Steam's settings the Deck's own
@@ -369,12 +383,13 @@ picks on board 10; and the yes-or-no list at the end.
 
 ## 15. Found while planning, for your attention
 
-- **Plan 110's chat was still working, and holding the Deck, while this plan was written.** Its report and its wipe
-  checks are not done. This plan starts only after it ends (answer 1).
-- **About half the "bugs" are questions.** Of the 22, six are design calls now on board 10 and about six more wait
-  on a yes-or-no in § 16, not on a fix.
-- **One bug is already fixed.** "Plugin data cleared" never showing was fixed on 10 December; the roadmap still
-  lists it as open.
+- **Plan 110 ended while this plan was being finished, and its last Deck block changed three entries.** "Plugin
+  data cleared" left Bugs for Verify (its words passed on the Deck; only pictures are owed). The screenshot
+  notice's check after a wipe passed. And **one new bug was filed:** after bonsAI's own "Close menu & take
+  screenshot", the picture is not offered on reopening until the first D-pad press. It needs your pick, so it was
+  drawn the same evening as tab 7 of board 10. The Bugs count is still 22: one out, one in.
+- **About half the "bugs" are questions.** Of the 22, seven are design calls now on board 10 and about six more
+  wait on a yes-or-no in § 16, not on a fix.
 - **One bug may be a wrong expectation.** In the chats menu the code sends Down from New chat to "Sum up this
   chat", with Rename to the right of New chat. The Deck records the walk first (call 5).
 - **The low-memory guess is already half right.** After a model has loaded once, the plugin uses its real size, but
@@ -385,8 +400,8 @@ picks on board 10; and the yes-or-no list at the end.
 - **Twelve roadmap lines are out of date;** the first sweep corrects them. Nothing was closed that should not be.
 - **A newer knowledge library than the published one exists and is not published** (two test builds). Players get
   about 40 more notes and about 18 corrected claims only when you publish; that waits on your two reads of ten.
-- **Usage:** two more chats (plan 110's and the refactor planning) draw on the same week. Fable's own week is at
-  31 percent before this session starts, and this session uses Fable for every audit.
+- **Usage:** the refactor planning chat draws on the same week. Fable's own week is at 38 percent before this
+  session starts, and this session uses Fable for every audit.
 - **`main.py` is 8 lines from its size limit.** The session hands out those lines at go; new code goes in new files.
 - **Not touched by this plan:** the Features list, the stand-in PC, and anything in plan 112.
 

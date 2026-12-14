@@ -1,9 +1,11 @@
 # bonsAI board 10: plan 111, drawn
 
-Clickable mock-ups of six calls from the bug list of
+Clickable mock-ups of seven calls from the bug list of
 [plan 111](../../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md), drawn before anything is built: the walk
 through Show details, the low-memory warning and the question above it, when the download bar comes and goes, the AI
-models box when the AI runs on a PC, a made-up final boss behind the spoiler cover, and four small looks. Each choice
+models box when the AI runs on a PC, a made-up final boss behind the spoiler cover, four small looks, and where the
+ring is when bonsAI's own screenshot is offered on reopening (tab 7, added the same evening for a bug plan 110's
+last Deck block filed). Each choice
 is drawn at the Deck's real size in Steam's own font and colours, on the density board's kit, and the first card of
 every call is what the plugin does today. Started 2026-12-14 under the project rule that a call which changes what a
 person sees or presses is drawn before it is asked (AGENTS.md, "Writing to the maintainer").
@@ -34,9 +36,10 @@ carries a small green mark.
 | 4 | The AI models box when the AI runs on a PC | `p111-t4` | i1: `i1-today`, `i1-A`, `i1-B` | `64-models-on-pc.css`, `74-models-on-pc.js` |
 | 5 | A made-up final boss | `p111-t5` | j1: `j1-today`, `j1-A` (board 8's "A, made safe") | `65-made-up-boss.css`, `75-made-up-boss.js` |
 | 6 | Four small looks | `p111-t6` | k1: `k1-today`, `k1-A` · k2: `k2-today`, `k2-A` · k3: `k3-today`, `k3-A` · k4: `k4-today`, `k4-A` | `66-small-looks.css`, `76-small-looks.js` |
+| 7 | Your own screenshot, offered again | `p111-t7` | m1: `m1-today`, `m1-A`, `m1-B` | `67-own-shot-offer.css`, `77-own-shot-offer.js` |
 
 Suggested: f1-A, h1-A, k4-A. None on f2 (its card says which of the two the plugin already does elsewhere), g1, h2,
-i1, j1, k1, k2 or k3. Tabs 1 to 4 are listed here from the briefs page; their drawers add their own notes below.
+i1, j1, k1, k2, k3 or m1. Tabs 1 to 4 are listed here from the briefs page; their drawers add their own notes below.
 
 ## What the drawers could not take from the code (read before building a pick)
 
@@ -64,4 +67,12 @@ i1, j1, k1, k2 or k3. Tabs 1 to 4 are listed here from the briefs page; their dr
   "off". Its line, "Parental controls keep screenshot notices off.", is new, built like the first-time setup's
   "Parental controls keep internet downloads off.". On k4-A, A on the switch does nothing. Steam's disabled switch on
   the Permissions view is drawn from memory.
+- **Tab 7.** The chat, the game and the file name are from the Deck's pictures of the check (row P110D-OWN-01); the
+  second chip's words are a guess (the picture shows only "What...") and the game picture is a stand-in. Today's
+  behaviour comes from three places: A on "Close menu & take screenshot" closes the menu without handing the ring
+  anywhere (`MainTabAttachMenuPopover.tsx`), a ring already on a chip is left there on reopening
+  (`askBarRingWatch.ts`), and the offer waits while the ring is on the chips (`FreshScreenshotChip.tsx`). Nothing in
+  the code today puts the ring back on the question box after bonsAI's own screenshot (m1-A) or moves the ring onto
+  the offer when it arrives (m1-B). m1-today and m1-A keep the rule "no row changes under the ring" whole; m1-B bends
+  it, and its card says so. Not looked at: the 1.5x and 2x panel sizes.
 - **Every tab.** The kit's tab bar shows a Developer icon where the Deck shows Search.

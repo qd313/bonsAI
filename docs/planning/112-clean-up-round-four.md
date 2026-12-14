@@ -1,0 +1,415 @@
+# 112 — Clean-up round four: documents that are true, code a person can read
+
+Written 2026-12-14 by a planning chat (Fable 5.2) after reading the guides, the lessons file and the last
+clean-up plan, and after six read-only helpers surveyed the repo. Planning only: nothing in the plugin has
+changed.
+
+**Status:** READY, waiting for the maintainer's calls (§ 3) and for plan 111 to finish. It runs in a new chat.
+
+**When it starts:** after [plan 111](111-bugs-and-verify-toward-zero-fifth-sweep.md) (the bug-fix session) has
+finished and landed. Never alongside another session on the branch.
+
+**Written against:** `experimental` at `f8bb8a102`. Every number below was measured there. Phase 0 measures
+again, because plan 111 lands first.
+
+**One sentence:** make every guide say what is true today and at about half the length, move finished paperwork
+to the workshop, make the comments in the code say what the code does now and why, give the biggest files named
+parts, and tidy the tests, while the plugin stays exactly as a player knows it.
+
+**Side pages:** [the before-and-after wording examples](assets/112-wording-examples.md) (for the maintainer to
+skim) · [the survey](assets/112-survey.md) (today's facts and lists) ·
+[the paperwork inventory](assets/112-survey-paperwork.md) ·
+[the rules every helper reads](assets/112-helper-rules.md)
+
+**To start it:** open a new chat in this folder, pick **Opus 5.5** at **extra-high** effort (a chat cannot
+change its own model), do the four things in § 7 "Before you leave it running", and send:
+`Run plan 112. Read docs/planning/112-clean-up-round-four.md and start at phase 0.`
+
+---
+
+## 1. Why
+
+The plugin works. The clutter around it has grown back since October's clean-up
+([plan 86](86-clean-up-round-three.md), which stopped after its fourth step).
+
+- **The documents more than tripled.** About 129,000 lines today, from 36,000 in October. Finished plans, their helper
+  briefs and settled mock-up boards are most of it.
+- **Six of the seven living documents with a size limit are within 7 percent of it** (the roadmap at 98.6 of
+  100 KB, the guide at 25.98 of 26), so every landing has to fight for room.
+- **The guides have drifted from the plugin.** About sixty statements are wrong today. The troubleshooting
+  guide tells players that bonsAI changes the Deck's power limit; it stopped doing that. The player guide does
+  not mention Auto mode, the memory bar or Text size.
+- **The helper files disagree with the runbook.** Seven bug-fix helper files are one file seven times, and all
+  of them still tell a helper to install packages and run the quick check before every commit, which is what
+  once took the PC to 23 GB.
+- **The comments tell the code's history instead of what it does.** About 2,500 comment lines in the app name
+  a plan number, a date or a test row. A 25-line function has 31 lines of story above it.
+- **A few files are too big to hold in your head.** The chat transcript is one function of about 1,350 lines;
+  the back end's "answer a question" function is about 1,000.
+- **The three knots from plan 86 are still there,** and one grew: five new files keep their own memory of
+  D-pad stops.
+
+## 2. What changes: before and after
+
+**A player notices nothing.** No label, setting, D-pad route or answer changes. The Deck proves it, number by
+number (§ 6).
+
+Estimates. The "today" column is measured; phase 7 measures the "after" column with the same script.
+
+| | Today | After (estimate) | Mainly by |
+|---|---|---|---|
+| **Documents, all** | about 129,000 lines | 66,000 to 72,000 | finished paperwork to the workshop |
+| Wrong statements known in the guides | about 60 | 0 | one helper per guide, each rewrite audited |
+| The guides people read (top-level documents) | 14,466 lines | 9,500 to 10,500 | stories cut to rules; one place per rule |
+| — the D-pad guide (`focus-graph.md`) | 2,014 | about 500 | rules, four worked examples, one line per control |
+| — the lessons file | 944 | about 340 | one row per lesson; stories to the workshop |
+| — troubleshooting | 807 | about 520 | 20 wrong lines fixed; builder material moved out |
+| — the knowledge-base guide | 689 | about 300 | phase history out |
+| — `AGENTS.md` | 396 (at its limit) | about 300 | history tags out; one place per rule |
+| — the tool-server guide (`mcp-setup.md`) | 62 KB | about 12 KB | its findings log to the workshop |
+| Living documents within 7 % of their size limit | 6 of 7 | 0 (each under 80 %) | closed rows archived; long notes moved word for word |
+| Plans and their briefs | 125 files, 37,900 lines | about 66 files, 20,000 lines | finished plans to the workshop |
+| Mock-up boards | 185 files | 78 to 169 | settled boards to the workshop |
+| Helper files | 19 files, 886 lines | about 12 files, 365 lines | one rules page per family |
+| **App code** | 764 files, 144,300 lines | about 775 files, 141,000 to 143,000 | dead code out; splits add a few files |
+| Comment lines that name a plan, a date or a test row | 2,473 | under 150 | the comment pass; reasons stay |
+| Share of the code that is explanation | about 3 lines in 10 | about the same | on purpose: explanations stay |
+| Files over 400 lines of code | 28 | about 22 | six safe splits |
+| Biggest back-end function | about 1,000 lines | named steps, none over about 150 | call 10 |
+| Biggest screen functions | about 1,350 and 1,015 lines | unchanged | need Deck measurements: plan 113 |
+| Unused exports and types | 20 and 28 | 0, or kept with a reason | deleted after a search |
+| Copy-pasted lines, app code | 705 | 560 to 600 | three shared pieces |
+| **Screen tests** | 667 files, 121,000 lines | 420 to 470 files, 115,000 to 117,000 lines | merged by topic (call 6) |
+| Back-end tests | 358 files, 82,400 lines | about 375 files, 81,600 to 82,100 | three giant files split by topic |
+| Scripts | 118 files, 40,700 lines | 95 to 105 files, 33,000 to 36,000 | one-offs to the workshop |
+| Places a simple new setting is written | 9 to 12 | 3 or 4 | phase 5, if call 1 says yes |
+| Things the main screen hands to its tabs | 201 | 201 | not this session: plan 113 |
+| Files keeping their own memory of D-pad stops | 13 and about 30 loose ones | the same | not this session: plan 113 |
+
+**Said plainly:** the code itself gets only 1 to 2 % smaller. Explanations stay, and almost every feature's
+code stays. What changes is that the documents are true and about half as long, the comments describe the code
+in front of you, and things are easier to find.
+
+## 3. The maintainer's calls
+
+Answer before "go". Each has my recommendation; where no answer comes, the session takes the recommendation
+and says so in its report. None of these changes what a player sees, so none needs a drawing.
+
+1. **How far this session goes.**
+   **(A)** documents, trimming, tests, readable code, and the Deck proof (phases 0 to 4, 6 and 7).
+   **(B)** A, plus "each setting written once" (phase 5), only if everything before it is landed and green.
+   **(C)** B, plus the other two knots (one D-pad helper; the main screen handing down less).
+   *Recommended: B.* C touches every D-pad route and needs Deck measurements before each step; it deserves its
+   own plan (113), written at the end of this session from fresh numbers.
+2. **Models.** Your picks stand: Opus 5.5 extra-high runs it; Haiku 5.5 high and Sonnet 5.5 medium help;
+   Fable 5.2 high audits; Fable 5.2 max is the second opinion. *I recommend one bump:* **Sonnet 5.5 high** for
+   five kinds of job that need judgment (§ 5). In the plan 75 trial Sonnet medium scored 14 of 25 on the
+   judgment job and rebuilt the bug; Sonnet high scored 21.
+3. **How many helpers at once.** Today's rule is three for a refactor, because refactor helpers used to share
+   files. Since October every feature has its own folder. *Recommended for this plan:* up to **twelve** editing
+   at once, each owning whole folders or whole documents, and no more than **eight** at once when they run
+   tests; plus the auditor, the bookkeeper and one Deck driver.
+4. **Usage.** You said: no stopping for the five-hour window. So for this session:
+   **(a)** the 75 percent five-hour line is off. Helpers keep starting until the limit itself stops them, and
+   the session restarts itself after the reset (§ 7).
+   **(b)** The 90 percent weekly line stays. *Confirm, or lift it.*
+   **(c)** *May the session wait with a Deck block (only that) until just after a reset when the window is
+   nearly full?* A Deck driver cut off mid-press leaves the Deck wherever it was. Holding any helper is your
+   choice alone, so I am asking now. *Recommended: yes.*
+   **(d)** If Fable's own weekly counter runs out, the audit goes on with Opus extra-high and the report says
+   which work was audited by which model. *Recommended: yes.*
+5. **The comment rule.** Take plan numbers, dates, test-row names and "this used to" out of code comments;
+   keep every reason, in plain words. Add the rule to `docs/code-clarity.md` so it does not grow back. Examples
+   11 to 16 on the [wording page](assets/112-wording-examples.md) show it. *Recommended: yes.* This does not
+   undo your October call that the explanations stay; it makes them about the code as it is now.
+6. **Tests: merge the small files by topic?** One screen part has 57 test files. Merging takes the screen
+   tests from 667 files to about 450. It saves few lines (3 to 5 %); the gain is finding things. The risk is a
+   test that quietly stops running; a counted list of test names, before and after, catches it.
+   *Recommended: yes, with a pilot first* (the easiest group, 26 files into 7); if the pilot's proof shows a
+   problem, the merge stops there and the rest of the test work goes on.
+7. **Documents.** *Recommended: yes to all four.*
+   **(a)** Finished plans, finished audits and settled mock-up boards move to the workshop repo, as in October.
+   **(b)** The lessons file becomes one row per lesson (what to do, one sentence of why, what enforces it),
+   with each story kept in the workshop. **Your quoted words about the held helpers (2026-10-25) stay in the
+   repo exactly as they are,** as you asked then.
+   **(c)** The D-pad guide keeps its rules and four worked examples, and gets one line per control naming the
+   test that pins it. The long per-control descriptions, which repeat what those tests check, go to the workshop.
+   **(d)** From now on a finished plan moves to the workshop in its own wrap-up, so this does not grow back.
+8. **Helper files and two long trials.** Fold the seven bug-fix helper files into one rules page and three
+   short files; delete the four Opus versions (no routing table names them); retire October's five clean-up
+   helpers at the end of this plan. Haiku for mechanical one-star fixes has been "on trial" for 67 days and the
+   second-opinion helper for 62. *Recommended: adopt both and drop the word "trial".*
+9. **Checking scripts.** Plan 86 said to ask before retiring any. *Recommended:* keep everything
+   `verify.py` runs (the size limits and the growth limit are what stop the regrowth this plan cleans up);
+   move one-off scripts that nothing calls to the workshop, each named in the report. Nothing is deleted.
+10. **The biggest back-end function** (`run_game_ai_request`, about 1,000 lines, 13 inputs): split it into
+    named steps this session? It has no D-pad code and thirteen test files. *Recommended: yes, as the last
+    code job, with the audit and a second opinion before it lands; dropped without argument if its tests do
+    not hold.*
+11. **The freeze.** While this runs, no other chat works on the branch. *Recommended: yes.*
+12. **Pushing.** *Recommended: as before, the session pushes nothing and hands you the command at the end.*
+    If you want it to push at each phase's end, start the chat with pushing switched on and say so.
+
+## 4. The phases
+
+Three tracks run side by side, because they own different files: **D** documents, **T** tests, **C** code.
+Inside a folder the order is fixed: tests first (the safety net is tidied before anything leans on it), then
+structure, then comments (so nothing is commented twice). The Deck proof and the wrap-up come last.
+
+| Phase | What | Who builds | At once | Proof |
+|---|---|---|---|---|
+| 0 | Get ready | the session; two Sonnet high helpers; one Deck driver | 3 | every check green on the starting commit |
+| 1 | Documents (track D) | Sonnet high and medium; the bookkeeper | up to 12 | the fact list; links; the audit |
+| 2 | Trim the fat (track C) | Sonnet medium; Haiku for lists | up to 10 | a search for every name; the type check |
+| 3 | Tests (track T) | Sonnet high builds, Sonnet medium applies | up to 8 | the counted list of test names |
+| 4 | Readable code (track C) | Sonnet medium; Sonnet high for splits | up to 12 | "only comments changed"; "only moved" |
+| 5 | Each setting written once (call 1) | Sonnet high; the session designs | 2 | save every setting and read it back; the Deck |
+| 6 | The Deck proof | Deck drivers, one at a time | 1 | sizes match number by number |
+| 7 | Wrap-up | the session; the bookkeeper | 2 | the full check; the "after" numbers |
+
+Phases 1, 2 and 3 start together. Phase 4 starts in a folder when that folder's phase 2 and 3 work has landed.
+The "at once" column is each phase's own ceiling; all phases together stay inside call 3's limits (twelve
+editing, eight of them running tests).
+
+### Phase 0 — Get ready (about an hour)
+
+1. **Freshness check.** Plan 111 is finished and landed; the branch is clean; no other chat is on it. List the
+   commits since `f8bb8a102` that touch this plan's areas. Run [the measuring script](assets/112-measure.py)
+   again and correct § 2 in the same commit. Small changes: carry on. A document or a big file that plan 111
+   rewrote: its list is made again from the code, not from the survey.
+2. **Awake and budget** (§ 7): both machines held awake; the three usage numbers read and said.
+3. **The starting point,** on the shared checkout, once: `python scripts/verify.py --full`; the counted list
+   of test names on both sides; coverage; the size of the built plugin; the list of back-end methods. Saved
+   in the workshop under `audit/clean-up-round-four/`.
+4. **Two tools the session needs,** each a Sonnet high helper with tests:
+   - a script that writes the counted list of test names for both sides (none exists; October's lists were
+     made by hand), and the "written twice" check taught to read test files too;
+   - a landing queue that picks its checks by the kind of change (§ 7, "Landing"), built on `land_lane.sh`.
+5. **The Deck, block 0** (while the tools are built): the settings backup, which screen is live, the build,
+   and the **"before" record**: the size and place of every part of the panel on every tab, at two text sizes,
+   as plan 86 took it. Phase 6 compares against it.
+6. **Second opinion, first consult:** the first wave's briefs, read for contradictions.
+7. **Paperwork:** the bookkeeper adds the plan to the roadmap and locks § 3's answers as a decision (the
+   number is picked on the day, after reading the file's tail).
+
+### Phase 1 — Documents
+
+- **D1, history out** (one Sonnet medium helper with a script, then the bookkeeper). First correct the headers
+  of plans that say "RUNNING" but have a finished report (98, 103, 104, 105, 107). Then move what the
+  inventory lists as movable, with each link repointed and each move recorded in the workshop's own list:
+  nine finished plans and their briefs (51 files), five finished audits, sixteen board files, the tool-server
+  guide's findings log. Plans 109 to 111 and their boards follow once nothing names them. Closed test rows go
+  to the closed-row archive. **Every living document ends under 80 percent of its size limit** by archiving
+  what is closed and moving long notes word for word; no open entry is ever deleted or shortened in meaning.
+- **D2, true and short** (one helper per document; twelve at once). The survey's "wrong today" tables are the
+  starting list. Sonnet high takes the documents where the job is choosing what to keep: the D-pad guide, the
+  lessons file, `AGENTS.md`, troubleshooting, the knowledge-base guide, the development guide, the player
+  guide (which gains the missing features). Sonnet medium takes the ones that need facts corrected: the design
+  pages, the tool-server guide, the index, the glossary, the testing guide, the README, the runbook, the
+  helper files, the hooks' wording. Every helper writes from a fact list (helper rule 4), and the auditor
+  reads each fact list against the old text.
+- **D3, the last pass** (after phase 4): the folder lists and "where things live" tables are checked against
+  the code as it then is. New: one line of purpose for each of the 24 feature folders and 17 back-end
+  packages, a table of helpers by name, and the new comment rule.
+
+### Phase 2 — Trim the fat
+
+One helper per area; whole files are owned by one helper per wave.
+
+- Unused exports and types (48 by the tool's count): each name searched in every tracked file, scripts and
+  documents included, before it goes. Tools that find dead code are wrong in three known ways.
+- Comments left over code that is gone, and notes that list where things moved to.
+- Three pieces of copy-paste with three or more copies: the popup menus' button list, the Ask hook's "clear
+  the answer extras" lines (eight or nine copies), the early return written four times in the back end's ask.
+- Scripts: October's verdicts carried out; one-offs that nothing calls move to the workshop (call 9).
+- Helper files folded (call 8).
+
+### Phase 3 — Tests
+
+- **T1:** a script removes the 72 one-line stand-ins that change nothing. Proof: the test-name list is identical.
+- **T2:** the three overrides most files repeat (the Steam ring, the opened pop-up handed to the test, the
+  recorded props) become named helpers beside the shared stand-in. One Sonnet high helper builds them; then
+  one Sonnet medium helper per feature folder switches its files over. A file whose stand-in differs keeps its own.
+- **T3 (call 6):** merge by topic. A Sonnet high reviewer writes the grouping for each big group, marking every
+  file that cannot merge (a different stand-in, fake timers). The pilot is the D-pad helper's 26 files into 7.
+  Proof for each merged group: the counted names match, one assertion broken on purpose fails, and one run in
+  shuffled order passes.
+- **T4:** the three giant back-end test files split by topic, and the set-up repeated inside each becomes one
+  per file.
+- **T5:** five back-end tests that find screen files by a hard-coded folder use the by-name helper. Tests that
+  only pin the code's wording are listed under "Found" for a decision; none is deleted quietly.
+
+### Phase 4 — Readable code
+
+- **C2, structure.** The six splits the survey calls safe, in order: the models box's style file; the
+  screenshot file into three; the "show details" chip builder into one builder per chip; the tab list out of
+  the main screen; the Ask hook's 400-line status mapper as a plain function; `main.py`'s background-ask block
+  into its own module. Then call 10. Moving and changing never share a commit. A handful of clear renames
+  (`a` to `args`, `pcls` to `plugin_class`); never a back-end method's name.
+- **C3, comments** (one Sonnet medium helper per feature folder or back-end package; twelve at once). Helper
+  rule 3. Proof for every commit: with the comments taken out, the code is the same character for character.
+  The auditor reads one changed comment in five against the code, looking for an invented reason or a lost one.
+  Test files' comments and the few test names that cite a plan go last, if the budget allows.
+
+### Phase 5 — Each setting written once (only with call 1 at B)
+
+The survey found the knot half undone already: a new on/off setting on one tab is written in nine places, not
+twelve. What is left: one list that the back-end table, the screen table and the defaults file are made from;
+the two places where a miss is silent; and the route a setting takes when two tabs read it. The session
+designs it; Sonnet high builds it; a second opinion comes before it lands; Deck block 2 checks every setting
+on every tab after a close and reopen, an old settings file, and a fresh install's defaults.
+
+### Phase 6 — The Deck proof
+
+One deploy after phases 2 to 4 have landed (and one more after phase 5). A fresh driver for every three or
+four checks. The checks:
+
+1. The "after" record matches block 0's "before" record, number by number.
+2. Every tab opens and draws every section; nothing in the back-end log.
+3. One question answered from start to finish, with Show details.
+4. The free-play sweep on every tab, with and without a game (unload the Deck's AI before a game check).
+5. The look check on every tab, on both screens, and one screenshot per tab looked at as a person would.
+6. The saved walks this plan's files touch, replayed **by name**.
+7. One check for each bug found and fixed along the way (§ 7).
+
+At the end: every setting put back, test chips cleared, the game closed, the hold on sleep released.
+
+### Phase 7 — Wrap-up
+
+- `python scripts/verify.py --full` passes. The "after" column of § 2 is measured and written in.
+- Three reports: what the maintainer must do next and what was found; the technical summary (files changed,
+  what surprised the session, what would have made the session easier); and the plain-language guide to where
+  things are now. `AGENTS.md` asks for the last two.
+- The found list: fixed and proven, fixed and waiting for a check, set aside (with what the second opinion said).
+- New lessons go into the lessons file in its new shape. Plan 113 is opened for the two knots left, with
+  today's numbers. This plan and its side pages move to the workshop.
+
+## 5. Who does what
+
+| Who | Model and effort | Does | Never |
+|---|---|---|---|
+| The one running the session | Opus 5.5, extra-high | Briefs, the landing queue, every decision; reads each audit | Writes code; edits the roadmap by hand |
+| Helpers for mechanical work | Sonnet 5.5, medium | The comment pass; switching and merging tests from a given grouping; correcting facts in a document; carrying out a list | Chooses what a document keeps |
+| Helpers for work with a choice in it | **Sonnet 5.5, high (the bump)** | (1) condensing the long documents; (2) writing the groupings and lists others carry out; (3) the shared test helpers and the two tools; (4) splits that lift logic; (5) the settings list | |
+| Helpers for lists | Haiku 5.5, high | Scripted moves; running a deletion list; a first look at a finished branch (what changed, did the proofs pass) | Edits a document; reads past 100,000 tokens; runs checks longer than a few minutes |
+| The bookkeeper | Sonnet 5.5, medium | The roadmap, the testing documents, the changelog, from lists the session hands it | Invents a result |
+| The Deck driver | Sonnet 5.5, medium | Written checks, one evidence file each | Fixes; decides what an unclear result means |
+| The auditor | Fable 5.2, high | Reads every helper's finished work before it lands, three to five branches per run (helper rule 9) | Edits; lands |
+| The second opinion | Fable 5.2, max | One bounded question at a time (below) | More than about eight consults |
+
+**Should anything go higher?** Only the one bump above. Opus itself takes over any change that turns out to
+touch D-pad wiring or layout, with a Deck measurement in hand first, as `AGENTS.md` requires. Nothing in this
+plan is meant to touch either.
+
+**The session must ask the second opinion:** before go (the briefs read for contradictions); when a helper has
+failed the same job twice; when the same test fails for a second helper; before the settings change lands;
+before call 10's split lands; **before any found bug or owed check is set aside as too hard**; before the
+final report. Every consult is logged in § 10 with the question, the answer and what the session did.
+
+**How helpers are started:** as general helpers, with the model and effort passed on every start and
+[the rules page](assets/112-helper-rules.md) named in the task. A helper started without them runs on the
+session's own model, and helper files added today would not load until a new chat anyway.
+
+## 6. What guards the work
+
+| Risk | Guard |
+|---|---|
+| A clean-up commit changes what the plugin does | One kind of change per commit, each with a proof a script runs; the Deck's before-and-after record |
+| A rewritten document loses a fact, or gains a wrong one | The fact list; the auditor reads it against the old text and checks facts against the code |
+| A reworded comment states a reason nobody checked | "Never invent a reason"; the auditor reads one in five against the code |
+| A merged test file quietly runs fewer tests | The counted list of names, before and after; one assertion broken on purpose per group |
+| Two helpers change the same file | One owner per file per wave; shared files (the main screen, `main.py`, the settings lists, the test helpers) get one named owner |
+| The plan is stale after plan 111 | Phase 0's freshness check; lists are remade from the code |
+| A moved document is still read by a test or a script | The inventory's "must not move" list; a search before every move |
+| The PC slows to a crawl | Helpers run only their own tests, two workers each, eight test-running helpers at most, starts a few minutes apart; leftover test runs ended after each helper |
+| The usage limit stops everything | Every helper's work is in commits; a timer wakes the session after the reset; each helper carries on from one short message |
+| The Deck or the PC goes to sleep | § 7 |
+| A measure fights the work | No size number constrains an explanation; a helper that meets such a conflict reports it instead of writing worse |
+| The documents grow back | A finished plan moves to the workshop in its own wrap-up (call 7d); the size limits stay |
+
+## 7. Running it unattended
+
+The standing way is [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook.md). What is different here:
+
+**Before you leave it running** (the maintainer, about five minutes):
+
+1. Start the chat on Opus 5.5, extra-high. If the helper budget guard is calibrated on this PC, set
+   `BONSAI_SPAWN_LINE` to `100` for the chat (in `.claude/settings.local.json`, under `"env"`), or it will
+   refuse new helpers at 75 percent.
+2. The Deck: on its charger, no game running, the controller rig's safety stop re-armed (only a person can).
+3. The PC: Windows Update paused for the day, so it cannot restart mid-session; the lid open.
+4. Phone notifications on in the app, so a real block can reach you.
+
+**Keeping both machines awake.**
+
+- The PC: the desktop app holds it awake while a turn or a background job runs. The session also asks the app
+  for a session-long hold, and starts `python scripts/keep_awake.py --hours 16` in the background as a second
+  line. It checks both are alive at the start of every phase.
+- The Deck: the rig's hold lasts eight hours at most, so the session takes it at block 0 and takes it again
+  before every Deck block and whenever fewer than two hours are left. It looks at one fresh screenshot before
+  each block: a stuck "suspend" or "slow charger" box needs a person's press, and the session says so at once
+  instead of pressing on. It releases the hold at the very end.
+
+**The five-hour window (call 4).** The session reads the three usage numbers before every batch of helpers and
+says them. It does not slow down for the five-hour window. When the limit stops everything, a background timer
+set to end two minutes after the reset wakes the chat (the timed check alone has failed to do this twice); the
+session then sends each stopped helper one short message, checks the Deck's state, and carries on. Expect the
+limit to be reached once or twice: the session is about 70 to 85 helper runs, and a window holds about 25.
+
+**Landing.** One queue, one landing at a time, in the shared checkout. The checks fit the kind of change:
+
+| Kind | Checks at landing |
+|---|---|
+| Documents | contents lists, closed rows, links, size limits |
+| Comments | "only comments changed", the type check, headers |
+| A move | "only moved", the type check, the moved files' tests |
+| Tests | the counted names, the folder's tests |
+| Anything else | the landing script's full set, with the quick check |
+
+The full check (`verify.py --full`) runs at the end of every wave, and nothing from the next wave lands until
+it passes. A helper's fix-up commit is folded into the commit it mends, so every commit passes on its own.
+
+**When something wrong turns up** (the maintainer's instruction for this session):
+
+1. The helper reports it and does not fix it inside a clean-up commit (helper rule 7).
+2. The bookkeeper puts it on the roadmap the same hour: a bug under Bugs, an unproven thing under Verify.
+3. It gets a helper of its own (a failing test first; Sonnet high when there is a choice in it), and a check
+   in the next Deck block if the Deck is the proof.
+4. Nothing is set aside as too hard until the second opinion has looked at it. What it said goes in the report.
+5. The report lists every one: fixed and proven, fixed and owed a check, or set aside and why.
+
+**Never:** push, merge to main, switch branches in the shared folder, stage everything, reload the plugin under
+a running game, press anything on the Deck outside a written check.
+
+## 8. Cost and time
+
+Rough, from what past sessions measured: 70 to 85 helper runs, about 20 audit runs, up to 8 second opinions,
+about 10 Deck drivers. **Twelve to sixteen hours** from go, most of it unattended. About **25 to 35 points of
+the weekly allowance**, and three five-hour windows. Fable's own weekly counter carries the audits; if it is
+above half at go, say so before starting (call 4d).
+
+## 9. What this plan takes from earlier sessions
+
+- **Scripts do the mechanical work and the proving; models only judge.** Each kind of commit has a proof.
+- **Every helper gets exact files, never categories,** and is told what is allowed to stay.
+- **Helpers run light checks; the full sets run once, at landing.** Twelve helpers running the quick check
+  took the PC to 23 GB (plan 93).
+- **Moving and changing never share a commit,** and every commit passes on its own (plan 86).
+- **A document is rewritten from a list of its facts, and read afterwards by someone who did not write it**
+  (plan 103).
+- **Check an example against the code before every helper copies it.** The examples on the wording page were
+  checked against the files.
+- **A number that counts the wrong thing wins quietly.** Four helpers once cut good explanations to stay under
+  a line count; so no size number applies to a comment here.
+- **Read usage before every batch; start a ready helper at once; holding one back is the maintainer's choice**
+  (plans 100 and 103). Call 4c asks for the one exception in advance.
+- **A second opinion before a risky landing changed two of four landings in plan 106.**
+- **A new helper file loads only in a new chat,** so helpers are started with their model, effort and rules
+  page passed by hand.
+- **A Deck driver runs out of room after a few checks; a hold on sleep ends by itself; a restart of the Deck
+  loses the deploy permission.** Block 0 checks all three.
+
+## 10. Run log
+
+*(The session writes here after every landing wave, every Deck block and every consult, and commits it, so a
+look from a phone shows where things stand.)*

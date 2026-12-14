@@ -1,0 +1,408 @@
+# 111 — Bugs and owed checks toward zero: the fifth sweep (both roadmaps)
+
+Written 2026-12-14 by the planning chat (Fable 5.2), from [roadmap.md](../roadmap.md) and
+[roadmap-kb.md](../roadmap-kb.md) at tip `f8bb8a102`, four read-only lookups of the code behind every open bug and
+every owed check, the Deck's state read the same afternoon, and the maintainer's answers in the chat. Plain language
+on purpose: this file is for the maintainer first.
+
+**Status: PLANNED 2026-12-14. Not started.** Decision number D148, mock-up board 10 and the row prefix `P111-` are
+taken by this plan. Plan 112 (the clean-up) is another chat's and runs after this one.
+
+**Who runs it:** a fresh chat on **Opus 5.5 at extra-high effort**, opened in the bonsAI folder and told "Run plan
+111". Helpers that fix: **Sonnet 5.5 at high**. D-pad, layout and spoiler-cover fixes: **Opus 5.5 at medium**. Two
+fixes are bumped higher (§ 6). **Fable 5.2 at high is the auditor** of every helper's work; **Fable 5.2 at max is
+the second opinion** for the hard and the recurring.
+
+**Its working files:** the rules every helper reads, [assets/111-helper-rules.md](assets/111-helper-rules.md); the
+code facts for each fix, [assets/111-lane-briefs-a.md](assets/111-lane-briefs-a.md) (the answer, Auto and the memory
+guard), [assets/111-lane-briefs-b.md](assets/111-lane-briefs-b.md) (the D-pad, the chats and the screen) and
+[assets/111-kb-look.md](assets/111-kb-look.md) (the knowledge base); every owed check sorted by what it really
+needs, [assets/111-owed-checks.md](assets/111-owed-checks.md); the briefs the drawings were made from,
+[assets/111-mockup-briefs.md](assets/111-mockup-briefs.md). The standing way to run a wave is
+[docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook.md); this plan says only what is different.
+
+**Read first:** [docs/lessons-learned.md](../lessons-learned.md) § 1, § 3 and § 4, plan 109's report
+([§ 17](109-bugs-and-verify-toward-zero-fourth-sweep.md#17-report)), plan 110's run log
+([§ 14](110-four-features-and-a-deck-check-wave.md#14-run-log)), and `.claude/agents/deck-driver.md`.
+
+---
+
+## 1. One sentence
+
+Fix every open bug that can be fixed, run every owed check the controller rig can reach while the fixes are being
+built and again after they land, list for your own yes-or-no what cannot be made on a real screen, and end with
+both lists as short as honesty allows.
+
+## 2. Where the lists stand, and an honest forecast
+
+| List | Today | What this plan can close or move | What is likely left, and why |
+|---|---|---|---|
+| Main roadmap, Bugs | 22 | 1 is already fixed and only needs its paperwork and a Deck look; 3 or 4 close on a measurement or on the answers in § 16; about 9 get a fix; 6 are design calls on board 10 (each pick starts a fix or closes the entry) | **About 3 to 7.** The README clips until your yes; the graphics-memory crash if its guard cannot be proven without crashing the Deck; "No response text." if its cause is not found; Quick Access closing under a box if it is Steam's own and you do not accept it; any fix that misses its bar |
+| Main roadmap, Verify | 57 entries, 79 owed pieces | 7 pieces by paperwork (they already passed); about 22 by the rig now; 5 after tonight's fixes; 5 in the wipe block; 10 on the outside screen when you are back | **About 20 to 28 entries,** of which about 15 wait only on you (about 3 hours 15 minutes of hand checks: a finger, Steam's keyboard, a child account, your eye) and 8 wait on your yes-or-no to "closed on tests only". Each new fix adds one entry until its own Deck check passes |
+| Knowledge base, Bugs | 2 | Both hang on your word (§ 16, calls 11 and 12); one side find gets a helper | **0 to 2** |
+| Knowledge base, Deck checks | 8 | 1 by the rig; 1 waits on a switch that is off by your call; 5 have never made their case and go on your yes-or-no list; 1 needs Doom 64: Retribution played once | **6 or 7,** unless you say yes to the tests-only list |
+
+These are forecasts, not promises. A bug that is not reproduced is not called fixed. A check that could not produce
+its case is written "could not run", never "passed". A fix that misses its bar lands switched off or not at all.
+**Fixing a bug does not close it: it moves to Verify, and only its check on the Deck moves it to Done.** And by your
+answer 5, **nothing is closed on its tests alone in this session.**
+
+## 3. Your answers (2026-12-14, in the chat)
+
+1. **When it starts: after plan 110 ends.** Plan 110's chat finishes its last checks and its report first. The bug
+   session starts from a settled roadmap and a free Deck.
+2. **The refactor session: bugs first, then the refactor.** While bugs are being fixed, the refactor chat (plan 112)
+   only plans and reads. It changes code and documents after this session is done.
+3. **The Deck, by itself, while you are away: yes to all four.** Downloads (small AI models, the knowledge library,
+   the voice engine, one Ollama update). A full wipe of bonsAI's data near the end, backed up first and put back
+   after. Memory tests beside a running game, which can crash or freeze Steam; the session may restart Steam if it
+   hangs. One small, well-known second Decky plugin for a single test, removed afterwards.
+4. **Usage: keep the 75 percent line.** No new helper past 75 percent of the five-hour window or 90 percent of the
+   week. The session does not wait for you at a window's end: it wakes itself at each reset and carries on.
+5. **Checks never seen on a real screen: "List them, I decide."** Nothing is closed on its tests during the
+   session. The report lists each such check with the auditor's read of its tests, and you say yes or no per item.
+6. **The design calls: drawn now, before go.** Mock-up board 10 is drawn by the planning chat (§ 4); you pick before
+   you leave, and the session builds only what is picked.
+7. **The outside screen: when you are back.** Everything runs on the Deck's own screen. One short block waits for
+   you to plug the outside screen in and say so.
+8. **Pushing: only at the end.** This plan is pushed today. The session commits on this PC as it goes and pushes
+   once, after the final checks pass.
+
+## 4. Your picks on board 10
+
+**Board 10:** BOARD-10-LINK (open it in a web browser signed in to claude.ai, not in the Claude app's own panel, or
+your picks are not saved; a phone is fine, it works by tap; notes in
+[the board's folder](../demos/mockup-board-10/README.md)). One tab per call, "Today" first on each. **The session
+builds only what is picked. With no pick, nothing is built and the entry stays open.** The first bookkeeper sweep
+reads the page and files the picks, with your comments word for word, under D148. The session reads the page again
+at go and at every check-in of yours, and builds from the page, not from this table.
+
+| Tab | The call | Cards | What a pick starts |
+|---|---|---|---|
+| 1 | Show details: the note between "Hide details" and the chips, and a long Session list that takes about 29 presses to walk | Note: Today, A (the note is not a stop). List: Today, A (the list is one stop; A steps in, B steps out), B (the newest five, then "Show all") | Lane SD |
+| 2 | The low-memory warning is now so tall that the question above it scrolls out of view while the ring is on "Ask anyway" | Today, A (one shorter sentence), B (drop the line under the bar), C (accept it) | Lane WF; C closes the entry as accepted |
+| 3 | The download bar: it arrives a moment late on Main, so the question box jumps; and it stays 4 seconds after "Download cancelled" | Arriving: Today, A (no jump). Leaving: Today, A (2 seconds), B (goes at the next press) | Lane DB |
+| 4 | The AI models box when the AI runs on a PC: the top line counts the Deck's own models, and the PC's sit further down | Today, A (the top line names both), B (the PC's models first) | Lane MP; Today closes the entry as designed |
+| 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
+| 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar; whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
+
+## 5. What a player notices after this plan
+
+- **A runaway answer stops.** A small model that repeats one line no longer writes for five minutes.
+- **The low-memory warning is right more often,** and it also sees the kind of memory that crashed Steam on
+  10 December (graphics memory), so it can warn before that happens.
+- **An answer that the AI really wrote is shown,** not "No response text." (if the cause is found).
+- **Under Auto, an old checklist never shows up under the wrong answer.**
+- **The D-pad is more even:** Down works while an answer is still being written; a covered ending is walked the
+  same way down and up.
+- **An empty chat made while a game runs** is no longer named after the game and no longer left on disk.
+- **From your picks:** whatever you choose on board 10, and nothing else.
+
+## 6. Who does what
+
+| Who | Model | Does |
+|---|---|---|
+| The one running the session | Opus 5.5, extra-high | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the run log. Never writes code; never edits the roadmap or testing files by hand |
+| Fix helpers | Sonnet 5.5, high | Every fix with a known cause that is not D-pad, layout or a spoiler cover; every knowledge-base lane; the find-out jobs |
+| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
+| The two bumped fixes | **Opus 5.5, high; Fable max reads the design and the fix** | Lane GM (the graphics-memory guard) and lane CV (the ending cover's walk) |
+| The bookkeeper, the Deck drivers, the step-list writer | Sonnet 5.5, medium | As their own files say: they follow written steps. Never a smaller model on the Deck |
+| Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Read every memory-reading, download, build and install change before it lands or is used |
+| **The auditor** | **Fable 5.2, high** | Reads every helper's change before it lands; reads each Deck block's results against the evidence; reads each check that goes on the tests-only list; § 8 |
+| **The second opinion** | **Fable 5.2, max** | The hard and the recurring, and anything about to be parked; § 8 |
+
+**Bumped above your default, and why.**
+
+- **Lane GM, the graphics-memory crash (four stars): Opus high, Fable max reads.** It is the only open bug that
+  takes Steam and the game down. The fix rests on numbers nobody has yet (how much graphics memory each model
+  really takes beside a game), and a wrong margin either lets the crash through or blocks answers that would have
+  fitted. The second opinion reads the measurement and the design before a line is written, and the fix before it
+  lands.
+- **Lane CV, the opened ending cover's walk: Opus high, Fable max reads.** It has come back three times (plan 109
+  lanes G5, G5b and G5c), and its last Deck run failed. The standing rule is that a fix that failed on the Deck
+  twice moves up a tier with the measurement in hand.
+- **Lane DR, the Developer tab's settle: not built** unless you say so (§ 16, call 3). If you do, it is Opus high
+  with Fable max reading, as in plan 109.
+- **Everything D-pad or layout is Opus medium,** not Sonnet: the record says these fail at every tier until someone
+  measures on the Deck, so each waits for its measurement.
+- **Nothing else is bumped.** "No response text." starts as a find-out job on Sonnet high; if one round finds no
+  cause, the second opinion takes it (§ 8, S4) before anything is built.
+
+**Every helper start names its model and effort by hand** (the reviewers' and the second-opinion helper's files take
+the session's model if nothing is passed). At most ten helpers at once, starts two minutes apart. **The usage lines
+are yours (answer 4):** no new helper past 75 percent of the five-hour window or 90 percent of the week; the
+counters are read before every batch and written in the run log; a ready helper is never held back for any other
+reason. At planning time (2026-12-14, 16:30): the week 29 percent, Fable's own week 31 percent; **the week resets
+on Wednesday 16 December at 08:00.** Fable's own counter is watched apart: the session tells you at 60 percent and
+asks at 80 whether Opus should take over the auditing.
+
+## 7. The fix lanes
+
+Facts, files and pass sentences for each are in the three briefs files. Each brief is re-checked against the code
+at the tip the session starts from.
+
+**Wave 1, at go.** Bookkeeper first (K0, § 11), then:
+
+| Lane | What a person gets | Model | Waits for |
+|---|---|---|---|
+| AS | Under Auto, an older Strategy checklist is never drawn under another answer | Sonnet high | nothing |
+| RN | The room bar gets its numbers as numbers, not by reading the warning's sentence (nothing to see; it stops a later wording change from breaking the bar) | Sonnet high | nothing. Lands before any lane that rewords the warning |
+| LP | A looping answer is stopped; a long real answer is not | Sonnet high | nothing. Shares a file with NR: one lands, then the other |
+| MG | The low-memory guess: each model's real size is remembered across restarts, and the first guess uses measured sizes | Sonnet high | block M's numbers for the first guess. Lands before GM |
+| EC | An empty chat made with + while a game runs is not named after the game and is removed when you leave it | Sonnet high | nothing (call 2) |
+| KV | Why one typo wording ("vortigant") finds no note while the other does; a fix if the cause is small | Sonnet high | this PC's AI, one measurement at a time |
+| KF2 | A narrower follow-up rule after "I have no notes", so "what about weapons?" keeps its good note; lands switched off | Opus medium | call 11. Turned on only on your yes |
+
+**Wave 2, each after its Deck measurement** (block M, § 9).
+
+| Lane | What a person gets | Model | Waits for |
+|---|---|---|---|
+| GM | The low-memory warning also counts graphics memory, so it can stand in front of the load that crashed Steam | **Opus high; Fable max reads** | block M's numbers, second opinion S2, MG landed, the security reviewer |
+| FD | The first Down from the question box works while an answer is still being written | Opus medium | its measurement with a slow answer |
+| CV | An opened ending cover: Down from the question box lands on "tap to hide"; Down and Up are mirror images | **Opus high; Fable max reads** | the re-run of the last fix on an answer with an underlined word, and your pick on tab 6 |
+| NR | "No response text." no longer hides an answer the AI wrote | Sonnet high, as a find-out job first | the Deck's log for a remade case (block M) |
+| CM | The chats menu's Down from New chat | Opus medium, only if the Deck shows a real fault | its recorded walk (call 5) |
+| QA | Quick Access closing when one of bonsAI's boxes opens | Opus medium, only if the Deck shows it is bonsAI's doing | its measurement with a second plugin, and second opinion S5 (call 6) |
+
+**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF and KL. Each starts at go if
+its pick is in, after the lane it shares a file with.
+
+**Landing** is one at a time through one queue with `scripts/land_lane.sh`, back end before screen, the full checks
+once per landing, **and only after the auditor has read the change** (§ 8). Because another chat's four uncommitted
+files keep the shared folder from being clean, landings run in a landing copy and are fast-forwarded into the
+shared folder, as plan 110 did. Lanes that share a file never land back to back without the second being cut from
+the new tip: RN, then MG, then GM, then WF (all four touch the warning's numbers and words); LP then NR; AS, SD, TF
+and CV (the answer's files); MB after CV.
+
+## 8. The auditor (Fable high) and the second opinion (Fable max)
+
+**The auditor reads, and the session does not land without it:**
+
+- **A0, before go:** the three briefs files, once, against the code at the starting tip and against your answers
+  and picks. Plan 110 will have added commits since the briefs were written.
+- **A1, every change before it lands.** One question each time: does a test fail without the fix, at the level the
+  Deck check looks at, and does the change do only what its brief says? The answer is "land", "land after these
+  changes" or "send back". D-pad, layout, memory, security and spoiler changes are read one at a time.
+- **A2, after every Deck block:** each pass on a come-back item and each "unclear", against the evidence file's own
+  words. A driver's pass that the evidence does not carry is written "unclear".
+- **A3, every check that goes on your tests-only list** (answer 5): the tests and the code of that entry, read
+  fresh, with one line for you: "the tests carry it" or "they do not, because…". The entry stays open either way.
+- **A4, before the wipe and before the memory tests beside a game:** the backup, put-back and stop steps.
+- **A5, each bookkeeper sweep:** a sample of its status changes against the evidence.
+- **A6, before the report.**
+
+**The second opinion, six bounded questions, each logged in § 17:**
+
+- **S1, new setups for what has never been produced** (the eight main-roadmap candidates and the five
+  knowledge-base ones, listed in the owed-checks and knowledge-base files): for each, is there a fair way to make
+  the case on the Deck, and what would its result prove? What still cannot be made goes on your list.
+- **S2, the memory guard** (lanes MG and GM) after block M's numbers: which counter to read, what margin to keep,
+  a table or a formula, and what the guard must do when it cannot read the counter.
+- **S3, lane CV** before it lands.
+- **S4, "No response text."** if one find-out round finds no cause.
+- **S5, Quick Access closing under a box:** what the Deck's reading with a second plugin proves, and whether there
+  is a safe way to put the ring back.
+- **S6, on demand:** any fix that fails its Deck check twice, any check that could not run twice in this session,
+  and **anything the session is about to park, leave or call "cannot be fixed"**, with the measurement. Nothing
+  hard is dropped without this read.
+
+## 9. The Deck, in blocks
+
+**The Deck does not wait for the helpers.** Blocks M and 1A start at go. One driver at a time, a fresh one per
+block with the last one's handover note; a block is at most 4 heavy checks or 12 light ones, and the session splits
+a block across two drivers when the rig's replies are large. Every check says what must be true before it starts,
+the exact presses, and what counts as a pass in numbers. A check that depends on what the AI writes gets two
+differently worded tries. Evidence goes to the workshop repo, one file per check, a picture for every look, and
+every file says which screen was live. The exact steps for the owed checks are in
+[assets/111-owed-checks.md](assets/111-owed-checks.md), sections 3 and 9.
+
+**Block 0, setup.** No other chat is driving or landing (the Deck's lease is free; plan 110's chat has ended). The
+password-free permission still works (a SteamOS update removes it; if it is gone, you are asked to run setup-dev).
+The keep-awake hold taken and read back. Which screen is live. Battery and charger. Settings, chats and notes
+backed up to `Documents/bonsAI-private-backups/` on this PC, never into a repo. Build equals the tip. Ollama's
+version, installed models, the library's version and the open chat written in the handover note. A test chat made
+and named; every later block's step list names its own test chat. Kids lock off.
+
+**Block M, the measurements the fixes are waiting for.**
+
+| # | What is read | For |
+|---|---|---|
+| M1 | The chats menu: one Down from New chat, ten times, on a new-chat spot and on a saved chat, the ringed label written down after each press | CM, call 5 |
+| M2 | A slow Expert answer: the first Down from the question box while it is still being written, ten tries | FD |
+| M3 | An opened ending cover on an answer with an underlined word: Down from the question box, then Up from the first button (the last fix was never re-run on such an answer) | CV |
+| M4 | The help strip's size watcher: one pull on Settings while a bar comes and goes | call 7 |
+| M5 | The AI models box with the AI on this PC, scrolled to its end: is the "On the PC" group there, with the PC's models | tab 4 |
+| M6 | A second small plugin installed: does Quick Access also close when its box opens, and where is the ring after | QA, S5 |
+| M7 | The small model `qwen2.5:1.5b` pulled again: Strategy questions until "No response text." shows, then the Deck's log for that answer | NR |
+| M8 | **Last in the block, the risky one.** No game: each test model loaded, ordinary memory and graphics memory read before and after. Then beside a light game, with a stop set first: the load is ended if graphics memory passes the stop line. Steam may be restarted if its pages hang | MG, GM, S2 |
+
+**Blocks 1A to 4, owed checks that need no new fix** (own screen; from the owed-checks file).
+
+| Block | What | Size |
+|---|---|---|
+| 1A | No game: the chats and the AI (a true double press on +, the notes switch and Keep at the press, Stop on a stalled answer, the stopped-answer repeat, "Sum up again" on an old chat) | 6 light |
+| 1B | No game: the warning shown with the memory test file ("Asking…", the button's place, two character colours, Large text), the Developer tab's page turns, the look check on every tab | 7 light |
+| 2 | Downloads: the slow library route gives a bar that lasts two minutes, so the Main-bar Cancel rows can run; the voice Reinstall's size line; Cancel in the steps before a model download | 2 heavy, 4 light |
+| 3 | A light game running: the memory bar's "Freeing memory…", the free-play sweep and look check with a game, the notice's late offer | 1 heavy, 2 light |
+| 4 | The AI on this PC: Search for "models", and a game start with the AI on a PC | 2 heavy |
+
+**Block D, after each batch of landings:** one deploy, never under a running game, then one check per fix (its pass
+sentence), the free-play sweep on Main with and without a game, and the look check on each tab a fix touched. A
+failure goes back to its helper with the measurement; a second failure goes to S6. **Block K** is the
+knowledge-base half: the session's test library on the Deck for the typo question, then your published library put
+back and its version setting checked (a put-back has two halves). **Block R, the README clips,** near the end: the
+recorder's full-quality setting, the AI on this PC, new wording for every take, clips to your checks page.
+
+**Block W, the wipe, near the end.** The steps are read by the auditor before the first press. Backup checked by
+size, fingerprint and listing, with a dry run of the put-back. Then: "Plugin data cleared" shows after Clear all
+data (fixed on 10 December, never seen on the Deck); the downloads-on box "Also install the starter models?" fits
+the screen and names every site; the first-time setup with the second language; the screenshot notice stays off
+after a wipe; your settings, chats, notes and library put back and compared with block 0's notes.
+
+**Block H, last of the unattended blocks: "Ask anyway" beside God of War.** It has only ever been pressed once on
+this build's kind of warning, and it can freeze the Deck, so it runs after everything else is put back. If the
+Deck stops answering and a Steam restart does not bring it back, the session stops all Deck work and tells you.
+
+**The end.** A smoke test on the final build. Test chats, test chips, test models and the second plugin removed,
+the game closed, the AI unloaded, Internet downloads as you had it, the holds released, then the night command.
+
+**Block O, when you are back and plug the outside screen in:** the ten outside-screen pieces (the free-play sweep
+and the look check for plans 108a, 108c, 108f and 110, the memory bar, and QA-LOOK-01's outside half).
+
+## 10. This PC
+
+It holds the helpers' copies of the repo, the landing copy, the knowledge-base measurements on its own AI (one at a
+time, behind the lock folder `.scratch/ollama-lock`), and the AI for block 4 and the README clips. The stand-in
+block does not run: Steam on this PC still does not hear the pretend controller's Guide button. Nothing here waits
+on it.
+
+## 11. Paperwork, new bugs, and the report
+
+**Both roadmaps are brought up to date after every batch of landings and every Deck block,** by the bookkeeper from
+result lists the session copies out of the evidence files; the session spot-checks each of its commits and the
+auditor samples them. Everything is committed on this PC; nothing is pushed until the end.
+
+**K0, the bookkeeper's first sweep, before any lane:**
+- Decision D148: § 3 word for word, the picks on board 10 with your comments word for word, and § 16 as answered.
+- "Plugin data cleared" moves from Bugs to Verify (fixed in `93aba29f4` on 10 December; the wipe block checks it).
+- The seven paperwork closes in the owed-checks file (group A), each with its evidence named.
+- The twelve stale lines listed there, each made true (for example: two Verify entries still point at bugs that
+  were fixed and passed on 2 December; three say the job-card row is owed, though it passed on 1 December).
+- A testing row for every lane and every new check in § 9, under `P111-`.
+- Whatever § 16 closes by your word or by its default.
+
+**A new bug found on the way** is written into the roadmap and the report the same hour and gets a real try in this
+session: one helper round of about an hour, audited like any other, and a second round with the second opinion's
+read if the first misses. **A new owed check** is run in the next Deck block if the rig can reach it.
+
+**The run log (§ 17)** gets a few lines after every landing and every Deck block and is committed, so you can see
+where things stand when you check in.
+
+**At the end:** `python scripts/verify.py --quick` passes, then one push of everything if the push switch is open
+(§ 14). The report (§ 18) leads with what needs you, then what was fixed and seen working, what landed with its
+check still owed, what failed or stayed unclear and why, what was found, **the tests-only list for your yes or
+no** (one line each, with the auditor's read), and what is left. With it, as AGENTS.md asks: the summary of the
+code work (files changed, the technical explanation, what popped up, what would have made it easier) and a plain
+guide to how the plan landed in the code. The checks page gets a "Plan 111" round, each check with its pictures.
+
+## 12. What stays yours whatever happens
+
+The list with minutes is in [assets/111-owed-checks.md](assets/111-owed-checks.md), section 9, part 3 (about 3 hours
+15 minutes in all, shortest first). In short: a child or PIN-locked account (the Kids lock checks); a finger on the
+screen and Steam's own keyboard; your eye on the films and pictures on the checks page; an evening's feel of Auto,
+the memory bar and keep-alive; Doom 64: Retribution played once; plugging the outside screen in for block O; your
+picks on board 10; and the yes-or-no list at the end.
+
+## 13. Keeping both machines awake, and what the session never does
+
+- **This PC:** at go, `python scripts/keep_awake.py --hours 14` in the background, started again before it runs
+  out, and the desktop app's own keep-awake asked for. The PC stays plugged in.
+- **The Deck:** the rig's keep-awake hold, taken at the start of every block and read back; released at the end.
+  **A held Deck is not left idle:** blocks run back to back, and in any gap the session sends one harmless press
+  every five minutes, because a held Deck left alone once got Steam's suspend message stuck over Home. The battery
+  is read at every block start; under 20 percent, Deck work stops and the session says so.
+- **The usage windows (answer 4):** at 75 percent no new helper starts; running ones finish. Before the pause the
+  session leaves a background timer set for the reset, and a wake-up check every twenty minutes, so it carries on
+  by itself. It does not wait for you.
+- **No other chat lands or drives at the same time.** Before block 0 the session checks that nobody holds the Deck,
+  that plan 110's chat has ended, and that the refactor chat is only planning.
+- **Never:** push before the end, merge to main, switch branches in the shared folder, stage everything, touch the
+  other chat's four uncommitted files, type a PIN, a password or a real key, press anything on the Deck outside a
+  written check, ask a test question in one of your chats, print the settings file's values, publish a library,
+  reload the plugin under a running game, hold a ready helper back for any reason but the two usage lines, delete
+  anything of yours that is not in a backup made that hour, leave a network rule, a test model or the second
+  plugin on the Deck, raise a file's size limit, close anything on its tests alone, call a bug fixed that was not
+  seen fixed.
+
+## 14. Before you say go
+
+1. **Plan 110's chat has ended** (its report written, the Deck let go). The session checks this itself and reads
+   the roadmap again from the new tip.
+2. **Your picks on board 10** (§ 4). Without a pick, that entry stays open and nothing is built for it.
+3. **§ 16:** write back only where you disagree with what holds if you say nothing.
+4. **On the Deck:** the official charger in, the outside screen unplugged, and in Steam's settings the Deck's own
+   auto-sleep off while it is plugged in. Make sure Steam is not running a game on another computer.
+5. **On this PC:** plugged in; Windows updates paused for the night; phone notifications on in the Claude app.
+6. **The refactor chat stays on planning** until this session's report is written.
+7. **The push at the end** opens only from your side: start the app with the push switch on
+   (`BONSAI_ALLOW_PUSH=1`), or run the one command the session gives you when it is done.
+8. **Open a new chat in the bonsAI folder, pick Opus 5.5 at extra-high effort, and say "Run plan 111".** Best at
+   the start of a fresh usage window.
+9. **When you are back:** plug the outside screen in and tell the chat, for block O.
+
+## 15. Found while planning, for your attention
+
+- **Plan 110's chat was still working, and holding the Deck, while this plan was written.** Its report and its wipe
+  checks are not done. This plan starts only after it ends (answer 1).
+- **About half the "bugs" are questions.** Of the 22, six are design calls now on board 10 and about six more wait
+  on a yes-or-no in § 16, not on a fix.
+- **One bug is already fixed.** "Plugin data cleared" never showing was fixed on 10 December; the roadmap still
+  lists it as open.
+- **One bug may be a wrong expectation.** In the chats menu the code sends Down from New chat to "Sum up this
+  chat", with Rename to the right of New chat. The Deck records the walk first (call 5).
+- **The low-memory guess is already half right.** After a model has loaded once, the plugin uses its real size, but
+  only until the plugin restarts. And the per-model table plan 110 left for this is not connected to anything.
+- **The graphics-memory crash cannot be proven fixed without risking the crash.** The session measures up to a stop
+  line and proves the warning shows; it does not push a load through to see Steam fall over.
+- **The Kids lock fix can only be seen with a child account,** so its check will be yours.
+- **Twelve roadmap lines are out of date;** the first sweep corrects them. Nothing was closed that should not be.
+- **A newer knowledge library than the published one exists and is not published** (two test builds). Players get
+  about 40 more notes and about 18 corrected claims only when you publish; that waits on your two reads of ten.
+- **Usage:** two more chats (plan 110's and the refactor planning) draw on the same week. Fable's own week is at
+  31 percent before this session starts, and this session uses Fable for every audit.
+- **`main.py` is 8 lines from its size limit.** The session hands out those lines at go; new code goes in new files.
+- **Not touched by this plan:** the Features list, the stand-in PC, and anything in plan 112.
+
+## 16. Calls in words: what holds if you say nothing
+
+None of these changes what you see in a way a drawing would help. Write back only where you disagree.
+
+| # | The question | Holds if you say nothing |
+|---|---|---|
+| 1 | Under Auto, an older Strategy checklist after a Speed answer | It stays hidden, as designed, and is never drawn under another answer |
+| 2 | An empty chat made with + while a game runs | Treated like any other empty chat: not named after the game, removed when you leave it |
+| 3 | The Developer tab's 8-point settle after some page turns | Parked, as the second opinion advised in plan 109. First the session films one page turn with Reduce Motion on, for your checks page |
+| 4 | "Five small things from the wipe block": Steam's 40-second spinner after a wipe, and Ollama's "about 1.5 GB" | Accepted as they are; the entry closes (its other three parts are built and passed) |
+| 5 | The chats menu, if the Deck shows Down from New chat lands on "Sum up this chat", as the code says | The entry closes as a wrong expectation, with the recorded walk as evidence |
+| 6 | Quick Access closing under a box, if the Deck shows Steam does the same for another plugin's box | Moved to the Accepted list (your answer of 1 December) |
+| 7 | The late size watchers, if the fourth is measured and is not late | The entry closes (your answer of 1 December) |
+| 8 | What the low-memory warning says when graphics memory is the short one | The same warning and the same room bar; its numbers come from whichever memory is tighter. Any new words are drawn and asked first |
+| 9 | What you see when a looping answer is stopped | The answer ends sooner, with the repeated lines trimmed to one or two. No new words on screen |
+| 10 | New words in place of "No response text." | None until the cause is known; then you are shown them first |
+| 11 | Knowledge base: the follow-up switch after "I have no notes" | Stays off. The narrower version is built and measured, and you are asked only if it keeps "what about weapons?" its note and still holds loose notes back |
+| 12 | Knowledge base: "gunner or scout" still gets "No close match" | Stays open. Give the four class names in your own words to fix it, or say "accept it" to move it to the Accepted list |
+| 13 | Publishing a new knowledge library | Not published. The session uses a test library on the Deck and puts yours back |
+| 14 | The README clips | Refilmed near the end at full quality; the old ones are replaced only on your yes |
+| 15 | The bookkeeper and the Deck drivers | Stay on Sonnet at medium, as their own files say; every fix helper is Sonnet at high or above |
+| 16 | The PC address the browser still keeps from the 1 December test | Left as it is |
+| 17 | Three calls plan 109 asked in words: community copies of models matched by the start of their name; a cancelled voice Reinstall leaves no engine until Install is pressed; the download card's "and 3 more" | Each kept as it is |
+
+---
+
+## 17. Run log
+
+*(The session writes here: a few lines after go, after every landing and after every Deck block.)*
+
+## 18. Report
+
+*(Written at the end.)*

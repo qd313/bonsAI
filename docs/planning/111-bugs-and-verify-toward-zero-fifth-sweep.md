@@ -70,7 +70,7 @@ answer 5, **nothing is closed on its tests alone in this session.**
 
 ## 4. Your picks on board 10
 
-**Board 10:** BOARD-10-LINK (open it in a web browser signed in to claude.ai, not in the Claude app's own panel, or
+**Board 10:** <https://claude.ai/artifact/W9AVcmLQ16CKk7ChmEoNjW> (open it in a web browser signed in to claude.ai, not in the Claude app's own panel, or
 your picks are not saved; a phone is fine, it works by tap; notes in
 [the board's folder](../demos/mockup-board-10/README.md)). One tab per call, "Today" first on each. **The session
 builds only what is picked. With no pick, nothing is built and the entry stays open.** The first bookkeeper sweep
@@ -85,6 +85,20 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 | 4 | The AI models box when the AI runs on a PC: the top line counts the Deck's own models, and the PC's sit further down | Today, A (the top line names both), B (the PC's models first) | Lane MP; Today closes the entry as designed |
 | 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
 | 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar; whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
+
+**What the drawers found, worth knowing before you pick** (each card says the same in its own words):
+
+- **Tab 1.** If the note is no longer a stop (A), the D-pad can no longer open that note. For the long list, "the
+  newest five, then Show all" (B) is how the plugin already shows a long day of questions; nothing in the plugin
+  works like A today.
+- **Tab 2.** Measured in the drawing: today the question only just fits at Normal text and is out of view at Large.
+  Both shorter versions (A and B) keep it in view at both sizes. A needs one new sentence, which is on the card.
+- **Tab 3.** Ending the bar at the next press (B) needs a new check in the code; the other options are small.
+- **Tab 4.** The plugin already reads the PC's list of models, so A and B are both small changes.
+- **Tab 6.** The white dropdown is Steam's own look for the control the ring is on; making it dark (A) means
+  overriding Steam's colour on Steam's own control, which a Steam update can undo. Under the Kids lock, the other
+  locked switches have no line of their own, so A's line "Parental controls keep screenshot notices off." is new
+  wording for you to judge.
 
 ## 5. What a player notices after this plan
 
@@ -165,7 +179,10 @@ at the tip the session starts from.
 | QA | Quick Access closing when one of bonsAI's boxes opens | Opus medium, only if the Deck shows it is bonsAI's doing | its measurement with a second plugin, and second opinion S5 (call 6) |
 
 **Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF and KL. Each starts at go if
-its pick is in, after the lane it shares a file with.
+its pick is in, after the lane it shares a file with. Two notes from the drawings: the screen finds the warning by
+its exact first sentence, so lane WF (a shorter sentence) lands only after RN and changes that test with it; and
+if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is then Opus medium
+with a Deck measurement.
 
 **Landing** is one at a time through one queue with `scripts/land_lane.sh`, back end before screen, the full checks
 once per landing, **and only after the auditor has read the change** (§ 8). Because another chat's four uncommitted

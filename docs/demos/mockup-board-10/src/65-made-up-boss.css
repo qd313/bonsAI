@@ -1,0 +1,49 @@
+<style>
+/* ============================================================
+   Board 10, tab 5 (plan 111): a made-up "final boss" whose honest answer sits behind a cover.
+   Copied from board 8, tab 6 (docs/demos/mockup-board-8/src/66-madeup.css), not shared. The cover and the open
+   cover copy the plugin's own look (MainTabBonsaiAiMarkdownChunk.tsx, the spoiler fence, lines 513-616).
+   Every class starts .jb.
+   ============================================================ */
+
+/* the closed cover: padding 10 12, 8 round, 12 px title, 11 px line under it */
+.jb-cover { display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%; margin: 8px 0; padding: 10px 12px;
+  border-radius: 8px; border: 1px solid rgba(150,187,223,.45); background: rgba(24,40,58,.55); color: inherit; font: inherit; }
+.jb-cover-t { font-size: 12px; font-weight: 600; line-height: 1.35; color: rgba(220,232,245,.92); }
+.jb-cover-s { font-size: 11px; line-height: 1.25; color: rgba(190,205,220,.75); margin-top: 4px; }
+
+/* the open cover: padding 8 10, its "tap to hide" line on top */
+.jb-open { margin: 8px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(120,160,200,.35); background: rgba(20,36,52,.42); }
+.jb-hide { display: inline-block; background: none; border: 0; padding: 0; margin-bottom: 8px; font-size: 11px; font-weight: 600; color: rgba(170,200,230,.85); }
+.jb-open p { margin: 0; }
+.jb-open p + p { margin-top: 6px; }
+.jb-ans > .jb-cover:first-child, .jb-ans > .jb-open:first-child { margin-top: 0; }
+
+/* the fixed "No close match" line, after the cover today: a dash, then the line in italics */
+.jb-ans p.jb-nomatch { margin-top: 6px; color: rgba(238,241,244,.82); }
+.jb-nomatch i { font-style: italic; }
+/* "A, made safe": the same line, first in the answer, above the closed cover */
+.jb-ans p.jb-nomatch-top { margin-top: 0; }
+.jb-ans > p.jb-nomatch-top + .jb-cover, .jb-ans > p.jb-nomatch-top + .jb-open { margin-top: 6px; }
+.jb .k2-turn { margin: 0 6px 8px 0; }
+.jb .k2-game { max-width: 120px; }
+
+/* the words around each panel */
+.jb-top { display: grid; gap: 10px; }
+.jb-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 16px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.jb-why { margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--q-amber, #f2cf84); font-size: 14px; line-height: 1.45; color: var(--ink); }
+.jb-seen { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.jb-seen b { color: var(--ink); }
+.jb-risk { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--q-green, #8fd19e); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.jb-ctl { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.jb-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line);
+  background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.jb-ctl button.jb-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.jb-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.jb-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+@media (max-width: 420px) {
+  #tab-p111-t5 .opt { padding: 12px 6px; }
+  #tab-p111-t5 .deck-wrap { padding: 10px 0; }
+}
+</style>

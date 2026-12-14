@@ -1,0 +1,142 @@
+<style>
+/* ============================================================
+   Board 10, tab 6 (plan 111): four small looks. Every rule here starts with .ks so it cannot touch another tab.
+   Sizes and colours are the code's (see the header of 76-small-looks.js for each file); the folded Settings tab is
+   copied from board 9, tab 6 (66-shot-notice.css, .b9t6-sec and friends), not shared.
+   ============================================================ */
+.ks [hidden] { display: none !important; }
+.ks .qam { position: relative; }
+.ks-view { display: contents; }
+
+/* ---------- k1: the About tab ---------- */
+.ks-ascroll.scroll { padding: 0; }
+/* Steam's section title: bold capitals; the version beside "About bonsAI" undoes the capitals (aboutTabStyles.ts) */
+.ks-sec { font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #b7b9bb; line-height: 22px; padding: 22px 16px 6px; }
+.ks-sec.first { padding-top: 10px; }
+.ks-ver { margin-left: 8px; font-size: 11px; font-weight: 400; letter-spacing: normal; text-transform: none; color: #c8c8c8; }
+.ks-blurb { font-size: 12px; line-height: 1.2; color: #c8c8c8; padding: 4px 20px 0; }
+.ks-beta { font-size: 12px; line-height: 1.2; font-weight: 600; color: #2e8753; padding: 1.2em 20px 2px; }
+.ks-langrow { padding: 0 16px; }
+/* Steam's own dropdown, as wide as the row: 40 tall, its value in 16-point words and its chevron */
+.ks-dd { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 14px 0 16px; border: 0; border-radius: 2px;
+  background: #32373d; color: #dcdedf; font-size: 16px; text-align: left; }
+.ks-dd-c { width: 14px; height: 14px; display: inline-flex; flex: none; }
+.ks-dd-c svg { width: 100%; height: 100%; display: block; }
+/* today: Steam draws its control white with dark words while it holds the ring, and no outline */
+.qam .ks-dd-steam .ks-dd[data-stop].ring, .ks-dd-steam .qam .ks-dd[data-stop].ring { outline: none; box-shadow: none; background: #fff; color: #0e141b; }
+/* A: it stays dark; the plugin's own white ring, as on the link buttons (scopeBase.ts) */
+.ks-dd-dark .qam .ks-dd[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); background: #32373d; color: #dcdedf; }
+.ks-reveal { font-size: 11px; line-height: 1.3; color: #c8c8c8; padding: 4px 10px 6px; }
+.ks-reveal-note { display: block; margin-top: 4px; color: #9ce7ff; }
+.ks-links { display: flex; align-items: flex-start; gap: 8px; padding: 0 16px; }
+.ks-links-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ks-link { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px; padding: 4px 8px; line-height: 1.2; text-align: left; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%); border: 1px solid rgba(255,255,255,0.22); color: #e8eef5; font-size: 11.5px; }
+.ks-link-i { flex: none; width: 16px; height: 16px; display: inline-flex; }
+.ks-link-i svg { width: 100%; height: 100%; }
+.qam .ks-link[data-stop].ring, .qam .ks-qr[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.ks-qr { flex: none; width: 100px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #b8bcbf; }
+.ks-qr-img { width: 88px; height: 88px; display: block; }
+.ks-qr-img svg { width: 100%; height: 100%; display: block; }
+.ks-qr-cap { font-size: 9px; line-height: 1.2; text-align: center; }
+.ks-atail { height: 16px; }
+
+/* ---------- k2: a tall answer part and its frame (answerBubble.ts) ---------- */
+.ks-tall .ks-part { border-left: 2px solid transparent; padding-left: 6px; border-radius: 4px; }
+.ks-tall .ks-part + .ks-part { margin-top: 10px; }
+.ks-tall .ks-part p + p { margin-top: 6px; }
+.ks-tall .ks-ph { font-weight: 700; font-size: 1.15em; color: #fff6d2; }
+.ks-tall .ks-part p + .ks-ph { margin-top: 10px; }
+.qam .ks-tall .ks-part[data-stop].ring { border-left-color: rgba(150,187,223,.9); background: rgba(64,93,124,.22);
+  outline: 2px solid rgba(255,255,255,.5); outline-offset: 2px; box-shadow: none; }
+/* A: the lower edge drawn at the bar, on top of everything in the chat, the frame's own colour and width */
+.ks-edge { position: absolute; height: 2px; background: rgba(255,255,255,.5); z-index: 3; pointer-events: none; }
+.ks-read { margin: 0; font-size: 14px; color: var(--ink-2); }
+.ks-read b { color: var(--ink); }
+
+/* ---------- k3: an opened cover (MainTabBonsaiAiMarkdownChunk.tsx) and the follow-up choices ---------- */
+.ks-open { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(120,160,200,.35); background: rgba(20,36,52,.42); }
+.ks-open p + p { margin-top: 6px; }
+.ks-hide { display: inline-block; background: none; border: 0; padding: 0; margin-bottom: 8px; font-size: 11px; font-weight: 600; color: rgba(170,200,230,.85); }
+/* the underlined game word: a dotted line, every letter (GlossaryTermChip.tsx) */
+.ks-word { text-decoration: underline dotted rgba(156,231,255,.75); text-underline-offset: 2px; text-decoration-skip-ink: none; cursor: pointer; }
+.qam .ks-word[data-stop].ring { outline-offset: 1px; border-radius: 2px; }
+.ks-endans { margin-right: 18px; }
+.ks-menu { margin: 4px 6px 0 5px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); background: rgba(16,24,34,.7); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ks-menu-t { font-size: 12px; font-weight: 700; color: #e8eef5; }
+.ks-choice { max-width: 100%; padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(150,180,215,.35); background: linear-gradient(180deg, #22324a, #1a2638);
+  color: #dbe6f3; font-size: 12px; font-weight: 600; text-align: left; line-height: 1.3; }
+.qam .ks-choice[data-stop].ring { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- k4: the folded Settings tab (board 9's copy), the greyed switch, the Permissions tab ---------- */
+.ks-fscroll.scroll, .ks-pscroll.scroll { padding: 0; }
+.ks-fsec { margin: 5px 6px 0; border-radius: 4px; background: #131b24; box-shadow: 0 0 0 1px #1c2530; }
+.ks-fsec.open { box-shadow: 0 0 0 1px #26313e; }
+.ks-line { display: flex; align-items: center; width: 100%; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 4px; background: #1b2531; color: #b7b9bb; text-align: left; }
+.ks-fsec.open .ks-line { color: #fff; border-radius: 4px 4px 0 0; }
+.ks-ln { flex: 0 1 auto; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d7dadd; }
+.ks-fsec.open .ks-ln { color: #fff; }
+.ks-ls { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: 11px; line-height: 1.3em; height: 1.3em; color: #8b929a; overflow: hidden; }
+.ks-ls::before { content: ""; flex: 0 0 0; height: 100%; }
+.ks-lst { flex: 1 1 56px; max-width: max-content; min-width: 0; margin-left: 6px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-lc { flex: none; width: 10px; margin-left: 6px; font-size: 11px; color: #9ce7ff; }
+.qam .ks-line[data-stop].ring { background: #32373d; color: #fff; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.qam .ks-line.ring .ks-ls { color: #dcdedf; }
+.ks-fbody { padding: 2px 0 6px; }
+.ks-chrow { display: flex; gap: 6px; padding: 4px 10px; }
+.ks-ch { flex: 1; min-width: 0; min-height: 30px; font-size: 12px; font-weight: 600; padding: 3px 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #9fb0c0; }
+.ks-ch.on { border-color: rgba(255,255,255,.45); background: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.1) 100%); color: #f0f4f8; box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+.qam .ks-ch[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.ks-tog { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px 10px 11px; color: #dcdedf; border-radius: 2px; }
+.ks-tlab { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 22px; }
+.ks-tlab > span:first-child { flex: 1; min-width: 0; }
+.ks-tsw { flex: none; width: 39px; height: 21px; border-radius: 11px; background: #32373d; position: relative; }
+.ks-tsw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 19px; height: 19px; border-radius: 50%; background: #fdfeff; transition: left 120ms; }
+.ks-tsw.on { background: #1a9fff; } .ks-tsw.on::after { left: 19px; }
+.qam .ks-tog[data-stop].ring { outline: none; box-shadow: none; background: #32373d; color: #fff; }
+.qam .ks-tog.ring .ks-tsw { box-shadow: 0 0 0 1px #32373d, 0 0 0 3px #8b929a; }
+/* greyed: the whole switch at 45%, still a stop (SettingsTabScreenshotNoticeRow.tsx); the line under it at full strength */
+.ks-togwrap.greyed { opacity: .45; }
+.ks-greyline { font-size: 11px; line-height: 1.35; color: #9fb7d5; padding: 0 10px 6px; }
+.ks-ftail { height: 120px; }
+.ks-fdock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-direction: column; padding-top: 8px; background: #0e141b; }
+.ks-all { align-self: flex-end; margin: 0 10px 8px 0; height: 28px; padding: 0 10px 0 8px; border-radius: 4px; border: 0; background: #32373d; color: #dcdedf; font-size: 11px;
+  display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 3px 10px rgba(0,0,0,.55); }
+.qam .ks-all[data-stop].ring { outline: none; background: #fff; color: #0e141b; }
+.ks-strip { background: #23262e; border-top: 1px solid #3d4450; padding: 6px 12px 8px; font-size: 11px; line-height: 15px; color: #dcdedf; }
+.ks-strip-l { display: block; font-size: 10px; line-height: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b929a; }
+/* the Permissions tab under the lock (PermissionsTab.tsx): the banner, the line, Steam's disabled switches */
+.ks-psec { font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #b7b9bb; line-height: 22px; padding: 22px 16px 6px; }
+.ks-banner { font-size: 12px; line-height: 1.45; color: #f0c674; padding: 0 16px 4px; }
+.ks-pintro { font-size: 12px; line-height: 1.45; color: #9fb7d5; padding: 4px 16px 4px; }
+.ks-prow { display: flex; align-items: flex-start; gap: 10px; margin: 0 16px; padding: 10px 0 11px; border-bottom: 1px solid #272c32; opacity: .5; }
+.ks-prow-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ks-prow-t { font-size: 16px; line-height: 22px; color: #dcdedf; }
+.ks-prow-d { font-size: 12px; line-height: 1.35; color: #b8bcbf; }
+.ks-prow .ks-tsw { margin-top: 1px; }
+
+/* ---------- on the page, around each drawing ---------- */
+.ks-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 16px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.ks-sug { margin: 0; font-size: 14px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.ks-sug-mark { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); }
+.ks-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.ks-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.ks-ctl button.ks-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.ks-ctl button.ks-pgsw { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.ks-pill { flex: none; width: 30px; height: 16px; border-radius: 8px; background: var(--card-line); position: relative; }
+.ks-pill::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-2); transition: left 120ms; }
+.ks-pgsw[aria-pressed="true"] .ks-pill { background: var(--leaf); }
+.ks-pgsw[aria-pressed="true"] .ks-pill::after { left: 16px; background: var(--leaf-ink); }
+.ks-said { flex-basis: 100%; color: var(--ink); min-height: 3em; }
+.ks-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.ks-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.ks-lockon { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.ks-lockdot { display: inline-flex; width: 18px; height: 18px; color: #f0c674; }
+.ks-lockdot svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .ks-tsw::after, .ks-pill::after { transition: none; } }
+@media (max-width: 420px) {
+  #tab-p111-t6 .opt { padding: 12px 6px; }
+  #tab-p111-t6 .deck-wrap { padding: 10px 0; }
+}
+</style>

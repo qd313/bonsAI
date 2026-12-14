@@ -1,0 +1,66 @@
+<style>
+/* ============================================================
+   Board 10, tab 2 (plan 111): the low-memory warning and the question above it (call g1).
+   Every rule here starts with .gw so it cannot touch another tab. Copied, not shared:
+     the warning's foot and its button       board 9 tab 9 (69-tap-and-room.css, .b9t9-foot / .b9t9-any), as built
+     the room bar                            src/features/answer/transcript/lowMemoryRoomBar.tsx (SIZE: 8 above,
+                                             bar 12 tall with 2 above and 6 below, 3-point inset, 1.5 outline, the
+                                             line 13 high in 10-point words, 8 in from the words; #77c4da, #f87171)
+   Text size: --gw-ts is 1 at Normal and 1.15 at Large (chatTextSize.ts); only the letters grow, as textPx does.
+   ============================================================ */
+.gw [hidden] { display: none !important; }
+.gw .k2-q { font-size: calc(11px * var(--gw-ts, 1)); }
+.qam .gw-words[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 3px; border-radius: 3px; box-shadow: none; }
+
+/* the foot of the bubble and "Ask anyway" */
+.gw-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(241,196,15,.22); }
+.gw-any { display: inline-flex; align-items: center; gap: 8px; flex: none; width: auto; min-height: 32px; box-sizing: border-box; white-space: nowrap;
+  padding: 6px 12px; font-size: calc(12px * var(--gw-ts, 1)); font-weight: 600; border-radius: 8px; border: 1px solid rgba(150,178,214,.34); color: #d4e2f2;
+  background: linear-gradient(180deg, rgba(26,42,62,.42) 0%, rgba(18,28,42,.5) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.gw-any.busy { color: rgba(200,218,240,.72); }
+.qam .gw-any[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.gw-spin { flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(212,226,242,.25); border-top-color: #d4e2f2; animation: gw-turn .8s linear infinite; }
+@keyframes gw-turn { to { transform: rotate(360deg); } }
+.gw-think { color: #c9c2a0; font-style: italic; }
+
+/* the room bar, the code's sizes */
+.gw-pic { margin: 8px 0 0; padding-left: 8px; font-size: calc(10px * var(--gw-ts, 1)); line-height: 13px; color: #cdd9e6; }
+.gw-room { position: relative; height: 12px; margin: 2px 0 6px; }
+.gw-pic.no-line .gw-room { margin-bottom: 0; }
+.gw-room > span { position: absolute; }
+.gw-track { left: 0; top: 0; bottom: 0; box-sizing: border-box; border-radius: 999px; background: rgba(0,0,0,.3); border: 1.5px solid rgba(232,238,245,.85); }
+.gw-room .gw-fill { left: 3px; top: 3px; bottom: 3px; border-radius: 999px 0 0 999px; background: #77c4da; }
+.gw-room .gw-red { right: 0; top: 3px; bottom: 3px; min-width: 3px; border-radius: 0 999px 999px 0; background: #f87171; }
+.gw-line { display: block; }
+.gw-line b { color: #f87171; font-weight: 700; }
+
+/* the hidden copies the card measures */
+.gw-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .gw-spin { animation: none; } }
+
+/* ---------- on the page, around each drawing ---------- */
+.gw-story { margin: 0; padding: 12px 14px; border-radius: 10px; font-size: 17px; line-height: 1.45; color: var(--ink);
+  background: color-mix(in srgb, var(--leaf) 10%, transparent); border: 1px solid color-mix(in srgb, var(--leaf) 30%, transparent); }
+.gw-sug { margin: 0; font-size: 14px; color: var(--ink); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.gw-sug-mark { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--leaf-ink, #0e141b); background: var(--leaf, #86efac); }
+.gw-result { margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-line); }
+.gw-result-h { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.gw-verdicts { margin: 0; padding-left: 1.1em; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.gw-verdicts b { color: var(--ink); }
+.gw-size { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.gw-size button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.gw-size button[aria-pressed="true"] { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.gw-ctl { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.gw-ctl button { font: inherit; font-size: 13px; min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--card-line); background: transparent; color: var(--ink-2); cursor: pointer; touch-action: manipulation; }
+.gw-ctl button.gw-show { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-weight: 600; }
+.gw-slow { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; cursor: pointer; }
+.gw-slow input { width: 18px; height: 18px; margin: 0; }
+.gw-said { flex-basis: 100%; color: var(--ink); min-height: 4.5em; }
+.gw-note-p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.gw-watch { margin: 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+@media (max-width: 420px) {
+  #tab-p111-t2 .opt { padding: 12px 6px; }
+  #tab-p111-t2 .deck-wrap { padding: 10px 0; }
+}
+</style>

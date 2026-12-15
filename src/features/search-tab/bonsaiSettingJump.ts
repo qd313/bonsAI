@@ -24,14 +24,22 @@
  *   - A closed section does not draw its rows, so the row's nav node is not there until the section is open and
  *     drawn; the ring is tried at 100, 220, 420 and 700 ms after the press. The row is tried every time (so a
  *     claim Steam undid is made again); the section's line is the fallback, from the third try on, only when the
- *     row has never taken the ring. The first look comes after 100 ms because the shell's own arrival code puts
- *     the page back at its top at 0, 16 and 80 ms, which would undo the scroll a landing makes.
+ *     row has never taken the ring.
+ *   - The page is placed again at every look, not only when the ring lands. The shell's arrival code puts the page
+ *     back at its top at 0, 16 and 80 ms counted from when the tab was drawn, not from the press, so its last look can
+ *     come after the first landing; taking a ring the row already holds makes no focus event, so nothing scrolled
+ *     again and the AI models button stayed below the panel (Deck 2026-12-15, workshop:test-evidence/
+ *     plan111-P107-M2-AI-MODELS-01-pc.json). Later looks, up to 4 seconds, do the same for a row pushed down by
+ *     lines drawn late, and hand the ring on to a row drawn late. They end once the person moves the ring, presses a
+ *     section line or touches the tab.
  *   - A row's nav node is a module-level holder (bonsaiSettingRowNav.ts), the Back line's pattern: the row hands
  *     it to its `Focusable` as `navRef`, Steam fills it in on mount and empties it on unmount, so there is
  *     nothing to register or unregister.
  */
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
-import { openSection } from "../folded-tabs/foldedTabsStore";
+import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
+import { keepTabBodyStopInView } from "../../shared/dpad/useTabBodyFocusScroll";
+import { openSection, personPressCount } from "../folded-tabs/foldedTabsStore";
 import { takeFoldLine } from "../folded-tabs/FoldedSection";
 import type { PermissionFocusTargetId } from "../permissions/permissionDeepLink";
 import { armPermissionJump, consumePermissionJumpReturnTab } from "../permissions/permissionJumpRegistry";
@@ -42,10 +50,12 @@ import { hasTabSwitch, returnToSearchTab, switchToTab } from "./searchJumpStore"
 /** What the Search tab was showing when the row was pressed, so the way back finds the same place. */
 export type BonsaiSettingJumpContext = { word: string; game: string | null; matchKey: string };
 
-/** The waits, in ms after the press, at which the ring is tried: the first after the shell's page-to-top looks (80 ms). */
+/** The waits, in ms after the press, at which the ring is tried. */
 const RING_TRIES_MS = [100, 220, 420, 700];
 /** From this try on (the third), a row that has never taken the ring is given up on and the section's line takes it. */
 const LINE_FROM_TRY = 2;
+/** The later waits, at which a ring still where the jump left it is kept in view while the tab goes on drawing. */
+const LATER_LOOKS_MS = [1000, 1500, 2500, 4000];
 
 type LiveJump = { entry: BonsaiSettingEntry; context: BonsaiSettingJumpContext };
 
@@ -57,21 +67,39 @@ function cancelRingTries(): void {
   timers = [];
 }
 
-/** Try the ring now and at each later wait, for `jump`; a jump that has ended or been replaced stops trying. */
+/**
+ * Try the ring at each wait, for `jump`, and keep the control it landed on in view (the header's Gotchas); a jump that
+ * has ended or been replaced stops. The Permissions tab takes its own ring, so there only the view is kept.
+ */
 function scheduleRing(jump: LiveJump): void {
   cancelRingTries();
   const { entry } = jump;
   const holder = bonsaiSettingRowNav(entry.row);
+  const startedAt = performance.now();
+  const presses = personPressCount();
   let claimed = false;
-  RING_TRIES_MS.forEach((ms, i) => {
-    timers.push(
-      window.setTimeout(() => {
-        if (live !== jump) return;
-        if (takeHolderFocus(holder)) claimed = true;
-        else if (!claimed && i >= LINE_FROM_TRY && entry.section) takeFoldLine(entry.tab, entry.section);
-      }, ms),
-    );
-  });
+  /** The control the jump left the ring on. */
+  let landed: HTMLElement | null = null;
+
+  const take = (i: number): boolean => {
+    if (takeHolderFocus(holder)) {
+      claimed = true;
+      return true;
+    }
+    return !claimed && i >= LINE_FROM_TRY && entry.section !== null && takeFoldLine(entry.tab, entry.section);
+  };
+  const look = (i: number) => {
+    if (live !== jump) return;
+    const trying = i < RING_TRIES_MS.length;
+    if (!trying && (personPressCount() !== presses || uiGamepadFocusElement() !== landed)) return cancelRingTries();
+    if (entry.tab === "permissions") {
+      if (trying) landed = uiGamepadFocusElement();
+    } else if (trying ? take(i) : !claimed && take(i)) {
+      landed = uiGamepadFocusElement();
+    }
+    if (landed && !keepTabBodyStopInView(landed, startedAt) && !trying) cancelRingTries();
+  };
+  [...RING_TRIES_MS, ...LATER_LOOKS_MS].forEach((ms, i) => timers.push(window.setTimeout(() => look(i), ms)));
 }
 
 /** The jump that is live (the setting's tab and the match that started it), or null. */
@@ -104,8 +132,8 @@ export function startBonsaiSettingJump(entry: BonsaiSettingEntry, context: Bonsa
   switchToTab(entry.tab);
   if (entry.tab !== "permissions") {
     if (entry.section) openSection(entry.tab, bonsaiSectionIds(entry.tab), entry.section);
-    scheduleRing(jump);
   }
+  scheduleRing(jump);
   return true;
 }
 

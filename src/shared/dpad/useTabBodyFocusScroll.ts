@@ -324,6 +324,20 @@ export function focusInTabBody(el: HTMLElement): void {
 }
 
 /**
+ * Place the pane again for `el`, a control of a tab body that already holds the ring. The plan runs on a focus event,
+ * and there is none when the page moves under a ring that stays put (a jump from the Search tab landing while the tab
+ * is still settling, bonsaiSettingJump.ts). The same plan as a D-pad landing, so nothing moves when `el` is in the
+ * band already. Returns false, and does nothing, when `el` is in no tab body or the person has touched the tab since
+ * `since` (a `performance.now()` time): the page is theirs then.
+ */
+export function keepTabBodyStopInView(el: HTMLElement, since: number): boolean {
+  const body = Array.from(bodies).find((b) => b.root !== el && b.root.contains(el));
+  if (!body || body.lastPointerAt > since) return false;
+  placeFor(body, el);
+  return true;
+}
+
+/**
  * How long after a held stop was put back the late look runs: Steam's own glide takes 3 or 4 frames
  * (plan89-M1-TAB-WALK.json), so by about ten frames it has ended.
  */

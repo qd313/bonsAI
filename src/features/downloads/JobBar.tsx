@@ -154,11 +154,11 @@ function RunningBar({
 }
 
 /**
- * The bar, or nothing. See the header. `activeTab` is the tab the panel is on, for the way back off the bar (it holds
- * only on the tab the ring came from).
+ * The bar, or nothing. See the header. `activeTab` is the tab the panel is on: a card on any other tab counts as out of
+ * sight from this very drawing on, and the way back off the bar holds only on the tab the ring came from.
  */
 export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactElement | null {
-  const view = useBarView();
+  const view = useBarView(activeTab);
   const elRef = useRef<HTMLDivElement | null>(null);
   /* Here, not in the running bar: that part goes with its Cancel when the job ends, and the hand-off must outlive it. */
   const cancelGone = useHandRingOnGone(() => void leaveBar());

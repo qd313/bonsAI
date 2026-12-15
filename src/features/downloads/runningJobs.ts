@@ -8,7 +8,9 @@
  * whether its card is in sight. The job card (JobCard.tsx) draws one job where its buttons were; the bar at the
  * bottom of the panel (JobBar.tsx; plan 105, board 5 tab 2, round 2 "Elsewhere") reads the same job from here, so
  * the two can never say different things. The bar shows only the jobs whose card cannot be seen, newest first, one
- * at a time ("2 jobs" switches), and for a few seconds after one ends out of sight, how it ended (a failure stays
+ * at a time ("2 jobs" switches). A card counts as seen only while its own tab is the one the panel is on (`panelTab`): the
+ * old tab's card stays on the page a few frames while its tab slides away, and the bar must not wait for that (plan 111,
+ * board 10 tab 3, pick A). And for a few seconds after one ends out of sight, how it ended (a failure stays
  * until its card is seen again).
  *
  * Used for: OllamaWhereAiRunsSection.tsx through ollamaSetupJob.ts, which turns the setup run's status into a card;
@@ -92,12 +94,16 @@ const cancels = new Map<string, CancelFn>();
 const cancelSeq = new Map<string, number>();
 let pressCount = 0;
 /**
- * Per job, which of its cards are on screen now: JobCard.tsx says so for the card in its tab ("card"), and a second
+ * Per job, which of its cards are on screen now, and the tab each sits in ("" when it has none, which counts on every
+ * tab): JobCard.tsx says so for the card in its tab ("card"), and a second
  * card for the same job elsewhere says so under its own name (the first-time setup's card on Main, "first-run-card"),
  * so the two can come and go in any order (a tab still sliding away unmounts after the new one mounts).
  */
-const seen = new Map<string, Set<string>>();
-const cardInSight = (id: string): boolean => (seen.get(id)?.size ?? 0) > 0;
+const seen = new Map<string, Map<string, string>>();
+/** The tab the panel is on, as the bar was last told; "" before it was told any (every card then counts). */
+let panelTab = "";
+const cardInSight = (id: string): boolean =>
+  [...(seen.get(id)?.values() ?? [])].some((tab) => !tab || !panelTab || tab === panelTab);
 const results = new Map<string, { result: JobResult; at: number }>();
 /** The job the person switched the bar to with "2 jobs"; null for the newest. */
 let pinned: string | null = null;
@@ -111,12 +117,17 @@ let barShownAt = 0;
 /** How long a Cancel on the bar is ignored after the job the bar shows changes (the same half second as the start guard). */
 const BAR_CHANGE_GUARD_MS = DOUBLE_PRESS_GUARD_MS;
 
-function changed(): void {
+/** Note when the job the bar shows changes, for the guard on its Cancel. */
+function noteBarShown(): void {
   const showing = barView().job?.id ?? null;
   if (showing !== barShownId) {
     barShownId = showing;
     barShownAt = Date.now();
   }
+}
+
+function changed(): void {
+  noteBarShown();
   version += 1;
   for (const fn of listeners) fn();
 }
@@ -146,17 +157,25 @@ export function endJob(id: string, result?: JobResult, now: number = Date.now())
 
 /**
  * Job `id`'s card has come into sight (or gone out of it); `who` names which card, when a job has more than one. While
- * any of its cards is in sight the job keeps off the bar, and a result waiting for it is shown there and goes.
+ * any of its cards is in sight the job keeps off the bar, and a result waiting for it is shown there and goes. `tab` is
+ * the tab the card sits in: on any other tab it does not count, though it may still be on the page.
  */
-export function noteJobCardSeen(id: string, inSight: boolean, who = "card"): void {
-  const cards = seen.get(id) ?? new Set<string>();
+export function noteJobCardSeen(id: string, inSight: boolean, who = "card", tab = ""): void {
+  const cards = seen.get(id) ?? new Map<string, string>();
   if (inSight === cards.has(who) && !(inSight && results.has(id))) return;
   if (inSight) {
-    cards.add(who);
-    results.delete(id);
+    cards.set(who, tab);
+    seen.set(id, cards);
+    if (cardInSight(id)) results.delete(id);
   } else cards.delete(who);
-  seen.set(id, cards);
   changed();
+}
+
+/** The panel is now on `tab`: the cards of the tab it left stop counting, and a result whose card is on this one goes. */
+function turnPanelTo(tab: string): void {
+  panelTab = tab;
+  for (const id of [...results.keys()]) if (cardInSight(id)) results.delete(id);
+  noteBarShown();
 }
 
 /** What the bar shows: the job (newest first, or the one switched to), how many want the bar, or a result. */
@@ -257,9 +276,14 @@ export function useRunningJob(id: string): RunningJob | null {
   return runningJob(id);
 }
 
-/** The bar's view, redrawing the caller when it changes. */
-export function useBarView(): BarView {
+/**
+ * The bar's view, redrawing the caller when it changes. `activeTab` is the tab the panel is on. It is taken in while the
+ * bar is being drawn, not in an effect after it, so the bar is in the same drawing as the new tab; only the bar reads
+ * what it changes, so nobody else needs telling.
+ */
+export function useBarView(activeTab?: string): BarView {
   useSyncExternalStore(subscribe, () => version);
+  if (activeTab !== undefined && activeTab !== panelTab) turnPanelTo(activeTab);
   return barView();
 }
 
@@ -269,6 +293,7 @@ export function resetRunningJobsForTests(): void {
   cancels.clear();
   cancelSeq.clear();
   seen.clear();
+  panelTab = "";
   results.clear();
   pinned = null;
   barShownId = null;

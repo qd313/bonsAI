@@ -24,7 +24,7 @@
  * which ignores one in the first half second (a double press on the starting button cannot start and cancel at once).
  * Only A (or a tap) on Cancel stops the job: X stops nothing, and Cancel carries no X sign (plan 107 lane X2).
  */
-import React, { useLayoutEffect, useRef } from "react";
+import React, { useId, useLayoutEffect, useRef } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { findTabContentsScroll } from "../../shared/dpad/chatPanelScroll";
@@ -50,17 +50,21 @@ function inSight(face: HTMLElement): boolean {
 
 /**
  * Keep runningJobs.ts told whether job `id`'s face (its card's top row, or after the job the line saying how it
- * ended) is in sight: now, on every scroll or resize of the pane, and "no" once it goes.
+ * ended) is in sight: now, on every scroll or resize of the pane, and "no" once it goes. It says which tab the face
+ * sits in, so the face stops counting the moment the panel is on another, though its tab is still sliding away. Each
+ * face answers under its own name: going straight back, the old tab's face leaving must not take the new one's with it.
  */
 export function useJobFaceInSight(id: string, faceRef: React.RefObject<HTMLElement | null>): void {
+  const who = useId();
   useLayoutEffect(() => {
     const face = faceRef.current;
     if (!face) return;
     const pane = findTabContentsScroll(face);
+    const tab = face.closest("[data-bonsai-tab-panel]")?.getAttribute("data-bonsai-tab-panel") ?? "";
     let frame = 0;
     const look = () => {
       frame = 0;
-      noteJobCardSeen(id, face.isConnected && inSight(face));
+      noteJobCardSeen(id, face.isConnected && inSight(face), who, tab);
     };
     const soon = () => {
       if (!frame) frame = window.setTimeout(look, 16);
@@ -73,9 +77,9 @@ export function useJobFaceInSight(id: string, faceRef: React.RefObject<HTMLEleme
       pane?.removeEventListener("scroll", soon);
       watch?.disconnect();
       if (frame) window.clearTimeout(frame);
-      noteJobCardSeen(id, false);
+      noteJobCardSeen(id, false, who);
     };
-  }, [id, faceRef]);
+  }, [id, faceRef, who]);
 }
 
 export type JobCardProps = {

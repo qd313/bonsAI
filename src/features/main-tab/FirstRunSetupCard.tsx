@@ -26,7 +26,7 @@
  * Right hold. When the button goes away under the ring (the run ended), the ring goes to the question box. Every hop
  * is Steam's own transfer (docs/focus-graph.md, "The first-time setup's card on the Main tab").
  */
-import React, { useEffect, useRef, useState, type CSSProperties } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
@@ -126,10 +126,12 @@ export function FirstRunSetupCard(): React.ReactElement | null {
     registerNavFocus("first-run-setup-card", navRef);
     return () => unregisterNavFocus("first-run-setup-card", navRef);
   }, []);
-  // Up, this card is the run's card: the bar keeps the same run off Main (plan 105 D4; the card wins).
-  useEffect(() => {
+  // Up, this card is the run's card: the bar keeps the same run off Main (plan 105 D4; the card wins). Said before the
+  // paint, or the bar would flash beside it on the way in from the Ollama tab; named for Main, or it would hold the bar
+  // back on the next tab until this one has slid away (plan 111).
+  useLayoutEffect(() => {
     if (!setup.active) return;
-    noteJobCardSeen(OLLAMA_SETUP_JOB, true, "first-run-card");
+    noteJobCardSeen(OLLAMA_SETUP_JOB, true, "first-run-card", "main");
     return () => noteJobCardSeen(OLLAMA_SETUP_JOB, false, "first-run-card");
   }, [setup.active]);
 

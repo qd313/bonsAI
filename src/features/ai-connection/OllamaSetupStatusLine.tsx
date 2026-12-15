@@ -46,7 +46,7 @@ function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null 
     return (
       <div className="bonsai-prose bonsai-settings-bleed" style={{ ...LINE, color }} aria-live="polite">
         {pull.tone === "ok" ? <span aria-hidden="true">✓ </span> : null}
-        <span>{`${pull.title}. ${pull.sentence}`}</span>
+        <span>{pull.sentence ? `${pull.title}. ${pull.sentence}` : `${pull.title}.`}</span>
       </div>
     );
   }

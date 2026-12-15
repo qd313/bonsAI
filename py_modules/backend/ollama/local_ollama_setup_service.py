@@ -93,7 +93,7 @@ from backend.ollama.ollama_routing import (
     setup_recommended_pull_tags,
 )
 from backend.ollama.ollama_reply_limits import read_json_capped
-from backend.ollama.ollama_tags_read_state import clears_failure_first, failed_read
+from backend.ollama.ollama_tags_read_state import clears_failure_first, failed_read, tags_read_failed_on_this_thread
 from backend.ollama.ollama_urls import normalize_ollama_base
 from backend.ollama.local_setup_progress_text import progress_text_from_line
 from backend.ollama.ollama_answering_check import answered_before_the_run, answers_twice
@@ -107,7 +107,7 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
-from backend.ollama.ollama_pull_failure_words import plain_pull_failure
+from backend.ollama.ollama_pull_failure_words import note_plain_pull_end
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
@@ -1023,10 +1023,10 @@ async def run_local_setup(
         msg = str(exc)
         log(f"[bonsAI] Setup stopped: {msg}")
         is_cancelled = cancel_event.is_set()
+        if prof == "custom":  # a plain pull's end in plain words: why it failed, or which asked names are installed after all
+            await note_plain_pull_end(state, msg, is_cancelled, lambda: list_installed_ollama_tags(DEFAULT_BASE, 2.0), tags_read_failed_on_this_thread)
         state["phase"] = "cancelled" if is_cancelled else "failed"
         state["error"] = msg
-        if prof == "custom" and not is_cancelled and (plain := plain_pull_failure(msg)):
-            state["error_plain"] = plain  # a plain pull's reason in one sentence; the raw text stays in "error"
         state["done"] = True
         await emit_stage("failed" if not is_cancelled else "cancelled", {"error": msg[:200]})
         if not is_cancelled:

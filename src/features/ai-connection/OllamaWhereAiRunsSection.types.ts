@@ -46,6 +46,8 @@ export type LocalOllamaSetupStatus = {
   error?: string;
   /** A plain pull's failure in one plain sentence ("No connection to the download site. Try again."); an older back end sends none. */
   error_plain?: string;
+  /** A cancelled plain pull: which of the asked names are installed after all. Absent when Ollama gave no answer (or an older back end). */
+  still_installed?: string[];
   done?: boolean;
   /** The newest download progress as plain words ("Downloading 6e4c: 43% 1.3 GB/3.2 GB"), while a pull runs. */
   progress_text?: string;

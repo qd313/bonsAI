@@ -11,11 +11,17 @@ for a plain pull; the screen reads it in src/features/ai-connection/pullRunWords
 Solves: A failed download used to show the raw command line and its last output, and a lost connection read like any other
 failure. The raw text stays in the status's `error` and in the plugin's log.
 
-Does not: Run anything or read any file. Errors from before the download starts (Ollama not found, its server not running,
+Also says which of a cancelled run's names are installed after all (`still_installed`): a model that was there before, or
+that finished just as Cancel landed, must not be reported as "not kept".
+
+Does not: Run anything or read any file itself (the readers are handed in). Errors from before the download starts (Ollama not found, its server not running,
 a Cancel) are not download failures: they get no sentence here and keep their own words.
 """
 
 from __future__ import annotations
+
+import asyncio
+from typing import Any, Callable, Optional
 
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
@@ -34,10 +40,9 @@ _NO_CONNECTION_WORDS = (
     "i/o timeout",
     "tls handshake timeout",
     "dial tcp",
-    "max retries exceeded",
     "context deadline exceeded",
-    "unexpected eof",
 )
+_OWN_SERVER_WORDS = ("127.0.0.1", "localhost", "[::1]")  # the Deck's own AI program stopped mid download, not the network
 
 
 def plain_pull_failure(message: str) -> str:
@@ -53,6 +58,38 @@ def plain_pull_failure(message: str) -> str:
         return NOT_IN_LIBRARY
     if "missing keys" in low or ("id_ed25519" in low and "no such file" in low):
         return KEYS_MISSING
-    if any(w in tail for w in _NO_CONNECTION_WORDS):
+    if any(w in tail for w in _OWN_SERVER_WORDS):
+        return DID_NOT_FINISH
+    # "max retries exceeded" with "unexpected EOF" and nothing else is what a stopped server looks like too
+    if any(w in tail for w in _NO_CONNECTION_WORDS) or ("max retries exceeded" in tail and "eof" not in tail):
         return NO_CONNECTION
     return DID_NOT_FINISH
+
+
+def _base(tag: str) -> str:
+    """"nomic-embed-text:latest" and "nomic-embed-text" are the same model."""
+    return tag[: -len(":latest")] if tag.endswith(":latest") else tag
+
+
+def still_installed(tags: list[str], read_installed: Callable[[], list[str]], read_failed: Callable[[], bool]) -> Optional[list[str]]:
+    """In: the names a run was asked for, a reader of the installed names and a check whether that read got no
+    answer. Out: the asked names that are installed now, or None when Ollama gave no answer (then nothing is claimed).
+    Call it on one thread: the "no answer" note is kept per thread (ollama_tags_read_state.py)."""
+    have = {_base(t) for t in read_installed()}
+    if read_failed():
+        return None
+    return [t for t in tags if _base(t) in have]
+
+
+async def note_plain_pull_end(
+    state: dict[str, Any], message: str, cancelled: bool, read_installed: Callable[[], list[str]], read_failed: Callable[[], bool]
+) -> None:
+    """Write a plain pull's end into the run's status before it says "failed" or "cancelled": `error_plain` for a failure
+    (the raw text stays in "error"), `still_installed` for a Cancel (left out when Ollama gave no answer)."""
+    if not cancelled:
+        if plain := plain_pull_failure(message):
+            state["error_plain"] = plain
+        return
+    kept = await asyncio.to_thread(still_installed, list(state.get("pull_tags") or []), read_installed, read_failed)
+    if kept is not None:
+        state["still_installed"] = kept

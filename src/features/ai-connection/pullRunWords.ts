@@ -13,6 +13,8 @@
  * Solves: A pull used to borrow the words of "Update AI & models" ("Updating AI & models", "Update finished") though
  * nothing was updated, and the model's name was missing from the end of the run.
  *
+ * The cancelled line says "was not kept" only when the back end reported (`still_installed`) that the name is not installed.
+ *
  * Does not: draw anything. "Update AI & models", the first-time setup and "Installing Ollama" keep their words (they are
  * other profiles). A very long name is cut at the end with "…" by the card's and the bar's own style (jobLook.ts).
  */
@@ -26,6 +28,9 @@ const PLAIN_PULL_PROFILE = "custom";
 export function isPlainPull(st: LocalOllamaSetupStatus | null | undefined): boolean {
   return st?.profile === PLAIN_PULL_PROFILE;
 }
+
+/** The knowledge base's meaning-search model, which it pulls through the same path (KnowledgeBaseSection.tsx): nobody uses it by hand. */
+const MEANING_SEARCH_MODEL = "nomic-embed-text";
 
 /** The names this pull was asked for, in order. */
 function tagsOf(st: LocalOllamaSetupStatus): string[] {
@@ -56,10 +61,14 @@ export function pullResultWords(st: LocalOllamaSetupStatus | null | undefined): 
   const name = many ? `${tags.length} models` : tags[0];
   const error = plainWords(st.error ?? "");
   if (st.phase === "done" && !error) {
-    return { tone: "ok", title: many ? `${name} are ready` : `${name ?? "The model"} is ready`, sentence: many ? "You can use them now." : "You can use it now." };
+    const byHand = many || tags[0]?.replace(/:latest$/, "") !== MEANING_SEARCH_MODEL;
+    return { tone: "ok", title: many ? `${name} are ready` : `${name ?? "The model"} is ready`, sentence: !byHand ? "" : many ? "You can use them now." : "You can use it now." };
   }
   if (st.phase === "cancelled") {
-    return { tone: "quiet", title: "Download cancelled", sentence: many ? "Anything already finished is kept." : `${name ?? "The download"} was not kept.` };
+    /* "Not kept" only when the back end read the installed models and the name is not among them: a model that was there
+       before, or finished as Cancel landed, is kept, and with no answer from Ollama nothing is claimed. */
+    const gone = !many && tags.length === 1 && Array.isArray(st.still_installed) && !st.still_installed.includes(tags[0]!);
+    return { tone: "quiet", title: "Download cancelled", sentence: many ? "Anything already finished is kept." : gone ? `${name} was not kept.` : "" };
   }
   if (st.phase === "failed" || st.phase === "done") {
     const which = many ? st.current_tag || name : name;

@@ -11,7 +11,9 @@ Does not: Run Ollama, or draw the words (src/features/ai-connection/pullWords.te
 from __future__ import annotations
 
 import asyncio
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 
@@ -60,6 +62,20 @@ class EachFailureGetsItsOwnSentence(unittest.TestCase):
         out = plain_pull_failure(_failure("Error: something odd happened"))
         self.assertEqual(out, "The download did not finish. Try again.")
 
+    def test_a_stop_of_the_decks_own_ai_is_not_a_lost_connection(self):
+        for tail in (
+            'Error: Post "http://127.0.0.1:11434/api/pull": dial tcp 127.0.0.1:11434: connect: connection refused',
+            "Error: Get http://localhost:11434/api/tags: connection reset by peer",
+            "Error: max retries exceeded: unexpected EOF",
+            "Error: unexpected EOF",
+        ):
+            with self.subTest(tail=tail):
+                self.assertEqual(plain_pull_failure(_failure(tail)), "The download did not finish. Try again.")
+
+    def test_an_end_of_file_with_a_real_network_clue_is_still_a_lost_connection(self):
+        out = plain_pull_failure(_failure("Error: unexpected EOF", "dial tcp 1.2.3.4:443: no route to host"))
+        self.assertEqual(out, "No connection to the download site. Try again.")
+
     def test_a_full_disk_is_not_called_a_lost_connection_even_when_both_words_are_there(self):
         out = plain_pull_failure(_failure("Error: connection reset by peer", "Error: no space left on device"))
         self.assertIn("room", out)
@@ -76,6 +92,14 @@ class EachFailureGetsItsOwnSentence(unittest.TestCase):
 
 
 class TheStatusCarriesTheSentence(unittest.TestCase):
+    def setUp(self) -> None:
+        # A cancelled run cleans its models folder: point that at a throwaway one, never the real one.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = patch.dict("os.environ", {"OLLAMA_MODELS": tmp.name})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _run(self, pull, profile="custom", cancel=None):
         return run_custom_setup(FakeAI(up=True), pull, cancel or asyncio.Event(), profile=profile)
 
@@ -84,6 +108,57 @@ class TheStatusCarriesTheSentence(unittest.TestCase):
         self.assertEqual(state["phase"], "failed")
         self.assertEqual(state["error_plain"], "No connection to the download site. Try again.")
         self.assertIn("no route to host", state["error"])
+
+    def _cancelled(self, installed, tags=("qwen3:1.7b",), pull=None):
+        from backend.ollama.ollama_tags_read_state import failed_read
+
+        cancel = asyncio.Event()
+
+        def stop(*_a):
+            cancel.set()
+            return False, "Cancelled."
+
+        def read(*_a, **_k):
+            return failed_read() if installed is None else list(installed)
+
+        S = "backend.ollama.local_ollama_setup_service"
+        return run_custom_setup(FakeAI(up=True), pull or stop, cancel, tags=tags, extra={f"{S}.list_installed_ollama_tags": {"side_effect": read}})
+
+    def test_a_cancel_says_the_model_is_not_installed_when_it_is_not(self):
+        state = self._cancelled(["other:1"])
+        self.assertEqual(state["phase"], "cancelled")
+        self.assertEqual(state["still_installed"], [])
+
+    def test_a_cancel_says_so_when_the_model_was_already_installed(self):
+        self.assertEqual(self._cancelled(["qwen3:1.7b", "other:1"])["still_installed"], ["qwen3:1.7b"])
+
+    def test_a_download_that_finished_as_cancel_landed_counts_as_installed(self):
+        cancel_holder = {}
+
+        def pull(*_a):
+            cancel_holder["e"].set()
+            return True, ""
+
+        cancel = asyncio.Event()
+        cancel_holder["e"] = cancel
+        from backend.ollama.ollama_tags_read_state import failed_read  # noqa: F401
+
+        S = "backend.ollama.local_ollama_setup_service"
+        state = run_custom_setup(FakeAI(up=True), pull, cancel, tags=("qwen3:1.7b",), extra={f"{S}.list_installed_ollama_tags": {"return_value": ["qwen3:1.7b"]}})
+        self.assertEqual(state["phase"], "cancelled")
+        self.assertEqual(state["still_installed"], ["qwen3:1.7b"])
+
+    def test_a_latest_suffix_is_the_same_model(self):
+        self.assertEqual(self._cancelled(["nomic-embed-text:latest"], tags=("nomic-embed-text",))["still_installed"], ["nomic-embed-text"])
+
+    def test_no_answer_from_ollama_leaves_the_field_out(self):
+        state = self._cancelled(None)
+        self.assertEqual(state["phase"], "cancelled")
+        self.assertNotIn("still_installed", state)
+
+    def test_a_failed_pull_carries_no_installed_list(self):
+        state = self._run(lambda *_a: (False, _failure("Error: no route to host")))
+        self.assertNotIn("still_installed", state)
 
     def test_a_cancel_carries_no_sentence(self):
         cancel = asyncio.Event()

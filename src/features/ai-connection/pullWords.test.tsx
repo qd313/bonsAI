@@ -124,8 +124,26 @@ describe("on the Ollama tab: the card, then the line under the buttons", () => {
     status = RUN;
     draw();
     await screen.findByLabelText(CANCEL);
-    status = { ...END, phase: "cancelled", error: "Cancelled." };
+    status = { ...END, phase: "cancelled", error: "Cancelled.", still_installed: [] };
     await waitFor(() => expect(screen.getByText(`Download cancelled. ${TAG} was not kept.`)).toBeTruthy(), { timeout: 4000 });
+  });
+
+  it("cancelled, but the model was already installed (or finished as Cancel landed): no claim that it was not kept", async () => {
+    status = RUN;
+    draw();
+    await screen.findByLabelText(CANCEL);
+    status = { ...END, phase: "cancelled", error: "Cancelled.", still_installed: [TAG] };
+    await waitFor(() => expect(screen.getByText("Download cancelled.")).toBeTruthy(), { timeout: 4000 });
+    expect(document.body.textContent).not.toContain("was not kept");
+  });
+
+  it("cancelled and Ollama gave no answer about what is installed (or an older back end): no second line either", async () => {
+    status = RUN;
+    draw();
+    await screen.findByLabelText(CANCEL);
+    status = { ...END, phase: "cancelled", error: "Cancelled." };
+    await waitFor(() => expect(screen.getByText("Download cancelled.")).toBeTruthy(), { timeout: 4000 });
+    expect(document.body.textContent).not.toContain("was not kept");
   });
 
   it("failed with the back end's plain sentence: that sentence, not the installer's raw words", async () => {
@@ -185,7 +203,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
     expect(bar()!.textContent).not.toContain("Update finished");
 
     act(() => noteOllamaSetupStatus(RUN, true));
-    act(() => noteOllamaSetupStatus({ ...END, phase: "cancelled", error: "Cancelled." }));
+    act(() => noteOllamaSetupStatus({ ...END, phase: "cancelled", error: "Cancelled.", still_installed: [] }));
     expect(bar()!.textContent).toContain("Download cancelled");
     expect(bar()!.textContent).toContain(`${TAG} was not kept.`);
 
@@ -194,6 +212,22 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
     expect(bar()!.textContent).toContain(`Could not download ${TAG}`);
     expect(bar()!.textContent).toContain("No connection to the download site. Try again.");
     expect(bar()!.textContent).not.toContain("Update failed");
+  });
+
+  it("a cancel with the model still installed says only that the download was cancelled", () => {
+    onOtherTab();
+    act(() => noteOllamaSetupStatus(RUN, true));
+    act(() => noteOllamaSetupStatus({ ...END, phase: "cancelled", error: "Cancelled.", still_installed: [TAG] }));
+    expect(bar()!.textContent).toBe("✕Download cancelled");
+  });
+
+  it("the meaning-search model finishes as just \"is ready\": nobody uses it by hand", () => {
+    onOtherTab();
+    const embed = { ...RUN, pull_tags: ["nomic-embed-text"], current_tag: "nomic-embed-text" };
+    act(() => noteOllamaSetupStatus(embed, true));
+    expect(bar()!.textContent).toContain("Downloading nomic-embed-text");
+    act(() => noteOllamaSetupStatus({ ...END, pull_tags: ["nomic-embed-text"], phase: "done", result_line: "Ollama 0.40.22 is ready. Downloaded 1 model." }));
+    expect(bar()!.textContent).toBe("✓nomic-embed-text is ready");
   });
 
   it("two ticked: 2 models, on the way and at the end", () => {

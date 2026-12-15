@@ -605,6 +605,26 @@ guesses 5.9, so today it can warn when it need not. The second opinion is turnin
 **Found by the helpers, and being fixed:** "No response text." can come from a broken hidden mark that throws the whole
 answer away (NR); on a short follow-up, words behind a spoiler cover went back to the AI (SF, fixed, landing).
 
+**Landed by 15 December, 04:55** (each read by the auditor first): MB (the plugin's "No close match" line stands above a
+covered ending answer), SF (new: on a short follow-up, words behind a cover no longer go back to the AI), WF (your one
+short warning sentence), NR (an answer keeps its sentences when the AI writes its hidden mark wrongly).
+
+**The Deck, 15 December, 03:56 to 07:40.** The AI models box shows five models at the top and at least four on the way
+down, on the Deck's own screen; at the very end of the list, where two closing lines show, it is three. The count names
+both places. The memory bar keeps its numbers after a reload; the question, the warning and "Ask anyway" fit together at
+Normal and Large text; a long Expert answer comes whole; a question survives a quick chat switch; a model's real size is
+remembered after a restart. A real answer of your everyday model took at most 3.7 GB of graphics memory beside a game, so
+the guard's new number for it (4.1 GB) stands. Two cases the AI would not write by itself (an old checklist, a very long
+answer with underlined words) are now made another way.
+
+**Board 11 (15 December, 07:25):** eight small calls, <https://claude.ai/artifact/KUFjZiq3WLEQbeFepLFGrK>.
+Drawing it turned up two more faults (with the AI on a PC, the lines under the last model never come into view; on a
+Deck without a model the one suggestion is a model the list itself dims). Both are being fixed, with four cut-off rings
+in the same box.
+
+**The usage line.** The last-hour exception was used from 07:11 (69 percent): nine helpers took the window to 98 percent by
+08:03. Nothing was cut off. The window reset at 08:10 and the next group started at 08:11.
+
 ## 18. Report
 
 *(Written at the end.)*

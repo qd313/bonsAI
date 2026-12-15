@@ -142,7 +142,9 @@ session still reads the page again at go, and builds from the page.
 - **Tab 6, the frame of a tall part of an answer.** The two cards now each have a picture of the spot four times
   bigger, and a side-by-side strip above them.
 
-With no pick, nothing is built for these and their entries stay open.
+With no pick, nothing is built for these and their entries stay open. Since the same evening the board itself
+shows what is left: a tab that still needs a pick has an amber frame and says how many, a finished one has a green
+tick, and a line above the tabs lists what is waiting.
 
 ## 5. What a player notices after this plan
 

@@ -41,6 +41,19 @@ carries a small green mark.
 Suggested: f1-A, h1-A, k4-A. None on f2 (its card says which of the two the plugin already does elsewhere), g1, h2,
 i1, j1, k1, k2, k3 or m1. Tabs 1 to 4 are listed here from the briefs page; their drawers add their own notes below.
 
+## Which tabs still wait for a pick
+
+Added 2026-12-14 at the maintainer's ask ("for tabs that are waiting my input, can you make that obvious on the
+tab"). `68-waiting.css` and `78-waiting.js` are this board's own; the kit is not changed. A "call" is one group of
+cards on a tab; it is answered when one of its cards has Like ("Not this" alone is not an answer). The page shows:
+
+- on every tab button, an amber frame and "Needs your pick" / "2 picks needed", or a green "Picked";
+- above the tab strip, one line saying what is left, with a button that jumps to each waiting call;
+- on every call's heading inside a tab, "Needs your pick" or "Your pick: A".
+
+The marks follow the picks as they change. They are hidden for a moment while the saved picks load, so nothing
+flashes "needs your pick" by mistake. These two files are not in a one-tab check build (`ONLY=4 sh build.sh ...`).
+
 ## What the drawers could not take from the code (read before building a pick)
 
 - **Tab 4 (redrawn after the maintainer's "I can only see one line below the filters").** The first drawing was

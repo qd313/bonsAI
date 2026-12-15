@@ -336,7 +336,7 @@ describe("an ending answer with an underlined word under its cover", () => {
  */
 const CHARM = { ...BENCH, id: "charm", term: "charm", peek: "A badge that changes how you fight." };
 const TWO_WORDS_ANSWER = BENCH_ANSWER.replace("then strike", "put your best charm on, then strike");
-const NO_MATCH = "*No close match in my notes for this one.*";
+const NO_MATCH = "*No close match in my notes, this answer leans on the model's own knowledge.*";
 const WAYS: Array<{ name: string; answer: string; stops: string[] }> = [
   { name: "no word", answer: CASES[0]!.finished, stops: [HIDE] },
   { name: "one word", answer: BENCH_ANSWER, stops: [HIDE, WORD] },

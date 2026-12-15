@@ -1430,6 +1430,8 @@ Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with
 - **Advanced is on the title's line but not in Steam's title** (`ModelsHubTitleTools.tsx`): it is the first thing in the
   dialog's words, placed over the title by its styles. Steam draws a box's title outside the group that answers B, so a stop
   inside the title would not hear B. In the words it is still the first stop, so the box opens with the ring on it.
+- **Going Down to Done** from any stop of the last row (its star or tick, Move up, Move down, X; a PC's row ends on Move down)
+  puts the list at its end, so the quiet words after the last model show.
 - **Coming Up from Done** the list goes back until its last model is on the bottom edge (`pullModelsListClearance.ts`), so the
   quiet words after it, shown while the ring is on Done, do not keep the room of two models.
 - **Stops:** the two switches, the folded words' button, and while it is open each shown word, "N more words" while there are more than nine, "Type a name" (or, once open,

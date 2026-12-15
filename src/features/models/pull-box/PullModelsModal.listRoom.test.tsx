@@ -122,11 +122,11 @@ function heights(c: HTMLElement, scale: number) {
     const tryCell = skipped.closest(".bonsai-pullmodels-col--try")!;
     tallest.push(22 + linePx(skipped, scale) + px(tryCell, "margin-top") + px(tryCell, "margin-bottom"));
   }
-  const title = q(c, ".bonsai-pullmodels-group-title");
+  const title = c.querySelector(".bonsai-pullmodels-group-title"); // none when every model drawn is under the first heading
   return {
     names: linePx(head.children[1], scale) + frame(head),
     row: Math.max(...tallest) + frame(row),
-    title: linePx(title, scale) + px(title, "margin-top") + px(title, "margin-bottom"),
+    title: title ? linePx(title, scale) + px(title, "margin-top") + px(title, "margin-bottom") : 0,
   };
 }
 
@@ -299,6 +299,38 @@ describe("the AI models box on the Deck's own screen", () => {
     expect(up.length).toBe(box.rows.length + 3); // every row, the try-order button, a switch, Advanced
     expect(up[box.rows.length].getAttribute("aria-label")).toBe("Try order for text questions");
     expect(list.scrollTop).toBe(0);
+  });
+
+  // The last row of each list: a curated model, one under "Other installed" (with a place, and a note-search one without), a PC's.
+  it.each([
+    ["a model to pull", "llava-phi3", DECK, ["gemma4:e2b-it-qat"]],
+    ["an installed model", "llava-phi3", DECK, ["gemma4:e2b-it-qat", "llava-phi3"]],
+    ["another installed model", "my-own-model:7b", DECK, ["gemma4:e2b-it-qat", "my-own-model:7b"]],
+    ["a note-search model", "nomic-embed-text:latest", DECK, ["gemma4:e2b-it-qat", "nomic-embed-text:latest"]],
+    ["a model on the PC", "qwen3.6:27b", PC, ["gemma4:e2b-it-qat"]],
+  ] as const)("last row is %s: Down to Done from any stop of it shows the lines under it, Up shows the row whole", async (_what, last, host, onDeck) => {
+    setRpcHandler("test_ollama_connection", (target) => ({ reachable: true, models: String(target).startsWith(PC.ollamaIp) ? PC_MODELS : [...onDeck] }));
+    const c = await openBox(host);
+    const list = q(c, ".bonsai-pullmodels-list");
+    const windowPx = listWindow(c, 1);
+    const box = layOut(list, windowPx, heights(c, 1));
+    const row = box.rows[box.rows.length - 1];
+    expect(row.textContent).toContain(last);
+    const lines = Array.from(list.querySelectorAll<HTMLElement>(".bonsai-pullmodels-tryorder-end, .bonsai-pullmodels-more-note, .bonsai-pullmodels-legend"));
+    expect(lines.map((l) => l.textContent).join(" ")).toMatch(/bigger models? (is|are) off: turn off Fits this Deck/);
+    for (const stop of Array.from(row.querySelectorAll<HTMLElement>("button"))) {
+      const at = stop.getAttribute("aria-label")!;
+      putSteamRingOn(stop);
+      expect(box.isWhole(row), `${at}: the row`).toBe(true);
+      press("Down");
+      expect(steamRingHolder()!.textContent, at).toBe("Done");
+      for (const l of lines) expect(l.getBoundingClientRect().bottom, `${at}: "${l.textContent}" is under the list's edge`).toBeLessThanOrEqual(LIST_TOP + windowPx);
+      putSteamRingOn(stop); // Up from Done, Steam's own move
+      expect(box.isWhole(row), `${at}: the row after Up`).toBe(true);
+    }
+    const before = list.scrollTop;
+    putSteamRingOn(q(c, ".bonsai-pullmodels-tryorder button")); // out of the top of the list, as from a list of one model
+    expect(list.scrollTop).toBe(before);
   });
 
   it.each(PLACES)("AI %s: with the words open, and with the typed-name field open too, every ringed row is still whole", async (_where, host) => {

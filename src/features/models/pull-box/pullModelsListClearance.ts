@@ -12,8 +12,8 @@
  * The bottom edge too (plan 109 lane PB, Deck 2026-12-01): Steam scrolls the ringed button into view, not
  * its row, so the row's 5 px of padding under the button stayed cut at the list's bottom edge. A pass
  * that finds the row clear of the header scrolls the list down by whatever of the row is below the edge.
- * `showListEnd` is the other bottom scroll: when Down leaves the last model, the list goes to its end so
- * the quiet words after the last row show. They are for the ring on Done: coming Up from there onto a model, the
+ * `showEndAfterLastRow` is the other bottom scroll: when Down leaves the last model, from any button in its row (a
+ * PC's row ends on its Move down arrow, not on a star), the list goes to its end so the quiet words after it show. They are for the ring on Done: coming Up from there onto a model, the
  * list goes back until its last model is on the bottom edge, or the words would keep the room of two models for as
  * long as the ring is near the end (plan 111, the four-rows bar).
  *
@@ -88,11 +88,18 @@ export function useListHeaderClearance() {
     cancelRef.current =
       listRef.current && headerRef.current ? scheduleClearHeader(listRef.current, headerRef.current, target, first) : null;
   }, []);
-  /** Down off the last model: scroll the list to its end, so the legend after the last row is in view. */
-  const showListEnd = useCallback(() => {
-    cancelRef.current?.();
+  /**
+   * The ring went from `from`, a stop in the list, to `to`. Down off the last model, whichever of its row's stops it
+   * was: scroll the list to its end, so the words after the last row are in view. A move inside the list, or up out
+   * of it (a list of one model), changes nothing.
+   */
+  const showEndAfterLastRow = useCallback((from: HTMLElement, to: Node | null) => {
     const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
+    const rows = list?.querySelectorAll(ROW_SELECTOR);
+    if (!list || !rows?.length || !rows[rows.length - 1].contains(from)) return;
+    if (to && (list.contains(to) || list.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+    cancelRef.current?.();
+    list.scrollTop = list.scrollHeight;
   }, []);
-  return { listRef, headerRef, clearForRow, showListEnd };
+  return { listRef, headerRef, clearForRow, showEndAfterLastRow };
 }

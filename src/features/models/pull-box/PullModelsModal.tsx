@@ -221,7 +221,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const footerPullRef = useRef<HTMLElement | null>(null);
   const selectCellRefs = useRef<(HTMLElement | null)[]>([]);
   const deleteCellRefs = useRef<(HTMLElement | null)[]>([]);
-  const { listRef, headerRef: listHeaderRef, clearForRow: clearListHeader, showListEnd } = useListHeaderClearance();
+  const { listRef, headerRef: listHeaderRef, clearForRow: clearListHeader, showEndAfterLastRow } = useListHeaderClearance();
 
   // Lifted into usePullModelCatalogRefresh. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
@@ -796,12 +796,8 @@ export function PullModelsModal(props: PullModelsModalProps) {
               aria-busy={loadingMeta}
               // Steam's own moves into the list (Up from Done) land without focusRowCell; clear the header and edge for them too.
               onFocus={(e: FocusEvent<HTMLElement>) => clearListHeader(e.target, false)}
-              // The ring leaving the list from the last model (Down to Done): show the list's end, the legend after the last row.
-              onBlur={(e: FocusEvent<HTMLElement>) => {
-                const last = rowTotal - 1;
-                const fromLast = e.target === selectCellRefs.current[last] || e.target === deleteCellRefs.current[last];
-                if (fromLast && !listRef.current?.contains(e.relatedTarget as Node | null)) showListEnd();
-              }}
+              // The ring leaving the list from any stop of the last model (Down to Done): show the list's end, the words after the last row.
+              onBlur={(e: FocusEvent<HTMLElement>) => showEndAfterLastRow(e.target, e.relatedTarget as Node | null)}
               {...({ navRef: listNavRef } as Record<string, unknown>)}
             >
               {rowTotal > 0 ? (

@@ -3359,3 +3359,16 @@ Your words on the way, each also in the table above, kept here by themselves:
 2. **Calls 5, 6 and 7 close only after a measurement,** so they stay open until it is made: call 5 (the chats menu) waits for the recorded walk (block M, M1); call 6 (Quick Access closing under a box) waits for the second plugin's reading (M6); call 7 (the late size watchers) waits for the help strip's reading (M4).
 3. **Calls 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17** hold as written. They steer the lanes and the report; none closes a roadmap entry by itself.
 4. **Where a pick was "Today":** tab 1's note half and tab 6's underlined-word walk. Tab 1's note stays a stop (the entry's other half, the long list, is built by lane SD); the underlined word stays a stop, and lane CV builds only what the Deck still shows is not so. Tab 4's models in view and the PC's models are not "Today" (n1-D and i1-C). A "Today" closes an entry only when nothing else on it is owed.
+
+### D149 — LOCKED 2026-12-14 (raised 2026-12-14) — No new helper past 65 percent of the five-hour window, in every session
+
+The maintainer, in the plan 111 chat at about 23:20: "Make the 'no new helpers if 5 [hour] window is at 75%' go to 65%
+for all sessions."
+
+1. **The line is 65 percent of the five-hour window,** down from 75 (D94, D128). The weekly line stays at 90 percent.
+   Helpers already running finish; a session past the line starts none until the window resets, and wakes itself then.
+2. **Where it is written:** AGENTS.md ("Which model does which work"), the bug-wave runbook, and the helper budget guard
+   (`.claude/hooks/spawn-line.py`, whose default is now 65). The guard blocks by itself only once it has been calibrated
+   on a PC; on the maintainer's PC it is not yet, so until then each session keeps the line by reading the usage figure.
+3. **It also covers plan 111, which is running, and plan 112,** whose own answer had turned the five-hour line off. This
+   is the later and wider word, so it wins unless the maintainer says at plan 112's go that its exception stays.

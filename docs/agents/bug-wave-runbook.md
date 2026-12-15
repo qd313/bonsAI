@@ -125,8 +125,9 @@ and every Deck block, and is committed, so a look from a phone shows where thing
 - A question for the maintainer goes in the plan's questions list, with the safest choice taken meanwhile. A
   phone notification only when something is truly blocked.
 - The usage limit stops every helper at once. Each keeps its work and resumes with one short message.
-- Start no new helpers past 90 percent of the weekly limit or 75 percent of the five-hour window (the maintainer's
-  call 2026-10-11, D128; the weekly line raised from 80 to 90 on 2026-10-25). Read the usage figure before every new batch.
+- Start no new helpers past 90 percent of the weekly limit or 65 percent of the five-hour window (the maintainer's
+  call 2026-10-11, D128; the weekly line raised from 80 to 90 on 2026-10-25; the five-hour line lowered from 75 to 65 for
+  every session on 2026-12-14, D149). Read the usage figure before every new batch.
 - **Never hold a helper for a usage-window reset.** What is left in the five-hour window is lost at the reset; a
   wait only moves the cost into the next window. A helper whose inputs are ready starts at once (the maintainer,
   2026-10-25, after plan 100 held twelve helpers for twenty minutes). **Holding a helper back for any reason other

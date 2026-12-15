@@ -115,7 +115,7 @@ you would rather have the short rule in the lessons file and the full sequence i
 - **Helper lanes:** at most fifteen at once for feature or bug work, three for a refactor (refactor
   lanes touch the same files). A lane hands back code, tests and a short report. It never edits the
   roadmap, the testing documents or the changelog. Start a helper as soon as it is ready; only the
-  maintainer may hold one back. Start none past 90 percent of the weekly limit or 75 percent of the
+  maintainer may hold one back. Start none past 90 percent of the weekly limit or 65 percent of the
   five-hour window. Briefs, landing, Deck blocks and paperwork:
   [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md).
 ```

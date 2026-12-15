@@ -116,8 +116,10 @@ is what the session follows. None of these changes what a player sees, so none n
    **Answer: for this plan, up to twelve editing at once,** each owning whole folders or whole documents, and no
    more than **eight** at once when they run tests; plus the auditor, the bookkeeper and one Deck driver.
 4. **Usage.** The maintainer said: no stopping for the five-hour window. So for this session:
-   **(a)** the 75 percent five-hour line is off. Helpers keep starting until the limit itself stops them, and
-   the session restarts itself after the reset (§ 7).
+   **(a)** the five-hour line is off. Helpers keep starting until the limit itself stops them, and
+   the session restarts itself after the reset (§ 7). **Changed later the same day (14 December, 23:20, D149):** the
+   maintainer set the five-hour line to 65 percent "for all sessions". Unless they say at go that this plan keeps its
+   exception, no new helper starts past 65 percent here either.
    **(b)** **Answer: the 90 percent weekly line stays.** At 90 percent of the week the session starts no new
    helper, finishes what is running, reports, and waits for the maintainer.
    **(c)** May the session wait with a Deck block (only that) until just after a reset when the window is
@@ -350,9 +352,9 @@ The standing way is [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook
 
 **Before you leave it running** (the maintainer, about five minutes):
 
-1. Start the chat on Opus 5.5, extra-high. If the helper budget guard is calibrated on this PC, set
-   `BONSAI_SPAWN_LINE` to `100` for the chat (in `.claude/settings.local.json`, under `"env"`), or it will
-   refuse new helpers at 75 percent.
+1. Start the chat on Opus 5.5, extra-high. If the maintainer keeps this plan's exception (§ 2, item 4a) and the helper
+   budget guard is calibrated on this PC, set `BONSAI_SPAWN_LINE` to `100` for the chat (in
+   `.claude/settings.local.json`, under `"env"`), or it will refuse new helpers at 65 percent.
 2. The Deck: on its charger, no game running, the controller rig's safety stop re-armed (only a person can).
 3. The PC: Windows Update paused for the day, so it cannot restart mid-session; the lid open.
 4. Phone notifications on in the app, so a real block can reach you.

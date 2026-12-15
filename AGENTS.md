@@ -371,8 +371,8 @@ Rules that go with it:
   at most three for a refactor, because refactor lanes overlap on files. Each brief carries the check on what its copy is based on, which
   files it owns, one change per commit, and the gates to run. **Lanes hand back code, tests and a
   short report only** — they never edit the roadmap, the testing documents or the changelog. **A ready helper starts at
-  once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). Start no new helpers past 90 percent of the weekly limit or 75
-  percent of the five-hour window (D128). **The whole procedure for a bug wave** (briefs,
+  once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). Start no new helpers past 90 percent of the weekly limit or 65
+  percent of the five-hour window (D149). **The whole procedure for a bug wave** (briefs,
   landing, the Deck in blocks, paperwork, running unattended) is written down in
   [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md); land with `scripts/land_lane.sh`.
 

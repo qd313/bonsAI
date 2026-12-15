@@ -61,7 +61,8 @@ answer 5, **nothing is closed on its tests alone in this session.**
    the voice engine, one Ollama update). A full wipe of bonsAI's data near the end, backed up first and put back
    after. Memory tests beside a running game, which can crash or freeze Steam; the session may restart Steam if it
    hangs. One small, well-known second Decky plugin for a single test, removed afterwards.
-4. **Usage: keep the 75 percent line.** No new helper past 75 percent of the five-hour window or 90 percent of the
+4. **Usage: keep the 75 percent line** *(lowered to 65 percent for every session by your word of 14 December, 23:20,
+   D149; read 65 wherever this plan says 75)***.** No new helper past 75 percent of the five-hour window or 90 percent of the
    week. The session does not wait for you at a window's end: it wakes itself at each reset and carries on.
 5. **Checks never seen on a real screen: "List them, I decide."** Nothing is closed on its tests during the
    session. The report lists each such check with the auditor's read of its tests, and you say yes or no per item.

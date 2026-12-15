@@ -29,7 +29,7 @@ import re
 import sys
 import time
 
-DEFAULT_LINE = 75.0
+DEFAULT_LINE = 65.0
 UNIT = "list-price dollars"
 UNIT_SHORT = "$"
 

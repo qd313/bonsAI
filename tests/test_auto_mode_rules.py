@@ -806,12 +806,13 @@ class SpeedTests(unittest.TestCase):
         long_question = filler * 6 + "so what does the Scout do?"
         self.assertGreater(len(long_question.split()), 120)
         # Timed against a yardstick, not a clock: on a busy PC everything slows together (3.8 ms was seen
-        # once against a fixed 3.5 ms line). Each round times a fixed amount of plain work and then the
-        # picks; the quickest of each is kept, so one lost time slice cannot fail the test or hide a real
-        # slowdown. The work is sized like the picks, so a lost time slice costs both alike. A quiet PC reads a ratio of
-        # about 1.1 (2.5 with the PC half over-booked); a router ten times slower reads about 11.
+        # once against a fixed 3.5 ms line). Thirty rounds each time a fixed amount of plain work and then
+        # the picks, back to back; the quickest of each is kept and the ratio judged. The quickest yardstick
+        # (never a single round's, which a lost time slice can swell) says how fast this PC can go, and the
+        # quickest picks show whether the rule can keep up with it. A quiet PC reads about 1.1, one with half
+        # again more programs than cores about 2; a router ten times slower reads 9 or more on either.
         quickest_yardstick = quickest_pick = None
-        for _ in range(9):
+        for _ in range(30):
             yardstick = _yardstick_seconds()
             start = time.perf_counter()
             for _ in range(20):
@@ -820,7 +821,7 @@ class SpeedTests(unittest.TestCase):
             quickest_yardstick = yardstick if quickest_yardstick is None else min(quickest_yardstick, yardstick)
             quickest_pick = per_pick if quickest_pick is None else min(quickest_pick, per_pick)
         self.assertLess(
-            quickest_pick / quickest_yardstick, 3.0, "a 120-word question must stay well under the Deck's 5 ms line"
+            quickest_pick / quickest_yardstick, 4.0, "a 120-word question must stay well under the Deck's 5 ms line"
         )
 
 

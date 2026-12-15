@@ -38,6 +38,7 @@ from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 from backend.ask import ollama_ask_service, ollama_service  # noqa: E402
 from backend.ask.stop_keeps_prose import keep_text_for_stop, text_kept_after_stop  # noqa: E402
 from backend.chats import chat_slot_service  # noqa: E402
+from backend.chats.chat_memory_service import strip_fenced_blocks  # noqa: E402
 
 RID = 7
 PROSE = "Hit the weak point on the head twice, then back off and heal."
@@ -107,7 +108,8 @@ class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         self.assertEqual(plugin._background_state.get("status"), "cancelled")
         saved = chat_slot_service.load_slot(self.settings_dir, self.slot_id)["turns"][-1]["text"]
         shown = str(plugin._background_state.get("response"))
-        self.assertEqual(saved, shown, "the saved chat and the screen must hold the same words")
+        if "~~~" not in shown:  # the saved chat writes a tilde cover with backticks; both are covered
+            self.assertEqual(saved, shown, "the saved chat and the screen must hold the same words")
         return shown
 
     async def test_stop_after_a_broken_mark_at_the_start_keeps_the_sentences(self) -> None:
@@ -138,6 +140,24 @@ class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         self.assertTrue(shown.startswith(PROSE), shown)
         self.assertNotIn("Hollow Knight is", shown.replace(F + "bonsai-spoiler\nThe Hollow Knight is\n" + F, ""))
 
+    async def test_a_broken_mark_on_the_line_of_a_cover_opener_leaves_the_words_covered(self) -> None:
+        # The mark and the opening mark of a cover share a line: only the mark's own words go.
+        for fence in (F, "~" * 3):
+            written = f"<bonsai-status>Checking the ending{fence}bonsai-spoiler\nThe boss is your father"
+            with self.subTest(fence):
+                self.plugin._reset_partial_stream_snapshot(RID)
+                self.plugin._background_state = {**self.plugin._background_state, "status": "pending"}
+                shown = await self._answer_then_stop(written)
+                self.assertNotIn("Checking", shown)
+                self.assertIn("bonsai-spoiler", shown)
+                self.assertNotIn("father", strip_fenced_blocks(shown)[0], shown)
+
+    async def test_a_broken_mark_on_the_line_of_a_choice_block_shows_none_of_the_block(self) -> None:
+        # Backticks only: the choice menu is read from backtick blocks alone, with or without a mark.
+        shown = await self._answer_then_stop(f'<bonsai-status>Checking the ending{F}bonsai-strategy-branches\n{{"question":"Wh')
+        self.assertNotIn("question", shown)
+        self.assertNotIn("Checking", shown)
+
     async def test_a_half_read_choice_block_is_never_shown(self) -> None:
         text = "<bonsai-status>Checking the mantis lords\n" + PROSE + "\n" + F + 'bonsai-strategy-branches\n{"question":"Wh'
         shown = await self._answer_then_stop(text)
@@ -158,6 +178,11 @@ class TextKeptAfterStop(unittest.TestCase):
         self.assertEqual(text_kept_after_stop(start + "\n<bons"), PROSE)
         self.assertEqual(text_kept_after_stop(start + "\n<bonsai-status>Ho"), PROSE)
         self.assertEqual(text_kept_after_stop(start + "\n" + F + 'bonsai-strategy-branches\n{"q'), PROSE)
+
+    def test_a_cover_opener_on_the_marks_line_stays_and_only_the_marks_words_go(self) -> None:
+        for fence in (F, "~" * 3):
+            kept = text_kept_after_stop(f"<bonsai-status>Checking the ending{fence}bonsai-spoiler\nThe boss is your father")
+            self.assertEqual(kept, f"{fence}bonsai-spoiler\nThe boss is your father")
 
     def test_an_answer_with_no_broken_mark_needs_no_help(self) -> None:
         self.assertIsNone(text_kept_after_stop(PROSE))

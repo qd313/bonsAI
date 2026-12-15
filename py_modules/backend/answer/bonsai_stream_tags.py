@@ -184,6 +184,8 @@ _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 _WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
 # A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
 _STATUS_CAP_CHARS = 240
+# Three backticks or three tildes: where a cover or a choice block opens. The words of a broken mark stop here.
+_FENCE_RUN_RE = re.compile(r"`{3}|~{3}")
 # Put between the soft-continue pieces of one answer before it goes to extract_final_bonsai_status, so a
 # mark cut by the length limit ends its line where the next piece starts. Never part of the text returned.
 PIECE_BREAK = "\x00"
@@ -211,7 +213,13 @@ def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
             if at >= 0:
                 eol = min(eol, at)
         case = "unclosed opener" if m.group(0).lower() == _BONSAI_STATUS_OPEN else "broken opener"
-        if eol - m.start() > _STATUS_CAP_CHARS:
+        # An opening mark of a cover or a choice block on the same line stays: the cut ends where it starts.
+        fence = _FENCE_RUN_RE.search(raw, m.end(), eol)
+        if fence:
+            lead = raw[pos:m.start()].rstrip(" \t")
+            out.append(lead + "\n" if lead and not lead.endswith("\n") else lead)
+            pos = fence.start()
+        elif eol - m.start() > _STATUS_CAP_CHARS:
             out.append(raw[pos:m.start()])
             pos = m.end()
         elif raw[eol:].replace(PIECE_BREAK, "").strip():

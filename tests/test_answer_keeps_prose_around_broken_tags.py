@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.chats.chat_memory_service import strip_fenced_blocks
 from fake_ollama_stream import ask_with_fake_pieces
 
 PROSE = "Hit the weak point on the head twice, then back off and heal."
@@ -55,6 +56,23 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
         long_line = "Hit the weak point twice and back off. " * 8
         out = _ask("<bonsai-status>" + long_line.strip())["response"]
         self.assertEqual(out, long_line.strip())
+
+    def test_a_mark_on_the_line_of_a_cover_opener_leaves_the_words_covered(self) -> None:
+        for fence in ("`" * 3, "~" * 3):
+            with self.subTest(fence):
+                out = _ask(f"<bonsai-status>Checking the ending{fence}bonsai-spoiler\nThe boss is your father")["response"]
+                self.assertNotIn("Checking", out)
+                self.assertIn("bonsai-spoiler", out)
+                self.assertNotIn("father", strip_fenced_blocks(out)[0], out)
+
+    def test_a_mark_on_the_line_of_a_choice_block_opener_keeps_the_block_out_of_sight(self) -> None:
+        # Backticks only: the choice menu is read from backtick blocks alone, with or without a mark.
+        out = _ask('<bonsai-status>Checking the ending```bonsai-strategy-branches\n{"question":"Wh')["response"]
+        self.assertNotIn("question", out)
+        self.assertNotIn("Checking", out)
+
+    def test_an_ordinary_long_ish_status_line_still_goes_whole(self) -> None:
+        self.assertEqual(_ask("<bonsai-status>Checking the ending of the game (no fence here)\n" + PROSE)["response"], PROSE)
 
     def test_a_well_formed_status_still_works(self) -> None:
         out = _ask("<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE)

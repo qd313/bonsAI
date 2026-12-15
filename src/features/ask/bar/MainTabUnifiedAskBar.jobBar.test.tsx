@@ -45,7 +45,8 @@ vi.mock("@decky/ui", async () => {
 
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
 import { JobBar } from "../../downloads/JobBar";
-import { endJob, noteJobCardSeen, publishJob, resetRunningJobsForTests } from "../../downloads/runningJobs";
+import { JobCard } from "../../downloads/JobCard";
+import { endJob, noteJobCardSeen, publishJob, resetRunningJobsForTests, runningJob } from "../../downloads/runningJobs";
 
 const PAPERCLIP = "Attach screenshot to Ask";
 const MODE = "Inference mode: Strategy. Open to change.";
@@ -106,7 +107,7 @@ function buildProps(over: Partial<MainTabUnifiedAskBarProps> = {}): MainTabUnifi
 const WITH_WORDS: Partial<MainTabUnifiedAskBarProps> = { unifiedInput: "how do I parry", showSearchClearButton: true };
 
 /** The tabs box on Main, as index.tsx draws it: Steam's pane (the chat, then the dock), then the bar. */
-function Tabs({ over, tab = "main" }: { over: Partial<MainTabUnifiedAskBarProps>; tab?: string }) {
+function Tabs({ over, tab = "main", oldTab }: { over: Partial<MainTabUnifiedAskBarProps>; tab?: string; oldTab?: React.ReactNode }) {
   return (
     <div className="bonsai-decky-tabs-root" data-bonsai-active-tab={tab}>
       {/* Another tab's first stop. Main stays drawn (hidden) under it: the worst case for a way back across tabs. */}
@@ -115,6 +116,7 @@ function Tabs({ over, tab = "main" }: { over: Partial<MainTabUnifiedAskBarProps>
           first stop
         </button>
       </div>
+      {oldTab ? <div data-bonsai-tab-panel="ollama">{oldTab}</div> : null}
       <div className="TabContentsScroll">
         <button type="button" aria-label="An earlier answer">
           earlier answer
@@ -312,6 +314,28 @@ describe("M-BAR: with the bar up, Down from every stop of the strip lands on the
       fireEvent.click(page.ring()!);
     });
     expect(cancelJob).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("arriving on Main from the Ollama tab during a download (plan 111)", () => {
+  it("Down from Ask reaches Cancel while the old tab's card is still sliding away, and after it has gone", () => {
+    startDownload();
+    const card = <JobCard job={runningJob("ollama-setup")!} cancelLabel="Cancel local Ollama setup" cancelNavRef={{ current: null }} onMoveUp={() => true} onMoveDown={() => true} />;
+    const view = render(<Tabs over={{}} tab="ollama" oldTab={card} />, { container: page.host });
+    pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
+    box().setAttribute("tabindex", "0");
+    expect(barShows()).toBe(false);
+    view.rerender(<Tabs over={{}} tab="main" oldTab={card} />);
+    expect(page.host.querySelector("[data-bonsai-job-card]")).toBeTruthy();
+    for (const oldCard of ["still on the page", "gone"]) {
+      if (oldCard === "gone") view.rerender(<Tabs over={{}} tab="main" />);
+      act(() => page.steamMove(box()));
+      page.transfers.length = 0;
+      expect(walk("onMoveDown"), `the old card ${oldCard}`).toEqual([BOX, ASK, CANCEL]);
+      expect(page.transfers.map(nameOf).at(-1)).toBe(CANCEL);
+      press("onMoveUp");
+      expect(ringName()).toBe(ASK);
+    }
   });
 });
 

@@ -47,7 +47,7 @@ The lines that left the roadmap entry, word for word:
 - ★ `[ask]` **If only the screen side reloads, the last answer's note offer can show again** — **VERIFY, fixed 2026-10-14 (plan 93, `0e619d7c`). Was OPEN, reported 2026-10-12 by plan 92 lane N2; not seen on the Deck.**
   The offer to keep your question as a note comes with the answer. If only the screen side of the plugin reloads (the back end keeps running), the last answer's card could be drawn again. Found by reading the code, no evidence file.
   **Fixed 2026-10-14 (plan 93, `0e619d7c`).** Owes row **P93-B6-NOTE-OFFER** on the Deck (tests only so far). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
-  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
 
 #### Chat controls that did not react or failed silently
 
@@ -111,7 +111,7 @@ The lines that left the roadmap entry, word for word:
 - ★ `[ui]` **Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words** — **VERIFY, fixed 2026-10-18 (plan 96 F25, `098e8a08`, `a978d095`, `0fd1818b`, `a29f9eb0`). Was OPEN, asked 2026-10-17 (plan 95 filming).**
   Seen: "Test connection" and the PC address box sit flush right while the box's left gap is 16 px; on the About tab the three links hug the left with the QR code on the right, and "Bugs & Feature Requests" needs 172 px in a 158 px button. Run the new look check (row QA-LOOK-01) on every tab and both screens, fix each finding.
   **Fixed 2026-10-18 (plan 96 F25).** Owes **QA-LOOK-01** on the new build, on every tab. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
-  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
   Older notes, word for word: [Detail](archive/roadmap-details-closed.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
 
 #### The notes list's switch and Remove, and Keep on a note card, changed only after the Deck answered
@@ -327,7 +327,7 @@ The lines that left the roadmap entry, word for word:
 
 - ★★★ `[tabs]` **A faded ghost of the tab bar is left drawn over the chip row after touching the screen** — **VERIFY as a guard only, built 2026-10-22 (plan 97 L15, `f969378d`). Was OPEN, failed by hand 2026-09-23 and 2026-10-18; raised to three stars 2026-10-18.**
   Not a root fix. A watcher keeps Steam's own tab row hidden if it ever shows, and writes one log line (`tabBar.steamRowShown`) with the whole page state when it does, so the failing condition gets a name; the rule change waits for that log. The cause is not known; the maintainer's touch check settles it (row **TAB-BAR-GHOST-01** in [testing-manual.md](testing-manual.md)).
-  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
   **Still owed: the maintainer's touch check** (**TAB-BAR-GHOST-01**); the rig cannot touch the screen. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
   **2026-11-19 (plan 107):** the hand check's steps were out of date (they described a strip removed on 2026-10-08) and are rewritten as a one-minute check in row **TAB-BAR-GHOST-01** of [testing-manual.md](testing-manual.md). Status unchanged: still the maintainer's finger.
 
@@ -371,7 +371,7 @@ The lines that left the roadmap entry, word for word:
 The lines that left the roadmap entry, word for word:
 
 - ★★ `[reply]` **A long answer is cut into sections while it writes, so nothing changes when it finishes (its newest line also follows into view while it writes)** — **VERIFY, the follow built 2026-11-17 (plan 105 lane A8, `16e263a53`); the cutting passed on the Deck 2026-10-14 (row P93-M4-ANSWER-FINISH-after, in Done). Carried over 2026-09-24 from plan 05.**
-  The newest line now follows into view while a long answer writes, even with the ring on the answer. Case A passed on the Deck 2026-11-17 (row **P105-ANSWER-FOLLOW-01**); case B stays put by design. A related Bugs entry covers the page stopping 147 px short at the end. [Full note](roadmap-details.md#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20) · [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
+  The newest line now follows into view while a long answer writes, even with the ring on the answer. Case A passed on the Deck 2026-11-17 (row **P105-ANSWER-FOLLOW-01**); case B stays put by design. A related Bugs entry covers the page stopping 147 px short at the end. [Full note](roadmap-details.md#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20) · [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
 
 #### The streamed answer's own redraws were costing most of the panel's frame rate
 
@@ -381,7 +381,7 @@ The lines that left the roadmap entry, word for word:
   With no game running the panel drew about 19–24 frames a second while an answer streamed; it now draws 56–58 with the scramble off and 44–50 with it on (the maintainer's floor was 45). Evidence `workshop:test-evidence/plan69-answer-frame-rate-2026-09-25.json`.
   With a game in a live mission (stopped on a menu, 2026-10-02) the panel drew about 69 a second while answers arrived (`workshop:test-evidence/plan79-SCR-10-MISSION.json`).
   Owed: the maintainer's eye on the look, and a run in a real fight. Rows **SCR-09**, **SCR-10** in [testing.md](testing.md).
-  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
 
 #### A on Update opens a box first: "Update Ollama?"
 
@@ -507,7 +507,7 @@ The lines that left the roadmap entry, word for word:
 The lines that left the roadmap entry, word for word:
 
   Writing an answer takes about a third of the frame rate in God of War (31 to 20 and back), and the answer itself slows to about a third of its speed. Memory is the other half: 206 MB spare before the model loaded. Giving the model more room costs nothing in frames.
-  Older notes, word for word: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17).
   The real questions: what to reserve, and whether to say plainly what a question costs. Pairs with keep-alive. **Measured 2026-11-23 (plan 108b step 0):** an idle AI beside a light game took free memory down to 1,476 MB; starting a game lets it go (about 4.2 GB back). Older notes and the readings: [roadmap-details.md](roadmap-details.md#what-bonsai-costs-a-running-game).
 
 #### Headset mode

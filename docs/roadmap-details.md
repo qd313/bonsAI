@@ -41,7 +41,6 @@ roadmap's consolidation of 2026-11-24 and takes new long notes when this one has
 - [A faded ghost of the tab bar is left drawn over the chip row after touching the screen](#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen)
 - [A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind](#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind)
 - [Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted](#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted)
-- [Plan 105 notes moved from the roadmap (2026-11-17)](#plan-105-notes-moved-from-the-roadmap-2026-11-17)
 - [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
@@ -51,6 +50,7 @@ roadmap's consolidation of 2026-11-24 and takes new long notes when this one has
 - [Notes moved from the shelved roadmap, 2026-12-06 (plan 110)](#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110)
 - [Notes moved from the roadmap 2026-12-14 (plan 111 sweep K0)](#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0)
   - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-1)
+- [Notes moved from the roadmap 2026-12-15 (plan 111 sweep K3)](#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -607,47 +607,6 @@ In block 3d a reload during a game's start was also followed by the game's windo
 
 **2026-10-03 (plan 81, Deck block 6, build `7e963807`):** a developer reload with a game running did not freeze Steam in either try, so the 2026-10-01 freeze was not reproduced. With plenty of memory the Decky tab was missing for about 1 min 40 s until Quick Access was closed and reopened; with the AI loaded and 2.4 to 3.4 GB free the plugin was back in about 45 s. The maintainer's call on marking it accepted is open (plan 81, question 3). Evidence `workshop:test-evidence/plan81-P81-RELOAD-LOOK.json`.
 
-## Plan 105 notes moved from the roadmap (2026-11-17)
-
-Moved word for word by sweep K0 of plan 105 to make room in the roadmap. Each block names the entry it stood in; the entry keeps its place and a link here.
-
-*Moved 2026-11-19: the blocks of entries that have since closed are in [the archive](archive/roadmap-details-closed.md#blocks-of-closed-entries-from-plan-105-notes-moved-from-the-roadmap-2026-11-17-moved-2026-11-19).*
-
-**Features entry: What bonsAI costs a running game (the 2026-10-02 and 2026-10-10 note, as it stood)**
-
-  With Deep Rock Galactic: Survivor on a menu mid-mission (2026-10-02) the game held 43 to 44 frames a second against 45 idle. Not yet tried in a real fight. Evidence `workshop:test-evidence/plan79-SCR-10-MISSION.json`. **2026-10-10 (plan 87 Deck block 5b, build `8608954d`): UNCLEAR.** 59.4 frames a second over 60 s with an answer streaming from this PC's AI for 11 of the 60 s, but the game was most likely paused on its Level Up screen, so it was not a live fight. A live-fight number stays owed. Evidence `workshop:test-evidence/plan87-P87-FIGHT-FRAME-RATE.json`.
-
-**Verify entry: a note offer after a screen-only reload (the 2026-10-22 note, as it stood)**
-
-  **Deck 2026-10-22 (plan 97 block C, build `73738058`): COULD NOT RUN the screen-only reload.** Reloading only the Quick Access page left it blank and only a plugin reload brought the panel back. After a plugin reload (which restarts the back end too) the card did not come back and the handled mark stayed in the browser's storage: that fits the fix but is not the screen-only case. Stays here as **proven by its tests only**, and goes on the maintainer's list. Evidence `workshop:test-evidence/plan97-P93-B6-NOTE-OFFER.json`.
-
-**Verify entry: the sweep for lopsided buttons (the 2026-10-18 notes of plan 96 blocks D and E, as they stood)**
-
-  **Deck 2026-10-18 (plan 96 blocks D and E):** on build `a29f9eb0` the look check found nothing on Settings, Permissions, Search, Developer, Ollama and About, and one thing on Main, the Ask pill (56 in 51) (`workshop:test-evidence/plan96-QA-LOOK2-Settings.json`, and the same name ending `-Permissions`, `-Search`, `-Developer`, `-Ollama`, `-About`, `-Main`). After the check learned that words must really spill (`331d4b56`), block E's Main run (build `f7413dbc`) had no Ask finding; one was left, the new "Open the Ollama tab" button reading light, fixed in `bba825e5` (`workshop:test-evidence/plan96-QA-LOOK3-main.json`). Row P96-F25-ASK-PILL passed.
-
-**Verify entry: the faded ghost of the tab bar (the 2026-10-22 note, as it stood)**
-
-  **Deck 2026-10-22 (plan 97 block E10, build `15565346`, Deep Rock Galactic: Survivor running): row P97-L15-GHOST passed on the pop-up route.** Three "Delete chat?" rounds, Steam's row hidden at every read (0.65 s to 10.2 s after B), no second strip in any screenshot, LB and RB still switched tabs, and no `tabBar.steamRowShown` line in the plugin log or the journal (`workshop:test-evidence/plan97-P97-L15-GHOST.json`). The earlier runs that also never showed it: [roadmap-details.md](archive/roadmap-details-closed.md#plan-97-fourth-sweep-notes-moved-from-the-roadmap-2026-10-22).
-
-**Verify entry: the streamed answer's frame rate (the 2026-10-22 note, as it stood)**
-
-  **2026-10-22 (plan 97 block B, build `73738058`, Deep Rock Galactic: Survivor):** the real fight COULD NOT RUN. One A at the game's title screen opened its save-slot screen (three saved games, each with a delete button), and the runbook stops there; no frame rate was sampled. Row SCR-10 stays owed for a real fight. Evidence `workshop:test-evidence/plan97-SCR-10.json`. The 2026-10-11 note, word for word: [roadmap-details.md](archive/roadmap-details-closed.md#plan-97-third-sweep-notes-moved-from-the-roadmap-2026-10-22).
-
-**Sweep 2 (2026-11-17): entries as they stood before the Deck's block D1 results and the landings were written in (each now has a new Verify, Bugs or Features entry)**
-
-*Features entry: a long answer is cut into sections while it writes (the 2026-11-14 lookup and the block D0 note, as they stood)*
-
-  Plan 105's lookup (2026-11-14): the view does follow the end of a writing answer, but in jumps, and it stops whenever the ring is on the answer (which would explain the Deck run where the page stayed at the top). **Deck 2026-11-17 (plan 105 block D0, row P105-M-ANSWER-FOLLOW, `workshop:test-evidence/plan105-P105-M-ANSWER-FOLLOW.json`):** the page did not follow at all in either case measured, with nothing holding the ring and with the ring on a term inside the writing answer; the scroll position stayed at 0 throughout while the answer's newest text went below the visible area. A fix lands in the next batch (lane A8; not yet).
-  The status line then read: PARTIAL: the cutting while it writes is built (2026-10-14, plan 93) and passed on the Deck 2026-10-14 (row P93-M4-ANSWER-FINISH-after, in Done); the view following the end of the answer smoothly while it writes is NOT built. Decided on the mock-up board 2026-10-10 (option A of round 2); carried over 2026-09-24 from plan 05.
-
-*Features entry: Headline first (as it stood)*
-
-  Status line: OPEN, filed 2026-09-08. Not yet (D99): it waited for its own go; chosen for plan 105 (the maintainer, 2026-11-14, D142 call 5): build it, as plain text, after the mock-up (lane P1). It lands switched on only if the answer test shows more answers opening with their point and no loss of facts; otherwise switched off, with the numbers. The model would open every answer with one short sentence that carries the point and gives nothing away. The 2026-09-12 count: 2 of 10 answers already did, 0 of 10 gave anything away. By the maintainer's own rule that means build it, but they said not yet.
-
-*Features entry: finish the controller test rig (the 2026-11-16 note, as it stood)*
-
-  **2026-11-16 (plan 104 block D2c):** saved walks that depend on chat contents cannot be replayed on a changed chat: four replayed and none matched (the test chat had changed since they were saved, and a replay sets up no start of its own); the two Ollama-tab walks were not run. Evidence `workshop:test-evidence/plan104-P104-D2C4-REPLAYS.json`.
-
 ## Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)
 
 Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
@@ -727,7 +686,7 @@ Moved to make room, word for word; a short note of the same entry stays in the r
   While the answer writes only the "Spoiler hidden until complete" chip shows; when done, one closed cover holds the whole answer, opening sentence included. **Deck 2026-11-17 (block W1d, build `2eef601e2`): PASS** for the cover, the opened cover, and two questions that should not be covered (`workshop:test-evidence/plan106-P106-ENDING-COVER-01.json`). **2026-11-17 UNCLEAR on the opening (one 124-character sentence); Deck 2026-11-20 (plan 107 block A2, build `ecbfaf7bb`, the Deck's own screen): the opening PASSES** (104 and 76 characters, one sentence each, one closed cover each time; a control question was not covered). **Still owed:** the follow-up choice is drawn outside the cover, a call for the maintainer (in Bugs); the "Spoiler hidden until complete" chip was not seen (answers finish in 4 to 5 seconds). Row **P106-ENDING-COVER-01**, `workshop:test-evidence/plan107-P106-ENDING-COVER-01.json`.
 
 **A long answer is cut into sections while it writes, so nothing changes when it finishes (its newest line also follows into view while it writes)** (the notes of 2026-11-17 (block D1)):
-  The newest line now follows into view while a long answer writes, even with the ring on the answer. **Deck 2026-11-17 (block D1, build `60fb81b61`), row P105-ANSWER-FOLLOW-01:** case A (nothing holding the ring) passed: the scroll position went 6 to 288 and the newest line was in view at every sample. Case B (ring on the answer's first paragraph) stays put by design, since the ring stays in view first. The newest line sat 71 to 86 px above the dock, wider than the planned 50 px. Evidence `workshop:test-evidence/plan105-P105-ANSWER-FOLLOW-01.json`. A related Bugs entry covers the page stopping 147 px short at the end. Older notes: [Detail](roadmap-details.md#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
+  The newest line now follows into view while a long answer writes, even with the ring on the answer. **Deck 2026-11-17 (block D1, build `60fb81b61`), row P105-ANSWER-FOLLOW-01:** case A (nothing holding the ring) passed: the scroll position went 6 to 288 and the newest line was in view at every sample. Case B (ring on the answer's first paragraph) stays put by design, since the ring stays in view first. The newest line sat 71 to 86 px above the dock, wider than the planned 50 px. Evidence `workshop:test-evidence/plan105-P105-ANSWER-FOLLOW-01.json`. A related Bugs entry covers the page stopping 147 px short at the end. Older notes: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
 
 **Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** (the Deck runs of 2026-11-20):
   **Deck 2026-11-20 (plan 107 block B1):** half passed (header and ring right; the second line's words wrong, because the Deck used +). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20). **Deck 2026-11-20 (plan 107 blocks B2 and B3, build `794f77093`):** run 2 could not produce the toast (the menu did not list the placed chat; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try2.json`). Run 3: toast, header "New chat" and ring on the name pass; the second line still read "You are back in the chat you were in." twice, because the Deck used + (fixed in the entry below; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). A fourth run (block B4) passed the + route; the LT new-chat route is still owed.
@@ -807,3 +766,75 @@ Older dated notes of the Verify entries below, moved here word for word to keep 
 Passed on the Deck 2026-12-11 (build `928f0c438`): the menu line, the button reading "Auto" and it still reading "Auto" after the panel is reopened (**P110B-MENU-01**, `workshop:test-evidence/plan110-P110B-MENU-01-b5.json`); Speed, Strategy and Expert picked with their reasons, each under 2 ms, no question words in the log (**P110B-PICK-01**, `workshop:test-evidence/plan110-P110B-PICK-01-b5.json`); the choice buttons come back after a plugin restart, under Auto and with Strategy picked by hand, and a press answers in Strategy (**P110B-STRATEGY-01**, reload half, block 6, build `275c3f3df`, `workshop:test-evidence/plan110-P110B-STRATEGY-01-b6.json`, `workshop:test-evidence/plan110-P110B-STRATEGY-02-b6.json`; the chat switch, `workshop:test-evidence/plan110-P110B-SWITCH-CHAT-01-b6.json`); a follow-up keeps Strategy, "Is it co-op?" and a thank-you go to Speed, "tell me more" carries on (**P110B-FOLLOW-01**, rerun on the reworked rules in block 7, 5 of 5, `workshop:test-evidence/plan110-P110B-FOLLOW-01-b7.json`); the step-by-step picks (**P110B-PICK-01**, block 7, 3 of 3, `workshop:test-evidence/plan110-P110B-PICK-01-b7.json`); Strategy's buttons and checklist under Auto, a tick surviving a reload (**P110B-STRATEGY-01** PASS, `workshop:test-evidence/plan110-P110B-STRATEGY-01-b7.json`; a typed follow-up starts a new list by design); a mode picked by hand wins, with today's warning and with no Auto line (**P110B-HAND-WINS-01**, `workshop:test-evidence/plan110-P110B-HAND-WINS-01-b5b.json`); the free-play sweep with the menu open (**QA-FREE-PLAY-01** and the look check, `workshop:test-evidence/plan110-QA-FREE-PLAY-01-main-menu-b5.json`; own screen only).
 
 **On this PC:** the rules agree with 40 of 40 hand marks, 9 of 9 pairs, 20 of 20 and 4 of 4 held-back questions and pairs, and the auditor's 40 fresh questions, with no crash question sent to Speed (**P110B-S0-RULES** PASS, `workshop:test-evidence/plan110b-P110B-S0-RULES.json`).
+
+## Notes moved from the roadmap 2026-12-15 (plan 111 sweep K3)
+
+Older dated notes of open roadmap entries, moved to keep the roadmap under its size limit, word for word.
+
+**Auto mode: bonsAI picks the mode and the model for you**
+
+**Still owed:** your hand checks P110B-HAND-01 and P110B-TOUCH-01 (the Auto line), and both sweeps (QA-FREE-PLAY-01 and QA-LOOK-01) on the outside screen with the menu open; a tap on a Strategy chip was not run (none offered). The older Strategy list that stayed hidden after a Speed answer is fixed and passed on the Deck 2026-12-15 (row P111-AS-HIDDEN-LIST-01; see Done). The step-by-step bug, the "same as the last answer" bug and the vanishing buttons are closed (see Done); three misses are known: "Step by step please" after Strategy goes to Expert, an item named "Strategy Guide", and a follow-up of nine words. Rows P110B-* in [testing-plan-110.md](testing-plan-110.md). Not in version one: stepping up when the Speed model keeps getting things wrong, and anything about the battery.
+
+**A spoiler-chance rating for the chat's own summary**
+
+A chat summed up before this build, summed up again, now counts every turn up to the last covered one, so an ending answered early no longer reads low (`cd427285e`). Warning the AI about a risky summary failed twice and was dropped by the maintainer's word (`plan108c-P108C-REPEAT-02.json`).
+
+**A spoiler-chance rating for the chat's own summary**
+
+**On the Deck, 2026-12-01 (build `0219952433c8`, the Deck's own screen):** the high and low lines, the card, the D-pad rows, Stop during a first summary and an old summary all passed; the full list with its evidence files is in [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0).
+
+**Smoother D-pad scrolling: the page slides to its new place instead of jumping**
+
+**Re-run on the Deck 2026-12-02 (plan 109 block D2, for lane AF1):** Settings, the Developer slides, the fast-press leg and the four other tabs PASS; the landings leg and the Developer tab's end places were UNCLEAR (the two extra stops then came from a captured error entry that lane BG1 removed on 2026-12-11; see Done). Numbers and evidence files: [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0).
+
+**On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first**
+
+**Deck 2026-12-15 (`workshop:test-evidence/plan111-P111-SD-SESSION-LIST-01.json`): the list itself passes** (five newest, "Show all 21", A lists all 21 with the ring whole on the oldest, every question visited once each way, reopened = five again). The seven-press line could not hold: a chat that has summed itself up has a "What the AI remembers" card in the same box that takes 6 presses first, so "Show all 21" was press 14, not 7; whether that card stop is wanted is the maintainer's call.
+
+**On an answer section taller than the visible chat, the ring's outline runs past the bottom bar, across the "Show details" line and the question box**
+
+**Deck 2026-12-02 (plan 109 block D1, build `e002afce1`): PASS with one UNCLEAR line.** Sections landed at their bottom end at the bar (351.0 to 351.6 against 351); the short last section showed all four sides; one Down walk brought each section into view. **UNCLEAR:** a tall section lined up at its top has its frame running 17 to 33 points under the bar, where it fades (`workshop:test-evidence/plan109-P109-RO1-TALL-FRAME-01.json`).
+
+**On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"**
+
+**Deck 2026-12-14 (plan 111 block M3), before the fix:** Down from the "Your question" row landed on "Answer, part 1", not "tap to hide" (MEASURED); the Up walk was UNCLEAR, because neither covered answer held an underlined word (`workshop:test-evidence/plan111-P111-M3-COVER-WORD-UP.json`).
+
+**After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box**
+
+**Deck 2026-12-01 (plan 109 block A2, a re-run): UNCLEAR overall.** Five of six rounds produced a stopped answer and all five passed (twelve Downs reached the question box, no repeat, ring never on Retry or a hidden copy); round a2 could not make the case twice (the answer finished before Stop), so "six of six" is not met. That round also found the Stop-turns-into-mic press (in Verify). Evidence `workshop:test-evidence/plan109-P107-FL-STOPPED-DOWN-01.json`.
+
+**While an answer is being written, the page jitters and flickers as it scrolls**
+
+**Block 5 (no game):** 0 step-backs in 31 steps, longest pause 375 ms (`workshop:test-evidence/plan110-P110-JITTER-AFTER-b5.json`), and a 20-second film (`workshop:test-evidence/plan110-P110-JITTER-AFTER-b5.mkv`).
+
+**A notice after a Steam screenshot: "Ask about this screenshot"**
+
+Rows NOTICE-01, NOTICE-02, BURST-01, OPEN-01, TAP-01, OFF-01, PERM-01 and COST-01 passed (build `48bf6bcc6`, `workshop:test-evidence/plan110d-P110D-NOTICE-01-b10.json` and its siblings); WIPE-01 passed 2026-12-14 (`workshop:test-evidence/plan110d-P110D-WIPE-01-b11.json`); OWN-01's first half passed; the step-0 readings are in too.
+
+**SteamOS Share path: the screenshot you just took is offered by the question box**
+
+Passed on the Deck 2026-11-29 (rows P108F-OFFER-01 to 04, QA-FREE-PLAY-01 sweep, QA-LOOK-01 on the Deck's own screen) and 2026-11-30 with a game running (P108F-OWN-01: bonsAI's own screenshot is offered, not attached by itself; P108F-S0-NEWEST: the newest-picture check took 20.7 ms, the line is 300 ms).
+
+**On the Deck's own screen, the AI models box shows one model row at a time under its filters (more)**
+
+**Passed on the Deck's own screen 2026-12-15 (build `f9f9f07c3c49`), your bar ("Yes, that bar"):** five model names whole in view as the box opens and at least four at every step of a ten-row walk, with the AI on the Deck (Normal) and on this PC (Normal, Tiny, Large); before the fix 1 and 0 (`workshop:test-evidence/plan111-P111-MR-OWN-DECK.json`, `workshop:test-evidence/plan111-P111-MR-OWN-PC.json`, `workshop:test-evidence/plan111-P111-MR-TEXTSIZES.json`). **Measured below the bar in the walk to the end (`workshop:test-evidence/plan111-P111-MR-WALK.json`):** with the word list open, 3 whole rows; with the ring on Done and the closing lines showing, 3. **Still owed:** the outside screen (block O, about seven rows or more); Tiny with the AI on the Deck, and most of the Large walk with the AI on the Deck, were not read.
+
+**Two small things about the download bar, for the maintainer's eye (not bugs) (more)**
+
+The Deck's frame reading before the fix: Main drawn in frame 43, the old card gone and the bar there in frame 48 (181 ms), the box jumping 56 points in that frame (`workshop:test-evidence/plan111-P111-M10-CARD-UNMOUNT-FRAMES.json`).
+
+**On the About tab, the "Follow system" dropdown is drawn white among dark controls (more)**
+
+**Deck 2026-12-15 (`workshop:test-evidence/plan111-P111-LK-DROPDOWN-01.json`):** ring on: dark fill, 2-point outline, 16 points free on every side, line whole (pass). List open: Steam's own list hides the page, so the button could not be read (unclear). After B the ring went to the About tab strip, not back to the dropdown (unclear). Pictures exist; your eye is the last word on the look.
+
+**With the ring on "Ask anyway" in the low-memory warning, the question above scrolls out of view (more)**
+
+**Known limits:** at Large text a question of three lines can lose its top line if the Copy icon takes a line of its own under the warning; a warning saved before this change (long words) can still push the question out of view.
+
+**On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns (more)**
+
+On some page turns the page goes 8 points too far and eases back within 52 ms, ending inside the slide. With the slide on nobody sees it; with the slide off (a game running, or Reduce Motion) it is a 52-ms settle. **Cause:** the turn stops early with the row's top on the plan's line, leaving the button 12 points under Steam's line, and Steam eases it to 20. Evidence `workshop:test-evidence/plan109-M-DRIFT.json`, `workshop:test-evidence/plan109-M-DRIFT-2.json`.
+
+**Remove one answer from a chat, or keep it out of what the AI remembers (more)**
+
+The maintainer asked: "If a user gets an answer with a spoiler and they decide they don't want to look at it, is there anyway for them to delete the message or prevent the chat being summed up with that spoiler?" Today there is not. A chat has no way to remove one answer, only to delete the whole chat or start a new one, and there is no setting to stop a chat summing itself up ([D118](audit/maintainer-decisions-locked.md#d118--locked-2026-09-24-raised-2026-09-24--plan-68-the-chat-sums-itself-up-the-calls-from-discovery) call 5). A spoiler that was covered ("Spoiler — tap to show") is already left out of the summary; an answer seen with "spoilers are okay", or one with nothing covered, is kept.

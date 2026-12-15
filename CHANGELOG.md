@@ -142,6 +142,12 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **The low-memory warning knows what each AI model really needs, and also watches graphics memory.** The old guess was far too small for some models, and a model loading beside a game could run the graphics memory out and take Steam down with no warning. The warning now uses each model's measured need and warns when graphics memory would be too short; its bar shows the numbers of whichever memory is short.
+- **Stop keeps everything the AI had written, also in a long answer's later parts.** Pressing Stop in the second or a later part of a long answer used to throw that part away, and Stop after a broken hidden mark lost the words after it. Both are kept now, on screen and in the saved chat. Words behind a cover, also one fenced with tildes, no longer come back in plain view after a Stop.
+- **The highlight in the AI models box is whole.** The ring on a model's tick box, the red X, the arrows and the first control of a line showed only part of its outline; Up from the opened word list goes to the button that opened it.
+- **With the AI on a PC, the lines under the last model in the AI models box show.** Walking down with the D-pad now brings them into view.
+- **No suggestion of a model the list greys out.** With "Open source only" on, the one suggested model is an open-source one.
+- **A model Ollama lists as "name:latest" is counted once.** It is one row in the AI models box, and the count and size at the top no longer count it twice.
 - **The low-memory warning is one short sentence.** "Not enough free memory to start the AI, and asking anyway may freeze the Deck." now sits above the room bar, so your question stays in view above "Ask anyway". Copying the warning gives that one sentence.
 - **The AI models box shows five models at a time on the Deck's own screen, not one.** The filters share one row and the count sits beside the title, so five models are whole in view when the box opens and at least four at every step down the list. With the AI on a PC, the count names both places: "Installed on this Deck (2) · 4.3 GB" and "On the PC (34) · 155 GB".
 - **An answer is no longer lost when the AI writes a broken hidden mark.** If the AI left a status mark open or broke a choice block, the sentences after it used to be thrown away and the bubble read "No response text." Now the answer keeps its sentences, and a broken opener no longer shows raw while the answer is written.

@@ -3378,3 +3378,20 @@ for all sessions."
    past 65 percent when (a) the maintainer asks for them to start at once, or (b) the window resets in under one hour and
    less than 90 percent of it is used. The weekly line has no exception. The guard script cannot see the reset time; a
    session that uses exception (b) with a calibrated guard sets `BONSAI_SPAWN_LINE` to 90 for that hour.
+
+### D150 — LOCKED 2026-12-15 (raised 2026-12-15) — Plan 111, mock-up board 11: the maintainer's picks on eight small calls
+
+Asked by the planning chat for [plan 111](../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md) on [board 11](../demos/mockup-board-11/README.md) (<https://claude.ai/artifact/KUFjZiq3WLEQbeFepLFGrK>). The maintainer picked on 2026-12-15, between 08:46 and 08:54; the planning chat read the picks and the one comment and handed them to the bookkeeper's fourth sweep (K3), who wrote them down. Number 150 because D149 is the helper line. Each pick is on its roadmap entry (Bugs, the AI models box and the entries named below) and has a row in [testing-plan-111.md](../testing-plan-111.md). The four lanes that build them (BX, DW, NW and PK) had not landed when this was written.
+
+| Tab | Call | The pick, in the maintainer's words | Lane and row |
+|---|---|---|---|
+| 1 | No AI model yet | **B:** "Only the starter-set button stands outside the fold" | BX, P111-BX-STARTER-OUT |
+| 2 | B with the words open | **A:** "The first B folds the words, the second closes the box" | BX, P111-BX-B-FOLDS |
+| 3 | Large text | **B:** "The row stays, and only its two lines spread apart" | BX, P111-BX-LARGE-LINES |
+| 4 | The AI on a PC | No Like; one comment on card A: "Less semi colons". The session reads it as A with its wording corrected to "Places are for the PC. Pull and Remove act on this Deck.", told the maintainer so, and the maintainer can say otherwise | BX, P111-BX-PC-LINE |
+| 5 | Download words | **A:** "“Downloading qwen3:1.7b”, then “qwen3:1.7b is ready”" | DW, P111-DW-DOWNLOAD-WORDS |
+| 6 | "No response text.", first call | **A:** "One sentence: what happened, and what to do" | NW, P111-NW-UNREAD-CHOICES |
+| 6 | "No response text.", second call | **B:** "The checklist alone" | NW, P111-NW-LIST-ALONE |
+| 7 | The notes line with no cover | **A:** "The line goes under the answer" | NW, P111-NW-NOTES-LINE |
+| 8 | A later part of a long answer fails | **A:** the parts stay, with one quiet line under them | PK, P111-LATE-FAILURE-KEEPS-TEXT (bug O in Bugs) |
+

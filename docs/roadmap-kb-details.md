@@ -48,6 +48,7 @@
 - [Plan 109 sweep 3: notes moved from the knowledge-base roadmap (2026-12-02)](#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
 - [Plan 109 sweep 4: notes moved from the knowledge-base roadmap (2026-12-02)](#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K1)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1)
+- [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K3)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2021,3 +2022,15 @@ The Deck reads of the entry "After the honest 'no notes' opening, the reply can 
 The rest of the Deck 2026-12-01 (plan 109 block K) read in the Bugs entry "The \"No close match\" line shows over a right note when the question shares no word with it", word for word:
 
 **Deck 2026-12-01 (plan 109 block K, the session's library 2026.12.02):** 9 of the 10 questions found their note with no "No close match"; Deep Rock Galactic: Survivor could not run with the game up (the memory guard answered) and passed by typed title; the typo question passed on one of two wordings (see the honest-opening entry below). The published library 2026.11.10 is back byte for byte; the library with these notes is not published. Evidence `workshop:test-evidence/plan109-P109-K2-TABLE.json`, `workshop:test-evidence/plan109-P109-K-LIBRARY-BUILD-01.json`, `workshop:test-evidence/plan109-P109-K-LIBRARY-BUILD-01-putback.json`. The put-back's control question after the restore (Hollow Knight, the Dream Nail; `workshop:test-evidence/plan109-P109-K3-CONTROL-01.json`) reads UNCLEAR: three notes were attached and none is the Dream Nail's own.
+
+## Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K3)
+
+Older dated lines of open entries, moved to keep the knowledge-base roadmap under its size limit, word for word.
+
+**Hidden spoiler box stays shut on games with no Steam ID and on name-first questions**
+
+  **Deck 2026-11-15 and 16 (plan 104 blocks D0b and D1b): COULD NOT RUN twice.** First the launcher refused; then Doom 64: Retribution was not on the Recent Games shelf and needs you to play it once (Calls). Evidence `workshop:test-evidence/plan104-STRAT-SPOIL-NAME-01.json`, `-try2.json`.
+
+**Thumbs-down: after Undo with a game running, Down stopped on the notes block**
+
+  **Deck 2026-11-10, 15 and 16 (blocks D2, D0c, D1b):** focus kept; the out-of-focus half COULD NOT RUN: the page kept the window's focus except while Steam's own "Delete chat?" box was open. Stays proven by tests only, on your list (Calls). Earlier nights and evidence: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)

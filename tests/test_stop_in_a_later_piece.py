@@ -18,8 +18,10 @@ test reads its "response" (what the screen is handed) and the saved chat turn.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
+import threading
 import time
 import unittest
 from typing import Any, Callable
@@ -92,9 +94,17 @@ class StopInALaterPiece(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def _stop_in_second_piece(self, second: str, stop_when: Callable[[str, str], bool], first: str = FIRST) -> str:
-        """Run the question; Stop as soon as ``stop_when(on_delta text, raw text)`` is true; what the screen is left with."""
+    async def _stop_in_second_piece(
+        self, second: str, stop_when: Callable[[str, str], bool], first: str = FIRST, *, press_first: bool = False
+    ) -> str:
+        """Run the question; Stop as soon as ``stop_when(on_delta text, raw text)`` is true; what the screen is left with.
+
+        ``press_first``: the press is handled (the stopped state written, the chat saved) while the worker is held
+        just before it joins the stopped piece, the other order a real Stop can take.
+        """
         plugin = self.plugin
+        pressed, release = threading.Event(), threading.Event()
+        self.post_results: list[dict[str, Any]] = []
         replies = [_piece(first, 9, done_reason="length"), _piece(second, 6, done_reason=None)]
         asked: list[str] = []
 
@@ -109,11 +119,15 @@ class StopInALaterPiece(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
                 real_on_delta(text, *a, **kw)
                 if stop_when(text, kw.get("raw_text") or ""):
                     plugin._abort_current_ollama_chat.set()
+                    if press_first:
+                        pressed.set()
+                        release.wait(10)
 
             kwargs["on_delta"] = on_delta
             kwargs["choose_window"] = False
             kwargs["on_connection_opened"] = None  # the real call would open its own socket
-            return _REAL_POST(*args, **kwargs)
+            self.post_results.append(_REAL_POST(*args, **kwargs))
+            return self.post_results[-1]
 
         patches = {
             "backend.ask.ollama_ask_service.list_installed_ollama_tags": {"return_value": ["gemma4:e2b-it-qat"]},
@@ -125,12 +139,20 @@ class StopInALaterPiece(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         with contextlib.ExitStack() as stack:
             for target, how in patches.items():
                 stack.enter_context(patch(target, **how))
-            result = await ollama_ask_service.run_ask_ollama(
+            asking = asyncio.ensure_future(ollama_ask_service.run_ask_ollama(
                 plugin, "how do i get to the tree", "127.0.0.1:11434", "", "",
                 request_timeout_seconds=30, token_stream_request_id=RID,
-            )
+            ))
+            if press_first:
+                while not pressed.is_set():
+                    await asyncio.sleep(0.01)
+                await plugin.abort_background_game_ai()
+                release.set()
+            result = await asking
+        self.result = result
         self.assertTrue(result.get("cancelled"), result)
-        await plugin.abort_background_game_ai()
+        if not press_first:
+            await plugin.abort_background_game_ai()
         state = plugin._background_state
         self.assertEqual(state.get("status"), "cancelled")
         shown = str(state.get("response"))
@@ -154,6 +176,27 @@ class StopInALaterPiece(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
                 " Then wait for the guard to walk away and run past him.", lambda _t, raw: "walk away" in raw
             )
         self.assertIn("Then wait for the guard to walk away", shown)
+
+    async def test_a_press_handled_before_the_worker_joins_keeps_the_words_on_screen_and_no_cue(self) -> None:
+        with patch.object(type(self.plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0):
+            shown = await self._stop_in_second_piece(
+                " Then wait for the guard to walk away and run past him.", lambda _t, raw: "walk away" in raw, press_first=True
+            )
+        self.assertTrue(shown.startswith(FIRST), shown)
+        self.assertIn("Then wait for the guard to walk away", shown)
+
+    async def test_a_press_handled_while_the_going_on_cue_shows_saves_no_cue(self) -> None:
+        with patch.object(type(self.plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0):  # the cue is on screen, as it is live
+            shown = await self._stop_in_second_piece(" Then wait.", lambda text, _raw: "Continuing" in text, press_first=True)
+        self.assertEqual(shown, FIRST)
+
+    async def test_the_raw_stopped_piece_does_not_ride_out_of_the_ask(self) -> None:
+        await self._stop_in_second_piece(
+            " Then wait for the guard to walk away and run past him.", lambda _t, raw: "walk away" in raw
+        )
+        self.assertEqual(len(self.post_results), 1)
+        self.assertNotIn("stopped_raw", self.post_results[0])
+        self.assertNotIn("stopped_raw", self.result)
 
     async def test_stop_before_the_second_piece_wrote_a_word_keeps_the_first_piece_and_no_cue(self) -> None:
         shown = await self._stop_in_second_piece(" Then wait.", lambda text, _raw: "Continuing" in text)

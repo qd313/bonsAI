@@ -362,7 +362,7 @@ def post_ollama_chat(
 
         if not result.get("success"):
             if result.get("cancelled"):
-                _keep_stopped_answer(result.get("stopped_raw"), raw_prefix, prefix_before_open_fence)
+                _keep_stopped_answer(result.pop("stopped_raw", None), raw_prefix, prefix_before_open_fence)
                 return result
             # The model cannot think: retry once with thinking off rather than surfacing a
             # bare HTTP 400. Deliberately NOT a soft continue -- continue_count is untouched,

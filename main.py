@@ -459,13 +459,15 @@ class Plugin:
         """
         from backend.answer.bonsai_stream_tags import partial_stream_has_content
         from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
+        from backend.ask.ollama_ask_budgets import strip_soft_continue_cue
 
         with self._partial_response_lock:
             snap = self._partial_stream_snapshot
             if snap.get("request_id") != request_id:
                 return fallback
             # A broken status mark hides the words after it while the answer is written; Stop keeps them.
-            partial = snap.get("stopped_text") or snap.get("partial_response")
+            # The "going on" cue may still show if the press is handled before the worker clears it.
+            partial = strip_soft_continue_cue(snap.get("stopped_text") or snap.get("partial_response"))
         if isinstance(partial, str) and partial_stream_has_content(partial):
             # A Stop inside a hidden block leaves its bare opening marker at the end (the live
             # cover holds the block's words back); saved as it is, the chat reopens with an empty

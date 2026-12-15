@@ -19,9 +19,11 @@ anything, or pick a smaller model for the player.
 How it works:
 1. ``check_memory_for_model()`` reads ``MemAvailable`` from ``/proc/meminfo`` and asks Ollama
    (``probe_ollama_health``) what is installed and what is loaded. A model that is already loaded is
-   never short. Otherwise it needs the LARGER of two numbers: the loaded size Ollama reported earlier this
-   session (remembered whenever it is seen in ``/api/ps``) and its installed size times that model's own factor
-   (``LOAD_FACTOR_BY_TAG``, else ``LOAD_SIZE_FACTOR``).
+   never short. Otherwise it needs the LARGER of two numbers: the loaded size Ollama reported earlier
+   (remembered whenever it is seen in ``/api/ps``, and kept in a small file in the settings folder, see
+   ollama_loaded_size_store.py, so a plugin reload does not forget it; a model whose installed size has changed
+   since is forgotten) and its installed size times that model's own factor (``LOAD_FACTOR_BY_TAG``, else
+   ``LOAD_SIZE_FACTOR``).
    Ollama's own loaded size is not trusted alone: on the Deck it said 2.3 GB for a model that took about
    5.9 GB of the Deck's memory (see the comment beside ``LOAD_SIZE_FACTOR``).
 2. It is short when ``available - needed`` is under ``memory_limit_mb()``.
@@ -50,6 +52,7 @@ from typing import Any, Optional
 from backend.ask.ollama_window_fit import ollama_base_from_chat_url
 from backend.ollama.ollama_health_probe import probe_ollama_health
 from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck
+from backend.ollama.ollama_loaded_size_store import Sizes, read_sizes, write_sizes
 
 try:  # the Decky host provides its own log; a plain test run falls back to the standard one
     import decky
@@ -94,7 +97,9 @@ _MIB = 1024 * 1024
 _lock = threading.Lock()
 _armed_at: Optional[float] = None
 _asked_anyway = False  # the Ask now in flight was asked anyway; read once, at its end, by take_asked_anyway
-_loaded_mb: dict[str, int] = {}
+_remembered: Sizes = {}  # model name -> (installed bytes when seen, loaded MB Ollama reported)
+_saved_read = False  # the saved file has been merged into ``_remembered`` (once per plugin start)
+_folder_override: Optional[str] = None  # tests only: "" switches the saved file off, a path points it elsewhere
 
 
 @dataclass(frozen=True)
@@ -112,12 +117,45 @@ class MemoryVerdict:
 
 
 def reset_for_tests() -> None:
-    """Forget the armed mark, the asked-anyway mark and every remembered size."""
-    global _armed_at, _asked_anyway
+    """Forget the armed mark, the asked-anyway mark and every remembered size, as a plugin reload does.
+
+    Also switches the saved-sizes file off, so a test never writes to the real settings folder; a test of the
+    file itself points it at its own folder with ``save_sizes_in_for_tests``."""
+    global _armed_at, _asked_anyway, _saved_read, _folder_override
     with _lock:
         _armed_at = None
         _asked_anyway = False
-        _loaded_mb.clear()
+        _remembered.clear()
+        _saved_read = False
+        _folder_override = ""
+
+
+def save_sizes_in_for_tests(folder: str) -> None:
+    """Keep the saved sizes in ``folder`` instead of the plugin's settings folder; read it again at the next check."""
+    global _saved_read, _folder_override
+    with _lock:
+        _saved_read = False
+        _folder_override = folder
+
+
+def _sizes_folder() -> str:
+    """Where the saved sizes live: the plugin's settings folder, or "" when there is none (then nothing is saved)."""
+    if _folder_override is not None:
+        return _folder_override
+    return str(getattr(decky, "DECKY_PLUGIN_SETTINGS_DIR", "") or "")
+
+
+def _merge_saved_sizes() -> None:
+    """Once per plugin start, bring in the sizes the last run saved. A size seen since this start is newer and stays."""
+    global _saved_read
+    with _lock:
+        if _saved_read:
+            return
+        _saved_read = True
+    saved = read_sizes(_sizes_folder())
+    with _lock:
+        for name, entry in saved.items():
+            _remembered.setdefault(name, entry)
 
 
 def read_available_mb(path: str = "/proc/meminfo") -> Optional[int]:
@@ -195,6 +233,10 @@ def _mb(size_bytes: Any) -> int:
     return int(size_bytes or 0) // _MIB
 
 
+def _bytes(size: Any) -> int:
+    return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else 0
+
+
 def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdict]:
     """Would loading ``model`` leave the Deck under the limit? None means "cannot tell": never warn.
 
@@ -209,13 +251,24 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     except Exception:
         return None
     loaded = {str(row.get("name")): _mb(row.get("size_bytes")) for row in health.get("ps_loaded") or []}
+    sizes = health.get("model_sizes") or {}
+    _merge_saved_sizes()
     with _lock:
-        _loaded_mb.update({name: mb for name, mb in loaded.items() if mb > 0})
-        remembered = _loaded_mb.get(model)
+        learned = {name: (_bytes(sizes.get(name)), mb) for name, mb in loaded.items() if mb > 0}
+        changed = any(_remembered.get(name) != entry for name, entry in learned.items())
+        _remembered.update(learned)
+        entry = _remembered.get(model)
+        if entry and _bytes(sizes.get(model)) and entry[0] != _bytes(sizes.get(model)):
+            del _remembered[model]  # downloaded again or changed since: the old number is not this model's
+            entry = None
+        snapshot = dict(_remembered) if changed else None
+    if snapshot is not None:
+        write_sizes(_sizes_folder(), snapshot)
+    remembered = entry[1] if entry else None
     limit = memory_limit_mb()
     if model in loaded:
         return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
-    installed = _mb((health.get("model_sizes") or {}).get(model))
+    installed = _mb(sizes.get(model))
     factor = LOAD_FACTOR_BY_TAG.get(model, LOAD_SIZE_FACTOR)
     estimate = round(installed * factor)
     needed = max(remembered or 0, estimate)

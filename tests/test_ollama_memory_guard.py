@@ -8,6 +8,7 @@ PC is never checked; an unreadable ``/proc/meminfo`` never warns.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -165,6 +166,111 @@ class CheckTests(_Standins):
             self.assertEqual(guard.memory_limit_mb(folder), guard.MEMORY_LIMIT_MB)
             Path(folder, guard.MEMORY_LIMIT_FILE).write_text("11000\n", encoding="utf-8")
             self.assertEqual(guard.memory_limit_mb(folder), 11000)
+
+
+# The Deck's own reading beside Deep Rock Galactic: Survivor (workshop test-evidence plan110b-P110B-S0-MODEL-A.json): qwen3:1.7b is 1,359,293,444
+# bytes installed (1,296 MB) and Ollama reported 5,106 MB loaded; installed size x 1.42 would have said 1,840.
+SMALL = "qwen3:1.7b"
+SMALL_INSTALLED_BYTES = 1_359_293_444
+SMALL_LOADED_MB = 5106
+
+
+def _small_health(loaded: bool, installed_bytes: int = SMALL_INSTALLED_BYTES) -> dict[str, Any]:
+    ps = [{"name": SMALL, "size_bytes": SMALL_LOADED_MB * MB, "size_vram_bytes": 0}] if loaded else []
+    return {"version": "0", "models": [SMALL], "model_sizes": {SMALL: installed_bytes}, "ps_loaded": ps}
+
+
+class SavedSizeTests(_Standins):
+    """The sizes the guard learned are kept in the settings folder, so a plugin reload does not forget them."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self._folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self._folder.cleanup)
+        self.folder = self._folder.name
+        guard.save_sizes_in_for_tests(self.folder)
+        self.available_mb = 9000
+
+    def _learn_then_reload(self) -> None:
+        """A question asked while the model is loaded teaches the size; then the plugin reloads and the AI is unloaded."""
+        self.health = _small_health(loaded=True)
+        guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        guard.reset_for_tests()  # a reload: nothing in memory
+        guard.save_sizes_in_for_tests(self.folder)
+        self.health = _small_health(loaded=False)
+
+    def test_after_a_reload_the_next_check_uses_the_size_ollama_reported_not_installed_times_1_42(self) -> None:
+        """The Deck check: two questions, a plugin reload and the AI unloaded; the warning's "AI needs about" is Ollama's number."""
+        self._learn_then_reload()
+        verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, SMALL_LOADED_MB)
+        self.assertNotEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(verdict.need_from, "loaded size seen earlier")
+        self.assertIn(f"the AI needs about {SMALL_LOADED_MB:,} MB", guard.low_memory_message(verdict))
+
+    def test_without_the_saved_file_the_first_check_after_a_reload_still_guesses_from_the_installed_size(self) -> None:
+        self._learn_then_reload()
+        os.remove(os.path.join(self.folder, "ollama_loaded_sizes.json"))
+        guard.reset_for_tests()
+        guard.save_sizes_in_for_tests(self.folder)
+        verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
+
+    def test_a_model_downloaded_again_with_another_size_drops_its_old_number(self) -> None:
+        self._learn_then_reload()
+        same = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert same is not None
+        self.assertEqual(same.needed_mb, SMALL_LOADED_MB)  # the saved number is there for the same build
+        self.health = _small_health(loaded=False, installed_bytes=SMALL_INSTALLED_BYTES + 4096)
+        verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, round((SMALL_INSTALLED_BYTES + 4096) // MB * guard.LOAD_SIZE_FACTOR))
+        self.health = _small_health(loaded=False)  # the old build is back: the number was dropped, not kept for it
+        again = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert again is not None
+        self.assertEqual(again.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
+
+    def test_a_broken_hostile_or_huge_file_never_warns_wrongly_and_never_raises(self) -> None:
+        path = os.path.join(self.folder, "ollama_loaded_sizes.json")
+        loud = {"version": 1, "sizes": {SMALL: {"installed_bytes": SMALL_INSTALLED_BYTES, "loaded_mb": 10**9}}}
+        for raw in (
+            b"", b"{not json", b"\xff\xfe\x00", b"[]", b'{"version": 2, "sizes": {}}', b"[" * 5000,
+            json.dumps(loud).encode(), b" " * 100_000 + json.dumps(loud).encode(),
+        ):
+            Path(path).write_bytes(raw)
+            guard.reset_for_tests()
+            guard.save_sizes_in_for_tests(self.folder)
+            self.health = _small_health(loaded=False)
+            verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+            assert verdict is not None
+            self.assertEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR), raw[:20])
+            self.assertFalse(verdict.short)
+
+    def test_the_file_holds_only_names_and_numbers(self) -> None:
+        self.health = _small_health(loaded=True)
+        guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        document = json.loads(Path(self.folder, "ollama_loaded_sizes.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            document, {"version": 1, "sizes": {SMALL: {"installed_bytes": SMALL_INSTALLED_BYTES, "loaded_mb": SMALL_LOADED_MB}}}
+        )
+        self.assertEqual(os.listdir(self.folder), ["ollama_loaded_sizes.json"])
+
+    def test_a_folder_that_cannot_be_written_never_stops_a_question(self) -> None:
+        blocker = Path(self.folder, "blocker")
+        blocker.write_text("a file where a folder should be", encoding="utf-8")
+        guard.save_sizes_in_for_tests(str(blocker / "inside"))
+        self.health = _small_health(loaded=True)
+        verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert verdict is not None
+        self.assertTrue(verdict.loaded_already)
+
+    def test_tests_do_not_write_the_real_settings_folder_unless_pointed_elsewhere(self) -> None:
+        guard.reset_for_tests()
+        self.health = _small_health(loaded=True)
+        guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        self.assertEqual(os.listdir(self.folder), [])
 
 
 class LoadFactorTableTests(_Standins):

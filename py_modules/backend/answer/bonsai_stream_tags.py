@@ -245,16 +245,18 @@ def status_marks_for_log(raw: str) -> str:
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
     """Hide a still-streaming status tag (full open, partial `<bons…`, or broken `<bons you're…`)."""
     lower = raw.lower()
+    # Hide from the FIRST broken mark and from a full opener that has not closed, whichever comes first: a
+    # broken mark left earlier in the text would otherwise show raw. A broken opener that has not met its
+    # closing tag yet hides from its own start: the later `<` of the closing tag arriving must not be read
+    # as the start of the tag.
+    cuts = [m.start() for m in _BROKEN_OPEN_RE.finditer(raw) if m.group(0).lower() != _BONSAI_STATUS_OPEN][:1]
     open_idx = lower.find(_BONSAI_STATUS_OPEN)
+    if open_idx >= 0 and _BONSAI_STATUS_CLOSE not in lower[open_idx:]:
+        cuts.append(open_idx)
+    if cuts:
+        return raw[: min(cuts)].rstrip()
     if open_idx >= 0:
-        if _BONSAI_STATUS_CLOSE in lower[open_idx:]:
-            return raw
-        return raw[:open_idx].rstrip()
-    # A broken opener that has not met its closing tag yet hides from its own start: the later `<` that
-    # follows it (the closing tag arriving) must not be read as the start of the tag.
-    broken = [m for m in _BROKEN_OPEN_RE.finditer(raw) if m.group(0).lower() != _BONSAI_STATUS_OPEN]
-    if broken:
-        return raw[: broken[-1].start()].rstrip()
+        return raw
     # Tokens arrive as `<`, `<b`, `<bons`, … before the full opener exists.
     # Models also emit broken forms like `<bons you're asking…` (prefix then prose).
     lt = lower.rfind("<")

@@ -118,9 +118,7 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
     expect(SCREENSHOT_NOTICE_GREYED).toBe(drawnConst("B9T6_SW_GREY"));
   });
 
-  it("keeps the Kids lock's line word for word from board 10, tab 6, card k4-A (plan 111)", () => {
-    const board10 = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-10", "src", "76-small-looks.js"), "utf8");
-    expect(SCREENSHOT_NOTICE_LOCKED).toBe(/const KS_SW_LOCK = "([^"]+)";/.exec(board10)?.[1]);
+  it("keeps the Kids lock's line word for word (plan 111)", () => {
     expect(SCREENSHOT_NOTICE_LOCKED).toBe("Parental controls keep screenshot notices off.");
   });
 

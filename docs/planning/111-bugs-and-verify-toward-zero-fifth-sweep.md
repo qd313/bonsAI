@@ -586,6 +586,25 @@ Corrected. The "your own screenshot" offer could have moved the highlight into a
 
 **The five-hour line.** 74 percent at 23:11. No new helper until the window resets at 03:10; a timer wakes the session.
 
+**14 December, 23:20: your new usage line.** No new helper past 65 percent of the five-hour window, for every session
+(D149), with your two exceptions. The window was full by 23:40; the session woke itself at the 03:10 reset.
+
+**Landed by 15 December, 03:40** (each read by the auditor first): RN (the memory bar keeps its numbers), LP (a runaway
+answer stops), LK (the dark dropdown), EC (an empty chat made during a game), AQ (new: a question can no longer vanish
+when you switch chats right after Ask), SO (your own screenshot offered at once), KV (a misspelled creature name finds
+its note), CV (the opened ending cover; the second opinion read it), DB (the download bar there at once, gone 2 seconds
+after a cancel), XT (new: no false "Local Ollama setup complete"), KF2 (the follow-up rule, switched off), MR and MP
+(the AI models box, your two picks).
+
+**The Deck.** Block M2: another plugin's box (TabMaster) closes Quick Access just as ours do, so that bug is Steam's and
+moves to the accepted list, as you said it should. "No response text." did not come in eight tries. Block M3, the
+memory test: nothing crashed. The smallest model tested (1.3 GB on disk) filled graphics memory to the stop line even
+without a game; that is the one that took Steam down on 10 December. Your everyday model needs about 3.4 GB; the plugin
+guesses 5.9, so today it can warn when it need not. The second opinion is turning these numbers into the new rule.
+
+**Found by the helpers, and being fixed:** "No response text." can come from a broken hidden mark that throws the whole
+answer away (NR); on a short follow-up, words behind a spoiler cover went back to the AI (SF, fixed, landing).
+
 ## 18. Report
 
 *(Written at the end.)*

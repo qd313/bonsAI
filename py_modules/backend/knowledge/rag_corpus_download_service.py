@@ -437,6 +437,35 @@ def remove_corpus_at_path(install_path: str, logger: Any) -> bool:
         return False
 
 
+async def _in_own_thread(fn: Callable[[], Any]) -> Any:
+    """Run `fn` on a thread made for it alone and wait for its answer, like `asyncio.to_thread` but unpooled.
+
+    A pooled worker keeps its secure-connection library's error list from one job to the next. A Cancel
+    shuts the connection under a read that is waiting inside that library, which leaves a failed write
+    in the list; the next download's first wait for data on the same worker was then told "Broken pipe".
+    A thread made for one download takes its list with it when it ends.
+    """
+    loop = asyncio.get_running_loop()
+    answer: asyncio.Future = loop.create_future()
+
+    def deliver(setter: Callable[[Any], None], value: Any) -> None:
+        if not answer.done():
+            setter(value)
+
+    def work() -> None:
+        try:
+            outcome: tuple = (answer.set_result, fn())
+        except BaseException as exc:  # noqa: BLE001 - handed to the waiter
+            outcome = (answer.set_exception, exc)
+        try:
+            loop.call_soon_threadsafe(deliver, *outcome)
+        except RuntimeError:
+            pass  # the loop is already closed; nobody is waiting
+
+    threading.Thread(target=work, name="rag-corpus-download", daemon=True).start()
+    return await answer
+
+
 async def run_rag_corpus_download(
     *,
     install_dir: str,
@@ -504,7 +533,7 @@ async def run_rag_corpus_download(
             if total > 0:
                 state["progress_pct"] = min(99, int(done * 100 / total))
 
-        root = await asyncio.to_thread(
+        root = await _in_own_thread(
             lambda: install_corpus_from_manifest(
                 manifest,
                 install_dir,

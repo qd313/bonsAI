@@ -644,6 +644,19 @@ failed at once (fixed, its Deck check is owed). Build on the Deck now: the tip o
 asked whether Opus should read until Wednesday 08:00. The week stands at 81 percent; the session stops at 90 and finishes
 the remaining Deck blocks after the reset.
 
+**15 December, 11:20 to 14:45.** Your word on the reader: "Just use fable now". Landed: BX (board 11, tabs 1 to 4), LT (two
+flaws at Large text), GP (a stopped answer gets the safety warning a finished one gets), SK (no stray mark at the end of a
+half answer). Your word at 12:38: "go ahead and get started now to check the picks, it's ok if we hit the 5 hour limit".
+
+**The Deck, 12:38 to 14:45, nine runs.** All your picks that can be made on the Deck passed (tabs 2, 3, 4, 5, 7, 8; tab 1
+waits for the wipe, tab 6 cannot be made on purpose). Also passed: the opened ending cover, walked the same way both ways
+(it had come back three times); the own-screenshot offer; the empty chat during a game; a library download right after a
+cancel, twice of two; Stop on a frozen answer; the double press on "Ask anyway"; the voice reinstall; a game start with the
+AI on this PC; the misspelled creature with the newer library, your own library put back byte for byte.
+**Failed:** with the AI on a PC, Search for "models" goes to the right button but the page does not scroll to it (new bug).
+**Left for after the week's reset (Wednesday 08:00):** that bug, a drawing for the rating buttons under a half answer, the
+README clips, the wipe, "Ask anyway" beside God of War, the reading of the tests-only list, and the report.
+
 ## 18. Report
 
 *(Written at the end.)*

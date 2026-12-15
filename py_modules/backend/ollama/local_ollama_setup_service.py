@@ -107,6 +107,7 @@ from backend.ollama import ollama_pull_resume_service
 from backend.ollama.ollama_pull_cancel_watch import CancelWatch
 from backend.ollama.ollama_cancelled_pull_cleanup import PullLeftovers
 from backend.ollama.ollama_pull_failure_text import format_ollama_pull_failure as _format_ollama_pull_failure
+from backend.ollama.ollama_pull_failure_words import plain_pull_failure
 from backend.ollama.starter_set_extras import apply_starter_outcome, run_starter_downloads
 from backend.ollama.starter_left_out import drop_left_out_tags, mark_piece, starter_pieces_at_start
 from backend.ollama.ollama_catalog_service import keep_own_library_for_update
@@ -1024,6 +1025,8 @@ async def run_local_setup(
         is_cancelled = cancel_event.is_set()
         state["phase"] = "cancelled" if is_cancelled else "failed"
         state["error"] = msg
+        if prof == "custom" and not is_cancelled and (plain := plain_pull_failure(msg)):
+            state["error_plain"] = plain  # a plain pull's reason in one sentence; the raw text stays in "error"
         state["done"] = True
         await emit_stage("failed" if not is_cancelled else "cancelled", {"error": msg[:200]})
         if not is_cancelled:

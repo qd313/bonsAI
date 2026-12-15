@@ -44,6 +44,8 @@ export type LocalOllamaSetupStatus = {
   current_tag?: string;
   log_tail?: string[];
   error?: string;
+  /** A plain pull's failure in one plain sentence ("No connection to the download site. Try again."); an older back end sends none. */
+  error_plain?: string;
   done?: boolean;
   /** The newest download progress as plain words ("Downloading 6e4c: 43% 1.3 GB/3.2 GB"), while a pull runs. */
   progress_text?: string;

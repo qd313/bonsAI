@@ -21,6 +21,7 @@ import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
 import { sitesLine } from "../downloads/siteLine";
 import { DOWNLOADS_OFF_FAILED_LINE } from "../downloads/downloadNotice";
 import { textPx } from "../../styles/textPx";
+import { pullResultWords } from "./pullRunWords";
 
 const SUCCESS_TEXT = "#86efac";
 /**
@@ -39,6 +40,16 @@ function plainWords(text: string): string {
 /** The result line for a run that has ended, or null for none (no run yet, or still going). */
 function resultLine(status: LocalOllamaSetupStatus | null): ReactElement | null {
   if (!status || status.phase === "running" || status.phase === "idle") return null;
+  const pull = status.error === DOWNLOADS_OFF_FAILED_LINE ? undefined : pullResultWords(status);
+  if (pull) {
+    const color = pull.tone === "ok" ? SUCCESS_TEXT : pull.tone === "quiet" ? "#9fb7d5" : "tomato";
+    return (
+      <div className="bonsai-prose bonsai-settings-bleed" style={{ ...LINE, color }} aria-live="polite">
+        {pull.tone === "ok" ? <span aria-hidden="true">✓ </span> : null}
+        <span>{`${pull.title}. ${pull.sentence}`}</span>
+      </div>
+    );
+  }
   if (status.phase === "done" && !(status.error ?? "").trim()) {
     return (
       <div className="bonsai-prose bonsai-settings-bleed" style={{ ...LINE, color: SUCCESS_TEXT }} aria-live="polite">

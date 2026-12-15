@@ -26,6 +26,7 @@ import { createPacedFollower } from "../downloads/stoppingPace";
 import { OLLAMA_PROGRAM_SITES, OLLAMA_REGISTRY_SITES, VOICE_BUILD_PACKAGE_SITES } from "../downloads/downloadSites";
 import { sitesLine } from "../downloads/siteLine";
 import { setupProgressPercent } from "../main-tab/firstRunSetupProgress";
+import { isPlainPull, pullResultWords, pullRunTitle } from "./pullRunWords";
 import type { StarterLeftOut } from "../models/starterSetLeftOut";
 import { LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS } from "./OllamaWhereAiRunsSection.constants";
 import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
@@ -35,16 +36,19 @@ export const OLLAMA_SETUP_JOB = "ollama-setup";
 
 const AWAKE = KEEP_AWAKE_LINE;
 
-type RunKind = "update" | "install" | "setup";
+type RunKind = "update" | "install" | "setup" | "pull";
 const TITLES: Record<RunKind, [string, string, string]> = {
   update: ["Updating AI & models", "Stopping the update", "Update"],
   install: ["Installing Ollama", "Stopping the install", "Install"],
   setup: ["Setting up the AI", "Stopping the setup", "Setup"],
+  /* The title is the run's own (pullRunTitle: the name, or how many); the noun is not used, the result has its own words. */
+  pull: ["Downloading a model", "Stopping the download", "Download"],
 };
 
 /** How a run ended, for the bar when its card was out of sight: "Update finished" and the run's own sentence. */
 function resultOf(st: LocalOllamaSetupStatus | null): JobResult | undefined {
   if (!st) return undefined;
+  if (isPlainPull(st)) return pullResultWords(st);
   const noun = TITLES[kind][2];
   const error = (st.error ?? "").replace(/`+/g, "").trim();
   if (st.phase === "done" && !error) return { tone: "ok", title: `${noun} finished`, sentence: (st.result_line ?? "").trim() || "Done." };
@@ -121,12 +125,18 @@ function fractionOf(st: LocalOllamaSetupStatus, kind: RunKind): number | null {
 
 /** What the card says for a running setup of kind `kind`. */
 export function ollamaSetupFace(st: LocalOllamaSetupStatus, kind: RunKind): JobFace {
-  const [title, ownStoppingTitle] = TITLES[kind];
+  const [ownTitle, ownStoppingTitle] = TITLES[kind];
+  const title = kind === "pull" ? pullRunTitle(st) : ownTitle;
   /* The restart of the AI server cannot be stopped half way (the Deck would be left with no AI running): a Cancel
      pressed then is honoured once it is done, usually 5 to 10 seconds, and the card says why it waits. */
   const stoppingTitle = st.stage === "restart" ? "Stopping after the restart" : ownStoppingTitle;
   const [line1, line2] = st.stage === "pull" ? pullLines(st) : stepLines(st);
-  return { title, stoppingTitle, line1, line2, sites: sitesOf(st, kind), fraction: fractionOf(st, kind) };
+  const sites = sitesOf(st, kind);
+  /* One model: its name is in the title, so the card's first line is the numbers and the second the sites (board 11, tab 5). */
+  if (kind === "pull" && st.stage === "pull" && st.current_tag && (st.total_pull_steps ?? 1) <= 1) {
+    return { title, stoppingTitle, line1: line2, line2: sites, sites: "", fraction: fractionOf(st, kind) };
+  }
+  return { title, stoppingTitle, line1, line2, sites, fraction: fractionOf(st, kind) };
 }
 
 /**
@@ -150,7 +160,7 @@ export function noteOllamaSetupStatus(st: LocalOllamaSetupStatus | null, engineR
   lastStatus = st;
   if (st?.phase === "running") {
     if (!runningJob(OLLAMA_SETUP_JOB)) {
-      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : engineReady === false ? "install" : "update";
+      kind = st.profile === LOCAL_OLLAMA_SETUP_PROFILE_TIER1_ESSENTIALS ? "setup" : isPlainPull(st) ? "pull" : engineReady === false ? "install" : "update";
     }
     publishJob(OLLAMA_SETUP_JOB, ollamaSetupFace(st, kind), cancelOllamaSetup);
   } else {

@@ -1,0 +1,69 @@
+/**
+ * Title: The words for a plain pull of the models a person ticked
+ *
+ * Purpose: A run the back end says is a plain pull (its status carries the profile "custom": the models ticked in the AI
+ * models box, a typed name, the meaning-search model) gets its own words: "Downloading qwen3:1.7b", then "qwen3:1.7b is
+ * ready" / "You can use it now.", or "Download cancelled" / "qwen3:1.7b was not kept.", or "Could not download qwen3:1.7b"
+ * with the back end's plain reason. Two or more say how many ("Downloading 2 models", "2 models are ready").
+ * Board 11, tab 5, pick A.
+ *
+ * Used for: ollamaSetupJob.ts (the card's title and the bar's result) and OllamaSetupStatusLine.tsx (the line under the
+ * buttons on the Ollama tab). All read the same status, so the three places always agree.
+ *
+ * Solves: A pull used to borrow the words of "Update AI & models" ("Updating AI & models", "Update finished") though
+ * nothing was updated, and the model's name was missing from the end of the run.
+ *
+ * Does not: draw anything. "Update AI & models", the first-time setup and "Installing Ollama" keep their words (they are
+ * other profiles). A very long name is cut at the end with "…" by the card's and the bar's own style (jobLook.ts).
+ */
+import type { JobResult } from "../downloads/runningJobs";
+import type { LocalOllamaSetupStatus } from "./OllamaWhereAiRunsSection.types";
+
+/** The status's profile for a plain pull (ollama_local_setup_rpc.py `_start_custom_ollama_pull`). */
+const PLAIN_PULL_PROFILE = "custom";
+
+/** True when this run is a plain pull of models a person picked. */
+export function isPlainPull(st: LocalOllamaSetupStatus | null | undefined): boolean {
+  return st?.profile === PLAIN_PULL_PROFILE;
+}
+
+/** The names this pull was asked for, in order. */
+function tagsOf(st: LocalOllamaSetupStatus): string[] {
+  const asked = (st.pull_tags ?? []).filter(Boolean);
+  return asked.length ? asked : st.current_tag ? [st.current_tag] : [];
+}
+
+/** The card's and the bar's title while it runs: the one name, or how many. */
+export function pullRunTitle(st: LocalOllamaSetupStatus): string {
+  const tags = tagsOf(st);
+  return tags.length > 1 ? `Downloading ${tags.length} models` : `Downloading ${tags[0] ?? "a model"}`;
+}
+
+/** Backticks in the back end's error text are for a terminal, not for a person. */
+function plainWords(text: string): string {
+  return text.replace(/`+/g, "").trim();
+}
+
+/**
+ * How a plain pull ended, in words, or undefined while it has not (or when the status is not a plain pull). The
+ * failure's reason is the back end's own plain sentence (`error_plain`); an older back end sends none, and its own
+ * error text stands.
+ */
+export function pullResultWords(st: LocalOllamaSetupStatus | null | undefined): JobResult | undefined {
+  if (!st || !isPlainPull(st)) return undefined;
+  const tags = tagsOf(st);
+  const many = tags.length > 1;
+  const name = many ? `${tags.length} models` : tags[0];
+  const error = plainWords(st.error ?? "");
+  if (st.phase === "done" && !error) {
+    return { tone: "ok", title: many ? `${name} are ready` : `${name ?? "The model"} is ready`, sentence: many ? "You can use them now." : "You can use it now." };
+  }
+  if (st.phase === "cancelled") {
+    return { tone: "quiet", title: "Download cancelled", sentence: many ? "Anything already finished is kept." : `${name ?? "The download"} was not kept.` };
+  }
+  if (st.phase === "failed" || st.phase === "done") {
+    const which = many ? st.current_tag || name : name;
+    return { tone: "bad", title: `Could not download ${which ?? "the model"}`, sentence: plainWords(st.error_plain ?? "") || error || "The download did not finish. Try again." };
+  }
+  return undefined;
+}

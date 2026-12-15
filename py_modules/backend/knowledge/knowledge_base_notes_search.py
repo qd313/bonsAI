@@ -33,7 +33,7 @@ from typing import Any
 from backend.knowledge.knowledge_base_cards import _get_connection, close_connection, read_in_own_thread
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path
-from backend.knowledge.knowledge_base_search import _fts_match_query, _search_sections
+from backend.knowledge.knowledge_base_search import _fts_match_query, _search_sections, _with_note_name_spellings
 
 import decky
 
@@ -120,6 +120,9 @@ def search_notes(settings: dict, word: str, game_title: str = "") -> dict[str, A
             )
             if game_id is None:
                 return _answer(reason=UNKNOWN_GAME_REASON)
+            # A typo of a note's name finds that note (the Ask does the same), so it counts as a
+            # name match too and leads, like the same word spelled right.
+            fts_q = _fts_match_query(_with_note_name_spellings(conn, game_id, word))
         cards = _search_sections(
             conn, game_id=game_id, query=word, top_k=_FETCH_NOTES, min_relevance=0.0
         )

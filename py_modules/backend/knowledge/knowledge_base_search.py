@@ -472,6 +472,11 @@ def _question_without_typed_game_name(
     return " ".join(kept) if kept else question
 
 
+def _one_letter_changed(a: str, b: str) -> bool:
+    """True when two words of the same length differ in exactly one letter ("terms", "teams")."""
+    return len(a) == len(b) and sum(x != y for x, y in zip(a, b)) == 1
+
+
 def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: str) -> str:
     """``question`` with, right after each word that is one typing slip from a word of one of this
     game's note names, the name's spelling -- the typed word stays.
@@ -484,7 +489,8 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
     a made-up word, and the "No close match" line already reads a slip the same way, with the same
     rule and for the same reason (kb_not_in_notes_notice.py `_found_with_a_slip`: five letters or
     more, the first letter the same, a letter missing, one too many, one changed or two swapped).
-    A note's own text is not searched for slips, as there.
+    A note's own text is not searched for slips, as there. The word without a final "s" is tried
+    too ("vortigants"), by the same `_content_words` the line reads.
 
     Only words of the game's own note names are ever added, so another game's note cannot come
     in, and a word that is already a name word, or a filler word, is left alone. So is a word the
@@ -498,16 +504,25 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
         name_words |= {w for w in _content_words(name) if len(w) >= _SLIP_MIN_LETTERS}
     if not name_words:
         return question
+    tokens = re.findall(r"\S+", question or "")
+    written = {re.sub(r"[^a-z0-9]", "", tok.lower()) for tok in tokens}
     out: list[str] = []
-    for token in re.findall(r"\S+", question or ""):
+    for token in tokens:
         out.append(token)
-        word = re.sub(r"[^a-z0-9]", "", token.lower())
-        if len(word) < _SLIP_MIN_LETTERS or word in name_words or word in _FTS_STOPWORDS:
+        # The word and, like the line's own check, the word without a final "s" ("vortigants").
+        forms = _content_words(re.sub(r"[^a-z0-9']", "", token.lower()))
+        if forms & name_words or forms & _FTS_STOPWORDS:
             continue
-        near = sorted(w for w in name_words if _one_slip_apart(word, w))
-        if near and not conn.execute(
-            "SELECT 1 FROM sections_fts WHERE sections_fts MATCH ? LIMIT 1", (f'"{word}"',)
-        ).fetchone():
+        near = sorted(
+            w
+            for w in name_words
+            if w not in written
+            and any(len(f) >= _SLIP_MIN_LETTERS and _one_slip_apart(f, w) and not _one_letter_changed(f, w) for f in forms)
+        )
+        if near and not any(
+            conn.execute("SELECT 1 FROM sections_fts WHERE sections_fts MATCH ? LIMIT 1", (f'"{f}"',)).fetchone()
+            for f in forms
+        ):
             out.extend(near)
     return " ".join(out)
 

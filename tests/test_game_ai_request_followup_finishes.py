@@ -212,6 +212,26 @@ class SendPrevQaSwitchWiringTests(_SwitchTestCase):
                 self.assertNotIn("bonsai-spoiler", sent)
 
     @patch("backend.ask.game_ai_request.retrieve_knowledge_context")
+    def test_words_behind_a_cover_fenced_with_tildes_never_go_back_to_the_ai_either(self, mock_retrieve):
+        """Plan 111 lane SM: the screen hides a ``~~~bonsai-spoiler`` cover too, so the short copy of the answer
+        must not carry its words (left open, and closed)."""
+        for said in (
+            "Break the plates.\n\n~~~bonsai-spoiler\nThe queen betrays you at the core.\n~~~",
+            "Break the plates.\n\n~~~bonsai-spoiler\nThe queen betrays you at the core.",
+        ):
+            with self.subTest(said[-12:]):
+                kb_followup_memory.forget()
+                plugin = _FakePlugin(_settings())
+                plugin._ollama_result = _ok_result(said)
+                _run_followup_pair(mock_retrieve, plugin, "how do i beat the glyphid dreadnought", "what about its second phase")
+                sent = plugin.ask_ollama_args[-1][0]
+                self.assertIn("FOLLOW-UP CONTEXT", sent)
+                self.assertIn("Break the plates.", sent)
+                self.assertIn("(a hidden note was here)", sent)
+                self.assertNotIn("queen", repr((plugin.ask_ollama_args[-1], plugin.ask_ollama_calls[-1])))
+                self.assertNotIn("bonsai-spoiler", sent)
+
+    @patch("backend.ask.game_ai_request.retrieve_knowledge_context")
     def test_explicit_zero_turns_it_off(self, mock_retrieve):
         os.environ[kb_followup_memory.SEND_PREV_QA_ENV] = "0"
         plugin = _FakePlugin(_settings())

@@ -82,6 +82,17 @@ _FENCED_BLOCK = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 
+# The same for a cover fenced with tildes, which the screen hides as it hides a backtick one (plan 111 lane SM):
+# the opener may have a space before its name, the closer is a bare run of tildes not followed by a name, and a
+# block left open runs to the end. Hides more rather than less, like the one above.
+_TILDE_FENCED_BLOCK = re.compile(
+    r"~{3,}[ \t]*bonsai-[a-z-]+\b"
+    r"(?:\s*~{3,}[ \t]*bonsai-[a-z-]+\b)*"
+    r".*?"
+    r"(?:~{3,}(?![ \t]*bonsai-)(?![a-z-])(?:[ \t]*\n?[ \t]*~{3,}(?![ \t]*bonsai-)(?![a-z-]))*|\Z)",
+    re.DOTALL | re.IGNORECASE,
+)
+
 # What is left where a hidden note was, so the conversation still reads sensibly and the AI is
 # not told the thing the person chose not to see.
 HIDDEN_NOTE_PLACEHOLDER = "(a hidden note was here)"
@@ -159,11 +170,12 @@ class ChatMemory:
 
 
 def strip_fenced_blocks(text: str) -> tuple[str, int]:
-    """Remove every ```bonsai-… fenced block, leaving a short note. Returns (text, how many)."""
+    """Remove every ```bonsai-… (or ~~~bonsai-…) fenced block, leaving a short note. Returns (text, how many)."""
     raw = str(text or "")
-    if "```bonsai-" not in raw.lower():
+    low = raw.lower()
+    ticks = "```bonsai-" in low
+    if not ticks and "~~~" not in low:
         return raw, 0
-    raw = repair_empty_label_marks(raw)
     removed = 0
 
     def _replace(_match: "re.Match[str]") -> str:
@@ -171,7 +183,10 @@ def strip_fenced_blocks(text: str) -> tuple[str, int]:
         removed += 1
         return HIDDEN_NOTE_PLACEHOLDER
 
-    cleaned = _FENCED_BLOCK.sub(_replace, raw)
+    cleaned = _FENCED_BLOCK.sub(_replace, repair_empty_label_marks(raw)) if ticks else raw
+    cleaned = _TILDE_FENCED_BLOCK.sub(_replace, cleaned)
+    if not ticks and not removed:
+        return raw, 0  # tildes with no cover among them: the text is exactly as it was
     # Collapse the blank lines the removal leaves behind.
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
     return cleaned, removed

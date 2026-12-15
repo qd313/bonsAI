@@ -102,6 +102,60 @@ class HidingWhatWasHiddenTests(unittest.TestCase):
                 self.assertIn("Here is the fight.", cleaned)
                 self.assertIn("Good luck.", cleaned)
 
+    def test_a_cover_fenced_with_tildes_is_taken_out_the_same_way(self):
+        """The screen hides a ~~~ cover as it hides a backtick one (plan 111 lane SM), so its words must not
+        go back to the AI either: closed, left open, two covers, on one line, marks doubled, longer marks."""
+        tilde = "~" * 3
+        shapes = {
+            "closed": (f"Here is the fight.\n\n{tilde}bonsai-spoiler\nThe boss is your father.\n{tilde}\n\nGood luck.", 1),
+            "left open": (f"Here is the fight.\n{tilde}bonsai-spoiler\nThe boss is your fa", 1),
+            "two covers": (
+                f"Here is the fight.\n{tilde}bonsai-spoiler\nThe boss is your father.\n{tilde}\n"
+                f"Then phase two.\n{tilde}bonsai-spoiler\nHe dies at the end.\n{tilde}\nGood luck.",
+                2,
+            ),
+            "one line": (f"Here is the fight. {tilde}bonsai-spoiler The boss is your father.{tilde} Good luck.", 1),
+            "doubled marks": (
+                f"Here is the fight.\n{tilde}bonsai-spoiler\n{tilde}bonsai-spoiler\n"
+                f"The boss is your father.\n{tilde}\n{tilde}\nGood luck.",
+                1,
+            ),
+            "four tildes": ("Here is the fight.\n~~~~bonsai-spoiler\nThe boss is your father.\n~~~~\nGood luck.", 1),
+            "a space before the name": (f"Here is the fight.\n{tilde} bonsai-spoiler\nThe boss is your father.\n{tilde}\nGood luck.", 1),
+            "the other kind inside": (
+                f"Here is the fight.\n{tilde}bonsai-spoiler\nThe boss is your father.\n```\nsecret code\n```\n{tilde}\nGood luck.",
+                1,
+            ),
+        }
+        for name, (answer, count) in shapes.items():
+            with self.subTest(name):
+                cleaned, removed = strip_fenced_blocks(answer)
+                self.assertNotIn("father", cleaned)
+                self.assertNotIn("dies", cleaned)
+                self.assertNotIn("secret", cleaned)
+                self.assertNotIn("bonsai-spoiler", cleaned)
+                self.assertNotIn(tilde, cleaned)
+                self.assertEqual(removed, count)
+                self.assertIn("Here is the fight.", cleaned)
+                self.assertIn(HIDDEN_NOTE_PLACEHOLDER, cleaned)
+
+    def test_a_tilde_cover_and_a_backtick_cover_in_one_answer_are_both_taken_out(self):
+        fence = "`" * 3
+        tilde = "~" * 3
+        answer = f"One.\n{fence}bonsai-spoiler\nalpha secret\n{fence}\nTwo.\n{tilde}bonsai-spoiler\nbeta secret\n{tilde}\nThree."
+        cleaned, removed = strip_fenced_blocks(answer)
+        self.assertNotIn("secret", cleaned)
+        self.assertEqual(removed, 2)
+        for kept in ("One.", "Two.", "Three."):
+            self.assertIn(kept, cleaned)
+
+    def test_tildes_that_are_not_a_cover_are_left_alone(self):
+        for plain in ("Runs at ~30 FPS with ~~~ lines between sections.", "~~~\nplain code\n~~~"):
+            with self.subTest(plain):
+                cleaned, removed = strip_fenced_blocks(plain)
+                self.assertEqual(cleaned, plain)
+                self.assertEqual(removed, 0)
+
     def test_an_answer_with_no_fence_is_left_exactly_alone(self):
         plain = "Put the Iron Boots on to sink, then take them off."
         cleaned, removed = strip_fenced_blocks(plain)

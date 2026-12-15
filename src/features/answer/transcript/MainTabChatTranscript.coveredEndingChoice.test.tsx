@@ -377,12 +377,8 @@ describe.each(WAYS)("into an ending answer whose cover is already open, from abo
     expect(up, up.join(" > ")).toEqual([...stops, ...UNDER_THE_ANSWER].reverse());
   });
 
-  it("Down from Retry, and from the older questions' line above, reaches the same first stop", async () => {
+  it("Down from the older questions' line above goes to the question, then the same first stop", async () => {
     const { s } = await opened("padded");
-    s.put("Retry same prompt");
-    await s.press("onMoveDown");
-    expect(s.nameOf(page().ring())).toBe(stops[0]);
-
     const older = page().host.querySelector<HTMLElement>(LINE)!;
     older.setAttribute("tabindex", "0");
     act(() => page().steamMove(older));

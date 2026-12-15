@@ -337,7 +337,7 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   same stops both ways:
 
   ```
-  the question's text          (Retry on its left: Left only; Down from Retry goes the same way)
+  the question's text          (Retry on its left; on the Deck Down from Retry lands here first, not in the answer)
      | Down                    ^ Up off the answer's top: Steam's own step (the Deck: Retry), or the summed-up row
   [the plugin's own line above the cover, a section of its own, when there is one]
      | Down                    ^ Up

@@ -35,6 +35,9 @@
  * right-hand button by order alone (Steam starts a box on its first button, which is the action here), so
  * the box hands the ring to Cancel's nav node a moment after it mounts, the way the first-run popup does.
  *
+ * For the first half second after the box is on screen its acting button swallows A, OK, Enter and a tap, because
+ * Steam's first ring is on it until the box hands the ring to Cancel (useConfirmGap.ts; plan 111, P111-CONFIRM-GAP).
+ *
  * Does not: do anything itself, close itself, or move the ring after it closes. The caller passes onCancel
  * (Cancel and B) and onAction and closes the box from both, through the plugin's own close path
  * (onCompleteDeckyModalClose), which sends the ring back to the control that opened the box; that memory
@@ -72,6 +75,7 @@ import type { NavRefHolder } from "./dpad/navFocusRegistry";
 import { CONFIRM_ACTION_BUTTON_STYLE, CONFIRM_SAFE_BUTTON_STYLE } from "../styles/confirmBoxButtons";
 import { FOCUS_RING_BTN_CLASS } from "../styles/settingsGlassButton";
 import { textPx } from "../styles/textPx";
+import { useConfirmGap, type PressKind } from "./useConfirmGap";
 
 export type TwoButtonConfirmModalProps = {
   title: string;
@@ -212,21 +216,33 @@ const Choice: React.FC<{
   primary?: boolean;
   /** Draw the button dimmer (the action while its work runs); nothing else about it changes. */
   dim?: boolean;
-  onChoose: () => void;
+  onChoose: (kind: PressKind) => void;
+  /** A press going down (pointer, mouse, touch, Enter), for the acting button's half second; Cancel leaves it out. */
+  onPressDown?: () => void;
   navRef: NavRefHolder;
   hands: Hands;
   children: ReactNode;
-}> = ({ primary = false, dim = false, onChoose, navRef, hands, children }) => {
+}> = ({ primary = false, dim = false, onChoose, onPressDown, navRef, hands, children }) => {
   const Look = primary ? DialogButtonPrimary : Button;
   return (
     <Focusable
       style={CHOICE_CELL_STYLE}
-      onOKButton={onChoose}
+      onOKButton={() => onChoose("ok")}
       {...({ navRef, ...hands } as Record<string, unknown>)}
     >
       <Look
         className={FOCUS_RING_BTN_CLASS}
-        onClick={onChoose}
+        onClick={() => onChoose("click")}
+        {...(onPressDown
+          ? {
+              onPointerDown: onPressDown,
+              onMouseDown: onPressDown,
+              onTouchStart: onPressDown,
+              onKeyDown: (e: React.KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") onPressDown();
+              },
+            }
+          : null)}
         style={{ ...(primary ? CONFIRM_ACTION_BUTTON_STYLE : CONFIRM_SAFE_BUTTON_STYLE), ...(dim ? { opacity: 0.6 } : null) }}
       >
         {children}
@@ -261,8 +277,9 @@ export function TwoButtonConfirmModal({
     act();
   };
   // Only the words (and a dimmer look) change: the button stays enabled and in place, so the ring on it is not moved.
-  const doAction = () => {
-    if (done.current) return;
+  const gap = useConfirmGap();
+  const doAction = (kind: PressKind) => {
+    if (done.current || !gap.allows(kind)) return;
     if (actionBusyLabel !== undefined) setWorking(true);
     once(onAction)();
   };
@@ -306,6 +323,7 @@ export function TwoButtonConfirmModal({
             <Choice
               primary
               onChoose={doAction}
+              onPressDown={gap.begin}
               dim={working}
               navRef={actionNav}
               hands={{ onMoveLeft: () => true, onMoveRight: () => takeHolderFocus(cancelNav) || true, onMoveUp: up, onMoveDown: down }}

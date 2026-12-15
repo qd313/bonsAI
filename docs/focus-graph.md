@@ -1911,7 +1911,10 @@ tab bar
 
 - **Stops:** the section lines; in an open section, one per control: each switch; ONE stop for a row of buttons
   side by side (Screenshot quality, Text size, the two speech models, the two Clear buttons: Left
-  and Right walk them, Down and Up leave the row); the screenshot notice's switch under the quality buttons
+  and Right walk them, Down and Up leave the row; Search's "Clear all data" jump lands on the right-hand button,
+  which has a `Focusable` and nav node of its own (`clear-all-data`), while "Clear cache" lands on the left-hand one;
+  in the box either opens, the acting button swallows A, OK, Enter and a tap for the first half second after the
+  box is on screen, `useConfirmGap.ts`, and Cancel and B work at once); the screenshot notice's switch under the quality buttons
   (below); the character picker button; the Accent intensity control; the
   voice install button (and the Open Permissions button above the models while the microphone is off); and the
   floating button. The paragraphs, the voice engine's status lines and the summaries are not stops.

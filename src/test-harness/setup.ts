@@ -6,6 +6,11 @@ import { resetOllamaSetupJobForTests } from "../features/ai-connection/ollamaSet
 import { resetRunningJobsForTests } from "../features/downloads/runningJobs";
 import { resetKbLibraryJobForTests } from "../features/knowledge-library/knowledgeLibraryJob";
 import { resetVoiceInstallJobForTests } from "../features/voice/voiceInstallJob";
+import { confirmGap } from "../shared/useConfirmGap";
+
+/* The confirm box's half second off in every test but its own (TwoButtonConfirmModal.gap.test.tsx): the rest press the
+   action straight after drawing the box, to test what the action does. */
+confirmGap.ms = 0;
 
 vi.mock("@decky/api", () => ({
   call: vi.fn((method: string, ...args: unknown[]) => dispatchFakeRpc(method, args)),

@@ -85,7 +85,7 @@ from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_arg
 from backend.answer.response_verify import build_live_spoiler_cover
 from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
-from backend.ollama.ollama_memory_guard import ask_memory_warning
+from backend.ollama.ollama_memory_guard import ask_memory_warning, log_memory_after_answer
 from backend.settings.settings_service import sanitize_reply_verbosity
 from backend.prompts.reply_language_service import resolve_effective_reply_language
 from backend.ollama.ollama_routing import (
@@ -565,3 +565,6 @@ async def run_ask_ollama(
             "response": "Ollama request failed. Check connection, model names, and the Deck plugin log.",
             **ollama_extras,
         }
+    finally:
+        # Answer, failure and Stop alike: what the Deck's memory reads now, before anything lets the AI go.
+        await log_memory_after_answer(ollama_base, ask_diagnostics["models_attempted"])

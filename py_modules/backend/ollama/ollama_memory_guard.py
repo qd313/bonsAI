@@ -9,7 +9,7 @@ On 2026-11-09 a picture question with God of War running loaded the 5.8 GB model
 memory: free memory fell under 1 GB, both tries timed out at 181 s and the Deck had to be restarted
 by hand (workshop:planning/assets/103-handover-D0a.md). Nothing in the plugin read free memory before.
 Used for: ollama_ask_service.run_ask_ollama (every Ask, between the two "no model" refusals and the
-chat's own summing-up, which is then covered), chat_sum_up_job (the Sum up this chat button, which
+chat's own summing-up, which is then covered, and again where the answer ends, for the log), chat_sum_up_job (the Sum up this chat button, which
 refuses with the ``low_memory`` status), and the one plugin method
 ``arm_ollama_ask_anyway`` in main.py, which the screen's "Ask anyway" row calls.
 Solves: A model loaded into too little memory freezes the whole Deck, not just the plugin.
@@ -39,9 +39,12 @@ How it works:
    numbers; the marker goes with it to the screen and into the saved chat, and the room bar inside the warning
    (lowMemoryRoomBar.tsx) is drawn from it. Its numbers are those of whichever memory is further under its line. The "Ask anyway" button finds the warning by the sentence itself
    (lowMemoryNotice.ts, which also knows the opening of the longer warning older chats saved).
-4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
-   ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
-   (absent) by default; a driver raises it to see the warning on a light game and deletes it after.
+4. The test switches: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
+   ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Its twin for
+   graphics memory is ``BONSAI_ASK_GRAPHICS_MEMORY_LIMIT_MB`` or ``ask_graphics_memory_limit_mb``. Off
+   (absent) by default; a driver raises one to see the warning with no game and deletes it after.
+5. Both readings go into the log at every question to the Deck's own AI, and once more after the answer
+   (``log_memory_after_answer``), while the model is still loaded: that is the number to check the table against.
 """
 from __future__ import annotations
 
@@ -103,6 +106,8 @@ LOAD_SIZE_FACTOR = 1.42
 ASK_ANYWAY_SECONDS = 60.0
 MEMORY_LIMIT_ENV = "BONSAI_ASK_MEMORY_LIMIT_MB"
 MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
+GRAPHICS_LIMIT_ENV = "BONSAI_ASK_GRAPHICS_MEMORY_LIMIT_MB"
+GRAPHICS_LIMIT_FILE = "ask_graphics_memory_limit_mb"
 # The whole warning, the back end's one copy: one short sentence, so the person's own question stays in view above "Ask anyway"
 # (board 10, card g1-A; lowMemoryWarningFit.test.tsx adds up the heights). The screen finds the warning by these exact
 # words: src/features/answer/transcript/lowMemoryNotice.ts holds the same ones and
@@ -191,23 +196,33 @@ def read_available_mb(path: str = "/proc/meminfo") -> Optional[int]:
     return None
 
 
-def _override_from_file(settings_dir: str) -> str:
+def _override_from_file(settings_dir: str, name: str) -> str:
     try:
-        with open(os.path.join(settings_dir, MEMORY_LIMIT_FILE), encoding="ascii") as handle:
+        with open(os.path.join(settings_dir, name), encoding="ascii") as handle:
             return handle.read(32)
     except (OSError, ValueError):
         return ""
 
 
-def memory_limit_mb(settings_dir: Optional[str] = None) -> int:
-    """The limit: ``MEMORY_LIMIT_MB`` unless the test switch holds a whole number from 1 to 64,000."""
+def _limit(normal: int, env: str, name: str, settings_dir: Optional[str]) -> int:
+    """``normal``, unless the test switch (the environment first, then the file) holds a whole number from 1 to 64,000."""
     folder = settings_dir if settings_dir is not None else str(getattr(decky, "DECKY_PLUGIN_SETTINGS_DIR", "") or "")
-    raw = os.environ.get(MEMORY_LIMIT_ENV, "").strip() or (_override_from_file(folder).strip() if folder else "")
+    raw = os.environ.get(env, "").strip() or (_override_from_file(folder, name).strip() if folder else "")
     try:
         value = int(raw)
     except ValueError:
-        return MEMORY_LIMIT_MB
-    return value if 0 < value <= _MAX_LIMIT_MB else MEMORY_LIMIT_MB
+        return normal
+    return value if 0 < value <= _MAX_LIMIT_MB else normal
+
+
+def memory_limit_mb(settings_dir: Optional[str] = None) -> int:
+    """How much ordinary memory is kept back: ``MEMORY_LIMIT_MB`` unless its test switch says otherwise."""
+    return _limit(MEMORY_LIMIT_MB, MEMORY_LIMIT_ENV, MEMORY_LIMIT_FILE, settings_dir)
+
+
+def graphics_limit_mb(settings_dir: Optional[str] = None) -> int:
+    """How much graphics memory is kept back: ``GRAPHICS_LIMIT_MB`` unless its test switch says otherwise."""
+    return _limit(GRAPHICS_LIMIT_MB, GRAPHICS_LIMIT_ENV, GRAPHICS_LIMIT_FILE, settings_dir)
 
 
 def _now() -> float:
@@ -318,21 +333,23 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     if snapshot is not None:
         write_sizes(_sizes_folder(), snapshot)
     remembered = entry[1] if entry else None
-    limit = memory_limit_mb()
+    limit, graphics_limit = memory_limit_mb(), graphics_limit_mb()
+    graphics = read_graphics_memory()
     if model in loaded:
-        return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
+        return MemoryVerdict(
+            False, available, loaded[model], available, limit, model, True, "already loaded", graphics, None, graphics_limit
+        )
     installed = _mb(sizes.get(model))
     needed, source = _need_mb(model, installed, remembered)
     if needed <= 0:
         return None
     left = available - needed
-    graphics = read_graphics_memory()
     graphics_left: Optional[int] = None
     if graphics.free_mb is not None and _graphics_counts(graphics, _measured_need_mb(model, installed) > 0):
         graphics_left = graphics.free_mb - needed
-    short = left < limit or (graphics_left is not None and graphics_left < GRAPHICS_LIMIT_MB)
+    short = left < limit or (graphics_left is not None and graphics_left < graphics_limit)
     return MemoryVerdict(
-        short, available, needed, left, limit, model, False, source, graphics, graphics_left, GRAPHICS_LIMIT_MB
+        short, available, needed, left, limit, model, False, source, graphics, graphics_left, graphics_limit
     )
 
 
@@ -354,13 +371,33 @@ def _diagnostics(verdict: MemoryVerdict) -> dict[str, Any]:
         "model": verdict.model, "available_mb": verdict.available_mb, "needed_mb": verdict.needed_mb,
         "left_mb": verdict.left_mb, "limit_mb": verdict.limit_mb, "loaded_already": verdict.loaded_already,
         "need_from": verdict.need_from, "short": verdict.short,
+        "graphics_used_mb": verdict.graphics.used_mb, "graphics_total_mb": verdict.graphics.total_mb,
+        "graphics_left_mb": verdict.graphics_left_mb, "graphics_limit_mb": verdict.graphics_limit_mb,
+        "graphics_problem": verdict.graphics.problem,
     }
 
 
+def _graphics_text(graphics: GraphicsReading) -> str:
+    if graphics.used_mb is None:
+        return f"graphics unreadable ({graphics.problem})"
+    return f"graphics_used={graphics.used_mb} of {graphics.total_mb} MB"
+
+
+def _readings_text() -> str:
+    """Both memories read now, for the log lines of a question that was not judged and of an answer that ended."""
+    free = read_available_mb()
+    return f"{'free unreadable' if free is None else f'free={free} MB'} {_graphics_text(read_graphics_memory())}"
+
+
 def _log_line(doing: str, verdict: MemoryVerdict) -> str:
+    graphics = _graphics_text(verdict.graphics)
+    if verdict.graphics_left_mb is not None:
+        graphics += f" graphics_left={verdict.graphics_left_mb} MB graphics_limit={verdict.graphics_limit_mb} MB"
+    elif verdict.graphics.used_mb is not None and not verdict.loaded_already:
+        graphics += " (not counted: no game, need not measured)"
     return (
         f"ask_memory [{doing}]: {verdict.model} free={verdict.available_mb} MB need={verdict.needed_mb} MB "
-        f"({verdict.need_from}) left={verdict.left_mb} MB limit={verdict.limit_mb} MB "
+        f"({verdict.need_from}) left={verdict.left_mb} MB limit={verdict.limit_mb} MB {graphics} "
         f"-> {'SHORT' if verdict.short else 'ok'}"
     )
 
@@ -373,14 +410,19 @@ async def ask_memory_warning(
     ``ollama_base`` is the server the Ask talks to (``normalize_ollama_base``'s third value).
     ``reply_extras`` are the fields every refusal carries; the refusal is the same shape the "AI is not set
     up" one uses."""
+    on_this_deck = ai_is_on_this_deck(ollama_base)
     if consume_ask_anyway():
-        if ai_is_on_this_deck(ollama_base):  # an AI on a PC leaves this Deck's memory alone: nothing to let go
+        readings = ""
+        if on_this_deck:  # an AI on a PC leaves this Deck's memory alone: nothing to let go, nothing to read
             _mark_asked_anyway()
+            readings = f"; {await asyncio.to_thread(_readings_text)}"
         ask_diagnostics["memory_check"] = {"asked_anyway": True, "model": model}
-        logger.info("ask_memory [ask]: asked anyway, check skipped for %s", model)
+        logger.info("ask_memory [ask]: asked anyway, check skipped for %s%s", model, readings)
         return None
     verdict = await asyncio.to_thread(check_memory_for_model, ollama_base, model)
     if verdict is None:
+        if on_this_deck:
+            logger.info("ask_memory [ask]: cannot tell for %s; %s", model, await asyncio.to_thread(_readings_text))
         return None
     ask_diagnostics["memory_check"] = _diagnostics(verdict)
     logger.info(_log_line("ask", verdict))
@@ -390,6 +432,19 @@ async def ask_memory_warning(
         "success": False, "response": LOW_MEMORY_MESSAGE, "model_policy_disclosure": None,
         "low_memory": low_memory_marker(verdict), **reply_extras,
     }
+
+
+async def log_memory_after_answer(ollama_base: str, models_tried: list[str]) -> None:
+    """One log line with both readings where an answer ends, while its model is still loaded. Never raises.
+
+    Nothing is read when no model was tried (a refusal) or when the AI is on a PC."""
+    if not models_tried or not ai_is_on_this_deck(ollama_base):
+        return
+    try:
+        readings = await asyncio.to_thread(_readings_text)
+        logger.info("ask_memory [after the answer]: %s %s", models_tried[-1], readings)
+    except Exception:
+        logger.exception("ask_memory: could not read the memory after the answer")
 
 
 async def memory_short_for_sum_up(chat_url: str, model: str) -> bool:

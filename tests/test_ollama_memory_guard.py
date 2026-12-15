@@ -71,8 +71,9 @@ class _Standins(unittest.TestCase):
             patcher = patch.object(guard, target, side_effect=value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.addCleanup(lambda: os.environ.pop(guard.MEMORY_LIMIT_ENV, None))
-        os.environ.pop(guard.MEMORY_LIMIT_ENV, None)
+        for switch in (guard.MEMORY_LIMIT_ENV, guard.GRAPHICS_LIMIT_ENV):
+            self.addCleanup(os.environ.pop, switch, None)
+            os.environ.pop(switch, None)
 
     def _probe(self, *_a: Any, **_k: Any) -> dict[str, Any]:
         if isinstance(self.health, Exception):
@@ -173,6 +174,16 @@ class CheckTests(_Standins):
             self.assertEqual(guard.memory_limit_mb(folder), guard.MEMORY_LIMIT_MB)
             Path(folder, guard.MEMORY_LIMIT_FILE).write_text("11000\n", encoding="utf-8")
             self.assertEqual(guard.memory_limit_mb(folder), 11000)
+            self.assertEqual(guard.graphics_limit_mb(folder), guard.GRAPHICS_LIMIT_MB)  # each file moves its own line
+
+    def test_the_graphics_test_switch_is_the_same_kind_of_file_and_ignores_nonsense(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(guard.graphics_limit_mb(folder), guard.GRAPHICS_LIMIT_MB)
+            for text, limit in (("8000\n", 8000), ("abc", 1300), ("-5", 1300), ("0", 1300), ("99999999", 1300), ("", 1300)):
+                Path(folder, guard.GRAPHICS_LIMIT_FILE).write_text(text, encoding="utf-8")
+                self.assertEqual(guard.graphics_limit_mb(folder), limit, text)
+            self.assertEqual(guard.memory_limit_mb(folder), guard.MEMORY_LIMIT_MB)
+        self.assertEqual(guard.GRAPHICS_LIMIT_FILE, "ask_graphics_memory_limit_mb")
 
 
 # The Deck's own reading beside Deep Rock Galactic: Survivor (workshop test-evidence plan110b-P110B-S0-MODEL-A.json): qwen3:1.7b is 1,359,293,444
@@ -714,6 +725,82 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, [])
         guard.arm_ask_anyway()
         out, calls = await self._ask()
+        self.assertTrue(out["success"])
+        self.assertEqual(calls, [MODEL])
+
+    async def test_the_graphics_test_switch_shows_the_warning_on_an_idle_deck_and_nothing_shows_without_it(self) -> None:
+        """The rig's check: no game, the everyday model; the file alone brings the warning, with its bar's numbers."""
+        self.available_mb = IDLE_FREE_MB
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, IDLE_GRAPHICS_MB, "")
+        with tempfile.TemporaryDirectory() as folder, patch.object(guard.decky, "DECKY_PLUGIN_SETTINGS_DIR", folder):
+            out, calls = await self._ask()
+            self.assertTrue(out["success"])
+            self.assertEqual(calls, [MODEL])
+            switch = Path(folder, "ask_graphics_memory_limit_mb")
+            switch.write_text("5000", encoding="utf-8")
+            out, calls = await self._ask()
+            self.assertEqual((out["response"], calls), (guard.LOW_MEMORY_MESSAGE, []))
+            self.assertEqual(out["low_memory"], {"available_mb": 7973, "needed_mb": 4100, "left_mb": 3873, "limit_mb": 5000})
+            switch.unlink()
+            out, _calls = await self._ask()
+            self.assertTrue(out["success"])
+
+    async def _logged(self, pc_ip: str = DECK) -> list[str]:
+        lines: list[str] = []
+        with patch.object(guard.logger, "info", side_effect=lambda msg, *a, **_k: lines.append(msg % a if a else msg)):
+            await self._ask(pc_ip)
+        return [line for line in lines if line.startswith("ask_memory")]
+
+    async def test_both_readings_are_logged_at_the_question_and_after_the_answer(self) -> None:
+        self.available_mb = GAME_FREE_MB
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, GAME_GRAPHICS_MB, "")
+        self.assertEqual(await self._logged(), [
+            f"ask_memory [ask]: {MODEL} free=7989 MB need=4100 MB (measured on the Deck) left=3889 MB limit=2000 MB "
+            "graphics_used=1889 of 8192 MB graphics_left=2203 MB graphics_limit=1300 MB -> ok",
+            f"ask_memory [after the answer]: {MODEL} free=7989 MB graphics_used=1889 of 8192 MB",
+        ])
+
+    async def test_a_refused_question_logs_its_readings_and_nothing_after(self) -> None:
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, GAME_GRAPHICS_MB, "")
+        lines = await self._logged()
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].endswith("-> SHORT"), lines)
+
+    async def test_asked_anyway_already_loaded_and_unreadable_all_log_both_readings(self) -> None:
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, GAME_GRAPHICS_MB, "")
+        guard.arm_ask_anyway()
+        anyway = await self._logged()
+        self.assertEqual(
+            anyway[0],
+            f"ask_memory [ask]: asked anyway, check skipped for {MODEL}; free=3500 MB graphics_used=1889 of 8192 MB",
+        )
+        self.assertEqual(len(anyway), 2)
+        self.health = _health(loaded={MODEL: 2460})
+        self.assertIn("graphics_used=1889 of 8192 MB", (await self._logged())[0])
+        self.health = _health()
+        self.available_mb = IDLE_FREE_MB
+        self.graphics = GraphicsReading(problem="two cards")
+        self.assertIn("graphics unreadable (two cards) -> ok", (await self._logged())[0])
+        self.available_mb = None
+        self.assertEqual(
+            (await self._logged())[0],
+            f"ask_memory [ask]: cannot tell for {MODEL}; free unreadable graphics unreadable (two cards)",
+        )
+
+    async def test_an_unmeasured_model_with_no_game_says_graphics_memory_was_not_counted(self) -> None:
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, IDLE_GRAPHICS_MB, "")
+        self.available_mb = IDLE_FREE_MB
+        self.health = {"models": [MODEL], "model_sizes": {MODEL: 5000 * MB}, "ps_loaded": []}  # not the measured build
+        self.assertIn("graphics_used=219 of 8192 MB (not counted: no game, need not measured) -> ok", (await self._logged())[0])
+
+    async def test_the_ai_on_a_pc_reads_and_logs_no_memory(self) -> None:
+        with patch.object(guard, "read_graphics_memory", side_effect=AssertionError("must not read it")):
+            self.assertEqual(await self._logged("192.168.1.20:11434"), [])
+
+    async def test_a_reading_that_fails_after_the_answer_never_costs_the_answer(self) -> None:
+        self.available_mb = IDLE_FREE_MB
+        with patch.object(guard, "read_available_mb", side_effect=[IDLE_FREE_MB, RuntimeError("the second read")]):
+            out, calls = await self._ask()
         self.assertTrue(out["success"])
         self.assertEqual(calls, [MODEL])
 

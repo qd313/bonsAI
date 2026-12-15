@@ -38,6 +38,7 @@ import re
 import sqlite3
 from typing import Optional
 
+from backend.knowledge.kb_not_in_notes_notice import _SLIP_MIN_LETTERS, _content_words, _one_slip_apart
 from backend.knowledge.knowledge_base_cards import (
     KnowledgeCard,
     _compat_row_to_card,
@@ -471,6 +472,46 @@ def _question_without_typed_game_name(
     return " ".join(kept) if kept else question
 
 
+def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: str) -> str:
+    """``question`` with, right after each word that is one typing slip from a word of one of this
+    game's note names, the name's spelling -- the typed word stays.
+
+    The word search compares whole words, so "vortigant" matches nothing and "How do I beat a
+    vortigant in Black Mesa?" found no Vortigaunt note: it attached three other Black Mesa notes
+    (Nihilanth, Gonarch, HECU Marines) and the answer ended "No close match in my notes"
+    (workshop:test-evidence/plan109-P104-HONEST-03-k.json). The meaning search had that note sixth
+    of the game's 26 and only takes three. A note's name is the one place a slip can be told from
+    a made-up word, and the "No close match" line already reads a slip the same way, with the same
+    rule and for the same reason (kb_not_in_notes_notice.py `_found_with_a_slip`: five letters or
+    more, the first letter the same, a letter missing, one too many, one changed or two swapped).
+    A note's own text is not searched for slips, as there.
+
+    Only words of the game's own note names are ever added, so another game's note cannot come
+    in, and a word that is already a name word, or a filler word, is left alone. So is a word the
+    library's notes use anywhere ("pulls" is not a slip of "pills", "shell" is not one of "spell"):
+    on the line gate's 1,829 asks, correcting those moved a wrong note into 90 asks' three seats
+    and cost five right notes, where a word no note uses is a typo.
+    """
+    names = [str(row["name"]) for row in conn.execute("SELECT name FROM sections WHERE game_id = ?", (game_id,))]
+    name_words: set[str] = set()
+    for name in names:
+        name_words |= {w for w in _content_words(name) if len(w) >= _SLIP_MIN_LETTERS}
+    if not name_words:
+        return question
+    out: list[str] = []
+    for token in re.findall(r"\S+", question or ""):
+        out.append(token)
+        word = re.sub(r"[^a-z0-9]", "", token.lower())
+        if len(word) < _SLIP_MIN_LETTERS or word in name_words or word in _FTS_STOPWORDS:
+            continue
+        near = sorted(w for w in name_words if _one_slip_apart(word, w))
+        if near and not conn.execute(
+            "SELECT 1 FROM sections_fts WHERE sections_fts MATCH ? LIMIT 1", (f'"{word}"',)
+        ).fetchone():
+            out.extend(near)
+    return " ".join(out)
+
+
 # Plan 103, lane V3. A note about one way of playing (a versus match, Survival, Realism, a named
 # spot) is the right answer for a question that is about that way of playing, and the wrong note to
 # lead with for a question that never said so: "how to beat tank" put "Surviving the Tank" -- a
@@ -642,6 +683,7 @@ def _search_sections(
 ) -> list[KnowledgeCard]:
     if game_id is not None:
         query = _question_without_typed_game_name(conn, game_id, query)
+        query = _with_note_name_spellings(conn, game_id, query)
     fts_q = _fts_match_query(query)
     if not fts_q:
         return []

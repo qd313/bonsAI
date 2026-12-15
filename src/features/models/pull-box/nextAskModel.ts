@@ -22,24 +22,35 @@ import { buildPickerOrder, isHighVramTag } from "../modelRoutingOrder";
 import { licenceLevelUsesName } from "./communityCopy";
 import { entryMatchesLicenceTier } from "./pullModelFilters";
 
-/** In: the saved text order, the names installed where the AI runs, and the two settings that pass a model over. Out: the name, or null when none can answer. */
-export function nextAskModel(a: {
+export type NextAskSettings = {
   savedOrder: readonly string[];
   installed: Iterable<string>;
   tier: ModelPolicyTierId;
   allowBig: boolean;
   catalog: readonly PullModelEntry[];
-}): string | null {
+};
+
+const licenceUses = (a: NextAskSettings, tag: string): boolean => {
+  const entry = a.catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
+  return entry ? entryMatchesLicenceTier(entry, a.tier) : licenceLevelUsesName(tag, a.tier);
+};
+
+/** Why Ask would not use `tag` though it is first in the order ("missing": not on the computer the AI runs on), or null when it would. */
+export function whyAskPassesOver(tag: string, a: NextAskSettings): "missing" | "licence" | "big" | null {
+  if (nextAskModel({ ...a, savedOrder: [tag, ...a.savedOrder] }) === tag) return null;
+  if (![...a.installed].includes(tag)) return "missing";
+  return licenceUses(a, tag) ? "big" : "licence";
+}
+
+/** In: the saved text order, the names installed where the AI runs, and the two settings that pass a model over. Out: the name, or null when none can answer. */
+export function nextAskModel(a: NextAskSettings): string | null {
   const installed = [...a.installed].filter((t) => t && !isEmbeddingOnlyTag(t));
-  const licenceUses = (tag: string) => {
-    const entry = a.catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
-    return entry ? entryMatchesLicenceTier(entry, a.tier) : licenceLevelUsesName(tag, a.tier);
-  };
+  const allowed = (tag: string) => licenceUses(a, tag);
   const chain = a.savedOrder.length ? a.savedOrder.filter((t) => installed.includes(t)) : buildPickerOrder("text", installed, []);
   // The back end goes by name here, not by size: it has no sizes when it picks.
   const tried = chain.filter((t) => a.allowBig || !isHighVramTag(t));
-  const first = tried.find(licenceUses);
+  const first = tried.find(allowed);
   if (first) return first;
   const others = installed.filter((t) => !tried.includes(t));
-  return others.filter((t) => !isDeprioritizedOllamaTag(t)).concat(others.filter(isDeprioritizedOllamaTag)).find(licenceUses) ?? null;
+  return others.filter((t) => !isDeprioritizedOllamaTag(t)).concat(others.filter(isDeprioritizedOllamaTag)).find(allowed) ?? null;
 }

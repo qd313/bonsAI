@@ -88,7 +88,7 @@ export type TryCellArgs = {
 };
 
 /** Shown on a place whose model the order keeps but Ask skips because "Allow high-VRAM models" is off. */
-const SKIPPED_MARK = "Skipped: too big";
+export const SKIPPED_MARK = "Skipped: too big";
 const SKIPPED_HINT = "Allow high-VRAM models in routing is off (Advanced), so this model is skipped when you ask.";
 
 /** Plain text for a count of models, "1 model ... is", "2 models ... are". */

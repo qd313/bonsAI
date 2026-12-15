@@ -14,7 +14,8 @@
  * group. The open "Type a name" row answers B before this does and folds itself.
  *
  * Gotcha: one press is one step. A B held down or pressed twice fast must not fold the words and close the box in one
- * go, so after a fold the handler stays for SETTLE_MS and swallows what comes; a held button's repeats keep it there.
+ * go, so after a fold the handler stays until SETTLE_MS have passed without a B, and swallows what comes. Every B counts,
+ * not only one marked as a repeat: that mark is measured for the D-pad only, and a held B may carry none.
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -45,7 +46,7 @@ export function usePullModelWordsFold(ringOnFoldButton: () => void) {
       ringOnFoldButton();
       setOpen(false);
       settle();
-    } else if (!open && held) settle();
+    } else if (!open) settle();
     return true;
   };
   return { open, setOpen, onB: open || settling ? onB : undefined };

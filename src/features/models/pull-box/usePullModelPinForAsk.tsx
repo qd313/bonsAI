@@ -27,6 +27,8 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from 
 import type { PullModelsRoutingOrderSettings } from "./PullModelsModal.types";
 
 export type UsePullModelPinForAskArgs = {
+  /** Why Ask would pass the model over, in the box's own words; "" when the box has no words for it; null when Ask would use it. */
+  whyPassedOver?: (tag: string) => string | null;
   /** The model whose star is full now (nextAskModel.ts): where it goes back to when a save fails. */
   pinnedAskTag: string | null;
   /** The row of the latest press whose save is still out; the screen holds that row's star until it ends. */
@@ -53,6 +55,9 @@ export type PullModelPinForAsk = {
  */
 export function usePullModelPinForAsk(a: UsePullModelPinForAskArgs): PullModelPinForAsk {
   const { pinnedAskTag, setPinBusyTag, setPinnedAskTag } = a;
+  // The settings as they are when the save ends, not as they were at the press.
+  const whyRef = useRef(a.whyPassedOver);
+  whyRef.current = a.whyPassedOver;
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   /** Presses whose save has not ended yet. */
   const outRef = useRef(0);
@@ -100,7 +105,9 @@ export function usePullModelPinForAsk(a: UsePullModelPinForAskArgs): PullModelPi
             ...(patch.vision_model_routing_order ? { visionModelRoutingOrder: patch.vision_model_routing_order } : {}),
           });
           lastSavedRef.current = tag;
-          toaster.toast({ title: "Now used for Ask", body: tag, duration: 3000 });
+          const why = whyRef.current?.(tag) ?? null;
+          if (why === null) toaster.toast({ title: "Now used for Ask", body: tag, duration: 3000 });
+          else if (why) toaster.toast({ title: tag, body: why, duration: 5000 });
         } catch (e) {
           // Back to the row of the last save that worked, unless a later press has already moved the star on.
           const back = lastSavedRef.current;

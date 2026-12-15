@@ -120,9 +120,9 @@ import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } fro
 import { usePullModelsCountLine } from "./PullModelsCountLine";
 import { FOLD, PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
-import { nextAskModel } from "./nextAskModel";
+import { nextAskModel, whyAskPassesOver } from "./nextAskModel";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
-import { usePullModelTryNav } from "./PullModelsTryOrder";
+import { SKIPPED_MARK, usePullModelTryNav } from "./PullModelsTryOrder";
 import { isDeprioritizedOllamaTag } from "../deprioritizedModels";
 import { PULL_MODEL_NEW_BADGE_STORAGE_KEY } from "../../../shared/storageKeys";
 import { useListHeaderClearance } from "./pullModelsListClearance";
@@ -164,6 +164,9 @@ export { PULL_MODEL_NEW_BADGE_STORAGE_KEY };
 
 // The built-in list is the only list. One copy made at load, for the try-order code's writable type.
 const BUILT_IN_CATALOG: PullModelEntry[] = [...PULL_MODEL_CATALOG];
+
+/** On a dimmed row, and the notice when its star is pressed. */
+const LICENCE_PASSES_OVER = "Your licence setting would not use this one.";
 
 /**
  * The whole screen. See "How it works" above for the flow. Pass to
@@ -260,13 +263,18 @@ export function PullModelsModal(props: PullModelsModalProps) {
   // until the order has been read again after its save.
   const orderKnown = tryNav.enabled ? tryNav.textOrder : savedTextOrder;
   const pressedFirst = pinnedAskTag && (!tryNav.enabled || pinBusyTag || tryNav.readFor !== orderKey);
-  const askTag = nextAskModel({
+  const askSettings = {
     savedOrder: pressedFirst ? [pinnedAskTag, ...orderKnown] : orderKnown,
     installed: tryNav.enabled ? tryNav.answering : installedTags,
     tier: modelPolicyTier,
     allowBig: props.tryOrderHost?.modelAllowHighVramFallbacks !== false,
     catalog: mergedCatalog,
-  });
+  };
+  const askTag = nextAskModel(askSettings);
+  const whyPassedOver = (tag: string) => {
+    const why = whyAskPassesOver(tag, askSettings);
+    return why && { licence: LICENCE_PASSES_OVER, big: SKIPPED_MARK, missing: "" }[why];
+  };
   // While an installed community copy is in the list, the words under it say it is not checked and which levels use it
   // (one note for each kind of copy shown).
   const copyWhy = [
@@ -482,7 +490,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // Lifted into usePullModelPinForAsk. It must stay at exactly this point in the hook list:
   // React matches hooks by the order they run, not by name.
-  const { pinModelForAsk } = usePullModelPinForAsk({ pinnedAskTag: askTag, setPinBusyTag, setPinnedAskTag });
+  const { pinModelForAsk } = usePullModelPinForAsk({ whyPassedOver, pinnedAskTag: askTag, setPinBusyTag, setPinnedAskTag });
 
   // Lifted into usePullModelDeleteConfirm. It must stay at exactly this point in the hook list:
   // React matches hooks by the order they run, not by name.
@@ -559,7 +567,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
         className={rowClass}
         role="row"
         data-row-index={rowIndex}
-        title={outsideLicence ? "Your licence setting would not use this one." : undefined}
+        title={outsideLicence ? LICENCE_PASSES_OVER : undefined}
       >
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--pull" role="cell">
           {installed ? (

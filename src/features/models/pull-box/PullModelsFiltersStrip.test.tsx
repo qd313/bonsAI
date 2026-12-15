@@ -355,6 +355,23 @@ describe("B while the words are open (board 11, tab 2, A)", () => {
     expect(pressB()).toBe("dialog");
   });
 
+  it("a held B with no repeat mark on it folds the words and never closes the box; after a rest one B does", async () => {
+    const { container } = await openHub();
+    openModelWords({ container });
+    putSteamRingOn(word(container, "pictures"));
+    vi.useFakeTimers();
+    try {
+      for (let ms = 0; ms <= 2000; ms += 100) {
+        expect(pressB(), `at ${ms} ms`).toBe("taken");
+        act(() => void vi.advanceTimersByTime(100));
+      }
+      act(() => void vi.advanceTimersByTime(600));
+      expect(pressB()).toBe("dialog");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("the open typed-name row folds first, then the words, then the box closes: one step a press", async () => {
     const { container } = await openHub();
     openModelWords({ container });

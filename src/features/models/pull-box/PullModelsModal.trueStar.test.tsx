@@ -11,6 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, configure, fireEvent, render, waitFor } from "@testing-library/react";
+import { toaster } from "@decky/api";
 
 configure({ asyncUtilTimeout: 5000 });
 
@@ -41,6 +42,7 @@ let disk: { text: string[]; vision: string[] };
 
 beforeEach(() => {
   hoisted.shown = [];
+  vi.mocked(toaster.toast).mockClear();
   resetPullModelsBoxMemory();
   resetFakeDeckyRpc();
   Element.prototype.scrollIntoView = vi.fn();
@@ -113,6 +115,22 @@ describe("the full star", () => {
     const order = ["qwen2.5:32b", "gemma3:4b", "qwen3.5:4b"];
     expect(starred(await open(DECK, order))).toEqual(["qwen3.5:4b"]);
     expect(starred(await open(DECK, order, "open_weight"))).toEqual(["gemma3:4b"]);
+  });
+
+  it.each([
+    ["the licence setting skips", "gemma3:4b", DECK, { title: "gemma3:4b", body: "Your licence setting would not use this one." }],
+    ["is too big", "qwen2.5:32b", DECK, { title: "qwen2.5:32b", body: "Skipped: too big" }],
+    ["the PC does not have", "qwen3:4b", PC, null],
+    ["Ask will use", "qwen3:4b", DECK, { title: "Now used for Ask", body: "qwen3:4b" }],
+  ] as const)("pressing the star of a model %s: the notice says what is true", async (_what, tag, host, notice) => {
+    onDeck = ["gemma3:4b", "qwen2.5:32b", "qwen3:4b", "qwen3.5:4b"];
+    onPc = ["qwen3.5:4b"];
+    const c = await open(host, ["qwen3.5:4b"], tag === "qwen2.5:32b" ? "open_weight" : "open_source_only");
+    fireEvent.click(btn(c, `Use ${tag} for Ask`));
+    await waitFor(() => expect(disk.text[0]).toBe(tag));
+    await act(() => new Promise<void>((r) => setTimeout(r, 30)));
+    const said = vi.mocked(toaster.toast).mock.calls.map(([t]) => ({ title: t.title, body: t.body }));
+    expect(said).toEqual(notice ? [notice] : []);
   });
 
   it("follows a place moved with the arrows, and a star pressed stays where it was put", async () => {

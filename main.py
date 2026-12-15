@@ -464,7 +464,8 @@ class Plugin:
             snap = self._partial_stream_snapshot
             if snap.get("request_id") != request_id:
                 return fallback
-            partial = snap.get("partial_response")
+            # A broken status mark hides the words after it while the answer is written; Stop keeps them.
+            partial = snap.get("stopped_text") or snap.get("partial_response")
         if isinstance(partial, str) and partial_stream_has_content(partial):
             # A Stop inside a hidden block leaves its bare opening marker at the end (the live
             # cover holds the block's words back); saved as it is, the chat reopens with an empty

@@ -82,6 +82,7 @@ from backend.ask.ollama_stop_service import record_chat_socket
 from backend.prompts.ollama_prompts import picture_user_message
 from backend.ask.ollama_attempt_outcome import body_looks_out_of_memory, strip_ollama_http_body
 from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_args
+from backend.ask.stop_keeps_prose import keep_text_for_stop
 from backend.answer.response_verify import build_live_spoiler_cover
 from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
@@ -383,6 +384,7 @@ async def run_ask_ollama(
             *,
             reasoning_partial: Optional[str] = None,
             reasoning_seconds: Optional[int] = None,
+            raw_text: Optional[str] = None,
         ) -> None:
             nonlocal announced_generating
             if (text or "").strip() or (reasoning_partial or "").strip() or thinking_summary:
@@ -417,6 +419,8 @@ async def run_ask_ollama(
                 reasoning_partial=covered_reasoning,
                 reasoning_seconds=reasoning_seconds,
             )
+            # Plan 111 bug G: what Stop keeps when a broken status mark hid the words after it (covered like the live answer).
+            keep_text_for_stop(plugin_inst, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, terse and ask_mode != "strategy")
 
         on_delta_cb = _on_delta
 

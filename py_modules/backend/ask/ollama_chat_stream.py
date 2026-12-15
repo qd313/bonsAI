@@ -307,6 +307,7 @@ def _stream_ollama_chat_once(
                         _thinking,
                         reasoning_partial=_reasoning_partial,
                         reasoning_seconds=_reasoning_seconds,
+                        raw_text=raw_prefix + joined,
                     )
 
                 def _apply_stream_obj(jo: dict) -> None:

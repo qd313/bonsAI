@@ -293,6 +293,8 @@ class TestPartialStreamSnapshot(unittest.TestCase):
             {
                 "request_id",
                 "partial_response",
+                # Plan 111 bug G: what Stop keeps when a broken status mark hid words from partial_response.
+                "stopped_text",
                 "asked_entity",
                 # Plan 81 helper S: whether the Ask has spoiler consent, live.
                 "spoiler_consent",

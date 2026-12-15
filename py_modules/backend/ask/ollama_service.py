@@ -303,7 +303,7 @@ def post_ollama_chat(
         if not on_delta:
             return
         try:
-            on_delta(stitched_visible, False, last_thinking)
+            on_delta(stitched_visible, False, last_thinking, raw_text="".join(stitched_raw_parts))
         except Exception:
             logger.exception("ask_ollama: failed to clear soft-continue cue model=%s", model_name)
 
@@ -451,7 +451,7 @@ def post_ollama_chat(
         if on_delta:
             cue_text = stitched_visible.rstrip() + "\n\n" + SOFT_CONTINUE_CUE
             try:
-                on_delta(cue_text, False, last_thinking)
+                on_delta(cue_text, False, last_thinking, raw_text="".join(stitched_raw_parts))
             except Exception:
                 logger.exception("ask_ollama: soft-continue cue on_delta failed model=%s", model_name)
 

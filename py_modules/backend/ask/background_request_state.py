@@ -185,6 +185,9 @@ def new_partial_stream_snapshot(request_id: Optional[int]) -> dict[str, Any]:
     return {
         "request_id": request_id,
         "partial_response": None,
+        # Plan 111 bug G: the answer cleaned as a finished one is, set only while a broken status mark hides
+        # words from `partial_response`; Stop keeps this one (see backend.ask.stop_keeps_prose).
+        "stopped_text": None,
         # Plan 54 gap 2: the named thing, published before the model call so the streaming
         # bubble can open its spoiler box from the first word instead of waiting for completion.
         "asked_entity": "",

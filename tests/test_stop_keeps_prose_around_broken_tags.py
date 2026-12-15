@@ -1,0 +1,197 @@
+"""Title: Stop keeps the AI's own sentences when a status mark near the start was broken
+
+Purpose: Run a real question with a fake model that writes a broken status mark at the start and then
+ordinary sentences, press Stop part way, and read the answer a person is left with: the sentence(s)
+the AI had written are kept (shown and saved), and the broken mark, a half-written mark, a half-
+written cover and a half-read choice block are never part of it.
+Used for: plan 111 (bug G, "the words after a broken status mark are lost when Stop is pressed").
+Solves: While an answer is written the plugin cannot yet tell a broken mark from a status still
+arriving, so it hides everything from the mark on. After Stop that waiting is over, but only the
+hidden-from-the-mark text was kept, so the sentences were lost.
+Does not: Test the finished answer (tests/test_answer_keeps_prose_around_broken_tags.py does).
+
+How it works: `run_ask_ollama` runs for real with the model's HTTP reply faked (the same fake as
+tests/fake_ollama_stream.py). A wrapper around the real on_delta sets the plugin's own abort flag once
+the wanted number of pieces has gone through it, which is what the Stop button does. Then the real
+`abort_background_game_ai` writes the stopped state, and the test reads its "response" (the text the
+screen is handed) and the saved chat turn.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+import unittest
+from types import SimpleNamespace
+from typing import Any
+from unittest.mock import patch
+
+from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
+
+install_fcntl_and_decky_stubs()
+install_pwd_stub()
+
+from fake_ollama_stream import ndjson_response  # noqa: E402
+from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
+
+from backend.ask import ollama_ask_service, ollama_service  # noqa: E402
+from backend.ask.stop_keeps_prose import keep_text_for_stop, text_kept_after_stop  # noqa: E402
+from backend.chats import chat_slot_service  # noqa: E402
+
+RID = 7
+PROSE = "Hit the weak point on the head twice, then back off and heal."
+F = "`" * 3
+_REAL_POST = ollama_service.post_ollama_chat
+
+
+def _reply(text: str, bits: int):
+    pieces = [text[at:at + bits] for at in range(0, len(text), bits)]
+    lines = [json.dumps({"message": {"role": "assistant", "content": p}}) for p in pieces]
+    lines.append(json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "stop"}))
+    return ndjson_response(lines), len(pieces)
+
+
+class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self.start_plugin_with_settings_file()
+        self._write_settings({})
+        self.slot_id = chat_slot_service.create_slot(self.settings_dir, first_question="q")["id"]
+        self.plugin._background_state = {
+            "status": "pending", "request_id": RID, "response": "Thinking...", "started_at": time.time(),
+        }
+        self.plugin._chat_slot_by_request[RID] = self.slot_id
+        self.plugin._reset_partial_stream_snapshot(RID)
+        for p in (
+            patch.object(type(self.plugin), "_chat_slots_settings_dir", return_value=self.settings_dir),
+            patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0),
+            patch.object(type(self.plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0),
+        ):
+            p.start()
+            self.addCleanup(p.stop)
+
+    async def _answer_then_stop(self, written: str, *, stop_after: int | None = None, bits: int = 9) -> str:
+        """Run the question, press Stop once ``stop_after`` pieces have gone through; what the screen is left with."""
+        response, count = _reply(written, bits)
+        plugin = self.plugin
+        sent = {"n": 0}
+
+        def fake_post(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            real_on_delta = kwargs["on_delta"]
+
+            def on_delta(*a: Any, **kw: Any) -> None:
+                real_on_delta(*a, **kw)
+                sent["n"] += 1
+                if sent["n"] >= (stop_after or count):
+                    plugin._abort_current_ollama_chat.set()
+
+            kwargs["on_delta"] = on_delta
+            kwargs["choose_window"] = False
+            # The real call opens its own socket (never the patched urlopen) and would reach a real Ollama.
+            kwargs["on_connection_opened"] = None
+            return _REAL_POST(*args, **kwargs)
+
+        with (
+            patch("backend.ask.ollama_ask_service.list_installed_ollama_tags", return_value=["gemma4:e2b-it-qat"]),
+            patch("backend.ask.ollama_ask_service.probe_ollama_http_ok", return_value=True),
+            patch("backend.media.screenshot_media.prepare_attachment_images", return_value=([], [], [])),
+            patch("backend.ask.ollama_ask_service.post_ollama_chat", side_effect=fake_post),
+            patch("backend.ask.ollama_service.urllib.request.urlopen", return_value=response),
+        ):
+            result = await ollama_ask_service.run_ask_ollama(
+                plugin, "how do i beat the mantis lords", "127.0.0.1:11434", "", "",
+                request_timeout_seconds=30, token_stream_request_id=RID,
+            )
+        self.assertTrue(result.get("cancelled"), result)
+        await plugin.abort_background_game_ai()
+        self.assertEqual(plugin._background_state.get("status"), "cancelled")
+        saved = chat_slot_service.load_slot(self.settings_dir, self.slot_id)["turns"][-1]["text"]
+        shown = str(plugin._background_state.get("response"))
+        self.assertEqual(saved, shown, "the saved chat and the screen must hold the same words")
+        return shown
+
+    async def test_stop_after_a_broken_mark_at_the_start_keeps_the_sentences(self) -> None:
+        shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords\n" + PROSE)
+        self.assertEqual(shown, PROSE)
+
+    async def test_a_broken_opener_at_the_start_keeps_the_sentences(self) -> None:
+        shown = await self._answer_then_stop("<bons you're asking about the mantis lords\n" + PROSE)
+        self.assertEqual(shown, PROSE)
+
+    async def test_a_stop_in_the_middle_of_a_sentence_keeps_what_was_written(self) -> None:
+        shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords\n" + PROSE, stop_after=8)
+        self.assertTrue(shown.startswith("Hit the weak"), shown)
+        self.assertNotIn("bons", shown)
+        self.assertNotIn("Checking", shown)
+
+    async def test_a_stop_while_the_mark_itself_is_still_being_written_shows_no_mark(self) -> None:
+        for after in (1, 2, 3):
+            self.plugin._reset_partial_stream_snapshot(RID)
+            self.plugin._background_state = {**self.plugin._background_state, "status": "pending"}
+            shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords\n" + PROSE, stop_after=after)
+            self.assertNotIn("<", shown, shown)
+            self.assertNotIn("bons", shown, shown)
+
+    async def test_a_half_written_cover_after_the_prose_is_still_not_shown(self) -> None:
+        text = "<bonsai-status>Checking the mantis lords\n" + PROSE + "\n" + F + "bonsai-spoiler\nThe Hollow Knight is"
+        shown = await self._answer_then_stop(text)
+        self.assertTrue(shown.startswith(PROSE), shown)
+        self.assertNotIn("Hollow Knight is", shown.replace(F + "bonsai-spoiler\nThe Hollow Knight is\n" + F, ""))
+
+    async def test_a_half_read_choice_block_is_never_shown(self) -> None:
+        text = "<bonsai-status>Checking the mantis lords\n" + PROSE + "\n" + F + 'bonsai-strategy-branches\n{"question":"Wh'
+        shown = await self._answer_then_stop(text)
+        self.assertEqual(shown, PROSE)
+
+    async def test_an_answer_with_no_broken_mark_is_kept_as_before(self) -> None:
+        shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE)
+        self.assertEqual(shown, PROSE)
+
+
+class TextKeptAfterStop(unittest.TestCase):
+    def test_the_words_after_a_broken_mark_are_kept_and_the_mark_and_its_status_words_are_not(self) -> None:
+        for mark in ("<bonsai-status>Checking the mantis lords\n", "<bons you're asking\n"):
+            self.assertEqual(text_kept_after_stop(mark + PROSE), PROSE, mark)
+
+    def test_a_mark_half_written_at_the_end_and_a_half_read_choice_block_are_cut(self) -> None:
+        start = "<bonsai-status>Checking\n" + PROSE
+        self.assertEqual(text_kept_after_stop(start + "\n<bons"), PROSE)
+        self.assertEqual(text_kept_after_stop(start + "\n<bonsai-status>Ho"), PROSE)
+        self.assertEqual(text_kept_after_stop(start + "\n" + F + 'bonsai-strategy-branches\n{"q'), PROSE)
+
+    def test_an_answer_with_no_broken_mark_needs_no_help(self) -> None:
+        self.assertIsNone(text_kept_after_stop(PROSE))
+        self.assertIsNone(text_kept_after_stop("<bonsai-status>Checking</bonsai-status>\n" + PROSE))
+        self.assertIsNone(text_kept_after_stop(""))
+        self.assertIsNone(text_kept_after_stop(None))
+
+
+class KeepTextForStop(unittest.TestCase):
+    def setUp(self) -> None:
+        self.plugin = SimpleNamespace(_partial_response_lock=threading.Lock(), _partial_stream_snapshot={"request_id": RID})
+
+    def _keep(self, raw, *, request_id=RID, done=False, cover=lambda text, done: text) -> None:
+        keep_text_for_stop(self.plugin, request_id, raw, done, SimpleNamespace(answer=cover), False, False)
+
+    def _kept(self):
+        return self.plugin._partial_stream_snapshot["stopped_text"]
+
+    def test_the_kept_text_goes_through_the_live_cover_so_a_protected_name_never_shows(self) -> None:
+        self._keep("<bons asking\nThe Hollow Knight is next.", cover=lambda text, done: text.replace("Hollow Knight", "[covered]"))
+        self.assertEqual(self._kept(), "The [covered] is next.")
+
+    def test_a_finished_answer_clears_it_and_another_requests_snapshot_is_left_alone(self) -> None:
+        self._keep("<bons asking\n" + PROSE)
+        self._keep(None, done=True)
+        self.assertIsNone(self._kept())
+        self._keep("<bons asking\n" + PROSE, request_id=RID + 1)
+        self.assertIsNone(self._kept())
+
+    def test_a_flush_with_no_words_changes_nothing(self) -> None:
+        self._keep("<bons asking\n" + PROSE)
+        self._keep("")
+        self.assertEqual(self._kept(), PROSE)
+
+
+if __name__ == "__main__":
+    unittest.main()

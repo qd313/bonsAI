@@ -36,7 +36,7 @@ from fake_ollama_stream import ndjson_response  # noqa: E402
 from plugin_settings_file_harness import PluginSettingsFileMixin  # noqa: E402
 
 from backend.ask import ollama_ask_service, ollama_service  # noqa: E402
-from backend.ask.stop_keeps_prose import keep_text_for_stop, text_kept_after_stop  # noqa: E402
+from backend.ask.stop_keeps_prose import drop_cut_mark_at_end, keep_text_for_stop, text_kept_after_stop  # noqa: E402
 from backend.chats import chat_slot_service  # noqa: E402
 from backend.chats.chat_memory_service import strip_fenced_blocks  # noqa: E402
 
@@ -167,6 +167,29 @@ class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE)
         self.assertEqual(shown, PROSE)
 
+    async def test_a_bold_mark_cut_in_half_at_the_end_is_not_left_on_the_screen(self) -> None:
+        # Seen on the Deck (plan 111, bug U): the kept text of a broken-off answer ended with a line "**".
+        self.assertEqual(await self._answer_then_stop(PROSE + "\n\n**"), PROSE)
+
+    async def test_a_bullet_with_a_cut_bold_mark_at_the_end_goes_whole(self) -> None:
+        self.assertEqual(await self._answer_then_stop(PROSE + "\n\n- **"), PROSE)
+
+    async def test_an_open_bold_mark_at_the_end_keeps_its_words_and_loses_the_mark(self) -> None:
+        self.assertEqual(await self._answer_then_stop("Then use the **Desolate Di"), "Then use the Desolate Di")
+
+    async def test_the_same_cut_mark_is_dropped_after_a_broken_status_mark_too(self) -> None:
+        shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords\n" + PROSE + "\n\n**")
+        self.assertEqual(shown, PROSE)
+
+    async def test_a_multiplication_at_the_end_is_left_alone(self) -> None:
+        self.assertEqual(await self._answer_then_stop("The damage is 2*3"), "The damage is 2*3")
+
+    async def test_a_whole_list_at_the_end_is_left_alone(self) -> None:
+        self.assertEqual(await self._answer_then_stop("Steps:\n1. Dodge\n2. Strike"), "Steps:\n1. Dodge\n2. Strike")
+
+    async def test_a_whole_bold_phrase_at_the_end_is_left_alone(self) -> None:
+        self.assertEqual(await self._answer_then_stop("Watch out for **Lost Kin**"), "Watch out for **Lost Kin**")
+
 
 class TextKeptAfterStop(unittest.TestCase):
     def test_the_words_after_a_broken_mark_are_kept_and_the_mark_and_its_status_words_are_not(self) -> None:
@@ -189,6 +212,54 @@ class TextKeptAfterStop(unittest.TestCase):
         self.assertIsNone(text_kept_after_stop("<bonsai-status>Checking</bonsai-status>\n" + PROSE))
         self.assertIsNone(text_kept_after_stop(""))
         self.assertIsNone(text_kept_after_stop(None))
+
+
+class DropCutMarkAtEnd(unittest.TestCase):
+    def test_a_lone_mark_on_the_last_line_goes(self) -> None:
+        for mark in ("**", "*", "__", "_", "`", "#", "-", "1.", ">", "- **", "1. **", "## "):
+            with self.subTest(mark):
+                self.assertEqual(drop_cut_mark_at_end(PROSE + "\n\n" + mark), PROSE)
+
+    def test_an_opener_whose_close_never_came_loses_only_the_mark(self) -> None:
+        cases = {
+            "then use the **Desolate Di": "then use the Desolate Di",
+            "then use the __Desolate Di": "then use the Desolate Di",
+            "then use the *Desolate Di": "then use the Desolate Di",
+            "then use the _Desolate Di": "then use the Desolate Di",
+            "- **Name**: use the **Desol": "- **Name**: use the Desol",
+            "then use the **": "then use the",
+        }
+        for written, wanted in cases.items():
+            with self.subTest(written):
+                self.assertEqual(drop_cut_mark_at_end(written), wanted)
+
+    def test_whole_things_are_untouched(self) -> None:
+        whole = (
+            "2*3", "2 * 3 = 6", "a * b", "snake_case_name", "**Lost Kin** and *more*", "- one\n- two", "1. one\n2. two",
+            "Version 1.", "* a bullet", "x_1 and y_2", "Hit it.\n" + F + "py\nx = 2 *\n" + F, "Hit it.\n" + F + "py\n**",
+            F + "bonsai-spoiler\nThe boss is **\n" + F, "---", "A > B", PROSE,
+        )
+        for text in whole:
+            with self.subTest(text):
+                self.assertEqual(drop_cut_mark_at_end(text), text)
+
+    def test_only_the_end_of_the_text_is_read(self) -> None:
+        text = "First **open line\n\n" + PROSE
+        self.assertEqual(drop_cut_mark_at_end(text), text)
+
+    def test_a_star_or_underscore_that_is_part_of_a_path_or_pattern_is_left_alone(self) -> None:
+        for text in ("Delete all *.sav", "compatdata/*/pfx", "/_CommonRedist", "Look in /_CommonRedist"):
+            for before in ("", "Run `", "Run `rm "):
+                with self.subTest(before + text):
+                    self.assertEqual(drop_cut_mark_at_end(before + text), before + text)
+
+    def test_a_number_with_a_dot_is_a_word_unless_it_continues_a_numbered_list(self) -> None:
+        self.assertEqual(drop_cut_mark_at_end(PROSE + "\n\n42."), PROSE + "\n\n42.")
+        self.assertEqual(drop_cut_mark_at_end("Dodge twice.\n\n3."), "Dodge twice.\n\n3.")
+        self.assertEqual(drop_cut_mark_at_end(PROSE + "\n\n1."), PROSE)
+        self.assertEqual(drop_cut_mark_at_end("1. Dodge\n2. Strike\n3."), "1. Dodge\n2. Strike")
+        self.assertEqual(drop_cut_mark_at_end("1. Dodge\n2. Strike\n\n3."), "1. Dodge\n2. Strike")
+        self.assertEqual(drop_cut_mark_at_end("1. Dodge\n2. Strike\n5."), "1. Dodge\n2. Strike\n5.")
 
 
 class KeepTextForStop(unittest.TestCase):

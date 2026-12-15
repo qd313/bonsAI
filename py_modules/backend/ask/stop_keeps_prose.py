@@ -13,12 +13,15 @@ Solves: Plan 111 bug G: a Stop pressed after a broken mark near the start of an 
     words that had been on screen, so every sentence after the mark was lost from the screen and the saved chat.
 Plan 111 bug Q: a stopped answer, or one whose later part failed, never went through the check for
     advice that deletes saves or wipes a prefix, so such advice stood there with no warning.
+Plan 111 bug U: the kept words of a broken-off answer could end with a bold mark cut in half (a line
+    "**"); `drop_cut_mark_at_end` takes such a mark off the end.
 Does not: Decide what is a spoiler (the caller covers the text the same way it covers the live
     answer), tidy a hidden block cut at the end (`end_cut_answer_cleanly` does that on Stop), or add
     any waiting: it is a string pass inside a flush that already happens.
 """
 from __future__ import annotations
 
+import re
 from typing import Optional
 
 from backend.answer.bonsai_stream_tags import extract_final_bonsai_status
@@ -30,6 +33,85 @@ from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branc
 
 # The snapshot key `_cancelled_response_text` reads; written by `keep_text_for_stop`.
 STOPPED_TEXT_KEY = "stopped_text"
+
+# A line that is only a mark cut off before its words came: bold, italic, code, heading, bullet, number, quote.
+_LONE_MARK_LINE = re.compile(r"(\*\*|\*|__|_|`|#{1,6}|-|>)")
+_LONE_NUMBER = re.compile(r"(\d{1,3})\.")
+_EMPHASIS_RUN = re.compile(r"\*+|_+")
+
+
+def _unclosed_emphasis_marks(line: str) -> list[tuple[int, int]]:
+    """(start, width) of each bold or italic opener in ``line`` whose closing mark never came.
+
+    An opener has a word right after it and no letter or digit right before it, so a product (``2*3``,
+    ``a * b``) and ``snake_case`` never count. A single ``*`` or ``_`` counts only after a space or at the
+    line's start and before a letter or digit (``*.sav``, ``compatdata/*/pfx`` and ``/_CommonRedist`` are
+    paths). Marks inside a pair of backticks, or after a backtick that is still open, are code and never count.
+    """
+    ticks = [m.start() for m in re.finditer("`", line)]
+    code = [(ticks[i], ticks[i + 1] + 1) for i in range(0, len(ticks) - 1, 2)]
+    if len(ticks) % 2:
+        code.append((ticks[-1], len(line) + 1))
+    open_marks: list[tuple[str, int, int]] = []
+    for run in _EMPHASIS_RUN.finditer(line):
+        if any(a <= run.start() < b for a, b in code) or len(run.group()) > 3:
+            continue
+        char, at, after = run.group()[0], run.start(), run.end()
+        before_char = line[at - 1] if at else " "
+        after_char = line[after] if after < len(line) else " "
+        widths = [2, 1] if len(run.group()) == 3 else [len(run.group())]
+        offset = at
+        for width in widths:
+            closes = not before_char.isspace() and any(c == char and w == width for c, _s, w in open_marks)
+            if char == "_" and after_char.isalnum():
+                closes = False
+            opens = not after_char.isspace() and not before_char.isalnum()
+            if width == 1 and not (after_char.isalnum() and (at == 0 or before_char.isspace())):
+                opens = False
+            if closes:
+                index = max(i for i, (c, _s, w) in enumerate(open_marks) if c == char and w == width)
+                del open_marks[index]
+            elif opens:
+                open_marks.append((char, offset, width))
+            elif after_char.isspace() and width == 2 and after == len(line) and before_char.isspace():
+                open_marks.append((char, offset, width))  # a bold mark cut off after a space: nothing came after it
+            offset += width
+    return [(start, width) for _c, start, width in open_marks]
+
+
+def _is_cut_list_number(line: str, before: str) -> bool:
+    """True for a last line such as ``3.`` that continues a numbered list (or is ``1.``); ``42.`` is a word."""
+    found = _LONE_NUMBER.fullmatch(line)
+    if not found:
+        return False
+    number = int(found.group(1))
+    if number == 1:
+        return True
+    last_with_words = next((ln for ln in reversed(before.split("\n")) if ln.strip()), "")
+    return re.match(rf"\s*{number - 1}\.\s", last_with_words) is not None
+
+
+def drop_cut_mark_at_end(text: str) -> str:
+    """``text`` without a mark that was cut off at its very end; the words never change.
+
+    Two shapes, only on the last line: a bold or italic opener whose closing mark never came keeps its words
+    and loses the mark ("the **Desolate Di" reads "the Desolate Di"), and a last line that is nothing but a
+    cut mark (``**``, ``*``, ``__``, ``_``, a backtick, ``#``, ``-``, ``1.``, ``>``) goes with its line break.
+    A whole list, a product, a whole bold phrase, and anything inside a code block are left as they are.
+    """
+    text = text.rstrip()
+    if text.count("```") % 2 or text.count("~~~") % 2:
+        return text  # ends inside a code block or a cover; its words are code, not marks
+    for _ in range(3):
+        head, _, line = text.rpartition("\n")
+        for start, width in sorted(_unclosed_emphasis_marks(line), reverse=True):
+            line = line[:start] + line[start + width:]
+        line = line.rstrip()
+        if not line.strip() or _LONE_MARK_LINE.fullmatch(line.strip()) or _is_cut_list_number(line.strip(), head):
+            text = head.rstrip()
+            continue
+        return (head + "\n" + line) if head or "\n" in text else line
+    return text
 
 
 def with_safety_notice(kept: str) -> str:

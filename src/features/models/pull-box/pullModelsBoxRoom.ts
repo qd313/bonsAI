@@ -13,9 +13,13 @@
  * Used for: gamepadAndPullModels.ts (the styles), OllamaModelsHubModal.tsx (the body).
  * PullModelsModal.listRoom.test.tsx adds the drawn styles up again and fails if a row is lost.
  *
+ * A two-line cell ("Good for") has the one line height that follows the Text size: at Large its lines are 13 points
+ * apart, one more than fits the button, and the cell leans that much into the row's own padding, so the row stays as it is.
+ *
  * Does not: measure anything. Steam's own numbers (title line, gaps, footer) were read off the Deck
  * (workshop:test-evidence/plan111-P111-M5-MODELS-ROWS.json).
  */
+import { TEXT_SCALE, TEXT_SCALE_VAR } from "../../../shared/text-size/chatTextSize";
 
 /** Steam's title line and the gap it leaves under it. */
 export const STEAM_TITLE_PX = 28;
@@ -42,5 +46,14 @@ export const BODY_RIGHT_PX = 4;
 export const TOOL_LINE_PX = 24;
 /** Between the tools, the try-order line and the list. */
 export const LINE_GAP_PX = 4;
-/** One line of a two-line cell or note, so two of them fit a 24-point line on every Text size. */
-export const CELL_LINE_PX = 12;
+/** One line of the two-line note beside "Try order for", so two of them fit its 24-point line on every Text size. */
+export const NOTE_LINE_PX = 12;
+/** One line of a two-line cell at Large (board 11, tab 3, B): the air between two lines is then what Normal letters have. */
+const LARGE_CELL_LINE_PX = 13;
+/** How far such a cell leans into the row's padding, above and below, so two lines at Large make the row no taller. */
+export const CELL_LEAN_PX = LARGE_CELL_LINE_PX - TOOL_LINE_PX / 2;
+/**
+ * A two-line cell's line height: 1.15 of its letters, and at Large exactly LARGE_CELL_LINE_PX. The second part is nothing
+ * or less at Normal and under, so `max` leaves those three sizes as they are.
+ */
+export const CELL_LINE_HEIGHT = `max(1.15em, calc(${LARGE_CELL_LINE_PX}px * (var(${TEXT_SCALE_VAR}, 1) - 1) / ${(TEXT_SCALE.large - 1).toFixed(2)}))`;

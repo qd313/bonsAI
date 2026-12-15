@@ -49,12 +49,12 @@ const css = buildPullModelsStylesheet();
 const q = (el: ParentNode, sel: string) => el.querySelector<HTMLElement>(sel)!;
 const px = (el: Element, prop: string) => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
 
-/** A line's height in px from its line-height rule ("13px", "1.3", "min(1.15em, 12px)") and its letters' size. */
+/** A line's height in px from its line-height rule ("13px", "1.3", "max(1.15em, a part only Large has)") and its letters' size. */
 function linePx(el: Element, scale: number): number {
   const font = makeFontSizeReader(css, scale)(el);
-  const raw = getComputedStyle(el).lineHeight || /min\([^)]*\)/.exec(css.slice(css.indexOf(`.${el.classList[el.classList.length - 1]} {`)))![0];
-  const min = /^min\(([\d.]+)em, ([\d.]+)px\)$/.exec(raw);
-  if (min) return Math.min(Number(min[1]) * font, Number(min[2]));
+  const raw = getComputedStyle(el).lineHeight || /line-height: (max\(.*\));/.exec(css.slice(css.indexOf(`.${el.classList[el.classList.length - 1]} {`)))![1];
+  const max = /^max\(([\d.]+)em, calc\(([\d.]+)px \* \(var\(--bonsai-text-scale, 1\) - 1\) \/ ([\d.]+)\)\)$/.exec(raw);
+  if (max) return Math.max(Number(max[1]) * font, (Number(max[2]) * (scale - 1)) / Number(max[3]));
   if (raw.endsWith("px")) return parseFloat(raw);
   return Number(raw) * font;
 }
@@ -113,9 +113,10 @@ function heights(c: HTMLElement, scale: number) {
   const head = q(c, ".bonsai-pullmodels-table-row--head");
   const row = q(c, ".bonsai-pullmodels-table-row--data");
   const cell = (sel: string) => q(c, `.bonsai-pullmodels-table-row--data ${sel}`);
+  const modes = cell(".bonsai-pullmodels-col--modes");
   const tallest = [
     px(cell(".bonsai-pullmodels-slot"), "min-height"),
-    2 * linePx(cell(".bonsai-pullmodels-col--modes"), scale),
+    2 * linePx(modes, scale) + px(modes, "margin-top") + px(modes, "margin-bottom"),
     2 * linePx(cell(".bonsai-pullmodels-chip--licence-name"), scale) + 4,
   ];
   const skipped = c.querySelector(".bonsai-pullmodels-place-skipped");
@@ -304,6 +305,22 @@ describe("the AI models box on the Deck's own screen", () => {
     expect(up.length).toBe(box.rows.length + 3); // every row, the try-order button, a switch, Advanced
     expect(up[box.rows.length].getAttribute("aria-label")).toBe("Try order for text questions");
     expect(list.scrollTop).toBe(0);
+  });
+
+  it.each(Object.entries(TEXT_SCALE))("%s text: how far apart the two lines of a model's Good for stand, with the row as tall as ever", async (size, scale) => {
+    const c = await openBox(PC);
+    const cells = Array.from(c.querySelectorAll<HTMLElement>(".bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--modes"));
+    expect(c.querySelector(".bonsai-pullmodels-table-row--pc .bonsai-pullmodels-col--modes")).not.toBeNull();
+    for (const cell of cells) {
+      // 13 at Large (it was 12); the other three as they were, 1.15 of the letters.
+      expect(linePx(cell, scale)).toBeCloseTo(size === "large" ? 13 : 1.15 * 9.5 * scale, 6);
+      // Two lines stay inside the row's own frame, so they never reach the next row's words.
+      const row = cell.closest(".bonsai-pullmodels-table-row--data")!;
+      expect(-px(cell, "margin-top")).toBe(-px(cell, "margin-bottom"));
+      expect(-px(cell, "margin-top")).toBeLessThan(px(row, "padding-top"));
+      // No taller than the row's 24-point buttons, so the row stays 34.7 as the Deck draws it.
+      expect(2 * linePx(cell, scale) + px(cell, "margin-top") + px(cell, "margin-bottom")).toBeLessThanOrEqual(24);
+    }
   });
 
   // The last row of each list: a curated model, one under "Other installed" (with a place, and a note-search one without), a PC's.

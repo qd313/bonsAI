@@ -52,8 +52,10 @@ import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
 import {
   BODY_LIFT_PX,
   BODY_RIGHT_PX,
-  CELL_LINE_PX,
+  CELL_LEAN_PX,
+  CELL_LINE_HEIGHT,
   LINE_GAP_PX,
+  NOTE_LINE_PX,
   RING_REACH_PX,
   STEAM_TITLE_GAP_PX,
   STEAM_TITLE_PX,
@@ -582,7 +584,7 @@ ${buildPullModelsStripStylesheet()}
           flex: 1 1 0;
           min-width: 0;
           font-size: ${textPx(10)};
-          line-height: ${CELL_LINE_PX}px;
+          line-height: ${NOTE_LINE_PX}px;
           color: #9fb7d5;
         }
         .bonsai-scope .bonsai-pullmodels-tryorder-end {
@@ -672,15 +674,18 @@ ${buildPullModelsStripStylesheet()}
           font-size: ${textPx(9)};
         }
         /* Good for, plain words on up to two lines ("Chat · Pictures · Screen text ·" / "Strategy"): two lines
-           stay inside the row's 24 px buttons on every Text size, so the row does not grow. */
+           stay inside the row's 24 px buttons, or at Large lean a point into its padding, so the row does not grow. */
         .bonsai-scope .bonsai-pullmodels-col--modes {
           font-size: ${textPx(9.5)};
-          line-height: min(1.15em, ${CELL_LINE_PX}px);
+          line-height: ${CELL_LINE_HEIGHT};
           white-space: normal;
           overflow: hidden;
           display: -webkit-box;
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 2;
+        }
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--modes {
+          margin: -${CELL_LEAN_PX}px 0;
         }
         .bonsai-scope .bonsai-pullmodels-table-row--head .bonsai-pullmodels-col--modes {
           font-size: ${textPx(9)};

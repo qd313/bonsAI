@@ -69,19 +69,19 @@ export function PluginQuickStartInstructionsBody() {
       }}
     >
       <li style={itemStyle}>
-        <strong>Ask</strong> from the main tab: type in the bar and send; the plugin talks to{" "}
+        <strong>Ask</strong> from the main tab: type in the bar and send. The plugin talks to{" "}
         <strong>Ollama</strong> using the base URL on the <strong>Ollama</strong> tab.
       </li>
       <li style={itemStyle}>
-        <strong>Speed / Strategy / Expert</strong> pick different model fallbacks; <strong>Strategy</strong> is tuned for
+        <strong>Speed / Strategy / Expert</strong> pick different model fallbacks. <strong>Strategy</strong> is tuned for
         gameplay coaching (spoilers-aware, checklist, branch choices).
       </li>
       <li style={itemStyle}>
-        <strong>Preset chips</strong> above the bar suggest common prompts; tap one to fill the bar (game context is added when
+        <strong>Preset chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when
         available).
       </li>
       <li style={itemStyle}>
-        <strong>Screenshots:</strong> attach a Steam shot for vision asks; use <strong>Permissions</strong> if attach is
+        <strong>Screenshots:</strong> attach a Steam shot for vision asks. Use <strong>Permissions</strong> if attach is
         blocked. Pick attachment quality under Settings.
       </li>
       <li style={{ marginBottom: 0 }}>

@@ -1382,7 +1382,7 @@ export function useBonsaiAskOrchestration(
           if (data.meta === "shortcut_setup") {
             toaster.toast({
               title: "Quick-launch help",
-              body: "In-app guide only; tune the chord in Controller settings. See full recipe in docs.",
+              body: "In-app guide only. Tune the chord in Controller settings. See full recipe in docs.",
               duration: 5000,
             });
           }

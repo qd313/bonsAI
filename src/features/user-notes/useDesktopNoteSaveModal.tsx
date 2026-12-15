@@ -124,7 +124,7 @@ export function useDesktopNoteSaveModal({
         strDescriptionPrefix={
           "This appends to a file on your Steam Deck Desktop (not the PC running Ollama).\n\n" +
           "Folder: Desktop/bonsAI_logs/\n" +
-          "Existing notes are never replaced; new entries are appended with a timestamp.\n\n" +
+          "Existing notes are never replaced. New entries are appended with a timestamp.\n\n" +
           "Proceed only if you want this question and answer saved there."
         }
         defaultStem="bonsai-debug"

@@ -454,7 +454,7 @@ async def run_game_ai_request(
         proton_log_transparency = build_proton_log_transparency(
             excerpt_attached=bool(proton_attachment_text.strip()),
             sources=proton_sources,
-            notes="; ".join(proton_notes_parts),
+            notes=" ".join(note if note.endswith(".") else f"{note}." for note in proton_notes_parts),
         )
 
         shortcut_name = ""

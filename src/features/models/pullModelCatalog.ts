@@ -160,7 +160,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["strategy", "chat"],
     rating: 5,
-    blurb: 'Optional strategy specialist; optional "thinking" mode.',
+    blurb: 'Optional strategy specialist, optional "thinking" mode.',
   },
   {
     tag: "qwen2.5:7b",
@@ -196,7 +196,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat", "vision"],
     rating: 4,
-    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat; Tier 1, Apache 2.0.",
+    blurb: "Same as gemma4:e4b on Ollama — heavier than e2b-it-qat. Tier 1, Apache 2.0.",
   },
   {
     tag: "gemma3:4b",
@@ -220,7 +220,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["strategy", "chat"],
     rating: 5,
-    blurb: "Punchy reasoning at 1B-class speed; great fallback if 4b feels slow.",
+    blurb: "Punchy reasoning at 1B-class speed. Great fallback if 4b feels slow.",
   },
   {
     tag: "gemma3:1b",
@@ -232,7 +232,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 4,
-    blurb: "Smallest serious chat; text-only.",
+    blurb: "Smallest serious chat, text-only.",
   },
   {
     tag: "qwen2.5:3b",
@@ -256,7 +256,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 3,
-    blurb: "Ultra-light text; deprioritized in Ask chains.",
+    blurb: "Ultra-light text, deprioritized in Ask chains.",
   },
   {
     tag: "llama3.2:3b",
@@ -268,7 +268,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 5,
-    blurb: "Default fast generic chat; standard baseline at 2 GB.",
+    blurb: "Default fast generic chat, standard baseline at 2 GB.",
   },
   {
     tag: "llama3.2:1b",
@@ -280,7 +280,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["chat"],
     rating: 5,
-    blurb: "Ultra-fast tiny chat; instant, weaker on multi-step reasoning.",
+    blurb: "Ultra-fast tiny chat. Instant, weaker on multi-step reasoning.",
   },
   {
     tag: "moondream",
@@ -292,7 +292,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "smallest",
     tags: ["vision", "ocr"],
     rating: 4,
-    blurb: "Tiniest practical vision model; great companion to a chat model.",
+    blurb: "Tiniest practical vision model. Great companion to a chat model.",
   },
   {
     tag: "qwen2.5:14b",
@@ -316,7 +316,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "stretch",
     tags: ["vision", "ocr"],
     rating: 4,
-    blurb: "Heavy-duty OCR of menus/UI strings; tight on Deck RAM but one-shot OK.",
+    blurb: "Heavy-duty OCR of menus/UI strings. Tight on Deck RAM but one-shot OK.",
   },
   {
     tag: "llama3.2-vision:11b",
@@ -400,7 +400,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "specialist",
     tags: ["strategy"],
     rating: 4,
-    blurb: "Cheap reasoning specialist for math/logic; verbose CoT slow on CPU.",
+    blurb: "Cheap reasoning specialist for math/logic. Verbose CoT slow on CPU.",
   },
   {
     tag: "llava-phi3",
@@ -424,7 +424,7 @@ export const PULL_MODEL_CATALOG: readonly PullModelEntry[] = [
     group: "specialist",
     tags: ["coding"],
     rating: 3,
-    blurb: "Coding/tool-use bonus; low priority for a gamer unless scripting.",
+    blurb: "Coding/tool-use bonus. Low priority for a gamer unless scripting.",
   },
   ...PULL_MODEL_CATALOG_ADDED_2026_11,
 ] as const;

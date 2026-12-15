@@ -96,7 +96,7 @@ function hiddenLine(hidden: number): string {
   const one = hidden === 1;
   return `${hidden} ${one ? "model" : "models"} in the order ${one ? "is" : "are"} hidden by the filters. ${
     one ? "It keeps" : "They keep"
-  } ${one ? "its" : "their"} place; the numbers skip ${one ? "it" : "them"}.`;
+  } ${one ? "its" : "their"} place. The numbers skip ${one ? "it" : "them"}.`;
 }
 
 /**

@@ -76,7 +76,7 @@ export function jumpToSteamInputEntry(entry: SteamInputLexiconEntry): SteamInput
           return { ok: true, method: "steam-url", detail: url, confidenceLabel };
         } catch (e2) {
           const msg2 = e2 instanceof Error ? e2.message : String(e2);
-          return { ok: false, reason: `Router failed (${msg}); steam:// failed (${msg2}).` };
+          return { ok: false, reason: `Router failed (${msg}), steam:// failed (${msg2}).` };
         }
       }
     }

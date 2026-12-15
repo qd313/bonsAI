@@ -199,5 +199,5 @@ def starter_summary(
         bad.append(f"The {model_id} speech model did not download ({why}).")
     if engine_failure:
         bad.append(ENGINE_FAILED_SENTENCE.format(why=engine_failure))
-    retry = " The rest went ahead; press Install the starter set again to retry." if (pull_failures or speech_failures) else ""
+    retry = " The rest went ahead. Press Install the starter set again to retry." if (pull_failures or speech_failures) else ""
     return " ".join(good), (" ".join(bad) + retry if bad else "")

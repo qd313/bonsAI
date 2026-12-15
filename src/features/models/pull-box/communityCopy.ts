@@ -88,6 +88,6 @@ export function communityCopyBoxLine(kind: CommunityCopyKind): string {
 export function communityCopyListNote(kind: CommunityCopyKind): string {
   const notChecked = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
   return kind === "known"
-    ? `${notChecked} “Open source only” passes it over; “Also try open-weight models” and “Any installed model” use it.`
-    : `${notChecked} “Open source only” and “Also try open-weight models” pass it over; only “Any installed model” uses it.`;
+    ? `${notChecked} “Open source only” passes it over. “Also try open-weight models” and “Any installed model” use it.`
+    : `${notChecked} “Open source only” and “Also try open-weight models” pass it over. Only “Any installed model” uses it.`;
 }

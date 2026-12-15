@@ -40,24 +40,24 @@ def response_message_for_shortcut(variant: Literal["deck", "stadia"]) -> str:
     chord in Steam. See TROUBLESHOOTING_S5 in-repo.
     """
     common = (
-        f"**bonsAI cannot create Steam Input macros automatically** (no supported API; your controller "
+        f"**bonsAI cannot create Steam Input macros automatically** (no supported API, your controller "
         f"stays under your control). This message skips the model and points you to the full recipe: "
         f"{TROUBLESHOOTING_S5}.\n\n"
         f"**Steps (summary):**\n"
         f"1. Open **Controller** settings (use **Open Controller settings** below if enabled in Permissions).\n"
         f"2. **Guide Button Chord Layout** — **Edit** — pick a trigger.\n"
         f"3. Add commands: **System → Quick Access Menu**, then *D-pad* moves to **Decky**, **A** to open Decky, "
-        f"then *D-pad* to **bonsAI**, **A** to open. Use **Add Extra Command**; tune **Fire Start Delay** per step "
+        f"then *D-pad* to **bonsAI**, **A** to open. Use **Add Extra Command**. Tune **Fire Start Delay** per step "
         f"({TROUBLESHOOTING_S5}).\n\n"
     )
     if variant == "deck":
         return common + (
             "**Steam Deck (example chord):** Hold **Steam (Guide)** + **R4** (or a back grip) as the trigger, "
             "then the macro chain above. *D-pad* counts and delays depend on your QAM and Decky list order—"
-            "they are not universal; tune in the chord settings."
+            "they are not universal. Tune in the chord settings."
         )
     return common + (
-        "**Stadia (or non-Deck) controller:** There is no **R4**; choose a **spare** that does not match in-game "
+        "**Stadia (or non-Deck) controller:** There is no **R4**. Choose a **spare** that does not match in-game "
         "actions (e.g. a back paddle, **Capture**, or a face button you remap in Steam’s controller screen). "
         "The macro shape is the same: **Guide chord** (hold Stadia/Guide + that button), then *System* → *QAM* → "
         "navigate to **Decky** → **bonsAI** with delays as in the doc."

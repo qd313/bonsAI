@@ -354,14 +354,14 @@ def update_result_line(profile: str, tags: list[str], restart: dict[str, Any], *
         else (
             " No models from Ollama's own library to refresh."
             if skipped_copies
-            else " No models are installed yet; use AI models (in AI & models on the Ollama tab) to download one."
+            else " No models are installed yet. Use AI models (in AI & models on the Ollama tab) to download one."
         )
     )
     if skipped_copies:  # a community copy is not refreshed by Update (it would contact the site the copy came from)
         models += f" {skipped_copies} community cop{'y was' if skipped_copies == 1 else 'ies were'} not updated."
     how = restart.get("how")
     if server_v and binary_v and server_v != binary_v:
-        return f"Updated to {binary_v}; restart the Deck to use it (Ollama {server_v} is still running)." + models
+        return f"Updated to {binary_v}. Restart the Deck to use it (Ollama {server_v} is still running)." + models
     if not shown:
         return "Update finished." + models
     if how in ("unit", "direct"):

@@ -139,7 +139,7 @@ def fetch_remote_manifest(
             detail = f"{label}: {type(exc).__name__}: {exc}"
             failures.append(detail)
             continue
-    summary = "; ".join(failures) if failures else "no mirrors configured"
+    summary = ", ".join(failures) if failures else "no mirrors configured"
     raise RuntimeError(
         "Could not fetch the knowledge base manifest (Hugging Face and GitHub mirror unreachable). "
         f"Details: {summary}. "
@@ -235,7 +235,7 @@ def _refuse_future_schema(manifest: dict[str, Any]) -> None:
     version = manifest.get("schema_version")
     if isinstance(version, int) and version > CORPUS_SCHEMA_VERSION:
         raise RuntimeError(
-            f"This knowledge base needs a newer version of bonsAI (its format is {version}; "
+            f"This knowledge base needs a newer version of bonsAI (its format is {version}, "
             f"this copy reads up to {CORPUS_SCHEMA_VERSION}). Update the plugin, then download "
             "the knowledge base again."
         )

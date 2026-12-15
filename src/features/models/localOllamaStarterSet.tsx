@@ -103,7 +103,7 @@ export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = f
       <>
         {voice ? <div style={{ ...BRIGHT, marginBottom: 8 }}>The voice engine downloads even with microphone permission off.</div> : null}
         {leftOutLine ? <div style={{ ...BRIGHT, marginBottom: 8 }}>{leftOutLine}</div> : null}
-        <div>Keep the Deck awake and online; it takes a while.{cancel}</div>
+        <div>Keep the Deck awake and online. It takes a while.{cancel}</div>
       </>
     ),
   };
@@ -172,7 +172,7 @@ export function startLocalOllamaSetup(
       if (!onRefused) {
         toaster.toast({
           title: "Local Ollama setup started",
-          body: "Pulls continue in the background (Ollama). You may close bonsAI; avoid sleep, reboot, Wi‑Fi off, or power loss until pulls finish.",
+          body: "Pulls continue in the background (Ollama). You may close bonsAI. Avoid sleep, reboot, Wi‑Fi off, or power loss until pulls finish.",
           duration: 6000,
         });
       }

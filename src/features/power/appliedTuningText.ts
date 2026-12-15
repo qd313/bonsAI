@@ -40,14 +40,14 @@ export function formatAppliedTuningBannerText(applied: AppliedResultLike | null 
   if (tdp != null) {
     let s = `TDP ${tdp}W was applied. ${QAM_VERIFY_SLIDER_LINE}`;
     if (gpu != null) {
-      s += ` GPU ${gpu} MHz is a recommendation; this plugin does not write GPU clock to hardware yet.`;
+      s += ` GPU ${gpu} MHz is a recommendation. This plugin does not write GPU clock to hardware yet.`;
     }
     return s;
   }
 
   if (gpu != null) {
     const pre = errList.length > 0 ? `TDP was not applied (${errList[0]}). ` : "";
-    return `${pre}GPU ${gpu} MHz is from the model; this plugin does not write GPU clock to hardware yet.`;
+    return `${pre}GPU ${gpu} MHz is from the model. This plugin does not write GPU clock to hardware yet.`;
   }
 
   return null;
@@ -60,7 +60,7 @@ export function buildResponseText(responseText: string, applied?: AppliedResultL
   if (applied.tdp_watts != null) parts.push(`TDP: ${applied.tdp_watts}W`);
   if (applied.gpu_clock_mhz != null) parts.push(`GPU: ${applied.gpu_clock_mhz} MHz`);
   if (parts.length > 0) text += `\n\n[Applied: ${parts.join(", ")}]`;
-  if (applied.errors?.length) text += `\n[Errors: ${applied.errors.join("; ")}]`;
+  if (applied.errors?.length) text += `\n[Errors: ${applied.errors.join(", ")}]`;
   else if (parts.length > 0) {
     text += `\n\nNote: If Steam's QAM Performance sliders look stale, close and reopen that tab to verify values match what was applied.`;
   }

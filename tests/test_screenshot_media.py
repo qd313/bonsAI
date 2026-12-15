@@ -472,7 +472,7 @@ class PrepareImageAttachmentShrinkChoiceTests(unittest.TestCase):
                     return_value=(
                         None,
                         None,
-                        ["ffmpeg is not installed; could not shrink the image."],
+                        ["ffmpeg is not installed. Could not shrink the image."],
                     ),
                 ):
                     result = prepare_image_attachment({"path": src}, "low")

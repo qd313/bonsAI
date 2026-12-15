@@ -746,7 +746,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         if (out.outcome === "installed_newer" && out.version && out.remote_version) {
           setUpdateNote({
             kind: "current",
-            text: `You have ${out.version}; the published library is ${out.remote_version}. Nothing to do.`,
+            text: `You have ${out.version}. The published library is ${out.remote_version}. Nothing to do.`,
           });
           return;
         }

@@ -805,7 +805,7 @@ def encode_image_with_pillow(
     try:
         from PIL import Image  # type: ignore
     except Exception:
-        return None, None, ["Pillow is unavailable; sent original image bytes."]
+        return None, None, ["Pillow is unavailable. Sent original image bytes."]
 
     try:
         with Image.open(path) as image:
@@ -872,7 +872,7 @@ def encode_image_with_ffmpeg(
 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        return None, None, ["ffmpeg is not installed; could not shrink the image."]
+        return None, None, ["ffmpeg is not installed. Could not shrink the image."]
 
     max_dim, qscale = FFMPEG_ATTACHMENT_PRESETS[attachment_preset]
     fd, out_path = tempfile.mkstemp(suffix=".jpg")

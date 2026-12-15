@@ -476,7 +476,7 @@ describe("the words that left the top of the box are still in it", () => {
     openModelWords({ container: c });
     fireEvent.click(Array.from(c.querySelectorAll<HTMLElement>(".bonsai-pullmodels-word")).find((b) => b.textContent === "pictures")!);
     const end = q(c, ".bonsai-pullmodels-list .bonsai-pullmodels-tryorder-end");
-    expect(end.textContent).toMatch(/^\d+ models? in the order (is|are) hidden by the filters\. .*the numbers skip (it|them)\.$/);
+    expect(end.textContent).toMatch(/^\d+ models? in the order (is|are) hidden by the filters\. .*The numbers skip (it|them)\.$/);
     const rows = c.querySelectorAll(".bonsai-pullmodels-table-row--data");
     expect(rows[rows.length - 1].compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

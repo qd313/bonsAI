@@ -91,7 +91,7 @@ def http_error_reply(status: Any, body: str, model_name: str, thinking_unsupport
         "success": False,
         "response": (
             f"Ollama returned HTTP {status} for model '{model_name}'. "
-            "Check the host Ollama log; the full error body is not copied into the chat UI."
+            "Check the host Ollama log. The full error body is not copied into the chat UI."
         ),
         "status": status,
         "body": body,

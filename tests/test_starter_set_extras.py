@@ -355,7 +355,7 @@ class TheRunTheTabReads(unittest.TestCase):
         state, _ = self._run_with_engine("it took too long", speech_failures={"base.en": "disk full"})
         self.assertIn("base.en speech model did not download", state["error"])
         self.assertIn("The microphone step failed", state["error"])
-        self.assertIn("press Install the starter set again", state["error"])
+        self.assertIn("Press Install the starter set again", state["error"])
 
     def test_a_cancel_during_the_speech_models_never_starts_the_engine(self):
         cancel = asyncio.Event()

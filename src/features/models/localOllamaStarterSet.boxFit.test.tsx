@@ -204,7 +204,7 @@ describe("the short box's lines", () => {
       "huggingface.co · speech models · about 230 MB",
       "ghcr.io, archive.ubuntu.com, security.ubuntu.com and sites they hand off to · voice engine and compilers · about 500 MB",
       "The voice engine downloads even with microphone permission off.",
-      "Keep the Deck awake and online; it takes a while. Cancel or B installs nothing.",
+      "Keep the Deck awake and online. It takes a while. Cancel or B installs nothing.",
     ].map(at);
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

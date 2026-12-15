@@ -157,7 +157,7 @@ class ResultLineTests(unittest.TestCase):
         """Browse models is gone from the Ollama tab (plan 107 lane M2): the line names the button that is there."""
         line = restart.update_result_line("update_installed", [], {"how": "unit"}, server_v="0.40.2", binary_v="0.40.2")
         self.assertIn("Updated to Ollama 0.40.2 and restarted it.", line)
-        self.assertIn("use AI models (in AI & models on the Ollama tab) to download one", line)
+        self.assertIn("Use AI models (in AI & models on the Ollama tab) to download one", line)
         self.assertNotIn("Browse models", line)
 
     def test_a_first_install_says_what_is_ready(self):
@@ -249,7 +249,7 @@ class UpdateRunReportsTheNewVersionTests(unittest.TestCase):
         deck = FakeDeck(unit=False, pids=[])
         state = self._run(deck)
         self.assertTrue(state["needs_device_restart"])
-        self.assertIn("restart the Deck", state["result_line"])
+        self.assertIn("Restart the Deck", state["result_line"])
         self.assertIn("0.40.2", state["result_line"])
 
 

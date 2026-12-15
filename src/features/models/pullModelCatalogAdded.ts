@@ -24,7 +24,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["strategy", "chat"],
-    blurb: "Smallest Qwen3 size; the page lists tools and thinking.",
+    blurb: "Smallest Qwen3 size. The page lists tools and thinking.",
   },
   {
     tag: "qwen3.5:0.8b",
@@ -35,7 +35,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat", "vision", "strategy"],
-    blurb: "Smallest Qwen3.5: reads pictures as well; the page lists tools and thinking.",
+    blurb: "Smallest Qwen3.5: reads pictures as well. The page lists tools and thinking.",
   },
   {
     tag: "qwen3.5:2b",
@@ -46,7 +46,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat", "vision", "strategy"],
-    blurb: "Small Qwen3.5 that reads pictures; the page lists tools and thinking.",
+    blurb: "Small Qwen3.5 that reads pictures. The page lists tools and thinking.",
   },
   {
     tag: "qwen3-vl:2b",
@@ -57,7 +57,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat", "vision", "strategy"],
-    blurb: "Qwen3-VL, Qwen's vision-language model; the page lists tools and thinking.",
+    blurb: "Qwen3-VL, Qwen's vision-language model. The page lists tools and thinking.",
   },
   {
     tag: "qwen3-vl:4b",
@@ -68,7 +68,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat", "vision", "strategy"],
-    blurb: "Qwen3-VL, Qwen's vision-language model; the page lists tools and thinking.",
+    blurb: "Qwen3-VL, Qwen's vision-language model. The page lists tools and thinking.",
   },
   {
     tag: "gemma3:270m",
@@ -79,7 +79,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "open_weight",
     group: "smallest",
     tags: ["chat"],
-    blurb: "Smallest Gemma 3; text only.",
+    blurb: "Smallest Gemma 3, text only.",
   },
   {
     tag: "smollm2:1.7b",
@@ -90,7 +90,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat"],
-    blurb: "Compact language model for small devices; the page lists tools.",
+    blurb: "Compact language model for small devices. The page lists tools.",
   },
   {
     tag: "phi3:3.8b",
@@ -112,7 +112,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "smallest",
     tags: ["chat"],
-    blurb: "Mistral AI's 7B model, version 0.3; the page lists tools.",
+    blurb: "Mistral AI's 7B model, version 0.3. The page lists tools.",
   },
   {
     tag: "llama3.1:8b",
@@ -123,7 +123,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "open_weight",
     group: "smallest",
     tags: ["chat"],
-    blurb: "Meta's Llama 3.1 at 8B; the page lists tools.",
+    blurb: "Meta's Llama 3.1 at 8B. The page lists tools.",
   },
   {
     tag: "qwen3:8b",
@@ -134,7 +134,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "stretch",
     tags: ["strategy", "chat"],
-    blurb: "Qwen3 at 8B; the page lists tools and thinking.",
+    blurb: "Qwen3 at 8B. The page lists tools and thinking.",
   },
   {
     tag: "qwen3:14b",
@@ -145,7 +145,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "stretch",
     tags: ["strategy", "chat"],
-    blurb: "Qwen3 at 14B; the page lists tools and thinking.",
+    blurb: "Qwen3 at 14B. The page lists tools and thinking.",
   },
   {
     tag: "qwen3-vl:8b",
@@ -156,7 +156,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "stretch",
     tags: ["chat", "vision", "strategy"],
-    blurb: "Qwen3-VL at 8B, Qwen's vision-language model; the page lists tools and thinking.",
+    blurb: "Qwen3-VL at 8B, Qwen's vision-language model. The page lists tools and thinking.",
   },
   {
     tag: "gemma3:12b",
@@ -167,7 +167,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "open_weight",
     group: "stretch",
     tags: ["chat", "vision"],
-    blurb: "Gemma 3 at 12B; reads pictures.",
+    blurb: "Gemma 3 at 12B, reads pictures.",
   },
   {
     tag: "phi4:14b",
@@ -200,7 +200,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "specialist",
     tags: ["strategy"],
-    blurb: "DeepSeek-R1 reasoning model at 7B; the page lists tools and thinking.",
+    blurb: "DeepSeek-R1 reasoning model at 7B. The page lists tools and thinking.",
   },
   {
     tag: "qwen2.5-coder:7b",
@@ -211,7 +211,7 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     licenseClass: "foss",
     group: "specialist",
     tags: ["coding"],
-    blurb: "Qwen model specialised for code; the page lists tools.",
+    blurb: "Qwen model specialised for code. The page lists tools.",
   },
   {
     tag: "qwen3.5:27b",
@@ -259,6 +259,6 @@ export const PULL_MODEL_CATALOG_ADDED_2026_11 = [
     group: "stretch",
     tags: ["chat", "strategy"],
     needsPc: true,
-    blurb: "OpenAI's open-weight 20B model: a 14 GB download, too big for a Deck; the page lists tools and thinking.",
+    blurb: "OpenAI's open-weight 20B model: a 14 GB download, too big for a Deck. The page lists tools and thinking.",
   },
 ] as const;

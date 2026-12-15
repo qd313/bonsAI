@@ -197,7 +197,7 @@ count's card (both in the table above). **Every question on board 10 now has you
   models at every step of a ten-row walk, and five with the list at its top**, with the AI on the Deck and with the
   AI on a PC, at each text size the box answers to. If the Deck shows fewer, the fix is not done: it goes back for
   another round, and if two rounds miss, the measured number comes to you with a new drawing. The bar of four and
-  five is mine, taken from the drawing; change it if "usable" means another number to you.
+  five came from the drawing; **you confirmed it the same evening ("Yes, that bar"),** so it is now your rule.
 
 ## 5. What a player notices after this plan
 

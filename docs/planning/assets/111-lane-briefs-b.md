@@ -553,7 +553,8 @@ window (`src/features/models/pull-box/pullModelsListClearance.ts`); nobody asked
   view at every step of a ten-row walk, and five with the list at its top; with the AI on the Deck and with the AI
   on a PC; at each text size the box answers to. Fewer is a FAIL, never "close enough": the lane goes back for
   another round (fold or tighten more), and after two misses the measured number goes to the maintainer with a new
-  drawing. The bar of four and five comes from the drawing and is the planner's; the maintainer may set another.
+  drawing. The bar of four and five comes from the drawing; **the maintainer confirmed it on 2026-12-14 ("Yes, that
+  bar")**, so it is not the helper's or the session's to loosen.
 - **What each would need (the drawer's read of the code; re-check at go).** A is the larger change and the D-pad order
   changes: "Advanced" has to move into the dialog's title, which today is plain text, and the folded row is a new
   stop. B is smaller and keeps the D-pad order: the list stops scrolling by itself and the whole body scrolls instead;

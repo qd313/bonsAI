@@ -531,13 +531,13 @@ describe("useChatSlots", () => {
       expect(rows.map((r) => r.id)).toEqual(["used"]);
     });
 
-    it("lets the first question name the chat, and the game stays on the chat", async () => {
+    it("a first question goes into the + chat already open (no second chat is made) and the game rides on its own fields", async () => {
       gameRunning(true);
       const { result, activeSlotIdRef } = render();
       await act(async () => {
         await result.current.createSlot();
       });
-      /* The question goes into the open chat; the back end renames a "New chat" after it (append_turn). */
+      /* The question goes into the open chat. The renaming itself is the back end's, tested in tests/test_chat_slot_service.py. */
       let id = "";
       await act(async () => {
         id = (await result.current.ensureActiveSlotForAsk("How do I beat Roshan?")) ?? "";

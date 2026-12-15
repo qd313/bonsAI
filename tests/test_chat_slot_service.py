@@ -563,6 +563,26 @@ class ChatSlotServiceTests(unittest.TestCase):
         self.assertEqual(heuristic_slot_label("", "Game"), "Game")
         self.assertEqual(heuristic_slot_label("", ""), "New chat")
 
+    def test_plus_chat_under_a_game_takes_its_first_question_as_its_name(self):
+        # The + button under a running game asks for the label "New chat" and passes the game along
+        # (plan 111 lane EC). The first question must still rename the chat, must not count as typed
+        # by hand (the summary may still offer a title), and the game stays on the chat.
+        slot = create_slot(self.settings_dir, label="New chat", origin_app_id="570", app_name="Dota 2")
+        self.assertEqual(slot["label"], "New chat")
+        append_turn(
+            self.settings_dir,
+            slot["id"],
+            role="user",
+            text="How do I beat Roshan?",
+            app_id="570",
+            app_name="Dota 2",
+        )
+        saved = load_slot(self.settings_dir, slot["id"])
+        self.assertEqual(saved["label"], "How do I beat Roshan?")
+        self.assertIs(saved["label_by_hand"], False)
+        self.assertEqual(saved["origin_app_id"], "570")
+        self.assertEqual(saved["origin_app_name"], "Dota 2")
+
     def test_wipe_all(self):
         create_slot(self.settings_dir, label="a")
         create_slot(self.settings_dir, label="b")

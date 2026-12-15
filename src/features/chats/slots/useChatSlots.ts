@@ -116,8 +116,8 @@ export type UseChatSlotsArgs = {
  * 7. `selectSlot()` switches to a different chat: it loads the new chat's
  *    transcript (or clears the screen for "no chat"), then sweeps the
  *    chat just left if it turned out to be unused.
- * 8. `createSlot()` makes a new chat tagged with whichever game is
- *    currently running, then switches to it.
+ * 8. `createSlot()` makes a new chat called "New chat", tagged with
+ *    whichever game is currently running, then switches to it.
  * 9. `renameSlot()` and `deleteSlot()` rename or remove a chat and refresh
  *    the list; deleting the currently open chat falls back to whichever
  *    chat is now first in the list.
@@ -466,9 +466,16 @@ export function useChatSlots({
 
   const createSlot = useCallback(async () => {
     const running = Router.MainRunningApp;
+    /*
+     * Always "New chat", game or no game (plan 111, decision on call 2): with a game running and no
+     * label the back end names the chat after the game, and the sweep above knows only "New chat", so
+     * the empty chat stayed on disk. The game still rides on the chat's own fields; the first question
+     * renames it (the back end renames a "New chat" after the first question).
+     */
     const slot = await createChatSlot({
       originAppId: running?.appid?.toString() ?? "",
       appName: running?.display_name ?? "",
+      label: "New chat",
     });
     if (!slot) return null;
     await refreshSummaries();

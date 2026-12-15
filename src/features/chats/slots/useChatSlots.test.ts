@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Router } from "@decky/ui";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useChatSlots } from "./useChatSlots";
 
@@ -419,6 +420,229 @@ describe("useChatSlots", () => {
       await visitThenLeave(result, "empty");
 
       expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+    });
+  });
+
+  /*
+   * Plan 111 EC (decision: an empty chat is treated like any other empty chat, game or no game). With a game
+   * running, + used to hand the game's name to the back end, which named the chat after the game; the sweep
+   * above only knows "New chat", so the empty chat was kept on disk (9 files, 8 before, Deck 2026-12-02). The
+   * fake back end below names a chat the way the real one does (`heuristic_slot_label`): the label passed, else
+   * the question, else the game's name, else "New chat".
+   */
+  describe("the + chat with a game running", () => {
+    type Row = { id: string; label: string; created_at: number; updated_at: number; turns: unknown[] };
+    let rows: Row[];
+    let counter: number;
+    let savedCreate: ((...a: never[]) => unknown) | undefined;
+
+    function fakeBackEnd() {
+      rows = [{ id: "used", label: "Real chat", created_at: 0, updated_at: 0, turns: [{ role: "user", text: "q" }] }];
+      counter = 0;
+      vi.mocked(chatSlotsApi.listChatSlots).mockImplementation(async () => rows.map((r) => ({ ...r })) as never);
+      vi.mocked(chatSlotsApi.getChatSlot).mockImplementation(
+        async (id: string) => (rows.find((r) => r.id === id) as never) ?? null,
+      );
+      vi.mocked(chatSlotsApi.createChatSlot).mockImplementation((async (args: {
+        label?: string;
+        firstQuestion?: string;
+        appName?: string;
+      }) => {
+        counter += 1;
+        const row: Row = {
+          id: `made-${counter}`,
+          label: args.label || args.firstQuestion || args.appName || "New chat",
+          created_at: 0,
+          updated_at: 0,
+          turns: [],
+        };
+        rows = [row, ...rows];
+        return row;
+      }) as never);
+      vi.mocked(chatSlotsApi.deleteChatSlot).mockImplementation(async (id: string) => {
+        rows = rows.filter((r) => r.id !== id);
+        return true;
+      });
+    }
+
+    function render(isSlotGenerating?: (slotId: string) => boolean) {
+      const activeSlotIdRef = { current: null as string | null };
+      const view = renderHook(() =>
+        useChatSlots({
+          activeSlotIdRef,
+          setAskThreadCollapsed: vi.fn(),
+          setAskThreadDisplayQuestion: vi.fn(),
+          setExpandedTurnKey: vi.fn(),
+          isSlotGenerating,
+        }),
+      );
+      return { ...view, activeSlotIdRef };
+    }
+
+    beforeEach(() => {
+      savedCreate = vi.mocked(chatSlotsApi.createChatSlot).getMockImplementation() as typeof savedCreate;
+      vi.mocked(chatSlotsApi.deleteChatSlot).mockClear();
+      vi.mocked(chatSlotsApi.createChatSlot).mockClear();
+      fakeBackEnd();
+    });
+
+    afterEach(() => {
+      (Router as { MainRunningApp: unknown }).MainRunningApp = { appid: 570, display_name: "Dota 2" };
+      vi.mocked(chatSlotsApi.listChatSlots).mockImplementation(async () => []);
+      vi.mocked(chatSlotsApi.getChatSlot).mockImplementation(async () => null);
+      vi.mocked(chatSlotsApi.deleteChatSlot).mockImplementation(async () => true);
+      if (savedCreate) vi.mocked(chatSlotsApi.createChatSlot).mockImplementation(savedCreate as never);
+    });
+
+    function gameRunning(on: boolean) {
+      (Router as { MainRunningApp: unknown }).MainRunningApp = on ? { appid: 570, display_name: "Dota 2" } : undefined;
+    }
+
+    it("asks for a chat called New chat and still passes the game along", async () => {
+      gameRunning(true);
+      const { result } = render();
+      await act(async () => {
+        await result.current.createSlot();
+      });
+      expect(chatSlotsApi.createChatSlot).toHaveBeenCalledWith({
+        originAppId: "570",
+        appName: "Dota 2",
+        label: "New chat",
+      });
+    });
+
+    /* The Deck check: + with a game running, then another chat. The list is back to what it was. */
+    it("removes the empty chat when the person leaves it for another chat", async () => {
+      gameRunning(true);
+      const { result, activeSlotIdRef } = render();
+      await act(async () => {
+        await result.current.refreshSummaries();
+        await result.current.createSlot();
+      });
+      expect(activeSlotIdRef.current).toBe("made-1");
+      expect(rows.map((r) => r.label)).toEqual(["New chat", "Real chat"]);
+
+      await act(async () => {
+        await result.current.selectSlot("used");
+      });
+
+      expect(chatSlotsApi.deleteChatSlot).toHaveBeenCalledWith("made-1");
+      await vi.waitFor(() => expect(result.current.summaries.map((s) => s.id)).toEqual(["used"]));
+      expect(rows.map((r) => r.id)).toEqual(["used"]);
+    });
+
+    it("lets the first question name the chat, and the game stays on the chat", async () => {
+      gameRunning(true);
+      const { result, activeSlotIdRef } = render();
+      await act(async () => {
+        await result.current.createSlot();
+      });
+      /* The question goes into the open chat; the back end renames a "New chat" after it (append_turn). */
+      let id = "";
+      await act(async () => {
+        id = (await result.current.ensureActiveSlotForAsk("How do I beat Roshan?")) ?? "";
+      });
+      expect(id).toBe("made-1");
+      expect(chatSlotsApi.createChatSlot).toHaveBeenCalledTimes(1);
+      expect(activeSlotIdRef.current).toBe("made-1");
+      /* The game rides on the chat's own fields, not on its label. */
+      expect(vi.mocked(chatSlotsApi.createChatSlot).mock.calls[0][0]).toMatchObject({ appName: "Dota 2", originAppId: "570" });
+    });
+
+    describe.each([
+      ["a game running", true],
+      ["no game", false],
+    ])("the sweep with %s decides the same way", (_name, game) => {
+      async function makeThenLeave(
+        result: { current: ReturnType<typeof useChatSlots> },
+        edit?: (row: Row) => void,
+      ) {
+        await act(async () => {
+          await result.current.refreshSummaries();
+          await result.current.createSlot();
+        });
+        const made = rows[0];
+        if (edit) {
+          edit(made);
+          await act(async () => {
+            await result.current.refreshSummaries();
+          });
+        }
+        await act(async () => {
+          await result.current.selectSlot("used");
+        });
+      }
+
+      it("removes a chat nothing was asked in", async () => {
+        gameRunning(game);
+        const { result } = render();
+        await makeThenLeave(result);
+        expect(chatSlotsApi.deleteChatSlot).toHaveBeenCalledWith("made-1");
+      });
+
+      it("keeps a chat with a question in it", async () => {
+        gameRunning(game);
+        const { result } = render();
+        await makeThenLeave(result, (r) => {
+          r.turns = [{ role: "user", text: "q" }];
+          r.label = "q";
+        });
+        expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+      });
+
+      it("keeps a chat the person renamed", async () => {
+        gameRunning(game);
+        const { result } = render();
+        await makeThenLeave(result, (r) => {
+          r.label = "My notes";
+        });
+        expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+      });
+
+      it("never removes a chat an answer is being written into", async () => {
+        gameRunning(game);
+        const { result } = render((slotId) => slotId === "made-1");
+        await makeThenLeave(result);
+        expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+      });
+    });
+
+    it("keeps a chat that is still named after the game from an older + press (nothing is swept on load)", async () => {
+      gameRunning(true);
+      rows = [
+        { id: "old", label: "Dota 2", created_at: 0, updated_at: 0, turns: [] },
+        ...rows,
+      ];
+      const { result } = render();
+      await act(async () => {
+        await result.current.refreshSummaries();
+        await result.current.selectSlot("old");
+        await result.current.selectSlot("used");
+      });
+      expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalled();
+    });
+
+    /* The + button itself ignores a second press while one create is on its way (useStartNewChat). This is the
+       hook underneath, made to take two creates at once anyway: whichever way they interleave, the chat the
+       person ends up in is never removed. (A spare empty chat may stay, as it does with no game.) */
+    it.each([
+      ["a game running", true],
+      ["no game", false],
+    ])("+ pressed twice fast with %s: the open chat is never removed", async (_name, game) => {
+      gameRunning(game);
+      const { result, activeSlotIdRef } = render();
+      await act(async () => {
+        await result.current.refreshSummaries();
+        await Promise.all([result.current.createSlot(), result.current.createSlot()]);
+      });
+      const open = activeSlotIdRef.current;
+      expect(open).not.toBeNull();
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 20));
+      });
+      expect(chatSlotsApi.deleteChatSlot).not.toHaveBeenCalledWith(open);
+      expect(rows.some((r) => r.id === open)).toBe(true);
+      expect(rows.some((r) => r.id === "used")).toBe(true);
     });
   });
 

@@ -2085,7 +2085,7 @@ details). Retry stays on the question above it.
 
 ### A checklist alone: no answer bubble over the steps (plan 111, lane NW, board 11 tab 6)
 
-When the AI wrote only a checklist, the turn draws no answer bubble, so no Copy either: the checklist is the answer.
+When the AI wrote only a checklist and the list is drawn, the turn draws no answer bubble, so no Copy either.
 
 ```
   the question (Retry on its left: Left only)
@@ -2099,11 +2099,11 @@ When the AI wrote only a checklist, the turn draws no answer bubble, so no Copy 
 - **Down past where the bubble would be** is `focusIntoAnswerBody` (`liveTurnFocusGraph.ts`): the answer's first section
   when there is one, else the first stop drawn under it (step 1, else Helpful, else Show details). The question, the notes
   line, Show reasoning and the summed-up row all end in it.
-- **Up past it** is `focusAboveMissingAnswer` (`buildTurnHeaderElement.tsx`), the mirror, from step 1 and, when the list is
-  not drawn, from Helpful and Show details. It goes to the nearest line above, then the question's text, never Retry. It
+- **Up past it** is `focusAboveMissingAnswer` (`buildTurnHeaderElement.tsx`), the mirror, from step 1. It goes to the nearest line above, then the question's text, never Retry. It
   does nothing on a turn that draws an answer.
 - **The list is not always there.** It belongs to the running game and to Strategy mode, and only the newest answer draws
-  it. An older turn like this, opened again, is the question and Show details, and the walk goes from one to the other.
+  it. Where it is not drawn an ordinary answer bubble says "The answer is a checklist, with no other words.", one stop
+  between the question and what follows.
 - **At the finish** a ring that sat on the "incoming" chip of the writing answer goes to step 1, since the bubble goes.
 - **Pinned by** `MainTabChatTranscript.checklistAlone.test.tsx`: both ways from the question to the question box, Steam's
   glide three ways, with each line between, with and without the page's focus, no stop twice.

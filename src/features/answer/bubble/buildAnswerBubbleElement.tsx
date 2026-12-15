@@ -77,7 +77,7 @@ import {
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
-import { isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
+import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { showRestMissingLine } from "../transcript/restMissingLine";
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
@@ -115,6 +115,8 @@ export type BuildAnswerBubbleElementArgs = {
   answerKey: string;
   /** The newest answer in the chat: only there does a warning carry its button (plan 107 L1). */
   isNewestAnswer?: boolean;
+  /** This turn's Strategy checklist is drawn under the answer: an answer that is only that checklist then has no bubble. */
+  checklistDrawn?: boolean;
   /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them (plan 111). */
   lowMemory?: LowMemoryMarker | null;
   /** Live Ask question — used to unwrap false-positive spoilers for the named entity. */
@@ -251,6 +253,7 @@ export function buildAnswerBubbleElement(
     maxWidthCss,
     answerKey,
     isNewestAnswer = false,
+    checklistDrawn = false,
     lowMemory = null,
     askQuestion = "",
     appId = null,
@@ -276,8 +279,10 @@ export function buildAnswerBubbleElement(
     spoilerTier,
   };
   /* The checklist drawn under the question is the whole answer: no bubble (board 11 tab 6, plan 111). */
-  if (isChecklistAloneAnswer(body, streaming)) return null;
-  const savedBody = expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
+  const checklistAlone = isChecklistAloneAnswer(body, streaming);
+  if (checklistAlone && (checklistDrawn || streaming)) return null;
+  /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
+  const savedBody = checklistAlone ? CHECKLIST_ALONE_SHOWN : expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
   let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);

@@ -13,7 +13,7 @@ Does not: Decide anything about "Request cancelled.", a stopped answer's own wor
 
 How it works: the saved answer is the sentence, alone or with the plugin's own notes under it after a
 blank line (the notes line, an attachment error). `said_to_the_ai()` gives "" for such an answer. A
-checklist alone is different: the screen draws no answer for it, only the checklist, so its sentence is a
+checklist alone is different: where the screen draws the checklist it draws no answer, so its sentence is a
 mark for the chat's file and stands alone, with nothing under it. The steps themselves are not in the chat's
 file (they never were, for any answer), and the AI is told only that its answer was a checklist.
 
@@ -28,7 +28,7 @@ UNREAD_CHOICES_TEXT = (
     "The AI wrote only a list of choices, and bonsAI could not read it. "
     "Press the round arrow on your question to ask again."
 )
-# Never drawn: the screen leaves out the whole answer bubble. Only a note saved to the Desktop shows it.
+# The screen draws the checklist and no answer. Where the list is not drawn it shows this, without the brackets.
 CHECKLIST_ALONE_TEXT = "(The answer is a checklist, with no other words.)"
 _CHECKLIST_FOR_THE_AI = "(a checklist of steps, shown on the person's screen)"
 

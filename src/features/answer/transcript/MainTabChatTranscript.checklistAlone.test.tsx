@@ -5,7 +5,7 @@
  *          Copy; the steps, the rating row and Show details are there. Down from the question lands on step 1, Up
  *          from step 1 goes back to it, no press is dead, no stop comes twice; with the lines that can stand
  *          between (Show reasoning, the summed-up row), in a reopened chat, with an older question above it, and
- *          where the list itself is not drawn.
+ *          where the list itself is not drawn: there an ordinary answer bubble says it was a checklist.
  * Used for: buildAnswerBubbleElement.tsx, liveTurnFocusGraph.ts (`focusIntoAnswerBody`), buildTurnHeaderElement.tsx
  *          (`focusAboveMissingAnswer`) and the checklist and rating row that call them. The answer's text is the
  *          back end's own mark (tests/contracts/no-words-answers.json).
@@ -24,6 +24,7 @@ import type { SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { chatProps } from "../../../test-harness/earlierListTestKit";
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
+import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildToastAnswerLines } from "../notices/toastAnswerPreview";
 import { CHECKLIST_ALONE_TEXT } from "./noWordsAnswer";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
@@ -34,6 +35,7 @@ import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTa
 
 const MARK = (JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "no-words-answers.json"), "utf-8")) as { checklist_alone: string })
   .checklist_alone;
+const SHOWN = "The answer is a checklist, with no other words.";
 const ASKED = "give me the steps to reach the City of Tears";
 const QUESTION = "question";
 const STEPS = ["Take the lift down", "Cross the Fungal Wastes", "Go through the big door"];
@@ -77,6 +79,14 @@ const saved = (over: Partial<MainTabChatTranscriptProps> = {}, turn = savedTurn(
 /** The same turn at the moment the answer finishes, before the reload. */
 const justFinished = chatProps({ ...LIST, askThreadDisplayQuestion: ASKED, ollamaResponse: MARK, onRetryLastResponse: () => {} }, [], "live");
 const draw = (props: MainTabChatTranscriptProps) => panel.draw(<MainTabChatTranscript {...props} />, STAMP, names);
+
+/** The list is not drawn, so the answer says so: one ordinary section, without the saved brackets. */
+function expectTheSentence(): void {
+  const sections = [...host().querySelectorAll<HTMLElement>(".bonsai-answer-stop")];
+  expect(sections.map((s) => s.textContent?.trim())).toEqual([SHOWN]);
+  expect(host().textContent).not.toContain(MARK);
+  expect(host().querySelector(".bonsai-strategy-checklist-panel")).toBeNull();
+}
 
 function expectNoAnswerBubble(): void {
   expect(host().querySelector(".bonsai-chat-ai-bubble")).toBeNull();
@@ -139,28 +149,32 @@ describe("the whole walk, with Steam's glide", () => {
 describe("where the checklist is not drawn", () => {
   const newer: AskThreadCollapsedTurn = { id: "t-new", question: "and then?", answer: "Go on to the east." };
 
-  it("an older turn opened again: the question, then Show details, and back, with nothing in between and no bubble", async () => {
+  it("an older turn opened again says so, and the walk is the question, the sentence, Show details, and back", async () => {
     const s = draw(chatProps({ ...LIST, lastExchange: { question: newer.question, answer: newer.answer, askMode: "strategy" } }, [
       { ...savedTurn(), transparency: chatProps({}, [], null).transparencySnapshot },
       newer,
     ], "t-list"));
-    expectNoAnswerBubble();
+    expectTheSentence();
     const row = `row: ${ASKED}`;
     s.put(row);
-    expect(await s.press("onMoveDown")).toBe("claimed");
-    expect(s.nameOf(panel.page().ring())).toBe(DETAILS);
-    expect(await s.press("onMoveUp")).toBe("claimed");
-    expect(s.nameOf(panel.page().ring())).toBe(row);
+    expect(await s.walk("onMoveDown", DETAILS)).toEqual([row, "section 0", DETAILS]);
+    expect(await s.walk("onMoveUp", row)).toEqual([DETAILS, "section 0", row]);
   });
 
-  it("the newest turn with its list gone (another mode, its game closed): the question, Helpful, and back", async () => {
-    const s = draw(saved({ strategyChecklist: null }));
-    expectNoAnswerBubble();
+  it.each([
+    ["its game closed, saved", () => saved({ strategyChecklist: null })],
+    ["its game closed, just finished", () => ({ ...justFinished, strategyChecklist: null })],
+    ["another mode", () => saved({ askMode: "speed", lastExchange: { question: ASKED, answer: MARK, askMode: "speed" } })],
+  ] as [string, () => MainTabChatTranscriptProps][])("the newest turn with its list gone (%s): the question, the sentence, Helpful, and back", async (_name, props) => {
+    const s = draw(props());
+    expectTheSentence();
     s.put(QUESTION);
-    await s.press("onMoveDown");
-    expect(s.nameOf(panel.page().ring())).toBe(HELPFUL);
-    expect(await s.press("onMoveUp")).toBe("claimed");
-    expect(s.nameOf(panel.page().ring())).toBe(QUESTION);
+    expect(await s.walk("onMoveDown", HELPFUL)).toEqual([QUESTION, "section 0", HELPFUL]);
+    expect(await s.walk("onMoveUp", QUESTION)).toEqual([HELPFUL, "section 0", QUESTION]);
+  });
+
+  it("Copy gives the sentence as it is shown", () => {
+    expect(buildAnswerCopyText({ body: MARK, askQuestion: ASKED })).toBe(SHOWN);
   });
 
   it("with an older folded question above it, the list still stands under the newest one", async () => {

@@ -11,6 +11,7 @@
 import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { mayHoldFence, replaceSpoilerFences } from "../markdown/markdownFenceReader";
+import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 import { unwrapAskedEntitySpoilerFences, type UnwrapSpoilerOpts } from "../../spoilers/unwrapAskedEntitySpoilerFences";
@@ -56,6 +57,7 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     spoilerTier = null,
   } = args;
 
+  if (isChecklistAloneAnswer(body)) return CHECKLIST_ALONE_SHOWN;
   let text = expandOneLineSpoilerFences(stripAssistantDisplayTags(body || ""));
 
   /*

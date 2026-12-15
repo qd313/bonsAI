@@ -110,7 +110,6 @@ import {
   takeAnswerBubbleNavFocus,
 } from "../../../shared/dpad/answerBubbleElRegistry";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
-import { focusAboveMissingAnswer } from "../transcript/buildTurnHeaderElement";
 import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import {
   findNextDrgGlossaryTermChipInView,
@@ -471,7 +470,7 @@ export function buildReplyActionsElement(
        the button at its foot first, when a warning carries one (plan 107 L1), then its words. */
     if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
-    return focusLastAnswerChunk(replyKey) || focusAboveMissingAnswer(replyKey);
+    return focusLastAnswerChunk(replyKey);
   };
   /* Below the utility row sits the details line, then whatever was below the row before it. */
   const downFromDivider = () => {
@@ -658,7 +657,7 @@ export function buildReplyActionsElement(
     /* The button at the answer's foot sits under its words (plan 107 L1): Down meets it first, so Up does last. */
     if (takeAnswerFootButton(getRegisteredAnswerBubble(replyKey))) return true;
     if (upIntoGlossaryChip()) return true;
-    return focusLastAnswerChunk(replyKey) || focusAboveMissingAnswer(replyKey);
+    return focusLastAnswerChunk(replyKey);
   };
 
   /* Up from "Suggest as a tip" (plan 100): the note card's last stop when one is on offer (plan 92), else straight to the

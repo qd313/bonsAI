@@ -107,7 +107,8 @@ of wording must change both.
 ## `no-words-answers.json`
 
 The plugin's own words in an answer the AI wrote no sentences in (`py_modules/backend/answer/no_words_answers.py`).
-The screen knows such an answer by these exact words (`noWordsAnswer.ts`), so a change of wording must change both.
+The screen knows such an answer by these exact words (`noWordsAnswer.ts`), so a change of wording must change both. `checklist_alone` is
+the saved mark; the screen shows it without its brackets where the checklist is not drawn.
 
 ### Known asymmetry, deliberately not in the fixture
 

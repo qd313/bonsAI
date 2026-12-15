@@ -105,6 +105,8 @@ export type BackgroundRequestStatus = {
   ask_mode?: string | null;
   /** Auto's pick that chose `ask_mode`, pending and finished; null when picked by hand (plan 110b). */
   auto_pick?: AutoPick | null;
+  /** A low-memory refusal's four numbers (plan 111); null for every other answer. Checked where it comes in. */
+  low_memory?: unknown;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;
   /** True when this Ask had explicit spoiler consent (toggle and/or backend phrase match). */
   strategy_spoiler_consent_effective?: boolean;

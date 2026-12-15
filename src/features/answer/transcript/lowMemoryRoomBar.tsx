@@ -42,6 +42,8 @@ import React from "react";
 import { textPx } from "../../../styles/textPx";
 import { memoryBarGb } from "../../ai-connection/useOllamaMemoryBar";
 import { isLowMemoryAnswer } from "./lowMemoryNotice";
+import { MAX_MB, normalizeLowMemory } from "./lowMemoryMarker";
+import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
 /** The words low_memory_words builds, with its four numbers. */
 const WARNING_NUMBERS =
@@ -67,24 +69,27 @@ export type RoomBar = {
 };
 
 const MIB = 1024 * 1024;
-/** No Deck has more than this (1 TB); a bigger number is not a reading, so no bar. */
-const MAX_MB = 1_048_576;
 const gb = (mb: number): string => memoryBarGb(mb * MIB).replace(/ GB$/, "");
 /** A size in tenths of a GB, as the line writes it (5.7 GB is 57). */
 const tenths = (mb: number): number => Math.round(parseFloat(gb(mb)) * 10);
 const whole = (s: string | undefined): number | null => (s === undefined ? null : Number(s.replace(/,/g, "")));
 const share = (part: number, of: number): number => Math.max(0, Math.min(100, (part / of) * 100));
 
-/* In: an answer's text. Out: the bar's shares and the line's numbers, or null when it is not the warning or its numbers
-   do not hold together. */
-export function readRoomBar(text: string | null | undefined): RoomBar | null {
+/* In: an answer's text, and the four numbers the back end sent with it when it did. Out: the bar's shares and the line's
+   numbers, or null when it is not the warning or its numbers do not hold together. A real marker is all the bar needs
+   (any wording, any language); a missing or wrong one is dropped and the sentence's own numbers are read, as for a chat
+   saved before the marker was kept. */
+export function readRoomBar(text: string | null | undefined, marker?: unknown): RoomBar | null {
+  const sent = normalizeLowMemory(marker);
+  if (sent) return barFrom(sent.available_mb, sent.needed_mb, sent.left_mb > 0 ? sent.left_mb : null, sent.limit_mb);
   if (!isLowMemoryAnswer(text)) return null;
   const m = WARNING_NUMBERS.exec(text as string);
   if (!m) return null;
-  const free = whole(m[1]);
-  const need = whole(m[2]);
-  const left = whole(m[3]);
-  const kept = whole(m[4]);
+  return barFrom(whole(m[1]), whole(m[2]), whole(m[3]), whole(m[4]));
+}
+
+/* In: free, needed, left (null when the warning says the AI needs more than is free) and kept-back MB. Out: the bar. */
+function barFrom(free: number | null, need: number | null, left: number | null, kept: number | null): RoomBar | null {
   if (free === null || need === null || kept === null) return null;
   if (![free, need, kept].every((n) => Number.isSafeInteger(n) && n <= MAX_MB)) return null;
   if (left === null ? free - need > 0 : left !== free - need) return null;
@@ -109,8 +114,8 @@ const BAR: React.CSSProperties = { position: "relative", height: SIZE.barTall, m
 const PART: React.CSSProperties = { position: "absolute", top: SIZE.inset, bottom: SIZE.inset };
 
 /* In: the bubble's answer text. Out: the bar and its line, or nothing when the text carries no usable numbers. */
-export function LowMemoryRoomBar(props: { text: string }) {
-  const bar = readRoomBar(props.text);
+export function LowMemoryRoomBar(props: { text: string; marker?: LowMemoryMarker | null }) {
+  const bar = readRoomBar(props.text, props.marker);
   if (!bar) return null;
   const stub = bar.roomPct === 0;
   return (

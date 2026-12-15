@@ -133,6 +133,7 @@ import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputT
 import { keepIfUnchanged } from "./keepIfUnchanged";
 import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
 import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDisplay";
+import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
@@ -674,6 +675,7 @@ export function useBonsaiAskOrchestration(
         setOllamaContext({
           ...statusGame,
           asked_entity: status.strategy_spoiler_asked_entity ?? "",
+          low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // plan 111: the warning's room bar
         });
         setIsAsking(false);
         setIsForeignPendingAsk(false);

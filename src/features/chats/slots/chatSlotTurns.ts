@@ -35,6 +35,7 @@ import { isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { ChatSlotTurn } from "./chatSlotsApi";
 import { normalizeTurnReasoning } from "../../answer/reasoning/reasoningDisplay";
 import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
+import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
 
 /**
  * A saved answer, plus the thinking record the computer side writes beside it.
@@ -82,6 +83,8 @@ function turnAppName(
   );
 }
 
+/* In: a saved chat's turns, and the game to fall back on for a pair that names none. Out: its question-and-answer pairs,
+   and a last question still without an answer, kept apart. */
 export function turnsToCollapsedTurns(
   turns: ChatSlotTurn[],
   fallbackAppId = "",
@@ -127,6 +130,8 @@ export function turnsToCollapsedTurns(
         // Plan 110b: Auto's pick, so a reopened chat's Show details can still say why this mode.
         // This list copies each saved field by name, so a field left out here never reaches the screen.
         autoPick: turn.auto_pick,
+        // Plan 111: the low-memory warning's four numbers, checked again here, so the room bar is drawn from them.
+        lowMemory: normalizeLowMemory(turn.low_memory),
         // Plan 110: the choice buttons saved with the answer, read through the same check the live
         // status goes through. Without this a reload dropped them while the answer came back.
         strategyGuideBranches: normalizeStrategyGuideBranches(turn.strategy_guide_branches) ?? undefined,

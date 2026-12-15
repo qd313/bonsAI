@@ -3,7 +3,9 @@
  * Purpose: Pin the brief's worked numbers and the states the drawing does not show: the Deck's own warning (6,601 free,
  *          5,872 needed, 729 left, 2,000 kept) gives an outline 78.4 percent of the line, a red stretch of 21.6 percent
  *          and "Too big by 1.2 GB: needs 5.7, room for 4.5."; room 0 gives an 8-point stub and all of the AI's bar red;
- *          words without numbers, or numbers that do not hold together, give no bar and no line.
+ *          words without numbers, or numbers that do not hold together, give no bar and no line. The four numbers the back
+ *          end sends with the warning (plan 111, lane RN) give the very same bar as the sentence does, with any words or
+ *          none; a wrong marker is dropped.
  * Used for: lowMemoryRoomBar.tsx.
  * Solves: The numbers are worked out by hand once here, so a rounding or share change shows up as a failed line.
  * Does not: Draw the transcript (MainTabChatTranscript.lowMemoryRoomBar.test.tsx does, live and reopened).
@@ -12,6 +14,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { LowMemoryRoomBar, readRoomBar } from "./lowMemoryRoomBar";
+import { normalizeLowMemory } from "./lowMemoryMarker";
 import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 
 /* The words low_memory_words builds (ollama_memory_guard.py), for four numbers. */
@@ -135,5 +138,61 @@ describe("the room bar as drawn", () => {
   it("draws nothing at all when the words carry no numbers", () => {
     const { container } = render(<LowMemoryRoomBar text="Not enough free memory to start the AI." />);
     expect(container.innerHTML).toBe("");
+  });
+});
+
+/* The four numbers the back end sends (low_memory_marker) for the same readings. */
+const marker = (free: number, need: number, kept: number, left = free - need) => ({ available_mb: free, needed_mb: need, left_mb: left, limit_mb: kept });
+const BAD_MARKERS: [string, unknown][] = [
+  ["nothing", undefined],
+  ["null", null],
+  ["text for a number", { ...marker(6601, 5872, 2000), needed_mb: "5872" }],
+  ["a negative number", { ...marker(6601, 5872, 2000), limit_mb: -2000 }],
+  ["a missing number", { available_mb: 6601, needed_mb: 5872, left_mb: 729 }],
+  ["a huge number", marker(2100, 1_048_577, 2000)],
+  ["a yes/no", { ...marker(6601, 5872, 2000), available_mb: true }],
+  ["a fraction", { ...marker(6601, 5872, 2000), needed_mb: 5872.5 }],
+  ["numbers that do not add up", marker(6601, 5872, 2000, 900)],
+  ["nothing needed", marker(6601, 0, 2000)],
+  ["not an object", "6601,5872,729,2000"],
+];
+
+describe("the room bar from the marker's four numbers", () => {
+  it("gives the very same bar as the sentence, for the Deck's own warning and for the other shapes", () => {
+    for (const [free, need, kept] of [[6601, 5872, 2000], [6660, 5940, 2000], [2000, 5872, 2000], [1500, 5872, 2000], [2040, 5872, 2000], [6700, 4720, 2000]] as const) {
+      expect(readRoomBar("Anything at all.", marker(free, need, kept)), `${free}/${need}/${kept}`).toEqual(readRoomBar(warning(free, need, kept)));
+      expect(readRoomBar(warning(free, need, kept), marker(free, need, kept))).toEqual(readRoomBar(warning(free, need, kept)));
+    }
+    expect(readRoomBar("Anything at all.", marker(6601, 5872, 2000))).not.toBeNull();
+  });
+
+  it("does not need the sentence's words at all: a reworded, shortened or translated warning draws the bar", () => {
+    for (const words of ["Not enough free memory to start the AI.", "Too little room.", "No hay memoria libre para iniciar la IA.", ""]) {
+      expect(readRoomBar(words), words).toBeNull();
+      expect(readRoomBar(words, marker(6601, 5872, 2000)), words).toEqual(readRoomBar(warning(6601, 5872, 2000)));
+    }
+  });
+
+  it("draws the bar and its line from the marker alone", () => {
+    const { container } = render(<LowMemoryRoomBar text="Too little room." marker={marker(6601, 5872, 2000)} />);
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+  });
+
+  it.each(BAD_MARKERS)("drops a wrong marker (%s): no bar under words without numbers, the sentence's own bar under the Deck's words", (_what, bad) => {
+    expect(normalizeLowMemory(bad)).toBeUndefined();
+    expect(readRoomBar("Too little room.", bad)).toBeNull();
+    expect(readRoomBar(warning(6601, 5872, 2000), bad)).toEqual(readRoomBar(warning(6601, 5872, 2000)));
+    const { container } = render(<LowMemoryRoomBar text="Too little room." marker={bad as never} />);
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("keeps a real marker whole, and a left that is below 0 is a real reading", () => {
+    expect(normalizeLowMemory(marker(6601, 5872, 2000))).toEqual({ available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 });
+    expect(normalizeLowMemory(marker(3500, 5000, 2000))).toEqual({ available_mb: 3500, needed_mb: 5000, left_mb: -1500, limit_mb: 2000 });
+    expect(readRoomBar("Too little room.", marker(3500, 5000, 2000))).toEqual(readRoomBar(warning(3500, 5000, 2000)));
+  });
+
+  it("keeps only the four numbers: nothing else in the object comes back", () => {
+    expect(normalizeLowMemory({ ...marker(6601, 5872, 2000), model: "gemma", words: "<b>hi</b>" })).toEqual(marker(6601, 5872, 2000));
   });
 });

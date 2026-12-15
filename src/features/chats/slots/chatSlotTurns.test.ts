@@ -310,6 +310,19 @@ describe("turnsToCollapsedTurns", () => {
     ]);
     expect(collapsed[0]?.autoPick).toBeUndefined();
   });
+
+  it("carries the low-memory warning's four saved numbers onto the reopened turn (plan 111), and drops a wrong set", () => {
+    const marker = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Too little room.", low_memory: marker },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Too little room.", low_memory: { ...marker, left_mb: 1 } },
+      { id: "u3", role: "user", text: "q3" },
+      { id: "a3", role: "assistant", text: "A normal answer." },
+    ]);
+    expect(collapsed.map((t) => t.lowMemory)).toEqual([marker, undefined, undefined]);
+  });
 });
 
 /*

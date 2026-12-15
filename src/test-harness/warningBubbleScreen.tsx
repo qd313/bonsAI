@@ -32,7 +32,7 @@ import type { SteamScrollRule } from "./deckAnswerWalk";
 import { chatProps } from "./earlierListTestKit";
 import { chipRowExitUp } from "../features/preset-carousel/presetRowFocusNav";
 import { takeNavFocus } from "../shared/dpad/navFocusRegistry";
-import type { AskThreadCollapsedTurn } from "../types/bonsaiUi";
+import type { AskThreadCollapsedTurn, LowMemoryMarker } from "../types/bonsaiUi";
 import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "../features/answer/transcript/MainTabChatTranscript";
 
 export const WARNING_QUESTION = "how do I get past the first troll fight";
@@ -57,12 +57,15 @@ type Panel = {
   draw: (element: React.ReactElement, stamp: string, names: (el: HTMLElement) => string | null) => TranscriptWalk;
 };
 
-/* In: the message, the turn, props to add, and whether a reloaded turn carries the summed-up row. Out: the props. */
+/* In: the message, the turn, props to add, whether a reloaded turn carries the summed-up row, and the four numbers the
+   back end sent with the warning (the finished status for the live turn, the saved turn for a reloaded one; none for a
+   chat saved before they were kept). Out: the props. */
 export function warningTurnProps(
   text: string,
   turn: WarningTurn,
   over: Partial<MainTabChatTranscriptProps> = {},
   summedUp = false,
+  lowMemory?: unknown,
 ): MainTabChatTranscriptProps {
   if (turn === "live") {
     return chatProps(
@@ -72,6 +75,7 @@ export function warningTurnProps(
         lastExchange: { question: WARNING_QUESTION, answer: text },
         liveReplyFeedbackRating: null,
         onRetryLastResponse: () => {},
+        ...(lowMemory === undefined ? {} : { ollamaContext: { app_id: "", app_context: "none", low_memory: lowMemory } as MainTabChatTranscriptProps["ollamaContext"] }),
         ...over,
       },
       [],
@@ -79,7 +83,11 @@ export function warningTurnProps(
     );
   }
   const turns: AskThreadCollapsedTurn[] = [
-    { id: "t1", question: WARNING_QUESTION, answer: text, ...(summedUp ? { chatSummary: "written" } : {}) },
+    {
+      id: "t1", question: WARNING_QUESTION, answer: text,
+      ...(summedUp ? { chatSummary: "written" } : {}),
+      ...(lowMemory === undefined ? {} : { lowMemory: lowMemory as LowMemoryMarker }),
+    },
   ];
   return chatProps({ ollamaResponse: "", askThreadDisplayQuestion: "", lastExchange: null, ...over }, turns, "t1");
 }

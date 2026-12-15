@@ -715,6 +715,34 @@ describe("useBonsaiAskOrchestration", () => {
     });
 
     /*
+     * Plan 111 lane RN: a refusal for lack of memory comes back as a failed answer with the four numbers beside
+     * its words. The live bubble draws the room bar from them, so they ride on `ollamaContext` like the consent above;
+     * a wrong set, or an ordinary answer, leaves none, and the bar reads the sentence as it always did.
+     */
+    it.each([
+      ["a refusal's four numbers", "failed", { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 }, { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 }],
+      ["a wrong set of numbers", "failed", { available_mb: "6601", needed_mb: 5872, left_mb: 729, limit_mb: 2000 }, undefined],
+      ["an ordinary finished answer", "completed", null, undefined],
+    ] as const)("puts %s on the live context only when they are real", async (_what, status, sent, expected) => {
+      vi.useFakeTimers();
+      setRpcHandler("get_background_game_ai_status", () => ({
+        ...idleBackgroundStatusFixture(),
+        status,
+        success: status === "completed",
+        question: "how do I beat the troll",
+        request_id: 14,
+        response: "Not enough free memory to start the AI.",
+        low_memory: sent,
+      }));
+      const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+      expect(result.current.ollamaContext?.low_memory).toEqual(expected);
+      vi.useRealTimers();
+    });
+
+    /*
      * Plan 69, 2026-09-24: every 150 ms poll used to hand React a fresh game-context object, a
      * fresh thinking record and a fresh notes list even when nothing in them had changed, and each
      * one re-rendered the whole plugin -- 85 to 100 ms a time on the Deck with a game running. A

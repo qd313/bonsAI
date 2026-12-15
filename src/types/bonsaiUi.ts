@@ -64,6 +64,8 @@ export type OllamaContextUi =
        * that streams in first.
        */
       spoiler_consent?: boolean;
+      /** The low-memory warning's four numbers, from the finished status (plan 111); absent for any other answer. */
+      low_memory?: LowMemoryMarker;
     }
   | null;
 
@@ -107,6 +109,13 @@ export type TurnReasoning = {
  * Absent or null when the mode was picked by hand. Never "auto" as a mode.
  */
 export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: string; reason: string };
+
+/**
+ * The low-memory warning's four numbers in MB, as the back end's marker sends them (plan 111): free, what the AI needs,
+ * what would be left (below 0 when the AI needs more than is free) and what bonsAI keeps back. Checked by
+ * `normalizeLowMemory` wherever it comes in.
+ */
+export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };
 
 /**
  * One completed Ask round shown in the session thread.
@@ -179,6 +188,11 @@ export type AskThreadCollapsedTurn = {
    * answer's `auto_pick`. Absent when the mode was picked by hand and on older turns.
    */
   autoPick?: AutoPick;
+  /**
+   * The low-memory warning's four numbers (plan 111), straight off the saved answer's `low_memory`, so the room bar is
+   * drawn from them after a reopen. Absent on every other answer and on a warning saved before they were kept.
+   */
+  lowMemory?: LowMemoryMarker;
   /**
    * The answer's choice buttons (plan 110), straight off the saved answer's `strategy_guide_branches`,
    * so a chat reopened after a reload can draw them under its newest answer. Absent when it had none.

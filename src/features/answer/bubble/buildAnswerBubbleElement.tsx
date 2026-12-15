@@ -101,6 +101,7 @@ import {
   unwrapAskedEntitySpoilerFences,
 } from "../../spoilers/unwrapAskedEntitySpoilerFences";
 import type { SpoilerTier } from "../../settings/bonsaiSettingsSchema";
+import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
 export type BuildAnswerBubbleElementArgs = {
   body: string;
@@ -111,6 +112,8 @@ export type BuildAnswerBubbleElementArgs = {
   answerKey: string;
   /** The newest answer in the chat: only there does a warning carry its button (plan 107 L1). */
   isNewestAnswer?: boolean;
+  /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them (plan 111). */
+  lowMemory?: LowMemoryMarker | null;
   /** Live Ask question — used to unwrap false-positive spoilers for the named entity. */
   askQuestion?: string;
   /** Active game AppID — used with title spoiler profile for unwrap. */
@@ -245,6 +248,7 @@ export function buildAnswerBubbleElement(
     maxWidthCss,
     answerKey,
     isNewestAnswer = false,
+    lowMemory = null,
     askQuestion = "",
     appId = null,
     appName = null,
@@ -489,7 +493,7 @@ export function buildAnswerBubbleElement(
           })}
         </div>
         {/* The room bar under the low-memory warning's words (plan 110c, board 9 card e2-A); not a stop. */}
-        {streaming ? null : <LowMemoryRoomBar text={body} />}
+        {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
         {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble (plan 107 L1); nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}

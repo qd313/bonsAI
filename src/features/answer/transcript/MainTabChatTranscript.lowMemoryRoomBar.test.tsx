@@ -3,7 +3,10 @@
  * Purpose: Pin the Deck check P110C-WARN-01 at its own level: the warning's bubble, just answered or reopened from a
  *          saved chat, carries the room bar under its words and above "Ask anyway", with the Deck's own numbers
  *          (6,601 free, 5,872 needed, 2,000 kept): an outline 78.4 percent of the line, a red stretch of 21.6 percent,
- *          and "Too big by 1.2 GB: needs 5.7, room for 4.5." A warning without numbers draws no bar. The bar adds no
+ *          and "Too big by 1.2 GB: needs 5.7, room for 4.5." A warning without numbers draws no bar. The four numbers
+ *          the back end sends with the warning (plan 111, lane RN) draw the same bar whatever the words say: a reworded or
+ *          translated sentence still has its bar, a wrong marker is dropped, and a chat saved before the numbers were
+ *          kept still draws its bar from the sentence. The bar adds no
  *          stop: the shared walk (warningBubbleScreen.tsx) runs Steam's glide after every press, is bounded, visits no
  *          stop twice, and Up from "Ask anyway" still lands on the warning's words.
  * Used for: lowMemoryRoomBar.tsx and its one mount in buildAnswerBubbleElement.tsx.
@@ -32,7 +35,12 @@ const ASK_ANYWAY = "Ask anyway";
 
 const panel = transcriptPanelEachTest();
 const page = () => panel.page();
-const draw = (text: string, turn: WarningTurn) => drawWarningScreen(panel, warningTurnProps(text, turn, { onAskOllama: async () => {} }));
+/* The four numbers the back end sends with the Deck's own warning above (low_memory_marker). */
+const MARKER = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
+/* The warning in another language: no word of it is the English the button and the old reader look for. */
+const TRANSLATED = "No hay memoria libre para iniciar la IA. Cierra el juego o usa la IA en un PC.";
+const draw = (text: string, turn: WarningTurn, marker?: unknown) =>
+  drawWarningScreen(panel, warningTurnProps(text, turn, { onAskOllama: async () => {} }, false, marker));
 
 /** What a person reads off the bubble: where the bar sits, its two lengths and its line (the last one drawn). */
 function roomBarOnScreen() {
@@ -100,5 +108,52 @@ describe("the same warning, live and reopened from a saved chat", () => {
     }
     expect(seen.live, "the live turn drew a bar").toBeTruthy();
     expect(seen.reloaded).toEqual(seen.live);
+  });
+});
+
+describe.each(TURNS)("the room bar from the marker's four numbers, %s", (turn) => {
+  it("is drawn when the sentence was reworded so no pattern fits: the same bar the Deck's own words give", () => {
+    draw(WARNING, turn);
+    const fromWords = roomBarOnScreen();
+    expect(fromWords, "the sentence alone draws the bar (a chat saved before the numbers were kept)").not.toBeNull();
+    const barsBefore = page().host.querySelectorAll(".bonsai-room-bar").length;
+    draw(NO_NUMBERS, turn, MARKER);
+    expect(page().host.querySelectorAll(".bonsai-room-bar").length, "this draw added a bar of its own").toBe(barsBefore + 1);
+    const fromMarker = roomBarOnScreen();
+    expect(fromMarker, "the numbers alone draw the bar").not.toBeNull();
+    expect(fromMarker!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+    expect(fromMarker).toEqual(fromWords);
+  });
+
+  it("is drawn under a translated warning, whose button is not the English one", () => {
+    draw(TRANSLATED, turn, MARKER);
+    const bar = roomBarOnScreen();
+    expect(bar, "the bar is drawn under words in another language").not.toBeNull();
+    expect(bar!.outline).toBeCloseTo(78.4, 1);
+    expect(bar!.red).toBeCloseTo(21.6, 1);
+    expect(bar!.beforeFoot, "there is no foot under a warning the reader does not know").toBeNull();
+  });
+
+  it.each([
+    ["text", { ...MARKER, needed_mb: "5872" }],
+    ["a negative number", { ...MARKER, available_mb: -6601 }],
+    ["a missing number", { available_mb: 6601, needed_mb: 5872, left_mb: 729 }],
+    ["a huge number", { ...MARKER, needed_mb: 2 ** 40, left_mb: 6601 - 2 ** 40 }],
+    ["a yes/no", { ...MARKER, left_mb: true }],
+    ["numbers that do not add up", { ...MARKER, left_mb: 100 }],
+    ["something that is not a marker", "6601 5872 729 2000"],
+  ])("a wrong marker (%s) is dropped: no bar under words with no numbers", (_what, marker) => {
+    draw(NO_NUMBERS, turn, marker);
+    expect(roomBarOnScreen()).toBeNull();
+  });
+
+  it("a wrong marker under the Deck's own words falls back to the words: the same bar", () => {
+    draw(WARNING, turn, { ...MARKER, needed_mb: "5872" });
+    expect(roomBarOnScreen()!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+  });
+
+  it("an answer that is not a warning draws no bar and no line", () => {
+    draw("Block the troll's slam, then hit its legs.", turn);
+    expect(roomBarOnScreen()).toBeNull();
   });
 });

@@ -922,6 +922,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       answerKey,
       /* Only the newest answer carries "Ask anyway" / "Open the Ollama tab" (plan 107 L1): its press acts on the newest turn. */
       isNewestAnswer: answerKey === (newestIsLive ? "live" : newestArchivedTurn?.id),
+      /* The warning's four numbers: the live turn's came with the finished status, a saved turn's with its record (plan 111). */
+      lowMemory: answerKey === "live" ? (isAsking ? undefined : ollamaContext?.low_memory) : askThreadCollapsed.find((t) => t.id === answerKey)?.lowMemory,
       ...facts,
       /* The bubble hands this id on to the glossary only; a key for a game that was named, not running, matches no spoiler profile. */
       appId: glossaryKey || facts.appId,

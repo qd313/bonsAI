@@ -216,9 +216,9 @@ const Choice: React.FC<{
   primary?: boolean;
   /** Draw the button dimmer (the action while its work runs); nothing else about it changes. */
   dim?: boolean;
-  onChoose: (kind: PressKind) => void;
+  onChoose: (kind: PressKind, press?: unknown) => void;
   /** A press going down (pointer, mouse, touch, Enter), for the acting button's half second; Cancel leaves it out. */
-  onPressDown?: () => void;
+  onPressDown?: (repeat?: boolean) => void;
   navRef: NavRefHolder;
   hands: Hands;
   children: ReactNode;
@@ -227,7 +227,7 @@ const Choice: React.FC<{
   return (
     <Focusable
       style={CHOICE_CELL_STYLE}
-      onOKButton={() => onChoose("ok")}
+      onOKButton={(press?: unknown) => onChoose("ok", press)}
       {...({ navRef, ...hands } as Record<string, unknown>)}
     >
       <Look
@@ -235,11 +235,11 @@ const Choice: React.FC<{
         onClick={() => onChoose("click")}
         {...(onPressDown
           ? {
-              onPointerDown: onPressDown,
-              onMouseDown: onPressDown,
-              onTouchStart: onPressDown,
+              onPointerDown: () => onPressDown(),
+              onMouseDown: () => onPressDown(),
+              onTouchStart: () => onPressDown(),
               onKeyDown: (e: React.KeyboardEvent) => {
-                if (e.key === "Enter" || e.key === " ") onPressDown();
+                if (e.key === "Enter" || e.key === " ") onPressDown(e.repeat);
               },
             }
           : null)}
@@ -278,8 +278,8 @@ export function TwoButtonConfirmModal({
   };
   // Only the words (and a dimmer look) change: the button stays enabled and in place, so the ring on it is not moved.
   const gap = useConfirmGap();
-  const doAction = (kind: PressKind) => {
-    if (done.current || !gap.allows(kind)) return;
+  const doAction = (kind: PressKind, press?: unknown) => {
+    if (done.current || !gap.allows(kind, press)) return;
     if (actionBusyLabel !== undefined) setWorking(true);
     once(onAction)();
   };

@@ -42,11 +42,11 @@ afterEach(() => {
 });
 
 /** A, the way Steam delivers it: the nearest Focusable's onOKButton. */
-function pressA(button: HTMLElement): void {
+function pressA(button: HTMLElement, press?: unknown): void {
   let el: SteamEl | null = button as SteamEl;
   while (el) {
-    const handler = el.__nav?.onOKButton;
-    if (handler) return void handler();
+    const handler = el.__nav?.onOKButton as ((evt?: unknown) => void) | undefined;
+    if (handler) return void handler(press);
     el = el.parentElement as SteamEl | null;
   }
 }
@@ -139,6 +139,33 @@ describe("the acting button in the first half second", () => {
     act(() => pressA(action));
     expect(onAction).not.toHaveBeenCalled();
     expect(steamRingHolder()).toBe(action);
+  });
+
+  it("never takes a press Steam marks as a repeat, even after the half second: an A held down from before the box", () => {
+    const { action, onAction } = drawBox();
+    wait(CONFIRM_GAP_MS + 200);
+    act(() => pressA(action, { detail: { button: 1, is_repeat: true } }));
+    expect(onAction).not.toHaveBeenCalled();
+    /* The next fresh A is a real one. */
+    act(() => pressA(action, { detail: { button: 1, is_repeat: false } }));
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("never takes a key held down (keydown with repeat), whose click follows", () => {
+    const { action, onAction } = drawBox();
+    wait(CONFIRM_GAP_MS + 200);
+    act(() => { fireEvent.keyDown(action, { key: "Enter", repeat: true }); fireEvent.click(action); });
+    expect(onAction).not.toHaveBeenCalled();
+    act(() => { fireEvent.keyDown(action, { key: "Enter" }); fireEvent.click(action); });
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts at 500 ms when the module is loaded fresh, without the test setup's switch", async () => {
+    vi.useRealTimers();
+    vi.resetModules();
+    const fresh = await import("./useConfirmGap");
+    expect(fresh.confirmGap.ms).toBe(500);
+    expect(fresh.CONFIRM_GAP_MS).toBe(500);
   });
 
   it("starts the clock even when no animation frame ever runs", () => {

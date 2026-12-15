@@ -8,7 +8,7 @@
  * Deck with no models, whether to also install the starter models; and while
  * Internet downloads are off, the failed line plus the "Turn on internet
  * downloads?" box, which for an update carries the same words), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
- * that runs a connection test automatically once a setup finishes cleanly (and, quietly, when a run ends
+ * that runs a connection test automatically once a setup finishes cleanly and says "Local Ollama setup complete" once for a run this person started, never for a model pull or a tab built again over an old finish (and, quietly, when a run ends
  * cancelled or failed, since the program may already have been swapped).
  *
  * Used for: OllamaWhereAiRunsSection, only while "Run AI on this Deck" is
@@ -63,6 +63,16 @@ import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
  * other refusal still lives in the hook, as before.
  */
 let heldDownloadsOffLine = false;
+
+/**
+ * True from the moment a tab saw a real setup or update running until its finish has been told. A box rebuilds the tab
+ * (and the tab's refs with it), so the finish notice cannot live in a ref: a run that ended while a box had closed Quick
+ * Access is still owed its notice by the next tab, and a status that merely reads "done" (a model pull, or a setup long
+ * finished) is owed nothing. A model pull shares the status and says so by its profile, "custom"
+ * (ollama_local_setup_rpc.py): its own card already says it is done.
+ */
+let finishNoticeOwed = false;
+const MODEL_PULL_PROFILE = "custom";
 
 /**
  * The starter-models question, the in-place run, the setup poll, and the auto-test-after-done effect. Every hook below must keep its position — React matches hooks by
@@ -214,8 +224,10 @@ export function useLocalOllamaSetupFlow({
     if (localSetupStatus.phase === "running") {
       setupAutoTestRanRef.current = false;
       sawRunRef.current = true;
+      finishNoticeOwed = localSetupStatus.profile !== MODEL_PULL_PROFILE;
       return;
     }
+    if (localSetupStatus.phase !== "done") finishNoticeOwed = false;
     if (sawRunRef.current && localSetupStatus.phase !== "done" && localSetupStatus.phase !== "idle") {
       sawRunRef.current = false;
       void onTestConnectionRef.current({ quiet: true });
@@ -225,12 +237,15 @@ export function useLocalOllamaSetupFlow({
       setupAutoTestRanRef.current = true;
       sawRunRef.current = false;
       // A custom pull joins the saved try order in the back end, where the download ends
-      // (ollama_local_setup_rpc); this screen only saw the finish while it stayed open.
-      toaster.toast({
-        title: "Local Ollama setup complete",
-        body: "Running connection test.",
-        duration: 4000,
-      });
+      // (ollama_local_setup_rpc). The notice is for a setup or update this person started, once per run.
+      if (finishNoticeOwed) {
+        finishNoticeOwed = false;
+        toaster.toast({
+          title: "Local Ollama setup complete",
+          body: "Running connection test.",
+          duration: 4000,
+        });
+      }
       onSetupDoneRef?.current?.();
       void onTestConnectionRef.current();
     }

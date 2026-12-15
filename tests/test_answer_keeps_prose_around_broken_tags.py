@@ -79,5 +79,33 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
         self.assertNotIn(PROSE, lines)
 
 
+class EmptyAnswerShapeIsLogged(unittest.TestCase):
+    def _lines(self, *pieces: str) -> str:
+        logger = MagicMock()
+        _ask(*pieces, logger=logger)
+        lines = [str(c.args[0]) % c.args[1:] for c in logger.warning.call_args_list + logger.info.call_args_list]
+        return " ".join(line for line in lines if "ended empty" in line or "OK model" in line)
+
+    def test_an_answer_that_ends_empty_though_the_ai_wrote_logs_its_shape_not_its_words(self) -> None:
+        tag = "<bonsai-status>Checking the mantis lords</bonsai-status>"
+        lines = self._lines(tag)
+        self.assertIn("ended empty though the AI wrote text", lines)
+        for fact in (f"raw_len={len(tag)}", "after_tags_len=0", "status_open=1", "status_close=1", "broken_open=0",
+                     "done_reason=stop", "soft_continues=0", "fences=0"):
+            self.assertIn(fact, lines)
+        self.assertNotIn("mantis", lines)
+
+    def test_a_block_alone_logs_the_marks_it_had(self) -> None:
+        bad = '{"question":"Secret?","options":[{"id":"a","label":"Vasha"}]}'
+        lines = self._lines("```bonsai-strategy-branches\n" + bad + "\n```")
+        self.assertIn("ended empty though the AI wrote text", lines)
+        self.assertIn("menu_marker=True", lines)
+        self.assertIn("fences=2", lines)
+        self.assertNotIn("Vasha", lines)
+
+    def test_an_answer_with_sentences_logs_no_such_line(self) -> None:
+        self.assertNotIn("ended empty", self._lines(PROSE))
+
+
 if __name__ == "__main__":
     unittest.main()

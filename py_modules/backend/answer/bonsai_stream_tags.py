@@ -230,6 +230,17 @@ def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
     return text, cases
 
 
+def status_marks_for_log(raw: str) -> str:
+    """How many status marks an answer holds, as words for a log line; never any of its text."""
+    text = raw or ""
+    lower = text.lower()
+    broken = sum(1 for m in _BROKEN_OPEN_RE.finditer(text) if m.group(0).lower() != _BONSAI_STATUS_OPEN)
+    return (
+        f"status_open={lower.count(_BONSAI_STATUS_OPEN)} status_close={lower.count(_BONSAI_STATUS_CLOSE)} "
+        f"broken_open={broken}"
+    )
+
+
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
     """Hide a still-streaming status tag (full open, partial `<bons…`, or broken `<bons you're…`)."""
     lower = raw.lower()

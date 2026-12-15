@@ -109,7 +109,12 @@ from urllib.parse import urlparse
 from backend.ollama.ollama_urls import normalize_ollama_base
 
 from backend.answer.answer_loop_stop import trim_looping_tail
-from backend.answer.bonsai_stream_tags import PIECE_BREAK, extract_bonsai_status, extract_final_bonsai_status
+from backend.answer.bonsai_stream_tags import (
+    PIECE_BREAK,
+    extract_bonsai_status,
+    extract_final_bonsai_status,
+    status_marks_for_log,
+)
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
@@ -576,6 +581,25 @@ def post_ollama_chat(
         prepared_images,
         attachment_errors,
     )
+    if text == "No response text." and assistant_raw.strip():
+        # The AI wrote something and the person is shown the placeholder (plan 111). Say what its shape was,
+        # in counts and names only, so the next Deck run can tell which of the causes it was.
+        logger.warning(
+            "ask_ollama: answer ended empty though the AI wrote text raw_len=%d after_tags_len=%d %s "
+            "fences=%d menu_marker=%s checklist_marker=%s spoiler_marker=%s thinking_len=%d "
+            "done_reason=%s soft_continues=%d mode=%s",
+            len(assistant_raw),
+            len(ended_visible),
+            status_marks_for_log(assistant_raw),
+            assistant_raw.count("```"),
+            find_branch_fence_name(assistant_raw) >= 0,
+            "bonsai-strategy-checklist" in assistant_raw,
+            "bonsai-spoiler" in assistant_raw,
+            len(reasoning_buffer_raw),
+            final_done_reason,
+            continue_count,
+            mode,
+        )
     if attachment_warnings:
         logger.info("ask_ollama: attachment warnings: %s", "; ".join(attachment_warnings))
     # Learn the real characters-per-token figure from what actually went out. Only the FIRST

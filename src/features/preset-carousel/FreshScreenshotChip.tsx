@@ -35,6 +35,15 @@
  *    the A press does. The dock does not scroll, so this hand-over moves no page.
  * 4. A on the chip attaches while the ring still rests on it, then hands the ring to the question box
  *    before the chip goes; `pressThenHandRingOn` hands it on again if the ring was left on nothing.
+ * 5. The one exception (plan 111, board 10, tab 7, card B), only on the reopening that follows bonsAI's
+ *    own "Close menu & take screenshot", only once, and only while nothing has been pressed since
+ *    (ownCaptureReopening.ts): the offer takes the row at once and the ring is moved onto it by
+ *    Steam's transfer. The chip under the ring is never taken away first: the offer is drawn over the
+ *    chips (`overChips`), the ring is handed to it, and only then do the chips go. The transfer is tried
+ *    for half a second (Steam fills in a new control's handle a moment late). If Steam refuses to the
+ *    end, the ring goes to the question box, the chips go and the offer still shows; if the box is
+ *    refused too, the ring is handed on again once the chips are gone, as in point 3. A press while it
+ *    is still trying gives the chips back and point 1 holds.
  * Offers are compared by the picture's path, not by object: the store makes a new object on every
  * look, and a second look at the same picture has neither left nor arrived.
  *
@@ -57,10 +66,16 @@ import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../s
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
 import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
 import { elementHasGamepadFocus, uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
+import { DECK_MENU_PANEL_BG } from "../../shared/constants";
 import { textPx } from "../../styles/textPx";
 import { chipRowExitUp } from "./presetRowFocusNav";
 import { PRESET_CHIP_HEIGHT_PX } from "./presetRowLayout";
-import { registerFreshShotChipNav, unregisterFreshShotChipNav } from "./freshShotChipNav";
+import {
+  endOwnCaptureReopening,
+  ownShotMayTakeRing,
+  subscribeOwnCaptureReopening,
+} from "../media/ownCaptureReopening";
+import { registerFreshShotChipNav, takeFreshShotChipFocus, unregisterFreshShotChipNav } from "./freshShotChipNav";
 
 /** The words on the chip and its spoken name (the plan's wording, drawn on board 7). */
 const FRESH_SHOT_OFFER_WORDS = "Attach the screenshot you just took";
@@ -76,6 +91,20 @@ const PICTURE_STYLE: CSSProperties = {
   marginLeft: -5,
 };
 
+/** Over the chips while the ring is handed across (header, point 5): solid, so the chips' words do not show through. */
+const OVER_CHIPS_STYLE: CSSProperties = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  zIndex: 2,
+  background: DECK_MENU_PANEL_BG,
+};
+
+/** How often, and how many times, the ring is offered to the chip after bonsAI's own capture. */
+const TAKE_RING_MS = 50;
+const TAKE_RING_TRIES = 10;
+
 /** Whether Steam's ring is on `el` or inside it. */
 function ringInside(el: HTMLElement | null): boolean {
   const ring = uiGamepadFocusElement();
@@ -89,7 +118,9 @@ function samePicture(a: ScreenshotItem | null, b: ScreenshotItem | null): boolea
 
 /**
  * In: the row's host (where the ring counts as "on the row"), the chip's own container, the newest
- * offer from the hook, and the hand-over to the question box. Out: the offer the row should draw now.
+ * offer from the hook, the hand-over to the question box, and whether the row is the help chip's (then
+ * nothing is drawn, so the ring is left alone). Out: the offer the row should draw now, and whether the
+ * chips must stay under it because the ring has not left them yet (header, point 5).
  * Can go wrong: if Steam declines the hand-over, the offer still goes, and the ring is handed on once
  * more after the chip is gone; nothing waits on the ring for ever.
  */
@@ -98,17 +129,30 @@ export function useFreshShotHeldForRing(
   chipRef: RefObject<HTMLElement | null>,
   newest: ScreenshotItem | null,
   handRingToBox: () => boolean,
-): ScreenshotItem | null {
+  helpChipShown: boolean,
+): { offer: ScreenshotItem | null; overChips: boolean } {
   const drawn = useRef<ScreenshotItem | null>(null);
   const handedOver = useRef(false);
+  const overChips = useRef(false);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
+
+  /* Point 5: bonsAI's own picture, on the reopening that follows, with nothing pressed since. */
+  const ownArrival = newest !== null && !helpChipShown && ownShotMayTakeRing(newest.name);
+  if (overChips.current && !ownArrival) {
+    /* A press (or the offer going) before the ring was handed over: the chips are back, point 1 holds. */
+    overChips.current = false;
+    drawn.current = null;
+  }
 
   if (samePicture(drawn.current, newest)) {
     drawn.current = newest;
   } else {
     const ringOnOffer = drawn.current !== null && !handedOver.current && ringInside(chipRef.current);
     const arrivalWaits = newest !== null && ringInside(rowRef.current);
-    if (!ringOnOffer) drawn.current = arrivalWaits ? null : newest;
+    if (!ringOnOffer) {
+      drawn.current = arrivalWaits && !ownArrival ? null : newest;
+      overChips.current = arrivalWaits && ownArrival;
+    }
   }
   if (samePicture(drawn.current, newest)) handedOver.current = false;
 
@@ -125,6 +169,39 @@ export function useFreshShotHeldForRing(
     /* Steam declined: the chip goes anyway, and the ring is handed on again once it is gone. */
     pressThenHandRingOn(chip, redraw, () => void handRingToBox());
   }, [ringMustMove, handRingToBox, chipRef]);
+
+  useEffect(() => subscribeOwnCaptureReopening(redraw), []);
+  const toBox = useRef(handRingToBox);
+  toBox.current = handRingToBox;
+  const takesRing = ownArrival && samePicture(drawn.current, newest);
+  useEffect(() => {
+    if (!takesRing) return undefined;
+    let tries = 0;
+    let timer = 0;
+    const chipsMayGo = () => {
+      overChips.current = false;
+      endOwnCaptureReopening();
+      redraw();
+    };
+    const tryToTake = () => {
+      tries += 1;
+      const ring = uiGamepadFocusElement();
+      const ringOnNothing = !ring || ring === ring.ownerDocument.body;
+      const lastTry = tries >= TAKE_RING_TRIES;
+      /* With the ring on nothing, Steam is still opening the panel: it places its ring first. */
+      const taken = (!ringOnNothing || lastTry) && takeFreshShotChipFocus();
+      if (!taken && !lastTry) {
+        timer = window.setTimeout(tryToTake, TAKE_RING_MS);
+        return;
+      }
+      const inRow = ringInside(rowRef.current);
+      if (!taken && (ringOnNothing || inRow)) toBox.current();
+      /* The chips go now. Were the ring still on one of them, it is handed on once that chip is gone. */
+      pressThenHandRingOn(inRow ? ring : null, chipsMayGo, () => void (takeFreshShotChipFocus() || toBox.current()));
+    };
+    tryToTake();
+    return () => window.clearTimeout(timer);
+  }, [takesRing, rowRef]);
 
   /* Points 1 and 2: an offer waiting for the ring to leave the row, and one kept for the ring past its two
      minutes, both change only when the ring moves, so the row is looked at again after every move. */
@@ -147,13 +224,14 @@ export function useFreshShotHeldForRing(
     };
   }, [watchRing, rowRef]);
 
-  return drawn.current;
+  return { offer: drawn.current, overChips: overChips.current };
 }
 
 /** The chip's own focus container: the help chip's twin, with the offer's handle as well (see the header). */
 function FreshShotChipRoot(props: {
   rootRef: RefObject<HTMLDivElement | null>;
   leaveDown: () => boolean;
+  overChips: boolean;
   children: React.ReactNode;
 }) {
   const navRef = useRef<NavRefHolder["current"]>(null);
@@ -168,6 +246,7 @@ function FreshShotChipRoot(props: {
   return (
     <Focusable
       ref={props.rootRef}
+      style={props.overChips ? OVER_CHIPS_STYLE : undefined}
       {...({
         navRef,
         onMoveUp: () => chipRowExitUp(),
@@ -185,7 +264,8 @@ function FreshShotChipRoot(props: {
  * The one chip, as drawn on board 7 (card C): 26 tall and the row's whole width, in the suggestion
  * chips' look, the picture 34 by 21 at its left, a 7 px gap, then the words, cut with "…" if they do
  * not fit. `leaveDown` is the row's Down; `focusQuestionBox` hands the ring to the question box by
- * Steam's transfer; `onAttach` is the hook's `attachOffer`.
+ * Steam's transfer; `onAttach` is the hook's `attachOffer`; `overChips` lays it over the chips for the
+ * moment the ring is still on one of them (header, point 5).
  */
 export function FreshScreenshotChip(props: {
   offer: ScreenshotItem;
@@ -193,10 +273,11 @@ export function FreshScreenshotChip(props: {
   leaveDown: () => boolean;
   focusQuestionBox: () => boolean;
   onAttach: () => void;
+  overChips: boolean;
 }) {
-  const { offer, rootRef, leaveDown, focusQuestionBox, onAttach } = props;
+  const { offer, rootRef, leaveDown, focusQuestionBox, onAttach, overChips } = props;
   return (
-    <FreshShotChipRoot rootRef={rootRef} leaveDown={leaveDown}>
+    <FreshShotChipRoot rootRef={rootRef} leaveDown={leaveDown} overChips={overChips}>
       <Button
         className="bonsai-preset-glass bonsai-fresh-shot-chip"
         onClick={(e: MouseEvent) => {

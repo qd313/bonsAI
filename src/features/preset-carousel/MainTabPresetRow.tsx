@@ -149,8 +149,8 @@ export type MainTabPresetRowProps = {
  *    read exactly the same as the old ones.
  * 3. Draw the row's host element. Inside it: the help chip while it has not
  *    been dismissed; else, while a screenshot just taken is on offer, the one
- *    chip offering it (it waits while the ring is on the row, see
- *    FreshScreenshotChip.tsx); otherwise MainTabPresetAnimatedChips() with the current
+ *    chip offering it (it waits while the ring is on the row, except once
+ *    after bonsAI's own capture, see FreshScreenshotChip.tsx); otherwise MainTabPresetAnimatedChips() with the current
  *    suggestions and how they arrive, inside DetailsSlot(), which swaps in
  *    the answer's Show details line while that line is out of sight.
  * 4. After that: an extra chip if the game handed one in, a same-sized blank
@@ -222,13 +222,19 @@ export function MainTabPresetRow({
   const offerChipRef = useRef<HTMLDivElement | null>(null);
   const ringOnOffer = useCallback(() => elementHasGamepadFocus(offerChipRef.current), []);
   const { offer, attachOffer } = useFreshScreenshotOffer({ ...screenshotOffer, isAsking, ringOnOffer });
-  const shownOffer = useFreshShotHeldForRing(presetCarouselHostRef, offerChipRef, offer, focusUnifiedTextField);
+  const { offer: shownOffer, overChips } = useFreshShotHeldForRing(
+    presetCarouselHostRef,
+    offerChipRef,
+    offer,
+    focusUnifiedTextField,
+    showPluginHelpChip,
+  );
 
   return (
     <div
       ref={presetCarouselHostRef}
       className="bonsai-full-bleed-row bonsai-preset-row-host"
-      style={{ display: "grid", minWidth: 0, width: "100%", boxSizing: "border-box" }}
+      style={{ display: "grid", position: overChips ? "relative" : undefined, minWidth: 0, width: "100%", boxSizing: "border-box" }}
     >
       {showPluginHelpChip ? (
         /*
@@ -255,30 +261,37 @@ export function MainTabPresetRow({
             How to use bonsAI
           </Button>
         </HelpChipRoot>
-      ) : shownOffer ? (
-        /* The offer owns the row as the help chip does: the slot, its chips and its Show details line are not drawn. */
-        <FreshScreenshotChip
-          offer={shownOffer}
-          rootRef={offerChipRef}
-          leaveDown={leaveRowDown}
-          focusQuestionBox={focusUnifiedTextField}
-          onAttach={attachOffer}
-        />
       ) : (
-        /* While an answer's own Show details line is out of sight, it takes the chips' place. */
-        <DetailsSlot focusUnifiedTextField={leaveRowDown}>
-          <MainTabPresetAnimatedChips
-            seeds={chips.seeds}
-            setUnifiedInput={setUnifiedInput}
-            animationMode={prefersReducedMotion() ? "static" : "decode"}
-            onPreferAskMode={onPresetPreferAskMode}
-            onCarouselExitDown={leaveRowDown}
-            useLocalKnowledgeBase={useLocalKnowledgeBase}
-            askRestartToken={chips.token}
-            holdStill={isAsking}
-            presetSingleChip={presetSingleChip}
-          />
-        </DetailsSlot>
+        <>
+          {/* The chips stay under an offer laid over them until the ring has left them (FreshScreenshotChip.tsx, point 5). */}
+          {!shownOffer || overChips ? (
+            /* While an answer's own Show details line is out of sight, it takes the chips' place. */
+            <DetailsSlot focusUnifiedTextField={leaveRowDown}>
+              <MainTabPresetAnimatedChips
+                seeds={chips.seeds}
+                setUnifiedInput={setUnifiedInput}
+                animationMode={prefersReducedMotion() ? "static" : "decode"}
+                onPreferAskMode={onPresetPreferAskMode}
+                onCarouselExitDown={leaveRowDown}
+                useLocalKnowledgeBase={useLocalKnowledgeBase}
+                askRestartToken={chips.token}
+                holdStill={isAsking}
+                presetSingleChip={presetSingleChip}
+              />
+            </DetailsSlot>
+          ) : null}
+          {shownOffer ? (
+            /* The offer owns the row as the help chip does: the slot, its chips and its Show details line are not drawn. */
+            <FreshScreenshotChip
+              offer={shownOffer}
+              rootRef={offerChipRef}
+              leaveDown={leaveRowDown}
+              focusQuestionBox={focusUnifiedTextField}
+              onAttach={attachOffer}
+              overChips={overChips}
+            />
+          ) : null}
+        </>
       )}
       {presetCarouselInject?.text?.trim() ? (
         <InjectChipRoot focusUnifiedTextField={focusUnifiedTextField}>

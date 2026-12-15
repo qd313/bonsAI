@@ -24,6 +24,12 @@ import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
 import { noteOwnCapture, ownCaptureNoticeBody } from "./freshScreenshot";
+import {
+  endOwnCaptureReopening,
+  ownCaptureReopeningHasPicture,
+  startOwnCaptureReopening,
+  useOwnCaptureReopening,
+} from "./ownCaptureReopening";
 
 type RecentScreenshotsResponse = {
   success: boolean;
@@ -95,7 +101,9 @@ export type UseScreenshotBrowserOptions = {
  *    save a screenshot, closes the side menu so the flash is not hidden
  *    behind it, shows a toast either way, hands the new picture to the
  *    just-taken-screenshot offer (`freshScreenshot.ts`, Media library
- *    permission only), and reloads the list on success.
+ *    permission only), and reloads the list on success. It also notes that
+ *    the next opening of the panel follows bonsAI's own capture
+ *    (`ownCaptureReopening.ts`), so the offer may take the ring that once.
  * 4. `onOpenScreenshotBrowser()` opens the panel and loads the list, but
  *    only when permission is granted — otherwise it shows an inline
  *    message instead of calling the backend at all.
@@ -129,6 +137,7 @@ export function useScreenshotBrowser({
     () => peekBonsaiSessionPendingRestore()?.selectedAttachment ?? null,
   );
   const screenshotBrowserHostRef = useRef<HTMLDivElement>(null);
+  useOwnCaptureReopening();
 
   const loadRecentScreenshots = useCallback(async (limit: number = 24) => {
     const runningApp = Router.MainRunningApp;
@@ -168,6 +177,7 @@ export function useScreenshotBrowser({
     const runningApp = Router.MainRunningApp;
     const appId = runningApp?.appid?.toString() ?? "";
     setIsCapturingScreenshot(true);
+    startOwnCaptureReopening();
     try {
       const rpcPromise = callDeckyWithTimeout<
         [string],
@@ -176,6 +186,7 @@ export function useScreenshotBrowser({
       Navigation.CloseSideMenus();
       const response = await rpcPromise;
       if (!response?.success || !response.item?.path) {
+        endOwnCaptureReopening();
         const failMsg = response?.error ?? "Could not save a game screenshot.";
         setMediaError(failMsg);
         toaster.toast({
@@ -187,7 +198,12 @@ export function useScreenshotBrowser({
       }
       setMediaError("");
       // Attaching needs the Media library permission, so only then is the picture offered.
-      if (mediaLibraryAccess) noteOwnCapture(response.item);
+      if (mediaLibraryAccess) {
+        ownCaptureReopeningHasPicture(response.item.name);
+        noteOwnCapture(response.item);
+      } else {
+        endOwnCaptureReopening();
+      }
       toaster.toast({
         title: "Screenshot saved",
         body: mediaLibraryAccess ? ownCaptureNoticeBody() : "Find it under Attach → Attach recent screenshot.",
@@ -195,6 +211,7 @@ export function useScreenshotBrowser({
       });
       await loadRecentScreenshots(24);
     } catch (e: unknown) {
+      endOwnCaptureReopening();
       const errMsg = formatDeckyRpcError(e);
       setMediaError(errMsg);
       toaster.toast({

@@ -590,7 +590,7 @@ question box
   "Screenshot attached" notice as the picker). The
   offer goes, the chips come back, the picture's row shows under the box and the paperclip shows "1". If the ring
   was left on nothing, `pressThenHandRingOn` hands it to the question box once the chip is gone.
-- **Nothing in the row changes under the ring by itself** (`useFreshShotHeldForRing`). The offer arrives a moment
+- **Nothing in the row changes under the ring by itself** (`useFreshShotHeldForRing`), with one exception, below. The offer arrives a moment
   after the panel opens: if the ring is anywhere in the row then (a suggestion chip, the Show details line, the
   AI's own chip), the offer waits until the ring leaves the row. The clock never moves the ring: while the ring
   rests on the offer the two minutes do not end it; it stays, still attachable, and goes once the ring leaves
@@ -600,10 +600,25 @@ question box
   that hand-over, the chip goes anyway and the ring is handed on again once it is gone. The dock does not scroll,
   so the hand-over moves no page. A second look that finds the same picture changes nothing (offers are told apart
   by the picture's path).
-- **Where the ring starts is unchanged:** on the question box. The switch "the ring starts on the offer" was drawn
-  on the board and not picked.
+- **The one exception: the reopening right after bonsAI's own capture** (plan 111, board 10, tab 7, card B, the
+  maintainer's pick). It is the only case where the row changes under the ring, and the only place where the plugin
+  moves the ring onto a chip by itself. After "Close menu & take screenshot" Steam puts the ring on the first
+  suggestion chip when the panel reopens, so the offer waited for a press (P110D-OWN-01). Now the offer takes the
+  row as soon as the picture is found and the ring is moved onto it: one A attaches it.
+  - **Only then, only once.** The picture must be bonsAI's own last capture, this must be the first reopening
+    after it, and nothing may have been pressed, touched or typed since the panel reopened. A picture taken with
+    Steam's buttons, an ordinary reopening, a second reopening and a failed capture all follow the rule above. The
+    note behind it is one value outside the screen (`src/features/media/ownCaptureReopening.ts`), because
+    reopening may rebuild the screen; it ends at the hand-over, at a press, when the panel closes again, when the
+    capture fails, or after two minutes.
+  - **The ring is never on a chip that has gone.** The offer is drawn over the chips, Steam's transfer carries the
+    ring to it (`takeFreshShotChipFocus`, never a plain `focus()`), and only then do the chips go. It is tried for
+    half a second. If Steam refuses to the end, the ring goes to the question box, the chips go and the offer still
+    shows. A press while it is still trying gives the chips back and the rule above holds.
+- **Where the ring starts is otherwise unchanged:** on the question box. The switch "the ring starts on the offer"
+  was drawn on the board and not picked.
 - **Backed by tests on the stand-in** (`FreshScreenshotChip.test.tsx`, `freshShotChipNav.test.ts`); the Deck rows
-  are P108F-OFFER-01 to 04 and P108F-OWN-01 (plan 108f), owned by the bookkeeper.
+  are P108F-OFFER-01 to 04, P108F-OWN-01 (plan 108f) and P110D-OWN-01, owned by the bookkeeper.
 
 ### The tab bar, T3 (plan 84 step 4)
 

@@ -49,6 +49,7 @@
  */
 import { buildChatSlotModalStylesheet } from "../../chats/slots/chatSlotModal";
 import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
+import { TEXT_SCALE_VAR } from "../../../shared/text-size/chatTextSize";
 import {
   BODY_LIFT_PX,
   BODY_RIGHT_PX,
@@ -613,6 +614,13 @@ ${buildPullModelsStripStylesheet()}
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--try,
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--del {
           overflow: visible;
+        }
+        /* At Large "PULL" is wider than its column. Its letters stand closer there (the other three sizes keep the
+           header's 0.05em), and the little still over sticks out on both sides, into the row's padding and the gap
+           before "MODEL", rather than being cut off (P111-BX-PULL-HEADER-LARGE). */
+        .bonsai-scope .bonsai-pullmodels-table-row--head .bonsai-pullmodels-col--pull {
+          overflow: visible;
+          letter-spacing: min(0.05em, calc(0.5px - 3px * (var(${TEXT_SCALE_VAR}, 1) - 1)));
         }
         .bonsai-scope .bonsai-pullmodels-col--del {
           display: flex;

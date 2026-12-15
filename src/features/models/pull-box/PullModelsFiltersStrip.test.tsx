@@ -337,6 +337,34 @@ describe("the D-pad through the strip and the list", () => {
     expect(steamRingHolder()).toBe(foldButton(container));
   });
 
+  it("Up from any word on the first opened line goes to the button that opened them, and Down from it goes back in", async () => {
+    const { container } = await openHub();
+    openModelWords({ container });
+    layOutStrip(strip(container));
+    const fold = foldButton(container);
+    const topOf = (el: Element) => el.getBoundingClientRect().top;
+    const pills = Array.from(strip(container).querySelectorAll<HTMLButtonElement>("button")).slice(3);
+    const firstLine = pills.filter((b) => topOf(b) === topOf(pills[0]));
+    const secondLine = pills.filter((b) => topOf(b) > topOf(pills[0]));
+    expect([firstLine.length, secondLine.length > 0]).toEqual([8, true]);
+    for (const pill of firstLine) {
+      putSteamRingOn(pill);
+      expect(press("Up")).toBe(true);
+      expect(nameOf(steamRingHolder()), `Up from ${nameOf(pill)}`).toBe(nameOf(fold));
+      expect(press("Down")).toBe(true);
+      expect(firstLine, "Down from the button").toContain(steamRingHolder());
+    }
+    // From the second line Up is still the word above; from the button itself it leaves for Advanced.
+    for (const pill of secondLine) {
+      putSteamRingOn(pill);
+      press("Up");
+      expect(firstLine, `Up from ${nameOf(pill)}`).toContain(steamRingHolder());
+    }
+    putSteamRingOn(fold);
+    press("Up");
+    expect(steamRingHolder()).toBe(advanced(container));
+  });
+
   it.each([false, true])("walks the whole box, Advanced to Done and back: every stop once each way, every landing in sight, never a Remove (words open: %s)", async (open) => {
     const c = (await openHub()).container;
     if (open) openModelWords({ container: c });

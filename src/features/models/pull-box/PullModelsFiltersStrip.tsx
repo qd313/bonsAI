@@ -26,7 +26,8 @@
  * Focus: one Focusable (`navRef`, so the try-order switch and the list can hand the ring back by Steam's
  * transfer); every stop is a plain button inside it. Up, Down, Left and Right between stops are plain sibling
  * `focus()` moves to the stop the strip works out from where the stops are drawn at the press (pullModelsStripMove.ts);
- * Left and Right are held at the ends of a line, Up from the first line is the box's `upFromTop` (the Advanced link)
+ * Left and Right are held at the ends of a line, Up from the first line of the opened words goes to the button that
+ * opened them whichever word it is, Up from the switches' line is the box's `upFromTop` (the Advanced link)
  * and Down from the last is `downFromStrip` (a transfer out of the strip). Every press also goes through
  * `onOKButton` (the box is a confirm box with its own OK; Steam delivers A that way, never a click). The open
  * "Type a name" row is its own small Focusable, reached by the same plain hop it always was (see docs/focus-graph.md).
@@ -82,6 +83,8 @@ const WORDS_SHOWN = 9;
 const FITS = "fits";
 const OSS = "oss";
 const FOLD = "fold";
+/** The line that is always drawn; the opened words come under it. */
+const TOOLS = [FITS, OSS, FOLD];
 const MORE = "more";
 const CUSTOM = "custom";
 const STARTER = "starter";
@@ -140,6 +143,8 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
     if (target === "hold") return true;
     if (target === "out-up") return props.upFromTop();
     if (target === "out-down") return props.downFromStrip();
+    // Up out of the opened words: the button that opened them, not the switch that happens to be above the word.
+    if (dir === "up" && TOOLS.includes(target)) return focusAndReveal(landings.current.get(FOLD));
     return focusAndReveal(landings.current.get(target));
   };
   const nav = (key: string): Record<string, unknown> => ({

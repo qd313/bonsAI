@@ -1438,7 +1438,9 @@ Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with
 - **Moves inside the strip are the strip's own plain sibling `focus()` moves** (safe: one container). Because the words wrap and
   the lines differ in width, no stop knows its neighbours by index: at the press the strip measures every drawn stop
   (`pullModelsStripMove.ts`: `stripRows`, `stripTarget`) and goes **Left or Right** along its line (held at the ends, so the ring
-  never leaves the strip sideways), **Up or Down** to the stop on the next line whose centre is nearest across. **Up from the
+  never leaves the strip sideways), **Up or Down** to the stop on the next line whose centre is nearest across, but **Up from the
+  first line of the opened words** always goes to the button that opened them, whichever word the ring is on (plan 111,
+  P111-TK-WORDS-UP; nearest across sent "chat" to Fits this Deck). **Up from the
   first line** is the box's `upFromTop` (the hub's Advanced link, by Steam's transfer); **Down from the last line** is
   `downFromStrip`: Steam's transfer onto the try-order switch's row (`enterSwitch`), or, with no switch, onto the list's `navRef`
   and then a plain move onto the first row's star. A starter chip that vanishes under the ring (its run ended) hands the ring

@@ -3372,3 +3372,9 @@ for all sessions."
    on a PC; on the maintainer's PC it is not yet, so until then each session keeps the line by reading the usage figure.
 3. **It also covers plan 111, which is running, and plan 112,** whose own answer had turned the five-hour line off. This
    is the later and wider word, so it wins unless the maintainer says at plan 112's go that its exception stays.
+4. **Two exceptions, added by the maintainer a few minutes later,** in their words: "Make an exception to the 65% rule: I
+   specifically request lanes to spawn immediately. Also allow an exception if the time to the 5 hr reset is <1 hr and
+   the usage is <90%. If the reset is in 45 minutes and the 5 hr window is at 70%, then spawn away." So helpers start
+   past 65 percent when (a) the maintainer asks for them to start at once, or (b) the window resets in under one hour and
+   less than 90 percent of it is used. The weekly line has no exception. The guard script cannot see the reset time; a
+   session that uses exception (b) with a calibrated guard sets `BONSAI_SPAWN_LINE` to 90 for that hour.

@@ -166,6 +166,7 @@ from backend.strategy.strategy_guide_parse import (
     hide_incomplete_strategy_branch_fence,
     hide_incomplete_strategy_checklist_fence,
 )
+from backend.strategy.unread_menu_block import take_out_unread_branch_block
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
 from backend.ollama.token_accounting_service import (
     choose_window_tokens,
@@ -553,9 +554,12 @@ def post_ollama_chat(
                 text[max(0, start - 40) : start + 400],
             )
             # Now that extraction reads the unhidden text, an unparsed fence would otherwise be
-            # shown to the user as raw JSON. Hide it for display only -- the diagnosis above has
-            # already been logged from the text that still had it.
-            text = hide_incomplete_strategy_branch_fence(text)
+            # shown to the user as raw JSON. Take the block out for display only -- the diagnosis above has
+            # already been logged from the text that still had it. The sentences around it stay (plan 111).
+            text, prose_before, prose_after = take_out_unread_branch_block(text)
+            logger.info(
+                "ask_ollama: unread menu block removed, prose before=%s after=%s", prose_before, prose_after
+            )
         if checklist_in_play and checklist_marker and strategy_checklist is None:
             # Same shape as the branch case above, and it had no twin until 2026-08-28. A rejected
             # checklist fence stayed in the visible answer, so the user read raw JSON -- and it was

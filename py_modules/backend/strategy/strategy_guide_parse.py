@@ -85,8 +85,9 @@ STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
 
 # The menu's name is the two words joined by a hyphen or an underscore, in any case. The small model
 # on the Deck writes the underscore in many answers (2026-10-08), and the buttons must still show.
+# It also sometimes leaves "strategy" out ("bonsai-branches", plan 111), which reads the same.
 # Every check that finds the menu fence uses this one spelling.
-_BRANCH_FENCE_NAME = r"bonsai[-_]strategy[-_]branches"
+_BRANCH_FENCE_NAME = r"bonsai[-_](?:strategy[-_])?branches"
 _BRANCH_FENCE_NAME_RE = re.compile(_BRANCH_FENCE_NAME, re.IGNORECASE)
 # The opener with no end-of-word test: "...branchesX" still opens the menu, as it always did.
 _FENCE_OPEN_PREFIX_RE = re.compile(r"```\s*" + _BRANCH_FENCE_NAME, re.IGNORECASE)

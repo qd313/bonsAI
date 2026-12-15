@@ -20,7 +20,7 @@ const PK_FAIL = {
 const PK_PART = ["The Soul Master fight has two halves. Keep moving, and strike only just after he misses.",
   "<b>Orbs:</b> he appears, then sends a glowing orb that follows you. Jump or dash past it, then hit him once or twice.",
   "<b>Ground slam:</b> he appears above you and drops. Dash to the side, and jump over the waves that run along the floor.",
-  "<b>Healing:</b> wait until he is at the far side of the room. One heal at a time is safe; two is a gamble.",
+  "<b>Healing:</b> wait until he is at the far side of the room. One heal at a time is safe. Two is a gamble.",
   "When he falls, do not relax. The floor breaks, and the second half starts in the room below."];
 function pkCard(k, why) {
   return () => {

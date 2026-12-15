@@ -15,7 +15,7 @@ FONT_500=29bab9095b6383b0b2fc549ab4974387
 FONT_700=994e5f79c32c53b37f108ae1ee08f7ec
 FONT_900=c81c85d26a8d74711e7cc02c40814d9b
 head_part() {
-  sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 11: eight small calls</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin: the AI models box, the words on the download bar and four kinds of answer. Each tab asks one question and shows what the plugin does today beside one or two other ways, at the real size of the Deck. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
+  sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 11: nine small calls</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin: the AI models box, the words on the download bar and five small things about answers. Each tab asks one question and shows what the plugin does today beside one or two other ways, at the real size of the Deck. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \
       -e "s|8f2b81fa876e9126970869a94fca9e30|$FONT_500|" \
       -e "s|708bfabe607db0959adf22b2c8a03333|$FONT_700|" \

@@ -1,0 +1,20 @@
+<style>
+/* Board 11, tab 9: the "Was this helpful?" row as the Deck draws it (replyRatingChoices.ts: 28 tall, 10 at the sides,
+   icons 14, places from the Deck's picture plan111-...-p11b-after-kill.png). Rules start with .tk. */
+.tk .k2-turn { margin: 0 6px 8px 0; }
+.tk .helpful { margin: 5px 29px 0 5px; color: #9fb7d5; line-height: 1.35; }
+.tk .rate { margin: 0 29px 0 5px; }
+.tk .rate button { gap: 8px; padding: 0 10px; font-family: var(--q-font); font-weight: 500; color: #b4c6dc; border-color: rgba(110,150,200,.2); background: linear-gradient(180deg, rgba(26,42,62,.4), rgba(18,28,42,.45)); cursor: pointer; }
+.tk .rate button svg, .tk .rate button span { width: 14px; height: 14px; display: block; }
+.tk .rate.grey { opacity: .45; }
+.tk .rate.grey button { cursor: default; }
+.tk .rate.why { flex-wrap: wrap; gap: 5px; }
+.tk .rate.why button { height: 24px; padding: 0 8px; }
+.tk .detailsline { margin: 2px 29px 0 5px; width: auto; color: #9fb7d5; font-family: var(--q-font); cursor: pointer; }
+.tk .tk-saved { margin: 5px 29px 0 5px; font-size: 11px; font-style: italic; color: #8fa6bd; }
+.tk-bit { width: 196px; box-sizing: border-box; padding: 8px 4px; display: flex; flex-direction: column; gap: 6px; }
+.tk-bit .detailsline, .tk-bit .rate, .tk-bit .helpful { margin-right: 5px; }
+.tk-bit .ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; }
+.tk-bit button { white-space: nowrap; }
+.tk-four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+</style>

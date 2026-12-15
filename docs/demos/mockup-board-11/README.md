@@ -1,9 +1,10 @@
-# bonsAI board 11: eight small calls
+# bonsAI board 11: nine small calls
 
 Clickable mock-ups of calls that came out of the night of 14 to 15 December
 ([plan 111](../../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md)), drawn before anything is built: four on
 the AI models box as it has been since that night, the words on the download bar, "No response text.", the notes line
-above an answer that is not covered, and (tab 8, added later the same day) a long answer that breaks off halfway. Each is drawn at the Deck's real size in Steam's own font and colours, on the
+above an answer that is not covered, and (tab 8, added later the same day) a long answer that breaks off halfway. Tab 9 (same day, after the Deck run) asks about the "Was this helpful?" row under
+half an answer. Each is drawn at the Deck's real size in Steam's own font and colours, on the
 density board's kit, and the first card of every call is what the plugin does today. Drawn 2026-12-15 from the code at
 `63fdec0af`, checked against the Deck's pictures `plan111-D2-*.png` in the workshop repo.
 
@@ -22,19 +23,21 @@ only work on the live page).
 
 ## The tabs
 
-| Tab | Title | Store id | Options | Suggested | Files |
-|---|---|---|---|---|---|
-| 1 | No AI model yet | `b11-t1` | `a1-today`, `a1-A`, `a1-B` | `a1-B` | `71-fresh-deck.js` |
-| 2 | B with the words open | `b11-t2` | `b1-today`, `b1-A` | `b1-A` | `72-b-with-words.js` |
-| 3 | Large text | `b11-t3` | `c1-today`, `c1-A`, `c1-B` | `c1-B` | `73-large-rows.js` |
-| 4 | The AI on a PC | `b11-t4` | `d1-today`, `d1-A` | `d1-A` | `74-pc-note.js` |
-| 5 | Download words | `b11-t5` | `e1-today`, `e1-A` | `e1-A` | `65-download-words.css`, `75-download-words.js` |
-| 6 | "No response text." (two calls) | `b11-t6` | `f1-today`, `f1-A` · `f2-today`, `f2-A`, `f2-B` | `f1-A`, `f2-A` | `66-no-words.css`, `76-no-words.js` |
-| 7 | The notes line, no cover | `b11-t7` | `g1-today`, `g1-A` | `g1-A` | `77-notes-line.js` |
-| 8 | The rest did not arrive | `b11-t8` | `h1-today`, `h1-A`, `h1-B` | `h1-A` | `69-parts-kept.css`, `79-parts-kept.js` (build it alone with `ONLY=9`) |
+| Tab | Title | Store id | Options | Suggested | Picked | Files |
+|---|---|---|---|---|---|---|
+| 1 | No AI model yet | `b11-t1` | `a1-today`, `a1-A`, `a1-B` | `a1-B` | **B**, built | `71-fresh-deck.js` |
+| 2 | B with the words open | `b11-t2` | `b1-today`, `b1-A` | `b1-A` | **A**, built | `72-b-with-words.js` |
+| 3 | Large text | `b11-t3` | `c1-today`, `c1-A`, `c1-B` | `c1-B` | **B**, built | `73-large-rows.js` |
+| 4 | The AI on a PC | `b11-t4` | `d1-today`, `d1-A` | `d1-A` | **A**, by a comment ("Less semi colons"), no Like in the store, built | `74-pc-note.js` |
+| 5 | Download words | `b11-t5` | `e1-today`, `e1-A` | `e1-A` | **A**, built | `65-download-words.css`, `75-download-words.js` |
+| 6 | "No response text." (two calls) | `b11-t6` | `f1-today`, `f1-A` · `f2-today`, `f2-A`, `f2-B` | `f1-A`, `f2-A` | **f1: A, f2: B**, built | `66-no-words.css`, `76-no-words.js` |
+| 7 | The notes line, no cover | `b11-t7` | `g1-today`, `g1-A` | `g1-A` | **A**, built | `77-notes-line.js` |
+| 8 | The rest did not arrive | `b11-t8` | `h1-today`, `h1-A`, `h1-B` | `h1-A` | **A**, built | `69-parts-kept.css`, `79-parts-kept.js` (build it alone with `ONLY=9`) |
+| 9 | Thumbs under half an answer | `b11-t9` | `j1-today`, `j1-A`, `j1-B`, `j1-C` | `j1-A` | waiting | `69-thumbs-half.css`, `79-thumbs-half.js` (`ONLY=9` builds it with tab 8, whose answer it uses) |
 
 `51-box.css` and `52-box.js` hold the AI models box that tabs 1 to 4 share, and the bits of page around a drawing.
-`68-waiting.css` and `78-waiting.js` mark the tabs that still wait for a pick, copied from board 10.
+`68-waiting.css` and `78-waiting.js` mark the tabs that still wait for a pick, copied from board 10. `WT_SAID` there holds
+tab 4's answer, and `WT_BUILT` the tabs whose mark reads "Built" once answered.
 
 ## Read before building a pick
 
@@ -64,4 +67,10 @@ only work on the live page).
   arrived of the failed part should stay too. Not drawn: after a time-out the plugin first tries the next installed model
   from the beginning (`ollama_ask_service.py`), and the error shows only when the last one fails. With parts in hand, A
   and B must not start over like that, or the words are lost all the same.
+- **Tab 9.** A stopped answer and a broken-off one take the same path: `ratingUnavailable` is true, so both buttons are
+  disabled and out of the ring's walk. `section-6.ts` means to grey them (opacity 0.45 on `:disabled`), but the Deck draws
+  them at full strength (class `Disabled`, opacity 1: `plan111-P111-LATE-FAILURE-KEEPS-TEXT-p11b.json`), so B has to aim at
+  that class. After switching chats and back the row is gone, because `askStopped` and `lastExchange` are not kept with
+  the chat. That holds for a whole answer too. By the code "Show details" can still show there when the answer's details
+  were saved. The drawing leaves it out.
 - **The list is shorter than the Deck's** (19 of 31 rows, 8 of the PC's 20); the counts on the title line are the Deck's.

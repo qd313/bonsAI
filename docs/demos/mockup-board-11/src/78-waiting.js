@@ -11,7 +11,10 @@
 /* Calls the maintainer answered in words, not with Like. Each is counted as answered and shown with its own tag;
    no pick is written for them. Key: the tab's id, a slash, the call's group. A Like on one of its cards wins. */
 const WT_SAID = {
+  "b11-t4/d1": "Built: A",   // the maintainer left a comment on A ("Less semi colons")
 };
+/* Tabs whose pick is in the plugin now (15 December): once answered, the mark says "Built" in place of "Picked". */
+const WT_BUILT = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((n) => "b11-t" + n));
 let wtSettled = false;   // false until the saved picks have had time to arrive, so nothing flashes "needs your pick"
 let wtTimer = null;
 
@@ -89,7 +92,7 @@ function wtRender() {
     pill.hidden = !ready;
     if (!ready) { delete btn.dataset.wait; continue; }
     btn.dataset.wait = waiting ? "yes" : "no";
-    pill.textContent = !waiting ? (calls.size > 1 ? "✓ All answered" : "✓ Picked")
+    pill.textContent = !waiting ? (WT_BUILT.has(t.id) ? "✓ Built" : calls.size > 1 ? "✓ All answered" : "✓ Picked")
       : calls.size === 1 ? "Needs your pick"
       : waiting === 1 ? "1 pick needed" : waiting + " picks needed";
     if (waiting) left.push({ t, waiting, g: firstWaiting, fromTop: waiting === calls.size });

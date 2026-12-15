@@ -80,8 +80,11 @@ export interface JobResult {
   sentence: string;
 }
 
-/** How long a result stays on the bar (the drawing's 4 seconds); a failure stays until its card is seen. */
-const RESULT_MS = 4000;
+/**
+ * How long a result stays on the bar: a finished job's 4 seconds (board 5), a cancel's 2 ("quiet": the person asked for
+ * it, so there is little to read; board 10 tab 3). A failure stays until its card is seen.
+ */
+const RESULT_MS = { ok: 4000, quiet: 2000, bad: Infinity } as const;
 
 const jobs = new Map<string, RunningJob>();
 /** Asks the job's owner to stop it. A returned promise is watched: a rejection, or no answer in time, puts Cancel back. */
@@ -150,7 +153,7 @@ export function endJob(id: string, result?: JobResult, now: number = Date.now())
   cancelSeq.delete(id);
   if (result && !cardInSight(id)) {
     results.set(id, { result, at: now });
-    if (result.tone !== "bad") window.setTimeout(changed, RESULT_MS + 20);
+    if (result.tone !== "bad") window.setTimeout(changed, RESULT_MS[result.tone] + 20);
   }
   changed();
 }
@@ -190,7 +193,7 @@ export function barView(now: number = Date.now()): BarView {
   const away = [...jobs.values()].filter((j) => !cardInSight(j.id)).sort((a, b) => b.startedAt - a.startedAt);
   if (away.length) return { job: away.find((j) => j.id === pinned) ?? away[0]!, count: away.length, result: null };
   const ended = [...results.entries()]
-    .filter(([, r]) => r.result.tone === "bad" || now - r.at < RESULT_MS)
+    .filter(([, r]) => now - r.at < RESULT_MS[r.result.tone])
     .sort((a, b) => b[1].at - a[1].at)[0];
   return { job: null, count: 0, result: ended ? { id: ended[0], ...ended[1].result } : null };
 }

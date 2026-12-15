@@ -177,6 +177,78 @@ class LoopingAnswerStopTests(unittest.TestCase):
                 self.assertIn(text.strip().splitlines()[0], out["response"])
 
 
+class _SlowStream:
+    """A fake streamed response that hands out one JSON line per read, like a live model, and counts them."""
+
+    def __init__(self, lines: list[str]) -> None:
+        self.lines = [line.encode("utf-8") + b"\n" for line in lines]
+        self.read_count = 0
+        self.closed = False
+
+    def read1(self, _n: int) -> bytes:
+        if self.read_count >= len(self.lines):
+            return b""
+        self.read_count += 1
+        return self.lines[self.read_count - 1]
+
+    def close(self) -> None:
+        self.closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.closed = True
+
+
+class LoopingAnswerStopsWhileItStreamsTests(unittest.TestCase):
+    """The first piece itself is ended once the loop is plain, as a normal end and not as a Stop or a failure."""
+
+    def _endless_loop(self, copies: int) -> _SlowStream:
+        lines = [json.dumps({"message": {"role": "assistant", "content": line}}) for line in SCOUT_START.splitlines(keepends=True)]
+        lines += [json.dumps({"message": {"role": "assistant", "content": LOOP_LINE + "\n"}})] * copies
+        lines.append(json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "length"}))
+        return _SlowStream(lines)
+
+    def test_a_looping_first_piece_is_closed_long_before_its_length_limit(self) -> None:
+        stream = self._endless_loop(400)
+        out, urlopen, deltas = _ask([stream, _piece("never asked for", "stop")])
+
+        self.assertTrue(out.get("success"), "ending the loop early is a normal end, not a failure")
+        self.assertFalse(out.get("cancelled"), "and not a Stop")
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertEqual(out.get("soft_continue_count"), 0)
+        self.assertTrue(stream.closed, "the connection is closed so the model stops writing")
+        self.assertLess(stream.read_count, 100, "far fewer of the 400 repeated lines were read")
+        self.assertEqual(out["response"].count(LOOP_LINE), 1)
+
+    def test_the_screen_only_loses_the_repeated_lines_at_the_end(self) -> None:
+        """No jump: what was shown only grew while it streamed; the final answer is its start, repeats cut."""
+        # Publish every piece (the real throttle is 0.1 s; the fake stream is faster than that).
+        with patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0):
+            out, _, deltas = _ask([self._endless_loop(400)])
+
+        partials = [text for text, done in deltas if not done]
+        self.assertTrue(partials)
+        for before, after in zip(partials, partials[1:]):
+            self.assertTrue(after.startswith(before), "the shown text only grows while the answer streams")
+        final = out["response"]
+        self.assertEqual(deltas[-1], (final, True))
+        self.assertTrue(partials[-1].startswith(final))
+        self.assertLessEqual(partials[-1].count(LOOP_LINE), 40, "no more than a short stretch of the loop was shown")
+
+    def test_an_ordinary_long_piece_is_read_to_its_end(self) -> None:
+        """Rule 8 at the stream: 20 identical lines in the middle of a real answer do not end it."""
+        middle = [json.dumps({"message": {"role": "assistant", "content": "| 0 | 0 | 0 |\n"}})] * 20
+        tail = [json.dumps({"message": {"role": "assistant", "content": "And the rest of the answer.\n"}})]
+        done = [json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "stop"})]
+        stream = _SlowStream(middle + tail + done)
+        out, _, _ = _ask([stream])
+
+        self.assertEqual(stream.read_count, len(stream.lines))
+        self.assertIn("And the rest of the answer.", out["response"])
+
+
 class TrimLoopingTailTests(unittest.TestCase):
     """The loop rule itself: where it starts to count, and what it must never count."""
 

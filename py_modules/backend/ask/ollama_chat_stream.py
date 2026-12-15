@@ -30,6 +30,9 @@ How it works: `_stream_ollama_chat_once()` runs in this order.
      first answer piece.
   4. Between chunks it checks whether the person pressed Stop, and whether the reply has grown
      past the safety limits (`ollama_reply_limits.py`); either one closes the connection early.
+     It also checks whether the answer so far has fallen into a loop (one line written again and
+     again, `answer_loop_stop.py`); if so it closes the connection and ends as a normal finish
+     (done_reason "loop"), and the caller trims the repeats.
   5. When the stream ends it returns the text and the numbers Ollama reported, or one small
      failure dict for a cut-off, an HTTP error, a timeout or a stop. The wording of the
      stopped, HTTP, unreachable, timed-out and unexpected-error replies lives in
@@ -53,6 +56,7 @@ from backend.ollama.ollama_reply_limits import (
     read_error_body,
 )
 
+from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.ask.ollama_stream_failures import (
     cancelled_reply,
@@ -91,6 +95,10 @@ OLLAMA_CHAT_READ_CHUNK = 4096
 # faster than this produces text nobody reads. The terminal parse is a separate call site and is
 # never throttled — the final answer must not depend on timing.
 OLLAMA_DELTA_PARSE_INTERVAL_S = 0.1
+
+# While an answer streams, a run of one repeated line at its end counts as a loop only at this many
+# times the copies the finished answer needs (answer_loop_stop): more text may still follow the run.
+STREAM_LOOP_COPIES_FACTOR = 3
 
 # Plan 57: the back end now keeps what a thinking model thinks instead of throwing it away.
 # REASONING_LIVE_CHARS is how much of the thinking the live status line carries while the answer
@@ -273,6 +281,7 @@ def _stream_ollama_chat_once(
                 # ollama_reply_limits.py for the numbers.
                 streamed_chars = 0
                 cut_off: Optional[tuple[str, int, str]] = None
+                loop_seen, loop_check_at = False, 0  # a looping answer ends the stream; when to look next
                 # 0.0 so the first delta always parses: it is what flips the snapshot's ``streaming``
                 # flag, which is the frontend's only cue to switch to the fast poll.
                 last_delta_parse = 0.0
@@ -300,7 +309,7 @@ def _stream_ollama_chat_once(
 
                 def _apply_stream_obj(jo: dict) -> None:
                     nonlocal stream_err_txt, done_flag, last_delta_parse, local_first_thinking_ts, local_frozen_seconds
-                    nonlocal streamed_chars, cut_off
+                    nonlocal streamed_chars, cut_off, loop_seen, loop_check_at
                     err_any = jo.get("error")
                     if err_any is not None:
                         if isinstance(err_any, dict):
@@ -334,6 +343,10 @@ def _stream_ollama_chat_once(
                             local_frozen_seconds = max(
                                 1, math.ceil(time.monotonic() - local_first_thinking_ts)
                             )
+                    if got_content and "\n" in mc and not loop_seen and streamed_chars >= loop_check_at:
+                        # Looked at again after a quarter more text, so the cost stays in step with the answer.
+                        loop_check_at = streamed_chars + streamed_chars // 4 + 400
+                        loop_seen = trim_looping_tail("".join([raw_prefix, *deltas]), STREAM_LOOP_COPIES_FACTOR) is not None
                     if (got_content or got_thinking) and on_delta:
                         _now = time.monotonic()
                         if (_now - last_delta_parse) >= OLLAMA_DELTA_PARSE_INTERVAL_S:
@@ -379,13 +392,13 @@ def _stream_ollama_chat_once(
                             continue
                         if isinstance(jo, dict):
                             _apply_stream_obj(jo)
-                        if done_flag or cut_off is not None:
+                        if done_flag or cut_off is not None or loop_seen:
                             break
                     if not done_flag and cut_off is None and len(pending) > MAX_STREAM_LINE_BYTES:
                         # Everything complete has been taken off ``pending`` above, so what is left is
                         # one line that has not ended yet, and it is already past any real line.
                         cut_off = ("one streamed line", MAX_STREAM_LINE_BYTES, "bytes")
-                    if done_flag or cut_off is not None:
+                    if done_flag or cut_off is not None or loop_seen:
                         break
                     try:
                         chunk = resp.read1(OLLAMA_CHAT_READ_CHUNK)
@@ -397,6 +410,13 @@ def _stream_ollama_chat_once(
                     if not chunk:
                         break
                     pending += chunk
+                if loop_seen and not done_flag:
+                    # A normal end, not a failure or a Stop: closing the connection makes Ollama stop
+                    # writing, and the caller trims the repeats and asks for no more.
+                    close_quietly(resp)
+                    done_flag, pending = True, b""
+                    done_meta["done_reason"] = "loop"
+                    logger.info("ask_ollama: answer is looping — stream ended early model=%s", model_name)
                 if cut_off is not None:
                     close_quietly(resp)
                     return {

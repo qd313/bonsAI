@@ -6,7 +6,9 @@ watched the same line scroll past for five minutes (Deck, 2026-12-10: one line m
 characters). This finds that case at the end of what has been written and gives back the text with the
 repeats cut down to one copy, so the answer ends there and nothing more is asked for.
 Used for: ollama_service.post_ollama_chat, after each piece is added to the answer: a looping end is
-trimmed, and no further continue is scheduled.
+trimmed, and no further continue is scheduled. Also ollama_chat_stream._stream_ollama_chat_once, which
+asks while the first piece is still streaming (with ``copies_factor`` 3) and closes the connection as a
+normal finish, so the model stops writing within seconds instead of after its whole length limit.
 Solves: Plan 111 lane LP, roadmap entry "An answer that loops has no stop". soft_continue_repeat_trim only
 looks at the start of a new piece, so a loop inside one piece went through untouched.
 The rule (a good long answer must never be cut, so it is strict):
@@ -69,8 +71,13 @@ def _tail_lines(text: str) -> "list[tuple[str, int]]":
     return out
 
 
-def trim_looping_tail(text: str) -> Optional[str]:
-    """``text`` cut back to one copy of the line (or block) it ends in a loop of, or None if it does not."""
+def trim_looping_tail(text: str, copies_factor: int = 1) -> Optional[str]:
+    """``text`` cut back to one copy of the line (or block) it ends in a loop of, or None if it does not.
+
+    ``copies_factor`` multiplies the number of copies that make a loop. The stream reader asks with 3
+    while the answer is still arriving, because a run at the end of the text so far may be followed by
+    more text that has not come yet; the finished text is asked with 1.
+    """
     lines = _tail_lines(text)
     # A last line cut mid-word by the length limit: it goes with the run when it starts the same way
     # (or is only the start of the next list item, "3." or "-").
@@ -95,7 +102,7 @@ def trim_looping_tail(text: str) -> Optional[str]:
             and forms[len(forms) - period * (copies + 1) : len(forms) - period * copies] == block
         ):
             copies += 1
-        needed = MIN_LINE_COPIES if period == 1 else MIN_BLOCK_COPIES
+        needed = (MIN_LINE_COPIES if period == 1 else MIN_BLOCK_COPIES) * copies_factor
         if copies < needed:
             continue
         # Keep the first copy: the text up to the end of its last line.

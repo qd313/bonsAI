@@ -25,9 +25,8 @@ _ask = ask_with_fake_pieces
 
 class BrokenStatusTagsKeepTheProse(unittest.TestCase):
     def _assert_clean(self, response: str) -> None:
-        self.assertIn(PROSE, response)
-        for debris in ("<bons", "bonsai-status", "</status", "<bonsai"):
-            self.assertNotIn(debris, response)
+        # Exactly the prose: the broken mark and the status words on its line are not answer text.
+        self.assertEqual(response, PROSE)
 
     def test_a_status_tag_never_closed_keeps_the_prose_after_it(self) -> None:
         self._assert_clean(_ask("<bonsai-status>Checking the mantis lords\n" + PROSE)["response"])
@@ -45,6 +44,17 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
     def test_a_break_cut_by_the_length_wall_keeps_the_prose_of_the_next_piece(self) -> None:
         self._assert_clean(_ask("<bonsai-status>Checking the mantis", "\n" + PROSE)["response"])
         self._assert_clean(_ask("<bonsai-status>Checking the mantis", PROSE)["response"])
+        self._assert_clean(_ask("<bons you're asking about the mantis", PROSE)["response"])
+
+    def test_the_status_words_go_with_their_mark_but_the_next_line_stays(self) -> None:
+        two = "Then back off and heal."
+        out = _ask("<bonsai-status>Checking the mantis lords\nHit the weak point twice.\n" + two)["response"]
+        self.assertEqual(out, "Hit the weak point twice.\n" + two)
+
+    def test_a_long_unclosed_line_is_prose_so_only_the_mark_goes(self) -> None:
+        long_line = "Hit the weak point twice and back off. " * 8
+        out = _ask("<bonsai-status>" + long_line.strip())["response"]
+        self.assertEqual(out, long_line.strip())
 
     def test_a_well_formed_status_still_works(self) -> None:
         out = _ask("<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE)

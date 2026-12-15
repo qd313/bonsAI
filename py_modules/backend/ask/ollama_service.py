@@ -109,7 +109,7 @@ from urllib.parse import urlparse
 from backend.ollama.ollama_urls import normalize_ollama_base
 
 from backend.answer.answer_loop_stop import trim_looping_tail
-from backend.answer.bonsai_stream_tags import extract_bonsai_status, extract_final_bonsai_status
+from backend.answer.bonsai_stream_tags import PIECE_BREAK, extract_bonsai_status, extract_final_bonsai_status
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
@@ -453,9 +453,7 @@ def post_ollama_chat(
     assistant_raw = "".join(stitched_raw_parts)
     # The stream has ended, so a status tag that never closed (or a broken opener or closing tag) is a slip of
     # the model, not a tag still arriving: its sentences are the answer, only the marks come out.
-    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(
-        assistant_raw, sum(len(part) for part in stitched_raw_parts[:-1])
-    )
+    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(PIECE_BREAK.join(stitched_raw_parts))
     if broken_tag_cases:
         logger.info(
             "ask_ollama: status tag marks removed, prose kept case=%s mode=%s", ", ".join(broken_tag_cases), mode

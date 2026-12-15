@@ -183,33 +183,44 @@ _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 _WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
 # A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
 _STATUS_CAP_CHARS = 240
+# Put between the soft-continue pieces of one answer before it goes to extract_final_bonsai_status, so a
+# mark cut by the length limit ends its line where the next piece starts. Never part of the text returned.
+PIECE_BREAK = "\x00"
 
 
-def _remove_broken_status_marks(raw: str, earlier_chars: int = 0) -> tuple[str, list[str]]:
-    """Take only the broken marks out of text whose stream has ended; keep every sentence.
+def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
+    """Take a broken status mark, and the status words on its line, out of text whose stream has ended.
 
-    A mark with a line or more after it, or a long line, has prose behind it: the mark alone is
-    removed. A short single line after the mark and nothing more is a status the stream cut off
-    (a second status tag begun at the very end), and it goes as it always did.
+    The words after a status opener are a note for the waiting line, not part of the answer, so they
+    go with their mark: the cut runs from the mark to the end of its line (a new line, or the place
+    where the next soft-continue piece starts, see ``PIECE_BREAK``). Two limits keep real sentences
+    safe. A line longer than a status can be (``_STATUS_CAP_CHARS``) is prose, so only the mark goes.
+    And when nothing follows the line, it is a status the stream cut off (a second tag begun at the
+    very end), which goes as it always did.
     """
-    opens = list(_BROKEN_OPEN_RE.finditer(raw))
     cases: list[str] = []
-    if not opens:
-        text, closers = _STRAY_CLOSE_RE.subn("", raw)
-        return text, (["stray closer"] if closers else [])
     out: list[str] = []
     pos = 0
-    for m in opens:
-        rest = raw[m.end():]
+    for m in _BROKEN_OPEN_RE.finditer(raw):
+        if m.start() < pos:
+            continue
+        eol = len(raw)
+        for brk in ("\n", PIECE_BREAK):
+            at = raw.find(brk, m.end())
+            if at >= 0:
+                eol = min(eol, at)
         case = "unclosed opener" if m.group(0).lower() == _BONSAI_STATUS_OPEN else "broken opener"
-        if m.start() < earlier_chars or "\n" in rest.rstrip() or len(rest) > _STATUS_CAP_CHARS:
+        if eol - m.start() > _STATUS_CAP_CHARS:
             out.append(raw[pos:m.start()])
             pos = m.end()
-            cases.append(case)
+        elif raw[eol:].replace(PIECE_BREAK, "").strip():
+            out.append(raw[pos:m.start()].rstrip(" \t"))
+            pos = eol
         else:
             out.append(raw[pos:m.start()].rstrip())
             pos = len(raw)
             break
+        cases.append(case)
     out.append(raw[pos:])
     text = "".join(out)
     text, closers = _STRAY_CLOSE_RE.subn("", text)
@@ -273,21 +284,22 @@ def extract_bonsai_status(text: str) -> Tuple[Optional[str], str]:
     return summary, stripped
 
 
-def extract_final_bonsai_status(text: str, earlier_chars: int = 0) -> Tuple[Optional[str], str, list[str]]:
+def extract_final_bonsai_status(text: str) -> Tuple[Optional[str], str, list[str]]:
     """The same for an answer whose stream has ended: (summary, text, which broken marks were removed).
 
     While an answer streams, a tag that has not closed yet is hidden, together with everything
     after it, because the next piece may close it. Once the stream has ended nothing more is
     coming, so a tag that never closed, or whose opener or closing tag is broken, is a slip of the
     model's, and the sentences written after it are the answer. Only the broken marks come out.
+    Each broken mark goes with the status words on its line (see ``_remove_broken_status_marks``).
     The cases are short names for the log ("unclosed opener", "broken opener", "stray closer").
-    ``earlier_chars`` is how much of the text came before its last soft-continue piece: a mark in
-    that part has more writing after it by definition, however short the line.
+    Pieces of a soft-continued answer may be joined with ``PIECE_BREAK`` so a cut mark ends where
+    its piece ends.
     """
-    return _extract_status(text, final=True, earlier_chars=earlier_chars)
+    return _extract_status(text, final=True)
 
 
-def _extract_status(text: str, final: bool, earlier_chars: int = 0) -> Tuple[Optional[str], str, list[str]]:
+def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[str]]:
     """Return (status_summary, text_with_status_tags_removed, broken_mark_cases).
 
     The summary is the **last** complete tag in the text, not the first. This runs against the
@@ -313,7 +325,8 @@ def _extract_status(text: str, final: bool, earlier_chars: int = 0) -> Tuple[Opt
         stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()
     cases: list[str] = []
     if final:
-        stripped, cases = _remove_broken_status_marks(stripped, earlier_chars)
+        stripped, cases = _remove_broken_status_marks(stripped)
+        stripped = stripped.replace(PIECE_BREAK, "")
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
     return summary, stripped, cases

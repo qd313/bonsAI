@@ -8,6 +8,7 @@
  *   MainTabBonsaiAiMarkdownChunk renders, minus internal tags and hidden spoiler bodies, plus a
  *   blank line wherever the screen cut one long paragraph into separate blocks.
  */
+import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { mayHoldFence, replaceSpoilerFences } from "../markdown/markdownFenceReader";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
@@ -77,7 +78,8 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     protectedNames,
     spoilerTier,
   };
-  text = unwrapAskedEntitySpoilerFences(text, opts);
+  /* The notes line where the screen draws it: at the foot once nothing under it is covered (plan 111). */
+  text = notesLineToFootWhenUncovered(unwrapAskedEntitySpoilerFences(text, opts), text, spoilerMaskingEnabled);
 
   /*
    * Hidden blocks are found the way the panel finds them (markdownFenceReader), so a ~~~ block, a

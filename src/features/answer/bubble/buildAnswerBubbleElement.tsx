@@ -96,6 +96,7 @@ import {
   isUpDeckButtonEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop } from "../../../shared/dpad/replyStopRegistry";
+import { notesLineToFootWhenUncovered } from "../../knowledge-library/notesLineAboveCover";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 import {
@@ -276,10 +277,13 @@ export function buildAnswerBubbleElement(
   };
   /* The checklist drawn under the question is the whole answer: no bubble (board 11 tab 6, plan 111). */
   if (isChecklistAloneAnswer(body, streaming)) return null;
-  let displayBody = expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
+  const savedBody = expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
+  let displayBody = savedBody;
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);
   }
+  /* The plugin's notes line stands above a closed cover only; with the cover opened by itself it goes to the foot. */
+  displayBody = notesLineToFootWhenUncovered(displayBody, savedBody, spoilerMaskingEnabled);
   if (!displayBody.trim()) return null;
 
   /* Same eligibility as the closed-fence unwrap above, so a turn that streams a spoiler fence

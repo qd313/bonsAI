@@ -8,7 +8,9 @@ Used for: knowledge_base_search.py `_with_note_name_spellings`, used by `_search
 Solves: docs/roadmap-kb.md, row P104-HONEST-03 (the typo half, one of its two wordings).
 Does not: Cover meaning search (no vectors are built here), or the "No close match" line itself,
 which plan 107 lane KC already reads a slip in an attached note's name for
-(tests/test_kb_no_close_match_typing_slip.py).
+(tests/test_kb_no_close_match_typing_slip.py). The search follows that line's rule except for one
+changed letter ("terms" for "teams"), which it leaves alone on purpose: counting it pulled a wrong
+note into the three for 8 of 20 clean questions (`test_one_letter_changed_is_left_alone...`).
 """
 
 import unittest

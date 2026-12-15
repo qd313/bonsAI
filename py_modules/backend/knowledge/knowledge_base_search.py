@@ -486,11 +486,19 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
     (Nihilanth, Gonarch, HECU Marines) and the answer ended "No close match in my notes"
     (workshop:test-evidence/plan109-P104-HONEST-03-k.json). The meaning search had that note sixth
     of the game's 26 and only takes three. A note's name is the one place a slip can be told from
-    a made-up word, and the "No close match" line already reads a slip the same way, with the same
-    rule and for the same reason (kb_not_in_notes_notice.py `_found_with_a_slip`: five letters or
-    more, the first letter the same, a letter missing, one too many, one changed or two swapped).
-    A note's own text is not searched for slips, as there. The word without a final "s" is tried
-    too ("vortigants"), by the same `_content_words` the line reads.
+    a made-up word, and the "No close match" line already reads a slip the same way, for the same
+    reason (kb_not_in_notes_notice.py `_found_with_a_slip`: five letters or more, the first letter
+    the same, a letter missing, one too many or two swapped). A note's own text is not searched for
+    slips, as there. The word without a final "s" is tried too ("vortigants"), by the same
+    `_content_words` the line reads.
+
+    **Not the same rule as the line in one way, on purpose:** the line also counts one changed
+    letter ("barnicle" for "barnacle"); this search does not (`_one_letter_changed`). Wrongly
+    reading a word as a slip costs the line nothing much, but here it adds a note to the pool, and
+    one changed letter turns an ordinary word into another ("terms" and "teams", "stale" and
+    "stage", "print" and "point"): on 20 clean questions with such words, 8 pulled a note about the
+    wrong subject into the three notes when it was counted. A letter missing, one too many or two
+    swapped almost never makes a word (3 of those 20 still changed, all with one extra letter).
 
     Only words of the game's own note names are ever added, so another game's note cannot come
     in, and a word that is already a name word, or a filler word, is left alone. So is a word the

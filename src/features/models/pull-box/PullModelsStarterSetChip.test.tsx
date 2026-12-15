@@ -183,6 +183,36 @@ describe("Browse models: the button goes away on the open screen when the run en
   });
 });
 
+describe("Browse models: in the try-order row, while no model is installed", () => {
+  it("lists the models again when the run ends, so the row turns back into the try order", async () => {
+    let models: string[] = [];
+    setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models }));
+    let looks = 0;
+    setRpcHandler("get_local_ollama_setup_status", () => {
+      looks += 1;
+      const profile = "tier1_essentials";
+      if (looks < 3) return { profile, phase: "running", done: false };
+      models = ["gemma4:e2b-it-qat"]; // the run ended with a problem, after the answer model was in
+      return { profile, phase: "failed", done: true, error: "x" };
+    });
+    const host = { ollamaLocalOnDeck: true, ollamaIp: "", textModelRoutingOrder: [], visionModelRoutingOrder: [], modelAllowHighVramFallbacks: false };
+    const { container } = render(
+      <PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded tryOrderHost={host} />
+    );
+    const row = () => container.querySelector(".bonsai-pullmodels-tryorder-row")!;
+    await waitFor(() => expect(row().contains(chip(container))).toBe(true));
+    fireEvent.click(chip(container)!);
+    expect(hoisted.modal!.props.title).toBe("Install the starter set?"); // its own box still asks first
+    expect(setupCalls()).toHaveLength(0);
+    (hoisted.modal!.props.onAction as () => void)();
+    await settle();
+    expect(setupCalls()).toHaveLength(1);
+    await waitFor(() => expect(row().textContent).toContain("Try order for"), { timeout: 8000 });
+    await waitFor(() => expect(row().textContent).toContain("A place change is saved at once"));
+    expect(chip(container)).toBeNull();
+  });
+});
+
 describe("Browse models: Install the starter set", () => {
   it("is in the filter strip when the starter model is not installed, and gone once it is", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: [] }));

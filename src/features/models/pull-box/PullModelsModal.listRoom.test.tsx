@@ -18,14 +18,13 @@
  * own picture; the Deck check decides.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { configure, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, configure, fireEvent, render, waitFor } from "@testing-library/react";
 
 configure({ asyncUtilTimeout: 10000 });
 
 const hoisted = vi.hoisted(() => ({ propsByEl: new WeakMap<Element, Record<string, unknown>>() }));
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/modelsBoxDpad")).dpadDeckyUi(hoisted.propsByEl));
 
-import { PullModelsModal } from "./PullModelsModal";
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
@@ -71,7 +70,9 @@ function fixedLine(el: Element): number {
 function noteHeight(row: Element, scale: number): number {
   const el = row.querySelector(".bonsai-pullmodels-tryorder-saved, .bonsai-pullmodels-tryorder-note")!;
   const CHAR = 0.467; // of the letters' size
-  const room = 604 - (234 + 157 * (scale - 1)); // the label and the three buttons take 234, 157 of it letters
+  const starter = row.querySelector(".bonsai-pullmodels-starter-set-chip");
+  // The label and the three buttons take 234, 157 of it letters; the starter set button alone 121, 97 of it letters.
+  const room = starter ? 604 - (121 + 97 * (scale - 1)) : 604 - (234 + 157 * (scale - 1));
   const font = makeFontSizeReader(css, scale)(el);
   let lines = 1;
   let used = 0;
@@ -209,8 +210,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-async function openBox(host: TryOrderHost): Promise<HTMLElement> {
-  const { container } = render(
+function drawHub(host: TryOrderHost): HTMLElement {
+  return render(
     <DialogStandIn>
       <OllamaModelsHubModal
         activeRoutingTag={null}
@@ -223,7 +224,11 @@ async function openBox(host: TryOrderHost): Promise<HTMLElement> {
         tryOrderHost={host}
       />
     </DialogStandIn>
-  );
+  ).container;
+}
+
+async function openBox(host: TryOrderHost): Promise<HTMLElement> {
+  const container = drawHub(host);
   await waitFor(() => expect(container.querySelector(".bonsai-pullmodels-place-num")).not.toBeNull());
   return container;
 }
@@ -359,17 +364,76 @@ describe("the AI models box on the Deck's own screen", () => {
   });
 });
 
-describe("what sits on the two lines above the list", () => {
-  it.each(Object.entries(TEXT_SCALE))("%s text: with no model installed, the words say where the starter set is and fit the line", async (_size, scale) => {
-    setRpcHandler("test_ollama_connection", () => ({ reachable: true, models: [] }));
-    const { container: c } = render(
-      <PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded tryOrderHost={DECK} />
+describe("no AI model on the Deck yet (board 11, tab 1, B)", () => {
+  const STARTER = '[aria-label="Install the starter set"]';
+  const noModel = (onDeck: string[], onPc: string[] = PC_MODELS) =>
+    setRpcHandler("test_ollama_connection", (target) => ({ reachable: true, models: String(target).startsWith(PC.ollamaIp) ? onPc : onDeck }));
+  async function openFresh(host: TryOrderHost, text: string) {
+    const c = drawHub(host);
+    await waitFor(() => expect(q(c, ".bonsai-pullmodels-tryorder").textContent).toContain(text));
+    return c;
+  }
+
+  it.each(Object.entries(TEXT_SCALE))("%s text: two Downs from opening reach the starter set button, beside its words, and no model row is lost", async (_size, scale) => {
+    noModel(["nomic-embed-text:latest"]); // the note-search model cannot chat: still no AI model
+    const c = await openFresh(DECK, "No AI model is installed yet.");
+    putSteamRingOn(q(c, ".bonsai-models-hub-advanced-link"));
+    press("Down");
+    expect(steamRingHolder()!.textContent).toBe("Fits this Deck");
+    press("Down");
+    expect(steamRingHolder()!.textContent).toBe("Install the starter set");
+    expect(foldButton(c).getAttribute("aria-expanded")).toBe("false");
+    const row = q(c, ".bonsai-pullmodels-tryorder-row");
+    expect(Array.from(row.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Install the starter set"]);
+    expect(row.textContent).toBe(
+      "Install the starter set" + "No AI model is installed yet. This downloads one that can chat, read screenshots and plan."
     );
-    await waitFor(() => expect(c.querySelector(".bonsai-pullmodels-tryorder-note")?.textContent).toContain("No installed models"));
-    expect(q(c, ".bonsai-pullmodels-tryorder-note").textContent).toContain(`Install the starter set, under "${foldButton(c).textContent!.slice(0, -2)}"`);
-    expect(noteHeight(q(c, ".bonsai-pullmodels-tryorder-row"), scale)).toBeLessThanOrEqual(24);
+    expect(noteHeight(row, scale)).toBeLessThanOrEqual(24);
+    const h = heights(c, scale);
+    expect(listWindow(c, scale)).toBeGreaterThanOrEqual(h.names + 5 * h.row);
+    // On into the list and back.
+    press("Down");
+    expect(steamRingHolder()).toBe(c.querySelector(".bonsai-pullmodels-list button"));
+    press("Up");
+    expect(steamRingHolder()!.textContent).toBe("Install the starter set");
+    press("Up");
+    expect(q(c, ".bonsai-pullmodels-strip").contains(steamRingHolder())).toBe(true);
+    // Opened, the words do not show it a second time.
+    openModelWords({ container: c });
+    expect(c.querySelectorAll(STARTER)).toHaveLength(1);
   });
 
+  it("with a model installed the row is the try order again and the button is back behind the words", async () => {
+    noModel(["qwen3.5:4b"]);
+    const c = await openBox(DECK);
+    expect(q(c, ".bonsai-pullmodels-tryorder-row").textContent).toMatch(/^Try order forTextPicturesReset order/);
+    expect(c.querySelector(STARTER)).toBeNull();
+    openModelWords({ container: c });
+    expect(q(c, ".bonsai-pullmodels-find").querySelector(STARTER)).not.toBeNull();
+  });
+
+  it("with the AI on a PC nothing moves: the Deck having no model of its own, or the PC having none, leaves the row as it was", async () => {
+    noModel([]);
+    const c = await openBox(PC);
+    expect(q(c, ".bonsai-pullmodels-tryorder-row").textContent).toMatch(/^Try order forTextPicturesReset order/);
+    openModelWords({ container: c });
+    expect(q(c, ".bonsai-pullmodels-find").querySelector(STARTER)).not.toBeNull();
+    noModel([], []);
+    const none = await openFresh(PC, 'under "Pick a word or type a name"');
+    expect(q(none, ".bonsai-pullmodels-tryorder-row").querySelector(STARTER)).toBeNull();
+  });
+
+  it("the ring on a try-order button while the models are being listed goes to the starter set button when it takes their place", async () => {
+    let answer: (v: unknown) => void = () => {};
+    setRpcHandler("test_ollama_connection", () => new Promise((resolve) => (answer = resolve)));
+    const c = await openFresh(DECK, "Checking which models can answer");
+    putSteamRingOn(q(c, '[aria-label="Try order for text questions"]'));
+    await act(async () => answer({ reachable: true, models: [] }));
+    await waitFor(() => expect(steamRingHolder()?.textContent).toBe("Install the starter set"));
+  });
+});
+
+describe("what sits on the two lines above the list", () => {
   it("the folded words' button has its own letter size, not the general chip's, and the line's height", async () => {
     const fold = foldButton(await openBox(DECK));
     expect(makeFontSizeReader(css, 1)(fold)).toBe(9.5);

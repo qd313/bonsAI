@@ -129,10 +129,11 @@ describe("the refusals the old order screens made, now inside the box", () => {
     expect(box.latest!.refusal).toMatch(/Could not list models/);
   });
 
-  it("no installed model: says to pull one", async () => {
+  it("no model on this Deck that can answer: says so, and that the starter set can be offered", async () => {
     const { box } = mountPlaces({ host: DECK_HOST, deckInstalled: ["nomic-embed-text:latest"] });
     await waitFor(() => expect(box.latest!.status).toBe("refused"));
-    expect(box.latest!.refusal).toMatch(/No installed models/);
+    expect(box.latest!.refusal).toMatch(/No AI model is installed yet/);
+    expect(box.latest!.noModelOnDeck).toBe(true);
   });
 
   it("waits while the Deck is still listing its models", () => {

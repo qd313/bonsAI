@@ -10,6 +10,10 @@
  * line above the list, and on the Deck's own screen that line was a model row (plan 111 lane MR). A place whose model
  * Ask skips because big models are switched off says "Skipped: too big". "Reset order" asks first.
  *
+ * While no model that can answer is installed on this Deck (and the AI runs on it) there is nothing to order, so
+ * "Install the starter set" stands in the row in place of its own buttons, with a line saying what it downloads
+ * (board 11, tab 1, B): a newcomer meets it two Downs from opening the box.
+ *
  * With the AI on a PC the places belong to the PC's models, so they are drawn in their own "On the PC"
  * group after the Deck's rows (pcGroup()): one row per answering model the PC has, minus what the
  * person's licence and Ask-mode filters hide. Pull and Remove only ever act on this Deck, so the Deck's
@@ -33,7 +37,8 @@
  * star: its up button is the row's stop (it fills the same ref), and the chain ends at its down button. A button at an
  * end of the order stays focusable and does nothing (aria-disabled), so the ring never falls off a
  * button that just went dim. A press goes through onOKButton as well as onClick, as every control on
- * this screen must (the screen is a confirm box with its own OK).
+ * this screen must (the screen is a confirm box with its own OK). When the row swaps its buttons for the starter
+ * button or back with the ring on one of them, the ring goes to the row's new stop (`stopsRef`).
  */
 import { useCallback, useRef, type ReactNode, type RefCallback } from "react";
 import { Button, Focusable, showModal } from "@decky/ui";
@@ -42,6 +47,8 @@ import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { TwoButtonConfirmModal } from "../../../shared/TwoButtonConfirmModal";
 import { handRingTo } from "./pullModelsBoxMemory";
 import { PullModelsPcRow } from "./PullModelsPcRow";
+import { PullModelsStarterSetChip } from "./PullModelsStarterSetChip";
+import { useHandRingOnGone } from "../../../shared/dpad/useHandRingOnGone";
 import type { PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
 import { entryMatchesLicenceTier, isTagInstalled } from "./pullModelFilters";
@@ -95,7 +102,7 @@ function hiddenLine(hidden: number): string {
  * In: the host choice (undefined turns it all off), the box's installed set and whether it is still
  * listing, the starred model (so a star re-reads the places), the table's rows (to know which models
  * are shown), and the screen's reveal function (focus + scroll into view). It runs useTryOrderPlaces().
- * Out: `enabled`; focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
+ * Out: `enabled`; `starterInRow` (the row shows "Install the starter set", so the strip does not); focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
  * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; `endNote()` for the quiet words after the last model; and `onPc` with `pcModels` for the count line.
  */
 export function usePullModelTryNav(a: {
@@ -131,19 +138,23 @@ export function usePullModelTryNav(a: {
     : [];
   const skipsBig = (tag: string) => host?.modelAllowHighVramFallbacks === false && isHighVramTag(tag, sizeOf(tag));
   const switchRefs = useRef<Partial<Record<TryOrderKind, HTMLElement | null>>>({});
+  /** "Install the starter set", while it stands in the row in place of the switch. */
+  const starterRef = useRef<HTMLElement | null>(null);
   /** The switch row's nav node (Steam fills it): Right from the filters column crosses onto it by Steam's transfer. */
   const switchNavRef = useRef<NavRefHolder["current"]>(null);
   const upRefs = useRef<(HTMLElement | null)[]>([]);
   const downRefs = useRef<(HTMLElement | null)[]>([]);
 
   const focusSwitch = useCallback(
-    (): boolean => enabled && reveal(switchRefs.current[places.kind]),
+    (): boolean => enabled && reveal(starterRef.current ?? switchRefs.current[places.kind]),
     [enabled, places.kind, reveal],
   );
   /** The active chip, while the switch is drawn: what Right from the filters column measures against. */
-  const switchChip = useCallback((): HTMLElement | null => (enabled ? switchRefs.current[places.kind] ?? null : null), [enabled, places.kind]);
+  const switchChip = useCallback((): HTMLElement | null => (enabled ? starterRef.current ?? switchRefs.current[places.kind] ?? null : null), [enabled, places.kind]);
   /** Onto the switch from the other side of the box: Steam's transfer onto its row, then its active chip. */
   const enterSwitch = useCallback((): boolean => enabled && handRingTo(switchNavRef) && focusSwitch(), [enabled, focusSwitch]);
+  // The row's buttons come and go by themselves (the first model lands, the last one is removed): keep the ring in the row.
+  const stopsRef = useHandRingOnGone(() => void enterSwitch());
   const focusPlaceUp = useCallback((rowIndex: number): boolean => reveal(upRefs.current[rowIndex]), [reveal]);
   const focusPlaceDown = useCallback((rowIndex: number): boolean => reveal(downRefs.current[rowIndex]), [reveal]);
 
@@ -266,6 +277,8 @@ export function usePullModelTryNav(a: {
     okButtonRuns: OkRuns;
     onMoveUp: () => boolean;
     onMoveDown: () => boolean;
+    /** A starter-set run started from the row has ended: the box lists the installed models again. */
+    onStarterRunEnded: () => void;
     nested: NestedModalHooks;
   }): ReactNode => {
     if (!enabled) return null;
@@ -281,43 +294,59 @@ export function usePullModelTryNav(a: {
           className="bonsai-pullmodels-tryorder-row"
           {...({ navRef: switchNavRef } as Record<string, unknown>)}
         >
-          <span className="bonsai-pullmodels-tryorder-label">Try order for</span>
-          {KINDS.map(({ kind, label }) => (
-            <Button
-              key={kind}
-              ref={(el: HTMLElement | null) => {
-                switchRefs.current[kind] = el;
-              }}
-              className={`bonsai-pullmodels-chip${places.kind === kind ? " bonsai-pullmodels-chip--active" : ""}`}
-              aria-pressed={places.kind === kind}
-              aria-label={`Try order for ${label.toLowerCase()} questions`}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                ev.preventDefault();
-                places.setKind(kind);
-              }}
-              {...nav({ onOKButton: b.okButtonRuns(() => places.setKind(kind)) })}
-            >
-              {label}
-            </Button>
-          ))}
-          <Button
-            className="bonsai-pullmodels-chip"
-            aria-label="Reset the try order to automatic"
-            aria-disabled={places.isAutomatic}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              ev.preventDefault();
-              if (!places.isAutomatic) askReset(b.nested);
-            }}
-            {...nav({
-              onOKButton: b.okButtonRuns(() => {
-                if (!places.isAutomatic) askReset(b.nested);
-              }),
-            })}
-          >
-            Reset order
-          </Button>
+          {places.noModelOnDeck ? (
+            <span key="starter" ref={stopsRef} style={{ display: "contents" }}>
+              <PullModelsStarterSetChip
+                installedTags={installedTags}
+                nav={nav({})}
+                bindStop={(el) => {
+                  starterRef.current = el;
+                }}
+                okButtonRuns={b.okButtonRuns}
+                onRunEnded={b.onStarterRunEnded}
+              />
+            </span>
+          ) : (
+            <span key="order" ref={stopsRef} style={{ display: "contents" }}>
+              <span className="bonsai-pullmodels-tryorder-label">Try order for</span>
+              {KINDS.map(({ kind, label }) => (
+                <Button
+                  key={kind}
+                  ref={(el: HTMLElement | null) => {
+                    switchRefs.current[kind] = el;
+                  }}
+                  className={`bonsai-pullmodels-chip${places.kind === kind ? " bonsai-pullmodels-chip--active" : ""}`}
+                  aria-pressed={places.kind === kind}
+                  aria-label={`Try order for ${label.toLowerCase()} questions`}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    places.setKind(kind);
+                  }}
+                  {...nav({ onOKButton: b.okButtonRuns(() => places.setKind(kind)) })}
+                >
+                  {label}
+                </Button>
+              ))}
+              <Button
+                className="bonsai-pullmodels-chip"
+                aria-label="Reset the try order to automatic"
+                aria-disabled={places.isAutomatic}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  ev.preventDefault();
+                  if (!places.isAutomatic) askReset(b.nested);
+                }}
+                {...nav({
+                  onOKButton: b.okButtonRuns(() => {
+                    if (!places.isAutomatic) askReset(b.nested);
+                  }),
+                })}
+              >
+                Reset order
+              </Button>
+            </span>
+          )}
           {/* Beside the buttons, not under them, and short enough for two lines on every Text size: the list is what is
               left of the box, and a line more would cost a model row. Not a focus stop. */}
           {places.status === "ready" ? (
@@ -344,5 +373,5 @@ export function usePullModelTryNav(a: {
     return words.length ? <div className="bonsai-pullmodels-tryorder-end">{words.join(" ")}</div> : null;
   };
 
-  return { enabled, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
+  return { enabled, starterInRow: places.noModelOnDeck, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

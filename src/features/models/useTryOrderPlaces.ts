@@ -63,6 +63,8 @@ export type TryOrderPlaces = {
   status: TryOrderStatus;
   /** Plain words for a refusal, shown in the box where the places would be. */
   refusal: string | null;
+  /** True when the AI runs on this Deck and no model that can answer is installed on it: there is nothing to order yet. */
+  noModelOnDeck: boolean;
   kind: TryOrderKind;
   setKind: (kind: TryOrderKind) => void;
   /** Every model that can be tried for this kind, first choice first (filters do not remove any). */
@@ -89,6 +91,7 @@ const FRESH_ORDER_READ_MS = 1500;
 const OFF: TryOrderPlaces = {
   status: "off",
   refusal: null,
+  noModelOnDeck: false,
   kind: "text",
   setKind: () => {},
   order: [],
@@ -281,7 +284,10 @@ export function useTryOrderPlaces(a: {
   } else if (onPc ? pc.state === "loading" : deckLoading) status = "loading";
   else if (installed.length === 0) {
     status = "refused";
-    refusal = 'No installed models. Pull an answering model below (or Install the starter set, under "Pick a word or type a name").';
+    // On this Deck the line stands beside the starter set's button, which takes the place of the order's own buttons.
+    refusal = onPc
+      ? 'No installed models. Pull an answering model below (or Install the starter set, under "Pick a word or type a name").'
+      : "No AI model is installed yet. This downloads one that can chat, read screenshots and plan.";
   }
 
   const placeOf = useCallback(
@@ -347,6 +353,7 @@ export function useTryOrderPlaces(a: {
   return {
     status,
     refusal,
+    noModelOnDeck: status === "refused" && !onPc,
     kind,
     setKind,
     order,

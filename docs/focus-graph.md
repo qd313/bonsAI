@@ -1432,6 +1432,11 @@ Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with
 
 - **The shortest walk:** Advanced, Down, Fits this Deck, Down, Text, Down, the first model; Up the same way back. The words are
   Down, Right, Right, A from Advanced.
+- **No AI model on this Deck yet** (board 11, tab 1, B; only with the AI on the Deck): the try-order row holds one stop,
+  "Install the starter set", in place of Text, Pictures and Reset order, so the walk is Advanced, Down, Fits this Deck, Down,
+  the button, Down, the first model, and Up the same way. It is then not among the opened words. The row keeps its `navRef`; when
+  its buttons are swapped under the ring (the models were listed, the first one landed, the last one was removed) the ring goes to
+  the row's new stop by Steam's transfer (`useHandRingOnGone` in `PullModelsTryOrder.tsx`).
 - **Advanced is on the title's line but not in Steam's title** (`ModelsHubTitleTools.tsx`): it is the first thing in the
   dialog's words, placed over the title by its styles. Steam draws a box's title outside the group that answers B, so a stop
   inside the title would not hear B. In the words it is still the first stop, so the box opens with the ring on it.
@@ -1440,7 +1445,7 @@ Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with
 - **Coming Up from Done** the list goes back until its last model is on the bottom edge (`pullModelsListClearance.ts`), so the
   quiet words after it, shown while the ring is on Done, do not keep the room of two models.
 - **Stops:** the two switches, the folded words' button, and while it is open each shown word, "N more words" while there are more than nine, "Type a name" (or, once open,
-  its field row, whose landing is the "x"), "Install the starter set" while the starter model is missing, and each Suggested
+  its field row, whose landing is the "x"), "Install the starter set" while the starter model is missing (and not standing in the try-order row), and each Suggested
   chip. All are plain buttons directly inside one `Focusable` (the strip, `flow-children="column"`, with a `navRef`).
 - **Moves inside the strip are the strip's own plain sibling `focus()` moves** (safe: one container). Because the words wrap and
   the lines differ in width, no stop knows its neighbours by index: at the press the strip measures every drawn stop

@@ -5,7 +5,8 @@
  * Deck's own screen the open strip left the list one model row). One line: the two switches, only as wide as their
  * words, "Pick a word or type a name", and how many models the list shows. A on that row opens the rest under it and
  * puts the ring on the first word; A on it again folds it. The rest: the word buttons, built from whatever is in the
- * list, "Type a name", "Install the starter set" while the starter model is missing, and the Suggested models. With a
+ * list, "Type a name", "Install the starter set" while the starter model is missing (not while the try-order row shows
+ * it, on a Deck with no model: `starterOutside`), and the Suggested models. With a
  * word picked the row reads "Word: chat" and is lit, so a narrowed list always says why, folded or not.
  *
  *     [ Fits this Deck (o) ] [ Open source only (o) ] [ Pick a word or type a name v ]   17 models   Up -> Advanced
@@ -65,6 +66,8 @@ export type PullModelsFiltersStripProps = {
   words: readonly PullModelWord[];
   activeWord: string | null;
   installedTags: Set<string>;
+  /** The try-order row shows "Install the starter set" now, so the opened words do not show it a second time. */
+  starterOutside: boolean;
   suggested: readonly PullModelEntry[];
   selectedTags: Set<string>;
   onToggleSuggested: (entry: PullModelEntry, ev?: { stopPropagation: () => void; preventDefault: () => void }) => void;
@@ -265,7 +268,9 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
           nav={nav(CUSTOM)}
           bindStop={bind(CUSTOM)}
         />
-        <PullModelsStarterSetChip installedTags={props.installedTags} nav={nav(STARTER)} bindStop={bind(STARTER)} okButtonRuns={okButtonRuns} />
+        {props.starterOutside ? null : (
+          <PullModelsStarterSetChip installedTags={props.installedTags} nav={nav(STARTER)} bindStop={bind(STARTER)} okButtonRuns={okButtonRuns} />
+        )}
         {props.suggested.length > 0 ? <span className="bonsai-pullmodels-find-suggested">Suggested</span> : null}
         {props.suggested.map((entry) => {
           const key = suggestedKey(entry.tag);

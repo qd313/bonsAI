@@ -79,7 +79,8 @@
  *    onFooterStateChange() instead of drawing one.
  * 8. The opened strip's last pills are "Type a name", "Install the starter set" while the starter model is
  *    not installed (it asks first with the size, then starts the setup run the old Tier 1 button
- *    started), and the Suggested models.
+ *    started), and the Suggested models. While no model is installed on this Deck the starter button stands in the
+ *    try-order row instead, where it shows without opening anything.
  * 9. With a host given, a Text / Pictures switch sits above the list and every installed row
  *    gains a Try column (place number, up, down): usePullModelTryNav() draws them and the walking
  *    rules here (leaveListUp, moveDownPastSwitch, rowNavHandlers) reach them. A change is saved at
@@ -780,6 +781,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               words={words}
               activeWord={activeWord}
               installedTags={installedTags}
+              starterOutside={tryNav.starterInRow}
               suggested={recommendedEntries}
               selectedTags={selectedTags}
               onToggleSuggested={toggleSelected}
@@ -790,7 +792,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               downFromStrip={downFromStrip}
               upFromTop={leaveTop}
             />
-            {tryNav.bar({ okButtonRuns, onMoveUp: moveUpFromSwitch, onMoveDown: moveDownPastSwitch, nested: { before: onBeforeNestedDeckyModal, complete: completeNestedModalClose } })}
+            {tryNav.bar({ okButtonRuns, onMoveUp: moveUpFromSwitch, onMoveDown: moveDownPastSwitch, onStarterRunEnded: () => void refreshInstalledAndMeta(), nested: { before: onBeforeNestedDeckyModal, complete: completeNestedModalClose } })}
             <Focusable
               ref={listRef}
               className="bonsai-pullmodels-list"

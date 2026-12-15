@@ -503,7 +503,7 @@ describe("what the old order screens refused, now said inside the box", () => {
   it("when nothing that can answer is installed", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, models: ["nomic-embed-text:latest"] }));
     const { container } = renderBox(DECK);
-    await waitFor(() => expect(container.textContent).toContain("No installed models"));
+    await waitFor(() => expect(container.textContent).toContain("No AI model is installed yet."));
   });
 });
 

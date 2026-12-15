@@ -4,7 +4,7 @@
  * Purpose: The filters above the model list (board 5, tab 3, option C, folded to one line by board 10, tab 4: on the
  * Deck's own screen the open strip left the list one model row). One line: the two switches, only as wide as their
  * words, "Pick a word or type a name", and how many models the list shows. A on that row opens the rest under it and
- * puts the ring on the first word; A on it again folds it. The rest: the word buttons, built from whatever is in the
+ * puts the ring on the first word; A on it again folds it, and so does B (usePullModelWordsFold.ts). The rest: the word buttons, built from whatever is in the
  * list, "Type a name", "Install the starter set" while the starter model is missing (not while the try-order row shows
  * it, on a Deck with no model: `starterOutside`), and the Suggested models. With a
  * word picked the row reads "Word: chat" and is lit, so a narrowed list always says why, folded or not.
@@ -20,7 +20,8 @@
  * to read. Licence is one switch (it dims a row, never hides one), "Show" is one switch (Fits this Deck), "Good for"
  * is the words, and the list shows the same count whatever is set.
  *
- * Does not: Remember being open (the box always opens folded, so the list starts tall), hold the picks (the box does, through the session memory in pullModelsBoxMemory.ts), count the models
+ * Does not: Keep whether the words are open (usePullModelWordsFold.ts does, for the time the box is open: it always
+ * opens folded, so the list starts tall), hold the picks (the box does, through the session memory in pullModelsBoxMemory.ts), count the models
  * (usePullModelTableData.ts does), build the words (pullModelWords.ts does), or decide the licence (a saved setting
  * the box's hub keeps; the switch only proposes a change to it).
  *
@@ -56,6 +57,9 @@ export type PullModelsFiltersStripProps = {
   /** The strip's nav node, filled by Steam: the target of the box's transfers onto it. */
   navRef: NavRefHolder;
   apiRef: MutableRefObject<FiltersStripApi | null>;
+  /** Whether the words are open, and the way to open or fold them. */
+  open: boolean;
+  setOpen: (open: boolean) => void;
   filters: PullModelsSessionFilters;
   changeFilters: (change: Partial<PullModelsSessionFilters>) => void;
   tier: ModelPolicyTierId;
@@ -85,7 +89,8 @@ export type PullModelsFiltersStripProps = {
 const WORDS_SHOWN = 9;
 const FITS = "fits";
 const OSS = "oss";
-const FOLD = "fold";
+/** The button that opens the words: where B puts the ring when it folds them. */
+export const FOLD = "fold";
 /** The line that is always drawn; the opened words come under it. */
 const TOOLS = [FITS, OSS, FOLD];
 const MORE = "more";
@@ -101,8 +106,7 @@ const FOLD_LABEL = "Pick a word or type a name";
  * header for the walk. In: the picks and the words from the box; Out: the drawn strip, and the box's handle on it (`apiRef`).
  */
 export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
-  const { filters, changeFilters, tier, okButtonRuns } = props;
-  const [open, setOpen] = useState(false);
+  const { filters, changeFilters, tier, okButtonRuns, open, setOpen } = props;
   const [allWords, setAllWords] = useState(false);
   /** Where the ring lands on each stop, and the area that counts as that stop (they differ only for an open "Type a name"). */
   const landings = useRef(new Map<string, HTMLElement | null>());

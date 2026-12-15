@@ -1437,6 +1437,12 @@ Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with
   the button, Down, the first model, and Up the same way. It is then not among the opened words. The row keeps its `navRef`; when
   its buttons are swapped under the ring (the models were listed, the first one landed, the last one was removed) the ring goes to
   the row's new stop by Steam's transfer (`useHandRingOnGone` in `PullModelsTryOrder.tsx`).
+- **B** (board 11, tab 2, A): with the words folded it is the dialog's own and closes the box. With them open the group that
+  holds the strip, the try-order row and the list (`.bonsai-pullmodels-main`) has an `onCancelButton`
+  (`usePullModelWordsFold.ts`): the ring goes onto the strip by Steam's transfer, then onto the button that opened the words, and
+  the words fold. The handler is there only while the words are open and for 0.6 s after a B folded them, so a double press or a
+  held button (Steam's `is_repeat`) does not close the box too. The open "Type a name" row takes B before the group does and folds
+  itself. B on Advanced, Done or Cancel is always the dialog's.
 - **Advanced is on the title's line but not in Steam's title** (`ModelsHubTitleTools.tsx`): it is the first thing in the
   dialog's words, placed over the title by its styles. Steam draws a box's title outside the group that answers B, so a stop
   inside the title would not hear B. In the words it is still the first stop, so the box opens with the ring on it.

@@ -118,7 +118,7 @@ import {
 import { PullModelCommunityCopySlot, PullModelLicenceSlot } from "./PullModelLicenceSlot";
 import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } from "./communityCopy";
 import { usePullModelsCountLine } from "./PullModelsCountLine";
-import { PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
+import { FOLD, PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
 import { usePullModelTryNav } from "./PullModelsTryOrder";
@@ -137,6 +137,7 @@ import { usePullModelTableData } from "./usePullModelTableData";
 import { usePullModelCatalogRefresh } from "./usePullModelCatalogRefresh";
 import { usePullModelOpenBookkeeping } from "./usePullModelOpenBookkeeping";
 import { usePullModelEmbeddedFooterState } from "./usePullModelEmbeddedFooterState";
+import { usePullModelWordsFold } from "./usePullModelWordsFold";
 import {
   computeUpdatedPullRecord,
   isRecentPullModelTag,
@@ -280,6 +281,12 @@ export function PullModelsModal(props: PullModelsModalProps) {
     stripApi.current?.focusBottomNear(near);
     return true;
   };
+
+  /** The folded words, and B while they are open: it may come from the list, so the ring crosses by Steam's transfer first. */
+  const wordsFold = usePullModelWordsFold(() => {
+    handRingTo(stripNavRef);
+    stripApi.current?.focusStop(FOLD);
+  });
 
   /**
    * Up out of the first row: the try-order switch above the list, else the strip, else the Advanced link. The list
@@ -768,9 +775,16 @@ export function PullModelsModal(props: PullModelsModalProps) {
           {countLine}
 
           {/* One Focusable laid out as a column: the filter strip, the try-order switch and the list, top to bottom.
-              A Down that none of them takes leaves the group for the dialog's footer (Done). */}
-          <Focusable className="bonsai-pullmodels-main" flow-children="column">
+              A Down that none of them takes leaves the group for the dialog's footer (Done). B is the group's only
+              while the words are open (usePullModelWordsFold.ts). */}
+          <Focusable
+            className="bonsai-pullmodels-main"
+            flow-children="column"
+            {...((wordsFold.onB ? { onCancelButton: wordsFold.onB } : {}) as Record<string, unknown>)}
+          >
             <PullModelsFiltersStrip
+              open={wordsFold.open}
+              setOpen={wordsFold.setOpen}
               navRef={stripNavRef}
               apiRef={stripApi}
               filters={filters}

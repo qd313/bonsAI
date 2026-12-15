@@ -131,7 +131,10 @@ export function PullModelsCustomTagEntry(props: {
         {...({
           onCancelButton: (e: unknown) => {
             closeField();
-            (e as { preventDefault?: () => void })?.preventDefault?.();
+            // Taken here: the box's own B, which folds the words around this row, must not act on the same press.
+            const press = e as { preventDefault?: () => void; stopPropagation?: () => void } | undefined;
+            press?.preventDefault?.();
+            press?.stopPropagation?.();
             return true;
           },
         } as unknown as Record<string, unknown>)}

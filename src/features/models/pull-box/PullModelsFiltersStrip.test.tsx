@@ -36,7 +36,7 @@ import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
 import { putSteamRingOn, steamRingHolder } from "../../../test-harness/steamRing";
-import { DialogStandIn, pressDpad, sameContainerFocusFollows } from "../../../test-harness/modelsBoxDpad";
+import { DialogStandIn, pressB, pressDpad, sameContainerFocusFollows } from "../../../test-harness/modelsBoxDpad";
 import { foldButton, openModelWords } from "../../../test-harness/openModelWords";
 import { LIST_HEIGHT, LIST_TOP, layOutList, steamNearest } from "../../../test-harness/pullModelsListLayout";
 import { PULL_MODEL_CATALOG } from "../pullModelCatalog";
@@ -298,6 +298,79 @@ describe("the two switches", () => {
     act(() => w({ stopPropagation: stop }));
     expect(stop).toHaveBeenCalledTimes(2);
     expect(word(container, "chat").getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("B while the words are open (board 11, tab 2, A)", () => {
+  const isOpen = (c: HTMLElement) => foldButton(c).getAttribute("aria-expanded") === "true";
+  const HOST = { ollamaLocalOnDeck: true, ollamaIp: "", textModelRoutingOrder: [], visionModelRoutingOrder: [], modelAllowHighVramFallbacks: false };
+  /** Longer than the moment after a fold in which another B does nothing. */
+  const aPause = () => act(() => new Promise<void>((r) => setTimeout(r, 700)));
+
+  it("folds the words from every stop of the strip, the try-order row and the list, with the ring on the button that opened them", async () => {
+    const { container } = await loaded(renderHub({ tryOrderHost: HOST }));
+    await waitFor(() => expect(container.querySelector(".bonsai-pullmodels-place-num")).not.toBeNull());
+    openModelWords({ container });
+    const main = container.querySelector(".bonsai-pullmodels-main")!;
+    const count = main.querySelectorAll("button").length;
+    expect(count).toBeGreaterThan(40);
+    for (let i = 0; i < count; i++) {
+      openModelWords({ container });
+      const stop = main.querySelectorAll<HTMLElement>("button")[i];
+      const name = nameOf(stop);
+      putSteamRingOn(stop);
+      expect(pressB(), name).toBe("taken");
+      expect(isOpen(container), `B on ${name}`).toBe(false);
+      expect(nameOf(steamRingHolder()), `B on ${name}`).toBe("Pick a word or type a name ▾");
+    }
+  }, 30000);
+
+  it("the next B closes the box, and so does one B when the words were never opened", async () => {
+    const { container } = await openHub();
+    putSteamRingOn(stars(container)[0]);
+    expect(pressB()).toBe("dialog");
+    openModelWords({ container });
+    putSteamRingOn(word(container, "pictures"));
+    expect(pressB()).toBe("taken");
+    await aPause();
+    expect(pressB()).toBe("dialog");
+  });
+
+  it("a B pressed twice fast, or held down, folds the words and leaves the box open", async () => {
+    const { container } = await openHub();
+    openModelWords({ container });
+    putSteamRingOn(word(container, "pictures"));
+    expect([pressB(), pressB()]).toEqual(["taken", "taken"]);
+    expect(isOpen(container)).toBe(false);
+    await aPause();
+    openModelWords({ container });
+    putSteamRingOn(word(container, "pictures"));
+    expect(pressB()).toBe("taken");
+    for (let i = 0; i < 4; i++) {
+      await act(() => new Promise<void>((r) => setTimeout(r, 300)));
+      expect(pressB(true), "held down").toBe("taken");
+    }
+    expect(steamRingHolder()).toBe(foldButton(container));
+    await aPause();
+    expect(pressB()).toBe("dialog");
+  });
+
+  it("the open typed-name row folds first, then the words, then the box closes: one step a press", async () => {
+    const { container } = await openHub();
+    openModelWords({ container });
+    tap(strip(container).querySelector<HTMLElement>('[aria-label="Type a model name by hand"]')!);
+    const row = () => container.querySelector(".bonsai-pullmodels-custom-tag-row");
+    putSteamRingOn(row()!.querySelector<HTMLElement>('[aria-label="Close typing a model name by hand"]'));
+    expect(pressB()).toBe("taken");
+    expect(row()).toBeNull();
+    expect(isOpen(container)).toBe(true);
+    putSteamRingOn(strip(container).querySelector<HTMLElement>('[aria-label="Type a model name by hand"]'));
+    expect(pressB(true), "the same press, held").toBe("taken");
+    expect(isOpen(container)).toBe(true);
+    expect(pressB()).toBe("taken");
+    expect(isOpen(container)).toBe(false);
+    await aPause();
+    expect(pressB()).toBe("dialog");
   });
 });
 

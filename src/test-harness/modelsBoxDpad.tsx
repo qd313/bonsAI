@@ -3,14 +3,14 @@
  * Purpose: The pieces a test needs to walk the box the way Steam does: a `@decky/ui` whose buttons keep the props they
  *          were drawn with (so a press can call the move handler the ringed button carries), Steam's dialog around the
  *          box (its body above its footer: Done, Cancel), and one D-pad press: the button's own handler first, then
- *          Steam's step along the containers' flow.
+ *          Steam's step along the containers' flow. And one B.
  * Used for: PullModelsFiltersStrip.test.tsx and PullModelsModal.listRoom.test.tsx. The ring itself is steamRing.tsx.
  * Does not: lay anything out (jsdom has no layout; a test gives the parts their boxes) or scroll.
  */
 import React from "react";
 import { act } from "@testing-library/react";
 import * as stubs from "./fakeDeckyUi";
-import { putSteamRingOn, SteamRingFocusable, steamRingHolder } from "./steamRing";
+import { putSteamRingOn, SteamRingFocusable, steamRingHolder, type SteamEl } from "./steamRing";
 
 export type PropsByEl = WeakMap<Element, Record<string, unknown>>;
 
@@ -97,4 +97,32 @@ export function pressDpad(propsByEl: PropsByEl, dir: "Up" | "Down" | "Left" | "R
     }
   }
   return false;
+}
+
+/**
+ * One B as Steam hands it out: from the ringed button outwards to every container that has an `onCancelButton`, until one
+ * stops it. A container that has one keeps the press from the dialog whatever it does with it (measured 2026-08-28), so
+ * "dialog" comes back only when nobody on the way had one: the box's own Cancel, which closes it. `held`: a repeat of a
+ * button kept down.
+ */
+export function pressB(held = false): "taken" | "dialog" {
+  const holder = steamRingHolder();
+  if (!holder) throw new Error("no ring for B");
+  let heard = false;
+  let stopped = false;
+  const evt = {
+    defaultPrevented: false,
+    preventDefault: () => void (evt.defaultPrevented = true),
+    stopPropagation: () => void (stopped = true),
+    detail: { is_repeat: held },
+  };
+  act(() => {
+    for (let box = navParent(holder); box && !stopped; box = navParent(box)) {
+      const handler = (box as SteamEl).__nav?.onCancelButton;
+      if (!handler) continue;
+      heard = true;
+      handler(evt);
+    }
+  });
+  return heard ? "taken" : "dialog";
 }

@@ -625,6 +625,25 @@ in the same box.
 **The usage line.** The last-hour exception was used from 07:11 (69 percent): nine helpers took the window to 98 percent by
 08:03. Nothing was cut off. The window reset at 08:10 and the next group started at 08:11.
 
+**Landed by 15 December, 09:37** (each read by the auditor first): TK (whole rings in the AI models box, Up from the words),
+GM (the low-memory check knows what each AI model really needs and watches graphics memory; two reviewers), TL (with the AI
+on a PC the last lines show; no greyed-out suggestion; no model counted twice), SM and SP (Stop keeps every sentence the AI
+wrote, also in a long answer's later parts; two rare leaks of covered words closed on the way), XF (Down no longer swings in
+a very long answer when the page has lost focus; tests only), LD (a library download right after a cancel), and your picks
+on board 11: DW (tab 5), NW (tabs 6 and 7), PK (tab 8). BX (tabs 1 to 4) is built and waits for its reading.
+
+**Your picks on board 11 (08:46 to 08:54, D150):** B, A, B, (A with "Less semi colons"), A, A and B, A, A.
+
+**The Deck, 15 December, 08:11 to 09:27.** Passed: "Freeing memory..." at the press; Search to the AI models button; the
+Developer tab's page turns; the look of six tabs; no old checklist under a newer answer; the notes line after a cover that
+opens itself; a game known by name only; Cancel on the download bar from every stop; a Cancel that cannot stop says so after
+ten seconds; the rings; the memory check with and without a game. Found there: a library download right after a cancel
+failed at once (fixed, its Deck check is owed). Build on the Deck now: the tip of 09:37.
+
+**Usage.** The second window went from 0 to 84 percent between 08:11 and 09:34. Fable passed 80 percent of its week; you were
+asked whether Opus should read until Wednesday 08:00. The week stands at 81 percent; the session stops at 90 and finishes
+the remaining Deck blocks after the reset.
+
 ## 18. Report
 
 *(Written at the end.)*

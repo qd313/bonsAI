@@ -1,0 +1,73 @@
+"""Title: An answer keeps the AI's own words when a status tag around them is broken
+
+Purpose: Feed the real answer path (post_ollama_chat, with a fake stream) text in which the AI
+wrote real sentences next to a status tag that was never closed, or whose opener or closing tag is
+broken, and check the person is shown the sentences and never the broken marks.
+Used for: plan 111 (the empty "No response text." bubble after a Strategy question).
+Solves: Before this, an unclosed status tag threw away every word after it.
+Does not: Test the words shown when nothing but a status tag was written.
+
+How it works: `_ask()` (from tests/fake_ollama_stream.py) streams the given pieces as the answer and
+returns what post_ollama_chat hands back; the tests read its "response", the text a person is shown.
+"""
+
+import unittest
+from unittest.mock import MagicMock
+
+from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from fake_ollama_stream import ask_with_fake_pieces
+
+PROSE = "Hit the weak point on the head twice, then back off and heal."
+
+
+_ask = ask_with_fake_pieces
+
+
+class BrokenStatusTagsKeepTheProse(unittest.TestCase):
+    def _assert_clean(self, response: str) -> None:
+        self.assertIn(PROSE, response)
+        for debris in ("<bons", "bonsai-status", "</status", "<bonsai"):
+            self.assertNotIn(debris, response)
+
+    def test_a_status_tag_never_closed_keeps_the_prose_after_it(self) -> None:
+        self._assert_clean(_ask("<bonsai-status>Checking the mantis lords\n" + PROSE)["response"])
+
+    def test_a_broken_opener_keeps_the_prose_after_it(self) -> None:
+        self._assert_clean(_ask("<bons you're asking about the mantis lords>\n" + PROSE)["response"])
+        self._assert_clean(_ask("<bons you're asking about the mantis lords\n" + PROSE)["response"])
+
+    def test_a_closing_tag_with_no_opener_is_removed(self) -> None:
+        self._assert_clean(_ask("<bons you're asking</bonsai-status>\n" + PROSE)["response"])
+
+    def test_a_wrong_closing_tag_is_removed(self) -> None:
+        self._assert_clean(_ask("<bonsai-status>Checking the mantis lords</status>\n" + PROSE)["response"])
+
+    def test_a_break_cut_by_the_length_wall_keeps_the_prose_of_the_next_piece(self) -> None:
+        self._assert_clean(_ask("<bonsai-status>Checking the mantis", "\n" + PROSE)["response"])
+        self._assert_clean(_ask("<bonsai-status>Checking the mantis", PROSE)["response"])
+
+    def test_a_well_formed_status_still_works(self) -> None:
+        out = _ask("<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE)
+        self.assertEqual(out["response"], PROSE)
+        self.assertEqual(out["thinking_summary"], "Checking the mantis lords")
+
+    def test_a_cut_off_status_after_the_prose_is_still_dropped(self) -> None:
+        self.assertEqual(_ask(PROSE + "\n<bonsai-status>Done")["response"], PROSE)
+
+    def test_while_streaming_an_unclosed_tag_is_still_hidden(self) -> None:
+        for live in ("<bonsai-status>Checking the", "<bonsai-status>Checking the mantis lords\n" + PROSE,
+                     "<bons you're asking about", "<"):
+            self.assertEqual(extract_bonsai_status(live)[1].count("bons"), 0, live)
+        self.assertEqual(extract_bonsai_status("<bonsai-status>Checking the")[1], "")
+
+    def test_the_log_names_the_case(self) -> None:
+        logger = MagicMock()
+        _ask("<bonsai-status>Checking the mantis lords\n" + PROSE, logger=logger)
+        lines = " ".join(str(c.args[0]) % c.args[1:] for c in logger.info.call_args_list)
+        self.assertIn("status tag marks removed", lines)
+        self.assertIn("unclosed opener", lines)
+        self.assertNotIn(PROSE, lines)
+
+
+if __name__ == "__main__":
+    unittest.main()

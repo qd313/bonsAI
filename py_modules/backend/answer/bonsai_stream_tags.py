@@ -176,6 +176,49 @@ def sanitize_thinking_summary(text: str) -> str:
     return cleaned if cleaned else raw
 
 
+# An opener the model broke (`<bons you're asking...`, a full `<bonsai-status>` that never closed), taken
+# through its own `>` when it has one on the line, and a closing tag that matches no opener.
+_BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE)
+_STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
+_WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
+# A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
+_STATUS_CAP_CHARS = 240
+
+
+def _remove_broken_status_marks(raw: str, earlier_chars: int = 0) -> tuple[str, list[str]]:
+    """Take only the broken marks out of text whose stream has ended; keep every sentence.
+
+    A mark with a line or more after it, or a long line, has prose behind it: the mark alone is
+    removed. A short single line after the mark and nothing more is a status the stream cut off
+    (a second status tag begun at the very end), and it goes as it always did.
+    """
+    opens = list(_BROKEN_OPEN_RE.finditer(raw))
+    cases: list[str] = []
+    if not opens:
+        text, closers = _STRAY_CLOSE_RE.subn("", raw)
+        return text, (["stray closer"] if closers else [])
+    out: list[str] = []
+    pos = 0
+    for m in opens:
+        rest = raw[m.end():]
+        case = "unclosed opener" if m.group(0).lower() == _BONSAI_STATUS_OPEN else "broken opener"
+        if m.start() < earlier_chars or "\n" in rest.rstrip() or len(rest) > _STATUS_CAP_CHARS:
+            out.append(raw[pos:m.start()])
+            pos = m.end()
+            cases.append(case)
+        else:
+            out.append(raw[pos:m.start()].rstrip())
+            pos = len(raw)
+            break
+    out.append(raw[pos:])
+    text = "".join(out)
+    text, closers = _STRAY_CLOSE_RE.subn("", text)
+    text, wrong = _WRONG_CLOSE_RE.subn("", text)
+    if closers or wrong:
+        cases.append("stray closer")
+    return text, cases
+
+
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
     """Hide a still-streaming status tag (full open, partial `<bons…`, or broken `<bons you're…`)."""
     lower = raw.lower()
@@ -225,7 +268,27 @@ def partial_stream_has_content(text: Optional[str]) -> bool:
 
 
 def extract_bonsai_status(text: str) -> Tuple[Optional[str], str]:
-    """Return (status_summary, text_with_status_tags_removed).
+    """Return (status_summary, text_with_status_tags_removed), for an answer still streaming in."""
+    summary, stripped, _cases = _extract_status(text, final=False)
+    return summary, stripped
+
+
+def extract_final_bonsai_status(text: str, earlier_chars: int = 0) -> Tuple[Optional[str], str, list[str]]:
+    """The same for an answer whose stream has ended: (summary, text, which broken marks were removed).
+
+    While an answer streams, a tag that has not closed yet is hidden, together with everything
+    after it, because the next piece may close it. Once the stream has ended nothing more is
+    coming, so a tag that never closed, or whose opener or closing tag is broken, is a slip of the
+    model's, and the sentences written after it are the answer. Only the broken marks come out.
+    The cases are short names for the log ("unclosed opener", "broken opener", "stray closer").
+    ``earlier_chars`` is how much of the text came before its last soft-continue piece: a mark in
+    that part has more writing after it by definition, however short the line.
+    """
+    return _extract_status(text, final=True, earlier_chars=earlier_chars)
+
+
+def _extract_status(text: str, final: bool, earlier_chars: int = 0) -> Tuple[Optional[str], str, list[str]]:
+    """Return (status_summary, text_with_status_tags_removed, broken_mark_cases).
 
     The summary is the **last** complete tag in the text, not the first. This runs against the
     full joined stream on every delta, so keeping the first meant the thinking line froze the
@@ -234,7 +297,8 @@ def extract_bonsai_status(text: str) -> Tuple[Optional[str], str]:
 
     Only complete tags count. A tag still arriving has no closing marker, does not match, and
     therefore cannot flicker a half-written status onto the line; the previous one stays up until
-    the new one finishes.
+    the new one finishes. ``final`` is True only once the stream has ended (see
+    ``extract_final_bonsai_status``).
     """
     raw = text or ""
     summary: Optional[str] = None
@@ -247,9 +311,12 @@ def extract_bonsai_status(text: str) -> Tuple[Optional[str], str]:
         if candidate:
             summary = candidate[:240]
         stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()
+    cases: list[str] = []
+    if final:
+        stripped, cases = _remove_broken_status_marks(stripped, earlier_chars)
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
-    return summary, stripped
+    return summary, stripped, cases
 
 
 def _sanitize_app_name(app_name: str) -> str:

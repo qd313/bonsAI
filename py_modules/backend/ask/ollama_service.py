@@ -109,7 +109,7 @@ from urllib.parse import urlparse
 from backend.ollama.ollama_urls import normalize_ollama_base
 
 from backend.answer.answer_loop_stop import trim_looping_tail
-from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.bonsai_stream_tags import extract_bonsai_status, extract_final_bonsai_status
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
@@ -450,6 +450,18 @@ def post_ollama_chat(
                 logger.exception("ask_ollama: soft-continue cue on_delta failed model=%s", model_name)
 
     assistant_raw = "".join(stitched_raw_parts)
+    # The stream has ended, so a status tag that never closed (or a broken opener or closing tag) is a slip of
+    # the model, not a tag still arriving: its sentences are the answer, only the marks come out.
+    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(
+        assistant_raw, sum(len(part) for part in stitched_raw_parts[:-1])
+    )
+    if broken_tag_cases:
+        logger.info(
+            "ask_ollama: status tag marks removed, prose kept case=%s mode=%s", ", ".join(broken_tag_cases), mode
+        )
+        stitched_visible = hide_incomplete_strategy_branch_fence(ended_visible)
+        if terse_branch_menu and mode != "strategy":
+            stitched_visible = hide_bare_branch_menu(stitched_visible)
     visible_raw = strip_soft_continue_cue(stitched_visible)
     if on_delta:
         try:
@@ -488,7 +500,7 @@ def post_ollama_chat(
         The status tags and soft-continue cue still come off -- they are noise in every path. Only
         the fence hiding is skipped, and only here.
         """
-        _, raw_visible = extract_bonsai_status(assistant_raw)
+        raw_visible = ended_visible
         strategy_source = strip_soft_continue_cue(raw_visible or "").strip() or text
 
         # Did the model even try? Checked before extraction, because extraction

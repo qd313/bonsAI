@@ -59,3 +59,29 @@ class FakePlugin:
 def one_line_reply(text: str):
     """A fake streamed reply holding ``text`` as the whole assistant message."""
     return ndjson_response([json.dumps({"message": {"role": "assistant", "content": text}, "done": True})])
+
+
+def ask_with_fake_pieces(*pieces: str, logger=None, mode: str = "strategy") -> dict:
+    """What post_ollama_chat hands back when the model streams ``pieces``, one reply each.
+
+    Every piece but the last ends on the length limit, so the soft continue asks for the next one;
+    the last ends normally. The tests read the result's "response", the text a person is shown.
+    """
+    from unittest.mock import MagicMock, patch
+
+    from backend.ask.ollama_service import post_ollama_chat
+
+    responses = []
+    for i, text in enumerate(pieces):
+        reason = "length" if i < len(pieces) - 1 else "stop"
+        responses.append(ndjson_response([
+            json.dumps({"message": {"role": "assistant", "content": text}}),
+            json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": reason}),
+        ]))
+    with patch("backend.ask.ollama_service.urllib.request.urlopen") as urlopen:
+        urlopen.side_effect = responses
+        return post_ollama_chat(
+            "http://127.0.0.1:11434/api/chat", "qwen2.5:1.5b", [{"role": "user", "content": "q"}],
+            60, [], [], [], [], logger or MagicMock(), mode, "5m",
+            cancel_requested=lambda: False, think_effort="off",
+        )

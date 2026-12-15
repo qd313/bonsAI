@@ -41,11 +41,16 @@
  *    a question in it (plan 68 § 2 item 6).
  * 3. Works out which row is active — an outside `highlightTurnId` if it points at a real row,
  *    otherwise whichever row was last tapped — and falls back to the newest row.
- * 4. Draws every row, wires the first row's own Up to the section above, then the active row's
- *    chips via the shared ladder, whose Down off the last chip leaves the panel through
- *    `onMoveDownPastTab` (what sits below Show details in the chat, else the dock).
+ * 4. Draws the newest five rows (the list is oldest first, so the last five) and, when the chat has
+ *    more, one "Show all N" line under them in the look of an open day's "Show N more" (plan 111,
+ *    board 10 tab 1, pick B). A on it draws every row, oldest first, and puts the ring on the first row
+ *    that was hidden. It stays that way until the box closes.
+ * 5. Wires the first drawn row's own Up to the section above and the list's last stop's Down (the
+ *    line while it shows, else the last row) to the active row's chips, via the shared ladder, whose
+ *    Down off the last chip leaves the panel through `onMoveDownPastTab` (what sits below Show
+ *    details in the chat, else the dock).
  */
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency, TransparencySnapshot } from "../../../types/inputTransparency";
@@ -56,12 +61,18 @@ import {
   isDeckDirectionDownEvent,
   isDeckDirectionUpEvent,
 } from "../../../shared/dpad/focusNavigation";
-import { focusRowElement } from "../../../shared/dpad/focusPerTurnRow";
-import { focusDeckOwner } from "../../../shared/dpad/liveTurnFocusGraph";
-import { getUiDocument } from "../../../shared/dpad/uiDocument";
+import { focusRowElement, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { elementHasFocus, getUiDocument } from "../../../shared/dpad/uiDocument";
+import { findTabContentsScroll, scrollElementTopToPaneTop } from "../../../shared/dpad/chatPanelScroll";
+import { earlierPillNavHandlers, takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import { EarlierListLine } from "../transcript/EarlierListLine";
 import { SessionSumUpSection, focusLastSumUpStop } from "../../chats/sum-up/SessionSumUpSection";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
+
+/** How many of the chat's questions the box lists before "Show all N" (plan 111, board 10 tab 1, pick B). */
+const NEWEST_SHOWN = 5;
 
 export type SessionContextTurn = {
   id: string;
@@ -192,6 +203,20 @@ export function SessionContextTabBody({
   creditsViewFor,
 }: SessionContextTabBodyProps) {
   const [activeId, setActiveId] = useState<string>("live");
+  /* Whether "Show all N" was pressed. Gone with the box: opened again, it lists the newest five. */
+  const [showAll, setShowAll] = useState(false);
+  /* One Steam nav node per row, never handed from row to row: "first" moves to another row on "Show all N",
+     and a shared holder could still name the old one when the ring is sent to the new one. */
+  const rowNavs = useRef(new Map<string, NavRefHolder>());
+  const navOfRow = (id: string): NavRefHolder => {
+    const holder = rowNavs.current.get(id) ?? { current: null };
+    rowNavs.current.set(id, holder);
+    return holder;
+  };
+  /* After the commit that drew the hidden rows: the first of them is now the list's first row. */
+  useLayoutEffect(() => {
+    if (showAll) ringOnFirstShownRow();
+  }, [showAll]);
 
   const rows = computeSessionContextRows(liveTurn, archivedTurns);
 
@@ -199,17 +224,20 @@ export function SessionContextTabBody({
     highlightTurnId && rows.some((r) => r.id === highlightTurnId) ? highlightTurnId : activeId;
   const activeRow = rows.find((r) => r.id === effectiveActive) ?? rows[rows.length - 1];
 
+  const shownRows = showAll ? rows : rows.slice(-NEWEST_SHOWN);
+  const hasShowAllLine = shownRows.length < rows.length;
+
   /* Up off the first row goes to the summary card or the button above it, then the Session chip. */
   const upFromFirstRow = () => focusLastSumUpStop() || (onMoveUpFromTop?.() ?? false);
   /*
-   * Down off the last row goes to the active row's chips, by the chips' own registered root, and is
-   * consumed either way. Left to Steam's own guess it jumped over the chips to "Save chat to Desktop"
+   * Down off the list's last stop ("Show all N" while it shows, else the last row) goes to the active
+   * row's chips, by the chips' own registered root, and is consumed either way. Left to Steam's own guess it jumped over the chips to "Save chat to Desktop"
    * outside the tab, with the chips on screen right there (measured on the Deck 2026-09-26,
    * plan68-FOCUS-SWEEP-p2: chips at 250-548, dock top 600). The chips' root is one of our own bare
    * rows, so it is focused the same measured way the "This answer" tab's chips are
    * (buildDetailsPanelElement.tsx, focusChipLadderRow), never by a page search.
    */
-  const downFromLastRow = () => (sessionLadderEl ? focusRowElement(sessionLadderEl) : false) || true;
+  const downFromListEnd = () => (sessionLadderEl ? focusRowElement(sessionLadderEl) : false) || true;
   /*
    * Down off the Sum up section: the first row when there is one (consumed either way, as before).
    * With no rows, Sum up or its card is the tab's last stop, and swallowing Down there was the same
@@ -217,7 +245,7 @@ export function SessionContextTabBody({
    */
   const downPastSumUp = () =>
     rows.length > 0
-      ? focusDeckOwner(firstSessionRowEl) || true
+      ? (firstSessionRowEl ? focusRowElement(firstSessionRowEl) : false) || true
       : onMoveDownPastTab?.() ?? true;
 
   return (
@@ -260,20 +288,19 @@ export function SessionContextTabBody({
         onMoveUpFromButton={() => onMoveUpFromTop?.() ?? false}
         onMoveDownPastSection={downPastSumUp}
       />
-      {rows.map((row, index) => {
+      {shownRows.map((row, index) => {
         const isFirst = index === 0;
-        const isLast = index === rows.length - 1;
+        /* With "Show all N" under it, the last row's Down is Steam's own step onto that line. */
+        const isLast = index === shownRows.length - 1 && !hasShowAllLine;
         return (
         <Focusable
           key={row.id}
           className="bonsai-details-session-row"
-          ref={
-            index === 0
-              ? (el: HTMLElement | null) => {
-                  firstSessionRowEl = el;
-                }
-              : undefined
-          }
+          ref={(el: HTMLElement | null) => {
+            if (isFirst) firstSessionRowEl = el;
+            registerRowNav(el, navOfRow(row.id));
+          }}
+          {...({ navRef: navOfRow(row.id) } as Record<string, unknown>)}
           onActivate={() => {
             setActiveId(row.id);
             onHighlightClear?.();
@@ -287,7 +314,7 @@ export function SessionContextTabBody({
           {...(isFirst || isLast
             ? ({
                 ...(isFirst ? { onMoveUp: upFromFirstRow } : {}),
-                ...(isLast ? { onMoveDown: downFromLastRow } : {}),
+                ...(isLast ? { onMoveDown: downFromListEnd } : {}),
                 onButtonDown: (evt: unknown) => {
                   if (isOkDeckButtonEvent(evt)) {
                     setActiveId(row.id);
@@ -295,7 +322,7 @@ export function SessionContextTabBody({
                     return true;
                   }
                   if (isFirst && isDeckDirectionUpEvent(evt)) return upFromFirstRow();
-                  if (isLast && isDeckDirectionDownEvent(evt)) return downFromLastRow();
+                  if (isLast && isDeckDirectionDownEvent(evt)) return downFromListEnd();
                   return false;
                 },
               } as Record<string, unknown>)
@@ -316,6 +343,14 @@ export function SessionContextTabBody({
         </Focusable>
         );
       })}
+      {hasShowAllLine ? (
+        <EarlierListLine
+          kind="more"
+          text={`Show all ${rows.length}`}
+          onToggle={() => setShowAll(true)}
+          nav={earlierPillNavHandlers(downFromListEnd, showAllLineNav)}
+        />
+      ) : null}
       {activeRow?.snapshot ? (
         <ContextChipLadder
           snapshot={activeRow.snapshot}
@@ -324,7 +359,9 @@ export function SessionContextTabBody({
           rootRef={(el) => {
             sessionLadderEl = el;
           }}
-          onMoveUpFromLadder={() => focusLastSessionTabRow() || upFromFirstRow()}
+          onMoveUpFromLadder={() =>
+            (hasShowAllLine && takeHolderFocus(showAllLineNav)) || focusLastSessionTabRow() || upFromFirstRow()
+          }
           /*
            * The ladder is the last thing in the tab now that Clear is gone. Down past it used to
            * stay put (plan 68 § 6: Steam's own guess once threw the ring into the dock), and that
@@ -351,6 +388,29 @@ export function SessionContextTabBody({
 /** This body's first turn row, for Down off the Sum up section — a ref, never a page search. */
 let firstSessionRowEl: HTMLElement | null = null;
 
+/** The "Show all N" line's own Steam nav node, for Up off the chips: one body is mounted at a time. */
+const showAllLineNav: NavRefHolder = { current: null };
+
+/**
+ * "Show all N" was pressed: the ring onto the first row that was hidden, now the list's first, the whole
+ * row on screen. The line that held the ring has just gone, so the hop is the row's own Steam transfer,
+ * with a plain focus behind it (the rows and the line are siblings in this body's one container). The
+ * hidden rows are drawn above where the ring was, so the row can start off the pane's top: its top is
+ * brought back at once and again as Steam's own glide settles, only while the ring is still on it. The
+ * dock below is useDockClearanceOnFocus's job.
+ */
+function ringOnFirstShownRow(): void {
+  const row = firstSessionRowEl;
+  if (!row || !focusRowElement(row)) return;
+  const showWhole = () => {
+    const pane = findTabContentsScroll(row);
+    if (!pane || !row.isConnected || !elementHasFocus(row)) return;
+    if (row.getBoundingClientRect().top < pane.getBoundingClientRect().top) scrollElementTopToPaneTop(row, 8);
+  };
+  showWhole();
+  [150, 300, 900].forEach((delayMs) => window.setTimeout(showWhole, delayMs));
+}
+
 /** The active row's chips, for Down off the last row — the chips' own root, registered. */
 let sessionLadderEl: HTMLElement | null = null;
 
@@ -362,5 +422,5 @@ let sessionLadderEl: HTMLElement | null = null;
  */
 function focusLastSessionTabRow(): boolean {
   const rows = getUiDocument().querySelectorAll<HTMLElement>(".bonsai-details-session-row");
-  return focusDeckOwner(rows.length ? rows[rows.length - 1] : null);
+  return rows.length > 0 && focusRowElement(rows[rows.length - 1]!);
 }

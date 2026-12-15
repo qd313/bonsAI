@@ -122,20 +122,20 @@ class TheSwapTests(_Standins):
         self.assertEqual((result.model, result.why_not), (None, "cannot_read"))
 
     async def test_a_tag_with_its_own_load_factor_uses_it(self) -> None:
-        with patch.dict(swap.LOAD_FACTOR_BY_TAG, {SMALL: 3.0}):
+        with patch.dict(guard.LOAD_FACTOR_BY_TAG, {SMALL: 3.0}):
             result = await self._swap()
         assert result.verdict is not None
         self.assertEqual(result.verdict.needed_mb, round(SMALL_INSTALLED_MB * 3.0))
         self.assertEqual(result.verdict.need_from, "installed size x 3.0")
 
     async def test_a_factor_listed_for_another_tag_changes_nothing_here(self) -> None:
-        with patch.dict(swap.LOAD_FACTOR_BY_TAG, {"someone:else": 9.0}):
+        with patch.dict(guard.LOAD_FACTOR_BY_TAG, {"someone:else": 9.0}):
             starter = guard.check_memory_for_model(DECK, STARTER)
         assert starter is not None
         self.assertEqual(starter.needed_mb, round(STARTER_INSTALLED_MB * guard.LOAD_SIZE_FACTOR))
 
     def test_no_factor_is_listed_until_a_measurement_asks_for_one(self) -> None:
-        self.assertEqual(swap.LOAD_FACTOR_BY_TAG, {})
+        self.assertEqual(guard.LOAD_FACTOR_BY_TAG, {})
 
 
 if __name__ == "__main__":

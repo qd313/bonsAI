@@ -20,7 +20,8 @@ How it works:
 1. ``check_memory_for_model()`` reads ``MemAvailable`` from ``/proc/meminfo`` and asks Ollama
    (``probe_ollama_health``) what is installed and what is loaded. A model that is already loaded is
    never short. Otherwise it needs the LARGER of two numbers: the loaded size Ollama reported earlier this
-   session (remembered whenever it is seen in ``/api/ps``) and its installed size times ``LOAD_SIZE_FACTOR``.
+   session (remembered whenever it is seen in ``/api/ps``) and its installed size times that model's own factor
+   (``LOAD_FACTOR_BY_TAG``, else ``LOAD_SIZE_FACTOR``).
    Ollama's own loaded size is not trusted alone: on the Deck it said 2.3 GB for a model that took about
    5.9 GB of the Deck's memory (see the comment beside ``LOAD_SIZE_FACTOR``).
 2. It is short when ``available - needed`` is under ``memory_limit_mb()``.
@@ -76,9 +77,10 @@ MEMORY_LIMIT_MB = 2000
 # On this PC the starter model reads even lower (0.4: its CPU-side tables are not counted), and plain models
 # ran 1.1 (4,096-token window) to 1.75 (32,768) of their installed size, so the factor is the Deck's.
 LOAD_SIZE_FACTOR = 1.42
-# A model whose own Deck reading is bigger than ``LOAD_SIZE_FACTOR``. Empty here: auto_small_model.py owns the table
-# and hands it over once, when it is imported (``use_load_factors``), so this file never imports that one.
-_load_factor_by_tag: dict[str, float] = {}
+# Loaded size over installed size for a model whose own Deck reading is bigger than ``LOAD_SIZE_FACTOR``. It lives
+# here, where the check reads it, so it is live whatever else was imported (it used to sit in auto_small_model.py,
+# which nothing imports at run time). Empty until a Deck measurement fills it.
+LOAD_FACTOR_BY_TAG: dict[str, float] = {}
 ASK_ANYWAY_SECONDS = 60.0
 MEMORY_LIMIT_ENV = "BONSAI_ASK_MEMORY_LIMIT_MB"
 MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
@@ -107,12 +109,6 @@ class MemoryVerdict:
     model: str
     loaded_already: bool
     need_from: str
-
-
-def use_load_factors(table: dict[str, float]) -> None:
-    """Read each model's own loaded-size factor from ``table`` (the same dict object, so a later edit shows at once)."""
-    global _load_factor_by_tag
-    _load_factor_by_tag = table
 
 
 def reset_for_tests() -> None:
@@ -220,7 +216,7 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     if model in loaded:
         return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
     installed = _mb((health.get("model_sizes") or {}).get(model))
-    factor = _load_factor_by_tag.get(model, LOAD_SIZE_FACTOR)
+    factor = LOAD_FACTOR_BY_TAG.get(model, LOAD_SIZE_FACTOR)
     estimate = round(installed * factor)
     needed = max(remembered or 0, estimate)
     if needed <= 0:

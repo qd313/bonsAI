@@ -5,9 +5,10 @@ a game leaves too little memory for the usual first model. This file names that 
 ``AUTO_SMALL_MODEL_TAG``) and decides, for one question, whether it may be used: ``small_model_instead()`` hands
 back the model to use ALONE, or says in one word why not.
 Used for: lane AJ's call at the memory check in ollama_ask_service (not wired yet); lane AE reads ``why_not``
-and ``installed`` to offer the download; ``ollama_memory_guard.check_memory_for_model`` reads
-``LOAD_FACTOR_BY_TAG`` (handed over when this file is imported) for the need of a tag listed there. The screen's copy of the tag and the download label
+and ``installed`` to offer the download. The screen's copy of the tag and the download label
 is src/features/ask/auto/autoSmallModel.ts; tests/test_auto_small_model_parity.py fails if the two differ.
+(The per-model memory factors that used to be handed to the memory check from here now live in
+ollama_memory_guard.py, ``LOAD_FACTOR_BY_TAG``.)
 Solves: Swapping the small model later (the Deck test confirms the leading candidate) is a one-line change on
 each side, and the rule "the small model answers alone" lives in one tested place: a slow small answer must
 never fall back to a bigger model, because the bigger one is what had no room.
@@ -36,11 +37,6 @@ from backend.ollama.model_policy import filter_model_list
 AUTO_SMALL_MODEL_TAG = "qwen3:1.7b"
 # What the download is, in the words the offer box shows (kept equal to the screen's copy).
 AUTO_SMALL_MODEL_DOWNLOAD_LABEL = "1.4 GB"
-# Loaded size over installed size for a tag whose Deck reading is bigger than ``LOAD_SIZE_FACTOR``. Empty until
-# step 0 measures one; the memory check looks the model up here first.
-LOAD_FACTOR_BY_TAG: dict[str, float] = {}
-# Handed to the memory check once, here, so ollama_memory_guard never imports this file (that would be a cycle).
-guard.use_load_factors(LOAD_FACTOR_BY_TAG)
 
 WHY_NOT_PICTURE = "picture"
 WHY_NOT_NOT_INSTALLED = "not_installed"

@@ -167,6 +167,27 @@ class CheckTests(_Standins):
             self.assertEqual(guard.memory_limit_mb(folder), 11000)
 
 
+class LoadFactorTableTests(_Standins):
+    """The per-model table is read by the guard itself, not handed over by another file."""
+
+    def test_a_factor_in_the_guards_own_table_is_used_without_the_auto_file_ever_being_imported(self) -> None:
+        self.available_mb = 9000
+        with patch.dict(sys.modules):
+            sys.modules.pop("backend.ollama.auto_small_model", None)
+            with patch.dict(guard.LOAD_FACTOR_BY_TAG, {MODEL: 3.9}):
+                verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
+            self.assertNotIn("backend.ollama.auto_small_model", sys.modules)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, round(4336 * 3.9))
+        self.assertEqual(verdict.need_from, "installed size x 3.9")
+
+    def test_the_table_has_no_hand_over_and_a_model_not_in_it_keeps_the_general_factor(self) -> None:
+        self.assertFalse(hasattr(guard, "use_load_factors"))
+        verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, round(4336 * guard.LOAD_SIZE_FACTOR))
+
+
 class MeminfoTests(unittest.TestCase):
     def test_meminfo_is_read_as_available_not_free(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

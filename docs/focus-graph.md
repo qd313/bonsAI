@@ -926,6 +926,12 @@ Code: `ContextChipLadder.tsx` (the moves), `chipLadderGrid.ts` (`packChipRows`, 
   with the page out of focus (before, those hops failed there and the chain went on to the suggestion chips past the
   open panel). The grid's stop is a transfer onto the **open** chip's own node, not the root's: Steam's transfer into
   a container picks a child of its own choosing. Device row: P103-DETAILS-STRIP-01.
+- **The Session box's list (plan 111, board 10 tab 1, pick B).** Under Sum up, the box lists the chat's newest five
+  questions, oldest of them first, one stop each, then one stop more, "Show all N" (N counts every question listed;
+  five or fewer draw no such line). Down from it reaches the lit question's chips, and Up from those chips returns to
+  it. A on it lists every question and hands the ring to the oldest by that row's own Steam stop, asked again as it
+  settles (`settleRing.ts`) until the ring is there or a button is pressed. Closing the box resets the list to five.
+  Code: `SessionContextStrip.tsx`; pinned by `SessionContextStrip.showAll.walk.test.tsx`.
 - **B** closes the ladder (`onCancelButton` on each chip), unchanged. **A** does nothing on a chip, unchanged.
 - **Scroll (plan 87 call 6: the details stay readable).** When a chip opens, by a step or by the ring arriving, its
   box's end must be above the dock. If it is, nothing moves. If not, one smooth scroll of just enough

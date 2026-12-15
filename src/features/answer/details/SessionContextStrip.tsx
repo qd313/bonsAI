@@ -62,7 +62,8 @@ import {
   isDeckDirectionUpEvent,
 } from "../../../shared/dpad/focusNavigation";
 import { focusRowElement, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
-import { elementHasFocus, getUiDocument } from "../../../shared/dpad/uiDocument";
+import { settleRing } from "../../../shared/dpad/settleRing";
+import { elementHasGamepadFocus, getUiDocument } from "../../../shared/dpad/uiDocument";
 import { findTabContentsScroll, scrollElementTopToPaneTop } from "../../../shared/dpad/chatPanelScroll";
 import { earlierPillNavHandlers, takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
@@ -394,17 +395,23 @@ const showAllLineNav: NavRefHolder = { current: null };
 /**
  * "Show all N" was pressed: the ring onto the first row that was hidden, now the list's first, the whole
  * row on screen. The line that held the ring has just gone, so the hop is the row's own Steam transfer,
- * with a plain focus behind it (the rows and the line are siblings in this body's one container). The
+ * with a plain focus behind it (the rows and the line are siblings in this body's one container). The row
+ * was drawn in this same instant, and the Deck has shown a just-drawn stop miss a single transfer (plan 72's
+ * summary card, plan 90's search jump), so settleRing asks again until Steam's ring is on it or a button is
+ * pressed. The
  * hidden rows are drawn above where the ring was, so the row can start off the pane's top: its top is
  * brought back at once and again as Steam's own glide settles, only while the ring is still on it. The
  * dock below is useDockClearanceOnFocus's job.
  */
 function ringOnFirstShownRow(): void {
   const row = firstSessionRowEl;
-  if (!row || !focusRowElement(row)) return;
+  if (!row) return;
+  const hop = () => void focusRowElement(row);
+  hop();
+  settleRing({ take: hop, onTarget: () => elementHasGamepadFocus(row), alive: () => row.isConnected });
   const showWhole = () => {
     const pane = findTabContentsScroll(row);
-    if (!pane || !row.isConnected || !elementHasFocus(row)) return;
+    if (!pane || !row.isConnected || !elementHasGamepadFocus(row)) return;
     if (row.getBoundingClientRect().top < pane.getBoundingClientRect().top) scrollElementTopToPaneTop(row, 8);
   };
   showWhole();

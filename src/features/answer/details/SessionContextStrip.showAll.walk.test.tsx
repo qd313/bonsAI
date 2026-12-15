@@ -154,6 +154,8 @@ describe.each([
       expect(s.nameOf(page().ring())).toBe(question(1));
       expect(s.nameOf(page().active())).toBe(question(1));
       onScreen();
+      /* Steam tells the page of every button press; the first one ends the looking for a missed transfer. */
+      page().doc.dispatchEvent(new Event("vgp_onbuttondown"));
       const down = await walkOnScreen(page(), s, "onMoveDown", DOCK, onScreen);
       expect(down).toEqual([...questions(1, 25), `box: ${chipOf(25)}`, DOCK]);
       const up = await walkOnScreen(page(), s, "onMoveUp", "Session · 25", onScreen);
@@ -174,6 +176,30 @@ describe.each([
     await pressA();
     expect(s.nameOf(page().ring())).toBe(question(1));
     expect(page().ring()!.getBoundingClientRect().top).toBe(DECK_SCREEN.paneTop + 8);
+  });
+
+  it("when Steam's first transfer misses the row it has only just been given, the next look puts the ring there", async () => {
+    const s = await onSessionChip(25, focused);
+    s.put("Show all 25");
+    vi.useFakeTimers();
+    try {
+      /* The first transfer answers yes and leaves the ring on a neighbour, as the Deck's search jump showed. */
+      const real = page().steamMove;
+      const asked: string[] = [];
+      page().steamMove = (el) => {
+        asked.push(s.nameOf(el));
+        real(asked.length === 1 ? s.byName(question(25)) : el);
+      };
+      /* The plain focus behind it does not carry the ring either: the page is out of the browser's focus. */
+      page().setFocused(false);
+      await pressA();
+      expect(s.nameOf(page().ring())).toBe(question(25));
+      act(() => void vi.advanceTimersByTime(2500));
+      expect(s.nameOf(page().ring())).toBe(question(1));
+      expect(asked).toEqual([question(1), question(1)]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("A on a question still opens that question's own chips, before and after Show all", async () => {

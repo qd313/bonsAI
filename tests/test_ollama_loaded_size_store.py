@@ -87,6 +87,7 @@ class ReadTests(_Folder):
                 "no_installed": {"loaded_mb": 5106},
                 "huge": {"installed_bytes": INSTALLED, "loaded_mb": 10**12},
                 "too_many_times_installed": {"installed_bytes": INSTALLED, "loaded_mb": 40000},
+                "over_16_gb": {"installed_bytes": 4_336_358_185, "loaded_mb": 20000},
                 "a" * 500: good,
                 "row_is_a_number": 5,
             }

@@ -35,8 +35,8 @@ STORE_VERSION = 1
 MAX_FILE_BYTES = 32 * 1024
 MAX_ENTRIES = 64
 MAX_NAME_CHARS = 200
-# The Deck has 16 GB; nothing a model takes can be more. A larger number in the file is damage, not a measurement.
-MAX_LOADED_MB = 65536
+# The Deck has 16 GB (16,384 MB); nothing a model takes can be more. A larger number in the file is damage, not a measurement.
+MAX_LOADED_MB = 16384
 # The biggest measured ratio is 3.9; ten times the installed size is generous and still catches a typo.
 MAX_TIMES_INSTALLED = 10
 _MIB = 1024 * 1024

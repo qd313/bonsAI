@@ -148,14 +148,12 @@ def _sizes_folder() -> str:
 def _merge_saved_sizes() -> None:
     """Once per plugin start, bring in the sizes the last run saved. A size seen since this start is newer and stays."""
     global _saved_read
-    with _lock:
+    with _lock:  # the read happens inside the lock, so no other check can see "read" before the numbers are in
         if _saved_read:
             return
-        _saved_read = True
-    saved = read_sizes(_sizes_folder())
-    with _lock:
-        for name, entry in saved.items():
+        for name, entry in read_sizes(_sizes_folder()).items():
             _remembered.setdefault(name, entry)
+        _saved_read = True
 
 
 def read_available_mb(path: str = "/proc/meminfo") -> Optional[int]:

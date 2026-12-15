@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -265,6 +266,42 @@ class SavedSizeTests(_Standins):
         verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert verdict is not None
         self.assertTrue(verdict.loaded_already)
+
+    def test_the_plugins_own_settings_folder_is_the_one_used_when_nothing_overrides_it(self) -> None:
+        """The real path: no switch set, the Deck's settings folder (the decky stand-in) points at a temp folder."""
+        guard.reset_for_tests()
+        guard._folder_override = None  # what production runs with
+        with patch.object(guard.decky, "DECKY_PLUGIN_SETTINGS_DIR", self.folder):
+            self.health = _small_health(loaded=True)
+            guard.check_memory_for_model(f"http://{DECK}", SMALL)
+            self.assertTrue(os.path.isfile(os.path.join(self.folder, "ollama_loaded_sizes.json")))
+            guard.reset_for_tests()  # a reload
+            guard._folder_override = None
+            self.health = _small_health(loaded=False)
+            verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+        assert verdict is not None
+        self.assertEqual(verdict.needed_mb, SMALL_LOADED_MB)
+
+    def test_a_second_check_during_the_first_read_waits_for_the_saved_numbers(self) -> None:
+        self._learn_then_reload()
+        saw: list[bool] = []
+        real_read = guard.read_sizes
+
+        def slow_read(folder: str) -> Any:
+            other = threading.Thread(target=lambda: (guard._merge_saved_sizes(), saw.append(SMALL in guard._remembered)))
+            other.start()
+            other.join(0.3)  # the other check is held at the lock while this read is still going
+            found = real_read(folder)
+            self.assertEqual(saw, [])
+            return found
+
+        with patch.object(guard, "read_sizes", side_effect=slow_read):
+            guard._merge_saved_sizes()
+        for _ in range(100):
+            if saw:
+                break
+            time.sleep(0.01)
+        self.assertEqual(saw, [True])
 
     def test_tests_do_not_write_the_real_settings_folder_unless_pointed_elsewhere(self) -> None:
         guard.reset_for_tests()

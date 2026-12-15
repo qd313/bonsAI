@@ -47,6 +47,7 @@
 - [Plan 109 sweep K1: notes moved from the knowledge-base roadmap (2026-12-01)](#plan-109-sweep-k1-notes-moved-from-the-knowledge-base-roadmap-2026-12-01)
 - [Plan 109 sweep 3: notes moved from the knowledge-base roadmap (2026-12-02)](#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
 - [Plan 109 sweep 4: notes moved from the knowledge-base roadmap (2026-12-02)](#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
+- [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K1)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2010,3 +2011,13 @@ Two older notes that left the "No close match" entry and the honest-opening entr
 The text that left the "Updating Ollama starts at once with one press" call (its answer, 2026-11-20, stays in the roadmap), word for word:
 
 - The confirm box was removed on purpose on 10 October (plan 87, call 2). On 15 November a driver who expected a box updated the Deck's Ollama from 0.40.9 to 0.40.16 by accident, and Cancel did not undo it; block DR did not put 0.40.9 back (a downgrade is your call), so the Deck stays on 0.40.16. **Since 2026-11-17 (plan 106) Cancel does stop an update while it downloads** (passed on the Deck, row P106-OLLAMA-CANCEL-01), so an accidental press can now be undone in time. Keep one press, or ask first? Evidence `workshop:test-evidence/plan104-P104-KB-THREADS-01-try2.json`.
+
+## Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K1)
+
+The Deck reads of the entry "After the honest 'no notes' opening, the reply can still give advice borrowed from the loosely matching notes", moved here word for word to keep the knowledge-base roadmap inside its size ceiling.
+
+  **Deck 2026-11-20 (plan 107 block B2): the made-up-boss part PASSES** (Grimthak, Zorblax and Quillgrave each opened with the honest sentence and no borrowed words; the real-boss control passes); two of the three answers sit behind a spoiler cover (filed in Bugs). [Detail](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
+  **Deck 2026-12-01 (plan 109 blocks B1 and K):** with the published library (2026.11.10, no Vortigaunt note) the typo half COULD NOT RUN and both tries were UNCLEAR (`workshop:test-evidence/plan109-P104-HONEST-03.json`). With the session's test library (2026.12.02) the typo question passed on one of its two wordings: "What is the best way to handle vortigants in Black Mesa?" attached the Vortigaunt note with no "No close match"; "How do I beat a vortigant in Black Mesa?" attached nothing and showed "No close match" (`workshop:test-evidence/plan109-P104-HONEST-03-k.json`).
+The rest of the Deck 2026-12-01 (plan 109 block K) read in the Bugs entry "The \"No close match\" line shows over a right note when the question shares no word with it", word for word:
+
+**Deck 2026-12-01 (plan 109 block K, the session's library 2026.12.02):** 9 of the 10 questions found their note with no "No close match"; Deep Rock Galactic: Survivor could not run with the game up (the memory guard answered) and passed by typed title; the typo question passed on one of two wordings (see the honest-opening entry below). The published library 2026.11.10 is back byte for byte; the library with these notes is not published. Evidence `workshop:test-evidence/plan109-P109-K2-TABLE.json`, `workshop:test-evidence/plan109-P109-K-LIBRARY-BUILD-01.json`, `workshop:test-evidence/plan109-P109-K-LIBRARY-BUILD-01-putback.json`. The put-back's control question after the restore (Hollow Knight, the Dream Nail; `workshop:test-evidence/plan109-P109-K3-CONTROL-01.json`) reads UNCLEAR: three notes were attached and none is the Dream Nail's own.

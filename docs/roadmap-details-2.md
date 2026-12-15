@@ -18,6 +18,11 @@ deleted, and notes for finished work go word for word to [archive/roadmap-detail
   - [On the Search tab, the game filter chips touch the edge of the panel](#on-the-search-tab-the-game-filter-chips-touch-the-edge-of-the-panel)
   - [Smoother D-pad scrolling: the page slides to its new place instead of jumping](#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping)
   - [On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"](#on-an-opened-ending-cover-up-from-the-follow-ups-first-button-did-not-go-back-to-tap-to-hide)
+- [Notes moved from the roadmap 2026-12-15 (plan 111 sweep K1)](#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k1)
+  - [With a game running, + names the new chat after the game, and the empty chat is saved and counted](#with-a-game-running--names-the-new-chat-after-the-game-and-the-empty-chat-is-saved-and-counted)
+  - [On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away](#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away)
+  - [Other size watchers made in the plugin's own window may react late on the Deck](#other-size-watchers-made-in-the-plugins-own-window-may-react-late-on-the-deck-1)
+  - [On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide" (the roadmap entry as it stood before plan 111 lane CV)](#on-an-opened-ending-cover-up-from-the-follow-ups-first-button-did-not-go-back-to-tap-to-hide-the-roadmap-entry-as-it-stood-before-plan-111-lane-cv)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
@@ -692,3 +697,29 @@ Older dated notes of Verify entries, moved here word for word to keep the roadma
 ### On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"
 
 **Deck 2026-12-02 (build `063dbbe27`): first try UNCLEAR** (both covered answers opened with no follow-up question and no buttons; `workshop:test-evidence/plan109-P109-G5B-COVER-UP-01.json`). **Retry in a fresh chat: FAIL.** The follow-up showed, but Down stopped on "tap to hide", then on an underlined word in the answer, then on the first button, and Up from the first button skipped the underlined word and went to "tap to hide"; the last Up left the answer. The second button was never reached and Down and Up are not mirror images (`workshop:test-evidence/plan109-P109-G5B-COVER-UP-01-try2.json`).
+
+## Notes moved from the roadmap 2026-12-15 (plan 111 sweep K1)
+
+Older dated notes of entries that were rewritten in this sweep, moved here word for word to keep the roadmap inside its size ceiling.
+
+### With a game running, + names the new chat after the game, and the empty chat is saved and counted
+
+- ★ `[chat]` **With a game running, + names the new chat after the game, and the empty chat is saved and counted** — **OPEN, seen on the Deck 2026-12-01 (plan 109 block B2, an older build); first read from the code the same day.**
+  With Deep Rock Galactic: Survivor running, + did not give "New chat, not saved yet": the header read "Deep Rock Galactic: Survivor, chat 1 of 9" and an empty chat file was saved (count 8 to 9). It was deleted afterwards through the plugin's Delete chat box. Evidence `workshop:test-evidence/plan109-P107-L1-ASK-ANYWAY-LOOK-01.json`, `workshop:test-evidence/plan109-P107-A1-ASKING-01.json`.
+  **Since then (the session's word, not rechecked on the Deck):** lane CH1 makes the screen show "not saved yet" and not count the chat, but the empty chat is still kept until it is deleted. **Deck 2026-12-02 (plan 109 block D2, build `063dbbe27`, a game running):** + gave "New chat, not saved yet" and the counter did not change (7 before and after), but the empty chat file stayed on disk (9 chat files, 8 before). Whether "swept" means gone from disk or only not counted is the maintainer's call (`workshop:test-evidence/plan109-P109-CH1-CHAT-LIST-01-c.json`). Row **P109-NEWCHAT-GAME-01** in [testing-plan-109.md](testing-plan-109.md).
+
+### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away
+
+- ★ `[focus]` **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first** — **OPEN, a finding for the maintainer's eye, seen 2026-12-11 on the Deck (plan 110 blocks 4 and 5, build `928f0c438`); likely older than Auto, not checked.**
+  The runbook expected the ring on the first chip ("Auto · Strategy"). On the Deck it stays on the "Hide details" line and the chip is two Down presses away, with the note block in between; the same on a second try (`workshop:test-evidence/plan110-P110B-PICK-01.json`). **Against the b3 drawing (board 9, tab 7):** the drawing also leaves the ring on the line after the press, so that part matches it. The drawing reaches the first chip with one Down, so the second Down does not match it. **Block 5 (no game):** with Show details open and a 25-row Session list the ring walks every row, about 29 Downs, before it reaches the chips and the box (`workshop:test-evidence/plan110-P110B-PICK-01-b5.json`); with details closed, one Down reaches a chip and a second the box. **Picked on board 10, tab 1 (D148):** the note stays a stop (Today, nothing built for it); the long list becomes "the newest five, then Show all" (B, lane SD).
+
+### Other size watchers made in the plugin's own window may react late on the Deck
+
+- ★ `[focus]` **Other size watchers made in the plugin's own window may react late on the Deck** — **OPEN, noted 2026-11-17 (plan 106).**
+  In the plugin's own window a size change is not driven by the panel's frames, so a watcher could answer a moment late. Measured on the Deck 2026-11-20: nothing answered late. **Again on 2026-12-01 (plan 109 block C):** nothing late for 3 of the 4 watchers (the question box, the chip row and the dock); the help strip was not drawn, so one more pull on Settings or the Ollama tab would read it, or you accept 3 of 4 (evidence `workshop:test-evidence/plan109-P107-FW-LATE-WATCHERS-01.json`). A yes-or-no for the maintainer. **Waits for the help strip's reading (plan 111 block M, M4); if it is not late, the entry closes (D148 call 7).** Row **P107-FW-LATE-WATCHERS-01**. [Long notes](roadmap-details-2.md#other-size-watchers-made-in-the-plugins-own-window-may-react-late-on-the-deck).
+
+### On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide" (the roadmap entry as it stood before plan 111 lane CV)
+
+- ★ `[focus]` **On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"** — **VERIFY, fixed 2026-12-02 (plan 109 lane G5b, `126a1f1ed`); found on the Deck 2026-12-02 (block D1, row P109-G5-ENDING-CHOICE-01); the Deck retest of 2026-12-02 failed.**
+  Once the ring left "tap to hide" going Down, Up from the buttons landed on "Answer, part 1" and B went to the tab bar, leaving the cover open. Now Up from the first button goes back to "tap to hide". Proven by tests. **Deck 2026-12-02: first try UNCLEAR, retry in a fresh chat FAIL:** Down stopped on "tap to hide", then on an underlined word, then on the first button; Up from the first button skipped the underlined word and went to "tap to hide"; Down and Up were not mirror images (`workshop:test-evidence/plan109-P109-G5B-COVER-UP-01-try2.json`; the first try and the full walk: [the long notes](roadmap-details-2.md#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0)). **Answered 2026-12-14 (board 10, tab 6, D148): Today.** Down stops on the underlined word, so it stays a stop; lane CV builds only what the Deck still shows is not so (the retry had Up skipping the word, and the fix made after it was never re-run). **Still open:** Down from the question box into a covered answer skips "tap to hide"; long ending answers are untested. Owes row **P109-G5B-COVER-UP-01** in [testing-plan-109.md](testing-plan-109.md) (Deck).
+

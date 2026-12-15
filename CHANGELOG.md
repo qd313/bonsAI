@@ -142,6 +142,19 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **Under Auto, an old Strategy checklist no longer shows under a quick answer.** After a boss answer with a checklist and then a quick one, the checklist stays out of sight, even if you set the mode button to Strategy by hand.
+- **The low-memory warning's room bar no longer depends on the warning's words, and keeps its numbers when the game closes.** Nothing looks different; a later change to the sentence cannot take the bar away.
+- **The low-memory warning remembers each model's real size across restarts.** After a plugin reload, the first guess for a model that was loaded before uses what it really took, not a rough guess from its download size.
+- **With a game running, + makes an empty "New chat" that is removed when you leave it.** Before, the empty chat was named after the game and stayed in the list.
+- **Pressing Ask in a new chat and switching chats at once no longer loses the question.** Before, the chat could be taken for an empty one and deleted, and its answer stopped.
+- **The Session list shows the newest five questions, then "Show all N".** A long chat no longer takes about 29 presses to walk past.
+- **Under the Kids lock, the screenshot-notice switch is greyed and off.** It reads "Parental controls keep screenshot notices off." and a press changes nothing.
+- **A looping answer is stopped.** When a small model writes the same line again and again, the answer now ends within its first piece with the repeats cut to one copy, instead of running for minutes.
+- **The Reply language dropdown on the About tab stays dark when the ring is on it**, like the buttons around it, instead of turning white.
+- **After bonsAI's own screenshot, the offer to attach it is there when the panel reopens, with the ring on it.** One A attaches the picture.
+- **A misspelled creature name inside a longer question finds its note.** "How do I beat a vortigant in Black Mesa?" now finds the Vortigaunt note, and one-letter swaps of ordinary words no longer pull in wrong notes.
+- **Down into an opened spoiler cover lands on its "tap to hide" line from every side**, and Down no longer skips an underlined word for a shut cover below it.
+- **The download bar is there as Main opens, so the question box no longer jumps up when you switch to Main during a download.** After "Download cancelled" the bar leaves after about 2 seconds, not 4.
 - **A writing answer is followed line by line.** While an answer is being written the page now keeps up smoothly instead of moving in hops about every 0.4 seconds, and it no longer pulls back when the answer gets shorter for a moment. Checked on the Deck on 2026-12-11 by measuring: the page never stepped back in 15 seconds, and the longest pause between steps was about 0.43 seconds. The look of it is not yet checked by eye.
 - **A question sent with Enter leaves the ring on the question box.** One Down then reaches "Stop generation", the same as after the Ask button. Checked on the Deck on 2026-12-11 (3 of 3 tries); typing with Steam's own keyboard and pressing its Enter is not yet checked.
 - **Walking a long tab with the D-pad, the page now slides to its new place instead of jumping.** On Search, Ollama, Settings, Permissions, Developer and About the page takes about a sixth of a second to move, after a short hop. It ends in the same place as before. It stays instant while a game runs and with Reduce Motion on.

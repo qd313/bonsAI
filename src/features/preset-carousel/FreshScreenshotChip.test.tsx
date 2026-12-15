@@ -13,226 +13,50 @@
  *          chips waits until the ring leaves the row, and an offer that goes while the ring is on it hands the
  *          ring to the question box first. A bounded walk through the dock, with Steam's own step and scroll
  *          modelled, visits no stop twice.
- *          And the one exception (plan 111): on the reopening right after bonsAI's own capture, with nothing
- *          pressed, the offer takes the row at once and Steam's transfer carries the ring onto it, once.
+ *          The one exception, the reopening after bonsAI's own capture, is FreshScreenshotChip.ownCapture.test.tsx.
  * Does not: Prove the pad on a real screen: Steam's transfer is the stand-in's TakeFocus, recorded, as in
  *           MainTabInjectChipFocus.test.tsx. Measure the row's real sizes or how long the look for the newest
  *           picture takes on the Deck (rows P108F-OFFER-01 to 04).
  */
-import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent } from "@testing-library/react";
 import { toaster } from "@decky/api";
 
-import { MainTab } from "../main-tab/MainTab";
-import type { MainTabProps } from "../main-tab/MainTab";
-import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
-import { stubReducedMotion } from "../../test-harness/reducedMotion";
-import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import { setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { pressLeft } from "../../test-harness/steamLeftPress";
-import { resetUiDocument } from "../../shared/dpad/uiDocument";
-import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
-import { resetDetailsSlotStore, takeChipSlotFocus } from "../answer/details/detailsSlotStore";
-import { useScreenshotBrowser } from "../media/useScreenshotBrowser";
-import { endOwnCaptureReopening } from "../media/ownCaptureReopening";
-import { refreshFreshScreenshot, resetFreshScreenshotForTests } from "../media/freshScreenshot";
+import { takeChipSlotFocus } from "../answer/details/detailsSlotStore";
+import { refreshFreshScreenshot } from "../media/freshScreenshot";
 import { steamGlide, WALK_RULES, type SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import { buildSection4Section } from "../../styles/sections/section-4";
+import {
+  Harness,
+  OFFER_WORDS,
+  PREVIEW,
+  aboveTheChat,
+  answerLater,
+  attached,
+  closeMain,
+  freshItem,
+  listCalls,
+  mountMain,
+  nameOf,
+  offerChip,
+  openMain,
+  press,
+  questionBox,
+  resetMain,
+  ring,
+  root,
+  settle,
+  suggestionChips,
+  view
+} from "../../test-harness/freshScreenshotMain";
+import { steam } from "../../test-harness/ringDeckyUi";
 
-type Handlers = Partial<Record<"onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight", (e?: unknown) => unknown>>;
-type NavEl = HTMLElement & { __nav?: Handlers };
+vi.mock("@decky/ui", async () => (await import("../../test-harness/ringDeckyUi")).deckyUiWithRing());
 
-const hoisted = vi.hoisted(() => ({ transfers: [] as HTMLElement[], boxDeclines: 0, offerDeclines: 0 }));
-
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  /* Keeps the move handlers on the element, and gives `navRef` Steam's TakeFocus: the ring goes to the
-     container's first live child. Every transfer is recorded. `boxDeclines` makes Steam decline that many
-     transfers to the question box first (the stand-in's box has no field for the plain hop to land on). */
-  const withNav = (Base: React.ElementType, isBox = false) =>
-    React.forwardRef<HTMLElement, Record<string, unknown>>(function NavStub(props, ref) {
-      const { navRef, ...rest } = props as Record<string, unknown> & { navRef?: { current: unknown } };
-      const setRef = (el: HTMLElement | null) => {
-        if (el) {
-          const p = props as Handlers;
-          (el as NavEl).__nav = {
-            onMoveUp: p.onMoveUp, onMoveDown: p.onMoveDown, onMoveLeft: p.onMoveLeft, onMoveRight: p.onMoveRight,
-          };
-          if (navRef) {
-            navRef.current = {
-              TakeFocus: () => {
-                if (isBox && hoisted.boxDeclines > 0) {
-                  hoisted.boxDeclines -= 1;
-                  return false;
-                }
-                if (hoisted.offerDeclines > 0 && el.querySelector(".bonsai-fresh-shot-chip")) {
-                  hoisted.offerDeclines -= 1;
-                  return false;
-                }
-                const target = el.querySelector<HTMLElement>("button:not([disabled]), [tabindex]") ?? el;
-                target.focus();
-                hoisted.transfers.push(target);
-                return true;
-              },
-            };
-          }
-        }
-        if (typeof ref === "function") ref(el);
-        else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = el;
-      };
-      return <Base {...rest} ref={setRef} />;
-    });
-  return {
-    ...stubs,
-    Navigation: { ...stubs.Navigation, CloseSideMenus: () => {} },
-    Focusable: withNav(stubs.Focusable),
-    TextField: withNav(stubs.TextField, true),
-    Button: withNav(stubs.Button),
-  };
-});
-
-const OFFER_WORDS = "Attach the screenshot you just took";
-const PREVIEW = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
-
-function freshItem(over: Partial<ScreenshotItem> = {}): ScreenshotItem {
-  return {
-    path: "/home/deck/.local/share/Steam/userdata/<user>/760/remote/367520/screenshots/20261129154512_1.jpg",
-    name: "20261129154512_1.jpg",
-    mtime: Date.now() / 1000 - 10,
-    source: "steam_recent",
-    app_id: "367520",
-    size_bytes: 412_000,
-    preview_data_uri: PREVIEW,
-    ...over,
-  };
-}
-
-type Knobs = { allowed?: boolean; isAsking?: boolean; helpChip?: boolean; aiChip?: boolean };
-const attached: Array<AskAttachment | null> = [];
-
-/** The capture's own press, as the paperclip menu calls it on the screen that is showing. */
-let takeOwnScreenshot: () => Promise<void> = async () => {};
-
-function Harness({ allowed = true, isAsking = false, helpChip = false, aiChip = false }: Knobs) {
-  const [selected, setSelected] = useState<AskAttachment | null>(null);
-  takeOwnScreenshot = useScreenshotBrowser({
-    getIsAsking: () => isAsking, mediaLibraryAccess: allowed, filesystemWrite: false,
-  }).onTakeScreenshot;
-  const props = {
-    fullBleedRowStyle: {}, isAsking, selectedAttachment: selected, ollamaContext: {}, unifiedInput: "",
-    showSlowWarning: false, latencyWarningSeconds: 30, ollamaResponse: "", elapsedSeconds: null,
-    lastApplied: null, canSaveDesktopNote: false, onOpenDesktopNoteSave: () => {}, askMode: "strategy",
-    askThreadCollapsed: [], expandedTurnKey: null, askThreadDisplayQuestion: "",
-    lastExchange: null, transparencySnapshot: null,
-    liveReplyFeedbackRating: null, onReplyFeedback: () => {}, onReplyMicroAction: () => {},
-    onAskOllama: async () => {}, onTurnActivate: () => {}, onRetryLastResponse: () => {},
-    suggestedPrompts: [{ text: "How can I optimize for battery life?" }, { text: "Which Ollama model fits my Deck?" }],
-    showPluginHelpChip: helpChip, presetCarouselInject: aiChip ? { text: "Try the flamethrower on the boss" } : null,
-    onOpenPluginHelp: () => {},
-    recentScreenshots: [], mediaLibraryEnabled: allowed,
-    setUnifiedInput: () => {}, setIsUnifiedInputFocused: () => {},
-    isUnifiedInputFocused: false, ollamaIp: "127.0.0.1",
-    onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
-    setSelectedAttachment: (next: AskAttachment | null) => {
-      attached.push(next);
-      setSelected(next);
-    },
-    clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
-    unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
-    unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
-    askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },
-  } as unknown as MainTabProps;
-  return <MainTab {...props} />;
-}
-
-let root: HTMLDivElement;
-let view: ReturnType<typeof render>;
-const aboveTheChat: string[] = [];
-
-function listCalls() {
-  return getRpcCallLog().filter((c) => c.method === "list_recent_screenshots");
-}
-/** Lets the back end's answer arrive and the screen catch up. */
-async function settle() {
-  for (let i = 0; i < 4; i++) {
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-  }
-}
-async function openMain(knobs: Knobs = {}) {
-  root = document.createElement("div");
-  root.className = "bonsai-scope";
-  document.body.appendChild(root);
-  view = render(<Harness {...knobs} />, { container: root });
-  root.querySelectorAll<HTMLElement>('[data-decky-ui="TextField"]').forEach((el) => el.setAttribute("tabindex", "0"));
-  act(() => questionBox().focus());
-  await settle();
-}
-function questionBox(): HTMLElement {
-  return root.querySelector<HTMLElement>('[data-decky-ui="TextField"]')!;
-}
-function offerChip(): HTMLButtonElement | null {
-  return root.querySelector<HTMLButtonElement>(`button[aria-label="${OFFER_WORDS}"]`);
-}
-function suggestionChips(): HTMLElement | null {
-  return root.querySelector<HTMLElement>(".bonsai-preset-carousel-focus-root");
-}
-function ring(): HTMLElement | null {
-  return document.activeElement as HTMLElement | null;
-}
-function nameOf(el: Element | null): string {
-  if (!el || el === document.body) return "nothing";
-  if (el.closest(`[aria-label="${OFFER_WORDS}"]`)) return "screenshot offer";
-  if (el.closest(".bonsai-preset-help-chip")) return "help chip";
-  if (el.closest(".bonsai-pyro-inject-chip")) return "suggestion from the AI";
-  if (el.closest(".bonsai-preset-carousel-focus-root")) return "suggestion chips";
-  if (el === questionBox()) return "question box";
-  return (el as HTMLElement).getAttribute("aria-label") ?? el.className;
-}
-/** One press, as Steam delivers it: the ring's own handler first, then each container's. */
-function press(key: keyof Handlers): boolean {
-  let el = ring() as NavEl | null;
-  let claimed = false;
-  act(() => {
-    while (el) {
-      const h = el.__nav?.[key];
-      if (h && h({ preventDefault: () => {} }) === true) {
-        claimed = true;
-        return;
-      }
-      el = el.parentElement as NavEl | null;
-    }
-  });
-  return claimed;
-}
-
-beforeEach(() => {
-  stubReducedMotion(true);
-  resetUiDocument();
-  resetNavFocusRegistry();
-  resetDetailsSlotStore();
-  resetFakeDeckyRpc();
-  resetFreshScreenshotForTests();
-  endOwnCaptureReopening();
-  vi.mocked(toaster.toast).mockClear();
-  setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [freshItem()] }));
-  hoisted.transfers = [];
-  hoisted.boxDeclines = 0;
-  hoisted.offerDeclines = 0;
-  attached.length = 0;
-  aboveTheChat.length = 0;
-  /* The stops above the chat, as Steam's graph holds them: a press that reaches one is recorded. */
-  for (const id of ["chat-name", "tab-bar"] as const) {
-    registerNavFocus(id, { current: { TakeFocus: () => { aboveTheChat.push(id); return true; } } });
-  }
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
-  cleanup();
-  document.body.innerHTML = "";
-});
+beforeEach(resetMain);
+afterEach(closeMain);
 
 describe("permission off means no work at all (the pair)", () => {
   it("off: no look at the screenshots, no offer, and the suggestion chips as today", async () => {
@@ -328,7 +152,7 @@ describe("the D-pad (option C: Up from the box reaches the offer)", () => {
     expect(nameOf(ring())).toBe("question box");
     expect(press("onMoveUp")).toBe(true);
     expect(nameOf(ring())).toBe("screenshot offer");
-    expect(hoisted.transfers.map(nameOf)).toEqual(["screenshot offer"]);
+    expect(steam.transfers.map(nameOf)).toEqual(["screenshot offer"]);
   });
 
   it("Up from the offer leaves the row upward the way the chips do; Down comes back to the box", async () => {
@@ -427,16 +251,6 @@ describe("who owns the row", () => {
   });
 });
 
-/** The back end's answer held back, so the offer can arrive while the ring is already somewhere. */
-function answerLater(): (items: ScreenshotItem[]) => Promise<void> {
-  let answer: ((v: unknown) => void) | null = null;
-  setRpcHandler("list_recent_screenshots", () => new Promise((r) => (answer = r)));
-  return async (items) => {
-    answer?.({ success: true, items });
-    await settle();
-  };
-}
-
 describe("the row never changes under the ring by itself", () => {
   it("an offer arriving while the ring is on a suggestion chip waits until the ring leaves the row", async () => {
     const arrive = answerLater();
@@ -469,12 +283,12 @@ describe("the row never changes under the ring by itself", () => {
     await openMain();
     press("onMoveUp");
     expect(nameOf(ring())).toBe("screenshot offer");
-    hoisted.transfers = [];
+    steam.transfers = [];
 
     view.rerender(<Harness allowed={false} />);
     await settle();
     expect(nameOf(ring())).toBe("question box");
-    expect(hoisted.transfers.map(nameOf)).toEqual(["question box"]);
+    expect(steam.transfers.map(nameOf)).toEqual(["question box"]);
     expect(offerChip()).toBeNull();
     expect(suggestionChips()).not.toBeNull();
   });
@@ -490,10 +304,10 @@ describe("the row never changes under the ring by itself", () => {
 
   it("the offer going while the ring is elsewhere moves nothing", async () => {
     await openMain();
-    hoisted.transfers = [];
+    steam.transfers = [];
     view.rerender(<Harness allowed={false} />);
     await settle();
-    expect(hoisted.transfers).toEqual([]);
+    expect(steam.transfers).toEqual([]);
     expect(nameOf(ring())).toBe("question box");
     expect(suggestionChips()).not.toBeNull();
   });
@@ -501,247 +315,28 @@ describe("the row never changes under the ring by itself", () => {
   it("if Steam declines that hand-over, the chip goes anyway and the ring is handed on once it is gone", async () => {
     await openMain();
     press("onMoveUp");
-    hoisted.transfers = [];
-    hoisted.boxDeclines = 1;
+    steam.transfers = [];
+    steam.boxDeclines = 1;
     view.rerender(<Harness allowed={false} />);
     await settle();
-    expect(hoisted.boxDeclines).toBe(0);
+    expect(steam.boxDeclines).toBe(0);
     expect(offerChip()).toBeNull();
     expect(nameOf(ring()), "the ring was left on nothing").toBe("question box");
-    expect(hoisted.transfers.map(nameOf)).toEqual(["question box"]);
+    expect(steam.transfers.map(nameOf)).toEqual(["question box"]);
   });
 
   it("a second look that finds the same picture (a new object) has neither left nor arrived: nothing moves", async () => {
     await openMain();
     press("onMoveUp");
-    hoisted.transfers = [];
+    steam.transfers = [];
     await act(async () => {
       await refreshFreshScreenshot({ allowed: true, now: Date.now() + 6_000 });
     });
     view.rerender(<Harness />);
     await settle();
-    expect(hoisted.transfers).toEqual([]);
+    expect(steam.transfers).toEqual([]);
     expect(nameOf(ring())).toBe("screenshot offer");
     expect(offerChip()).not.toBeNull();
-  });
-});
-
-describe("the one exception: the reopening right after bonsAI's own capture (plan 111, board 10, tab 7, card B)", () => {
-  function closePanel() {
-    cleanup();
-    document.body.innerHTML = "";
-  }
-  /** Any button, where every gamepad press arrives: the panel's own page. */
-  function gamepadButton(button: number) {
-    act(() => void (ring() ?? document.body).dispatchEvent(new CustomEvent("vgp_onbuttondown", { detail: { button }, bubbles: true })));
-  }
-  function setPage(state: "visible" | "hidden") {
-    vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
-    act(() => void document.dispatchEvent(new Event("visibilitychange")));
-  }
-  async function capture() {
-    await act(async () => {
-      await takeOwnScreenshot();
-    });
-  }
-  /**
-   * bonsAI's own capture, the panel gone, then opened again as the Deck does it: the saved permission arrives
-   * a moment after the first drawing, Steam puts the ring on the first suggestion chip, and the picture is
-   * still being looked for. The answer is what `arrive` hands over.
-   */
-  async function ownCaptureThenReopen(): Promise<(items?: ScreenshotItem[]) => Promise<void>> {
-    await openMain();
-    await capture();
-    closePanel();
-    return reopen();
-  }
-  async function reopen(knobs: Knobs = {}) {
-    await act(async () => {
-      await refreshFreshScreenshot({ allowed: false });
-    });
-    const arrive = answerLater();
-    await openMain(knobs);
-    act(() => suggestionChips()?.querySelector<HTMLElement>("button")!.focus());
-    if (!knobs.helpChip) expect(nameOf(ring())).toBe("suggestion chips");
-    hoisted.transfers = [];
-    return (items = [freshItem()]) => arrive(items);
-  }
-  /** In short steps: the screen catches up only at the end of each one, as it does all the time on the Deck. */
-  async function wait(ms: number) {
-    for (let gone = 0; gone < ms; gone += 25) {
-      await act(async () => void (await new Promise((r) => setTimeout(r, 25))));
-    }
-  }
-
-  beforeEach(() => {
-    setRpcHandler("list_recent_screenshots", () => ({ success: true, items: [] }));
-    setRpcHandler("take_steam_screenshot", () => ({ success: true, item: freshItem() }));
-  });
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("nothing pressed: the offer replaces the chips at once, Steam's transfer puts the ring on it, and one A attaches", async () => {
-    const arrive = await ownCaptureThenReopen();
-    await arrive();
-    expect(offerChip(), "the offer still waits for a press").not.toBeNull();
-    expect(suggestionChips()).toBeNull();
-    expect(hoisted.transfers.map(nameOf)).toEqual(["screenshot offer"]);
-    expect(nameOf(ring())).toBe("screenshot offer");
-
-    gamepadButton(1);
-    act(() => void fireEvent.click(offerChip()!));
-    await settle();
-    expect(attached.map((a) => a?.path)).toEqual([freshItem().path]);
-    expect(nameOf(ring())).toBe("question box");
-    expect(suggestionChips()).not.toBeNull();
-  });
-
-  it("the same when the plugin's screen was never rebuilt and only its page was hidden and shown", async () => {
-    await openMain();
-    setPage("hidden");
-    act(() => suggestionChips()!.querySelector<HTMLElement>("button")!.focus());
-    hoisted.transfers = [];
-    await capture();
-    await settle();
-    expect(offerChip(), "changed while the panel was closed").toBeNull();
-    setPage("visible");
-    await settle();
-    expect(hoisted.transfers.map(nameOf)).toEqual(["screenshot offer"]);
-    expect(suggestionChips()).toBeNull();
-  });
-
-  it("the chip under the ring is still there when the ring leaves it, so the ring is never on nothing", async () => {
-    const arrive = await ownCaptureThenReopen();
-    hoisted.offerDeclines = 2;
-    const chipUnderRing = ring();
-    await arrive();
-    expect(offerChip()).not.toBeNull();
-    expect(ring()).toBe(chipUnderRing);
-    expect(chipUnderRing!.isConnected).toBe(true);
-    await wait(200);
-    expect(hoisted.transfers.map(nameOf)).toEqual(["screenshot offer"]);
-    expect(suggestionChips()).toBeNull();
-  });
-
-  it("Steam refuses the offer to the end: the offer shows and the ring is on the question box", async () => {
-    const arrive = await ownCaptureThenReopen();
-    hoisted.offerDeclines = 1000;
-    await arrive();
-    await wait(700);
-    expect(offerChip()).not.toBeNull();
-    expect(suggestionChips()).toBeNull();
-    expect(hoisted.transfers.map(nameOf)).toEqual(["question box"]);
-    expect(nameOf(ring())).toBe("question box");
-  });
-
-  it("the question box refused as well: the ring is handed on once the chips are gone", async () => {
-    const arrive = await ownCaptureThenReopen();
-    hoisted.offerDeclines = 1000;
-    hoisted.boxDeclines = 1;
-    await arrive();
-    await wait(700);
-    expect(offerChip()).not.toBeNull();
-    expect(nameOf(ring())).toBe("question box");
-  });
-
-  it("an ordinary reopening, no capture of bonsAI's: the offer waits and the ring stays", async () => {
-    const arrive = await reopen();
-    await arrive();
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
-    expect(nameOf(ring())).toBe("suggestion chips");
-  });
-
-  it("a newer picture taken with Steam's own button waits too", async () => {
-    const arrive = await ownCaptureThenReopen();
-    await arrive([freshItem({ path: "/shots/20261129154530_1.jpg", name: "20261129154530_1.jpg" })]);
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it.each([["a D-pad press", () => gamepadButton(12)], ["a touch", () => fireEvent.pointerDown(document.body)]])(
-    "%s before the picture arrives: the offer waits until the ring leaves the row",
-    async (_what, pressSomething) => {
-      const arrive = await ownCaptureThenReopen();
-      pressSomething();
-      await arrive();
-      expect(offerChip()).toBeNull();
-      expect(hoisted.transfers).toEqual([]);
-      expect(nameOf(ring())).toBe("suggestion chips");
-      press("onMoveDown");
-      await settle();
-      expect(offerChip()).not.toBeNull();
-      expect(nameOf(ring())).toBe("question box");
-    },
-  );
-
-  it("a press while Steam is still refusing gives the chips back and moves nothing", async () => {
-    const arrive = await ownCaptureThenReopen();
-    hoisted.offerDeclines = 1000;
-    const chipUnderRing = ring();
-    await arrive();
-    gamepadButton(12);
-    await wait(700);
-    expect(offerChip()).toBeNull();
-    expect(ring()).toBe(chipUnderRing);
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it("a thumb resting on the stick, or the Quick Access button that opened the panel, is not a press", async () => {
-    const arrive = await ownCaptureThenReopen();
-    gamepadButton(17);
-    gamepadButton(28);
-    await arrive();
-    expect(hoisted.transfers.map(nameOf)).toEqual(["screenshot offer"]);
-  });
-
-  it("once: the reopening after that waits as today", async () => {
-    const arrive = await ownCaptureThenReopen();
-    await arrive();
-    expect(nameOf(ring())).toBe("screenshot offer");
-    closePanel();
-    const arriveAgain = await reopen();
-    await arriveAgain();
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it("once: closed again before the picture arrived, the next reopening waits as today", async () => {
-    await ownCaptureThenReopen();
-    closePanel();
-    const arriveAgain = await reopen();
-    await arriveAgain();
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it("the capture failed: nothing changes, even with another fresh picture found", async () => {
-    setRpcHandler("take_steam_screenshot", () => ({ success: false, error: "No game is running." }));
-    const arrive = await ownCaptureThenReopen();
-    await arrive();
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it("no picture found: the chips and the ring stay", async () => {
-    const arrive = await ownCaptureThenReopen();
-    await arrive([]);
-    expect(offerChip()).toBeNull();
-    expect(suggestionChips()).not.toBeNull();
-    expect(nameOf(ring())).toBe("suggestion chips");
-    expect(hoisted.transfers).toEqual([]);
-  });
-
-  it("the help chip owns the row: the offer is not drawn and the ring is left alone", async () => {
-    await openMain();
-    await capture();
-    closePanel();
-    const arrive = await reopen({ helpChip: true });
-    await arrive();
-    await wait(700);
-    expect(offerChip()).toBeNull();
-    expect(hoisted.transfers).toEqual([]);
   });
 });
 
@@ -750,11 +345,7 @@ describe("the clock never moves the ring", () => {
   const PAST_THE_WINDOW_MS = 115_000;
 
   async function openOnTheClock() {
-    root = document.createElement("div");
-    root.className = "bonsai-scope";
-    document.body.appendChild(root);
-    view = render(<Harness />, { container: root });
-    root.querySelectorAll<HTMLElement>('[data-decky-ui="TextField"]').forEach((el) => el.setAttribute("tabindex", "0"));
+    mountMain();
     act(() => questionBox().focus());
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
@@ -778,12 +369,12 @@ describe("the clock never moves the ring", () => {
     await openOnTheClock();
     press("onMoveUp");
     expect(nameOf(ring())).toBe("screenshot offer");
-    hoisted.transfers = [];
+    steam.transfers = [];
 
     wait(PAST_THE_WINDOW_MS);
     expect(offerChip(), "the clock took the chip from under the ring").not.toBeNull();
     expect(nameOf(ring())).toBe("screenshot offer");
-    expect(hoisted.transfers).toEqual([]);
+    expect(steam.transfers).toEqual([]);
 
     press("onMoveDown");
     wait(10);
@@ -808,12 +399,12 @@ describe("the clock never moves the ring", () => {
 
   it("the two minutes run out with the ring elsewhere: the chip goes and nothing else moves", async () => {
     await openOnTheClock();
-    hoisted.transfers = [];
+    steam.transfers = [];
     wait(PAST_THE_WINDOW_MS);
     expect(offerChip()).toBeNull();
     expect(suggestionChips()).not.toBeNull();
     expect(nameOf(ring())).toBe("question box");
-    expect(hoisted.transfers).toEqual([]);
+    expect(steam.transfers).toEqual([]);
   });
 });
 
@@ -902,12 +493,7 @@ describe("a bounded walk through the dock with the offer showing, under Steam's 
       pane = document.createElement("div");
       pane.className = "TabContentsScroll";
       Object.defineProperty(pane, "clientHeight", { value: PANE_BOTTOM - PANE_TOP, configurable: true });
-      root = document.createElement("div");
-      root.className = "bonsai-scope";
-      root.appendChild(pane);
-      document.body.appendChild(root);
-      view = render(<Harness aiChip />, { container: pane });
-      pane.querySelectorAll<HTMLElement>('[data-decky-ui="TextField"]').forEach((el) => el.setAttribute("tabindex", "0"));
+      mountMain({ aiChip: true }, pane);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(400);
       });

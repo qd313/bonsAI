@@ -43,7 +43,9 @@
  *    for half a second (Steam fills in a new control's handle a moment late). If Steam refuses to the
  *    end, the ring goes to the question box, the chips go and the offer still shows; if the box is
  *    refused too, the ring is handed on again once the chips are gone, as in point 3. A press while it
- *    is still trying gives the chips back and point 1 holds.
+ *    is still trying gives the chips back and point 1 holds. The ring is moved only from nothing or from
+ *    bonsAI's own controls: if it is anywhere else (Quick Access open on another tab, bonsAI hidden), the
+ *    offer is drawn, the ring stays where it is, and the exception is over.
  * Offers are compared by the picture's path, not by object: the store makes a new object on every
  * look, and a second look at the same picture has neither left nor arrived.
  *
@@ -111,6 +113,12 @@ function ringInside(el: HTMLElement | null): boolean {
   return Boolean(ring && el?.contains(ring));
 }
 
+/** The ring is on a control that is not bonsAI's: neither in its box nor in its title view (askBarRingWatch.ts's test). */
+function ringOutsidePlugin(ring: HTMLElement, row: HTMLElement | null): boolean {
+  // focus-patterns-allow: asking whose control has the ring, not finding a target to focus.
+  return ring.closest(".bonsai-chat-title") === null && row?.closest(".bonsai-scope")?.contains(ring) !== true;
+}
+
 /** The same picture, whatever the object: the store makes a new one on every look. */
 function samePicture(a: ScreenshotItem | null, b: ScreenshotItem | null): boolean {
   return (a?.path ?? null) === (b?.path ?? null);
@@ -174,6 +182,7 @@ export function useFreshShotHeldForRing(
   const toBox = useRef(handRingToBox);
   toBox.current = handRingToBox;
   const takesRing = ownArrival && samePicture(drawn.current, newest);
+  const ownName = newest?.name ?? "";
   useEffect(() => {
     if (!takesRing) return undefined;
     let tries = 0;
@@ -184,9 +193,12 @@ export function useFreshShotHeldForRing(
       redraw();
     };
     const tryToTake = () => {
+      /* Asked again at every try: a press since the last one ends it, before the screen has caught up. */
+      if (!ownShotMayTakeRing(ownName)) return redraw();
       tries += 1;
       const ring = uiGamepadFocusElement();
       const ringOnNothing = !ring || ring === ring.ownerDocument.body;
+      if (!ringOnNothing && ringOutsidePlugin(ring, rowRef.current)) return chipsMayGo();
       const lastTry = tries >= TAKE_RING_TRIES;
       /* With the ring on nothing, Steam is still opening the panel: it places its ring first. */
       const taken = (!ringOnNothing || lastTry) && takeFreshShotChipFocus();
@@ -201,7 +213,7 @@ export function useFreshShotHeldForRing(
     };
     tryToTake();
     return () => window.clearTimeout(timer);
-  }, [takesRing, rowRef]);
+  }, [takesRing, ownName, rowRef]);
 
   /* Points 1 and 2: an offer waiting for the ring to leave the row, and one kept for the ring past its two
      minutes, both change only when the ring moves, so the row is looked at again after every move. */

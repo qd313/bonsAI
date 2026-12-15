@@ -615,10 +615,13 @@ question box
     ring to it (`takeFreshShotChipFocus`, never a plain `focus()`), and only then do the chips go. It is tried for
     half a second. If Steam refuses to the end, the ring goes to the question box, the chips go and the offer still
     shows. A press while it is still trying gives the chips back and the rule above holds.
+  - **The ring is moved only from nothing or from bonsAI's own controls** (its box or its part of the title bar, the
+    ring watch's own test). If it is anywhere else, for example on another Quick Access tab while bonsAI is hidden,
+    the offer is drawn, the ring stays where it is, and the exception is over.
 - **Where the ring starts is otherwise unchanged:** on the question box. The switch "the ring starts on the offer"
   was drawn on the board and not picked.
-- **Backed by tests on the stand-in** (`FreshScreenshotChip.test.tsx`, `freshShotChipNav.test.ts`); the Deck rows
-  are P108F-OFFER-01 to 04, P108F-OWN-01 (plan 108f) and P110D-OWN-01, owned by the bookkeeper.
+- **Backed by tests on the stand-in** (`FreshScreenshotChip.test.tsx`, `FreshScreenshotChip.ownCapture.test.tsx`,
+  `freshShotChipNav.test.ts`); the Deck rows are P108F-OFFER-01 to 04, P108F-OWN-01 (plan 108f) and P110D-OWN-01, owned by the bookkeeper.
 
 ### The tab bar, T3 (plan 84 step 4)
 

@@ -26,6 +26,7 @@ import { FirstRunWhereAiRunsModal } from "./FirstRunWhereAiRunsModal";
 import { popupHost, press, resetBoxes, ringName } from "./firstRunPopupTestKit";
 import { permissionBridge } from "./firstRunTestBridge";
 import { resetFakeDeckyRpc } from "../../../test-harness/fakeDeckyRpc";
+import { steamRingHolder } from "../../../test-harness/steamRing";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../../settings/settingsLoadedSignal";
 
 const NOTE = "Note-search model nomic-embed-text";
@@ -157,5 +158,10 @@ describe("the PC screen's walk", () => {
     expect(step("onMoveRight")).toEqual({ answer: true, at: FIND });
     expect(step("onMoveDown").at).toBe(BACK);
     expect(step("onMoveRight")).toEqual({ answer: true, at: BACK });
+  });
+  it("the address field is named by the words above it, for a screen reader", async () => {
+    await onPcScreen();
+    expect(step("onMoveUp").at).toBe(FIELD);
+    expect(steamRingHolder()?.getAttribute("aria-label")).toBe("PC address");
   });
 });

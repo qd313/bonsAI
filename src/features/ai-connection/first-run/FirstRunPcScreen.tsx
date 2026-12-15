@@ -115,6 +115,7 @@ function AddressField({ stop, value, onChange }: { stop: SearchStopProps; value:
     <div ref={(box) => ref(box ? (box.querySelector("input") ?? box) : null)}>
       <TextField
         label=""
+        aria-label={FIRST_RUN_PC_WORDS.pcAddress}
         value={value}
         spellCheck={false}
         {...(rest as Record<string, unknown>)}

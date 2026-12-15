@@ -1,13 +1,12 @@
 """An answer that loops ends after its first piece, trimmed; a long good answer is never cut.
 
 Plan 111 lane LP (roadmap: "An answer that loops has no stop"). Deck 2026-12-10: qwen2.5:1.5b, an
-Expert question ("a full Scout build ... every upgrade in order"), one line written more than 60 times,
-15,075 characters over three passes. The text of that answer was kept only in the Deck run's answers
-file, which is not in either repo, so the looping text here is built to the shape the evidence and the
-roadmap give (one line, more than 60 times, at the end of a piece cut by the length limit). The good
-answers are real ones: ``fixtures/answer_loop_real_answers.json`` (copied from the workshop's plan 108c
-evidence) and ``fixtures/kb_eval_borrowed_hand_reading.json``, plus hand-built ones for the shapes the
-evidence does not hold (a table, a settings list, a checklist and a choice block, Cyrillic, Chinese).
+Expert question ("a full Scout build ... every upgrade in order"), 15,075 characters over three passes:
+a numbered list whose items 10 to 66 are the same words with the number counting up.
+``fixtures/answer_loop_real_looping.json`` is the real start of that answer. The good answers are real
+too: ``fixtures/answer_loop_real_answers.json`` (plan 108c evidence and plan 110's H1 to H12 and T2) and
+``fixtures/kb_eval_borrowed_hand_reading.json``, plus hand-built ones for the shapes the evidence does
+not hold (a table, a settings list, short equal items, a checklist and a choice block, Cyrillic, Chinese).
 """
 import json
 import unittest
@@ -57,6 +56,11 @@ def _ask(pieces: list, mode: str = "expert") -> tuple[dict, MagicMock, list]:
     return out, urlopen, deltas
 
 
+def _real_loop() -> str:
+    with open(FIXTURES / "answer_loop_real_looping.json", encoding="utf-8") as fh:
+        return json.load(fh)["reply"]
+
+
 def _real_answers() -> list[tuple[str, str]]:
     found = []
     with open(FIXTURES / "answer_loop_real_answers.json", encoding="utf-8") as fh:
@@ -69,10 +73,14 @@ def _real_answers() -> list[tuple[str, str]]:
 
 def _handbuilt_answers() -> dict[str, str]:
     walkthrough = "Full upgrade walkthrough:\n\n" + "\n".join(
-        f"{n}. Take {gear} and pick {perk}, then move on to the next one."
+        f"{n}. Take {gear} number {n} and pick {perk}, then move on to the next one."
         for n, (gear, perk) in enumerate(
             [("the Pistol", "damage"), ("the Hook", "range"), ("the Flare", "burn time")] * 6, start=1
         )
+    )
+    short_items = (
+        "Press order:\n" + "\n".join(f"{n}. Jump" for n in range(1, 13)) + "\n\nScores:\n"
+        + "\n".join(["3. Attack"] * 10) + "\n\nWaves:\n" + "\n".join(["- Wave: 12 enemies"] * 10)
     )
     table = "| Level | Damage | Range |\n|---|---|---|\n" + "\n".join(
         f"| {n} | 10 | 5 |" for n in range(1, 21)
@@ -102,7 +110,7 @@ def _handbuilt_answers() -> dict[str, str]:
         ["重复步骤1-3。"] * 3
     )
     return {
-        "walkthrough": walkthrough, "table": table, "settings and code": settings,
+        "walkthrough": walkthrough, "short equal items": short_items, "table": table, "settings and code": settings,
         "repeat steps": steps, "checklist fence": checklist, "choice fence": choice,
         "cyrillic": russian, "chinese": chinese,
     }
@@ -127,6 +135,22 @@ class LoopingAnswerStopTests(unittest.TestCase):
         self.assertLess(len(response), len(looping) // 3)
         self.assertEqual(deltas[-1], (response, True), "the answer the screen settles on is the trimmed one")
         self.assertNotIn(SOFT_CONTINUE_CUE, "".join(text for text, done in deltas if done))
+
+    def test_the_real_looping_answer_ends_after_its_first_piece_at_the_first_copy(self) -> None:
+        """The Deck's own loop: items 10 on are the same words with the number counting up."""
+        real = _real_loop()
+        out, urlopen, deltas = _ask([_piece(real, "length"), _piece(real, "length"), _piece(real, "stop")])
+
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertEqual(out.get("soft_continue_count"), 0)
+        response = out["response"]
+        self.assertTrue(response.startswith("To build a Scout in Deep Rock Galactic Survivor"))
+        self.assertIn("9. **Overclock (O)**", response)
+        self.assertTrue(response.rstrip().endswith("without overreliance on any single resource."))
+        self.assertIn("10. **Nitra (N)**", response)
+        self.assertNotIn("11. **Nitra (N)**", response, "the numbering ends at the kept first copy")
+        self.assertLess(len(response), len(real) // 3)
+        self.assertEqual(deltas[-1], (response, True))
 
     def test_a_loop_that_starts_in_a_later_piece_is_trimmed_and_ends_the_answer(self) -> None:
         first = "Step one: take the Pistol and pick damage.\nStep two: take the Hook and pick range.\n"
@@ -222,6 +246,27 @@ class LoopingAnswerStopsWhileItStreamsTests(unittest.TestCase):
         self.assertLess(stream.read_count, 100, "far fewer of the 400 repeated lines were read")
         self.assertEqual(out["response"].count(LOOP_LINE), 1)
 
+    def test_the_real_looping_answer_is_closed_while_it_streams(self) -> None:
+        """The Deck's own loop, sent a few letters at a time as a live model sends it."""
+        real = _real_loop()
+        chunks = [real[i : i + 7] for i in range(0, len(real), 7)]
+        lines = [json.dumps({"message": {"role": "assistant", "content": c}}) for c in chunks]
+        lines.append(json.dumps({"message": {"role": "assistant", "content": ""}, "done": True, "done_reason": "length"}))
+        stream = _SlowStream(lines)
+        with patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0):
+            out, urlopen, deltas = _ask([stream, _piece(real, "stop")])
+
+        self.assertTrue(out.get("success"))
+        self.assertFalse(out.get("cancelled"))
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertTrue(stream.closed)
+        self.assertLess(stream.read_count, len(lines) * 0.7, "the stream was closed before the end of the text")
+        self.assertIn("10. **Nitra (N)**", out["response"])
+        self.assertNotIn("11. **Nitra (N)**", out["response"])
+        partials = [text for text, done in deltas if not done]
+        for before, after in zip(partials, partials[1:]):
+            self.assertTrue(after.startswith(before), "the shown text only grows while the answer streams")
+
     def test_the_screen_only_loses_the_repeated_lines_at_the_end(self) -> None:
         """No jump: what was shown only grew while it streamed; the final answer is its start, repeats cut."""
         # Publish every piece (the real throttle is 0.1 s; the fake stream is faster than that).
@@ -258,17 +303,43 @@ class TrimLoopingTailTests(unittest.TestCase):
         self.assertIsNone(trim_looping_tail(head + "\n".join([LOOP_LINE] * 7)))
 
     def test_five_copies_of_a_block_is_a_loop_four_is_not(self) -> None:
-        block = ["Pick damage.", "Pick range."]
+        block = ["Pick the Pistol damage first.", "Then pick the Pistol range."]
         self.assertEqual(trim_looping_tail("Intro.\n" + "\n".join(block * 5)), "Intro.\n" + "\n".join(block))
         self.assertIsNone(trim_looping_tail("Intro.\n" + "\n".join(block * 4)))
 
     def test_blank_lines_between_the_copies_do_not_hide_a_loop(self) -> None:
-        text = "Intro.\n" + "\n\n".join(["- Pick damage again"] * 12)
-        self.assertEqual(trim_looping_tail(text), "Intro.\n- Pick damage again")
+        line = "- Pick the damage upgrade again, then pick it again."
+        self.assertEqual(trim_looping_tail("Intro.\n" + "\n\n".join([line] * 12)), "Intro.\n" + line)
 
-    def test_a_numbered_list_is_not_called_a_loop_even_when_its_items_match(self) -> None:
-        """A list number is a word, so a counting list is left alone (an answer is never cut on a doubt)."""
-        self.assertIsNone(trim_looping_tail("Intro.\n" + "\n".join(f"{n}. Pick damage again" for n in range(1, 13))))
+    def test_a_list_whose_number_counts_up_over_the_same_sentence_is_a_loop(self) -> None:
+        """The Deck's loop: "10. X", "11. X", "12. X". The kept copy is the first; the numbering ends there."""
+        sentence = "**Nitra (N)**: Nitra is the resource that pays for weapons rather than for your dwarf."
+        text = "Order:\n\n" + "\n\n".join(f"{n}. {sentence}" for n in range(10, 22))
+        self.assertEqual(trim_looping_tail(text), f"Order:\n\n10. {sentence}")
+        self.assertEqual(trim_looping_tail(text.replace(". **", ") **")), f"Order:\n\n10) {sentence}")
+        self.assertIsNotNone(trim_looping_tail("Order:\n" + "\n".join(f"* {sentence}" for _ in range(9))))
+
+    def test_short_equal_items_are_never_a_loop(self) -> None:
+        """The floor: 30 letters or digits (about a six-word sentence) once the marker is left out."""
+        for name, text in {
+            "press order": "\n".join(f"{n}. Jump" for n in range(1, 21)),
+            "short items": "\n".join(["3. Attack"] * 20),
+            "wave list": "\n".join(["- Wave: 12 enemies"] * 20),
+            "score table": "\n".join(["| Ana | 10 | 12 |"] * 20),
+            "repeat steps": "\n".join(["Repeat steps 1-3."] * 20),
+        }.items():
+            with self.subTest(name):
+                self.assertIsNone(trim_looping_tail("Intro.\n" + text))
+        sentence = "Pick the Pistol damage upgrade now."  # 29 letters: just under the floor
+        self.assertIsNone(trim_looping_tail("\n".join(f"{n}. {sentence}" for n in range(1, 21))))
+        self.assertIsNotNone(trim_looping_tail("\n".join(f"{n}. {sentence}s" for n in range(1, 21))))
+
+    def test_no_real_answer_is_a_loop_at_any_point_while_it_streams(self) -> None:
+        """The stream reader asks at every line end of the answer so far, so every such start is tried."""
+        for source, reply in _real_answers():
+            with self.subTest(source=source):
+                for at in [i + 1 for i, ch in enumerate(reply) if ch == "\n"] + [len(reply)]:
+                    self.assertIsNone(trim_looping_tail(reply[:at]), reply[:at][-80:])
 
     def test_a_run_that_is_not_at_the_end_is_left_alone(self) -> None:
         text = "\n".join([LOOP_LINE] * 20) + "\nAnd then a real ending."
@@ -284,8 +355,10 @@ class TrimLoopingTailTests(unittest.TestCase):
         self.assertIsNone(trim_looping_tail("One line."))
 
     def test_the_loop_in_other_scripts_is_found_the_same_way(self) -> None:
-        self.assertEqual(trim_looping_tail("Начало.\n" + "\n".join(["Возьмите урон."] * 9)), "Начало.\nВозьмите урон.")
-        self.assertEqual(trim_looping_tail("开始。\n" + "\n".join(["选择伤害。"] * 9)), "开始。\n选择伤害。")
+        russian = "Возьмите улучшение урона, потом улучшение дальности."
+        chinese = "选择伤害升级，然后选择射程升级，之后继续选择冷却时间升级，最后选择弹匣容量升级。"
+        self.assertEqual(trim_looping_tail("Начало.\n" + "\n".join([russian] * 9)), "Начало.\n" + russian)
+        self.assertEqual(trim_looping_tail("开始。\n" + "\n".join([chinese] * 9)), "开始。\n" + chinese)
 
 
 if __name__ == "__main__":

@@ -96,10 +96,6 @@ OLLAMA_CHAT_READ_CHUNK = 4096
 # never throttled — the final answer must not depend on timing.
 OLLAMA_DELTA_PARSE_INTERVAL_S = 0.1
 
-# While an answer streams, a run of one repeated line at its end counts as a loop only at this many
-# times the copies the finished answer needs (answer_loop_stop): more text may still follow the run.
-STREAM_LOOP_COPIES_FACTOR = 3
-
 # Plan 57: the back end now keeps what a thinking model thinks instead of throwing it away.
 # REASONING_LIVE_CHARS is how much of the thinking the live status line carries while the answer
 # is still pending (newest text only, so a long think does not balloon every poll).
@@ -344,9 +340,9 @@ def _stream_ollama_chat_once(
                                 1, math.ceil(time.monotonic() - local_first_thinking_ts)
                             )
                     if got_content and "\n" in mc and not loop_seen and streamed_chars >= loop_check_at:
-                        # Looked at again after a quarter more text, so the cost stays in step with the answer.
-                        loop_check_at = streamed_chars + streamed_chars // 4 + 400
-                        loop_seen = trim_looping_tail("".join([raw_prefix, *deltas]), STREAM_LOOP_COPIES_FACTOR) is not None
+                        # Looked at again after a tenth more text, so the cost stays in step with the answer.
+                        loop_check_at = streamed_chars + streamed_chars // 10 + 200
+                        loop_seen = trim_looping_tail("".join([raw_prefix, *deltas])) is not None
                     if (got_content or got_thinking) and on_delta:
                         _now = time.monotonic()
                         if (_now - last_delta_parse) >= OLLAMA_DELTA_PARSE_INTERVAL_S:

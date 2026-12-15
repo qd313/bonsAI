@@ -108,6 +108,7 @@ from urllib.parse import urlparse
 
 from backend.ollama.ollama_urls import normalize_ollama_base
 
+from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.ask.ollama_chat_stream import (
@@ -405,8 +406,26 @@ def post_ollama_chat(
         if thinking_now:
             last_thinking = thinking_now
 
+        # An answer that ends in a loop (one line written again and again until the length limit)
+        # is cut back to one copy and not continued: the model would only go on looping.
+        looped = trim_looping_tail("".join(stitched_raw_parts))
+        if looped is not None:
+            logger.info(
+                "ask_ollama: answer ends in a loop — trimmed and not continued "
+                "continue_index=%d mode=%s chars_before=%d chars_after=%d",
+                continue_count,
+                mode,
+                len("".join(stitched_raw_parts)),
+                len(looped),
+            )
+            stitched_raw_parts = [looped]
+            thinking_now, stitched_visible = _visible_from_raw(looped)
+            if thinking_now:
+                last_thinking = thinking_now
+
         should_continue = (
-            final_done_reason == "length"
+            looped is None
+            and final_done_reason == "length"
             and continue_count < max_continues
             and bool(part_raw.strip())
         )

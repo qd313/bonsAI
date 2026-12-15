@@ -1,0 +1,22 @@
+<style>
+/* Board 11, tab 6: the checklist (StrategyChecklistPanel.tsx: dots 12, a 2-point line, the same colours) and the round
+   arrow as a stop. Tab 7: the plugin's notes line. Rules start with .nw or .nl. */
+.nw .k2-turn, .nl .k2-turn { margin: 0 6px 8px 0; }
+.nw .k2-redo { cursor: pointer; border-radius: 3px; }
+.qam .k2-redo[data-stop].ring, .qam .k2-qt[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 3px; border-radius: 3px; box-shadow: none; }
+.nw-list { margin: 0 23px 4px 5px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; border-radius: 8px; border: 1px solid rgba(150,187,223,.45); background: linear-gradient(180deg, rgba(64,93,124,.42), rgba(48,71,95,.42)); }
+.nw-t { font-size: 12px; font-weight: 600; color: #dce8f4; }
+.nw-n { font-size: 11px; line-height: 1.35; color: #a8b8c8; margin: 4px 0 6px; }
+.nw-step { position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; text-align: left; border: 1px solid transparent; border-radius: 4px; background: none; color: #fff6d2; font-size: 12px; line-height: 1.3; cursor: pointer; }
+.nw-step i { flex: none; width: 12px; height: 12px; margin-top: 2px; border-radius: 50%; border: 2px solid #9ce7ff; background: #0c1218; font: 700 8px/8px sans-serif; color: #0c1218; text-align: center; }
+.nw-step.on i { background: #9ce7ff; }
+.nw-step.on b { text-decoration: line-through; color: #8fa3b8; }
+.nw-step.goal i { border-color: #facc15; background: #facc15; }
+.nw-step.cov i { border-color: #3a4654; background: repeating-linear-gradient(45deg, #151b23 0 3px, #1b232d 3px 6px); }
+.nw-step.cov { color: #8a8a74; }
+.nw-step b { font-weight: 600; }
+.nw-step small { display: block; font-size: 11px; }
+.nw-step:not(:last-child)::after { content: ""; position: absolute; left: 13px; width: 2px; top: 18px; bottom: -10px; background: #6f8296; }
+.qam .nw-step[data-stop].ring { outline: 2px solid rgba(255,255,255,.88); outline-offset: 1px; box-shadow: none; }
+.nl .k2-answer p.nl-foot { margin-top: 2px; }
+</style>

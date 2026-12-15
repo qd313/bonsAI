@@ -17,6 +17,7 @@ This file tracks resolved issues, hardware-specific overrides, and architectural
 - [1. Core Hardware & Performance](#1-core-hardware--performance)
   - [ISSUE: AI Responses are Slow (CPU Inference)](#issue-ai-responses-are-slow-cpu-inference)
   - [The first question after a game starts takes a few seconds longer](#the-first-question-after-a-game-starts-takes-a-few-seconds-longer)
+  - ["Not enough free memory to start the AI, and asking anyway may freeze the Deck."](#not-enough-free-memory-to-start-the-ai-and-asking-anyway-may-freeze-the-deck)
 - [1a. Permissions tab (blocked actions)](#1a-permissions-tab-blocked-actions)
   - [Permissions grayed out (Kids master lock)](#permissions-grayed-out-kids-master-lock)
   - [Knowledge base (offline strategy cards)](#knowledge-base-offline-strategy-cards)

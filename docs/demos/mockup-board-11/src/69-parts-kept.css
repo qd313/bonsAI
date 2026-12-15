@@ -1,0 +1,8 @@
+<style>
+/* Board 11, tab 8: the quiet line under an answer whose later part failed, the look of "Stopped — partial answer kept."
+   (MainTabChatTranscript.tsx: 12 points, #9fb7d5, line height 1.35, 8 under it). Rules start with .pk. */
+.pk .k2-turn { margin: 0 6px 8px 0; }
+.pk .k2-redo { cursor: pointer; border-radius: 3px; }
+.pk-line { margin: 0 29px 8px 8px; color: #9fb7d5; font-size: 12px; line-height: 1.35; }
+.pk .k2-answer p { overflow-wrap: anywhere; }
+</style>

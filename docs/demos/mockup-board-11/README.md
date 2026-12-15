@@ -1,9 +1,9 @@
-# bonsAI board 11: seven small calls
+# bonsAI board 11: eight small calls
 
-Clickable mock-ups of seven calls that came out of the night of 14 to 15 December
+Clickable mock-ups of calls that came out of the night of 14 to 15 December
 ([plan 111](../../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md)), drawn before anything is built: four on
-the AI models box as it has been since that night, the words on the download bar, "No response text.", and the notes
-line above an answer that is not covered. Each is drawn at the Deck's real size in Steam's own font and colours, on the
+the AI models box as it has been since that night, the words on the download bar, "No response text.", the notes line
+above an answer that is not covered, and (tab 8, added later the same day) a long answer that breaks off halfway. Each is drawn at the Deck's real size in Steam's own font and colours, on the
 density board's kit, and the first card of every call is what the plugin does today. Drawn 2026-12-15 from the code at
 `63fdec0af`, checked against the Deck's pictures `plan111-D2-*.png` in the workshop repo.
 
@@ -31,6 +31,7 @@ only work on the live page).
 | 5 | Download words | `b11-t5` | `e1-today`, `e1-A` | `e1-A` | `65-download-words.css`, `75-download-words.js` |
 | 6 | "No response text." (two calls) | `b11-t6` | `f1-today`, `f1-A` · `f2-today`, `f2-A`, `f2-B` | `f1-A`, `f2-A` | `66-no-words.css`, `76-no-words.js` |
 | 7 | The notes line, no cover | `b11-t7` | `g1-today`, `g1-A` | `g1-A` | `77-notes-line.js` |
+| 8 | The rest did not arrive | `b11-t8` | `h1-today`, `h1-A`, `h1-B` | `h1-A` | `69-parts-kept.css`, `79-parts-kept.js` (build it alone with `ONLY=9`) |
 
 `51-box.css` and `52-box.js` hold the AI models box that tabs 1 to 4 share, and the bits of page around a drawing.
 `68-waiting.css` and `78-waiting.js` mark the tabs that still wait for a pick, copied from board 10.
@@ -56,4 +57,11 @@ only work on the live page).
 - **Tab 6.** Neither case was seen on the Deck in eight tries. The round arrow sends the same question again.
 - **Tab 7** happens for an ending question on the five no-story games, unless "Hide more" is picked in Settings. Saved
   chats would keep the line where it was written.
+- **Tab 8** comes from reading the code, not from the Deck. In the soft-continue loop (`ollama_service.py`) a failed later
+  part is returned as it is, so the parts in hand are dropped. A needs the loop to hand back those parts with a mark for
+  the reason (too slow, connection lost, AI error); the screen draws the line from the mark. "Stopped — partial answer
+  kept." sits above its answer today; this line is drawn under it, where the reader runs out of words. Whatever had
+  arrived of the failed part should stay too. Not drawn: after a time-out the plugin first tries the next installed model
+  from the beginning (`ollama_ask_service.py`), and the error shows only when the last one fails. With parts in hand, A
+  and B must not start over like that, or the words are lost all the same.
 - **The list is shorter than the Deck's** (19 of 31 rows, 8 of the PC's 20); the counts on the title line are the Deck's.

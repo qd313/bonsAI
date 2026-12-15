@@ -5,7 +5,7 @@ Written 2026-12-14 by the planning chat (Fable 5.2), from [roadmap.md](../roadma
 every owed check, the Deck's state read the same afternoon, and the maintainer's answers in the chat. Plain language
 on purpose: this file is for the maintainer first.
 
-**Status: PLANNED 2026-12-14. Not started.** Decision number D148, mock-up board 10 and the row prefix `P111-` are
+**Status: RUNNING since 2026-12-14, 22:25.** The run log is § 17. Decision number D148, mock-up board 10 and the row prefix `P111-` are
 taken by this plan. Plan 112 (the clean-up) is another chat's and runs after this one.
 
 **Brought up to date the same evening.** Plan 110 ended while this plan was being finished, and its last Deck block
@@ -539,7 +539,30 @@ None of these changes what you see in a way a drawing would help. Write back onl
 
 ## 17. Run log
 
-*(The session writes here: a few lines after go, after every landing and after every Deck block.)*
+**14 December, 22:25, go.** Opus 5.5 runs the session. The week stood at 44 percent, Fable's own week at 51, the
+five-hour window at 2. The Deck was free, its build equal to the tip, its password-free permission working. The picks
+on board 10 were read again and match § 4. The full checks passed on the starting tip. Landings go through a landing
+copy, because another chat's four uncommitted files are still in the shared folder; that copy is also what the Deck
+gets, so those files never reach it.
+
+**The auditor's first read (A0): corrections to eight briefs, and one brief missing.** The corrections went into the
+task texts. The main ones: the room-bar lane stays out of the memory guard's files; the memory guess is split (saved
+sizes now, measured numbers after block M); the long list is five rows, not ten; the download bar's shorter stay is
+for a cancel only; the dropdown and the bar's jump wait for a Deck reading. The missing brief (the made-up final boss)
+is now item 16 of the second briefs file.
+
+**Deck block 0 (22:33 to 22:37).** Settings, chats and notes are backed up on this PC, size and fingerprint checked.
+The Deck already held ten chats, the plugin's limit, one of them empty (left by a test on 2 December). The empty one
+was deleted to make room for a test chat; it is in the backup.
+
+**Deck block M, first readings.** Chats menu: Down from New chat landed on "Sum up this chat" 20 times of 20, on a
+new chat and on a saved one; the bug is a wrong expectation and closes by call 5. The white dropdown on About is
+Steam's own look for the ringed button (measured); the lane for your "dark" pick has the exact colours. Down from the
+question into an opened ending cover lands on the answer, not on "tap to hide" (the bug is real); neither test answer
+held an underlined word, so that half is still unproven.
+
+**A new bug, found by the auditor while reading (22:50):** press Ask in a new chat and switch chats within a split
+second, and the question can be lost with its chat. A helper is proving and fixing it.
 
 ## 18. Report
 

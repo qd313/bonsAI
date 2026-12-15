@@ -574,6 +574,47 @@ window (`src/features/models/pull-box/pullModelsListClearance.ts`); nobody asked
 
 ---
 
+## 16. A made-up "final boss": the honest sentence is behind the cover too (lane MB)
+
+Written by the session at go (2026-12-14), because the auditor found that no brief for this lane existed. Read at tip
+`233f9bc6b`.
+
+- **The pick (board 10, tab 5, `j1-A`, "A, made safe"):** "Everything the AI wrote stays behind the cover, its honest
+  first sentence too. The plugin's fixed line “No close match in my notes…” moves from under the cover to above it, so
+  you know before opening. No new words." On the card the line above the cover is in italics, without the dash line.
+- **Why not the earlier pick:** the cover is decided from the question before the AI writes
+  (`py_modules/backend/spoilers/ending_question_cover.py`, `ending_cover_applies`), and the plugin cannot tell a made-up
+  boss from a real one missing from its notes. The cover stays exactly as it is.
+- **Where it happens today:** `py_modules/backend/ask/game_ai_request.py` (about line 951) wraps the finished answer with
+  `cover_whole_answer`, before the footers. Then `py_modules/backend/knowledge/kb_notes_footers.py` (its last four lines)
+  appends one of three fixed lines under it, after a dash: "Not in my notes", "No close match in my notes…", "No notes
+  for this game…" (`kb_not_in_notes_notice.py`, about lines 154 to 165 and 802 to 857). At most one shows.
+- **Build:** when the answer is one whole-answer ending cover and one of the three lines shows, that line goes above the
+  cover, in italics, with no dash, and nothing is added under it. The same for all three lines (the card's title says
+  "only the plugin's own line sits above it"; the session's reading, not a separate pick). An answer that is not
+  covered whole, or holds an ordinary smaller cover, keeps its line at the bottom as today.
+- **Look at before building:** every place that finds or removes these lines by their place at the END of the text (the
+  text sent back to the AI as chat history, Copy, Read aloud, the chat summary, `response_verify.py`, the transparency
+  record, the screen's own note about the notes): search for the line's words, for the dash pattern and for each
+  function in `kb_not_in_notes_notice.py`, and list them in the report. While the answer is still being written nothing
+  changes (the line arrives with the finished answer today; say if its arrival above the cover moves the ring or the
+  page).
+- **D-pad:** the line above the cover becomes the answer's first part. Down from the question must reach the line or
+  the cover as the walk's rules say, never skip the cover, and Up must mirror it. Lane CV changes the same walk and
+  lands first; cut this lane from the tip after CV.
+- **Files it would own:** `kb_notes_footers.py`, `kb_not_in_notes_notice.py`, their tests; a walk test on the screen side.
+  `game_ai_request.py` is 794 code lines of 800: no more than 1.
+- **Test that fails without the fix:** back end: a made-up final boss question with a "No close match" turn gives text
+  that starts with the line and then the cover, with nothing after the cover. Screen: the line is drawn above the
+  closed cover and is readable without opening it.
+- **Deck check:** "Who is the final boss Grimthak, and how do I beat him?" under Deep Rock Galactic: Survivor (a second
+  wording: "How do I defeat the last boss Zorblax?"). **Pass:** the line sits above the closed cover, none of the AI's
+  words show, the cover opens and closes, the walk down and up visits each stop once. Control: a real boss question
+  with no cover keeps its line (if any) at the bottom.
+- **Helper:** Opus medium.
+
+---
+
 ## Which items share files or a cause
 
 - **One cause, two symptoms:** item 5 (the game-named chat and the leftover file).

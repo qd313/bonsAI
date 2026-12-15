@@ -36,9 +36,11 @@
  *    answered with "Broken Vessel"). Shared troubleshooting tips are named by a bare topic word
  *    ("crash", "proton"), so their names never count this way.
  * 5. The footer lines the back end adds under an answer ("No close match in my notes, ...") are
- *    cut off before counting, so their own words cannot match a note.
+ *    cut off before counting, so their own words cannot match a note; the same line above a covered answer
+ *    (plan 111) is taken off too.
  */
 import type { KbAttachedNote } from "../../types/inputTransparency";
+import { withoutNotesLineAboveCover } from "./notesLineAboveCover";
 
 const EVERYDAY_WORDS = `a about above after again against all almost also although always among an and another
 any anyone anything are around as at away back be because been before being below best better
@@ -87,9 +89,9 @@ export function countedWords(text: string): Set<string> {
   return out;
 }
 
-/** The answer without the footer lines the back end adds under it. */
+/** The answer without the lines the back end adds under it, or above its cover. */
 function answerBody(answer: string): string {
-  return answer.split(FOOTER_RULE_RE)[0] ?? "";
+  return withoutNotesLineAboveCover(answer).split(FOOTER_RULE_RE)[0] ?? "";
 }
 
 /** Plural-folded words joined by single spaces, so a name can be found as a whole phrase. */

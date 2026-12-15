@@ -41,5 +41,23 @@
         ]
       ]
     }
+  ],
+  "about_notes_lines": "The same covered answer on a turn that earns one of the plugin's three fixed notes lines: the line, in italics, then the cover, and nothing under it (tests/test_notes_line_above_ending_cover.py; the screen side is MainTabChatTranscript.notesLineAboveCover.test.tsx).",
+  "notes_lines": [
+    {
+      "name": "no close match",
+      "line": "No close match in my notes, this answer leans on the model's own knowledge.",
+      "finished": "*No close match in my notes, this answer leans on the model's own knowledge.*\n\n```bonsai-spoiler\nThe game ends after you defeat the final boss, who is the Hollow Knight itself.\n\nThe story then concludes with the player ascending to the Light.\n```"
+    },
+    {
+      "name": "not in my notes",
+      "line": "Not in my notes — this answer is from the model's own knowledge.",
+      "finished": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe game ends after you defeat the final boss, who is the Hollow Knight itself.\n\nThe story then concludes with the player ascending to the Light.\n```"
+    },
+    {
+      "name": "no notes for this game",
+      "line": "No notes for this game — this answer is from the model's own knowledge.",
+      "finished": "*No notes for this game — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe game ends after you defeat the final boss, who is the Hollow Knight itself.\n\nThe story then concludes with the player ascending to the Light.\n```"
+    }
   ]
 }

@@ -857,6 +857,26 @@ def append_no_notes_for_game_notice(response_text: str, should_show: bool) -> st
     return (response_text or "").rstrip() + _NO_NOTES_FOR_GAME_NOTICE
 
 
+def put_notes_line_above_cover(
+    covered_text: str, *, not_in_notes: bool, no_close_match: bool, no_notes_for_game: bool
+) -> str:
+    """The line this turn earned, if any, ABOVE an answer that sits whole inside one ending cover.
+
+    Plan 111, board 10 tab 5, card A: with the line under the cover, nothing said that the answer is not
+    from the notes before the person opened it. The line is a paragraph of its own, in italics, with no
+    dash; the cover starts the next one. Only fixed words go up here, never a word the model wrote. The
+    screen knows the line by these exact words and this shape (notesLineAboveCover.ts).
+    """
+    for shown, line in (
+        (not_in_notes, _NOT_IN_NOTES_LINE),
+        (no_close_match, _NO_CLOSE_MATCH_LINE),
+        (no_notes_for_game, _NO_NOTES_FOR_GAME_LINE),
+    ):
+        if shown:
+            return f"*{line}*\n\n{covered_text.lstrip()}"
+    return covered_text
+
+
 def kb_attach_log_line(
     kb_transparency: dict,
     kb_attached_notes: list,

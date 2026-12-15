@@ -18,7 +18,8 @@
  *
  * How it works:
  * 1. Only an answer that OPENS with a cover counts: the ending cover is the whole answer, its first sentence too;
- *    notices and footers the back end adds come after it. The text is cleaned exactly as the screen cleans it
+ *    notices and footers the back end adds come after it, except the plugin's own fixed line about the notes, which
+ *    stands above it and is looked past (plan 111, notesLineAboveCover.ts). The text is cleaned exactly as the screen cleans it
  *    first (control tags out, a one-line cover put on its own lines).
  * 2. That leading cover alone is asked `answerKeepsAShutCover`, the same reading the notes line waits on, so a cover
  *    the screen opens by itself (the person said spoilers are fine, a game with no story, covers switched off)
@@ -38,6 +39,7 @@
 import { anySpoilerFenceOpen } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 import { stripAssistantDisplayTags } from "../answer/markdown/stripAssistantDisplayTags";
 import { expandOneLineSpoilerFences } from "../spoilers/expandOneLineSpoilerFences";
+import { withoutNotesLineAboveCover } from "../knowledge-library/notesLineAboveCover";
 import {
   answerKeepsAShutCover,
   spoilerOptsFromFacts,
@@ -59,7 +61,7 @@ export function strategyBranchesCoverState(
   facts: TurnSpoilerFacts,
 ): "none" | "shut" | "open" {
   if (maskingEnabled === false) return "none";
-  const text = expandOneLineSpoilerFences(stripAssistantDisplayTags(answer ?? "")).trimStart();
+  const text = withoutNotesLineAboveCover(expandOneLineSpoilerFences(stripAssistantDisplayTags(answer ?? ""))).trimStart();
   if (!/^```bonsai-spoiler/i.test(text)) return "none";
   const cover = LEADING_COVER_RE.exec(text)?.[0] ?? text;
   if (!answerKeepsAShutCover(cover, true, spoilerOptsFromFacts(facts))) return "none";

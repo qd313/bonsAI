@@ -3,7 +3,8 @@
 Purpose: After the model has answered, decide whether the reply gets one of the three short
 footers about the notes -- "not in my notes" (the search found nothing for a game whose notes are
 covered), "no close match" (a note came back, but it was a stretch) or "no notes for this game"
-(the library holds nothing on the game, plan 104 lane H2) -- and append it.
+(the library holds nothing on the game, plan 104 lane H2) -- and append it. On an ending question, whose
+whole answer sits inside one cover, the line goes above the cover instead (plan 111).
 
 Used for: Called by game_ai_request.py's run_game_ai_request, once per successful reply, right
 after the safety notice and before the spoiler cover step.
@@ -27,6 +28,7 @@ from backend.knowledge.kb_not_in_notes_notice import (
     append_no_notes_for_game_notice,
     append_not_in_notes_notice,
     kb_attach_log_line,
+    put_notes_line_above_cover,
     should_show_no_close_match_notice_for_turn,
     should_show_no_notes_for_game_notice,
     should_show_not_in_notes_notice,
@@ -48,6 +50,7 @@ def append_kb_notes_footers(
     courtesy_turn: bool = False,
     notes_held_back: bool = False,
     carried_hold_back: bool = False,
+    whole_answer_covered: bool = False,
 ) -> str:
     """``response_text`` with whichever of the three notes footers this turn earns appended.
 
@@ -66,6 +69,10 @@ def append_kb_notes_footers(
     ``carried_hold_back`` (plan 109 lane KF1): a bare follow-up treated like the held-back turn before it.
     Its own search may have found a close-looking note, but the AI was told the notes do not cover it
     (kb_notes_turn_flags.prompt_turn_flags), so a turn that found notes ends "No close match" all the same.
+
+    ``whole_answer_covered`` (plan 111): the caller has just put the whole answer inside an ending question's
+    cover. The line then stands above the cover and nothing is added under it. An answer that came back empty
+    was not covered, so the text must also open with the cover. A cover the model wrote itself is not this one.
     """
     if courtesy_turn:
         return response_text
@@ -114,6 +121,10 @@ def append_kb_notes_footers(
         kb_transparency, kb_attached_notes,
         not_in_notes_shown=show_not_in_notes, no_close_match_shown=show_no_close_match,
         no_notes_for_game_shown=show_no_notes_for_game, notes_held_back=notes_held_back))
+    if whole_answer_covered and response_text.startswith("```bonsai-spoiler\n"):
+        return put_notes_line_above_cover(
+            response_text, not_in_notes=show_not_in_notes, no_close_match=show_no_close_match,
+            no_notes_for_game=show_no_notes_for_game)
     response_text = append_not_in_notes_notice(response_text, show_not_in_notes)
     response_text = append_no_close_match_notice(response_text, show_no_close_match)
     return append_no_notes_for_game_notice(response_text, show_no_notes_for_game)

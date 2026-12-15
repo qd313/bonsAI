@@ -98,6 +98,11 @@ Python test proves the back end writes exactly these strings; the screen test dr
 nothing of the answer is in plain view until the cover is opened, from the first word on. Change a string
 here only after changing what the back end writes (`py_modules/backend/spoilers/ending_question_cover.py`).
 
+`notes_lines` is the same cover on a turn that earns one of the plugin's three fixed lines about the notes: the
+line stands above the cover (`put_notes_line_above_cover`). `tests/test_notes_line_above_ending_cover.py` proves
+the back end writes them; the screen knows the line by these exact words (`notesLineAboveCover.ts`), so a change
+of wording must change both.
+
 ### Known asymmetry, deliberately not in the fixture
 
 The title-name fallback (`State of Emergency`) is reachable in Python but not in TypeScript:

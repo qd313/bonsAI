@@ -951,7 +951,7 @@ async def run_game_ai_request(
             # Plan 106 H2: an ending question's WHOLE answer goes inside one cover (the live half is in
             # ollama_ask_service.py, from the same inputs). Before the notices and footers below, so
             # they stay outside it. See spoilers/ending_question_cover.py.
-            if ending_cover_applies(
+            if ending_covered := ending_cover_applies(
                 effective_display_question, consent=ending_cover_consent, title_profile=strategy_title_profile
             ):
                 response_text = cover_whole_answer(response_text, done=True)
@@ -1017,7 +1017,7 @@ async def run_game_ai_request(
                 kb_coverage_transparency=kb_coverage_transparency, text_resolved_title=text_resolved_title,
                 question_for_kb_search=question_for_kb_search, kb_attached_notes=kb_attached_notes,
                 courtesy_turn=question_is_courtesy_or_junk, notes_held_back=notes_for_ai.held_back,
-                carried_hold_back=carried_hold_back,
+                carried_hold_back=carried_hold_back, whole_answer_covered=ending_covered,
             )
 
             # D112 #7, the spoiler safety net. Run last, after the honesty footers above, so a

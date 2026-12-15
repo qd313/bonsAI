@@ -12,7 +12,7 @@ returns what post_ollama_chat hands back; the tests read its "response", the tex
 """
 
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from fake_ollama_stream import ask_with_fake_pieces
@@ -77,6 +77,29 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
         self.assertIn("status tag marks removed", lines)
         self.assertIn("unclosed opener", lines)
         self.assertNotIn(PROSE, lines)
+
+
+class BrokenOpenerWithItsCloserIsHiddenWhileStreaming(unittest.TestCase):
+    def test_a_broken_opener_closed_by_the_real_closing_tag_goes_with_its_words(self) -> None:
+        live = "<bons you're asking</bonsai-status>\n" + PROSE
+        self.assertEqual(extract_bonsai_status(live)[1], PROSE)
+        self.assertEqual(extract_bonsai_status("Hit it.\n<bons asking</bonsai-status>\nThen heal.")[1],
+                         "Hit it.\n\nThen heal.")
+
+    def test_a_broken_opener_not_yet_closed_is_still_hidden(self) -> None:
+        self.assertEqual(extract_bonsai_status("<bons you're asking")[1], "")
+        self.assertEqual(extract_bonsai_status("Hi\n<bons you're asking")[1], "Hi")
+
+    def test_no_streamed_piece_the_screen_gets_shows_the_broken_opener(self) -> None:
+        seen: list[str] = []
+        with patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0):
+            out = _ask("<bons you're asking</bonsai-status>\n" + PROSE, chunk=9,
+                       on_delta=lambda text, done, thinking=None, **kw: seen.append(text))
+        self.assertEqual(out["response"], PROSE)
+        self.assertGreater(len(seen), 2)
+        for shown in seen:
+            self.assertNotIn("<bons", shown)
+            self.assertNotIn("bonsai-status", shown)
 
 
 class EmptyAnswerShapeIsLogged(unittest.TestCase):

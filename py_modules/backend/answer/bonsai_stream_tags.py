@@ -179,6 +179,7 @@ def sanitize_thinking_summary(text: str) -> str:
 # An opener the model broke (`<bons you're asking...`, a full `<bonsai-status>` that never closed), taken
 # through its own `>` when it has one on the line, and a closing tag that matches no opener.
 _BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE)
+_BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)[^<\n]*</bonsai-status>", re.IGNORECASE)
 _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 _WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
 # A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
@@ -249,6 +250,11 @@ def _strip_incomplete_bonsai_status_open(raw: str) -> str:
         if _BONSAI_STATUS_CLOSE in lower[open_idx:]:
             return raw
         return raw[:open_idx].rstrip()
+    # A broken opener that has not met its closing tag yet hides from its own start: the later `<` that
+    # follows it (the closing tag arriving) must not be read as the start of the tag.
+    broken = [m for m in _BROKEN_OPEN_RE.finditer(raw) if m.group(0).lower() != _BONSAI_STATUS_OPEN]
+    if broken:
+        return raw[: broken[-1].start()].rstrip()
     # Tokens arrive as `<`, `<b`, `<bons`, … before the full opener exists.
     # Models also emit broken forms like `<bons you're asking…` (prefix then prose).
     lt = lower.rfind("<")
@@ -329,7 +335,11 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
     while True:
         match = _BONSAI_STATUS_RE.search(stripped)
         if not match:
-            break
+            # A broken opener the model did close with the real closing tag goes with the words between them.
+            if not _BROKEN_PAIR_RE.search(stripped):
+                break
+            stripped = _BROKEN_PAIR_RE.sub("", stripped, count=1)
+            continue
         candidate = sanitize_thinking_summary((match.group(1) or "").strip())
         if candidate:
             summary = candidate[:240]

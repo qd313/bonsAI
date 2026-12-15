@@ -3,7 +3,8 @@
  *
  * Purpose: Pins plan 111 lane TK. The ring is drawn outside a button, and parts of the box cut off what sticks out of
  * them (Deck 2026-12-15, workshop:screenshots/plan111-D2-A-press5.png and -words-open.png): a row's cells, as tall as
- * their buttons, took the top and bottom lines off a tick box and nearly the whole ring off the red X and the arrows.
+ * their buttons, took the top and bottom lines off a tick box and nearly the whole ring off the red X and the arrows, and the box's own
+ * left edge took the left side off every control that starts a line ("chat", "Fits this Deck", "Type a name").
  *
  * How it works: draws the AI models screen with the plugin's own popup stylesheet, puts Steam's ring marker on a button
  * and reads how far the drawn ring reaches. Then, going out from the button, every part that cuts off what sticks out
@@ -22,6 +23,7 @@ import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { buildModalPortalStylesheet } from "./gamepadAndPullModels";
 import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
+import { openModelWords } from "../../../test-harness/openModelWords";
 import { putSteamRingOn } from "../../../test-harness/steamRing";
 
 type Side = "top" | "bottom" | "left" | "right";
@@ -109,5 +111,24 @@ describe("the ring in the AI models list", () => {
     const at = (sel: string) => shift(c.querySelector(sel)!, "right");
     // The box's words always ended 4 in from Steam's own edge; the list and its shell add nothing.
     expect([at(".bonsai-pullmodels-list"), at(".bonsai-pullmodels-shell"), at(".bonsai-models-hub-body")]).toEqual([0, 0, 4]);
+  });
+});
+
+describe("the ring at the box's left and top edges", () => {
+  it("is whole on every control that starts a line, and on the tools' line, with nothing moved", async () => {
+    const c = await openBox();
+    openModelWords({ container: c });
+    const word = c.querySelector<HTMLElement>(".bonsai-pullmodels-word")!;
+    const typeAName = c.querySelector<HTMLElement>(".bonsai-pullmodels-custom-tag-chip")!;
+    const [fits] = Array.from(c.querySelectorAll<HTMLElement>(".bonsai-pullmodels-switch"));
+    expect([word.textContent, fits.textContent]).toEqual(["chat", "Fits this Deck"]);
+    expect(cuts(word, ["left"])).toEqual([]);
+    expect(cuts(typeAName, ["left"])).toEqual([]);
+    expect(cuts(fits, ["left", "top"])).toEqual([]);
+    const shell = c.querySelector(".bonsai-pullmodels-shell")!;
+    const body = c.querySelector(".bonsai-models-hub-body")!;
+    expect([shift(shell, "left"), shift(body, "left")]).toEqual([0, 0]);
+    // The tools' line stays 2 above where Steam's gap under the title ends.
+    expect(shift(shell, "top") + shift(body, "top")).toBe(-2);
   });
 });

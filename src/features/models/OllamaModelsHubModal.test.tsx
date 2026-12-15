@@ -111,9 +111,9 @@ describe("the scrolling body's height cap", () => {
     const body = container.querySelector(".bonsai-models-hub-body") as HTMLElement | null;
     expect(body).not.toBeNull();
     const style = body!.getAttribute("style") ?? "";
-    // 264 here and 6 of it lifted into the gap under the title: 270 outside the dialog's words, as measured.
-    expect(style).toContain("100vh - 264px");
-    expect(buildPullModelsStylesheet()).toMatch(/\.bonsai-models-hub-body \{\s*margin-top: -6px;/);
+    // 263 here and 7 of it lifted into the gap under the title: 270 outside the dialog's words, as measured.
+    expect(style).toContain("100vh - 263px");
+    expect(buildPullModelsStylesheet()).toMatch(/\.bonsai-models-hub-body \{\s*margin-top: -7px;/);
     expect(style).not.toContain("72vh");
   });
 });

@@ -55,7 +55,6 @@ import {
   CELL_LINE_PX,
   LINE_GAP_PX,
   RING_REACH_PX,
-  RING_ROOM_PX,
   STEAM_TITLE_GAP_PX,
   STEAM_TITLE_PX,
   TITLE_WORDS_END_PX,
@@ -264,7 +263,9 @@ export function buildPullModelsStylesheet(): string {
         .bonsai-scope .bonsai-models-hub-body {
           margin-top: -${BODY_LIFT_PX}px;
           margin-right: -${RING_REACH_PX - BODY_RIGHT_PX}px;
+          margin-left: -${RING_REACH_PX}px;
           padding-right: ${RING_REACH_PX}px;
+          padding-left: ${RING_REACH_PX}px;
         }
         .bonsai-scope .bonsai-models-hub-advanced-link {
           min-height: 22px !important;
@@ -299,9 +300,12 @@ export function buildPullModelsStylesheet(): string {
           display: flex;
           flex-direction: column;
           gap: ${LINE_GAP_PX}px;
-          padding-top: ${RING_ROOM_PX}px;
+          /* Room for the ring on whatever is flush with an edge: "chat", the switches (P111-TK-LEFT-EDGE-RING). */
+          padding-top: ${RING_REACH_PX}px;
           margin-right: -${RING_REACH_PX}px;
+          margin-left: -${RING_REACH_PX}px;
           padding-right: ${RING_REACH_PX}px;
+          padding-left: ${RING_REACH_PX}px;
           min-width: 0;
           /* Fill whatever the models popup's body gives us, instead of taking a share of the
              whole screen. This was max-height: min(48vh, 400px), and 48vh is measured against

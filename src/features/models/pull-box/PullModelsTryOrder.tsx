@@ -4,8 +4,10 @@
  * Purpose: The part of the AI models box that shows and changes the order bonsAI tries the installed
  * models in. A "Text / Pictures" switch sits above the table, each installed model's row carries its
  * place number with small up and down buttons, and quiet words say what is going on: that a change is
- * saved at once (beside the switch, to cost no height), how many models in the order the filters hide,
- * or why there are no places (no host, host not reachable, no installed model). A place whose model
+ * saved at once, or why there are no places (no host, host not reachable, no installed model), both beside
+ * the switch so they cost no height. How many models in the order the filters hide, and with the AI on a PC
+ * that Pull and Remove act on this Deck, come after the list's last model (endNote()): each used to take a
+ * line above the list, and on the Deck's own screen that line was a model row (plan 111 lane MR). A place whose model
  * Ask skips because big models are switched off says "Skipped: too big". "Reset order" asks first.
  *
  * With the AI on a PC the places belong to the PC's models, so they are drawn in their own "On the PC"
@@ -94,7 +96,7 @@ function hiddenLine(hidden: number): string {
  * listing, the starred model (so a star re-reads the places), the table's rows (to know which models
  * are shown), and the screen's reveal function (focus + scroll into view). It runs useTryOrderPlaces().
  * Out: `enabled`; focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
- * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Right from the filters column); `cell()` for a row's Try column; and `bar()` for the switch row and quiet lines.
+ * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; and `endNote()` for the quiet words after the last model.
  */
 export function usePullModelTryNav(a: {
   host: TryOrderHost | undefined;
@@ -150,6 +152,7 @@ export function usePullModelTryNav(a: {
     // With the AI on a PC the places belong to the PC's models, drawn in the "On the PC" group below the table.
     const forThisRow = c.pc || !places.onPc;
     const place = forThisRow && c.installed && places.status === "ready" ? places.placeOf(c.tag) : null;
+    const skipped = place != null && skipsBig(c.tag);
     const last = places.order.length;
     const press = (delta: -1 | 1) => void places.move(c.tag, delta);
     const button = (dir: "up" | "down") => {
@@ -185,7 +188,7 @@ export function usePullModelTryNav(a: {
       );
     };
     return (
-      <div className="bonsai-pullmodels-col bonsai-pullmodels-col--try" role="cell">
+      <div className={`bonsai-pullmodels-col bonsai-pullmodels-col--try${skipped ? " bonsai-pullmodels-col--try-skipped" : ""}`} role="cell">
         {place == null ? (
           c.installed && forThisRow ? <span className="bonsai-pullmodels-place-none">—</span> : null
         ) : (
@@ -193,7 +196,7 @@ export function usePullModelTryNav(a: {
             <span className="bonsai-pullmodels-place-num">{place}</span>
             {button("up")}
             {button("down")}
-            {skipsBig(c.tag) ? (
+            {skipped ? (
               <span className="bonsai-pullmodels-place-skipped" title={SKIPPED_HINT}>
                 {SKIPPED_MARK}
               </span>
@@ -266,13 +269,6 @@ export function usePullModelTryNav(a: {
     nested: NestedModalHooks;
   }): ReactNode => {
     if (!enabled) return null;
-    const shown: string[] = [];
-    for (const row of flatRows) {
-      if (row.kind === "other") shown.push(row.tag);
-      else if (isTagInstalled(row.entry.tag, installedTags)) shown.push(row.entry.tag);
-    }
-    const hidden =
-      places.status !== "ready" ? 0 : places.onPc ? places.order.length - pcTags.length : placeCountHidden(places.order, shown);
     const nav = (extra: Record<string, unknown>) =>
       ({ onMoveUp: b.onMoveUp, onMoveDown: b.onMoveDown, ...extra }) as unknown as Record<string, unknown>;
     let note: string | null = null;
@@ -322,20 +318,31 @@ export function usePullModelTryNav(a: {
           >
             Reset order
           </Button>
-          {/* Beside the buttons, not under them: the box's body is only 264 px tall on the Deck's own
-              screen, and a line of its own would cost a model row. Not a focus stop. */}
+          {/* Beside the buttons, not under them, and short enough for two lines on every Text size: the list is what is
+              left of the box, and a line more would cost a model row. Not a focus stop. */}
           {places.status === "ready" ? (
             <span className="bonsai-pullmodels-tryorder-saved">
-              {places.onPc ? "These places are for the PC the AI runs on; Pull and Remove act on this Deck. " : ""}A place change is saved at once;
-              Cancel does not undo it.
+              {places.onPc ? "These places are for the PC the AI runs on. " : ""}A place change is saved at once; Cancel does not undo it.
             </span>
           ) : null}
+          {note ? <span className="bonsai-pullmodels-tryorder-note">{note}</span> : null}
         </Focusable>
-        {note ? <div className="bonsai-pullmodels-tryorder-note">{note}</div> : null}
-        {hidden > 0 ? <div className="bonsai-pullmodels-tryorder-note">{hiddenLine(hidden)}</div> : null}
       </div>
     );
   };
 
-  return { enabled, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar };
+  /** After the list's last model, with the other quiet words there: what the filters hide, and what Pull and Remove act on. */
+  const endNote = (): ReactNode => {
+    if (places.status !== "ready") return null;
+    const shown: string[] = [];
+    for (const row of flatRows) {
+      if (row.kind === "other") shown.push(row.tag);
+      else if (isTagInstalled(row.entry.tag, installedTags)) shown.push(row.entry.tag);
+    }
+    const hidden = places.onPc ? places.order.length - pcTags.length : placeCountHidden(places.order, shown);
+    const words = [...(hidden > 0 ? [hiddenLine(hidden)] : []), ...(places.onPc ? ["Pull and Remove act on this Deck."] : [])];
+    return words.length ? <div className="bonsai-pullmodels-tryorder-end">{words.join(" ")}</div> : null;
+  };
+
+  return { enabled, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

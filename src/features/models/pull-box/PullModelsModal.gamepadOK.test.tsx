@@ -50,6 +50,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, Button: CapturingButton };
 });
 
+import { openModelWords } from "../../../test-harness/openModelWords";
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
@@ -77,6 +78,7 @@ describe("PullModelsModal -- every control answers A, not just Advanced", () => 
     await waitFor(() => {
       expect(container.querySelector('[aria-label="Use qwen3.5:4b for Ask"]')).not.toBeNull();
     });
+    openModelWords({ container });
     const column = container.querySelector(".bonsai-pullmodels-strip")!;
     // Two switches, the words, "Type a name" and the starter set at the least.
     expect(column.querySelectorAll("button").length).toBeGreaterThanOrEqual(8);
@@ -84,7 +86,7 @@ describe("PullModelsModal -- every control answers A, not just Advanced", () => 
   });
 
   it("pressing A on a word picks it, and the press stops there instead of closing the screen", async () => {
-    const { container } = renderModal();
+    const { container } = openModelWords(renderModal());
     const vision = await waitFor(() => {
       const el = Array.from(container.querySelectorAll(".bonsai-pullmodels-word")).find((b) => b.textContent === "pictures");
       expect(el).toBeDefined();

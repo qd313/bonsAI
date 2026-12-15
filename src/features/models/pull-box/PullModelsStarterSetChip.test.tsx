@@ -45,6 +45,7 @@ vi.mock("@decky/ui", async () => {
   };
 });
 
+import { openModelWords } from "../../../test-harness/openModelWords";
 import { PullModelsModal } from "./PullModelsModal";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { setDownloadPermissionBridge } from "../../downloads/downloadNotice";
@@ -54,7 +55,7 @@ import { STARTER_LEFT_OUT_STORAGE_KEY } from "../starterSetLeftOut";
 const LABEL = "Install the starter set";
 
 function renderModal() {
-  return render(<PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded />);
+  return openModelWords(render(<PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded />));
 }
 
 const chip = (container: HTMLElement) => container.querySelector(`[aria-label="${LABEL}"]`) as HTMLButtonElement | null;
@@ -106,7 +107,7 @@ describe("Browse models: the starter set is more than the answer model", () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: FULL }));
     setRpcHandler("get_voice_engine_status", voiceStatus(true, true));
     const { container } = renderModal();
-    await waitFor(() => expect(container.textContent).toContain("Installed 2 ·"));
+    await waitFor(() => expect(container.textContent).toContain("Installed (2) ·"));
     await settle();
     expect(chip(container)).toBeNull();
   });
@@ -117,7 +118,7 @@ describe("Browse models: the starter set is more than the answer model", () => {
       throw new Error("no answer");
     });
     const { container } = renderModal();
-    await waitFor(() => expect(container.textContent).toContain("Installed 2 ·"));
+    await waitFor(() => expect(container.textContent).toContain("Installed (2) ·"));
     await settle();
     expect(chip(container)).toBeNull();
   });
@@ -197,7 +198,7 @@ describe("Browse models: Install the starter set", () => {
     }));
     setRpcHandler("get_voice_engine_status", voiceStatus(true, true));
     const second = renderModal();
-    await waitFor(() => expect(second.container.textContent).toContain("Installed 2 ·"));
+    await waitFor(() => expect(second.container.textContent).toContain("Installed (2) ·"));
     await settle();
     expect(chip(second.container)).toBeNull();
   });
@@ -286,7 +287,7 @@ describe("Browse models: a piece left out on the first-time setup", () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: ["gemma4:e2b-it-qat"] }));
     setRpcHandler("get_voice_engine_status", voiceStatus(false, false));
     const { container } = renderModal();
-    await waitFor(() => expect(container.textContent).toContain("Installed 1 ·"));
+    await waitFor(() => expect(container.textContent).toContain("Installed (1) ·"));
     await settle();
     expect(chip(container)).toBeNull();
   });

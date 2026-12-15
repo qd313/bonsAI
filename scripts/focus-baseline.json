@@ -32,7 +32,7 @@
       "page-search": 2,
       "move-props-on-button": 2
     },
-    "src/features/models/OllamaModelsHubModal.tsx": {
+    "src/features/models/ModelsHubTitleTools.tsx": {
       "move-props-on-button": 1
     },
     "src/features/models/pull-box/PullModelsCustomTagEntry.tsx": {
@@ -91,8 +91,8 @@
     "src/features/characters/CharacterPickerModal.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
-    "src/features/models/OllamaModelsHubModal.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
+    "src/features/models/ModelsHubTitleTools.tsx": {
+      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable. Moved here from OllamaModelsHubModal.tsx with the Advanced link (plan 111)."
     },
     "src/features/models/pull-box/PullModelsCustomTagEntry.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."

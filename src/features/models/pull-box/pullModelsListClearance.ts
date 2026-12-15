@@ -13,7 +13,9 @@
  * its row, so the row's 5 px of padding under the button stayed cut at the list's bottom edge. A pass
  * that finds the row clear of the header scrolls the list down by whatever of the row is below the edge.
  * `showListEnd` is the other bottom scroll: when Down leaves the last model, the list goes to its end so
- * the legend after the last row shows.
+ * the quiet words after the last row show. They are for the ring on Done: coming Up from there onto a model, the
+ * list goes back until its last model is on the bottom edge, or the words would keep the room of two models for as
+ * long as the ring is near the end (plan 111, the four-rows bar).
  *
  * Does not: decide where the ring goes.
  *
@@ -38,6 +40,9 @@ function clearHeader(list: HTMLElement, header: HTMLElement, target: HTMLElement
     list.scrollTop = 0;
     return true;
   }
+  const rows = list.querySelectorAll<HTMLElement>(ROW_SELECTOR);
+  const pastLast = list.getBoundingClientRect().bottom - rows[rows.length - 1].getBoundingClientRect().bottom;
+  if (pastLast > 0.5) list.scrollTop = Math.max(0, list.scrollTop - pastLast);
   const box = row.getBoundingClientRect();
   const hidden = header.getBoundingClientRect().bottom - box.top;
   if (hidden > 0) {

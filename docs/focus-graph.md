@@ -1405,24 +1405,33 @@ held. This heading stays so older links to it still land here.
 ### The AI models box's filter strip (plan 105, lane D5)
 
 The filters sit in a strip above the model list, always on screen (`PullModelsFiltersStrip.tsx`, inside `PullModelsModal.tsx`,
-inside the AI models screen `OllamaModelsHubModal.tsx`). Board 5, tab 3, option C: two switches and the words the list builds
-for itself.
+inside the AI models screen `OllamaModelsHubModal.tsx`). Board 5, tab 3, option C (two switches and the words the list builds
+for itself), folded to one line by board 10, tab 4 (plan 111, lane MR): on the Deck's own screen the open strip and the two
+rows above it left the list one model row; folded, five show.
 
 ```
-title row: "AI models"  ................  [ Advanced > ]
-Installed 3 . 9 GB   Queue 0 . 0 GB   Live sizes                (the header line, not a stop)
-[ Fits this Deck (o) ] [ Open source only (o) ]       30 models  <- line 1: two switches, Up from either -> Advanced
-Pick a word to narrow the list
-(chat) (pictures) (strategy) (coding) (qwen) (gemma) (llama) (phi) (llava) (3 more words v)   <- the words wrap onto lines
-[ Type a name ] [ Install the starter set ] Suggested [ chip ] [ chip ]                        <- the chips follow the words
-   | Down from the last line: the try-order switch, else the first row of the list (a transfer onto it)
-Try order for [ Text ][ Pictures ] [ Reset order ]               (only with a host; Up from it -> the strip's last line)
+AI models   Installed (2) . 4.3 GB                                   [ Advanced > ]   <- the title's line; the count is no stop
+            Queue 0 . < 0.1 GB   Offline sizes
+[ Fits this Deck (o) ] [ Open source only (o) ] [ Pick a word or type a name v ]   30 models   <- Up from any -> Advanced
+   | A on the third opens the next two lines and puts the ring on the first word; A on it again folds them
+   | Pick a word to narrow the list
+   | (chat) (pictures) (strategy) (coding) (qwen) (gemma) (llama) (phi) (llava) (3 more words v)   <- wraps onto lines
+   | [ Type a name ] [ Install the starter set ] Suggested [ chip ] [ chip ]                        <- follows the words
+   v Down from the last line drawn: the try-order switch, else the first row of the list (a transfer onto it)
+Try order for [ Text ][ Pictures ] [ Reset order ]  quiet words       (only with a host; Up from it -> the strip's last line)
  Pull | Model | Size | Good for | Deck fit | Try | Del
   star  ...                                                       Up from the first row -> the switch, else the strip
 [ Done ]  [ Cancel ]                                              Down past the last row -> Steam's own, Done
 ```
 
-- **Stops:** the two switches, each shown word, "N more words" while there are more than nine, "Type a name" (or, once open,
+- **The shortest walk:** Advanced, Down, Fits this Deck, Down, Text, Down, the first model; Up the same way back. The words are
+  Down, Right, Right, A from Advanced.
+- **Advanced is on the title's line but not in Steam's title** (`ModelsHubTitleTools.tsx`): it is the first thing in the
+  dialog's words, placed over the title by its styles. Steam draws a box's title outside the group that answers B, so a stop
+  inside the title would not hear B. In the words it is still the first stop, so the box opens with the ring on it.
+- **Coming Up from Done** the list goes back until its last model is on the bottom edge (`pullModelsListClearance.ts`), so the
+  quiet words after it, shown while the ring is on Done, do not keep the room of two models.
+- **Stops:** the two switches, the folded words' button, and while it is open each shown word, "N more words" while there are more than nine, "Type a name" (or, once open,
   its field row, whose landing is the "x"), "Install the starter set" while the starter model is missing, and each Suggested
   chip. All are plain buttons directly inside one `Focusable` (the strip, `flow-children="column"`, with a `navRef`).
 - **Moves inside the strip are the strip's own plain sibling `focus()` moves** (safe: one container). Because the words wrap and
@@ -1446,9 +1455,12 @@ Try order for [ Text ][ Pictures ] [ Reset order ]               (only with a ho
   a change to it, saved on Done by the hub. A model outside the licence setting is dimmed, never hidden, and an installed model is
   always listed.
 - **Tests:** `PullModelsFiltersStrip.test.tsx` (steamRing stand-in, so a bare cross-container `focus()` fails): the strip and its
-  words, the count against the rows drawn, the switches, A on each, the picks kept, Advanced to the first switch and back, Up from
-  the list onto the strip, Left and Right held, and one bounded walk of the whole box (Advanced, every strip stop line by line,
-  every row's star, Done, and back) with every landing in sight under the list's own scroll model. `pullModelsStripMove.test.ts`
+  words, the fold and where A on it leaves the ring, the count against the rows drawn, the switches, A on each, the picks kept,
+  Advanced to the first switch and back, Up from the list onto the strip, Left and Right held, and, folded and open, one bounded
+  walk of the whole box (Advanced, every strip stop line by line,
+  every row's star, Done, and back) with every landing in sight under the list's own scroll model. `PullModelsModal.listRoom.test.tsx`
+  walks the same route with a try-order host, on the Deck and on a PC and on every Text size, and counts the whole rows at every
+  step (five at the top, never under four). `pullModelsStripMove.test.ts`
   pins the pure choice; `pullModelWords.test.ts` the words; `pullModelsListLayout.test.ts` the list's columns.
 - **Device row:** P105-MODELS-BOX-01 (the default view as drawn, each filter, a walk of the whole list with every stop visible, an
   installed model always shown). Passed on the Deck 2026-11-17 (block D2, `workshop:test-evidence/plan105-P105-MODELS-BOX-01.json`): the default view and a walk of 14 Downs and 15 Ups with every stop visible; the switches and word buttons were not pressed.

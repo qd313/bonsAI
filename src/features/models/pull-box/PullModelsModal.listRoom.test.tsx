@@ -1,238 +1,356 @@
 /**
- * Title: On the Deck's own screen, every model row that holds the ring is wholly in view
+ * Title: On the Deck's own screen the AI models list shows five models, four at every step of a walk
  *
- * Purpose: Pins plan 109 lane PB (Deck 2026-12-01, workshop:test-evidence/plan109-M-PULL.json). On the
- * Deck's own 854 x 534 screen the AI models box gave its model list a window 42.8 tall, 25.6 of it the
- * sticky column-header row, so a 34.7 row had 17.2 of room and every ringed row was half cut, on all 31 rows
- * both ways. With "Type a model name by hand" open (its field drew 46 tall) the window held the header alone.
+ * Purpose: Pins the maintainer's bar for the AI models box (plan 111 lane MR): at least five model rows whole in view with
+ * the list at its top and at least four at every step, with the AI on the Deck and with the AI on a PC, on every Text
+ * size, the ringed row always whole and never under the column names. Before it the Deck showed one row, and none with
+ * the AI on a PC (2026-12-14, workshop:test-evidence/plan111-P111-M5-MODELS-ROWS.json). With the words opened, or "Type
+ * a name" open, every ringed row is still whole (plan 109 lane PB, whose test this file was).
  *
- * How it models the Deck: the box's body is capped at the screen less 270 (OllamaModelsHubModal.tsx), so 264
- * here. What this lane does not change (the size line, the switches, the word label and first word line, the
- * try-order line, Steam's own bits) is one number taken from the Deck's measure: 156.9, the body less the list
- * window and the pieces below. The pieces this lane does change are read from the box itself: the gaps and the
- * word strip's top padding from the stylesheet, the second strip line (the "Type a name" chip, 24, or the open
- * field: 46 as Steam draws it, or the height the stylesheet sets), and whether the legend sits below the list
- * (its 12.3 line and a gap) or inside it. Before this lane that sum gives the Deck's 42.8 and 20.8.
+ * How it models the Deck: the real box (hub, Browse, a try-order host) is drawn with the plugin's real stylesheet, and
+ * the heights are added up from what the styles give the parts that are really drawn, so a part that comes back above
+ * the list, a line that grows with the Text size or a wider gap takes its room away from the list here as on the Deck.
+ * Only Steam's own numbers are written down: the page is 534 tall, and what surrounds the dialog's words takes 270.
+ * The list is then laid out in those heights and walked under steamRing (Steam's transfer moves the ring, a bare focus()
+ * across parts does not) with Steam's scroll into view after every press (the sticky column names count as free space).
  *
- * The walk then lays the list out in those boxes (rows 34.7, the ring's button 24 inside with 5.35 above) and
- * runs Steam's scroll into view after every press (the sticky header counts as free space, a row already
- * partly inside is not scrolled), walks Down every row to the end and Up back to the first, visits no stop
- * twice, and asks of each ringed row: is all of it below the header and above the window's bottom edge?
- *
- * Does not: measure fonts (jsdom has none); the Deck check does.
+ * Does not: measure fonts (jsdom has none). How wide the words beside "Try order for" run is worked out from the Deck's
+ * own picture; the Deck check decides.
  */
-import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { configure, render, waitFor } from "@testing-library/react";
+import { configure, fireEvent, render, waitFor } from "@testing-library/react";
 
 configure({ asyncUtilTimeout: 10000 });
 
-const hoisted = vi.hoisted(() => ({ buttonProps: [] as Array<Record<string, unknown>> }));
+const hoisted = vi.hoisted(() => ({ propsByEl: new WeakMap<Element, Record<string, unknown>>() }));
+vi.mock("@decky/ui", async () => (await import("../../../test-harness/modelsBoxDpad")).dpadDeckyUi(hoisted.propsByEl));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealButton = stubs.Button;
-  const CapturingButton = React.forwardRef<HTMLButtonElement, Record<string, unknown>>(function CapturingButton(props, ref) {
-    React.useLayoutEffect(() => {
-      hoisted.buttonProps.push(props);
-    });
-    return <RealButton {...props} ref={ref} />;
-  });
-  return { ...stubs, Button: CapturingButton };
-});
-
-import { PullModelsModal } from "./PullModelsModal";
+import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
+import type { TryOrderHost } from "../useTryOrderPlaces";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
-import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
+import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
+import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
+import { DialogStandIn, pressDpad, sameContainerFocusFollows } from "../../../test-harness/modelsBoxDpad";
+import { foldButton, openModelWords } from "../../../test-harness/openModelWords";
+import { makeFontSizeReader } from "../../../test-harness/settledFontSize";
+import { putSteamRingOn, steamRingHolder } from "../../../test-harness/steamRing";
+import { TEXT_SCALE } from "../../../shared/text-size/chatTextSize";
 
-/** The Deck's own screen and the hub's cap on the box's body (534 - 270). */
-const BODY_PX = 534 - 270;
-/** Everything in the body this lane leaves alone, from the Deck's measure (see the header). */
-const UNCHANGED_PX = 156.9;
-const HEADER_PX = 25.6;
-const ROW_PX = 34.7;
-const SLOT_INSET_PX = 5.35;
-const SLOT_PX = 24;
-const TITLE_PX = 18;
-const LEGEND_PX = 12.3;
-/** "Type a name" closed, and Steam's own field when nothing sets its height (measured, field picture). */
-const CHIP_PX = 24;
-const STEAM_FIELD_PX = 46;
-
+const PAGE_PX = 534;
+/** Steam's bars, the dialog's padding, title, gaps and footer, and 8 of slack (pullModelsBoxRoom.ts). */
+const OUTSIDE_THE_WORDS_PX = 270;
+const DECK: TryOrderHost = { ollamaLocalOnDeck: true, ollamaIp: "", textModelRoutingOrder: [], visionModelRoutingOrder: [], modelAllowHighVramFallbacks: false };
+const PC: TryOrderHost = { ...DECK, ollamaLocalOnDeck: false, ollamaIp: "192.168.1.20" };
+/** Two of the three are too big for Ask (by size), so their places carry "Skipped: too big". */
+const PC_MODELS = ["gemma4:e2b-it-qat", "qwen2.5:32b", "qwen3.5:4b", "qwen3.6:27b", "llava:7b", "qwen3:4b", "bge-m3:latest"];
 const css = buildPullModelsStylesheet();
-/** The px value of `prop` in the first rule whose selector ends with `selector` and sets it. */
-function cssPx(selector: string, prop: string): number | null {
-  for (let at = css.indexOf(`${selector} {`); at >= 0; at = css.indexOf(`${selector} {`, at + 1)) {
-    const body = css.slice(at, css.indexOf("}", at));
-    const m = new RegExp(`(?:^|[\\s;{])${prop}:\\s*([\\d.]+)px`).exec(body);
-    if (m) return Number(m[1]);
-  }
-  return null;
+
+const q = (el: ParentNode, sel: string) => el.querySelector<HTMLElement>(sel)!;
+const px = (el: Element, prop: string) => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
+
+/** A line's height in px from its line-height rule ("13px", "1.3", "min(1.15em, 12px)") and its letters' size. */
+function linePx(el: Element, scale: number): number {
+  const font = makeFontSizeReader(css, scale)(el);
+  const raw = getComputedStyle(el).lineHeight || /min\([^)]*\)/.exec(css.slice(css.indexOf(`.${el.classList[el.classList.length - 1]} {`)))![0];
+  const min = /^min\(([\d.]+)em, ([\d.]+)px\)$/.exec(raw);
+  if (min) return Math.min(Number(min[1]) * font, Number(min[2]));
+  if (raw.endsWith("px")) return parseFloat(raw);
+  return Number(raw) * font;
 }
 
-/** The list window's height on the Deck's screen for the box as drawn in `container`. */
-function listWindowPx(container: HTMLElement, fieldOpen: boolean): number {
-  const main = container.querySelector(".bonsai-pullmodels-main")!;
-  const list = container.querySelector(".bonsai-pullmodels-list")!;
-  const legend = container.querySelector(".bonsai-pullmodels-legend")!;
-  const legendBelow = !list.contains(legend);
-  const shellGap = cssPx(".bonsai-scope .bonsai-pullmodels-shell", "gap")!;
-  const mainGap = cssPx(".bonsai-scope .bonsai-pullmodels-main", "gap")!;
-  const findPad = cssPx(".bonsai-scope .bonsai-pullmodels-find", "padding-top") ?? 0;
-  // The strip, the try-order line and the list (and the legend, when it sits below the list) are main's parts on
-  // the Deck, which showed the try-order line; this box is drawn without it, so it has one part fewer.
-  const parts = 3 + (legendBelow ? 1 : 0);
-  expect(main.children.length).toBe(parts - 1);
-  const fieldPx = cssPx(".bonsai-scope .bonsai-pullmodels-custom-tag-row input", "height") ?? STEAM_FIELD_PX;
-  const second = fieldOpen ? Math.max(fieldPx, 26) : CHIP_PX;
-  return BODY_PX - UNCHANGED_PX - shellGap - mainGap * (parts - 1) - findPad - second - (legendBelow ? LEGEND_PX : 0);
+/** How tall one drawn line of the box is: the height its rule gives it. No rule: the line could be any height. */
+function fixedLine(el: Element): number {
+  const h = px(el, "height") || px(el, "min-height");
+  expect(h, `the line .${el.className.split(" ").pop()} has no height of its own`).toBeGreaterThan(0);
+  return h;
 }
 
-const rect = (top: number, bottom: number) =>
-  ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
-
-/** Lays the list out in the Deck's boxes inside a window `windowPx` tall; the legend, if inside, comes last. */
-function layOut(list: HTMLElement, windowPx: number) {
-  const LIST_TOP = 300;
-  const header = list.querySelector<HTMLElement>(".bonsai-pullmodels-table-row--head")!;
-  const items = Array.from(
-    list.querySelectorAll<HTMLElement>(".bonsai-pullmodels-group-title, .bonsai-pullmodels-table-row--data, .bonsai-pullmodels-more-note, .bonsai-pullmodels-legend")
-  );
-  const at = new Map<HTMLElement, [number, number]>();
-  let y = HEADER_PX;
-  for (const el of items) {
-    const h = el.classList.contains("bonsai-pullmodels-table-row--data")
-      ? ROW_PX
-      : el.classList.contains("bonsai-pullmodels-group-title")
-        ? TITLE_PX
-        : LEGEND_PX + 6;
-    at.set(el, [y, h]);
-    y += h;
-  }
-  Object.defineProperty(list, "clientHeight", { value: windowPx, configurable: true });
-  Object.defineProperty(list, "scrollHeight", { value: y, configurable: true });
-  const maxScroll = Math.max(0, y - windowPx);
-  let scroll = 0;
-  Object.defineProperty(list, "scrollTop", {
-    configurable: true,
-    get: () => scroll,
-    set: (v: number) => {
-      scroll = Math.max(0, Math.min(maxScroll, v));
-    },
-  });
-  list.getBoundingClientRect = () => rect(LIST_TOP, LIST_TOP + windowPx);
-  header.getBoundingClientRect = () => rect(LIST_TOP, LIST_TOP + HEADER_PX);
-  for (const el of items) {
-    const [cy, h] = at.get(el)!;
-    const top = () => LIST_TOP + cy - scroll;
-    el.getBoundingClientRect = () => rect(top(), top() + h);
-    for (const btn of Array.from(el.querySelectorAll<HTMLElement>("button"))) {
-      btn.getBoundingClientRect = () => rect(top() + SLOT_INSET_PX, top() + SLOT_INSET_PX + SLOT_PX);
+/** The words beside "Try order for", wrapped in the room they have: lines x line height. Widths off the Deck's picture. */
+function noteHeight(row: Element, scale: number): number {
+  const el = row.querySelector(".bonsai-pullmodels-tryorder-saved, .bonsai-pullmodels-tryorder-note")!;
+  const CHAR = 0.467; // of the letters' size
+  const room = 604 - (234 + 157 * (scale - 1)); // the label and the three buttons take 234, 157 of it letters
+  const font = makeFontSizeReader(css, scale)(el);
+  let lines = 1;
+  let used = 0;
+  for (const word of el.textContent!.trim().split(/\s+/)) {
+    const w = (word.length + 1) * CHAR * font;
+    if (used + w > room && used > 0) {
+      lines += 1;
+      used = 0;
     }
+    used += w;
   }
-  /** Steam's scroll into view as the Deck did it (pullModelsListLayout.ts says why the header is "free"). */
-  const steamNearest = (el: HTMLElement) => {
-    const r = el.getBoundingClientRect();
-    if (r.bottom <= LIST_TOP) list.scrollTop = scroll - (LIST_TOP - r.top);
-    else if (r.bottom > LIST_TOP + windowPx) list.scrollTop = scroll + (r.bottom - (LIST_TOP + windowPx));
+  return lines * linePx(el, scale);
+}
+
+/** The list's window on the Deck's own screen, from the parts drawn above it; `extra` is an opened strip's second part. */
+function listWindow(c: HTMLElement, scale: number, extra = 0): number {
+  const body = q(c, ".bonsai-models-hub-body");
+  const cap = /min\(calc\(100vh - (\d+)px\), (\d+)px\)/.exec(body.getAttribute("style")!)!;
+  const bodyPx = Math.min(PAGE_PX - Number(cap[1]), Number(cap[2]));
+  // The dialog may not grow: what the body takes of it is its height less what it is lifted into the title's gap.
+  expect(bodyPx + px(body, "margin-top")).toBeLessThanOrEqual(PAGE_PX - OUTSIDE_THE_WORDS_PX);
+  const shell = q(c, ".bonsai-pullmodels-shell");
+  expect(Array.from(shell.children).filter((e) => e.tagName !== "STYLE")).toHaveLength(1); // the count is beside the title
+  const main = q(c, ".bonsai-pullmodels-main");
+  const [strip, tryOrder, list] = Array.from(main.children);
+  expect(main.children).toHaveLength(3);
+  expect(list.className).toContain("bonsai-pullmodels-list");
+  expect(strip.children).toHaveLength(extra ? 2 : 1);
+  expect(tryOrder.children).toHaveLength(1);
+  const stripPx = fixedLine(strip.children[0]) + (extra ? px(strip, "gap") + extra : 0);
+  const tryPx = Math.max(fixedLine(tryOrder.children[0]), noteHeight(tryOrder.children[0], scale));
+  return bodyPx - px(shell, "padding-top") - stripPx - tryPx - 2 * px(main, "gap");
+}
+
+/** The column names, the tallest a model row can be and a heading, from the drawn cells' own rules. */
+function heights(c: HTMLElement, scale: number) {
+  const frame = (el: Element) => px(el, "padding-top") + px(el, "padding-bottom") + 1; // and the line under it
+  const head = q(c, ".bonsai-pullmodels-table-row--head");
+  const row = q(c, ".bonsai-pullmodels-table-row--data");
+  const cell = (sel: string) => q(c, `.bonsai-pullmodels-table-row--data ${sel}`);
+  const tallest = [
+    px(cell(".bonsai-pullmodels-slot"), "min-height"),
+    2 * linePx(cell(".bonsai-pullmodels-col--modes"), scale),
+    2 * linePx(cell(".bonsai-pullmodels-chip--licence-name"), scale) + 4,
+  ];
+  const skipped = c.querySelector(".bonsai-pullmodels-place-skipped");
+  if (skipped) {
+    const tryCell = skipped.closest(".bonsai-pullmodels-col--try")!;
+    tallest.push(22 + linePx(skipped, scale) + px(tryCell, "margin-top") + px(tryCell, "margin-bottom"));
+  }
+  const title = q(c, ".bonsai-pullmodels-group-title");
+  return {
+    names: linePx(head.children[1], scale) + frame(head),
+    row: Math.max(...tallest) + frame(row),
+    title: linePx(title, scale) + px(title, "margin-top") + px(title, "margin-bottom"),
   };
-  return { header, top: LIST_TOP, bottom: () => LIST_TOP + windowPx, steamNearest };
 }
 
-function latestByAriaLabel(label: string): Record<string, unknown> | undefined {
-  const m = hoisted.buttonProps.filter((p) => p["aria-label"] === label);
-  return m[m.length - 1];
+const rect = (top: number, h: number, left = 0, width = 0) =>
+  ({ top, bottom: top + h, left, right: left + width, width, height: h, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+const LIST_TOP = 209;
+
+/** Lays the list out in a window `windowPx` tall; Steam's scroll into view comes back with the count of whole rows. */
+function layOut(list: HTMLElement, windowPx: number, h: { names: number; row: number; title: number }) {
+  const header = q(list, ".bonsai-pullmodels-table-row--head");
+  const rows = Array.from(list.querySelectorAll<HTMLElement>(".bonsai-pullmodels-table-row--data"));
+  const parts = Array.from(
+    list.querySelectorAll<HTMLElement>(".bonsai-pullmodels-group-title, .bonsai-pullmodels-table-row--data, .bonsai-pullmodels-tryorder-end, .bonsai-pullmodels-more-note, .bonsai-pullmodels-legend")
+  );
+  let y = h.names;
+  let scroll = 0;
+  for (const el of parts) {
+    const at = y;
+    const tall = rows.includes(el) ? h.row : el.matches(".bonsai-pullmodels-group-title") ? h.title : 30;
+    el.getBoundingClientRect = () => rect(LIST_TOP + at - scroll, tall);
+    for (const b of Array.from(el.querySelectorAll<HTMLElement>("button"))) b.getBoundingClientRect = () => rect(LIST_TOP + at - scroll + (tall - 24) / 2, 24);
+    y += tall;
+  }
+  const max = Math.max(0, y - windowPx);
+  Object.defineProperty(list, "scrollHeight", { value: y, configurable: true });
+  Object.defineProperty(list, "scrollTop", { configurable: true, get: () => scroll, set: (v: number) => (scroll = Math.max(0, Math.min(max, v))) });
+  list.getBoundingClientRect = () => rect(LIST_TOP, windowPx);
+  header.getBoundingClientRect = () => rect(LIST_TOP, h.names);
+  const bottom = LIST_TOP + windowPx;
+  const isWhole = (r: HTMLElement) => {
+    const b = r.getBoundingClientRect();
+    return b.top >= LIST_TOP + h.names - 0.01 && b.bottom <= bottom + 0.01;
+  };
+  return {
+    rows,
+    isWhole,
+    whole: () => rows.filter(isWhole).length,
+    steamNearest: (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= LIST_TOP) list.scrollTop = scroll - (LIST_TOP - r.top);
+      else if (r.bottom > bottom) list.scrollTop = scroll + (r.bottom - bottom);
+    },
+  };
 }
 
-const original = Element.prototype.scrollIntoView;
+/**
+ * The try-order button and the first model row are in two containers, and the box moves between them by a plain focus():
+ * the one such hop the Deck is known to follow, both ways (2026-12-14, the walks in plan111-P111-M5-MODELS-ROWS.json).
+ */
+function tryOrderAndListFollow(e: FocusEvent) {
+  const side = (el: Element | null) => el?.closest(".bonsai-pullmodels-tryorder, .bonsai-pullmodels-list")?.classList[0] ?? "";
+  const target = e.target as HTMLElement;
+  const from = side(steamRingHolder());
+  if (from && side(target) && side(target) !== from) putSteamRingOn(target);
+}
+
+const originalScroll = Element.prototype.scrollIntoView;
+let style: HTMLStyleElement;
 beforeEach(() => {
-  hoisted.buttonProps = [];
   resetPullModelsBoxMemory();
-  setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: ["gemma4:e2b-it-qat", "nomic-embed-text:latest"] }));
+  resetFakeDeckyRpc();
+  setRpcHandler("load_settings", () => defaultSettingsFixture());
+  setRpcHandler("test_ollama_connection", (target) =>
+    String(target).startsWith(PC.ollamaIp)
+      ? { reachable: true, models: PC_MODELS, model_sizes: Object.fromEntries(PC_MODELS.map((m) => [m, 5e9])) }
+      : { reachable: true, models: ["gemma4:e2b-it-qat", "nomic-embed-text:latest"] }
+  );
+  style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+  Element.prototype.scrollIntoView = function () {};
+  document.addEventListener("focusin", sameContainerFocusFollows);
+  document.addEventListener("focusin", tryOrderAndListFollow);
 });
 afterEach(() => {
-  Element.prototype.scrollIntoView = original;
+  document.removeEventListener("focusin", sameContainerFocusFollows);
+  document.removeEventListener("focusin", tryOrderAndListFollow);
+  Element.prototype.scrollIntoView = originalScroll;
+  style.remove();
   document.body.innerHTML = "";
 });
 
-async function renderBox() {
-  const view = render(
-    <PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded onMoveUpFromTop={() => true} modelPolicyTier="open_weight" tryOrderHost={undefined} />
+async function openBox(host: TryOrderHost): Promise<HTMLElement> {
+  const { container } = render(
+    <DialogStandIn>
+      <OllamaModelsHubModal
+        activeRoutingTag={null}
+        modelPolicyTier="open_source_only"
+        modelPolicyNonFossUnlocked={false}
+        modelAllowHighVramFallbacks={false}
+        onCommitOllamaModelsHub={vi.fn()}
+        onReadModelPolicy={vi.fn()}
+        onClose={vi.fn()}
+        tryOrderHost={host}
+      />
+    </DialogStandIn>
   );
-  await waitFor(() => expect(view.container.querySelectorAll(".bonsai-pullmodels-table-row--data").length).toBeGreaterThanOrEqual(8));
-  return view.container;
+  await waitFor(() => expect(container.querySelector(".bonsai-pullmodels-place-num")).not.toBeNull());
+  return container;
 }
 
-/** Walks Down every row and Up back to the first in a window `windowPx` tall; returns the rows that were cut. */
-async function walk(container: HTMLElement, windowPx: number): Promise<string[]> {
-  const list = container.querySelector<HTMLElement>(".bonsai-pullmodels-list")!;
-  const box = layOut(list, windowPx);
-  Element.prototype.scrollIntoView = function (this: Element) {
-    if (list.contains(this)) box.steamNearest(this as HTMLElement);
-  };
-  const cut: string[] = [];
-  const label = (el: Element) => el.getAttribute("aria-label") ?? "";
-  const check = (way: string) => {
-    const el = document.activeElement as HTMLElement;
-    const row = el.closest<HTMLElement>(".bonsai-pullmodels-table-row--data")!.getBoundingClientRect();
-    const headerBottom = box.header.getBoundingClientRect().bottom;
-    if (row.top < headerBottom - 0.01 || row.bottom > box.bottom() + 0.01) {
-      cut.push(`${way} ${label(el)}: row ${row.top.toFixed(1)}-${row.bottom.toFixed(1)}, room ${headerBottom.toFixed(1)}-${box.bottom().toFixed(1)}`);
+const press = (dir: "Up" | "Down" | "Left" | "Right") => pressDpad(hoisted.propsByEl, dir);
+const PLACES: Array<[string, TryOrderHost]> = [
+  ["on the Deck", DECK],
+  ["on a PC", PC],
+];
+const CASES = PLACES.flatMap(([where, host]) => Object.entries(TEXT_SCALE).map(([size, scale]) => [where, size, host, scale] as const));
+
+describe("the AI models box on the Deck's own screen", () => {
+  it.each(CASES)("AI %s, %s text: the list has room for its column names and five rows", async (_where, _size, host, scale) => {
+    const c = await openBox(host);
+    const h = heights(c, scale);
+    const room = listWindow(c, scale);
+    expect(room, `list ${room.toFixed(1)}, names ${h.names.toFixed(1)}, row ${h.row.toFixed(1)}`).toBeGreaterThanOrEqual(h.names + 5 * h.row);
+    // Both headings can be in the window at once ("Other installed", then "On the PC"): still four rows.
+    expect(room - h.names - 2 * h.title).toBeGreaterThanOrEqual(4 * h.row);
+  });
+
+  it.each(CASES)("AI %s, %s text: five whole rows at the top, four at every step of the whole list, Down and Up", async (_where, _size, host, scale) => {
+    const c = await openBox(host);
+    const list = q(c, ".bonsai-pullmodels-list");
+    const box = layOut(list, listWindow(c, scale), heights(c, scale));
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (list.contains(this)) box.steamNearest(this as HTMLElement);
+    };
+    // The line of tools and the try-order line, where the Deck draws them.
+    [".bonsai-pullmodels-strip", ".bonsai-pullmodels-tryorder"].forEach((sel, line) =>
+      Array.from(q(c, sel).querySelectorAll<HTMLElement>("button")).forEach((b, i) => {
+        b.getBoundingClientRect = () => rect(153 + line * 28, 24, 60 + i * 130, 120);
+      })
+    );
+    expect(box.whole()).toBeGreaterThanOrEqual(5);
+
+    const name = () => steamRingHolder()!.getAttribute("aria-label") ?? steamRingHolder()!.textContent!;
+    const look = (way: string) => {
+      const row = steamRingHolder()!.closest<HTMLElement>(".bonsai-pullmodels-table-row--data");
+      if (row) expect(box.isWhole(row), `${way}: the ringed row is cut at ${name()}`).toBe(true);
+      expect(box.whole(), `${way}: whole rows at ${name()}`).toBeGreaterThanOrEqual(4);
+    };
+    const walk = (dir: "Up" | "Down", until: Element) => {
+      const seen: Element[] = [steamRingHolder()!];
+      while (steamRingHolder() !== until) {
+        expect(press(dir), `${dir} from ${name()}`).toBe(true);
+        expect(seen, `${name()} visited twice going ${dir}`).not.toContain(steamRingHolder());
+        seen.push(steamRingHolder()!);
+        look(dir);
+      }
+      return seen;
+    };
+
+    const advanced = q(c, ".bonsai-models-hub-advanced-link");
+    putSteamRingOn(advanced);
+    press("Down");
+    const tools = [name()];
+    while (press("Right") && !tools.includes(name())) tools.push(name());
+    expect(tools).toEqual([
+      "Fits this Deck: leave out models that are slow or too big for a Deck",
+      "Open source only: dim models whose licence is not open source",
+      "Pick a word or type a name \u25be",
+    ]);
+    press("Left");
+    press("Left");
+    const last = box.rows[box.rows.length - 1].querySelector<HTMLElement>("button")!;
+    const down = walk("Down", last);
+    expect(down.length).toBe(2 + box.rows.length); // a switch, the try-order button, every row once
+    press("Down");
+    expect(name()).toBe("Done");
+    putSteamRingOn(last);
+    const up = walk("Up", advanced);
+    expect(up.length).toBe(box.rows.length + 3); // every row, the try-order button, a switch, Advanced
+    expect(up[box.rows.length].getAttribute("aria-label")).toBe("Try order for text questions");
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it.each(PLACES)("AI %s: with the words open, and with the typed-name field open too, every ringed row is still whole", async (_where, host) => {
+    for (const typing of [false, true]) {
+      const c = await openBox(host);
+      openModelWords({ container: c });
+      if (typing) fireEvent.click(q(c, '[aria-label="Type a model name by hand"]'));
+      const find = q(c, ".bonsai-pullmodels-find");
+      // The label (20 as Steam spaces it), one line of words, then "Type a name" or its open field.
+      expect(Boolean(c.querySelector(".bonsai-pullmodels-custom-tag-row"))).toBe(typing);
+      const field = typing ? Number(/custom-tag-row input \{\s*height: (\d+)px/.exec(css)![1]) : 24;
+      const extra = px(find, "padding-top") + 20 + px(q(find, ".bonsai-pullmodels-word"), "height") + field + 2 * px(find, "gap");
+      const list = q(c, ".bonsai-pullmodels-list");
+      const box = layOut(list, listWindow(c, 1, extra), heights(c, 1));
+      Element.prototype.scrollIntoView = function (this: Element) {
+        if (list.contains(this)) box.steamNearest(this as HTMLElement);
+      };
+      putSteamRingOn(box.rows[0].querySelector<HTMLElement>("button"));
+      for (const row of box.rows) {
+        expect(row.contains(steamRingHolder())).toBe(true);
+        expect(box.isWhole(row), `${row.textContent} (typing: ${typing})`).toBe(true);
+        press("Down");
+      }
+      expect(foldButton(c).getAttribute("aria-expanded")).toBe("true");
     }
-  };
-  list.querySelector<HTMLElement>(".bonsai-pullmodels-slot")!.focus();
-  box.steamNearest(document.activeElement as HTMLElement);
-  const down: string[] = [];
-  for (let guard = 0; guard < 80; guard++) {
-    const el = document.activeElement as HTMLElement;
-    expect(down, `stop visited twice going down: ${label(el)}`).not.toContain(label(el));
-    down.push(label(el));
-    check("down");
-    if (!(latestByAriaLabel(label(el))!.onMoveDown as () => boolean)()) break;
-    box.steamNearest(document.activeElement as HTMLElement);
-  }
-  expect(down.length).toBe(list.querySelectorAll(".bonsai-pullmodels-table-row--data").length);
-  // Down off the last model is Steam's own move to Done, outside the list: the list's end is then in view.
-  const last = document.activeElement as HTMLElement;
-  last.blur();
-  const legend = container.querySelector<HTMLElement>(".bonsai-pullmodels-legend")!;
-  if (list.contains(legend)) {
-    expect(legend.getBoundingClientRect().bottom, "the legend after the last model, once Down leaves the list").toBeLessThanOrEqual(box.bottom() + 0.01);
-  }
-  // Up from Done is Steam's own move back onto the last model's button, then its scroll into view.
-  last.focus();
-  box.steamNearest(last);
-  const up: string[] = [];
-  for (let guard = 0; guard < 80; guard++) {
-    const el = document.activeElement as HTMLElement;
-    expect(up, `stop visited twice going up: ${label(el)}`).not.toContain(label(el));
-    up.push(label(el));
-    check("up");
-    if (up.length === down.length) break;
-    expect((latestByAriaLabel(label(el))!.onMoveUp as () => boolean)()).toBe(true);
-    box.steamNearest(document.activeElement as HTMLElement);
-  }
-  expect(up).toEqual([...down].reverse());
-  return cut;
-}
+  });
+});
 
-describe("the AI models list on the Deck's own screen (plan 109 lane PB)", () => {
-  it("gives a whole row room under the header, with the typed-name row shut and open", async () => {
-    const container = await renderBox();
-    const shut = listWindowPx(container, false);
-    const open = listWindowPx(container, true);
-    expect(shut - HEADER_PX, `list window ${shut.toFixed(1)} with the row shut`).toBeGreaterThanOrEqual(ROW_PX);
-    expect(open - HEADER_PX, `list window ${open.toFixed(1)} with the row open`).toBeGreaterThanOrEqual(ROW_PX);
+describe("the words that left the top of the box are still in it", () => {
+  it("with the AI on a PC, what the filters hide and what Pull and Remove act on come after the last model", async () => {
+    setRpcHandler("load_settings", () => ({ ...defaultSettingsFixture(), text_model_routing_order: [] }));
+    const c = await openBox(PC);
+    const end = q(c, ".bonsai-pullmodels-list .bonsai-pullmodels-tryorder-end");
+    expect(end.textContent).toContain("Pull and Remove act on this Deck.");
+    const rows = c.querySelectorAll(".bonsai-pullmodels-table-row--data");
+    expect(rows[rows.length - 1].compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q(c, ".bonsai-pullmodels-tryorder-saved").textContent).toBe(
+      "These places are for the PC the AI runs on. A place change is saved at once; Cancel does not undo it."
+    );
   });
 
-  it("shows every ringed row whole, Down to the last model and Up to the first, with the typed-name row shut", async () => {
-    const container = await renderBox();
-    expect(await walk(container, listWindowPx(container, false))).toEqual([]);
-  });
-
-  it("shows every ringed row whole with the typed-name row open", async () => {
-    const container = await renderBox();
-    expect(await walk(container, listWindowPx(container, true))).toEqual([]);
+  it("the count and Advanced are on the title's line, the count in brackets and bold", async () => {
+    const c = await openBox(DECK);
+    const tools = q(c, ".bonsai-models-hub-title-tools");
+    expect(tools.contains(q(c, ".bonsai-models-hub-advanced-link"))).toBe(true);
+    expect(c.querySelectorAll(".bonsai-pullmodels-header")).toHaveLength(1);
+    const lines = Array.from(tools.querySelectorAll(".bonsai-pullmodels-header-line")).map((l) => Array.from(l.children).map((s) => s.textContent));
+    expect(lines[0][0]).toMatch(/^Installed \(2\) · /);
+    expect(lines[1][0]).toBe("Queue 0 · < 0.1 GB");
+    expect(lines[1][1]).toMatch(/^(Offline|Live) sizes$/);
+    expect(q(tools, "b").textContent).toMatch(/^\(2\) · /);
+    // Two 15-point lines centred on Steam's 28-point title line: they take nothing from the list.
+    expect(px(q(tools, ".bonsai-pullmodels-header-line"), "height")).toBe(15);
+    expect(getComputedStyle(tools).position).toBe("absolute");
   });
 });

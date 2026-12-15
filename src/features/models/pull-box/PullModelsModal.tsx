@@ -28,11 +28,9 @@
  *
  * How it works:
  *
- *     ┌─ AI models ──────────────────────────────── [ Advanced › ] ┐  <- the hub's title row
- *     │ Installed N · X GB   Queue N · X GB   catalog/size src      │
- *     │ [Fits this Deck (o)] [Open source only (o)]       17 models  │  <- the filter strip (plan 105)
- *     │ Pick a word to narrow the list                               │
- *     │ (chat) (pictures) (strategy) (qwen) … [Type a name] [chip]   │
+ *     ┌─ AI models   Installed (N) · X GB           [ Advanced › ] ┐  <- the hub's title row; the counts are
+ *     │              Queue N · X GB   Offline sizes                  │     PullModelsCountLine.tsx, reported up
+ *     │ [Fits (o)] [Open source (o)] [Pick a word or … ▾]  17 models │  <- the filter strip, folded (plan 111)
  *     │ Try order for [Text][Pictures] [Reset]   (only with a host)  │
  *     │ Pull│Model         │Size │Good for       │Deck fit│Try│Del   │
  *     │  ★  │tag…          │4 GB │Chat · Pictures│★★★     │1▲▼│ X    │
@@ -54,7 +52,7 @@
  *    built by tableSections. The licence setting never removes a row: a model
  *    outside it is drawn dimmed (entryMatchesLicenceTier()), and an installed
  *    model is always drawn. Both switches and the words sit in the strip above
- *    the list, always on screen (plan 105). The word and Fits this Deck last for
+ *    the list, always on screen, the words behind a button of it (plan 111). The word and Fits this Deck last for
  *    the session (pullModelsBoxMemory.ts); the licence is saved on Done by the hub.
  * 3. Pressing a row's star/checkmark either queues an uninstalled model
  *    with toggleSelected() (confirming first for a large "stretch"
@@ -79,7 +77,7 @@
  *    or, when embedded is true, as a bare panel inside another modal (the
  *    AI models hub), reporting its own footer state up through
  *    onFooterStateChange() instead of drawing one.
- * 8. The strip's last pills are "Type a name", "Install the starter set" while the starter model is
+ * 8. The opened strip's last pills are "Type a name", "Install the starter set" while the starter model is
  *    not installed (it asks first with the size, then starts the setup run the old Tier 1 button
  *    started), and the Suggested models.
  * 9. With a host given, a Text / Pictures switch sits above the list and every installed row
@@ -118,6 +116,7 @@ import {
 } from "../pullModelCatalog";
 import { PullModelCommunityCopySlot, PullModelLicenceSlot } from "./PullModelLicenceSlot";
 import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } from "./communityCopy";
+import { usePullModelsCountLine } from "./PullModelsCountLine";
 import { PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
@@ -196,6 +195,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
     onFooterStateChange,
     onMoveUpFromTop,
     downFromAboveRef,
+    onCountsChange,
   } = props;
 
   const mergedCatalog = BUILT_IN_CATALOG;
@@ -747,15 +747,20 @@ export function PullModelsModal(props: PullModelsModalProps) {
     onPullSelected,
   });
 
+  const countLine = usePullModelsCountLine(
+    {
+      installedCount: installedCatalogCount,
+      installedGb: installedTotalGb,
+      queueCount: selectedTags.size,
+      queueGb: selectedTotalGb,
+      sizesLive: sizeSource === "live",
+    },
+    onCountsChange
+  );
+
   const panelBody = (
         <BonsaiModalScope shellRef={shellRef} className="bonsai-pullmodels-shell bonsai-prose">
-          <div className="bonsai-pullmodels-header">
-            <span>Installed {installedCatalogCount} · {formatSizeGb(installedTotalGb)}</span>
-            <span>Queue {selectedTags.size} · {formatSizeGb(selectedTotalGb)}</span>
-            <span className="bonsai-pullmodels-size-source">
-              {sizeSource === "live" ? "Live sizes" : "Offline sizes"}
-            </span>
-          </div>
+          {countLine}
 
           {/* One Focusable laid out as a column: the filter strip, the try-order switch and the list, top to bottom.
               A Down that none of them takes leaves the group for the dialog's footer (Done). */}
@@ -820,6 +825,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
                   <b>Nothing matches.</b> Press the picked word again, or turn a switch off.
                 </div>
               )}
+              {tryNav.endNote()}
               {offBigCount > 0 ? (
                 <div className="bonsai-pullmodels-more-note">
                   {offBigCount} bigger {offBigCount === 1 ? "model is" : "models are"} off: turn off Fits this Deck.

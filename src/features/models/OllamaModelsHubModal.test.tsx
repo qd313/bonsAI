@@ -44,6 +44,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, ConfirmModal: CapturingConfirmModal };
 });
 
+import { buildPullModelsStylesheet } from "./pull-box/gamepadAndPullModels";
 import { OllamaModelsHubModal, type OllamaModelsHubModalProps } from "./OllamaModelsHubModal";
 
 function buildProps(overrides: Partial<OllamaModelsHubModalProps> = {}): OllamaModelsHubModalProps {
@@ -107,10 +108,12 @@ describe("the scrolling body's height cap", () => {
   // fixed-size parts around the body.
   it("leaves room for the dialog's own title and footer instead of taking 72% of the screen", () => {
     const { container } = render(<OllamaModelsHubModal {...buildProps()} />);
-    const body = container.querySelector(".bonsai-models-hub-shell > div") as HTMLElement | null;
+    const body = container.querySelector(".bonsai-models-hub-body") as HTMLElement | null;
     expect(body).not.toBeNull();
     const style = body!.getAttribute("style") ?? "";
-    expect(style).toContain("100vh - 270px");
+    // 264 here and 6 of it lifted into the gap under the title: 270 outside the dialog's words, as measured.
+    expect(style).toContain("100vh - 264px");
+    expect(buildPullModelsStylesheet()).toMatch(/\.bonsai-models-hub-body \{\s*margin-top: -6px;/);
     expect(style).not.toContain("72vh");
   });
 });

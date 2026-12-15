@@ -69,7 +69,7 @@ describe("an installed tag outside the curated catalog", () => {
 
     await waitFor(() => {
       const installedLine = container.querySelector(".bonsai-pullmodels-header span")?.textContent ?? "";
-      expect(installedLine).toBe("Installed 1 · 16 GB");
+      expect(installedLine).toBe("Installed (1) · 16 GB");
       // Never the undercount seen on the Deck ("Installed 3 · 4.3 GB" while a 17 GB model was
       // installed, plan64-ROUTING-MERGE-01-top-try2.json).
       expect(installedLine).not.toContain("< 0.1 GB");

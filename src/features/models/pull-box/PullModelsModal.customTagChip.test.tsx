@@ -81,6 +81,7 @@ vi.mock("@decky/ui", async () => {
 import { steamStep, type SteamDirection } from "../../../test-harness/aboutDeckyUi";
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
+import { openModelWords } from "../../../test-harness/openModelWords";
 
 const CHIP = "Type a model name by hand";
 const CLOSE = "Close typing a model name by hand";
@@ -88,8 +89,8 @@ const PULL = "Pull custom model tag";
 const FIELD = "Model name field";
 
 function renderModal(overrides: Partial<React.ComponentProps<typeof PullModelsModal>> = {}) {
-  return render(
-    <PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded {...overrides} />
+  return openModelWords(
+    render(<PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded {...overrides} />)
   );
 }
 
@@ -108,6 +109,7 @@ function boxOf(el: Element): Box | null {
   const openRow = document.querySelector(".bonsai-pullmodels-custom-tag-row");
   const label = el.getAttribute("aria-label");
   if (el.classList.contains("bonsai-pullmodels-switch")) return { top: 0, left: all(".bonsai-pullmodels-switch").indexOf(el as HTMLElement) * 260, width: 254, height: 30 };
+  if (el.classList.contains("bonsai-pullmodels-fold")) return { top: 0, left: 520, width: 140, height: 30 };
   const w = words.indexOf(el as HTMLElement);
   if (w >= 0) return { top: 46 + Math.floor(w / 5) * 28, left: (w % 5) * 66, width: 60, height: 22 };
   if (el === openRow) return { top: rowTop, left: 0, width: 500, height: 28 };

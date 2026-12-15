@@ -1,14 +1,15 @@
 /**
  * Title: The AI models box's filter strip
  *
- * Purpose: The filters, always on screen above the model list (board 5, tab 3, option C: word buttons and two
- * switches). Two switches on the first line, "Fits this Deck" and "Open source only", and how many models the list
- * shows; under them "Pick a word to narrow the list" and the word buttons, built from whatever is in the list. After
- * the words, the three things the old filters column also held: "Type a name", "Install the starter set" while the
- * starter model is missing, and the Suggested models.
+ * Purpose: The filters above the model list (board 5, tab 3, option C, folded to one line by board 10, tab 4: on the
+ * Deck's own screen the open strip left the list one model row). One line: the two switches, only as wide as their
+ * words, "Pick a word or type a name", and how many models the list shows. A on that row opens the rest under it and
+ * puts the ring on the first word; A on it again folds it. The rest: the word buttons, built from whatever is in the
+ * list, "Type a name", "Install the starter set" while the starter model is missing, and the Suggested models. With a
+ * word picked the row reads "Word: chat" and is lit, so a narrowed list always says why, folded or not.
  *
- *     [ Fits this Deck  (o) ] [ Open source only (o) ]            17 models      Up from here -> Advanced
- *     Pick a word to narrow the list
+ *     [ Fits this Deck (o) ] [ Open source only (o) ] [ Pick a word or type a name v ]   17 models   Up -> Advanced
+ *     Pick a word to narrow the list                                          (this line and the next only when opened)
  *     (chat) (pictures) (strategy) (qwen) (gemma) (llama) (3 more words v) [Type a name] [Install...] Suggested: [chip]
  *        Down past the last line -> the try-order switch, or the first row of the list
  *
@@ -18,7 +19,7 @@
  * to read. Licence is one switch (it dims a row, never hides one), "Show" is one switch (Fits this Deck), "Good for"
  * is the words, and the list shows the same count whatever is set.
  *
- * Does not: Hold the picks (the box does, through the session memory in pullModelsBoxMemory.ts), count the models
+ * Does not: Remember being open (the box always opens folded, so the list starts tall), hold the picks (the box does, through the session memory in pullModelsBoxMemory.ts), count the models
  * (usePullModelTableData.ts does), build the words (pullModelWords.ts does), or decide the licence (a saved setting
  * the box's hub keeps; the switch only proposes a change to it).
  *
@@ -80,18 +81,22 @@ export type PullModelsFiltersStripProps = {
 const WORDS_SHOWN = 9;
 const FITS = "fits";
 const OSS = "oss";
+const FOLD = "fold";
 const MORE = "more";
 const CUSTOM = "custom";
 const STARTER = "starter";
 const wordKey = (id: string) => `word-${id}`;
 const suggestedKey = (tag: string) => `suggested-${tag}`;
 
+const FOLD_LABEL = "Pick a word or type a name";
+
 /**
- * The strip: the two switches and the count, then the words and the chips, each stop answering its own press. See the
+ * The strip: the two switches, the folded words and the count, then (opened) the words and the chips, each stop answering its own press. See the
  * header for the walk. In: the picks and the words from the box; Out: the drawn strip, and the box's handle on it (`apiRef`).
  */
 export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
   const { filters, changeFilters, tier, okButtonRuns } = props;
+  const [open, setOpen] = useState(false);
   const [allWords, setAllWords] = useState(false);
   /** Where the ring lands on each stop, and the area that counts as that stop (they differ only for an open "Type a name"). */
   const landings = useRef(new Map<string, HTMLElement | null>());
@@ -107,6 +112,7 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
   const order = [
     FITS,
     OSS,
+    FOLD,
     ...shown.map((w) => wordKey(w.id)),
     ...(hasMore ? [MORE] : []),
     CUSTOM,
@@ -161,6 +167,11 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
   const toggleFits = () => changeFilters({ fitsDeck: !filters.fitsDeck });
   const ossOn = tier === "open_source_only";
   const toggleOss = () => props.onSelectTier?.(ossOn ? "open_weight" : "open_source_only");
+  /** Opening puts the ring on the first word (a sibling in the strip); folding leaves it on the row itself. */
+  const toggleFold = () => {
+    if (!open) props.focusAfterRedraw(() => focusAndReveal(landings.current.get(shown.length ? wordKey(shown[0].id) : CUSTOM)));
+    setOpen(!open);
+  };
   const pickWord = (id: string) => changeFilters({ word: props.activeWord === id ? null : id });
 
   const sw = (key: string, label: string, on: boolean, fn: () => void, aria: string) => (
@@ -187,10 +198,24 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
       <div className="bonsai-pullmodels-strip-switches">
         {sw(FITS, "Fits this Deck", filters.fitsDeck, toggleFits, "Fits this Deck: leave out models that are slow or too big for a Deck")}
         {sw(OSS, "Open source only", ossOn, toggleOss, "Open source only: dim models whose licence is not open source")}
+        <Button
+          ref={(el: HTMLElement | null) => bind(FOLD)(el)}
+          className={`bonsai-pullmodels-chip bonsai-pullmodels-fold${props.activeWord ? " bonsai-pullmodels-chip--active" : ""}`}
+          aria-expanded={open}
+          onClick={(ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            toggleFold();
+          }}
+          {...({ ...nav(FOLD), onOKButton: okButtonRuns(toggleFold) } as unknown as Record<string, unknown>)}
+        >
+          {props.activeWord ? `Word: ${props.activeWord}` : FOLD_LABEL} {open ? "▴" : "▾"}
+        </Button>
         <span className="bonsai-pullmodels-strip-count">
           {n} {n === 1 ? "model" : "models"}
         </span>
       </div>
+      {open ? (
       <div className="bonsai-pullmodels-find">
         <div className="bonsai-pullmodels-find-label">Pick a word to narrow the list</div>
         {shown.map((w) => {
@@ -254,6 +279,7 @@ export function PullModelsFiltersStrip(props: PullModelsFiltersStripProps) {
           );
         })}
       </div>
+      ) : null}
     </Focusable>
   );
 }

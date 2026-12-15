@@ -27,6 +27,7 @@ import type { FormEvent } from "react";
 import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { openModelWords } from "../../../test-harness/openModelWords";
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 
@@ -61,6 +62,7 @@ describe("PullModelsModal buttons do not submit an enclosing form", () => {
     const onSubmit = vi.fn((e: FormEvent<HTMLFormElement>) => e.preventDefault());
     const { container } = renderInForm(onSubmit);
 
+    openModelWords({ container });
     const vision = Array.from(container.querySelectorAll(".bonsai-pullmodels-word")).find((b) => b.textContent === "pictures") as HTMLButtonElement;
     fireEvent.click(vision);
 

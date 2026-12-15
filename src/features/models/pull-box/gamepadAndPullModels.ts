@@ -49,6 +49,16 @@
  */
 import { buildChatSlotModalStylesheet } from "../../chats/slots/chatSlotModal";
 import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
+import {
+  BODY_LIFT_PX,
+  CELL_LINE_PX,
+  LINE_GAP_PX,
+  RING_ROOM_PX,
+  STEAM_TITLE_GAP_PX,
+  STEAM_TITLE_PX,
+  TITLE_WORDS_END_PX,
+  TOOL_LINE_PX,
+} from "./pullModelsBoxRoom";
 import { buildPullModelsStripStylesheet } from "./pullModelsStripStylesheet";
 import { buildDebugOverlayStylesheet } from "../../developer/debugOverlayStylesheet";
 
@@ -227,8 +237,31 @@ function pullModelsGrid(withTry: boolean): string {
 export function buildPullModelsStylesheet(): string {
   return `
         /* ==========================================================================
-           9b. AI MODELS HUB -- the small "Advanced" link (plan 62, § 3e #3)
+           9b. AI MODELS HUB -- the title line (ModelsHubTitleTools.tsx) and the body under it.
+           Heights: pullModelsBoxRoom.ts.
            ========================================================================== */
+        .bonsai-scope.bonsai-models-hub-shell {
+          position: relative;
+          display: flow-root;
+        }
+        /* Over Steam's title line, right of its "AI models". */
+        .bonsai-scope .bonsai-models-hub-title-tools {
+          position: absolute;
+          top: -${STEAM_TITLE_PX + STEAM_TITLE_GAP_PX}px;
+          left: ${TITLE_WORDS_END_PX}px;
+          right: 4px;
+          height: ${STEAM_TITLE_PX}px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .bonsai-scope .bonsai-models-hub-advanced-slot {
+          flex: none;
+          margin-left: auto;
+        }
+        .bonsai-scope .bonsai-models-hub-body {
+          margin-top: -${BODY_LIFT_PX}px;
+        }
         .bonsai-scope .bonsai-models-hub-advanced-link {
           min-height: 22px !important;
           padding: 2px 8px !important;
@@ -255,14 +288,14 @@ export function buildPullModelsStylesheet(): string {
           --bonsai-pullmodels-accent: #9ce7ff;
         }
         /* Plan 109 lane PB (Deck 2026-12-01, plan109-M-PULL.json): on the Deck's own screen the list's window was
-           42.8 tall, 25.6 of it the column-header row, so a ringed 34.7 row was half cut on every row. The gaps
-           here, in the strip and in the column below are 4 (they were 6, 6 and 4), the legend sits after the last
-           model inside the list, and the open typed-name field is a 26 line like its Pull and "×" (Steam drew it
-           46). The window is now 69.1, 67.1 with the field open (PullModelsModal.listRoom.test.tsx). */
+           42.8 tall, 25.6 of it the column-header row, so a ringed 34.7 row was half cut on every row. The legend
+           sits after the last model inside the list, and the open typed-name field is a 26 line like its Pull and
+           "×" (Steam drew it 46). Plan 111 lane MR: 210, five whole rows (pullModelsBoxRoom.ts has the sum). */
         .bonsai-scope .bonsai-pullmodels-shell {
           display: flex;
           flex-direction: column;
-          gap: 4px;
+          gap: ${LINE_GAP_PX}px;
+          padding-top: ${RING_ROOM_PX}px;
           width: 100%;
           min-width: 0;
           max-width: 100%;
@@ -282,18 +315,28 @@ export function buildPullModelsStylesheet(): string {
           text-align: left;
           box-sizing: border-box;
         }
+        /* The count line: two lines of 15, beside the title or (with no hub) on top of the box. */
         .bonsai-scope .bonsai-pullmodels-header {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px 14px;
+          flex: 0 1 auto;
+          min-width: 0;
           font-size: ${textPx(11)};
           color: #b8cce0;
-          line-height: 1.35;
+          text-align: left;
         }
-        .bonsai-scope .bonsai-pullmodels-size-source {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
+        .bonsai-scope .bonsai-pullmodels-header-line {
+          display: flex;
+          gap: 14px;
+          height: 15px;
+          line-height: 15px;
+          white-space: nowrap;
+          overflow: hidden;
+        }
+        .bonsai-scope .bonsai-pullmodels-header-line:first-child {
+          color: #8fa8c4;
+        }
+        .bonsai-scope .bonsai-pullmodels-header-line b {
+          font-weight: 700;
+          color: #fff;
         }
 ${buildPullModelsStripStylesheet()}
         /* After the last model, inside the list: it takes none of the window's room and never covers a row. */
@@ -319,7 +362,7 @@ ${buildPullModelsStripStylesheet()}
           display: block;
           font-style: normal;
           font-size: ${textPx(8)};
-          line-height: 1.15;
+          line-height: 1.1;
           color: #fbbf24;
           white-space: nowrap;
         }
@@ -379,7 +422,9 @@ ${buildPullModelsStripStylesheet()}
           font-weight: 700;
           letter-spacing: 0.04em;
           color: #8fa8c4;
-          margin: 4px 0 2px;
+          /* 16 in all on every Text size: two headings can be in the window at once, and four rows must still fit. */
+          line-height: 13px;
+          margin: 2px 0 1px;
           text-transform: uppercase;
         }
         .bonsai-scope .bonsai-pullmodels-table {
@@ -415,6 +460,10 @@ ${buildPullModelsStripStylesheet()}
           color: #8fa8c4;
           padding-top: 5px;
           padding-bottom: 7px;
+        }
+        /* The column names keep one height on every Text size. */
+        .bonsai-scope .bonsai-pullmodels-table-row--head .bonsai-pullmodels-col {
+          line-height: 13px;
         }
         .bonsai-scope .bonsai-pullmodels-table-row--data {
           background: var(--bonsai-pullmodels-row-bg);
@@ -458,7 +507,8 @@ ${buildPullModelsStripStylesheet()}
           overflow: visible;
         }
         .bonsai-scope .bonsai-pullmodels-place-num {
-          min-width: 14px;
+          flex: none;
+          width: 14px; /* two figures on Large are a hair wider: they may stick out, never push a button onto a second line */
           text-align: center;
           font-size: ${textPx(11)};
           font-weight: 700;
@@ -479,41 +529,56 @@ ${buildPullModelsStripStylesheet()}
         }
         .bonsai-scope .bonsai-pullmodels-col--try {
           flex-wrap: wrap;
+          row-gap: 0;
+        }
+        /* A skipped place has its words under the buttons: the two lean into the row's own padding, so the row is no
+           taller than its neighbours. */
+        .bonsai-scope .bonsai-pullmodels-col--try-skipped {
+          margin: -4px 0;
         }
         /* "Skipped: too big": the model keeps its place but is passed over when someone asks. */
         .bonsai-scope .bonsai-pullmodels-place-skipped {
           flex-basis: 100%;
+          margin-left: -4px;
+          white-space: nowrap;
           font-size: ${textPx(8)};
-          line-height: 1.1;
+          line-height: 1;
           color: #f2cf84;
         }
         .bonsai-scope .bonsai-pullmodels-place-btn[aria-disabled="true"] {
           opacity: 0.4;
         }
-        /* The switch row and its quiet lines, between the Filters row and the table. */
+        /* The switch row and its quiet words, between the strip and the table: one line of tools tall, its words on
+           two lines that fit inside it on every Text size. */
         .bonsai-scope .bonsai-pullmodels-tryorder {
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
+          flex: none;
         }
         .bonsai-scope .bonsai-pullmodels-tryorder-row {
           display: flex;
           flex-direction: row;
           align-items: center;
           gap: 6px;
+          min-height: ${TOOL_LINE_PX}px;
+        }
+        .bonsai-scope .bonsai-pullmodels-tryorder-row .bonsai-pullmodels-chip {
+          flex: none !important;
+          height: ${TOOL_LINE_PX}px !important;
         }
         .bonsai-scope .bonsai-pullmodels-tryorder-label {
+          flex: none;
           font-size: ${textPx(10)};
           color: #8fa8c4;
         }
-        .bonsai-scope .bonsai-pullmodels-tryorder-saved {
+        .bonsai-scope .bonsai-pullmodels-tryorder-saved,
+        .bonsai-scope .bonsai-pullmodels-tryorder-note {
           flex: 1 1 0;
           min-width: 0;
           font-size: ${textPx(10)};
-          line-height: 1.2;
+          line-height: ${CELL_LINE_PX}px;
           color: #9fb7d5;
         }
-        .bonsai-scope .bonsai-pullmodels-tryorder-note {
+        .bonsai-scope .bonsai-pullmodels-tryorder-end {
+          padding: 8px 6px 0;
           font-size: ${textPx(10)};
           line-height: 1.35;
           color: #9fb7d5;
@@ -591,11 +656,11 @@ ${buildPullModelsStripStylesheet()}
           white-space: nowrap;
           font-size: ${textPx(9)};
         }
-        /* Good for, plain words on up to two lines ("Chat · Pictures · Screen text ·" / "Strategy"): two 9.5 px
-           lines are about 22 px, inside the row's 24 px buttons, so the row does not grow. */
+        /* Good for, plain words on up to two lines ("Chat · Pictures · Screen text ·" / "Strategy"): two lines
+           stay inside the row's 24 px buttons on every Text size, so the row does not grow. */
         .bonsai-scope .bonsai-pullmodels-col--modes {
           font-size: ${textPx(9.5)};
-          line-height: 1.15;
+          line-height: min(1.15em, ${CELL_LINE_PX}px);
           white-space: normal;
           overflow: hidden;
           display: -webkit-box;

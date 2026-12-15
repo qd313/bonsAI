@@ -66,7 +66,7 @@ describe("the AI models box and the licence setting", () => {
   it("always shows an installed model, even one outside the licence setting, and the count at the top agrees", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: ["llama3.2:3b"] }));
     const { container } = renderModal();
-    await waitFor(() => expect(container.textContent).toContain("Installed 1"));
+    await waitFor(() => expect(container.textContent).toContain("Installed (1)"));
     const shown = rows(container);
     expect(shown.find((r) => r.tag === "llama3.2:3b")?.dim).toBe(true);
     expect(container.querySelector(".bonsai-pullmodels-strip-count")?.textContent).toBe(`${shown.length} models`);
@@ -75,7 +75,7 @@ describe("the AI models box and the licence setting", () => {
   it("keeps an installed model that Fits this Deck would leave out, marked, and counts it in the list", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: ["qwen3.5:27b"] }));
     const { container } = renderModal();
-    await waitFor(() => expect(container.textContent).toContain("Installed 1"));
+    await waitFor(() => expect(container.textContent).toContain("Installed (1)"));
     expect(rows(container).map((r) => r.tag)).toContain("qwen3.5:27b");
     expect(rows(container).map((r) => r.tag)).not.toContain("gemma3:27b");
     const row = Array.from(container.querySelectorAll(".bonsai-pullmodels-table-row--data")).find((r) => r.textContent?.includes("qwen3.5:27b"))!;

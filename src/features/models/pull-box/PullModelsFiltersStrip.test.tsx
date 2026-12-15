@@ -3,7 +3,8 @@
  *
  * Purpose: Pins plan 105 lane D5 (board 5, tab 3, option C: word buttons and two switches) at the level the Deck check
  * looks at (P105-MODELS-BOX-01): the strip sits above the list from the moment the box opens with two switches
- * ("Fits this Deck" and "Open source only", both on) and the words the list builds for itself; the count beside them is
+ * ("Fits this Deck" and "Open source only", both on) and, behind one button since plan 111, the words the list builds
+ * for itself; the count beside them is
  * the rows drawn, whatever is set; a word narrows the list and pressing it again clears it; "Fits this Deck" adds the
  * Expert group and the rows too big for a Deck, marked; "Open source only" proposes the licence change and nothing
  * else; the picks survive the box closing; and one bounded walk of the whole box, Advanced to Done and back, visits
@@ -27,42 +28,16 @@ const hoisted = vi.hoisted(() => ({
   propsByEl: new WeakMap<Element, Record<string, unknown>>(),
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../../test-harness/steamRing");
-  const RealButton = stubs.Button;
-  const CapturingButton = React.forwardRef<HTMLButtonElement, Record<string, unknown>>(function CapturingButton(props, ref) {
-    const own = React.useRef<HTMLButtonElement | null>(null);
-    React.useLayoutEffect(() => {
-      if (own.current) hoisted.propsByEl.set(own.current, props);
-    });
-    const { disabled, focusable, className, ...rest } = props;
-    const deck = {
-      ...rest,
-      className: [className, disabled ? "Disabled" : ""].filter(Boolean).join(" ") || undefined,
-      "aria-disabled": disabled ? true : rest["aria-disabled"],
-      "data-steam-skip": focusable === false ? "true" : undefined,
-    };
-    return (
-      <RealButton
-        {...deck}
-        ref={(el: HTMLButtonElement | null) => {
-          own.current = el;
-          if (typeof ref === "function") ref(el);
-          else if (ref) ref.current = el;
-        }}
-      />
-    );
-  });
-  return { ...stubs, Button: CapturingButton, Focusable: SteamRingFocusable, showModal: () => ({ Close: () => {}, Update: () => {} }) };
-});
+vi.mock("@decky/ui", async () => (await import("../../../test-harness/modelsBoxDpad")).dpadDeckyUi(hoisted.propsByEl));
 
 import { PullModelsModal } from "./PullModelsModal";
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
-import { putSteamRingOn, SteamRingFocusable, steamRingHolder } from "../../../test-harness/steamRing";
+import { putSteamRingOn, steamRingHolder } from "../../../test-harness/steamRing";
+import { DialogStandIn, pressDpad, sameContainerFocusFollows } from "../../../test-harness/modelsBoxDpad";
+import { foldButton, openModelWords } from "../../../test-harness/openModelWords";
 import { LIST_HEIGHT, LIST_TOP, layOutList, steamNearest } from "../../../test-harness/pullModelsListLayout";
 import { PULL_MODEL_CATALOG } from "../pullModelCatalog";
 
@@ -71,15 +46,6 @@ const FEW_MODELS = ["qwen3.5:4b", "nomic-embed-text:latest"];
 const STRETCH = PULL_MODEL_CATALOG.filter((e) => e.group === "stretch");
 const FITS = PULL_MODEL_CATALOG.filter((e) => e.group !== "stretch");
 const originalScroll = Element.prototype.scrollIntoView;
-
-/** A plain focus() moves Steam's ring only between siblings in one container, as on the device. */
-function sameContainerFocusFollows(e: FocusEvent) {
-  const target = e.target as HTMLElement;
-  const holder = steamRingHolder();
-  if (!holder || holder === target) return;
-  const box = (el: HTMLElement) => el.parentElement?.closest('[data-decky-ui="Focusable"]');
-  if (box(holder) === box(target)) putSteamRingOn(target);
-}
 
 beforeEach(() => {
   resetFakeDeckyRpc();
@@ -98,19 +64,6 @@ afterEach(() => {
 
 function renderBox(props: Partial<React.ComponentProps<typeof PullModelsModal>> = {}) {
   return render(<PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded {...props} />);
-}
-
-/** Steam's dialog around the screen: its body (no flow of its own) above its footer, in a column. */
-function DialogStandIn({ children }: { children: React.ReactNode }) {
-  return (
-    <SteamRingFocusable flow-children="column" data-dialog="root">
-      <SteamRingFocusable data-dialog="body">{children}</SteamRingFocusable>
-      <SteamRingFocusable flow-children="row" data-dialog="footer">
-        <button type="button">Done</button>
-        <button type="button">Cancel</button>
-      </SteamRingFocusable>
-    </SteamRingFocusable>
-  );
 }
 
 function renderHub(over: Partial<React.ComponentProps<typeof OllamaModelsHubModal>> = {}) {
@@ -149,40 +102,7 @@ const stars = (c: HTMLElement) => Array.from(list(c).querySelectorAll<HTMLButton
 const nameOf = (el: Element | null) => el?.getAttribute("aria-label") ?? el?.textContent ?? "(nothing)";
 const doneButton = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-dialog="footer"] button')!;
 
-const FOCUSABLE = '[data-decky-ui="Focusable"]';
-const navParent = (el: Element) => el.parentElement?.closest<HTMLElement>(FOCUSABLE) ?? null;
-const navChildren = (box: HTMLElement) =>
-  Array.from(box.querySelectorAll<HTMLElement>(`button:not([data-steam-skip]), ${FOCUSABLE}`)).filter((el) => navParent(el) === box);
-const flowAxis = (box: HTMLElement) => {
-  const flow = box.getAttribute("flow-children");
-  return flow === "column" || flow === "vertical" ? "column" : flow === "row" || flow === "horizontal" ? "row" : null;
-};
-const landingIn = (el: HTMLElement) => (el.matches(FOCUSABLE) ? el.querySelector<HTMLElement>("button:not([data-steam-skip])") : el);
-
-/** One D-pad press as Steam handles it: the ringed button's own handler first, then Steam's move along the containers' flow. */
-function press(dir: "Up" | "Down" | "Left" | "Right"): boolean {
-  const holder = steamRingHolder();
-  if (!holder) throw new Error(`no ring for ${dir}`);
-  const handler = hoisted.propsByEl.get(holder)?.[`onMove${dir}`] as (() => boolean) | undefined;
-  let took = false;
-  act(() => {
-    took = handler ? handler() !== false : false;
-  });
-  if (took) return true;
-  const axis = dir === "Up" || dir === "Down" ? "column" : "row";
-  const step = dir === "Down" || dir === "Right" ? 1 : -1;
-  for (let node: HTMLElement = holder, box = navParent(holder); box; node = box, box = navParent(box)) {
-    if (flowAxis(box) !== axis) continue;
-    const kids = navChildren(box);
-    const next = kids[kids.indexOf(node) + step];
-    const landing = next ? landingIn(next) : null;
-    if (landing) {
-      act(() => putSteamRingOn(landing));
-      return true;
-    }
-  }
-  return false;
-}
+const press = (dir: "Up" | "Down" | "Left" | "Right") => pressDpad(hoisted.propsByEl, dir);
 
 function tap(el: HTMLElement) {
   act(() => {
@@ -194,10 +114,11 @@ async function loaded<T extends { container: HTMLElement }>(view: T): Promise<T>
   await waitFor(() => expect(list(view.container).getAttribute("aria-busy")).toBe("false"));
   return view;
 }
-const openBox = (props: Partial<React.ComponentProps<typeof PullModelsModal>> = {}) => loaded(renderBox(props));
+/** The box with its folded words opened, as the tests of the words need it. */
+const openBox = async (props: Partial<React.ComponentProps<typeof PullModelsModal>> = {}) => openModelWords(await loaded(renderBox(props)));
 const openHub = () => loaded(renderHub());
 
-/** The strip in the Deck's boxes: two switches on the first line, then the pills wrapping eight to a line, 28 px apart. */
+/** The strip in the Deck's boxes: two switches and the folded words on the first line, then (opened) the pills wrapping eight to a line, 28 px apart. */
 const STRIP_TOP = 100;
 function layOutStrip(el: HTMLElement) {
   const rect = (left: number, top: number, width: number, height: number) =>
@@ -205,12 +126,47 @@ function layOutStrip(el: HTMLElement) {
   const buttons = Array.from(el.querySelectorAll<HTMLElement>("button"));
   buttons.forEach((b, i) => {
     b.getBoundingClientRect =
-      i < 2 ? () => rect(i * 262, STRIP_TOP, 254, 30) : () => rect(((i - 2) % 8) * 66, STRIP_TOP + 46 + Math.floor((i - 2) / 8) * 28, 60, 22);
+      i < 3 ? () => rect(i * 140, STRIP_TOP, 134, 24) : () => rect(((i - 3) % 8) * 66, STRIP_TOP + 46 + Math.floor((i - 3) / 8) * 28, 60, 22);
   });
 }
 
 describe("the filter strip above the list", () => {
-  it("is on screen from the moment the box opens: two switches, both on, the count, and the words, with no column", async () => {
+  it("opens as one line: two switches, both on, the folded words and the count, and nothing under it", async () => {
+    const { container } = await loaded(renderBox());
+    const lines = Array.from(strip(container).children);
+    expect(lines).toHaveLength(1);
+    expect(Array.from(lines[0].children).map((el) => el.textContent)).toEqual([
+      "Fits this Deck",
+      "Open source only",
+      "Pick a word or type a name ▾",
+      `${listRows(container)} models`,
+    ]);
+    expect(foldButton(container).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("A on the folded words opens them with the ring on the first word, and A again folds them with the ring on the row", async () => {
+    const { container } = await openHub();
+    const a = (el: HTMLElement) => act(() => (hoisted.propsByEl.get(el)!.onOKButton as (e: unknown) => void)({ stopPropagation: () => {} }));
+    putSteamRingOn(foldButton(container));
+    a(foldButton(container));
+    expect(foldButton(container).getAttribute("aria-expanded")).toBe("true");
+    expect(steamRingHolder()).toBe(word(container, "chat"));
+    layOutStrip(strip(container));
+    expect(press("Up")).toBe(true);
+    putSteamRingOn(foldButton(container));
+    a(foldButton(container));
+    expect(strip(container).children).toHaveLength(1);
+    expect(steamRingHolder()).toBe(foldButton(container));
+  });
+
+  it("folded with a word picked, the row says which word is narrowing the list", async () => {
+    const { container } = await openBox();
+    tap(word(container, "pictures"));
+    tap(foldButton(container));
+    expect(foldButton(container).textContent).toBe("Word: pictures ▾");
+  });
+
+  it("opened, has the words and what used to follow them, with no column", async () => {
     const { container } = await openBox();
     expect(container.querySelector(".bonsai-pullmodels-filtercol")).toBeNull();
     expect(container.querySelector(".bonsai-pullmodels-filters-button")).toBeNull();
@@ -355,8 +311,9 @@ describe("the D-pad through the strip and the list", () => {
     expect(steamRingHolder()).toBe(advanced(container));
   });
 
-  it("Up from the list's first row lands on the strip, not Advanced, and Down past the last row reaches Done", async () => {
+  it.each([false, true])("Up from the list's first row lands on the strip, not Advanced, and Down past the last row reaches Done (words open: %s)", async (open) => {
     const { container } = await openHub();
+    if (open) openModelWords({ container });
     layOutStrip(strip(container));
     putSteamRingOn(stars(container)[0]);
     expect(press("Up")).toBe(true);
@@ -375,11 +332,14 @@ describe("the D-pad through the strip and the list", () => {
     expect(press("Right")).toBe(true);
     expect(steamRingHolder()).toBe(switchBtn(container, "Open source only"));
     expect(press("Right")).toBe(true);
-    expect(steamRingHolder()).toBe(switchBtn(container, "Open source only"));
+    expect(steamRingHolder()).toBe(foldButton(container));
+    expect(press("Right")).toBe(true);
+    expect(steamRingHolder()).toBe(foldButton(container));
   });
 
-  it("walks the whole box, Advanced to Done and back: every stop once each way, every landing in sight, never a Remove", async () => {
+  it.each([false, true])("walks the whole box, Advanced to Done and back: every stop once each way, every landing in sight, never a Remove (words open: %s)", async (open) => {
     const c = (await openHub()).container;
+    if (open) openModelWords({ container: c });
     layOutStrip(strip(c));
     const lst = list(c);
     const { header } = layOutList(lst);

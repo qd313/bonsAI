@@ -9,6 +9,7 @@
  * disabled/enabled behaviour here; the on-Deck row covers actually typing a tag.
  */
 import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
+import { openModelWords } from "../../../test-harness/openModelWords";
 import { beforeEach, describe, expect, it } from "vitest";
 import { render, waitFor, fireEvent } from "@testing-library/react";
 import { toaster } from "@decky/api";
@@ -141,8 +142,8 @@ describe("isRecentPullModelTag", () => {
 
 describe("PullModelsModal custom tag entry", () => {
   it("renders the custom tag field and starts the Pull button disabled with nothing typed", () => {
-    const { container } = renderModal();
-    // "Type a model name" is a chip in the filters column (plan 62, § 3e #4; plan 91) -- pressing it is
+    const { container } = openModelWords(renderModal());
+    // "Type a model name" is a chip among the folded words (plan 62, § 3e #4; plan 111) -- pressing it is
     // what reveals the field and its Pull button, rather than either being shown by default.
     const chip = container.querySelector('[aria-label="Type a model name by hand"]') as HTMLButtonElement;
     expect(chip).not.toBeNull();

@@ -11,6 +11,7 @@
  * Does not: style the list, the try-order line or the focus rings (gamepadAndPullModels.ts does).
  */
 import { textPx } from "../../../styles/textPx";
+import { LINE_GAP_PX, TOOL_LINE_PX } from "./pullModelsBoxRoom";
 
 /** Out: the CSS text of the filter strip and its typed-name field; always the same. */
 export function buildPullModelsStripStylesheet(): string {
@@ -78,7 +79,7 @@ export function buildPullModelsStripStylesheet(): string {
         .bonsai-scope .bonsai-pullmodels-main {
           display: flex;
           flex-direction: column;
-          gap: 4px;
+          gap: ${LINE_GAP_PX}px;
           flex: 1 1 auto;
           min-height: 0;
           min-width: 0;
@@ -87,25 +88,29 @@ export function buildPullModelsStripStylesheet(): string {
           flex: none;
           display: flex;
           flex-direction: column;
-          gap: 4px;
+          gap: ${LINE_GAP_PX}px;
         }
+        /* One line (board 10, tab 4): the switches as wide as their words, the folded words, the count at the right. */
         .bonsai-scope .bonsai-pullmodels-strip-switches {
           display: flex;
           flex-direction: row;
           align-items: center;
           gap: 6px;
+          height: ${TOOL_LINE_PX}px;
         }
         .bonsai-scope .bonsai-pullmodels-switch {
-          flex: 1 1 0 !important;
+          flex: none !important;
           display: flex !important;
           flex-direction: row !important;
           align-items: center !important;
-          justify-content: space-between !important;
+          gap: 8px !important;
+          width: auto !important;
           min-width: 0 !important;
-          height: 30px !important;
-          min-height: 30px !important;
-          padding: 0 10px !important;
-          font-size: ${textPx(11.5)} !important;
+          height: ${TOOL_LINE_PX}px !important;
+          min-height: ${TOOL_LINE_PX}px !important;
+          padding: 0 8px !important;
+          font-size: ${textPx(11)} !important;
+          white-space: nowrap !important;
           color: #dcdedf !important;
           background: rgba(255,255,255,0.04) !important;
           border: 1px solid rgba(255,255,255,0.14) !important;
@@ -115,9 +120,9 @@ export function buildPullModelsStripStylesheet(): string {
           position: relative;
           display: inline-block;
           flex: none;
-          width: 30px;
-          height: 16px;
-          border-radius: 8px;
+          width: 26px;
+          height: 14px;
+          border-radius: 7px;
           background: #32373d;
         }
         .bonsai-scope .bonsai-pullmodels-switch-knob::after {
@@ -125,8 +130,8 @@ export function buildPullModelsStripStylesheet(): string {
           position: absolute;
           top: 1px;
           left: 1px;
-          width: 14px;
-          height: 14px;
+          width: 12px;
+          height: 12px;
           border-radius: 50%;
           background: #fdfeff;
         }
@@ -134,10 +139,20 @@ export function buildPullModelsStripStylesheet(): string {
           background: #1a9fff;
         }
         .bonsai-scope .bonsai-pullmodels-switch--on .bonsai-pullmodels-switch-knob::after {
-          left: 15px;
+          left: 13px;
+        }
+        .bonsai-scope .bonsai-pullmodels-fold {
+          flex: none !important;
+          width: auto !important;
+          min-width: 0 !important;
+          height: ${TOOL_LINE_PX}px !important;
+          padding: 2px 10px !important;
+          font-size: ${textPx(9.5)} !important;
+          white-space: nowrap !important;
         }
         .bonsai-scope .bonsai-pullmodels-strip-count {
           flex: none;
+          margin-left: auto;
           font-size: ${textPx(11)};
           font-weight: 700;
           color: var(--bonsai-pullmodels-accent);

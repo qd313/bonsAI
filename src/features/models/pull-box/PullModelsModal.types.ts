@@ -16,6 +16,7 @@
  */
 import type { PullModelEntry, PullModelGroup } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
+import type { PullModelsCounts } from "./PullModelsCountLine";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 
 /** Minimal shape this modal needs from `load_settings` / `save_settings` — see bonsaiSettingsSchema.ts for the rest. */
@@ -80,6 +81,8 @@ export type PullModelsModalProps = {
   /** Filled by the box while it is drawn, emptied when it goes: Down from the hub's Advanced link calls it to hand
    *  the ring to the strip's first switch (plan 93: the header's Refresh button, which sat between them, is gone). */
   downFromAboveRef?: { current: (() => boolean) | null };
+  /** Given: the box reports its count line here for the hub to draw beside the title, and draws none itself. */
+  onCountsChange?: (counts: PullModelsCounts) => void;
   /** Which computer answers and the saved orders. Given: the box shows the try-order switch and each
    *  installed row's place (PullModelsTryOrder.tsx). Left out: Browse models looks as it always did. */
   tryOrderHost?: TryOrderHost;

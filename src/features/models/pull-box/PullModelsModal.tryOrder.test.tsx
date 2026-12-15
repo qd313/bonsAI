@@ -63,6 +63,7 @@ vi.mock("@decky/ui", async () => {
 import { PullModelsModal } from "./PullModelsModal";
 import { drawConfirmBox } from "../../../test-harness/confirmBoxProbe";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
+import { openModelWords } from "../../../test-harness/openModelWords";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
@@ -525,6 +526,7 @@ describe("a model the filters hide", () => {
     const gemma = Array.from(container.querySelectorAll(".bonsai-pullmodels-table-row--data")).find((r) => r.textContent?.includes("gemma3:4b"));
     expect(gemma?.querySelector(".bonsai-pullmodels-place-num")?.textContent).toBe("2");
     expect(container.textContent).not.toContain("hidden by the filters");
+    openModelWords({ container });
     const strategy = Array.from(container.querySelectorAll(".bonsai-pullmodels-word")).find((b) => b.textContent === "strategy");
     fireEvent.click(strategy as HTMLButtonElement);
     await waitFor(() => expect(container.textContent).toContain("1 model in the order is hidden by the filters."));

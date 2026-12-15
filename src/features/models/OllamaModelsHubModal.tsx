@@ -38,7 +38,8 @@
  * - The Browse/Advanced section-button row is gone too (plan 62, § 3e #3): with only two
  *   sections left, and Policy no longer one of them, a whole row of buttons cost back the same
  *   height dropping Policy alone would have saved (two buttons stretch to fill the row exactly
- *   like three did). Advanced is now a small link at the top of the screen instead. It sits in a
+ *   like three did). Advanced is now a small link on the title's line instead (ModelsHubTitleTools.tsx, with
+ *   the count line Browse reports up; plan 111). It sits in a
  *   Focusable of its own (plan 91) so Up from the top of Browse (the
  *   try-order switch, the first row) can hand the ring to it by Steam's own transfer, never a plain
  *   focus() across containers. Its one move of its own is Down, into Browse's Clear, so Down
@@ -46,7 +47,7 @@
  *   sit between them was removed (plan 93). On the Advanced screen Down is Steam's own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, ConfirmModal, Focusable } from "@decky/ui";
+import { ConfirmModal } from "@decky/ui";
 import type { ModelPolicyTierId } from "./modelPolicy";
 import { useModelPolicyTierDraft } from "./ModelPolicyTierPanel";
 import {
@@ -54,6 +55,9 @@ import {
   useModelRoutingAdvancedDraft,
 } from "./ModelRoutingAdvancedPanel";
 import { PullModelsModal, type PullModelsFooterState } from "./pull-box/PullModelsModal";
+import type { PullModelsCounts } from "./pull-box/PullModelsCountLine";
+import { HUB_BODY_MAX_HEIGHT } from "./pull-box/pullModelsBoxRoom";
+import { ModelsHubTitleTools } from "./ModelsHubTitleTools";
 import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import { peekModalReturnFocus, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
 import type { TryOrderHost } from "./useTryOrderPlaces";
@@ -81,18 +85,6 @@ export type OllamaModelsHubModalProps = {
   /** Which computer answers and the saved try orders: with it, Browse shows the Text / Pictures switch and each model's place. */
   tryOrderHost?: TryOrderHost;
 };
-
-/**
- * The tallest the scrolling body may be and still leave the dialog's own title, Done and Cancel
- * on screen. Measured on the Deck's own screen 2026-09-23
- * (workshop:test-evidence/plan64-MODELS-LIST-CAP-01-try2.json): the page is 534px tall, Steam's top
- * and bottom bars take 40 and 42, the dialog sits 24 below the top bar, and its own padding,
- * title, gaps and 56px footer take 156 -- 262 in all, which leaves 272 for this box. The old cap,
- * 72vh (384px there), pushed Done 46px below the visible edge whenever the long list showed.
- * Fixed pixels rather than vh because every part of those 262 is a fixed size; 270 leaves 8px of
- * slack, and 520 still caps it on a tall monitor.
- */
-const HUB_BODY_MAX_HEIGHT = "min(calc(100vh - 270px), 520px)";
 
 /*
  * One box at a time (plan 92's second night: the Deck showed two AI models boxes stacked, the second
@@ -173,6 +165,9 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     okDisabled: true,
     hasQueuedPull: false,
   });
+
+  /** Browse's count line, drawn beside the title; Browse reports it only when a number changes. */
+  const [counts, setCounts] = useState<PullModelsCounts | null>(null);
 
   const draftNonFossRef = useRef(modelPolicyNonFossUnlocked);
   const draftHighVramRef = useRef(modelAllowHighVramFallbacks);
@@ -300,6 +295,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   const upToAdvanced = useCallback(() => handRingTo(advancedNavRef), []);
   /** Down from Advanced: Browse's Clear (Browse fills this while drawn). */
   const browseDownFromAboveRef = useRef<(() => boolean) | null>(null);
+  const downFromAdvanced = useCallback(() => browseDownFromAboveRef.current?.() ?? false, []);
 
   const toggleAdvanced = useCallback(() => {
     setSection((current) => (current === "advanced" ? "browse" : "advanced"));
@@ -313,11 +309,18 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
       strTitle="AI models"
       strDescription={
         <BonsaiModalScope className="bonsai-models-hub-shell bonsai-prose">
+        <ModelsHubTitleTools
+          counts={section === "browse" ? counts : null}
+          advancedOpen={section === "advanced"}
+          onToggleAdvanced={toggleAdvanced}
+          onMoveDown={downFromAdvanced}
+          navRef={advancedNavRef}
+        />
         <div
+          className="bonsai-models-hub-body"
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 12,
             textAlign: "left",
             maxWidth: "100%",
             maxHeight: HUB_BODY_MAX_HEIGHT,
@@ -325,29 +328,6 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
             paddingRight: 4,
           }}
         >
-          <Focusable
-            style={{ display: "flex", justifyContent: "flex-end" }}
-            {...({ navRef: advancedNavRef } as Record<string, unknown>)}
-          >
-            <Button
-              className="bonsai-models-hub-advanced-link"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleAdvanced();
-              }}
-              {...({
-                onMoveDown: () => browseDownFromAboveRef.current?.() ?? false,
-                onOKButton: (evt: { stopPropagation: () => void }) => {
-                  evt.stopPropagation();
-                  toggleAdvanced();
-                },
-              } as Record<string, unknown>)}
-              aria-pressed={section === "advanced"}
-            >
-              {section === "advanced" ? "‹ Browse & pull" : "Advanced ›"}
-            </Button>
-          </Focusable>
           {section === "browse" ? (
             <PullModelsModal
               embedded
@@ -361,6 +341,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
               onCancel={browseCancel}
               onPullAccepted={browsePullAccepted}
               onFooterStateChange={handleBrowseFooterChange}
+              onCountsChange={setCounts}
               onMoveUpFromTop={upToAdvanced}
               downFromAboveRef={browseDownFromAboveRef}
               tryOrderHost={hostWithDraft}

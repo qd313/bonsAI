@@ -5,8 +5,8 @@ wrote real sentences before or after a menu block that does not read, and check 
 the sentences and never the block (its words can hold spoiler hints).
 Used for: plan 111 (the empty "No response text." bubble after a Strategy question).
 Solves: Before this, a menu block that did not read threw away every word after it.
-Does not: Test the words shown when nothing but a broken block was written (those wait for the
-maintainer's picked words); an unread block alone keeps today's words.
+Does not: Test the sentence shown when nothing but a broken block was written
+(tests/test_no_words_answers.py).
 
 How it works: each test streams one made-up AI reply through the fake stream and reads the
 "response" the person is shown; the spoiler test then runs that text through the named-spoiler cover.
@@ -18,7 +18,6 @@ from unittest.mock import MagicMock
 from backend.answer.response_verify import cover_named_spoilers
 from fake_ollama_stream import ask_with_fake_pieces as _ask
 
-PLACEHOLDER = "No response text."
 PROSE = "Hit the weak point on the head twice, then back off and heal."
 AFTER = "Afterwards rest at the bench and try the Vasha strike again."
 BAD_MENU = '{"question":"Where are you stuck?","options":[{"id":"a","label":"The Vasha ending hint"}]}'
@@ -60,9 +59,6 @@ class UnreadMenuBlockKeepsTheProse(unittest.TestCase):
         covered = cover_named_spoilers(response, ["Vasha"])
         self.assertIn("```bonsai-spoiler", covered)
         self.assertNotIn("The Vasha ending hint", covered)
-
-    def test_an_unread_block_alone_keeps_todays_words(self) -> None:
-        self.assertEqual(_ask(_fence("bonsai-strategy-branches", BAD_MENU))["response"], PLACEHOLDER)
 
     def test_the_log_names_the_case(self) -> None:
         logger = MagicMock()

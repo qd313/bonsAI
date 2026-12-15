@@ -20,6 +20,8 @@ extra context block spliced in ahead of the user's message.
 
 from typing import Any, Optional
 
+from backend.answer.no_words_answers import said_to_the_ai
+
 
 _REPLY_FOLLOWUP_CHIP_LABELS = {
     "bad_information": "Bad information",
@@ -63,7 +65,7 @@ def build_reply_followup_context_block(chip_id: str, parent_question: str, paren
     """Inject prior turn Q+A before the user's refinement message."""
     label = _REPLY_FOLLOWUP_CHIP_LABELS.get(chip_id, "Follow-up")
     pq = (parent_question or "").strip()
-    pa = (parent_answer or "").strip()
+    pa = said_to_the_ai(parent_answer).strip() or "(there were no words in it)"
     if len(pa) > REPLY_FOLLOWUP_PARENT_ANSWER_MAX_CHARS:
         pa = pa[:REPLY_FOLLOWUP_PARENT_ANSWER_MAX_CHARS].rstrip() + _REPLY_FOLLOWUP_TRIM_MARK
     return (

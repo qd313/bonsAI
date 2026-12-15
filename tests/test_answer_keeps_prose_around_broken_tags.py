@@ -15,6 +15,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.answer.no_words_answers import UNREAD_CHOICES_TEXT
 from backend.chats.chat_memory_service import strip_fenced_blocks
 from fake_ollama_stream import ask_with_fake_pieces
 
@@ -96,8 +97,7 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
     def test_a_mark_on_the_line_of_a_choice_block_opener_keeps_the_block_out_of_sight(self) -> None:
         # Backticks only: the choice menu is read from backtick blocks alone, with or without a mark.
         out = _ask('<bonsai-status>Checking the ending```bonsai-strategy-branches\n{"question":"Wh')["response"]
-        self.assertNotIn("question", out)
-        self.assertNotIn("Checking", out)
+        self.assertEqual(out, UNREAD_CHOICES_TEXT)  # nothing but the unread block: the plugin's own sentence
 
     def test_an_ordinary_long_ish_status_line_still_goes_whole(self) -> None:
         self.assertEqual(_ask("<bonsai-status>Checking the ending of the game (no fence here)\n" + PROSE)["response"], PROSE)

@@ -8,9 +8,9 @@ Used for: ollama_service.post_ollama_chat, once the choice reader has refused th
 answer a person reads, and the spoiler covers that run on it afterwards, see the same text as any
 other answer.
 Solves: Before this, the whole text from the block on was cut away, so a block followed by real
-sentences, or a block alone, left the bubble empty ("No response text.").
+sentences left the bubble empty ("No response text.").
 Does not: Read the block (strategy_guide_parse does that), invent words for an answer that was only
-a block (that keeps its old placeholder), or look inside the block: its words can hold spoiler hints,
+a block (ollama_service puts the plugin's own sentence there, no_words_answers.py), or look inside the block: its words can hold spoiler hints,
 so none of them is ever returned.
 
 How it works: `take_out_unread_branch_block()` finds each block by the menu's name

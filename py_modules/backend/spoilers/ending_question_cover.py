@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import re
 
+from backend.answer.no_words_answers import is_unread_choices_answer
 from backend.answer.response_verify import (
     _fence_chunk_is_closed,
     _fence_opener,
@@ -165,9 +166,10 @@ def cover_whole_answer(text: str, *, done: bool) -> str:
 
     ``done`` False is a stream still arriving: the cover is left open (the screen draws a chip, no
     word shows) and a half-typed fence mark at the very end is held back. ``done`` True closes it. An
-    empty or blank answer comes back as it is. Running it twice gives the same text.
+    empty or blank answer comes back as it is, and so does the plugin's own sentence about choices it
+    could not read: there is nothing of the story in it. Running it twice gives the same text.
     """
-    if not (text or "").strip():
+    if not (text or "").strip() or is_unread_choices_answer(text):
         return text
     parts: list[str] = []
     for kind, chunk in _split_fenced_segments(move_midline_fence_openers_to_line_start(text)):

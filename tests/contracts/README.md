@@ -12,6 +12,7 @@ cross-runtime plumbing: neither test shells out to the other toolchain.
 | `settings-hostile-inputs.json` | `tests/test_settings_hostile_contract.py` | `src/features/settings/bonsaiSettingsHostileContract.test.ts` |
 | `spoiler-title-profiles.json` | `tests/test_spoiler_title_profiles_contract.py` | `src/features/spoilers/spoilerTitleProfilesContract.test.ts` |
 | `ending-cover-answers.json` | `tests/test_ending_question_cover.py` | `src/features/answer/transcript/MainTabChatTranscript.endingCover.test.tsx` |
+| `no-words-answers.json` | `tests/test_no_words_answers.py` | `src/features/answer/transcript/MainTabChatTranscript.noWordsAnswer.test.tsx` |
 | `pull-tag-shape.json` | `tests/test_pull_tag_shape_contract.py` | `src/features/models/pull-box/pullTagShapeContract.test.ts` |
 | `community-copy-levels.json` | `tests/test_community_copy_levels_contract.py` | `src/features/models/pull-box/communityCopyLevelsContract.test.ts` |
 
@@ -102,6 +103,11 @@ here only after changing what the back end writes (`py_modules/backend/spoilers/
 line stands above the cover (`put_notes_line_above_cover`). `tests/test_notes_line_above_ending_cover.py` proves
 the back end writes them; the screen knows the line by these exact words (`notesLineAboveCover.ts`), so a change
 of wording must change both.
+
+## `no-words-answers.json`
+
+The plugin's own words in an answer the AI wrote no sentences in (`py_modules/backend/answer/no_words_answers.py`).
+The screen knows such an answer by these exact words (`noWordsAnswer.ts`), so a change of wording must change both.
 
 ### Known asymmetry, deliberately not in the fixture
 

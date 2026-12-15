@@ -40,6 +40,7 @@
  *    (plan 111) is taken off too.
  */
 import type { KbAttachedNote } from "../../types/inputTransparency";
+import { isUnreadChoicesAnswer } from "../answer/transcript/noWordsAnswer";
 import { withoutNotesLineAboveCover } from "./notesLineAboveCover";
 
 const EVERYDAY_WORDS = `a about above after again against all almost also although always among an and another
@@ -89,8 +90,9 @@ export function countedWords(text: string): Set<string> {
   return out;
 }
 
-/** The answer without the lines the back end adds under it, or above its cover. */
+/** The answer without the lines the back end adds under it, or above its cover; "" when its words are the plugin's. */
 function answerBody(answer: string): string {
+  if (isUnreadChoicesAnswer(answer)) return "";
   return withoutNotesLineAboveCover(answer).split(FOOTER_RULE_RE)[0] ?? "";
 }
 

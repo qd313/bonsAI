@@ -40,6 +40,7 @@ import threading
 from dataclasses import dataclass
 from typing import Optional
 
+from backend.answer.no_words_answers import said_to_the_ai
 from backend.chats.chat_memory_service import strip_fenced_blocks
 from backend.knowledge.kb_followup_topic import names_its_own_topic
 
@@ -451,7 +452,7 @@ def remember_previous_turn(
     if not game_key:
         return
     q = re.sub(r"\s+", " ", (question or "").strip())
-    a = _trim_answer(answer)
+    a = _trim_answer(said_to_the_ai(answer))  # the plugin's own words are not an answer the AI gave
     with _lock:
         mem = _memories.get(_key(chat_id))
         if mem is None or mem.game_key != game_key:

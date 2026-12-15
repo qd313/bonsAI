@@ -24,7 +24,8 @@ How it works:
     words. Shortens each answer to its opening, which is where the substance
     of game advice sits. A stopped answer ("Request cancelled.") is skipped
     outright: it is not something anybody said, only a placeholder for a
-    question that never got a reply.
+    question that never got a reply. So is an answer that holds only the
+    plugin's own words ("No response text.", no_words_answers.py).
  3. Stops as soon as one more turn would go over the allowance, and says how
     many were left behind rather than quietly dropping them.
  4. Strips every fenced block out of a remembered answer first. A spoiler the
@@ -59,6 +60,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
+from backend.answer.no_words_answers import said_to_the_ai
 from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
@@ -330,7 +332,7 @@ def build_memory_lines(
             if not with_answers or text.strip() == CANCELLED_ANSWER_TEXT:
                 scanned += 1
                 continue
-            cleaned, removed = strip_fenced_blocks(text)
+            cleaned, removed = strip_fenced_blocks(said_to_the_ai(text))
             body = _shorten(cleaned, MAX_REMEMBERED_ANSWER_CHARS)
             if not body:
                 scanned += 1

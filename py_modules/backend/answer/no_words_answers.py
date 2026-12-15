@@ -1,0 +1,43 @@
+"""Title: The plugin's own words for an answer the AI wrote no sentences in
+
+Purpose: Now and then the AI writes nothing a person can read: nothing at all, or only a set of choices
+bonsAI could not read. The answer then holds one of the plugin's own fixed sentences. This file keeps
+those sentences and says whether a saved answer is one of them.
+Used for: ollama_service.post_ollama_chat (which sentence an answer gets), and every place that shows the
+AI what was said before: the chat's memory and its summary (chat_memory_service), the previous answer of
+a bare follow-up (kb_followup_memory) and the refine chips (reply_followup_blocks).
+Solves: "No response text." said nothing had come back when a set of choices had (board 11, tab 6, card
+f1-A; plan 111), and it was handed back to the AI as if the AI had said it.
+Does not: Decide anything about "Request cancelled.", a stopped answer's own words (chat_memory_service).
+
+How it works: the saved answer is the sentence, alone or with the plugin's own notes under it after a
+blank line (the notes line, an attachment error). `said_to_the_ai()` gives "" for such an answer.
+
+Gotcha: the screen knows these words too (src/features/answer/transcript/noWordsAnswer.ts). Both sides are
+checked against tests/contracts/no-words-answers.json.
+"""
+
+from __future__ import annotations
+
+NO_RESPONSE_TEXT = "No response text."
+UNREAD_CHOICES_TEXT = (
+    "The AI wrote only a list of choices, and bonsAI could not read it. "
+    "Press the round arrow on your question to ask again."
+)
+
+
+def _holds_only(answer: str, words: str) -> bool:
+    text = (answer or "").strip()
+    return text == words or text.startswith(words + "\n\n")
+
+
+def is_unread_choices_answer(answer: str) -> bool:
+    """True when ``answer`` is the sentence about choices that could not be read."""
+    return _holds_only(answer, UNREAD_CHOICES_TEXT)
+
+
+def said_to_the_ai(answer: str) -> str:
+    """``answer`` as the AI may be told it, or "" when its words are the plugin's and not the AI's."""
+    if _holds_only(answer, NO_RESPONSE_TEXT) or is_unread_choices_answer(answer):
+        return ""
+    return answer or ""

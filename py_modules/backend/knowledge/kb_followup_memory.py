@@ -40,6 +40,7 @@ import threading
 from dataclasses import dataclass
 from typing import Optional
 
+from backend.chats.chat_memory_service import strip_fenced_blocks
 from backend.knowledge.kb_followup_topic import names_its_own_topic
 
 # Phrasing that reads as "carrying on from the last thing", not naming anything new.
@@ -415,8 +416,10 @@ _PREV_ANSWER_TRIM_CHARS = 320
 def _trim_answer(answer: str) -> str:
     """A short, word-boundary-safe copy of a full reply for the previous-turn context block --
     never the full reply, which would compete with the newly attached note for a small model's
-    attention instead of just reminding it what was already said."""
-    text = re.sub(r"\s+", " ", (answer or "").strip())
+    attention instead of just reminding it what was already said. Words behind a cover are taken out
+    first, by the chat memory's own cleaner, so the AI cannot repeat them in plain view (plan 111);
+    the question kept beside it still names the subject."""
+    text = re.sub(r"\s+", " ", strip_fenced_blocks(answer)[0].strip())
     if len(text) <= _PREV_ANSWER_TRIM_CHARS:
         return text
     cut = text[:_PREV_ANSWER_TRIM_CHARS]

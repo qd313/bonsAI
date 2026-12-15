@@ -86,7 +86,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 | 1 | Show details: the note between "Hide details" and the chips, and a long Session list that takes about 29 presses to walk | Note: Today, A (the note is not a stop). List: Today, A (the list is one stop; A steps in, B steps out), B (the newest five, then "Show all") | Lane SD |
 | 2 | The low-memory warning is now so tall that the question above it scrolls out of view while the ring is on "Ask anyway" | Today, A (one shorter sentence), B (drop the line under the bar), C (accept it) | Lane WF; C closes the entry as accepted |
 | 3 | The download bar: it arrives a moment late on Main, so the question box jumps; and it stays 4 seconds after "Download cancelled" | Arriving: Today, A (no jump). Leaving: Today, A (2 seconds), B (goes at the next press) | Lane DB |
-| 4 | The AI models box (redrawn twice after your two comments). First: on the Deck's own screen it shows one model at a time. Then: with the AI on a PC, the top line counts the Deck's own models and the PC's sit further down | Models in view: Today (1), A (the tools that narrow the list fold away; 3), B (the top of the box scrolls away with the list; 7 once the ring is in the list). The PC's models: Today, A (the top line names both), B (the PC's models first) | Lanes MR (models in view) and MP (the PC's models); a Today closes that entry as it is |
+| 4 | The AI models box (redrawn three times after your comments). First: on the Deck's own screen it shows one model at a time. Then: with the AI on a PC, the top line counts the Deck's own models and the PC's sit further down | Models in view: Today (1), A (the tools that narrow the list fold away; 3), B (the top of the box scrolls away with the list; 7 once the ring is in the list), C (new: the two switches shrink and share the folded words' row; 4), D (new: C, and the count line sits beside the title; 5). The PC's models: Today, A (the top line names both, plain), B (the PC's models first), C (new: A's words, the numbers stand out), D (new: A's words as two tags, the answering place lit) | Lanes MR (models in view) and MP (the PC's models); a Today closes that entry as it is |
 | 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
 | 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar (redrawn after your comment; then answered in your words: leave it alone); whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), CV (cover), KL (Kids lock). No lane for the frame: it stays as it is. A Today closes that entry as it is |
 | 7 | After bonsAI's own "Close menu & take screenshot", the picture is not offered when you open bonsAI again until you press Down (the bug plan 110 filed on 14 December) | Today (3 presses to attach it), A (the ring starts on the question box, so the offer shows at once; 2 presses), B (the offer takes the chips' place and the ring moves onto it; 1 press) | Lane SO; Today closes the entry as designed |
@@ -101,7 +101,9 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 - **Tab 3.** Ending the bar at the next press (B) needs a new check in the code; the other options are small.
 - **Tab 4.** The box really shows one model at a time on the Deck's own screen (about seven on an outside
   screen); the Deck's own picture is at the top of the tab. For more models in view, B is the smaller change and
-  keeps the D-pad order; A is the larger one, adds a stop, and costs one more press to reach the word chips. For
+  keeps the D-pad order; A is the larger one, adds a stop, and costs one more press to reach the word chips. C and
+  D go further than A: the switches become smaller to hit with a finger and the words are 4 presses away (2
+  today). D only fits while the count line is short, so it does not go with naming both places in that line. For
   the PC's models: the plugin already reads the PC's list, so A and B are both small. Reaching the first of the
   PC's models takes 20 presses of Down today and 5 with "the PC's models first".
 - **Tab 6, the frame.** The two looks differ by one line 2 points thick, white at half strength. At true size
@@ -126,7 +128,7 @@ session still reads the page again at go, and builds from the page.
 | 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
 | 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
 | 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
-| 4 | The AI models box (two calls since the redraw) | **No pick yet.** Your comments: "This mock-up is broken, I can only see one line below the filters", then after the redraw "I still only see a thin one line section of the screen under the filters" | Redrawn twice the same evening; see under this table |
+| 4 | The AI models box (two calls since the redraw) | **No pick yet; "Not this" on two cards.** Your comments: "This mock-up is broken, I can only see one line below the filters", then after the redraw "I still only see a thin one line section of the screen under the filters". After the third drawing: "Not this" on B of the first call (the top scrolls away); on its A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."; "Not this" on A of the second call (the top line names both places), with "The count should be styled differently." | Redrawn three times the same evening; see under this table |
 | 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
 | 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
 | 6 | The frame of a tall part of an answer | **Leave it as it is today.** Your comments on card A: "No idea what the difference is between the 2 options", then after the redraw "Still not seeing the difference, just leave it alone" | Nothing is built. The frame stays as it is, and the one open line on its Verify entry is answered by your words (K0, § 11) |
@@ -151,11 +153,31 @@ table above, word for word.
     ("Start again" shows the box as it opens);
   - the box's top line can no longer wrap and take room from the list.
 
+**Read a third time at 21:02.** Still no Like on tab 4, but you had been through it: two "Not this" and two new
+comments, all in the table above.
+
+- **"Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."** (on card A of the
+  first call). Taken as: A does not go far enough, because the two switches still take a row of their own. Two new
+  cards, live since 21:09:
+  - **C:** the two switches are only as wide as their words and share one row with the folded words. Four models
+    in view (three at some steps of the walk).
+  - **D:** C, and the count line moves up beside the title. Five models in view (four at some steps).
+  - What both cost: the words are 4 presses away (2 today, 3 with A), and the switches are smaller to hit with a
+    finger. D also needs the count line to stay short, so D goes only with "Today" or "the PC's models first" in
+    the second call.
+- **"The count should be styled differently."** (on card A of the second call, with "Not this"). I could not tell
+  which difference you meant, so there are two new looks, and a strip above the cards shows all four counts bigger:
+  - **C:** A's words, with the labels quiet and the numbers bright and bold.
+  - **D:** A's words as two tags; the tag of the place that answers is lit blue.
+- **"Not this" on B of the first call** (the top scrolls away): recorded. Nothing is built from it.
+
+The numbers on the cards are now counted over a walk down the first twelve models, not at one spot.
+
 **Not checked:** the live page itself. Opening it needs an approval at the PC and nobody was there. The same file
 was checked on this PC at a phone's width, with a stand-in for Steam's font; the count of models in view stayed
-1, 3 and 7 with three wider fonts as well.
+1, 3, 7, 4 and 5 with two wider fonts as well. Your comments on single cards show the live page does draw them.
 
-With no pick, nothing is built for tab 4's two calls and their entries stay open. The board itself shows what is
+With no Like, nothing is built for tab 4's two calls and their entries stay open. The board itself shows what is
 left: a tab that still needs a pick has an amber frame and says how many, a finished one has a green tick, and a
 line above the tabs lists what is waiting.
 

@@ -154,4 +154,36 @@
 .im-g figcaption b { font-size: 15px; color: var(--ink); }
 .im-g-n { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; color: #f5b942; }
 .im-g small { margin-top: 3px; font-size: 12px; line-height: 1.25; color: var(--ink-2); }
+/* Fourth drawing (2026-12-14, after "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is.
+   Valuable." and "The count should be styled differently."). */
+/* C and D: the two switches are as wide as their words and share one row with the folded words */
+.im-tools { height: 24px; }
+.im-tools .im-sw { flex: none; height: 24px; padding: 0 8px; gap: 8px; font-size: 11px; }
+.im-tools .im-knob { width: 26px; height: 14px; border-radius: 7px; }
+.im-tools .im-knob::after { top: 1px; left: 13px; width: 12px; height: 12px; }
+.im-tools .im-count { margin-left: auto; }
+/* D: the count line beside the title, and the gaps a little tighter */
+.im-title-row .im-head { flex: 1 1 0; min-width: 0; margin: 5px 12px 0 14px; font-weight: 400; }
+.im-look-D .im-tools { margin-top: 2px; }
+.im-look-D .im-try { margin-top: 3px; }
+.im-look-D .im-hidden { margin-top: 2px; }
+/* the second question: the count with its numbers standing out (C), or as two tags (D) */
+.im-head .im-num { color: #8fa8c4; }
+.im-head .im-num b { color: #fff; font-weight: 700; }
+.im-head .im-ptag { padding: 0 7px; border-radius: 8px; color: #b8cce0; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.im-head .im-ptag b { color: #fff; font-weight: 700; }
+.im-head .im-ptag.pc { color: #e0f2fe; background: rgba(56,189,248,.18); box-shadow: inset 0 0 0 1px rgba(56,189,248,.6); }
+/* the count in each look, bigger, above the second question's cards */
+.im-cs { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-line); display: grid; gap: 10px; }
+.im-cs-head { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.im-cs-head b { color: var(--ink); }
+.im-cs-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; align-items: baseline; padding: 8px 10px; border-radius: 8px; background: #0f141a; border: 1px solid #343a42; }
+.im-cs-name { font-size: 15px; color: var(--ink); }
+.im-cs-line { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--q-font); font-size: 16.5px; line-height: 22px; color: #b8cce0; }
+.im-cs-line .new { color: #e0f2fe; }
+.im-cs-line .im-num { color: #8fa8c4; }
+.im-cs-line .im-num b, .im-cs-line .im-ptag b { color: #fff; font-weight: 700; }
+.im-cs-line .im-ptag { padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.im-cs-line .im-ptag.pc { color: #e0f2fe; background: rgba(56,189,248,.18); box-shadow: inset 0 0 0 1px rgba(56,189,248,.6); }
+.im-cs-note { grid-column: 2; grid-row: 1; font-size: 13px; color: var(--ink-2); }
 </style>

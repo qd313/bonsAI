@@ -59,6 +59,11 @@ A jump button opens an unanswered tab at its top, and a part-answered tab at the
 the filters": the Deck's own picture and the three choices at a glance (1, 3 and 7 models in view) now open the tab,
 and card B rests with the ring already in the list. Details are in the plan's mock-up briefs file.
 
+**And a fourth time the same evening**, after "Why are 2 toggles taking up the length of the screen? Vertical. Space.
+Is. Valuable." and "The count should be styled differently.": the first call gained cards C and D (the switches share
+the folded words' row; D also moves the count line beside the title; 4 and 5 models in view), and the second call
+gained cards C and D (two looks for the count) with a strip that shows all four counts bigger.
+
 The marks follow the picks as they change. They are hidden for a moment while the saved picks load, so nothing
 flashes "needs your pick" by mistake. These two files are not in a one-tab check build (`ONLY=4 sh build.sh ...`).
 

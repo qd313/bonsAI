@@ -274,7 +274,11 @@ Two different things are in this one entry.
   Deck 2") and add the PC's count.
 - **Changes what a person sees or presses?** Only if the header is reworded (yes; draw it first).
 - **Maintainer decision first:** **a pick after the read:** keep the header as it is, or say "on this Deck" when the AI runs
-  on a PC.
+  on a PC. **On board 10 this is tab 4, call i1.** `i1-A` (both places named, in the line's own plain
+  style) got "Not this" on 14 December with the comment "The count should be styled differently." Two looks were added
+  for the same words: `i1-C` (labels quiet, numbers bright and bold) and `i1-D` (each place in its own tag, no taller
+  than the line; the tag of the place that answers is lit like the chip that is on in "Try order for"). `i1-B` puts
+  the PC's models first and keeps today's top line.
 - **Deck check:** with the AI on a PC and its address set, scroll the AI models box to the end: the "On the PC" group lists the
   PC's answering models that pass the filters, with the filters off it lists more; the rig can do it alone but needs a
   second computer running Ollama with models (this PC, 32 models) and the address typed.
@@ -520,7 +524,16 @@ window (`src/features/models/pull-box/pullModelsListClearance.ts`); nobody asked
   chips and "Type a name" behind one row that opens them (3 models in view on the drawing; one more press to reach
   the words; while the words are open the list is back to today's size). `n1-B`: nothing folds; the top of the box
   scrolls away with the list (7 models in view once the ring is in the list, 1 as the box opens; the two switches and
-  the count are out of sight while you are in the list). **Nothing is built without a pick.**
+  the count are out of sight while you are in the list; **the maintainer said "Not this" on 14 December**).
+  **Added after the maintainer's comment on `n1-A`** ("Why are 2 toggles taking up the length of the screen? Vertical.
+  Space. Is. Valuable."): `n1-C`: as A, and the two switches are only as wide as their words and share one row with
+  the folded words (4 models in view on the drawing, 3 at some steps of a walk; the words are 4 presses from
+  "Advanced": Down, Right, Right, A). `n1-D`: as C, and the count line sits on the title's line between "AI models"
+  and "Advanced" (5 in view, 4 at some steps; the gaps above the list are 2 to 3 points tighter than today's). D does
+  not go with a top line that names both places (item 8's `i1-A`, `i1-C`, `i1-D`): that line is then too long for the
+  title's line. The switches are drawn in `src/features/models/pull-box/PullModelsFiltersStrip.tsx`, the count line
+  in `PullModelsModal.tsx`, their styles in `pull-box/gamepadAndPullModels.ts` (not read for C and D: read at go).
+  **Nothing is built without a pick.**
 - **What each would need (the drawer's read of the code; re-check at go).** A is the larger change and the D-pad order
   changes: "Advanced" has to move into the dialog's title, which today is plain text, and the folded row is a new
   stop. B is smaller and keeps the D-pad order: the list stops scrolling by itself and the whole body scrolls instead;

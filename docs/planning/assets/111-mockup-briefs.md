@@ -180,3 +180,28 @@ telling. Changes, all inside `64-models-on-pc.css` and `74-models-on-pc.js`:
 
 Lesson for the next board: when today's look is the thing that looks broken, the tab's first screen must say so and
 show the device's own picture, and every card must show its difference at rest, with no press needed.
+
+## After the maintainer's third look (2026-12-14, 21:02)
+
+Picks: "Not this" on `n1-B` and on `i1-A`; no Like on tab 4. Comments, word for word:
+
+- On card `n1-A`: "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."
+- On card `i1-A`: "The count should be styled differently."
+
+### Tab 4, drawn a fourth time (same files; ids `n1-C`, `n1-D`, `i1-C`, `i1-D` added, none changed)
+
+- **Call n1, two tighter looks.** `imBox` takes looks `C` and `D`. In both, the fold button joins the switches' row
+  (same `data-row`, so Left and Right walk it) and the switches are sized to their words (`.im-tools`). In `D` the
+  count line is a child of the title's row and three gaps are 2 to 3 points tighter. Measured on the drawing: the
+  list's window is 53 points today, 137 with A, 172 with C, 201 with D (a row is 34.7, the column names 25.6).
+- **The card's number is now counted over a walk** (`measureWalk`: the first twelve models, the count that shows most
+  often, and the lowest). The old single spot (ring on the third model) happened to be a low point for C and D.
+- **Call i1, two looks for the count.** `imCountLine(kind)` builds the start of the top line for each look;
+  `imCountStrip` shows all four about one and a half times bigger above the cards, because at a phone's width the
+  true-size line is about 5 points tall. The tags use `.im-ptag`; `.im-tag` is already the model name in a list row
+  and the counting code looks for it.
+- **The top of the tab** now leads with what is new, then the five choices at a glance, then the Deck's picture.
+- `78-waiting.js`: a call's heading is found even when a strip sits between it and its cards.
+
+Not known: which difference "styled differently" meant (numbers against labels, or one place against the other).
+Both are drawn; the pick or the next comment settles it.

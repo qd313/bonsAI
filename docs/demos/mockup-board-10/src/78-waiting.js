@@ -31,7 +31,9 @@ function wtLiked(t, opts) {
 function wtHeading(t, g) {
   const panel = document.getElementById("tab-" + t.id);
   const card = panel && [...panel.querySelectorAll(".opt")].find((c) => (c.dataset.group || "") === g);
-  const head = card && card.parentElement && card.parentElement.previousElementSibling;
+  /* walk back over anything a tab put between the heading and its cards (a "Look closer" strip) */
+  let head = card && card.parentElement && card.parentElement.previousElementSibling;
+  while (head && !head.classList.contains("group-title") && !head.classList.contains("opts")) head = head.previousElementSibling;
   return head && head.classList.contains("group-title") ? head : null;
 }
 /* Jump to what waits. A tab with nothing answered yet opens at its top, so its intro is read first; a tab with

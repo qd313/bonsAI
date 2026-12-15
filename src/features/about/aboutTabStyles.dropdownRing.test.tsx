@@ -82,6 +82,7 @@ describe("About tab: the Reply language dropdown, ringed (plan 111, lane LK)", (
     expect(all).not.toMatch(/background:\s*(#fff\b|#ffffff|white|rgb\(255, ?255, ?255\))/i);
     // The same ring as the link buttons beside it (scopeBase.ts): a 2 point white outline and a thin inner line.
     expect(all).toMatch(/outline: 2px solid rgba\(255, ?255, ?255, ?0\.88\) !important/);
+    expect(all).toMatch(/outline-offset: 2px !important/);
     expect(all).toMatch(/box-shadow: inset 0 0 0 1px rgba\(255, ?255, ?255, ?0\.45\) !important/);
   });
 

@@ -107,6 +107,11 @@ export type BackgroundRequestStatus = {
   auto_pick?: AutoPick | null;
   /** A low-memory refusal's four numbers (plan 111); null for every other answer. Checked where it comes in. */
   low_memory?: unknown;
+  /**
+   * Why a later part of a long answer failed (plan 111): the status is then "cancelled", `response` the part that
+   * arrived and `error` the technical reason. Null for every other answer. Checked where it comes in.
+   */
+  rest_missing?: unknown;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;
   /** True when this Ask had explicit spoiler consent (toggle and/or backend phrase match). */
   strategy_spoiler_consent_effective?: boolean;

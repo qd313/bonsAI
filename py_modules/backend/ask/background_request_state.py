@@ -90,6 +90,10 @@ def new_background_state() -> dict[str, Any]:
         # "left_mb", "limit_mb"}``, or None for every other answer. Set on the finished state and saved
         # with the answer, so the warning's room bar is drawn from numbers, not read out of the sentence.
         "low_memory": None,
+        # Plan 111: why the rest of a long answer did not arrive ("too_slow", "lost" or "error"), or None.
+        # The state is then "cancelled", like a Stop: ``response`` is the part that arrived, and ``error``
+        # the technical reason. Saved with the answer, so the line under it is there after a reopen.
+        "rest_missing": None,
         # Plan 92 lane N2: the offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.

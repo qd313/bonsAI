@@ -311,6 +311,16 @@ describe("turnsToCollapsedTurns", () => {
     expect(collapsed[0]?.autoPick).toBeUndefined();
   });
 
+  it("carries why the rest of an answer did not arrive onto the reopened turn (plan 111), and drops an unknown word", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Half.", outcome: "stopped", rest_missing: "lost" },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Half.", outcome: "stopped", rest_missing: "oops" as never },
+    ]);
+    expect(collapsed.map((t) => t.restMissing)).toEqual(["lost", undefined]);
+  });
+
   it("carries the low-memory warning's four saved numbers onto the reopened turn (plan 111), and drops a wrong set", () => {
     const marker = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
     const { collapsed } = turnsToCollapsedTurns([

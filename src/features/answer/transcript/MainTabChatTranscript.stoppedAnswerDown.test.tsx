@@ -83,6 +83,8 @@ const SHAPES: Array<[string, Shape]> = [
     "reopened after leaving the chat, ending on a tap-to-define word",
     { turn: stopped(KEPT_ENDING_ON_A_WORD, { appId: TEST_GLOSSARY_APP_ID }), over: REOPENED_STOPPED, glossary: true },
   ],
+  /* Plan 111: a long answer whose later part failed; the line about it sits under the answer and is no stop. */
+  ["reopened, with the line about the rest that did not arrive", { turn: stopped(KEPT, { restMissing: "too_slow" }), over: REOPENED_STOPPED }],
   ["still in the chat, details with nothing to list", { turn: stopped(KEPT), over: STOPPED_NOTHING_TO_LIST }],
   [
     "still in the chat, details with nothing to list, with the summed-up row",
@@ -131,6 +133,37 @@ function lastSection(s: TranscriptWalk): string {
 }
 
 const RULES: SteamScrollRule[] = ["top", "padded", "center"];
+
+/*
+ * Plan 111: the line about the missing rest is no stop, so with nothing under the answer that takes the ring nothing
+ * would scroll it out from behind the dock. Leaving the answer downwards does, from its last part and from Copy.
+ */
+describe("the line under an answer whose rest did not arrive", () => {
+  const DOCK_TOP = 290;
+  describe.each(RULES)("%s glide", (rule) => {
+    it.each(["the last part", COPY])("is wholly above the dock once Down has left %s", async (from) => {
+      const s = drawScreen({ turn: stopped(KEPT, { restMissing: "lost" }), over: REOPENED_STOPPED });
+      glideEveryPress(page(), rule);
+      const dock = page().doc.createElement("div");
+      dock.className = "bonsai-main-tab-dock";
+      dock.getBoundingClientRect = () => ({ top: DOCK_TOP, bottom: DOCK_TOP + 100, height: 100 }) as DOMRect;
+      const pane = page().host.querySelector<HTMLElement>(".TabContentsScroll")!;
+      pane.appendChild(dock);
+      /* Room to scroll to the turn's end: the harness's pane is 100 px short of it once its rows are stretched. */
+      Object.defineProperty(pane, "scrollHeight", { value: pane.clientHeight + 4000, configurable: true });
+      const line = page().host.querySelector<HTMLElement>(".bonsai-chat-rest-missing-line")!;
+      page().setFocused(true);
+      s.put(from === COPY ? COPY : lastSection(s));
+      const last = s.byName(lastSection(s));
+      pane.scrollTop += last.getBoundingClientRect().bottom - DOCK_TOP; // where a walk Down leaves it: its end on the dock
+      expect(line.getBoundingClientRect().bottom, "nothing to show: the line is in view already").toBeGreaterThan(DOCK_TOP);
+      for (let i = 0; i < 10 && s.nameOf(page().ring()) !== CHIPS; i++) await s.press("onMoveDown");
+      expect(s.nameOf(page().ring())).toBe(CHIPS);
+      expect(line.getBoundingClientRect().bottom, "the line's foot is behind the dock").toBeLessThanOrEqual(DOCK_TOP + 4);
+      expect(line.matches("button, [tabindex]") || line.querySelector("button, [tabindex]"), "the line is a stop").toBeFalsy();
+    });
+  });
+});
 
 describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
   it("draws nothing under the answer, and Retry above it", () => {

@@ -66,6 +66,7 @@ from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
 from backend.ask.auto_pick_saved import saved_auto_pick
 from backend.ask.low_memory_saved import saved_low_memory
+from backend.ask.ollama_stream_failures import REST_MISSING_REASONS
 from backend.chats.saved_branch_menu import saved_branch_menu
 from backend.ask.ollama_service import REASONING_CUT_NOTE, REASONING_TEXT_CAP_CHARS
 
@@ -451,6 +452,11 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     low_memory = saved_low_memory(raw.get("low_memory"))
     if role == "assistant" and low_memory is not None:
         turn["low_memory"] = low_memory
+    # Plan 111: a long answer whose later part failed is kept as a stopped one, with why, for the line
+    # under it. Only on a stopped answer and only a known reason; absent otherwise.
+    rest_missing = raw.get("rest_missing")
+    if turn.get("outcome") == "stopped" and rest_missing in REST_MISSING_REASONS:
+        turn["rest_missing"] = rest_missing
     return turn
 
 
@@ -762,6 +768,7 @@ def append_turn(
     auto_pick: dict[str, Any] | None = None,
     strategy_guide_branches: dict[str, Any] | None = None,
     low_memory: dict[str, Any] | None = None,
+    rest_missing: str | None = None,
     label: str | None = None,
     logger: Any = None,
 ) -> dict[str, Any] | None:
@@ -792,6 +799,7 @@ def append_turn(
             "auto_pick": auto_pick,
             "strategy_guide_branches": strategy_guide_branches,
             "low_memory": low_memory,
+            "rest_missing": rest_missing,
             "created_at": int(time.time()),
         }
     )

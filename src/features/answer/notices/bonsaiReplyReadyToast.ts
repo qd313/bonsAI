@@ -70,7 +70,7 @@ export function handleAskTerminalForToast(status: BackgroundRequestStatus): void
     return;
   }
 
-  if (status.status === "failed" || (status.status === "completed" && !status.success)) {
+  if (status.status === "failed" || status.rest_missing || (status.status === "completed" && !status.success)) {
     const body =
       truncateToastBody(status.error ?? "") ||
       truncateToastBody(status.response ?? "") ||

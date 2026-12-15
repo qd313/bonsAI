@@ -111,6 +111,14 @@ describe("bonsaiReplyReadyToast", () => {
     expect(toaster.toast).not.toHaveBeenCalled();
   });
 
+  it("still tells of a failure when a long answer's later part failed (plan 111): nobody stopped it", () => {
+    setReplySurfaceVisible(false);
+    handleAskTerminalForToast(
+      terminalStatus({ status: "cancelled", success: false, rest_missing: "lost", response: "Half an answer", error: "Could not reach Ollama" }),
+    );
+    expect(toaster.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Ask failed", body: "Could not reach Ollama" }));
+  });
+
   it("skips toast when the reply surface is already visible", () => {
     setReplySurfaceVisible(true);
     handleAskTerminalForToast(terminalStatus());

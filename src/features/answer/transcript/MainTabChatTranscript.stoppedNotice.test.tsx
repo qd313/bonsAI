@@ -163,6 +163,78 @@ describe("stopped turn — notice and reply actions restored on the archived tur
     );
   });
 
+  /* Plan 111, mock-up board 11, tab 8, card A: the words letter for letter, under the answer, in place of "Stopped". */
+  const REST = {
+    too_slow: "The rest did not arrive: the AI took too long. Press the round arrow to ask again.",
+    lost: "The rest did not arrive: the connection to the AI was lost. Press the round arrow to ask again.",
+    error: "The rest did not arrive: the AI reported an error. Press the round arrow to ask again.",
+  } as const;
+  const lineIn = (c: HTMLElement) => c.querySelector<HTMLElement>(".bonsai-chat-rest-missing-line");
+  const underTheAnswer = (c: HTMLElement) => {
+    const bubble = c.querySelector(".bonsai-chat-ai-bubble")!;
+    expect(bubble.contains(lineIn(c))).toBe(false);
+    expect(bubble.compareDocumentPosition(lineIn(c)!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  };
+
+  it.each(Object.entries(REST))("says under a kept answer that its rest did not arrive (%s), live and once saved", (reason, words) => {
+    const live = render(
+      <MainTabChatTranscript
+        {...baseProps({
+          ollamaResponse: stoppedTurn.answer,
+          askThreadDisplayQuestion: stoppedTurn.question,
+          askStopped: true,
+          ollamaContext: { app_id: "", app_context: "none", rest_missing: reason as keyof typeof REST },
+        })}
+      />
+    );
+    expect(lineIn(live.container)?.textContent).toBe(words);
+    underTheAnswer(live.container);
+    expect(live.container.textContent).not.toContain("Stopped");
+    live.unmount();
+    for (const askStopped of [true, false]) {
+      const saved = render(
+        <MainTabChatTranscript
+          {...baseProps({
+            askThreadCollapsed: [{ ...stoppedTurn, restMissing: reason as keyof typeof REST }],
+            expandedTurnKey: stoppedTurn.id,
+            askStopped,
+          })}
+        />
+      );
+      expect(lineIn(saved.container)?.textContent).toBe(words);
+      underTheAnswer(saved.container);
+      expect(saved.container.textContent).not.toContain("Stopped");
+      expect(saved.queryByLabelText("Retry same prompt"), "the round arrow the line speaks of").not.toBeNull();
+      saved.unmount();
+    }
+  });
+
+  it("leaves the round arrow out of the line on an older answer, whose question has none", () => {
+    const { container, queryByLabelText } = render(
+      <MainTabChatTranscript
+        {...baseProps({
+          askThreadCollapsed: [{ ...stoppedTurn, restMissing: "lost" }, { id: "new", question: "q2", answer: "a2" }],
+          expandedTurnKey: stoppedTurn.id,
+        })}
+      />
+    );
+    expect(queryByLabelText("Retry same prompt")).toBeNull();
+    expect(lineIn(container)?.textContent).toBe("The rest did not arrive: the connection to the AI was lost.");
+  });
+
+  it("draws no line while the next question is being answered, and none for an unknown reason", () => {
+    const { container, rerender } = render(
+      <MainTabChatTranscript
+        {...baseProps({ ollamaResponse: "Half", isAsking: true, isStreamingPreview: true, askStopped: true,
+          ollamaContext: { app_id: "", app_context: "none", rest_missing: "lost" } })}
+      />
+    );
+    expect(lineIn(container)).toBeNull();
+    rerender(<MainTabChatTranscript {...baseProps({ ollamaResponse: "Half", askStopped: true,
+      ollamaContext: { app_id: "", app_context: "none", rest_missing: "constructor" as never } })} />);
+    expect(lineIn(container)).toBeNull();
+  });
+
   it("shows nothing extra for an empty stop (no readable draft kept)", () => {
     const emptyStopTurn: AskThreadCollapsedTurn = {
       id: "stopped-2",

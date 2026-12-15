@@ -36,6 +36,7 @@ import type { ChatSlotTurn } from "./chatSlotsApi";
 import { normalizeTurnReasoning } from "../../answer/reasoning/reasoningDisplay";
 import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
 import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
+import { normalizeRestMissing } from "../../answer/transcript/restMissingLine";
 
 /**
  * A saved answer, plus the thinking record the computer side writes beside it.
@@ -132,6 +133,8 @@ export function turnsToCollapsedTurns(
         autoPick: turn.auto_pick,
         // Plan 111: the low-memory warning's four numbers, checked again here, so the room bar is drawn from them.
         lowMemory: normalizeLowMemory(turn.low_memory),
+        // Plan 111: why the rest of this answer did not arrive, for the line under it.
+        restMissing: normalizeRestMissing(turn.rest_missing),
         // Plan 110: the choice buttons saved with the answer, read through the same check the live
         // status goes through. Without this a reload dropped them while the answer came back.
         strategyGuideBranches: normalizeStrategyGuideBranches(turn.strategy_guide_branches) ?? undefined,

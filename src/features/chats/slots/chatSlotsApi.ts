@@ -15,7 +15,7 @@
  * question-and-answer rows the screen shows — see chatSlotTurns.ts for that.
  */
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
-import type { AutoPick, ChatSummaryMark, LowMemoryMarker, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
+import type { AutoPick, ChatSummaryMark, LowMemoryMarker, RestMissing, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 import type { ChatSlotTurnTransparency } from "../../../types/inputTransparency";
 
 export type ChatSlotTurn = {
@@ -80,6 +80,8 @@ export type ChatSlotTurn = {
    * answer and on every turn saved before this existed. Cleaned by the back end (`low_memory_saved.py`).
    */
   low_memory?: LowMemoryMarker;
+  /** Why a long answer's later part failed (plan 111), on an answer kept as "stopped" for it. Absent otherwise. */
+  rest_missing?: RestMissing;
   /**
    * The answer's choice buttons (plan 110), saved so a chat reopened after a reload can draw them
    * again. Only on an answer that had a real set; cleaned by the back end (`saved_branch_menu.py`).

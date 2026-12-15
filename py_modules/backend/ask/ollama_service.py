@@ -71,7 +71,8 @@ maintainer's call, 2026-09-26):
    (`_stream_ollama_chat_once()`), automatically continuing a cut-off answer up to a set number of
    times, and retrying once, silently, if the model turns out not to support "thinking" at all —
    remembered afterward via `mark_model_without_thinking()` so later questions on that model skip
-   straight to asking without it.
+   straight to asking without it. When a later piece fails, the finished pieces are kept, with what had
+   arrived of that one, the way a Stop keeps them, and the reply says why in `rest_missing` (plan 111).
 2. `_stream_ollama_chat_once()` is the one raw HTTP call. It sends the request, reads the AI's
    answer as a stream of small pieces, periodically publishes what has arrived so far to whoever
    is showing the live-typing effect, and checks constantly whether the person has pressed Stop so
@@ -113,10 +114,12 @@ from backend.answer.bonsai_stream_tags import (
     PIECE_BREAK,
     extract_bonsai_status,
     extract_final_bonsai_status,
+    partial_stream_has_content,
     status_marks_for_log,
 )
 from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
+from backend.ask.stop_keeps_prose import text_kept_after_stop
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
     OLLAMA_DELTA_PARSE_INTERVAL_S,
@@ -300,14 +303,20 @@ def post_ollama_chat(
             shown = hide_bare_branch_menu(shown)
         return thinking, shown
 
-    def _keep_stopped_answer(stopped_raw: Any, raw_prefix: str, prefix_before_open_fence: str) -> None:
+    def _keep_stopped_answer(
+        stopped_raw: Any, raw_prefix: str, prefix_before_open_fence: str, *, broke_off: bool = False
+    ) -> bool:
         """Stop landed: clear the "going on" cue and keep the finished pieces plus what the stopped piece wrote.
 
         The stopped piece is joined and cleaned the way a normal end joins it, so its words are not lost
         (they used to be: only the finished pieces were handed on). Nothing is waited for or continued.
+
+        ``broke_off``: a later piece failed instead. The same words are kept, and the live text becomes them too,
+        so nothing being read moves. False, with nothing handed on, when there are no words to keep or no live
+        answer to keep them in: then it is an ordinary failure.
         """
         if not on_delta:
-            return
+            return False
         parts = list(stitched_raw_parts)
         piece = str(stopped_raw or "")
         if piece.strip() and parts:
@@ -317,10 +326,18 @@ def post_ollama_chat(
             else:
                 parts.append(piece)
         raw_all = PIECE_BREAK.join(parts)
+        live_text = stitched_visible
+        if broke_off:
+            hide_menu = terse_branch_menu and mode != "strategy"
+            live_text = text_kept_after_stop(raw_all, hide_bare_menu=hide_menu, always=True) or ""
+            if not partial_stream_has_content(end_cut_answer_cleanly(live_text)):
+                return False
         try:
-            on_delta(stitched_visible, False, last_thinking, raw_text=raw_all, stopped=bool(parts))
+            on_delta(live_text, False, last_thinking, raw_text=raw_all, stopped=bool(parts))
         except Exception:
             logger.exception("ask_ollama: failed to clear soft-continue cue model=%s", model_name)
+            return False
+        return True
 
     while True:
         raw_prefix = "".join(stitched_raw_parts)
@@ -361,8 +378,9 @@ def post_ollama_chat(
         )
 
         if not result.get("success"):
+            stopped_raw, why = result.pop("stopped_raw", None), result.pop("broke_off", None)
             if result.get("cancelled"):
-                _keep_stopped_answer(result.pop("stopped_raw", None), raw_prefix, prefix_before_open_fence)
+                _keep_stopped_answer(stopped_raw, raw_prefix, prefix_before_open_fence)
                 return result
             # The model cannot think: retry once with thinking off rather than surfacing a
             # bare HTTP 400. Deliberately NOT a soft continue -- continue_count is untouched,
@@ -381,6 +399,19 @@ def post_ollama_chat(
                     model_name,
                 )
                 continue
+            # A later piece failed: the finished pieces stay, with what had arrived of this one, and the answer
+            # ends the way a stopped one does (so no other model starts over), marked with why for the screen's
+            # line. ``response`` keeps the technical reason. A failure in the first piece is returned as it is.
+            if stitched_raw_parts and why and _keep_stopped_answer(
+                stopped_raw, raw_prefix, prefix_before_open_fence, broke_off=True
+            ):
+                logger.warning(
+                    "ask_ollama: a later piece failed, the finished part is kept why=%s continue_index=%d model=%s: %s %s",
+                    why, continue_count, model_name, result.get("response"), str(result.get("body") or "")[:500],
+                )
+                result["cancelled"] = True
+                if not (cancel_requested and cancel_requested()):
+                    result["rest_missing"] = why
             return result
 
         part_raw = str(result.get("assistant_raw") or "")

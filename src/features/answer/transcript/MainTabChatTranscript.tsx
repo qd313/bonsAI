@@ -162,6 +162,7 @@ import { ChatLatencyNotices } from "../notices/ChatLatencyNotices";
 import { ChatTranscriptHintRows } from "./ChatTranscriptHintRows";
 import { isNoAiSetUpAnswer } from "./noAiSetUpNotice";
 import { askAnyway, isLowMemoryAnswer } from "./lowMemoryNotice";
+import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
@@ -433,6 +434,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const markedNow = replyDemote.state.phase === "done" ? replyDemote.state.picked : undefined;
   /* Plan 100: the newest answer's "Suggest as a tip" button, handed to its reply row (the row shows it only under a finished answer). */
   const replySuggestTip = useReplySuggestTip({ lastExchange, appId: ollamaContext?.app_id, appName: ollamaContext?.app_name });
+  /* Why the rest of the answer on screen did not arrive (plan 111): the live turn ended like a stopped one, with a reason. */
+  const liveRestMissing = askStopped && !isAsking ? ollamaContext?.rest_missing : undefined;
   const [sessionHighlightTurnId, setSessionHighlightTurnId] = useState<string | null>(null);
   const [transparencyDetailsOpen, setTransparencyDetailsOpen] = useState(false);
   /**
@@ -1279,7 +1282,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               retryDisabled: isAsking,
             })),
             ...(expandedTurnKey === turn.id ? [
-                turnPiece("stopped", isNewestStoppedArchivedTurn ? (
+                turnPiece("stopped", isNewestStoppedArchivedTurn && !turn.restMissing ? (
                   /* Same status, same placement as the live-turn Stopped notice below — a
                      stopped turn just does not stay "live" long enough to reach it. */
                   <div
@@ -1314,6 +1317,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 })),
                 turnPiece("bubble", renderAnswerBubble(turn.answer, false, turn.id, archivedSpoilerFacts(turn, turnIndex), turnGlossaryKeys[turnIndex],
                   () => earlier.downBelowRow(turn, nextTurn, (id) => headerRingProps(id).headerNavRef))),
+                turnPiece("rest-missing", buildRestMissingLine(turn.restMissing, isNewestArchivedTurn)),
                 /*
                  * Same placement as in the live turn — between the answer bubble and the reply
                  * actions — so the D-pad walk down the slot is unchanged. Gated to the newest
@@ -1535,7 +1539,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 {buildThinkingBlurbTextElement(thinkingSummary, strategySpoilerMaskingEnabled)}
               </div>
             ) : null),
-            turnPiece("stopped", expandedTurnKey === "live" && askStopped ? (
+            turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
               /*
                * A status, not an answer. The drafted text stays in the bubble below — replacing it
                * with a cancel literal is what STREAM-04 was reported for.
@@ -1564,6 +1568,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   liveSpoilerFacts,
                   liveGlossaryKey
                 )
+              : null),
+            turnPiece("rest-missing", expandedTurnKey === "live" && showLiveResponse
+              ? buildRestMissingLine(liveRestMissing, true)
               : null),
             turnPiece("branches", expandedTurnKey === "live" ? renderStrategyBranchPicker("live", liveResponseBody, liveSpoilerFacts) : null),
             turnPiece("checklist", expandedTurnKey === "live" ? renderStrategyChecklist("live") : null),

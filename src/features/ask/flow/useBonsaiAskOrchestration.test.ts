@@ -2304,6 +2304,45 @@ describe("a branch menu on a Speed answer reaches the screen (Terse mode)", () =
  * the warning tells the person to, changes the game and must not take the numbers with it; a later answer must not
  * inherit them.
  */
+describe("a long answer whose later part failed (plan 111)", () => {
+  const brokeOff = {
+    ...idleBackgroundStatusFixture(),
+    status: "cancelled" as const,
+    success: false,
+    request_id: 31,
+    question: "walk me through the Soul Master fight",
+    response: "Keep moving, and strike only just after he misses.",
+    error: "Could not reach Ollama",
+    chat_slot_id: "slot-a",
+    rest_missing: "lost",
+  };
+  const run = async (status: BackgroundRequestStatus, openChat: string) => {
+    resetFakeDeckyRpc();
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const activeSlotIdRef = { current: openChat };
+    const hook = renderHook(() => useBonsaiAskOrchestration({ ...makeArgs(), activeSlotIdRef }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
+    return hook.result.current;
+  };
+
+  it("leaves the part that arrived on screen with the reason beside it, ended like a stopped answer", async () => {
+    const now = await run(brokeOff, "slot-a");
+    expect(now.ollamaResponse).toBe(brokeOff.response);
+    expect([now.askStopped, now.isAsking, now.ollamaContext?.rest_missing]).toEqual([true, false, "lost"]);
+  });
+
+  it("paints nothing into another chat that is on screen when it fails", async () => {
+    const now = await run(brokeOff, "slot-b");
+    expect(now.ollamaResponse).toBe("");
+    expect([now.askStopped, now.isAsking, now.ollamaContext?.rest_missing]).toEqual([false, false, undefined]);
+  });
+
+  it("keeps no reason after an ordinary Stop, or for a word it does not know", async () => {
+    expect((await run({ ...brokeOff, rest_missing: null }, "slot-a")).ollamaContext?.rest_missing).toBeUndefined();
+    expect((await run({ ...brokeOff, rest_missing: "<b>" }, "slot-a")).ollamaContext?.rest_missing).toBeUndefined();
+  });
+});
+
 describe("the low-memory warning's numbers on ollamaContext", () => {
   const originalMainRunningApp = Router.MainRunningApp;
   const MARKER = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };

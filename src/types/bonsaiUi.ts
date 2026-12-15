@@ -66,6 +66,8 @@ export type OllamaContextUi =
       spoiler_consent?: boolean;
       /** The low-memory warning's four numbers, from the finished status (plan 111); absent for any other answer. */
       low_memory?: LowMemoryMarker;
+      /** Why the rest of the answer on screen did not arrive, from the finished status (plan 111); absent otherwise. */
+      rest_missing?: RestMissing;
     }
   | null;
 
@@ -117,6 +119,9 @@ export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: stri
  * `normalizeLowMemory` wherever it comes in.
  */
 export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };
+
+/** Why the rest of a long answer did not arrive (plan 111). Checked by `normalizeRestMissing` wherever it comes in. */
+export type RestMissing = "too_slow" | "lost" | "error";
 
 /**
  * One completed Ask round shown in the session thread.
@@ -194,6 +199,8 @@ export type AskThreadCollapsedTurn = {
    * drawn from them after a reopen. Absent on every other answer and on a warning saved before they were kept.
    */
   lowMemory?: LowMemoryMarker;
+  /** Why the rest of this answer did not arrive (plan 111), off the saved answer's `rest_missing`, for the line under it. */
+  restMissing?: RestMissing;
   /**
    * The answer's choice buttons (plan 110), straight off the saved answer's `strategy_guide_branches`,
    * so a chat reopened after a reload can draw them under its newest answer. Absent when it had none.

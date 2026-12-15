@@ -59,11 +59,17 @@ from backend.ollama.ollama_reply_limits import (
 from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.ask.ollama_stream_failures import (
+    REST_ERROR,
+    REST_LOST,
+    REST_TOO_SLOW,
+    broke_off,
     cancelled_reply,
     http_error_reply,
     request_failed_reply,
+    streamed_error_reply,
     timed_out_reply,
     url_error_reply,
+    why_it_broke,
 )
 from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
@@ -423,10 +429,10 @@ def _stream_ollama_chat_once(
                     logger.info("ask_ollama: answer is looping — stream ended early model=%s", model_name)
                 if cut_off is not None:
                     close_quietly(resp)
-                    return {
-                        "success": False,
-                        "response": note_reply_too_large(*cut_off, logger=logger),
-                    }
+                    # The flood itself is not kept with the answer, only named as the AI's error.
+                    return broke_off(
+                        {"success": False, "response": note_reply_too_large(*cut_off, logger=logger)}, REST_ERROR, []
+                    )
                 if pending.strip():
                     try:
                         jo_tail = json.loads(pending.strip().decode("utf-8", "replace"))
@@ -435,14 +441,7 @@ def _stream_ollama_chat_once(
                     if isinstance(jo_tail, dict):
                         _apply_stream_obj(jo_tail)
                 if stream_err_txt:
-                    return {
-                        "success": False,
-                        "response": (
-                            f"Ollama streamed an error for model '{model_name}'. "
-                            f"{stream_err_txt[:600]}"
-                        ),
-                        "body": stream_err_txt[:4000],
-                    }
+                    return broke_off(streamed_error_reply(model_name, stream_err_txt), REST_ERROR, deltas)
                 if not done_flag:
                     assistant_so_far = "".join(deltas)
                     if assistant_so_far.strip():
@@ -463,7 +462,7 @@ def _stream_ollama_chat_once(
                             "(no completion marker and no assistant text)."
                         )
                     logger.warning("ask_ollama: %s", msg)
-                    return {"success": False, "response": msg}
+                    return broke_off({"success": False, "response": msg}, REST_LOST, deltas)
                 assistant_raw = "".join(deltas)
                 # A soft continue: the model re-opens the hidden block it was cut inside (keep one
                 # opener) and often writes again text it already wrote (keep it once).
@@ -533,24 +532,25 @@ def _stream_ollama_chat_once(
             model_name,
             len(body),
         )
-        return http_error_reply(e.code, body, model_name, _is_thinking_unsupported_error(e.code, body))
+        unsupported = _is_thinking_unsupported_error(e.code, body)
+        return broke_off(http_error_reply(e.code, body, model_name, unsupported), REST_ERROR, deltas)
     except urllib.error.URLError as e:
         if _should_cancel():
             # A Stop before the first word shuts the socket under the blocked call, which urllib
             # reports as a dropped connection. That is the Stop working, not a failure.
             logger.info("ask_ollama: connection ended by cancel model=%s (%s)", model_name, e)
             return cancelled_reply("".join(deltas))
-        return url_error_reply(e.reason, model_name, request_timeout_seconds)
+        return broke_off(url_error_reply(e.reason, model_name, request_timeout_seconds), why_it_broke(e), deltas)
     except (TimeoutError, socket.timeout):
         if _should_cancel():
             return cancelled_reply("".join(deltas))
-        return timed_out_reply(model_name, request_timeout_seconds)
+        return broke_off(timed_out_reply(model_name, request_timeout_seconds), REST_TOO_SLOW, deltas)
     except Exception as e:
         if cancel_requested and cancel_requested():
             logger.info("ask_ollama: treating error as cancel model=%s err=%s", model_name, e)
             return cancelled_reply("".join(deltas))
         logger.exception("ask_ollama: unexpected error model=%s", model_name)
-        return request_failed_reply(model_name)
+        return broke_off(request_failed_reply(model_name), why_it_broke(e), deltas)
     finally:
         if on_connection_opened is not None:
             try:

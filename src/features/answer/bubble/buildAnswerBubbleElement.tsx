@@ -78,6 +78,7 @@ import {
 } from "./answerBubbleNavigation";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
+import { showRestMissingLine } from "../transcript/restMissingLine";
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
 import {
   focusDownFromLiveAnswerBubble,
@@ -309,6 +310,7 @@ export function buildAnswerBubbleElement(
   const moveDownPastBubble = () => {
     /* Still writing: no reply row yet, so the chain below would end on Retry, above the answer (plan 93). */
     if (streaming && onMoveDownPastAnswer) return onMoveDownPastAnswer();
+    showRestMissingLine(captureBubble(answerKey)); // plan 111: the line under this answer is no stop, so it is shown on the way out
     /*
      * Nothing left inside the bubble. Name the branch buttons / checklist / reply chrome that comes
      * next instead of leaving it to Steam's own sibling geometry to guess — the walk needs to reach

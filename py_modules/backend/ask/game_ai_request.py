@@ -1166,6 +1166,7 @@ async def run_game_ai_request(
             "kb_attached_notes": notes_for_ai.attached_notes,
             "note_offer": note_offer,
             "low_memory": ollama_result.get("low_memory"),  # plan 111: only a low-memory refusal carries it
+            "rest_missing": ollama_result.get("rest_missing"),  # plan 111: why a long answer's later part failed
         }
     except Exception as exc:
         elapsed = round(time.time() - start, 1)

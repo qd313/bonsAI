@@ -12,14 +12,57 @@ early or fail.
 Solves: The same "stopped" dict was written out five times, and the failure wording made the
 streaming file long enough to hide the actual streaming steps.
 
+It also names, in one word, why a streamed call broke off (too slow, connection lost, the AI's own error)
+and keeps what had arrived with the reply, so that a failure in a later part of a long answer can leave the
+finished parts on screen with one line saying what happened (plan 111, `post_ollama_chat`).
+
 Does not: Decide when a failure happened, log anything, or retry. It only shapes the reply. Every
 function returns a fresh dict each time, so a caller can add keys to it without touching another.
 """
 
+import http.client
 import socket
+import urllib.error
 from typing import Any
 
 from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
+
+# Why the rest of a long answer did not arrive. The screen's line is chosen from these three words, live and
+# from the saved chat (src/features/answer/transcript/restMissingLine.tsx holds the sentences).
+REST_TOO_SLOW, REST_LOST, REST_ERROR = "too_slow", "lost", "error"
+REST_MISSING_REASONS = (REST_TOO_SLOW, REST_LOST, REST_ERROR)
+
+
+def why_it_broke(exc: Any) -> str:
+    """Which of the three reasons an error from the streamed call is.
+
+    A time limit is "too slow", wherever it struck; a refused, reset or cut connection is "lost"; an HTTP error
+    status is the AI's own error, and so is anything else.
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        return REST_ERROR
+    if isinstance(exc, urllib.error.URLError):
+        exc = exc.reason if isinstance(exc.reason, BaseException) else OSError(exc.reason)
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return REST_TOO_SLOW
+    return REST_LOST if isinstance(exc, (OSError, http.client.HTTPException)) else REST_ERROR
+
+
+def broke_off(reply: dict, why: str, deltas: list[str]) -> dict:
+    """``reply`` (a failure) with why it broke off and what the piece had delivered by then.
+
+    ``post_ollama_chat`` takes both keys out again: only a later piece of a long answer uses them.
+    """
+    return {**reply, "broke_off": why, "stopped_raw": "".join(deltas)}
+
+
+def streamed_error_reply(model_name: str, error_text: str) -> dict:
+    """The reply for an error the AI sent inside its own stream."""
+    return {
+        "success": False,
+        "response": f"Ollama streamed an error for model '{model_name}'. {error_text[:600]}",
+        "body": error_text[:4000],
+    }
 
 
 def cancelled_reply(stopped_raw: str = "") -> dict:

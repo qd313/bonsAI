@@ -63,8 +63,10 @@ export function useOllamaGameContextSync(a: UseOllamaGameContextSyncArgs): () =>
       ) {
         return prev;
       }
-      /* The low-memory warning's numbers belong to the answer, not the game: closing the game, as the warning says, keeps them (plan 111). */
-      return prev?.low_memory ? { ...next, low_memory: prev.low_memory } : next;
+      /* The low-memory warning's numbers belong to the answer, not the game: closing the game, as the warning says, keeps them (plan 111).
+         So does why the rest of an answer did not arrive. */
+      const { low_memory, rest_missing } = prev ?? {};
+      return { ...next, ...(low_memory && { low_memory }), ...(rest_missing && { rest_missing }) };
     });
   }, [trackedRunningAppId, setOllamaContext]);
 

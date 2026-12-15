@@ -1580,6 +1580,7 @@ class Plugin:
             if self._background_state.get("status") != "pending":
                 return
             cancelled_rq = bool(result.get("cancelled"))
+            rest_missing = result.get("rest_missing")  # plan 111: a later part failed; kept like a stopped answer, with why
             success = bool(result.get("success", False)) and not cancelled_rq
             response_text = str(result.get("response", "") or "No response text.")
             if cancelled_rq:
@@ -1599,7 +1600,7 @@ class Plugin:
                 "response": response_text,
                 "applied": result.get("applied"),
                 "elapsed_seconds": result.get("elapsed_seconds", 0),
-                "error": None if (success or cancelled_rq) else response_text,
+                "error": None if (success or (cancelled_rq and not rest_missing)) else str(result.get("response") or response_text),
                 "completed_at": time.time(),
                 "app_name": result.get("app_name", app_name),
                 "strategy_guide_branches": result.get("strategy_guide_branches"),
@@ -1630,6 +1631,7 @@ class Plugin:
                 # Plan 92 lane N2: the offer to keep a note, worked out from the question before the AI answered.
                 "note_offer": result.get("note_offer"),
                 "low_memory": result.get("low_memory"),  # plan 111: a refusal's four numbers, else None
+                "rest_missing": rest_missing,
             }
             remember_answered(self._background_state, success)  # plan 110b: only an answer moves the chat's last mode
             self._clear_partial_stream_snapshot()
@@ -1659,6 +1661,7 @@ class Plugin:
                 outcome="stopped" if cancelled_rq else ("" if success else "failed"),
                 auto_pick=self._background_state.get("auto_pick"),
                 low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
+                rest_missing=rest_missing,
                 # Plan 110: the choice buttons go into the chat file with the answer, so a chat reopened
                 # after a reload still has them. Only for a finished answer, like the reasoning above.
                 strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,

@@ -57,6 +57,8 @@ EXPECTED_KEYS = {
     "auto_pick",
     # Plan 111 lane RN: a low-memory refusal's four numbers, or None for every other answer.
     "low_memory",
+    # Plan 111: why a long answer's later part did not arrive, or None.
+    "rest_missing",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
 }

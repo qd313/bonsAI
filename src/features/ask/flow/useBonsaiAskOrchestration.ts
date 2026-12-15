@@ -134,6 +134,7 @@ import { keepIfUnchanged } from "./keepIfUnchanged";
 import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
 import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDisplay";
 import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
+import { normalizeRestMissing } from "../../answer/transcript/restMissingLine";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
@@ -621,7 +622,11 @@ export function useBonsaiAskOrchestration(
         return;
       }
 
-      if (status.status === "cancelled") {
+      /* Plan 111: a long answer's later part failed. It ends as a stopped answer does, except for a chat that is not
+         on screen: nobody pressed Stop here, so that one takes the quiet road a failed answer takes below. */
+      const restMissing = normalizeRestMissing(status.rest_missing);
+      const brokeOffElsewhere = restMissing !== undefined && paintsForeignSlot;
+      if (status.status === "cancelled" && !brokeOffElsewhere) {
         stopRequestedRef.current = false;
         setThinkingSummary(null);
         /* Stopped on purpose: the kept draft stays, the thinking lines go with the waiting phrase. */
@@ -643,6 +648,7 @@ export function useBonsaiAskOrchestration(
         setOllamaContext({
           ...statusGame,
           asked_entity: status.strategy_spoiler_asked_entity ?? "",
+          rest_missing: restMissing,
         });
         setIsAsking(false);
         setShortcutSetupVariant(null);
@@ -661,7 +667,7 @@ export function useBonsaiAskOrchestration(
         return;
       }
 
-      if (status.status === "completed" || status.status === "failed") {
+      if (status.status === "completed" || status.status === "failed" || brokeOffElsewhere) {
         const applied = status.applied ?? null;
         /*
          * The whole thinking, as the computer side kept it. From here on this is what the fold row

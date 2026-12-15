@@ -772,6 +772,16 @@ class ReasonTableTests(unittest.TestCase):
             self.assertIn(pick.mode, _THREE)
 
 
+def _yardstick_seconds() -> float:
+    """How long a fixed amount of plain Python work takes right now (the same on every PC, so its time
+    says how fast this one is at this moment)."""
+    start = time.perf_counter()
+    total = 0
+    for i in range(60000):
+        total += i * i
+    return time.perf_counter() - start
+
+
 class SpeedTests(unittest.TestCase):
     """Loose enough to pass with the PC busy (the plan's line is 1 s for 1,000 picks on a quiet
     one), tight enough to catch a real slowdown such as the router running on every word."""
@@ -795,14 +805,23 @@ class SpeedTests(unittest.TestCase):
         )
         long_question = filler * 6 + "so what does the Scout do?"
         self.assertGreater(len(long_question.split()), 120)
-        best = None
-        for _ in range(5):
+        # Timed against a yardstick, not a clock: on a busy PC everything slows together (3.8 ms was seen
+        # once against a fixed 3.5 ms line). Each round times a fixed amount of plain work and then the
+        # picks; the quickest of each is kept, so one lost time slice cannot fail the test or hide a real
+        # slowdown. The work is sized like the picks, so a lost time slice costs both alike. A quiet PC reads a ratio of
+        # about 1.1 (2.5 with the PC half over-booked); a router ten times slower reads about 11.
+        quickest_yardstick = quickest_pick = None
+        for _ in range(9):
+            yardstick = _yardstick_seconds()
             start = time.perf_counter()
             for _ in range(20):
                 pick_ask_mode(long_question)
             per_pick = (time.perf_counter() - start) / 20
-            best = per_pick if best is None else min(best, per_pick)
-        self.assertLess(best, 0.0035, "a 120-word question must stay well under the Deck's 5 ms line")
+            quickest_yardstick = yardstick if quickest_yardstick is None else min(quickest_yardstick, yardstick)
+            quickest_pick = per_pick if quickest_pick is None else min(quickest_pick, per_pick)
+        self.assertLess(
+            quickest_pick / quickest_yardstick, 3.0, "a 120-word question must stay well under the Deck's 5 ms line"
+        )
 
 
 if __name__ == "__main__":

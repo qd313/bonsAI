@@ -353,7 +353,8 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   down. `landOnHideLineGoingDown` is asked wherever Down would land on a section: from above the answer
   (`focusFirstAnswerChunk`), from the section above, and from the bubble itself; `hideLineInPlaceOfBox` wherever Up would
   land on its box. Every move is a plain focus between stops of one answer. Otherwise the box is the stop both ways, and a
-  line deep in a section is reached only by A on its cover. In a section taller than the screen the ring goes from the
+  line deep in a section is reached only by A on its cover. A word and a shut cover both ahead on screen are taken
+  in the page's order, so a second cover below never takes the turn of the opened cover's word. In a section taller than the screen the ring goes from the
   line to the box once a scroll carries the line off the screen, as for any small stop. While the panel's page lacks
   the browser's focus, Steam may put the ring on the box instead (the line has no nav node of its own); the press still
   moves. Device row: P111-M3-COVER-WORD-UP; tests `answerBubbleNavigation.openCoverDown.test.ts`,

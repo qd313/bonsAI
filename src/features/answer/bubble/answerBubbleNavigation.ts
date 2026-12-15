@@ -14,7 +14,7 @@
  *          -> land on the section's box (`boxAfterLastCover`), once per walk; before any other cover,
  *          so a cover of the next section already on screen cannot skip this box (plan 93)
  *       2. a hidden spoiler cover on screen and ahead of the ring, in the ring's own section or the one
- *          right after it -> land on the cover
+ *          right after it -> land on the cover; a word (step 3) that comes before it on the page goes first
  *       3. a glossary-term chip on screen, ahead of the ring and in the ring's own section -> land on
  *          the chip (both are lifted clear of the dock if it covers them); a word in the next section
  *          waits for that section's box (step 4), as its first stop
@@ -694,26 +694,13 @@ function moveDownInAnswer(
   const following = own ? sections[sections.indexOf(own) + 1] : undefined;
   const near = (el: HTMLElement) => !own || own.contains(el) || Boolean(following?.contains(el));
   const fence = findNextSpoilerFenceInView(bubble, (el) => inView(el) && near(el), anchor);
-  /* An opened cover at the head of that cover's own section, when the ring is not in it yet, comes first. */
-  const holder = fence ? sections.find((section) => section !== own && section.contains(fence)) : undefined;
-  if (holder && landOnHideLineGoingDown(holder, scroll)) {
-    walk = null;
-    return true;
-  }
-  if (fence && focusSpoilerFence(fence)) {
-    walk = null;
-    /* A cover half behind the dock is not a landing a person can read; lift it clear, as for a section. */
-    revealBelowDock(fence, scroll);
-    return true;
-  }
-
   /*
    * Same diversion, same reason, for a DRG Survivor glossary term chip (roadmap: tap-to-define
    * jargon). The term chip is a nested Focusable inside plain reply prose, not a stop of its own,
-   * so without this it is as unreachable by D-pad as a masked spoiler fence was before the block
-   * above existed. Runs after the fence check so a fence still wins if both are in view at once;
-   * order between the two diversions has no other significance since they can never overlap in the
-   * same reply (spoilers are Strategy-mode only, the glossary is DRG Survivor only).
+   * so without this it is as unreachable by D-pad as a masked spoiler fence was before its own step
+   * existed. Both can be ahead at once (an opened cover's word, and the next section's shut cover
+   * already on screen): the first in the page is the next stop, as Up has them. The cover used to win,
+   * and Down skipped the word Up stopped on (plan 111 CV).
    *
    * Like the fence, eligibility is geometric (chips *after* the ring) rather than visited-once,
    * so every pass down the reply can land on the chip again — see glossaryTermRegistry.ts. When
@@ -730,6 +717,22 @@ function moveDownInAnswer(
       (!anchored || Boolean(anchor!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)),
     "down",
   );
+  const wordFirst = Boolean(
+    fence && termChip && termChip.compareDocumentPosition(fence) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  /* An opened cover at the head of that cover's own section, when the ring is not in it yet, comes first. */
+  const holder = fence && !wordFirst ? sections.find((section) => section !== own && section.contains(fence)) : undefined;
+  if (holder && landOnHideLineGoingDown(holder, scroll)) {
+    walk = null;
+    return true;
+  }
+  if (fence && !wordFirst && focusSpoilerFence(fence)) {
+    walk = null;
+    /* A cover half behind the dock is not a landing a person can read; lift it clear, as for a section. */
+    revealBelowDock(fence, scroll);
+    return true;
+  }
+
   if (termChip && focusDrgGlossaryTermChip(termChip)) {
     walk = null;
     revealBelowDock(termChip, scroll);

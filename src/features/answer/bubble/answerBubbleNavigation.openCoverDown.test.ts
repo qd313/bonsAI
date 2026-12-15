@@ -93,6 +93,23 @@ const OTHERS: Shape[] = [
     shut: [[1, [416, 471]]],
     stops: ["hide 1", "cover 1"],
   },
+  /* The word is the opened cover's own stop: a shut cover already on screen below it does not take its turn. */
+  {
+    name: "an opened cover with a word, then a shut one",
+    sections: [[280, 370], [378, 449]],
+    open: [[0, HEAD]],
+    shut: [[1, [386, 441]]],
+    words: [[0, [330, 345]]],
+    stops: ["hide 1", "word 1", "cover 1"],
+  },
+  {
+    name: "an opened cover with a word and a shut one in one section",
+    sections: [[280, 420]],
+    open: [[0, HEAD]],
+    shut: [[0, [357, 412]]],
+    words: [[0, [325, 340]]],
+    stops: ["hide 1", "word 1", "cover 1"],
+  },
   {
     name: "a shut cover, then an opened one",
     sections: [[280, 351], [359, 480]],
@@ -135,8 +152,12 @@ function setUp(shape: Shape, screen: (typeof SCREENS)[number]) {
     registerOpenCoverHideLine(`open-${i}`, hide);
     names.set(hide, `hide ${i + 1}`);
   });
-  shape.shut?.forEach(([s, box], i) => names.set(a.cover(a.stops[s]!, box), `cover ${i + 1}`));
-  shape.words?.forEach(([s, box], i) => names.set(a.word(a.stops[s]!, box), `word ${i + 1}`));
+  /* Drawn top to bottom, as the page has them: the walk asks which of a word and a cover comes first. */
+  const small = [
+    ...(shape.shut ?? []).map(([s, box], i) => ({ s, box, name: `cover ${i + 1}`, draw: a.cover })),
+    ...(shape.words ?? []).map(([s, box], i) => ({ s, box, name: `word ${i + 1}`, draw: a.word })),
+  ].sort((x, y) => x.box[0] - y.box[0]);
+  small.forEach(({ s, box, name, draw }) => names.set(draw(a.stops[s]!, box), name));
   const end = shape.sections[shape.sections.length - 1]![1];
   const choice = a.control([end + 20, end + 50]);
   names.set(choice, "A");

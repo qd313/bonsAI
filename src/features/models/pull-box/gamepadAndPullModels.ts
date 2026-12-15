@@ -231,6 +231,10 @@ function pullModelsGrid(withTry: boolean): string {
   return tracks.join(" ");
 }
 
+/** The place number's width and the gap after it: where the up arrow starts in the Try cell. */
+const PLACE_NUM_PX = 14;
+const PLACE_GAP_PX = 3;
+
 /**
  * In: nothing.
  * Out: the CSS text for the whole Pull Models popup — the model table,
@@ -514,12 +518,12 @@ ${buildPullModelsStripStylesheet()}
           display: flex;
           align-items: center;
           justify-content: flex-start;
-          gap: 3px;
+          gap: ${PLACE_GAP_PX}px;
           overflow: visible;
         }
         .bonsai-scope .bonsai-pullmodels-place-num {
           flex: none;
-          width: 14px; /* two figures on Large are a hair wider: they may stick out, never push a button onto a second line */
+          width: ${PLACE_NUM_PX}px; /* two figures on Large are a hair wider: they may stick out, never push the buttons along */
           text-align: center;
           font-size: ${textPx(11)};
           font-weight: 700;
@@ -538,19 +542,16 @@ ${buildPullModelsStripStylesheet()}
           font-size: ${textPx(10)} !important;
           scroll-margin-top: 32px;
         }
-        .bonsai-scope .bonsai-pullmodels-col--try {
-          flex-wrap: wrap;
-          row-gap: 0;
-        }
-        /* A skipped place has its words under the buttons: the two lean into the row's own padding, so the row is no
-           taller than its neighbours. */
         .bonsai-scope .bonsai-pullmodels-col--try-skipped {
-          margin: -4px 0;
+          position: relative;
         }
-        /* "Skipped: too big": the model keeps its place but is passed over when someone asks. */
+        /* "Skipped: too big": the model keeps its place but is passed over when someone asks. Under the stars and the
+           number, at the row's foot, ending where the ring on the up arrow begins: under the arrows the ring covered
+           part of it (P111-BX-SKIPPED-UNDER-RING). It takes no height, so the row is as tall as its neighbours. */
         .bonsai-scope .bonsai-pullmodels-place-skipped {
-          flex-basis: 100%;
-          margin-left: -4px;
+          position: absolute;
+          right: calc(100% - ${PLACE_NUM_PX + PLACE_GAP_PX - RING_REACH_PX}px);
+          bottom: -4px;
           white-space: nowrap;
           font-size: ${textPx(8)};
           line-height: 1;

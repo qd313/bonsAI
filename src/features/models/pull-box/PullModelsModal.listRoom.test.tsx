@@ -120,7 +120,7 @@ function heights(c: HTMLElement, scale: number) {
     2 * linePx(cell(".bonsai-pullmodels-chip--licence-name"), scale) + 4,
   ];
   const skipped = c.querySelector(".bonsai-pullmodels-place-skipped");
-  if (skipped) {
+  if (skipped && getComputedStyle(skipped).position !== "absolute") {
     const tryCell = skipped.closest(".bonsai-pullmodels-col--try")!;
     tallest.push(22 + linePx(skipped, scale) + px(tryCell, "margin-top") + px(tryCell, "margin-bottom"));
   }

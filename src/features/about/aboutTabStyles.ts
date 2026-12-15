@@ -88,6 +88,34 @@ export function buildAboutTabSection(): string {
           width: 100%;
           min-width: 0;
         }
+        /* Reply language, ringed (plan 111, board 10 card k1-A, "Dark, like the controls around it"): Steam
+           paints its own dropdown button white with dark words while the ring is on it (Deck 2026-12-14,
+           plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json), among dark link buttons. This keeps the button's unringed
+           look (a 15% white fill, light words) and gives it the link buttons' white ring, drawn inside the
+           edge because the button is as wide as the row and an outside ring could be cut off. The rule hangs on
+           the plugin's own host attribute and Steam's own ring markers (gpfocus, aria-expanded), never on its
+           scrambled class names (docs/design-language.md). It sits on a Steam control, so a Steam update that
+           changes how the button is drawn can undo it; the Deck picture pair (ring on, ring off) is the proof.
+           The same dark look holds while the list is open (aria-expanded) and for the arrow inside. */
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button.gpfocus,
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button:focus-visible,
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button[aria-expanded="true"] {
+          background: rgba(255, 255, 255, 0.15) !important;
+          color: #dcdedf !important;
+        }
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button.gpfocus,
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button:focus-visible {
+          outline: 2px solid rgba(255, 255, 255, 0.88) !important;
+          outline-offset: -2px !important;
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45) !important;
+        }
+        /* The arrow follows the words' colour, so it cannot stay dark on the dark fill. */
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button.gpfocus svg,
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button:focus-visible svg,
+        .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button[aria-expanded="true"] svg {
+          color: #dcdedf !important;
+          fill: currentColor !important;
+        }
 
         /* Links: three small buttons stacked beside the QR code, which is a stop of its own. */
         .bonsai-scope .bonsai-about-links {

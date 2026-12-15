@@ -460,16 +460,25 @@ describe("what sits on the two lines above the list", () => {
 });
 
 describe("the words that left the top of the box are still in it", () => {
-  it("with the AI on a PC, what the filters hide and what Pull and Remove act on come after the last model", async () => {
+  const SAVED = "A place change is saved at once. Cancel does not undo it.";
+
+  it.each(CASES)("AI %s, %s text: the words beside Try order for, on two lines at most", async (_where, _size, host, scale) => {
+    const c = await openBox(host);
+    const said = host === PC ? `Places are for the PC. Pull and Remove act on this Deck. ${SAVED}` : SAVED;
+    expect(q(c, ".bonsai-pullmodels-tryorder-saved").textContent).toBe(said);
+    expect(noteHeight(q(c, ".bonsai-pullmodels-tryorder-row"), scale)).toBeLessThanOrEqual(24);
+  });
+
+  it("with the AI on a PC, what Pull and Remove act on is said once, and what the filters hide stays after the last model", async () => {
     setRpcHandler("load_settings", () => ({ ...defaultSettingsFixture(), text_model_routing_order: [] }));
     const c = await openBox(PC);
+    expect(c.textContent!.split("Pull and Remove act on this Deck.")).toHaveLength(2);
+    openModelWords({ container: c });
+    fireEvent.click(Array.from(c.querySelectorAll<HTMLElement>(".bonsai-pullmodels-word")).find((b) => b.textContent === "pictures")!);
     const end = q(c, ".bonsai-pullmodels-list .bonsai-pullmodels-tryorder-end");
-    expect(end.textContent).toContain("Pull and Remove act on this Deck.");
+    expect(end.textContent).toMatch(/^\d+ models? in the order (is|are) hidden by the filters\. .*the numbers skip (it|them)\.$/);
     const rows = c.querySelectorAll(".bonsai-pullmodels-table-row--data");
     expect(rows[rows.length - 1].compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(q(c, ".bonsai-pullmodels-tryorder-saved").textContent).toBe(
-      "These places are for the PC the AI runs on. A place change is saved at once; Cancel does not undo it."
-    );
   });
 
   it("the count and Advanced are on the title's line, the count in brackets and bold", async () => {

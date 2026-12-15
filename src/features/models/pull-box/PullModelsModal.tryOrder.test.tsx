@@ -149,7 +149,7 @@ describe("what the box draws", () => {
     expect(rowOf(container, "nomic-embed-text:latest").querySelector(".bonsai-pullmodels-place-num")).toBeNull();
     expect(button(container, "Try order for text questions").getAttribute("aria-pressed")).toBe("true");
     expect(container.querySelector(".bonsai-pullmodels-table--try")).not.toBeNull();
-    expect(container.textContent).toContain("A place change is saved at once; Cancel does not undo it.");
+    expect(container.textContent).toContain("A place change is saved at once. Cancel does not undo it.");
   });
 
   it("keeps the switch row one row tall: the saved-at-once words sit beside the buttons, not on a line of their own", async () => {

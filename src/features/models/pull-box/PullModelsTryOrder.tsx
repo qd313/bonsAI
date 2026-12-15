@@ -4,9 +4,10 @@
  * Purpose: The part of the AI models box that shows and changes the order bonsAI tries the installed
  * models in. A "Text / Pictures" switch sits above the table, each installed model's row carries its
  * place number with small up and down buttons, and quiet words say what is going on: that a change is
- * saved at once, or why there are no places (no host, host not reachable, no installed model), both beside
- * the switch so they cost no height. How many models in the order the filters hide, and with the AI on a PC
- * that Pull and Remove act on this Deck, come after the list's last model (endNote()): each used to take a
+ * saved at once (with the AI on a PC also that the places are the PC's while Pull and Remove act on this Deck), or
+ * why there are no places (no host, host not reachable, no installed model), both beside
+ * the switch so they cost no height. How many models in the order the filters hide comes after the list's last
+ * model (endNote()): it used to take a
  * line above the list, and on the Deck's own screen that line was a model row (plan 111 lane MR). A place whose model
  * Ask skips because big models are switched off says "Skipped: too big". "Reset order" asks first.
  *
@@ -351,7 +352,7 @@ export function usePullModelTryNav(a: {
               left of the box, and a line more would cost a model row. Not a focus stop. */}
           {places.status === "ready" ? (
             <span className="bonsai-pullmodels-tryorder-saved">
-              {places.onPc ? "These places are for the PC the AI runs on. " : ""}A place change is saved at once; Cancel does not undo it.
+              {places.onPc ? "Places are for the PC. Pull and Remove act on this Deck. " : ""}A place change is saved at once. Cancel does not undo it.
             </span>
           ) : null}
           {note ? <span className="bonsai-pullmodels-tryorder-note">{note}</span> : null}
@@ -360,7 +361,7 @@ export function usePullModelTryNav(a: {
     );
   };
 
-  /** After the list's last model, with the other quiet words there: what the filters hide, and what Pull and Remove act on. */
+  /** After the list's last model, with the other quiet words there: how many models in the order the filters hide. */
   const endNote = (): ReactNode => {
     if (places.status !== "ready") return null;
     const shown: string[] = [];
@@ -369,8 +370,7 @@ export function usePullModelTryNav(a: {
       else if (isTagInstalled(row.entry.tag, installedTags)) shown.push(row.entry.tag);
     }
     const hidden = places.onPc ? places.order.length - pcTags.length : placeCountHidden(places.order, shown);
-    const words = [...(hidden > 0 ? [hiddenLine(hidden)] : []), ...(places.onPc ? ["Pull and Remove act on this Deck."] : [])];
-    return words.length ? <div className="bonsai-pullmodels-tryorder-end">{words.join(" ")}</div> : null;
+    return hidden > 0 ? <div className="bonsai-pullmodels-tryorder-end">{hiddenLine(hidden)}</div> : null;
   };
 
   return { enabled, starterInRow: places.noModelOnDeck, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };

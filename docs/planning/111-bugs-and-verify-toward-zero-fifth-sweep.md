@@ -564,6 +564,27 @@ held an underlined word, so that half is still unproven.
 **A new bug, found by the auditor while reading (22:50):** press Ask in a new chat and switch chats within a split
 second, and the question can be lost with its chat. A helper is proving and fixing it.
 
+**Landed, 14 December, 22:40 to 23:15** (tip `43f46d8c6`; each read by the auditor first): AS (an old step list is
+never drawn under a Speed or Expert answer), MG's first half (the sizes the memory guard has learned survive a plugin
+restart), KL (the screenshot switch under the Kids lock, your card), SD (the newest five questions, then "Show all").
+Independent fixes now land in groups with one shared run of every check, because one run takes about 20 minutes while
+helpers work; each fix stays its own commit.
+
+**Deck block M, the rest of the light readings (22:40 to 23:04).** While an answer is still being written, the first
+Down from the question box reached Stop 10 times of 10: plan 110 had already fixed that bug, so lane FD is not needed.
+The AI models box: one whole model row with the AI on the Deck, none with the AI on this PC (the ringed row is cut by
+2 to 3 points), with a point-by-point list of what takes the height; lane MR builds from it. The download bar comes
+five frames (181 ms) after Main is drawn, in the very frame the old tab's card leaves; lane DB builds from it. The
+help strip is drawn only on the Ollama tab, so its reading needs another setup (block 2).
+
+**What the checks before landing caught.** The runaway-answer fix was built from a description, because the real
+answer was not in the evidence folder; the session found it in an old scratch folder, and the first version would have
+let the real one through (a numbered list counting 10 to 66 with the same sentence). Corrected, with the real text as
+its test. The memory bar's numbers were lost when the game closes, which is what the warning tells people to do.
+Corrected. The "your own screenshot" offer could have moved the highlight into a hidden panel. Corrected.
+
+**The five-hour line.** 74 percent at 23:11. No new helper until the window resets at 03:10; a timer wakes the session.
+
 ## 18. Report
 
 *(Written at the end.)*

@@ -611,6 +611,11 @@ Written by the session at go (2026-12-14), because the auditor found that no bri
   wording: "How do I defeat the last boss Zorblax?"). **Pass:** the line sits above the closed cover, none of the AI's
   words show, the cover opens and closes, the walk down and up visits each stop once. Control: a real boss question
   with no cover keeps its line (if any) at the bottom.
+- **Found by lane CV (2026-12-14), must be handled here:** the follow-up choice under a covered answer hides only when
+  the answer STARTS with a cover (`strategyBranchesBehindCover.ts`). With the fixed line above the cover that test
+  fails, and the choice, with its spoiler hints, would show under a shut cover. The check must see past the plugin's
+  own fixed line. A test for it is part of this lane. Lane CV's walk already treats the line above as its own stop,
+  then "tap to hide"; Up mirrors it.
 - **Helper:** Opus medium.
 
 ---

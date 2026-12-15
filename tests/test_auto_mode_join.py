@@ -29,6 +29,7 @@ from backend.ask.background_request_state import pending_background_state  # noq
 from backend.ask.auto_pick_saved import saved_auto_pick  # noqa: E402
 from backend.chats.chat_slot_service import append_turn, create_slot, load_slot  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
+from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
 from main import Plugin  # noqa: E402
 
 DECK = "127.0.0.1:11434"
@@ -100,6 +101,7 @@ class _RealAskHarness(unittest.IsolatedAsyncioTestCase):
             patch(f"{service}.probe_ollama_http_ok", return_value=True),
             # The Deck's free memory and Ollama's sizes, read by the low-memory check.
             patch.object(guard, "read_available_mb", side_effect=lambda *a, **k: self.available_mb),
+            patch.object(guard, "read_graphics_memory", return_value=GraphicsReading()),
             patch.object(guard, "probe_ollama_health", side_effect=lambda *a, **k: _health()),
             patch("backend.media.screenshot_media.prepare_attachment_images", return_value=([], [], [])),
             patch("backend.chats.chat_memory_step.choose_window_tokens", return_value=4096),

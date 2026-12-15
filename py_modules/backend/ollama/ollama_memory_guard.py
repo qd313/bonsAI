@@ -1,7 +1,9 @@
 """Title: Is there room to load the Deck's own AI
 
 Purpose: Before a question loads the AI on this Deck, read how much memory is free and how much
-the AI needs, and say whether loading it would leave the game and the system too little. If so the
+the AI needs, and say whether loading it would leave the game and the system too little, of ordinary
+memory or of the graphics memory a loaded model sits in (a load beside a game that ran it out took
+Steam down on 2026-12-10). If so the
 Ask answers with a plain warning and loads nothing; the player can press "Ask anyway" once.
 On 2026-11-09 a picture question with God of War running loaded the 5.8 GB model into 3.5 GB of free
 memory: free memory fell under 1 GB, both tries timed out at 181 s and the Deck had to be restarted
@@ -25,7 +27,9 @@ How it works:
    ``/api/ps``, and kept in a small file in the settings folder, see ollama_loaded_size_store.py, so a plugin
    reload does not forget it; a model whose installed size has changed since is forgotten.) A model with neither
    gets a worst case: the larger of ``UNKNOWN_NEED_MB`` and its installed size times ``LOAD_SIZE_FACTOR``.
-2. It is short when ``available - needed`` is under ``memory_limit_mb()``.
+2. It is short when ``available - needed`` is under ``memory_limit_mb()``. It is also short when the graphics
+   memory (``graphics_memory.read_graphics_memory``) has less than ``GRAPHICS_LIMIT_MB`` left after the same need;
+   ``_graphics_counts`` says when that second rule applies. Unreadable graphics memory leaves the first rule alone.
 3. ``ask_memory_warning()`` is the Ask's one call. An armed "Ask anyway" (``arm_ask_anyway``, good for
    ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check, and remembers that this Ask was
    asked anyway (on this Deck's own AI only): ``take_asked_anyway()``, called once where the Ask ends, reads
@@ -49,8 +53,9 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 from backend.ask.ollama_window_fit import ollama_base_from_chat_url
+from backend.ollama.graphics_memory import GraphicsReading, read_graphics_memory
 from backend.ollama.ollama_health_probe import probe_ollama_health
-from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck
+from backend.ollama.ollama_keep_alive_rule import ai_is_on_this_deck, game_running
 from backend.ollama.ollama_loaded_size_store import Sizes, read_sizes, write_sizes
 
 try:  # the Decky host provides its own log; a plain test run falls back to the standard one
@@ -67,6 +72,11 @@ except ImportError:  # pragma: no cover - only outside the Decky host
 # War running when free memory fell from 3,578 MB to 1,370 and then 970 MB. 2,000 MB sits above the 970 that
 # froze the Deck, so it stays.
 MEMORY_LIMIT_MB = 2000
+# How much graphics memory must still be free after the AI loads. The Deck has 8,192 MB of it. On 2026-12-15 it was seen
+# at 6,920 MB in use for a few seconds beside a game with Steam still well, so 1,300 kept back stays just under that.
+GRAPHICS_LIMIT_MB = 1300
+# This much graphics memory in use means a game is up: with none it read 85 to 345 MB, beside the lightest game 1,792.
+GAME_GRAPHICS_MB = 1000
 # THE TABLE: what loading a model really takes from the Deck, in MB, for the models measured there. One row is
 # (installed size, need); to change a number, change it here and nowhere else. A row counts only for exactly that
 # name with an installed size within ``ROW_SIZE_TOLERANCE``: another build under the same name is another model.
@@ -122,6 +132,9 @@ class MemoryVerdict:
     model: str
     loaded_already: bool
     need_from: str
+    graphics: GraphicsReading = GraphicsReading()
+    graphics_left_mb: Optional[int] = None  # None when graphics memory had no say (see _graphics_counts)
+    graphics_limit_mb: int = GRAPHICS_LIMIT_MB
 
 
 def reset_for_tests() -> None:
@@ -243,18 +256,36 @@ def _bytes(size: Any) -> int:
     return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else 0
 
 
+def _measured_need_mb(model: str, installed_mb: int) -> int:
+    """The need in this exact model's row of the table, or 0 when it has none."""
+    row = NEED_BY_TAG.get(model)
+    return row[1] if row and abs(installed_mb - row[0]) <= row[0] * ROW_SIZE_TOLERANCE else 0
+
+
 def _need_mb(model: str, installed_mb: int, reported_mb: Optional[int]) -> tuple[int, str]:
     """What loading ``model`` takes in MB, and where that number comes from; (0, "") when nothing is known of it."""
     known: list[tuple[int, str]] = []
-    row = NEED_BY_TAG.get(model)
-    if row and abs(installed_mb - row[0]) <= row[0] * ROW_SIZE_TOLERANCE:
-        known.append((row[1], "measured on the Deck"))
+    measured = _measured_need_mb(model, installed_mb)
+    if measured:
+        known.append((measured, "measured on the Deck"))
     if reported_mb:
         known.append((reported_mb + REPORTED_EXTRA_MB, f"loaded size seen earlier + {REPORTED_EXTRA_MB}"))
     if not known and installed_mb > 0:
         known = [(UNKNOWN_NEED_MB, "worst case, never measured"),
                  (round(installed_mb * LOAD_SIZE_FACTOR), f"installed size x {LOAD_SIZE_FACTOR}")]
     return max(known, key=lambda found: found[0], default=(0, ""))
+
+
+def _graphics_counts(graphics: GraphicsReading, measured: bool) -> bool:
+    """Does graphics memory have a say in this load?
+
+    The reason for the rule: an unmeasured model's need is a worst case, and on an idle Deck that guess alone would stop
+    big models that run there today; with no game there is nothing for a load to push out. So it counts when a game is
+    up (the plugin's own flag, or what is already in use says so), and always for a measured need, which is no guess:
+    one measured model does not fit graphics memory even on an idle Deck."""
+    if graphics.used_mb is None:
+        return False
+    return measured or game_running() or graphics.used_mb >= GAME_GRAPHICS_MB
 
 
 def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdict]:
@@ -288,11 +319,19 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     limit = memory_limit_mb()
     if model in loaded:
         return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
-    needed, source = _need_mb(model, _mb(sizes.get(model)), remembered)
+    installed = _mb(sizes.get(model))
+    needed, source = _need_mb(model, installed, remembered)
     if needed <= 0:
         return None
     left = available - needed
-    return MemoryVerdict(left < limit, available, needed, left, limit, model, False, source)
+    graphics = read_graphics_memory()
+    graphics_left: Optional[int] = None
+    if graphics.free_mb is not None and _graphics_counts(graphics, _measured_need_mb(model, installed) > 0):
+        graphics_left = graphics.free_mb - needed
+    short = left < limit or (graphics_left is not None and graphics_left < GRAPHICS_LIMIT_MB)
+    return MemoryVerdict(
+        short, available, needed, left, limit, model, False, source, graphics, graphics_left, GRAPHICS_LIMIT_MB
+    )
 
 
 def low_memory_marker(verdict: MemoryVerdict) -> dict[str, int]:

@@ -25,6 +25,8 @@ install_fcntl_and_decky_stubs()
 
 from backend.ask.ollama_ask_service import run_ask_ollama  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
+from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
+from backend.ollama.ollama_keep_alive_rule import note_game_running  # noqa: E402
 from test_chat_sum_up_job import (  # noqa: E402  (the neighbouring tests' set-up, reused)
     _FIXED_MODEL_AND_WINDOW,
     ChatSlotJobTestCase,
@@ -57,8 +59,12 @@ class _Standins(unittest.TestCase):
         self.addCleanup(guard.reset_for_tests)
         self.available_mb: Optional[int] = 3500
         self.health: Any = _health()
+        self.graphics = GraphicsReading(problem="missing")  # a test that is not about graphics memory has none
+        note_game_running(False)
+        self.addCleanup(note_game_running, False)
         for target, value in (
             ("read_available_mb", lambda *a, **k: self.available_mb),
+            ("read_graphics_memory", lambda *a, **k: self.graphics),
             ("probe_ollama_health", self._probe),
         ):
             patcher = patch.object(guard, target, side_effect=value)
@@ -396,6 +402,96 @@ class NeedTests(_Standins):
         self.assertTrue(self._short(6099, MODEL, DECK_INSTALLED_MB))
 
 
+GRAPHICS_TOTAL_MB = 8192
+IDLE_GRAPHICS_MB = 219  # in use with no game
+GAME_GRAPHICS_MB = 1889  # in use beside Deep Rock Galactic: Survivor
+UNLISTED = "other:8b"  # 5,000 MB installed: nobody measured it, so it needs 5,000 x 1.42 = 7,100
+
+
+class _GraphicsStandins(_Standins):
+    def _check(self, free_mb: int, used_mb: Optional[int], model: str, installed_mb: int) -> guard.MemoryVerdict:
+        self.available_mb = free_mb
+        if used_mb is not None:
+            self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, used_mb, "")
+        self.health = {"models": [model], "model_sizes": {model: installed_mb * MB}, "ps_loaded": []}
+        verdict = guard.check_memory_for_model(f"http://{DECK}", model)
+        assert verdict is not None
+        return verdict
+
+
+class GraphicsRuleTests(_GraphicsStandins):
+    """A load that fits the Deck's ordinary memory but not its graphics memory is short too."""
+
+    def test_the_readings_of_the_night_give_the_verdicts_the_rules_say(self) -> None:
+        for free, used, model, installed, short in (
+            (IDLE_FREE_MB, IDLE_GRAPHICS_MB, MODEL, DECK_INSTALLED_MB, False),
+            (GAME_FREE_MB, GAME_GRAPHICS_MB, MODEL, DECK_INSTALLED_MB, False),
+            (GAME_FREE_MB, GAME_GRAPHICS_MB, CRASHER, CRASHER_INSTALLED_MB, True),
+            (CRASH_FREE_MB, GAME_GRAPHICS_MB, CRASHER, CRASHER_INSTALLED_MB, True),
+            # 7,989 - 5,700 leaves 2,289, enough; 8,192 - 1,889 - 5,700 leaves 603 of graphics memory, under 1,300.
+            (GAME_FREE_MB, GAME_GRAPHICS_MB, SMALL, 1296, True),
+            (6100, 2500, MODEL, DECK_INSTALLED_MB, False),
+        ):
+            for game in (False, True):
+                note_game_running(game)
+                verdict = self._check(free, used, model, installed)
+                self.assertEqual(verdict.short, short, f"{free} free, {used} graphics in use, {model}, game {game}")
+
+    def test_the_line_itself(self) -> None:
+        self.assertFalse(self._check(IDLE_FREE_MB, 8192 - 4100 - 1300, MODEL, DECK_INSTALLED_MB).short)
+        self.assertTrue(self._check(IDLE_FREE_MB, 8192 - 4100 - 1299, MODEL, DECK_INSTALLED_MB).short)
+
+    def test_unreadable_graphics_memory_leaves_the_decision_to_ordinary_memory(self) -> None:
+        note_game_running(True)
+        for problem in ("missing", "two cards", "not a number", "more in use than in all"):
+            self.graphics = GraphicsReading(problem=problem)
+            self.assertFalse(self._check(GAME_FREE_MB, None, SMALL, 1296).short, problem)
+            self.assertFalse(self._check(GAME_FREE_MB, None, MODEL, DECK_INSTALLED_MB).short, problem)
+            self.assertTrue(self._check(GAME_FREE_MB, None, CRASHER, CRASHER_INSTALLED_MB).short, problem)
+
+    def test_unreadable_ordinary_memory_never_warns_however_full_graphics_memory_is(self) -> None:
+        self.available_mb = None
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, 8000, "")
+        self.assertIsNone(guard.check_memory_for_model(f"http://{DECK}", MODEL))
+
+    def test_a_model_already_loaded_is_never_short_of_graphics_memory(self) -> None:
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, 8000, "")
+        self.available_mb = IDLE_FREE_MB
+        self.health = _health(loaded={MODEL: 2460})
+        verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
+        assert verdict is not None
+        self.assertFalse(verdict.short)
+
+    def test_the_ai_on_a_pc_never_reads_graphics_memory(self) -> None:
+        with patch.object(guard, "read_graphics_memory", side_effect=AssertionError("must not read it")):
+            self.assertIsNone(guard.check_memory_for_model("http://192.168.1.20:11434", MODEL))
+
+
+class WhenGraphicsMemoryCountsTests(_GraphicsStandins):
+    """An unmeasured model's worst case counts against graphics memory only when a game is up; a measured need always does."""
+
+    def test_an_unmeasured_model_on_an_idle_deck_is_judged_on_ordinary_memory_alone(self) -> None:
+        verdict = self._check(11600, IDLE_GRAPHICS_MB, UNLISTED, 5000)
+        self.assertEqual(verdict.needed_mb, 7100)
+        self.assertFalse(verdict.short)
+
+    def test_the_plugins_own_game_flag_brings_graphics_memory_in(self) -> None:
+        note_game_running(True)
+        self.assertTrue(self._check(11600, 600, UNLISTED, 5000).short)  # 492 left of the 1,300 kept
+
+    def test_without_the_flag_a_thousand_in_use_is_a_game(self) -> None:
+        self.assertFalse(self._check(11600, 999, UNLISTED, 5000).short)
+        self.assertTrue(self._check(11600, 1000, UNLISTED, 5000).short)
+
+    def test_a_measured_model_is_checked_with_no_game_too(self) -> None:
+        self.assertTrue(self._check(IDLE_FREE_MB, IDLE_GRAPHICS_MB, CRASHER, CRASHER_INSTALLED_MB).short)
+        for model, installed in ((MODEL, DECK_INSTALLED_MB), ("qwen2.5:1.5b", 940), (SMALL, 1296)):
+            self.assertFalse(self._check(IDLE_FREE_MB, IDLE_GRAPHICS_MB, model, installed).short, model)
+
+    def test_another_build_under_a_measured_name_is_an_unmeasured_model(self) -> None:
+        self.assertFalse(self._check(IDLE_FREE_MB, IDLE_GRAPHICS_MB, CRASHER, 5000).short)
+
+
 class MeminfoTests(unittest.TestCase):
     def test_meminfo_is_read_as_available_not_free(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -566,6 +662,19 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(marker["left_mb"], marker["available_mb"] - marker["needed_mb"])
         self.assertEqual(marker["limit_mb"], guard.MEMORY_LIMIT_MB)
         self.assertEqual(out["response"], guard.LOW_MEMORY_MESSAGE)
+
+    async def test_short_of_graphics_memory_alone_warns_and_calls_no_model(self) -> None:
+        """What the Deck check looks at: plenty of ordinary memory, too little graphics memory, and nothing loads."""
+        self.available_mb = IDLE_FREE_MB
+        self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, 6000, "")  # 8,192 - 6,000 - 4,100 is below 0
+        out, calls = await self._ask()
+        self.assertFalse(out["success"])
+        self.assertEqual(out["response"], guard.LOW_MEMORY_MESSAGE)
+        self.assertEqual(calls, [])
+        guard.arm_ask_anyway()
+        out, calls = await self._ask()
+        self.assertTrue(out["success"])
+        self.assertEqual(calls, [MODEL])
 
     async def test_an_answer_has_no_marker(self) -> None:
         self.available_mb = 12000

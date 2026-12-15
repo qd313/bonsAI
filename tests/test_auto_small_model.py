@@ -22,6 +22,7 @@ install_fcntl_and_decky_stubs()
 
 from backend.ollama import auto_small_model as swap  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
+from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
 
 DECK = "http://127.0.0.1:11434"
 PC = "http://192.168.1.20:11434"
@@ -47,7 +48,10 @@ class _Standins(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(row.stop)
         self.probe_calls = 0
         self.sizes = {STARTER: STARTER_INSTALLED_MB * MB, SMALL: SMALL_INSTALLED_MB * MB}
-        for target, value in (("read_available_mb", lambda *a, **k: self.available_mb), ("probe_ollama_health", self._probe)):
+        for target, value in (
+            ("read_available_mb", lambda *a, **k: self.available_mb), ("probe_ollama_health", self._probe),
+            ("read_graphics_memory", lambda *a, **k: GraphicsReading()),
+        ):
             patcher = patch.object(guard, target, side_effect=value)
             patcher.start()
             self.addCleanup(patcher.stop)

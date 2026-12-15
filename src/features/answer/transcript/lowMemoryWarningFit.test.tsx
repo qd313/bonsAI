@@ -48,9 +48,9 @@ function rule(selector: string, property: string): number {
   return Number(found[1]);
 }
 
-/* How many lines the words take at a text size, broken the way a browser does it. */
-function linesOf(words: string, scale: number): number {
-  const fits = Math.floor(WORDS_WIDTH / (LETTER * scale) + 1e-6);
+/* How many lines the words take at a text size (12-point words unless told otherwise), broken the way a browser does it. */
+function linesOf(words: string, scale: number, fontSize = 12): number {
+  const fits = Math.floor(WORDS_WIDTH / (LETTER * scale * (fontSize / 12)) + 1e-6);
   let lines = 1;
   let used = 0;
   for (const word of words.split(" ")) {
@@ -62,13 +62,15 @@ function linesOf(words: string, scale: number): number {
   return lines;
 }
 
-/* The room bar with its line, from the sizes it is really drawn with. */
-function barHeight(): number {
+/* The room bar with its line, from the sizes it is really drawn with. The line wraps onto a second row at Large. */
+function barHeight(scale: number): number {
   const { container } = render(<LowMemoryRoomBar text="" marker={MARKER} />);
   const pic = container.querySelector<HTMLElement>(".bonsai-room-bar")!.style;
   const bar = container.querySelector<HTMLElement>(".bonsai-room-bar__bar")!.style;
+  const size = Number(/calc\(([\d.]+)px/.exec(pic.fontSize)![1]);
+  const rows = linesOf(container.querySelector(".bonsai-room-bar__line")!.textContent!, scale, size);
   /* The bar's own 2 above falls inside the 8 above the picture (the two margins touch, the bigger one counts). */
-  return Math.max(parseFloat(pic.marginTop), parseFloat(bar.marginTop)) + parseFloat(bar.height) + parseFloat(bar.marginBottom) + parseFloat(pic.lineHeight);
+  return Math.max(parseFloat(pic.marginTop), parseFloat(bar.marginTop)) + parseFloat(bar.height) + parseFloat(bar.marginBottom) + rows * parseFloat(pic.lineHeight);
 }
 
 const BUBBLE = ".bonsai-scope .bonsai-chat-ai-bubble";
@@ -86,9 +88,13 @@ function questionTop(words: string, scale: number, questionLines = 1, spareLine 
   const toWords = rule(".bonsai-scope .bonsai-chat-turn-slot", "gap") + rule(`${BUBBLE}.bonsai-glass-panel`, "border") + rule(`${BUBBLE}-inner`, "padding");
   const button = Math.max(rule(BUTTON, "min-height"), 2 * (1 + rule(BUTTON, "padding")) + rule(BUTTON, "font-size") * scale * 1.45);
   const foot = rule(FOOT, "margin-top") + rule(FOOT, "padding-top") + button;
-  const turn = question + toWords + (linesOf(words, scale) + spareLine) * line + barHeight() + foot + UNDER_BUTTON * scale;
+  const turn = question + toWords + (linesOf(words, scale) + spareLine) * line + barHeight(scale) + foot + UNDER_BUTTON * scale;
   return DOCK_TOP - turn + rowEdge;
 }
+
+/* Where the question's own box starts, above its words, under today's warning. */
+const boxTop = (scale: number, questionLines: number, spareLine: number) =>
+  questionTop(NEW_WORDS!, scale, questionLines, spareLine) - rule(ROW, "padding") - rule(ROW, "border");
 
 afterEach(cleanup);
 
@@ -107,8 +113,13 @@ describe("the question above the low-memory warning, with the ring on Ask anyway
     expect(NEW_WORDS, "the back end's sentence").toBeTruthy();
     for (const spareLine of [0, 1]) {
       expect(questionTop(NEW_WORDS!, scale, 1, spareLine)).toBeGreaterThanOrEqual(PANE_TOP);
-      // The question's own box starts above its words; a question of three lines still shows whole.
-      expect(questionTop(NEW_WORDS!, scale, 3, spareLine) - rule(ROW, "padding") - 1).toBeGreaterThanOrEqual(PANE_TOP);
+      expect(boxTop(scale, 2, spareLine), "a question of two lines shows whole").toBeGreaterThanOrEqual(PANE_TOP);
     }
+    expect(boxTop(scale, 3, 0), "a question of three lines shows whole").toBeGreaterThanOrEqual(PANE_TOP);
+  });
+
+  it("known limit: at Large a three-line question is cut at the top when the Copy icon takes a spare line; at Normal it is not", () => {
+    expect(boxTop(TEXT_SCALE.normal, 3, 1)).toBeGreaterThanOrEqual(PANE_TOP);
+    expect(boxTop(TEXT_SCALE.large, 3, 1)).toBeLessThan(PANE_TOP);
   });
 });

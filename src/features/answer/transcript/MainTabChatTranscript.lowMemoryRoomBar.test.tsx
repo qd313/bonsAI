@@ -81,7 +81,7 @@ describe.each(TURNS)("the whole warning as a person reads it, %s", (turn) => {
     expect(bar!.outline).toBeCloseTo(78.4, 1);
     expect([bar!.afterWords, bar!.beforeFoot]).toEqual([true, true]);
     expect(bubble.querySelector(".bonsai-answer-foot button")!.textContent).toBe(ASK_ANYWAY);
-    expect(buildAnswerCopyText({ body: text }), "Copy takes the words as shown, never the bar's line").toBe(text);
+    expect(buildAnswerCopyText({ body: text }), "Copy takes the words as shown").toBe(text);
   });
 });
 

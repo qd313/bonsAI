@@ -130,7 +130,7 @@ If Windows still falls back to CPU after FIX A:
 
 ### "Not enough free memory to start the AI, and asking anyway may freeze the Deck."
 **What you see:** This sentence instead of an answer, with a bar under it that says how much too big the AI is for the room left, and an **Ask anyway** button.
-**Why:** The AI on the Deck needs more memory than the game leaves free, so bonsAI loaded nothing.
+**Why:** Loading the AI would leave the Deck too little free memory, so bonsAI loaded nothing.
 - **Fix:** Close the game, pick a smaller model on the **Ollama** tab, or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze.
 
 ## 1a. Permissions tab (blocked actions)

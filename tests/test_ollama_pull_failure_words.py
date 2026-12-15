@@ -66,11 +66,20 @@ class EachFailureGetsItsOwnSentence(unittest.TestCase):
         for tail in (
             'Error: Post "http://127.0.0.1:11434/api/pull": dial tcp 127.0.0.1:11434: connect: connection refused',
             "Error: Get http://localhost:11434/api/tags: connection reset by peer",
-            "Error: max retries exceeded: unexpected EOF",
+            "Error: Get http://[::1]:11434/api/tags: connection refused",
             "Error: unexpected EOF",
         ):
             with self.subTest(tail=tail):
                 self.assertEqual(plain_pull_failure(_failure(tail)), "The download did not finish. Try again.")
+
+    def test_a_name_lookup_that_times_out_prints_the_bare_address_and_is_a_lost_connection(self):
+        out = plain_pull_failure(_failure("Error: dial tcp: lookup registry.ollama.ai on 127.0.0.1:53: read udp 127.0.0.1: i/o timeout"))
+        self.assertEqual(out, "No connection to the download site. Try again.")
+
+    def test_max_retries_always_means_no_connection_with_an_end_of_file_or_without(self):
+        for tail in ("Error: max retries exceeded: unexpected EOF", "Error: max retries exceeded: EOF", "Error: max retries exceeded"):
+            with self.subTest(tail=tail):
+                self.assertEqual(plain_pull_failure(_failure(tail)), "No connection to the download site. Try again.")
 
     def test_an_end_of_file_with_a_real_network_clue_is_still_a_lost_connection(self):
         out = plain_pull_failure(_failure("Error: unexpected EOF", "dial tcp 1.2.3.4:443: no route to host"))

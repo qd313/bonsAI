@@ -23,6 +23,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Callable, Optional
 
+from backend.core.constants import DEFAULT_OLLAMA_PORT
+
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
 NOT_IN_LIBRARY = "That name is not in the Ollama library. Check the spelling and try again."
@@ -42,7 +44,13 @@ _NO_CONNECTION_WORDS = (
     "dial tcp",
     "context deadline exceeded",
 )
-_OWN_SERVER_WORDS = ("127.0.0.1", "localhost", "[::1]")  # the Deck's own AI program stopped mid download, not the network
+_OWN_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+
+
+def _own_server_words() -> tuple[str, ...]:
+    """The Deck's own AI program by address and port ("127.0.0.1:11434"): a stop of it mid download is not the network.
+    The bare address is not enough: a name-lookup time-out prints "127.0.0.1" too, and that is a lost connection."""
+    return tuple(f"{h}:{DEFAULT_OLLAMA_PORT}" for h in _OWN_HOSTS)
 
 
 def plain_pull_failure(message: str) -> str:
@@ -58,10 +66,9 @@ def plain_pull_failure(message: str) -> str:
         return NOT_IN_LIBRARY
     if "missing keys" in low or ("id_ed25519" in low and "no such file" in low):
         return KEYS_MISSING
-    if any(w in tail for w in _OWN_SERVER_WORDS):
+    if any(w in tail for w in _own_server_words()):
         return DID_NOT_FINISH
-    # "max retries exceeded" with "unexpected EOF" and nothing else is what a stopped server looks like too
-    if any(w in tail for w in _NO_CONNECTION_WORDS) or ("max retries exceeded" in tail and "eof" not in tail):
+    if "max retries exceeded" in tail or any(w in tail for w in _NO_CONNECTION_WORDS):
         return NO_CONNECTION
     return DID_NOT_FINISH
 

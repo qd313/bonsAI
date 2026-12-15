@@ -162,11 +162,11 @@ import {
 } from "../../../shared/dpad/glossaryTermRegistry";
 
 import {
-  focusAnswerStop,
   focusedAnswerStopIndex,
   orderedAnswerStops,
 } from "../../../shared/dpad/answerStopRegistry";
 
+import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
 import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
 import { forgetUpWalk, landGoingUpInto, settleBoxGoingUp, wordStepUp } from "./answerBubbleWordsUp";
@@ -333,7 +333,7 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   ) {
     return true;
   }
-  if (first && focusAnswerStop(first)) {
+  if (first && landOnBox(first)) {
     boxLandedIn = first; // as Down's own landing on a section: a cover deep in it does not send the ring back here
     /*
      * Placed the way Down's own landing places a section: its bottom just above the dock (one taller
@@ -405,7 +405,7 @@ export function focusLastAnswerChunk(answerKey: string): boolean {
      the one entry point that skipped the dock check (measured 2026-09-06). The section's last word
      comes first when it has one on screen: a walk Down left the answer from it. */
   if (last && scroll && landGoingUpInto(el, last, scroll)) return true;
-  if (!last || !focusAnswerStop(last)) return focusPanelEl(el);
+  if (!last || !landOnBox(last)) return focusPanelEl(el);
   if (scroll) settleBoxGoingUp(last, scroll);
   return true;
 }
@@ -434,7 +434,7 @@ export function focusAnswerChunkAtIndex(answerKey: string, index: number): boole
   const stops = orderedAnswerStops(answerKey, el);
   if (!stops.length) return focusPanelEl(el);
   const target = stops[Math.min(index, stops.length - 1)]!;
-  if (focusAnswerStop(target)) {
+  if (landOnBox(target)) {
     const scroll = findScrollablePanel(el);
     if (scroll) revealBelowDock(target, scroll);
     return true;
@@ -473,10 +473,12 @@ export function resolveAnswerBubbleEl(
  * happened, and reading a tall section by scrolling goes on exactly as before. Measured after the
  * scroll rather than predicted, so the answer is right whatever step the panel actually took.
  *
- * `focusAnswerStop` is a plain focus() between two Focusables of the same answer: the same call the
+ * The hand-off (`handRingToBox`) is a plain focus() between two Focusables of the same answer: the same call the
  * walk already makes from a cover or a word to the next section, and Steam invokes the press handler
  * that got us here (a section's onMoveDown/onMoveUp, reached from the inline stop because it has none
- * of its own). It moves nothing across containers.
+ * of its own). It moves nothing across containers. While the panel's page lacks the browser's focus the ring may
+ * stay on its word: then nothing here scrolls the panel back, and the next press reads on (plan 111,
+ * answerBubbleBoxLanding.ts).
  *
  * The walk remembers the last small stop the ring was on in a section (`walkAnchor`), so that when
  * the ring is moved up to the section the stop is not offered to it again. See there.
@@ -546,7 +548,7 @@ function keepRingOnScreen(
     direction === "down"
       ? rect.top < scroll.getBoundingClientRect().top - CUT_TOLERANCE_PX
       : rect.bottom > readableBottomOf(scroll) + CUT_TOLERANCE_PX;
-  if (cut && focusAnswerStop(section) && direction === "down") {
+  if (cut && handRingToBox(section, ring) === "on" && direction === "down") {
     boxLandedIn = section;
     /*
      * The ring is now on a box whose top, where the cover or word sits, the scroll has just carried
@@ -675,12 +677,13 @@ function moveDownInAnswer(
    * plan93-M6-UP-SKIPS-PARAGRAPH.json, a 141 px section whose cover sat 8 px below its top).
    */
   const box = answerKey ? boxAfterLastCover(bubble, answerKey) : null;
-  if (box && focusAnswerStop(box)) {
+  const toBox = box ? handRingToBox(box, uiGamepadFocusElement()) : "no";
+  if (box && toBox !== "no") {
     boxLandedIn = box;
     /* Placed as any landing: clear of the dock, a box taller than the band up to the header. The lift
        used to do the second half and now leaves sections to the walk (useDockClearanceOnFocus.ts). */
     revealBelowDock(box, scroll);
-    revealSectionInBand(box, scroll);
+    if (toBox === "on") revealSectionInBand(box, scroll);
     return true; // the walk keeps its memory: the cover the ring just left is not offered again
   }
 
@@ -781,7 +784,7 @@ function moveDownInAnswer(
       revealBelowDock(onlyCover, scroll);
       return true;
     }
-    if (next && inView(next) && focusAnswerStop(next)) {
+    if (next && inView(next) && landOnBox(next)) {
       walk = null;
       boxLandedIn = next;
       /* Landing on it is not enough — if it runs under the dock, bring it out (down to the last pixel:

@@ -44,9 +44,9 @@ import {
 import {
   findNextDrgGlossaryTermChipInView, focusDrgGlossaryTermChip, isDrgGlossaryTermChip,
 } from "../../../shared/dpad/glossaryTermRegistry";
-import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
 import { hideLineInPlaceOfBox } from "./answerBubbleHideLineUp";
 
 /**
@@ -130,10 +130,12 @@ export function wordStepUp(
      header), and not when Up already landed on it coming in. */
   const topNear = section.getBoundingClientRect().top >= scroll.getBoundingClientRect().top - bandHeightOf(scroll);
   const firstWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", ring);
-  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear || !focusAnswerStop(section)) return false;
+  if (!onWord || !firstWord || upWalk?.boxLanded || !topNear) return false;
+  const toBox = handRingToBox(section, ring);
+  if (toBox === "no") return false;
   upWalk = null;
   revealSectionInBand(section, scroll);
-  showTallSectionTop(section, scroll);
+  if (toBox === "on") showTallSectionTop(section, scroll);
   return true;
 }
 
@@ -166,7 +168,7 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
     upWalk = null;
     return true;
   }
-  if (!focusAnswerStop(section)) return false;
+  if (!landOnBox(section)) return false;
   upWalk = { section, from: null, boxLanded: true };
   settleBoxGoingUp(section, scroll);
   return true;

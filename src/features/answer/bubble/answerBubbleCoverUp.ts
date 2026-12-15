@@ -24,9 +24,9 @@ import { readableBottomOf } from "../../../shared/dpad/chatPanelScroll";
 import {
   CUT_TOLERANCE_PX, elementIsWhollyInBandOf, elementIsWithinViewportOf, hasBoxStop, lastHiddenCoverIn,
 } from "./answerBubbleBandGeometry";
+import { landOnBox } from "./answerBubbleBoxLanding";
 import { settleBoxGoingUp } from "./answerBubbleWordsUp";
 import { findLastSpoilerFenceIn, focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
-import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
 /**
@@ -70,7 +70,7 @@ function focusCoverGoingUp(section: HTMLElement, scroll: HTMLElement | null): bo
 export function stepUpIntoSection(section: HTMLElement, scroll: HTMLElement): boolean {
   if (!lastHiddenCoverIn(section)) return false;
   if (!hasBoxStop(section)) return focusCoverGoingUp(section, scroll);
-  if (!focusAnswerStop(section)) return false;
+  if (!landOnBox(section)) return false;
   settleBoxGoingUp(section, scroll);
   return true;
 }

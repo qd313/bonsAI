@@ -360,6 +360,11 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   moves. Device row: P111-M3-COVER-WORD-UP; tests `answerBubbleNavigation.openCoverDown.test.ts`,
   `answerBubbleNavigation.openCoverUp.test.ts` and `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
 
+- **The ring left on a word inside a section (plan 111 XF):** while the panel's page lacks the browser's focus, Steam
+  may keep the ring on a section's first underlined word instead of the section, and then Down and Up scroll on past
+  the word to the next section and never bring the panel back (`answerBubbleBoxLanding.ts`,
+  `answerBubbleNavigation.lostFocusWord.test.ts`).
+
 - **Between the answer and Copy:** every move is Steam's own transfer onto the target slot's nav node (`TakeFocus`)
   followed by the registry focus, never a bare `focus()` across containers.
 - **The reply-actions row** under the answer holds Helpful / Not really, "Suggest as a tip" and Show details. After Helpful (both thumbs

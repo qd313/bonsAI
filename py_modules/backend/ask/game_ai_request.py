@@ -1165,6 +1165,7 @@ async def run_game_ai_request(
             # this back out of a *poll* still needs in main.py.
             "kb_attached_notes": notes_for_ai.attached_notes,
             "note_offer": note_offer,
+            "low_memory": ollama_result.get("low_memory"),  # plan 111: only a low-memory refusal carries it
         }
     except Exception as exc:
         elapsed = round(time.time() - start, 1)

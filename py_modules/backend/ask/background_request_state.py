@@ -86,6 +86,10 @@ def new_background_state() -> dict[str, Any]:
         # of the question). None for a mode picked by hand. Set at admission, carried onto the
         # finished state, and saved with the answer so Show details can say why after a reopen.
         "auto_pick": None,
+        # Plan 111 lane RN: the four numbers of a low-memory refusal, ``{"available_mb", "needed_mb",
+        # "left_mb", "limit_mb"}``, or None for every other answer. Set on the finished state and saved
+        # with the answer, so the warning's room bar is drawn from numbers, not read out of the sentence.
+        "low_memory": None,
         # Plan 92 lane N2: the offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.

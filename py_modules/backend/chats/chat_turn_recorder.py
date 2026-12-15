@@ -136,6 +136,7 @@ async def record_assistant_turn(
     outcome: str = "",
     auto_pick: Optional[dict] = None,
     strategy_guide_branches: Optional[dict] = None,
+    low_memory: Optional[dict] = None,
 ) -> None:
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
@@ -159,6 +160,7 @@ async def record_assistant_turn(
             outcome=outcome,
             auto_pick=auto_pick,
             strategy_guide_branches=strategy_guide_branches,
+            low_memory=low_memory,
             logger=logger,
         )
 

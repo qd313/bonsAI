@@ -1626,6 +1626,7 @@ class Plugin:
                 "chat_summary": None if cancelled_rq else result.get("chat_summary"),
                 # Plan 92 lane N2: the offer to keep a note, worked out from the question before the AI answered.
                 "note_offer": result.get("note_offer"),
+                "low_memory": result.get("low_memory"),  # plan 111: a refusal's four numbers, else None
             }
             remember_answered(self._background_state, success)  # plan 110b: only an answer moves the chat's last mode
             self._clear_partial_stream_snapshot()
@@ -1654,6 +1655,7 @@ class Plugin:
                 # Helpful / Retry on half an answer or an error message.
                 outcome="stopped" if cancelled_rq else ("" if success else "failed"),
                 auto_pick=self._background_state.get("auto_pick"),
+                low_memory=self._background_state.get("low_memory"),
                 # Plan 110: the choice buttons go into the chat file with the answer, so a chat reopened
                 # after a reload still has them. Only for a finished answer, like the reasoning above.
                 strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,

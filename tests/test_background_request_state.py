@@ -55,6 +55,8 @@ EXPECTED_KEYS = {
     "ask_mode",
     # Plan 110b lane AJ: Auto's pick that chose ask_mode, or None for a mode picked by hand.
     "auto_pick",
+    # Plan 111 lane RN: a low-memory refusal's four numbers, or None for every other answer.
+    "low_memory",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
 }

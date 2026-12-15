@@ -65,6 +65,7 @@ from backend.chats.chat_summary_failure import normalize_summary_mark
 from backend.chats.chat_summary_spoiler_chance import clean_spoiler_chance
 from backend.chats.chat_summary_title import MAX_SUGGESTED_TITLE_CHARS
 from backend.ask.auto_pick_saved import saved_auto_pick
+from backend.ask.low_memory_saved import saved_low_memory
 from backend.chats.saved_branch_menu import saved_branch_menu
 from backend.ask.ollama_service import REASONING_CUT_NOTE, REASONING_TEXT_CAP_CHARS
 
@@ -445,6 +446,11 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     branches = saved_branch_menu(raw.get("strategy_guide_branches"))
     if role == "assistant" and branches is not None:
         turn["strategy_guide_branches"] = branches
+    # Plan 111 lane RN: a low-memory refusal's four numbers, so the warning's room bar is drawn from
+    # them after a reopen. Only on an answer, only four real numbers that add up; absent otherwise.
+    low_memory = saved_low_memory(raw.get("low_memory"))
+    if role == "assistant" and low_memory is not None:
+        turn["low_memory"] = low_memory
     return turn
 
 
@@ -755,6 +761,7 @@ def append_turn(
     outcome: str = "",
     auto_pick: dict[str, Any] | None = None,
     strategy_guide_branches: dict[str, Any] | None = None,
+    low_memory: dict[str, Any] | None = None,
     label: str | None = None,
     logger: Any = None,
 ) -> dict[str, Any] | None:
@@ -784,6 +791,7 @@ def append_turn(
             "outcome": outcome,
             "auto_pick": auto_pick,
             "strategy_guide_branches": strategy_guide_branches,
+            "low_memory": low_memory,
             "created_at": int(time.time()),
         }
     )

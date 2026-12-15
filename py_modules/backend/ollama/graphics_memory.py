@@ -14,7 +14,7 @@ How it works: the graphics driver keeps ``mem_info_gtt_total`` and ``mem_info_gt
 card's own folder, ``/sys/class/drm/card<number>/device``. ``read_graphics_memory()`` looks at each such folder,
 takes the real path of both files (``/sys`` is made of links) and leaves out any that ends up outside ``/sys`` or
 is not a plain file. Exactly one card must hold both; with two there is no telling which one the AI loads on. Each
-file gives a whole number or nothing, and more in use than there is in all is not a reading.
+file gives a whole number or nothing. More in use than there is in all reads as full: nothing is free.
 """
 
 from __future__ import annotations
@@ -35,7 +35,9 @@ _MIB = 1024 * 1024
 
 @dataclass(frozen=True)
 class GraphicsReading:
-    """Graphics memory in MB. Both numbers are there, or neither is and ``problem`` says why in one fixed phrase."""
+    """Graphics memory in MB. Both numbers are there, or neither is and ``problem`` says why in one fixed phrase.
+
+    One reading has both and a ``problem``: more in use than there is in all, which counts as full."""
 
     total_mb: Optional[int] = None
     used_mb: Optional[int] = None
@@ -73,10 +75,10 @@ def read_graphics_memory(drm_folder: str = DRM_FOLDER, sys_root: str = SYS_ROOT)
         if len(cards) != 1:
             return GraphicsReading(problem="two cards" if cards else "missing")
         total, used = _whole_mb(cards[0][0]), _whole_mb(cards[0][1])
-    except (OSError, ValueError):
+    except Exception:  # noqa: BLE001 - the caller has no guard of its own, and a question must never stop on this
         return GraphicsReading(problem="missing")
     if not total or used is None:
         return GraphicsReading(problem="not a number")
-    if used > total:
-        return GraphicsReading(problem="more in use than in all")
+    if used > total:  # fullest of all, so it must not read as "unreadable" and drop out of the decision
+        return GraphicsReading(total, total, "more in use than in all")
     return GraphicsReading(total, used, "")

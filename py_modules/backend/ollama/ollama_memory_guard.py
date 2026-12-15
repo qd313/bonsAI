@@ -9,14 +9,18 @@ On 2026-11-09 a picture question with God of War running loaded the 5.8 GB model
 memory: free memory fell under 1 GB, both tries timed out at 181 s and the Deck had to be restarted
 by hand (workshop:planning/assets/103-handover-D0a.md). Nothing in the plugin read free memory before.
 Used for: ollama_ask_service.run_ask_ollama (every Ask, between the two "no model" refusals and the
-chat's own summing-up, which is then covered, and again where the answer ends, for the log), chat_sum_up_job (the Sum up this chat button, which
-refuses with the ``low_memory`` status), and the one plugin method
+chat's own summing-up, which is then covered, and again where the answer ends, for the log),
+chat_sum_up_job (the Sum up this chat button, which refuses with the ``low_memory`` status), and the one plugin method
 ``arm_ollama_ask_anyway`` in main.py, which the screen's "Ask anyway" row calls.
 Solves: A model loaded into too little memory freezes the whole Deck, not just the plugin.
 Does not: Check the AI when it runs on a PC (the Deck's memory does not matter then), block an answer
 on a guess (anything it cannot read, Ollama silent or no ``/proc/meminfo``, means "do not warn"),
-count the small meaning-search model the notes search loads before the Ask (about 0.3 GB), unload
-anything, or pick a smaller model for the player.
+unload anything, or pick a smaller model for the player. The small meaning-search model (about 0.3 GB) is not
+added to the need: the notes search loads it before this check reads, so it is already in both readings.
+Known limits: When a person switches to a second AI model while the first is still held, the first one's memory
+counts as in use, so the switch can warn although Ollama might let the first one go (not measured).
+The small model in auto_small_model.py is not wired to any question, and at its measured need it would not fit
+where the everyday model does not.
 
 How it works:
 1. ``check_memory_for_model()`` reads ``MemAvailable`` from ``/proc/meminfo`` and asks Ollama
@@ -380,7 +384,8 @@ def _diagnostics(verdict: MemoryVerdict) -> dict[str, Any]:
 def _graphics_text(graphics: GraphicsReading) -> str:
     if graphics.used_mb is None:
         return f"graphics unreadable ({graphics.problem})"
-    return f"graphics_used={graphics.used_mb} of {graphics.total_mb} MB"
+    note = f" ({graphics.problem})" if graphics.problem else ""
+    return f"graphics_used={graphics.used_mb} of {graphics.total_mb} MB{note}"
 
 
 def _readings_text() -> str:

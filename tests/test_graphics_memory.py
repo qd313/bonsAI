@@ -1,7 +1,8 @@
 """Reading the Deck's graphics memory counters (plan 111, lane GM), from a fake ``/sys`` folder.
 
 Used for: graphics_memory.py. The Deck's own shape (one card, its screens beside it, two counters in bytes) reads as
-total and in use; every shape that is not that reads as "unreadable" with its reason, and nothing raises.
+total and in use; more in use than in all reads as full; every other shape reads as "unreadable" with its reason, and
+nothing raises.
 """
 
 from __future__ import annotations
@@ -83,9 +84,12 @@ class GraphicsMemoryTests(unittest.TestCase):
         self._card("card1")
         self._unreadable("two cards")
 
-    def test_more_in_use_than_in_all_is_unreadable(self) -> None:
+    def test_more_in_use_than_in_all_reads_as_full(self) -> None:
+        """The moment memory is fullest is not the moment to stop counting it: nothing is free, and the reading says why."""
         self._card("card0", used=8193 * MB)
-        self._unreadable("more in use than in all")
+        reading = self._read()
+        self.assertEqual((reading.total_mb, reading.used_mb, reading.free_mb), (8192, 8192, 0))
+        self.assertEqual(reading.problem, "more in use than in all")
 
     def test_a_counter_that_is_not_a_whole_number_is_unreadable(self) -> None:
         for bad in (b"", b"abc", b"-5", b"1.5", b"1_000", b"0x10", b"9" * 500, b"\xff\xfe", "\u0663".encode(), b"5 6"):
@@ -109,6 +113,11 @@ class GraphicsMemoryTests(unittest.TestCase):
     def test_a_counter_that_cannot_be_opened_is_unreadable(self) -> None:
         self._card("card0")
         with patch.object(gm, "open", create=True, side_effect=PermissionError("no")):
+            self._unreadable("missing")
+
+    def test_any_other_failure_while_reading_is_unreadable_too_and_never_raises(self) -> None:
+        self._card("card0")
+        with patch.object(gm, "_whole_mb", side_effect=RuntimeError("something nobody thought of")):
             self._unreadable("missing")
 
     def test_counters_outside_the_sys_folder_are_never_opened(self) -> None:

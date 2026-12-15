@@ -26,7 +26,7 @@ install_fcntl_and_decky_stubs()
 from backend.ask.low_memory_saved import saved_low_memory  # noqa: E402
 from backend.ask.ollama_ask_service import run_ask_ollama  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
-from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
+from backend.ollama.graphics_memory import GraphicsReading, read_graphics_memory  # noqa: E402
 from backend.ollama.ollama_keep_alive_rule import note_game_running  # noqa: E402
 from test_chat_sum_up_job import (  # noqa: E402  (the neighbouring tests' set-up, reused)
     _FIXED_MODEL_AND_WINDOW,
@@ -455,7 +455,7 @@ class GraphicsRuleTests(_GraphicsStandins):
 
     def test_unreadable_graphics_memory_leaves_the_decision_to_ordinary_memory(self) -> None:
         note_game_running(True)
-        for problem in ("missing", "two cards", "not a number", "more in use than in all"):
+        for problem in ("missing", "two cards", "not a number"):
             self.graphics = GraphicsReading(problem=problem)
             self.assertFalse(self._check(GAME_FREE_MB, None, SMALL, 1296).short, problem)
             self.assertFalse(self._check(GAME_FREE_MB, None, MODEL, DECK_INSTALLED_MB).short, problem)
@@ -786,6 +786,18 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
             (await self._logged())[0],
             f"ask_memory [ask]: cannot tell for {MODEL}; free unreadable graphics unreadable (two cards)",
         )
+
+    async def test_graphics_memory_reading_over_full_warns_and_the_log_says_so(self) -> None:
+        self.available_mb = IDLE_FREE_MB
+        with tempfile.TemporaryDirectory() as folder:
+            device = Path(folder, "drm", "card0", "device")
+            device.mkdir(parents=True)
+            (device / "mem_info_gtt_total").write_text(str(8192 * MB), encoding="utf-8")
+            (device / "mem_info_gtt_used").write_text(str(8200 * MB), encoding="utf-8")
+            self.graphics = read_graphics_memory(str(Path(folder, "drm")), folder)
+        line = (await self._logged())[0]
+        self.assertIn("graphics_used=8192 of 8192 MB (more in use than in all) graphics_left=-4100 MB", line)
+        self.assertTrue(line.endswith("-> SHORT"), line)
 
     async def test_an_unmeasured_model_with_no_game_says_graphics_memory_was_not_counted(self) -> None:
         self.graphics = GraphicsReading(GRAPHICS_TOTAL_MB, IDLE_GRAPHICS_MB, "")

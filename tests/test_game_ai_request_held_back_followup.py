@@ -9,6 +9,9 @@ boss's weak spot from a note that was never about the made-up one.
 Every question is about Deep Rock Galactic: Survivor, running, in Strategy. The made-up boss attaches
 two loosely related notes and has them held back (plan 107 lane KC). The bare follow-up, on its own,
 finds the Glyphid Dreadnought's note by the words "weak spot" and today is sent it with no mark.
+
+Plan 111 lane KF2: a follow-up that turns to a topic of its own ("what about swarms and swarmers?", as "what about
+weapons?" in the real library) keeps its note; only one that carries on about the made-up boss is held back.
 """
 
 import asyncio
@@ -45,6 +48,7 @@ _MADE_UP = "How do I defeat the boss named Grimthak in this game"
 _REAL_BOSS = "How do I beat the Glyphid Dreadnought boss in Deep Rock Galactic Survivor?"
 _BARE = "what about its weak spot?"
 _NAMES_A_REAL_THING = "what about the Glyphid Dreadnought?"
+_OWN_TOPIC = "what about swarms and swarmers?"
 _NAMED = frozenset({TURN_FLAG_NOTES_DO_NOT_COVER, TURN_FLAG_NAMED_THING_NOT_IN_NOTES})
 
 
@@ -146,6 +150,27 @@ class HeldBackFollowupTests(SmallLibraryAskSetup, unittest.TestCase):
             self._assert_given_the_note(self._ask(_BARE))
             # And the chat file holds what it always did: the top note's name, no mark.
             self.assertEqual(self._saved_subject(), {"game_key": f"appid:{_DRG_APP_ID}", "subject": "Glyphid Dreadnought"})
+
+    def test_the_switch_is_off_as_shipped(self):
+        self.assertIs(kb_followup_memory.HELD_BACK_CARRY_ON, False)
+        self._assert_held_back(self._ask(_MADE_UP))
+        self._assert_given_the_note(self._ask(_BARE))
+        self.assertNotIn("held_back", self._saved_subject())
+
+    def test_a_follow_up_about_a_topic_of_its_own_keeps_its_note(self):
+        """Nothing in it is a note's title, so only the topic word itself can save the note."""
+        with _carry(False):
+            self._ask(_MADE_UP)
+            today = self._ask(_OWN_TOPIC)
+        kb_followup_memory.forget()
+        with _carry(True):
+            self._assert_held_back(self._ask(_MADE_UP, chat_id=self.chat_b))
+            turn = self._ask(_OWN_TOPIC, chat_id=self.chat_b)
+        self.assertIn("Hollow Bough", turn.listed)
+        self.assertIn("Kill the swarmers first", turn.context)
+        self.assertNotIn(TURN_FLAG_NAMED_THING_NOT_IN_NOTES, turn.call["turn_flags"])
+        self.assertEqual(turn.listed, today.listed)
+        self.assertEqual(turn.reply, today.reply)
 
     # -- what clears the mark, and what keeps it ---------------------------------------------
 

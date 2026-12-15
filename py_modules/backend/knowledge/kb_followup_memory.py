@@ -28,7 +28,8 @@ phase?" searched on its own words, found a loosely matching boss note and was ha
 mark at all. With the mark set for this game, a follow-up that names nothing is treated like the
 turn before it (``held_back_carries_on``). Any game question that is not itself held back clears
 the mark (``record_turn``); a thank-you or a second bare follow-up keeps it. Saved with the chat
-like the subject, so a restart reads it back.
+like the subject, so a restart reads it back. Plan 111 lane KF2 narrowed it: a follow-up that turns
+to a topic of its own ("what about weapons?", kb_followup_topic.py) keeps its notes.
 """
 
 from __future__ import annotations
@@ -38,6 +39,8 @@ import re
 import threading
 from dataclasses import dataclass
 from typing import Optional
+
+from backend.knowledge.kb_followup_topic import names_its_own_topic
 
 # Phrasing that reads as "carrying on from the last thing", not naming anything new.
 _FOLLOWUP_START_PHRASES = (
@@ -375,8 +378,11 @@ def held_back_carries_on(
 ) -> bool:
     """True when this turn is to be treated like the held-back turn before it (plan 109 lane KF1):
     the switch is on, this chat's mark is set for this game, the question reads as a follow-up and it
-    names nothing. ``names_a_thing`` is judged after the search, so a found note's name counts."""
+    names nothing: no thing (``names_a_thing``, judged after the search, so a found note's name counts)
+    and no topic of its own (plan 111 lane KF2)."""
     if not HELD_BACK_CARRY_ON or names_a_thing or not looks_like_followup(question):
+        return False
+    if names_its_own_topic(question):
         return False
     game_key = _normalize_game_key(
         app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title

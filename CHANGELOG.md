@@ -142,6 +142,12 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **The low-memory warning is one short sentence.** "Not enough free memory to start the AI, and asking anyway may freeze the Deck." now sits above the room bar, so your question stays in view above "Ask anyway". Copying the warning gives that one sentence.
+- **The AI models box shows five models at a time on the Deck's own screen, not one.** The filters share one row and the count sits beside the title, so five models are whole in view when the box opens and at least four at every step down the list. With the AI on a PC, the count names both places: "Installed on this Deck (2) · 4.3 GB" and "On the PC (34) · 155 GB".
+- **An answer is no longer lost when the AI writes a broken hidden mark.** If the AI left a status mark open or broke a choice block, the sentences after it used to be thrown away and the bubble read "No response text." Now the answer keeps its sentences, and a broken opener no longer shows raw while the answer is written.
+- **A follow-up no longer hands back words that were behind a cover.** After a covered ending answer, a bare follow-up used to give the AI the covered words again; it no longer does.
+- **No false "Local Ollama setup complete".** The notice now shows only for a setup you started, not after a model download or after opening and closing the AI models box.
+- **The "No close match" line stands above a covered ending answer.** The plugin's own line is no longer hidden under the cover, and the walk past it with the D-pad is tested with the real line.
 - **Under Auto, an old Strategy checklist no longer shows under a quick answer.** After a boss answer with a checklist and then a quick one, the checklist stays out of sight, even if you set the mode button to Strategy by hand.
 - **The low-memory warning's room bar no longer depends on the warning's words, and keeps its numbers when the game closes.** Nothing looks different; a later change to the sentence cannot take the bar away.
 - **The low-memory warning remembers each model's real size across restarts.** After a plugin reload, the first guess for a model that was loaded before uses what it really took, not a rough guess from its download size.

@@ -214,7 +214,9 @@ def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
                 eol = min(eol, at)
         case = "unclosed opener" if m.group(0).lower() == _BONSAI_STATUS_OPEN else "broken opener"
         # An opening mark of a cover or a choice block on the same line stays: the cut ends where it starts.
-        fence = _FENCE_RUN_RE.search(raw, m.end(), eol)
+        # Looked for from the start of the mark, not its end: a short broken mark runs to the first ">" on the
+        # line, which can lie past the opening mark ("<bons x ```bonsai-spoiler the boss -> ...").
+        fence = _FENCE_RUN_RE.search(raw, m.start(), eol)
         if fence:
             lead = raw[pos:m.start()].rstrip(" \t")
             out.append(lead + "\n" if lead and not lead.endswith("\n") else lead)

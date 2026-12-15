@@ -65,6 +65,34 @@ class BrokenStatusTagsKeepTheProse(unittest.TestCase):
                 self.assertIn("bonsai-spoiler", out)
                 self.assertNotIn("father", strip_fenced_blocks(out)[0], out)
 
+    def test_a_short_broken_mark_with_a_closing_bracket_after_the_cover_opener_leaves_the_words_covered(self) -> None:
+        # The mark's own ">" comes after the cover's opening mark on the line (here in "->"): the cut must still end at the opener.
+        for fence in ("`" * 3, "~" * 3):
+            with self.subTest(fence):
+                out = _ask(f"<bonsai-stat Checking {fence}bonsai-spoiler the boss -> your father\nand he is blind\n{fence}\n" + PROSE)["response"]
+                self.assertNotIn("Checking", out)
+                self.assertIn("bonsai-spoiler", out)
+                self.assertNotIn("father", strip_fenced_blocks(out)[0], out)
+                self.assertNotIn("blind", strip_fenced_blocks(out)[0], out)
+                self.assertIn(PROSE, out)
+
+    def test_a_one_line_cover_after_a_broken_mark_stays_covered(self) -> None:
+        for fence in ("`" * 3, "~" * 3):
+            with self.subTest(fence):
+                out = _ask(f"<bonsai-status>Checking the ending {fence}bonsai-spoiler the boss is your father{fence}\n" + PROSE)["response"]
+                self.assertNotIn("Checking", out)
+                self.assertNotIn("father", strip_fenced_blocks(out)[0], out)
+                self.assertIn(PROSE, out)
+
+    def test_a_cover_after_two_broken_marks_stays_covered(self) -> None:
+        for fence in ("`" * 3, "~" * 3):
+            with self.subTest(fence):
+                out = _ask(f"<bonsai-status>Checking <bons asking {fence}bonsai-spoiler\nThe boss is your father\n{fence}\n" + PROSE)["response"]
+                self.assertNotIn("Checking", out)
+                self.assertNotIn("asking", out)
+                self.assertNotIn("father", strip_fenced_blocks(out)[0], out)
+                self.assertIn(PROSE, out)
+
     def test_a_mark_on_the_line_of_a_choice_block_opener_keeps_the_block_out_of_sight(self) -> None:
         # Backticks only: the choice menu is read from backtick blocks alone, with or without a mark.
         out = _ask('<bonsai-status>Checking the ending```bonsai-strategy-branches\n{"question":"Wh')["response"]

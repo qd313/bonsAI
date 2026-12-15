@@ -128,7 +128,8 @@ session still reads the page again at go, and builds from the page.
 | 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
 | 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
 | 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
-| 4 | The AI models box (two calls since the redraw) | **No pick yet; "Not this" on two cards.** Your comments: "This mock-up is broken, I can only see one line below the filters", then after the redraw "I still only see a thin one line section of the screen under the filters". After the third drawing: "Not this" on B of the first call (the top scrolls away); on its A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."; "Not this" on A of the second call (the top line names both places), with "The count should be styled differently." | Redrawn three times the same evening; see under this table |
+| 4 | The AI models box: how many models are in view | **D:** "One row for the tools, and the count line beside the title" (five models in view on the drawing, four at some steps of a walk). On the way: "This mock-up is broken, I can only see one line below the filters"; "I still only see a thin one line section of the screen under the filters"; "Not this" on B (the top scrolls away); on A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable." And on the result: "the number of rows on the deck internal screen needs to be usable, not just this mockup" | Lane MR. It passes only on the Deck's own screen (see under this table) |
+| 4 | The AI models box: where the PC's models are | **C:** "The top line names both places, and the numbers stand out", with your note "The number needs to be in parenthesis". On the way: "Not this" on A (the same words, plain) with "The count should be styled differently." | Lane MP, built right after MR by the same helper. The count reads "Installed on this Deck (2) · 4.3 GB" and "On the PC (32) · 253 GB" |
 | 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
 | 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
 | 6 | The frame of a tall part of an answer | **Leave it as it is today.** Your comments on card A: "No idea what the difference is between the 2 options", then after the redraw "Still not seeing the difference, just leave it alone" | Nothing is built. The frame stays as it is, and the one open line on its Verify entry is answered by your words (K0, § 11) |
@@ -142,10 +143,10 @@ table above, word for word.
 - **Tab 6, the frame: answered.** "Just leave it alone" is taken as: keep today's frame, build nothing. The two
   looks differ by one hairline, and the difference could not be seen even four times bigger. The board now marks
   that question "Left as it is today, as you said", and counts it as answered without writing a pick for you.
-- **Tab 4: still two picks to make.** Your second comment says the same as the first: a thin one-line strip under
-  the filters. That strip is real. It is how the AI models box looks on the Deck's own screen today, and the first
-  card is drawn that way on purpose. The tab did not make that plain enough, and two of its three cards looked alike
-  until a button was pressed. Drawn a third time (live since 19:21):
+- **Tab 4: two picks were still open then (both made later that evening, see below).** Your second comment says the
+  same as the first: a thin one-line strip under the filters. That strip is real. It is how the AI models box looks
+  on the Deck's own screen today, and the first card is drawn that way on purpose. The tab did not make that plain
+  enough, and two of its three cards looked alike until a button was pressed. Drawn a third time (live since 19:21):
   - the Deck's own picture is now the first thing on the tab, with the sentence "The thin one-line strip you saw is
     real";
   - under it, the three choices side by side as plain blocks, each with its number: Today 1, A 3, B 7;
@@ -177,9 +178,26 @@ The numbers on the cards are now counted over a walk down the first twelve model
 was checked on this PC at a phone's width, with a stand-in for Steam's font; the count of models in view stayed
 1, 3, 7, 4 and 5 with two wider fonts as well. Your comments on single cards show the live page does draw them.
 
-With no Like, nothing is built for tab 4's two calls and their entries stay open. The board itself shows what is
-left: a tab that still needs a pick has an amber frame and says how many, a finished one has a green tick, and a
-line above the tabs lists what is waiting.
+**Read a fourth time at 21:20: both picks are in.** D for the list's room, C for the count, and two notes on the
+count's card (both in the table above). **Every question on board 10 now has your answer.**
+
+- **The two picks, put together.** I had written on D's card that it does not go with a count line that names both
+  places, because that line is too long for one line beside the title. You picked both, so I looked for a way that
+  costs nothing: the count sits beside the title as **two short lines**, which fit inside the title's own height.
+  No row is lost and nothing is dropped. The first line uses about 300 of the 395 points there. This box is drawn at
+  the top of tab 4 ("Your two picks, put together"), live since 21:22; on the drawing it shows five models, four at
+  some steps of a walk. **This arrangement is my call, not a pick of yours; say so on the tab if you want it
+  otherwise.**
+- **"The number needs to be in parenthesis."** Built as "Installed on this Deck (2) · 4.3 GB" and "On the PC (32) ·
+  253 GB": the count in brackets, the size after it, both bright and bold, the labels quiet. With the AI on the Deck
+  the line reads "Installed (2) · 4.3 GB" (my reading: brackets in both cases). The other reading, the size inside
+  the brackets too, is shown small on the tab and is not built unless you say so.
+- **"The number of rows on the deck internal screen needs to be usable, not just this mockup."** Taken as a rule for
+  the build, not for the drawing. Lane MR passes only when pictures from the Deck's own screen show **at least four
+  models at every step of a ten-row walk, and five with the list at its top**, with the AI on the Deck and with the
+  AI on a PC, at each text size the box answers to. If the Deck shows fewer, the fix is not done: it goes back for
+  another round, and if two rounds miss, the measured number comes to you with a new drawing. The bar of four and
+  five is mine, taken from the drawing; change it if "usable" means another number to you.
 
 ## 5. What a player notices after this plan
 
@@ -264,10 +282,12 @@ frame stays as it is, § 4). Each starts at go if its pick is in, after the lane
 7; its facts are item 14 of the second briefs file) is D-pad work on Opus medium; it shares a file only with lane
 QA, and only if QA turns out to need a fix. Lane MR (tab 4's first call, more models in view in the AI models box;
 item 15 of the same file) is layout work on Opus medium with block M's count in its task text; it shares the box's
-file with lane MP, so MR lands first and MP is cut from the new tip. Two notes from the drawings: the screen finds
+file with lane MP, so MR lands first and MP is cut from the new tip. Your picks (D, then C with the number in
+brackets) meet in the same title line, so one helper builds both back to back, one commit per bug: first the room,
+then the count; the box they add up to is drawn at the top of tab 4. Two notes from the drawings: the screen finds
 the warning by its exact first sentence, so lane WF (a shorter sentence) lands only after RN and changes that test
-with it; and if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is
-then Opus medium with a Deck measurement.
+with it; and lane MP no longer moves the PC's models (you picked C, not B), so the D-pad order of the list stays as
+it is; MP is still Opus medium because it shares the title line with MR.
 
 **Landing** is one at a time through one queue with `scripts/land_lane.sh`, back end before screen, the full checks
 once per landing, **and only after the auditor has read the change** (§ 8). Because another chat's four uncommitted
@@ -393,7 +413,7 @@ auditor samples them. Everything is committed on this PC; nothing is pushed unti
   pick from board 10, tab 7, written into its entry.
 - A new Bugs entry, found on board 10 on 14 December: on the Deck's own screen the AI models box shows one model
   row at a time under its filters (about seven on an outside screen). Evidence: the Deck's own pictures of
-  1 and 2 December named in the second briefs file, item 15. It needs your pick on tab 4.
+  1 and 2 December named in the second briefs file, item 15. Your pick on tab 4 is D (§ 4), written into the entry.
 - The frame of a tall part of an answer (the one open line on the Verify entry "the ring's outline runs past the
   bottom bar", row P109-RO1-RING-OUTLINE-01): your words of 14 December, "Still not seeing the difference, just
   leave it alone", are written onto the entry as the answer to that line. The frame stays as it is; nothing was

@@ -205,3 +205,20 @@ Picks: "Not this" on `n1-B` and on `i1-A`; no Like on tab 4. Comments, word for 
 
 Not known: which difference "styled differently" meant (numbers against labels, or one place against the other).
 Both are drawn; the pick or the next comment settles it.
+
+## After the maintainer's fourth look (2026-12-14, 21:20): every call answered
+
+Picks: Like on `n1-D` (21:15) and on `i1-C` (21:17). Comments on card `i1-C`, word for word:
+
+- "The number needs to be in parenthesis"
+- "And the number of rows on the deck internal screen needs to be usable, not just this mockup"
+
+### Tab 4, the two picks as one box (same files; no card or id changed)
+
+- `imBox` takes look `DC`: D's layout with the count line of `imCountLine("P")` ("(2) · 4.3 GB", "(32) · 253 GB") as
+  the first of two short lines beside the title (`.im-head2`, `.im-head-l`); the second line is "Queue" and
+  "Offline sizes". Measured: the list's window is 200 points, five models in view and four at some steps; the first
+  line uses 304 of 395 points with the stand-in font and 353 of 371 with Verdana, so it is not clipped.
+- `imTogether()` opens the tab with that box, the count shown bigger, how the two picks fit, and the rule the build
+  is held to. The other reading of the brackets (`imCountLine("P2")`) is shown small and marked as not built.
+- The picked cards themselves are unchanged: they are the record of what was picked.

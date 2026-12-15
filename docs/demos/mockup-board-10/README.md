@@ -64,6 +64,11 @@ Is. Valuable." and "The count should be styled differently.": the first call gai
 the folded words' row; D also moves the count line beside the title; 4 and 5 models in view), and the second call
 gained cards C and D (two looks for the count) with a strip that shows all four counts bigger.
 
+**Picked the same evening: D for the first call, C for the second,** with "The number needs to be in parenthesis" and
+"the number of rows on the deck internal screen needs to be usable, not just this mockup". The tab now opens with the
+two picks drawn as one box ("Your two picks, put together"): the count beside the title as two short lines, the number
+in brackets, five models in view. Every call on the board has an answer.
+
 The marks follow the picks as they change. They are hidden for a moment while the saved picks load, so nothing
 flashes "needs your pick" by mistake. These two files are not in a one-tab check build (`ONLY=4 sh build.sh ...`).
 

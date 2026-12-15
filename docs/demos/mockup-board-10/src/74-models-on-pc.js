@@ -271,7 +271,14 @@ function imBox(look, ui) {
   const wordBtns = IM_WORDS.map((w) => stop("im-word", w, uid + "w"));
   const words = h("div", { class: "im-words" }, ...wordBtns, stop("im-word more", "4 more words ▾", uid + "w"));
   const nameChip = stop("im-chip", "Type a name");
-  const head = h("div", { class: "im-head" }, h("span", {}, "Installed 2 · 4.3 GB"), h("span", {}, "Queue 0 · < 0.1 GB"), h("span", {}, "Offline sizes"));
+  /* DC: the maintainer's two picks together (n1-D and i1-C, the number in brackets). The count line names both
+     places, so it is too long for one line beside the title; it sits there as two short lines, which fit inside the
+     title's own height (2 x 15 points in 32). */
+  const head = look === "DC"
+    ? h("div", { class: "im-head im-head2" },
+        h("div", { class: "im-head-l" }, ...imCountLine("P")),
+        h("div", { class: "im-head-l" }, h("span", {}, "Queue 0 · < 0.1 GB"), h("span", {}, "Offline sizes")))
+    : h("div", { class: "im-head" }, h("span", {}, "Installed 2 · 4.3 GB"), h("span", {}, "Queue 0 · < 0.1 GB"), h("span", {}, "Offline sizes"));
   const done = stop("im-fbtn", "Done", uid + "f", { "data-foot": "" });
   const cancel = stop("im-fbtn", "Cancel", uid + "f", { "data-foot": "" });
   const tryRow = h("div", { class: "im-try" }, h("span", { class: "im-trylabel" }, "Try order for"), stop("im-chip on", "Text", uid + "t"), stop("im-chip", "Pictures", uid + "t"),
@@ -280,8 +287,9 @@ function imBox(look, ui) {
   /* A, C and D fold the words behind one row. C and D (drawn after "Why are 2 toggles taking up the length of the
      screen?") also shrink the two switches to their words and put them on that same row; D moves the count line up
      beside the title as well. */
-  const folded = look === "A" || look === "C" || look === "D";
-  const oneRow = look === "C" || look === "D";
+  const beside = look === "D" || look === "DC";   // the count line beside the title
+  const oneRow = look === "C" || beside;
+  const folded = look === "A" || oneRow;
   let fold = null, foldBox = null;
   const wordsPart = [h("div", { class: "im-flabel" }, "Pick a word to narrow the list"), words, h("div", { class: "im-namerow" }, nameChip)];
   if (folded) {
@@ -297,11 +305,11 @@ function imBox(look, ui) {
 
   const count = h("span", { class: "im-count" }, `${rows.length} models`);
   const title = folded
-    ? h("div", { class: "im-title im-title-row" }, h("span", {}, "AI models"), look === "D" ? head : null, adv)
+    ? h("div", { class: "im-title im-title-row" }, h("span", {}, "AI models"), beside ? head : null, adv)
     : h("div", { class: "im-title" }, "AI models");
   const body = h("div", { class: "im-body" },
     folded ? null : h("div", { class: "im-adv-row" }, adv),
-    look === "D" ? null : head,
+    beside ? null : head,
     oneRow ? h("div", { class: "im-sws im-tools" }, sw1, sw2, fold, count) : h("div", { class: "im-sws" }, sw1, sw2, count),
     ...(folded ? [oneRow ? null : h("div", { class: "im-foldrow" }, fold), foldBox] : wordsPart),
     tryRow,
@@ -563,6 +571,9 @@ function imCountLine(kind) {
   if (kind === "A") return [h("span", { class: "new" }, "Installed on this Deck 2 · 4.3 GB"), h("span", { class: "new" }, `On the PC ${pc}`)];
   if (kind === "C") return [h("span", { class: "im-num" }, "Installed on this Deck ", h("b", {}, "2 · 4.3 GB")), h("span", { class: "im-num" }, "On the PC ", h("b", {}, pc))];
   if (kind === "D") return [h("span", { class: "im-ptag" }, "Installed on this Deck ", h("b", {}, "2"), " · 4.3 GB"), h("span", { class: "im-ptag pc" }, "On the PC ", h("b", {}, String(IM_PC.length)), ` · ${imGb(IM_PC_TOTAL)}`)];
+  /* P: the picked look (C) with the number in brackets, as asked: "The number needs to be in parenthesis" */
+  if (kind === "P") return [h("span", { class: "im-num" }, "Installed on this Deck ", h("b", {}, "(2) · 4.3 GB")), h("span", { class: "im-num" }, "On the PC ", h("b", {}, `(${IM_PC.length}) · ${imGb(IM_PC_TOTAL)}`))];
+  if (kind === "P2") return [h("span", { class: "im-num" }, "Installed on this Deck ", h("b", {}, "(2 · 4.3 GB)")), h("span", { class: "im-num" }, "On the PC ", h("b", {}, `(${pc})`))];
   return [h("span", {}, "Installed 2 · 4.3 GB")];
 }
 /* the four looks of the count, one under the other and bigger, above the second question's cards */
@@ -659,21 +670,52 @@ function imGlance(label, rows, topH, note) {
   return h("figure", { class: "im-g" }, box,
     h("figcaption", {}, h("b", {}, label), h("span", { class: "im-g-n" }, String(rows)), h("span", {}, rows === 1 ? "model in view" : "models in view"), note ? h("small", {}, note) : ""));
 }
+/* The maintainer's two picks drawn as one box (first call D, second call C, the number in brackets), with the rule
+   the build is held to: their note "the number of rows on the deck internal screen needs to be usable, not just this
+   mockup". */
+function imTogether() {
+  const read = h("p", { class: "im-read", "aria-live": "polite" }, "Tap the box, then press Down on the pad to walk it.");
+  const count = h("p", { class: "im-inview" }, "Models in view: measured when the drawing is on screen.");
+  const panel = imBox("DC", { tell: () => {}, read: (...x) => read.replaceChildren(...x.flat()), now: () => {} });
+  const fit = imFitTick(panel);
+  panel.im.start();
+  let measured = false;
+  imWhenShown(panel, () => {
+    fit.first();
+    if (measured) return;
+    const m = panel.im.measureWalk();
+    if (!m) return;
+    measured = true;
+    count.replaceChildren(h("b", {}, `Models in view on this drawing: ${m.most}`), m.low < m.most ? ` (${m.low} at some steps of the walk, when a row is cut by the edge).` : ".");
+  });
+  const big = (name, note, kind) => h("div", { class: "im-cs-row" }, h("b", { class: "im-cs-name" }, name), h("span", { class: "im-cs-note" }, note), h("div", { class: "im-cs-line" }, ...imCountLine(kind)));
+  return h("section", { class: "im-tg", "aria-label": "Your two picks, put together" },
+    h("p", { class: "im-story" }, h("b", {}, "Your two picks, put together. "), "You picked D for the list's room and C for the count, and asked for the number in brackets. This is the box that gets built:"),
+    h("div", { class: "deck-wrap" }, h("div", { class: "deck-scale" }, panel)),
+    h("div", { class: "im-ctl" }, fit.el),
+    read, count,
+    big("The count", "bigger than on the Deck", "P"),
+    h("p", { class: "im-note-p" }, h("b", {}, "How the two fit. "), "A count line that names both places is too long for one line beside the title. So it sits there as two short lines, which fit inside the title's own height. No row is lost and nothing is dropped."),
+    h("p", { class: "im-note-p" }, h("b", {}, "The drawing is not the proof. "), "You wrote that the number of rows has to be usable on the Deck's own screen, not just in this mock-up. So the build is held to the Deck: it passes only when pictures from the Deck's own screen show at least four models at every step of a walk down the list, and five when the list is at its top, with the AI on the Deck and with the AI on a PC. If the Deck shows fewer, the fix is not done."),
+    h("div", { class: "im-tg-alt" }, h("p", { class: "im-note-p" }, "If you meant the size inside the brackets as well, it would read like this (not built unless you say so in a comment):"),
+      h("div", { class: "im-cs-line" }, ...imCountLine("P2"))));
+}
+
 function imTop() {
   return h("div", { class: "im-top" },
-    h("p", { class: "im-story" }, h("b", {}, "New since your last comments: two tighter choices, C and D. "), "You wrote that two switches should not take up the length of the screen. In C and D they are only as wide as their words and share one row with the folded words. The second question has two new looks for the count as well."),
-    h("p", { class: "im-story" }, h("b", {}, "The first question: how much room the list gets. "), "The five choices at a glance (the amber frame is the list, each bar is one model you can see):"),
+    imTogether(),
+    h("p", { class: "im-story" }, h("b", {}, "How we got here. "), "The first question was how much room the list gets. The five choices at a glance (the amber frame is the list, each bar is one model you can see):"),
     h("div", { class: "im-glance" },
       imGlance("Today", 1, 86, "one model, as on the Deck now"),
       imGlance("A", 3, 46, "the words fold into one row"),
       imGlance("B", 7, 0, "the top scrolls away once you are in the list"),
-      imGlance("C", 4, 34, "new: the switches share the words' row"),
-      imGlance("D", 5, 24, "new: C, and the count line sits beside the title")),
+      imGlance("C", 4, 34, "the switches share the words' row"),
+      imGlance("D", 5, 24, "your pick: C, and the count line sits beside the title")),
     h("p", { class: "im-note-p" }, "For reference, the Deck's own picture of the box today (1 December): the list is the thin strip above Done and Cancel."),
     h("figure", { class: "im-shot" },
       h("img", { src: IM_SHOT, alt: "The Deck's own picture of the AI models box with the AI on a PC: under “Try order for” and the line about hidden models, the list shows the column names and one model, gemma4:e2b-it-qat, cut at the bottom, then Done and Cancel.", width: "660", height: "419" })),
-    h("p", { class: "im-note-p" }, "Then a second question: where the PC's models are when the AI runs on a PC, and how the count looks. No suggestion on either."),
-    h("p", { class: "im-note-p" }, "Each box below is drawn at the Deck's real size, which is wider than a phone. On a narrow screen it starts shrunk to fit (not true size); untick “Shrink the box to fit this screen” to see it at true size and slide it sideways."));
+    h("p", { class: "im-note-p" }, "The second question was where the PC's models are when the AI runs on a PC, and how the count looks."),
+    h("p", { class: "im-note-p" }, "Each box is drawn at the Deck's real size, which is wider than a phone. On a narrow screen it starts shrunk to fit (not true size); untick “Shrink the box to fit this screen” to see it at true size and slide it sideways."));
 }
 
 TABS.push({

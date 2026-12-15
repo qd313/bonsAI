@@ -279,6 +279,13 @@ Two different things are in this one entry.
   for the same words: `i1-C` (labels quiet, numbers bright and bold) and `i1-D` (each place in its own tag, no taller
   than the line; the tag of the place that answers is lit like the chip that is on in "Try order for"). `i1-B` puts
   the PC's models first and keeps today's top line.
+- **THE PICK (2026-12-14, 21:17): `i1-C`,** with the maintainer's note on that card, word for word: "The number needs
+  to be in parenthesis". Build: "Installed on this Deck (2) · 4.3 GB" and "On the PC (32) · 253 GB" (the PC's count
+  is all its models, the size all of them added up, as the PC reports them); the labels quiet, "(n) · size" bright
+  and bold. With the AI on the Deck: "Installed (2) · 4.3 GB" (the planner's reading: brackets in both cases). The
+  other reading, "(2 · 4.3 GB)", is shown on the tab and is **not** built unless the maintainer says so. The list's
+  order stays as it is (B was not picked). Built right after item 15 by the same helper, since both change the title
+  line; see item 15 for where the line sits.
 - **Deck check:** with the AI on a PC and its address set, scroll the AI models box to the end: the "On the PC" group lists the
   PC's answering models that pass the filters, with the filters off it lists more; the rig can do it alone but needs a
   second computer running Ollama with models (this PC, 32 models) and the address typed.
@@ -534,6 +541,19 @@ window (`src/features/models/pull-box/pullModelsListClearance.ts`); nobody asked
   title's line. The switches are drawn in `src/features/models/pull-box/PullModelsFiltersStrip.tsx`, the count line
   in `PullModelsModal.tsx`, their styles in `pull-box/gamepadAndPullModels.ts` (not read for C and D: read at go).
   **Nothing is built without a pick.**
+- **THE PICK (2026-12-14, 21:15): `n1-D`.** With item 8's pick (`i1-C`, the number in brackets) the count line names
+  both places, which is too long for one line beside the title. The box to build is the one drawn at the top of
+  tab 4, "Your two picks, put together" (look `DC` in the board's code): the count sits between "AI models" and
+  "Advanced" as two short lines of 15 points inside the title's 32 (first line the two places, second line "Queue"
+  and "Offline sizes"); then one row with the two switches at the width of their words, the folded words and the
+  model count at the right; then "Try order for"; then the list. That two-line arrangement is the planner's call,
+  not a pick; the maintainer may still change it on the tab.
+- **The maintainer's rule for the result, word for word:** "And the number of rows on the deck internal screen needs
+  to be usable, not just this mockup". **Pass only on the Deck's own screen:** at least four model names whole in
+  view at every step of a ten-row walk, and five with the list at its top; with the AI on the Deck and with the AI
+  on a PC; at each text size the box answers to. Fewer is a FAIL, never "close enough": the lane goes back for
+  another round (fold or tighten more), and after two misses the measured number goes to the maintainer with a new
+  drawing. The bar of four and five comes from the drawing and is the planner's; the maintainer may set another.
 - **What each would need (the drawer's read of the code; re-check at go).** A is the larger change and the D-pad order
   changes: "Advanced" has to move into the dialog's title, which today is plain text, and the folded row is a new
   stop. B is smaller and keeps the D-pad order: the list stops scrolling by itself and the whole body scrolls instead;

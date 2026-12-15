@@ -164,9 +164,9 @@
 .im-tools .im-count { margin-left: auto; }
 /* D: the count line beside the title, and the gaps a little tighter */
 .im-title-row .im-head { flex: 1 1 0; min-width: 0; margin: 5px 12px 0 14px; font-weight: 400; }
-.im-look-D .im-tools { margin-top: 2px; }
-.im-look-D .im-try { margin-top: 3px; }
-.im-look-D .im-hidden { margin-top: 2px; }
+.im-look-D .im-tools, .im-look-DC .im-tools { margin-top: 2px; }
+.im-look-D .im-try, .im-look-DC .im-try { margin-top: 3px; }
+.im-look-D .im-hidden, .im-look-DC .im-hidden { margin-top: 2px; }
 /* the second question: the count with its numbers standing out (C), or as two tags (D) */
 .im-head .im-num { color: #8fa8c4; }
 .im-head .im-num b { color: #fff; font-weight: 700; }
@@ -186,4 +186,13 @@
 .im-cs-line .im-ptag { padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
 .im-cs-line .im-ptag.pc { color: #e0f2fe; background: rgba(56,189,248,.18); box-shadow: inset 0 0 0 1px rgba(56,189,248,.6); }
 .im-cs-note { grid-column: 2; grid-row: 1; font-size: 13px; color: var(--ink-2); }
+/* Fifth drawing (2026-12-14, after the picks n1-D and i1-C and "The number needs to be in parenthesis"): the two
+   picks as one box. The count line names both places and sits beside the title as two short lines. */
+.im:not(.im-cutdeck) .im-head.im-head2 { display: block; height: 30px; }
+.im-title-row .im-head.im-head2 { margin-top: 1px; }
+.im-head-l { display: flex; gap: 14px; height: 15px; line-height: 15px; white-space: nowrap; }
+.im-tg { display: grid; gap: 10px; padding: 12px; border-radius: 12px; border: 2px solid var(--leaf); background: var(--card); }
+.im-tg .deck-wrap { margin: 0; }
+.im-tg-alt { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--card-line); }
+.im-tg-alt .im-cs-line { font-size: 14px; line-height: 20px; }
 </style>

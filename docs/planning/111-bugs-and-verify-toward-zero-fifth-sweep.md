@@ -86,9 +86,9 @@ at go and at every check-in of yours, and builds from the page, not from this ta
 | 1 | Show details: the note between "Hide details" and the chips, and a long Session list that takes about 29 presses to walk | Note: Today, A (the note is not a stop). List: Today, A (the list is one stop; A steps in, B steps out), B (the newest five, then "Show all") | Lane SD |
 | 2 | The low-memory warning is now so tall that the question above it scrolls out of view while the ring is on "Ask anyway" | Today, A (one shorter sentence), B (drop the line under the bar), C (accept it) | Lane WF; C closes the entry as accepted |
 | 3 | The download bar: it arrives a moment late on Main, so the question box jumps; and it stays 4 seconds after "Download cancelled" | Arriving: Today, A (no jump). Leaving: Today, A (2 seconds), B (goes at the next press) | Lane DB |
-| 4 | The AI models box (redrawn after your comment). First: on the Deck's own screen it shows one model at a time. Then: with the AI on a PC, the top line counts the Deck's own models and the PC's sit further down | Models in view: Today (1), A (the tools that narrow the list fold away; 3), B (the top of the box scrolls away with the list; 7 once the ring is in the list). The PC's models: Today, A (the top line names both), B (the PC's models first) | Lanes MR (models in view) and MP (the PC's models); a Today closes that entry as it is |
+| 4 | The AI models box (redrawn twice after your two comments). First: on the Deck's own screen it shows one model at a time. Then: with the AI on a PC, the top line counts the Deck's own models and the PC's sit further down | Models in view: Today (1), A (the tools that narrow the list fold away; 3), B (the top of the box scrolls away with the list; 7 once the ring is in the list). The PC's models: Today, A (the top line names both), B (the PC's models first) | Lanes MR (models in view) and MP (the PC's models); a Today closes that entry as it is |
 | 5 | A made-up "final boss": the honest "I have no notes" sentence is behind the cover too | Today, A ("A, made safe", as drawn on board 8) | Lane MB |
-| 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar (redrawn after your comment, with the spot shown four times bigger); whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), TF (frame), CV (cover), KL (Kids lock); a Today closes that entry as it is |
+| 6 | Four small looks: the white dropdown on About; the frame of a tall answer running under the bottom bar (redrawn after your comment; then answered in your words: leave it alone); whether an underlined word is a stop inside an opened ending cover; the screenshot switch under the Kids lock | Today and A for each | Lanes LK (dropdown), CV (cover), KL (Kids lock). No lane for the frame: it stays as it is. A Today closes that entry as it is |
 | 7 | After bonsAI's own "Close menu & take screenshot", the picture is not offered when you open bonsAI again until you press Down (the bug plan 110 filed on 14 December) | Today (3 presses to attach it), A (the ring starts on the question box, so the offer shows at once; 2 presses), B (the offer takes the chips' place and the ring moves onto it; 1 press) | Lane SO; Today closes the entry as designed |
 
 **What the drawers found, worth knowing before you pick** (each card says the same in its own words):
@@ -100,7 +100,7 @@ at go and at every check-in of yours, and builds from the page, not from this ta
   Both shorter versions (A and B) keep it in view at both sizes. A needs one new sentence, which is on the card.
 - **Tab 3.** Ending the bar at the next press (B) needs a new check in the code; the other options are small.
 - **Tab 4.** The box really shows one model at a time on the Deck's own screen (about seven on an outside
-  screen); the Deck's own picture is under the first card. For more models in view, B is the smaller change and
+  screen); the Deck's own picture is at the top of the tab. For more models in view, B is the smaller change and
   keeps the D-pad order; A is the larger one, adds a stop, and costs one more press to reach the word chips. For
   the PC's models: the plugin already reads the PC's list, so A and B are both small. Reaching the first of the
   PC's models takes 20 presses of Down today and 5 with "the PC's models first".
@@ -126,25 +126,38 @@ session still reads the page again at go, and builds from the page.
 | 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
 | 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
 | 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
-| 4 | The AI models box with the AI on a PC | **No pick.** Your comment: "This mock-up is broken, I can only see one line below the filters" | Redrawn the same evening; see under this table |
+| 4 | The AI models box (two calls since the redraw) | **No pick yet.** Your comments: "This mock-up is broken, I can only see one line below the filters", then after the redraw "I still only see a thin one line section of the screen under the filters" | Redrawn twice the same evening; see under this table |
 | 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
 | 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
-| 6 | The frame of a tall part of an answer | **No pick.** Your comment on card A: "No idea what the difference is between the 2 options" | Redrawn the same evening; see under this table |
+| 6 | The frame of a tall part of an answer | **Leave it as it is today.** Your comments on card A: "No idea what the difference is between the 2 options", then after the redraw "Still not seeing the difference, just leave it alone" | Nothing is built. The frame stays as it is, and the one open line on its Verify entry is answered by your words (K0, § 11) |
 | 6 | An opened ending cover: the walk | **Today:** "Down stops on the underlined word" (Down goes "tap to hide", then the underlined word, then the first choice; Up goes back the same way) | The underlined word stays a stop. Lane CV builds only what the Deck shows is still not so: the last Deck run had Up skipping the word, and the fix made after it was never re-run (block M, M3) |
 | 6 | The screenshot switch under the Kids lock | **A:** "Greyed and off, with one line under it" ("Parental controls keep screenshot notices off.") | Lane KL |
 | 7 | bonsAI's own screenshot, offered on reopening | **B:** "The offer takes the chips' place and the ring moves onto it" (one A attaches the picture) | Lane SO. This is one written exception to your plan 108f rule that a row never changes while the ring is on it, and the only place where the plugin moves the ring by itself; the lane writes the exception into that rule's own page |
 
-**Still to pick (redrawn and live since 14 December, 18:50):**
+**Read again at 19:20 the same evening.** No new pick was on the page; two new comments were, and both are in the
+table above, word for word.
 
-- **Tab 4, two calls:** how many models you can see at once in the AI models box, then where the PC's models are.
-  Your comment was right about what you saw and it is not the drawing: on the Deck's own screen the real box shows
-  one model row under its filters. That is filed as a bug of its own (§ 15) and tab 4 is now built around it.
-- **Tab 6, the frame of a tall part of an answer.** The two cards now each have a picture of the spot four times
-  bigger, and a side-by-side strip above them.
+- **Tab 6, the frame: answered.** "Just leave it alone" is taken as: keep today's frame, build nothing. The two
+  looks differ by one hairline, and the difference could not be seen even four times bigger. The board now marks
+  that question "Left as it is today, as you said", and counts it as answered without writing a pick for you.
+- **Tab 4: still two picks to make.** Your second comment says the same as the first: a thin one-line strip under
+  the filters. That strip is real. It is how the AI models box looks on the Deck's own screen today, and the first
+  card is drawn that way on purpose. The tab did not make that plain enough, and two of its three cards looked alike
+  until a button was pressed. Drawn a third time (live since 19:21):
+  - the Deck's own picture is now the first thing on the tab, with the sentence "The thin one-line strip you saw is
+    real";
+  - under it, the three choices side by side as plain blocks, each with its number: Today 1, A 3, B 7;
+  - the card for B now rests with the ring already in the list, so it shows seven models without a press
+    ("Start again" shows the box as it opens);
+  - the box's top line can no longer wrap and take room from the list.
 
-With no pick, nothing is built for these and their entries stay open. Since the same evening the board itself
-shows what is left: a tab that still needs a pick has an amber frame and says how many, a finished one has a green
-tick, and a line above the tabs lists what is waiting.
+**Not checked:** the live page itself. Opening it needs an approval at the PC and nobody was there. The same file
+was checked on this PC at a phone's width, with a stand-in for Steam's font; the count of models in view stayed
+1, 3 and 7 with three wider fonts as well.
+
+With no pick, nothing is built for tab 4's two calls and their entries stay open. The board itself shows what is
+left: a tab that still needs a pick has an amber frame and says how many, a finished one has a green tick, and a
+line above the tabs lists what is waiting.
 
 ## 5. What a player notices after this plan
 
@@ -164,7 +177,7 @@ tick, and a line above the tabs lists what is waiting.
 |---|---|---|
 | The one running the session | Opus 5.5, extra-high | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the run log. Never writes code; never edits the roadmap or testing files by hand |
 | Fix helpers | Sonnet 5.5, high | Every fix with a known cause that is not D-pad, layout or a spoiler cover; every knowledge-base lane; the find-out jobs |
-| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, TF, MB, SO, MR, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
+| D-pad, layout and spoiler-cover fixes | Opus 5.5, medium | Lanes FD, SD, WF, DB, MB, SO, MR, and CM and QA if they turn out to need a fix. Only with a Deck measurement in the task text |
 | The two bumped fixes | **Opus 5.5, high; Fable max reads the design and the fix** | Lane GM (the graphics-memory guard) and lane CV (the ending cover's walk) |
 | The bookkeeper, the Deck drivers, the step-list writer | Sonnet 5.5, medium | As their own files say: they follow written steps. Never a smaller model on the Deck |
 | Security and licence reviewers | Sonnet 5.5, high (model passed by hand) | Read every memory-reading, download, build and install change before it lands or is used |
@@ -224,22 +237,21 @@ at the tip the session starts from.
 | CM | The chats menu's Down from New chat | Opus medium, only if the Deck shows a real fault | its recorded walk (call 5) |
 | QA | Quick Access closing when one of bonsAI's boxes opens | Opus medium, only if the Deck shows it is bonsAI's doing | its measurement with a second plugin, and second opinion S5 (call 6) |
 
-**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, TF, KL, SO and MR. Each starts at go
-if its pick is in, after the lane it shares a file with. Lane SO (tab 7; its facts are item 14 of the second briefs
-file) is D-pad work on Opus medium; it shares a file only with lane QA, and only if QA turns out to need a fix.
-Lane MR (tab 4's first call, more models in view in the AI models box; item 15 of the same file) is layout work on
-Opus medium with block M's count in its task text; it shares the box's file with lane MP, so MR lands first and MP
-is cut from the new tip. Two
-notes from the drawings: the screen finds the warning by its exact first sentence, so lane WF (a shorter sentence)
-lands only after RN and changes that test with it; and
-if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is then Opus medium
-with a Deck measurement.
+**Wave 3, started by your picks on board 10** (§ 4): lanes SD, WF, DB, MP, MB, LK, KL, SO and MR (no lane TF: the
+frame stays as it is, § 4). Each starts at go if its pick is in, after the lane it shares a file with. Lane SO (tab
+7; its facts are item 14 of the second briefs file) is D-pad work on Opus medium; it shares a file only with lane
+QA, and only if QA turns out to need a fix. Lane MR (tab 4's first call, more models in view in the AI models box;
+item 15 of the same file) is layout work on Opus medium with block M's count in its task text; it shares the box's
+file with lane MP, so MR lands first and MP is cut from the new tip. Two notes from the drawings: the screen finds
+the warning by its exact first sentence, so lane WF (a shorter sentence) lands only after RN and changes that test
+with it; and if the PC's models go first in the AI models box (tab 4, B), the D-pad order changes, so lane MP is
+then Opus medium with a Deck measurement.
 
 **Landing** is one at a time through one queue with `scripts/land_lane.sh`, back end before screen, the full checks
 once per landing, **and only after the auditor has read the change** (§ 8). Because another chat's four uncommitted
 files keep the shared folder from being clean, landings run in a landing copy and are fast-forwarded into the
 shared folder, as plan 110 did. Lanes that share a file never land back to back without the second being cut from
-the new tip: RN, then MG, then GM, then WF (all four touch the warning's numbers and words); LP then NR; AS, SD, TF
+the new tip: RN, then MG, then GM, then WF (all four touch the warning's numbers and words); LP then NR; AS, SD
 and CV (the answer's files); MB after CV.
 
 ## 8. The auditor (Fable high) and the second opinion (Fable max)
@@ -360,6 +372,10 @@ auditor samples them. Everything is committed on this PC; nothing is pushed unti
 - A new Bugs entry, found on board 10 on 14 December: on the Deck's own screen the AI models box shows one model
   row at a time under its filters (about seven on an outside screen). Evidence: the Deck's own pictures of
   1 and 2 December named in the second briefs file, item 15. It needs your pick on tab 4.
+- The frame of a tall part of an answer (the one open line on the Verify entry "the ring's outline runs past the
+  bottom bar", row P109-RO1-RING-OUTLINE-01): your words of 14 December, "Still not seeing the difference, just
+  leave it alone", are written onto the entry as the answer to that line. The frame stays as it is; nothing was
+  changed. The entry moves to Done only if nothing else on it is still owed.
 - The seven paperwork closes in the owed-checks file (group A), each with its evidence named.
 - The twelve stale lines listed there, each made true (for example: two Verify entries still point at bugs that
   were fixed and passed on 2 December; three say the job-card row is owed, though it passed on 1 December).

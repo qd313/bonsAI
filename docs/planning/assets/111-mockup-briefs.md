@@ -150,3 +150,33 @@ Above the two cards, one comparison strip with both magnified pictures side by s
 a glance without scrolling between cards. Say in one plain sentence how small it is at true size (the line's real
 thickness in points, read from the code or the drawing). The other three calls on tab 6 (k1, k3, k4) carry the
 maintainer's picks and are not touched.
+
+## After the maintainer's second look (2026-12-14, 19:20)
+
+No new pick; two new comments, word for word:
+
+- Tab 4, on the tab as a whole: "I still only see a thin one line section of the screen under the filters".
+- Tab 6, on card `k2-A`: "Still not seeing the difference, just leave it alone".
+
+### Tab 6, call k2: answered in words
+
+Taken as "keep today's frame, build nothing". No lane TF. The board counts the call as answered through the
+`WT_SAID` map in `78-waiting.js` (key `p111-t6/k2`) and tags it "Left as it is today, as you said"; no pick is
+written into the store for the maintainer. A Like on either card would win over the tag.
+
+### Tab 4, drawn a third time (same files, same ids)
+
+The drawing was true both times: the first card shows one model row because the real box does. What failed was the
+telling. Changes, all inside `64-models-on-pc.css` and `74-models-on-pc.js`:
+
+- `imTop()` now opens with "The thin one-line strip you saw is real", then the Deck's own picture (moved up from
+  under the first card), then the three choices at a glance (`imGlance`: plain blocks, an amber frame for the list,
+  one bar per model in view, the numbers 1, 3 and 7). The blocks hold no text but one label, so they read the same
+  in any font.
+- Card `n1-B` rests with the ring on the first model, so it shows seven models without a press; "Start again" shows
+  the box as it opens, and "Show me" still plays the walk from there.
+- The box's top line (`.im-head`) no longer wraps in the first call's drawings, so a wider font cannot take a row
+  from the list. Checked by swapping in Verdana, Segoe UI and Arial Black: models in view stayed 1, 3 and 7.
+
+Lesson for the next board: when today's look is the thing that looks broken, the tab's first screen must say so and
+show the device's own picture, and every card must show its difference at rest, with no press needed.

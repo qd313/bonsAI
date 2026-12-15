@@ -51,6 +51,14 @@ cards on a tab; it is answered when one of its cards has Like ("Not this" alone 
 - above the tab strip, one line saying what is left, with a button that jumps to each waiting call;
 - on every call's heading inside a tab, "Needs your pick" or "Your pick: A".
 
+A call the maintainer answered in words is listed in `WT_SAID` in `78-waiting.js`: it counts as answered and shows
+its own tag ("Left as it is today, as you said"), and no pick is written for them. Today that is tab 6's frame call.
+A jump button opens an unanswered tab at its top, and a part-answered tab at the first question still waiting.
+
+**Tab 4 was drawn a third time on 2026-12-14** after "I still only see a thin one line section of the screen under
+the filters": the Deck's own picture and the three choices at a glance (1, 3 and 7 models in view) now open the tab,
+and card B rests with the ring already in the list. Details are in the plan's mock-up briefs file.
+
 The marks follow the picks as they change. They are hidden for a moment while the saved picks load, so nothing
 flashes "needs your pick" by mistake. These two files are not in a one-tab check build (`ONLY=4 sh build.sh ...`).
 

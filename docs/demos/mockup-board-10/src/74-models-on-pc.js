@@ -395,7 +395,8 @@ const IM_N1 = {
     watch: "Watch the list as the ring goes down, then try the folded row with A.",
   },
   B: {
-    rest: "As the box opens it looks like today: one model under the column names. Nothing is folded.",
+    rest: "Shown with the ring already in the list: the top of the box has scrolled away and the list fills the box. Start again shows the box as it opens.",
+    opened: "As the box opens it looks like today: one model under the column names. Press Down on the pad, or Show me, and the top scrolls away.",
     cost: ["while the ring is in the list, the two switches and the model count are scrolled out of sight above it. Up from the first model brings the top of the box back."],
     watch: "Watch the top of the box slide away as the ring walks into the list.",
   },
@@ -436,7 +437,7 @@ function imN1Card(look) {
       ctl.push(words);
     }
     const again = h("button", { type: "button" }, "Start again");
-    again.addEventListener("click", () => { player.stop(); api.start(); tell(X.rest); });
+    again.addEventListener("click", () => { player.stop(); api.start(); tell(X.opened || X.rest); });
     const slow = imSlowSwitch((v) => { k = v; });
     const fit = imFitTick(panel);
     api.start();
@@ -449,6 +450,9 @@ function imN1Card(look) {
       const m = api.measureBoth();
       if (!m) return;
       measured = true;
+      /* B is judged by how it looks once you are in the list, so it rests there: the ring on the first model.
+         Start again shows the box as it opens. (Third drawing, after "I still only see a thin one line".) */
+      if (look === "B") Deck.setRing(panel, api.rows[0].first, { scroll: false });
       const cut = m.walking.whole < m.walking.names ? " (the lowest one cut at the bottom)" : "";
       count.replaceChildren(...(m.rest.names === m.walking.names
         ? [h("b", {}, `Models in view: ${m.walking.names}`), cut, "."]
@@ -457,11 +461,6 @@ function imN1Card(look) {
     });
 
     const out = [panel, h("div", { class: "im-ctl" }, ...ctl, again, slow, fit.el, said), read, count, imCost(...X.cost)];
-    if (look === "today") {
-      out.push(h("figure", { class: "im-shot" },
-        h("img", { src: IM_SHOT, alt: "The Deck's own picture of the AI models box with the AI on a PC: under “Try order for” and the line about hidden models, the list shows the column names and one model, gemma4:e2b-it-qat, cut at the bottom, then Done and Cancel.", width: "660", height: "419" }),
-        h("figcaption", {}, "The Deck's own picture, 1 December")));
-    }
     out.push(imWatch(X.watch));
     return out;
   };
@@ -569,11 +568,29 @@ function imI1Card(kind) {
   };
 }
 
+/* One small diagram of the box: a grey block for the title and filters, the list outlined in amber with one bar
+   per model in view, and the Done row. Plain blocks only, so it looks the same in any font and at any width. */
+function imGlance(label, rows, topH, note) {
+  const list = h("div", { class: "im-g-list" }, ...Array.from({ length: rows }, () => h("i", {})));
+  const box = h("div", { class: "im-g-box" });
+  if (topH) box.append(h("div", { class: "im-g-top", style: `height:${topH}px` }, h("span", {}, "title and filters")));
+  box.append(list, h("div", { class: "im-g-foot" }));
+  return h("figure", { class: "im-g" }, box,
+    h("figcaption", {}, h("b", {}, label), h("span", { class: "im-g-n" }, String(rows)), h("span", {}, rows === 1 ? "model in view" : "models in view"), note ? h("small", {}, note) : ""));
+}
 function imTop() {
   return h("div", { class: "im-top" },
-    h("p", { class: "im-story" }, "On the Deck's own screen the AI models box really does show one model at a time: under the filters there is room for the column names and one row. That is how the plugin looks today, not a broken drawing; the Deck's own picture under the first card shows it. On a bigger outside screen about seven models show."),
-    h("p", { class: "im-note-p" }, "Two calls: how many models you can see at once, then where the PC's models are when the AI runs on a PC. No suggestion on either."),
-    h("p", { class: "im-note-p" }, "Each box is drawn at the Deck's real size, which is wider than a phone. On a narrow screen it starts shrunk to fit (not true size); untick “Shrink the box to fit this screen” to see it at true size and slide it sideways."));
+    h("p", { class: "im-story" }, h("b", {}, "The thin one-line strip you saw is real. "), "It is not the drawing: it is what the AI models box shows on your Deck's own screen today. Under the filters there is room for the column names and one model. This is the Deck's own picture from 1 December:"),
+    h("figure", { class: "im-shot" },
+      h("img", { src: IM_SHOT, alt: "The Deck's own picture of the AI models box with the AI on a PC: under “Try order for” and the line about hidden models, the list shows the column names and one model, gemma4:e2b-it-qat, cut at the bottom, then Done and Cancel.", width: "660", height: "419" }),
+      h("figcaption", {}, "The Deck's own picture, 1 December. The list is the thin strip above Done and Cancel.")),
+    h("p", { class: "im-story" }, h("b", {}, "The first question is how to give the list more room. "), "The three choices at a glance (the amber frame is the list, each bar is one model you can see):"),
+    h("div", { class: "im-glance" },
+      imGlance("Today", 1, 86, "the first card below; it is meant to look this thin"),
+      imGlance("A", 3, 46, "the filters fold into one row"),
+      imGlance("B", 7, 0, "once you step into the list, the top scrolls away")),
+    h("p", { class: "im-note-p" }, "Then a second question: where the PC's models are when the AI runs on a PC. No suggestion on either."),
+    h("p", { class: "im-note-p" }, "Each box below is drawn at the Deck's real size, which is wider than a phone. On a narrow screen it starts shrunk to fit (not true size); untick “Shrink the box to fit this screen” to see it at true size and slide it sideways."));
 }
 
 TABS.push({

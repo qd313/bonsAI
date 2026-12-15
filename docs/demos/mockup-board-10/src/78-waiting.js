@@ -8,6 +8,11 @@
    It hooks the kit's own redraw (renderReviews), which runs on every pick and every comment, and changes
    nothing else in the kit. Every name here starts with wt.
    ============================================================ */
+/* Calls the maintainer answered in words, not with Like. Each is counted as answered and shown with its own tag;
+   no pick is written for them. Key: the tab's id, a slash, the call's group. A Like on one of its cards wins. */
+const WT_SAID = {
+  "p111-t6/k2": "Left as it is today, as you said",   // 2026-12-14: "Still not seeing the difference, just leave it alone"
+};
 let wtSettled = false;   // false until the saved picks have had time to arrive, so nothing flashes "needs your pick"
 let wtTimer = null;
 
@@ -29,14 +34,19 @@ function wtHeading(t, g) {
   const head = card && card.parentElement && card.parentElement.previousElementSibling;
   return head && head.classList.contains("group-title") ? head : null;
 }
-function wtGo(t, g) {
+/* Jump to what waits. A tab with nothing answered yet opens at its top, so its intro is read first; a tab with
+   some answers opens at the first question still waiting. The tab strip stays on screen, so leave room for it. */
+function wtGo(t, g, fromTop) {
   showTab(t.id);
   t.onShow && t.onShow();
   const btn = document.getElementById("tabbtn-" + t.id);
   btn && btn.scrollIntoView({ inline: "center", block: "nearest" });
   setTimeout(() => {
-    const target = wtHeading(t, g) || document.getElementById("tab-" + t.id);
-    target && target.scrollIntoView({ block: "start", behavior: "smooth" });
+    const target = (!fromTop && wtHeading(t, g)) || document.getElementById("tab-" + t.id);
+    if (!target) return;
+    const bar = document.querySelector(".tabbar");
+    target.style.scrollMarginTop = ((bar ? bar.offsetHeight : 0) + 12) + "px";
+    target.scrollIntoView({ block: "start", behavior: "smooth" });
   }, 80);
 }
 function wtReady() {
@@ -60,14 +70,15 @@ function wtRender() {
     let waiting = 0, firstWaiting = null;
     for (const [g, opts] of calls) {
       const liked = wtLiked(t, opts);
-      if (!liked.length) { waiting++; if (firstWaiting === null) firstWaiting = g; }
+      const said = liked.length ? "" : (WT_SAID[t.id + "/" + g] || "");
+      if (!liked.length && !said) { waiting++; if (firstWaiting === null) firstWaiting = g; }
       const head = wtHeading(t, g);
       if (head) {
         let tag = head.querySelector(".call-state");
         if (!tag) { tag = h("span", { class: "call-state" }); head.append(tag); }
         tag.hidden = !ready;
-        tag.dataset.wait = liked.length ? "no" : "yes";
-        tag.textContent = liked.length ? "Your pick: " + liked.map((o) => o.label).join(", ") : "Needs your pick";
+        tag.dataset.wait = liked.length || said ? "no" : "yes";
+        tag.textContent = liked.length ? "Your pick: " + liked.map((o) => o.label).join(", ") : said || "Needs your pick";
       }
     }
     const btn = document.getElementById("tabbtn-" + t.id);
@@ -77,22 +88,22 @@ function wtRender() {
     pill.hidden = !ready;
     if (!ready) { delete btn.dataset.wait; continue; }
     btn.dataset.wait = waiting ? "yes" : "no";
-    pill.textContent = !waiting ? (calls.size > 1 ? "✓ All picked" : "✓ Picked")
+    pill.textContent = !waiting ? (calls.size > 1 ? "✓ All answered" : "✓ Picked")
       : calls.size === 1 ? "Needs your pick"
       : waiting === 1 ? "1 pick needed" : waiting + " picks needed";
-    if (waiting) left.push({ t, waiting, g: firstWaiting });
+    if (waiting) left.push({ t, waiting, g: firstWaiting, fromTop: waiting === calls.size });
   }
   if (!ready) return;
   line.dataset.wait = left.length ? "yes" : "no";
   line.replaceChildren();
   if (!left.length) {
-    line.append(h("span", { class: "wt-lead" }, "✓ Every call has a pick. Nothing is waiting for you."));
+    line.append(h("span", { class: "wt-lead" }, "✓ Every question has your answer. Nothing is waiting for you."));
     return;
   }
   const total = left.reduce((n, x) => n + x.waiting, 0);
   line.append(h("span", { class: "wt-lead" }, total === 1 ? "1 pick still needed:" : total + " picks still needed:"));
   for (const x of left) {
-    line.append(h("button", { type: "button", onclick: () => wtGo(x.t, x.g) },
+    line.append(h("button", { type: "button", onclick: () => wtGo(x.t, x.g, x.fromTop) },
       `Tab ${x.t.n}: ${x.t.name}` + (x.waiting > 1 ? ` (${x.waiting})` : "")));
   }
 }
@@ -100,6 +111,6 @@ function wtRender() {
 /* Hook the kit's redraw. boot() (90-boot.js, after this file) hands renderReviews to the store, so it gets this one. */
 const wtKitRender = renderReviews;
 renderReviews = function () {
-  wtKitRender();
-  try { wtRender(); } catch (err) { console.error(err); }
+  try { wtKitRender(); }
+  finally { try { wtRender(); } catch (err) { console.error(err); } }   // the marks still draw if the kit's redraw throws
 };

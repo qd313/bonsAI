@@ -1,0 +1,70 @@
+"""Title: What the Ask does with each piece of the AI's answer as it streams in
+
+Purpose: Build the one callback the model call hands every flush of the answer to. It tells the screen
+    the AI has stopped connecting and started writing (once), covers protected words in the answer and
+    the thinking, writes both into the live snapshot the screen polls, and keeps what a Stop would
+    keep (see backend.ask.stop_keeps_prose).
+Used for: backend.ask.ollama_ask_service, once per Ask that streams (`token_stream_request_id` given).
+Solves: The callback grew inside `run_ask_ollama` until that file passed the code-size guard; it
+    closes over a dozen values, so it is built here from the few it really needs.
+Does not: Decide what is protected (the cover it is given does) or call the model.
+"""
+from __future__ import annotations
+
+import threading
+from typing import Any, Callable, Optional
+
+from backend.ask.stop_keeps_prose import keep_text_for_stop
+from backend.spoilers.ending_question_cover import cover_whole_answer
+
+
+def make_delta_publisher(
+    plugin: Any,
+    stream_rid: int,
+    first_signal: threading.Event,
+    phase_args: dict,
+    cover_live_spoilers: Any,
+    cover_ending: bool,
+    hide_bare_menu: bool,
+) -> Callable[..., None]:
+    """The callback for one Ask: ``phase_args`` is what its "generating" phase is published with."""
+    announced_generating = False
+
+    def _on_delta(
+        text: str,
+        done: bool,
+        thinking_summary: Optional[str] = None,
+        *,
+        reasoning_partial: Optional[str] = None,
+        reasoning_seconds: Optional[int] = None,
+        raw_text: Optional[str] = None, stopped: bool = False,
+    ) -> None:
+        nonlocal announced_generating
+        if (text or "").strip() or (reasoning_partial or "").strip() or thinking_summary:
+            first_signal.set()
+        # First real token: the model is writing, not connecting. Publishing here is what
+        # retires the "waking the model up" line, which otherwise stayed on screen for the
+        # whole generation and stopped being true the moment tokens started.
+        #
+        # Skipped when the model emitted its own status tag, because that is strictly better
+        # copy and _update_partial_response is about to write it.
+        if not announced_generating and not done and not thinking_summary and (text or "").strip():
+            announced_generating = True
+            plugin._publish_thinking_phase_key(stream_rid, "generating", **phase_args)
+        # D112 #7, the spoiler safety net -- the live half, both the answer and the thinking.
+        display_text = cover_live_spoilers.answer(cover_whole_answer(text, done=done) if cover_ending else text, done)
+        covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
+        # Plan 57: the model's own thinking, kept in the same poll snapshot the screen already
+        # reads every second — so the live lines can move before any answer text exists.
+        plugin._update_partial_response(
+            stream_rid,
+            display_text,
+            done,
+            thinking_summary,
+            reasoning_partial=covered_reasoning,
+            reasoning_seconds=reasoning_seconds,
+        )
+        # Plan 111 bug G: what Stop keeps when a broken status mark hid the words after it (covered like the live answer).
+        keep_text_for_stop(plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped)
+
+    return _on_delta

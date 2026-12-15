@@ -82,9 +82,9 @@ from backend.ask.ollama_stop_service import record_chat_socket
 from backend.prompts.ollama_prompts import picture_user_message
 from backend.ask.ollama_attempt_outcome import body_looks_out_of_memory, strip_ollama_http_body
 from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_args
-from backend.ask.stop_keeps_prose import keep_text_for_stop
+from backend.ask.ollama_stream_delta import make_delta_publisher
 from backend.answer.response_verify import build_live_spoiler_cover
-from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
+from backend.spoilers.ending_question_cover import ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
 from backend.ollama.ollama_memory_guard import ask_memory_warning, log_memory_after_answer
 from backend.settings.settings_service import sanitize_reply_verbosity
@@ -371,58 +371,14 @@ async def run_ask_ollama(
     first_signal = threading.Event()
     on_delta_cb = None
     if isinstance(token_stream_request_id, int):
-        stream_rid = token_stream_request_id
-        announced_generating = False
         # Plan 81 helper S: the screen learns the turn's consent only from the finished result
         # unless it is published here, and covers every hidden block that streams in before then.
-        plugin_inst._publish_spoiler_consent(stream_rid, ollama_extras["strategy_spoiler_consent_effective"])
-
-        def _on_delta(
-            text: str,
-            done: bool,
-            thinking_summary: Optional[str] = None,
-            *,
-            reasoning_partial: Optional[str] = None,
-            reasoning_seconds: Optional[int] = None,
-            raw_text: Optional[str] = None, stopped: bool = False,
-        ) -> None:
-            nonlocal announced_generating
-            if (text or "").strip() or (reasoning_partial or "").strip() or thinking_summary:
-                first_signal.set()
-            # First real token: the model is writing, not connecting. Publishing here is what
-            # retires the "waking the model up" line, which otherwise stayed on screen for the
-            # whole generation and stopped being true the moment tokens started.
-            #
-            # Skipped when the model emitted its own status tag, because that is strictly better
-            # copy and _update_partial_response is about to write it.
-            if not announced_generating and not done and not thinking_summary and (text or "").strip():
-                announced_generating = True
-                plugin_inst._publish_thinking_phase_key(
-                    stream_rid,
-                    "generating",
-                    app_name=app_name,
-                    ask_mode=ask_mode,
-                    question=display_question,
-                    character_enabled=bool(settings.get("ai_character_enabled")),
-                    character_preset_id=rp_meta.resolved_preset_id,
-                )
-            # D112 #7, the spoiler safety net -- the live half, both the answer and the thinking.
-            display_text = cover_live_spoilers.answer(cover_whole_answer(text, done=done) if cover_ending else text, done)
-            covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
-            # Plan 57: the model's own thinking, kept in the same poll snapshot the screen already
-            # reads every second — so the live lines can move before any answer text exists.
-            plugin_inst._update_partial_response(
-                stream_rid,
-                display_text,
-                done,
-                thinking_summary,
-                reasoning_partial=covered_reasoning,
-                reasoning_seconds=reasoning_seconds,
-            )
-            # Plan 111 bug G: what Stop keeps when a broken status mark hid the words after it (covered like the live answer).
-            keep_text_for_stop(plugin_inst, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, terse and ask_mode != "strategy", stopped)
-
-        on_delta_cb = _on_delta
+        plugin_inst._publish_spoiler_consent(token_stream_request_id, ollama_extras["strategy_spoiler_consent_effective"])
+        on_delta_cb = make_delta_publisher(
+            plugin_inst, token_stream_request_id, first_signal,
+            thinking_phase_args(settings, app_name, ask_mode, display_question, rp_meta.resolved_preset_id),
+            cover_live_spoilers, cover_ending, terse and ask_mode != "strategy",
+        )
 
     def _on_http_response_opened(resp: Any) -> None:
         plugin_inst._active_ollama_chat_http_response = resp

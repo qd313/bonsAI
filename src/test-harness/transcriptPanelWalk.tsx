@@ -306,7 +306,7 @@ export const REOPENED_STOPPED: Partial<MainTabChatTranscriptProps> = { lastExcha
 
 /**
  * A stopped answer still in its chat whose details hold nothing to list (no context chips, not a finished answer):
- * the "stopped" mark is on, so the Helpful pair is drawn greyed (no stop), and there is no Show details.
+ * the "stopped" mark is on, so there is no rating row, and there is no Show details.
  */
 const NOTHING_TO_LIST = { route: "ollama", success: false, context_chips: [], overflow_skips: [] } as unknown as TransparencySnapshot;
 export const STOPPED_NOTHING_TO_LIST: Partial<MainTabChatTranscriptProps> = { lastExchange: null, askStopped: true, transparencySnapshot: NOTHING_TO_LIST };

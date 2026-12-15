@@ -494,7 +494,7 @@ describe("buildReplyActionsElement Up skips the greyed thumbs pair", () => {
       rating: null,
       onRate: () => {},
       showFeedback: true,
-      ratingUnavailable: true, // greys Helpful / Not really, same as a stopped reply
+      askInFlight: true, // greys Helpful / Not really while the next answer is asked for
     });
 
     const row = findByClassName(el, "bonsai-chat-reply-actions-row");
@@ -566,13 +566,13 @@ describe("buildReplyActionsElement Left/Right in the thumbs row", () => {
     return row!.props as Record<string, unknown>;
   }
 
-  it("swallows Left and Right when the thumbs are greyed on a stopped reply", () => {
+  it("swallows Left and Right when the thumbs are greyed while an ask runs", () => {
     const el = buildReplyActionsElement({
       replyKey: "live",
       rating: null,
       onRate: () => {},
       showFeedback: true,
-      ratingUnavailable: true,
+      askInFlight: true,
     });
     const props = thumbsRowOf(el);
     expect((props.onMoveLeft as () => boolean)()).toBe(true);

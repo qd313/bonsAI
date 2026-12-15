@@ -370,6 +370,8 @@ ${buildChatDetailsTextSection()}
             animation: none;
           }
         }
+        /* Half an answer with no details has nothing in this row: no gap for it either. */
+        .bonsai-scope .bonsai-chat-reply-actions:empty { display: none !important; }
         .bonsai-scope .bonsai-chat-reply-actions {
           margin-top: 10px !important;
           /* 92%, matching the answer bubble above it and the question bubble above that, so the

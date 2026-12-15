@@ -20,6 +20,7 @@ import { render, fireEvent } from "@testing-library/react";
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
+import { buildSection6Section } from "../../../styles/sections/section-6";
 
 /* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
 vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
@@ -61,7 +62,7 @@ describe("stopped turn — notice and reply actions restored on the archived tur
     answer: "Keep your distance and bait the",
   };
 
-  it("shows the Stopped notice and restores Helpful / Not really / Retry", () => {
+  it("shows the Stopped notice and Retry", () => {
     const { container, getByLabelText } = render(
       <MainTabChatTranscript
         {...baseProps({
@@ -72,28 +73,39 @@ describe("stopped turn — notice and reply actions restored on the archived tur
       />
     );
     expect(container.textContent).toContain("Stopped — partial answer kept.");
-    expect(() => getByLabelText("Mark reply helpful")).not.toThrow();
-    expect(() => getByLabelText("Mark reply not helpful")).not.toThrow();
     expect(() => getByLabelText("Retry same prompt")).not.toThrow();
   });
 
   /*
    * The maintainer read the first version of this fix and pushed back: half an answer is not
    * something to rate, and the rating is saved, so it would quietly spoil the feedback they read
-   * later. The buttons stay on screen and greyed — not removed — so the row does not shift.
+   * later. Greyed until plan 111; now the whole row is gone (board 11 tab 9, choice A), under a stopped answer
+   * and under one whose rest did not arrive, whatever the last exchange or a rating left behind.
    */
-  it("greys out Helpful and Not really on a stopped turn, and leaves Retry live", () => {
-    const { getByLabelText } = render(
+  it.each([
+    ["stopped", {}, {}],
+    ["broken off", { restMissing: "lost" as const }, {}],
+    ["broken off, marked in the saved chat only", { restMissing: "lost" as const },
+      { askStopped: false, lastExchange: { question: "q", answer: "a" } }],
+    ["stopped, with a thumbs-down left behind", {}, { liveReplyFeedbackRating: "down" as const, onReplyMicroAction: () => {} }],
+  ])("has no rating row under an answer that was %s, and leaves Retry live", (_l, turnExtra, over) => {
+    const { container, getByLabelText, queryByLabelText } = render(
       <MainTabChatTranscript
         {...baseProps({
-          askThreadCollapsed: [stoppedTurn],
+          askThreadCollapsed: [{ ...stoppedTurn, ...turnExtra }],
           expandedTurnKey: stoppedTurn.id,
           askStopped: true,
+          ...over,
         })}
       />
     );
-    expect(isDisabled(getByLabelText("Mark reply helpful"))).toBe(true);
-    expect(isDisabled(getByLabelText("Mark reply not helpful"))).toBe(true);
+    expect(queryByLabelText("Mark reply helpful")).toBeNull();
+    expect(queryByLabelText("Mark reply not helpful")).toBeNull();
+    for (const words of ["Was this helpful?", "What went wrong?", "Suggest as a tip"]) expect(container.textContent).not.toContain(words);
+    /* With no details to show, the row's box is empty, and the sheet hides an empty one. */
+    const row = container.querySelector(".bonsai-chat-reply-actions");
+    expect(row === null || row.childNodes.length === 0).toBe(true);
+    expect(buildSection6Section()).toMatch(/\.bonsai-chat-reply-actions:empty\s*\{\s*display: none !important;/);
     expect(isDisabled(getByLabelText("Retry same prompt"))).toBe(false);
   });
 

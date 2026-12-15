@@ -6,7 +6,7 @@
  *          live details copy, so nothing is drawn under the answer (no Helpful row, no Show details). Down from the
  *          answer's last stop used to try Retry first, which sits above the answer, and the ring went round Retry, the
  *          question and the answer for ever (workshop:test-evidence/cancel1118-CHATS.json). Also the in-chat variant
- *          (the mark on, the Helpful pair greyed, details with nothing to list), and both on a turn that carries the
+ *          (the mark on, no rating row, details with nothing to list), and both on a turn that carries the
  *          "summed itself up" row, which lane T1 moved above the answer so it no longer catches the press.
  *          The real transcript is drawn into the panel's page with the chat's name above it and the dock's chips and
  *          question box under it; Steam's glide runs after every press (three rules), with and without the page's
@@ -173,8 +173,8 @@ describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
     expect(host.querySelector(".bonsai-chat-details-divider"), "a Show details line is drawn").toBeNull();
     const live = s.stops().map(s.nameOf);
     expect(live).toContain(RETRY);
-    const helpful = host.querySelector<HTMLElement>('[aria-label="Mark reply helpful"]');
-    expect(helpful === null || helpful.classList.contains("Disabled") || helpful.hasAttribute("disabled"), "a live Helpful button").toBe(true);
+    const helpful = host.querySelector(".bonsai-chat-reply-actions-row");
+    expect(helpful, "a rating row under half an answer").toBeNull();
   });
 
   describe.each([
@@ -277,6 +277,37 @@ describe.each(SHAPES)("a stopped answer %s", (_label, shape) => {
       } finally {
         clearGlossary();
       }
+    });
+  });
+});
+
+/* Plan 111, board 11 tab 9, choice A: no "Was this helpful?" row under half an answer, so Show details is next. */
+describe.each([
+  ["stopped", stopped(KEPT)],
+  ["broken off", stopped(KEPT, { restMissing: "lost" })],
+])("an answer that was %s, with Show details under it", (_label, turn) => {
+  const DETAILS = "Show details";
+  const over = {
+    ...STOPPED_NOTHING_TO_LIST,
+    transparencySnapshot: { ...STOPPED_NOTHING_TO_LIST.transparencySnapshot, context_chips: [{ id: "game", label: "Game", used: true }] },
+  } as unknown as Partial<MainTabChatTranscriptProps>;
+  describe.each([true, false])("page focused: %s", (focused) => {
+    it.each(RULES)("%s glide: Down and Up step between the answer and Show details with no stop between", async (rule) => {
+      const s = drawScreen({ turn, over });
+      const { onScreen } = glideEveryPress(page(), rule);
+      const line = page().host.querySelector<HTMLElement>(".bonsai-chat-details-divider");
+      expect(line, "no Show details line").not.toBeNull();
+      expect(page().host.textContent).not.toContain("Was this helpful?");
+      expect(page().host.querySelector(".bonsai-chat-reply-actions-row, .bonsai-chat-feedback-row__label"), "a rating row").toBeNull();
+      page().setFocused(true);
+      s.put(lastSection(s));
+      page().setFocused(focused);
+      await s.press("onMoveDown");
+      onScreen();
+      expect(page().ring(), `landed on ${s.nameOf(page().ring())}, not ${DETAILS}`).toBe(line);
+      await s.press("onMoveUp");
+      onScreen();
+      expect(s.nameOf(page().ring())).toBe(lastSection(s));
     });
   });
 });

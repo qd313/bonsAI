@@ -1349,11 +1349,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                  * archived branch to render the control instead of assuming it stays live-only.
                  */
                 ...((() => {
-                  /* Restores Helpful / Not really / Retry on a stopped turn (roadmap: "Stopping a
-                     reply leaves no 'Stopped' notice"). `lastExchange` is cleared to null on
-                     cancel (useBonsaiAskOrchestration.ts), which is right for its own job — it
-                     means "no completed exchange to refine" — but it also silently dropped these
-                     buttons for a turn that has a perfectly good kept answer sitting right on it. */
+                  /* Keeps this row (Show details, a note on offer) on a stopped turn; the thumbs are left out
+                     of it by `ratingUnavailable` below. `lastExchange` is cleared to null on cancel
+                     (useBonsaiAskOrchestration.ts), which is right for its own job ("no completed
+                     exchange to refine"), but alone it would drop the whole row for a turn with a kept answer. */
                   const showFeedbackHere =
                     isNewestArchivedTurn &&
                     !isAsking &&
@@ -1379,9 +1378,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       ? (rating) => onReplyFeedback?.(rating)
                       : () => {},
                     showFeedback: showFeedbackHere,
-                    /* A stopped turn shows the thumbs greyed out: half an answer is not something
-                       to rate, and the rating is saved. Retry below stays live. */
-                    ratingUnavailable: isNewestStoppedArchivedTurn,
+                    /* Half an answer (stopped, or its rest did not arrive) has no rating row: the rating
+                       is saved, and it would say nothing about the reply. Retry above stays live. */
+                    ratingUnavailable: isNewestStoppedArchivedTurn || Boolean(turn.restMissing),
                     transparencyOpen: transparencyDetailsOpen,
                     onToggleTransparency: transparencyAvailableHere
                       ? makeToggleTransparencyDetails(turn.id)
@@ -1592,6 +1591,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     onReplyFeedback?.(rating);
                   },
                   showFeedback: Boolean(lastExchange?.answer?.trim()),
+                  ratingUnavailable: askStopped,
                   transparencyOpen: transparencyDetailsOpen,
                   onToggleTransparency:
                     showTransparencyUi ? onToggleTransparencyDetails : undefined,

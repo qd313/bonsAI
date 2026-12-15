@@ -2063,6 +2063,11 @@ Stop an answer, leave that chat and come back: the kept part was saved with no d
 exchange, the "stopped" mark and the live details copy, so nothing is drawn under the answer (no Helpful row, no Show
 details). Retry stays on the question above it.
 
+**Still in the chat (plan 111, board 11 tab 9, choice A):** half an answer, stopped or broken off, has no "Was this
+helpful?" row at all, so there is no greyed pair to step over. Down from the answer's last stop goes to Show details when
+it is drawn, and Up from Show details goes back to the answer's last part. With no Show details either, the row's box is
+empty and hidden, and the walk is the one drawn here. A whole answer keeps its row.
+
 ```
   chat name
      | Down (Steam's own)

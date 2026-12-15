@@ -5,7 +5,8 @@
  * answer itself: the Helpful / Not really thumbs, the "what went wrong"
  * chips that appear once someone picks Not really, and the Show details
  * line. Not every reply shows all of them — one still arriving, or one
- * already rated, shows fewer.
+ * already rated, shows fewer, and half an answer (stopped, or its later part
+ * failed) has no rating row at all.
  *
  *     ┌─ reply actions ─────────────────────┐
  *     │   Helpful   Not really              │  <- the thumbs
@@ -141,11 +142,11 @@ export type BuildReplyActionsElementArgs = {
   onRate: (rating: "up" | "down") => void;
   showFeedback: boolean;
   /**
-   * The reply is not a finished answer — today that means Stop was pressed and only part of it was
-   * kept. Helpful / Not really are shown but greyed out; Retry stays live, because it is the button
-   * a person actually wants after stopping something. Rating a half-written answer says nothing
-   * about the reply and the rating is saved, so it would quietly spoil the feedback that gets read
-   * later. Maintainer's call, 2026-09-05.
+   * The reply is not a finished answer: Stop was pressed, or its later part failed, and only part of it was
+   * kept. Then there is no rating at all: no "Was this helpful?", no thumbs, no reasons. Rating half an answer
+   * says nothing about the reply, and the rating is saved, so it would quietly spoil the feedback that gets
+   * read later (2026-09-05). The thumbs were greyed until the Deck drew them at full strength; gone since board
+   * 11 tab 9, choice A. Retry, on the question above, stays live.
    */
   ratingUnavailable?: boolean;
   transparencyOpen?: boolean;
@@ -321,16 +322,15 @@ function renderChipRow(
  * Out: the finished row, or null when nothing in it would show.
  * What can go wrong: a caller that forgets to supply onChip simply gets no
  * chip rows, even if rating is "down" — renderChipRow() returns null rather
- * than throwing. The 2026-09-05 rule that a half-written reply cannot be
- * rated (see ratingUnavailable above) is enforced by greying the thumbs out,
- * not by hiding them, so a reply stopped partway through still shows Retry
- * as the button a person actually wants next.
+ * than throwing. A half-written reply cannot be rated (see ratingUnavailable
+ * above), so it draws no rating pieces; with no Show details either, the row
+ * is an empty box, which section-6.ts hides so it leaves no gap.
  *
  * 1. Read the args apart and work out which optional pieces are showing:
  *    the thumbs, the chip rows, the Show details
  *    divider.
  * 2. Work out whether feedback is currently allowed to be given at all
- *    (feedbackDisabled) and whether it has already been given (thumbsLocked).
+ *    (an ask is running) and whether it has already been given (thumbsLocked).
  * 3. Build every D-pad hand-off this row can be asked for — moveUpFromReply,
  *    downFromThumbs, upIntoGlossaryChip, upFromRetry, upFromDivider,
  *    downFromDivider — each one trying its own neighbours first and falling
@@ -365,7 +365,9 @@ export function buildReplyActionsElement(
     suggestTip,
   } = args;
 
-  const showChipRows = Boolean(onChip) && rating === "down";
+  /* Half an answer has no rating row, nor anything that hangs on one. */
+  const showRating = showFeedback && !ratingUnavailable;
+  const showChipRows = Boolean(onChip) && rating === "down" && !ratingUnavailable;
   /*
    * Plan 98: the three "the note was wrong" reasons, on an answer that used a note the back end gave an
    * id. Once one is picked, the reasons give way to "Which note was it?" (two or three notes) or to
@@ -376,12 +378,12 @@ export function buildReplyActionsElement(
   const showReasonRows = showChipRows && (!demoteOn || demote!.state.phase === "reasons");
   /* Helpful / Not really render only pre-rating or once rated down (a "rated up" reply shows the
      "Saved on this Deck" label instead) — same condition the row has always used. */
-  const showThumbs = showFeedback && (rating === null || rating === "down");
+  const showThumbs = showRating && (rating === null || rating === "down");
   /*
    * "Saved on this Deck" takes the thumbs' place, on a line of its own. Plain words, not a D-pad
    * stop.
    */
-  const showSavedLabel = showFeedback && rating === "up";
+  const showSavedLabel = showRating && rating === "up";
   const savedLabel = showSavedLabel ? (
     <span className="bonsai-chat-feedback-row__label bonsai-chat-feedback-row--rated">
       Saved on this Deck
@@ -393,11 +395,10 @@ export function buildReplyActionsElement(
    * is the thumbs and the line.
    */
   const showDetailsDivider = Boolean(onToggleTransparency);
-  const feedbackDisabled = askInFlight || ratingUnavailable;
   const chipsInactive = chipsDisabled || chipUsed || askInFlight;
   const thumbsLocked = rating !== null;
   /* Same condition as the `disabled` prop below, on both thumbs — greyed for either reason. */
-  const thumbsDisabled = feedbackDisabled || thumbsLocked;
+  const thumbsDisabled = askInFlight || thumbsLocked;
   /*
    * "A greyed-out button still takes the highlight" (roadmap), from above and below, not only
    * sideways. `swallowThumbsSideways` below already stops Left/Right landing on a greyed thumb;
@@ -410,15 +411,15 @@ export function buildReplyActionsElement(
    * Called on every render, whether or not the row itself renders below — a re-render always
    * reflects this call's own `thumbsDisabled`, so there is nothing to clean up between renders.
    */
-  setReplyStopUnavailable("helpful", thumbsDisabled);
-  setReplyStopUnavailable("not-really", thumbsDisabled);
+  setReplyStopUnavailable("helpful", thumbsDisabled || !showThumbs);
+  setReplyStopUnavailable("not-really", thumbsDisabled || !showThumbs);
   /* The first choice is a landing for a Down from the answer's corner icons only while it can be
      pressed; spent or disabled choices are skipped like the greyed thumbs. */
   setReplyStopUnavailable("reason-chips", showReasonRows ? chipsInactive : askInFlight);
   /* Wrong tip stays a landing after one of the five was used (they grey out, it does not); only an ask stops it. */
   setReplyStopUnavailable("demote-reasons", askInFlight);
   /* Plan 100: "Suggest as a tip" is a landing on a finished answer with text, rated or not; an ask greys it like the thumbs. */
-  const showSuggestTip = Boolean(suggestTip) && showFeedback && !ratingUnavailable;
+  const showSuggestTip = Boolean(suggestTip) && showRating;
   setReplyStopUnavailable("suggest-tip", !showSuggestTip || askInFlight);
 
   const liveSlot = () => queryLiveTurnSlot();
@@ -746,7 +747,7 @@ export function buildReplyActionsElement(
                     on the button the row last held (replyStopNavRef, plan 74 lane 3). */}
                 <Focusable {...({ navRef: replyStopNavRef("helpful") } as Record<string, unknown>)}>
                   <BonsaiChatSecondaryButton
-                    disabled={feedbackDisabled || thumbsLocked}
+                    disabled={thumbsDisabled}
                     onClick={() => rateKeepingRing("up")}
                     aria-label="Mark reply helpful"
                     replyStop="helpful"
@@ -756,7 +757,7 @@ export function buildReplyActionsElement(
                   </BonsaiChatSecondaryButton>
                 </Focusable>
                 <BonsaiChatSecondaryButton
-                  disabled={feedbackDisabled || thumbsLocked}
+                  disabled={thumbsDisabled}
                   onClick={() => rateKeepingRing("down")}
                   aria-label="Mark reply not helpful"
                   replyStop="not-really"

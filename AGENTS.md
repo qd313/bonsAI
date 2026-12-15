@@ -372,7 +372,7 @@ Rules that go with it:
   files it owns, one change per commit, and the gates to run. **Lanes hand back code, tests and a
   short report only** — they never edit the roadmap, the testing documents or the changelog. **A ready helper starts at
   once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). No new helpers past 90 percent of the week or 65 of the
-  five-hour window, unless asked, or reset is in under an hour (D149). **The whole procedure for a bug wave** (briefs,
+  five-hour window, unless asked or reset is near (D149). **The whole procedure for a bug wave** (briefs,
   landing, the Deck in blocks, paperwork, running unattended) is written down in
   [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md); land with `scripts/land_lane.sh`.
 

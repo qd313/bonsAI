@@ -751,6 +751,9 @@ export function PullModelsModal(props: PullModelsModalProps) {
     {
       installedCount: installedCatalogCount,
       installedGb: installedTotalGb,
+      onPc: tryNav.onPc,
+      pcCount: tryNav.pcModels?.count ?? null,
+      pcGb: tryNav.pcModels?.totalGb ?? 0,
       queueCount: selectedTags.size,
       queueGb: selectedTotalGb,
       sizesLive: sizeSource === "live",

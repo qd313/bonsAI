@@ -96,7 +96,7 @@ function hiddenLine(hidden: number): string {
  * listing, the starred model (so a star re-reads the places), the table's rows (to know which models
  * are shown), and the screen's reveal function (focus + scroll into view). It runs useTryOrderPlaces().
  * Out: `enabled`; focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
- * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; and `endNote()` for the quiet words after the last model.
+ * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; `endNote()` for the quiet words after the last model; and `onPc` with `pcModels` for the count line.
  */
 export function usePullModelTryNav(a: {
   host: TryOrderHost | undefined;
@@ -344,5 +344,5 @@ export function usePullModelTryNav(a: {
     return words.length ? <div className="bonsai-pullmodels-tryorder-end">{words.join(" ")}</div> : null;
   };
 
-  return { enabled, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
+  return { enabled, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

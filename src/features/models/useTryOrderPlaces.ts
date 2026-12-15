@@ -77,6 +77,8 @@ export type TryOrderPlaces = {
   onPc: boolean;
   /** With the AI on a PC: each of its models' size in GB, as that PC reports it (empty otherwise or when unknown). */
   pcSizeGbByTag: Record<string, number>;
+  /** With the AI on a PC that answered: how many models it has (note-search ones too) and their sizes added up. */
+  pcModels: { count: number; totalGb: number } | null;
 };
 
 const CONNECTION_TEST_TIMEOUT_SECONDS = 10;
@@ -96,6 +98,7 @@ const OFF: TryOrderPlaces = {
   reset: async () => {},
   onPc: false,
   pcSizeGbByTag: {},
+  pcModels: null,
 };
 
 const NO_SIZES: Record<string, number> = {};
@@ -353,5 +356,9 @@ export function useTryOrderPlaces(a: {
     reset,
     onPc,
     pcSizeGbByTag,
+    pcModels:
+      onPc && pc.state === "ready"
+        ? { count: pc.models.length, totalGb: Object.values(pc.sizesGb).reduce((sum, gb) => sum + gb, 0) }
+        : null,
   };
 }

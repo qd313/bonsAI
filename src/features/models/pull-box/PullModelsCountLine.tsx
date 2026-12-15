@@ -2,14 +2,17 @@
  * Title: The AI models box's count line
  *
  * Purpose: How many models are installed and how much room they take, what is queued, and where the sizes come from,
- * on two short lines. The words are quiet, the number and the size bright and bold (board 10, tab 4).
+ * on two short lines. With the AI on a PC the first names both places, "Installed on this Deck (2) · 4.3 GB" and
+ * "On the PC (32) · 253 GB" (every model the PC has, their sizes added up); with the AI on the Deck it is "Installed
+ * (2) · 4.3 GB". The words are quiet, the number and the size bright and bold (board 10, tab 4).
  *
  * Used for: ModelsHubTitleTools.tsx, beside the box's title; PullModelsModal.tsx when it has no hub to report to.
  *
  * Solves: The line used to take a row of its own above the list, and on the Deck's own screen every row above the list
- * is a model row less.
+ * is a model row less. And with the AI on a PC its "Installed 2" read as if the PC had two models.
  *
- * Does not: count anything (usePullModelTableData.ts does).
+ * Does not: count anything (usePullModelTableData.ts and useTryOrderPlaces.ts do). Until the PC has answered its half is
+ * left out, not shown as 0; the words beside "Try order for" say what is going on.
  */
 import { useEffect, useMemo, type ReactNode } from "react";
 import { formatSizeGb } from "../pullModelCatalog";
@@ -17,6 +20,12 @@ import { formatSizeGb } from "../pullModelCatalog";
 export type PullModelsCounts = {
   installedCount: number;
   installedGb: number;
+  /** The AI runs on a PC, so "Installed" has to say which computer it means. */
+  onPc: boolean;
+  /** Null until the PC has answered. */
+  pcCount: number | null;
+  /** 0 when the PC told no sizes (an older Ollama): the number stands alone. */
+  pcGb: number;
   queueCount: number;
   queueGb: number;
   sizesLive: boolean;
@@ -27,8 +36,13 @@ export function PullModelsCountLine({ counts: c }: { counts: PullModelsCounts })
     <div className="bonsai-pullmodels-header">
       <div className="bonsai-pullmodels-header-line">
         <span>
-          Installed <b>({c.installedCount}) · {formatSizeGb(c.installedGb)}</b>
+          {c.onPc ? "Installed on this Deck" : "Installed"} <b>({c.installedCount}) · {formatSizeGb(c.installedGb)}</b>
         </span>
+        {c.pcCount !== null ? (
+          <span>
+            On the PC <b>({c.pcCount}){c.pcGb > 0 ? ` · ${formatSizeGb(c.pcGb)}` : ""}</b>
+          </span>
+        ) : null}
       </div>
       <div className="bonsai-pullmodels-header-line">
         <span>Queue {c.queueCount} · {formatSizeGb(c.queueGb)}</span>

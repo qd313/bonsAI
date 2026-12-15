@@ -5,7 +5,7 @@
  * tab 4). Each used to have a row of its own under the title; on the Deck's own screen those two rows cost more than
  * a model row of the list.
  *
- *     AI models   Installed (2) · 4.3 GB                                      [ Advanced › ]
+ *     AI models   Installed on this Deck (2) · 4.3 GB   On the PC (32) · 253 GB        [ Advanced › ]
  *                 Queue 0 · < 0.1 GB   Offline sizes
  *
  * Used for: OllamaModelsHubModal.tsx, as the first thing in the dialog's words.

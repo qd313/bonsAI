@@ -1411,6 +1411,7 @@ rows above it left the list one model row; folded, five show.
 
 ```
 AI models   Installed (2) . 4.3 GB                                   [ Advanced > ]   <- the title's line; the count is no stop
+            (AI on a PC: "Installed on this Deck (2) . 4.3 GB" and "On the PC (32) . 253 GB")
             Queue 0 . < 0.1 GB   Offline sizes
 [ Fits this Deck (o) ] [ Open source only (o) ] [ Pick a word or type a name v ]   30 models   <- Up from any -> Advanced
    | A on the third opens the next two lines and puts the ring on the first word; A on it again folds them

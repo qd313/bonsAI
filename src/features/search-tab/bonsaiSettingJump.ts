@@ -30,14 +30,16 @@
  *     come after the first landing; taking a ring the row already holds makes no focus event, so nothing scrolled
  *     again and the AI models button stayed below the panel (Deck 2026-12-15, workshop:test-evidence/
  *     plan111-P107-M2-AI-MODELS-01-pc.json). Later looks, up to 4 seconds, do the same for a row pushed down by
- *     lines drawn late, and hand the ring on to a row drawn late. They end once the person moves the ring, presses a
- *     section line or touches the tab.
+ *     lines drawn late, and hand the ring on to a row drawn late. They never take a
+ *     section's line again, and they end for good once the person moves the ring, presses a section line, touches the
+ *     tab, or anything else has scrolled the page since the look before (the right stick moves no ring).
  *   - A row's nav node is a module-level holder (bonsaiSettingRowNav.ts), the Back line's pattern: the row hands
  *     it to its `Focusable` as `navRef`, Steam fills it in on mount and empties it on unmount, so there is
  *     nothing to register or unregister.
  */
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
+import { findTabContentsScroll } from "../../shared/dpad/chatPanelScroll";
 import { keepTabBodyStopInView } from "../../shared/dpad/useTabBodyFocusScroll";
 import { openSection, personPressCount } from "../folded-tabs/foldedTabsStore";
 import { takeFoldLine } from "../folded-tabs/FoldedSection";
@@ -80,24 +82,32 @@ function scheduleRing(jump: LiveJump): void {
   let claimed = false;
   /** The control the jump left the ring on. */
   let landed: HTMLElement | null = null;
+  /** Where the page stood after the first later look; the looks after it end if something else has moved it. */
+  let leftAt: number | null = null;
+  const pageAt = () => findTabContentsScroll(landed)?.scrollTop ?? 0;
+  const personMovedOn = () =>
+    personPressCount() !== presses || uiGamepadFocusElement() !== landed || (leftAt !== null && Math.abs(pageAt() - leftAt) >= 1);
 
+  const takeRow = (): boolean => {
+    const took = takeHolderFocus(holder);
+    claimed = claimed || took;
+    return took;
+  };
   const take = (i: number): boolean => {
-    if (takeHolderFocus(holder)) {
-      claimed = true;
-      return true;
-    }
+    if (takeRow()) return true;
     return !claimed && i >= LINE_FROM_TRY && entry.section !== null && takeFoldLine(entry.tab, entry.section);
   };
   const look = (i: number) => {
     if (live !== jump) return;
     const trying = i < RING_TRIES_MS.length;
-    if (!trying && (personPressCount() !== presses || uiGamepadFocusElement() !== landed)) return cancelRingTries();
+    if (!trying && personMovedOn()) return cancelRingTries();
     if (entry.tab === "permissions") {
       if (trying) landed = uiGamepadFocusElement();
-    } else if (trying ? take(i) : !claimed && take(i)) {
+    } else if (trying ? take(i) : !claimed && takeRow()) {
       landed = uiGamepadFocusElement();
     }
-    if (landed && !keepTabBodyStopInView(landed, startedAt) && !trying) cancelRingTries();
+    if (landed && !keepTabBodyStopInView(landed, startedAt) && !trying) return cancelRingTries();
+    if (!trying) leftAt = pageAt();
   };
   [...RING_TRIES_MS, ...LATER_LOOKS_MS].forEach((ms, i) => timers.push(window.setTimeout(() => look(i), ms)));
 }

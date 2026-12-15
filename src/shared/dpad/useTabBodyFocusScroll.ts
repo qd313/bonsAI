@@ -270,14 +270,15 @@ const bodies = new Set<BodyState>();
  * Plan and write the pane's place for focus landing on `target`; false when nothing was planned. Any drawing of the
  * last page turn is stopped first, before the landing watcher is asked or anything is measured: a box read while it
  * runs is the drawn box, and a body drawn lower makes the pane's range longer. A page turn this plan writes is then
- * handed to the motion to draw, unless a row is being held in place.
+ * handed to the motion to draw, unless a row is being held in place. `again` places a control the ring has not just
+ * landed on: no landing is counted and the watcher is not told of one, only asked what it covers for that control.
  */
-function placeFor(body: BodyState, target: HTMLElement): boolean {
+function placeFor(body: BodyState, target: HTMLElement, again = false): boolean {
   body.motion?.settle();
-  body.landings += 1;
+  if (!again) body.landings += 1;
   const watch = body.tabId === null ? undefined : landingWatchers.get(body.tabId);
   const pointer = performance.now() - body.lastPointerAt < POINTER_QUIET_MS;
-  const covered = Math.max(0, watch?.watcher(target, { pointer }) ?? 0);
+  const covered = Math.max(0, (again ? watch?.coverOf?.(target) : watch?.watcher(target, { pointer })) ?? 0);
   if (pointer) return false;
   const place = scrollPlaceFor(body.root, target, body.lastTop, covered, watch);
   if (!place) return false;
@@ -327,13 +328,14 @@ export function focusInTabBody(el: HTMLElement): void {
  * Place the pane again for `el`, a control of a tab body that already holds the ring. The plan runs on a focus event,
  * and there is none when the page moves under a ring that stays put (a jump from the Search tab landing while the tab
  * is still settling, bonsaiSettingJump.ts). The same plan as a D-pad landing, so nothing moves when `el` is in the
- * band already. Returns false, and does nothing, when `el` is in no tab body or the person has touched the tab since
+ * band already. It is not a landing: "Open sections as you walk" neither folds anything nor lets go of a row it holds.
+ * Returns false, and does nothing, when `el` is in no tab body or the person has touched the tab since
  * `since` (a `performance.now()` time): the page is theirs then.
  */
 export function keepTabBodyStopInView(el: HTMLElement, since: number): boolean {
   const body = Array.from(bodies).find((b) => b.root !== el && b.root.contains(el));
   if (!body || body.lastPointerAt > since) return false;
-  placeFor(body, el);
+  placeFor(body, el, true);
   return true;
 }
 

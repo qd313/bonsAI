@@ -25,10 +25,12 @@ vi.mock("@decky/ui", async () => {
 
 import { OllamaTab } from "../ai-connection/OllamaTab";
 import { scheduleFoldedTabArrival } from "../folded-tabs/foldedTabArrival";
-import { closeAllFoldedSections, resetFoldedTabsForTests } from "../folded-tabs/foldedTabsStore";
+import { resetAutoFoldForTests } from "../folded-tabs/autoFold";
+import { allSectionsOpen, closeAllFoldedSections, resetFoldedTabsForTests, setAllSections } from "../folded-tabs/foldedTabsStore";
 import { PermissionsTab } from "../permissions/PermissionsTab";
 import { resetPermissionJumpRegistry } from "../permissions/permissionJumpRegistry";
 import { TabBodyFocusRoot } from "../plugin-shell/TabBodyFocusRoot";
+import { publishOpenSectionsAsYouWalk, resetOpenSectionsAsYouWalkForTests } from "../settings/openSectionsAsYouWalkSignal";
 import { SettingsTab } from "../settings/SettingsTab";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
@@ -36,7 +38,7 @@ import { ollamaProps, settingsProps } from "../../test-harness/ringTestProps";
 import { putSteamRingOn, steamRingHolder } from "../../test-harness/steamRing";
 import { bonsaiSettingRowNav } from "./bonsaiSettingRowNav";
 import { resetBonsaiSettingJump, startBonsaiSettingJump } from "./bonsaiSettingJump";
-import { BONSAI_SETTINGS_INDEX, type BonsaiSettingEntry, type BonsaiSettingTab } from "./bonsaiSettingsIndex";
+import { BONSAI_SETTINGS_INDEX, bonsaiSectionIds, type BonsaiSettingEntry, type BonsaiSettingTab } from "./bonsaiSettingsIndex";
 import { registerSearchTabSwitch, resetSearchJump } from "./searchJumpStore";
 
 const PANE_TOP = 24;
@@ -97,6 +99,8 @@ beforeEach(() => {
   scrollTop = 0;
   pushedDown = 0;
   resetFoldedTabsForTests();
+  resetAutoFoldForTests();
+  resetOpenSectionsAsYouWalkForTests();
   resetNavFocusRegistry();
   resetPermissionJumpRegistry();
   resetFakeDeckyRpc();
@@ -166,4 +170,49 @@ describe("once the person has moved on", () => {
     wait(5000);
     expect(scrollTop).toBe(0);
   });
+  it("a page scrolled with the ring left where it was (the right stick) is left alone for good", () => {
+    jumpTo(entryFor("AI models"));
+    wait(1200);
+    scrollTop = 0;
+    wait(400);
+    expect(scrollTop).toBe(0);
+    pushedDown = 150;
+    wait(4000);
+    expect(scrollTop).toBe(0);
+  });
+
+  it("a row drawn late does not take the ring once the page has been scrolled", () => {
+    jumpTo(entryFor("AI models"));
+    const holder = bonsaiSettingRowNav("ai-models");
+    const node = holder.current;
+    holder.current = null;
+    wait(1200);
+    scrollTop = 0;
+    holder.current = node;
+    wait(4000);
+    expect(steamRingHolder()?.hasAttribute("data-bonsai-fold-line")).toBe(true);
+    expect(scrollTop).toBe(0);
+  });
+
+  it("a section line that holds the ring is not taken again by the later looks", () => {
+    jumpTo(entryFor("Reply style"));
+    wait(800);
+    const line = steamRingHolder()!;
+    expect(line.hasAttribute("data-bonsai-fold-line")).toBe(true);
+    const focused = vi.spyOn(line, "focus");
+    wait(5000);
+    expect(focused).not.toHaveBeenCalled();
+  });
+
+  for (const label of ["AI models", "Reply style"]) {
+    it(`${label}: with "Open sections as you walk" on, sections opened by a tap on Open all stay open`, () => {
+      publishOpenSectionsAsYouWalk(true, () => {});
+      jumpTo(entryFor(label));
+      wait(800);
+      const ids = bonsaiSectionIds("ollama");
+      act(() => setAllSections("ollama", ids, true));
+      wait(5000);
+      expect(allSectionsOpen("ollama", ids)).toBe(true);
+    });
+  }
 });

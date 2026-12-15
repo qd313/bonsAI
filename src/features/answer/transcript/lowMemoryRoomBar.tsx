@@ -19,10 +19,10 @@
  *     [ AI's colour, inside the outline     ][ red: the stretch past the outline's end   ]
  *     Too big by 1.2 GB: needs 5.7, room for 4.5.
  *
- * 1. The numbers are read from the warning's own words. The back end builds those words from four whole numbers
- *    (ollama_memory_guard.py, low_memory_words: free, needed, left, kept back), and the words are what the live turn
- *    shows and what a saved chat keeps, so the live bar and the reopened bar are drawn from the same text. (The back
- *    end's `low_memory` marker reaches neither the screen's status nor the saved turn today.)
+ * 1. The numbers come from the back end's `low_memory` marker (ollama_memory_guard.py: free, needed, left, kept back),
+ *    which travels with the live answer and with the saved one. The warning's sentence holds no numbers since plan 111.
+ *    A chat saved before the marker was kept has only its words, and those longer words do hold the four numbers, so
+ *    they are read out of them.
  * 2. Checked on the way in: "left" must equal free minus needed (or the words must say "more than is free" when it is
  *    not above 0), what is needed must be above 0, and the AI must really run past the room. Anything else draws no
  *    bar and no line, never a guess. A chat saved with other words draws no bar either.
@@ -45,7 +45,7 @@ import { isLowMemoryAnswer } from "./lowMemoryNotice";
 import { MAX_MB, normalizeLowMemory } from "./lowMemoryMarker";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
-/** The words low_memory_words builds, with its four numbers. */
+/** The longer warning that chats saved before plan 111 hold, with its four numbers. Never sent any more. */
 const WARNING_NUMBERS =
   /The Deck has about ([\d,]+) MB free and the AI needs about ([\d,]+) MB, so (?:loading it would use more than is free|loading it would leave only about ([\d,]+) MB) \(bonsAI keeps at least ([\d,]+) MB back\)/;
 

@@ -128,6 +128,11 @@ If Windows still falls back to CPU after FIX A:
 **What you see:** The first question you ask after starting a game is slower to begin.
 **Why:** The AI is let go when a game starts, so the game gets its memory. The next question after that takes a few seconds longer to start, because the AI has to load again. This applies to the Deck's own AI only; an AI on a PC is left alone.
 
+### "Not enough free memory to start the AI, and asking anyway may freeze the Deck."
+**What you see:** This sentence instead of an answer, with a bar under it that says how much too big the AI is for the room left, and an **Ask anyway** button.
+**Why:** The AI on the Deck needs more memory than the game leaves free, so bonsAI loaded nothing.
+- **Fix:** Close the game, pick a smaller model on the **Ollama** tab, or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze.
+
 ## 1a. Permissions tab (blocked actions)
 
 **Feature:** The **Permissions** tab (lock icon) opens with: "Everything here starts off until you turn it on. AI questions to a PC on your home network are not blocked by these switches." Its switches cover: saving notes to Desktop, attaching Steam screenshots and auto-attaching Proton/game logs on troubleshooting Asks (**Read game & screenshot context**), and **voice input (microphone)**. Docs, GitHub, and Steam settings / Steam Input jumps always open when you tap them — no permission toggle. TDP/GPU clock suggestions from Ask are **read-only** (apply them yourself in Steam Performance if you choose).

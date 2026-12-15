@@ -11,6 +11,7 @@
  *          stop twice, and Up from "Ask anyway" still lands on the warning's words.
  * Used for: lowMemoryRoomBar.tsx and its one mount in buildAnswerBubbleElement.tsx.
  * Solves: Without the mount no bar is drawn in the bubble and the place, no-stop and live-equals-reopened checks fail.
+ *          Both warnings a person can meet are drawn whole: today's one sentence, and the longer one an old chat saved.
  * Does not: Prove real pixels (the Deck picture does) or the question box's own Up order (answerRowOrder test).
  */
 import { describe, expect, it, vi } from "vitest";
@@ -25,11 +26,15 @@ import {
   type WarningTurn,
 } from "../../../test-harness/warningBubbleScreen";
 
+import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
+
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
-/* The Deck's own numbers (P110B-M-FOOT), in the words low_memory_words builds. */
+/* The longer warning older chats saved, with the Deck's own numbers (P110B-M-FOOT). */
 const WARNING =
   "Not enough free memory to start the AI. The Deck has about 6,601 MB free and the AI needs about 5,872 MB, so loading it would leave only about 729 MB (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
+/* The warning as the back end sends it since plan 111 (LOW_MEMORY_MESSAGE in ollama_memory_guard.py). */
+const TODAY = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
 const NO_NUMBERS = "Not enough free memory to start the AI. Close the game, or use the AI on a PC.";
 const ASK_ANYWAY = "Ask anyway";
 
@@ -62,6 +67,24 @@ function roomBarOnScreen() {
 
 const TURNS: WarningTurn[] = ["live", "reloaded"];
 
+describe.each(TURNS)("the whole warning as a person reads it, %s", (turn) => {
+  it.each([
+    ["today's: the sentence holds no number, the bar and its line come from the marker", TODAY, MARKER],
+    ["one an older chat saved, with its numbers in the words and no marker", WARNING, undefined],
+  ])("%s", (_what, text, marker) => {
+    draw(text, turn, marker);
+    const bubbles = Array.from(page().host.querySelectorAll<HTMLElement>(".bonsai-chat-ai-bubble"));
+    const bubble = bubbles[bubbles.length - 1]!;
+    expect(Array.from(bubble.querySelectorAll(".bonsai-answer-stop")).map((el) => el.textContent).join(" ")).toBe(text);
+    const bar = roomBarOnScreen();
+    expect(bar!.line).toBe("Too big by 1.2 GB: needs 5.7, room for 4.5.");
+    expect(bar!.outline).toBeCloseTo(78.4, 1);
+    expect([bar!.afterWords, bar!.beforeFoot]).toEqual([true, true]);
+    expect(bubble.querySelector(".bonsai-answer-foot button")!.textContent).toBe(ASK_ANYWAY);
+    expect(buildAnswerCopyText({ body: text }), "Copy takes the words as shown, never the bar's line").toBe(text);
+  });
+});
+
 describe.each(TURNS)("the room bar in the warning, %s", (turn) => {
   it("sits under the warning's words and above Ask anyway, 78.4% outline, 21.6% red, the card's line", () => {
     draw(WARNING, turn);
@@ -93,7 +116,7 @@ describe.each(TURNS)("the room bar in the warning, %s", (turn) => {
     it.each(GLIDE_RULES)(
       "%s glide: down to the box and back up visit no stop twice; Ask anyway comes right after the words both ways",
       async (rule) => {
-        await walkThroughWarning(page(), draw(WARNING, turn), rule, focused, ASK_ANYWAY);
+        await walkThroughWarning(page(), draw(TODAY, turn, MARKER), rule, focused, ASK_ANYWAY);
       },
     );
   });

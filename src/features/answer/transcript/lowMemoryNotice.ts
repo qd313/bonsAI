@@ -1,7 +1,7 @@
 /**
  * Title: The "not enough free memory" answer, as the screen recognises it
  *
- * Purpose: Name the opening words of the warning the back end gives, instead of an answer, when loading
+ * Purpose: Name the words of the warning the back end gives, instead of an answer, when loading
  * the AI on this Deck would leave too little free memory, and say whether a piece of answer text is that
  * warning. Also sends the "Ask anyway" press: one call that arms the back end's one-shot, then the same
  * question goes again through the ordinary Ask.
@@ -10,20 +10,25 @@
  * (ChatTranscriptHintRows.tsx draws it, at the bubble's foot).
  *
  * Solves: The warning travels as plain text, like the "AI is not set up" answer, so the screen finds it
- * by its opening; tests/test_ollama_memory_guard.py reads this file to prove the words match
- * backend/ollama/ollama_memory_guard.py (LOW_MEMORY_MESSAGE_START).
+ * by its words; tests/test_ollama_memory_guard.py reads this file to prove they match
+ * backend/ollama/ollama_memory_guard.py (LOW_MEMORY_MESSAGE). A chat saved before plan 111 holds the longer
+ * warning, which began differently, so that opening is still known here.
  *
- * Does not: Draw the button, decide what the warning says past its opening, or add an argument to the Ask:
+ * Does not: Draw the button, decide what the warning says, or add an argument to the Ask:
  * the one-shot lives in the back end's memory for 60 seconds and the next Ask uses it up.
  */
 import { useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 
-const LOW_MEMORY_MESSAGE_START = "Not enough free memory to start the AI.";
+const LOW_MEMORY_MESSAGE = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
+/** How the warning began until plan 111 (its numbers and tips followed). Saved chats still hold it. */
+const OLD_WARNING_START = "Not enough free memory to start the AI.";
 
-/* In: the newest answer text. Out: true when it is the low-memory warning. */
+/* In: an answer's text. Out: true when it is the low-memory warning, today's or one an older chat saved. */
 export function isLowMemoryAnswer(text: string | null | undefined): boolean {
-  return typeof text === "string" && text.trimStart().startsWith(LOW_MEMORY_MESSAGE_START);
+  if (typeof text !== "string") return false;
+  const words = text.trimStart();
+  return words.startsWith(LOW_MEMORY_MESSAGE) || words.startsWith(OLD_WARNING_START);
 }
 
 type Reask = (question?: string, opts?: { threadQuestionDisplay?: string }) => void | Promise<void>;

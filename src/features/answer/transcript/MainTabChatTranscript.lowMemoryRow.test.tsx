@@ -27,7 +27,7 @@ const QUESTION = "What is the first boss in God of War";
 /* The question row is named by its plain label, never its words (plan 109, NM1). */
 const QUESTION_STOP = "Your question";
 const WARNING =
-  "Not enough free memory to start the AI. The Deck has about 3,500 MB free and the AI needs about 5,800 MB, so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
+  "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
 const ASK_ANYWAY = "Ask anyway";
 const DOCK = "suggestion chips";
 

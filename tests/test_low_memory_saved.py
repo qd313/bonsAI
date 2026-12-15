@@ -63,7 +63,7 @@ class TheCleanerTests(unittest.TestCase):
 class TheAnswerKeepsItsNumbersTests(_RealAskHarness):
     """What the Deck check looks at: the live status and the chat reopened from its file carry the numbers."""
 
-    async def test_a_refusal_reaches_the_live_status_and_the_chat_file_and_says_what_the_words_say(self) -> None:
+    async def test_a_refusal_reaches_the_live_status_and_the_chat_file_beside_the_one_sentence(self) -> None:
         self.available_mb = 3500
         chat = self.new_chat()
         seen = await self.ask(BOSS, "strategy", chat)
@@ -72,7 +72,7 @@ class TheAnswerKeepsItsNumbersTests(_RealAskHarness):
         marker = done["low_memory"]
         self.assertEqual(set(marker), {"available_mb", "needed_mb", "left_mb", "limit_mb"})
         self.assertEqual(marker["available_mb"], 3500)
-        self.assertEqual(done["response"], guard.low_memory_words(marker), "the sentence and the numbers are one reading")
+        self.assertEqual(done["response"], guard.LOW_MEMORY_MESSAGE, "the sentence holds no numbers: the marker carries them")
         self.assertIsNone(seen["pending"]["low_memory"])
         self.assertEqual(self.models_tried, [])
         saved = self.saved_answer(chat)

@@ -17,7 +17,7 @@ import { LowMemoryRoomBar, readRoomBar } from "./lowMemoryRoomBar";
 import { normalizeLowMemory } from "./lowMemoryMarker";
 import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 
-/* The words low_memory_words builds (ollama_memory_guard.py), for four numbers. */
+/* The longer warning that chats saved before plan 111 hold, for four numbers. */
 function warning(free: number, need: number, kept: number, left = free - need): string {
   const f = (n: number) => n.toLocaleString("en-US");
   const outcome = left <= 0 ? "loading it would use more than is free" : `loading it would leave only about ${f(left)} MB`;

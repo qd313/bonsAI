@@ -298,7 +298,7 @@ class LowMemoryUnderAutoTests(_RealAskHarness):
         auto = await self.ask(BOSS, "auto", self.new_chat())
         self.assertEqual(self._comparable(auto), self._comparable(by_hand))
         self.assertEqual(auto["done"]["status"], "failed")
-        self.assertTrue(str(auto["done"]["response"]).startswith(guard.LOW_MEMORY_MESSAGE_START))
+        self.assertEqual(auto["done"]["response"], guard.LOW_MEMORY_MESSAGE)
         self.assertEqual(tried_by_hand, [])
         self.assertEqual(self.models_tried, [], "no model may load when memory is short, Auto or not")
         self.assertEqual(auto["done"]["auto_pick"]["mode"], "strategy")

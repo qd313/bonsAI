@@ -42,7 +42,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 
 const WARNING =
-  "Not enough free memory to start the AI. The Deck has about 3,401 MB free and the AI needs about 5,872 MB, so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. Asking anyway may freeze the Deck.";
+  "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
 const NO_AI =
   "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
 const COPY = "Copy reply text";

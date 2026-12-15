@@ -208,7 +208,7 @@ class SavedSizeTests(_Standins):
         self.assertEqual(verdict.needed_mb, SMALL_LOADED_MB)
         self.assertNotEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
         self.assertEqual(verdict.need_from, "loaded size seen earlier")
-        self.assertIn(f"the AI needs about {SMALL_LOADED_MB:,} MB", guard.low_memory_message(verdict))
+        self.assertEqual(guard.low_memory_marker(verdict)["needed_mb"], SMALL_LOADED_MB)  # the bar's "needs"
 
     def test_without_the_saved_file_the_first_check_after_a_reload_still_guesses_from_the_installed_size(self) -> None:
         self._learn_then_reload()
@@ -437,62 +437,19 @@ class AskedAnywayMarkTests(unittest.IsolatedAsyncioTestCase):
 
 
 class WarningWordsTests(unittest.TestCase):
-    def test_the_screens_opening_words_match_the_back_end(self) -> None:
-        """The "Ask anyway" row finds the warning by its opening; the two must not drift."""
+    def test_the_warning_is_the_one_short_sentence_picked_on_board_10(self) -> None:
+        self.assertEqual(
+            guard.LOW_MEMORY_MESSAGE,
+            "Not enough free memory to start the AI, and asking anyway may freeze the Deck.",
+        )
+
+    def test_the_screen_knows_this_sentence_and_the_opening_older_chats_saved(self) -> None:
+        """The "Ask anyway" button finds the warning by its words; the two sides must not drift, and a chat saved
+        before plan 111 still holds the longer warning, which began differently."""
         ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
               / "lowMemoryNotice.ts").read_text(encoding="utf-8")
-        found = re.search(r'LOW_MEMORY_MESSAGE_START\s*=\s*"([^"]+)"', ts)
-        self.assertIsNotNone(found)
-        self.assertEqual(found.group(1), guard.LOW_MEMORY_MESSAGE_START)  # type: ignore[union-attr]
-
-    def test_the_screens_room_bar_reads_the_four_numbers_back_out_of_the_words(self) -> None:
-        """Plan 110c lane MC: the room bar in the warning reads its numbers from these words. Its pattern is read out of
-        lowMemoryRoomBar.tsx and run over both endings; the numbers it finds must be the marker's, so a reworded
-        sentence fails here instead of quietly dropping the bar from the screen."""
-        ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
-              / "lowMemoryRoomBar.tsx").read_text(encoding="utf-8")
-        found = re.search(r"const WARNING_NUMBERS =\s*/(.+)/;", ts)
-        self.assertIsNotNone(found, "the room bar's pattern is not where this test looks for it")
-        pattern = re.compile(found.group(1))  # type: ignore[union-attr]
-        for free, need, kept in ((3500, 5872, 2000), (6601, 5872, 2000), (12_345, 11_000, 2000)):
-            marker = {"available_mb": free, "needed_mb": need, "left_mb": free - need, "limit_mb": kept}
-            words = guard.low_memory_words(marker)
-            got = pattern.search(words)
-            self.assertIsNotNone(got, words)
-            numbers = [None if g is None else int(g.replace(",", "")) for g in got.groups()]  # type: ignore[union-attr]
-            left = marker["left_mb"] if marker["left_mb"] > 0 else None  # "more than is free" carries no number
-            self.assertEqual(numbers, [free, need, left, kept], words)
-
-    def test_the_warning_says_what_is_free_what_is_needed_what_helps_and_the_risk(self) -> None:
-        verdict = guard.MemoryVerdict(
-            short=True, available_mb=3500, needed_mb=5800, left_mb=-2300, limit_mb=2000, model=MODEL,
-            loaded_already=False, need_from="installed size x 1.42",
-        )
-        text = guard.low_memory_message(verdict)
-        self.assertTrue(text.startswith(guard.LOW_MEMORY_MESSAGE_START))
-        for part in ("3,500 MB", "5,800 MB", "close the game", "smaller model", "Ollama tab", "on a PC", "freeze"):
-            self.assertIn(part, text)
-
-
-    def test_the_words_built_from_the_marker_are_exactly_todays_words(self) -> None:
-        """Plan 110b lane AB: the warning's words now come from four numbers, and read the same as before."""
-        short = guard.MemoryVerdict(
-            short=True, available_mb=3500, needed_mb=5800, left_mb=-2300, limit_mb=2000, model=MODEL,
-            loaded_already=False, need_from="installed size x 1.42",
-        )
-        tight = guard.MemoryVerdict(
-            short=True, available_mb=7000, needed_mb=5872, left_mb=1128, limit_mb=2000, model=MODEL,
-            loaded_already=False, need_from="installed size x 1.42",
-        )
-        self.assertEqual(
-            guard.low_memory_words(guard.low_memory_marker(short)),
-            "Not enough free memory to start the AI. The Deck has about 3,500 MB free and the AI needs about 5,800 MB, "
-            "so loading it would use more than is free (bonsAI keeps at least 2,000 MB back). "
-            "To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. "
-            "Asking anyway may freeze the Deck.",
-        )
-        self.assertIn("loading it would leave only about 1,128 MB", guard.low_memory_words(guard.low_memory_marker(tight)))
-        self.assertEqual(guard.low_memory_message(short), guard.low_memory_words(guard.low_memory_marker(short)))
+        self.assertIn(f'const LOW_MEMORY_MESSAGE = "{guard.LOW_MEMORY_MESSAGE}";', ts)
+        self.assertIn('const OLD_WARNING_START = "Not enough free memory to start the AI.";', ts)
 
     def test_the_marker_is_four_whole_numbers_and_no_words(self) -> None:
         verdict = guard.MemoryVerdict(
@@ -527,7 +484,7 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
     async def test_short_and_not_loaded_warns_and_calls_no_model(self) -> None:
         out, calls = await self._ask()
         self.assertFalse(out["success"])
-        self.assertTrue(str(out["response"]).startswith(guard.LOW_MEMORY_MESSAGE_START))
+        self.assertEqual(out["response"], "Not enough free memory to start the AI, and asking anyway may freeze the Deck.")
         self.assertEqual(calls, [])
         self.assertIsNone(out["model_policy_disclosure"])
         check = out["ask_diagnostics"]["memory_check"]
@@ -535,7 +492,7 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         self.assertIn("elapsed_seconds", out["ask_diagnostics"])  # the warning ends the turn like the other early returns
 
     async def test_the_warning_carries_the_real_marker_with_the_checks_numbers(self) -> None:
-        """Plan 110b lane AB: a refusal has a ``low_memory`` marker, so nothing finds the warning by its opening words."""
+        """Plan 110b lane AB: a refusal has a ``low_memory`` marker, and the sentence beside it holds no numbers."""
         out, _ = await self._ask()
         marker = out["low_memory"]
         self.assertEqual(set(marker), {"available_mb", "needed_mb", "left_mb", "limit_mb"})
@@ -543,7 +500,7 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(marker["needed_mb"], round(4336 * guard.LOAD_SIZE_FACTOR))
         self.assertEqual(marker["left_mb"], marker["available_mb"] - marker["needed_mb"])
         self.assertEqual(marker["limit_mb"], guard.MEMORY_LIMIT_MB)
-        self.assertEqual(out["response"], guard.low_memory_words(marker))
+        self.assertEqual(out["response"], guard.LOW_MEMORY_MESSAGE)
 
     async def test_an_answer_has_no_marker(self) -> None:
         self.available_mb = 12000

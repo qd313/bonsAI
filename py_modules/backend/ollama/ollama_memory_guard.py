@@ -31,11 +31,11 @@ How it works:
    ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check, and remembers that this Ask was
    asked anyway (on this Deck's own AI only): ``take_asked_anyway()``, called once where the Ask ends, reads
    and clears that, so the Deck's AI can be let go once the answer is written (``ollama_game_unload``). Otherwise it writes the numbers
-   into the turn's diagnostics and one log line, and when short returns the refusal's own shape, which carries
-   a real ``low_memory`` marker (four whole numbers, no words). ``low_memory_words(marker)`` builds the words from
-   those four numbers. The screen still goes by the words: the marker reaches neither its status nor the saved
-   chat, so the "Ask anyway" button finds the warning by its opening words and the room bar inside the warning
-   (lowMemoryRoomBar.tsx) reads the four numbers back out of them. Tests pin both against these words.
+   into the turn's diagnostics and one log line, and when short returns the refusal's own shape: one fixed sentence
+   (``LOW_MEMORY_MESSAGE``) and a real ``low_memory`` marker (four whole numbers, no words). The sentence holds no
+   numbers; the marker goes with it to the screen and into the saved chat, and the room bar inside the warning
+   (lowMemoryRoomBar.tsx) is drawn from it. The "Ask anyway" button finds the warning by the sentence itself
+   (lowMemoryNotice.ts, which also knows the opening of the longer warning older chats saved).
 4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
    ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
    (absent) by default; a driver raises it to see the warning on a light game and deletes it after.
@@ -87,9 +87,11 @@ LOAD_FACTOR_BY_TAG: dict[str, float] = {}
 ASK_ANYWAY_SECONDS = 60.0
 MEMORY_LIMIT_ENV = "BONSAI_ASK_MEMORY_LIMIT_MB"
 MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
-# The screen's "Ask anyway" row finds the warning by this exact opening: the same words are kept in
-# src/features/answer/transcript/lowMemoryNotice.ts and tests/test_ollama_memory_guard.py proves they match.
-LOW_MEMORY_MESSAGE_START = "Not enough free memory to start the AI."
+# The whole warning, the back end's one copy: one short sentence, so the person's own question stays in view above "Ask anyway"
+# (board 10, card g1-A; lowMemoryWarningFit.test.tsx adds up the heights). The screen finds the warning by these exact
+# words: src/features/answer/transcript/lowMemoryNotice.ts holds the same ones and
+# tests/test_ollama_memory_guard.py proves they match.
+LOW_MEMORY_MESSAGE = "Not enough free memory to start the AI, and asking anyway may freeze the Deck."
 _PROBE_SECONDS = 3.0
 _MAX_LIMIT_MB = 64000
 _MIB = 1024 * 1024
@@ -289,28 +291,6 @@ def low_memory_marker(verdict: MemoryVerdict) -> dict[str, int]:
     }
 
 
-def low_memory_words(marker: dict[str, int]) -> str:
-    """The warning, in plain words, built from a marker's four numbers: what is free, what the AI needs, what helps,
-    and the risk.
-
-    The screen's room bar (src/features/answer/transcript/lowMemoryRoomBar.tsx) reads the four numbers back out of
-    these words, live and from a saved chat; rewording the sentence with the numbers means changing its pattern too
-    (tests/test_ollama_memory_guard.py, WarningWordsTests, ties the two)."""
-    left_mb = marker["left_mb"]
-    outcome = "loading it would use more than is free" if left_mb <= 0 else f"loading it would leave only about {left_mb:,} MB"
-    return (
-        f"{LOW_MEMORY_MESSAGE_START} The Deck has about {marker['available_mb']:,} MB free and the AI needs "
-        f"about {marker['needed_mb']:,} MB, so {outcome} (bonsAI keeps at least {marker['limit_mb']:,} MB back). "
-        "To make room, close the game, pick a smaller model on the Ollama tab, or use the AI on a PC. "
-        "Asking anyway may freeze the Deck."
-    )
-
-
-def low_memory_message(verdict: MemoryVerdict) -> str:
-    """The warning for one check's verdict, in plain words."""
-    return low_memory_words(low_memory_marker(verdict))
-
-
 def _diagnostics(verdict: MemoryVerdict) -> dict[str, Any]:
     return {
         "model": verdict.model, "available_mb": verdict.available_mb, "needed_mb": verdict.needed_mb,
@@ -349,7 +329,7 @@ async def ask_memory_warning(
     if not verdict.short:
         return None
     return {
-        "success": False, "response": low_memory_message(verdict), "model_policy_disclosure": None,
+        "success": False, "response": LOW_MEMORY_MESSAGE, "model_policy_disclosure": None,
         "low_memory": low_memory_marker(verdict), **reply_extras,
     }
 

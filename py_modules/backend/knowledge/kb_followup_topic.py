@@ -30,16 +30,26 @@ _POINTS_BACK_ALONE = frozenset({"that", "this"})
 # thing before. "potions, where do I find them" is the other way round: "them" is the potions.
 _AIMED_AT = frozenset({"against", "on", "for", "versus", "vs", "with"})
 
+# Beating something is about the one thing in the air: "how about beating the big guy", "any tips for the
+# boss fight". A real boss or enemy named there is found by its note's name before this file is asked.
+_ABOUT_THE_FOE = frozenset(
+    """
+    beat beating defeat defeating kill killing win winning fight fights fighting battle boss
+    foe guy dude thing one
+    """.split()
+)
+
 # Parts and moves of a fight, beside the general words _GENERIC_ADVICE_WORDS already holds (attack,
 # health, second, spot and the like), and words that only ask for more help.
 _PART_OF_A_FIGHT = frozenset(
     """
     phase phases stage form forms part parts half bit weak weakness weaknesses pattern patterns timing
     moveset hitbox hp bar minion minions add adds arena projectile projectiles enrage enraged rage
-    dodge dodging parry parrying block blocking stun stunning stagger drop drops loot reward rewards
-    beat beating defeat killing fights
-    tip tips advice strategy strategies trick tricks more else then also again please ok okay
-    best better good any some use using work works
+    avoid avoiding dodge dodging parry parrying block blocking stun stunning stagger drop drops loot reward rewards
+    two three four
+    tip tips advice info strategy strategies tactic tactics approach guide walkthrough video trick tricks
+    more else then also again please ok okay need best better good any some
+    use using work works take takes getting finding doing making
     """.split()
 )
 
@@ -69,6 +79,8 @@ def names_its_own_topic(question: str) -> bool:
             return False
         return not (i + 1 < len(words) and words[i + 1] in _TAKES_A_DESCRIBING_WORD)
 
+    if not _ABOUT_THE_FOE.isdisjoint(words):
+        return False
     found = False
     for i, word in enumerate(words):
         alone = word in _POINTS_BACK_ALONE and not (i + 1 < len(words) and is_topic(i + 1))

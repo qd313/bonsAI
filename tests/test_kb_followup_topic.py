@@ -43,6 +43,11 @@ class NamesItsOwnTopicTests(unittest.TestCase):
             "what about dodging the slam attack?",
             "what about the last part of the fight?",
             "how about a tip?",
+            "how about beating the big guy?",
+            "what about the scary boss fight?",
+            "how about avoiding its spikes?",
+            "what about phase two strategy?",
+            "how many shots does that take?",
             "",
         ):
             with self.subTest(question=question):

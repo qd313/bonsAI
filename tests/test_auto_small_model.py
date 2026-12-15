@@ -1,10 +1,10 @@
 """Title: When memory is short, Auto may answer with the small model, alone, and only when it truly fits
 
 Purpose: Plan 110b lane AB. Memory and Ollama's report are stood in at the Deck's own numbers (plan 108b and the
-guard's own comments): Deep Rock Galactic: Survivor running with the AI let go leaves about 6,600 MB free; the
-starter model is 4,135 MB installed and needs 5,872 MB, so it is short; the small model is about 1,400 MB
-installed, needs about 1,990 MB and leaves about 4,600 MB, so it fits. The Deck check reads the same sentence:
-allowed means the whole try list is exactly the small model.
+guard's own table). The measured small model (qwen3:1.7b) needs MORE than the starter (5,700 MB against 4,100), so
+at the Deck's real numbers it never fits where the starter does not; one test pins that. The rule itself (the small
+model answers alone, and only when it fits) is tested with a stand-in row that does fit, 5,500 MB free: the starter
+needs 4,100 and is short, the small model is given a need of 2,000 and leaves 3,500.
 Used for: the Deck check P110B-SMALL-01 (the swap), and lane AJ and lane AE, which read ``why_not``.
 Does not: run the real Ask (lane AJ's tests do once it joins the path); download or change anything.
 """
@@ -29,8 +29,10 @@ STARTER = "gemma4:e2b-it-qat"
 SMALL = swap.AUTO_SMALL_MODEL_TAG
 MB = 1024 * 1024
 DRG_SURVIVOR_FREE_MB = 6601  # MemAvailable with the game running and the AI let go (plan 108b)
+TIGHT_FREE_MB = 5500  # too little for the starter (4,100 and 2,000 kept back), enough for a need of 2,000
 STARTER_INSTALLED_MB = 4135
-SMALL_INSTALLED_MB = 1400  # about the size of the 1.4 GB download
+SMALL_INSTALLED_MB = 1296
+SMALL_THAT_FITS = (SMALL_INSTALLED_MB, 2000)  # a stand-in row for a small model that really is small once loaded
 BOTH_INSTALLED = [STARTER, SMALL]
 
 
@@ -39,7 +41,10 @@ class _Standins(unittest.IsolatedAsyncioTestCase):
         guard.reset_for_tests()
         self.addCleanup(guard.reset_for_tests)
         os.environ.pop(guard.MEMORY_LIMIT_ENV, None)
-        self.available_mb: Optional[int] = DRG_SURVIVOR_FREE_MB
+        self.available_mb: Optional[int] = TIGHT_FREE_MB
+        row = patch.dict(guard.NEED_BY_TAG, {SMALL: SMALL_THAT_FITS, "llama3.2:1b": (1300, 2000)})
+        row.start()
+        self.addCleanup(row.stop)
         self.probe_calls = 0
         self.sizes = {STARTER: STARTER_INSTALLED_MB * MB, SMALL: SMALL_INSTALLED_MB * MB}
         for target, value in (("read_available_mb", lambda *a, **k: self.available_mb), ("probe_ollama_health", self._probe)):
@@ -58,7 +63,7 @@ class _Standins(unittest.IsolatedAsyncioTestCase):
 
 
 class TheSwapTests(_Standins):
-    async def test_the_starter_is_short_beside_the_game_and_the_small_model_fits_so_it_answers_alone(self) -> None:
+    async def test_the_starter_is_short_and_the_small_model_fits_so_it_answers_alone(self) -> None:
         starter = guard.check_memory_for_model(DECK, STARTER)
         assert starter is not None
         self.assertTrue(starter.short)  # the premise: today this question gets the warning
@@ -67,7 +72,7 @@ class TheSwapTests(_Standins):
         self.assertEqual((result.model, result.why_not, result.installed), (SMALL, "", True))
         assert result.verdict is not None
         self.assertFalse(result.verdict.short)
-        self.assertEqual(result.verdict.needed_mb, round(SMALL_INSTALLED_MB * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(result.verdict.needed_mb, 2000)
         self.assertGreaterEqual(result.verdict.left_mb, guard.MEMORY_LIMIT_MB)  # free memory stays at 2,000 MB or more
 
     async def test_the_try_list_is_the_small_model_alone_never_followed_by_another(self) -> None:
@@ -121,21 +126,22 @@ class TheSwapTests(_Standins):
         result = await self._swap(base=PC)
         self.assertEqual((result.model, result.why_not), (None, "cannot_read"))
 
-    async def test_a_tag_with_its_own_load_factor_uses_it(self) -> None:
-        with patch.dict(guard.LOAD_FACTOR_BY_TAG, {SMALL: 3.0}):
+    async def test_at_the_decks_own_numbers_the_small_model_is_short_beside_the_light_game_where_the_starter_is_not(self) -> None:
+        """qwen3:1.7b takes 5,700 MB at the plugin's window: 6,601 free leaves 901. The starter's 4,100 leaves 2,501."""
+        self.available_mb = DRG_SURVIVOR_FREE_MB
+        with patch.dict(guard.NEED_BY_TAG, {SMALL: (1296, 5700)}):
             result = await self._swap()
+        self.assertEqual((result.model, result.why_not), (None, "also_short"))
         assert result.verdict is not None
-        self.assertEqual(result.verdict.needed_mb, round(SMALL_INSTALLED_MB * 3.0))
-        self.assertEqual(result.verdict.need_from, "installed size x 3.0")
-
-    async def test_a_factor_listed_for_another_tag_changes_nothing_here(self) -> None:
-        with patch.dict(guard.LOAD_FACTOR_BY_TAG, {"someone:else": 9.0}):
-            starter = guard.check_memory_for_model(DECK, STARTER)
+        self.assertEqual(result.verdict.left_mb, 901)
+        starter = guard.check_memory_for_model(DECK, STARTER)
         assert starter is not None
-        self.assertEqual(starter.needed_mb, round(STARTER_INSTALLED_MB * guard.LOAD_SIZE_FACTOR))
+        self.assertFalse(starter.short)
 
-    def test_no_factor_is_listed_until_a_measurement_asks_for_one(self) -> None:
-        self.assertEqual(guard.LOAD_FACTOR_BY_TAG, {})
+
+class TheRealRowTests(unittest.TestCase):
+    def test_the_small_models_row_is_the_decks_measurement(self) -> None:
+        self.assertEqual(guard.NEED_BY_TAG[SMALL], (1296, 5700))
 
 
 if __name__ == "__main__":

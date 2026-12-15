@@ -79,7 +79,7 @@ class CheckTests(_Standins):
         assert verdict is not None
         self.assertTrue(verdict.short)
         self.assertEqual(verdict.available_mb, 3500)
-        self.assertEqual(verdict.needed_mb, round(4336 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(verdict.needed_mb, 4100)
         self.assertLess(verdict.left_mb, guard.MEMORY_LIMIT_MB)
 
     def test_not_short_on_an_idle_deck(self) -> None:
@@ -96,27 +96,27 @@ class CheckTests(_Standins):
         self.assertTrue(verdict.loaded_already)
         self.assertFalse(verdict.short)
 
-    def test_a_reported_size_bigger_than_the_estimate_wins(self) -> None:
-        self.health = _health(loaded={MODEL: 7000})
-        guard.check_memory_for_model(f"http://{DECK}", MODEL)  # remembers 7,000 MB
+    def test_a_reported_size_plus_the_extra_wins_when_it_is_bigger_than_the_row(self) -> None:
+        self.health = _health(loaded={MODEL: 4000})
+        guard.check_memory_for_model(f"http://{DECK}", MODEL)  # remembers 4,000 MB
         self.health = _health()  # unloaded since
-        self.available_mb = 9000
+        self.available_mb = 7100
         verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, 7000)
-        self.assertEqual(verdict.need_from, "loaded size seen earlier")
-        self.assertFalse(verdict.short)  # 9,000 - 7,000 = 2,000: exactly the limit, not under it
+        self.assertEqual(verdict.needed_mb, 5100)
+        self.assertEqual(verdict.need_from, "loaded size seen earlier + 1100")
+        self.assertFalse(verdict.short)  # 7,100 - 5,100 = 2,000: exactly the limit, not under it
 
-    def test_a_reported_size_smaller_than_the_estimate_loses_to_it(self) -> None:
-        """The Deck's own reading: Ollama said 2.3 GB loaded, the Deck's memory fell by about 5.9 GB."""
+    def test_a_reported_size_plus_the_extra_loses_to_a_bigger_row(self) -> None:
+        """The Deck's own reading: Ollama said 2.2 GB loaded; with the extra that is 3,289 MB, under the row's 4,100."""
         self.health = _health(installed_mb=DECK_INSTALLED_MB, loaded={MODEL: DECK_REPORTED_MB})
         guard.check_memory_for_model(f"http://{DECK}", MODEL)  # Ollama reports 2,189 MB; remembered
         self.health = _health(installed_mb=DECK_INSTALLED_MB)  # unloaded since
         self.available_mb = DECK_GOD_OF_WAR_MB
         verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, round(DECK_INSTALLED_MB * guard.LOAD_SIZE_FACTOR))
-        self.assertEqual(verdict.need_from, f"installed size x {guard.LOAD_SIZE_FACTOR}")
+        self.assertEqual(verdict.needed_mb, 4100)
+        self.assertEqual(verdict.need_from, "measured on the Deck")
         self.assertTrue(verdict.short)
 
     def test_the_decks_numbers_god_of_war_warns_and_drg_survivor_does_not(self) -> None:
@@ -129,7 +129,7 @@ class CheckTests(_Standins):
             self.available_mb = available
             verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
             assert verdict is not None
-            self.assertGreaterEqual(verdict.needed_mb, 5800, game)
+            self.assertEqual(verdict.needed_mb, 4100, game)
             self.assertEqual(verdict.short, short, f"{game}: {available} MB free, need {verdict.needed_mb}")
 
     def test_the_ai_on_a_pc_is_never_checked(self) -> None:
@@ -170,9 +170,12 @@ class CheckTests(_Standins):
 
 # The Deck's own reading beside Deep Rock Galactic: Survivor (workshop test-evidence plan110b-P110B-S0-MODEL-A.json): qwen3:1.7b is 1,359,293,444
 # bytes installed (1,296 MB) and Ollama reported 5,106 MB loaded; installed size x 1.42 would have said 1,840.
+# The need is that report plus 1,100, because Ollama's figure runs short of what the Deck loses; with no report, the row.
 SMALL = "qwen3:1.7b"
 SMALL_INSTALLED_BYTES = 1_359_293_444
 SMALL_LOADED_MB = 5106
+SMALL_NEED_MB = 6206
+SMALL_ROW_MB = 5700
 
 
 def _small_health(loaded: bool, installed_bytes: int = SMALL_INSTALLED_BYTES) -> dict[str, Any]:
@@ -204,33 +207,43 @@ class SavedSizeTests(_Standins):
         self._learn_then_reload()
         verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, SMALL_LOADED_MB)
-        self.assertNotEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
-        self.assertEqual(verdict.need_from, "loaded size seen earlier")
-        self.assertEqual(guard.low_memory_marker(verdict)["needed_mb"], SMALL_LOADED_MB)  # the bar's "needs"
+        self.assertEqual(verdict.needed_mb, SMALL_NEED_MB)
+        self.assertNotEqual(verdict.needed_mb, SMALL_ROW_MB)
+        self.assertEqual(verdict.need_from, "loaded size seen earlier + 1100")
+        self.assertEqual(guard.low_memory_marker(verdict)["needed_mb"], SMALL_NEED_MB)  # the bar's "needs"
 
-    def test_without_the_saved_file_the_first_check_after_a_reload_still_guesses_from_the_installed_size(self) -> None:
+    def test_the_file_keeps_ollamas_own_number_and_the_extra_is_added_once(self) -> None:
+        """The extra is worked out at each check, not saved: five reloads later the need has not crept up."""
+        for _ in range(5):
+            self._learn_then_reload()
+            verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
+            assert verdict is not None
+            self.assertEqual(verdict.needed_mb, SMALL_NEED_MB)
+        saved = json.loads(Path(self.folder, "ollama_loaded_sizes.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["sizes"][SMALL]["loaded_mb"], SMALL_LOADED_MB)
+
+    def test_without_the_saved_file_the_first_check_after_a_reload_uses_the_row(self) -> None:
         self._learn_then_reload()
         os.remove(os.path.join(self.folder, "ollama_loaded_sizes.json"))
         guard.reset_for_tests()
         guard.save_sizes_in_for_tests(self.folder)
         verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(verdict.needed_mb, SMALL_ROW_MB)
 
     def test_a_model_downloaded_again_with_another_size_drops_its_old_number(self) -> None:
         self._learn_then_reload()
         same = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert same is not None
-        self.assertEqual(same.needed_mb, SMALL_LOADED_MB)  # the saved number is there for the same build
+        self.assertEqual(same.needed_mb, SMALL_NEED_MB)  # the saved number is there for the same build
         self.health = _small_health(loaded=False, installed_bytes=SMALL_INSTALLED_BYTES + 4096)
         verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, round((SMALL_INSTALLED_BYTES + 4096) // MB * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(verdict.needed_mb, SMALL_ROW_MB)
         self.health = _small_health(loaded=False)  # the old build is back: the number was dropped, not kept for it
         again = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert again is not None
-        self.assertEqual(again.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(again.needed_mb, SMALL_ROW_MB)
 
     def test_a_broken_hostile_or_huge_file_never_warns_wrongly_and_never_raises(self) -> None:
         path = os.path.join(self.folder, "ollama_loaded_sizes.json")
@@ -245,7 +258,7 @@ class SavedSizeTests(_Standins):
             self.health = _small_health(loaded=False)
             verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
             assert verdict is not None
-            self.assertEqual(verdict.needed_mb, round(1296 * guard.LOAD_SIZE_FACTOR), raw[:20])
+            self.assertEqual(verdict.needed_mb, SMALL_ROW_MB, raw[:20])
             self.assertFalse(verdict.short)
 
     def test_the_file_holds_only_names_and_numbers(self) -> None:
@@ -279,7 +292,7 @@ class SavedSizeTests(_Standins):
             self.health = _small_health(loaded=False)
             verdict = guard.check_memory_for_model(f"http://{DECK}", SMALL)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, SMALL_LOADED_MB)
+        self.assertEqual(verdict.needed_mb, SMALL_NEED_MB)
 
     def test_a_second_check_during_the_first_read_waits_for_the_saved_numbers(self) -> None:
         self._learn_then_reload()
@@ -309,25 +322,78 @@ class SavedSizeTests(_Standins):
         self.assertEqual(os.listdir(self.folder), [])
 
 
-class LoadFactorTableTests(_Standins):
-    """The per-model table is read by the guard itself, not handed over by another file."""
+# The Deck's readings of 2026-12-15 (workshop test-evidence plan111-P111-M8-NOGAME-LOADS.json and -GAME-LOADS.json), in MB.
+IDLE_FREE_MB = 11601
+GAME_FREE_MB = 7989  # Deep Rock Galactic: Survivor running, the AI not loaded
+CRASHER = "qwen3.5:0.8b"  # the model whose load took Steam and the game down on 2026-12-10
+CRASHER_INSTALLED_MB = 1260
+CRASH_FREE_MB = 1797  # free memory read beside that load
 
-    def test_a_factor_in_the_guards_own_table_is_used_without_the_auto_file_ever_being_imported(self) -> None:
-        self.available_mb = 9000
+
+class NeedTests(_Standins):
+    """What a load takes: the measured row, Ollama's own report plus an extra, and a worst case when neither is known."""
+
+    def _need(self, model: str, installed_mb: int, reported_mb: int = 0) -> tuple[int, str]:
+        guard.reset_for_tests()
+        self.available_mb = IDLE_FREE_MB
+        sizes = {model: installed_mb * MB}
+        if reported_mb:
+            row = {"name": model, "size_bytes": reported_mb * MB, "size_vram_bytes": 0}
+            self.health = {"models": [model], "model_sizes": sizes, "ps_loaded": [row]}
+            guard.check_memory_for_model(f"http://{DECK}", model)
+        self.health = {"models": [model], "model_sizes": sizes, "ps_loaded": []}
+        verdict = guard.check_memory_for_model(f"http://{DECK}", model)
+        assert verdict is not None
+        return verdict.needed_mb, verdict.need_from
+
+    def test_each_measured_model_needs_its_rows_number(self) -> None:
+        for model, installed, need in (
+            ("gemma4:e2b-it-qat", 4135, 4100), ("qwen2.5:1.5b", 940, 2900),
+            ("qwen3:1.7b", 1296, 5700), ("qwen3.5:0.8b", 1260, 7300),
+        ):
+            self.assertEqual(self._need(model, installed), (need, "measured on the Deck"), model)
+
+    def test_a_row_needs_the_exact_name_and_an_installed_size_within_five_percent(self) -> None:
+        self.assertEqual(self._need(MODEL, 4341)[0], 4100)  # 4.98 percent more
+        self.assertEqual(self._need(MODEL, 4342)[0], 6400)  # 5.01 percent more: another build, so the worst case
+        self.assertEqual(self._need(MODEL, 3929)[0], 4100)
+        self.assertEqual(self._need(MODEL, 3928)[0], 6400)
+        self.assertEqual(self._need("gemma4:e2b", 4135)[0], 6400)
+
+    def test_the_report_plus_the_extra_is_used_when_there_is_no_row_even_under_the_worst_case(self) -> None:
+        self.assertEqual(self._need("other:1b", 1000, reported_mb=1500), (2600, "loaded size seen earlier + 1100"))
+
+    def test_the_larger_of_the_row_and_the_report_plus_the_extra(self) -> None:
+        self.assertEqual(self._need("qwen3:1.7b", 1296, reported_mb=5075)[0], 6175)
+        self.assertEqual(self._need(CRASHER, CRASHER_INSTALLED_MB, reported_mb=4408)[0], 7300)
+
+    def test_a_model_nobody_measured_and_never_loaded_needs_a_worst_case(self) -> None:
+        self.assertEqual(self._need("other:1b", 1000), (6400, "worst case, never measured"))
+        self.assertEqual(self._need("other:8b", 5000), (7100, "installed size x 1.42"))
+
+    def test_the_table_is_read_by_the_guard_itself_without_the_auto_file_ever_being_imported(self) -> None:
         with patch.dict(sys.modules):
             sys.modules.pop("backend.ollama.auto_small_model", None)
-            with patch.dict(guard.LOAD_FACTOR_BY_TAG, {MODEL: 3.9}):
-                verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
+            with patch.dict(guard.NEED_BY_TAG, {"other:1b": (1000, 3333)}):
+                self.assertEqual(self._need("other:1b", 1000)[0], 3333)
             self.assertNotIn("backend.ollama.auto_small_model", sys.modules)
-        assert verdict is not None
-        self.assertEqual(verdict.needed_mb, round(4336 * 3.9))
-        self.assertEqual(verdict.need_from, "installed size x 3.9")
 
-    def test_the_table_has_no_hand_over_and_a_model_not_in_it_keeps_the_general_factor(self) -> None:
-        self.assertFalse(hasattr(guard, "use_load_factors"))
-        verdict = guard.check_memory_for_model(f"http://{DECK}", MODEL)
+    def _short(self, free_mb: int, model: str, installed_mb: int) -> bool:
+        self.available_mb = free_mb
+        self.health = {"models": [model], "model_sizes": {model: installed_mb * MB}, "ps_loaded": []}
+        verdict = guard.check_memory_for_model(f"http://{DECK}", model)
         assert verdict is not None
-        self.assertEqual(verdict.needed_mb, round(4336 * guard.LOAD_SIZE_FACTOR))
+        return verdict.short
+
+    def test_the_load_that_took_steam_down_is_refused_beside_the_light_game_and_at_the_crashs_own_reading(self) -> None:
+        self.assertTrue(self._short(GAME_FREE_MB, CRASHER, CRASHER_INSTALLED_MB))
+        self.assertTrue(self._short(CRASH_FREE_MB, CRASHER, CRASHER_INSTALLED_MB))
+
+    def test_the_everyday_model_passes_on_an_idle_deck_and_beside_the_light_game(self) -> None:
+        self.assertFalse(self._short(IDLE_FREE_MB, MODEL, DECK_INSTALLED_MB))
+        self.assertFalse(self._short(GAME_FREE_MB, MODEL, DECK_INSTALLED_MB))
+        self.assertFalse(self._short(6100, MODEL, DECK_INSTALLED_MB))  # exactly the line
+        self.assertTrue(self._short(6099, MODEL, DECK_INSTALLED_MB))
 
 
 class MeminfoTests(unittest.TestCase):
@@ -496,7 +562,7 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         marker = out["low_memory"]
         self.assertEqual(set(marker), {"available_mb", "needed_mb", "left_mb", "limit_mb"})
         self.assertEqual(marker["available_mb"], 3500)
-        self.assertEqual(marker["needed_mb"], round(4336 * guard.LOAD_SIZE_FACTOR))
+        self.assertEqual(marker["needed_mb"], 4100)
         self.assertEqual(marker["left_mb"], marker["available_mb"] - marker["needed_mb"])
         self.assertEqual(marker["limit_mb"], guard.MEMORY_LIMIT_MB)
         self.assertEqual(out["response"], guard.LOW_MEMORY_MESSAGE)

@@ -19,13 +19,12 @@ anything, or pick a smaller model for the player.
 How it works:
 1. ``check_memory_for_model()`` reads ``MemAvailable`` from ``/proc/meminfo`` and asks Ollama
    (``probe_ollama_health``) what is installed and what is loaded. A model that is already loaded is
-   never short. Otherwise it needs the LARGER of two numbers: the loaded size Ollama reported earlier
-   (remembered whenever it is seen in ``/api/ps``, and kept in a small file in the settings folder, see
-   ollama_loaded_size_store.py, so a plugin reload does not forget it; a model whose installed size has changed
-   since is forgotten) and its installed size times that model's own factor (``LOAD_FACTOR_BY_TAG``, else
-   ``LOAD_SIZE_FACTOR``).
-   Ollama's own loaded size is not trusted alone: on the Deck it said 2.3 GB for a model that took about
-   5.9 GB of the Deck's memory (see the comment beside ``LOAD_SIZE_FACTOR``).
+   never short. Otherwise it needs the LARGER of two numbers (``_need_mb``): the model's own row in
+   ``NEED_BY_TAG`` (measured on the Deck), and the loaded size Ollama reported earlier plus ``REPORTED_EXTRA_MB``,
+   because Ollama's own figure runs short of what the Deck loses. (That size is remembered whenever it is seen in
+   ``/api/ps``, and kept in a small file in the settings folder, see ollama_loaded_size_store.py, so a plugin
+   reload does not forget it; a model whose installed size has changed since is forgotten.) A model with neither
+   gets a worst case: the larger of ``UNKNOWN_NEED_MB`` and its installed size times ``LOAD_SIZE_FACTOR``.
 2. It is short when ``available - needed`` is under ``memory_limit_mb()``.
 3. ``ask_memory_warning()`` is the Ask's one call. An armed "Ask anyway" (``arm_ask_anyway``, good for
    ``ASK_ANYWAY_SECONDS`` and used up by the next Ask) skips the check, and remembers that this Ask was
@@ -65,25 +64,32 @@ except ImportError:  # pragma: no cover - only outside the Decky host
     logger = logging.getLogger(__name__)
 
 # How much free memory the Deck must still have AFTER the AI loads. On 2026-11-09 the Deck froze with God of
-# War running when free memory fell from 3,578 MB to 1,370 and then 970 MB. The Deck's own readings of
-# 2026-11-15 (plan 104 block D0a, workshop:test-evidence/plan104-P104-M-MEMORY-try2.json), MemAvailable in MB:
-# idle 11,962; with the AI loaded 5,649; Deep Rock Galactic: Survivor running (AI unloaded) 8,682; God of War
-# running (AI unloaded) 4,885 with 2,172 MB of swap already in use. With the 5,872 MB the AI needs
-# (4,135 x 1.42), God of War leaves nothing (warns) and Deep Rock Galactic: Survivor leaves 2,810 MB (does
-# not warn, 810 MB above this limit). 2,000 MB sits above the 970 that froze the Deck and under what a light game leaves, so it stays.
+# War running when free memory fell from 3,578 MB to 1,370 and then 970 MB. 2,000 MB sits above the 970 that
+# froze the Deck, so it stays.
 MEMORY_LIMIT_MB = 2000
-# Loaded size over installed size, from the same readings: loading gemma4:e2b-it-qat (4,135 MB installed,
-# 4,336,358,185 bytes in /api/tags) together with the small search model (about 460 MB) took 6,313 MB of the
-# Deck's available memory (11,962 down to 5,649), so the AI alone took about 5,850 MB: a factor of 1.41.
-# 1.42 is that, rounded up. Ollama's /api/ps said only 2,295,311,891 bytes (2,189 MB) for the same load, so its
-# number is never trusted on its own: the need is the larger of it and installed size x this factor.
-# On this PC the starter model reads even lower (0.4: its CPU-side tables are not counted), and plain models
-# ran 1.1 (4,096-token window) to 1.75 (32,768) of their installed size, so the factor is the Deck's.
+# THE TABLE: what loading a model really takes from the Deck, in MB, for the models measured there. One row is
+# (installed size, need); to change a number, change it here and nowhere else. A row counts only for exactly that
+# name with an installed size within ``ROW_SIZE_TOLERANCE``: another build under the same name is another model.
+# Each need is the highest reading of 2026-12-15 (workshop:test-evidence/plan111-P111-M8-NOGAME-LOADS.json and
+# -GAME-LOADS.json, the 16,384-token window) plus 500 MB for the answer itself, rounded up. The two biggest were
+# stopped while still growing, so theirs are the least they need. No size formula fits: the window alone costs 604 MB
+# on the first model and 3,348 MB on the third.
+# Watch the first row: those loads asked no question. On 2026-11-15 the same model took about 5,850 MB of free memory
+# once it had answered (workshop:test-evidence/plan104-P104-M-MEMORY-try2.json). A real answer that takes more than
+# 4,100 on the Deck means the row is too low; the log line written after each answer gives the number.
+NEED_BY_TAG: dict[str, tuple[int, int]] = {
+    "gemma4:e2b-it-qat": (4135, 4100),  # highest reading 3,518, beside a game
+    "qwen2.5:1.5b": (940, 2900),  # highest reading 2,340, beside a game
+    "qwen3:1.7b": (1296, 5700),  # at least 5,128 (stopped)
+    "qwen3.5:0.8b": (1260, 7300),  # at least 6,710 (stopped); the model that took Steam down on 2026-12-10
+}
+ROW_SIZE_TOLERANCE = 0.05
+# Added to the loaded size Ollama reported: its figure ran 1,060 MB under what the Deck lost for the everyday model.
+REPORTED_EXTRA_MB = 1100
+# A model nobody measured and Ollama has not loaded yet: at least this much, or its installed size x 1.42 when that is
+# more. A small download says little (a 1,260 MB model took 6,700), so the floor is a worst case on purpose.
+UNKNOWN_NEED_MB = 6400
 LOAD_SIZE_FACTOR = 1.42
-# Loaded size over installed size for a model whose own Deck reading is bigger than ``LOAD_SIZE_FACTOR``. It lives
-# here, where the check reads it, so it is live whatever else was imported (it used to sit in auto_small_model.py,
-# which nothing imports at run time). Empty until a Deck measurement fills it.
-LOAD_FACTOR_BY_TAG: dict[str, float] = {}
 ASK_ANYWAY_SECONDS = 60.0
 MEMORY_LIMIT_ENV = "BONSAI_ASK_MEMORY_LIMIT_MB"
 MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
@@ -237,6 +243,20 @@ def _bytes(size: Any) -> int:
     return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else 0
 
 
+def _need_mb(model: str, installed_mb: int, reported_mb: Optional[int]) -> tuple[int, str]:
+    """What loading ``model`` takes in MB, and where that number comes from; (0, "") when nothing is known of it."""
+    known: list[tuple[int, str]] = []
+    row = NEED_BY_TAG.get(model)
+    if row and abs(installed_mb - row[0]) <= row[0] * ROW_SIZE_TOLERANCE:
+        known.append((row[1], "measured on the Deck"))
+    if reported_mb:
+        known.append((reported_mb + REPORTED_EXTRA_MB, f"loaded size seen earlier + {REPORTED_EXTRA_MB}"))
+    if not known and installed_mb > 0:
+        known = [(UNKNOWN_NEED_MB, "worst case, never measured"),
+                 (round(installed_mb * LOAD_SIZE_FACTOR), f"installed size x {LOAD_SIZE_FACTOR}")]
+    return max(known, key=lambda found: found[0], default=(0, ""))
+
+
 def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdict]:
     """Would loading ``model`` leave the Deck under the limit? None means "cannot tell": never warn.
 
@@ -268,13 +288,9 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
     limit = memory_limit_mb()
     if model in loaded:
         return MemoryVerdict(False, available, loaded[model], available, limit, model, True, "already loaded")
-    installed = _mb(sizes.get(model))
-    factor = LOAD_FACTOR_BY_TAG.get(model, LOAD_SIZE_FACTOR)
-    estimate = round(installed * factor)
-    needed = max(remembered or 0, estimate)
+    needed, source = _need_mb(model, _mb(sizes.get(model)), remembered)
     if needed <= 0:
         return None
-    source = "loaded size seen earlier" if remembered and remembered >= estimate else f"installed size x {factor}"
     left = available - needed
     return MemoryVerdict(left < limit, available, needed, left, limit, model, False, source)
 

@@ -7,8 +7,8 @@ back the model to use ALONE, or says in one word why not.
 Used for: lane AJ's call at the memory check in ollama_ask_service (not wired yet); lane AE reads ``why_not``
 and ``installed`` to offer the download. The screen's copy of the tag and the download label
 is src/features/ask/auto/autoSmallModel.ts; tests/test_auto_small_model_parity.py fails if the two differ.
-(The per-model memory factors that used to be handed to the memory check from here now live in
-ollama_memory_guard.py, ``LOAD_FACTOR_BY_TAG``.)
+(The per-model memory needs that used to be handed to the memory check from here now live in
+ollama_memory_guard.py, ``NEED_BY_TAG``.)
 Solves: Swapping the small model later (the Deck test confirms the leading candidate) is a one-line change on
 each side, and the rule "the small model answers alone" lives in one tested place: a slow small answer must
 never fall back to a bigger model, because the bigger one is what had no room.

@@ -88,6 +88,8 @@ export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
  */
 export const SCREENSHOT_NOTICE_LABEL = "Offer to ask about new screenshots";
 export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Read game & screenshot context' first.";
+/** The line under the greyed switch while Steam's Kids lock is on: board 10, tab 6, card k4-A (plan 111), word for word. */
+export const SCREENSHOT_NOTICE_LOCKED = "Parental controls keep screenshot notices off.";
 
 /** The rows' longer text, as the tab printed it before it folded. */
 export const SETTINGS_ROW_HELP = {

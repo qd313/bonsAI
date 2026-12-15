@@ -4,7 +4,9 @@
  *          the three Screenshot quality buttons, in the same section; off at the start; its longer line in the strip
  *          at the bottom while the ring is on it; the section's summary "<quality> · Offer to ask about new
  *          screenshots on|off"; greyed, with the line "Turn on 'Read game & screenshot context' first." under it,
- *          while that permission is off. Then the D-pad: the real Settings tab walked Down from the tab bar and back
+ *          while that permission is off; under Steam's Kids lock (plan 111, board 10 tab 6, card k4-A) greyed and
+ *          off with "Parental controls keep screenshot notices off." under it, A changing nothing and jumping nowhere,
+ *          the summary saying off, and the saved value back when the lock ends. Then the D-pad: the real Settings tab walked Down from the tab bar and back
  *          Up under the stand-in's model of Steam's scroll (three rules, the Deck's own 430-point pane), with only
  *          the Screenshot quality section open (the state the Deck measured, row P110D-S0-ROOM) and with every
  *          section open, the permission on and off: the switch is visited exactly once each way, no stop twice, and
@@ -46,7 +48,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { stripHeightFor } from "../folded-tabs/foldedTabs";
 import { walkFoldedTab, type FoldedLanding } from "../../test-harness/foldedTabWalk";
 import type { SteamFocusScroll } from "../../test-harness/tabBodyWalk";
-import { publishScreenshotNotice, resetScreenshotNoticeForTests } from "./screenshotNoticeSignal";
+import { publishScreenshotNotice, publishScreenshotNoticeLock, resetScreenshotNoticeForTests } from "./screenshotNoticeSignal";
 import { matchBonsaiSettings, bonsaiSettingCrumb } from "../search-tab/bonsaiSettingsIndex";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
@@ -55,6 +57,8 @@ import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harnes
 const SWITCH = "Offer to ask about new screenshots";
 const HELP = "A notice after each Steam screenshot. Needs 'Read game & screenshot context'.";
 const GREY = "Turn on 'Read game & screenshot context' first.";
+/* Board 10, tab 6, card k4-A (docs/demos/mockup-board-10/src/76-small-looks.js, KS_SW_LOCK). */
+const LOCKED = "Parental controls keep screenshot notices off.";
 
 const DECK_PANE = 430;
 const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
@@ -145,6 +149,56 @@ describe("the switch, as board 9 draws it", () => {
   });
 });
 
+describe("under Steam's Kids lock (plan 111, board 10 tab 6, card k4-A)", () => {
+  beforeEach(() => openAllSettingsSections());
+  const rowOf = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-bonsai-screenshot-notice-row="true"]')!;
+
+  it("with the permission on and the saved switch on: greyed, shows off, shows the new line; A changes nothing and jumps nowhere; the lock off again shows the saved value", () => {
+    const set = vi.fn();
+    const jump = vi.fn();
+    publishScreenshotNotice(true, true, set);
+    const { container } = render(<SettingsTab {...props({ onJumpToPermission: jump })} />);
+    expect(switchOf(container).getAttribute("aria-checked")).toBe("true");
+    expect(rowOf(container).getAttribute("data-greyed")).toBeNull();
+
+    act(() => publishScreenshotNoticeLock(true));
+    expect(rowOf(container).getAttribute("data-greyed")).toBe("true");
+    expect(switchOf(container).getAttribute("aria-checked")).toBe("false");
+    expect(container.textContent).toContain(LOCKED);
+    expect(container.textContent).not.toContain(GREY);
+    fireEvent.click(switchOf(container));
+    expect(set).not.toHaveBeenCalled();
+    expect(jump).not.toHaveBeenCalled();
+    expect(switchOf(container).getAttribute("aria-checked")).toBe("false");
+
+    act(() => publishScreenshotNoticeLock(false));
+    expect(rowOf(container).getAttribute("data-greyed")).toBeNull();
+    expect(switchOf(container).getAttribute("aria-checked")).toBe("true");
+    expect(container.textContent).not.toContain(LOCKED);
+  });
+
+  it("with the saved permission off as well, the lock's line wins and A still opens nothing", () => {
+    const jump = vi.fn();
+    publishScreenshotNotice(false, false, vi.fn());
+    publishScreenshotNoticeLock(true);
+    const { container } = render(<SettingsTab {...props({ onJumpToPermission: jump })} />);
+    expect(container.textContent).toContain(LOCKED);
+    expect(container.textContent).not.toContain(GREY);
+    fireEvent.click(switchOf(container));
+    expect(jump).not.toHaveBeenCalled();
+  });
+
+  it("the section's line says off while the lock is on and the saved switch is on, and on again when the lock ends", () => {
+    publishScreenshotNotice(true, true, vi.fn());
+    const { container } = render(<SettingsTab {...props({ screenshotAttachmentPreset: "max" })} />);
+    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} on`);
+    act(() => publishScreenshotNoticeLock(true));
+    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} off`);
+    act(() => publishScreenshotNoticeLock(false));
+    expect(lineOf(container, "screenshot").textContent).toContain(`Best detail · ${SWITCH} on`);
+  });
+});
+
 describe("the section's two ends, now that it has two rows", () => {
   beforeEach(() => openAllSettingsSections());
   const handlersOf = (el: Element | null) => {
@@ -203,6 +257,32 @@ function checkLandings(landings: FoldedLanding[], label: string) {
 }
 
 describe("the D-pad walk through the switch", () => {
+  for (const steam of RULES) {
+    it(`under the Kids lock, rule "${steam}": the greyed switch is still a stop, visited once each way, and the new line moves nothing`, () => {
+      closeAllSettingsSections();
+      openSection(SETTINGS_FOLD_TAB, settingsSectionIds(), "screenshot");
+      publishScreenshotNotice(true, true, () => {});
+      publishScreenshotNoticeLock(true);
+      const w = walk(steam, { onJumpToPermission: () => {} });
+      const down = [w.enter(), ...w.walk("down")];
+      const got = names(down);
+      expect(got.slice(0, 4), got.join(" | ")).toEqual([
+        expect.stringMatching(/^Screenshot quality/),
+        "Set screenshot quality to Save memory",
+        SWITCH,
+        expect.stringMatching(/^Text size/),
+      ]);
+      expect(visits(down)).toBe(1);
+      expect(repeats(down), got.join(" | ")).toBe(0);
+      checkLandings(down, `${steam} locked down`);
+      const up = w.walk("up");
+      expect(visits(up), names(up).join(" | ")).toBe(1);
+      expect(repeats(up), names(up).join(" | ")).toBe(0);
+      checkLandings(up, `${steam} locked up`);
+      w.unmount();
+    });
+  }
+
   for (const permission of [true, false]) {
     for (const steam of RULES) {
       it(`only Screenshot quality open (the Deck's measured state), permission ${permission ? "on" : "off"}, rule "${steam}": line, quality buttons, the switch, Text size; and back up, the switch once each way`, () => {

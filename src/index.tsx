@@ -156,6 +156,7 @@ import { useSteamSettingsSearch } from "./features/search-tab/useSteamSettingsSe
 import { useBonsaiPluginShell } from "./features/plugin-shell/useBonsaiPluginShell";
 import { usePermissionJump } from "./features/permissions/usePermissionJump";
 import { effectiveCapabilities, useKidsLock } from "./features/permissions/useKidsLock";
+import { publishScreenshotNoticeLock } from "./features/settings/screenshotNoticeSignal";
 import { useDownloadPermissionBridge } from "./features/downloads/downloadNotice";
 import { useVoiceAskWithReadAloud } from "./features/voice/useVoiceAskWithReadAloud";
 import { useDeveloperToolActions } from "./features/developer/useDeveloperToolActions";
@@ -382,6 +383,8 @@ const Content: React.FC = () => {
   }, [devFrozenTestChips]);
 
   const kidsLockActive = useKidsLock();
+  // The Settings switch for the screenshot notice greys and reads off while the lock is on (screenshotNoticeSignal.ts).
+  useEffect(() => publishScreenshotNoticeLock(kidsLockActive), [kidsLockActive]);
   const gatedCapabilities = useMemo(
     () => effectiveCapabilities(capabilities, kidsLockActive),
     [capabilities, kidsLockActive]

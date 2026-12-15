@@ -5,7 +5,9 @@
  * under the three Screenshot quality buttons, in the same section, and starts off (pick d2-off: nobody gets the
  * notice until they turn it on). Its longer line rides on the row for the help strip at the bottom of the panel.
  * While "Read game & screenshot context" is off the switch is greyed, with one line under it saying what to turn on
- * first, and A on it opens that permission instead of changing anything.
+ * first, and A on it opens that permission instead of changing anything. While Steam's Kids lock is on it is greyed
+ * and shows off, with "Parental controls keep screenshot notices off." under it, and A on it does nothing at all
+ * (board 10, tab 6, card k4-A, plan 111); the saved value comes back when the lock ends.
  *
  * Used for: SettingsTab, inside the folded "Screenshot quality" section. The words and the place are board 9's,
  * tab 6, call d2 (docs/demos/mockup-board-9/src/76-shot-notice.js); the words live in settingsTabFolds.ts.
@@ -30,7 +32,7 @@ import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { textPx } from "../../styles/textPx";
-import { SCREENSHOT_NOTICE_GREYED, SCREENSHOT_NOTICE_LABEL, SETTINGS_ROW_HELP } from "./settingsTabFolds";
+import { SCREENSHOT_NOTICE_GREYED, SCREENSHOT_NOTICE_LABEL, SCREENSHOT_NOTICE_LOCKED, SETTINGS_ROW_HELP } from "./settingsTabFolds";
 import { useScreenshotNotice } from "./screenshotNoticeSignal";
 
 export type SettingsTabScreenshotNoticeRowProps = {
@@ -44,8 +46,10 @@ export type SettingsTabScreenshotNoticeRowProps = {
 const GREYED_OPACITY = 0.45;
 
 export const SettingsTabScreenshotNoticeRow: React.FC<SettingsTabScreenshotNoticeRowProps> = ({ nav, onJumpToPermission }) => {
-  const [{ on, permission }, setOn] = useScreenshotNotice();
+  const [{ on, permission, locked }, setOn] = useScreenshotNotice();
+  const greyed = locked || !permission;
   const onChange = (next: boolean) => {
+    if (locked) return;
     if (!permission) {
       onJumpToPermission?.("media_library_access");
       return;
@@ -54,8 +58,8 @@ export const SettingsTabScreenshotNoticeRow: React.FC<SettingsTabScreenshotNotic
   };
   return (
     <PanelSectionRow>
-      <div data-bonsai-screenshot-notice-row="true" data-greyed={permission ? undefined : "true"}>
-        <div style={permission ? undefined : { opacity: GREYED_OPACITY }}>
+      <div data-bonsai-screenshot-notice-row="true" data-greyed={greyed ? "true" : undefined}>
+        <div style={greyed ? { opacity: GREYED_OPACITY } : undefined}>
           <DenseSwitchRow
             label={SCREENSHOT_NOTICE_LABEL}
             help={SETTINGS_ROW_HELP.screenshotNotice}
@@ -65,14 +69,14 @@ export const SettingsTabScreenshotNoticeRow: React.FC<SettingsTabScreenshotNotic
             navOnWrapper
           />
         </div>
-        {permission ? null : (
+        {greyed ? (
           <div
             data-bonsai-screenshot-notice-greyed="true"
             style={{ fontSize: textPx(11), lineHeight: 1.35, color: "#9fb7d5", padding: "0 0 6px", userSelect: "none" }}
           >
-            {SCREENSHOT_NOTICE_GREYED}
+            {locked ? SCREENSHOT_NOTICE_LOCKED : SCREENSHOT_NOTICE_GREYED}
           </div>
-        )}
+        ) : null}
       </div>
     </PanelSectionRow>
   );

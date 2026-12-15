@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   SCREENSHOT_NOTICE_GREYED,
+  SCREENSHOT_NOTICE_LOCKED,
   SCREENSHOT_NOTICE_LABEL,
   SETTINGS_FOLD_TAB,
   SETTINGS_ROW_HELP,
@@ -115,6 +116,12 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
     expect(SCREENSHOT_NOTICE_LABEL).toBe(drawnConst("B9T6_SW"));
     expect(SETTINGS_ROW_HELP.screenshotNotice).toBe(drawnConst("B9T6_SW_HELP"));
     expect(SCREENSHOT_NOTICE_GREYED).toBe(drawnConst("B9T6_SW_GREY"));
+  });
+
+  it("keeps the Kids lock's line word for word from board 10, tab 6, card k4-A (plan 111)", () => {
+    const board10 = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-10", "src", "76-small-looks.js"), "utf8");
+    expect(SCREENSHOT_NOTICE_LOCKED).toBe(/const KS_SW_LOCK = "([^"]+)";/.exec(board10)?.[1]);
+    expect(SCREENSHOT_NOTICE_LOCKED).toBe("Parental controls keep screenshot notices off.");
   });
 
   it("keeps the section's name: the drawing leaves it \"Screenshot quality\"", () => {

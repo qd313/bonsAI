@@ -8,7 +8,8 @@
  * are read from here.
  *
  * Used for: usePluginSettings.ts publishes the switch's value, the permission and the switch's change function
- * whenever one of them changes; SettingsTabScreenshotNoticeRow.tsx (the switch) and SettingsTab.tsx (the
+ * whenever one of them changes; src/index.tsx publishes Steam's Kids lock beside them (it owns the lock, and
+ * runs after the settings hook); SettingsTabScreenshotNoticeRow.tsx (the switch) and SettingsTab.tsx (the
  * section's summary line) read them through useScreenshotNotice.
  *
  * Solves: Threading a value, a permission and a setter down through index.tsx and the Settings tab's payload
@@ -17,29 +18,44 @@
  *
  * Does not: Save anything itself (the change function is usePluginSettings' own setter, so the setting saves
  * like every other), or start the folder watch (the back end does that inside the save). The permission here
- * is the saved one: the Kids lock is applied by the back end, which keeps the watch off under the lock
- * whatever this switch shows. Before the hook has published (a test drawing a tab alone), the switch is off,
- * the permission is off and a change does nothing.
+ * is the saved one. While the lock is on the value read is off and a change is dropped; the saved value stays
+ * and comes back when the lock ends. The back end keeps the watch off under the lock whatever is saved. Before
+ * the hook has published (a test drawing a tab alone), the switch is off, the permission is off, there is no
+ * lock and a change does nothing.
  */
 import { useSyncExternalStore } from "react";
 
-/** What the switch's row needs: whether it is on, whether the permission lets it work, and how to change it. */
+/** What the switch's row needs: whether it shows on, whether the permission lets it work, the lock, and how to change it. */
 export type ScreenshotNoticeState = {
+  /** What the switch shows: the saved value, or off while Steam's Kids lock is on (the saved value is kept). */
   on: boolean;
   /** "Read game & screenshot context" (the back end's media_library_access); the switch is greyed without it. */
   permission: boolean;
+  /** Steam's Kids lock is on: the switch is greyed and off, and a press changes nothing (plan 111, card k4-A). */
+  locked: boolean;
 };
 
-let state: ScreenshotNoticeState = { on: false, permission: false };
+let saved = false;
+let state: ScreenshotNoticeState = { on: false, permission: false, locked: false };
 let change: ((value: boolean) => void) | null = null;
 const listeners = new Set<() => void>();
+
+function setState(next: ScreenshotNoticeState): void {
+  if (state.on === next.on && state.permission === next.permission && state.locked === next.locked) return;
+  state = next;
+  listeners.forEach((listener) => listener());
+}
 
 /** Called by usePluginSettings each time the value or the permission changes, with its own setter for the setting. */
 export function publishScreenshotNotice(on: boolean, permission: boolean, setter: (value: boolean) => void): void {
   change = setter;
-  if (state.on === on && state.permission === permission) return;
-  state = { on, permission };
-  listeners.forEach((listener) => listener());
+  saved = on;
+  setState({ on: on && !state.locked, permission, locked: state.locked });
+}
+
+/** Called by the plugin entry each time Steam's Kids lock turns on or off; the saved switch value is not touched. */
+export function publishScreenshotNoticeLock(locked: boolean): void {
+  setState({ on: saved && !locked, permission: state.permission, locked });
 }
 
 function read(): ScreenshotNoticeState {
@@ -48,6 +64,7 @@ function read(): ScreenshotNoticeState {
 
 /** Turn the switch on or off through the settings hook; nothing happens before the hook has published. */
 function changeScreenshotNotice(value: boolean): void {
+  if (state.locked) return;
   change?.(value);
 }
 
@@ -61,9 +78,10 @@ export function useScreenshotNotice(): [ScreenshotNoticeState, (value: boolean) 
   return [useSyncExternalStore(subscribe, read), changeScreenshotNotice];
 }
 
-/** Test-only reset: off, the permission off, no change function, no listeners. */
+/** Test-only reset: off, the permission off, no lock, no change function, no listeners. */
 export function resetScreenshotNoticeForTests(): void {
-  state = { on: false, permission: false };
+  saved = false;
+  state = { on: false, permission: false, locked: false };
   change = null;
   listeners.clear();
 }

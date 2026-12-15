@@ -25,6 +25,7 @@ configure({ asyncUtilTimeout: 10000 });
 const hoisted = vi.hoisted(() => ({ propsByEl: new WeakMap<Element, Record<string, unknown>>() }));
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/modelsBoxDpad")).dpadDeckyUi(hoisted.propsByEl));
 
+import { PullModelsModal } from "./PullModelsModal";
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
@@ -323,6 +324,25 @@ describe("the AI models box on the Deck's own screen", () => {
       }
       expect(foldButton(c).getAttribute("aria-expanded")).toBe("true");
     }
+  });
+});
+
+describe("what sits on the two lines above the list", () => {
+  it.each(Object.entries(TEXT_SCALE))("%s text: with no model installed, the words say where the starter set is and fit the line", async (_size, scale) => {
+    setRpcHandler("test_ollama_connection", () => ({ reachable: true, models: [] }));
+    const { container: c } = render(
+      <PullModelsModal activeRoutingTag={null} onCancel={() => {}} onPullAccepted={() => {}} embedded tryOrderHost={DECK} />
+    );
+    await waitFor(() => expect(c.querySelector(".bonsai-pullmodels-tryorder-note")?.textContent).toContain("No installed models"));
+    expect(q(c, ".bonsai-pullmodels-tryorder-note").textContent).toContain(`Install the starter set, under "${foldButton(c).textContent!.slice(0, -2)}"`);
+    expect(noteHeight(q(c, ".bonsai-pullmodels-tryorder-row"), scale)).toBeLessThanOrEqual(24);
+  });
+
+  it("the folded words' button has its own letter size, not the general chip's, and the line's height", async () => {
+    const fold = foldButton(await openBox(DECK));
+    expect(makeFontSizeReader(css, 1)(fold)).toBe(9.5);
+    expect(px(fold, "height")).toBe(24);
+    // Its padding comes from the same rule; jsdom lets the later rule win whatever the selectors say, so it is not asked.
   });
 });
 

@@ -281,7 +281,7 @@ export function useTryOrderPlaces(a: {
   } else if (onPc ? pc.state === "loading" : deckLoading) status = "loading";
   else if (installed.length === 0) {
     status = "refused";
-    refusal = "No installed models. Pull an answering model with the table below (or Install the starter set), then try again.";
+    refusal = 'No installed models. Pull an answering model below (or Install the starter set, under "Pick a word or type a name").';
   }
 
   const placeOf = useCallback(

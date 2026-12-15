@@ -141,7 +141,8 @@ export function buildPullModelsStripStylesheet(): string {
         .bonsai-scope .bonsai-pullmodels-switch--on .bonsai-pullmodels-switch-knob::after {
           left: 13px;
         }
-        .bonsai-scope .bonsai-pullmodels-fold {
+        /* Named with its line, so the general chip rule (later in the sheet) does not win over its size and padding. */
+        .bonsai-scope .bonsai-pullmodels-strip-switches .bonsai-pullmodels-fold {
           flex: none !important;
           width: auto !important;
           min-width: 0 !important;

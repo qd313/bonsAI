@@ -64,6 +64,16 @@ export function communityCopyPassedOver(kind: CommunityCopyKind, tier: ModelPoli
   return kind === "unknown";
 }
 
+/** Whether a licence level uses a model the list does not know, by its name alone: a community copy or a name typed by hand. */
+export function licenceLevelUsesName(tag: string, tier: ModelPolicyTierId): boolean {
+  const copy = communityCopyKind(tag);
+  if (copy) return !communityCopyPassedOver(copy, tier);
+  if (tier === "non_foss") return true;
+  const base = familyBase(tag);
+  if (FOSS_FAMILIES.some((family) => startsFamily(base, family))) return true;
+  return tier === "open_weight" && OPEN_WEIGHT_FAMILIES.some((family) => startsFamily(base, family));
+}
+
 /**
  * The line under the name box when a community copy is typed (board 6, tab 4, B). bonsAI goes by the name only: it says
  * the name LOOKS LIKE a model it knows, never that it is one, and that it cannot check the model or its licence.

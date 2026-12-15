@@ -82,7 +82,7 @@ describe("the model list's last row", () => {
     try {
       const { container } = renderModal();
       await waitFor(() => {
-        expect(container.querySelector('[aria-label="Use qwen2.5:14b for Ask"]')).not.toBeNull();
+        expect(container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen2.5:14b"]')).not.toBeNull();
       });
       // The last row of the group before the Expert one is the oldest "More models" row, llava:7b.
       const lastBefore = latestByAriaLabel("Select llava:7b to pull");

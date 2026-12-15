@@ -46,7 +46,7 @@ describe("usePullModelOpenBookkeeping", () => {
     const setPinnedAskTag = vi.fn();
 
     renderHook(() =>
-      usePullModelOpenBookkeeping({ installedTags: new Set<string>(), setPinnedAskTag, setPullRecord: () => {} }),
+      usePullModelOpenBookkeeping({ installedTags: new Set<string>(), setPinnedAskTag, setSavedTextOrder: () => {}, setPullRecord: () => {} }),
     );
     await waitFor(() => expect(setPinnedAskTag).toHaveBeenCalledWith("gemma4:e2b-it-qat"));
 

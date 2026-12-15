@@ -120,6 +120,7 @@ import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } fro
 import { usePullModelsCountLine } from "./PullModelsCountLine";
 import { FOLD, PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
+import { nextAskModel } from "./nextAskModel";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
 import { usePullModelTryNav } from "./PullModelsTryOrder";
 import { isDeprioritizedOllamaTag } from "../deprioritizedModels";
@@ -210,7 +211,9 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [pullBusy, setPullBusy] = useState(false);
   const [deleteBusyTag, setDeleteBusyTag] = useState<string | null>(null);
+  /** The first name of the saved text order, or the star pressed last; the full star itself is `askTag` below. */
   const [pinnedAskTag, setPinnedAskTag] = useState<string | null>(null);
+  const [savedTextOrder, setSavedTextOrder] = useState<string[]>([]);
   const [pinBusyTag, setPinBusyTag] = useState<string | null>(null);
   const [pullRecord, setPullRecord] = useState<PullModelPullRecord>({});
   const stretchConfirmedRef = useRef<Set<string>>(new Set());
@@ -236,7 +239,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // Lifted into usePullModelOpenBookkeeping. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
-  usePullModelOpenBookkeeping({ installedTags, setPinnedAskTag, setPullRecord });
+  usePullModelOpenBookkeeping({ installedTags, setPinnedAskTag, setSavedTextOrder, setPullRecord });
 
   // Lifted into usePullModelTableData. It must stay at exactly this point in the hook list:
   // React matches hooks by the order they run, not by name.
@@ -250,8 +253,20 @@ export function PullModelsModal(props: PullModelsModalProps) {
       selectedTags,
     });
 
+  const orderKey = pinBusyTag ? "saving" : pinnedAskTag;
   // The Try column and switch (useTryOrderPlaces.ts); off, and drawing nothing, unless the box was given a host.
-  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, refreshKey: pinBusyTag ? "saving" : pinnedAskTag, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
+  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, refreshKey: orderKey, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
+  // The full star: the model the next text question will use. A star pressed just now counts as first in the order
+  // until the order has been read again after its save.
+  const orderKnown = tryNav.enabled ? tryNav.textOrder : savedTextOrder;
+  const pressedFirst = pinnedAskTag && (!tryNav.enabled || pinBusyTag || tryNav.readFor !== orderKey);
+  const askTag = nextAskModel({
+    savedOrder: pressedFirst ? [pinnedAskTag, ...orderKnown] : orderKnown,
+    installed: tryNav.enabled ? tryNav.answering : installedTags,
+    tier: modelPolicyTier,
+    allowBig: props.tryOrderHost?.modelAllowHighVramFallbacks !== false,
+    catalog: mergedCatalog,
+  });
   // While an installed community copy is in the list, the words under it say it is not checked and which levels use it
   // (one note for each kind of copy shown).
   const copyWhy = [
@@ -467,7 +482,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // Lifted into usePullModelPinForAsk. It must stay at exactly this point in the hook list:
   // React matches hooks by the order they run, not by name.
-  const { pinModelForAsk } = usePullModelPinForAsk({ pinnedAskTag, setPinBusyTag, setPinnedAskTag });
+  const { pinModelForAsk } = usePullModelPinForAsk({ pinnedAskTag: askTag, setPinBusyTag, setPinnedAskTag });
 
   // Lifted into usePullModelDeleteConfirm. It must stay at exactly this point in the hook list:
   // React matches hooks by the order they run, not by name.
@@ -535,7 +550,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
       .filter(Boolean)
       .join(" ");
 
-    const pinned = pinnedAskTag === entry.tag || pinnedAskTag === name;
+    const pinned = askTag === name;
     const isNew = installed && isRecentPullModelTag(pullRecord, name, Date.now());
 
     return (
@@ -645,7 +660,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
     const sizeGb = liveSizeGbByTag[tag] ?? 0;
     const deleteDisabled = Boolean(activeRoutingTag && activeRoutingTag === tag) || deleteBusyTag === tag;
     const navDelete = rowNavHandlers(rowIndex, "delete", true);
-    const pinned = pinnedAskTag === tag;
+    const pinned = askTag === tag;
     const isNew = isRecentPullModelTag(pullRecord, tag, Date.now());
     /* An embedding model is installed to serve the knowledge base and can never answer a
        question, so pinning one for Ask would point it at something that cannot reply. The button

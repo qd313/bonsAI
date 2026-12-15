@@ -150,7 +150,7 @@ describe("the model list under its sticky header row", () => {
     list.scrollTop = 41.3; // the list as the walk down left it
 
     const second = latestByAriaLabel("Use qwen3.5:4b for Ask")!;
-    const first = latestByAriaLabel("Use gemma4:e2b-it-qat for Ask")!;
+    const first = latestByAriaLabel("gemma4:e2b-it-qat is used for Ask")!;
     expect((first.onMoveDown as () => boolean)()).toBe(true); // ring on the second model
     expect((second.onMoveUp as () => boolean)()).toBe(true); // Up onto the first model
     const firstRow = () =>

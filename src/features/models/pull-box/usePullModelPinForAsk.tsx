@@ -27,7 +27,7 @@ import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from 
 import type { PullModelsRoutingOrderSettings } from "./PullModelsModal.types";
 
 export type UsePullModelPinForAskArgs = {
-  /** The row whose star shows now (the one in the saved order's first place). */
+  /** The model whose star is full now (nextAskModel.ts): where it goes back to when a save fails. */
   pinnedAskTag: string | null;
   /** The row of the latest press whose save is still out; the screen holds that row's star until it ends. */
   setPinBusyTag: Dispatch<SetStateAction<string | null>>;

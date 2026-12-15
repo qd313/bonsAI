@@ -28,12 +28,14 @@ import type { PullModelsRoutingOrderSettings } from "./PullModelsModal.types";
 export type UsePullModelOpenBookkeepingArgs = {
   installedTags: Set<string>;
   setPinnedAskTag: Dispatch<SetStateAction<string | null>>;
+  /** The whole saved text order: its first name may be a model that is gone, so the star needs the rest (nextAskModel.ts). */
+  setSavedTextOrder: Dispatch<SetStateAction<string[]>>;
   setPullRecord: Dispatch<SetStateAction<PullModelPullRecord>>;
 };
 
 /** Own the two effects that run on open rather than on any person's own action. */
 export function usePullModelOpenBookkeeping(a: UsePullModelOpenBookkeepingArgs): void {
-  const { installedTags, setPinnedAskTag, setPullRecord } = a;
+  const { installedTags, setPinnedAskTag, setSavedTextOrder, setPullRecord } = a;
 
   // Seed "which model is Ask using" once on open, from the saved text try-order's first entry —
   // the same field ModelRoutingOrderModal edits and merge_pulled_tags_into_routing_orders appends
@@ -51,6 +53,7 @@ export function usePullModelOpenBookkeeping(a: UsePullModelOpenBookkeepingArgs):
         const head = typeof order[0] === "string" ? order[0].trim() : "";
         if (cancelled) return;
         setPinnedAskTag(head || null);
+        setSavedTextOrder(order);
         /*
          * The back end changes the try orders on its own (a finished download joins them, a model
          * removed outside the plugin is dropped). The note taken before this screen opened would

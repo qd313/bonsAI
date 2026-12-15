@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 
 import { repoRoot } from "../../../test-harness/repoPaths";
 import type { ModelPolicyTierId } from "../modelPolicy";
-import { communityCopyKind, communityCopyPassedOver } from "./communityCopy";
+import { communityCopyKind, communityCopyPassedOver, licenceLevelUsesName } from "./communityCopy";
 
 const contract = JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "community-copy-levels.json"), "utf-8")) as {
   foss_families: string[];
@@ -53,5 +53,9 @@ describe("the screen's community-copy rule is the back end's", () => {
         expect(!communityCopyPassedOver(kind, level), `${c.name} at ${level}`).toBe(c.passes[i]);
       });
     }
+  });
+
+  it("says which levels use any name, copy or not, as the back end does", () => {
+    for (const c of contract.cases) expect(LEVELS.map((level) => licenceLevelUsesName(c.name, level)), c.name).toEqual(c.passes);
   });
 });

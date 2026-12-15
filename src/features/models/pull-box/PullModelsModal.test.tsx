@@ -271,7 +271,7 @@ describe("PullModelsModal 'Use for Ask' pin", () => {
     setInstalledModels(["qwen2.5:1.5b"]);
     const { container } = renderModal();
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Use qwen2.5:1.5b for Ask"]')).not.toBeNull();
+      expect(container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen2.5:1.5b"]')).not.toBeNull();
     });
   });
 
@@ -279,18 +279,18 @@ describe("PullModelsModal 'Use for Ask' pin", () => {
     setInstalledModels(["gemma4:e2b-it-qat", "qwen2.5:14b"]);
     const { container } = renderModal();
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Use gemma4:e2b-it-qat for Ask"]')).not.toBeNull();
+      expect(container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="gemma4:e2b-it-qat"]')).not.toBeNull();
     });
     expect(container.querySelector('[aria-label="Use qwen2.5:14b for Ask"]')).not.toBeNull();
     expect(container.querySelector('[aria-label="Select gemma4:12b-it-qat to pull"]')).toBeNull();
   });
 
-  it("shows the hollow star for an installed model with no saved try-order yet", async () => {
+  it("with no saved try-order yet the star is full on the model the automatic order tries first", async () => {
     setInstalledModels(["qwen2.5:1.5b"]);
     const { container } = renderModal();
     showAllGroups(container);
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Use qwen2.5:1.5b for Ask"]')).not.toBeNull();
+      expect(container.querySelector('[aria-label="qwen2.5:1.5b is used for Ask"]')).not.toBeNull();
     });
   });
 
@@ -317,7 +317,7 @@ describe("PullModelsModal 'Use for Ask' pin", () => {
     showAllGroups(container);
 
     const pinBtn = await waitFor(() => {
-      const el = container.querySelector('[aria-label="Use qwen2.5:1.5b for Ask"]');
+      const el = container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen2.5:1.5b"]');
       expect(el).not.toBeNull();
       return el as HTMLButtonElement;
     });
@@ -345,7 +345,7 @@ describe("PullModelsModal 'Use for Ask' pin", () => {
     const { container } = renderModal();
 
     const pinBtn = await waitFor(() => {
-      const el = container.querySelector('[aria-label="Use qwen3.5:4b for Ask"]');
+      const el = container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen3.5:4b"]');
       expect(el).not.toBeNull();
       return el as HTMLButtonElement;
     });
@@ -421,7 +421,7 @@ describe("PullModelsModal 'New' badge", () => {
     const { container } = renderModal();
     showAllGroups(container);
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Use qwen2.5:1.5b for Ask"]')).not.toBeNull();
+      expect(container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen2.5:1.5b"]')).not.toBeNull();
     });
     expect(container.querySelector(".bonsai-pullmodels-new-badge")).toBeNull();
   });

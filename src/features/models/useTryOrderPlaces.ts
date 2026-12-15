@@ -72,6 +72,12 @@ export type TryOrderPlaces = {
   /** The 1-based place of a table row's model, or null when it has none in this order. */
   placeOf: (tag: string) => number | null;
   move: (tag: string, delta: -1 | 1) => Promise<void>;
+  /** The saved text order as the screen knows it (a place just moved included), whichever kind is shown. */
+  textOrder: string[];
+  /** The models that can answer on the computer the AI runs on. */
+  answering: string[];
+  /** The `refreshKey` the saved orders were last read for: while it differs, a star pressed since is not in them yet. */
+  readFor: string | null;
   /** True while the saved order is empty, meaning "automatic". */
   isAutomatic: boolean;
   reset: () => Promise<void>;
@@ -97,6 +103,9 @@ const OFF: TryOrderPlaces = {
   order: [],
   placeOf: () => null,
   move: async () => {},
+  textOrder: [],
+  answering: [],
+  readFor: null,
   isAutomatic: true,
   reset: async () => {},
   onPc: false,
@@ -212,6 +221,7 @@ export function useTryOrderPlaces(a: {
   const shown = { ...saved, ...guess };
   const [pc, setPc] = useState<PcList>({ state: "loading" });
 
+  const [readFor, setReadFor] = useState<string | null>(null);
   // Read both saved orders as the box opens, and again whenever the star moved a model.
   useEffect(() => {
     if (!enabled) return;
@@ -219,6 +229,7 @@ export function useTryOrderPlaces(a: {
     void Promise.all([readSavedOrderFresh("text"), readSavedOrderFresh("vision")]).then(([text, vision]) => {
       if (cancelled) return;
       setSaved((prev) => ({ text: text ?? prev.text, vision: vision ?? prev.vision }));
+      setReadFor(refreshKey);
     });
     return () => {
       cancelled = true;
@@ -359,6 +370,9 @@ export function useTryOrderPlaces(a: {
     order,
     placeOf,
     move,
+    textOrder: shown.text,
+    answering: installed,
+    readFor,
     isAutomatic: shown[kind].length === 0,
     reset,
     onPc,

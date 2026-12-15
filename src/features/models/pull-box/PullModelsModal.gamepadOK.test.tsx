@@ -76,7 +76,7 @@ describe("PullModelsModal -- every control answers A, not just Advanced", () => 
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models: ["qwen3.5:4b"] }));
     const { container } = renderModal();
     await waitFor(() => {
-      expect(container.querySelector('[aria-label="Use qwen3.5:4b for Ask"]')).not.toBeNull();
+      expect(container.querySelector('.bonsai-pullmodels-slot--installed[aria-label*="qwen3.5:4b"]')).not.toBeNull();
     });
     openModelWords({ container });
     const column = container.querySelector(".bonsai-pullmodels-strip")!;

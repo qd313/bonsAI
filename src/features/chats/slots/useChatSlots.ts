@@ -79,6 +79,12 @@ export type UseChatSlotsArgs = {
   restoreLastExchange?: (exchange: LastExchangeSnapshot) => void;
   /** True while the backend is generating into this slot. A slot mid-answer is never swept. */
   isSlotGenerating?: (slotId: string) => boolean;
+  /**
+   * True from the moment Ask is pressed until the Ask is over (the screen's own "asking" flag). The chat the
+   * question went into counts as in use for all of it, including the moment before the first status read,
+   * when it has no saved turn and `isSlotGenerating` is still false (plan 111 lane AQ).
+   */
+  isAskInFlight?: () => boolean;
   /** Plan 68: the AI server every Ask uses, so Sum up this chat runs on the same one. */
   ollamaPcIp?: string;
 };
@@ -108,7 +114,8 @@ export type UseChatSlotsArgs = {
  * 4. `refreshSummaries()` reloads the chat list from the backend.
  * 5. `sweepIfNeverUsed()` quietly deletes a chat that was opened, still
  *    has no turns, was never renamed away from "New chat", and is not
- *    currently receiving an answer — so the chat list does not fill up
+ *    currently receiving an answer or the chat an Ask was just sent from
+ *    — so the chat list does not fill up
  *    with empty entries nobody meant to keep.
  * 6. `reloadActiveSlotTranscript()` refreshes the chat list and reloads
  *    the currently open chat's transcript, or clears the screen if no
@@ -139,6 +146,7 @@ export function useChatSlots({
   resetLiveAskPresentation,
   restoreLastExchange,
   isSlotGenerating,
+  isAskInFlight,
   ollamaPcIp = "",
 }: UseChatSlotsArgs) {
   const [summaries, setSummaries] = useState<ChatSlotSummary[]>([]);
@@ -263,10 +271,19 @@ export function useChatSlots({
     return (summariesRef.current.find((s) => s.id === slotId)?.label ?? "") === "New chat";
   }, []);
 
+  /* The chat the last Ask was sent to: in use while that Ask is on its way (`isAskInFlight`), even before it has a
+     saved turn or a first status read. Set where the Ask picks its chat, so no other path has to remember. */
+  const askedSlotRef = useRef<string | null>(null);
+  /* Read through a ref: the caller passes a fresh arrow each render, and as a dependency it would re-make
+     the sweep, the chat switch and everything hung on them every render (an update loop). */
+  const isAskInFlightRef = useRef(isAskInFlight);
+  isAskInFlightRef.current = isAskInFlight;
+
   const sweepIfNeverUsed = useCallback(
     (slotId: string, turnCount: number) => {
       if (!isNewChatNobodyUsed(slotId, turnCount)) return;
       if (isSlotGenerating?.(slotId)) return;
+      if (askedSlotRef.current === slotId && isAskInFlightRef.current?.()) return;
       void deleteChatSlot(slotId).then((ok) => {
         if (ok) void refreshSummaries();
       });
@@ -527,7 +544,10 @@ export function useChatSlots({
   const ensureActiveSlotForAsk = useCallback(
     async (question: string) => {
       const existing = activeSlotIdRef.current;
-      if (existing) return existing;
+      if (existing) {
+        askedSlotRef.current = existing;
+        return existing;
+      }
       const running = Router.MainRunningApp;
       const slot = await createChatSlot({
         originAppId: running?.appid?.toString() ?? "",
@@ -551,6 +571,7 @@ export function useChatSlots({
           unsavedAskOnScreenRef.current = true;
           return null;
         }
+        askedSlotRef.current = newest.id;
         setActiveSlot(newest.id);
         toaster.toast({
           title: "Ten chats are saved",
@@ -561,6 +582,7 @@ export function useChatSlots({
       }
       await refreshSummaries();
       unsavedAskOnScreenRef.current = false;
+      askedSlotRef.current = slot.id;
       setActiveSlot(slot.id);
       return slot.id;
     },

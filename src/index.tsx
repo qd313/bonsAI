@@ -553,6 +553,7 @@ const Content: React.FC = () => {
     resetLiveAskPresentation,
     restoreLastExchange: restoreLastExchangeFromSavedChat,
     isSlotGenerating,
+    isAskInFlight: () => isAskingRef.current,
     ollamaPcIp: effectiveOllamaPcIp,
   });
   reloadSlotTranscriptRef.current = chatSlots.reloadActiveSlotTranscript;

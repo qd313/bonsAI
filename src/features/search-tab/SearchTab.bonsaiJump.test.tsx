@@ -146,6 +146,16 @@ describe("A on a bonsAI setting, with the real tabs", () => {
     pressA("Clear cache, bonsAI Settings > Data");
     await waitFor(() => expect(lineOpen("data")).toBe("true"));
     await waitFor(() => expect(ringIn(".bonsai-settings-cache-row")).not.toBeNull(), { timeout: 3000 });
+    expect(steamRingHolder()?.textContent).toBe("Clear cache...");
+  });
+
+  /* Plan 111, P111-JUMP-CLEAR-ALL: the Deck put the ring on the neighbour, because both entries shared the pair's one nav node. */
+  it("Clear all data: the Data section open, the ring on the Clear all data button itself, not on Clear cache", async () => {
+    await searchFor("wipe");
+    pressA("Clear all data, bonsAI Settings > Data");
+    await waitFor(() => expect(lineOpen("data")).toBe("true"));
+    await waitFor(() => expect(ringIn(".bonsai-settings-cache-row")).not.toBeNull(), { timeout: 3000 });
+    expect(steamRingHolder()?.textContent).toBe("Clear all data...");
   });
 
   it.each([

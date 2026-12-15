@@ -18,7 +18,8 @@
  * Focus: Up from the switch goes to the section's line, Down from the pair to the next line (here none:
  * Data is the last section, so the floating Open all button), both handed in by the tab. Up from that
  * button comes back to Clear cache..., the pair's entry button (useSettingsTabFocus.ts). The pair is one
- * `Focusable` with `flow-children="horizontal"`. It sits inside a panel row, so it takes Steam's own 16 point inset
+ * `Focusable` with `flow-children="horizontal"`. Clear all data... sits in a `Focusable` of its own (Search's "Clear all
+ * data" jump, which has to land on it and not on the pair's entry button, Clear cache...). It sits inside a panel row, so it takes Steam's own 16 point inset
  * on each side like every other button on the tab.
  */
 import React from "react";
@@ -135,42 +136,49 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
         >
           Clear cache...
         </Button>
-        <Button
-          className={FOCUS_RING_BTN_CLASS}
-          ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("settings-clear-all-data", el)}
-          onClick={() => {
-            rememberModalReturnFocus("settings-clear-all-data");
-            /*
-              Tells the plugin shell which tab to come back to. Without it the shell came back to its
-              default, Main, so B on this box (or Cancel) took the panel from Settings
-              to Main with the ring on "Main tab". Clear cache... above has always done this.
-            */
-            onBeforeDeckyModal();
-            const handle = showModal(
-              <TwoButtonConfirmModal
-                title="Clear all plugin data?"
-                body={
-                  "This resets bonsAI like a fresh install: settings, permissions, chats, notes, cache and logs are deleted. " +
-                  "If AI ran on this Deck, its downloaded models and the Ollama install bonsAI set up go too. Desktop logs stay."
-                }
-                /* The wipe on the left and Cancel on the right; see the cache box above. */
-                actionLabel="Clear all data"
-                /* The wipe has no deadline and can take minutes (it deletes models); the box stays up until it
-                   answers and ignores Cancel meanwhile, so the button's words say it is working. */
-                actionBusyLabel="Clearing…"
-                onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
-                onAction={() => {
-                  void Promise.resolve(onClearAllPluginData()).finally(() => {
-                    onCompleteDeckyModalClose(() => handle.Close());
-                  });
-                }}
-              />,
-            );
-          }}
-          style={CLEAR_BUTTON_STYLE}
+        {/* Its own stop for the Search tab's jump: the pair's node above enters on Clear cache. The wrapper takes the
+            button's share of the row, so the two stay the same width. */}
+        <Focusable
+          style={{ flex: 1, minWidth: 0, display: "flex" }}
+          {...({ navRef: bonsaiSettingRowNav("clear-all-data") } as Record<string, unknown>)}
         >
-          Clear all data...
-        </Button>
+          <Button
+            className={FOCUS_RING_BTN_CLASS}
+            ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("settings-clear-all-data", el)}
+            onClick={() => {
+              rememberModalReturnFocus("settings-clear-all-data");
+              /*
+                Tells the plugin shell which tab to come back to. Without it the shell came back to its
+                default, Main, so B on this box (or Cancel) took the panel from Settings
+                to Main with the ring on "Main tab". Clear cache... above has always done this.
+              */
+              onBeforeDeckyModal();
+              const handle = showModal(
+                <TwoButtonConfirmModal
+                  title="Clear all plugin data?"
+                  body={
+                    "This resets bonsAI like a fresh install: settings, permissions, chats, notes, cache and logs are deleted. " +
+                    "If AI ran on this Deck, its downloaded models and the Ollama install bonsAI set up go too. Desktop logs stay."
+                  }
+                  /* The wipe on the left and Cancel on the right; see the cache box above. */
+                  actionLabel="Clear all data"
+                  /* The wipe has no deadline and can take minutes (it deletes models); the box stays up until it
+                     answers and ignores Cancel meanwhile, so the button's words say it is working. */
+                  actionBusyLabel="Clearing…"
+                  onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
+                  onAction={() => {
+                    void Promise.resolve(onClearAllPluginData()).finally(() => {
+                      onCompleteDeckyModalClose(() => handle.Close());
+                    });
+                  }}
+                />,
+              );
+            }}
+            style={CLEAR_BUTTON_STYLE}
+          >
+            Clear all data...
+          </Button>
+        </Focusable>
       </Focusable>
     </PanelSectionRow>
   </PanelSection>

@@ -56,7 +56,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Accent intensity", words: ["accent", "intensity", "personality", "strength"], tab: "settings", section: "character", row: "accent-intensity" },
   { label: "Show Developer tab", words: ["developer", "dev", "logs", "advanced", "export", "tuning"], tab: "settings", section: "data", row: "developer-tab" },
   { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-data" },
-  { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-data" },
+  { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-all-data" },
 
   { label: "Run AI on this Deck", words: ["ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
   { label: "Start the AI with the Deck", words: ["autostart", "startup", "boot", "launch", "start the ai", "ollama"], tab: "ollama", section: "where", row: "autostart" },

@@ -143,6 +143,16 @@ describe("the room bar as drawn", () => {
 
 /* The four numbers the back end sends (low_memory_marker) for the same readings. */
 const marker = (free: number, need: number, kept: number, left = free - need) => ({ available_mb: free, needed_mb: need, left_mb: left, limit_mb: kept });
+describe("a warning whose numbers are the graphics memory's (kept back 1,300, not 2,000)", () => {
+  const TODAY = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
+  it("draws the bar and its line from them, whole and adding up", () => {
+    const sent = marker(6303, 5700, 1300); // 1,889 of 8,192 in use beside a light game; the AI needs 5,700
+    expect(normalizeLowMemory(sent)).toEqual(sent);
+    const { container } = render(<LowMemoryRoomBar text={TODAY} marker={sent} />);
+    expect(container.querySelector(".bonsai-room-bar__line")!.textContent).toBe("Too big by 0.7 GB: needs 5.6, room for 4.9.");
+  });
+});
+
 const BAD_MARKERS: [string, unknown][] = [
   ["nothing", undefined],
   ["null", null],

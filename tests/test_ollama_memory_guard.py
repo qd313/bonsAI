@@ -23,6 +23,7 @@ from backend_module_stubs import install_fcntl_and_decky_stubs
 
 install_fcntl_and_decky_stubs()
 
+from backend.ask.low_memory_saved import saved_low_memory  # noqa: E402
 from backend.ask.ollama_ask_service import run_ask_ollama  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.graphics_memory import GraphicsReading  # noqa: E402
@@ -492,6 +493,45 @@ class WhenGraphicsMemoryCountsTests(_GraphicsStandins):
         self.assertFalse(self._check(IDLE_FREE_MB, IDLE_GRAPHICS_MB, CRASHER, 5000).short)
 
 
+class TheTighterMemoryIsShownTests(_GraphicsStandins):
+    """The warning's four numbers are those of the memory further under its own line, and they add up."""
+
+    def _marker(self, free: int, used: int, model: str, installed: int) -> dict[str, int]:
+        verdict = self._check(free, used, model, installed)
+        self.assertTrue(verdict.short)
+        marker = guard.low_memory_marker(verdict)
+        self.assertEqual(saved_low_memory(marker), marker, "the chat file's own checker keeps it whole")
+        return marker
+
+    def test_graphics_memory_further_under_its_line_gives_its_own_numbers(self) -> None:
+        # Ordinary: 689 left, 1,311 under 2,000. Graphics: 997 past the end, 2,297 under 1,300.
+        self.assertEqual(
+            self._marker(GAME_FREE_MB, GAME_GRAPHICS_MB, CRASHER, CRASHER_INSTALLED_MB),
+            {"available_mb": 6303, "needed_mb": 7300, "left_mb": -997, "limit_mb": 1300},
+        )
+
+    def test_short_of_graphics_memory_alone(self) -> None:
+        self.assertEqual(
+            self._marker(GAME_FREE_MB, GAME_GRAPHICS_MB, SMALL, 1296),
+            {"available_mb": 6303, "needed_mb": 5700, "left_mb": 603, "limit_mb": 1300},
+        )
+
+    def test_ordinary_memory_further_under_its_line_keeps_its_numbers(self) -> None:
+        self.assertEqual(
+            self._marker(CRASH_FREE_MB, GAME_GRAPHICS_MB, CRASHER, CRASHER_INSTALLED_MB),
+            {"available_mb": 1797, "needed_mb": 7300, "left_mb": -5503, "limit_mb": 2000},
+        )
+
+    def test_graphics_memory_that_had_no_say_is_never_shown(self) -> None:
+        marker = self._marker(9000, 219, UNLISTED, 5000)  # 100 short of ordinary; graphics would be 427 short
+        self.assertEqual((marker["available_mb"], marker["limit_mb"]), (9000, 2000))
+
+    def test_the_checks_own_free_number_stays_ordinary_memory(self) -> None:
+        """The diagnostics and the log say "free" for ordinary memory; only the warning's marker changes over."""
+        verdict = self._check(GAME_FREE_MB, GAME_GRAPHICS_MB, SMALL, 1296)
+        self.assertEqual((verdict.available_mb, verdict.left_mb, verdict.limit_mb), (GAME_FREE_MB, 2289, 2000))
+
+
 class MeminfoTests(unittest.TestCase):
     def test_meminfo_is_read_as_available_not_free(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -670,6 +710,7 @@ class AskLevelTests(_Standins, unittest.IsolatedAsyncioTestCase):
         out, calls = await self._ask()
         self.assertFalse(out["success"])
         self.assertEqual(out["response"], guard.LOW_MEMORY_MESSAGE)
+        self.assertEqual(out["low_memory"], {"available_mb": 2192, "needed_mb": 4100, "left_mb": -1908, "limit_mb": 1300})
         self.assertEqual(calls, [])
         guard.arm_ask_anyway()
         out, calls = await self._ask()

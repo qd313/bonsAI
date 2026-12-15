@@ -112,7 +112,8 @@ export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: stri
 
 /**
  * The low-memory warning's four numbers in MB, as the back end's marker sends them (plan 111): free, what the AI needs,
- * what would be left (below 0 when the AI needs more than is free) and what bonsAI keeps back. Checked by
+ * what would be left (below 0 when the AI needs more than is free) and what bonsAI keeps back. They are the Deck's
+ * ordinary memory's or its graphics memory's, whichever is further under what is kept back. Checked by
  * `normalizeLowMemory` wherever it comes in.
  */
 export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };

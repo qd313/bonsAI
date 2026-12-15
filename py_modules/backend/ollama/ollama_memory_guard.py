@@ -37,7 +37,7 @@ How it works:
    into the turn's diagnostics and one log line, and when short returns the refusal's own shape: one fixed sentence
    (``LOW_MEMORY_MESSAGE``) and a real ``low_memory`` marker (four whole numbers, no words). The sentence holds no
    numbers; the marker goes with it to the screen and into the saved chat, and the room bar inside the warning
-   (lowMemoryRoomBar.tsx) is drawn from it. The "Ask anyway" button finds the warning by the sentence itself
+   (lowMemoryRoomBar.tsx) is drawn from it. Its numbers are those of whichever memory is further under its line. The "Ask anyway" button finds the warning by the sentence itself
    (lowMemoryNotice.ts, which also knows the opening of the longer warning older chats saved).
 4. The test switch: ``BONSAI_ASK_MEMORY_LIMIT_MB`` in the environment, or a file named
    ``ask_memory_limit_mb`` in the plugin's settings folder holding one number, replaces the limit. Off
@@ -122,7 +122,9 @@ _folder_override: Optional[str] = None  # tests only: "" switches the saved file
 
 @dataclass(frozen=True)
 class MemoryVerdict:
-    """What one check found. ``left_mb`` is what would be free once the model has loaded."""
+    """What one check found. ``left_mb`` is what would be free once the model has loaded.
+
+    ``available_mb``, ``left_mb`` and ``limit_mb`` are always ordinary memory; graphics memory has its own fields."""
 
     short: bool
     available_mb: int
@@ -337,13 +339,14 @@ def check_memory_for_model(ollama_base: str, model: str) -> Optional[MemoryVerdi
 def low_memory_marker(verdict: MemoryVerdict) -> dict[str, int]:
     """The four numbers of a refusal, and nothing else: the real marker the screen and the chat's saved turn read.
 
+    They are the numbers of ONE memory, the one further under its own line: ordinary memory with its limit, or
+    graphics memory with its own (free, left and limit change over together, so "left" is always free minus needed).
     Whole numbers only, no model name and no words from the question."""
-    return {
-        "available_mb": int(verdict.available_mb),
-        "needed_mb": int(verdict.needed_mb),
-        "left_mb": int(verdict.left_mb),
-        "limit_mb": int(verdict.limit_mb),
-    }
+    free, left, limit = verdict.available_mb, verdict.left_mb, verdict.limit_mb
+    room, graphics_left = verdict.graphics.free_mb, verdict.graphics_left_mb
+    if room is not None and graphics_left is not None and verdict.graphics_limit_mb - graphics_left > limit - left:
+        free, left, limit = room, graphics_left, verdict.graphics_limit_mb
+    return {"available_mb": int(free), "needed_mb": int(verdict.needed_mb), "left_mb": int(left), "limit_mb": int(limit)}
 
 
 def _diagnostics(verdict: MemoryVerdict) -> dict[str, Any]:

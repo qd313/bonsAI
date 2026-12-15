@@ -144,7 +144,7 @@ import {
 } from "./pullModelNewBadge";
 import type { PullModelsModalProps } from "./PullModelsModal.types";
 export type { PullModelsFooterState, PullModelsModalProps } from "./PullModelsModal.types";
-import { entryMatchesLicenceTier, findUnavailableRegistryTags, isTagInstalled, resolveRowSizeGb } from "./pullModelFilters";
+import { entryMatchesLicenceTier, findUnavailableRegistryTags, installedNameOf, isTagInstalled, resolveRowSizeGb } from "./pullModelFilters";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 export { findUnavailableRegistryTags };
 
@@ -508,8 +508,10 @@ export function PullModelsModal(props: PullModelsModalProps) {
     const installed = isTagInstalled(entry.tag, installedTags);
     const selected = selectedTags.has(entry.tag);
     const sizeGb = resolveRowSizeGb(entry, liveSizeGbByTag);
-    const deleteDisabled =
-      Boolean(activeRoutingTag && activeRoutingTag === entry.tag) || deleteBusyTag === entry.tag;
+    // What Ollama calls it ("llava-phi3:latest" for the catalogue's "llava-phi3"): what the star and Remove act on.
+    const name = installedNameOf(entry.tag, installedTags);
+    const inUse = activeRoutingTag === entry.tag || activeRoutingTag === name;
+    const deleteDisabled = inUse || deleteBusyTag === name;
     const navSelect = rowNavHandlers(rowIndex, "select", installed);
     const navDelete = rowNavHandlers(rowIndex, "delete", installed);
     // Outside the licence setting: still listed (and an installed one is always listed), but dimmed (plan 105).
@@ -525,8 +527,8 @@ export function PullModelsModal(props: PullModelsModalProps) {
       .filter(Boolean)
       .join(" ");
 
-    const pinned = pinnedAskTag === entry.tag;
-    const isNew = installed && isRecentPullModelTag(pullRecord, entry.tag, Date.now());
+    const pinned = pinnedAskTag === entry.tag || pinnedAskTag === name;
+    const isNew = installed && isRecentPullModelTag(pullRecord, name, Date.now());
 
     return (
       <div
@@ -542,16 +544,16 @@ export function PullModelsModal(props: PullModelsModalProps) {
               ref={bindSelectRef(rowIndex)}
               focusable
               className={`bonsai-pullmodels-slot bonsai-pullmodels-slot--installed${pinned ? " bonsai-pullmodels-slot--pinned" : ""}`}
-              disabled={pinBusyTag === entry.tag}
+              disabled={pinBusyTag === name}
               aria-label={pinned ? `${entry.tag} is used for Ask` : `Use ${entry.tag} for Ask`}
               onClick={(ev) => {
                 ev.stopPropagation();
                 ev.preventDefault();
-                void pinModelForAsk(entry, entry.tag);
+                void pinModelForAsk(entry, name);
               }}
               {...({
                 ...navSelect,
-                onOKButton: okButtonRuns(() => void pinModelForAsk(entry, entry.tag)),
+                onOKButton: okButtonRuns(() => void pinModelForAsk(entry, name)),
               } as unknown as Record<string, unknown>)}
             >
               {pinned ? "★" : "☆"}
@@ -602,24 +604,24 @@ export function PullModelsModal(props: PullModelsModalProps) {
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--del" role="cell">
           {installed ? (
             <Button
-              ref={bindDeleteRef(rowIndex, entry.tag)}
+              ref={bindDeleteRef(rowIndex, name)}
               focusable={false}
               className="bonsai-pullmodels-delete-btn"
               disabled={deleteDisabled}
               aria-disabled={deleteDisabled}
               aria-label={
-                deleteDisabled && activeRoutingTag === entry.tag
+                inUse
                   ? "Switch Ask mode first to remove this model."
                   : "Remove from Deck"
               }
               onClick={(ev) => {
                 ev.preventDefault();
-                confirmDelete(entry.tag, sizeGb);
+                confirmDelete(name, sizeGb);
               }}
               {...({
                 ...navDelete,
                 onOKButton: okButtonRuns(() => {
-                  if (!deleteDisabled) confirmDelete(entry.tag, sizeGb);
+                  if (!deleteDisabled) confirmDelete(name, sizeGb);
                 }),
               } as unknown as Record<string, unknown>)}
             >

@@ -66,7 +66,8 @@ export function usePullModelTableData(a: UsePullModelTableDataArgs): PullModelTa
     // Not in the curated catalog, so there is no licence or word data to check them against: they are listed
     // at the end whenever no word is picked.
     for (const t of installedTags) {
-      if (!isCatalogModelTagInList(mergedCatalog, t)) out.push(t);
+      // "llava-phi3:latest" is the catalogue's "llava-phi3": its own row shows it, so it is not listed or counted here.
+      if (!isCatalogModelTagInList(mergedCatalog, t) && !isCatalogModelTagInList(mergedCatalog, t.replace(/:latest$/, ""))) out.push(t);
     }
     out.sort((x, y) => x.localeCompare(y));
     return out;

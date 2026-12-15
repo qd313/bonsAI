@@ -57,8 +57,17 @@ export function isTagInstalled(tag: string, installed: Set<string>): boolean {
   return false;
 }
 
+/**
+ * The name Ollama knows an installed catalogue model by: "llava-phi3" in the catalogue is "llava-phi3:latest" to
+ * Ollama. The star, the "in use" guard and Remove act on this name.
+ */
+export function installedNameOf(tag: string, installed: Set<string>): string {
+  return !installed.has(tag) && installed.has(`${tag}:latest`) ? `${tag}:latest` : tag;
+}
+
+/** A model's size: what Ollama says it takes (under either of its two names, see installedNameOf), else the catalogue's. */
 export function resolveRowSizeGb(entry: PullModelEntry, liveSizes: Record<string, number | undefined>): number {
-  const live = liveSizes[entry.tag];
+  const live = liveSizes[`${entry.tag}:latest`] ?? liveSizes[entry.tag];
   if (typeof live === "number" && live > 0) return live;
   return entry.sizeGb;
 }

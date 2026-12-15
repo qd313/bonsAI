@@ -1,0 +1,187 @@
+/**
+ * Title: The AI models box's look above the list
+ *
+ * Purpose: The styles of everything between the box's title and its list that belongs to the filter strip: the two
+ * switches and the model count, the word buttons, and the "Type a name" field with its Pull and "×".
+ *
+ * Used for: gamepadAndPullModels.ts (`buildPullModelsStylesheet`), which puts them into the one sheet a popup carries.
+ *
+ * Solves: that file is at its size limit; the strip is the one part of it that stands on its own.
+ *
+ * Does not: style the list, the try-order line or the focus rings (gamepadAndPullModels.ts does).
+ */
+import { textPx } from "../../../styles/textPx";
+
+/** Out: the CSS text of the filter strip and its typed-name field; always the same. */
+export function buildPullModelsStripStylesheet(): string {
+  return `
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+          width: 100%;
+        }
+        /* The row is a flex row at full width, but a flex child does not stretch unless told to,
+           and Steam's DialogInput does not tell it to. Measured on the Deck 2026-09-05
+           (PULL-CUSTOM-01): the row was 569px and the field inside it was 50px, so a model name
+           you had just typed was almost entirely unreadable. min-width:0 as well, or the input's
+           own intrinsic width stops it shrinking inside the row on a narrow dialog. */
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row .DialogInput_Wrapper,
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row .DialogInput,
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row input {
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+          font-size: ${textPx(11)} !important;
+          min-height: 26px !important;
+        }
+        /* Steam's text field pads its input and its own row; here it is one 26 line, no taller than Pull. */
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="gamepaddialog_Field"] {
+          padding: 0 !important;
+          margin: 0 !important;
+          min-height: 0 !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="gamepaddialog_Field"]::after,
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row [class*="FieldLabel"] {
+          display: none !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-row input {
+          height: 26px !important;
+          padding: 0 8px !important;
+          box-sizing: border-box !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-pull-btn {
+          flex-shrink: 0 !important;
+          min-height: 26px !important;
+          padding: 2px 10px !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-pull-btn[disabled] {
+          opacity: 0.45 !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-hint {
+          font-size: ${textPx(9)};
+          color: #6b7c90;
+          line-height: 1.3;
+          margin-top: 3px;
+        }
+        /* The line for a community copy that is typed (board 6, tab 4, B): amber, like its tag in the list. */
+        .bonsai-scope .bonsai-pullmodels-custom-tag-hint--copy {
+          color: #fde68a;
+        }
+        .bonsai-scope .bonsai-pullmodels-custom-tag-chip,
+        .bonsai-scope .bonsai-pullmodels-custom-tag-close {
+          flex-shrink: 0 !important;
+          min-height: 24px !important;
+        }
+        /* The strip, the try-order switch and the list, top to bottom (plan 105; board 5, tab 3, option C). The list
+           takes what is left and scrolls on its own, so the strip above it never moves. */
+        .bonsai-scope .bonsai-pullmodels-main {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          flex: 1 1 auto;
+          min-height: 0;
+          min-width: 0;
+        }
+        .bonsai-scope .bonsai-pullmodels-strip {
+          flex: none;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .bonsai-scope .bonsai-pullmodels-strip-switches {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+        }
+        .bonsai-scope .bonsai-pullmodels-switch {
+          flex: 1 1 0 !important;
+          display: flex !important;
+          flex-direction: row !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          min-width: 0 !important;
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 0 10px !important;
+          font-size: ${textPx(11.5)} !important;
+          color: #dcdedf !important;
+          background: rgba(255,255,255,0.04) !important;
+          border: 1px solid rgba(255,255,255,0.14) !important;
+          border-radius: 4px !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-switch-knob {
+          position: relative;
+          display: inline-block;
+          flex: none;
+          width: 30px;
+          height: 16px;
+          border-radius: 8px;
+          background: #32373d;
+        }
+        .bonsai-scope .bonsai-pullmodels-switch-knob::after {
+          content: "";
+          position: absolute;
+          top: 1px;
+          left: 1px;
+          width: 14px;
+          height: 14px;
+          border-radius: 50%;
+          background: #fdfeff;
+        }
+        .bonsai-scope .bonsai-pullmodels-switch--on .bonsai-pullmodels-switch-knob {
+          background: #1a9fff;
+        }
+        .bonsai-scope .bonsai-pullmodels-switch--on .bonsai-pullmodels-switch-knob::after {
+          left: 15px;
+        }
+        .bonsai-scope .bonsai-pullmodels-strip-count {
+          flex: none;
+          font-size: ${textPx(11)};
+          font-weight: 700;
+          color: var(--bonsai-pullmodels-accent);
+          padding: 0 2px;
+          white-space: nowrap;
+        }
+        /* The words, then "Type a name", the starter set and the Suggested models: one wrapping line of pills. */
+        .bonsai-scope .bonsai-pullmodels-find {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 4px;
+          padding-top: 2px;
+        }
+        .bonsai-scope .bonsai-pullmodels-find-label {
+          flex-basis: 100%;
+          font-size: ${textPx(9.5)};
+          color: #8fa8c4;
+        }
+        .bonsai-scope .bonsai-pullmodels-find-suggested {
+          font-size: ${textPx(9.5)};
+          color: #8fa8c4;
+          padding: 0 2px;
+        }
+        .bonsai-scope .bonsai-pullmodels-word {
+          min-width: 0 !important;
+          height: 22px !important;
+          min-height: 22px !important;
+          padding: 0 9px !important;
+          font-size: ${textPx(10.5)} !important;
+          white-space: nowrap;
+          border-radius: 11px !important;
+          border: 1px solid rgba(255,255,255,0.16) !important;
+          background: rgba(255,255,255,0.05) !important;
+          color: #dce8f4 !important;
+        }
+        .bonsai-scope .bonsai-pullmodels-word--on {
+          background: rgba(56,189,248,0.2) !important;
+          border-color: rgba(56,189,248,0.65) !important;
+          color: #fff !important;
+          font-weight: 700;
+        }
+        .bonsai-scope .bonsai-pullmodels-word--more {
+          color: var(--bonsai-pullmodels-accent) !important;
+          border-style: dashed !important;
+        }`;
+}

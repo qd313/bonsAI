@@ -26,6 +26,19 @@ from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branc
 STOPPED_TEXT_KEY = "stopped_text"
 
 
+def drop_reason_if_nothing_is_kept(plugin, request_id: Optional[int], result: dict) -> dict:
+    """``result`` of one model call; an ordinary failure again when the answer it kept has no words left.
+
+    A later piece that failed ends the answer like a Stop, with ``rest_missing`` saying why. The covers go on after
+    that was decided, and one still open holds back every word inside it, so nothing may be left to show. Then the
+    reason and the stopped mark come off: the person gets the error, and the next model where one is tried. A
+    real Stop carries no reason and is not touched.
+    """
+    if not result.get("rest_missing") or plugin._cancelled_response_text(request_id, ""):
+        return result
+    return {key: value for key, value in result.items() if key not in ("rest_missing", "cancelled")}
+
+
 def text_kept_after_stop(
     raw_text: Optional[str], *, hide_bare_menu: bool = False, always: bool = False
 ) -> Optional[str]:

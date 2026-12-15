@@ -6,7 +6,7 @@ answer the screen is handed, the one-word reason its line is drawn from, and the
 Used for: plan 111, row P111-LATE-FAILURE-KEEPS-TEXT (mock-up board 11, tab 8, pick A).
 Solves: The failed piece's error alone used to come back, so the finished pieces vanished and the technical
 error took their place, and after a time-out the next model started the answer over.
-Does not: Draw the line (restMissingLine.test.tsx and MainTabChatTranscript.restMissing.test.tsx do).
+Does not: Draw the line (MainTabChatTranscript.stoppedNotice.test.tsx does).
 
 How it works: the background Ask runs whole (the harness of test_auto_mode_join.py), with only the HTTP reply
 faked and two models installed, so a second model being asked would show in the list of requests.
@@ -85,7 +85,7 @@ class ALaterPieceFails(_RealAskHarness):
             self.addCleanup(how.stop)
         self.chat = self.new_chat()
 
-    async def _ask(self, *replies: Any, on_text: Callable[[str], None] | None = None, question: str = QUESTION) -> dict:
+    async def _ask(self, *replies: Any, on_text: Callable[[str], None] | None = None, question: str = QUESTION, mode: str = "speed") -> dict:
         """Ask with these replies in order (an error in the list is raised instead); the finished status."""
         waiting, self.asked = list(replies), []
         self.assertTrue(waiting)
@@ -107,7 +107,7 @@ class ALaterPieceFails(_RealAskHarness):
         with patch("backend.ask.ollama_service.urllib.request.urlopen", side_effect=fake_urlopen), patch(
             "backend.ask.ollama_ask_service.post_ollama_chat", side_effect=real_post
         ):
-            return (await self.ask(question, "speed", self.chat))["done"]
+            return (await self.ask(question, mode, self.chat))["done"]
 
     def _assert_kept(self, done: dict, why: str, *words: str) -> str:
         shown = str(done["response"])
@@ -196,6 +196,30 @@ class ALaterPieceFails(_RealAskHarness):
         outside = strip_fenced_blocks(shown)[0]
         self.assertNotIn("bridge", outside)
         self.assertNotIn("guard", outside)
+
+    async def test_words_all_behind_an_open_cover_leave_an_ordinary_failure(self) -> None:
+        # A protected name in play: the live cover holds back every word of a cover still open, so nothing is kept.
+        self.plugin._build_system_prompt = lambda *_a, **_k: "[Hollow Knight / boss: Soul Master]\nHe slams the floor."
+        start = self.plugin.start_background_game_ai
+        self.plugin.start_background_game_ai = lambda p: start({**p, "appId": "367520", "appName": "Hollow Knight"})
+        ending = "How does Hollow Knight end?"
+        for question, first in ((ending, FIRST), ("how do i beat the caster", f"{F}bonsai-spoiler\n{FIRST}")):
+            with self.subTest(question, ends="time-out"):
+                self.chat = self.new_chat()
+                done = await self._ask(_reply(first, "length"), _reply(HALF, TimeoutError()),
+                                       _reply("The second model answers.", "stop"), question=question, mode="strategy")
+                self.assertEqual((done["status"], done["rest_missing"]), ("completed", None))
+                self.assertIn("The second model answers.", done["response"])
+                self.assertEqual(len(set(self.asked)), 2, "the next model is tried, as after any time-out")
+                self.assertNotIn("rest_missing", self.saved_answer(self.chat))
+            with self.subTest(question, ends="connection lost"):
+                self.chat = self.new_chat()
+                done = await self._ask(_reply(first, "length"), _reply(HALF, ConnectionResetError()),
+                                       question=question, mode="strategy")
+                self.assertEqual((done["status"], done["rest_missing"]), ("failed", None))
+                self.assertIn("Ollama request failed", done["response"])
+                saved = self.saved_answer(self.chat)
+                self.assertEqual((saved["outcome"], saved["text"]), ("failed", done["response"]))
 
     async def test_a_stop_at_the_same_moment_is_a_stop(self) -> None:
         def press(text: str) -> None:

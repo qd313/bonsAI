@@ -83,6 +83,7 @@ from backend.prompts.ollama_prompts import picture_user_message
 from backend.ask.ollama_attempt_outcome import body_looks_out_of_memory, strip_ollama_http_body
 from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_args
 from backend.ask.ollama_stream_delta import make_delta_publisher
+from backend.ask.stop_keeps_prose import drop_reason_if_nothing_is_kept
 from backend.answer.response_verify import build_live_spoiler_cover
 from backend.spoilers.ending_question_cover import ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
@@ -449,6 +450,7 @@ async def run_ask_ollama(
                 loading_timer and loading_timer.cancel()
                 plugin_inst._active_ollama_chat_pc_ip = None
                 plugin_inst._active_ollama_chat_model = None
+            result = drop_reason_if_nothing_is_kept(plugin_inst, token_stream_request_id, result)  # its words all covered
             merged = {**ollama_extras, **result}
             if not result.get("success"):
                 await plugin_inst._maybe_app_log(

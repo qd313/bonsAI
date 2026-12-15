@@ -597,6 +597,11 @@ ${buildPullModelsStripStylesheet()}
           align-items: center;
           justify-content: center;
         }
+        /* The cell is as tall as its button, so cutting off what sticks out took the ring's top and bottom lines;
+           the row's own 5 px of padding is the ring's room (P111-TK-TICK-RING). */
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--pull {
+          overflow: visible;
+        }
         .bonsai-scope .bonsai-pullmodels-col--del {
           display: flex;
           align-items: center;

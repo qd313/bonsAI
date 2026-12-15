@@ -2,10 +2,12 @@
 
 Purpose: Sends made-up AI replies through the real answer path and checks the text a person is sent: only a set
 of choices bonsAI could not read gets the picked sentence (board 11, tab 6, card f1-A), and an answer that
-really is empty keeps "No response text.". Also that the AI is never told those words as if it had said them.
+really is empty keeps "No response text.". Only a checklist (card f2-B) gets the mark the screen draws no
+answer bubble for. Also that the AI is never told those words as if it had said them.
 Used for: backend/answer/no_words_answers.py and the places that read it.
-Solves: plan 111, row P111-NW-UNREAD-CHOICES: "No response text." when the AI had written something.
-Does not: Draw the answer (MainTabChatTranscript.noWordsAnswer.test.tsx does, from the same strings in
+Solves: plan 111, rows P111-NW-UNREAD-CHOICES and P111-NW-LIST-ALONE: "No response text." when the AI had
+written something.
+Does not: Draw the answer (MainTabChatTranscript.noWordsAnswer and .checklistAlone.test.tsx do, from the same strings in
 tests/contracts/no-words-answers.json) or test sentences around a broken block
 (tests/test_answer_keeps_prose_around_menu_block.py).
 """
@@ -30,6 +32,11 @@ _CONTRACT = json.loads(
 UNREAD = _CONTRACT["unread_choices"]
 _ONE_OPTION = '```bonsai-strategy-branches\n{"question":"Where are you stuck?","options":[{"id":"a","label":"The Vasha ending"}]}\n```'
 _CUT_OFF = '```bonsai-strategy-branches\n{"question":"Where are you stuck?","opt'
+CHECKLIST_ALONE = _CONTRACT["checklist_alone"]
+_CHECKLIST = (
+    '```bonsai-strategy-checklist\n{"title":"Reach the City of Tears","items":['
+    '{"id":"1","label":"Take the lift down"},{"id":"2","label":"Cross the Fungal Wastes"}]}\n```'
+)
 _FOOTER = "\n\n—\n*No notes for this game — this answer is from the model's own knowledge.*"
 
 
@@ -77,6 +84,33 @@ class OnlyChoicesThatDoNotRead(unittest.TestCase):
         line = str(shapes[0].args[0]) % shapes[0].args[1:]
         self.assertIn("menu_marker=True", line)
         self.assertNotIn("Vasha", line)
+
+
+class OnlyAChecklist(unittest.TestCase):
+    def test_the_answer_is_the_mark_and_the_steps_come_with_it(self) -> None:
+        for name, said in (("alone", _CHECKLIST), ("with choices that do not read", _CHECKLIST + "\n\n" + _ONE_OPTION)):
+            with self.subTest(name):
+                out = _model(said)
+                self.assertEqual(out["response"], CHECKLIST_ALONE)
+                self.assertEqual(len(out["strategy_checklist"]["items"]), 2)
+
+    def test_a_whole_turn_adds_no_notes_line_and_no_cover_to_it(self) -> None:
+        for question in ("How do I reach the City of Tears?", "How does it end?"):
+            with self.subTest(question):
+                self.assertEqual(_sent_to_the_person(_model(_CHECKLIST), question), CHECKLIST_ALONE)
+
+    def test_sentences_beside_the_checklist_are_the_answer_as_before(self) -> None:
+        self.assertEqual(_model("Go down first.\n\n" + _CHECKLIST)["response"], "Go down first.")
+
+    def test_an_attachment_error_is_still_said(self) -> None:
+        out = _model(_CHECKLIST, attachment_errors=["too big"])
+        self.assertEqual(out["response"], "[Attachment errors: too big]")
+
+    def test_the_ai_is_told_it_gave_a_checklist_and_never_the_mark_or_a_step(self) -> None:
+        turns = [{"role": "user", "text": "Give me the steps."}, {"role": "assistant", "text": CHECKLIST_ALONE}]
+        told = build_memory_lines(turns, 10_000)[0]
+        self.assertEqual(told[1], "  The answer was: (a checklist of steps, shown on the person's screen)")
+        self.assertNotIn(CHECKLIST_ALONE, build_reply_followup_context_block("too_short", "q", CHECKLIST_ALONE))
 
 
 class TheAiIsNeverToldItSaidThem(unittest.TestCase):

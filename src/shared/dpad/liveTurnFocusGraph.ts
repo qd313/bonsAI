@@ -256,7 +256,24 @@ export function focusReplyNotesLine(liveSlot: HTMLElement | null): boolean {
  * its pieces, and only the newest answer's row is a stop).
  */
 export function focusIntoAnswerFromAbove(answerKey: string): boolean {
-  return focusRegisteredReplyStop("summary-note") || focusFirstAnswerChunk(answerKey);
+  return focusRegisteredReplyStop("summary-note") || focusIntoAnswerBody(answerKey);
+}
+
+/**
+ * Down into the answer itself, past the summed-up row: its first section. A turn whose answer is a checklist alone
+ * draws no answer bubble (plan 111, board 11 tab 6), so there it is the first thing drawn under where the bubble
+ * would be: step 1, else Helpful, else Show details.
+ */
+export function focusIntoAnswerBody(answerKey: string): boolean {
+  if (focusFirstAnswerChunk(answerKey)) return true;
+  const slot = queryTurnSlot(answerKey);
+  return Boolean(slot) && !turnDrawsAnAnswer(slot) && focusDownFromLiveAnswerBubble(slot);
+}
+
+/** Whether `slot` draws an answer bubble; a checklist alone has none. */
+export function turnDrawsAnAnswer(slot: HTMLElement | null): boolean {
+  // focus-patterns-allow: asks whether this turn drew an answer, inside the turn's own slot; not a target.
+  return Boolean(slot?.querySelector("[data-bonsai-answer-key]"));
 }
 
 /**
@@ -369,10 +386,10 @@ function focusUpIntoNewestAnswer(slot: HTMLElement): boolean {
   // focus-patterns-allow: reads which answer this turn drew (its key), inside the turn's own slot; the landing is the registry's.
   const drawn = slot.querySelectorAll<HTMLElement>("[data-bonsai-answer-key]");
   const answerKey = drawn.length > 0 ? drawn[drawn.length - 1].getAttribute("data-bonsai-answer-key") : null;
-  if (!answerKey) return false;
   // focus-patterns-allow: asks whether this turn draws a checklist (the steps' own nav nodes are not per turn), not a target.
   const hasChecklist = Boolean(slot.querySelector(".bonsai-strategy-checklist-panel"));
   if (hasChecklist && focusStrategyChecklistToggle(slot, "last")) return true;
+  if (!answerKey) return false;
   return focusLastStrategyBranchFromBelow(slot) || focusLastAnswerChunk(answerKey);
 }
 

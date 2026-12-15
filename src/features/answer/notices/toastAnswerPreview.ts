@@ -30,6 +30,7 @@
 import { replaceMarkdownTables } from "./answerReadableText";
 import { expandOneLineSpoilerFences } from "../../spoilers/expandOneLineSpoilerFences";
 import { parseLikeThePanel, type MdNode } from "../markdown/markdownFenceReader";
+import { isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { stripAssistantDisplayTags } from "../markdown/stripAssistantDisplayTags";
 
 export type ToastAnswerLines = { title: string; body: string };
@@ -220,6 +221,7 @@ function fillLine(
  * gets the "Tap to open" hint underneath, and a long one ends its body with an ellipsis.
  */
 export function buildToastAnswerLines(raw: string): ToastAnswerLines | null {
+  if (isChecklistAloneAnswer(raw)) return null;
   const words = toastSafeText(raw).split(" ").filter(Boolean);
   if (words.length === 0) return null;
 

@@ -26,9 +26,13 @@ import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/rep
 import { noteLostFocusHop, panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import {
+  focusDeckOwner,
   focusIntoAnswerFromAbove,
   focusReplyNotesLine,
   focusReplyShowReasoning,
+  focusSummaryRowAboveAnswer,
+  queryTurnSlot,
+  turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
@@ -171,6 +175,25 @@ export function takeOpenQuestionText(turnId: string): boolean {
     /* the focus and the check below decide */
   }
   return focusOpenQuestionText(turnId);
+}
+
+/**
+ * Up past the place an answer bubble would be, on a turn whose answer is a checklist alone (plan 111, board 11 tab 6):
+ * the nearest stop drawn above it, bottom up -- the summed-up row, the Show reasoning line, the "Read N of your notes"
+ * line, then the question's own text, never Retry. The mirror of `focusIntoAnswerBody`'s way down. False on a turn
+ * that draws an answer: there the answer's own last section is the stop above.
+ */
+export function focusAboveMissingAnswer(turnId: string): boolean {
+  const slot = queryTurnSlot(turnId);
+  if (!slot || turnDrawsAnAnswer(slot)) return false;
+  return (
+    focusSummaryRowAboveAnswer(turnId) ||
+    focusReplyShowReasoning(slot) ||
+    focusReplyNotesLine(slot) ||
+    focusOpenQuestionText(turnId) ||
+    // focus-patterns-allow: a question with no Retry registers no text stop, so its own row, inside this turn's slot.
+    focusDeckOwner(slot.querySelector<HTMLElement>(".bonsai-chat-turn-row-header"))
+  );
 }
 
 /** Plain function — header Focusable is a child of the turn-slot Focusable group. */

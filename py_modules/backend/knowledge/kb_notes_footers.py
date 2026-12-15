@@ -23,6 +23,7 @@ from typing import Any
 
 import decky
 
+from backend.answer.no_words_answers import is_checklist_alone_answer
 from backend.knowledge.kb_not_in_notes_notice import (
     append_no_close_match_notice,
     append_no_notes_for_game_notice,
@@ -73,6 +74,8 @@ def append_kb_notes_footers(
     ``whole_answer_covered`` (plan 111): the caller has just put the whole answer inside an ending question's
     cover. The line then stands above the cover and nothing is added under it. An answer that came back empty
     was not covered, so the text must also open with the cover. A cover the model wrote itself is not this one.
+
+    A checklist alone (plan 111) gets no line: no answer bubble is drawn to put it in.
     """
     if courtesy_turn:
         return response_text
@@ -121,6 +124,8 @@ def append_kb_notes_footers(
         kb_transparency, kb_attached_notes,
         not_in_notes_shown=show_not_in_notes, no_close_match_shown=show_no_close_match,
         no_notes_for_game_shown=show_no_notes_for_game, notes_held_back=notes_held_back))
+    if is_checklist_alone_answer(response_text):
+        return response_text
     if whole_answer_covered and response_text.startswith("```bonsai-spoiler\n"):
         return put_notes_line_above_cover(
             response_text, not_in_notes=show_not_in_notes, no_close_match=show_no_close_match,

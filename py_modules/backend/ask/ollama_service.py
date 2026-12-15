@@ -176,7 +176,7 @@ from backend.strategy.strategy_guide_parse import (
     hide_incomplete_strategy_checklist_fence,
 )
 from backend.strategy.unread_menu_block import take_out_unread_branch_block
-from backend.answer.no_words_answers import NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
+from backend.answer.no_words_answers import CHECKLIST_ALONE_TEXT, NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT
 from backend.answer.terse_bare_menu import hide_bare_branch_menu, split_trailing_bare_branch_menu
 from backend.ollama.token_accounting_service import (
     choose_window_tokens,
@@ -622,6 +622,8 @@ def post_ollama_chat(
                 text[max(0, start - 40) : start + 400],
             )
             text = hide_incomplete_strategy_checklist_fence(text)
+        if strategy_checklist is not None and not end_cut_answer_cleanly(text).strip():
+            text = CHECKLIST_ALONE_TEXT  # the screen draws the checklist and no answer bubble (board 11, tab 6)
     # The last allowed piece can end mid-marker ("```bons"), which the screen draws as an empty code box.
     text = end_cut_answer_cleanly(text)
     text = format_ai_response(
@@ -630,6 +632,8 @@ def post_ollama_chat(
         prepared_images,
         attachment_errors,
     )
+    if attachment_errors:
+        text = text.removeprefix(CHECKLIST_ALONE_TEXT).lstrip()  # the error is words to show: a bubble after all
     if text in (NO_RESPONSE_TEXT, UNREAD_CHOICES_TEXT) and assistant_raw.strip():
         # The AI wrote something and the person is shown the plugin's own words (plan 111). Say what its shape was,
         # in counts and names only, so the next Deck run can tell which of the causes it was.

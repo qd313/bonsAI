@@ -45,7 +45,7 @@
 import React from "react";
 import { Focusable } from "@decky/ui";
 
-import { focusFirstAnswerChunk } from "../../answer/bubble/answerBubbleNavigation";
+import { focusIntoAnswerBody } from "../../../shared/dpad/liveTurnFocusGraph";
 import { registerReplyStop, replyStopNavRef } from "../../../shared/dpad/replyStopRegistry";
 import { isDeckDirectionDownEvent, isDeckDirectionUpEvent } from "../../../shared/dpad/focusNavigation";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
@@ -124,7 +124,7 @@ export function buildChatSummaryNoteElement(args: {
   let selfEl: HTMLElement | null = null;
   const up = onMoveUp;
   /* Down: the answer it speaks of, drawn right under it. */
-  const down = () => focusFirstAnswerChunk(turnKey);
+  const down = () => focusIntoAnswerBody(turnKey);
   return (
     <Focusable
       key={`chat-summary-note-${turnKey}`}

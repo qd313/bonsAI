@@ -77,6 +77,7 @@ import {
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
+import { isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
 import { showRestMissingLine } from "../transcript/restMissingLine";
 import { answerSectionBodies, buildAnswerSections } from "./buildAnswerSections";
@@ -273,6 +274,8 @@ export function buildAnswerBubbleElement(
     protectedNames,
     spoilerTier,
   };
+  /* The checklist drawn under the question is the whole answer: no bubble (board 11 tab 6, plan 111). */
+  if (isChecklistAloneAnswer(body, streaming)) return null;
   let displayBody = expandOneLineSpoilerFences(stripAssistantDisplayTags(body));
   if (spoilerUnwrapEligible) {
     displayBody = unwrapAskedEntitySpoilerFences(displayBody, spoilerUnwrapOpts);

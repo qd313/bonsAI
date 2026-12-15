@@ -2083,6 +2083,31 @@ details). Retry stays on the question above it.
   visits no stop twice. Its props are `REOPENED_STOPPED` and `STOPPED_NOTHING_TO_LIST` in
   `src/test-harness/transcriptPanelWalk.tsx`.
 
+### A checklist alone: no answer bubble over the steps (plan 111, lane NW, board 11 tab 6)
+
+When the AI wrote only a checklist, the turn draws no answer bubble, so no Copy either: the checklist is the answer.
+
+```
+  the question (Retry on its left: Left only)
+  "Read N of your notes" / Show reasoning / the summed-up row     <- when the turn has them, in that order
+     | Down (focusIntoAnswerBody)                ^ Up from step 1 (focusAboveMissingAnswer)
+  step 1 .. step n
+     | Down (Steam's own)                        ^ Up (the last step, as before)
+  Helpful / Not really, then "Suggest as a tip", Show details, the dock, as under any answer
+```
+
+- **Down past where the bubble would be** is `focusIntoAnswerBody` (`liveTurnFocusGraph.ts`): the answer's first section
+  when there is one, else the first stop drawn under it (step 1, else Helpful, else Show details). The question, the notes
+  line, Show reasoning and the summed-up row all end in it.
+- **Up past it** is `focusAboveMissingAnswer` (`buildTurnHeaderElement.tsx`), the mirror, from step 1 and, when the list is
+  not drawn, from Helpful and Show details. It goes to the nearest line above, then the question's text, never Retry. It
+  does nothing on a turn that draws an answer.
+- **The list is not always there.** It belongs to the running game and to Strategy mode, and only the newest answer draws
+  it. An older turn like this, opened again, is the question and Show details, and the walk goes from one to the other.
+- **At the finish** a ring that sat on the "incoming" chip of the writing answer goes to step 1, since the bubble goes.
+- **Pinned by** `MainTabChatTranscript.checklistAlone.test.tsx`: both ways from the question to the question box, Steam's
+  glide three ways, with each line between, with and without the page's focus, no stop twice.
+
 ### Page turns on the six plain tabs are drawn (plan 108a, lane G)
 
 On Search, Ollama, Settings, Permissions, Developer and About, a D-pad press that turns the page is drawn as a short hop and then a 180 ms slide (`tabTurnMotion.ts`, called by `useTabBodyFocusScroll.ts` after its write). The page's real place never changes: `scrollTop` is written once, at the same press and to the same place as before, and the slide is only a transform on the tab body. So the ring's control is where the plan put it from the first frame, but the tab body is *painted* where it was for up to 180 ms. A box read within a quarter of a second of a press is therefore the drawn box, not the box at its final place; code that measures a control just after a press must read it after `settle()` (the scroll code does this itself before every measurement), and anything else should wait. Rig rows wait a second after a press before they read a box, as their rows already say (a sweep that reads straight after a press may catch a page mid-slide: read the stop again a second later before filing anything). Nothing is drawn while a row is held in place (the "Open sections as you walk" landings), while a game runs in the plugin's lighter mode, or with Steam's Reduce Motion on; then the page turns at once, as before. Main and the small text boxes are not part of this. Measured on the Deck 2026-11-27 (`workshop:test-evidence/plan108a-P108A-GLIDE-01.json`): each drawn turn lasted 148 to 167 ms and every end place matched the plain page.

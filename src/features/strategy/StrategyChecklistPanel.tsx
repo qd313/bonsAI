@@ -19,7 +19,7 @@
  * "Needs: ..." draws that as the small second line; no other step does.
  * Does not: Parse strategy branches from model output — see strategyChecklist utils and backend parser.
  */
-import { useEffect, type CSSProperties } from "react";
+import { useLayoutEffect, type CSSProperties } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import type { StrategyChecklistState } from "../../types/bonsaiUi";
@@ -111,7 +111,8 @@ export function StrategyChecklistPanel({
   const covered = strategyRouteCoveredIds(checklist, checklist.revealedIds ?? []);
   // Only the first covered step can be shown with A, as in the drawing; the later ones read "Covered".
   const nextToShow = checklist.items.find((it) => covered.has(it.id))?.id;
-  useEffect(() => {
+  /* Before the transcript's own layout work: when an answer finishes as a checklist alone, the ring goes to step 1. */
+  useLayoutEffect(() => {
     setStrategyChecklistStepCount(stepCount);
     return () => setStrategyChecklistStepCount(0);
   }, [stepCount]);

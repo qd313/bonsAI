@@ -176,7 +176,7 @@ import { buildAnswerBubbleElement } from "../bubble/buildAnswerBubbleElement";
 import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildThinkingBlurbTextElement } from "../reasoning/buildThinkingBlurbTextElement";
-import { buildTurnHeaderElement, focusOpenQuestionText } from "./buildTurnHeaderElement";
+import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -199,6 +199,7 @@ import type { LastExchangeSnapshot, LiveThinkingSnapshot } from "../../../types/
 import type { ReplyMicroActionId } from "../reply-actions/replyMicroActions";
 import {
   focusDeckOwner,
+  focusIntoAnswerBody,
   focusIntoAnswerFromAbove,
   focusReplyShowDetails,
   focusReplyNotesLine,
@@ -735,7 +736,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       const owner = uiGamepadFocusElement();
       const ringHeldElsewhere = Boolean(owner && owner.isConnected && owner !== getUiDocument().body);
       const targetKey = showLiveTurn ? "live" : askThreadCollapsed[askThreadCollapsed.length - 1]?.id;
-      if (!ringHeldElsewhere && targetKey) focusAnswerChunkAtIndex(targetKey, held.index);
+      if (!ringHeldElsewhere && targetKey) {
+        /* No bubble any more: the answer ended as a checklist alone (plan 111), so its first step takes the ring. */
+        if (!focusAnswerChunkAtIndex(targetKey, held.index)) focusIntoAnswerBody(targetKey);
+      }
     }
     if (!showLiveTurn) return;
     const bubble = getRegisteredAnswerBubble("live");
@@ -1078,7 +1082,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     /*
      * Up from step 1 is named, the mirror of Down into it: the last choice button, else the answer's last
      * section (the summed-up note is above the answer since plan 107 T1). Left to Steam it landed on the Copy icon, the nearest stop above the
-     * list (plan 103 F1, workshop:test-evidence/plan103-P103-M-CHECKLIST.json). Down from the last step stays
+     * list (plan 103 F1, workshop:test-evidence/plan103-P103-M-CHECKLIST.json). With no answer drawn (the AI wrote a
+     * checklist alone, plan 111) it is the question, or the line drawn between. Down from the last step stays
      * Steam's own: the reply row is the next sibling.
      */
     return (
@@ -1087,7 +1092,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
         checklist={strategyChecklist}
         onToggle={onStrategyChecklistToggle}
         onMoveUpFromFirst={() =>
-          focusUpFromStrategyChecklist(queryTurnSlot(placementKey) ?? queryLiveTurnSlot(), placementKey)
+          focusUpFromStrategyChecklist(queryTurnSlot(placementKey) ?? queryLiveTurnSlot(), placementKey) ||
+          focusAboveMissingAnswer(placementKey)
         }
         onMoveDownFromLast={() => false}
       />

@@ -9,13 +9,16 @@ import {
 } from "./effectiveAskMode";
 
 describe("effectiveModeForTurn", () => {
-  it("is the panel's own mode when it was chosen by hand", () => {
-    expect(effectiveModeForTurn("speed", "strategy")).toBe("speed");
-    expect(effectiveModeForTurn("strategy", undefined)).toBe("strategy");
-  });
-  it("is the answer's own mode under Auto, and stays auto while it is unknown", () => {
+  it("is the answer's own mode whenever it is known, by hand or under Auto", () => {
+    expect(effectiveModeForTurn("strategy", "speed")).toBe("speed");
+    expect(effectiveModeForTurn("strategy", "expert")).toBe("expert");
+    expect(effectiveModeForTurn("speed", "strategy")).toBe("strategy");
     expect(effectiveModeForTurn("auto", "strategy")).toBe("strategy");
     expect(effectiveModeForTurn("auto", "expert")).toBe("expert");
+  });
+  it("is the panel's own mode while the answer's mode is not known", () => {
+    expect(effectiveModeForTurn("strategy", undefined)).toBe("strategy");
+    expect(effectiveModeForTurn("speed", null)).toBe("speed");
     expect(effectiveModeForTurn("auto", undefined)).toBe("auto");
     expect(effectiveModeForTurn("auto", null)).toBe("auto");
   });

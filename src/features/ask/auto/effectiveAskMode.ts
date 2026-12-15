@@ -22,14 +22,16 @@ import type { AskModeChoice, AskModeId } from "../bar/askMode";
 const isFollowUpQuestion = (question: string): boolean => question.trim().startsWith(STRATEGY_FOLLOWUP_PREFIX);
 
 /**
- * The mode a finished answer counts as. By hand it is the panel's own mode, as it always was. Under Auto it is
- * the answer's own mode, and "auto" while that is not known (nothing then counts as Strategy).
+ * The mode a finished answer counts as. The answer's own mode wins whenever it is known, by hand or under
+ * Auto, so an old Strategy list is never drawn under a Speed or Expert answer. The panel's mode is used only
+ * while the answer's mode is not known (a list restored from disk); under Auto that stays "auto" and nothing
+ * then counts as Strategy.
  */
 export function effectiveModeForTurn(
   choice: AskModeChoice,
   answerMode: AskModeId | null | undefined,
 ): AskModeChoice {
-  return choice === "auto" ? (answerMode ?? "auto") : choice;
+  return answerMode ?? choice;
 }
 
 /**

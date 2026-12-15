@@ -190,7 +190,7 @@ describe("the transcript on Auto draws Strategy's extras from the answer's own m
     answer: "Keep your distance and let them come to you.",
     transparency: null,
   };
-  function drawn(answerMode: AskModeId | undefined) {
+  function drawn(answerMode: AskModeId | undefined, panelMode: AskModeChoice = "auto") {
     const props = {
       fullBleedRowStyle: {},
       isAsking: false,
@@ -204,7 +204,7 @@ describe("the transcript on Auto draws Strategy's extras from the answer's own m
       lastApplied: null,
       canSaveDesktopNote: false,
       onOpenDesktopNoteSave: () => {},
-      askMode: "auto",
+      askMode: panelMode,
       strategyGuideBranches: BRANCHES,
       onStrategyBranchPick: () => {},
       strategyChecklist: LIST,
@@ -243,6 +243,21 @@ describe("the transcript on Auto draws Strategy's extras from the answer's own m
   it("draws no checklist under a Speed answer or an answer whose mode is unknown", () => {
     expect(drawn("speed").querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(0);
     expect(drawn(undefined).querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(0);
+  });
+
+  it("draws no old list under a Speed or Expert answer when the panel is set to Strategy by hand", () => {
+    expect(drawn("speed", "strategy").querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(0);
+    expect(drawn("expert", "strategy").querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(0);
+  });
+
+  it("still draws a Strategy answer's own list with the panel on Strategy or Auto", () => {
+    for (const panel of ["strategy", "auto"] as const) {
+      expect(drawn("strategy", panel).querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(1);
+    }
+  });
+
+  it("follows the panel's own mode when the answer's mode is not known (a list restored from disk)", () => {
+    expect(drawn(undefined, "strategy").querySelectorAll(".bonsai-strategy-checklist-panel")).toHaveLength(1);
   });
 });
 

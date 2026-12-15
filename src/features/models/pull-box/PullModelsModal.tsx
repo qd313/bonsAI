@@ -397,11 +397,10 @@ export function PullModelsModal(props: PullModelsModalProps) {
   );
 
   const recommendedEntries = useMemo(
-    // Dropped fossOnly with the standalone toggle it belonged to (plan 62, § 3d) -- the Licence
-    // filter now covers the same ground for the table itself, and a suggestion is worth
-    // surfacing regardless of the current licence pick.
-    () => recommendPullModelsForGaps(installedTags, { fossOnly: false, limit: 4, catalog: mergedCatalog }),
-    [installedTags, mergedCatalog]
+    // While "Open source only" is on, only what it allows: without this the box suggested a model its own list
+    // draws dimmed and marks "Research only", and Ask would not use it.
+    () => recommendPullModelsForGaps(installedTags, { fossOnly: modelPolicyTier === "open_source_only", limit: 4, catalog: mergedCatalog }),
+    [installedTags, mergedCatalog, modelPolicyTier]
   );
 
   /**

@@ -20,6 +20,7 @@ import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-h
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 import { THINKING_BLURB_PLACEHOLDER } from "./thinkingSummaryText";
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
+import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import {
   DEFAULT_CAPABILITIES,
   DEFAULT_DESKTOP_APP_LOG_LEVEL,
@@ -2295,5 +2296,73 @@ describe("a branch menu on a Speed answer reaches the screen (Terse mode)", () =
     ]);
 
     vi.useRealTimers();
+  });
+});
+
+/*
+ * Plan 111 lane RN: the low-memory warning's four numbers live on `ollamaContext` beside the game. Closing the game, as
+ * the warning tells the person to, changes the game and must not take the numbers with it; a later answer must not
+ * inherit them.
+ */
+describe("the low-memory warning's numbers on ollamaContext", () => {
+  const originalMainRunningApp = Router.MainRunningApp;
+  const MARKER = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
+  const refusal = {
+    ...idleBackgroundStatusFixture(),
+    status: "failed" as const,
+    success: false,
+    request_id: 21,
+    question: "how do I beat the troll",
+    response: "Not enough free memory to start the AI.",
+    low_memory: MARKER,
+  };
+
+  afterEach(() => {
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = originalMainRunningApp;
+    vi.useRealTimers();
+  });
+
+  const tick = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  it("survive the game closing: the numbers are still there after the game tag changes", async () => {
+    vi.useFakeTimers();
+    resetFakeDeckyRpc();
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = {
+      appid: 2680160,
+      display_name: "Deep Rock Galactic: Survivor",
+    } as unknown as typeof Router.MainRunningApp;
+    let status: BackgroundRequestStatus = { ...refusal, app_id: "2680160", app_context: "active" };
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    await tick(100);
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+    status = idleBackgroundStatusFixture();
+    (Router as { MainRunningApp: typeof Router.MainRunningApp }).MainRunningApp = undefined as unknown as typeof Router.MainRunningApp;
+    await tick(2500);
+    expect(result.current.ollamaContext?.app_context).toBe("none");
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+  });
+
+  it("are gone while the next question waits and for a real answer after it", async () => {
+    resetFakeDeckyRpc();
+    let status: BackgroundRequestStatus = refusal;
+    setRpcHandler("start_background_game_ai", () => ({ accepted: true, status: "pending", request_id: 22 }));
+    setRpcHandler("get_background_game_ai_status", () => status);
+    const { result } = renderHook(() => useBonsaiAskOrchestration(makeArgs()));
+    const wait = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+    await wait(100);
+    expect(result.current.ollamaContext?.low_memory).toEqual(MARKER);
+    status = { ...idleBackgroundStatusFixture(), status: "pending", request_id: 22, question: "and now?", response: "Thinking..." };
+    await act(async () => { await result.current.onAskOllama("and now?"); });
+    await wait(500);
+    expect(result.current.isAsking).toBe(true);
+    expect(result.current.ollamaContext?.low_memory).toBeUndefined();
+    status = { ...idleBackgroundStatusFixture(), status: "completed", success: true, request_id: 22, question: "and now?", response: "Hit its legs.", low_memory: null };
+    await wait(800);
+    expect(result.current.isAsking).toBe(false);
+    expect(result.current.ollamaContext?.low_memory).toBeUndefined();
   });
 });

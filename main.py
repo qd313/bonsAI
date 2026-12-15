@@ -460,6 +460,7 @@ class Plugin:
         from backend.answer.bonsai_stream_tags import partial_stream_has_content
         from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
         from backend.ask.ollama_ask_budgets import strip_soft_continue_cue
+        from backend.ask.stop_keeps_prose import with_safety_notice
 
         with self._partial_response_lock:
             snap = self._partial_stream_snapshot
@@ -474,7 +475,7 @@ class Plugin:
             # code box. All three stopped-answer saves read this, so the tidy-up lives here.
             tidy = end_cut_answer_cleanly(partial.strip())
             if partial_stream_has_content(tidy):
-                return tidy
+                return with_safety_notice(tidy)  # a finished answer's risky-advice warning (plan 111, bug Q)
         return fallback
 
     def _update_partial_response(

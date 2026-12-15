@@ -5,10 +5,14 @@ Purpose: While an answer is being written, a broken status mark (an opener that 
     arriving. Once the person presses Stop nothing more is coming, so the words the AI wrote after the
     mark are an ordinary answer. This works out that text from the answer as the AI wrote it, with the
     same cleaning a finished answer gets, and keeps it in the live snapshot for Stop to read.
+    It also gives the kept words the risky-advice warning a finished answer gets (`with_safety_notice`).
 Used for: backend.ask.ollama_ask_service (its live callback, once per flush) and Plugin's
-    `_cancelled_response_text` in main.py, which prefers it over the hidden-from-the-mark text.
+    `_cancelled_response_text` in main.py, which prefers it over the hidden-from-the-mark text and
+    puts the warning under it.
 Solves: Plan 111 bug G: a Stop pressed after a broken mark near the start of an answer left only the
     words that had been on screen, so every sentence after the mark was lost from the screen and the saved chat.
+Plan 111 bug Q: a stopped answer, or one whose later part failed, never went through the check for
+    advice that deletes saves or wipes a prefix, so such advice stood there with no warning.
 Does not: Decide what is a spoiler (the caller covers the text the same way it covers the live
     answer), tidy a hidden block cut at the end (`end_cut_answer_cleanly` does that on Stop), or add
     any waiting: it is a string pass inside a flush that already happens.
@@ -18,12 +22,32 @@ from __future__ import annotations
 from typing import Optional
 
 from backend.answer.bonsai_stream_tags import extract_final_bonsai_status
+from backend.answer.destructive_advice_guard import append_destructive_advice_notice, check_destructive_advice
+from backend.answer.response_verify import _fence_chunk_is_closed, _fence_opener, _split_fenced_segments
 from backend.answer.terse_bare_menu import hide_bare_branch_menu
 from backend.spoilers.ending_question_cover import cover_whole_answer
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
 
 # The snapshot key `_cancelled_response_text` reads; written by `keep_text_for_stop`.
 STOPPED_TEXT_KEY = "stopped_text"
+
+
+def with_safety_notice(kept: str) -> str:
+    """``kept``, the words a stopped answer keeps, with the warning a finished answer gets when it advises
+    deleting saves or a prefix with no backup step: same check, same words, same place (under the text).
+
+    ``kept`` has been tidied already, so no hidden block is open at its end; an ordinary code block cut open
+    is closed first, or the warning would sit inside it. Not stored anywhere: every read works it out again from
+    the kept words, so it shows once. A quick string check, and nothing changes when it does not fire.
+    """
+    check = check_destructive_advice(kept)
+    if not check.get("flagged"):
+        return kept
+    segments = _split_fenced_segments(kept + "\n")
+    if segments and segments[-1][0] == "fence" and not _fence_chunk_is_closed(segments[-1][1]):
+        mark, length, _info = _fence_opener(segments[-1][1].split("\n", 1)[0]) or ("`", 3, "")
+        kept = kept.rstrip() + "\n" + mark * length
+    return append_destructive_advice_notice(kept, check)
 
 
 def drop_reason_if_nothing_is_kept(plugin, request_id: Optional[int], result: dict) -> dict:

@@ -1213,6 +1213,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
            */
           const isNewestStoppedArchivedTurn =
             isNewestArchivedTurn && askStopped && !isStopNoticeResponse(turn.answer);
+          /* The same line in a chat opened from disk, where the live "stopped" mark is gone and only the saved one remains.
+             Not while the next question is answered (the live mark clears at the next Ask too). */
+          const isSavedStoppedNewest =
+            isNewestArchivedTurn && !isAsking && turn.outcome === "stopped" && !isStopNoticeResponse(turn.answer);
           /* The turn after this one, unless a day line sits between: Down then is Steam's own move. */
           const nextTurn = archivedTurnsToRender[renderIndex + 1];
           return [
@@ -1290,7 +1294,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               retryDisabled: isAsking,
             })),
             ...(expandedTurnKey === turn.id ? [
-                turnPiece("stopped", isNewestStoppedArchivedTurn && !turn.restMissing ? (
+                turnPiece("stopped", (isNewestStoppedArchivedTurn || isSavedStoppedNewest) && !turn.restMissing ? (
                   /* Same status, same placement as the live-turn Stopped notice below — a
                      stopped turn just does not stay "live" long enough to reach it. */
                   <div

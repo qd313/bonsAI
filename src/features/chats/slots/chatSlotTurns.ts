@@ -135,6 +135,8 @@ export function turnsToCollapsedTurns(
         lowMemory: normalizeLowMemory(turn.low_memory),
         // Plan 111: why the rest of this answer did not arrive, for the line under it.
         restMissing: normalizeRestMissing(turn.rest_missing),
+        // Plan 111: how it ended, so a reopened chat still says "Stopped" under a stopped answer.
+        outcome: turn.outcome,
         // Plan 110: the choice buttons saved with the answer, read through the same check the live
         // status goes through. Without this a reload dropped them while the answer came back.
         strategyGuideBranches: normalizeStrategyGuideBranches(turn.strategy_guide_branches) ?? undefined,

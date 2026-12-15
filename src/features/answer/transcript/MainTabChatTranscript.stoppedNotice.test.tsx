@@ -221,6 +221,51 @@ describe("stopped turn — notice and reply actions restored on the archived tur
     }
   });
 
+  /* Plan 111, P111-STOPPED-LINE-REOPEN: the Deck's own evidence showed the line gone after leaving the chat and coming
+     back, though the saved answer says "stopped". The chat is drawn from its saved turns, with no live "stopped" mark. */
+  describe("a stopped answer in a reopened chat", () => {
+    const STOPPED_WORDS = "Stopped — partial answer kept.";
+    const reopened = (turns: AskThreadCollapsedTurn[], over: Partial<MainTabChatTranscriptProps> = {}) =>
+      render(<MainTabChatTranscript {...baseProps({ askThreadCollapsed: turns, expandedTurnKey: turns[0]!.id, askStopped: false, ...over })} />);
+
+    it("says it was stopped, in the same words and the same place (above the answer) as a live stop", () => {
+      const saved = reopened([{ ...stoppedTurn, outcome: "stopped" }]);
+      const line = saved.container.querySelector(".bonsai-chat-stopped-line");
+      expect(line?.textContent).toBe(STOPPED_WORDS);
+      const placeOf = (c: HTMLElement) => [...c.querySelectorAll(".bonsai-chat-turn-slot > *")].filter((n) => n.childNodes.length > 0).map((n) => n.className);
+      const savedPlace = placeOf(saved.container);
+      expect(saved.queryByLabelText("Retry same prompt")).not.toBeNull();
+      expect(saved.queryByLabelText("Mark reply helpful")).toBeNull();
+      saved.unmount();
+      const live = render(<MainTabChatTranscript {...baseProps({ askThreadCollapsed: [stoppedTurn], expandedTurnKey: stoppedTurn.id, askStopped: true })} />);
+      expect(live.container.querySelector(".bonsai-chat-stopped-line")?.outerHTML).toBe(line!.outerHTML);
+      expect(placeOf(live.container)).toEqual(savedPlace);
+    });
+
+    it("says nothing for an answer that broke off (it has its own line), one that failed, an empty stop, or a finished one", () => {
+      const cases: AskThreadCollapsedTurn[] = [
+        { ...stoppedTurn, outcome: "stopped", restMissing: "lost" },
+        { ...stoppedTurn, outcome: "failed" },
+        { ...stoppedTurn, outcome: "stopped", answer: "Request cancelled." },
+        stoppedTurn,
+      ];
+      for (const turn of cases) {
+        const saved = reopened([turn]);
+        expect(saved.container.textContent, JSON.stringify(turn)).not.toContain("Stopped");
+        saved.unmount();
+      }
+    });
+
+    it("says it only under the newest answer, and not while the next question is being answered", () => {
+      const newer: AskThreadCollapsedTurn = { id: "newer", question: "q2", answer: "a2" };
+      const older = reopened([{ ...stoppedTurn, outcome: "stopped" }, newer]);
+      expect(older.container.textContent).not.toContain("Stopped");
+      older.unmount();
+      const asking = reopened([{ ...stoppedTurn, outcome: "stopped" }], { isAsking: true });
+      expect(asking.container.textContent).not.toContain("Stopped");
+    });
+  });
+
   it("leaves the round arrow out of the line on an older answer, whose question has none", () => {
     const { container, queryByLabelText } = render(
       <MainTabChatTranscript

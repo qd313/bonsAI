@@ -321,6 +321,18 @@ describe("turnsToCollapsedTurns", () => {
     expect(collapsed.map((t) => t.restMissing)).toEqual(["lost", undefined]);
   });
 
+  it("carries how a saved answer ended onto the reopened turn (plan 111), so a stopped one can say so", () => {
+    const { collapsed } = turnsToCollapsedTurns([
+      { id: "u1", role: "user", text: "q1" },
+      { id: "a1", role: "assistant", text: "Half.", outcome: "stopped" },
+      { id: "u2", role: "user", text: "q2" },
+      { id: "a2", role: "assistant", text: "Boom.", outcome: "failed" },
+      { id: "u3", role: "user", text: "q3" },
+      { id: "a3", role: "assistant", text: "Whole." },
+    ]);
+    expect(collapsed.map((t) => t.outcome)).toEqual(["stopped", "failed", undefined]);
+  });
+
   it("carries the low-memory warning's four saved numbers onto the reopened turn (plan 111), and drops a wrong set", () => {
     const marker = { available_mb: 6601, needed_mb: 5872, left_mb: 729, limit_mb: 2000 };
     const { collapsed } = turnsToCollapsedTurns([

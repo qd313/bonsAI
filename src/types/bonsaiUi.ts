@@ -202,6 +202,11 @@ export type AskThreadCollapsedTurn = {
   /** Why the rest of this answer did not arrive (plan 111), off the saved answer's `rest_missing`, for the line under it. */
   restMissing?: RestMissing;
   /**
+   * How the saved answer ended when it was not a finished one (plan 111), straight off the saved answer's `outcome`:
+   * "stopped" is what lets a reopened chat say so under the newest one. Absent on a finished answer.
+   */
+  outcome?: "stopped" | "failed";
+  /**
    * The answer's choice buttons (plan 110), straight off the saved answer's `strategy_guide_branches`,
    * so a chat reopened after a reload can draw them under its newest answer. Absent when it had none.
    */

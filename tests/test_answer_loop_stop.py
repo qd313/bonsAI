@@ -14,7 +14,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from backend.answer.answer_loop_stop import trim_looping_tail
-from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE
+from backend.answer.answer_loop_stop import MAX_LOOK_CHARS
+from backend.ask.ollama_ask_budgets import SOFT_CONTINUE_CUE, resolve_ask_token_budgets
+from backend.ask.ollama_chat_stream import _stream_ollama_chat_once
 from backend.ask.ollama_service import post_ollama_chat
 from fake_ollama_stream import ndjson_response
 
@@ -282,6 +284,20 @@ class LoopingAnswerStopsWhileItStreamsTests(unittest.TestCase):
         self.assertTrue(partials[-1].startswith(final))
         self.assertLessEqual(partials[-1].count(LOOP_LINE), 40, "no more than a short stretch of the loop was shown")
 
+    def test_a_call_that_does_not_trim_is_never_ended_early(self) -> None:
+        """The chat summary and the picture guess use the same reader and never trim: they read to the end."""
+        stream = self._endless_loop(400)
+        with patch("backend.ask.ollama_chat_stream.urllib.request.urlopen", return_value=stream):
+            out = _stream_ollama_chat_once(
+                URL, "qwen2.5:1.5b", [{"role": "user", "content": "q"}], 60, MagicMock(),
+                resolve_ask_token_budgets("speed"), "speed", "5m", lambda: False, None, None, None,
+            )
+
+        self.assertTrue(out.get("success"))
+        self.assertEqual(out["done_reason"], "length")
+        self.assertEqual(stream.read_count, len(stream.lines), "read to the end, as before")
+        self.assertEqual(out["assistant_raw"].count(LOOP_LINE), 400)
+
     def test_an_ordinary_long_piece_is_read_to_its_end(self) -> None:
         """Rule 8 at the stream: 20 identical lines in the middle of a real answer do not end it."""
         middle = [json.dumps({"message": {"role": "assistant", "content": "| 0 | 0 | 0 |\n"}})] * 20
@@ -349,6 +365,13 @@ class TrimLoopingTailTests(unittest.TestCase):
         self.assertIsNone(trim_looping_tail("Table:\n" + "\n".join(["| - | - |"] * 30)))
         self.assertIsNone(trim_looping_tail("Config:\n```ini\n" + "\n".join(["enabled = true"] * 30)))
         self.assertIsNone(trim_looping_tail("Config:\n```ini\n" + "\n".join(["enabled = true"] * 30) + "\n```"))
+
+    def test_text_past_the_look_limit_is_never_called_a_loop(self) -> None:
+        """Every look re-reads the whole text, so a huge one is left alone (the stream's own cap is 8,000,000)."""
+        line = LOOP_LINE + "\n"
+        inside = line * (MAX_LOOK_CHARS // len(line))
+        self.assertIsNotNone(trim_looping_tail(inside))
+        self.assertIsNone(trim_looping_tail(inside + line * 2))
 
     def test_no_text_and_short_text_are_left_alone(self) -> None:
         self.assertIsNone(trim_looping_tail(""))

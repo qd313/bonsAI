@@ -336,6 +336,7 @@ def post_ollama_chat(
             reasoning_first_ts=reasoning_first_ts,
             reasoning_frozen_seconds=reasoning_frozen_seconds,
             on_connection_opened=on_connection_opened,
+            end_on_loop=True,
         )
 
         if not result.get("success"):

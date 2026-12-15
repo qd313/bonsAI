@@ -139,6 +139,7 @@ def _stream_ollama_chat_once(
     reasoning_first_ts: Optional[float] = None,
     reasoning_frozen_seconds: Optional[float] = None,
     on_connection_opened: Optional[Callable[[Any], None]] = None,
+    end_on_loop: bool = False,
 ) -> dict:
     """One streamed ``/api/chat`` POST. Returns raw/visible text; does not format the final reply.
 
@@ -159,6 +160,11 @@ def _stream_ollama_chat_once(
     until then there is no response to close, and a Stop needs the socket to end a model that is still
     loading. It is called again with ``None`` when this request is over, however it ends, so the caller
     never keeps a dead socket. Without it the call opens exactly as before.
+
+    ``end_on_loop``: close the connection and end as a normal finish (done_reason "loop") once the answer
+    so far is one line written again and again. Only a caller that trims the repeats afterwards (the
+    main answer, ollama_service.post_ollama_chat) turns it on; the chat summary and the picture guess
+    read to the end as before.
     """
 
     def _should_cancel() -> bool:
@@ -339,7 +345,7 @@ def _stream_ollama_chat_once(
                             local_frozen_seconds = max(
                                 1, math.ceil(time.monotonic() - local_first_thinking_ts)
                             )
-                    if got_content and "\n" in mc and not loop_seen and streamed_chars >= loop_check_at:
+                    if end_on_loop and got_content and "\n" in mc and not loop_seen and streamed_chars >= loop_check_at:
                         # Looked at again after a tenth more text, so the cost stays in step with the answer.
                         loop_check_at = streamed_chars + streamed_chars // 10 + 200
                         loop_seen = trim_looping_tail("".join([raw_prefix, *deltas])) is not None

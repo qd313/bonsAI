@@ -51,8 +51,10 @@ import { buildChatSlotModalStylesheet } from "../../chats/slots/chatSlotModal";
 import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
 import {
   BODY_LIFT_PX,
+  BODY_RIGHT_PX,
   CELL_LINE_PX,
   LINE_GAP_PX,
+  RING_REACH_PX,
   RING_ROOM_PX,
   STEAM_TITLE_GAP_PX,
   STEAM_TITLE_PX,
@@ -261,6 +263,8 @@ export function buildPullModelsStylesheet(): string {
         }
         .bonsai-scope .bonsai-models-hub-body {
           margin-top: -${BODY_LIFT_PX}px;
+          margin-right: -${RING_REACH_PX - BODY_RIGHT_PX}px;
+          padding-right: ${RING_REACH_PX}px;
         }
         .bonsai-scope .bonsai-models-hub-advanced-link {
           min-height: 22px !important;
@@ -296,9 +300,9 @@ export function buildPullModelsStylesheet(): string {
           flex-direction: column;
           gap: ${LINE_GAP_PX}px;
           padding-top: ${RING_ROOM_PX}px;
-          width: 100%;
+          margin-right: -${RING_REACH_PX}px;
+          padding-right: ${RING_REACH_PX}px;
           min-width: 0;
-          max-width: 100%;
           /* Fill whatever the models popup's body gives us, instead of taking a share of the
              whole screen. This was max-height: min(48vh, 400px), and 48vh is measured against
              the screen the Deck happens to be driving: 400px on an external 1080p monitor, but
@@ -413,9 +417,9 @@ ${buildPullModelsStripStylesheet()}
           display: flex;
           flex-direction: column;
           gap: 6px;
-          padding-right: 0;
-          width: 100%;
-          max-width: 100%;
+          /* The red X sits 4 px from the edge and its ring reaches 5. */
+          margin-right: -${RING_REACH_PX}px;
+          padding-right: ${RING_REACH_PX}px;
         }
         .bonsai-scope .bonsai-pullmodels-group-title {
           font-size: ${textPx(10)};
@@ -597,9 +601,11 @@ ${buildPullModelsStripStylesheet()}
           align-items: center;
           justify-content: center;
         }
-        /* The cell is as tall as its button, so cutting off what sticks out took the ring's top and bottom lines;
-           the row's own 5 px of padding is the ring's room (P111-TK-TICK-RING). */
-        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--pull {
+        /* A cell with buttons is as tall as they are (and Del as wide), so cutting off what sticks out took the ring
+           with it; the row's own 5 px of padding is the ring's room (P111-TK-TICK-RING, P111-TK-REMOVE-RING). */
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--pull,
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--try,
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--del {
           overflow: visible;
         }
         .bonsai-scope .bonsai-pullmodels-col--del {

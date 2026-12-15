@@ -35,6 +35,11 @@ export const BODY_LIFT_PX = 6;
 export const HUB_BODY_MAX_HEIGHT = `min(calc(100vh - ${270 - BODY_LIFT_PX}px), 520px)`;
 /** Above the tools, inside the box that cuts off whatever sticks out: the ring drawn around a switch. */
 export const RING_ROOM_PX = 4;
+/** How far the ring reaches outside its button. A part that cuts off what sticks out gets this much padding at its side
+ *  and the same margin back, so its ring room moves nothing. */
+export const RING_REACH_PX = 5;
+/** The body's words end this far in from the right edge Steam gives them. */
+export const BODY_RIGHT_PX = 4;
 /** The tools' line and the try-order line. */
 export const TOOL_LINE_PX = 24;
 /** Between the tools, the try-order line and the list. */

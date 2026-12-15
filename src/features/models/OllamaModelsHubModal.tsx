@@ -322,10 +322,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
             display: "flex",
             flexDirection: "column",
             textAlign: "left",
-            maxWidth: "100%",
             maxHeight: HUB_BODY_MAX_HEIGHT,
             overflowY: "auto",
-            paddingRight: 4,
           }}
         >
           {section === "browse" ? (

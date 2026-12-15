@@ -49,6 +49,8 @@ roadmap's consolidation of 2026-11-24 and takes new long notes when this one has
 - [Finish the controller test rig: older note, moved from the roadmap 2026-11-24](#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24)
 - [Plan 108 sweep notes moved from the roadmap (2026-11-24)](#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)
 - [Notes moved from the shelved roadmap, 2026-12-06 (plan 110)](#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110)
+- [Notes moved from the roadmap 2026-12-14 (plan 111 sweep K0)](#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0)
+  - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-1)
 <!-- /toc -->
 
 ## The panel stops half way down and the Ask button is out of reach
@@ -795,3 +797,13 @@ Moved word for word to make room in the shelved roadmap.
   only the answer, large, with the chips, question box and tab bar out of the way. Open, read, close in a couple of
   seconds; B returns to the full panel. The maintainer shelved it: too much UI change, not ready.
   [Decision D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) · [Mockup and press list](../../bonsAI-workshop/planning/52-frame-features-second-look.md#6-glance-view-the-brief-and-the-mockup) · [Drawing](https://claude.ai/code/artifact/c48fb3e2-38ef-4c91-997c-c515353eec96).
+
+## Notes moved from the roadmap 2026-12-14 (plan 111 sweep K0)
+
+Older dated notes of the Verify entries below, moved here word for word to keep the roadmap inside its size ceiling.
+
+### Auto mode: bonsAI picks the mode and the model for you
+
+Passed on the Deck 2026-12-11 (build `928f0c438`): the menu line, the button reading "Auto" and it still reading "Auto" after the panel is reopened (**P110B-MENU-01**, `workshop:test-evidence/plan110-P110B-MENU-01-b5.json`); Speed, Strategy and Expert picked with their reasons, each under 2 ms, no question words in the log (**P110B-PICK-01**, `workshop:test-evidence/plan110-P110B-PICK-01-b5.json`); the choice buttons come back after a plugin restart, under Auto and with Strategy picked by hand, and a press answers in Strategy (**P110B-STRATEGY-01**, reload half, block 6, build `275c3f3df`, `workshop:test-evidence/plan110-P110B-STRATEGY-01-b6.json`, `workshop:test-evidence/plan110-P110B-STRATEGY-02-b6.json`; the chat switch, `workshop:test-evidence/plan110-P110B-SWITCH-CHAT-01-b6.json`); a follow-up keeps Strategy, "Is it co-op?" and a thank-you go to Speed, "tell me more" carries on (**P110B-FOLLOW-01**, rerun on the reworked rules in block 7, 5 of 5, `workshop:test-evidence/plan110-P110B-FOLLOW-01-b7.json`); the step-by-step picks (**P110B-PICK-01**, block 7, 3 of 3, `workshop:test-evidence/plan110-P110B-PICK-01-b7.json`); Strategy's buttons and checklist under Auto, a tick surviving a reload (**P110B-STRATEGY-01** PASS, `workshop:test-evidence/plan110-P110B-STRATEGY-01-b7.json`; a typed follow-up starts a new list by design); a mode picked by hand wins, with today's warning and with no Auto line (**P110B-HAND-WINS-01**, `workshop:test-evidence/plan110-P110B-HAND-WINS-01-b5b.json`); the free-play sweep with the menu open (**QA-FREE-PLAY-01** and the look check, `workshop:test-evidence/plan110-QA-FREE-PLAY-01-main-menu-b5.json`; own screen only).
+
+**On this PC:** the rules agree with 40 of 40 hand marks, 9 of 9 pairs, 20 of 20 and 4 of 4 held-back questions and pairs, and the auditor's 40 fresh questions, with no crash question sent to Speed (**P110B-S0-RULES** PASS, `workshop:test-evidence/plan110b-P110B-S0-RULES.json`).

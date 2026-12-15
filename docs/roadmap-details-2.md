@@ -13,6 +13,11 @@ deleted, and notes for finished work go word for word to [archive/roadmap-detail
   - [Verify: features that need verification](#verify-features-that-need-verification)
   - [Features](#features)
   - [Bugs](#bugs)
+- [Notes moved from the roadmap 2026-12-14 (plan 111 sweep K0)](#notes-moved-from-the-roadmap-2026-12-14-plan-111-sweep-k0)
+  - [A spoiler-chance rating for the chat's own summary](#a-spoiler-chance-rating-for-the-chats-own-summary)
+  - [On the Search tab, the game filter chips touch the edge of the panel](#on-the-search-tab-the-game-filter-chips-touch-the-edge-of-the-panel)
+  - [Smoother D-pad scrolling: the page slides to its new place instead of jumping](#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping)
+  - [On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"](#on-an-opened-ending-cover-up-from-the-follow-ups-first-button-did-not-go-back-to-tap-to-hide)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
@@ -60,6 +65,8 @@ The lines that left the roadmap entry, word for word:
 
 #### On Main the download bar shows "Cancel X", but X does nothing there and the D-pad cannot reach the bar
 
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 is closed and the entry is in Done.**
+
 The lines that left the roadmap entry, word for word:
 
 - ★ `[ollama]` **On Main the download bar shows "Cancel X", but X does nothing there and the D-pad cannot reach the bar** — **VERIFY, fixed 2026-11-17 (plan 106 lane F3, `dbe3ebc5d`): the hint is dropped on Main. Was OPEN, noted 2026-11-17 (plan 105, the second opinion on the job card, consult 8).**
@@ -68,6 +75,8 @@ The lines that left the roadmap entry, word for word:
   **Deck 2026-11-20 (plan 107 block C1, build `07d48537d`):** the bar (300 by 56 px) and its Cancel were measured and no "Cancel X" hint is drawn; the library half of the job card could not run (5.9 MB, 1.5 s). Still owed (`workshop:test-evidence/plan107-P107-M-BAR-01.json`).
 
 #### The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring
+
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 and row P107-TWO-JOBS-CHIP-01 are closed. Only the Cancel's half-second wait is still owed, as tests only.**
 
 The lines that left the roadmap entry, word for word:
 
@@ -308,6 +317,8 @@ The lines that left the roadmap entry, word for word:
   **Fixed 2026-11-09 (plan 103 lane F2); shortened to 59 to 95 words by plan 107 lane N1 (2026-11-20, `a1f0e8534`).** **Deck 2026-11-20 (block W1):** the downloads-off form fits and nothing scrolls; its body is 102 words, above the 95 expected (a point for the maintainer). **Still owed:** the downloads-on form and the ring's return after Cancel; rows **P103-STARTER-BOX-01** and **P107-N1-SHORT-BOX-01**. [Full note](roadmap-details.md#plan-108-notes-moved-from-the-roadmap-2026-11-23).
 
 #### The voice engine's build fetches its compiler without a check, and the download sites named are not complete
+
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 is closed and the entry is in Done.**
 
 The lines that left the roadmap entry, word for word:
 
@@ -661,3 +672,23 @@ The lines that left the roadmap entry on 2026-12-01 (plan 109 sweep K1), word fo
 The test numbers that left the roadmap entry on 2026-12-02 (plan 109 sweep 4), word for word:
 
 - A narrow fix is known, and lane DR is not built. Its test: the plan fed press 6 (row 378 to 458, page at 137.33, pane 430, margins 118 and 154.7) answers 260 today and must answer 252 or less. The second opinion advised not to build it.
+
+## Notes moved from the roadmap 2026-12-14 (plan 111 sweep K0)
+
+Older dated notes of Verify entries, moved here word for word to keep the roadmap inside its size ceiling.
+
+### A spoiler-chance rating for the chat's own summary
+
+**On the Deck, 2026-12-01 (build `0219952433c8`, the Deck's own screen, Normal text):** the high and low lines read as drawn, in their colours, with the card clear of the dock; the D-pad rows passed (A on the card does nothing); Stop during a fresh chat's first summary saved nothing; an old summary shows no line and the same card as before; the free-play sweep and the look probe found nothing (`workshop:test-evidence/plan108c-P108C-CARD-HIGH.json`, `plan108c-P108C-CARD-LOW.json`, `plan108c-P108C-CARD-DPAD.json`, `plan108c-P108C-STOP-C6b-try2.json`, `plan108c-P108C-OLD-CHAT.json`, `plan108c-QA-FREE-PLAY-01-p108c.json`, `plan108c-QA-LOOK-01-p108c.json`).
+
+### On the Search tab, the game filter chips touch the edge of the panel
+
+**Look check 2026-12-01 (plan 109 block B1):** Search still lists the two chips (Doom 64: Retribution and God of War) touching the right edge, UNCLEAR, the maintainer's call (`workshop:test-evidence/plan109-QA-LOOK-01.json`). **Deck 2026-12-02 (plan 109 block D2, build `972c807ec`): PASS in part.** The fade shows while chips wait to the right (the row is 645 wide in a 288 window) and goes at the end of the row (at Hades; back at "All games" it shows again), with no press lost and no ring on a hidden chip (`workshop:test-evidence/plan109-P109-G2-SEARCH-FADE-01.json`). The case of one or two games (no fade) could not be made, since the Deck holds eight game chips: **closed on tests only, by the maintainer's word of 2026-12-01** (the auditor: "one rule; a test covers every chip fitting; the Deck saw the same off state at the end of the row"). **Look check 2026-12-02 (block D2, build `063dbbe27`):** Search's five game chips are still flagged as touching the panel's edge; the look probe does not yet know that a sideways row is cut on purpose (`workshop:test-evidence/plan109-P109-D-LOOK-01.json`).
+
+### Smoother D-pad scrolling: the page slides to its new place instead of jumping
+
+**Re-run on the Deck 2026-12-02 (plan 109 block D2, build `972c807ec`, for lane AF1):** Settings PASS (12 of 12 page turns drawn in 156 to 177 ms); Developer slides PASS (13 of 13, 146 to 168 ms); the fast-press leg PASS (ends equal); the four other tabs PASS (`workshop:test-evidence/plan109-P108A-GLIDE-01.json`, `-02.json`, `-05.json`). **UNCLEAR:** the landings leg (two of four landings could be reached and both pass, 0.1 and 0.0 points; the route in the runbook no longer matches the tab; `workshop:test-evidence/plan109-P108A-GLIDE-04.json`) and the Developer tab's end places (two extra stops then, from a captured error entry that lane BG1 removed on 2026-12-11; see Done). **Note:** a few slides hold one frame gap of 63 to 71 ms (earlier runs 50 ms); each slide is still 135 to 177 ms end to end.
+
+### On an opened ending cover, Up from the follow-up's first button did not go back to "tap to hide"
+
+**Deck 2026-12-02 (build `063dbbe27`): first try UNCLEAR** (both covered answers opened with no follow-up question and no buttons; `workshop:test-evidence/plan109-P109-G5B-COVER-UP-01.json`). **Retry in a fresh chat: FAIL.** The follow-up showed, but Down stopped on "tap to hide", then on an underlined word in the answer, then on the first button, and Up from the first button skipped the underlined word and went to "tap to hide"; the last Up left the answer. The second button was never reached and Down and Up are not mirror images (`workshop:test-evidence/plan109-P109-G5B-COVER-UP-01-try2.json`).

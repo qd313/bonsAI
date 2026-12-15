@@ -20,6 +20,7 @@ import {
   type SuggestTipFn,
 } from "./useReplySuggestTip";
 import type { SuggestTipRequest } from "../../knowledge-library/suggestTipApi";
+import { CHECKLIST_ALONE_TEXT, UNREAD_CHOICES_TEXT } from "../transcript/noWordsAnswer";
 import { SPOILER_HIDDEN_COPY_PLACEHOLDER } from "./answerCopyText";
 import type { LastExchangeSnapshot } from "../../../types/backgroundAsk";
 import { getRpcCallLog } from "../../../test-harness/fakeDeckyRpc";
@@ -44,6 +45,19 @@ function setup(suggest: SuggestTipFn, exchange: LastExchangeSnapshot | null = RE
 
 describe("Suggest as a tip", () => {
   beforeEach(() => resetRememberedReplySuggestTipForTests());
+
+  it.each([
+    ["a checklist alone", CHECKLIST_ALONE_TEXT],
+    ["choices that could not be read", UNREAD_CHOICES_TEXT],
+    ["the same with the notes line under it", `${UNREAD_CHOICES_TEXT}\n\n—\n*No notes for this game — this answer is from the model's own knowledge.*`],
+  ])("refuses the plugin's own words as it refuses an empty answer: %s", async (_name, answer) => {
+    const calls: SuggestTipRequest[] = [];
+    const h = setup(async (req) => (calls.push(req), SAVED), { question: "q", answer });
+    h.press();
+    await h.settle();
+    expect(calls).toEqual([]);
+    expect(h.state()).toEqual({ phase: "refused", error: "There is no answer text to suggest." });
+  });
 
   it("starts idle with nothing to say", () => {
     const h = setup(async () => SAVED);

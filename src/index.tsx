@@ -761,6 +761,7 @@ const Content: React.FC = () => {
     filesystemWrite: gatedCapabilities.filesystem_write,
     lastExchange,
     loadedTurns: askThreadCollapsed,
+    strategyChecklist,
     jumpToPermission,
     currentTab,
     finalizeShowModalAndRestoreActiveTab,

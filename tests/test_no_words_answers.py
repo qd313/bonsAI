@@ -24,6 +24,7 @@ from backend.answer.no_words_answers import NO_RESPONSE_TEXT, said_to_the_ai  # 
 from backend.chats.chat_memory_service import build_memory_lines  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
 from backend.knowledge.knowledge_base_service import KbCoverageSummary  # noqa: E402
+from backend.spoilers.ending_question_cover import cover_whole_answer  # noqa: E402
 from backend.prompts.reply_followup_blocks import build_reply_followup_context_block  # noqa: E402
 
 _CONTRACT = json.loads(
@@ -67,6 +68,11 @@ class OnlyChoicesThatDoNotRead(unittest.TestCase):
         for question in ("How do I get past the Mantis Lords?", "How does it end?"):
             with self.subTest(question):
                 self.assertEqual(_sent_to_the_person(_model(_ONE_OPTION), question), UNREAD + _FOOTER)
+
+    def test_the_cover_is_skipped_for_exactly_that_sentence_and_nothing_after_it(self) -> None:
+        self.assertEqual(cover_whole_answer(UNREAD, done=True), UNREAD)
+        more = UNREAD + "\n\nThe king dies at the end."
+        self.assertEqual(cover_whole_answer(more, done=True), f"```bonsai-spoiler\n{more}\n```")
 
     def test_an_answer_that_is_really_empty_keeps_the_old_words(self) -> None:
         for said in ("", "  \n"):

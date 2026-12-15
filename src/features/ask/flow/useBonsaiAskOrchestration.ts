@@ -418,7 +418,7 @@ export function useBonsaiAskOrchestration(
     autoSave: boolean;
     fsWrite: boolean;
     settingsLoaded: boolean | undefined;
-    waiting: { rid: number; answer: string; question: string } | null;
+    waiting: { rid: number; answer: string; question: string; checklist: ReturnType<typeof normalizeStrategyChecklist> } | null;
   }>({
     autoSave: a.desktopDebugNoteAutoSave,
     fsWrite: a.filesystemWrite,
@@ -435,7 +435,7 @@ export function useBonsaiAskOrchestration(
       waiting: settled ? null : waiting,
     };
     if (waiting && settled && a.desktopDebugNoteAutoSave && a.filesystemWrite) {
-      saveReplyToDesktopNote(waiting.rid, waiting.answer, waiting.question);
+      saveReplyToDesktopNote(waiting.rid, waiting.answer, waiting.question, waiting.checklist);
     }
   }, [a.desktopDebugNoteAutoSave, a.filesystemWrite, a.settingsLoaded]);
 
@@ -849,9 +849,9 @@ export function useBonsaiAskOrchestration(
             if (rid != null && typeof rid === "number" && !hasResponseAutosaved(rid)) {
               if (settingsLoaded === false) {
                 // The two switches are still the first render's defaults: decide when they load.
-                desktopAutoSavePrefsRef.current.waiting = { rid, answer, question: q };
+                desktopAutoSavePrefsRef.current.waiting = { rid, answer, question: q, checklist: checklistPayload };
               } else if (autoSave && fsWrite) {
-                saveReplyToDesktopNote(rid, answer, q);
+                saveReplyToDesktopNote(rid, answer, q, checklistPayload);
               }
             }
           } else {

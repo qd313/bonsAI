@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { LastExchangeSnapshot } from "../../../types/backgroundAsk";
 import { formatDeckyRpcError } from "../../../shared/deckyCall";
 import { suggestRagCorpusTip, type SuggestTipRequest, type SuggestTipResult } from "../../knowledge-library/suggestTipApi";
+import { isChecklistAloneAnswer, isUnreadChoicesAnswer } from "../transcript/noWordsAnswer";
 import { buildAnswerCopyText } from "./answerCopyText";
 
 /** The plugin call, handed in so a test can stand in for it. */
@@ -120,7 +121,9 @@ export function useReplySuggestTip(a: UseReplySuggestTipArgs): ReplySuggestTipVi
     const key = replyKey;
     const exchange = lastExchange;
     const question = (exchange?.originalQuestion || exchange?.question || "").trim();
-    const answer = exchange
+    /* The plugin's own words (a checklist alone, choices that did not read) are no tip: refused as an empty answer is. */
+    const aiWrote = exchange && !isChecklistAloneAnswer(exchange.answer) && !isUnreadChoicesAnswer(exchange.answer);
+    const answer = aiWrote
       ? buildAnswerCopyText({
           body: exchange.answer,
           askQuestion: question,

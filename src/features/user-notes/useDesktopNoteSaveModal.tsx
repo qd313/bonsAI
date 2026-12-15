@@ -22,6 +22,8 @@ import { toaster } from "@decky/api";
 import { DesktopNoteSaveModal } from "./DesktopNoteSaveModal";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
+import { desktopNoteAnswer } from "./desktopNoteAnswer";
+import type { StrategyChecklistState } from "../../types/bonsaiUi";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
 
 type AppendDesktopNoteResult = {
@@ -66,6 +68,8 @@ export type UseDesktopNoteSaveModalArgs = {
   lastExchange: DesktopNoteExchange | null;
   /** The chat's turns as loaded from its file, oldest first; the fallback when `lastExchange` is null. */
   loadedTurns?: readonly DesktopNoteExchange[];
+  /** The checklist on screen: what a checklist-only answer is saved as. */
+  strategyChecklist?: StrategyChecklistState | null;
   jumpToPermission: (capability: BonsaiCapabilityKey) => void;
   currentTab: string;
   finalizeShowModalAndRestoreActiveTab: (close: () => void) => void;
@@ -84,6 +88,7 @@ export function useDesktopNoteSaveModal({
   filesystemWrite,
   lastExchange,
   loadedTurns = NO_TURNS,
+  strategyChecklist = null,
   jumpToPermission,
   currentTab,
   finalizeShowModalAndRestoreActiveTab,
@@ -133,7 +138,7 @@ export function useDesktopNoteSaveModal({
             const result = await callDeckyWithTimeout<
               [{ stem: string; question: string; response: string }],
               AppendDesktopNoteResult
-            >("append_desktop_debug_note", [{ stem, question: ex.question, response: ex.answer }]);
+            >("append_desktop_debug_note", [{ stem, question: ex.question, response: desktopNoteAnswer(ex.answer, strategyChecklist) }]);
             if (result.success) {
               toaster.toast({ title: "Note saved", body: result.path ?? "Saved.", duration: 3800 });
               finalizeShowModalAndRestoreActiveTab(() => handle.Close());
@@ -149,6 +154,7 @@ export function useDesktopNoteSaveModal({
   }, [
     lastExchange,
     loadedTurns,
+    strategyChecklist,
     filesystemWrite,
     jumpToPermission,
     currentTab,

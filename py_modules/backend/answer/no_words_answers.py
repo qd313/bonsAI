@@ -39,8 +39,8 @@ def _holds_only(answer: str, words: str) -> bool:
 
 
 def is_unread_choices_answer(answer: str) -> bool:
-    """True when ``answer`` is the sentence about choices that could not be read."""
-    return _holds_only(answer, UNREAD_CHOICES_TEXT)
+    """True when ``answer`` is the sentence about choices that could not be read, whole, with nothing after it."""
+    return (answer or "").strip() == UNREAD_CHOICES_TEXT
 
 
 def is_checklist_alone_answer(answer: str) -> bool:
@@ -50,7 +50,7 @@ def is_checklist_alone_answer(answer: str) -> bool:
 
 def said_to_the_ai(answer: str) -> str:
     """``answer`` as the AI may be told it, or "" when its words are the plugin's and not the AI's."""
-    if _holds_only(answer, NO_RESPONSE_TEXT) or is_unread_choices_answer(answer):
+    if _holds_only(answer, NO_RESPONSE_TEXT) or _holds_only(answer, UNREAD_CHOICES_TEXT):
         return ""
     if is_checklist_alone_answer(answer):
         return _CHECKLIST_FOR_THE_AI

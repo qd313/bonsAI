@@ -58,6 +58,25 @@ describe("the finish notice", () => {
     expect(toast).not.toHaveBeenCalled();
   });
 
+  it("tests the connection quietly on a tab built over an old finish, loudly on one that watched the run", async () => {
+    const { mount, test } = await loadHook();
+    mount(finished("custom"));
+    expect(test).toHaveBeenCalledTimes(1);
+    expect(test).toHaveBeenLastCalledWith({ quiet: true });
+    const tab = mount(running("tier1_essentials"));
+    tab.set(finished("tier1_essentials"));
+    expect(test).toHaveBeenLastCalledWith();
+  });
+
+  it("is not shown after an unwatched model pull even when a setup was owed before it, and the debt is gone after", async () => {
+    const { mount, toast } = await loadHook();
+    mount(running("tier1_essentials")).unmount();
+    mount(finished("custom"));
+    expect(toast).not.toHaveBeenCalled();
+    mount(finished("tier1_essentials"));
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   it("is not shown for a model pull the tab watched from start to end", async () => {
     const { mount, toast } = await loadHook();
     const tab = mount(running("custom"));

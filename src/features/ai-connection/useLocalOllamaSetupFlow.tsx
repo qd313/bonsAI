@@ -170,7 +170,13 @@ export function useLocalOllamaSetupFlow({
         let ownFirst = true;
         const heard = (st: LocalOllamaSetupStatus) => {
           // The first status is the tab's own "running" before the back end answered; the next is the answer.
-          if (!ownFirst) startingUntilRef.current = 0;
+          if (!ownFirst) {
+            startingUntilRef.current = 0;
+            // The back end took the run (running, or already done): a box opened before this press closed Quick Access,
+            // so this tab may be gone before its effect sees the run; its finish is owed a notice all the same. A refused
+            // start answers failed (localOllamaStarterSet.tsx) and owes nothing.
+            if ((st.phase === "running" || st.phase === "done") && st.profile !== MODEL_PULL_PROFILE) finishNoticeOwed = true;
+          }
           ownFirst = false;
           setLocalSetupStatus(st);
         };
@@ -227,7 +233,9 @@ export function useLocalOllamaSetupFlow({
       finishNoticeOwed = localSetupStatus.profile !== MODEL_PULL_PROFILE;
       return;
     }
-    if (localSetupStatus.phase !== "done") finishNoticeOwed = false;
+    // The note is for a setup or update only: any other end, or a finished model pull, clears it.
+    const isPull = localSetupStatus.profile === MODEL_PULL_PROFILE;
+    if (localSetupStatus.phase !== "done" || isPull) finishNoticeOwed = false;
     if (sawRunRef.current && localSetupStatus.phase !== "done" && localSetupStatus.phase !== "idle") {
       sawRunRef.current = false;
       void onTestConnectionRef.current({ quiet: true });
@@ -235,11 +243,13 @@ export function useLocalOllamaSetupFlow({
     }
     if (localSetupStatus.phase === "done" && localSetupStatus.done !== false && !setupAutoTestRanRef.current && !(localSetupStatus.error ?? "").trim()) {
       setupAutoTestRanRef.current = true;
+      const watched = sawRunRef.current;
+      const owed = finishNoticeOwed;
       sawRunRef.current = false;
+      finishNoticeOwed = false;
       // A custom pull joins the saved try order in the back end, where the download ends
       // (ollama_local_setup_rpc). The notice is for a setup or update this person started, once per run.
-      if (finishNoticeOwed) {
-        finishNoticeOwed = false;
+      if (owed) {
         toaster.toast({
           title: "Local Ollama setup complete",
           body: "Running connection test.",
@@ -247,7 +257,10 @@ export function useLocalOllamaSetupFlow({
         });
       }
       onSetupDoneRef?.current?.();
-      void onTestConnectionRef.current();
+      // A tab built over an old finish that it did not watch tests quietly: the loud test blanks the connection
+      // line to "Checking" on every open.
+      if (owed || watched) void onTestConnectionRef.current();
+      else void onTestConnectionRef.current({ quiet: true });
     }
   }, [ollamaLocalOnDeck, localSetupStatus]);
 

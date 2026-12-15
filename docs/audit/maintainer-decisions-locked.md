@@ -3276,3 +3276,86 @@ are parked with it.)
 2. **e2-A, the room bar in the low-memory warning, without Auto.** The warning stays as it is today, with the room bar added under its words (the look you picked on 2026-12-07, `b5-room`). No words about Auto's smaller AI.
 
 **What this changes:** lane NB built the tap as e1-A, and lane MC built the room bar as e2-A; both landed on 2026-12-12 (`48bf6bcc6` and `5edb99052`). The sentence in the notice plan that says "a tap shows bonsAI's Main tab within 2 seconds" no longer applies. The two Deck results are in [testing-plan-110.md](../testing-plan-110.md) (rows P110D-TAP-01 and P110C-WARN-01).
+
+### D148 — LOCKED 2026-12-14 (raised 2026-12-14) — Plan 111, the fifth sweep of bugs and owed checks (both roadmaps): the maintainer's answers, the picks on board 10 and the seventeen calls that hold
+
+Asked by the planning chat (Fable 5.2) for [plan 111](../planning/111-bugs-and-verify-toward-zero-fifth-sweep.md) (its sections 3, 4 and 16). The answers were given in the chat on 2026-12-14. The picks were read from mock-up board 10 (<https://claude.ai/artifact/W9AVcmLQ16CKk7ChmEoNjW>) by the planning chat on 2026-12-14 at 18:40, 19:20, 21:02 and 21:20, and once more from the live page by the session at go (2026-12-14, 22:30), which matched the plan's table exactly. Number 148 because D147 is plan 110's. Written down by the bookkeeper's first sweep (K0) of plan 111. The plan's text, word for word:
+
+**Section 3, your answers (2026-12-14, in the chat):**
+
+1. **When it starts: after plan 110 ends.** Plan 110's chat finishes its last checks and its report first. The bug
+   session starts from a settled roadmap and a free Deck.
+2. **The refactor session: bugs first, then the refactor.** While bugs are being fixed, the refactor chat (plan 112)
+   only plans and reads. It changes code and documents after this session is done.
+3. **The Deck, by itself, while you are away: yes to all four.** Downloads (small AI models, the knowledge library,
+   the voice engine, one Ollama update). A full wipe of bonsAI's data near the end, backed up first and put back
+   after. Memory tests beside a running game, which can crash or freeze Steam; the session may restart Steam if it
+   hangs. One small, well-known second Decky plugin for a single test, removed afterwards.
+4. **Usage: keep the 75 percent line.** No new helper past 75 percent of the five-hour window or 90 percent of the
+   week. The session does not wait for you at a window's end: it wakes itself at each reset and carries on.
+5. **Checks never seen on a real screen: "List them, I decide."** Nothing is closed on its tests during the
+   session. The report lists each such check with the auditor's read of its tests, and you say yes or no per item.
+6. **The design calls: drawn now, before go.** Mock-up board 10 is drawn by the planning chat (§ 4); you pick before
+   you leave, and the session builds only what is picked.
+7. **The outside screen: when you are back.** Everything runs on the Deck's own screen. One short block waits for
+   you to plug the outside screen in and say so.
+8. **Pushing: only at the end.** This plan is pushed today. The session commits on this PC as it goes and pushes
+   once, after the final checks pass.
+
+**Section 4, your picks on board 10 (read from the page on 2026-12-14; the titles are the cards' own, your comments are word for word):**
+
+| Tab | The call | Your pick | What it starts |
+|---|---|---|---|
+| 1 | The note on the way to the chips | **Today:** "The note is a stop: two Downs to the first chip" | Nothing is built for the note; that half of the entry closes as it is |
+| 1 | A long list of questions | **B:** "The newest five, then 'Show all 25'" | Lane SD builds it |
+| 2 | The low-memory warning | **A:** "One short sentence, then the bar and its line". The sentence: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." | Lane WF, after lane RN |
+| 3 | The download bar arriving | **A:** "The bar is there from Main's first moment" | Lane DB |
+| 3 | The download bar leaving | **A:** "The bar stays about 2 seconds" | Lane DB |
+| 4 | The AI models box: how many models are in view | **D:** "One row for the tools, and the count line beside the title" (five models in view on the drawing, four at some steps of a walk). On the way: "This mock-up is broken, I can only see one line below the filters"; "I still only see a thin one line section of the screen under the filters"; "Not this" on B (the top scrolls away); on A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable." And on the result: "the number of rows on the deck internal screen needs to be usable, not just this mockup" | Lane MR. It passes only on the Deck's own screen (see under this table) |
+| 4 | The AI models box: where the PC's models are | **C:** "The top line names both places, and the numbers stand out", with your note "The number needs to be in parenthesis". On the way: "Not this" on A (the same words, plain) with "The count should be styled differently." | Lane MP, built right after MR by the same helper. The count reads "Installed on this Deck (2) · 4.3 GB" and "On the PC (32) · 253 GB" |
+| 5 | A made-up final boss | **A:** "The whole answer is covered; only the plugin's own line sits above it" | Lane MB, after lane CV |
+| 6 | The white dropdown on About | **A:** "Dark, like the controls around it" | Lane LK. It overrides Steam's colour on Steam's own control, so a Steam update can undo it |
+| 6 | The frame of a tall part of an answer | **Leave it as it is today.** Your comments on card A: "No idea what the difference is between the 2 options", then after the redraw "Still not seeing the difference, just leave it alone" | Nothing is built. The frame stays as it is, and the one open line on its Verify entry is answered by your words (K0, § 11) |
+| 6 | An opened ending cover: the walk | **Today:** "Down stops on the underlined word" (Down goes "tap to hide", then the underlined word, then the first choice; Up goes back the same way) | The underlined word stays a stop. Lane CV builds only what the Deck shows is still not so: the last Deck run had Up skipping the word, and the fix made after it was never re-run (block M, M3) |
+| 6 | The screenshot switch under the Kids lock | **A:** "Greyed and off, with one line under it" ("Parental controls keep screenshot notices off.") | Lane KL |
+| 7 | bonsAI's own screenshot, offered on reopening | **B:** "The offer takes the chips' place and the ring moves onto it" (one A attaches the picture) | Lane SO. This is one written exception to your plan 108f rule that a row never changes while the ring is on it, and the only place where the plugin moves the ring by itself; the lane writes the exception into that rule's own page |
+
+The card names on the board, as the session read them at go: **f1-today** (tab 1, the note), **f2-B** (tab 1, the long list), **g1-A** (tab 2), **h1-A** and **h2-A** (tab 3, arriving and leaving), **n1-D** (tab 4, the models in view), **i1-C** (tab 4, the PC's models), **j1-A** (tab 5), **k1-A** (tab 6, the dropdown), **k2** left as it is today, in words (tab 6, the frame), **k3-today** (tab 6, the underlined word), **k4-A** (tab 6, the Kids lock) and **m1-B** (tab 7). **n1-B was "Not this"**, and so was **i1-A**.
+
+Your words on the way, each also in the table above, kept here by themselves:
+
+- Tab 4, the first call: "This mock-up is broken, I can only see one line below the filters"; "I still only see a thin one line section of the screen under the filters"; on card A, "Why are 2 toggles taking up the length of the screen? Vertical. Space. Is. Valuable."; "Not this" on card B; and on the result, "the number of rows on the deck internal screen needs to be usable, not just this mockup".
+- Tab 4, the second call: "Not this" on card A with "The count should be styled differently."; and on the pick, "The number needs to be in parenthesis."
+- Tab 6, the frame of a tall part of an answer: "No idea what the difference is between the 2 options", then "Still not seeing the difference, just leave it alone".
+- The bar for the AI models box (at least four model names whole in view at every step of a ten-row walk, and five with the list at its top, on the Deck's own screen): "Yes, that bar".
+
+**Two things in the picks that are the planning chat's call, not yours** (each is written on the tab; say so there if you want it otherwise): the count of tab 4 sits beside the title as two short lines, so that both picks (n1-D and i1-C) fit together; and with the AI on the Deck the line reads "Installed (2) · 4.3 GB" (brackets in both cases).
+
+**Section 16, the calls in words. Answered by default: each holds, because nothing was written back.** You started the plan with "Run plan 111" on 2026-12-14 at 22:25 and wrote nothing against section 16. The plan's text, word for word, with the column "Holds if you say nothing" as the answer:
+
+| # | The question | Holds if you say nothing |
+|---|---|---|
+| 1 | Under Auto, an older Strategy checklist after a Speed answer | It stays hidden, as designed, and is never drawn under another answer |
+| 2 | An empty chat made with + while a game runs | Treated like any other empty chat: not named after the game, removed when you leave it |
+| 3 | The Developer tab's 8-point settle after some page turns | Parked, as the second opinion advised in plan 109. First the session films one page turn with Reduce Motion on, for your checks page |
+| 4 | "Five small things from the wipe block": Steam's 40-second spinner after a wipe, and Ollama's "about 1.5 GB" | Accepted as they are; the entry closes (its other three parts are built and passed) |
+| 5 | The chats menu, if the Deck shows Down from New chat lands on "Sum up this chat", as the code says | The entry closes as a wrong expectation, with the recorded walk as evidence |
+| 6 | Quick Access closing under a box, if the Deck shows Steam does the same for another plugin's box | Moved to the Accepted list (your answer of 1 December) |
+| 7 | The late size watchers, if the fourth is measured and is not late | The entry closes (your answer of 1 December) |
+| 8 | What the low-memory warning says when graphics memory is the short one | The same warning and the same room bar; its numbers come from whichever memory is tighter. Any new words are drawn and asked first |
+| 9 | What you see when a looping answer is stopped | The answer ends sooner, with the repeated lines trimmed to one or two. No new words on screen |
+| 10 | New words in place of "No response text." | None until the cause is known; then you are shown them first |
+| 11 | Knowledge base: the follow-up switch after "I have no notes" | Stays off. The narrower version is built and measured, and you are asked only if it keeps "what about weapons?" its note and still holds loose notes back |
+| 12 | Knowledge base: "gunner or scout" still gets "No close match" | Stays open. Give the four class names in your own words to fix it, or say "accept it" to move it to the Accepted list |
+| 13 | Publishing a new knowledge library | Not published. The session uses a test library on the Deck and puts yours back |
+| 14 | The README clips | Refilmed near the end at full quality; the old ones are replaced only on your yes |
+| 15 | The bookkeeper and the Deck drivers | Stay on Sonnet at medium, as their own files say; every fix helper is Sonnet at high or above |
+| 16 | The PC address the browser still keeps from the 1 December test | Left as it is |
+| 17 | Three calls plan 109 asked in words: community copies of models matched by the start of their name; a cancelled voice Reinstall leaves no engine until Install is pressed; the download card's "and 3 more" | Each kept as it is |
+
+**What the default closes, and what it does not (as filed by the first sweep):**
+
+1. **Call 4 closes.** "Five small things from the wipe block" is accepted as it is: Steam's 40-second spinner after a wipe and Ollama's "about 1.5 GB" stay. Its other three parts were built and passed in plan 109.
+2. **Calls 5, 6 and 7 close only after a measurement,** so they stay open until it is made: call 5 (the chats menu) waits for the recorded walk (block M, M1); call 6 (Quick Access closing under a box) waits for the second plugin's reading (M6); call 7 (the late size watchers) waits for the help strip's reading (M4).
+3. **Calls 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17** hold as written. They steer the lanes and the report; none closes a roadmap entry by itself.
+4. **Where a pick was "Today":** tab 1's note half and tab 6's underlined-word walk. Tab 1's note stays a stop (the entry's other half, the long list, is built by lane SD); the underlined word stays a stop, and lane CV builds only what the Deck still shows is not so. Tab 4's models in view and the PC's models are not "Today" (n1-D and i1-C). A "Today" closes an entry only when nothing else on it is owed.

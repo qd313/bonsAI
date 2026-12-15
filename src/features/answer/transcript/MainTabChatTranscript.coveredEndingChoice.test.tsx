@@ -31,7 +31,7 @@ import {
   type TranscriptWalk,
 } from "../../../test-harness/transcriptPanelWalk";
 import { DECK_SCREEN, steamGlide, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
-import { chatProps } from "../../../test-harness/earlierListTestKit";
+import { LINE, chatProps } from "../../../test-harness/earlierListTestKit";
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
 import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiMarkdownChunk";
@@ -325,6 +325,86 @@ describe("an ending answer with an underlined word under its cover", () => {
     expect(ringIsOnADrawnStop(s)).toBe(HIDE);
     const out = await upOutOfTheAnswer(s, scrolled, up);
     if (process.env.WALK_DEBUG) console.log("WORD OUT ", rule, out);
+  });
+});
+
+/*
+ * The Deck, 14 December (plan111-P111-M3-COVER-WORD-UP.json): with the cover already open, Down from "Your question"
+ * landed on "Answer, part 1", not on "tap to hide". Every way in from above lands on "tap to hide", and the whole walk
+ * from the question to the question box and back is the same list both ways (the maintainer's pick, board 10 tab 6: an
+ * underlined word in the opened cover stays a stop).
+ */
+const CHARM = { ...BENCH, id: "charm", term: "charm", peek: "A badge that changes how you fight." };
+const TWO_WORDS_ANSWER = BENCH_ANSWER.replace("then strike", "put your best charm on, then strike");
+const NO_MATCH = "*No close match in my notes for this one.*";
+const WAYS: Array<{ name: string; answer: string; stops: string[] }> = [
+  { name: "no word", answer: CASES[0]!.finished, stops: [HIDE] },
+  { name: "one word", answer: BENCH_ANSWER, stops: [HIDE, WORD] },
+  { name: "two words", answer: TWO_WORDS_ANSWER, stops: [HIDE, WORD, "word:charm"] },
+  { name: "a line of the plugin's own above the cover", answer: `${NO_MATCH}\n\n${BENCH_ANSWER}`, stops: ["section 0", HIDE, WORD] },
+];
+const UNDER_THE_ANSWER = [A, B, "Suggest as a tip", "Show details", "suggestion chips", QUESTION_BOX];
+
+describe.each(WAYS)("into an ending answer whose cover is already open, from above ($name)", ({ answer, stops }) => {
+  beforeEach(() => primeGlossary(HK_APP, [BENCH, CHARM]));
+  afterEach(() => clearGlossary());
+  const QUESTION = `question:${CASES[0]!.question.slice(0, 16)}`;
+
+  async function opened(rule: SteamScrollRule) {
+    const s = drawScreen({ ...endingTurn(CASES[0]!, answer), appId: HK_APP });
+    const glide = glideEveryPress(page(), rule);
+    s.put(COVER);
+    await pressA(rule);
+    expect(ringIsOnADrawnStop(s)).toBe(HIDE);
+    return { s, ...glide };
+  }
+
+  it.each(RULES)("%s glide: Down from the question to the question box, and Up is the same list reversed", async (rule) => {
+    const { s, onScreen } = await opened(rule);
+    s.put(QUESTION);
+    const down = await walkOnScreen(page(), s, "onMoveDown", QUESTION_BOX, onScreen);
+    if (process.env.WALK_DEBUG) console.log("QUESTION DOWN", rule, down.join(" > "));
+    expect(down, down.join(" > ")).toEqual([QUESTION, ...stops, ...UNDER_THE_ANSWER]);
+
+    const up = await walkOnScreen(page(), s, "onMoveUp", HIDE, onScreen);
+    if (stops[0] !== HIDE) {
+      /* A line above the cover is one more stop going Up; under the "top" rule a press may first only scroll. */
+      for (let i = 0; i < 3 && ringIsOnADrawnStop(s) === HIDE; i++) await s.press("onMoveUp");
+      up.push(ringIsOnADrawnStop(s));
+      onScreen();
+    }
+    if (process.env.WALK_DEBUG) console.log("QUESTION UP  ", rule, up.join(" > "));
+    expect(up, up.join(" > ")).toEqual([...stops, ...UNDER_THE_ANSWER].reverse());
+  });
+
+  it("Down from Retry, and from the older questions' line above, reaches the same first stop", async () => {
+    const { s } = await opened("padded");
+    s.put("Retry same prompt");
+    await s.press("onMoveDown");
+    expect(s.nameOf(page().ring())).toBe(stops[0]);
+
+    const older = page().host.querySelector<HTMLElement>(LINE)!;
+    older.setAttribute("tabindex", "0");
+    act(() => page().steamMove(older));
+    await s.press("onMoveDown");
+    expect(s.nameOf(page().ring())).toBe(QUESTION);
+    await s.press("onMoveDown");
+    expect(s.nameOf(page().ring())).toBe(stops[0]);
+  });
+
+  it("the panel's page without the browser's focus: every Down from the question still moves the ring, to the first button", async () => {
+    const { s } = await opened("padded");
+    s.put(QUESTION);
+    page().setFocused(false);
+    const down = [ringIsOnADrawnStop(s)];
+    while (down[down.length - 1] !== A && down.length < 10) {
+      await s.press("onMoveDown");
+      const now = ringIsOnADrawnStop(s);
+      expect(down, `${now} twice: ${down.join(" > ")}`).not.toContain(now);
+      down.push(now);
+    }
+    if (process.env.WALK_DEBUG) console.log("LOST FOCUS DOWN", down.join(" > "));
+    expect(down[down.length - 1], down.join(" > ")).toBe(A);
   });
 });
 

@@ -100,8 +100,12 @@ export function wordStepUp(
    * straight on to the section above (plan79-P79-UP-MIRRORS-DOWN-WORDS.json).
    */
   const afterDown = ring === section && !upWalk && downPassed && isDrgGlossaryTermChip(downPassed) ? downPassed : null;
-  /* On the box with no memory, the box is the section's first stop: nothing of it is before the ring. */
-  if (ring === section && !upWalk && !afterDown) return false;
+  /* On the box with no memory, the box is the section's first stop: nothing of it is before the ring, but an
+     opened cover's "tap to hide" line at its head (turning back after Down scrolled that line off the screen). */
+  if (ring === section && !upWalk && !afterDown) {
+    const line = hideLineInPlaceOfBox(section, scroll, section);
+    return Boolean(line) && focusSpoilerFence(line);
+  }
   const from = afterDown ?? (ring === section ? upWalk!.from : ring);
   const word = lastWordGoingUp(bubble, section, from, scroll, Boolean(afterDown));
   if (word && focusDrgGlossaryTermChip(word)) {
@@ -110,14 +114,13 @@ export function wordStepUp(
     return true;
   }
   /*
-   * Every word of the section before the walk's place passed (on its first word, or on its box with none left
-   * ahead): an opened cover's "tap to hide" line at the section's head stands in for the box, the stop Down
-   * left first (answerBubbleHideLineUp.ts). Only from a word or the box: with the ring on the hide line itself
-   * (or anything else) this step is over, and the press goes on up as from the box, out of the section.
+   * Every word of the section before the walk's place passed (on its first word, on a shut cover, or on its box
+   * with none left ahead): an opened cover's "tap to hide" line at the section's head stands in for the box, the
+   * stop Down left first (answerBubbleHideLineUp.ts, which never names the line the ring is on: from there the
+   * press goes on up as from the box, out of the section).
    */
-  const fromBelowHide = onWord || ring === section;
   const wordsAhead = afterDown ?? findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", from);
-  const hide = fromBelowHide && !wordsAhead ? hideLineInPlaceOfBox(section, scroll) : null;
+  const hide = !wordsAhead ? hideLineInPlaceOfBox(section, scroll, ring) : null;
   if (hide && focusSpoilerFence(hide)) {
     upWalk = null;
     return true;
@@ -158,7 +161,7 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
   }
   /* A section with no word: an opened cover's "tap to hide" line at its head stands in for the box. */
   const noWord = !findNextDrgGlossaryTermChipInView(bubble, (el) => section.contains(el), "up", null);
-  const hide = noWord ? hideLineInPlaceOfBox(section, scroll) : null;
+  const hide = noWord ? hideLineInPlaceOfBox(section, scroll, null) : null;
   if (hide && focusSpoilerFence(hide)) {
     upWalk = null;
     return true;

@@ -332,6 +332,33 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   tests `MainTabChatTranscript.summaryNoteAbove.test.tsx` (Steam's scroll modelled) and
   `MainTabChatTranscript.summaryNoteWalk.test.tsx`.
 
+- **An opened cover's "Spoiler — tap to hide" line stands where its section's box would be, going Down and going Up
+  (plan 109 G5 to G5c, plan 111 CV; board 10 tab 6, "Today").** The whole walk through an opened ending answer, the
+  same stops both ways:
+
+  ```
+  the question's text          (Retry on its left: Left only; Down from Retry goes the same way)
+     | Down                    ^ Up off the answer's top: Steam's own step (the Deck: Retry), or the summed-up row
+  [the plugin's own line above the cover, a section of its own, when there is one]
+     | Down                    ^ Up
+  "Spoiler — tap to hide"      <- A on the shut cover puts the ring here; A or B here shuts the cover again
+     | Down                    ^ Up
+  each underlined word in the opened cover, top to bottom     <- B on a word is the word's own
+     | Down                    ^ Up (focusLastAnswerChunk: the last word first)
+  the follow-up's "A.", then "B.", then the reply row as before
+  ```
+
+  One rule decides it for both directions (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`): the line is the stop when
+  it is the first thing in its section, with no underlined word or shut cover before it and no more than a screenful
+  down. `landOnHideLineGoingDown` is asked wherever Down would land on a section: from above the answer
+  (`focusFirstAnswerChunk`), from the section above, and from the bubble itself; `hideLineInPlaceOfBox` wherever Up would
+  land on its box. Every move is a plain focus between stops of one answer. Otherwise the box is the stop both ways, and a
+  line deep in a section is reached only by A on its cover. In a section taller than the screen the ring goes from the
+  line to the box once a scroll carries the line off the screen, as for any small stop. While the panel's page lacks
+  the browser's focus, Steam may put the ring on the box instead (the line has no nav node of its own); the press still
+  moves. Device row: P111-M3-COVER-WORD-UP; tests `answerBubbleNavigation.openCoverDown.test.ts`,
+  `answerBubbleNavigation.openCoverUp.test.ts` and `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
+
 - **Between the answer and Copy:** every move is Steam's own transfer onto the target slot's nav node (`TakeFocus`)
   followed by the registry focus, never a bare `focus()` across containers.
 - **The reply-actions row** under the answer holds Helpful / Not really, "Suggest as a tip" and Show details. After Helpful (both thumbs

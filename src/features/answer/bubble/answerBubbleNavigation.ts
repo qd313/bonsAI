@@ -24,7 +24,9 @@
  *          dock, the panel is first set so the next one's top sits under the header
  *          (`hopToSectionBelow`), so the press lands instead of only scrolling. A section still
  *          running past the dock keeps its scroll-only presses: that is reading it. A hidden cover
- *          with only its own margin after it counts as its section there (`readPartOf`).
+ *          with only its own margin after it counts as its section there (`readPartOf`). Where a section
+ *          starts with an OPENED cover, its "tap to hide" line stands in for the box, here, in step 2 and on
+ *          the way into the answer, and going Up too (answerBubbleHideLineUp.ts)
  *       5. otherwise, scroll the panel and try again on the next press; if that scroll carries
  *          the stop the ring is on off the screen (a cover, an opened cover's "tap to hide"
  *          line, an underlined word), the ring moves to the section that holds it, and when that
@@ -166,6 +168,7 @@ import {
 } from "../../../shared/dpad/answerStopRegistry";
 
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
+import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
 import { forgetUpWalk, landGoingUpInto, settleBoxGoingUp, wordStepUp } from "./answerBubbleWordsUp";
 
 /** The section a walk Down is in and the last small stop in it the ring has been on; see `walkAnchor`. */
@@ -318,6 +321,11 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   const scroll = findScrollablePanel(el);
   const spoiler = el.querySelector<HTMLElement>(".bonsai-spoiler-reveal-target");
   const first = stops[0];
+  /*
+   * The same head of the first section once its cover is OPEN: its "tap to hide" line, never the box around it
+   * (the Deck, 2026-12-14, plan111-P111-M3-COVER-WORD-UP.json: Down from the question landed on "Answer, part 1").
+   */
+  if (first && landOnHideLineGoingDown(first, scroll)) return true;
   if (
     spoiler &&
     (!first || (first.contains(spoiler) && (!scroll || isCoverAtHead(first, spoiler, scroll)))) &&
@@ -686,6 +694,12 @@ function moveDownInAnswer(
   const following = own ? sections[sections.indexOf(own) + 1] : undefined;
   const near = (el: HTMLElement) => !own || own.contains(el) || Boolean(following?.contains(el));
   const fence = findNextSpoilerFenceInView(bubble, (el) => inView(el) && near(el), anchor);
+  /* An opened cover at the head of that cover's own section, when the ring is not in it yet, comes first. */
+  const holder = fence ? sections.find((section) => section !== own && section.contains(fence)) : undefined;
+  if (holder && landOnHideLineGoingDown(holder, scroll)) {
+    walk = null;
+    return true;
+  }
   if (fence && focusSpoilerFence(fence)) {
     walk = null;
     /* A cover half behind the dock is not a landing a person can read; lift it clear, as for a section. */
@@ -739,7 +753,13 @@ function moveDownInAnswer(
     const at = focusedAnswerStopIndex(stops);
     const next = at >= 0 ? stops[at + 1] : stops.find(inView);
     /* A fully read section with the next one below the dock: bring the next under the header (`hopToSectionBelow`). */
-    if (next && at >= 0 && !inView(next) && hopToSectionBelow(readPartOf(stops[at]!, "down"), next, scroll)) {
+    const hopped = next && at >= 0 && !inView(next) && hopToSectionBelow(readPartOf(stops[at]!, "down"), next, scroll);
+    /* An opened cover at its head: the "tap to hide" line stands where its box would be, as going Up. */
+    if (next && inView(next) && landOnHideLineGoingDown(next, scroll)) {
+      walk = null;
+      return true;
+    }
+    if (next && hopped) {
       /* A cover at the head of that section still comes before its box, as it does whenever the box is on screen first. */
       const head = findNextSpoilerFenceInView(bubble, inView, anchor);
       if (head && next.contains(head) && isCoverAtHead(next, head, scroll) && focusSpoilerFence(head)) {

@@ -22,13 +22,20 @@ from typing import Any
 from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
 
 
-def cancelled_reply() -> dict:
-    """The reply for a request the person stopped: not a success, marked ``cancelled``."""
-    return {
+def cancelled_reply(stopped_raw: str = "") -> dict:
+    """The reply for a request the person stopped: not a success, marked ``cancelled``.
+
+    ``stopped_raw`` is what the piece being written had delivered when Stop landed, so a later piece of a
+    long answer keeps its words (see ``post_ollama_chat``); it is left out when nothing had arrived.
+    """
+    reply = {
         "success": False,
         "response": "Request stopped (connection closed).",
         "cancelled": True,
     }
+    if stopped_raw:
+        reply["stopped_raw"] = stopped_raw
+    return reply
 
 
 def http_error_reply(status: Any, body: str, model_name: str, thinking_unsupported: bool) -> dict:

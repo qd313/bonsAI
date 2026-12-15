@@ -115,6 +115,7 @@ from backend.answer.bonsai_stream_tags import (
     extract_final_bonsai_status,
     status_marks_for_log,
 )
+from backend.answer.soft_continue_repeat_trim import join_continued_piece
 from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
 from backend.ask.ollama_chat_stream import (
     OLLAMA_CHAT_READ_CHUNK,
@@ -299,11 +300,25 @@ def post_ollama_chat(
             shown = hide_bare_branch_menu(shown)
         return thinking, shown
 
-    def _clear_continue_cue() -> None:
+    def _keep_stopped_answer(stopped_raw: Any, raw_prefix: str, prefix_before_open_fence: str) -> None:
+        """Stop landed: clear the "going on" cue and keep the finished pieces plus what the stopped piece wrote.
+
+        The stopped piece is joined and cleaned the way a normal end joins it, so its words are not lost
+        (they used to be: only the finished pieces were handed on). Nothing is waited for or continued.
+        """
         if not on_delta:
             return
+        parts = list(stitched_raw_parts)
+        piece = str(stopped_raw or "")
+        if piece.strip() and parts:
+            piece = join_continued_piece(raw_prefix, piece)
+            if prefix_before_open_fence != raw_prefix and "```" not in piece:
+                parts = [prefix_before_open_fence + piece]  # the wall cut a choice fence open; this piece is prose
+            else:
+                parts.append(piece)
+        raw_all = PIECE_BREAK.join(parts)
         try:
-            on_delta(stitched_visible, False, last_thinking, raw_text="".join(stitched_raw_parts))
+            on_delta(stitched_visible, False, last_thinking, raw_text=raw_all, stopped=bool(parts))
         except Exception:
             logger.exception("ask_ollama: failed to clear soft-continue cue model=%s", model_name)
 
@@ -347,7 +362,7 @@ def post_ollama_chat(
 
         if not result.get("success"):
             if result.get("cancelled"):
-                _clear_continue_cue()
+                _keep_stopped_answer(result.get("stopped_raw"), raw_prefix, prefix_before_open_fence)
                 return result
             # The model cannot think: retry once with thinking off rather than surfacing a
             # bare HTTP 400. Deliberately NOT a soft continue -- continue_count is untouched,

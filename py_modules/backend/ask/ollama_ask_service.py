@@ -384,7 +384,7 @@ async def run_ask_ollama(
             *,
             reasoning_partial: Optional[str] = None,
             reasoning_seconds: Optional[int] = None,
-            raw_text: Optional[str] = None,
+            raw_text: Optional[str] = None, stopped: bool = False,
         ) -> None:
             nonlocal announced_generating
             if (text or "").strip() or (reasoning_partial or "").strip() or thinking_summary:
@@ -420,7 +420,7 @@ async def run_ask_ollama(
                 reasoning_seconds=reasoning_seconds,
             )
             # Plan 111 bug G: what Stop keeps when a broken status mark hid the words after it (covered like the live answer).
-            keep_text_for_stop(plugin_inst, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, terse and ask_mode != "strategy")
+            keep_text_for_stop(plugin_inst, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, terse and ask_mode != "strategy", stopped)
 
         on_delta_cb = _on_delta
 

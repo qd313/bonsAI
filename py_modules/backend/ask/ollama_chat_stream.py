@@ -249,6 +249,8 @@ def _stream_ollama_chat_once(
         num_predict,
         think_wire,
     )
+    # What the model has written in this piece so far: read at a Stop too, so a later piece's words are not lost.
+    deltas: list[str] = []
     req = urllib.request.Request(
         url,
         data=payload,
@@ -268,7 +270,6 @@ def _stream_ollama_chat_once(
                     logger.exception("ask_ollama: on_http_response_opened hook failed model=%s", model_name)
             try:
                 pending = b""
-                deltas: list[str] = []
                 # The model's own thinking text, kept in a buffer separate from the answer
                 # (``deltas``) so the two never get mixed up on the way to the screen.
                 thinking_deltas: list[str] = []
@@ -373,7 +374,7 @@ def _stream_ollama_chat_once(
                         except Exception:
                             pass
                         logger.info("ask_ollama: cancelled mid-request model=%s", model_name)
-                        return cancelled_reply()
+                        return cancelled_reply("".join(deltas))
                     while True:
                         nl = pending.find(b"\n")
                         if nl < 0:
@@ -386,7 +387,7 @@ def _stream_ollama_chat_once(
                             jo = json.loads(line.decode("utf-8", "replace"))
                         except json.JSONDecodeError:
                             if _should_cancel():
-                                return cancelled_reply()
+                                return cancelled_reply("".join(deltas))
                             logger.warning(
                                 "ask_ollama: NDJSON decode skip model=%s line=%s",
                                 model_name,
@@ -408,7 +409,7 @@ def _stream_ollama_chat_once(
                     except Exception as exc:
                         if _should_cancel():
                             logger.info("ask_ollama: read interrupted by cancel model=%s (%s)", model_name, exc)
-                            return cancelled_reply()
+                            return cancelled_reply("".join(deltas))
                         raise
                     if not chunk:
                         break
@@ -503,7 +504,7 @@ def _stream_ollama_chat_once(
                     except Exception:
                         logger.exception("ask_ollama: on_delta terminal hook failed model=%s", model_name)
                 if _should_cancel():
-                    return cancelled_reply()
+                    return cancelled_reply("".join(deltas))
                 return {
                     "success": True,
                     "assistant_raw": assistant_raw,
@@ -538,16 +539,16 @@ def _stream_ollama_chat_once(
             # A Stop before the first word shuts the socket under the blocked call, which urllib
             # reports as a dropped connection. That is the Stop working, not a failure.
             logger.info("ask_ollama: connection ended by cancel model=%s (%s)", model_name, e)
-            return cancelled_reply()
+            return cancelled_reply("".join(deltas))
         return url_error_reply(e.reason, model_name, request_timeout_seconds)
     except (TimeoutError, socket.timeout):
         if _should_cancel():
-            return cancelled_reply()
+            return cancelled_reply("".join(deltas))
         return timed_out_reply(model_name, request_timeout_seconds)
     except Exception as e:
         if cancel_requested and cancel_requested():
             logger.info("ask_ollama: treating error as cancel model=%s err=%s", model_name, e)
-            return cancelled_reply()
+            return cancelled_reply("".join(deltas))
         logger.exception("ask_ollama: unexpected error model=%s", model_name)
         return request_failed_reply(model_name)
     finally:

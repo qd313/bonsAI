@@ -26,37 +26,43 @@ from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branc
 STOPPED_TEXT_KEY = "stopped_text"
 
 
-def text_kept_after_stop(raw_text: Optional[str], *, hide_bare_menu: bool = False) -> Optional[str]:
+def text_kept_after_stop(
+    raw_text: Optional[str], *, hide_bare_menu: bool = False, always: bool = False
+) -> Optional[str]:
     """The answer so far as a finished answer would clean it, or ``None`` when it needs no such help.
 
     ``raw_text`` is everything the AI has written so far, status marks included. Only when a broken
     mark is in it does the result differ from what the live view already shows, so ``None`` (use the
     live text) is returned otherwise. A mark still being written at the very end, a half-read choice
     block and a mark with nothing after it are cut the way the finished-answer cleaning cuts them.
+    ``always`` is the Stop itself, in a later piece of a long answer: the cleaned text is wanted even
+    with no broken mark, because the live view lags and would drop what the stopped piece wrote.
     """
     if not raw_text:
         return None
     _summary, ended, cases = extract_final_bonsai_status(raw_text)
-    if not cases:
+    if not cases and not always:
         return None
     kept = hide_incomplete_strategy_branch_fence(ended or "")
     return hide_bare_branch_menu(kept) if hide_bare_menu else kept
 
 
 def keep_text_for_stop(
-    plugin, request_id: int, raw_text: Optional[str], done: bool, live_cover, ending_cover: bool, hide_bare_menu: bool
+    plugin, request_id: int, raw_text: Optional[str], done: bool, live_cover, ending_cover: bool, hide_bare_menu: bool,
+    stopped: bool = False,
 ) -> None:
     """Write what Stop would keep into the live snapshot of this request, beside ``partial_response``.
 
     Called on every flush with ``raw_text`` (the answer as written so far). The text goes through the
     same covers as the live answer (``live_cover`` and, for an ending question, the whole-answer cover),
-    so a protected name never shows. A done flush (the answer finished) clears it. A flush with no
+    so a protected name never shows. ``stopped`` is the call a Stop in a later piece makes: the text is kept
+    even with no broken mark. A done flush (the answer finished) clears it. A flush with no
     words at all (the cue clear after a Stop on the first piece) changes nothing, and a snapshot that
     belongs to another request is left alone.
     """
     if not (done or raw_text):
         return
-    kept = None if done else text_kept_after_stop(raw_text, hide_bare_menu=hide_bare_menu)
+    kept = None if done else text_kept_after_stop(raw_text, hide_bare_menu=hide_bare_menu, always=stopped)
     if kept is not None:
         kept = live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False)
     with plugin._partial_response_lock:

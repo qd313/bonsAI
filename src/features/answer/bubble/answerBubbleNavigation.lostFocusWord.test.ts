@@ -10,8 +10,13 @@
  * Built on the Deck's pane (deckAnswerWalk.ts) inside a page whose focus a test takes away (lostFocusPanel.tsx).
  * Steam's glide follows the RING here, and only when the ring moved, under the three rules and none.
  * `late`: the ring arrives once the press is over. That is what the Deck's own log shows for a transfer onto a
- * section (workshop:test-evidence/plan97-P97-L14-FREEZE-hops-raw.txt: every line reads followed false, with the
- * ring still on the stop before), so a walk that only works when the ring moves at once is caught.
+ * section (workshop:test-evidence/plan97-P97-L14-FREEZE-try4-hops-raw.txt and -try5-hops-raw.txt: every such line
+ * reads followed false, with the ring still on the stop before), so a walk that only works when the ring moves at
+ * once is caught.
+ *
+ * The last group is the other way round: where Steam does give the section the ring, the walk must be the focused
+ * walk, press for press. Words and covers have no nav node in the plugin, so without the page's focus the walk
+ * cannot hop onto them; that group gives them one, or no lost-focus walk could have their stops to compare.
  *
  * Does not: prove that Steam really picks the first word on the Deck. The rig cannot take the page's focus away.
  */
@@ -29,48 +34,67 @@ const LONG: Array<[height: number, words: number[]]> = [
   [180, []], [420, [10, 200, 390]], [130, [40]], [520, [5, 260]], [300, [250]], [90, []], [450, [60]], [140, [100]],
 ];
 
+/** The same with a shut cover at a section's head (words after it or none) and one further down a tall section. */
+const COVERED: Array<[height: number, words: number[], covers: number[]]> = [
+  [180, [60], []], [300, [], [8]], [420, [100, 200, 390], [8]], [240, [40, 90], []], [520, [5, 260], [330]],
+  [71, [], [8]], [450, [60], []], [160, [100], [8]],
+];
+
 type Case = { rule: SteamScrollRule | undefined; dock: number; late: boolean; lands: "word" | "section" };
 
 let page: PanelPage;
 beforeEach(resetDeckAnswerWalk);
 afterEach(() => page.remove());
 
-function longAnswer({ rule, dock, late, lands }: Case) {
+type Layout = Array<[height: number, words: number[], covers?: number[]]>;
+
+/** `innerNav`: words and covers take Steam's transfer too (see the header). */
+function longAnswer({ rule, dock, late, lands }: Case, layout: Layout = LONG, innerNav = false) {
   const boxes: Box[] = [];
   const wordsAt: Array<[number, Box]> = [];
+  const coversAt: Array<[number, Box]> = [];
   let y = 120;
-  LONG.forEach(([height, words], i) => {
+  layout.forEach(([height, words, covers = []], i) => {
     boxes.push([y, y + height]);
     for (const at of words) wordsAt.push([i, [y + at, y + at + 15]]);
+    for (const at of covers) coversAt.push([i, [y + at, y + at + 55]]);
     y += height + 8;
   });
   const a = deckAnswer(boxes, 0, undefined, { dockTop: dock, dockLift: false });
   Object.defineProperty(a.pane, "scrollHeight", { value: y + 400, configurable: true });
   page = mountPanelPage();
   page.host.appendChild(page.doc.adoptNode(a.pane));
+  const covers = coversAt.map(([i, box]) => a.cover(a.stops[i]!, box));
   const words = wordsAt.map(([i, box]) => a.word(a.stops[i]!, box));
+  /* A section's stops in the page's own order, top to bottom: the walk reads covers by that and words by place. */
+  for (const stop of a.stops) stop.append(...([...stop.children] as HTMLElement[]).sort((x, y) => a.top(x) - a.top(y)));
   let pending: HTMLElement | null = null;
-  a.stops.forEach((stop, i) => {
-    const firstWord = words[wordsAt.findIndex(([section]) => section === i)];
-    const target = lands === "word" && firstWord ? firstWord : stop;
+  const giveNav = (el: HTMLElement, target: HTMLElement) => {
     const TakeFocus = () => {
       if (late) pending = target;
       else page.steamMove(target);
       return true;
     };
-    registerRowNav(stop, { current: { TakeFocus } });
+    registerRowNav(el, { current: { TakeFocus } });
+  };
+  a.stops.forEach((stop, i) => {
+    const firstWord = words[wordsAt.findIndex(([section]) => section === i)];
+    giveNav(stop, lands === "word" && firstWord ? firstWord : stop);
   });
+  if (innerNav) [...words, ...covers].forEach((el) => giveNav(el, el));
   const name = (el: Element | null) => {
     const w = words.indexOf(el as HTMLElement);
+    const c = covers.indexOf(el as HTMLElement);
+    if (c >= 0) return `cover${c + 1}`;
     return w >= 0 ? `word${w + 1}` : `section${a.stops.indexOf(el as HTMLDivElement) + 1}`;
   };
   const glideFrom = (before: HTMLElement | null) => {
     const ring = page.ring();
     if (ring && ring !== before) steamGlide(ring, a.pane, rule, { paneTop: PANE_TOP, dockTop: dock });
   };
-  const press = (dir: "down" | "up") => {
+  const press = (dir: "down" | "up" | "enter") => {
     const before = page.ring();
-    const handled = dir === "down" ? a.down() : a.up();
+    const handled = dir === "enter" ? a.enterFromAbove() : dir === "down" ? a.down() : a.up();
     if (pending) page.steamMove(pending);
     pending = null;
     glideFrom(before);
@@ -100,7 +124,7 @@ function longAnswer({ rule, dock, late, lands }: Case) {
     }
     return { left, repeats, back, trail: log.join(" > ") };
   };
-  return { ...a, words, walk };
+  return { ...a, words, walk, press };
 }
 
 const CASES: Case[] = WALK_RULES.flatMap((rule) => WALK_DOCKS.flatMap((dock) => [true, false].flatMap((late) =>
@@ -146,4 +170,29 @@ describe("a long answer while the panel's page has lost the browser's focus", ()
       }
     },
   );
+});
+
+describe("Steam gives the section the ring: the lost-focus walk is the focused walk, press for press", () => {
+  const walkBothWays = (c: Case, layout: Layout, focused: boolean) => {
+    resetDeckAnswerWalk();
+    const a = longAnswer(c, layout, true);
+    page.steamMove(a.control([96, 112]));
+    page.setFocused(focused);
+    expect(a.press("enter")).toBe(true); // Down from the row above the answer
+    const down = a.walk("down", 60);
+    const up = a.walk("up", 60);
+    expect([down.left, up.left], `${down.trail} || ${up.trail}`).toEqual([true, true]);
+    return { down: down.trail, up: up.trail };
+  };
+
+  it.each(CASES.filter((c) => c.lands === "section").flatMap((c) => [
+    { ...c, shape: "words", layout: LONG as Layout },
+    { ...c, shape: "words and covers", layout: COVERED as Layout },
+  ]))("rule $rule, dock $dock, ring late $late, $shape", ({ layout, shape, ...c }) => {
+    const focused = walkBothWays(c, layout, true);
+    page.remove();
+    expect(focused.down).toContain("word1@");
+    if (shape !== "words") expect(focused.down).toContain("cover1@");
+    expect(walkBothWays(c, layout, false)).toEqual(focused);
+  });
 });

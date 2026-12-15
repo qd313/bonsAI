@@ -24,11 +24,15 @@
  *   earlier stop of the section could take the ring back up the page. Told "no", the walk goes on as if the section
  *   had no box to land on: to the next section on screen, or a scroll, with the ring left on its word. Told "asked",
  *   it may not move the panel against the press. At most one press per section can so find nothing to do.
+ * - `noteWhereRingLanded()`, at the start of every Down and Up: the ring found ON the box it was asked onto is proof
+ *   that Steam gives that section the ring, so from there the section is walked as with the page focused: the box
+ *   takes the ring back each time a scroll carries its word away. If a later ask finds the ring still inside the
+ *   section, the proof is dropped, so a Steam that changes its mind costs one press, never a loop.
  *
  * Gotcha: on the Deck the ring arrives only after the press is over (workshop:test-evidence/
- * plan97-P97-L14-FREEZE-hops-raw.txt: each transfer onto a section read back the stop before), so reading the ring
- * straight after asking cannot prove a transfer failed. That is why the memory is kept, and why landing on the next
- * section is not refused on such a reading.
+ * plan97-P97-L14-FREEZE-try4-hops-raw.txt and -try5-hops-raw.txt: each transfer onto a section read back the stop
+ * before), so reading the ring straight after asking cannot prove a transfer failed. That is why the memory is kept,
+ * and why landing on the next section is not refused on such a reading.
  */
 import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
@@ -36,8 +40,26 @@ import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { findFirstOpenCoverHideLineIn, findFirstSpoilerFenceIn } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
-/** The last section asked to take the ring while the page lacked focus; null once a move is made with the focus back. */
+/**
+ * The last section asked to take the ring while the page lacked focus. Null once the ring was seen on it, or once a
+ * move is made with the focus back.
+ */
 let askedFor: HTMLElement | null = null;
+
+/** Sections whose box the ring was seen on after Steam was asked for it. */
+const givesBox = new WeakSet<HTMLElement>();
+
+/** At the start of a press: did the last ask put the ring on the section's box, or leave it on a stop inside? */
+export function noteWhereRingLanded(): void {
+  const ring = uiGamepadFocusElement();
+  if (!askedFor || !ring) return;
+  if (ring === askedFor) {
+    givesBox.add(askedFor);
+    askedFor = null;
+  } else if (askedFor.contains(ring)) {
+    givesBox.delete(askedFor);
+  }
+}
 
 /** The ring into `section` from outside it. True when the move was made (see the Gotcha for the lost-focus case). */
 export function landOnBox(section: HTMLElement): boolean {
@@ -61,7 +83,7 @@ function hasStopBefore(section: HTMLElement, ring: HTMLElement): boolean {
  * caller may place the panel for it. "asked": Steam was asked and the ring is not seen there (yet). "no": not moved.
  */
 export function handRingToBox(section: HTMLElement, ring: HTMLElement | null): "on" | "asked" | "no" {
-  if (!panelLacksFocus()) return landOnBox(section) ? "on" : "no";
+  if (!panelLacksFocus() || givesBox.has(section)) return landOnBox(section) ? "on" : "no";
   if (askedFor === section || (ring && hasStopBefore(section, ring))) return "no";
   if (!landOnBox(section)) return "no";
   return uiGamepadFocusElement() === section ? "on" : "asked";

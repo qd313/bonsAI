@@ -166,7 +166,7 @@ import {
   orderedAnswerStops,
 } from "../../../shared/dpad/answerStopRegistry";
 
-import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
+import { handRingToBox, landOnBox, noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
 import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
 import { forgetUpWalk, landGoingUpInto, settleBoxGoingUp, wordStepUp } from "./answerBubbleWordsUp";
@@ -609,6 +609,7 @@ export function handleAnswerBubbleMoveDown(
   chunkTotal: number,
   answerKey?: string
 ): boolean {
+  noteWhereRingLanded();
   const bubble = resolveAnswerBubbleEl(answerKey, bubbleEl);
   if (!bubble || uiGamepadFocusElement() !== bubble) {
     return moveDownInAnswer(bubbleEl, focusedChunkRef, chunkTotal, answerKey);
@@ -824,6 +825,7 @@ export function handleAnswerBubbleMoveUp(
   chunkTotal: number,
   answerKey?: string
 ): boolean {
+  noteWhereRingLanded();
   const bubble = resolveAnswerBubbleEl(answerKey, bubbleEl);
   if (!bubble || chunkTotal <= 0) return false;
 

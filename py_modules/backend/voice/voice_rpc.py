@@ -29,6 +29,7 @@ from backend.core.async_background_job import (
     new_threading_cancel_event,
 )
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
+from backend.core.own_thread_call import run_in_own_thread
 from backend.answer.transparency_service import build_voice_transcribe_snapshot
 from backend.voice.voice_engine_record import ENGINE_CHANGED_LINE
 from backend.voice.voice_engine_remove import remove_before_reinstall
@@ -141,14 +142,13 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reins
                 # A Cancel that came as the engine step finished must not start the speech-model download.
                 if cancel.is_set():
                     raise RuntimeError(INSTALL_CANCELLED_LINE)
-                await asyncio.to_thread(
-                    download_voice_model,
-                    PLUGIN_ROOT,
-                    decky.DECKY_PLUGIN_SETTINGS_DIR,
-                    mid,
-                    self._voice_install_state,
-                    cancel,
-                    on_stage,
+                # A thread of its own, not the pool's: a Cancel leaves a failed write in the secure-connection
+                # library's list for the thread, and the next download on a pooled thread would be told "Broken pipe".
+                await run_in_own_thread(
+                    lambda: download_voice_model(
+                        PLUGIN_ROOT, decky.DECKY_PLUGIN_SETTINGS_DIR, mid, self._voice_install_state, cancel, on_stage
+                    ),
+                    "voice-model-download",
                 )
             except Exception as exc:
                 if cancel.is_set():

@@ -25,6 +25,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Callable, Optional
 
+from backend.core.own_thread_call import run_in_own_thread
 from backend.ollama.ollama_routing import tag_in_names
 from backend.ollama.starter_left_out import left_out_sentence, mark_piece, piece_for_tag
 
@@ -119,8 +120,11 @@ async def run_starter_downloads(
     speech_failures: Optional[dict[str, str]] = None
     if speech_download is not None:
         state["current_tag"] = ""
-        speech_failures = await asyncio.to_thread(
-            lambda: speech_download(log, lambda text: state.update(progress_text=text), cancel_event)
+        # A thread of its own (see core/own_thread_call.py): the speech download reads a secure site in this
+        # process, and a pooled thread would carry a Cancel's leftover into the next download.
+        speech_failures = await run_in_own_thread(
+            lambda: speech_download(log, lambda text: state.update(progress_text=text), cancel_event),
+            "speech-model-download",
         )
         if cancelled():
             raise RuntimeError("Cancelled.")

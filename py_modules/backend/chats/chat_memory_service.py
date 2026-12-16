@@ -424,7 +424,8 @@ def build_chat_memory(
         rows, allowance - reserved, model_name, with_answers=with_answers, asked_now=asked_now
     )
     if not lines and not summary_text:
-        return ChatMemory("", 0, len(rows), 0, 0)
+        # ``left_out``, not every row: turns skipped on purpose (the plugin's own warning) do not make a chat too long.
+        return ChatMemory("", 0, left_out, 0, 0)
 
     parts = [header]
     if summary_text:

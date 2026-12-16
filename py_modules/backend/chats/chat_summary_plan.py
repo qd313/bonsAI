@@ -122,8 +122,9 @@ def plan_summary(
         covered_turns = []
     newly_unread = len(covered_candidates) - cap_scanned
 
+    # With nothing to cover there is nothing to sum up: the call would cost seconds and save an empty summary.
     return SummaryPlan(
-        needed=True,
+        needed=bool(covered_turns),
         covered_turns=covered_turns,
         kept_turns=kept_turns,
         oldest_turns_unread=newly_unread,

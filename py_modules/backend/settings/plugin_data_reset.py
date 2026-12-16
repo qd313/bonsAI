@@ -146,38 +146,48 @@ def _wipe_log_dir_keeping_logger_alive(log_dir: str, logger: Any) -> None:
     """
     if not os.path.isdir(log_dir):
         return
-    handlers = _open_file_handlers(logger, log_dir)
+    # Nothing about the log may stop the wipe: every step below swallows any error, so the fresh settings
+    # are always written after it.
+    try:
+        handlers = _open_file_handlers(logger, log_dir)
+    except Exception:
+        handlers = []
     failed: list[str] = []
-    for handler in handlers:
-        handler.acquire()
+    locked: list[logging.FileHandler] = []
     try:
         for handler in handlers:
-            old = handler.stream
-            handler.stream = None
-            if old is not None:
-                try:
+            handler.acquire()
+            locked.append(handler)
+        for handler in handlers:
+            try:
+                old = handler.stream
+                handler.stream = None
+                if old is not None:
                     old.close()
-                except OSError:
-                    pass
+            except Exception:
+                pass
         for name in os.listdir(log_dir):
             fp = os.path.join(log_dir, name)
             try:
                 if os.path.isfile(fp) or os.path.islink(fp):
                     os.remove(fp)
-            except OSError:
+            except Exception:
                 failed.append(fp)
         for handler in handlers:
             try:
-                handler.stream = open(
-                    handler.baseFilename, handler.mode, encoding=handler.encoding, errors=handler.errors
-                )
-            except OSError:
-                handler.stream = None
+                handler.stream = handler._open()  # the handler's own mode and encoding
+            except Exception:
+                handler.stream = None  # the next line it logs opens the file again
+    except Exception:
+        pass
     finally:
-        for handler in handlers:
+        for handler in locked:
             handler.release()
     for fp in failed:
-        logger.warning("reset_plugin_disk: could not remove %s", fp)
+        try:
+            logger.warning("reset_plugin_disk: could not remove %s", fp)
+        except Exception:
+            pass
 
 
 def reset_plugin_disk_and_defaults(

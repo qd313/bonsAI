@@ -51,8 +51,8 @@
  *          just above the dock (`revealTallFromItsEnd`), also when the ring comes into the answer
  *          from below.
  *       4. otherwise, scroll the panel up, with the same ring-follows-the-section step as Down
- *          With the ring round the whole answer and its top above the screen: into the uppermost section on
- *          screen instead (answerBubbleUpFromWhole.ts)
+ *          With the ring round the whole answer and its top above the screen: into the topmost section that is
+ *          whole on screen, else the one showing the most (answerBubbleUpFromWhole.ts)
  *
  *     The stops, in one line: every section, and inside a section every hidden cover and every
  *     underlined word, once each. A section that holds a hidden cover and has text below the last

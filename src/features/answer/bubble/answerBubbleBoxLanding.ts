@@ -61,6 +61,11 @@ export function noteWhereRingLanded(): void {
   }
 }
 
+/** With the ring on the whole `answer` and the page without the focus: was one of its sections asked for, for nothing? */
+export function askedInVain(answer: HTMLElement): boolean {
+  return panelLacksFocus() && Boolean(askedFor && answer.contains(askedFor));
+}
+
 /** The ring into `section` from outside it. True when the move was made (see the Gotcha for the lost-focus case). */
 export function landOnBox(section: HTMLElement): boolean {
   askedFor = panelLacksFocus() ? section : null;

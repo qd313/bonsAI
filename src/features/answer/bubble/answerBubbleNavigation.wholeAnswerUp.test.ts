@@ -4,24 +4,29 @@
  * Purpose: P111-LONG-ANSWER-UP. On the Deck LB then RB left the ring round a whole 6,257-point answer, and each Up
  * moved the page 80 points with the ring left there (workshop:test-evidence/plan111-P111-Z-LONG-ANSWER-UP.json).
  * These tests press Up from the whole answer with the page at many places in it, under Steam's glide rules and
- * none, with covers and underlined words among the parts, and with a part taller than the screen: the first press
- * puts the ring on a part on screen and never moves the page down, the walk then reaches the top with no stop
- * twice and no press that changes nothing, in about a press per part. With the top on screen Up leaves at once.
- * The last group has the panel's page without the browser's focus: Steam refusing the ring, or bringing it late.
+ * none, with covers and underlined words among the parts, and with a part taller than the screen.
+ * - Which part the first Up rings: the topmost one whole on screen, else the one showing the most, the lower on a tie.
+ * - After every press the ring passes the rig's own rule: "visible", every point of it in view. A part taller than the
+ *   screen can never pass that, so it must fill the screen instead. And the press moved the ring or the page.
+ * - The walk reaches the top, no stop twice. With the answer's top on screen Up leaves at once.
+ * All of it again with the panel's page without the browser's focus: Steam gives the ring at once, late, or never
+ * (then one press asks, and the next ones scroll).
  *
- * Used for: answerBubbleUpFromWhole.ts and its caller in answerBubbleNavigation.ts.
+ * Used for: answerBubbleUpFromWhole.ts, its caller in answerBubbleNavigation.ts, and `landGoingUpInPlace`.
  *
  * Does not: draw the real screen; MainTabChatTranscript.wholeAnswerUp.test.tsx does, up to the chat's name.
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
-import { WALK_RULES, resetDeckAnswerWalk, shapedAnswer, walkAnswer } from "../../../test-harness/deckAnswerWalk";
+import { WALK_RULES, resetDeckAnswerWalk, shapedAnswer, steamGlide } from "../../../test-harness/deckAnswerWalk";
 import type { AnswerShape, Box, SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { mountPanelPage, type PanelPage } from "../../../test-harness/lostFocusPanel";
 
 /** The Deck's pane (52 to 454) and its dock, 299 points of answer between them. */
 const DECK = { paneTop: 52, paneBottom: 454, dockTop: 351 };
+/** Points a stop may be short of whole: the walk's own slack at the dock (`revealBelowDock`). */
+const EDGE_SLACK = 4;
 /** Where the first part starts on the page. */
 const TOP = 150;
 
@@ -46,123 +51,195 @@ const MIXED: AnswerShape = {
 /** Underlined words in that answer: two deep in the tall part, one in the 310-point part. */
 const MIXED_WORDS: Array<[part: number, top: number]> = [[2, 800], [2, 1180], [6, 1800]];
 
-/** The answer with the page scrolled to `scrollTop` and the ring on its whole bubble. */
-function wholeRinged(shape: AnswerShape, scrollTop: number, rule?: SteamScrollRule, dockLift = true) {
+type Gives = "page focused" | "at once" | "late" | "never" | "never, page focused";
+type Setup = { rule?: SteamScrollRule; dockLift?: boolean; words?: Array<[part: number, top: number]>; gives?: Gives };
+
+let page: PanelPage | null = null;
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  page?.remove();
+  page = null;
+});
+
+/**
+ * The answer in the panel's page, scrolled to `scrollTop`, Steam's ring on its whole bubble. `gives`: with the page
+ * focused (the everyday case) the ring follows the page's focus; else the page lacks it, and Steam's transfer onto a
+ * part moves the ring at once, after the press, or not at all.
+ */
+function wholeRinged(shape: AnswerShape, scrollTop: number, setup: Setup = {}) {
+  const { rule, dockLift = true, words: wordsAt = shape === MIXED ? MIXED_WORDS : [], gives = "page focused" } = setup;
+  page?.remove();
   resetDeckAnswerWalk();
   const a = shapedAnswer(shape, rule, DECK.dockTop, { paneTop: DECK.paneTop, paneBottom: DECK.paneBottom, dockLift });
   Object.defineProperty(a.pane, "scrollHeight", { value: 8000, configurable: true });
-  const words = (shape === MIXED ? MIXED_WORDS : []).map(([part, top]) => a.word(a.stops[part]!, [top, top + 15]));
+  const words = wordsAt.map(([part, top]) => a.word(a.stops[part]!, [top, top + 15]));
+  const here = (page = mountPanelPage()); // last, so the plugin takes this page for its own
+  here.host.appendChild(here.doc.adoptNode(a.pane));
   /* A part's covers and words in the page's own order: the walk reads covers by that. */
   for (const stop of a.stops) stop.append(...([...stop.children] as HTMLElement[]).sort((x, y) => a.top(x) - a.top(y)));
   a.pane.scrollTop = scrollTop;
-  a.bubble.focus();
-  const label = (el: Element | null) => (words.includes(el as HTMLElement) ? `word${words.indexOf(el as HTMLElement) + 1}` : a.label(el));
-  return { ...a, label };
+  let late: HTMLElement | null = null;
+  for (const stop of a.stops) {
+    const TakeFocus = () => {
+      if (gives === "at once") here.steamMove(stop);
+      if (gives === "late") late = stop;
+      return true;
+    };
+    registerRowNav(stop, { current: { TakeFocus } });
+  }
+  here.setFocused(true);
+  here.steamMove(a.bubble);
+  here.setFocused(gives === "page focused" || gives === "never, page focused");
+  if (gives === "never, page focused") {
+    here.doc.addEventListener("focusin", () => {
+      here.ring()?.classList.remove("gpfocus");
+      a.bubble.classList.add("gpfocus");
+    }, true);
+  }
+  const name = (el: Element | null) =>
+    words.includes(el as HTMLElement) ? `word${words.indexOf(el as HTMLElement) + 1}` : el === a.bubble ? "whole" : a.label(el);
+  /** One Up, then Steam's late ring if any, Steam's glide, and every later placing pass run to its end. */
+  const up = () => {
+    const before = here.ring();
+    const handled = a.up();
+    if (late) here.steamMove(late);
+    late = null;
+    const ring = here.ring()!;
+    if (ring !== before && gives !== "page focused") steamGlide(ring, a.pane, rule, { paneTop: DECK.paneTop, dockTop: DECK.dockTop });
+    vi.advanceTimersByTime(1000);
+    return handled;
+  };
+  /** How much of the ringed stop is missing from the screen, against the rig's rule (see the header). 0 passes. */
+  const missing = () => {
+    const ring = here.ring()!;
+    const [top, bottom] = [a.top(ring), a.bottom(ring)];
+    const shows = Math.min(bottom, DECK.dockTop) - Math.max(top, DECK.paneTop);
+    const short = Math.min(bottom - top, DECK.dockTop - DECK.paneTop) - Math.max(0, shows);
+    return short <= EDGE_SLACK ? 0 : Math.round(short);
+  };
+  /** Up until the answer gives the press up: every stop the ring was on, in order, each press checked strictly. */
+  const walkUp = () => {
+    const trail: string[] = [];
+    const landings: string[] = [];
+    for (let press = 1; press <= 60; press += 1) {
+      const [ring, shown] = [here.ring(), a.pane.scrollTop];
+      const handled = up();
+      const now = here.ring()!;
+      const said = `from page ${scrollTop}, press ${press}: ${[...trail, name(now)].join(" > ")}`;
+      if (!handled) return { landings, presses: press - 1, said };
+      trail.push(name(now));
+      if (now !== ring && !now.contains(ring)) landings.push(name(now));
+      if (press === 1) landings[0] = name(now);
+      expect(now !== ring || a.pane.scrollTop < shown, `${said}: nothing moved`).toBe(true);
+      /* With no glide modelled nothing places a small stop, which on the Deck is Steam's own part of the landing. */
+      if (now !== a.bubble && (rule || !a.covers.includes(now))) expect(missing(), `${said}: ${a.top(now)} to ${a.bottom(now)}, points missing`).toBe(0);
+    }
+    throw new Error(`Up never left the answer: ${trail.join(" > ")}`);
+  };
+  return { ...a, up, missing, walkUp, name, ring: () => name(here.ring()) };
 }
 
 /** Page places through an answer: from its top just off the screen to its end a little above the dock. */
 function places(shape: AnswerShape): number[] {
   const end = shape.sections[shape.sections.length - 1]![1] - DECK.dockTop + 40;
   const out: number[] = [];
-  for (let at = TOP - DECK.paneTop + 20; at <= end; at += 97) out.push(at);
+  for (let at = TOP - DECK.paneTop + 20; at <= end; at += 37) out.push(at);
   return out;
 }
 
-beforeEach(resetDeckAnswerWalk);
+describe("which part the first Up rings", () => {
+  /** Parts of these heights, the page placed so part `n` starts at screen y `at`. */
+  const first = (heights: number[], n: number, at: number) => {
+    const shape: AnswerShape = { sections: stacked(heights), covers: [], start: 0 };
+    const a = wholeRinged(shape, shape.sections[n - 1]![0] - at);
+    expect(a.up()).toBe(true);
+    expect(a.missing()).toBe(0);
+    return a.ring();
+  };
 
-describe.each([["the Scout answer", SCOUT], ["covers and a part taller than the screen", MIXED]] as const)("%s", (_, shape) => {
-  it("the first Up, from any place in it, rings a part on screen and never moves the page down", () => {
+  it("not a one-point sliver under the header: the part that fills the screen below it", () => {
+    expect(first([284, 284, 284], 2, 53)).toBe("section2");
+  });
+  it("the Deck's case: the last part, 15 points of it behind the question box", () => {
+    expect(first([284, 284, 284], 3, 82)).toBe("section3");
+  });
+  it("the topmost of several whole parts, not the cut one above it", () => {
+    expect(first([284, 90, 90, 90], 2, 60)).toBe("section2");
+  });
+  it("a whole part wins over a cut one that shows more", () => {
+    expect(first([290, 60, 290], 2, 252)).toBe("section2");
+  });
+  it("none whole: the part showing the most", () => {
+    expect(first([290, 290], 2, 240)).toBe("section1");
+    expect(first([290, 290], 2, 150)).toBe("section2");
+  });
+  it("a tie: the lower part", () => {
+    expect(first([290, 290, 290], 3, DECK.paneTop + (DECK.dockTop - DECK.paneTop) / 2)).toBe("section3");
+  });
+});
+
+describe("a part taller than the screen, its end behind the question box", () => {
+  const TALL: AnswerShape = { sections: stacked([120, 900, 120]), covers: [], start: 0 };
+  it.each([
+    ["wholly on screen: the word", 340 - 15, "word1"],
+    ["with 2 of its 15 points showing: the part", 349, "section2"],
+    ["cut off by the header: the part", DECK.paneTop - 8, "section2"],
+  ])("its last word %s", (_, wordTop, expected) => {
+    const a = wholeRinged(TALL, 500, { words: [[1, 500 + wordTop]] });
+    expect(a.up()).toBe(true);
+    expect(a.ring()).toBe(expected);
+    expect(a.pane.scrollTop).toBe(500);
+    expect(a.missing()).toBe(0);
+  });
+});
+
+const SHAPES = [["the Scout answer", SCOUT], ["covers, words and a part taller than the screen", MIXED]] as const;
+
+describe.each(SHAPES)("%s", (_, shape) => {
+  it.each(WALK_RULES)("%s glide: Up from any place in it goes out at the top, every press strict, no stop twice", (rule) => {
     for (const at of places(shape)) {
-      const a = wholeRinged(shape, at, undefined, false);
-      expect(a.up(), `page ${at}`).toBe(true);
-      const ring = document.activeElement as HTMLElement;
-      expect(a.stops.some((stop) => stop.contains(ring)), `page ${at}: the ring is on no part`).toBe(true);
-      expect(a.bottom(ring) > DECK.paneTop && a.top(ring) < DECK.dockTop, `page ${at}: the ring is off screen`).toBe(true);
-      expect(a.pane.scrollTop, `page ${at}: moved down`).toBeLessThanOrEqual(at);
+      const { landings, said } = wholeRinged(shape, at, { rule }).walkUp();
+      expect(new Set(landings).size, said).toBe(landings.length);
+      expect(landings[landings.length - 1], said).toBe("section1");
     }
   });
 
-  it.each(WALK_RULES)("%s glide: Up from any place in it goes out at the top, no stop twice, no press that does nothing", (rule) => {
+  it.each(["at once", "late"] as const)("the page without the browser's focus, Steam's ring %s: the same, part by part", (gives) => {
+    for (const rule of WALK_RULES) {
+      for (const at of places(shape)) {
+        const { landings, said } = wholeRinged(shape, at, { rule, gives, dockLift: false }).walkUp();
+        expect(new Set(landings).size, said).toBe(landings.length);
+        expect(landings[landings.length - 1], said).toBe("section1");
+      }
+    }
+  });
+
+  it.each(["never", "never, page focused"] as const)("Steam's ring stays on the whole answer (%s): Up scrolls up, then out", (gives) => {
     for (const at of places(shape)) {
-      const a = wholeRinged(shape, at, rule);
-      const walk = walkAnswer(a, "up", 60, false);
-      const said = `page ${at}: ${walk.presses.join(" > ")}`;
-      expect(walk.yielded, said).toBe(true);
-      expect(walk.problems.filter((p) => /dead|wrong way/.test(p)), said).toEqual([]);
-      expect(new Set(walk.landings).size, said).toBe(walk.landings.length);
-      expect(walk.landings[walk.landings.length - 1], said).toBe("section1");
+      const a = wholeRinged(shape, at, { gives, dockLift: false });
+      let presses = 0;
+      for (let shown = at; a.up(); shown = a.pane.scrollTop) {
+        presses += 1;
+        /* Without the page's focus the first press only asks Steam for the part, and places it. */
+        if (gives === "never" && presses === 1) continue;
+        expect(a.pane.scrollTop, `from page ${at}, press ${presses}`).toBeLessThan(shown);
+      }
+      expect(a.ring()).toBe("whole");
+      expect(a.top(a.stops[0]!)).toBeGreaterThanOrEqual(DECK.paneTop - 4);
     }
   });
 });
 
-it("the Scout answer from its end: a press for each part, so never more than one for each screen of it", () => {
-  const a = wholeRinged(SCOUT, SCOUT.sections[21]![1] + 9 - 375); // the Deck's place: the answer's end at 375
-  const walk = walkAnswer(a, "up", 60);
-  expect(walk.yielded).toBe(true);
-  expect(walk.problems).toEqual([]);
-  expect(walk.presses.length - 1).toBeLessThanOrEqual(22);
+it("the Scout answer from its end, as the Deck had it: one press for each of its 22 parts", () => {
+  const { landings, presses, said } = wholeRinged(SCOUT, SCOUT.sections[21]![1] + 9 - 375).walkUp();
+  expect(landings, said).toEqual(Array.from({ length: 22 }, (_, i) => `section${22 - i}`));
+  expect(presses).toBe(22);
 });
 
 it("with the answer's top on screen Up leaves it at once, the ring and the page where they were", () => {
   const a = wholeRinged(SCOUT, TOP - DECK.paneTop);
   expect(a.up()).toBe(false);
-  expect(document.activeElement).toBe(a.bubble);
+  expect(a.ring()).toBe("whole");
   expect(a.pane.scrollTop).toBe(TOP - DECK.paneTop);
-});
-
-describe("the panel's page without the browser's focus", () => {
-  let page: PanelPage | null = null;
-  afterEach(() => page?.remove());
-
-  /** `gives`: Steam's transfer onto a part moves the ring at once, after the press, or not at all. */
-  function lostFocus(gives: "at once" | "late" | "never") {
-    const a = wholeRinged(SCOUT, SCOUT.sections[21]![1] + 9 - 375, undefined, false);
-    page = mountPanelPage();
-    const here = page;
-    here.host.appendChild(here.doc.adoptNode(a.pane));
-    let late: HTMLElement | null = null;
-    for (const stop of a.stops) {
-      const TakeFocus = () => {
-        if (gives === "at once") here.steamMove(stop);
-        if (gives === "late") late = stop;
-        return true;
-      };
-      registerRowNav(stop, { current: { TakeFocus } });
-    }
-    here.steamMove(a.bubble);
-    here.setFocused(false);
-    const up = () => {
-      const before = { ring: here.ring(), page: a.pane.scrollTop };
-      const handled = a.up();
-      if (late) here.steamMove(late);
-      late = null;
-      return { handled, changed: here.ring() !== before.ring || a.pane.scrollTop < before.page };
-    };
-    return { ...a, up, ring: here.ring };
-  }
-
-  it.each(["at once", "late"] as const)("Steam gives a part the ring %s: the same walk to the top, the ring on screen", (gives) => {
-    const a = lostFocus(gives);
-    for (let press = 1; press <= 30; press += 1) {
-      const { handled, changed } = a.up();
-      if (!handled) break;
-      expect(changed, `press ${press} changed nothing`).toBe(true);
-      const ring = a.ring()!;
-      expect(ring, `press ${press}`).not.toBe(a.bubble);
-      expect(a.bottom(ring) > DECK.paneTop && a.top(ring) < DECK.dockTop, `press ${press}: off screen`).toBe(true);
-    }
-    expect(a.ring()).toBe(a.stops[0]);
-  });
-
-  it("Steam never gives a part the ring: every Up still moves the page up, to the answer's top and out", () => {
-    const a = lostFocus("never");
-    let handled = true;
-    for (let press = 1; press <= 100 && handled; press += 1) {
-      const now = a.up();
-      handled = now.handled;
-      if (handled) expect(now.changed, `press ${press} changed nothing`).toBe(true);
-    }
-    expect(handled).toBe(false);
-    expect(a.top(a.stops[0]!)).toBeGreaterThanOrEqual(DECK.paneTop - 4);
-  });
 });

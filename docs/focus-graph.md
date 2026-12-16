@@ -367,8 +367,9 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
 
 - **The ring round the whole answer (plan 111 UP):** Steam puts it there when LB and RB leave the Main tab and come
   back, and when a redraw takes away the section holding it. The bubble is no stop of the walk, so one press leaves it:
-  Down and Up both put the ring on the uppermost section on screen (`stepIntoPartFromWhole`,
-  `answerBubbleUpFromWhole.ts`, for Up), and the walk goes on from there. With the answer's top on screen Up leaves the
+  Down puts the ring on the uppermost section showing. Up puts it on the topmost section that is whole on screen, or with
+  none whole on the one showing the most (`stepIntoPartFromWhole`, `answerBubbleUpFromWhole.ts`). The walk goes on from
+  there. With the answer's top on screen Up leaves the
   answer at once. Device row: P111-LONG-ANSWER-UP; tests `MainTabChatTranscript.wholeAnswerUp.test.tsx` and
   `answerBubbleNavigation.wholeAnswerUp.test.ts`.
 

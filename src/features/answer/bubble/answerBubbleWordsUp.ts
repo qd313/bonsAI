@@ -38,8 +38,8 @@
  */
 import { readableBottomOf } from "../../../shared/dpad/chatPanelScroll";
 import {
-  CUT_TOLERANCE_PX, bandHeightOf, elementIsWithinViewportOf, revealBelowDock, revealSectionInBand, settleUpLanding,
-  showTallSectionTop,
+  CUT_TOLERANCE_PX, bandHeightOf, elementIsWhollyInBandOf, elementIsWithinViewportOf, revealBelowDock,
+  revealSectionInBand, settleUpLanding, showTallSectionTop,
 } from "./answerBubbleBandGeometry";
 import {
   findNextDrgGlossaryTermChipInView, focusDrgGlossaryTermChip, isDrgGlossaryTermChip,
@@ -175,14 +175,17 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
 }
 
 /**
- * Up into a section taller than the screen that already fills it, its end behind the dock: its last word on screen
- * takes the ring, else its box, and the page stays where it is (answerBubbleUpFromWhole.ts).
+ * Up from the whole answer into a section taller than the screen, its end behind the dock: its last word wholly on
+ * screen takes the ring where it stands, else its box, a top further down the screen then brought up to the header
+ * (answerBubbleUpFromWhole.ts). A word cut off by the dock or the header is passed over: the box shows more.
  */
 export function landGoingUpInPlace(bubble: HTMLElement, section: HTMLElement, scroll: HTMLElement): boolean {
-  const word = lastWordGoingUp(bubble, section, null, scroll);
+  const whole = (el: HTMLElement) => section.contains(el) && elementIsWhollyInBandOf(el, scroll);
+  const word = findNextDrgGlossaryTermChipInView(bubble, whole, "up", null);
   const onWord = Boolean(word) && focusDrgGlossaryTermChip(word);
   if (!onWord && !landOnBox(section)) return false;
   upWalk = { section, from: onWord ? word : null, boxLanded: !onWord };
+  if (!onWord) showTallSectionTop(section, scroll);
   return true;
 }
 

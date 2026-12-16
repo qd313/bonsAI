@@ -5,7 +5,7 @@ Written 2026-12-14 by the planning chat (Fable 5.2), from [roadmap.md](../roadma
 every owed check, the Deck's state read the same afternoon, and the maintainer's answers in the chat. Plain language
 on purpose: this file is for the maintainer first.
 
-**Status: RUNNING since 2026-12-14, 22:25.** The run log is § 17. Decision number D148, mock-up board 10 and the row prefix `P111-` are
+**Status: FINISHED 2026-12-16.** It ran from 2026-12-14, 22:25. The run log is § 17, the report § 18. Decision number D148, mock-up board 10 and the row prefix `P111-` are
 taken by this plan. Plan 112 (the clean-up) is another chat's and runs after this one.
 
 **Brought up to date the same evening.** Plan 110 ended while this plan was being finished, and its last Deck block
@@ -657,6 +657,163 @@ AI on this PC; the misspelled creature with the newer library, your own library 
 **Left for after the week's reset (Wednesday 08:00):** that bug, a drawing for the rating buttons under a half answer, the
 README clips, the wipe, "Ask anyway" beside God of War, the reading of the tests-only list, and the report.
 
+**15 December, 14:45 to 15:09.** Two more helpers before the pause. Landed: SJ (a jump from Search always scrolls to its
+target, and the PC address box has a name). Drawn: board 11 tab 9, the rating buttons under a half answer. Then a pause, with
+the week at 89 percent.
+
+**Your two words in the evening.** 17:27: "A is good. Yes change the semi colons". 18:12: "Continue now", which lifted the
+90 percent line for that evening. The wipe and the God of War check still waited for the morning: a stop in the middle of a
+wipe would have left the Deck without your data.
+
+**15 December, 18:14 to 19:50.** Landed: RL (no rating buttons under half an answer, and 60 sentences with full stops), ST (the
+stopped line is still there after you reopen a chat, a Search jump ends on its button, and an "are you sure" box ignores its
+acting button for the first half second and while A is held). The confirm box was the auditor's find while reading another
+fix. **The Deck, eight runs:** the "Down goes round in a circle" check is complete with no circle in six rounds. Nine README
+clips filmed. Not made: the cover clip and the Reduce Motion film. The backup for the wipe was made and tried on this PC.
+
+**The auditor's two wider readings that evening.** The list of checks nobody can make: 13 to close, 3 to keep open. A sample of
+12 of the bookkeeper's entries: 6 said more than the evidence, and were corrected the next morning.
+
+**16 December, 08:03 to 08:37, the wipe.** A fresh backup, compared on both machines. Then "Clear all data" twice, the whole
+first-time setup by hand with nothing on the Deck (runtime, engine, AI model, library, voice), an unreadable chat file, and
+everything put back. Eight chats, the notes, 46 settings, the library, the voice files, 12 browser values, the AI's key files
+and both models were compared piece by piece, and all are equal. Found: no log is written after a wipe until the next start.
+
+**16 December, 08:37 to 08:47, "Ask anyway" beside God of War.** Answered in 63.6 seconds, no freeze, 1,831 MB of memory left at
+the lowest point. On 20 November there was no answer after 180 seconds.
+
+**16 December, 08:48 to 09:05.** This plan's copies were deleted from the Deck (the final backup stays on this PC). The last walk
+through the plugin passed and found two faults: the dock stays 56 points too high after the download bar leaves (lane DK),
+and Up gets stuck at the top of an answer 6,250 points tall (lane UP).
+
+**16 December, 09:05 to 10:05.** Four small fixes landed: DK (the line at the bottom comes back down after a download), LG (the
+log goes on after a wipe, and a voice download gets the library download's cure), UP (Up gets out of a very long answer). The
+second reader asked for changes in two of the three and both were made. **The Deck, two runs on the last two builds:** the
+bottom line is back one frame after the download bar leaves, four ways of four. The very long answer is walked up in 43
+presses with the chat's name reached, also after a tab turn. Then the saved walks on the final build: nothing hidden on the six
+tabs, and the settings, the lock and the PC's quick check all in order. Two walks saved in November stop at the same places
+but with the page scrolled differently, so they need saving again.
+
+**16 December, 10:05 to 12:40, what the auditor's last reading changed.** It read the report against the evidence and found the
+God of War answer was about memory and not about the game: the AI had been handed the plugin's own warning as an earlier answer.
+Lane HW fixed that. While its change was read before landing, an endless loop was found in it and cured. Its Deck check showed a
+needless "summing up" step of six seconds, made by the same fix, and lane SZ removed it. The auditor also went through all 66
+waiting entries of both lists. About ten could be made by the rig alone, so three more short Deck runs did them. Ten entries
+closed. At 65 percent of the usage window no new helper started between 11:00 and 12:00.
+**The end state, read at 12:20:** build of `98216dfa9` on the Deck, eight chats, settings, notes, library and voice files equal to
+the morning's backup, two AI models, no game, nothing of this plan left on the Deck, the stay-awake hold let go.
+
 ## 18. Report
 
-*(Written at the end.)*
+Written 16 December 2026. The session ran from 14 December, 22:25, to 16 December, about 12:40, with one night's pause.
+
+### 18.1 What needs you
+
+1. **The push.** One command, at the end of the chat's last message. Everything is committed on this PC and nothing is
+   pushed.
+2. **Your Deck was wiped twice in one sitting, as planned, and everything was put back.** Eight chats, your notes, all settings, the library,
+   the voice files, the AI models: each compared piece by piece with the state of that morning, all equal. The last backup
+   stays on this PC.
+3. **Your checks page, the "Plan 111" round:** <https://claude.ai/artifact/8hhevjkTdcGhq8gzDHZ419>. Your picks as they look on
+   the Deck, beside the drawings. Two looks only your eye can judge. The yes-or-no list. The clips.
+4. **The yes-or-no list** (your answer 5, "List them, I decide"). 13 checks nobody can make on a real screen, and 13 where
+   only a crumb is left. My advice is to close all 26. Three more are on the page, outside those 26, and I
+   would keep them open: Down stuck in a very long answer, Paste
+   pressed twice, and the graphics crash of 10 December.
+5. **The README clips.** Nine are filmed, six of them whole. I would not use them yet. All show a test chat with an ugly name,
+   one shows your Steam picture and profile name, and one shows suggestions made from your own questions. The old ones stay.
+6. **The outside screen.** Plug it in and tell the chat. About nine entries wait for it.
+7. **A newer knowledge library waits for you,** as before this plan: you read two samples of ten, then it can be published.
+   Only then do players get the fix for a misspelled creature's name.
+8. **Two drawings are owed** before anything is built: what the notice says when an answer broke off while the panel was closed
+   (today "Ask failed" with a technical sentence), and words for a star on a model the PC does not have.
+9. **The Developer tab's small drift** still waits for your call. On some page turns the page goes 8 points too far and eases
+   back. The film you asked for first, with Reduce Motion on, was not made.
+10. **Sentences I wrote without a drawing,** for your eye: the words after a cancelled or failed download, and "The answer is a
+   checklist, with no other words." They are on the checks page or in the changelog.
+11. **Old backups on the Deck,** about 2 GB from earlier plans. I left them. Say the word and they go.
+
+### 18.2 In numbers
+
+| | At the planning | Now |
+|---|---|---|
+| Bugs, main list | 22 | 4 |
+| Bugs, knowledge list | 2 | 2, both partly fixed |
+| Entries waiting for a check or your word | 58, and 68 at the highest | 52 |
+| Automatic tests | | about 580 added, 24 replaced because a pick changed what they described |
+| Commits, all on this PC | | 150 |
+
+**The waiting list did not get shorter as planned.** The plan hoped for 20 to 28. Two reasons. Every fixed bug becomes an entry
+there until each small part of it has been seen. And when the auditor sampled 12 of the entries I had called done, 6 said more
+than had been seen, so the rule became stricter.
+
+What the 52 wait for: 21 for your yes or no (the 26 above are more, because some share an entry and some belong to the knowledge
+list), 25 for your hands, your eye, a child account or the outside screen, 5 for one more
+wipe, and 1 for a long download that the Deck can do alone.
+
+43 pieces of work by as many fix helpers. An auditor, a second AI that reads every change before it goes in, asked for
+changes in about half of them. The Deck ran 47 times.
+
+### 18.3 What you and a player will notice, seen working on the Deck
+
+- **An opened ending cover is walked the same way down and up.** This bug had come back three times.
+- **The low-memory warning is right more often.** It knows what each AI model really needs, it watches graphics memory too,
+  and it is one short sentence. Your everyday AI no longer gets a false warning beside a light game.
+- **"Ask anyway" beside God of War brought an answer in 64 seconds, and the Deck did not freeze.** One try, at the game's title
+  menu. On 20 November nothing came in three minutes. Its
+  words were about memory and not about the game, and that is fixed too (18.4).
+- **Stop keeps every word,** also in the later parts of a long answer, and a stopped answer still says so when you come back.
+- **An answer that breaks off keeps its text,** with one quiet line under it (your tab 8).
+- **The AI models box** shows five models on the Deck's own screen instead of one, names both places, and the highlight is
+  whole everywhere. All your picks from both boards are in it.
+- **Downloads say what they are.** "Downloading qwen2.5:1.5b", then "is ready". A library download works again right after a
+  cancel.
+- **Your own screenshot is offered at once** when you reopen bonsAI, and one A attaches it.
+- **A stopped answer with risky advice** carries the same warning as a whole one.
+- **The line at the bottom comes back down** when a download ends or is cancelled. An empty gap used to stay there until you
+  pressed a tab.
+- **Up gets out of a very long answer.** After a tab turn and back it moved only a sliver per press.
+- **A jump from Search shows its target,** three of three.
+- **Sixty sentences lost their semicolons,** seen in the AI models box and the quick start.
+
+### 18.4 Found on the way
+
+About 26 new bugs turned up while working, most of them small. The ones that mattered most, all fixed:
+
+- A question could vanish when you switched chats right after Ask.
+- On a short follow-up, words behind a spoiler cover went back to the AI.
+- A cover could open by itself when a hidden code the AI writes was broken on the same line.
+- A library download failed at once after a cancel. The voice download had the same weak spot. Both were seen working.
+- An "are you sure" box could take a fast second press as a yes. On the Deck, fast presses cleared nothing. The half second in
+  which the button now ignores presses is proven by tests only.
+- After "Ask anyway" the AI answered about memory instead of your question, because it was shown the plugin's own warning.
+  Fixed, and two of two answers on the Deck are about the game again.
+
+Fixed and not seen on the Deck: the log goes on after "Clear all data" (that needs another wipe), and a
+stray star at the very end of half an answer.
+
+Still open: the two that need a drawing (18.1), and while an answer with a broken code is being written, the words after it wait
+until the end.
+
+### 18.5 What failed, stayed unclear, or could not be made
+
+- **"No response text."** was not seen again in eight tries. Two ways it could happen are cured. The real answer of
+  10 December is gone, so there may have been a third. The log now records the shape of every such answer.
+- **The honest "I have no notes" opening.** The AI follows the rule about half the time in tests on this PC. On the Deck a made-up
+  boss got it once and missed it once.
+- **A runaway answer** is now cut short. The fix is tested on the real runaway text, and the Deck did not produce another.
+- **A misspelled creature finds its note,** seen only with the newer library that is not published.
+- **A rule for short follow-ups went in switched off.** It kept 47 of 48 good notes and still let most loose ones through.
+- **Not made:** the film of a page turn with Reduce Motion on (your call 3), a clip of a spoiler cover (the AI drew none),
+  the first popup in a second language, a slow first answer (it came in 10 seconds).
+- **Not run:** the outside screen.
+
+### 18.6 What is left for the next session
+
+The bugs above, one more wipe (it settles five small checks at once), the checks that need your hands, a child account or the
+outside screen, and whatever you decide on the list. The refactor (plan 112) can start from this point.
+
+### 18.7 The code work, and how the plan landed in the code
+
+In [assets/111-developer-guide.md](assets/111-developer-guide.md): which files changed and why, what surprised us, what
+would have made it easier, and a plain guide for whoever works here next.

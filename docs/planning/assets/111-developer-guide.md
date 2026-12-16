@@ -5,7 +5,7 @@ the code work, part 2 the plain guide.
 
 ## Part 1. The code work
 
-138 code files changed (about 4,900 lines in, 1,000 out) and 113 test files (about 9,800 in).
+148 code files changed (about 5,300 lines in, 1,100 out) and 120 test files (about 11,200 in).
 
 ### Where the changes are, by subject
 
@@ -20,6 +20,10 @@ the code work, part 2 the plain guide.
 | Library download | `py_modules/backend/knowledge/rag_corpus_download_service.py` | Runs on a thread of its own. A cancel leaves a failed write in OpenSSL's per-thread error list, and the next download on a pooled thread tripped over it. |
 | Confirm boxes | `src/shared/useConfirmGap.ts`, `TwoButtonConfirmModal.tsx` | The acting button ignores its first half second and every repeated press. |
 | Search jump | `src/features/search-tab/bonsaiSettingJump.ts`, `src/shared/dpad/useTabBodyFocusScroll.ts` | The jump repeats the D-pad's own scroll rule for four seconds and stops when anything else scrolls. |
+| Size watchers | `src/shared/sizeObserverOf.ts` | A size watcher made in the plugin's own page never reports on the Deck. Take it from the watched element's own window. |
+| Log after a wipe | `py_modules/backend/settings/plugin_data_reset.py` | The wipe closes the running log file, deletes every log and opens it again. |
+| Up from a whole answer | `answerBubbleUpFromWhole.ts` | The first Up takes the part in view, not 80 points of scrolling. |
+| What the AI is told of a chat | `py_modules/backend/chats/plugin_worded_turns.py`, `chat_memory_service.py`, `chat_summary_plan.py` | A text the plugin wrote in the place of an answer (warning, error, refusal) is never handed on as the AI's words. Its question stays, once. |
 | Own screenshot | `src/features/media/ownCaptureReopening.ts`, `preset-carousel/FreshScreenshotChip.tsx` | The one written exception where the plugin moves the ring by itself. |
 
 ### What popped up, and how it was handled
@@ -32,6 +36,8 @@ the code work, part 2 the plain guide.
   file instead of replies of 7 KB.
 - **A helper removed four older tests** while fixing. The second reader caught it. Count removed tests before a landing.
 - **A driver refused the backup block** because one sentence its own rules wanted was missing. That is how it should be.
+- **A check can pass and still be wrong.** The God of War check asked "does an answer come?" and one came, about the wrong thing. Read the
+  answer itself, not only its time.
 - **A file sat exactly at 400 lines,** so two good fixes together broke the size check. The room was made by moving one piece
   out, not by raising the limit.
 

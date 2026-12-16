@@ -22,6 +22,7 @@ remove, which is expected, not a sign anything is wrong.
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import sys
@@ -110,6 +111,75 @@ def wipe_rag_corpus_dir(corpus_path: str, logger: Any) -> bool:
     return remove_corpus_at_path(path, logger)
 
 
+def _open_file_handlers(logger: Any, log_dir: str) -> list[logging.FileHandler]:
+    """The file handlers on `logger`, its parents and the root logger that write inside log_dir."""
+    folder = os.path.normcase(os.path.realpath(log_dir))
+    found: list[logging.FileHandler] = []
+    candidates: list[Any] = []
+    node = logger
+    while node is not None:
+        candidates.append(node)
+        node = getattr(node, "parent", None) if getattr(node, "propagate", True) else None
+    candidates.append(logging.getLogger())
+    for node in candidates:
+        for handler in getattr(node, "handlers", None) or []:
+            if not isinstance(handler, logging.FileHandler) or handler in found:
+                continue
+            where = os.path.normcase(os.path.realpath(os.path.dirname(handler.baseFilename)))
+            if where == folder:
+                found.append(handler)
+    return found
+
+
+def _wipe_log_dir_keeping_logger_alive(log_dir: str, logger: Any) -> None:
+    """Delete every log file, then give the running log handler a fresh file of its own.
+
+    Decky's plugin logger keeps its file open for the whole run. Deleting that file leaves the
+    handler writing into a deleted file, so the folder stayed empty after Clear all data until
+    the plugin started again (seen on the Deck, 16 December 2026). Truncating in place would
+    not do: a handler opened for writing keeps its old position and leaves a hole of zero bytes.
+    So each handler's stream is closed, everything is deleted (this also works on a system that
+    refuses to delete an open file), and the stream is opened again with the handler's own mode.
+    The handler lock is held throughout, so no line is lost between the steps, and nothing is
+    logged until the new streams are open (a log call on a closed handler would reopen the file
+    in the middle of the wipe).
+    """
+    if not os.path.isdir(log_dir):
+        return
+    handlers = _open_file_handlers(logger, log_dir)
+    failed: list[str] = []
+    for handler in handlers:
+        handler.acquire()
+    try:
+        for handler in handlers:
+            old = handler.stream
+            handler.stream = None
+            if old is not None:
+                try:
+                    old.close()
+                except OSError:
+                    pass
+        for name in os.listdir(log_dir):
+            fp = os.path.join(log_dir, name)
+            try:
+                if os.path.isfile(fp) or os.path.islink(fp):
+                    os.remove(fp)
+            except OSError:
+                failed.append(fp)
+        for handler in handlers:
+            try:
+                handler.stream = open(
+                    handler.baseFilename, handler.mode, encoding=handler.encoding, errors=handler.errors
+                )
+            except OSError:
+                handler.stream = None
+    finally:
+        for handler in handlers:
+            handler.release()
+    for fp in failed:
+        logger.warning("reset_plugin_disk: could not remove %s", fp)
+
+
 def reset_plugin_disk_and_defaults(
     *,
     settings_path: str,
@@ -138,14 +208,7 @@ def reset_plugin_disk_and_defaults(
         shutil.rmtree(runtime_dir)
     os.makedirs(runtime_dir, exist_ok=True)
 
-    if os.path.isdir(log_dir):
-        for name in os.listdir(log_dir):
-            fp = os.path.join(log_dir, name)
-            try:
-                if os.path.isfile(fp) or os.path.islink(fp):
-                    os.remove(fp)
-            except OSError:
-                logger.warning("reset_plugin_disk: could not remove %s", fp)
+    _wipe_log_dir_keeping_logger_alive(log_dir, logger)
 
     defaults = load_settings(settings_path, sanitize_func, logger)
     saved = save_settings(

@@ -8,8 +8,11 @@ AI what was said before: the chat's memory and its summary (chat_memory_service)
 a bare follow-up (kb_followup_memory) and the refine chips (reply_followup_blocks).
 Solves: "No response text." said nothing had come back when a set of choices had (board 11, tab 6, card
 f1-A; plan 111) and denied the checklist drawn right under it (card f2-B), and it was handed back to the
-AI as if the AI had said it.
-Does not: Decide anything about "Request cancelled.", a stopped answer's own words (chat_memory_service).
+AI as if the AI had said it. The low-memory warning is the same kind of text: the plugin's sentence where an
+answer would be. On the Deck on 16 December, "Ask anyway" after it got an answer about free memory, because the
+warning had gone to the AI as its own earlier answer (row P111-ASK-ANYWAY-OFF-TOPIC).
+Does not: Decide anything about "Request cancelled.", a stopped answer's own words (chat_memory_service), or drop
+the question of a turn the plugin answered (chats/plugin_worded_turns.py does that, for the chat's history).
 
 How it works: the saved answer is the sentence, alone or with the plugin's own notes under it after a
 blank line (the notes line, an attachment error). `said_to_the_ai()` gives "" for such an answer. A
@@ -31,6 +34,12 @@ UNREAD_CHOICES_TEXT = (
 # The screen draws the checklist and no answer. Where the list is not drawn it shows this, without the brackets.
 CHECKLIST_ALONE_TEXT = "(The answer is a checklist, with no other words.)"
 _CHECKLIST_FOR_THE_AI = "(a checklist of steps, shown on the person's screen)"
+# The low-memory warning (ollama_memory_guard.LOW_MEMORY_MESSAGE, which a test holds equal to this) and how it began
+# in a chat saved before plan 111, which went on with numbers and tips. The screen finds it the same way (lowMemoryNotice.ts).
+_LOW_MEMORY_WARNING_STARTS = (
+    "Not enough free memory to start the AI, and asking anyway may freeze the Deck.",
+    "Not enough free memory to start the AI.",
+)
 
 
 def _holds_only(answer: str, words: str) -> bool:
@@ -48,9 +57,14 @@ def is_checklist_alone_answer(answer: str) -> bool:
     return (answer or "").strip() == CHECKLIST_ALONE_TEXT
 
 
+def is_low_memory_warning(answer: str) -> bool:
+    """True when ``answer`` is the low-memory warning, today's wording or the longer one an older chat saved."""
+    return (answer or "").lstrip().startswith(_LOW_MEMORY_WARNING_STARTS)
+
+
 def said_to_the_ai(answer: str) -> str:
     """``answer`` as the AI may be told it, or "" when its words are the plugin's and not the AI's."""
-    if _holds_only(answer, NO_RESPONSE_TEXT) or _holds_only(answer, UNREAD_CHOICES_TEXT):
+    if _holds_only(answer, NO_RESPONSE_TEXT) or _holds_only(answer, UNREAD_CHOICES_TEXT) or is_low_memory_warning(answer):
         return ""
     if is_checklist_alone_answer(answer):
         return _CHECKLIST_FOR_THE_AI

@@ -25,7 +25,10 @@ How it works:
     of game advice sits. A stopped answer ("Request cancelled.") is skipped
     outright: it is not something anybody said, only a placeholder for a
     question that never got a reply. So is an answer that holds only the
-    plugin's own words ("No response text.", no_words_answers.py).
+    plugin's own words ("No response text.", no_words_answers.py). A turn the
+    plugin answered itself, with the low-memory warning or an error line, is left
+    out whole, question and all (plugin_worded_turns.py): the AI never answered it,
+    and a question asked again ("Ask anyway", Retry) must reach it once.
  3. Stops as soon as one more turn would go over the allowance, and says how
     many were left behind rather than quietly dropping them.
  4. Strips every fenced block out of a remembered answer first. A spoiler the
@@ -65,6 +68,7 @@ from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
+from backend.chats.plugin_worded_turns import turns_the_ai_never_answered
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
@@ -321,9 +325,14 @@ def build_memory_lines(
     scanned = 0
     hidden_removed = 0
 
-    for turn in reversed(rows):
+    never_answered = turns_the_ai_never_answered(rows)  # the plugin's own warning or error, and its question
+    for position in range(len(rows) - 1, -1, -1):
+        turn = rows[position]
         role = str(turn.get("role") or "").strip().lower()
         text = str(turn.get("text") or "")
+        if position in never_answered:
+            scanned += 1  # reached and skipped on purpose, like a stopped answer: not left out for lack of room
+            continue
         if role == "user":
             shown = str(turn.get("display_text") or "").strip() or text
             body = _shorten(shown, MAX_REMEMBERED_QUESTION_CHARS)

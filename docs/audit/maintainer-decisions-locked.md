@@ -3394,4 +3394,6 @@ Asked by the planning chat for [plan 111](../planning/111-bugs-and-verify-toward
 | 6 | "No response text.", second call | **B:** "The checklist alone" | NW, P111-NW-LIST-ALONE |
 | 7 | The notes line with no cover | **A:** "The line goes under the answer" | NW, P111-NW-NOTES-LINE |
 | 8 | A later part of a long answer fails | **A:** the parts stay, with one quiet line under them | PK, P111-LATE-FAILURE-KEEPS-TEXT (bug O in Bugs) |
+| 9 | The thumbs under half an answer | **A:** "A is good." Under a stopped or broken-off answer the rating row is gone | RL, P111-PARTIAL-RATING-LOOK |
 
+**Added 2026-12-15 (sweep K5), the maintainer's words, copied as given.** Tab 9 and the semicolons, 17:27: "A is good. Yes change the semi colons" (A on tab 9, and full stops in place of semicolons in every sentence the plugin shows: lane RL `4b29886cb`, commits `a4bd30619` and `2eeef42ed`). Also, 11:20: "Just use fable now". And 18:12: "Continue now". The session's list gave the times.

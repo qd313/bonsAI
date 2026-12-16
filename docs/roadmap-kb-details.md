@@ -49,6 +49,7 @@
 - [Plan 109 sweep 4: notes moved from the knowledge-base roadmap (2026-12-02)](#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K1)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K3)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)
+- [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K5)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k5)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2034,3 +2035,10 @@ Older dated lines of open entries, moved to keep the knowledge-base roadmap unde
 **Thumbs-down: after Undo with a game running, Down stopped on the notes block**
 
   **Deck 2026-11-10, 15 and 16 (blocks D2, D0c, D1b):** focus kept; the out-of-focus half COULD NOT RUN: the page kept the window's focus except while Steam's own "Delete chat?" box was open. Stays proven by tests only, on your list (Calls). Earlier nights and evidence: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+
+## Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K5)
+
+The typo-half paragraph of the entry "After the honest 'no notes' opening, the reply can still give advice borrowed from the loosely matching notes", as it stood before sweep K5, copied unchanged.
+
+  **Typo half, fixed 2026-12-14 (plan 111 lane KV):** a word of five letters or more that is one typing slip from a word in one of the game's own note names now also gets that name's spelling for the word search, so "How do I beat a vortigant in Black Mesa?" finds the Vortigaunt note as the wording with "vortigants" did. A word any note uses as it is is never taken for a slip. On this PC's 1,829-question check: 8 right notes gained, 1 lost; "No close match" over a right note went from 25 to 23. **Known misses, on purpose:** the Sims 4 question "foundtion tool build" loses its Foundation note; three ordinary words ("external", "create", "browser") can still be taken for a slip; a one-letter change is not corrected (counting it pulled a wrong note into the three for 8 of 20 clean questions). **The Deck check needs a library that holds the Vortigaunt note: the published one (2026.11.10) has none.** The Deck reads of 2026-11-20 and 2026-12-01: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1).
+  Owes rows **P111-KV-TYPO-WORDING-01** and **P104-HONEST-03** (Deck: the typo half, both wordings, with a library that holds the Vortigaunt note) and **P107-KC-BORROWED-ADVICE-01** in [testing-plan-107.md](testing-plan-107.md).

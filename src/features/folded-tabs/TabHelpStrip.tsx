@@ -14,7 +14,9 @@
  * whole pane to bring it in, by up to half a screen (plan 87, B10). Outside the pane it is never
  * scrolled for. Their place is measured, as the Main tab measures where its question box pins
  * (useMainTabColumnFill.ts): the gap between the bottom of bonsAI's tabs box and the bottom of the
- * pane is read off the screen and written as the dock's bottom, not guessed in the stylesheet.
+ * pane is read off the screen and written as the dock's bottom, not guessed in the stylesheet. The pane
+ * gets shorter and taller again as the download bar comes and goes (downloads/JobBar.tsx), so the gap is read
+ * again by the panel page's own size observer (sizeObserverOf.ts says why not the plugin's).
  *
  * Does not: Decide what text a row has (rows carry it; useHelpStrip reads it), or scroll anything.
  * Shows only while its own tab is the one on screen (a stylesheet rule on the tabs box's
@@ -26,6 +28,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { findTabContentsScroll } from "../../shared/dpad/chatPanelScroll";
+import { sizeObserverOf } from "../../shared/sizeObserverOf";
 import { useHelpStrip, type HelpStripElements } from "./useHelpStrip";
 
 /** bonsAI's own box around Steam's tabs (index.tsx); the dock is drawn inside it, beside the pane. */
@@ -87,8 +90,9 @@ export function TabHelpStrip({ tab, children }: TabHelpStripProps): React.ReactE
       if (dock.style.getPropertyValue(DOCK_BOTTOM_VAR) !== next) dock.style.setProperty(DOCK_BOTTOM_VAR, next);
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
+    const Observer = sizeObserverOf(pane);
+    if (!Observer) return;
+    const ro = new Observer(measure);
     ro.observe(host);
     ro.observe(pane);
     return () => ro.disconnect();

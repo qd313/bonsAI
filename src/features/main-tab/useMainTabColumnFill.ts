@@ -17,13 +17,18 @@
  * a fixed number in the stylesheet: it crosses several of Steam's own
  * layers whose class names change from build to build (see rule 5 in the
  * design notes), so, the same as tabBodyViewport.ts, this measures the
- * real chain of elements on screen instead of guessing a number.
+ * real chain of elements on screen instead of guessing a number. The panel
+ * gets taller again when the download bar leaves (downloads/JobBar.tsx), so
+ * it is measured again whenever its size changes, in that same frame, by the
+ * panel page's own size observer (sizeObserverOf.ts says why not the plugin's).
  *
  * Does not: Decide the height of the scrolling panel itself — that is
  * owned by tabBodyViewport.ts. Does not touch width — width always comes
  * from the stylesheet (see rule 6 in the design notes).
  */
 import { useLayoutEffect } from "react";
+
+import { sizeObserverOf } from "../../shared/sizeObserverOf";
 
 /** Matches on-device: the hashed name keeps the "TabContentsScroll" substring (design-language.md). */
 const SCROLL_CONTAINER_SELECTOR = '[class*="TabContentsScroll"]';
@@ -68,14 +73,17 @@ function measureChromeBelow(column: HTMLElement, scroll: HTMLElement): number {
 /**
  * Keeps `--bonsai-main-column-min-height` on the column element equal to the space from the
  * column's top to the scroll viewport's bottom. Steam replaces the scroll node on every tab
- * switch, so the container is re-resolved on every pass rather than held.
+ * switch, so the container is re-resolved on every pass rather than held; a replaced one shrinks to
+ * nothing, which is itself a size change. Only the container is watched, not the column (unless there
+ * is no container yet): the column grows with every line of a writing answer, and the fill does not
+ * depend on it.
  */
 export function useMainTabColumnFill(columnRef: React.RefObject<HTMLDivElement | null>): void {
   useLayoutEffect(() => {
     const el = columnRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    const Observer = el ? sizeObserverOf(el) : undefined;
+    if (!el || !Observer) return;
 
-    let raf = 0;
     let observedScroll: Element | null = null;
 
     const measure = () => {
@@ -83,9 +91,9 @@ export function useMainTabColumnFill(columnRef: React.RefObject<HTMLDivElement |
       if (!column) return;
       const scroll = column.closest(SCROLL_CONTAINER_SELECTOR) as HTMLElement | null;
       if (scroll !== observedScroll) {
-        if (observedScroll) ro.unobserve(observedScroll);
         observedScroll = scroll;
-        if (scroll) ro.observe(scroll);
+        ro.disconnect();
+        ro.observe(scroll ?? column);
       }
       if (!scroll) {
         column.style.removeProperty(MAIN_COLUMN_MIN_HEIGHT_VAR);
@@ -116,18 +124,12 @@ export function useMainTabColumnFill(columnRef: React.RefObject<HTMLDivElement |
       }
     };
 
-    const schedule = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(measure);
-    };
-
-    const ro = new ResizeObserver(schedule);
+    /* Measured inside the report itself, so the question box moves in the frame the panel did. What it
+       writes sizes the column, which is not watched, so the report never sets itself off again. */
+    const ro = new Observer(measure);
     ro.observe(el);
     measure();
 
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-    };
+    return () => ro.disconnect();
   }, [columnRef]);
 }

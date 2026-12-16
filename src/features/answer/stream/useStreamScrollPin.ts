@@ -11,6 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
+import { sizeObserverOf } from "../../../shared/sizeObserverOf";
 import { keepFollowFloor, releaseFollowFloor } from "./followFloor";
 
 /** How far the end of the transcript may sit below the fold and still count as "being watched". */
@@ -28,23 +29,6 @@ const SELF_SCROLL_EPSILON_PX = 1;
  * also catches the fold moving (the dock changing height), which the observer does not watch.
  */
 const FOLLOW_HEARTBEAT_MS = 400;
-
-/**
- * The size observer of the page `el` is drawn in, or the plugin page's own when that page has none.
- *
- * On the Deck the plugin's code runs in one page and the panel is drawn in another. An observer made in
- * the plugin's page is not driven by the panel page's frames (useAskBarInitialRingClaim.ts, plan 81), and
- * for the follow that meant it never reported at all: plan105-P105-M-ANSWER-FOLLOW.json, scrollTop 0 while
- * an answer grew 345 px. The timer added then (FOLLOW_HEARTBEAT_MS) became the only thing that looked, so
- * a new line or two was written behind the question box and the page then hopped by all of it, about 2.5
- * times a second: the jitter reported 2026-12-10. The panel page's own observer reports in the frame the
- * transcript grew, before that frame is drawn, so the line and the page's move are drawn together.
- */
-function sizeObserverOf(el: HTMLElement): typeof ResizeObserver | undefined {
-  const own = el.ownerDocument.defaultView?.ResizeObserver;
-  if (typeof own === "function") return own;
-  return typeof ResizeObserver === "undefined" ? undefined : ResizeObserver;
-}
 
 /** The bottom-pinned preset/Ask dock, which covers the foot of the pane while content overflows. */
 const DOCK_SELECTOR = ".bonsai-main-tab-dock";

@@ -50,6 +50,7 @@
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K1)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K3)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K5)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k5)
+- [Notes moved from the knowledge-base roadmap 2026-12-16 (plan 111 sweep K8)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-16-plan-111-sweep-k8)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2042,3 +2043,9 @@ The typo-half paragraph of the entry "After the honest 'no notes' opening, the r
 
   **Typo half, fixed 2026-12-14 (plan 111 lane KV):** a word of five letters or more that is one typing slip from a word in one of the game's own note names now also gets that name's spelling for the word search, so "How do I beat a vortigant in Black Mesa?" finds the Vortigaunt note as the wording with "vortigants" did. A word any note uses as it is is never taken for a slip. On this PC's 1,829-question check: 8 right notes gained, 1 lost; "No close match" over a right note went from 25 to 23. **Known misses, on purpose:** the Sims 4 question "foundtion tool build" loses its Foundation note; three ordinary words ("external", "create", "browser") can still be taken for a slip; a one-letter change is not corrected (counting it pulled a wrong note into the three for 8 of 20 clean questions). **The Deck check needs a library that holds the Vortigaunt note: the published one (2026.11.10) has none.** The Deck reads of 2026-11-20 and 2026-12-01: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1).
   Owes rows **P111-KV-TYPO-WORDING-01** and **P104-HONEST-03** (Deck: the typo half, both wordings, with a library that holds the Vortigaunt note) and **P107-KC-BORROWED-ADVICE-01** in [testing-plan-107.md](testing-plan-107.md).
+
+## Notes moved from the knowledge-base roadmap 2026-12-16 (plan 111 sweep K8)
+
+The typo-half paragraph of the entry "After the honest 'no notes' opening, the reply can still give advice borrowed from the loosely matching notes", as it stood before sweep K8, copied unchanged.
+
+  **Typo half, fixed 2026-12-14 (plan 111 lane KV) and passed on the Deck 2026-12-15 (block K, build `6c24541eda34`, the session's test library 2026.12.02):** "How do I beat a vortigant in Black Mesa?" attached the Vortigaunt note first of three, and "What is the best way to handle vortigants in Black Mesa?" attached it third of three. Neither showed the "No close match" line (`workshop:test-evidence/plan111-P111-K-TEST-LIB-01.json`). The answers' own words were not read for these two. **The made-up control** ("Zorblax-Quillmire") attached no note and showed the "No close match" line, but the AI did not open with the honest "no notes" sentence and gave made-up advice: UNCLEAR on the wording (`workshop:test-evidence/plan111-P111-K-MADEUP-try3b.json`). The PC measurement and known misses: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k5).

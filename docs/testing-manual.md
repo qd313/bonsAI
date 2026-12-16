@@ -132,6 +132,8 @@ screenshotted many times.
 
 **2026-12-15 (plan 111 Deck block 1Bb, build `f9f9f07c3c49`, the Deck's own screen, no game): PASS for six tabs, UNCLEAR for Search.** Developer, About, Permissions, Settings, Ollama and Main each returned an empty findings list (on Main the notes line and a taller answer were not on screen). Search lists two "touches the panel's edge" findings (God of War, Doom 64: Retribution) instead of the five known ones or none: the same rule as the known fault, fewer of them, and the maintainer decides. Evidence `workshop:test-evidence/plan111-QA-LOOK-01.json`.
 
+**2026-12-16 (plan 111 Deck block V1, build `ca27b38b6218`, the Deck's own screen, no game): PASS for Main only.** With the ring on "Answer, part 2" (332 points, 96 percent in view), the look probe on Main wrote no findings, and the picture shows the ring's frame fading out at the bar and nothing drawn over "Show details" or the question box. The other tabs were not run. Evidence `workshop:test-evidence/plan111-P109-RO1-RING-OUTLINE-01-v1.json` (row P109-RO1-RING-OUTLINE-01 in [testing-plan-109.md](testing-plan-109.md)).
+
 ## Standing row: the free-play sweep
 
 **QA-FREE-PLAY-01** — run after ANY change to the Main tab's layout, scrolling, focus graph, or

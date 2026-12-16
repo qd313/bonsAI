@@ -142,6 +142,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- **"Ask anyway" no longer makes the AI answer about the warning.** The plugin's own warning, a connection error or a refused attachment used to be handed to the AI as if it were its own earlier answer, so after "Ask anyway" it talked about free memory. The chat now leaves out whatever the plugin answered itself, and keeps your question above it unless you asked the same thing twice in a row. On the Deck, "Ask anyway" beside a heavy game gave an answer about the question in three chats out of three.
+- **A chat with nothing to sum up is no longer summed up before the answer.** After "Ask anyway" the plugin ran a six-second summary of an empty chat first and saved it. It now starts the answer at once, 10 milliseconds after the press on the Deck.
 - **Up gets out of a very tall answer.** After a tab turn and back, Up used to creep through a very long answer 80 points at a time, with the chat's name and New chat nowhere near. Now the first Up goes to the part you can see, and then one part at a time. On the Deck, 43 presses took the ring from Ask to the chat's name, and each one moved something.
 - **The dock and the question box come back down when the download bar goes.** After a download finished or was cancelled, "Open all" and Main's question box stayed 56 points too high until you pressed a tab. They now drop back on their own, in the same moment the bar leaves.
 - **After "Clear all data", the plugin's log keeps working.** The wipe used to delete the log file while it was still open, so nothing was written until the next start. It now closes the log, deletes the old ones and opens a fresh one, and a problem with the log can never stop the wipe.

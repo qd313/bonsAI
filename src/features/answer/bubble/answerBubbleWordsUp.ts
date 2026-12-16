@@ -175,6 +175,18 @@ export function landGoingUpInto(bubble: HTMLElement, section: HTMLElement, scrol
 }
 
 /**
+ * Up into a section taller than the screen that already fills it, its end behind the dock: its last word on screen
+ * takes the ring, else its box, and the page stays where it is (answerBubbleUpFromWhole.ts).
+ */
+export function landGoingUpInPlace(bubble: HTMLElement, section: HTMLElement, scroll: HTMLElement): boolean {
+  const word = lastWordGoingUp(bubble, section, null, scroll);
+  const onWord = Boolean(word) && focusDrgGlossaryTermChip(word);
+  if (!onWord && !landOnBox(section)) return false;
+  upWalk = { section, from: onWord ? word : null, boxLanded: !onWord };
+  return true;
+}
+
+/**
  * A section whose words all sit above the screen once its end is placed (a section a little taller than
  * the band with its words on its first lines, the Deck's Zhukov answer, plan79-P79-UP-MIRRORS-DOWN-WORDS.json):
  * scroll its last word to just under the header and return it, so Up lands on the words before the box as it

@@ -51,6 +51,8 @@
  *          just above the dock (`revealTallFromItsEnd`), also when the ring comes into the answer
  *          from below.
  *       4. otherwise, scroll the panel up, with the same ring-follows-the-section step as Down
+ *          With the ring round the whole answer and its top above the screen: into the uppermost section on
+ *          screen instead (answerBubbleUpFromWhole.ts)
  *
  *     The stops, in one line: every section, and inside a section every hidden cover and every
  *     underlined word, once each. A section that holds a hidden cover and has text below the last
@@ -169,6 +171,7 @@ import {
 import { handRingToBox, landOnBox, noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
 import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
+import { stepIntoPartFromWhole } from "./answerBubbleUpFromWhole";
 import { forgetUpWalk, landGoingUpInto, settleBoxGoingUp, wordStepUp } from "./answerBubbleWordsUp";
 
 /** The section a walk Down is in and the last small stop in it the ring has been on; see `walkAnchor`. */
@@ -848,7 +851,10 @@ export function handleAnswerBubbleMoveUp(
    * plan78-QA-FREE-PLAY-01-GAME-try3.json). Words of the section above are reached through it.
    */
   const ringSec = ringSection(bubble, answerKey);
-  if (wordStepUp(bubble, ringSec, scroll, walk && walk.section === ringSec ? walk.passed : null)) {
+  if (
+    wordStepUp(bubble, ringSec, scroll, walk && walk.section === ringSec ? walk.passed : null) ||
+    stepIntoPartFromWhole(bubble, answerKey, scroll)
+  ) {
     forgetDownWalk();
     return true;
   }
@@ -857,7 +863,8 @@ export function handleAnswerBubbleMoveUp(
    * Step back through the sections, and note the asymmetry with Down: Up walks only when a stop
    * already holds focus. Down enters the chain from the bubble because that is how you arrive —
    * header, then bubble, then into the answer. Up arriving at the bubble means the user is on their
-   * way out to the header, so diving into the last visible section would trap them one press short.
+   * way out to the header, so with the answer's top on screen the press leaves the answer. With
+   * more of it above the screen, `stepIntoPartFromWhole` just above has given the ring a section instead.
    *
    * `at > 0` rather than `at >= 0`: from the first section, Up falls through to the scroll below and
    * then yields, which is what hands focus back to the turn header.

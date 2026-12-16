@@ -365,6 +365,13 @@ answer sections 0..n-1            (Up/Down walk them, unchanged)
   the word to the next section and never bring the panel back (`answerBubbleBoxLanding.ts`,
   `answerBubbleNavigation.lostFocusWord.test.ts`).
 
+- **The ring round the whole answer (plan 111 UP):** Steam puts it there when LB and RB leave the Main tab and come
+  back, and when a redraw takes away the section holding it. The bubble is no stop of the walk, so one press leaves it:
+  Down and Up both put the ring on the uppermost section on screen (`stepIntoPartFromWhole`,
+  `answerBubbleUpFromWhole.ts`, for Up), and the walk goes on from there. With the answer's top on screen Up leaves the
+  answer at once. Device row: P111-LONG-ANSWER-UP; tests `MainTabChatTranscript.wholeAnswerUp.test.tsx` and
+  `answerBubbleNavigation.wholeAnswerUp.test.ts`.
+
 - **Between the answer and Copy:** every move is Steam's own transfer onto the target slot's nav node (`TakeFocus`)
   followed by the registry focus, never a bare `focus()` across containers.
 - **The reply-actions row** under the answer holds Helpful / Not really, "Suggest as a tip" and Show details. After Helpful (both thumbs

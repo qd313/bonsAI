@@ -23,8 +23,6 @@ own commands is left out too; the person's own "remember ..." line stays.
 
 from __future__ import annotations
 
-from typing import Optional
-
 from backend.answer.no_words_answers import is_low_memory_warning
 from backend.commands.ask_local_commands import detect_local_ask_commands
 

@@ -205,6 +205,50 @@ class TheLastAnswerOfABareFollowUpIsNeverAnError(unittest.TestCase):
             self.assertEqual(recorded.call_count, 1)  # the first turn's answer only: the failed turn never asks to be recorded
 
 
+def _runs_to_the_end(code: str) -> str:
+    """Runs ``code`` in its own process and returns what it printed; a hang fails the test instead of freezing it."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    here = Path(__file__).resolve().parent
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(here), str(here.parent / "py_modules"), str(here.parent)])}
+    try:
+        done = subprocess.run([sys.executable, "-c", code], cwd=here, env=env, capture_output=True, text=True, timeout=20)
+    except subprocess.TimeoutExpired:
+        raise AssertionError("never finished: a chat ending on several questions in a row hangs") from None
+    assert done.returncode == 0, done.stderr[-800:]
+    return done.stdout.strip()
+
+
+class ChatsEndingOnSeveralQuestions(unittest.TestCase):
+    """A question that never got a reply, then the live one: two or three user turns at the end of the chat."""
+
+    def test_the_summary_plan_finishes_and_knows_the_newest_question(self) -> None:
+        for trailing in (2, 3):
+            with self.subTest(trailing=trailing):
+                out = _runs_to_the_end(
+                    "from backend.chats.chat_summary_plan import plan_summary\n"
+                    "turns = [{'id': 'a', 'role': 'user', 'text': 'q0'}, {'id': 'b', 'role': 'assistant', 'text': 'a0'}]\n"
+                    f"turns += [{{'id': f'u{{i}}', 'role': 'user', 'text': f'q{{i + 1}}'}} for i in range({trailing})]\n"
+                    "print(plan_summary({'turns': turns}, memory_allowance_tokens=4000, model_name='').needed)\n"
+                )
+                self.assertEqual(out, "False")
+
+    def test_the_whole_ask_finishes_and_sends_the_newest_question(self) -> None:
+        for trailing in (2, 3):
+            with self.subTest(trailing=trailing):
+                out = _runs_to_the_end(
+                    "import test_plugin_words_not_handed_on as t\n"
+                    f"questions = ['an earlier one'] * {trailing - 1} + [t.QUESTION]\n"
+                    "turns = [{'id': 'x', 'role': 'user', 'text': 'q0'}, {'id': 'y', 'role': 'assistant', 'text': 'a0'}]\n"
+                    "turns += [{'id': f'u{i}', 'role': 'user', 'text': q} for i, q in enumerate(questions)]\n"
+                    "print(t._what_the_model_is_sent(turns, 'speed')[1])\n"
+                )
+                self.assertEqual(out, str([QUESTION]))
+
+
 class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
     """Each one, as a saved turn, goes with no reply; the AI never answered it."""
 

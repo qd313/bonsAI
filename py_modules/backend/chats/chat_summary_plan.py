@@ -72,9 +72,12 @@ def plan_summary(
     # The question being asked right now is already the chat's newest turn (it is saved when the
     # Ask is accepted). It is neither summed up nor one of the kept turns -- the answer's own
     # memory drops it too -- so "the newest two questions and answers" means two finished ones.
-    asked_now = ""  # the question being asked now: a plugin-answered question asked again is left out (plugin_worded_turns.py)
+    asked_now: Optional[str] = None  # the question being asked now: a plugin-answered question asked again is left out (plugin_worded_turns.py)
     while turns and str(turns[-1].get("role") or "").strip().lower() == "user":
-        asked_now = asked_now or str(turns.pop().get("text") or "")
+        popped = str(turns.pop().get("text") or "")  # always popped first, so the loop ends
+        if asked_now is None:
+            asked_now = popped  # the newest one, even when its text is empty
+    asked_now = asked_now or ""
     previous = chat.get("summary") if isinstance(chat.get("summary"), dict) else None
     not_covered = turns_not_yet_summarized(turns, previous)
 

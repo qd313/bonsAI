@@ -72,13 +72,14 @@ def plan_summary(
     # The question being asked right now is already the chat's newest turn (it is saved when the
     # Ask is accepted). It is neither summed up nor one of the kept turns -- the answer's own
     # memory drops it too -- so "the newest two questions and answers" means two finished ones.
+    asked_now = ""  # the question being asked now: a plugin-answered question asked again is left out (plugin_worded_turns.py)
     while turns and str(turns[-1].get("role") or "").strip().lower() == "user":
-        turns.pop()
+        asked_now = asked_now or str(turns.pop().get("text") or "")
     previous = chat.get("summary") if isinstance(chat.get("summary"), dict) else None
     not_covered = turns_not_yet_summarized(turns, previous)
 
     allowance = max(0, int(memory_allowance_tokens or 0))
-    probe = build_chat_memory(not_covered, allowance, model_name)
+    probe = build_chat_memory(not_covered, allowance, model_name, asked_now=asked_now)
     if probe.turns_left_out <= 0:
         return SummaryPlan(
             needed=False,
@@ -95,7 +96,7 @@ def plan_summary(
     # line (a stopped answer sitting in the middle is still "reached", just not written out).
     half_allowance = allowance // 2
     _lines, _carried, _left, _hidden, _used, half_scanned = build_memory_lines(
-        not_covered, half_allowance, model_name
+        not_covered, half_allowance, model_name, asked_now=asked_now
     )
     kept_count = max(half_scanned, min(MIN_KEPT_TURNS, len(not_covered)))
     if kept_count:

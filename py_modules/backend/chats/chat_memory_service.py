@@ -26,9 +26,9 @@ How it works:
     outright: it is not something anybody said, only a placeholder for a
     question that never got a reply. So is an answer that holds only the
     plugin's own words ("No response text.", no_words_answers.py). A turn the
-    plugin answered itself, with the low-memory warning or an error line, is left
-    out whole, question and all (plugin_worded_turns.py): the AI never answered it,
-    and a question asked again ("Ask anyway", Retry) must reach it once.
+    plugin answered itself, with the low-memory warning or an error line, has its
+    reply left out (plugin_worded_turns.py); its question stays, unless it is
+    asked again straight after ("Ask anyway", Retry), so it reaches the AI once.
  3. Stops as soon as one more turn would go over the allowance, and says how
     many were left behind rather than quietly dropping them.
  4. Strips every fenced block out of a remembered answer first. A spoiler the
@@ -298,7 +298,11 @@ def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> 
 
 
 def build_memory_lines(
-    turns: Optional[list], allowance_tokens: int, model_name: str = "", with_answers: bool = True
+    turns: Optional[list],
+    allowance_tokens: int,
+    model_name: str = "",
+    with_answers: bool = True,
+    asked_now: str = "",
 ) -> tuple[list[str], int, int, int, int, int]:
     """The "You asked: …" / "The answer was: …" lines a memory or a summary request is built
     from, oldest first, kept from the newest turn backwards until ``allowance_tokens`` runs out.
@@ -325,7 +329,7 @@ def build_memory_lines(
     scanned = 0
     hidden_removed = 0
 
-    never_answered = turns_the_ai_never_answered(rows)  # the plugin's own warning or error, and its question
+    never_answered = turns_the_ai_never_answered(rows, asked_now)  # the plugin's own warning or error, and a question asked again
     for position in range(len(rows) - 1, -1, -1):
         turn = rows[position]
         role = str(turn.get("role") or "").strip().lower()
@@ -376,6 +380,7 @@ def build_chat_memory(
     model_name: str = "",
     summary: Optional[dict] = None,
     with_answers: bool = True,
+    asked_now: str = "",
 ) -> ChatMemory:
     """Build the memory block for a chat, fitting whatever allowance the budget gave it.
 
@@ -416,7 +421,7 @@ def build_chat_memory(
         return ChatMemory("", 0, len(rows), 0, 0)
 
     lines, carried, left_out, hidden_removed, lines_used, _scanned = build_memory_lines(
-        rows, allowance - reserved, model_name, with_answers=with_answers
+        rows, allowance - reserved, model_name, with_answers=with_answers, asked_now=asked_now
     )
     if not lines and not summary_text:
         return ChatMemory("", 0, len(rows), 0, 0)
@@ -479,11 +484,9 @@ def plan_and_build_chat_memory(
     # "You asked: ..." immediately before the very same question -- wasted room and a strange
     # thing to read. A chat always ends on an answer, so any trailing question is the live one.
     # The newest trailing question is the live one; its own saved app name is the game running for it.
-    running_game = (
-        str(rows[-1].get("app_name") or "").strip()
-        if rows and str(rows[-1].get("role") or "").strip().lower() == "user"
-        else ""
-    )
+    live = rows[-1] if rows and str(rows[-1].get("role") or "").strip().lower() == "user" else {}
+    running_game = str(live.get("app_name") or "").strip()
+    asked_now = str(live.get("text") or "")  # the question as saved: what a retry or "Ask anyway" sends again
     while rows and str(rows[-1].get("role") or "").strip().lower() == "user":
         rows.pop()
     wanted_chars = sum(
@@ -509,7 +512,7 @@ def plan_and_build_chat_memory(
     # answers to read: a small model copies them (plan 78). Its earlier questions still go with it.
     with_answers = not subject_changed(question, rows, library_title, running_game)
     return plan, build_chat_memory(
-        rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers
+        rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers, asked_now=asked_now
     )
 
 

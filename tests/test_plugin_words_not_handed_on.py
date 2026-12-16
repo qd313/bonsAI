@@ -10,7 +10,8 @@ handle the first Valkyrie in this game?" got the low-memory warning; one press o
 "The best way to handle the first Valkyrie is to ensure you have enough free memory to start the AI ...", because the
 warning had been handed to it as its own earlier answer, and the question went in twice.
 Does not: Change what the screen shows or what the chat file keeps; a stopped answer and a half answer (real AI words)
-stay in the history as they were.
+stay in the history as they were. The question of a turn the plugin answered stays in the history (a person may say "the
+same again" or "and the second one?"), except when it is asked again straight after, which reaches the AI once.
 """
 
 import unittest
@@ -31,7 +32,7 @@ from backend.chats.chat_memory_service import build_memory_lines  # noqa: E402
 from backend.chats.chat_summary_plan import SummaryPlan  # noqa: E402
 from backend.chats.chat_summary_service import _summary_request_messages  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
-from backend.knowledge.knowledge_base_service import KbCoverageSummary  # noqa: E402
+from backend.knowledge.knowledge_base_service import KbCoverageSummary, KnowledgeRetrievalResult  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 from backend.ollama.ollama_routing import ai_not_set_up_message  # noqa: E402
 from backend.prompts.reply_followup_blocks import build_reply_followup_context_block  # noqa: E402
@@ -40,6 +41,7 @@ QUESTION = "What is the best way to handle the first Valkyrie in this game?"
 WARNING = guard.LOW_MEMORY_MESSAGE
 # How a chat saved before plan 111 holds the same warning: a longer opening, then numbers and tips.
 OLD_WARNING = "Not enough free memory to start the AI. It needs about 4.0 GB and 1.2 GB is free. Close the game and try again."
+ERROR = "Ollama request failed. Check connection, model names, and the Deck plugin log."
 THE_AIS_OWN = "Hit the first Valkyrie from behind, then dodge her dive."
 
 
@@ -54,13 +56,14 @@ def _what_the_model_is_sent(turns: list[dict], ask_mode: str) -> tuple[str, list
     from backend.ask import ollama_ask_service
 
     plugin = _ModelStubbedPlugin(_settings(), turns)
+    live_question = turns[-1]["text"]  # the Ask is the chat's newest turn, saved before the answer starts
     with (
         patch("backend.ask.game_ai_request.summarize_kb_coverage", return_value=KbCoverageSummary(status="sections", section_count=4)),
         patch("backend.ask.game_ai_request.retrieve_knowledge_context", return_value=_praetorian_result()),
         patch.object(ollama_ask_service, "picture_user_message", wraps=ollama_ask_service.picture_user_message) as user_message,
     ):
         asyncio.run(run_game_ai_request(
-            plugin, QUESTION, "127.0.0.1:11434", app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME, ask_mode=ask_mode,
+            plugin, live_question, "127.0.0.1:11434", app_id=_DRG_APP_ID, app_name=_DRG_APP_NAME, ask_mode=ask_mode,
         ))
     assert plugin.system_prompts, "the model was never called"
     return plugin.system_prompts[-1], [str(call.args[0]) for call in user_message.call_args_list]
@@ -91,6 +94,28 @@ class AskAnywayThroughTheRealAsk(unittest.TestCase):
                 self.assertEqual(asked, [QUESTION])  # as the new question, once
                 self.assertNotIn(QUESTION, prompt)  # and not again as an earlier turn of the chat
                 self.assertNotIn("You asked", prompt)
+
+    def test_after_a_connection_error_the_first_question_stays_and_the_error_goes(self) -> None:
+        for mode in ("speed", "strategy"):
+            with self.subTest(mode=mode):
+                turns = _chat(("user", QUESTION, {}), ("assistant", ERROR, {"outcome": "failed"}), ("user", "same question again", {}))
+                prompt, asked = _what_the_model_is_sent(turns, mode)
+                self.assertIn(f"You asked: {QUESTION}", prompt)
+                self.assertNotIn("Ollama request failed", prompt)
+                self.assertEqual(asked, ["same question again"])
+
+    def test_a_retry_after_an_error_reaches_the_ai_once(self) -> None:
+        turns = _chat(("user", QUESTION, {}), ("assistant", ERROR, {"outcome": "failed"}), ("user", QUESTION, {}))
+        prompt, asked = _what_the_model_is_sent(turns, "speed")
+        self.assertEqual((asked, QUESTION in prompt, "Ollama request failed" in prompt), ([QUESTION], False, False))
+
+    def test_a_remember_line_stays_and_only_the_plugins_reply_goes(self) -> None:
+        turns = _chat(
+            ("user", "remember no spoilers past the City of Tears", {}), ("assistant", "Keep this as a note?", {}), ("user", QUESTION, {}),
+        )
+        prompt, _asked = _what_the_model_is_sent(turns, "speed")
+        self.assertIn("You asked: remember no spoilers past the City of Tears", prompt)
+        self.assertNotIn("Keep this as a note?", prompt)
 
     def test_an_older_chat_with_no_saved_outcome_is_handled_by_the_words_alone(self) -> None:
         prompt, asked = _what_the_model_is_sent(self._after_the_warning(OLD_WARNING), "speed")
@@ -135,16 +160,53 @@ class EveryPlaceTheAiIsToldWhatWasSaid(unittest.TestCase):
         covered = _chat(
             ("user", "how do i beat the praetorian", {}), ("assistant", THE_AIS_OWN, {}),
             ("user", QUESTION, {}), ("assistant", WARNING, {"outcome": "failed"}),
+            ("user", QUESTION, {}), ("assistant", ERROR, {"outcome": "failed"}),
+            ("user", "and the second one?", {}),
         )
         plan = SummaryPlan(needed=True, covered_turns=covered, kept_turns=[], oldest_turns_unread=0, previous=None)
         asked = _summary_request_messages(plan, "", "english")[1]["content"]
         self.assertIn(THE_AIS_OWN, asked)
         self.assertNotIn("free memory", asked)
-        self.assertNotIn(QUESTION, asked)
+        self.assertNotIn("Ollama request failed", asked)
+        self.assertEqual(asked.count(QUESTION), 1)  # the retried one stays once, as the question of the error it met
+
+
+class TheLastAnswerOfABareFollowUpIsNeverAnError(unittest.TestCase):
+    """The line that guards it: game_ai_request records the previous turn only inside ``if ollama_result.get("success")``."""
+
+    def setUp(self) -> None:
+        kb_followup_memory.forget()
+        self.addCleanup(kb_followup_memory.forget)
+
+    def test_an_error_line_is_never_stored_as_the_previous_answer(self) -> None:
+        import asyncio
+
+        from test_game_ai_request_followup_memory import _FakePlugin, _HADES_APP_ID, _HADES_APP_NAME, _ok_result
+
+        retrieved = KnowledgeRetrievalResult(attached=True, text_block=f"[{_HADES_APP_NAME} / boss: Megara]\nDodge the spear throws.", sources=[])
+        plugin = _FakePlugin({"latency_timeouts_custom_enabled": False, "input_sanitizer_user_disabled": False, "capabilities": {}, "use_local_knowledge_base": True})
+
+        def ask(question: str) -> None:
+            asyncio.run(run_game_ai_request(plugin, question, "127.0.0.1:11434", app_id=_HADES_APP_ID, app_name=_HADES_APP_NAME, ask_mode="strategy"))
+
+        turn = {"app_id": _HADES_APP_ID, "app_name": _HADES_APP_NAME, "text_resolved_title": ""}
+        with patch("backend.ask.game_ai_request.retrieve_knowledge_context", return_value=retrieved), \
+                patch.object(kb_followup_memory, "send_prev_qa_enabled", return_value=True), \
+                patch.object(kb_followup_memory, "remember_previous_turn_if_eligible", wraps=kb_followup_memory.remember_previous_turn_if_eligible) as recorded:
+            plugin._ollama_result = {**_ok_result(), "response": "Dodge the throws."}
+            ask("how do i beat megara")
+            remembered = kb_followup_memory.recall_previous_turn(**turn)
+            self.assertEqual(remembered, ("how do i beat megara", "Dodge the throws."))  # the case can record at all
+            plugin._ollama_result = {"success": False, "response": ERROR}
+            ask("how do i beat megara in her second phase")
+            stored = kb_followup_memory.recall_previous_turn(**turn)  # blank: the new turn's record starts empty, and no answer fills it
+            self.assertNotIn("Ollama request failed", " ".join(stored))
+            self.assertEqual(kb_followup_memory.build_previous_turn_context_block(*stored), "")
+            self.assertEqual(recorded.call_count, 1)  # the first turn's answer only: the failed turn never asks to be recorded
 
 
 class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
-    """Each one, as a saved turn, goes with no answer and no question; the AI never answered it."""
+    """Each one, as a saved turn, goes with no reply; the AI never answered it."""
 
     FAILED = (
         ("a connection error", "Ollama request failed. Check connection, model names, and the Deck plugin log."),
@@ -153,16 +215,20 @@ class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
         ("a refused attachment", "Screenshot attachments require media library access. Enable it in the Permissions tab, then try again."),
     )
 
-    def test_a_failed_turn_is_left_out_whole(self) -> None:
+    def test_a_failed_reply_is_left_out_and_its_question_stays_unless_asked_again(self) -> None:
         for name, words in self.FAILED:
             with self.subTest(name):
                 turns = _chat(("user", "How do I win?", {}), ("assistant", THE_AIS_OWN, {}),
                               ("user", QUESTION, {}), ("assistant", words, {"outcome": "failed"}))
-                lines, carried, left_out, *_rest = build_memory_lines(turns, 10_000)
-                self.assertEqual(lines, ["- You asked: How do I win?", f"  The answer was: {THE_AIS_OWN}"])
-                self.assertEqual((carried, left_out), (2, 0))  # skipped on purpose: not a chat that outgrew its room
+                kept = ["- You asked: How do I win?", f"  The answer was: {THE_AIS_OWN}", f"- You asked: {QUESTION}"]
+                lines, carried, left_out, *_rest = build_memory_lines(turns, 10_000, asked_now="and the second one?")
+                self.assertEqual(lines, kept)
+                self.assertEqual((carried, left_out), (3, 0))  # the reply skipped on purpose: not a chat that outgrew its room
+                self.assertEqual(build_memory_lines(turns, 10_000, asked_now=f"  {QUESTION.upper()} ")[0], kept[:2])
+                again = [*turns, *_chat(("user", QUESTION, {}))]  # asked again as the next question of the chat
+                self.assertEqual(build_memory_lines(again, 10_000)[0], kept[:2] + [f"- You asked: {QUESTION}"])
 
-    def test_a_note_command_and_its_offer_are_left_out_whole(self) -> None:
+    def test_a_note_command_stays_and_only_the_reply_goes(self) -> None:
         for question, reply in (
             ("remember no spoilers past the City of Tears", "Keep this as a note?"),
             ("remember", "Say what to remember after the word, like: remember no spoilers past the City of Tears."),
@@ -172,7 +238,7 @@ class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
                               ("user", question, {}), ("assistant", reply, {}))
                 self.assertEqual(
                     build_memory_lines(turns, 10_000)[0],
-                    ["- You asked: How do I win?", f"  The answer was: {THE_AIS_OWN}"],
+                    ["- You asked: How do I win?", f"  The answer was: {THE_AIS_OWN}", f"- You asked: {question}"],
                 )
 
     def test_what_is_real_ai_text_stays(self) -> None:

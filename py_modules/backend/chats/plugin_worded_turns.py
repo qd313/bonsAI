@@ -3,21 +3,22 @@
 Purpose: Some turns of a chat were answered by the plugin and not by the AI: the low-memory warning, an error line
 ("Ollama request failed ...", "The AI is not set up ..."), a refused attachment, and the replies to the questions the
 Deck answers by itself ("remember ...", the input-check switch, the shortcut guide). This file says which turns of a
-saved chat those are, so the chat's history can leave each one out, question and reply together.
+saved chat those are, so the chat's history can leave them out.
 Used for: chat_memory_service.build_memory_lines, the one walk that builds what the AI is told of the chat before a
 question, and what the chat's running summary and "Sum up this chat" read (they use the same walk).
 Solves: Plan 111, row P111-ASK-ANYWAY-OFF-TOPIC. The warning was handed to the AI as its own earlier answer, so after
 "Ask anyway" it answered about free memory, and the question went in twice (once from the first try, once as the new
-question). A question the AI never saw, or never answered, is not something the person would expect it to remember.
+question).
 Does not: Judge a stopped answer ("Request cancelled." or the words that had arrived, which are the AI's own and stay) or
 an answer the AI wrote no sentences in ("No response text.", no_words_answers.py: the question stays there, the AI did
 get it). It does not change what the screen shows or what the chat file keeps.
 
 How it works: a saved assistant turn marked ``outcome: "failed"`` holds the plugin's error text, never AI words (a
-half answer is saved as "stopped"). A turn from before that mark existed is known by the warning's own words. A user
-turn that is one of the Deck's own commands never went to the AI, so it and the reply under it are left out. The
-question above a left-out answer goes with it: it was refused or failed, so it is not history the AI took part in, and
-a person who asks it again (Retry, "Ask anyway") sends it once, as the new question.
+half answer is saved as "stopped"). A turn from before that mark existed is known by the warning's own words. Such a
+reply is always left out. The question above it stays, so "the same again" or "and the second one?" still has
+something to point at, except when the next question in the chat (or the one being asked now) is the same words: that
+is a retry or "Ask anyway", and the question then reaches the AI once, as the new one. The reply under one of the Deck's
+own commands is left out too; the person's own "remember ..." line stays.
 """
 
 from __future__ import annotations
@@ -37,23 +38,36 @@ def _plugin_answered(turn: dict) -> bool:
     return turn.get("outcome") == "failed" or is_low_memory_warning(str(turn.get("text") or ""))
 
 
-def turns_the_ai_never_answered(rows: list[dict]) -> set[int]:
+def _words(text: str) -> str:
+    return " ".join(str(text or "").casefold().split())
+
+
+def _asked_as(turn: dict) -> set[str]:
+    """The words a person may have typed for this question: the text sent and the caption it was shown under."""
+    return {w for w in (_words(turn.get("text")), _words(turn.get("display_text"))) if w}
+
+
+def turns_the_ai_never_answered(rows: list[dict], asked_now: str = "") -> set[int]:
     """The positions in ``rows`` of every turn to leave out of what the AI is told of the chat.
 
-    A plugin-worded answer and the question just above it, and a question for the Deck itself and the reply just
-    under it. ``rows`` is not changed, so callers that cut it by position keep their numbers.
+    A plugin-worded answer, and the question above it only when it is asked again straight after (the next
+    question in ``rows``, else ``asked_now``, the question being asked now, which is not among ``rows``). The
+    reply under a question for the Deck itself. ``rows`` is not changed, so callers that cut it by position keep
+    their numbers.
     """
     out: set[int] = set()
     for i, turn in enumerate(rows):
         role = _role(turn)
-        before: Optional[dict] = rows[i - 1] if i else None
-        after: Optional[dict] = rows[i + 1] if i + 1 < len(rows) else None
         if role == "assistant" and _plugin_answered(turn):
             out.add(i)
-            if before is not None and _role(before) == "user":
+            above = rows[i - 1] if i else None
+            if above is None or _role(above) != "user":
+                continue
+            below = next((t for t in rows[i + 1 :] if _role(t) == "user"), None)
+            again = _asked_as(below) if below is not None else ({_words(asked_now)} - {""})
+            if _asked_as(above) & again:
                 out.add(i - 1)
         elif role == "user" and detect_local_ask_commands(str(turn.get("text") or "")).any:
-            out.add(i)
-            if after is not None and _role(after) == "assistant":
+            if i + 1 < len(rows) and _role(rows[i + 1]) == "assistant":
                 out.add(i + 1)
     return out

@@ -725,3 +725,20 @@ answers on the back end's side and 3,888 on the screen's, all the same.
 
 **Room in the full documents:** the testing guide from 98 to 78 percent of its limit, the roadmap from 91 to 79, the knowledge roadmap from 95 to 80. The
 list of parked work stays at 92: less would cut the reasons why something is parked. Nothing was reworded; 3,716 old lines were found again.
+
+**10:50, the Deck's block 1c:** all seven tabs swept, last night's free-play walk follows the same route, a game runs beside the plugin and one question with
+it was answered in 41 seconds. No route, stop or look has changed. The riddle of the Permissions tab is solved: the highlight lands on the first switch
+10 times out of 10, and only two presses within half a second leave it on the tab bar. The session looked at the pictures of all seven tabs, old build
+beside new: the same but for the place of the highlight. The Deck's own screen was not looked at, because the outside monitor is in use.
+
+**The settings list, proven three ways:** the helper's 7,976 answers, the auditor's 5,674 settings files, and the session's 13,570 values on the PC and on
+the Deck's own Linux. No difference. The auditor found that the new check could be passed by a rule written in another shape; a test on each side
+closes that.
+
+**The auditor on the moved notes:** not one sentence missing, but twelve shortened entries no longer said what is owed or asked. Put back. **On the
+comment check:** types are seen now, but spaces and line breaks that change the code were not. Mended, 20 tests.
+
+**11:01, the maintainer answered.** No README note on Decky 4.0.0: every plugin needs it with this Steam. The old backups are cleared: 8.1 GB on the Deck and 1.1 GB
+on the PC are in the trash, not emptied, and the newest ones stay.
+
+**Full check of the settings list, the tools and the moved notes: green on the first run,** 5,715 back-end tests and 8,251 screen tests.

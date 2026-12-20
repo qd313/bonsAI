@@ -415,7 +415,7 @@ class GameAiRequestRecordingTests(unittest.TestCase):
                 self.assertEqual(len(persisted), 1)
                 record = persisted[0]
                 expected = transparency_snapshot_for_chat_slot(record)
-                if "kb_attached_notes" in own_copy:
+                if "kb_attached_notes" in record:
                     expected["kb_attached_notes"] = record["kb_attached_notes"]
                 self.assertEqual(own_copy, expected)
 

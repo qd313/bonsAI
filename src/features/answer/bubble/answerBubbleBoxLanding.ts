@@ -29,8 +29,8 @@
  *   takes the ring back each time a scroll carries its word away. If a later ask finds the ring still inside the
  *   section, the proof is dropped, so a Steam that changes its mind costs one press, never a loop.
  *
- * Gotcha: on the Deck the ring arrives only after the press is over (workshop:test-evidence/
- * plan97-P97-L14-FREEZE-try4-hops-raw.txt and -try5-hops-raw.txt: each transfer onto a section read back the stop
+ * Gotcha: on the Deck the ring arrives only after the press is over (workshop:test-evidence/plan97-P97-L14-FREEZE-try4-hops-raw.txt
+ * and -try5-hops-raw.txt: each transfer onto a section read back the stop
  * before), so reading the ring straight after asking cannot prove a transfer failed. That is why the memory is kept,
  * and why landing on the next section is not refused on such a reading.
  */

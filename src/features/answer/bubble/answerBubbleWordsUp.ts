@@ -229,7 +229,7 @@ const AFTER_GLIDE_MS = [150, 300, 900];
  * Place a box the ring just landed on going Up clear of the dock and the question box: once now, after the
  * focus, and again once Steam's own glide is over, for as long as the ring stays on it. Steam glides after
  * the press, and the dock lift leaves answer sections to the walk, so nothing else puts a box back: on the
- * Deck Up into an older answer from its Read aloud row left
+ * Deck Up into an older answer from the row under it left
  * its last section 0% visible behind the question box, and the section above it 67% behind the dock
  * (workshop:test-evidence/plan79-P79-UP-MIRRORS-DOWN-NEWEST-CLOSED.json). Only a
  * box that fits the band: a taller one is read by scrolling and runs past the dock on purpose.

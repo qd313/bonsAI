@@ -118,7 +118,7 @@ function whollyOutOfView(el: HTMLElement, scroll: HTMLElement): boolean {
 /**
  * Whether the user is still looking at the end of the transcript.
  *
- * Measured against the anchor rather than the panel's scroll maximum. The panel extends past the transcript — the session context strip and Save chat live below
+ * Measured against the anchor rather than the panel's scroll maximum. The panel extends past the transcript — other rows live below
  * it — so "within 48px of the panel bottom" is false the moment the newest text is on screen but
  * those rows are not. With nothing following, that only cost a stale pin; with following it would
  * latch the pin one frame after the first follow and stop the whole thing dead.

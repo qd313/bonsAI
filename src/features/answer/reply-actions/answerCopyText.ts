@@ -63,8 +63,8 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
   /*
    * One long paragraph with no line break and no fence is cut by the screen into pieces of about
    * 300 letters at sentence ends, each drawn as its own block (splitResponseIntoChunks'
-   * length-only path). Copy gives the same breaks the reader sees, not one run-on block
-   * (plan72-Z-FREEPLAY.json, finding 13). Only this shape: every other answer keeps its own
+   * length-only path). Copy gives the same breaks the reader sees, not one run-on block.
+   * Only this shape: every other answer keeps its own
    * breaks, and with no fence there is nothing for the spoiler steps below to change.
    */
   if (!text.includes("\n") && !mayHoldFence(text)) {

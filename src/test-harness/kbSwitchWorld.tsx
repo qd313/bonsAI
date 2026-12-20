@@ -8,7 +8,7 @@
  * screen, opens a box, lets `rebuild()` throw the screen away and build a fresh one (as a box closing does),
  * and reads the switch off the page.
  *
- * Used for: KnowledgeBaseSection.removeSwitchHook.test.tsx and KnowledgeBaseSection.downloadSwitch.test.tsx.
+ * Used for: KnowledgeBaseSection.removeSwitch.test.tsx and KnowledgeBaseSection.downloadRemount.test.tsx.
  *
  * Solves: Two tests about the same switch needing the same stage; one copy keeps them from drifting apart.
  *

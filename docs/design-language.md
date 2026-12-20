@@ -233,6 +233,8 @@ area take a good part of it before any answer appears (measured on the Deck on 2
 | Ask area | 107 | chips 32, 2-point gap, question box with its strip 73 |
 | The answer | 295 | what is left on the chat tab (204 before the header and the ask area were slimmed) |
 
+These figures were measured on 2026-10-09. The chips have been 4 points shorter since 2026-10-17, so the ask area is about 103 and the answer about 299 now (worked out, not measured).
+
 That is a little over a third of the column in chrome (159 of 454) on the chat tab. The 667px body
 of the TV table above described the old layout and the TV.
 

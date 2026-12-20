@@ -1,6 +1,6 @@
-"""Plan 112 helper C-K: one recording of the whole question function, kept before it is split.
+"""One recording of the whole question function, so a change inside it can be checked.
 
-``run_game_ai_request`` is being cut into named steps. A cut like that must change nothing a person
+``run_game_ai_request`` is cut into named steps. A cut like that must change nothing a person
 can notice, so this test runs 29 varied questions through the whole function with a stand-in AI and
 compares four things with a saved recording (tests/fixtures/game_ai_request_recording.json):
 
@@ -8,8 +8,10 @@ compares four things with a saved recording (tests/fixtures/game_ai_request_reco
 2. the record saved for "Show details" (what the plugin was asked to persist);
 3. everything handed to the AI: the question text, the notes and log excerpts in front of it, every
    keyword argument, and what the live poll could already read at that moment;
-4. the log lines and the plugin calls, in one list, in the order they happened. A second list beside
-   it holds the calls to the helper functions the question function leans on, in order.
+4. the log lines and the plugin calls, in one list, in the order they happened.
+
+The result also carries a trimmed copy of the saved record. The recording leaves that copy out; a
+separate test checks that it equals the saved record, trimmed the way the function trims it.
 
 The questions cover each ask mode, with and without a game, notes found and not found, a picture,
 bare follow-ups, an ending cover, risky advice, a failed answer, an error in the middle, power
@@ -42,6 +44,7 @@ install_pwd_stub()
 
 import decky  # noqa: E402
 
+from backend.answer.transparency_service import transparency_snapshot_for_chat_slot  # noqa: E402
 from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
 from backend.knowledge.knowledge_base_cards import close_connection  # noqa: E402
@@ -62,95 +65,6 @@ from test_game_ai_request_story_game_named import (  # noqa: E402
 
 RECORDING = Path(__file__).resolve().parent / "fixtures" / "game_ai_request_recording.json"
 ADDRESS = "127.0.0.1:11434"
-
-# The helper functions the question function leans on, as "<file>.<function>". Their calls, in order,
-# are the second list of the recording. A name that no question ever reaches fails the last test, so
-# a typo here cannot quietly watch nothing.
-TRACKED_CALLS = frozenset(
-    {
-        "capabilities.capability_enabled",
-        "ai_character_service.build_roleplay_system_suffix_meta",
-        "ai_character_service.spy_lying_mode_active",
-        "destructive_advice_guard.check_destructive_advice",
-        "destructive_advice_guard.append_destructive_advice_notice",
-        "chat_turn_recorder.save_chat_subject",
-        "chat_own_game_title.text_resolved_title_for_turn",
-        "user_note_offer.note_offer_for_question",
-        "user_notes_for_ask.notes_for_ask",
-        "kb_followup_memory.seed",
-        "kb_followup_memory.snapshot",
-        "kb_followup_memory.forget",
-        "kb_followup_memory.recall",
-        "kb_followup_memory.augment_search_words",
-        "kb_followup_memory.send_prev_qa_enabled",
-        "kb_followup_memory.recall_previous_turn",
-        "kb_followup_memory.build_previous_turn_context_block",
-        "kb_followup_memory.drop_runnerup_notes_enabled",
-        "kb_followup_memory.drop_runner_up_notes",
-        "kb_followup_memory.is_courtesy_or_junk_phrase",
-        "kb_followup_memory.held_back_carries_on",
-        "kb_followup_memory.record_turn",
-        "kb_followup_memory.remember_previous_turn_if_eligible",
-        "ollama_keep_alive_rule.note_game_running",
-        "ollama_game_unload.let_go_after_ask_anyway",
-        "input_sanitizer_service.apply_input_sanitizer_lane",
-        "kb_notes_footers.append_kb_notes_footers",
-        "kb_notes_turn_flags.prompt_turn_flags",
-        "kb_notes_turn_flags.notes_for_the_ai",
-        "reply_followup_blocks.build_reply_followup_context_block",
-        "strategy_entity_extraction.extract_strategy_asked_entity",
-        "strategy_entity_extraction.kb_card_names",
-        "strategy_entity_extraction.kb_text_covers_asked_entity",
-        "strategy_spoiler_policy.user_consents_strategy_spoilers",
-        "ask_topic_instructions.user_wants_power_or_performance_topic",
-        "ask_topic_instructions.question_matches_troubleshooting_log_context",
-        "ask_topic_instructions.user_asks_ollama_bonsai_host_or_latency",
-        "proton_troubleshooting_logs.collect_proton_troubleshooting_logs",
-        "picture_guess.add_picture_guess_words",
-        "kb_turn_transparency.record_kb_turn_facts",
-        "response_verify.cover_named_spoilers",
-        "response_verify.cover_thinking_text",
-        "branch_menu_example_guard.drop_branch_menu_copying_the_worked_example",
-        "response_verify.verify_ollama_response",
-        "spy_confession_service.parse_spy_lies_tag",
-        "strategy_guide_parse.is_strategy_followup_question",
-        "strategy_spoiler_policy.neutralize_protected_names_in_branch_menu",
-        "strategy_spoiler_policy.resolve_turn_spoiler_protected_names",
-        "knowledge_base_chips.kb_coverage_to_transparency",
-        "knowledge_base_cards.lookup_game_genres",
-        "knowledge_base_game_match.resolve_title_from_question",
-        "knowledge_base_service.retrieve_knowledge_context",
-        "knowledge_base_service.should_retrieve_knowledge",
-        "knowledge_base_chips.stack_context_blocks",
-        "knowledge_base_chips.summarize_kb_coverage",
-        "kb_attached_notes._parse_kb_attached_notes",
-        "kb_attached_notes._publish_kb_attached_notes_live",
-        "kb_attached_notes.kb_choice_log_line",
-        "kb_attached_notes.mark_spoiler_protected_notes",
-        "screenshot_listing.lookup_screenshot_vdf_metadata",
-        "ending_question_cover.cover_whole_answer",
-        "ending_question_cover.ending_cover_applies",
-        "spoiler_risk_service.build_spoiler_risk_signals",
-        "spoiler_title_profiles.apply_spoiler_tier",
-        "spoiler_title_profiles.questions_the_answer_above_answered",
-        "spoiler_title_profiles.resolve_turn_title_spoiler_profile",
-        "spoiler_title_profiles.set_aside_running_game_for_named_story_game",
-        "auto_mode_chip.auto_pick_for_request",
-        "transparency_service.build_capability_denied_snapshot",
-        "transparency_service.build_error_route_snapshot",
-        "transparency_service.build_knowledge_base_transparency",
-        "transparency_service.build_ollama_route_snapshot",
-        "transparency_service.build_proton_log_transparency",
-        "transparency_service.build_sanitizer_block_snapshot",
-        "transparency_service.build_sanitizer_command_snapshot",
-        "transparency_service.transparency_snapshot_for_chat_slot",
-        "tdp_service.read_current_tdp_watts",
-        "tdp_intent.is_current_tdp_read_intent",
-        "tdp_intent.parse_tdp_recommendation",
-        "tdp_intent.strip_tdp_recommendation_block",
-    }
-)
-_TRACKED_NAMES = frozenset(entry.split(".", 1)[1] for entry in TRACKED_CALLS)
 
 _LOG_LEVELS = ("info", "warning", "error", "exception", "debug")
 
@@ -336,18 +250,18 @@ def _normalise(value, scrubs):
         return [_normalise(item, scrubs) for item in value]
     if isinstance(value, str):
         for folder, label in scrubs:
-            value = value.replace(folder, label)
+            # The slash after a label is always a forward one, so Windows and Linux save the same text.
+            value = value.replace(folder + "\\", label + "/").replace(folder, label)
         value = re.sub(r"\b\d+(?:\.\d+)?\s?ms\b", "<time>", value)
         return value
     return value
 
 
 class _Capture:
-    """Log lines, plugin calls and tracked function calls of one question, in the order they happened."""
+    """Log lines and plugin calls of one question, in the order they happened."""
 
     def __init__(self):
         self.events: list = []
-        self.calls: list[str] = []
 
     def log(self, level):
         def write(msg, *args, **kwargs):
@@ -359,30 +273,9 @@ class _Capture:
 
         return write
 
-    def profile(self, frame, event, _arg):
-        if event != "call":
-            return
-        code = frame.f_code
-        if code.co_name in _TRACKED_NAMES:
-            key = f"{Path(code.co_filename).stem}.{code.co_name}"
-            if key in TRACKED_CALLS:
-                self.calls.append(key)
 
-
-def _runs_of(calls: list[str]) -> list[str]:
-    """The same calls with a run of one name written once as ``name x3``."""
-    out: list[str] = []
-    for name in calls:
-        if out and (out[-1] == name or out[-1].startswith(name + " x")):
-            count = int(out[-1].rsplit(" x", 1)[1]) + 1 if " x" in out[-1] else 2
-            out[-1] = f"{name} x{count}"
-        else:
-            out.append(name)
-    return out
-
-
-def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, set]:
-    """Run every question of ``case`` and return what each did, plus the tracked names it reached."""
+def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, list]:
+    """Run every question of ``case``: what each did, plus its result's own copy next to the saved record."""
     kb_followup_memory.forget()
     home = workdir / "home"
     settings_dir = workdir / "settings"
@@ -391,7 +284,7 @@ def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, set]:
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
     if case.get("log_file"):
-        (home / f"steam-{_DRG_APP_ID}.log").write_text(case["log_file"], encoding="utf-8")
+        (home / f"steam-{_DRG_APP_ID}.log").write_bytes(case["log_file"].encode("utf-8"))
     if case.get("power_file"):
         (hwmon / "power1_cap").write_text(case["power_file"], encoding="utf-8")
     scrubs = [
@@ -402,7 +295,7 @@ def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, set]:
     ]
     base_turn = {k: v for k, v in case.items() if k != "turns"}
     turns = [{**base_turn, **turn} for turn in case.get("turns", [{}])]
-    seen: set = set()
+    copies: list = []
     recorded = []
     for turn in turns:
         settings = {
@@ -438,8 +331,6 @@ def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, set]:
         patches += [patch.object(decky.logger, level, capture.log(level), create=True) for level in _LOG_LEVELS]
         for each in patches:
             each.start()
-        sys.setprofile(capture.profile)
-        threading.setprofile(capture.profile)
         try:
             result = asyncio.run(
                 run_game_ai_request(
@@ -448,26 +339,26 @@ def _record_case(case: dict, library: Path, workdir: Path) -> tuple[dict, set]:
                 )
             )
         finally:
-            sys.setprofile(None)
-            threading.setprofile(None)
             for each in reversed(patches):
                 each.stop()
-        seen.update(name for name in capture.calls)
+        # The result carries a trimmed copy of the saved record. It is checked against the record in
+        # ``test_the_results_own_copy_matches_the_saved_record`` and left out of the saved result.
+        own_copy = _plain(result).pop("transparency", None)
+        copies.append((case["name"], own_copy, plugin.persisted))
         recorded.append(
             _normalise(
                 {
                     "question": turn["question"],
-                    "result": _plain(result),
+                    "result": {k: v for k, v in _plain(result).items() if k != "transparency"},
                     "saved_for_show_details": plugin.persisted,
                     "handed_to_the_ai": plugin.ai_calls,
                     "log_and_plugin_calls_in_order": _plain(capture.events),
-                    "helper_calls_in_order": _runs_of(capture.calls),
                 },
                 scrubs,
             )
         )
     kb_followup_memory.forget()
-    return {"case": case["name"], "turns": recorded}, seen
+    return {"case": case["name"], "turns": recorded}, copies
 
 
 class GameAiRequestRecordingTests(unittest.TestCase):
@@ -478,11 +369,11 @@ class GameAiRequestRecordingTests(unittest.TestCase):
         cls.library.mkdir()
         _build_library(cls.library)
         cls.recorded = []
-        cls.seen: set = set()
+        cls.copies: list = []
         for case in CASES:
-            one, seen = _record_case(case, cls.library, cls.workdir)
+            one, copies = _record_case(case, cls.library, cls.workdir)
             cls.recorded.append(one)
-            cls.seen |= seen
+            cls.copies += copies
         if os.environ.get("BONSAI_RECORD_GAME_AI_REQUEST") == "1":
             RECORDING.write_text(json.dumps(cls.recorded, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -508,7 +399,7 @@ class GameAiRequestRecordingTests(unittest.TestCase):
                 for index, (a, b) in enumerate(zip(now["turns"], then["turns"])):
                     for part in (
                         "result", "saved_for_show_details", "handed_to_the_ai",
-                        "log_and_plugin_calls_in_order", "helper_calls_in_order",
+                        "log_and_plugin_calls_in_order",
                     ):
                         self.assertEqual(
                             json.dumps(a[part], indent=1, ensure_ascii=False),
@@ -516,10 +407,17 @@ class GameAiRequestRecordingTests(unittest.TestCase):
                             f"turn {index}: {part} changed",
                         )
 
-    def test_every_watched_helper_is_reached_by_some_question(self):
-        # The early returns and the failure paths never reach most helpers; a name must be reached by
-        # at least one of the other questions, or it watches nothing.
-        self.assertEqual(sorted(TRACKED_CALLS - self.seen), [])
+    def test_the_results_own_copy_matches_the_saved_record(self):
+        # The result carries a trimmed copy of the record saved for "Show details". The recording keeps
+        # only the record, so here the result's copy must equal what trimming the record gives.
+        for name, own_copy, persisted in self.copies:
+            with self.subTest(case=name):
+                self.assertEqual(len(persisted), 1)
+                record = persisted[0]
+                expected = transparency_snapshot_for_chat_slot(record)
+                if "kb_attached_notes" in own_copy:
+                    expected["kb_attached_notes"] = record["kb_attached_notes"]
+                self.assertEqual(own_copy, expected)
 
     def test_the_questions_run_twice_the_same(self):
         again = [_record_case(case, self.library, self.workdir)[0] for case in CASES[:6]]

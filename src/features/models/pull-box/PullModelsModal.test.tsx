@@ -577,6 +577,7 @@ beforeEach(() => {
   }
 
   describe("an installed tag outside the curated catalog", () => {
+    beforeEach(() => resetPullModelsBoxMemory());
     afterEach(() => {
       document.body.innerHTML = "";
     });

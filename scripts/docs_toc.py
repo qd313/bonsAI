@@ -60,6 +60,7 @@ DOCS = [
     "docs/roadmap.md",
     "docs/roadmap-details.md",
     "docs/roadmap-details-2.md",
+    "docs/roadmap-details-3.md",
     "docs/roadmap-kb-details.md",
     "docs/knowledge-base.md",
     "docs/development.md",

@@ -2,6 +2,40 @@
 
 This is the third long-notes file. The first two ([roadmap-details.md](roadmap-details.md), [roadmap-details-2.md](roadmap-details-2.md)) were full, so on 2026-12-19 (plan 112 step 2) the dated Deck notes of open entries and some older bundles of notes moved here, word for word. Each entry in the roadmap keeps its short text and one link here. New long notes go here first.
 
+<!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
+**Contents**
+
+- [Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)](#dated-deck-notes-moved-from-the-roadmap-2026-12-19-plan-112-step-2)
+  - [On Search, Permissions and About, the D-pad could not reach the download bar's Cancel](#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel)
+  - [The "2 jobs" chip on the download bar has no hand-over if it vanishes under the ring](#the-2-jobs-chip-on-the-download-bar-has-no-hand-over-if-it-vanishes-under-the-ring)
+  - ["Ask anyway" shows no sign it was pressed until the question starts](#ask-anyway-shows-no-sign-it-was-pressed-until-the-question-starts)
+  - [On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first](#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first)
+  - [On the About tab, the "Follow system" dropdown is drawn white among dark controls](#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls)
+  - [The PC address box has no name a screen reader can read](#the-pc-address-box-has-no-name-a-screen-reader-can-read)
+  - [The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)](#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine)
+  - [After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box)
+  - [The AI models box: four looks picked on board 11, for the Deck's own screen](#the-ai-models-box-four-looks-picked-on-board-11-for-the-decks-own-screen)
+  - [On the Deck's own screen, the AI models box shows one model row at a time under its filters](#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters)
+  - [In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel](#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel)
+  - [A question asked while a heavy game runs can use all the Deck's memory and freeze it](#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it)
+  - [An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it](#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it)
+  - [A spoiler-chance rating for the chat's own summary](#a-spoiler-chance-rating-for-the-chats-own-summary)
+  - [SteamOS Share path: the screenshot you just took is offered by the question box](#steamos-share-path-the-screenshot-you-just-took-is-offered-by-the-question-box)
+  - ["Ask anyway" sits inside the warning's own bubble](#ask-anyway-sits-inside-the-warnings-own-bubble)
+  - [Smoother D-pad scrolling: the page slides to its new place instead of jumping](#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping)
+  - [First-time setup: bring back the starter set and make it simpler](#first-time-setup-bring-back-the-starter-set-and-make-it-simpler)
+  - [The memory bar shows what is using the memory](#the-memory-bar-shows-what-is-using-the-memory)
+  - [Auto mode: bonsAI picks the mode and the model for you](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you)
+  - [Reading the focus ring from a picture](#reading-the-focus-ring-from-a-picture)
+  - [After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do](#after-remove-on-the-library-succeeds-the-removing-line-goes-a-moment-before-the-update-and-remove-buttons-do)
+  - [An unused X-sign style is left in jobLook.ts](#an-unused-x-sign-style-is-left-in-joblookts)
+  - [A kept half answer could end with a stray mark, such as a lone bold mark](#a-kept-half-answer-could-end-with-a-stray-mark-such-as-a-lone-bold-mark)
+  - [Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all](#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all)
+- [Bundles of older notes moved from roadmap-details.md, 2026-12-19 (plan 112 step 2)](#bundles-of-older-notes-moved-from-roadmap-detailsmd-2026-12-19-plan-112-step-2)
+- [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
+- [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
+<!-- /toc -->
+
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
 
 ### On Search, Permissions and About, the D-pad could not reach the download bar's Cancel

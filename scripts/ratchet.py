@@ -812,6 +812,10 @@ def metric_doc_size_kb_roadmap_details_2():
     return _doc_size_kb("docs/roadmap-details-2.md")
 
 
+def metric_doc_size_kb_roadmap_details_3():
+    return _doc_size_kb("docs/roadmap-details-3.md")
+
+
 def metric_doc_size_kb_testing():
     return _doc_size_kb("docs/testing.md")
 
@@ -891,6 +895,7 @@ MEASURERS: dict[str, Callable[[], tuple[Optional[int | float], Optional[str]]]] 
     "doc_size_kb_roadmap_shelved": metric_doc_size_kb_roadmap_shelved,
     "doc_size_kb_roadmap_details": metric_doc_size_kb_roadmap_details,
     "doc_size_kb_roadmap_details_2": metric_doc_size_kb_roadmap_details_2,
+    "doc_size_kb_roadmap_details_3": metric_doc_size_kb_roadmap_details_3,
     "doc_size_kb_testing": metric_doc_size_kb_testing,
     "doc_size_kb_claude": metric_doc_size_kb_claude,
     "doc_size_kb_agents": metric_doc_size_kb_agents,

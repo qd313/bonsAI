@@ -203,6 +203,17 @@
     "advisory_reason": "opened 2026-11-24 when the roadmap consolidation moved its old lines here word for word; the ceiling stops it ballooning, as for the first long-notes file",
     "ceiling": 100
   },
+  "doc_size_kb_roadmap_details_3": {
+    "label": "Living doc size: roadmap long notes, third file",
+    "best": 40.02,
+    "target": 50,
+    "start_2026_12_20": 40.02,
+    "direction": "lower_is_better",
+    "measured_by": "byte count of docs/roadmap-details-3.md, divided by 1024",
+    "advisory": true,
+    "advisory_reason": "opened in plan 112 when the roadmap's closed notes moved here; the ceiling stops it ballooning, as for the first two long-notes files",
+    "ceiling": 100
+  },
   "doc_size_kb_testing": {
     "label": "Living doc size: testing",
     "best": 114.05,

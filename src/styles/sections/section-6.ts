@@ -119,8 +119,8 @@ export function buildSection6Section(): string {
           animation: bonsai-ask-input-breathe 3.4s ease-in-out infinite;
         }
         /* While the answer's text is arriving, the glow holds steady -- the look reduced motion
-           gets -- and breathes again for the next question's thinking. Measured on the Deck,
-           2026-09-25: this breathing and the answer bubble's pulse cost the panel about 5 frames a
+           gets -- and breathes again for the next question's thinking. Measured on the Deck:
+           this breathing and the answer bubble's pulse cost the panel about 5 frames a
            second while an answer streamed in, and nothing while the model was only thinking. */
         .bonsai-scope .bonsai-main-tab-dock--answer-arriving .bonsai-unified-input-host.bonsai-unified-input--asking.bonsai-glass-panel {
           animation: none;
@@ -136,12 +136,12 @@ export function buildSection6Section(): string {
           }
         }
 
-        /* Plan 60, board B, 2026-09-17: the chip should read as a pressable thing, not a flat
+        /* The chip should read as a pressable thing, not a flat
            label. A gradient (lighter at the top, darker at the bottom) plus a hairline on the top
            edge and a soft shadow underneath give it the "raised button" cue the flat 22 percent
            fill never had. The help chip and the agent chip below keep their own background and
            border for their own colour, but neither sets box-shadow, so this rule's hairline and
-           shadow still reach them (D110, item 5) — they sit level with the other chips. */
+           shadow still reach them — they sit level with the other chips. */
         .bonsai-scope .bonsai-preset-glass {
           background: linear-gradient(180deg, rgba(56, 70, 84, 0.5) 0%, rgba(16, 22, 30, 0.55) 100%) !important;
           border: 1px solid rgba(255, 255, 255, 0.10) !important;
@@ -160,8 +160,8 @@ export function buildSection6Section(): string {
           color: #dff5ea !important;
         }
 
-        /* The agent chip keeps its own orange ring and glow, and gains the raised look with them
-           (D110, item 5). The hairline and drop shadow from the rule above are written out again
+        /* The agent chip keeps its own orange ring and glow, and gains the raised look with them.
+           The hairline and drop shadow from the rule above are written out again
            here because box-shadow replaces the whole list rather than adding to it. */
         .bonsai-scope button.bonsai-preset-glass.bonsai-pyro-inject-chip {
           border: 2px solid rgba(255, 107, 53, 0.92) !important;
@@ -174,11 +174,10 @@ export function buildSection6Section(): string {
           color: #f0ddd6 !important;
         }
 
-        /* Font size must match the real field's own text (UNIFIED_TEXT_FONT_PX, section-5.ts) --
-           roadmap: "The blinking cursor in the question box does not line up with the placeholder
-           text". This span used to hard-code 10px while the caret beside it inherits the overlay's
-           12px, so the placeholder was measurably smaller than the caret it sits next to and the
-           two could never line up. */
+        /* Font size must match the real field's own text (UNIFIED_TEXT_FONT_PX, section-5.ts). A
+           hard-coded 10px, with the caret beside it inheriting the overlay's 12px, made the
+           placeholder measurably smaller than the caret it sits next to, so the two could
+           never line up. */
         .bonsai-scope .bonsai-unified-input-strategy-placeholder {
           font-style: italic;
           font-size: ${textPx(UNIFIED_TEXT_FONT_PX)};
@@ -289,13 +288,13 @@ ${buildChatDetailsTextSection()}
           color: #dce8f4 !important;
         }
         /*
-         * "Ask anyway" / "Open the Ollama tab" at the foot of the warning's own bubble (plan 107 L1; board 6, tab 8,
-         * Look E, ".b6t8-infoot" and ".b6t8-any-soft"). A thin line in the bubble's own edge colour, then the small
+         * "Ask anyway" / "Open the Ollama tab" at the foot of the warning's own bubble. A thin line in
+         * the bubble's own edge colour, then the small
          * button above at about half its fill, so the bubble's colour (the character's accent) shows through. The
-         * drawing's line is the edge colour at a little over half its strength; a 1 px layer at that opacity draws it
-         * from the same variable for every accent. Measured on the drawing: the foot 41 px (8 above the line, 8
+         * line is the edge colour at a little over half its strength; a 1 px layer at that opacity draws it
+         * from the same variable for every accent. Sizes: the foot 41 px (8 above the line, 8
          * under it, the 32 px button), the button 95 px wide for "Ask anyway". Steam's white ring for this button is
-         * the chat's small-button ring (gamepadAndPullModels.ts); it reaches 5 px past the button and the bubble's
+         * the chat's small-button ring (gamepadFocusRing.ts); it reaches 5 px past the button and the bubble's
          * padding (8 px) keeps it whole.
          */
         .bonsai-scope .bonsai-answer-foot {
@@ -358,7 +357,7 @@ ${buildChatDetailsTextSection()}
           margin-top: 10px !important;
           /* 92%, matching the answer bubble above it and the question bubble above that, so the
              details line below shares their left and right edge instead of sitting 4% inside them
-             (design-language.md rule 3). Was 88%; the buttons are fit-content and left-aligned, so
+             (design-language.md rule 3). The buttons are fit-content and left-aligned, so
              only the full-width line and the chip row's wrap point notice. */
           max-width: min(92%, 100%) !important;
           display: flex !important;
@@ -384,7 +383,7 @@ ${buildReplyRatingChoicesSection()}
           max-width: none !important;
         }
         /*
-         * Show details, as a line across the reply rather than a button in the row (D76).
+         * Show details, as a line across the reply rather than a button in the row.
          *
          * Same shape as the collapsed-history row above: a label centred on a hairline. The
          * difference is a rule on both sides. The hairline stays a raw 1px — hairlines are
@@ -439,14 +438,12 @@ ${buildReplyRatingChoicesSection()}
           cursor: default !important;
         }
         /*
-         * The model's own thinking while it works, where the stock waiting phrase used to be.
+         * The model's own thinking while it works, in place of the stock waiting phrase.
          *
-         * Ordinary wrapping text, line breaks kept (the maintainer's call, 2026-09-24: "let it
-         * display the thinking normally"; it was three one-line sentences cut with an ellipsis).
-         * Small, dim and italic -- the maintainer's calls the same night: "dimmer, italics,
-         * smaller font", then "even smaller thinking font", then tighter line spacing, then "go
-         * from like 8 lines to 6 lines and see how it is". Six 9px lines at 1.15 take 62px, where
-         * six lines of the old 12px text took 101px. The newest line sits at the bottom: flex-end
+         * Ordinary wrapping text, line breaks kept, rather than one-line sentences cut with an
+         * ellipsis. Small, dim and italic, with tight line spacing, and six lines tall: six 9px
+         * lines at 1.15 take 62px, where six lines of 12px text took 101px. The newest line sits
+         * at the bottom: flex-end
          * pushes older lines up and out of the top as the model writes, instead of pushing the
          * newest down behind the question box -- the visible chat above it is small on the
          * built-in screen. The height is exactly six lines plus the padding, so no half line ever
@@ -534,10 +531,10 @@ ${buildReplyRatingChoicesSection()}
         /*
           Sticky, not merely bottom-aligned. margin-top: auto parks the dock at the bottom while
           the transcript is short, but a long one simply pushed it past the fold — measured
-          2026-08-30 with a single answer on screen, scrollHeight 957 against a 667 viewport, so
+          with a single answer on screen, scrollHeight 957 against a 667 viewport, so
           the Ask bar and the context line were both off screen. Sticking it to the scrollport's
-          bottom edge keeps the input reachable no matter how long the thread grows, which is what
-          the mocks draw.
+          bottom edge keeps the input reachable no matter how long the thread grows, as the design
+          draws it.
 
           It needs its own surface because nothing above it is opaque: the scroll container, the
           scope and the QAM pane all compute to rgba(0,0,0,0) and the panel's colour comes from
@@ -562,9 +559,9 @@ ${buildReplyRatingChoicesSection()}
         /*
           A short fade above the dock, so a reply that continues below it visibly passes UNDER the
           chips instead of being sliced off at a hard edge. The dock covers 245px of a 616px pane
-          (measured 2026-08-30), which is a large share of the reading area to hide behind an edge
+          (measured), which is a large share of the reading area to hide behind an edge
           that looks like the end of the text. The fade says "there is more, keep scrolling"
-          without costing a row. The real cure is a shorter dock - see the vertical-space lane.
+          without costing a row. The real cure is a shorter dock.
 
           Absolute against the dock, which is positioned (sticky), and bottom: 100% puts it just
           above the dock's own top edge rather than over its first row.
@@ -581,7 +578,7 @@ ${buildReplyRatingChoicesSection()}
         }
 
         /*
-          Steam's scroll container carries padding-bottom: 40px (measured on device 2026-08-30).
+          Steam's scroll container carries padding-bottom: 40px (measured on the device).
           Sticky pins to a scrollport's CONTENT box, not its padding box, so bottom: 0 parked the
           dock 40px short of the panel's bottom edge - leaving exactly the dead strip at the bottom
           that the dock was added to remove. Zeroing it costs no height (box-sizing is border-box,
@@ -601,7 +598,7 @@ ${buildReplyRatingChoicesSection()}
           is invisible - the dock is sticky and pins to the scrollport edge regardless. On the [+]
           slot, whose transcript is one line of placeholder, nothing overflows, so the dock sits at
           its flow position and that 24px showed as dead space under the context line: a gap that
-          appeared on the new-chat screen and on no other. Measured on device 2026-08-30, 24px.
+          appeared on the new-chat screen and on no other. Measured on the device: 24px.
           Same treatment and same scope as the padding above - Main only, by way of the dock.
         */
         .bonsai-scope .bonsai-decky-tabs-root [class*="TabContentsScroll"] div:has(> .bonsai-main-tab-column) {
@@ -633,7 +630,7 @@ ${buildReplyRatingChoicesSection()}
           background: rgba(255, 255, 255, 0.09);
         }
         /* A day line under an opened "N earlier" ("Yesterday · 30"): the same line, a little brighter
-           (opacity .9, the drawing's grouped rows), with a chevron at the right end that shows
+           (opacity .9), with a chevron at the right end that shows
            whether the day is open. The opened "N earlier" line carries the chevron too. */
         .bonsai-scope .bonsai-chat-earlier-day-row {
           opacity: 0.9;
@@ -643,17 +640,16 @@ ${buildReplyRatingChoicesSection()}
           line-height: 1;
           color: #8fa8c4;
         }
-        /* Plan 105: "‹ ›" at the right end of the "N earlier" line when Left and Right flip the list between
-           days and games (the drawing's option Wild, its .e2-flip). */
+        /* "‹ ›" at the right end of the "N earlier" line when Left and Right flip the list between
+           days and games. */
         .bonsai-scope .bonsai-chat-earlier-flip {
           font-size: ${textPx(10)};
           letter-spacing: 2px;
           color: #9ce7ff;
         }
-        /* Plan 105: the game buttons of an open day that mixes games (mock-up board tab 1, round 2,
-           option C, its .e2-chips as measured there): right-aligned, wrapping when the names do not
-           fit, 22px tall and 4px apart; the lit one filled. The name is the drawing's colour and size,
-           the count a little smaller beside it. */
+        /* The game buttons of an open day that mixes games: right-aligned, wrapping when the names do not
+           fit, 22px tall and 4px apart; the lit one filled. The count sits a little smaller beside
+           the name. */
         .bonsai-scope .bonsai-chat-earlier-games {
           display: flex;
           flex-wrap: wrap;
@@ -686,7 +682,7 @@ ${buildReplyRatingChoicesSection()}
         .bonsai-scope .bonsai-chat-earlier-game--on .bonsai-chat-earlier-game-count {
           color: #dce6f2;
         }
-        /* The small tag at the end of an older question in the opened list (plan 105): its game while
+        /* The small tag at the end of an older question in the opened list: its game while
            its day shows every game, its day when the list is grouped by game. The bubble becomes a row
            so the tag keeps its place after the question's own cut line. */
         .bonsai-scope .bonsai-chat-turn-row-header.bonsai-chat-turn-row-header--tagged {
@@ -733,9 +729,8 @@ ${buildReplyRatingChoicesSection()}
         }
 
         /*
-         * Plan 68, as drawn (workshop:planning/assets/68-chat-sums-itself-up.html). *Sum up this chat*
-         * takes Clear's own quiet full-width look, moved to the top of the Session tab; greyed out
-         * it is still a D-pad stop (measured 2026-09-16), so it keeps the white ring.
+         * Sum up this chat takes Clear's own quiet full-width look, at the top of the Session tab;
+         * greyed out it is still a D-pad stop (measured on the Deck), so it keeps the white ring.
          */
         .bonsai-scope .bonsai-sumup-btn {
           display: flex;
@@ -811,7 +806,7 @@ ${buildReplyRatingChoicesSection()}
          * Normal, so the whole card fits between the pane's top and the dock on both screens: at its
          * tallest (Large text, title line wrapped, the More below row) it is 265.35 points, and with the
          * reveal's 8 above and below, 281.35 of the 299 the Deck's own screen leaves (610 on a monitor).
-         * The spoiler-chance line (plan 108c) is part of the footer, inside these 190 points, so it leaves
+         * The spoiler-chance line is part of the footer, inside these 190 points, so it leaves
          * the tallest card as it was: it lengthens only what scrolls, and a short card grows by its 17
          * points (one line at Normal) or 31 (two) until the 190 cap. Fixed points, never a share of the
          * screen. SessionSumUpSection.cardFit.test.tsx works it out again from these rules. Down and Up
@@ -841,7 +836,7 @@ ${buildReplyRatingChoicesSection()}
           color: #8fa8c4;
         }
         /*
-         * The summary's spoiler chance, the footer's first line (plan 108c, board 7 tab 8, look A, as drawn):
+         * The summary's spoiler chance, the footer's first line:
          * the level's words in bold, in the level's own colour (medium is the plugin's warning yellow), then
          * the reason in the footer's muted blue.
          */

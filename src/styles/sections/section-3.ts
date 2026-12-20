@@ -68,8 +68,8 @@ export function buildSection3Section(): string {
            ========================================================================== */
         /*
           WARNING: every [class*="PanelSection"] / [class*="PanelSectionRow"] selector in this file
-          matches NOTHING on the shipping Deck build. Measured 2026-08-16 with
-          workshop:scripts/probe_deck_ask_row_width.py: 0 matches inside the QAM, because Steam hashes those
+          matches NOTHING on the shipping Deck build. Measured on the Deck with a probe: 0 matches
+          inside the QAM, because Steam hashes those
           class names (the PanelSection wrapping Main's rows is "_3gY0aBuNR8_NPTpXIYfkby").
           "_TabContentsScroll" survives as a literal, which is why only that reset actually applies.
 
@@ -124,7 +124,7 @@ export function buildSection3Section(): string {
           max-width: 100% !important;
           box-sizing: border-box !important;
           align-self: stretch !important;
-          /* H5: Deck sometimes makes this a flex column with align-items:flex-end — whole body hugs the right. */
+          /* Deck sometimes makes this a flex column with align-items:flex-end — whole body hugs the right. */
           display: flex !important;
           flex-direction: column !important;
           align-items: stretch !important;

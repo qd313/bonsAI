@@ -119,7 +119,7 @@ export function buildSection4Section(): string {
           padding-right: 0 !important;
         }
 
-        /* The dock's last row since plan 84 (the big Ask row under it is now a button in its strip):
+        /* The dock's last row (the big Ask row under it is a button in its strip):
            no gap under it, so those points go to the answer instead of the panel's bottom edge. */
         .bonsai-scope .bonsai-unified-input-host.bonsai-full-bleed-row {
           margin-bottom: 0 !important;
@@ -128,25 +128,25 @@ export function buildSection4Section(): string {
         /*
           Reach the PanelSection by structure, because its name cannot be matched on this build.
 
-          Measured on device 2026-08-16 (workshop:scripts/probe_deck_ask_row_width.py): inside the QAM,
-          \`[class*="PanelSection"]\` matches **0 elements** and \`.decky-qam-scope\` does not exist —
+          Measured on the device with a probe: inside the QAM, [class*="PanelSection"] matches 0
+          elements and .decky-qam-scope does not exist.
           Steam ships hashed class names here (the PanelSection wrapping our rows is
-          \`_3gY0aBuNR8_NPTpXIYfkby\`), so every section-3 rule keyed on those names is inert. Only
-          \`_TabContentsScroll\` survives as a literal, which is why that one reset does work.
+          _3gY0aBuNR8_NPTpXIYfkby), so every section-3 rule keyed on those names is inert. Only
+          _TabContentsScroll survives as a literal, which is why that one reset does work.
 
-          That PanelSection carries \`padding: 0 16px\`, and it was the entire remaining gutter —
-          probe V1 reported 15.99px on each side, against a 300px QAM column. Rows opting into
+          That PanelSection carries padding: 0 16px, and it was the entire remaining gutter:
+          the probe reported 15.99px on each side, against a 300px QAM column. Rows opting into
           full bleed must not inherit it.
 
           Matches the row wrapper holding a full-bleed row, and the section holding that
-          wrapper. :has() is verified supported on the Deck's CEF in the same run. Keyed on
+          wrapper. :has() is verified supported on the Deck's CEF. Keyed on
           .bonsai-full-bleed-row so only rows that asked for edge-to-edge are affected — other
           tabs do not use that class.
 
           The .bonsai-main-tab-column line: the Main tab wraps its rows in a fill column + bottom
           dock (useMainTabColumnFill), which puts the PanelSection two divs further from its
           full-bleed rows — out of range of both :has() patterns below. Without this line the
-          section's 16px side padding comes back on Main only, which is exactly the original bug.
+          section's 16px side padding comes back on Main only, the same gutter these rules remove.
         */
         .bonsai-scope div:has(> .bonsai-full-bleed-row),
         .bonsai-scope div:has(> div > .bonsai-full-bleed-row),
@@ -155,9 +155,9 @@ export function buildSection4Section(): string {
           padding-right: 0 !important;
         }
 
-        /* padding-bottom: 5px for the chip's soft shadow to land in (2026-09-17: there was no room
-           at all; file header, point 1). The negative margin leaves the dock's one row gap between
-           chip and question box, the same as under the box (plan 72); the box covers the rest. */
+        /* padding-bottom: 5px for the chip's soft shadow to land in (there was no room
+           at all before; file header, point 1). The negative margin leaves the dock's one row gap between
+           chip and question box, the same as under the box; the box covers the rest. */
         .bonsai-scope .bonsai-preset-row-host {
           min-width: 0 !important;
           overflow: hidden !important;
@@ -181,9 +181,8 @@ export function buildSection4Section(): string {
         }
         /*
           Chips side by side: PRESET_VISIBLE_SLOTS across one row, equal shares, a small gap. Two
-          rather than the drawing's three by decision D43 (2026-09-01): on the 300px column three
-          left ~12 characters per chip and two leave ~20. The row keeps the one-row height that the
-          2026-08-31 change bought (the block used to be three stacked rows, 118px of a 245px dock).
+          rather than three: on the 300px column three left ~12 characters per chip and two
+          leave ~20. The row is one row tall, where three stacked rows took 118px of a 245px dock.
           Width comes from flex, never from a measurement (design-language rule 4).
         */
         .bonsai-scope .bonsai-preset-across {
@@ -212,24 +211,23 @@ export function buildSection4Section(): string {
         }
         /*
           The soft blue fill on the chip the D-pad is on. It marks which chip a press would act on, and
-          it must never appear on a chip the D-pad has left: ungated, the old version of this sat on
+          it must never appear on a chip the D-pad has left: without the gates it sat on
           a chip permanently, so with the D-pad up on the tab strip the screen still showed a
-          highlighted chip — the fake focus ring found on device 2026-08-28, which fooled the
-          maintainer and the QA rig at once. The gates are unchanged and exist for that reason.
+          highlighted chip (a fake focus ring that fooled people and the QA rig at once).
+          The gates exist for that reason.
 
-          The \`.gpfocus\` arm lights the chip Steam's ring is on. The \`:focus-visible\` arm, gated on
+          The .gpfocus arm lights the chip Steam's ring is on. The :focus-visible arm, gated on
           nothing holding a ring, keeps the fill on desktop, in the in-IDE preview and on touch, where
-          nothing owns a ring — the fallback \`elementHasGamepadFocus\` uses in uiDocument.ts. (Until
-          plan 105 a slot marker, \`--focus\`, carried the sideways carousel's first two gates; the
-          row no longer draws it, so those arms went.)
+          nothing owns a ring — the fallback elementHasGamepadFocus uses in uiDocument.ts. (The
+          sideways carousel's slot marker, --focus, is no longer drawn by the row, so no arm here
+          keys on it.)
 
-          2026-09-17 (plan 60) changed what these gates draw, not when. See the file header,
-          point 2: the blue line round the chip became a lit bar inside its bottom edge. On 2026-10-02
-          the bar gave way to a pale blue tint laid over the chip's own gradient (the maintainer's
-          pick, "highlight 1"); the hairline and drop shadow stay in the list because box-shadow
-          replaces rather than adds. \`outline: none\` stops Steam's plain focus outline showing up clipped in its place.
+          The fill is a pale blue tint laid over the chip's own gradient; the hairline and drop
+          shadow stay in the list because box-shadow replaces rather than adds. outline: none stops
+          Steam's plain focus outline showing up clipped in its place.
           The two help-chip arms out-rank section-6.ts's green help chip rule, which is as specific as
-          the plain \`.gpfocus\` arm and comes later, so it used to win (Deck, 2026-10-22: no change at all).
+          the plain .gpfocus arm and comes later, so it would otherwise win (seen on the Deck: no
+          change at all).
         */
         .bonsai-scope button.bonsai-preset-glass.gpfocus,
         :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass:focus-visible,
@@ -242,27 +240,26 @@ export function buildSection4Section(): string {
         /* The agent chip takes the same blue fill, and only the fill: its orange ring and glow (section-6.ts)
            stay, so this rule leaves box-shadow alone. section-6.ts sets the agent chip's background
            with !important at a lower weight than this selector, so the extra class here is what lets
-           the fill show (row CHIP-BUTTON-06: the ring was on the chip and nothing changed). */
+           the fill show (otherwise the ring was on the chip and nothing changed). */
         .bonsai-scope button.bonsai-preset-glass.bonsai-pyro-inject-chip.gpfocus,
         :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass.bonsai-pyro-inject-chip:focus-visible {
           background: linear-gradient(rgba(56, 189, 248, 0.20), rgba(56, 189, 248, 0.20)), linear-gradient(180deg, rgba(56, 70, 84, 0.5) 0%, rgba(16, 22, 30, 0.55) 100%) !important;
         }
-        /* The label brightens with the fill, so the whole chip reads as the live one. Decode used to
-           be excluded here (its label owned its own colour); that rule is gone (bug fix
-           2026-09-19), so a focused decode chip now brightens like every other mode. */
+        /* The label brightens with the fill, so the whole chip reads as the live one, decode mode
+           included. */
         .bonsai-scope button.bonsai-preset-glass.gpfocus .bonsai-preset-chip-label,
         :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass:focus-visible .bonsai-preset-chip-label {
           color: #eef7fd !important;
         }
-        /* The screenshot offer in the chips' place (FreshScreenshotChip.tsx, plan 108f) has no label span: its words
-           take the chip's own colour, so the chip itself brightens, as board 7 draws it. */
+        /* The screenshot offer in the chips' place (FreshScreenshotChip.tsx) has no label span: its words
+           take the chip's own colour, so the chip itself brightens. */
         .bonsai-scope button.bonsai-preset-glass.bonsai-fresh-shot-chip.gpfocus,
         :root:not(:has(.gpfocus)) .bonsai-scope button.bonsai-preset-glass.bonsai-fresh-shot-chip:focus-visible {
           color: #eef7fd !important;
         }
 
         /*
-          The "ran out of chips" edge cue (roadmap [chips], filed 2026-09-04). Left/Right already
+          The "ran out of chips" edge cue. Left/Right already
           claims the move at both row edges without moving anything (presetRowNav.ts's
           onBlockedEdge, called only when the press was claimed-and-blocked, never when a pinned
           batch pulled a new entry in) so Steam's own idea of "past the end" -- the Quick Access
@@ -270,18 +267,16 @@ export function buildSection4Section(): string {
           identical on screen to a stall. usePresetRowNav (MainTabPresetAnimatedChips.tsx) flags the
           one chip that claimed a blocked press with this class for
           PRESET_CHIP_BLOCKED_EDGE_FLASH_MS, then clears it. Same cyan family as the other
-          focus-adjacent glows here and in gamepadAndPullModels.ts, so it is not a new colour.
+          focus-adjacent glows here and in gamepadFocusRing.ts, so it is not a new colour.
 
-          Since 2026-09-17 (plan 60) the cue lives on the same bottom bar the focused chip already
-          shows: the bar flares brighter with a soft cyan glow under it, then settles back. Before,
-          it recoloured the border, which was the old focus marker, so the flash and the focus cue
-          looked alike. All four effects are repeated in one list because box-shadow replaces rather
-          than adds. No transform and no width change, so the chip's own box never grows. The long
-          first arm is not decoration, and this rule must stay below the bar rules: file header,
-          points 2 and 3.
+          The cue is a lit bar along the chip's bottom edge: the bar flares brighter with a soft
+          cyan glow under it, then settles back. All four effects are repeated in one list because
+          box-shadow replaces rather than adds. No transform and no width change, so the chip's own
+          box never grows. The long first arm is not decoration, and this rule must stay below the
+          focus rules above: file header, point 3.
 
-          A plain transition, not @keyframes: section-6.ts's base \`.bonsai-preset-glass\` rule sets
-          its own \`box-shadow: ... !important\`, and an animation cannot out-rank a static !important
+          A plain transition, not @keyframes: section-6.ts's base .bonsai-preset-glass rule sets
+          its own box-shadow: ... !important, and an animation cannot out-rank a static !important
           declaration (only a transition can). It lives on this modifier rule alone, so removing the
           class removes the transition and cannot touch the carousel's own dimmed/undimmed fade.
         */

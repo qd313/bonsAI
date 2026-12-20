@@ -118,8 +118,8 @@ export function buildSection5Section(): string {
 
         /*
           The D-pad ring on the question box. Steam marks the focused field by putting gpfocus on the
-          INPUT itself, and the box drew nothing for it, so it looked the same focused or not (Deck
-          2026-10-02, plan79-P79-X-RING-SAME.json). Same white and thickness as the settings buttons'
+          INPUT itself, and the box drew nothing for it, so it looked the same focused or not (seen
+          on the Deck). Same white and thickness as the settings buttons'
           ring (FOCUS_RING_BTN_CLASS), but drawn INSIDE the field's edge (offset -2px): outside it, the
           Ask row below, the dock and the glass card would cut it off. Only gpfocus, never
           :focus-visible: the on-screen keyboard being open keeps the same one ring and adds none.
@@ -132,8 +132,7 @@ export function buildSection5Section(): string {
 
         /*
           The mirrors must copy the field's own wrapping and font stack, never declare their own
-          (roadmap: "The question overlay sits a few pixels off the native text field") -- a
-          mismatch here wraps a long line one character sooner than the real field does and drifts
+          -- a mismatch here wraps a long line one character sooner than the real field does and drifts
           the caret/typed-text overlay off it. useUnifiedInputSurface.ts reads the live field's
           computed style on every measure pass and writes these three custom properties; the
           fallbacks below (matching the constants of the same name) only apply before that first
@@ -221,11 +220,11 @@ export function buildSection5Section(): string {
          * places the text -- the field's padding, the text size, the line height --
          * places the cursor too, so a later change to any of them cannot leave it behind.
          *
-         * It came loose exactly that way, more than once (roadmap bug, 2026-09-24). On the empty
+         * It came loose exactly that way, more than once. On the empty
          * box it was pinned to the overlay's corner (position absolute, left 0, top 0), which is
          * outside the overlay's 8px/6px padding, while the hint text starts inside it: measured on
-         * the Deck, 5px left of the "D" and 4px above it. The fix before that matched font sizes,
-         * and the check that closed it compared sizes, not positions, so it could not see this.
+         * the Deck, 5px left of the "D" and 4px above it. Matching font sizes alone did not fix it:
+         * the sizes agreed while the positions did not.
          *
          * It takes no room -- the negative right margin cancels its own width -- so nothing
          * beside it shifts or re-wraps when it appears or blinks, and the drawn text keeps

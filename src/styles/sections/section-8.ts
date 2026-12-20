@@ -52,8 +52,7 @@ export function buildSection8Section(): string {
         .bonsai-scope .bonsai-unified-input-host { border-radius: 8px; overflow: hidden; }
         /*
          * While the ask-mode dropdown is open: overflow visible for the menu, and raise stacking.
-         * Later rows in the dock paint on top of this host by default (the big ASK row did, until
-         * plan 84 folded it into the strip), and the menu extends over them.
+         * Later rows in the dock paint on top of this host by default, and the menu extends over them.
          */
         .bonsai-scope .bonsai-unified-input-host.bonsai-ask-mode-menu-open,
         .bonsai-scope .bonsai-unified-input-host.bonsai-attach-menu-open {
@@ -77,8 +76,8 @@ export function buildSection8Section(): string {
         }
         /*
           Tab scroll clips absolutely positioned menus that extend outside the input host.
-          NOTE: Deck CEF predates :has() support — these used to be :has(...) selectors and
-          silently never applied on-device; the class is toggled from MainTab instead.
+          NOTE: Deck CEF predates :has() support, so a :has(...) selector here silently never
+          applied on-device; the class is toggled from MainTab instead.
         */
         .bonsai-scope.bonsai-ask-menu-open-scope [class*="TabContentsScroll"] {
           overflow: visible !important;
@@ -214,8 +213,8 @@ export function buildSection8Section(): string {
          * Must include .bonsai-unified-input-host — the section-8 column reset on
          * .bonsai-unified-input-host .Panel.Focusable:not(.bonsai-ask-mode-menu-list):not(.bonsai-attach-menu-list) has higher
          * specificity than .bonsai-unified-input-bottom-actions alone and was stacking paperclip /
-         * mode / mic vertically (see DeckCapture_20260611_201557). Items sit on the row's centre line,
-         * as the plan 84 drawing's strip does, so the game tag's words line up with the icons. */
+         * mode / mic vertically. Items sit on the row's centre line,
+         * so the game tag's words line up with the icons. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions > .Panel.Focusable,
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions > .Panel.Focusable.bonsai-unified-input-actions-row {
           width: 100% !important; min-height: 100% !important;
@@ -321,8 +320,7 @@ export function buildSection8Section(): string {
           transition: opacity ${ASK_READY_STATE_TRANSITION_MS}ms ease !important;
         }
         /*
-          The small Ask button at the strip's right end (plan 84, AskStripSendButtons.tsx), drawn the way
-          the plan's drawing draws it (.d-askpill in docs/planning/assets/84-vertical-room.html): a
+          The small Ask button at the strip's right end (AskStripSendButtons.tsx): a
           22-point pill with a faint fill and edge, the word in small capitals and a send arrow. Five
           classes deep on purpose: the strip's button reset above squares off every other strip button
           and strips its padding, and section 7 clears every Ask-bar target's background.
@@ -332,7 +330,7 @@ export function buildSection8Section(): string {
           height: 22px !important;
           min-height: 22px !important;
           /* Never narrower than its own word and arrow: the Deck measured the content 5 px wider than the
-             pill (56 in 51; letter-spacing after the last letter), plan 96 F25 (plan96-P96-F25-ASK-PILL.json). */
+             pill (56 in 51; letter-spacing after the last letter). */
           min-width: max-content !important;
           padding: 0 8px !important;
           margin: 0 0 0 3px !important;
@@ -358,18 +356,18 @@ export function buildSection8Section(): string {
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill > span {
           color: inherit !important;
         }
-        /* Words in the box: the brighter, ready look the big Ask button had. */
+        /* Words in the box: the brighter, ready look. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill.bonsai-ask-primary--ready {
           color: ${ASK_LABEL_READY_COLOR} !important;
           background: rgba(255, 255, 255, 0.14) !important;
         }
-        /* While an answer is being written it rests: dimmed, as drawn, and it cannot be pressed (disabled). */
+        /* While an answer is being written it rests: dimmed, and it cannot be pressed (disabled). */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill.bonsai-ask-pill--resting {
           opacity: 0.38 !important;
         }
         /*
-          Room for a thumb past the drawn pill: the tap area reaches a few points further on every side,
-          into the strip's ring room, so the target is about 31 by 61 points while the pill stays as drawn.
+          Room for a thumb past the pill: the tap area reaches a few points further on every side,
+          into the strip's ring room, so the target is about 31 by 61 points while the pill keeps its own size.
           A ::before, because the mode button already shows Decky's button leaves that one free.
         */
         .bonsai-scope .bonsai-unified-input-host .bonsai-unified-input-bottom-actions .bonsai-askbar-target.bonsai-ask-pill::before {

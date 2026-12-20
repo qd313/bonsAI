@@ -67,8 +67,7 @@ import { TEXT_SCALE_ROOT_CSS, textPx } from "../textPx";
  */
 export function buildScopebaseSection(): string {
   return `
-/* ==========================================================================
-        /* Keep plugin subtree shrinkable inside QAM flex layout (avoids horizontal spill). */
+/* Keep plugin subtree shrinkable inside QAM flex layout (avoids horizontal spill). */
         /*
           Do not set overflow-x on .bonsai-scope: if overflow-x is not visible, CSS forces overflow-y
           away from visible, which clipped tab content below the icon strip. Horizontal containment
@@ -159,7 +158,7 @@ ${TEXT_SCALE_ROOT_CSS}
 
         /*
           Explicit prose hooks: Deck CEF often ignored inherited overflow-wrap on PanelSection subtrees
-          (class names do not always match our [class*="PanelSection"] patterns). H6 fix.
+          (class names do not always match our [class*="PanelSection"] patterns).
         */
         .bonsai-scope .bonsai-prose-host {
           width: 100% !important;
@@ -203,7 +202,7 @@ ${TEXT_SCALE_ROOT_CSS}
         /*
           A Button inside a Focusable wrapper (accent intensity, Reinstall voice engine, the voice
           model rows). Steam put only a thin grey frame on these
-          (Deck 2026-10-02, plan79-P79-RING-WALK-TABS.json) because the ring rule above only knew a
+          (seen on the Deck) because the ring rule above only knew a
           bare Button, and a ring drawn outside a button inside a wrapper can be clipped. Steam
           marks focus on the wrapper OR on the button inside it, so each draws the same white ring
           inside its own edge; only one of the two ever carries gpfocus, so it is never doubled.

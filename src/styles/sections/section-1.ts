@@ -42,7 +42,7 @@ export function buildSection1Section(): string {
           min-height: 0 !important;
           box-sizing: border-box !important;
           /* Both axes must say clip. Per spec, clip on one axis computes to hidden when the
-             other axis is hidden — measured on device 2026-08-07: this rule read back as
+             other axis is hidden — measured on the device: this rule read back as
              hidden/hidden for as long as it was written as overflow-x only. hidden still
              allows *programmatic* scrolling, which is what made the strip flicker (see the
              sibling rule below). */
@@ -55,8 +55,8 @@ export function buildSection1Section(): string {
 
         /* Decky Tabs host between strip and TabContentsScroll must shrink, not grow with content.
 
-           clip, not hidden — this is the LB/RB tab-strip flicker fix (TAB-SWITCH-01).
-           Measured on device 2026-08-07: on an RB press this wrapper's scrollWidth transiently
+           clip, not hidden — this is the LB/RB tab-strip flicker fix.
+           Measured on the device: on an RB press this wrapper's scrollWidth transiently
            inflates (300 -> 420) while the outgoing tab is still mounted, Steam scrolls it right
            to reveal the incoming tab, and then the browser clamps scrollLeft back down frame by
            frame as scrollWidth collapses — dragging the whole strip sideways and back over
@@ -89,30 +89,28 @@ export function buildSection1Section(): string {
           overflow-y: auto !important;
         }
 
-        /* Plan 30 (D44): Steam's tab header — LB hint, icon carousel, RB hint — is hidden; the
+        /* Steam's tab header — LB hint, icon carousel, RB hint — is hidden; the
            collapsing bar above the tabs root shows the tab instead. Structural and hash-free: the
            header wrapper is the Tabs panel's first child, the only child holding our title leaves
-           and both aria-labelled hint images and not TabContentsScroll (probe_deck_tab_bar.py,
-           2026-09-02). display:none, not height:0 + visibility:hidden — measured the same day:
+           and both aria-labelled hint images and not TabContentsScroll.
+           display:none, not height:0 + visibility:hidden — measured on the Deck:
            both leave Steam's hidden tab button as a D-pad stop (its nav tree is mounted
            Focusables, not layout), but only display:none takes the leaves out of layout, so
-           useTabStripBodyOffset does not reserve their 62px (variant B reserved 67px and reclaimed
-           nothing). Fail-safe by construction: if a Steam update stops this from matching, Steam's
-           own strip reappears above our bar and nothing else breaks. Steam keeps handling LB/RB
-           with the row hidden — TAB-BAR-W1a, with and without a game running. */
+           useTabStripBodyOffset does not reserve their 62px (the height:0 variant reserved 67px and
+           reclaimed nothing). Fail-safe by construction: if a Steam update stops this from matching,
+           Steam's own strip reappears above our bar and nothing else breaks. Steam keeps handling
+           LB/RB with the row hidden, with and without a game running. */
         .bonsai-scope .bonsai-decky-tabs-root > .Panel.Focusable > div:has(.bonsai-tab-title-leaf):has(img[aria-label]):not(:has([class*="TabContentsScroll"])) {
           display: none !important;
         }
 
         /*
-          Plan 30 W6 (2026-09-02): everything that used to style Steam's tab strip here — the leaf
-          box, the icon shells and sizes, the dim and bright rings, the icon drop-shadows and the
-          [data-bonsai-active-tab] marker — was deleted. Steam's header is display:none (the rule
-          above), so none of it could paint, and workshop:audit/decky-tab-strip-classes.md had already
-          recorded the .Active-keyed ring blocks as dead since 2026-08-04. The strip's job moved to
-          TabIndicatorBar + styles/sections/tabIndicatorBar.ts. data-bonsai-active-tab stays on the
-          tabs root: nothing styles on it any more, but the on-Deck rows read it as the probe of
-          which tab is active (runs/TAB-BAR-03-*.json expect on it).
+          Steam's tab strip is not styled here: its header is display:none (the rule above), so no
+          rule on its leaf box, icon shells, rings or the [data-bonsai-active-tab] marker could
+          paint. The strip's job is done by TabIndicatorBar and
+          features/plugin-shell/tabIndicatorBarStyles.ts. data-bonsai-active-tab stays on the
+          tabs root: nothing styles on it any more, but the on-Deck checks read it as the probe of
+          which tab is active.
         */
 
         .bonsai-scope [class*="TabContentsScroll"] {

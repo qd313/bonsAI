@@ -115,6 +115,7 @@ from backend.prompts.ollama_prompts import (
 from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
 from backend.ask.ask_game_logs import collect_game_logs
+from backend.ask.ask_answer_cleanup import take_out_power_suggestion_and_cover_ending
 from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -153,7 +154,6 @@ from backend.knowledge.kb_attached_notes import (
     mark_spoiler_protected_notes,
 )
 from backend.media.screenshot_listing import lookup_screenshot_vdf_metadata
-from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.spoilers.spoiler_title_profiles import (
     apply_spoiler_tier,
@@ -165,16 +165,6 @@ from backend.answer.transparency_service import (
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
     transparency_snapshot_for_chat_slot,
-)
-from backend.power.tdp_service import (
-    GPU_CLK_MAX_MHZ,
-    GPU_CLK_MIN_MHZ,
-    TDP_MAX_W,
-    TDP_MIN_W,
-)
-from backend.power.tdp_intent import (
-    parse_tdp_recommendation,
-    strip_tdp_recommendation_block,
 )
 
 logger = decky.logger
@@ -706,52 +696,10 @@ async def run_game_ai_request(
             response_text, spy_lies = parse_spy_lies_tag(response_text)
 
         if ollama_result.get("success"):
-            loop = asyncio.get_running_loop()
-            tmin, tmax, gmin, gmax = TDP_MIN_W, TDP_MAX_W, GPU_CLK_MIN_MHZ, GPU_CLK_MAX_MHZ
-
-            def _parse_only() -> Optional[dict]:
-                return parse_tdp_recommendation(
-                    base_response_text,
-                    tmin,
-                    tmax,
-                    gmin,
-                    gmax,
-                )
-
-            rec = None if pyro_asshole else await loop.run_in_executor(None, _parse_only)
-
-            if read_tdp:
-                logger.info("ask_game_ai: read-TDP question; sysfs apply skipped")
-            elif pyro_asshole:
-                logger.info("ask_game_ai: pyro asshole easter egg; hardware apply suppressed")
-            elif rec:
-                # TDP/GPU suggestions are read-only — never write sysfs from Ask.
-                logger.info("ask_game_ai: parsed TDP recommendation (suggestion-only): %s", rec)
-                applied = {
-                    "tdp_watts": None,
-                    "gpu_clock_mhz": None,
-                    "errors": [],
-                    "suggestion": {
-                        "tdp_watts": rec.get("tdp_watts"),
-                        "gpu_clock_mhz": rec.get("gpu_clock_mhz"),
-                    },
-                }
-            else:
-                logger.info("ask_game_ai: no TDP recommendation found in response")
-
-            # The block above is how the power suggestion is read out of the reply -- it must
-            # run first. This removes that same raw JSON from the text a person actually reads,
-            # since parsing it never removed it (the traced cause of a reply ending in a raw
-            # {"tdp_watts": ...} line). A fenced code sample is left alone.
-            response_text = strip_tdp_recommendation_block(response_text)
-
-            # Plan 106 H2: an ending question's WHOLE answer goes inside one cover (the live half is in
-            # ollama_ask_service.py, from the same inputs). Before the notices and footers below, so
-            # they stay outside it. See spoilers/ending_question_cover.py.
-            if ending_covered := ending_cover_applies(
-                effective_display_question, consent=ending_cover_consent, title_profile=strategy_title_profile
-            ):
-                response_text = cover_whole_answer(response_text, done=True)
+            response_text, applied, ending_covered = await take_out_power_suggestion_and_cover_ending(
+                response_text, base_response_text, read_tdp, pyro_asshole, effective_display_question,
+                ending_cover_consent, strategy_title_profile, logger,
+            )
 
         # Output-side safety check: run once the full reply is in hand (see
         # destructive_advice_guard.py for why this is finished-reply, not per-token). Runs on

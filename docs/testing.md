@@ -133,8 +133,8 @@ SMOKE-F scenarios and the TDP / VAC / mDNS / desktop sets. **No evidence is
 deleted** — the retention rule above protects doc-cited runs, and deleting a
 cited run turns a link into a lie.
 
-D1–D4 are Decky Plugin Studio behaviour, not ours; per [mcp-setup.md](mcp-setup.md)
-§ DPS findings log they are recorded there and go upstream rather than being
+D1–D4 are Decky Plugin Studio behaviour, not ours; per `workshop:archive/mcp-setup-findings-log.md`
+they are recorded there and go upstream rather than being
 forked here.
 
 ---

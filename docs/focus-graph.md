@@ -146,7 +146,7 @@ it lands, so it does not replace reading this page first.
     Down. Use the `steamRing.tsx` stand-in so a bare cross-container `focus()` fails. *Why:* jsdom has no spatial walk and
     no real ring, so the Deck row is the real check, and a test whose stand-ins move by geometry passes while the Deck
     fails.
-26. **Measure before you write a route from Steam's behaviour, and write down what was measured and when.** *Why:* Steam's
+26. **Measure before you write a route from Steam's behaviour, and write down what was measured: the number in the comment, the date in the commit message.** *Why:* Steam's
     own move from a place is a measurement, not something to read off its code. Up from Decky's back arrow moved nothing
     (2026-10-08). Right from the arrow reached the next stop in page order, from one reading (P84-RING-01).
 27. **When a focus bug lands:** read the newest screenshots by directory listing (`screenshots/` is not tracked, so a

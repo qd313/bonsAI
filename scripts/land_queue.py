@@ -242,7 +242,9 @@ def find_readers(paths: list[str]) -> tuple[Needs, list[str]]:
             elif hit.startswith("tests/") and hit.endswith(".py") and posixpath.basename(hit).startswith("test_") and hit.count("/") == 1:
                 needs.py_tests.add(hit)
             elif hit.startswith("tests/"):
-                needs.py_all = True
+                # A helper or data file: the tests that name it are the ones that use it.
+                named = py_tests_naming({posixpath.basename(hit)[:-3] if hit.endswith(".py") else posixpath.basename(hit)})
+                needs.py_tests |= named
             elif not hit.endswith(".md"):
                 others.add(hit)
     if others:
@@ -711,6 +713,7 @@ def finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, star
     heavy = heavy_steps(needs, args.names_before, args.max_workers)
     describe_checks(needs, lights, heavy, out, args.names_before)
     results: list[Step] = []
+    out.line(f"== {len(lights)} quick checks, side by side ({time.strftime('%H:%M:%S')})")
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         results += list(pool.map(lambda s: run_step(s, stepdir), lights))
     failed = [s for s in results if s.rc != 0]
@@ -718,6 +721,7 @@ def finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, star
         results.append(Step("the slower checks", skipped="not run: a quick check failed first"))
     else:
         for step in heavy:
+            out.line(f"== {step.name} ({time.strftime('%H:%M:%S')})")
             results.append(run_step(step, stepdir))
             if results[-1].rc != 0:
                 failed = [results[-1]]
@@ -725,6 +729,7 @@ def finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, star
     if not failed and needs.full:
         gates_log = logdir / f"land-queue-{stamp}-gates.log"
         started_gates = time.monotonic()
+        out.line(f"== the full set of land_lane.sh ({time.strftime('%H:%M:%S')}); its steps are logged in {gates_log.with_suffix('')}-steps")
         code = land_lane("gates", f"the queue ({', '.join(b for b, _ in pairs)})", "-", logdir, args.work_branch, f"queue-{stamp}-gates")
         gate = Step("full-set (land_lane.sh gates)", rc=code, seconds=time.monotonic() - started_gates, log=str(gates_log))
         results.append(gate)

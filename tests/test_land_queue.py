@@ -333,6 +333,7 @@ class KindTests(QueueTestCase):
 
 class ReaderTests(QueueTestCase):
     extra = {
+        "tests/fixtures/sample.json": '{"text": "a saved reply that mentions docs/note.md"}',
         "tests/test_reads_note.py": (
             "import unittest\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent\n\n\n"
             "class T(unittest.TestCase):\n    def test_note(self):\n        text = (ROOT / 'docs' / 'note.md').read_text()\n        self.assertIn('Text', text)\n"
@@ -345,6 +346,7 @@ class ReaderTests(QueueTestCase):
     def test_a_test_that_reads_a_changed_document_is_run_and_one_that_only_mentions_it_is_not(self):
         out = self.dry(self.box.branch("b-r", ("Docs: better note text", docs_edit)))
         self.assertIn("python-tests (1 test file(s))", out)
+        self.assertNotIn("python-all", out)  # a data file that only mentions the note is not a reader
         out = self.dry(self.box.branch("b-r2", ("Docs: other", lambda b: b.edit("docs/other.md", "# Other", "# Other doc"))))
         self.assertNotIn("python-tests", out)
 

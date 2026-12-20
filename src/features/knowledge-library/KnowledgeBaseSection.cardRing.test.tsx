@@ -12,15 +12,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  const ToggleField = (p: Record<string, unknown>) => {
-    const { label, checked: _c, onChange: _o, description: _d, disabled: _x, ...rest } = p;
-    return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" />;
-  };
-  return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
+);
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

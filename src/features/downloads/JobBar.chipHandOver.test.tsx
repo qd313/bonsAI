@@ -13,11 +13,9 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import { JobBar } from "./JobBar";
 import { endJob, noteJobCardSeen, publishJob, resetRunningJobsForTests, type JobFace } from "./runningJobs";

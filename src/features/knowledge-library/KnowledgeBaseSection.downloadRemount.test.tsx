@@ -23,16 +23,11 @@ const hoisted = vi.hoisted(() => ({
 vi.mock("../downloads/downloadNotice", () => ({
   confirmDownload: () => new Promise<boolean>((resolve) => (hoisted.releaseNotice = resolve)),
 }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: { props: { onPick: (p: string, s: string) => void } }) => {
-      hoisted.picker = el.props;
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: { props: { onPick: (p: string, s: string) => void } }) => {
+    hoisted.picker = el.props;
+  }),
+);
 
 beforeEach(() => {
   window.localStorage.clear();

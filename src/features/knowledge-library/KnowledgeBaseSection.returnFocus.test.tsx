@@ -22,16 +22,11 @@ type BoxProps = { onClose?: () => void; onPick?: (p: string, s: string) => void;
 
 const hoisted = vi.hoisted(() => ({ box: null as BoxProps | null }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: ReactElement<BoxProps>) => {
-      hoisted.box = el.props;
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: ReactElement<BoxProps>) => {
+    hoisted.box = el.props;
+  }),
+);
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

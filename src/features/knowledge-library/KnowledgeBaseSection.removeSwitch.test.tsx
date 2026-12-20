@@ -20,16 +20,11 @@ import { mountScreen, rebuild, setUpWorld, settle, switchIsOn, world } from "../
 
 const hoisted = vi.hoisted(() => ({ box: null as unknown }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.box = el;
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.box = el;
+  }),
+);
 
 beforeEach(() => {
   window.localStorage.clear();

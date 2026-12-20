@@ -17,16 +17,9 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite
 import { call } from "@decky/api";
 import { Router } from "@decky/ui";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  /* Steam's switch row: a stop of its own that keeps the move handlers it is given, as Decky's ToggleField does. */
-  const ToggleField = (p: Record<string, unknown>) => {
-    const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
-    return <SteamRingFocusable {...rest} focusable aria-label={stubs.wordsOf(label)} data-decky-ui="ToggleField" />;
-  };
-  return { ...stubs, Focusable: SteamRingFocusable, ToggleField };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing({ toggleField: true }),
+);
 
 import type { FoldedLanding, FoldedTabWalk } from "../../test-harness/foldedTabWalk";
 import { BOUND, DECK_PANE, OLLAMA_CASE, SETTINGS_CASE, resetAutoFoldWalk, switchOn, walk, type TabCase } from "../../test-harness/autoFoldWalk";

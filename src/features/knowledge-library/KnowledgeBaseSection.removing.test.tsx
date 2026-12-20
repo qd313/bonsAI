@@ -16,17 +16,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ box: null as unknown, boxes: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.box = el;
-      hoisted.boxes += 1;
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.box = el;
+    hoisted.boxes += 1;
+  }),
+);
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { resetKbRemovalForTests } from "./kbRemoval";

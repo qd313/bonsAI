@@ -24,16 +24,14 @@ import { peekModalReturnFocus, resetModalReturnFocusRegistry } from "../../share
 
 const hoisted = vi.hoisted(() => ({ box: null as unknown, closed: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
       hoisted.box = el;
-      return { Close: () => (hoisted.closed += 1), Update: () => {} };
     },
-  };
-});
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 
 beforeEach(() => {
   window.localStorage.clear();

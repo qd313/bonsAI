@@ -28,8 +28,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Behavior tests for the knowledge-base Cancel path (execution-order step 9; moved onto the shared job card in plan
-// 106, lane F3).
+// Behavior tests for the knowledge-base Cancel path, which sits on the shared job card.
 //
 // The corpus download is ~5 GB and the backend has always had a cancel event;
 // nothing in the UI set it, so a download could only be escaped by closing the
@@ -245,7 +244,7 @@ beforeEach(() => {
 }
 
 // Title: The installed library line says how many games it holds
-// Purpose: Pin P96-F15: on the Deck the line read "Installed - version 2026.10.17" with no count, though the
+// Purpose: Pin this: on the Deck the line read "Installed - version 2026.10.17" with no count, though the
 //          file holds 38 games. The line now ends with ", 38 games" when the back end reports one, and is
 //          unchanged when it does not.
 // Used for: KnowledgeBaseSection.tsx (the line under the use-local switch).
@@ -294,7 +293,7 @@ beforeEach(() => {
 
 // With an https Ollama address in the field, the meaning-search hint does not offer that address
 // ("Install nomic-embed-text on https://..."); it says to use an http:// address first. A plain
-// address is still named as before (0.6.0 security review, finding 7; plan 77 round 2).
+// address is still named as before.
 {
   function section(ollamaIp: string) {
     return (
@@ -339,9 +338,8 @@ beforeEach(() => {
 
 // Title: Icons on the knowledge-base action buttons
 //
-// Purpose: Pin plan 79 helper E (roadmap Features: 'Icons on the "Update knowledge base" and
-// "Remove" buttons'). Both buttons were text only while the buttons around them carry a small
-// icon. A person looking at the section should see a drawing beside "Update knowledge base" and
+// Purpose: Pin the icons on the "Update knowledge base" and "Remove" buttons. Both buttons were text only
+// while the buttons around them carry a small icon. A person looking at the section should see a drawing beside "Update knowledge base" and
 // beside "Remove", and the words must stay exactly as they were.
 //
 // Does not: prove the D-pad route (the section's own focus tests do that, unchanged) or how the
@@ -384,7 +382,7 @@ beforeEach(() => {
 }
 
 // Title: The knowledge-base buttons keep their whole label at Large
-// Purpose: Plan 93 (M10, round 2). On the Deck at Large the Ollama tab's "Update knowledge base" button showed
+// Purpose: On the Deck at Large the Ollama tab's "Update knowledge base" button showed
 //          "Update knowledge bas": the words are one line, cut off by the button. Now the words may wrap to a
 //          second line, and two lines of the Large size must fit inside the button's fixed height. jsdom has no
 //          layout, so this works the fit out from what the button is told: no `nowrap`, no ellipsis, the words

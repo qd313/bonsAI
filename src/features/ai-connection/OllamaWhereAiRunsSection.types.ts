@@ -79,7 +79,7 @@ export type OllamaWhereAiRunsSectionProps = {
   onPersistOllamaIp: (ip: string) => void;
   ollamaLocalOnDeck: boolean;
   setOllamaLocalOnDeck: (v: boolean) => void;
-  /** "Start the AI with the Deck" — a per-user Deck startup entry for local Ollama, off by default (2026-09-12). */
+  /** "Start the AI with the Deck" — a per-user Deck startup entry for local Ollama, off by default. */
   ollamaLocalAutostart: boolean;
   setOllamaLocalAutostart: (v: boolean) => void;
   onLastConnectionStatus?: (status: DeveloperConnectionStatus | null) => void;
@@ -88,15 +88,15 @@ export type OllamaWhereAiRunsSectionProps = {
   onBeforeDeckyModal: () => void;
   onCompleteDeckyModalClose: (close: () => void) => void;
   onOpenOllamaModelsHub: (opts?: { initialSection?: "policy" | "browse" | "advanced" }) => void;
-  /** No longer used here (the Tier 2 install button is gone, plan 79); OllamaTab still passes it, so it stays optional until that file drops it. */
+  /** No longer used here (the Tier 2 install button is gone); OllamaTab still passes it, so it stays optional until that file drops it. */
   onApplyTier2MultimodalPolicy?: () => void | Promise<void>;
-  /** Focus graph: Up from the first switch, onto the section's own line in the folded tab (plan 91). */
+  /** Focus graph: Up from the first switch, onto the section's own line in the folded tab. */
   onMoveUpFromFirst?: () => boolean;
   /** Focus graph: move from connection row into Knowledge base section. */
   onMoveDownFromConnectionRow?: () => void;
   /** Focus graph: ref for Test connection button (KB toggle onMoveUp target). */
   connectionTestBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** The licence level drawn on the AI models button (plan 107 lane M2); none drawn when absent. */
+  /** The licence level drawn on the AI models button; none drawn when absent. */
   modelPolicyTier?: ModelPolicyTierId;
   /** Focus graph: the AI models button's handle, for the tab's chain (the section's last control with the AI on a PC). */
   modelsHandleRef?: React.MutableRefObject<OllamaModelsButtonHandle | null>;

@@ -195,7 +195,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
         focusThumb("warning");
         return true;
       }
-      /* Left on the warning knob, the track's left end: a dead end (leftEdge.ts, plan 105). */
+      /* Left on the warning knob, the track's left end: a dead end (leftEdge.ts). */
       if (dir === "left") return leftAtEdge("timeout-slider");
       return true;
     },

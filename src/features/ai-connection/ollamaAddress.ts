@@ -1,9 +1,9 @@
 /**
  * Title: Telling an https Ollama address apart
  *
- * Purpose: bonsAI only talks to Ollama over plain http. An address typed as https:// used to be
- * sent as http anyway, so the questions travelled unencrypted to a server the person thought was
- * secured. The back end now refuses it; this is the same check for the screen, so the address
+ * Purpose: bonsAI only talks to Ollama over plain http. An address typed as https:// must not be
+ * sent as http anyway, or the questions would travel unencrypted to a server the person thought was
+ * secured. The back end refuses it; this is the same check for the screen, so the address
  * field can say so as the person types, without waiting for a round trip.
  *
  * Used for: the Ollama tab's "PC address" field and its Test connection button.

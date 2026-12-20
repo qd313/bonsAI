@@ -1,11 +1,10 @@
 /**
  * Title: The "AI & models" section (the file keeps its old name, "Where AI runs")
  *
- * Purpose: The "AI & models" panel at the top of the Ollama tab (plan 107 lane M2: called "Where AI runs" until
- * the AI models button moved in), where
+ * Purpose: The "AI & models" panel at the top of the Ollama tab, where
  * you choose whether the AI runs on this Deck itself or on a PC somewhere
  * on your home network — and everything involved in setting that up:
- * installing or updating Ollama on the Deck, picking a starting model
+ * installing or updating Ollama on the Deck, picking a starter
  * set of models to start with, finding a PC's Ollama on the network automatically,
  * testing the connection either way, and the one "AI models" button into the AI models box.
  *
@@ -217,8 +216,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // Not a prop -- see settingsLoadedSignal.ts for why the automatic connection check below
   // needs this without index.tsx threading a value down through the tab's own payload hook.
   const settingsLoaded = useSettingsLoadedFlag();
-  // Find LAN, its found-hosts list and its message: for everyone whenever the AI runs on a PC (plan 96,
-  // the maintainer 2026-10-18; plan 72 had held it back to the Developer tab for 0.6.0).
+  // Find LAN, its found-hosts list and its message: for everyone whenever the AI runs on a PC.
   const findLanShown = !ollamaLocalOnDeck;
   const [deckIp, setDeckIp] = useState<string>("...");
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(
@@ -273,10 +271,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * Which mode -- Ollama on this Deck (true) or on the network (false) -- the automatic probe last
    * ran for; null before the first. Keyed on the mode rather than "ran once" because after a plugin
    * reload this tab can mount before settings arrive, while `ollamaLocalOnDeck` still reads its
-   * default false: the one probe then went to the saved network address (or the "192.168.1."
-   * placeholder), failed, and the tab showed "Could not reach Ollama" and offered Install Ollama
-   * with Ollama answering on this Deck the whole time (plugin log 2026-09-23 21:44:45, "Name or
-   * service not known"). When settings land and the mode flips, the probe runs again for it.
+   * default false: a probe then goes to the saved network address (or the "192.168.1."
+   * placeholder), fails, and the tab would show "Could not reach Ollama" and offer Install Ollama
+   * with Ollama answering on this Deck the whole time. When settings land and the mode flips, the
+   * probe runs again for it.
    */
   const autoProbeModeRef = useRef<boolean | null>(
     peekOllamaTabLocalPending()?.connectionStatus != null ? ollamaLocalOnDeck : null
@@ -294,8 +292,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   /*
    * The two switches' Steam nodes: the Focusable each switch's moves sit on (DenseSwitchRow's `navOnWrapper`). Steam
-   * does not honour a ToggleField's own move handler: its own move runs after it, which on the Deck (block D1,
-   * plan105-P105-D1-SWEEP.json) took Down from "Start the AI with the Deck" past Update onto Browse. A move onto a
+   * does not honour a ToggleField's own move handler: its own move runs after it, which on the Deck took Down
+   * from "Start the AI with the Deck" past Update onto Browse. A move onto a
    * switch is Steam's transfer onto its wrapper, then a plain focus on the switch itself if that did not land it.
    */
   const runSwitchNavRef = useRef<SteamNode>(null);
@@ -313,7 +311,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * Test connection is greyed exactly when its own `disabled` prop below says so: only with the AI on a PC. On this
    * Deck it is the connection line, a stop in every state (a check, or a setup run, going included), so the chain
    * through it is the same both ways. A greyed Decky button is not a disabled control: it keeps its place in Steam's
-   * graph and takes the ring (measured 2026-09-16, 2026-10-12), so the plugin's own state decides, never `disabled`.
+   * graph and takes the ring (measured on the Deck), so the plugin's own state decides, never `disabled`.
    */
   const testConnectionGreyed = !ollamaLocalOnDeck && (connectionTesting || !ollamaIp.trim());
 
@@ -323,9 +321,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const takeFindLan = useCallback((): boolean => takeRowThenFocus(findLanNavRef, findLanBtnRef.current), []);
   /*
    * Up from the connection row (Find LAN, Test connection) with the AI on a PC: the PC address box, else the Save
-   * row, never past them. Steam's own move skipped both and the old fall-back went to the second switch 5 of 5
-   * times (Deck 2026-10-22, plan97-A-FINDLAN-UP.json); with the tab scrolled, the panel scroll took the press and
-   * the ring stayed put. Both moves go through the stop's own Steam node (the box's `navRef`, the shape the
+   * row, never past them. Steam's own move skips both and lands on the second switch (5 of 5 presses on the Deck);
+   * with the tab scrolled, the panel scroll takes the press and the ring stays put. Both moves go through the stop's own Steam node (the box's `navRef`, the shape the
    * Search tab's find box uses). The address box is a sibling of the buttons inside the row, so a plain focus is
    * a safe second try there; the Save row is another row, so only Steam's transfer moves the ring onto it.
    */
@@ -354,7 +351,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   );
 
   /*
-   * The AI models button with the AI on a PC (plan 107 lane M2, board 6 tab 5): the section's last stop, after the
+   * The AI models button with the AI on a PC: the section's last stop, after the
    * connection row. With the AI on this Deck the setup block draws it instead, under Update.
    */
   const pcModelsRef = useRef<OllamaModelsButtonHandle>(null);
@@ -368,8 +365,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /*
    * The PCs Find LAN found, one row each ("Use <name>", "Save"), between the connection row and AI models. Each row
    * is its own Focusable with its own Steam node, so Down and Up hand the ring from row to row through Steam's
-   * transfer, then a plain focus on the row's Use if that did not land it. Steam's own move, and the hand-wired
-   * Down from the connection row, passed over them (plan 109 lane PC1).
+   * transfer, then a plain focus on the row's Use if that did not land it. Steam's own move, and a hand-wired
+   * Down from the connection row, would pass over them.
    */
   const foundCount = findLanShown ? mdnsHosts.length : 0;
   const foundRowNavs = useRef<{ current: SteamNode }[]>([]);
@@ -393,7 +390,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   /**
    * Down from the PC address box: Test connection (the first stop of the row), else Find LAN when Test is
-   * greyed, else on to the next section. Steam's own geometry skipped both (Deck 2026-10-18, plan 96).
+   * greyed, else on to the next section. Steam's own geometry skips both.
    */
   const handleMoveDownFromAddress = useCallback((): boolean => {
     if (!testConnectionGreyed && takeTestConnection()) return true;
@@ -432,7 +429,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     return tryMoveUpWithPanelScroll(ollamaIpConnectionNavRef.current, focusAutostartToggle);
   }, [focusAutostartToggle, ollamaLocalOnDeck, takeAddress, takeSaveRow]);
 
-  /* Folded (plan 91): Up from the first switch goes to the section's own line, which the tab hands in. */
+  /* Up from the first switch goes to the section's own line, which the tab hands in. */
   const handleMoveUpFromLocalToggle = useCallback((): boolean => {
     return onMoveUpFromFirst?.() || tryMoveUpWithPanelScroll(ollamaLocalToggleNavRef.current);
   }, [onMoveUpFromFirst]);
@@ -447,8 +444,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   /*
    * Down from "Start the AI with the Deck". With the AI on a PC: the saved PCs' row when there are saved PCs, else the
-   * Save row, else the PC address box, the stops Up visits; it went straight to Test connection past them all (Deck,
-   * plan 109 block P).
+   * Save row, else the PC address box, the stops Up visits. Going straight to Test connection would pass them all.
    */
   const handleMoveDownFromAutostartToggle = useCallback((): boolean => {
     if (ollamaLocalOnDeck && localSetupEntryRef.current?.enterFromTop()) return true;
@@ -546,9 +542,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /*
    * Install / Update. Whether this Deck has any model decides what the press does (none: a box offers the starter
    * models; some: the update runs), and that is only known once the quiet check has answered. A press made before
-   * it answered used to read "no answer" as "has models" and start the engine-only update with no models at all
-   * (the "Checking…" trap; lane D3 took the same trap off the first-time setup). Now the press waits for the check,
-   * the button reading "Checking…", and a second press meanwhile does nothing. No answer at all counts as no models:
+   * it answered must not read "no answer" as "has models", or it would start the engine-only update with no models
+   * at all. So the press waits for the check, the button reading "Checking…", and a second press meanwhile does
+   * nothing. No answer at all counts as no models:
    * the box is a question, so asking is the safe side.
    */
   const pressInstallOrUpdate = async () => {
@@ -575,8 +571,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // Waits for settingsLoaded first: this tab can mount before the plugin's saved settings come
   // back, while ollamaLocalOnDeck and ollamaIp still read this render's opening defaults rather
   // than what is actually saved. Probing then went to the wrong host and logged a failure it
-  // caused itself, even though Ollama was answering normally the whole time
-  // (workshop:test-evidence/plan64-OLLAMA-TAB-AFTER-RELOAD.json). Once settings do land, this effect
+  // caused itself, even though Ollama was answering normally the whole time. Once settings do land, this effect
   // re-runs from the settingsLoaded dependency and probes exactly once, for the real values.
   useEffect(() => {
     if (!settingsLoaded) return;
@@ -601,7 +596,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     localSetupBusy,
     onBeforeDeckyModal,
     onCompleteDeckyModalClose,
-    // A search outlives this copy of the tab: the box closing rebuilds it (plan 96, Deck 2026-10-18).
+    // A search outlives this copy of the tab: the box closing rebuilds it.
     store: tabMdnsDiscovery,
     returnFocusId: "ollama-find-lan",
   });
@@ -627,7 +622,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   return (
       <PanelSection>
-        {/* Folded (plan 91 § 2b): one line per switch; each one's longer text shows in the tab's help strip. */}
+        {/* One line per switch; each one's longer text shows in the tab's help strip. */}
         <PanelSectionRow>
           <div
             ref={ollamaLocalToggleNavRef}
@@ -738,7 +733,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 status={connectionStatus}
                 checking={connectionTesting || probing}
                 address={OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP}
-                // A check while a setup runs could start the service under the installer: A waits until it ends.
+                // A check while a setup runs could start the service under the installer, so the press does nothing until it ends.
                 onTest={() => void (localSetupBusy || connectionTesting ? undefined : onTestConnection())}
                 navRef={testRowNavRef}
                 onMoveUp={handleMoveUpFromConnection}
@@ -836,7 +831,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 }}
                 aria-label={connectionTesting ? "Testing Ollama connection" : "Test connection to Ollama"}
               >
-                {/* A word, at the button's own width, not a lone "…" (board 5, tab 2). */}
+                {/* A word, at the button's own width, not a lone "…". */}
                 {connectionTesting ? "Testing" : "Test connection"}
               </Button>
               </Focusable>
@@ -997,7 +992,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             )}
           </PanelSectionRow>
         )}
-        {/* As drawn (board 6 tab 5): with the AI on a PC, AI models comes after the connection row and its result. */}
+        {/* With the AI on a PC, AI models comes after the connection row and its result. */}
         {!ollamaLocalOnDeck ? (
           <PanelSectionRow>
             <OllamaModelsButton

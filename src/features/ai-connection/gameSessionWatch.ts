@@ -10,8 +10,8 @@
  *
  * Solves: The plugin only learned a game was running when a question was asked, so an AI loaded
  * before the game kept its long hold in memory (about 5.9 GB) while the game ran. Measured on the
- * Deck on 2026-11-23 (row P108B-S0-NOTICE): this notice fires with the panel closed, about one
- * second after Play is pressed, and carries the game's own id.
+ * Deck: this notice fires with the panel closed, about one second after Play is pressed, and
+ * carries the game's own id.
  *
  * Does not: toast, retry, or send anything when the watch starts. A failed call is dropped with a
  * debug line. With no such Steam function it does nothing at all. It never decides what to unload.

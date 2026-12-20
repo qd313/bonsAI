@@ -1,18 +1,15 @@
 /**
  * Title: The memory bar's inside when the back end hands it the Deck's whole memory: a head line, three parts, a key
  *
- * Purpose: Board 9 tab 5 as picked (plan 110c): card c1-A's head line ("Memory: 12.0 of 14.5 GB in use"), its
- * thicker rail and its key of one row per part, drawn in card c2-A's folded look whatever "Read game &
- * screenshot context" says, because the Deck test of 2026-12-11 found no honest way to count a game's memory
- * (call c7, answer a). So the parts are three: "bonsAI's AI", "Everything else" (Steam, the Deck and any game) and
- * "Free". No game part, no game name. Words, colours and sizes are the drawing's
- * (docs/demos/mockup-board-9/src/75-membar.js, its b9t5Paint, and 65-membar.css).
+ * Purpose: The head line ("Memory: 12.0 of 14.5 GB in use"), a thicker rail and a key of one row per part, drawn
+ * the same whatever "Read game & screenshot context" says, because there is no honest way to count a game's
+ * memory. So the parts are three: "bonsAI's AI", "Everything else" (Steam, the Deck and any game) and
+ * "Free". No game part, no game name.
  *
  * Used for: OllamaMemoryBar.tsx, inside the bar's button, whenever the reading carries the Deck's total; a reading
  * without it (an older back end, the stand-in PC) keeps today's thin bar there.
  *
- * Solves: Seeing what is using the Deck's memory, not only what the AI holds. The sizes, measured off the drawing's
- * stylesheet: the button's 4 points of padding, a 15-point head line, the rail (5 above, 8 tall, 6 below), one
+ * Solves: Seeing what is using the Deck's memory, not only what the AI holds. The sizes: the button's 4 points of padding, a 15-point head line, the rail (5 above, 8 tall, 6 below), one
  * 15-point row per part, 6 of padding: 89 points for three rows (`memorySplitButtonPx()`), 95 with the 6-point gap
  * above, against today's 39. Each part carries `data-bonsai-memory-part` and its exact bytes, so the rig reads
  * numbers, not pixels.
@@ -27,7 +24,7 @@ import { prefersReducedMotion } from "../preset-carousel/presetChipShared";
 import { bytesToGb } from "../models/pullModelCatalog";
 import type { MemorySplit } from "./useOllamaMemoryBar";
 
-/** The drawing's words for the head line and the key. */
+/** The words for the head line and the key. */
 const MEMORY_SPLIT_WORDS = {
   head: "Memory: ",
   of: " of ",
@@ -37,7 +34,7 @@ const MEMORY_SPLIT_WORDS = {
   free: "Free",
 } as const;
 
-/** The drawing's sizes, in points (65-membar.css: .b9t5-mem, .b9t5-rail, the key's rows). */
+/** The sizes, in points. */
 const PAD_TOP = 4;
 const PAD_BOTTOM = 6;
 const LINE = 15;
@@ -50,7 +47,7 @@ export function memorySplitButtonPx(rows = 3): number {
   return PAD_TOP + LINE + RAIL_ABOVE + RAIL_PX + RAIL_BELOW + rows * LINE + PAD_BOTTOM;
 }
 
-/** The bar empties over the drawing's 700 ms; at once with reduced motion. */
+/** The bar empties over 700 ms; at once with reduced motion. */
 const MOVE_MS = 700;
 const AI = "#77c4da";
 const OTHER = "#5c6573";
@@ -72,7 +69,7 @@ function partsOf(split: MemorySplit): Part[] {
   ];
 }
 
-/** A size as the key writes it: "5.9 GB", and "0 GB" for nothing (the drawing's). */
+/** A size as the key writes it: "5.9 GB", and "0 GB" for nothing. */
 function memorySplitGb(bytes: number): string {
   const gb = Math.round(bytesToGb(bytes) * 10) / 10;
   return gb > 0 ? `${gb.toFixed(1)} GB` : "0 GB";

@@ -2,19 +2,19 @@
  * Title: The connection line: one live status line that is also the Test connection button
  *
  * Purpose: With the AI on this Deck, "Test connection" and the result line under it become one line of one height in
- * every state (plan 105, lane D4; board 5 tab 2, round 1 C, kept by round 2): a coloured dot, then "Connected to this
+ * every state: a coloured dot, then "Connected to this
  * Deck's AI" with the version, the model count and the address under it, or "Checking the connection", "Not tested
  * yet: A tests it", or "Not reachable: Test again". A on it tests again; the ring stays on it through the check.
  *
  * Used for: OllamaWhereAiRunsSection.tsx, while "Run AI on this Deck" is on. With the AI on a PC the row keeps its
  * address box, Test connection and Find LAN side by side.
  *
- * Solves: Test connection used to turn into a lone "…" while it checked, its button shrank so the words beside it
- * moved, and the answer showed on a line of its own below, which came and went (board 5's "today").
+ * Solves: One line of one height in every state: no button shrinks to a lone "…" while a check runs (which would
+ * move the words beside it), and the answer has no line of its own below that comes and goes.
  *
  * Does not: run the check itself (the section's onTestConnection does), or move the ring: the line is one stop, a
  * Decky Button inside a Focusable that holds the moves the section hands in. Right holds still; Left is Steam's own,
- * out to its side menu on the first press, as from the Test connection button before it (plan 105 lane C5). The full
+ * out to its side menu on the first press, as from the Test connection button. The full
  * sentence (a long error, say) rides on the row for the help strip, where the line itself has to cut it short.
  */
 import React from "react";
@@ -26,7 +26,7 @@ import { textPx } from "../../styles/textPx";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";
 
-/** The line's one height, in px, in every state (the drawing's .b5t2-live). */
+/** The line's one height, in px, in every state. */
 export const CONNECTION_LINE_HEIGHT_PX = 44;
 
 type Look = { dot: string; glow: string; title: string; detail: string };

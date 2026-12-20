@@ -1,7 +1,7 @@
 /**
  * Title: The first-time setup's second screen: "Use the AI on my PC"
  *
- * Purpose: What "Use the AI on my PC" on the first screen opens (board 5, tab 4, round 1 A, kept by round 4): the
+ * Purpose: What "Use the AI on my PC" on the first screen opens: the
  * title, one line saying nothing is downloaded on this path and Back changes nothing, the PC address field with Find
  * LAN beside it, the help lines (the address's usual port, this Deck's address, what the PC needs), the test's
  * result line, and the foot [Test connection] [Back]. Once a test connects the action reads "Ask your first
@@ -10,8 +10,8 @@
  * Used for: FirstRunWhereAiRunsModal.tsx, which keeps the address, the test's answer and the Find LAN state and
  * hands them in.
  *
- * Solves: The PC half of the old popup, moved onto its own screen now that the first screen is the checklist; its
- * address field, Find LAN and test result line are the same ones, and walk the same way (docs/focus-graph.md).
+ * Solves: The PC half of the first-time setup gets its own screen, since the first screen is the checklist. Its
+ * address field, Find LAN and test result line are the Ollama tab's, and walk the same way (docs/focus-graph.md).
  *
  * Does not: Save or test anything itself; the popup does (the address is remembered only after a test that
  * connected, as on the Ollama tab).

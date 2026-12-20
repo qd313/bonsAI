@@ -33,13 +33,13 @@ type OllamaSavedHostsRowsProps = {
   onPersistOllamaIp: (ip: string) => void;
   /** Steam fills this with the Save row's node, so Up from the PC address row can hand the ring to it. */
   saveRowNavRef?: React.MutableRefObject<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>;
-  /** Down from the Save row: the PC address box under it (Steam's own move skipped it, plan 97). */
+  /** Down from the Save row: the PC address box under it (Steam's own move skips it). */
   onMoveDownFromSave?: () => boolean;
   /** Up from the Save row: the saved PCs' row above it, else the switch above that. */
   onMoveUpFromSave?: () => boolean;
   /** Steam fills this with the saved PCs' row's node, so Down from the switch above and Up from Save can hand the ring to it. */
   savedRowNavRef?: React.MutableRefObject<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>;
-  /** Up and Down from the saved PCs' row: the switch above, the Save row below (plan 109 lane PC1). */
+  /** Up and Down from the saved PCs' row: the switch above, the Save row below. */
   onMoveUpFromSaved?: () => boolean;
   onMoveDownFromSaved?: () => boolean;
 };
@@ -47,9 +47,9 @@ type OllamaSavedHostsRowsProps = {
 /**
  * The "Save current PC address" row and one row per saved PC. The Save row sits in its own Focusable so
  * Up from the PC address box can be handed to it through Steam, and Down from it goes back to the box
- * (plan 97: Steam's own move skipped the box). Each saved PC's button puts that address in the box. The saved PCs'
- * row is one stop going Up and Down (Left and Right walk its buttons), with its own Steam node: Down from the switch
- * above skipped it (plan 109 lane PC1).
+ * (Steam's own move skips the box). Each saved PC's button puts that address in the box. The saved PCs'
+ * row is one stop going Up and Down (Left and Right walk its buttons), with its own Steam node: Steam's own Down
+ * from the switch above skips it.
  */
 export const OllamaSavedHostsRows: React.FC<OllamaSavedHostsRowsProps> = ({
   namedOllamaHosts,

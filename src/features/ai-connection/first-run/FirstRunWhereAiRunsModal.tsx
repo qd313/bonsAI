@@ -1,33 +1,31 @@
 /**
  * Title: The first-time setup popup: one first screen with a checklist, the Internet downloads switch, then OK
  *
- * Purpose: The one box a new player sees the first time bonsAI opens (plan 105, lane D3; board 5, tab 4, round 4 B,
- * as picked on 2026-11-16). Top to bottom: "Welcome to bonsAI. Where should the AI run?"; the checklist of the five
+ * Purpose: The one box a new player sees the first time bonsAI opens. Top to bottom: "Welcome to bonsAI. Where should the AI run?"; the checklist of the five
  * downloads with their sizes and sites and tick boxes (firstRunChecklist.tsx; Ollama and the answer model locked
  * on); the real Internet downloads switch in the Permissions tab's words, saved the moment it is switched
  * (FirstRunDownloadsSwitch.tsx); one row of three buttons, "OK, install on this Deck", "Use the AI on my PC" and
  * "Not now"; and one short beta line. OK is grey until the switch is on, and a press on grey OK moves the ring to
  * the switch and does nothing else. OK starts every ticked download (the starter set, with what was unticked left
- * out), closes the box and jumps to the Main tab, where the setup's card is, with the ring on the question box (plan
- * 109, lane G8-b; board 8, tab 8, card A). "Use the AI on my PC" opens the second screen (FirstRunPcScreen.tsx). "Not now", and B,
+ * out), closes the box and jumps to the Main tab, where the setup's card is, with the ring on the question box.
+ * "Use the AI on my PC" opens the second screen (FirstRunPcScreen.tsx). "Not now", and B,
  * close the box and change nothing: nothing downloads, and the switch stays as the person left it.
  *
- * Used for: useDisclaimerAndLocalRuntimeGates.tsx, which opens it once on a first open (it replaced the Beta Notice
- * box and the old "Where should the AI run?" popup, whose PC half is the second screen now).
+ * Used for: useDisclaimerAndLocalRuntimeGates.tsx, which opens it once on a first open.
  *
- * Solves: First-time setup took six presses and three boxes (the Beta Notice, the popup, the download box), and
- * pressing Install while the popup still said "Checking…" started a setup with no AI model. There is no check on
- * this screen any more: OK always starts the starter set, which skips whatever is already on the Deck.
+ * Solves: First-time setup in one box, with the beta line, the choice of where the AI runs and the download
+ * permission together. No check runs on this screen, so a press cannot start a setup with no AI model while a
+ * check is still pending: OK always starts the starter set, which skips whatever is already on the Deck.
  *
- * Does not: Own the settings. The switch saves through the download notice's permission save (plan 104's path:
- * a failed save puts it back with a message); the PC screen's changes are applied to the plugin's screen, saved to
+ * Does not: Own the settings. The switch saves through the download notice's permission save (a failed save
+ * puts it back with a message); the PC screen's changes are applied to the plugin's screen, saved to
  * the back end at once and carried through the rebuild in the session note (see the host the gate hands in). Does
  * not draw the run's progress: OK hands the run to the Main tab's card (main-tab/FirstRunSetupCard.tsx, through
  * firstRunSetupStore.ts), which shows it with Stop once the box closes.
  *
  * Focus: one column of stops per screen (useFirstRunPopupNav.ts), every stop answering all four directions, the
  * ring starting on the safe button (Not now; Back on the PC screen), Down from the switch landing on OK once it can
- * be pressed and on Not now before. See docs/focus-graph.md, "The first-time setup popup (plan 105 D3)".
+ * be pressed and on Not now before. See docs/focus-graph.md.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { ModalRoot } from "@decky/ui";
@@ -197,7 +195,7 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
       // The back end checks its own file before it starts: the AI on this Deck must be on disk first.
       if (!onDeck) await setAiOnDeck(true);
       beginFirstRunSetup(leaveOut);
-      // Plan 109 G8-b: the close lands on the Main tab, where the card and its Stop are, ring on the question box.
+      // The close lands on the Main tab, where the card and its Stop are, ring on the question box.
       jumpToMainOnNextModalClose();
       onClose();
       // A close takes the jump at once. If B or Not now closed the box during the save above, this close did

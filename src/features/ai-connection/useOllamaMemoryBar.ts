@@ -1,11 +1,9 @@
 /**
  * Title: What the Ollama tab's memory bar says, and what A on it does
  *
- * Purpose: The state behind the thin bar under the Keep models loaded slider (plan 108b, board 7 card 2C, the
- * maintainer's pick, "the memory bar is the button"): how much memory the Deck's own AI holds now ("AI in memory:
- * 5.9 GB", or "Nothing loaded"), and A on it, which lets the AI go. Every word is the drawing's
- * (docs/demos/mockup-board-7/src/72-keepalive-r2.js, card 2C, and round 1's "Nothing was loaded", round 3 card 3A's "Freeing memory…" and freed line (76-bar-words.js)),
- * except the line while an answer is being written, which is the plan's brief (108b-lane-briefs.md, D2).
+ * Purpose: The state behind the thin bar under the Keep models loaded slider: how much memory the Deck's own AI
+ * holds now ("AI in memory: 5.9 GB", or "Nothing loaded"), and A on it, which lets the AI go. The words are in
+ * MEMORY_BAR_WORDS.
  *
  * Used for: OllamaMemoryBar.tsx, the bar itself.
  *
@@ -18,10 +16,10 @@
  * let-go waits for an answer to end, so "Nothing loaded" follows the answer's end within a few seconds; and once
  * more as a press's own words end. A press answers with what it did, so the bar needs no read for that.
  *
- * The Deck's whole memory (plan 110c, board 9 card c1-A drawn folded as c2-A): when the reading carries the Deck's
+ * The Deck's whole memory: when the reading carries the Deck's
  * total (`total_bytes`) and what it can hand out at once (`free_bytes`), the hook also hands the bar a split: the AI,
- * everything else (`other_bytes`, with any game folded in: a game is never shown on its own, call c7) and free. A
- * reading without the total (an older back end, the stand-in PC) gives no split, and the bar draws exactly today's
+ * everything else (`other_bytes`, with any game folded in: a game is never shown on its own) and free. A
+ * reading without the total (an older back end, the stand-in PC) gives no split, and the bar draws the thin
  * look. A freed press moves the AI's part into free until the next reading.
  *
  * Does not: Talk to a PC's AI or take an address (both back-end methods use the Deck's own, `main.py`); show an error
@@ -34,11 +32,11 @@ import { useQuickAccessVisible } from "@decky/api";
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
 import { bytesToGb } from "../models/pullModelCatalog";
 
-/** The Deck's memory, for the bar's length: the drawing's 16 GB (B7R_DECK_GB). */
+/** The Deck's memory, for the bar's length: 16 GB. */
 const MEMORY_BAR_FULL_GB = 16;
-/** How long "Nothing was loaded" stays: the drawing's 2.5 s. */
+/** How long "Nothing was loaded" stays: 2.5 s. */
 export const MEMORY_BAR_SAY_MS = 2500;
-/** How long the freed line ("Freed 5.9 GB · next answer about 8 s slower") stays: card 3A's 4 s. */
+/** How long the freed line ("Freed 5.9 GB · next answer about 8 s slower") stays: 4 s. */
 export const MEMORY_BAR_FREED_MS = 4000;
 /** The slow reading while the bar is on screen, and the quicker one while a let-go waits for an answer. */
 export const MEMORY_BAR_REFRESH_MS = 10_000;
@@ -47,7 +45,7 @@ export const MEMORY_BAR_WAITING_REFRESH_MS = 3_000;
 const READ_TIMEOUT_MS = 8_000;
 const PRESS_TIMEOUT_MS = 30_000;
 
-/** The words, as drawn. */
+/** The bar's words. */
 export const MEMORY_BAR_WORDS = {
   label: "AI in memory",
   loaded: "AI in memory: ",
@@ -55,7 +53,7 @@ export const MEMORY_BAR_WORDS = {
   nothingWas: "Nothing was loaded",
   freeing: "Freeing memory…",
   freed: "Freed ",
-  /* "8 s" is fixed: the Deck's reading of 23 November (about 9 s to the first words cold, about 1 warm, no game). */
+  /* "8 s" is fixed: measured on the Deck, about 9 s to the first words cold and about 1 warm, with no game. */
   freedCost: " · next answer about 8 s slower",
   answering: "The AI is answering. It will be let go when it finishes.",
 } as const;
@@ -99,7 +97,7 @@ export type MemorySplit = { totalBytes: number; freeBytes: number; aiBytes: numb
 
 /**
  * The split a reading carries, or null when it has no total or no free figure (today's bar then). The game is always
- * folded into everything else, whatever `game_state` says: its own number is never shown (plan 110c, call c7).
+ * folded into everything else, whatever `game_state` says: its own number is never shown.
  */
 function splitOfReading(r: Reading): MemorySplit | null {
   const totalBytes = bytesFrom(r.total_bytes);
@@ -174,7 +172,7 @@ export function useOllamaMemoryBar(hostRef: RefObject<HTMLElement | null>): Olla
       pressing.current = false;
       setEmptying(false);
       if (reply.state === "let_go") {
-        /* The AI's part is free memory now (the drawing's freed moment), until the next reading. */
+        /* The AI's part is free memory now, until the next reading. */
         setSplit((s) => (s ? { ...s, freeBytes: Math.min(s.totalBytes, s.freeBytes + s.aiBytes), aiBytes: 0 } : s));
         /*
          * With the three parts showing, the freed line says the size the AI's row showed (the Ollama server and its

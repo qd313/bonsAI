@@ -1,18 +1,16 @@
 /**
  * Title: The memory bar under the Keep models loaded slider: how much memory the AI holds, and A frees it
  *
- * Purpose: Board 7 tab 1, card 2C (plan 108b, the maintainer's pick, "the memory bar is the button"): a thin bar
- * under the slider. Its line reads "AI in memory: 5.9 GB" with a rail filled by that share of the Deck's memory, or
+ * Purpose: A thin bar under the slider that is also its own button. Its line reads "AI in memory: 5.9 GB" with a rail filled by that share of the Deck's memory, or
  * "Nothing loaded". The bar is a D-pad stop: A lets the Deck's own AI go, the fill empties, and the line says what
- * happened ("Freeing memory…" at the press, then "Freed 5.9 GB · next answer about 8 s slower" for 4 s, then "Nothing loaded"; "Nothing was loaded" when nothing was; board 7 round 3, card 3A). While an answer is
+ * happened ("Freeing memory…" at the press, then "Freed 5.9 GB · next answer about 8 s slower" for 4 s, then "Nothing loaded"; "Nothing was loaded" when nothing was). While an answer is
  * being written A lets nothing go: the line reads "The AI is answering. It will be let go when it finishes." and the
  * let-go happens by itself when the answer ends. With the ring on it the strip says what it is and what A does.
  *
  * Used for: OllamaTab.tsx, inside the Keep models loaded row, only while "Run AI on this Deck" is on (with the AI
  * on a PC it is not drawn at all, so it is never a stop). Its state is useOllamaMemoryBar.ts.
  *
- * Solves: The sizes are the drawing's, measured on it (72-keepalive-r2.js and 62-keepalive-r2.css, built and read in
- * a browser on 2026-11-23): 6 points under the slider's box, then a 33-point button (4 of padding, a 15-point line,
+ * Solves: The sizes: 6 points under the slider's box, then a 33-point button (4 of padding, a 15-point line,
  * a 4-point rail 4 below it, 6 of padding), 39 in all; the line at 11 points, the number bold in the slider's blue.
  *
  * Focus: the AI models button's shape (OllamaModelsButton.tsx): a Decky Button inside a Focusable that holds the
@@ -22,11 +20,11 @@
  * Search puts the ring on the bar by Steam's own transfer. The stop is there while the AI is on this Deck, loaded or
  * not, so the D-pad route never changes under the ring.
  *
- * The Deck's whole memory (plan 110c, board 9 card c1-A, drawn folded as card c2-A): when the reading carries the
+ * The Deck's whole memory: when the reading carries the
  * Deck's total, the button holds OllamaMemorySplit.tsx instead of the line and the thin rail: "Memory: 12.0 of 14.5
  * GB in use", a thicker rail of three parts and a key of three rows, 95 points with the gap instead of 39. While a
- * press is answered, today's words ("Freeing memory…", the freed line, "Nothing was loaded", the answering line)
- * stand in for the head line, as drawn. Still one button, so still one stop with the same Up, Down and A.
+ * press is answered, the thin bar's words ("Freeing memory…", the freed line, "Nothing was loaded", the answering line)
+ * stand in for the head line. Still one button, so still one stop with the same Up, Down and A.
  *
  * Does not: Decide where Up and Down go, or talk to the back end itself (the hook does).
  */
@@ -45,13 +43,13 @@ import { MEMORY_BAR_WORDS, memoryBarFill, memoryBarGb, useOllamaMemoryBar, type 
 /** The Search tab's row id for the bar (bonsaiSettingsIndex.ts). */
 const MEMORY_BAR_ROW = "memory-bar";
 
-/** The drawing's gap under the slider's box (the row's 6-point gap). */
+/** The gap under the slider's box (the row's 6-point gap). */
 const GAP_ABOVE_PX = 6;
-/** The bar empties over the drawing's 700 ms; at once with reduced motion. */
+/** The bar empties over 700 ms; at once with reduced motion. */
 const EMPTY_MS = 700;
 
 const ROW_STYLE: React.CSSProperties = { display: "flex", flexDirection: "row", width: "100%" };
-/* The drawing's .b7r-mem: flat, no border, the line then the rail. */
+/* Flat, no border, the line then the rail. */
 const BAR_STYLE: React.CSSProperties = {
   display: "block",
   width: "100%",
@@ -111,7 +109,7 @@ export type OllamaMemoryBarProps = {
 /** The bar. See the header for its words, its sizes and where the ring goes. */
 export function OllamaMemoryBar({ hostRef, onMoveUp, onMoveDown }: OllamaMemoryBarProps): React.ReactElement {
   const { view, split, emptying, press } = useOllamaMemoryBar(hostRef);
-  /* The drawing lightens the bar a touch under the ring; the plugin's ring itself is its settings buttons' (scopeBase.ts). */
+  /* The bar lightens a touch under the ring; the plugin's ring itself is its settings buttons' (scopeBase.ts). */
   const [ringed, setRinged] = useState(false);
   const navRef = bonsaiSettingRowNav(MEMORY_BAR_ROW);
   const fill = emptying ? 0 : memoryBarFill(view);

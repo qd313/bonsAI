@@ -36,7 +36,7 @@
  *    vertical flow. A Left that steps the value never counts towards
  *    leaving; at the first stop (`onStepLeft` says false) Left is a dead
  *    end, so the third Left in a row there goes to Steam's menu
- *    (leftEdge.ts, plan 105).
+ *    (leftEdge.ts).
  * 4. `DeckFocusSliderThumb()` wraps the visible dot in its own Focusable,
  *    tracks whether it is focused, dragging, or being edited, and forwards
  *    pointer drags on the dot itself back through `onPointerSelect` — the
@@ -84,8 +84,8 @@ function assignDeckSliderThumbHostRef(
 
 /**
  * Left/Right must claim the move on `onMoveLeft`/`onMoveRight` themselves rather than step the
- * value from inside `onButtonDown`. Measured on device 2026-09-03 (ONBUTTONDOWN-AUDIT-01): stepping
- * from `onButtonDown` still let Steam's own navigation carry that same press out of the container,
+ * value from inside `onButtonDown`. Measured on the Deck: stepping
+ * from `onButtonDown` still lets Steam's own navigation carry that same press out of the container,
  * because `onButtonDown`'s return value does not consume a direction the way a `Focusable` move
  * handler does -- so Left stepped the value once and then the ring left the plugin for the Quick
  * Access rail. Defaulting to `true` claims the move even when the callback returns void, the same
@@ -121,7 +121,7 @@ const THUMB_BOX_W = 32;
 /**
  * The white ring while the thumb has focus, drawn by the knob itself. Steam's own ring is switched
  * off on the thumb (`noFocusRing`) because Steam places it once, when the thumb takes focus, and does
- * not re-measure when the knob steps: on the Deck (2026-10-07, plan82-M3-SLIDER-RING) the frame sat
+ * not re-measure when the knob steps: on the Deck the frame sat
  * one step behind the knob, and it was drawn around the whole 42 px box. An outline on the dot cannot
  * lag or be wider than the dot. Same white as the plugin's other controls' ring.
  */

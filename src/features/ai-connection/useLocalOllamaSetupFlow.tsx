@@ -4,7 +4,7 @@
  * Purpose: Everything that runs when a person installs Ollama on the Deck
  * itself or updates it: the press behind "Install Ollama" / "Update AI &
  * models", which runs in place on the tab after one box that asks first (an
- * update: "Update Ollama?" with the size and the sites, plan 107 lane X1; on a
+ * update: "Update Ollama?" with the size and the sites; on a
  * Deck with no models, whether to also install the starter models; and while
  * Internet downloads are off, the failed line plus the "Turn on internet
  * downloads?" box, which for an update carries the same words), the poll that reads setup progress every 1.5 seconds (faster after a Cancel), and the effect
@@ -25,14 +25,12 @@
  * state directly, so it stays in the panel and is handed in here as values
  * and a setter. The starter models' words and the call that starts a setup
  * live in localOllamaStarterSet.tsx, shared with Browse models. Cancel and
- * the card's words are ollamaSetupJob.ts's (plan 105, lane D4).
+ * the card's words are ollamaSetupJob.ts's.
  * Does not run the connection test itself; it only unblocks the ref the
  * panel's own onTestConnection is stashed behind.
  *
- * Caution: Lifted out of OllamaWhereAiRunsSection on 2026-09-24, from the
- * spot right after the mDNS-discovery hook call and right before the
- * autostart hook call — both stayed exactly where they were, so this hook
- * is called between them, in the same slot in the hook call order.
+ * Caution: OllamaWhereAiRunsSection calls this hook right after the mDNS-discovery
+ * hook and right before the autostart hook. Keep that slot in the hook call order.
  */
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from "react";
 import { toaster } from "@decky/api";
@@ -92,12 +90,12 @@ export function useLocalOllamaSetupFlow({
   setLocalSetupStatus: (v: LocalOllamaSetupStatus | null) => void;
   localSetupBusy: boolean;
   setupAutoTestRanRef: MutableRefObject<boolean>;
-  /** No longer used here: the setup box is the download notice, which takes the shell's own box hooks. */
+  /** Not used here: the setup box is the download notice, which takes the shell's own box hooks. */
   onBeforeDeckyModal: () => void;
-  /** No longer used here, as above. */
+  /** Not used here, as above. */
   onCompleteDeckyModalClose: (close: () => void) => void;
   onTestConnectionRef: RefObject<(opts?: { quiet?: boolean }) => Promise<void>>;
-  /** Called once when a setup finishes cleanly, so the tab re-reads the autostart line (F13). */
+  /** Called once when a setup finishes cleanly, so the tab re-reads the autostart line. */
   onSetupDoneRef?: RefObject<() => void>;
 }) {
   /*
@@ -151,7 +149,7 @@ export function useLocalOllamaSetupFlow({
         }
         if (opts?.offerStarterModels) {
           // With downloads off this box reads "Turn on internet downloads?" and Cancel installs nothing:
-          // nothing starts and the status line stays as it was (plan 96 F10).
+          // nothing starts and the status line stays as it was.
           // What the person left out on the first-time setup stays out here too, and the box says so.
           const askedToTurnOn = internetDownloadsAreOff();
           const leftOut = readStarterLeftOut();
@@ -220,8 +218,8 @@ export function useLocalOllamaSetupFlow({
 
   /*
    * A run this tab saw going. When it ends any way but a clean finish (cancelled, or failed part way) the
-   * program file may already be swapped and the server restarted (Deck 2026-11-15: Cancel came after
-   * the swap, 0.40.9 became 0.40.16), so the version line is read again, quietly, once.
+   * program file may already be swapped and the server restarted (a Cancel can come after
+   * the swap, as when 0.40.9 became 0.40.16 on the Deck), so the version line is read again, quietly, once.
    */
   const sawRunRef = useRef(false);
 

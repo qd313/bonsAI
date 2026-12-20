@@ -14,9 +14,9 @@
  * Does not: Update the screen from the answer; the popup carries the change through the rebuild in the
  * session note. It hands back a promise that settles when the save has been tried (never rejects), for the one
  * caller that must have the change on disk before its next call (the first-time setup's OK, which starts the
- * setup the back end checks against its own file). A failed save is logged, not shown, and remembered (plan 104, B1): the
+ * setup the back end checks against its own file). A failed save is logged, not shown, and remembered: the
  * screen that is rebuilt from the note sends those settings again instead of taking its own copy as already
- * saved, which is how a first-start change used to be lost.
+ * saved, so a first-start change is not lost.
  */
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 import type { BonsaiSettings } from "../../settings/bonsaiSettingsSchema";

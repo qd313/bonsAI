@@ -4,7 +4,7 @@
  * Purpose: The refs the Ollama tab's rows register, and the small "put the ring on that row's control"
  * helpers the tab hands from one section to the next (the knowledge base switch, the reply-style
  * slider's knob, the Thinking row, the timeout and keep-models-loaded knobs, Test
- * connection). Moved out of OllamaTab.tsx unchanged, so the tab's own file is its layout.
+ * connection). Kept out of OllamaTab.tsx so that file is only the layout.
  *
  * Used for: OllamaTab.tsx.
  *
@@ -13,12 +13,12 @@
  * the one row it was handed (a ref the row registered), never the page: under Decky the global
  * document is the wrong one.
  *
- * Folded (plan 91 § 2b): it also lists the tab's four sections in order with each one's first and last
+ * It also lists the tab's four sections in order with each one's first and last
  * control (`chain`), which the section lines use for Down into an open section and Up into the open
  * section above. Each entry also carries finders for those two controls (`firstStop`, `lastStop`), which
  * find without moving: "Open sections as you walk" reads them to know a section's first and last setting.
  *
- * Plan 108b (board 7 card 2C): with the AI on this Deck the memory bar under the Keep models loaded slider is the tab's
+ * With the AI on this Deck the memory bar under the Keep models loaded slider is the tab's
  * last control (`memoryBarHostRef`): Down from the knob hops onto it, Up from it hops back, and Connection tuning's
  * last stop is the bar (the knob when the bar is not drawn), so Up from the Open all button comes back onto it.
  *
@@ -37,7 +37,7 @@ import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
 /**
  * Focus `el` the way this tab always has (`focusInTabBody`). False only while the panel's page has lost the
  * browser's focus and Steam's ring did not follow: the section line or control then declines the press and
- * Steam's own step down the column moves the ring (plan 97, lostFocusHop.ts; FoldedSection.tsx).
+ * Steam's own step down the column moves the ring (lostFocusHop.ts; FoldedSection.tsx).
  */
 function hopInTabBody(el: HTMLElement): boolean {
   return plainHop(el, "ollama-tab", () => focusInTabBody(el));
@@ -77,7 +77,7 @@ function hopOnto(find: () => HTMLElement | null): boolean {
 const ANY_STOP = "[tabindex], button, input";
 const KNOB = "[tabindex], button";
 
-/** The tab's row refs and its hop helpers, as OllamaTab.tsx used to declare them itself. */
+/** The tab's row refs and its hop helpers. */
 export function useOllamaTabFocus() {
   const latencyWarningThumbHostRef = useRef<HTMLDivElement>(null);
   const ollamaKeepAliveThumbHostRef = useRef<HTMLDivElement>(null);
@@ -97,7 +97,7 @@ export function useOllamaTabFocus() {
   const modelsHandleRef = useRef<OllamaModelsButtonHandle | null>(null);
 
   // Registers the row's own container as the modal return-focus owner for its one-time notice
-  // (plan 57 bug D). A ref callback, not the ref object alone, because it has to re-register on
+  // A ref callback, not the ref object alone, because it has to re-register on
   // every mount -- Decky remounts this whole screen when the notice popup closes, and a plain
   // `useRef` object does not fire again on its own. The row is not a single button (it is four,
   // and which one was pressed can change what is selected), so the registered owner is the row's
@@ -130,7 +130,7 @@ export function useOllamaTabFocus() {
   );
   /*
    * AI & models' last control, for Up from the next line: whichever of Test connection and the AI models button
-   * comes later on the page (plan 107 lane M2). With the AI on this Deck that is the connection line (AI models sits
+   * comes later on the page. With the AI on this Deck that is the connection line (AI models sits
    * above it, under Update); with the AI on a PC it is AI models, after the connection row. When Test connection is
    * greyed (a test or a setup running) it still takes the ring on the Deck, so it is no use asking the button; the
    * ring lands on it and its own Up (`handleMoveUpFromConnection`) goes on by the plugin's own state.
@@ -179,10 +179,10 @@ export function useOllamaTabFocus() {
   );
 
   /*
-   * The four sections in order, with each one's first and last control: the folded tab's D-pad chain. The fifth,
-   * "AI models", went in plan 107 (lane M2): its button is in the first section now, so Connection tuning is last and
-   * Up from the floating Open all button lands on its last control (its line, when it is closed): the memory bar with
-   * the AI on this Deck (plan 108b), else the Keep models loaded knob.
+   * The four sections in order, with each one's first and last control: the folded tab's D-pad chain. The AI models
+   * button is in the first section, so Connection tuning is last and Up from the floating Open all button lands on
+   * its last control (its line, when it is closed): the memory bar with the AI on this Deck, else the Keep models
+   * loaded knob.
    */
   const chain = useMemo<FoldChainSection[]>(
     () => [

@@ -1,7 +1,7 @@
 /**
  * Title: The first-time setup's checklist: every download, its size and its site, with tick boxes
  *
- * Purpose: The top of the popup's first screen (board 5, tab 4, round 4 B): five rows, one per download, each with
+ * Purpose: The top of the popup's first screen: five rows, one per download, each with
  * a tick box, its name, its size with what it is for, and the site it comes from, and the total at the top right,
  * which follows the ticks (about 6.9 GB with all, about 5.8 GB with the least). The AI engine (Ollama) and the
  * answer model are locked on: without them nothing answers, so they are drawn ticked and are not stops. The
@@ -10,8 +10,8 @@
  *
  * Used for: FirstRunWhereAiRunsModal.tsx.
  *
- * Solves: The maintainer's notes on the drawings: "a checklist of all the things it's installing and from what
- * site", with the sizes known (Ollama's included), and "functional tickboxes". The voice engine's row also says
+ * Solves: A checklist of everything the setup installs and from what site, with the sizes known (Ollama's
+ * included) and working tick boxes. The voice engine's row also says
  * its build fetches compilers from the image's package servers, which it names (downloadSites.ts; the download box
  * adds "and the sites they hand off to", which does not fit this one-line row), so every place the setup reaches is
  * named before anything starts.
@@ -57,7 +57,7 @@ type ChecklistItem = {
   row: ChecklistStopRow | null;
 };
 
-/** The five downloads, as drawn. Sizes are named constants with their source and date (downloadSizes.ts). */
+/** The five downloads. Sizes are named constants with their source and date (downloadSizes.ts). */
 const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
   { name: "AI engine (Ollama)", size: OLLAMA_DOWNLOAD_SIZE, site: OLLAMA_PROGRAM_SITES, why: "needed", tick: null, row: null },
   { name: `Answer model ${TIER1_ESSENTIALS_TAG}`, size: ANSWER_MODEL_DOWNLOAD_SIZE, site: OLLAMA_REGISTRY_SITES, stacked: true, why: "needed", tick: null, row: null },
@@ -99,7 +99,7 @@ export function leftOutFromTicks(ticks: ChecklistTicks): StarterLeftOut[] {
 }
 
 const BOX_PATH = <rect x="3.5" y="3.5" width="17" height="17" rx="3" />;
-/** The tick box, ticked or empty, as drawn. */
+/** The tick box, ticked or empty. */
 function TickBox({ on, locked }: { on: boolean; locked: boolean }): React.ReactElement {
   const color = locked ? "#6f8aa5" : on ? "#7ee2a8" : "#8b929a";
   return (

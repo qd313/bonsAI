@@ -1,17 +1,14 @@
 /**
  * Title: The "AI models" button in the Ollama tab's first section ("AI & models")
  *
- * Purpose: The one way into the AI models box from the Ollama tab (plan 107 lane M2, board 6 tab 5, the maintainer's
- * pick): its name on the left, the licence level beside it, an arrow on the right. With the AI on this Deck it sits
- * under Update AI & models, in the place "Browse models" had (both opened the same box); with the AI on a PC it sits
- * after the connection row, where there was no way in before. The tab's old fifth section ("AI models", one button)
- * is gone.
+ * Purpose: The one way into the AI models box from the Ollama tab: its name on the left, the licence level beside
+ * it, an arrow on the right. With the AI on this Deck it sits under Update AI & models; with the AI on a PC it sits
+ * after the connection row.
  *
  * Used for: OllamaLocalSetupBlock.tsx (the AI on this Deck) and OllamaWhereAiRunsSection.tsx (the AI on a PC). Only
  * one of the two is ever drawn, so one return-focus id is enough.
  *
- * Solves: Two buttons opened the same box with two return-focus ids, and with the AI on a PC only the one at the far
- * end of the tab existed (twelve presses from the top). Now one button, one id, in the first section in both states.
+ * Solves: One button and one return-focus id for the box, in the first section in both states.
  *
  * Focus: a Decky Button inside a Focusable that holds its Up and Down (Steam calls a Focusable's move handlers, never
  * a Decky Button's) and a Steam node. A press remembers "ollama-models-hub" in the return-focus registry (a module,
@@ -59,7 +56,7 @@ export type OllamaModelsButtonProps = {
 };
 
 const ROW_STYLE: React.CSSProperties = { display: "flex", flexDirection: "row", width: "100%" };
-/* The drawing's plain glass button (Browse models' look): the name, the level filling the middle, the arrow. */
+/* A plain glass button: the name, the level filling the middle, the arrow. */
 const BUTTON_STYLE: React.CSSProperties = {
   flex: "1 1 100%",
   display: "flex",

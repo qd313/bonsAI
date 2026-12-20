@@ -2,14 +2,13 @@
  * Title: The "AI & models" section (once "Where AI runs") — shared constants
  *
  * Purpose: The fixed numbers and canned copy the "AI & models" panel uses
- * for its connection tests, its mDNS search, and its three local-install
+ * for its connection tests, its mDNS search, and its two local-install
  * setup profiles (Tier 1 essentials, update-installed).
  *
  * Used for: OllamaWhereAiRunsSection.tsx only.
  *
- * Solves: Keeps the panel's own file shorter by moving values nothing
- * computes — none of this runs when the module loads, so a move here never
- * changes when anything fires.
+ * Solves: Keeps the panel's own file shorter: these are plain values nothing
+ * computes, so none of this runs when the module loads.
  *
  * Does not: Declare any type, hook, or component with logic. See
  * OllamaWhereAiRunsSection.types.ts for the shapes this panel uses.

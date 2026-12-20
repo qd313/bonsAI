@@ -25,31 +25,22 @@
  * already owns. This file only decides whether to show the popup before a
  * change lands, and remembers that it has been shown.
  *
- * Two device bugs fixed here (measured 2026-09-17, workshop:test-evidence/plan57-REASONING-07.json):
+ * Two things here depend on Decky rebuilding the plugin's whole screen when this kind of popup closes:
  *
- * (a) The D-pad ring used to be sent back with a plain `focusBackOnto(sourceEl)` -- a direct
- *     reference to the pressed button, kept across the popup's lifetime. Decky remounts the
- *     plugin's whole screen when this kind of popup closes (see modalReturnFocusRegistry.ts),
- *     so that reference is a detached, unmounted node by the time the popup actually closes --
- *     focusing it is a no-op, which is why the ring landed on the tab strip instead. Fixed by
- *     using the same registry every other popup on this screen uses: `rememberModalReturnFocus`
- *     before the popup opens, and a registered owner the registry can find again after the
- *     remount.
- * (b) Accepting used to apply the change with a plain `setAskThinkEffort(next)` and nothing
- *     else. `onBeforeDeckyModal` (captureSessionBeforeModal) snapshots the whole session,
- *     including every setting, right before the popup opens -- before the person has chosen
- *     anything. Decky's remount restores settings from that snapshot in preference to a fresh
- *     read from disk (see `takeRestoredSettingsSnapshot` in usePluginSettings.ts), so the
- *     snapshot's still-Off value always won, no matter how fast the setting itself saved.
- *     `useRoutingOrderModal.ts` hit the identical bug for the model try-order pickers (2026-09-06)
- *     and fixed it by patching the pending snapshot right after applying the change, with
- *     `patchPendingSessionSettingsSnapshot`; this file does the same thing for the level chosen
- *     here.
- * (c) The patched snapshot made the rebuilt screen READ the choice, but the settings file never got
- *     it: the waiting 400 ms save is cancelled by the rebuild, and the rebuilt screen treats what
- *     it restored as already saved (Deck 2026-10-17, workshop:test-evidence/
- *     plan94-P94-REPLY-STYLE.json). "Show thinking" now also sends the level straight to
- *     `save_settings` (one field) before the box closes. "Keep it off" sends nothing.
+ * (a) The D-pad ring comes back through the shared return-focus registry (modalReturnFocusRegistry.ts):
+ *     `rememberModalReturnFocus` before the popup opens, and a registered owner the registry can find
+ *     again after the rebuild. A direct reference to the pressed button would be a detached node by the
+ *     time the popup closes, so focusing it would do nothing and the ring would land on the tab strip.
+ * (b) Accepting must patch the pending session snapshot. `onBeforeDeckyModal` (captureSessionBeforeModal)
+ *     snapshots the whole session, every setting included, right before the popup opens, before the
+ *     person has chosen anything. The rebuild restores settings from that snapshot in preference to a
+ *     fresh read from disk (see `takeRestoredSettingsSnapshot` in usePluginSettings.ts), so without the
+ *     patch (`patchPendingSessionSettingsSnapshot`) the still-Off value would always win, however fast
+ *     the setting itself saved.
+ * (c) The patch makes the rebuilt screen READ the choice, but not save it: the waiting 400 ms save is
+ *     cancelled by the rebuild, and the rebuilt screen treats what it restored as already saved. So
+ *     "Show thinking" also sends the level straight to `save_settings` (one field) before the box
+ *     closes. "Keep it off" sends nothing.
  */
 import { useCallback, useEffect, useRef } from "react";
 import { showModal } from "@decky/ui";
@@ -82,9 +73,9 @@ function markThinkingNoticeAccepted(): void {
 
 /**
  * Sends just the chosen level to the settings file, right now. The settings hook's own save waits
- * 400 ms and the box closing rebuilds the screen first, so the waiting save never runs (Deck
- * 2026-10-17: screen Brief, file off). The rebuilt screen then restores Brief from the patched
- * session copy and counts it as already saved. Same direct-save shape as `turnOnDownloads` in
+ * 400 ms and the box closing rebuilds the screen first, so the waiting save never runs (the
+ * screen would read Brief while the file still said off). The rebuilt screen restores Brief from
+ * the patched session copy and counts it as already saved. Same direct-save shape as `turnOnDownloads` in
  * downloadNotice.tsx. A failed send is only logged: the hook's own save still diffs against disk.
  */
 async function saveThinkingEffortNow(next: AskThinkEffortId): Promise<void> {
@@ -152,8 +143,7 @@ export function useThinkingNoticeGate(
             // still at Off -- before this popup ever opened. Decky's remount restores settings
             // from that snapshot in preference to a fresh disk read, so without this patch the
             // choice just made would be silently overwritten with the stale Off the moment the
-            // popup closes. Same defect and same fix `useRoutingOrderModal.ts` uses for the
-            // model try-order pickers.
+            // popup closes. downloadNotice.tsx patches the snapshot the same way.
             patchPendingSessionSettingsSnapshot({ askThinkEffort: next });
             // Written to the settings file before the box closes and the screen is rebuilt, so
             // the pick is on disk even though the waiting 400 ms save never gets to run.

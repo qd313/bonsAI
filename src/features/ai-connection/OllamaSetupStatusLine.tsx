@@ -1,16 +1,14 @@
 /**
  * Title: The lines under Update AI & models and Install Ollama
  *
- * Purpose: What the "Local Ollama setup" block says under its two buttons when no run is going (board 5, tab 2,
- * round 2: `b5t2Zone2`): the hint before any run, or the last run's result (the sentence the back end wrote, which
+ * Purpose: What the "Local Ollama setup" block says under its two buttons when no run is going: the hint before any run, or the last run's result (the sentence the back end wrote, which
  * names the version now answering), the reason it failed, or that it was cancelled; and under that, always, the sites
  * the downloads come from. While a run goes it says nothing: the job card above shows the run.
  *
  * Used for: OllamaLocalSetupBlock.tsx, directly under the buttons (or the card).
  *
- * Solves: The maintainer asked to see a run on the tab (plan 87, call 2); plan 105 moved the moving line onto the job
- * card and took the box of raw installer lines off the tab (the plan's small question 2; the lines still go to the
- * plugin's log). Before, "Cancelled" was drawn red like a failure, and no line said where the downloads come from.
+ * Solves: The moving line lives on the job card and the raw installer lines are not shown on the tab (they still go
+ * to the plugin's log). "Cancelled" is not drawn red like a failure, and a line says where the downloads come from.
  * Everything here is read from the setup status the back end keeps, never from this component's own memory, because
  * closing a Decky box rebuilds the tab and in-memory state is lost.
  *

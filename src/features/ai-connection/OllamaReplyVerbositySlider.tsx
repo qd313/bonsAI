@@ -1,6 +1,6 @@
 /**
  * Title: Reply verbosity slider
- * Purpose: Three-stop Deck slider for Caveman / Balanced / Detailed reply prose style.
+ * Purpose: Four-stop Deck slider for Terse / Caveman / Balanced / Detailed reply prose style.
  * Used for: Ollama tab reply settings with parent thumb ref for vertical focus hops.
  * Solves: Maps replyVerbosity ids to DeckFocusSlider with chip labels under the track.
  * Does not: Inject system prompts — backend applies verbosity modifier on ask requests.
@@ -27,7 +27,7 @@ export type OllamaReplyVerbositySliderProps = {
   onMoveDown?: () => boolean;
 };
 
-/** Three-stop track: Caveman / Balanced / Detailed (balanced = no prompt inject). */
+/** Four-stop track: Terse / Caveman / Balanced / Detailed (Balanced adds no instruction). */
 export function OllamaReplyVerbositySlider(props: OllamaReplyVerbositySliderProps) {
   const { value, onChange, thumbHostRef, onMoveUp, onMoveDown } = props;
   const maxIdx = REPLY_VERBOSITY_ORDER.length - 1;
@@ -86,7 +86,7 @@ export function OllamaReplyVerbositySlider(props: OllamaReplyVerbositySliderProp
       thumbHostProps={{ "data-bonsai-reply-verbosity-thumb": "1" }}
       onSelectClientX={selectClientX}
       onStepLeft={() => {
-        /* At the first stop nothing moves: the slider's Left is then a dead end (leftEdge.ts, plan 105). */
+        /* At the first stop nothing moves: the slider's Left is then a dead end (leftEdge.ts). */
         if (index <= 0) return false;
         applyIndex(index - 1);
         return true;

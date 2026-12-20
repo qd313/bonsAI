@@ -9,9 +9,8 @@
  * uses the one shared store (`tabMdnsDiscovery`); the first-run popup, which is not rebuilt, gets a private one.
  *
  * Solves: After A on Search the box closed, Steam rebuilt the Ollama tab, and the search's "running" flag and
- * its result, kept in the old copy of the tab, were thrown away: nothing showed, ever (Deck 2026-10-18,
- * plan96-P96-FINDLAN.json). Same shape as the knowledge base download (plan 64) and the voice install marker
- * (voiceInstallBusyStore.ts, plan 96).
+ * its result, kept in the old copy of the tab, would be thrown away: nothing would ever show. Same shape as the
+ * knowledge base download's store and the voice install marker (voiceInstallBusyStore.ts).
  *
  * Does not: Talk to the back end or know how a search is done; it holds the state and tells listeners.
  */

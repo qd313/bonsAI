@@ -11,9 +11,8 @@
  * Used for: OllamaWhereAiRunsSection.tsx: every status it reads goes through `noteOllamaSetupStatus`, and a tab
  * rebuilt mid-run starts from `lastRunningOllamaSetupStatus` (the card at once, not a flash of the buttons).
  *
- * Solves: The run used to show as the raw words the installer prints ("Pull 1/2 — gemma4 · Downloading 6e4c38e1172f:
- * 43% 1.3 GB/3.2 GB 25 MB/s 1m10s") and a box of installer lines. Board 5, tab 2, round 2 draws plain lines; the raw
- * lines still go to the plugin's log (the plan's small question 2).
+ * Solves: A run is shown as plain lines, not as the raw words the installer prints ("Pull 1/2 — gemma4 · Downloading
+ * 6e4c38e1172f: 43% 1.3 GB/3.2 GB 25 MB/s 1m10s"); the raw lines still go to the plugin's log.
  *
  * Does not: Start a run (localOllamaStarterSet.tsx), or draw anything.
  */
@@ -132,7 +131,7 @@ export function ollamaSetupFace(st: LocalOllamaSetupStatus, kind: RunKind): JobF
   const stoppingTitle = st.stage === "restart" ? "Stopping after the restart" : ownStoppingTitle;
   const [line1, line2] = st.stage === "pull" ? pullLines(st) : stepLines(st);
   const sites = sitesOf(st, kind);
-  /* One model: its name is in the title, so the card's first line is the numbers and the second the sites (board 11, tab 5). */
+  /* One model: its name is in the title, so the card's first line is the numbers and the second the sites. */
   if (kind === "pull" && st.stage === "pull" && st.current_tag && (st.total_pull_steps ?? 1) <= 1) {
     return { title, stoppingTitle, line1: line2, line2: sites, sites: "", fraction: fractionOf(st, kind) };
   }

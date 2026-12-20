@@ -15,7 +15,7 @@
  * Does not: Decide what each of the four settings actually asks the model to
  * do, or what happens when the chosen model cannot think at all — both live
  * in the backend's `ollama_ask_budgets`, which falls back silently in that
- * case (decision D21).
+ * case.
  */
 import { Focusable, Button } from "@decky/ui";
 
@@ -38,7 +38,7 @@ export type OllamaThinkingEffortRowProps = {
 
 /**
  * The four buttons under the row's name. The line that explains what the selected one does is not
- * drawn here any more: the Ollama tab folds (plan 91 § 2b) and shows it in its help strip while the
+ * drawn here: the Ollama tab shows it in its help strip while the
  * ring is on the row (OllamaTab.tsx puts it on the row's DenseRow), so it changes with the pick there.
  *
  * In: the effort level currently selected, a callback to run when a

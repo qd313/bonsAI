@@ -8,7 +8,7 @@
  * between — there is no in-between value to land on.
  *
  * Used for: The Ollama tab's Connection tuning section. Its name is on the slider's own line ("Keep
- * models loaded: 5m"); the folded tab (plan 91 § 2b) shows its longer text in the help strip.
+ * models loaded: 5m"); the folded tab shows its longer text in the help strip.
  *
  * Solves: One shared slider control (DeckFocusSlider) reused here with a
  * fixed list of duration presets instead of a free-form number field, since
@@ -103,7 +103,7 @@ export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAli
       thumbHostProps={{ "data-bonsai-ollama-keepalive-thumb": "1" }}
       onSelectClientX={selectClientX}
       onStepLeft={() => {
-        /* At the first stop nothing moves: the slider's Left is then a dead end (leftEdge.ts, plan 105). */
+        /* At the first stop nothing moves: the slider's Left is then a dead end (leftEdge.ts). */
         if (index <= 0) return false;
         applyIndex(index - 1);
         return true;

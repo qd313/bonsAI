@@ -9,15 +9,14 @@
  * (how detailed replies are and how much thinking happens before
  * answering), and Connection tuning (how long to wait before a warning or a
  * timeout, how long to keep a model loaded in memory, and, with the AI on this
- * Deck, a bar showing how much memory it holds now that frees it on A). Until plan 107 (lane M2, board 6 tab 5) AI models was a
- * fifth section of its own and the first was called "Where AI runs". This file also owns handing the D-pad between
+ * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
  *
- * Folded (plan 91 § 2b, plan 92 T0): each of the four sections is one line (FoldedSection) showing a
+ * Folded: each of the four sections is one line (FoldedSection) showing a
  * summary of its values; A opens or closes it, several can be open at once, the first is open on a
  * first visit. Inside, one line per setting; a row's longer text shows in the help strip at the bottom
  * of the panel while the ring is on it; the floating Open all button opens or closes every section. The
- * hand-wired hops between sections now go to the section lines: a section's last control hands Down to
+ * hand-wired hops between sections go to the section lines: a section's last control hands Down to
  * the next line (foldLineBelow), its first control hands Up to its own line (takeFoldLine).
  *
  * Used for: The Ollama tab in index.tsx.
@@ -142,7 +141,7 @@ export type OllamaTabProps = {
  * 5. Connection tuning: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
  *    keep-models-loaded slider and, with the AI on this Deck, the memory bar
- *    under it (plan 108b): the tab's last control.
+ *    under it: the tab's last control.
  */
 export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaIp,
@@ -363,7 +362,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
                     onMoveUp={latencyTimeoutsCustomEnabled ? focusLatencyWarningThumb : focusCustomTimeoutsToggle}
                     onMoveDown={() => downFromKeepAlive(() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning"))}
                   />
-                  {/* The memory bar (plan 108b, board 7 card 2C): only with the AI on this Deck, never a stop otherwise. */}
+                  {/* The memory bar: only with the AI on this Deck, never a stop otherwise. */}
                   {ollamaLocalOnDeck ? (
                     <OllamaMemoryBar
                       hostRef={memoryBarHostRef}

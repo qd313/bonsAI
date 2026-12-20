@@ -13,19 +13,16 @@
  *
  * Does not: Own the toggle's checked value, the saved setting
  * (`ollamaLocalAutostart`), or the `autostartStatus`/`autostartBusy` state
- * itself — those stay in the panel (the panel still shows them in its own
- * JSX) and are handed in here as setters, so this hook's own hook calls
- * stay exactly the three the panel used to make at this spot: the two
- * useState calls for that state still happen in the panel, at the same
- * position they always did.
+ * itself — those stay in the panel (the panel shows them in its own
+ * JSX) and are handed in here as setters, so this hook makes exactly three
+ * hook calls at its spot in the panel; the two useState calls for that
+ * state are made by the panel itself.
  *
  * Does not: touch the "Run AI on this Deck" toggle or the local-install
  * flow next to it.
  *
- * Caution: Lifted out of OllamaWhereAiRunsSection on 2026-09-24. The block
- * it came from was the last three hooks in the component, called with
- * nothing after them but the JSX return, so the move keeps the same
- * position in the hook call order relative to everything before it.
+ * Caution: OllamaWhereAiRunsSection calls this hook last, with nothing after
+ * it but the JSX return. Keep that slot in the hook call order.
  */
 import { useCallback, useEffect } from "react";
 import { toaster } from "@decky/api";

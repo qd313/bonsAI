@@ -2,17 +2,16 @@
  * Title: The Internet downloads switch on the first-time setup screen
  *
  * Purpose: The real Internet downloads permission, in the Permissions tab's own title and description, drawn as
- * the picked drawing's 40-point row (board 5, tab 4, round 4 B): the words on the left, a switch on the right,
+ * a 40-point row: the words on the left, a switch on the right,
  * blue when on. It starts as the permission is (off on a fresh install) and nothing turns it on but the person's
  * own press; the screen saves each press at once through the download notice's permission save
- * (setInternetDownloadsFromSwitch, plan 104's path), and a failed save puts the switch back with a message.
+ * (setInternetDownloadsFromSwitch), and a failed save puts the switch back with a message.
  *
  * Used for: FirstRunWhereAiRunsModal.tsx.
  *
- * Solves: The maintainer's note on the checklist drawing: "copy the permission that is auto-enabled to this
- * screen. User toggles it and hits a confirm OK". Steam's own switch row is taller than the drawn one and the
- * screen has about 11 points to spare (firstRunBoxLayout.ts), so this is the drawn row, built from the popup's
- * own button.
+ * Solves: The permission is turned on from the first screen itself: the person toggles it and then presses OK.
+ * Steam's own switch row is taller than this one and the screen has about 11 points to spare
+ * (firstRunBoxLayout.ts), so this row is built from the popup's own button.
  *
  * Does not: Save anything itself (the screen does, so it can keep OK grey until the save has come back), or show
  * under Steam's parental lock as anything but off: there it is greyed and says why, in the same height.
@@ -46,7 +45,7 @@ const ROW_STYLE: CSSProperties = {
   fontSize: textPx(12.5),
 };
 
-/** The switch itself, 33 by 18 as drawn: grey off, Steam's blue on. */
+/** The switch itself, 33 by 18: grey off, Steam's blue on. */
 function SwitchTrack({ on }: { on: boolean }): React.ReactElement {
   return (
     <span aria-hidden style={{ width: 33, height: 18, borderRadius: 9, background: on ? "#1a9fff" : "#32373d", position: "relative", flex: "none" }}>

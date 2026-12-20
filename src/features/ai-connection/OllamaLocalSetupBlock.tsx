@@ -1,25 +1,24 @@
 /**
  * Title: The Ollama tab's "Local Ollama setup" block: Update (or Install) or the job card, then AI models
  *
- * Purpose: The part of "AI & models" that installs and updates Ollama on the Deck (plan 105, lane D4, board 5
- * tab 2, round 2 B). With no run going: "Update AI & models" (or "Install Ollama"), "AI models" (plan 107 lane M2,
- * board 6 tab 5: in Browse models' old place, the one way into the AI models box), and under them the last result and
+ * Purpose: The part of "AI & models" that installs and updates Ollama on the Deck. With no run going:
+ * "Update AI & models" (or "Install Ollama"), "AI models" (the one way into the AI models box), and under them the last result and
  * the sites the downloads come from. A press on Update or Install opens its box first ("Update Ollama?",
  * or the starter models question; the flow's); the box's yes swaps Update for one
  * job card (JobCard.tsx: what is downloading, how far, how fast, the sites, Cancel at its top right), and the ring
- * goes to that Cancel on the same press. AI models stays under the card, so the box can still be opened during a run,
- * as it could from the old fifth section. When the run ends Update comes back, and a ring on Cancel goes to Update.
+ * goes to that Cancel on the same press. AI models stays under the card, so the box can still be opened during a run.
+ * When the run ends Update comes back, and a ring on Cancel goes to Update.
  *
  * Used for: OllamaWhereAiRunsSection.tsx, while "Run AI on this Deck" is on.
  *
- * Solves: The run used to darken Update ("Updating..."), grey Browse, add a red Cancel on a row of its own and a box
- * of raw installer lines: three stops and about 400 px of tab for one job (board 5's reading). Now it is one card of
- * 110 px with one stop, and AI models under it.
+ * Solves: A run shows as one card of 110 px with one stop (Cancel), and AI models under it, instead of a darkened
+ * Update, a greyed Browse, a red Cancel on a row of its own and a box of raw installer lines (three stops and about
+ * 400 px of tab for one job).
  *
  * Does not: Start, poll or cancel a run itself: the section's hook starts it, ollamaSetupJob.ts turns its status into
  * the card, runningJobs.ts cancels it. Does not draw the connection line below it.
  *
- * Focus (docs/focus-graph.md, "The Ollama tab's setup buttons"): every stop here is a Decky Button inside a Focusable
+ * Focus (docs/focus-graph.md): every stop here is a Decky Button inside a Focusable
  * that holds its moves and a Steam node. With no run: Update (Up: the switch above; Down: AI models). With a run:
  * Cancel (Up: the switch above; Down: AI models; Left and Right hold). AI models (Up: Update or Cancel; Down: on
  * below). Every
@@ -129,9 +128,9 @@ export function OllamaLocalSetupBlock({
     enterFromBottom: () => takeModels() || (card ? takeCancel() : takeUpdate()),
   }));
 
-  /* The press swaps Update for the card: a ring on Update goes to the card's Cancel (the drawing: on the same press). */
+  /* The press swaps Update for the card: a ring on Update goes to the card's Cancel, on the same press. */
   const updateRowRef = useHandRingOnGone(() => void takeCancel());
-  /* The run ends and the card goes: a ring on Cancel goes to Update (Deck 2026-10-14, plan93-P93-B10-CANCEL.json). */
+  /* The run ends and the card goes: a ring on Cancel goes to Update. */
   const cancelRowRef = useHandRingOnGone(() => void takeUpdate());
 
   return (
@@ -175,7 +174,7 @@ export function OllamaLocalSetupBlock({
             <Button
               ref={(el: HTMLDivElement | null) => {
                 updateBtnRef.current = el as HTMLButtonElement | null;
-                // Its box (the starter models question) rebuilds this tab on close; the ring comes back here (plan72-F3-DL.json).
+                // Its box (the starter models question) rebuilds this tab on close; the ring comes back here.
                 registerModalReturnFocusOwner("ollama-local-setup", el);
               }}
               className={FOCUS_RING_BTN_CLASS}
@@ -202,7 +201,7 @@ export function OllamaLocalSetupBlock({
 
 /**
  * The lines under the buttons, as the job's face once it has ended: the bar's "Update failed" goes once the person
- * can read the same result here (board 5: the result line counts as the job's face).
+ * can read the same result here.
  */
 function ResultLines({ status }: { status: LocalOllamaSetupStatus | null }): React.ReactElement {
   const ref = React.useRef<HTMLDivElement | null>(null);

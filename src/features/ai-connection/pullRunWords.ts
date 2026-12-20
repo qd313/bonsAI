@@ -5,13 +5,12 @@
  * models box, a typed name, the meaning-search model) gets its own words: "Downloading qwen3:1.7b", then "qwen3:1.7b is
  * ready" / "You can use it now.", or "Download cancelled" / "qwen3:1.7b was not kept.", or "Could not download qwen3:1.7b"
  * with the back end's plain reason. Two or more say how many ("Downloading 2 models", "2 models are ready").
- * Board 11, tab 5, pick A.
  *
  * Used for: ollamaSetupJob.ts (the card's title and the bar's result) and OllamaSetupStatusLine.tsx (the line under the
  * buttons on the Ollama tab). All read the same status, so the three places always agree.
  *
- * Solves: A pull used to borrow the words of "Update AI & models" ("Updating AI & models", "Update finished") though
- * nothing was updated, and the model's name was missing from the end of the run.
+ * Solves: A pull must not borrow the words of "Update AI & models" ("Updating AI & models", "Update finished") when
+ * nothing was updated, and the model's name belongs at the end of the run.
  *
  * The cancelled line says "was not kept" only when the back end reported (`still_installed`) that the name is not installed.
  *

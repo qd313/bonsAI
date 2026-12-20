@@ -47,7 +47,7 @@ def user_asks_for_detail_depth(question: str) -> bool:
 
 
 def terse_reply_applies(reply_verbosity: object) -> bool:
-    """True when the Reply style slider is on its Terse stop (plan 93).
+    """True when the Reply style slider is on its Terse stop.
 
     Terse is a stop on the slider, not an Ask mode, so it applies in Speed, Strategy and Expert
     alike. Only the exact saved id counts, so a stray value cannot shorten anyone's answers.
@@ -75,12 +75,12 @@ def build_reply_language_block(reply_language: str) -> str:
     )
 
 
-# Plan 105 (row P105-HEADLINE-01): "Headline first". One sentence in the prompt asks the AI to open the answer
+# "Headline first". One sentence in the prompt asks the AI to open the answer
 # with one short sentence that carries the point, so the reply-ready popup over a game (it shows only the first
 # words), a spoken answer and the first thing in the panel are useful by themselves. Nothing is drawn differently;
 # only the words change. It sits here, with the other reply-shape rules, rather than in ollama_prompts.py: it shapes
 # how the reply reads, not what it is about, and the one switch below turns it off completely. It is the house
-# style, not a setting: on since 2026-11-17, the maintainer's call after plan 105's answer test (more first
+# style, not a setting: on, the maintainer's call after the answer test (more first
 # sentences stand alone; a little of an ending can slip out on story questions).
 HEADLINE_FIRST_ON = True
 HEADLINE_FIRST_LINE = (
@@ -90,7 +90,7 @@ HEADLINE_FIRST_LINE = (
 )
 
 
-# Plan 106 (lane H1): words and phrases that mean "a note about how my answers open or are shaped". When one of the
+# Words and phrases that mean "a note about how my answers open or are shaped". When one of the
 # notes picked for a turn holds one, that turn leaves the Headline sentence out, so the note decides and the house
 # style steps aside. Asking the AI to choose between the note and the sentence did not work on the answer test (the
 # note won about one answer in five); with no sentence no answer opened with a one-line summary. The list is plain

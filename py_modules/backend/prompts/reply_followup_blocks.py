@@ -52,7 +52,7 @@ def sanitize_reply_followup(raw: Any) -> Optional[dict]:
     }
 
 
-# Decision D46 (2026-09-01): the parent answer is pasted into the follow-up message, and a
+# The parent answer is pasted into the follow-up message, and a
 # Strategy reply can run to 1,600 tokens on its own. Against the Deck's 4,096-token window that
 # paste plus the system prompt plus the new reply budget did not fit, and Ollama drops the start
 # of the prompt silently. 1,500 characters (~400 tokens) keeps the orientation and the first

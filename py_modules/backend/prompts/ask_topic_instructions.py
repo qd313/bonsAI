@@ -72,7 +72,7 @@ def _user_asks_sweet_spot_tuning(question: str) -> bool:
 
     These all want the same answer: exact Quick Access values (TDP in watts, a frame cap, the
     refresh rate). A reply that only lists general tips has nothing a person can set, which is
-    what plan 72 and plan 78 saw (5 of 18 power answers held a number). "What is my TDP right
+    what was measured on the Deck (5 of 18 power answers held a number). "What is my TDP right
     now" and Ollama / network questions are different jobs and do not match."""
     s = (question or "").lower()
     if not s.strip() or is_current_tdp_read_intent(s) or user_asks_ollama_bonsai_host_or_latency(s):
@@ -377,9 +377,8 @@ MODEL_POLICY_TIERS_LINE = (
 )
 
 # Strategy first turns carry a mandatory game choice menu. With no game running, a question about
-# the Deck itself made the model take the game from the chat's earlier question (seen 2026-09-27,
-# plan 72; cause found in plan 76). This wins over the mandatory wording, like the model-policy
-# line above it does.
+# the Deck itself made the model take the game from the chat's earlier question. This wins over
+# the mandatory wording, like the model-policy line above it does.
 DECK_ITSELF_NO_GAME_MENU_LINE = (
     "\n\nDECK ITSELF (Strategy first turn): This message looks like a question about the Steam Deck itself "
     "(SteamOS, the overlay, Quick Access, controls, settings, or bonsAI), not about a game, and no game is running. "

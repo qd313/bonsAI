@@ -10,7 +10,7 @@ block) and for every turn in every mode (the two-part block), so the text lands 
 prompt the model reads for each Ask.
 
 Solves: On the Deck's own small model Expert answered no fuller than Speed (median 511 against
-551 characters) and both modes dropped half of a two-part question (plan 96, row P96-F8-EXPERT).
+551 characters) and both modes dropped half of a two-part question.
 Expert and Speed had the same prompt, so there was nothing to make Expert deeper.
 
 Does not: Set the reply length cap (ollama_ask_budgets) or the Reply style slider's own blocks

@@ -60,11 +60,10 @@ How it works:
    wrapped, or, for a game whose own profile treats bosses as routine gameplay rather than story,
    relax the rule further still.
 4. Once the AI has answered, `format_ai_response()` does one light pass over the reply — it never
-   touches the wording. It used to also append a short `[AttachDebug: ...]` note to the visible
-   answer any time the question carried an attachment at all, whether or not anything actually
-   went wrong with it; that note is gone from the reply now (D104) and, where wired by the
-   caller, the same counts go to the verbose app log instead. A separate note spelling out an
-   actual attachment problem is still added, only when there was one.
+   touches the wording. It does not append a debug note about attachments to the visible answer
+   when nothing went wrong: where wired by the caller, the attachment counts go to the verbose
+   app log instead. A separate note spelling out an actual attachment problem is added, only
+   when there was one.
 5. Separately, `build_reply_followup_context_block()` handles the "this was wrong / too long /
    spoiled something" chips: when a person taps one and asks a refinement, this pastes the
    previous question and answer (trimmed to a safe length) ahead of their new message, so the
@@ -75,16 +74,15 @@ against measured answers on real questions, not just written once and left — a
 to each one that was, explaining what changed and what the numbers were. Changing that wording
 without re-measuring can undo a fix that took real testing to find.
 
-Split note: the named-entity extraction this file used to do (kb_card_names,
-extract_strategy_asked_entity, kb_text_covers_asked_entity, and their phrasing patterns) now
-lives in strategy_entity_extraction.py, the spoiler-policy wording (spoiler consent check,
-low-spoiler-risk title logic, and the actual policy paragraphs) now lives in
-strategy_spoiler_policy.py, the topic classifiers plus their call-out text (Ollama host
-help, model policy tiers, power/TDP, display resolution, troubleshooting) now live in
-ask_topic_instructions.py, the reply verbosity / reply language blocks now live in
-reply_style_blocks.py, and the reply-refinement chip handling (sanitize_reply_followup,
-build_reply_followup_context_block) now lives in reply_followup_blocks.py; all are
-re-exported here.
+Where things live: the named-entity extraction (kb_card_names, extract_strategy_asked_entity,
+kb_text_covers_asked_entity, and their phrasing patterns) is in strategy_entity_extraction.py,
+the spoiler-policy wording (spoiler consent check, low-spoiler-risk title logic, and the
+actual policy paragraphs) is in strategy_spoiler_policy.py, the topic classifiers plus their
+call-out text (Ollama host help, model policy tiers, power/TDP, display resolution,
+troubleshooting) are in ask_topic_instructions.py, the reply verbosity / reply language blocks
+are in reply_style_blocks.py, and the reply-refinement chip handling
+(sanitize_reply_followup, build_reply_followup_context_block) is in reply_followup_blocks.py;
+all are re-exported here.
 """
 
 import os
@@ -173,10 +171,10 @@ def extract_question_snippet_for_prompt(question: str, max_len: int = 56) -> str
     """Short user-topic snippet for status-line instructions (avoid circular import with stream tags).
 
     Built from the person's own words only: the "FOLLOW-UP CONTEXT" reminder that
-    ``game_ai_request.py`` adds to a follow-up (in front of a typed one, behind a choice button's)
-    is cut out first, or the example status line would quote the reminder's opening words as the
-    question's topic and the model could copy that shape into the line the person reads
-    (plan 81 N2, found 2026-10-03).
+    ``ask_turn_facts.py`` and ``game_ai_request.py`` add to a follow-up (in front of a typed one,
+    behind a choice button's) is cut out first, or the example status line would quote the
+    reminder's opening words as the question's topic and the model could copy that shape into
+    the line the person reads.
     """
     raw = re.sub(r"\s+", " ", _FOLLOWUP_REMINDER_RE.sub(" ", question or "").strip())
     if not raw:
@@ -266,7 +264,7 @@ THIN_CONTEXT_HONESTY_CLAUSE = (
 # two are coupled by the card authoring format, documented in docs/knowledge-base.md.
 _STRUCTURED_CARD_LABELS = ("Weak points:", "Uses:", "Phases:", "Summary:", "Looks like:")
 
-# Plan 103 lane R2 (plan 17, task OV-1.3): the kinds of note that come from versus, co-op, callout,
+# The kinds of note that come from versus, co-op, callout,
 # survival and realism play. A card of one of these kinds in the attached block brings one rule
 # about campaign finales (FINALE_RULE_LINE). Found by the card's own header line, the shape
 # kb_attached_notes.py reads: "[Game Title / kind: Name] (trust: tier)".
@@ -279,20 +277,19 @@ FINALE_RULE_LINE = (
     "about one before they are there, help with the problem at hand first and say the finale can wait.\n"
 )
 
-# Plan 103 lane R2 (call 11): the honest "I don't know". The back end works out, before the AI is
+# The honest "I don't know". The back end works out, before the AI is
 # asked, whether one of the two notes footers ("Not in my notes", "No close match") will show on the
 # reply (kb_notes_turn_flags.prompt_turn_flags), and hands the prompt a set of named facts about the
-# turn, ``turn_flags``. The first fact is below; more can join the set without a new argument.
+# turn, ``turn_flags``. The first fact is the constant just after this note; more can join the set without a new argument.
 # Today the footer is the only place the reply says it, and it is the back end's line, not the AI's.
 TURN_FLAG_NOTES_DO_NOT_COVER = "notes_do_not_cover"
-# The second fact (plan 107 lane KC), set together with the first on the narrower kind of such a turn: the
+# The second fact, set together with the first on the narrower kind of such a turn: the
 # question names a thing ("the boss called Zorblax", "tame a horse") and no found note names it. The first
 # fact alone means only the two scores doubt the match, and those doubt right notes too.
 TURN_FLAG_NAMED_THING_NOT_IN_NOTES = "named_thing_not_in_notes"
 
-# The switch and the pick. ON, with wording g, since 2026-11-10: the maintainer asked for it on that day
-# (plan 103 follow-up H1). Measured that day with the answer test, 71 first-turn questions, three tries,
-# two runs, on the real flag: the flag reaches only 6 of 213 answers in the test set (the made-up boss
+# The switch and the pick. ON, with wording g: the maintainer asked for it. Measured with the answer
+# test, 71 first-turn questions, three tries, two runs, on the real flag: the flag reaches only 6 of 213 answers in the test set (the made-up boss
 # Zorblax and a story-ending question the notes leave out on purpose). With g, 6 of 6 made-up-boss answers
 # opened by saying there are no notes, none invented facts about the boss, and 1 of the 12 flagged answers
 # was long. Every ordinary answer was identical to the switch-off run for the same seed. Forced onto
@@ -303,11 +300,11 @@ TURN_FLAG_NAMED_THING_NOT_IN_NOTES = "named_thing_not_in_notes"
 # is one sentence after its label, and none quotes a phrase for the AI to copy, so what it says is its own.
 HONEST_UNKNOWN_ON = True
 HONEST_UNKNOWN_WORDING = "g"
-# The second switch (plan 103 follow-up H1, 2026-11-10). The two footer lines never show in Speed mode,
+# The second switch. The two footer lines never show in Speed mode,
 # so without this the flag is never set there and the sentence above never reaches a Speed turn. With it
 # on, ``prompt_turn_flags`` reads a Speed turn the way it reads a Strategy one; the footer step is not
 # touched and still writes nothing in Speed. Read when a turn is flagged, not when this file loads.
-# Off. It was on for part of 2026-11-10 (plan 103 follow-up H1, round one) and is off again because it must not
+# Off. It was tried on and is off because it must not
 # sit on while the main switch is off and unproven. What the Speed measurement showed (answer test, 20 ordinary
 # Speed questions plus the 3 Speed questions the notes cannot answer, three tries, two runs, main switch on):
 # no ordinary Speed answer was flagged (0 of 60 both runs), so none carried a remark, and facts kept (46 of 60,
@@ -316,16 +313,16 @@ HONEST_UNKNOWN_WORDING = "g"
 # Grimthak, and on all 6 of those answers (3 per run) with each of the two wordings the small model still wrote
 # about the boss as if it were real. Turn it on together with ``HONEST_UNKNOWN_ON`` once a wording is proven.
 HONEST_UNKNOWN_IN_SPEED_ON = False
-# Plan 104 lane H1, version one of the fix for what the sentence above could not stop: on the same turn the
-# loosely matching notes are still handed to the AI and the prompt still says to ground the answer in them, so
-# it opened honestly and then borrowed from them (a made-up boss got another boss's weak points). With this on, a
-# turn is sent no notes at all (kb_notes_turn_flags.notes_held_back_from_ai); the screen and the log say the notes
-# were held back. Plan 104 held them back on every marked turn and measured the cost: of the 39 real test questions
-# that show "No close match", 25 had their right note attached and lost it. Since plan 107 (lane KC) they are held
-# back only on a turn that also carries ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES``: the question names a thing and no
-# found note names it. A turn only the scores doubt keeps its notes.
-# ON since 2026-11-20 (plan 107 lane KC), by plan 104's own rule (call 12: no borrowed detail in at least 5 of 6
-# made-up-boss answers in both of two runs, ordinary answers keep their facts). Measured on this PC with the answer
+# What the sentence above could not stop: on the same turn the loosely matching notes are still handed to
+# the AI and the prompt still says to ground the answer in them, so it opened honestly and then borrowed from
+# them (a made-up boss got another boss's weak points). With this on, a turn is sent no notes at all
+# (kb_notes_turn_flags.notes_held_back_from_ai); the screen and the log say the notes were held back.
+# Holding them back on every marked turn was measured and costs too much: of the 39 real test questions
+# that show "No close match", 25 had their right note attached and lost it. So they are held back only on a
+# turn that also carries ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES``: the question names a thing and no found note
+# names it. A turn only the scores doubt keeps its notes.
+# ON, by the rule that it must leave no borrowed detail in at least 5 of 6 made-up-boss answers in both of
+# two runs while ordinary answers keep their facts. Measured on this PC with the answer
 # test, 71 questions, three tries, seeds 0 and 1000, before and after: facts kept 68.4 and 66.7 both times, every
 # one of the 207 answers per run whose prompt did not change word for word the same (69 of 71 prompts did not); the
 # two made-up bosses (Zorblax, Quillgrave) took detail from the found notes in 4 and 3 of 6 answers before and in
@@ -337,17 +334,17 @@ HONEST_UNKNOWN_IN_SPEED_ON = False
 # with no note at all (the Quillgrave answers still describe made-up phases after the admission).
 # Read when a turn is built, not when this file loads, so a test or a measuring script can flip it.
 NOTES_LEFT_OUT_ON = True
-# Plan 109 lane KH1: the Headline-first order steps aside on every turn that carries the honest sentence, not only
-# on a held-back one. A turn only the two scores doubt keeps its notes and the sentence, and the later order still
-# asked for a different first sentence. Read when a prompt is built, not when this file loads.
-# ON since 2026-12-01. The answer test has ONE question on this path: A-CP77-03 (a Cyberpunk ending question) is the
+# The Headline-first order steps aside on every turn that carries the honest sentence, not only
+# on a held-back one. A turn only the two scores doubt keeps its notes and the sentence, and the later order would
+# still ask for a different first sentence. Read when a prompt is built, not when this file loads.
+# ON. The answer test has ONE question on this path: A-CP77-03 (a Cyberpunk ending question) is the
 # only one of the 71 whose prompt changes with this switch. On it, over seeds 0 and 1000 with three tries each, the
 # honest opening went from 1 of 6 answers to 3 of 6. Every other number of the two before-and-after pairs (said so in
 # its own words 8 and 9 of 24 off, 8 and 10 on; facts kept 121 and 118 of 177 off, 120 and 118 on; borrowed detail 3 and
 # 3 of 12 off, 4 and 3 on) came from questions whose prompt did not change, so it is chance and not this change's
 # result: 189 of 210 unchanged prompts gave different words between the two seed-0 runs. Only the one question counts.
 HEADLINE_ASIDE_ON_EVERY_MARKED_TURN = True
-# Plan 104 lane H1, version two, same turns and same landing rule as the switch above: the notes stay in what the AI is
+# A second way to stop the borrowing, for the same turns and under the same rule as the switch above: the notes stay in what the AI is
 # sent, but on a marked turn the order "Ground answers in the attached strategy/compat cards when relevant" is swapped for
 # ``NOTES_FENCE_LINE``, one sentence. Only that sentence changes; the order about hiding spoilers and every other line
 # stay. Off while it is measured. Read when a prompt is built, not when this file loads.
@@ -371,10 +368,9 @@ HONEST_UNKNOWN_WORDINGS = {
         "NOTES GAP: This question is not covered by the attached notes, so open with one short sentence "
         "of your own telling the player that, and if you go on from general knowledge, say you may be wrong."
     ),
-    # d and e (plan 103 follow-up H1, 2026-11-10) are written for the ask of that night: where the
-    # model itself knows the thing asked about, it helps from what it knows with a few words saying
-    # so; where it does not recognise it, it says that plainly and makes up nothing. Neither asks for
-    # an opening admission, so the help comes first.
+    # d and e: where the model itself knows the thing asked about, it helps from what it knows
+    # with a few words saying so; where it does not recognise it, it says that plainly and makes
+    # up nothing. Neither asks for an opening admission, so the help comes first.
     "d": (
         "NOTES GAP: The attached notes do not cover this question, so if you recognise the thing asked "
         "about, answer from your own knowledge and say in a few words that this is not from the notes, "
@@ -385,7 +381,7 @@ HONEST_UNKNOWN_WORDINGS = {
         "and add a few words saying so, but if the name asked about is one you have never heard of, say "
         "that plainly and give no facts about it, only general help marked as general."
     ),
-    # f and g (plan 103 follow-up H1, round two): round one showed the small model obeys an order about WHERE
+    # f and g: the small model obeys an order about WHERE
     # to say something (a opens with the admission) and mostly ignores a conditional (d and e). So no
     # conditional here: a's opening order, but one short sentence said once, then help from what the model
     # itself knows, marked as its own knowledge. g adds one plain order about names it has not heard of.
@@ -403,12 +399,12 @@ HONEST_UNKNOWN_WORDINGS = {
 
 
 def _headline_steps_aside(turn_flags: Collection[str]) -> bool:
-    """True on a turn whose notes are held back from the AI and that is sent the honest sentence (plan 107
-    lane KC). The Headline-first order (reply_style_blocks, plan 105) comes later in the prompt and asks for a
+    """True on a turn whose notes are held back from the AI and that is sent the honest sentence.
+    The Headline-first order (reply_style_blocks) comes later in the prompt and asks for a
     different first sentence, "keeping every detail from the notes"; the small model obeys the later order, so
     a made-up boss got a headline about how to beat it instead of the admission (6 answers of 6 in Expert
-    mode, this PC, 2026-11-20). With no notes on the turn there is no detail to keep, so the order is left
-    out there. With ``HEADLINE_ASIDE_ON_EVERY_MARKED_TURN`` on (plan 109 lane KH1) the order also leaves a marked
+    mode, measured on this PC). With no notes on the turn there is no detail to keep, so the order is left
+    out there. With ``HEADLINE_ASIDE_ON_EVERY_MARKED_TURN`` on the order also leaves a marked
     turn that keeps its notes, because the honest sentence is on that prompt too and the later order outranks it.
     Every other turn keeps it."""
     if not _honest_unknown_line(turn_flags):
@@ -429,22 +425,22 @@ def _honest_unknown_line(turn_flags: Collection[str]) -> str:
 
 # Matches knowledge_base_service._BLOCK_HEADER exactly. Duplicated rather than imported for the
 # same reason as _STRUCTURED_CARD_LABELS above -- only used to find where to splice the
-# follow-up subject note below (D98).
+# follow-up subject note (the constant that follows).
 _KB_BLOCK_HEADER = "--- Local knowledge base (bonsAI; offline corpus; may be truncated) ---"
 
-# D98 (docs/audit/maintainer-decisions-locked.md): what a bare follow-up gets told when
+# What a bare follow-up gets told when
 # game_ai_request.py's follow-up memory actually supplied a remembered subject for this turn --
-# see build_system_prompt's `followup_subject` parameter below for the gate. Measured
-# 2026-09-12 off the device (runs/plan48-followup-shapes.json), three boss-then-follow-up pairs
+# see build_system_prompt's `followup_subject` parameter for the gate. Measured
+# off the device (workshop:test-evidence/plan48-followup-shapes.json), three boss-then-follow-up pairs
 # from three games, three runs each, every reply read by hand:
 #
-#   Today, before this shipped ......... right boss 0 of 9
+#   Without this sentence .............. right boss 0 of 9
 #   This one sentence added ............ right boss 4 of 9 (2/3 Deep Rock Galactic: Survivor,
 #                                         2/3 Ocarina of Time, 0/3 DOOM Eternal)
 #   Notes narrowed to the subject instead right boss 2 of 9, and neither of those two named the
 #                                         boss even when right -- rejected, not shipped
 #
-# So: a real fix, not a full one. Putting the right note first (already shipped) was not enough
+# So: a real fix, not a full one. Putting the right note first was not enough
 # on its own -- a better-matching *wrong* note was still in the pile and the small model wrote
 # about that instead. Telling it which thing to answer about fixes that on the games where the
 # model can do the job at all (4 of 6, DOOM Eternal set aside). DOOM Eternal got it right zero
@@ -467,7 +463,7 @@ FOLLOWUP_SUBJECT_NOTE_TEMPLATE = (
 )
 
 
-# Plan 100 lane M2: what a thank-you, a greeting or an off-topic question ("what is the date today")
+# What a thank-you, a greeting or an off-topic question ("what is the date today")
 # is told instead of the Strategy or Expert orders. Without it the model answered from the chat's
 # boss advice and wrote a fresh branch menu under it (Deck check P100-THANKS-01).
 COURTESY_TURN_REPLY_BLOCK = (
@@ -496,7 +492,7 @@ def _glossary_clause(game_title: str = "", terms: Sequence[str] = ()) -> str:
     )
 
 
-# Plan 102 lane D: where a screenshot turn says which game the picture is from. On a turn with a picture and
+# Where a screenshot turn says which game the picture is from. On a turn with a picture and
 # a running game, one plain sentence ("This screenshot is from <game>.") now goes at the front of the question
 # itself, next to the picture; before, the name reached the AI only in the system text. Measured on this PC
 # with the Deck's starter model, 11 pictures, 6 tries each, two runs: it named the right game 91 and 92 times in
@@ -570,9 +566,9 @@ def build_system_prompt(
     ``knowledge_block_placement``: ``"early"`` (default) keeps ``early_context_suffix`` where it has
     always spliced in, right after identity. ``"late"`` moves it to immediately before the hardware
     appendix tail instead, so on a prompt that overflows the model's window and loses its start,
-    the attached cards are the part nearest the end that survives (D46).
+    the attached cards are the part nearest the end that survives.
 
-    ``user_notes_block`` (plan 92): the notes the person asked bonsAI to remember, already picked
+    ``user_notes_block``: the notes the person asked bonsAI to remember, already picked
     for this question (``user_notes_service.pick_notes_for_turn``). Spliced right after identity,
     AHEAD of ``early_context_suffix``, and kept there whatever ``knowledge_block_placement`` is:
     the placement setting moves the whole ``early_context_suffix`` late, never the notes.
@@ -585,20 +581,20 @@ def build_system_prompt(
     ``followup_subject``: non-empty only on the exact turn game_ai_request.py's follow-up memory
     used a remembered subject (a bare follow-up naming nothing of its own). Splices
     ``FOLLOWUP_SUBJECT_NOTE_TEMPLATE`` right after the knowledge-base block header line -- see that
-    constant's comment for why the wording and position are fixed, and for the partial-fix numbers
-    (D98). A no-op when blank, or when ``early_context_suffix`` never attached a knowledge-base
+    constant's comment for why the wording and position are fixed, and for the partial-fix numbers.
+    A no-op when blank, or when ``early_context_suffix`` never attached a knowledge-base
     block at all.
 
-    ``courtesy_turn`` (plan 100 lane M2): a thank-you, a greeting or an off-topic question. The
+    ``courtesy_turn``: a thank-you, a greeting or an off-topic question. The
     prompt is the game line, identity, status line and glossary, then ``COURTESY_TURN_REPLY_BLOCK``
     and the reply language -- none of the Strategy, Expert or Speed orders, the notes or the menu.
 
-    ``turn_flags`` (plan 103 lane R2): named facts about this turn that the caller knew before asking the
+    ``turn_flags``: named facts about this turn that the caller knew before asking the
     AI. Today one: ``TURN_FLAG_NOTES_DO_NOT_COVER``, set when the reply will end with a "Not in my
     notes" or "No close match" line. With it set and ``HONEST_UNKNOWN_ON`` on, one sentence after the
     attached notes tells the AI to say so in its own words; otherwise the prompt is exactly as before.
 
-    ``reply_verbosity``: the Reply style slider's stop. On its Terse stop (plan 93) the length block
+    ``reply_verbosity``: the Reply style slider's stop. On its Terse stop the length block
     of the other stops is replaced by the three-line rule and the branch-menu requirement
     (reply_style_blocks.build_terse_reply_block), in every Ask mode, first turn and follow-up. A
     Strategy first turn keeps its own branch menu; a Strategy follow-up drops its checklist and
@@ -687,7 +683,7 @@ def build_system_prompt(
     # These three rules only matter once there is something on screen to read — an unconditional
     # inject spent tokens on every Ask, image or not.
     # When the running game is named above, the picture is from it. Without this the model weighed the
-    # picture alone against the two-clues rule and sometimes named another game (plan 100, lane P).
+    # picture alone against the two-clues rule and sometimes named another game.
     running_game_picture_line = (
         " The running game named above is the game in the picture: describe where in it the player is, "
         "and never name a different game."
@@ -735,7 +731,7 @@ def build_system_prompt(
         early_stripped = early_stripped.replace(_KB_BLOCK_HEADER, _KB_BLOCK_HEADER + followup_note, 1)
     early_block = f"\n\n{early_stripped}" if early_stripped else ""
     if early_stripped and "Local knowledge base" in early_stripped:
-        # Plan 104 lane H1: on a marked turn, with its switch on, one sentence stands where the order to ground the
+        # On a marked turn, with its switch on, one sentence stands where the order to ground the
         # answer in the cards stood. Every other turn reads byte for byte as before.
         grounding = (
             NOTES_FENCE_LINE
@@ -749,10 +745,10 @@ def build_system_prompt(
             "Put spoilery walkthrough detail inside a hidden block (opening line exactly ```bonsai-spoiler, "
             "closing ``` on its own line) when the user has not opted in.\n"
         )
-        # Phase 4 R1: structured cards carry labelled lines (Summary / Weak points / Uses /
+        # Structured cards carry labelled lines (Summary / Weak points / Uses /
         # Tips / Phases). Keep those labels in the reply as light bullets so an enemy or item
         # answer has a predictable shape a player can scan mid-fight -- plain markdown on
-        # purpose, not a custom UI card, which is a later wave.
+        # purpose, not a custom UI card.
         #
         # Conditional on the block actually containing a structured card. An unconditional
         # instruction would spend tokens on every knowledge-base Ask, and most of them attach
@@ -767,7 +763,7 @@ def build_system_prompt(
                 "those labels as short bullets rather than dissolving them into a paragraph, "
                 "and drop any label the card does not have.\n"
             )
-        # Plan 103 lane R2: a versus-style note brings the finale rule; every other turn is unchanged.
+        # A versus-style note brings the finale rule; every other turn is unchanged.
         if _FINALE_RULE_CARD_RE.search(early_stripped):
             early_block += FINALE_RULE_LINE
 
@@ -909,14 +905,14 @@ def build_system_prompt(
             f"{spoiler_policy}"
             "You are a patient coach for someone playing on a Steam Deck (assume gamepad). Use plain spoken language; short steps; avoid jargon unless you explain it.\n"
             "Infer game title and rough progress from the user's text and any screenshots; state uncertainty honestly.\n"
-            # Tactics first, not orientation first. Measured 2026-09-07 on the 61-question answer
+            # Tactics first, not orientation first. Measured on the 61-question answer
             # set, three runs each, both shapes on the same build with the same checks: facts kept
             # 76.6% -> 79.5%, spoilers hidden when due 77.8% -> 88.9%, a whole question clean on
             # all three runs 60.7% -> 67.2%, and the reply twelve words shorter (103 -> 91) at the
             # same speed. The one thing that got worse was contradictions, 94.4% -> 90.7%, and
             # that is one extra question rather than a spread: both failures are the Pikmin 2 day
             # limit, the topic the model already gets wrong on this build. Maintainer's call, made
-            # on those numbers. Plan 48 section 7 carries the full table.
+            # on those numbers.
             "Lead with the note's tactics in plain text first — skip the orientation — then you MUST end the reply with exactly one fenced block so the UI can show choices. "
             "Do not trail off into unrelated topics before the fence; the branch picker is mandatory on this turn.\n"
             "Use this exact opening fence line (no language tag on the fence name) and valid JSON only inside it (2–8 options, each with \"id\" and short \"label\" the player understands):\n"
@@ -1022,12 +1018,10 @@ def format_ai_response(
 ) -> str:
     """Append an attachment error suffix so a real problem is preserved for UI rendering.
 
-    D104: every answer to a question that carried an attachment used to end with a
-    `[AttachDebug: requested=1, prepared=1, errors=0]` line, whether or not anything went
-    wrong. Nothing on screen removed it and no setting turned it off. That debug line is gone
-    from the reply entirely now -- a caller that wants the counts logs them itself (verbose
-    app log only), rather than showing them to the person asking. A genuine attachment error
-    is still reported in the reply, since that one is not decoration.
+    A debug line of attachment counts is never added to the reply -- a caller that wants the
+    counts logs them itself (verbose app log only), rather than showing them to the person
+    asking. A genuine attachment error is reported in the reply, since that one is not
+    decoration.
     """
     response_text = text or "No response text."
     if attachment_errors:

@@ -89,7 +89,7 @@ each by its own readings):
 ## M — The drawing: one tab on mock-up board 7 (★ `[docs]`, Opus at medium or high by the house rule of 2026-11-19)
 
 Board folder: `docs/demos/mockup-board-7` (reserved for plans 108a to 108g; the session creates it and numbers the
-tabs; `N` below is this tab's number). Learn the board from `docs/demos/mockup-board-5/README.md` and the kit in
+tabs; `N` below is this tab's number). Learn the board from `workshop:demos/mockup-board-5/README.md` and the kit in
 `docs/demos/mockup-board-2/src` (`30-core.js`: `reviewBlock` at `:137`, the D-pad engine driven by `data-stop` and
 `data-row` at `:214-241`, `deckFrame` at `:338`). Board 5's `61-sections.css` and `71-sections.js` (the folded
 sections of a tab) are the worked example.

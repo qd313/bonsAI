@@ -318,7 +318,7 @@ run (`before`, `after`).
 ## M — The 108c tab on mock-up board 7 (★ `[ui]`, Opus at medium or high by the house rule of 2026-11-19)
 
 For call c2. Board 7 is shared by plans 108a to 108g; the session gives this tab its number and the board's own
-rules. Learn the board from `docs/demos/mockup-board-5/README.md` and the kit in `docs/demos/mockup-board-2/src`
+rules. Learn the board from `workshop:demos/mockup-board-5/README.md` and the kit in `docs/demos/mockup-board-2/src`
 (read as little as you can). An older drawing of this card is in `docs/demos/mockup-board/src/47-notes.js`.
 
 - **Today.** The summary card as it is: head "What the AI remembers" and "16 turns · just now"; five or six short

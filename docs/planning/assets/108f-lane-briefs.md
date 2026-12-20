@@ -213,7 +213,7 @@ acceptable result; say so.
 ## M — The drawing: where the offer sits (★ `[ui]`, Opus at medium or high by the house rule of 2026-11-19; mock-up board 7, the tab for plan 108f)
 
 Board 7 belongs to plans 108a to 108g; the session gives this tab its number and its two file names, and hands you
-the board's general rules (how a board works is in `docs/demos/mockup-board-5/README.md`; the worked example for a
+the board's general rules (how a board works is in `workshop:demos/mockup-board-5/README.md`; the worked example for a
 Main tab drawing is board 5's `75-chips.js`). This section is only this tab's facts.
 
 - **The calls it serves:** f1 (where the one-press offer sits), f3 (what happens after bonsAI's own capture), f4 (a

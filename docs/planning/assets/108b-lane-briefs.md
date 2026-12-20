@@ -167,7 +167,7 @@ hash, each reading's numbers beside the line it is read against, and anything th
 ## M — The drawing for calls b5 and b6 (★ `[ui]`, mock-up helper, Opus at medium or high by the house rule of 2026-11-19)
 
 Mock-up board 7 is reserved for plans 108a to 108g; the session creates its folder and hands you your tab's two
-files. How a board works: `docs/demos/mockup-board-5/README.md`; the kit: `docs/demos/mockup-board-2/src`. True size
+files. How a board works: `workshop:demos/mockup-board-5/README.md`; the kit: `docs/demos/mockup-board-2/src`. True size
 (the plugin's column is 300 points), real words copied from the code, plain language on every card.
 
 **The tab, "108b: what the Keep models loaded row says".** Draw the Connection tuning part of the Ollama tab around

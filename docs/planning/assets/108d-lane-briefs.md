@@ -353,7 +353,7 @@ numbers are in (helper rule 4).
 
 ## M — Two mock-up tabs on board 7 (★, Opus at medium or high by the house rule of 2026-11-19, as plan 107's board 6 lanes)
 
-Follow helper rule 10 and `docs/demos/mockup-board-5/README.md`. Board 7's folder and tab numbers are given in your
+Follow helper rule 10 and `workshop:demos/mockup-board-5/README.md`. Board 7's folder and tab numbers are given in your
 task; you own only your two tab files per tab.
 
 **Tab "Layout switch" (call d1).** *Today:* the Permissions tab's rows, with "Read game & screenshot context" and its

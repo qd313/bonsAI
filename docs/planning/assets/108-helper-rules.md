@@ -51,7 +51,7 @@ for "plan 106", and through it [105-helper-rules.md](../../../../bonsAI-workshop
    names; if your task text does not hand you that measurement, stop and ask for it.
 10. **A drawing outranks a brief.** Where a call was answered on mock-up board 7, your task names the tab and the
     option picked. Open the built page and build what is drawn, at the sizes drawn; measure the drawing itself. A
-    mock-up lane follows `docs/demos/mockup-board-5/README.md`: it starts from the kit in `docs/demos/mockup-board-2/src`
+    mock-up lane follows `workshop:demos/mockup-board-5/README.md`: it starts from the kit in `docs/demos/mockup-board-2/src`
     and never copies or edits the kit, draws at true size (the plugin's column is 300 points wide), copies every word
     on a drawn panel from the plugin's code, makes each option a card with the kit's Like / Not this block, and makes
     a choice about behaviour pressable with the arrow keys.

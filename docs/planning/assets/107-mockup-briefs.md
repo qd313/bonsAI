@@ -10,7 +10,7 @@ shown as a mock-up of each choice before it is asked (AGENTS.md, "Writing to the
    kit (`docs/demos/mockup-board-2/src`), another tab's files, `build.sh`, `50-body.html`, or anything outside the
    board folder. Run no git command that changes anything. Do not touch the Steam Deck. Install nothing.
 2. **Learn the board from what exists, reading as little as you can** (Grep first, then read ranges):
-   `docs/demos/mockup-board-5/README.md` (how a board works), the kit in `docs/demos/mockup-board-2/src`
+   `workshop:demos/mockup-board-5/README.md` (how a board works), the kit in `docs/demos/mockup-board-2/src`
    (`20-kit.js`, `21-kit2.js`, `30-core.js`: `h()`, `deckFrame()`, `reviewBlock()`, the D-pad engine driven by
    `data-stop` and `data-row`, and the `TABS` list), and the board-5 tab named in your section as the worked
    example. Board 5's tab files are large; copy only the pieces you need, renamed.

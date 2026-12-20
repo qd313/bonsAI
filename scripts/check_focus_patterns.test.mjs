@@ -15,11 +15,12 @@ import { fileURLToPath } from "node:url";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "check-focus-patterns.mjs");
 
-function run(source) {
+function run(source, otherFiles = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "focuspat-"));
   fs.mkdirSync(path.join(root, "src"));
   fs.mkdirSync(path.join(root, "scripts"));
   fs.writeFileSync(path.join(root, "src", "Row.tsx"), source);
+  for (const [name, text] of Object.entries(otherFiles)) fs.writeFileSync(path.join(root, "src", name), text);
   fs.writeFileSync(path.join(root, "scripts", "focus-baseline.json"), JSON.stringify({ total: 0, counts: {} }));
   const out = spawnSync("node", [SCRIPT], { env: { ...process.env, FOCUS_PATTERNS_ROOT: root }, encoding: "utf8" });
   fs.rmSync(root, { recursive: true, force: true });
@@ -62,5 +63,58 @@ test("the same spread on a Focusable, which Steam does call, is fine", () => {
 
 test("a spread with no move handler in it, on a Button, is fine", () => {
   const r = run(`export const A = () => <Button {...({ "data-x": "1" } as Record<string, unknown>)}>x</Button>;`);
+  assert.equal(r.code, 0, r.text);
+});
+
+const SHARED_MOVES = `export function rowMoves(i: number) {
+  return { onMoveUp: () => true, onMoveDown: () => true, onMoveLeft: () => true, onMoveRight: () => true };
+}
+export const arrowMoves = (i: number) => ({ onMoveUp: () => true });`;
+
+test("move handlers handed out by a shared function in another file, spread onto a Decky Button, are caught", () => {
+  const r = run(
+    `import { rowMoves } from "./moves";
+     export const A = () => (
+      <Button {...({ ...rowMoves(0), onOKButton: () => {} } as Record<string, unknown>)}>x</Button>
+    );`,
+    { "moves.ts": SHARED_MOVES },
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /rowMoves\(\) spread on <Button>/);
+});
+
+test("the same shared function written as an arrow, spread straight onto a ButtonItem, is caught", () => {
+  const r = run(
+    `import { arrowMoves } from "./moves";
+     export const A = () => <ButtonItem {...arrowMoves(0)} {...arrowMoves(1)}>x</ButtonItem>;`,
+    { "moves.ts": SHARED_MOVES },
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /arrowMoves\(\) spread on <ButtonItem>/);
+});
+
+test("the shared function's handlers spread onto a Focusable are fine", () => {
+  const r = run(
+    `import { rowMoves } from "./moves";
+     export const A = () => <Focusable {...(rowMoves(0) as Record<string, unknown>)}><Button>x</Button></Focusable>;`,
+    { "moves.ts": SHARED_MOVES },
+  );
+  assert.equal(r.code, 0, r.text);
+});
+
+test("a function that returns something else, spread onto a Button, is fine", () => {
+  const r = run(
+    `import { label } from "./labels";
+     export const A = () => <Button {...label()}>x</Button>;`,
+    { "labels.ts": `export function label() { return { "aria-label": "x" }; }` },
+  );
+  assert.equal(r.code, 0, r.text);
+});
+
+test("a move-handler helper kept inside one file is not followed (the baseline was taken without it)", () => {
+  const r = run(
+    `const nav = () => ({ onMoveUp: () => true });
+     export const A = () => <Button {...nav()}>x</Button>;`,
+  );
   assert.equal(r.code, 0, r.text);
 });

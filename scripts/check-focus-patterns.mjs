@@ -188,6 +188,63 @@ function nameOf(node) {
 
 // ---------------------------------------------------------------- checks
 
+/** Unwraps `( ... )`, `x as T` and `<T>x` around an expression. */
+function unwrapExpression(expr) {
+  let e = expr;
+  while (e && (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isTypeAssertionExpression(e))) e = e.expression;
+  return e;
+}
+
+/** True when `fn` hands back an object literal that has a move-handler key of its own. */
+function returnsMoveHandlers(fn) {
+  const hasMoveKey = (expr) => {
+    const obj = unwrapExpression(expr);
+    return (
+      obj &&
+      ts.isObjectLiteralExpression(obj) &&
+      obj.properties.some((p) => p.name && MOVE_PROP.test(p.name.getText()))
+    );
+  };
+  if (fn.body && !ts.isBlock(fn.body)) return hasMoveKey(fn.body);
+  let found = false;
+  const visit = (n) => {
+    if (found) return;
+    // A return inside a nested function belongs to that function.
+    if (n !== fn && ts.isFunctionLike(n)) return;
+    if (ts.isReturnStatement(n) && n.expression && hasMoveKey(n.expression)) found = true;
+    else ts.forEachChild(n, visit);
+  };
+  if (fn.body) ts.forEachChild(fn.body, visit);
+  return found;
+}
+
+/**
+ * The names of the functions in src/ that return an object with onMoveUp, onMoveDown, onMoveLeft or onMoveRight in it
+ * (menuRowMoves is one) and that other files can import. A helper kept inside one file is left out on purpose: the
+ * baseline was taken without it, and seven spreads of such local helpers would show up as new. Spreading a call to one of them onto a Decky Button hands the Button move handlers that the
+ * letter-by-letter check cannot see, so `moveKeysIn` counts such a call the way it counts a written-out key. Found by
+ * bare name, so two functions with one name share a verdict.
+ */
+function collectMoveHandlerFunctions(paths) {
+  const names = new Set();
+  for (const absPath of paths) {
+    const text = fs.readFileSync(absPath, "utf8");
+    if (!/onMove(Up|Down|Left|Right)/.test(text)) continue;
+    const sf = ts.createSourceFile(absPath, text, ts.ScriptTarget.Latest, true, /\.(tsx|jsx)$/.test(absPath) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const isExported = (n) => (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) !== 0;
+    const visit = (n) => {
+      if (ts.isFunctionDeclaration(n) && n.name && isExported(n) && returnsMoveHandlers(n)) names.add(n.name.text);
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && isExported(n)) {
+        const init = unwrapExpression(n.initializer);
+        if (init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) && returnsMoveHandlers(init)) names.add(n.name.text);
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return names;
+}
+
 function checkFile(absPath) {
   const text = fs.readFileSync(absPath, "utf8");
   const relPath = rel(absPath);
@@ -234,10 +291,16 @@ function checkFile(absPath) {
   // unrelated querySelector elsewhere in the app is not this check's business.
   const fileIsFocusLogic = /focus|navigation/i.test(relPath);
 
-  /** Move-handler keys written inside `expr`, following a bare name to its same-file object literal (one step). */
+  /**
+   * Move-handler keys written inside `expr`, following a bare name to its same-file object literal (one step).
+   * A call to a function that hands out move handlers (see `moveHandlerFunctions`) counts as one, named `fn()`.
+   */
   const moveKeysIn = (expr, sourceFile) => {
     const found = [];
     const scan = (n, depth) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && moveHandlerFunctions.has(n.expression.text)) {
+        found.push(`${n.expression.text}()`);
+      }
       if (
         (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n) || ts.isMethodDeclaration(n)) &&
         n.name &&
@@ -433,6 +496,7 @@ function writeBaseline(counts, reasons = {}) {
 // ---------------------------------------------------------------- main
 
 const files = sourceFiles(SRC);
+const moveHandlerFunctions = collectMoveHandlerFunctions(files);
 const findings = files.flatMap(checkFile);
 const counts = tally(findings);
 

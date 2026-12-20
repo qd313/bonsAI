@@ -472,6 +472,7 @@ off on this Deck) and the AI models box (drawn on another Steam page); block 0b 
 6. The scripts' own Node tests (13 files, 372 tests) are run by nothing: no landing check, no quick or full check, no workflow. Run by
    hand at 23:12, all pass.
 7. Plan 99's last check, installing once from the README's address, was on no list. It is now.
+8. `tierBackground`, a colour function of the "Show details" chips, is used by nothing but its own test.
 
 **Second opinion, consult 1** (before the first helpers; Fable at max, 15 minutes). Question: are the first briefs safe to send?
 Answer: not as they stand. Nineteen exact changes, all taken. The ones that mattered: one brief said a return was written four
@@ -520,3 +521,16 @@ roadmap move itself: no words were lost.
 **23:10, under the second exception** (84 percent used, 59 minutes to the reset): four auditors on fourteen branches, and eight helpers: the
 main guide (D-C), the design pages (D-H), the test stand-ins (T-1), the three giant back-end test files (T-4a, b, c), the "Show details" chips
 (C-F) and main.py's background-question block (C-J).
+
+**23:14 to 00:10, the pause.** Twelve helpers at once took the window from 84 to 98 percent in four minutes, and the limit stopped all of them.
+Nothing was lost. The timer woke the session at 00:12 and eleven short messages set them going again. Waking a long conversation costs as
+much as a new helper, so small corrections now go to one small helper with exact lists.
+
+**20 December, 00:14 to 00:16, third landing:** eight guides, all audited and corrected: the lessons file, the D-pad guide, the knowledge-base
+guide, the development guide, troubleshooting, the player guide, the tool-server guide, and the index with the glossary, the testing guide and
+the README. 19 commits; no broken link; no heading gone that something points to; the 37 back-end tests that read these pages pass.
+**The auditor on these eight:** three clean, five with eleven exact corrections. Two of its own corrections were wrong in part, and the code
+settled both: where the settings are listed, and a claim about a chip's outline that nothing in the code shows.
+
+**For the maintainer's eye:** the README now says "About 8 GB free on the Deck" where it said 5. The downloads are about 6.9 GB and unpack to
+about 7.8.

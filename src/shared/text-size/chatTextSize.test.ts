@@ -2,7 +2,7 @@
  * Title: Chat text size steps
  * Purpose: Pin the three steps and the style that puts one on the plugin's root.
  * Used for: plan 87 F6.
- * Does not: Draw anything (see MainTabChatTranscript.textSize.test.tsx).
+ * Does not: Draw anything.
  */
 import { describe, expect, it } from "vitest";
 

@@ -186,10 +186,10 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
 // Title: Permission-hint row nav registration tests
 // Purpose: Pin that the troubleshooting Ask hint row registers a Steam nav holder when mounted
 //          and clears it when unmounted.
-// Used for: MainTabChatTranscript.tsx — the mount/unmount half of the redo.
+// Used for: MainTabChatTranscript.tsx — the half that registers the row when it is drawn and clears it when it goes.
 // Solves: The first fix (a registered button handle plus `focusDeckOwner`) measured wrong on device
 //         (build 49241e7): the DOM focus moved but Steam's ring did not follow, and the
-//         defensive tabindex stamp corrupted the wrapping Focusable besides. The redo registers each
+//         defensive tabindex stamp corrupted the wrapping Focusable besides. The way that works registers each
 //         row's own Focusable as a Steam nav node (`navRef` + `registerNavFocus`) instead — this
 //         file is the coverage that the registration itself happens at the right lifecycle moments;
 //         MainTabChatTranscript.navClaims.test.ts covers what `focusChatPermissionHintRow`

@@ -43,7 +43,7 @@ import { steamGlide } from "../../../test-harness/deckAnswerWalk";
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierListNavStub")).deckyUiWithNavNodes());
 
 // Title: Left out to Steam's menu from the chat's dead ends
-// Purpose: Pin what the row reads on Main, on the real transcript: where bonsAI holds Left (an
+// Purpose: Pin the way out to Steam's menu on Main, on the real transcript: where bonsAI holds Left (an
 //          answer's sections, the "N earlier" line, a day line, the game buttons' All), the first and second Left in a
 //          row leave the ring where it was and the third puts it on Steam's menu. On "N earlier" with two or more
 //          games, the first and second Left flip the list (so it ends as it was) and the third goes out; Right still

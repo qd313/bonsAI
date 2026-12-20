@@ -33,7 +33,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 const panel = transcriptPanelEachTest();
 
 // Title: "Ask anyway" under the low-memory warning
-// Purpose: Pin the roadmap row at the level the Deck check looks at: the warning the back end gives
+// Purpose: Pin the button at the level the Deck check looks at: the warning the back end gives
 //          instead of an answer carries an "Ask anyway" button (inside its own bubble); pressing it arms the back end's one-shot and then
 //          sends the same question again, in that order; and the row is a D-pad stop that Steam's ring reaches and
 //          leaves, with the panel's page holding the browser's focus and without it, hearing A and B.
@@ -41,7 +41,7 @@ const panel = transcriptPanelEachTest();
 //           into the panel's page (transcriptPanelWalk.tsx) and pressed the way Steam calls it.
 // Solves: Without the row the button text is missing and nothing arms the one-shot -- every check below fails on the
 //         old code. The row borrows the "Open the Ollama tab" row's Steam node, so its chain is the same one.
-// Does not: Prove the real Deck sends the second question through the ordinary path (the Deck check:
+// Does not: Prove the real Deck sends the second question through the ordinary path (the Deck check
 //           presses nothing; "Ask anyway" itself is pressed once with a light game and the limit raised).
 {
   const QUESTION = "What is the first boss in God of War";

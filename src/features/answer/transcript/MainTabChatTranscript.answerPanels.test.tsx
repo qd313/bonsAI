@@ -371,8 +371,8 @@ import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 // Title: The "No close match" line is never taken off the screen
 // Purpose: Pin that an answer the back end saved with its "No close match in my notes" line shows
 //          that line, even when the answer's words echo an attached note and the gold notes block
-//          shows under it. The screen used to delete the line in that case
-//         , which hid the warning exactly when the AI had built an answer on a wrong
+//          shows under it. The screen used to delete the line in that case,
+//          which hid the warning exactly when the AI had built an answer on a wrong
 //          note (the made-up "Bone Hydra" in Hades). The back end now adds the line only when the
 //          question names a thing no attached note mentions, and a block and the
 //          line on the same reply is allowed (the maintainer's call). Every case is a

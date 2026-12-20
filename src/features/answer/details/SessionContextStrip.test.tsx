@@ -8,8 +8,8 @@
  *          any keyboard event (AGENTS.md's focus-graph rule: Steam never delivers a DOM keydown for
  *          the D-pad).
  * Used for: SessionContextStrip.tsx and features/chat-sum-up/SessionSumUpSection.tsx.
- * Does not: Cover the tabs themselves or the four ways out of the panel they sit in -- see
- *           MainTabChatTranscript.detailsTabs.test.tsx for that. Does not exercise Steam's own
+ * Does not: Cover the chips around it or the ways in and out of the panel they sit in -- see
+ *           MainTabChatTranscript.checklistAndDetails.test.tsx for that. Does not exercise Steam's own
  *           gamepad ring -- jsdom has none; "focused" here means the element's own focus().
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

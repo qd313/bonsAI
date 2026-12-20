@@ -55,8 +55,8 @@ const panel = transcriptPanelEachTest();
 // Used for: buildAnswerBubbleElement.tsx (the answer's Down past its last stop), liveTurnFocusGraph.ts
 //           (`focusDownFromLiveAnswerBubble`, `focusBottomOfNewestReply`), MainTabChatTranscript.tsx (what is
 //           drawn under a turn).
-// Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped; before
-//         its fix Up from the chips landed on Retry.
+// Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped. Before
+//         the second fix, Up from the chips landed on Retry.
 // Does not: Model Decky's real bar (the chat's name is a stand-in stop above the pane) or the dock's Show details
 //           copy (the chips stand for the dock's slot, whichever face it shows).
 {

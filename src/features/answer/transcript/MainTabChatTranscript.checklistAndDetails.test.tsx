@@ -237,7 +237,7 @@ const panel = transcriptPanelEachTest();
 }
 
 // Title: The Copy icon and a Strategy checklist, walked with the D-pad
-// Purpose: Pin the row at the level the Deck check looks at, where Steam's ring is. On the Deck
+// Purpose: Pin the walk between Copy and the checklist at the level the Deck check looks at, where Steam's ring is. On the Deck
 //          (workshop:test-evidence/plan103-P103-M-CHECKLIST.json, 3 of 3) Up from a checklist's step 1 landed on the
 //          Copy icon, and Down from the Copy icon skipped every step and landed on "Mark reply helpful". The real
 //          transcript (an answer with Copy in its corner, a checklist, the reply row) is drawn in the panel's page and
@@ -416,7 +416,7 @@ const panel = transcriptPanelEachTest();
 }
 
 // Title: The Show details chips and the Session chip, walked with the D-pad while the panel's page may lack focus
-// Purpose: Pin the two rows at the level the Deck check looks at, where Steam's
+// Purpose: Pin the chips and the Session chip at the level the Deck check looks at, where Steam's
 //          ring is. The details panel's ways in have their own Steam stops: with the panel's page out of the
 //          browser's focus a plain focus() does not carry Steam's ring, so a hop onto the panel said "did not land" and
 //          the chain under the answer went on to the suggestion chips past the open panel. The "This

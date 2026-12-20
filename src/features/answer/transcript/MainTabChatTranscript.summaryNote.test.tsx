@@ -349,7 +349,7 @@ ${LONG("Then two at once in the second phase.")}`;
 }
 
 // Title: The summed-up note, walked with the D-pad while the panel's page may lack focus
-// Purpose: Pin the row at the level the Deck check looks at, where Steam's ring is. The note
+// Purpose: Pin the summed-up note at the level the Deck check looks at, where Steam's ring is. The note
 //          under an answer that came right after the chat summed itself up ("The chat summed itself up before this
 //          answer. Press to read what it kept.") was a stop the plugin knew only by its element, so only a plain
 //          focus() reached it: with the panel's page out of the browser's focus that moves the page's focus and not

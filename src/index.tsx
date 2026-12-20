@@ -129,11 +129,11 @@ import { PluginErrorBoundary } from "./features/plugin-shell/PluginErrorBoundary
 import { startGameSessionWatch } from "./features/ai-connection/gameSessionWatch";
 import { startKidsLockReport } from "./features/permissions/kidsLockAtLoad";
 import { startScreenshotNoticeWatch } from "./features/media/screenshotNoticeWatch";
-import { DECKY_TAB_TITLES, type BonsaiTabId } from "./features/plugin-shell/tabTitles";
+import { type BonsaiTabId } from "./features/plugin-shell/tabTitles";
+import { useDeckyTabs } from "./features/plugin-shell/useDeckyTabs";
 import { TabIndicatorBar } from "./features/plugin-shell/TabIndicatorBar";
 import { HiddenTabHeaderTrap } from "./features/plugin-shell/useHiddenTabHeaderTrap";
 import { SteamTabRowGuard } from "./features/plugin-shell/useSteamTabRowGuard";
-import { TabBodyFocusRoot } from "./features/plugin-shell/TabBodyFocusRoot";
 import { takeNavFocus } from "./shared/dpad/navFocusRegistry";
 import { loadSavedSearchQuery, persistSearchQuery, saveIp } from "./features/plugin-shell/pluginStorage";
 import { saveSettingsNowOrPatch } from "./features/ai-connection/first-run/saveSettingsNowOrPatch";
@@ -1063,91 +1063,16 @@ const Content: React.FC = () => {
     selectSlot: chatSlots.selectSlot,
   });
 
-  const deckyTabs = useMemo(
-    () => {
-      const rows: Array<{ id: string; title: React.ReactElement; content: React.ReactNode }> = [
-        // Search is the first tab, left of Main (plan 92, D129 call 3).
-        {
-          id: "search",
-          title: DECKY_TAB_TITLES.search,
-          content: (
-            <TabBodyFocusRoot id="search">
-              <div
-                className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight"
-                data-bonsai-tab-panel="search"
-              >
-                {searchTab}
-              </div>
-            </TabBodyFocusRoot>
-          ),
-        },
-        {
-          id: "main",
-          title: DECKY_TAB_TITLES.main,
-          // `display: contents` rather than the panel shell the other tabs use. Main lays out
-          // with `bonsai-full-bleed-row` and negative margins, and the `--tight` modifier sets
-          // `overflow-x: hidden` (styles/sections/scopeBase.ts), which would clip it. A
-          // contents box generates no box at all, so this is queryable with provably zero
-          // layout effect — it exists only so `snapshotDom` can scope to this panel.
-          content: (
-            <div data-bonsai-tab-panel="main" style={{ display: "contents" }}>
-              {mainTab}
-            </div>
-          ),
-        },
-        // Every body but Main sits in a TabBodyFocusRoot so the tab bar can hand the
-        // ring down into it and the body can hand it back up (plan 30 W4). Main hands the ring to
-        // the chat's own first stop (tabBarExitDown below), and the top of the chat hands it back.
-        {
-          id: "ollama",
-          title: DECKY_TAB_TITLES.ollama,
-          content: <TabBodyFocusRoot id="ollama">{ollamaTab}</TabBodyFocusRoot>,
-        },
-        {
-          id: "settings",
-          title: DECKY_TAB_TITLES.settings,
-          content: <TabBodyFocusRoot id="settings">{settingsTab}</TabBodyFocusRoot>,
-        },
-        {
-          id: "permissions",
-          title: DECKY_TAB_TITLES.permissions,
-          content: (
-            <TabBodyFocusRoot id="permissions">
-              <div
-                className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight bonsai-settings-section-stack"
-                data-bonsai-tab-panel="permissions"
-              >
-                {permissionsTab}
-              </div>
-            </TabBodyFocusRoot>
-          ),
-        },
-      ];
-      if (showDeveloperTab) {
-        rows.push({
-          id: "developer",
-          title: DECKY_TAB_TITLES.developer,
-          content: <TabBodyFocusRoot id="developer">{developerTab}</TabBodyFocusRoot>,
-        });
-      }
-      rows.push({
-        id: "about",
-        title: DECKY_TAB_TITLES.about,
-        content: (
-          <TabBodyFocusRoot id="about">
-            <div
-              className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight"
-              data-bonsai-tab-panel="about"
-            >
-              {aboutTab}
-            </div>
-          </TabBodyFocusRoot>
-        ),
-      });
-      return rows;
-    },
-    [showDeveloperTab, searchTab, mainTab, ollamaTab, settingsTab, permissionsTab, developerTab, aboutTab]
-  );
+  const deckyTabs = useDeckyTabs({
+    showDeveloperTab,
+    searchTab,
+    mainTab,
+    ollamaTab,
+    settingsTab,
+    permissionsTab,
+    developerTab,
+    aboutTab,
+  });
   /** The bar's dash count follows the mounted tabs — six without Developer, seven with. */
   const tabBarIds = useMemo(() => deckyTabs.map((row) => row.id as BonsaiTabId), [deckyTabs]);
   /**

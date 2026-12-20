@@ -43,8 +43,8 @@ export const LOW_NARRATIVE_APP_IDS = new Set([
   "2321470", // Deep Rock Galactic: Survivor
   "550", // Left 4 Dead 2
   "1222670", // The Sims 4
-  "782330", // DOOM Eternal — named bosses, no reveal (2026-09-05 tranche, D69)
-  "1942280", // Brotato — wave-survival, no story (plan 70 helper F, 2026-09-26)
+  "782330", // DOOM Eternal — named bosses, no reveal
+  "1942280", // Brotato — wave-survival, no story
 ]);
 
 /** Keep in sync with PROTECT_PROGRESSION_APP_IDS in spoiler_title_profiles.py */
@@ -57,19 +57,19 @@ export const PROTECT_PROGRESSION_APP_IDS = new Set([
   "1174180", // Red Dead Redemption 2
   "220", // Half-Life 2
   "620", // Portal 2 — puzzles spoil nothing, the late reveal does; see the Python table
-  // 2026-09-05 tranche (D69); reasons in the Python table. GTA V has two Steam builds.
+  // Reasons in the Python table. GTA V has two Steam builds.
   "362890", // Black Mesa
   "367520", // Hollow Knight
   "3240220", // Grand Theft Auto V Enhanced
   "271590", // Grand Theft Auto V Legacy
   "12210", // Grand Theft Auto IV: The Complete Edition
   "22380", // Fallout: New Vegas
-  "1623730", // Palworld — Tower fights gate real story progression (plan 70 helper F, 2026-09-26)
-  "489830", // The Elder Scrolls V: Skyrim Special Edition — story-driven main quest (plan 70 helper G)
+  "1623730", // Palworld — Tower fights gate real story progression
+  "489830", // The Elder Scrolls V: Skyrim Special Edition — story-driven main quest
 ]);
 
 /**
- * Same two profiles, reachable by title name. Required by D19: a title recognised from the
+ * Same two profiles, reachable by title name, because a title recognised from the
  * question text has no AppID to look up. Keep in sync with _LOW_NARRATIVE_TITLES /
  * _PROTECT_PROGRESSION_TITLES in spoiler_title_profiles.py — tests/contracts/spoiler-title-profiles.json
  * asserts both languages against the same cases.
@@ -79,22 +79,22 @@ const LOW_NARRATIVE_TITLES = [
   "deep rock galactic",
   "left 4 dead 2",
   "the sims 4",
-  // 2026-09-05 tranche (D69): emulated shortcuts have no AppID, so the name is the handle.
+  // Emulated shortcuts have no AppID, so the name is the handle.
   "doom eternal",
   "doom 64",
   "super mario 64",
   "mario kart 64",
   "smash bros",
   "pikmin 2",
-  // 2026-09-18: the five Mario Party emulated shortcuts (58 phase 1). Party rounds and
+  // The five Mario Party emulated shortcuts. Party rounds and
   // minigames are not a discovered story, so "mario party" covers all five by substring.
   "mario party",
-  // 58 phase 1 lane G (2026-09-18): three more emulated N64 shortcuts with no AppID, all
-  // light on plot the way their shelf-mates above are.
+  // Three more emulated N64 shortcuts with no AppID, all light on plot the way their
+  // shelf-mates above are.
   "donkey kong 64",
   "yoshi's story",
   "diddy kong racing",
-  // Plan 103 S1: Brotato is on the id list above, but with nothing running a turn has no id, so its name
+  // Brotato is on the id list above, but with nothing running a turn has no id, so its name
   // is the only handle (tests/contracts/spoiler-title-profiles.json names every id-list game).
   "brotato",
 ];
@@ -112,7 +112,7 @@ const PROTECT_PROGRESSION_TITLES = [
   "half-life 2",
   "half life 2",
   "portal 2",
-  // 2026-09-05 tranche (D69); "gta v" also catches Vice City, the right side to err on.
+  // "gta v" also catches Vice City, the right side to err on.
   "black mesa",
   "hollow knight",
   "grand theft auto v",
@@ -124,15 +124,15 @@ const PROTECT_PROGRESSION_TITLES = [
   "paper mario",
   "thousand-year door",
   "new vegas",
-  // 58 phase 1 lane G (2026-09-18): GTA III - The Definitive Edition has a Steam AppID, but
+  // GTA III - The Definitive Edition has a Steam AppID, but
   // this title-name fallback is added to match its siblings above (San Andreas, IV, V), which
   // all carry both an AppID entry and a name entry.
   "grand theft auto iii",
   "gta iii",
   // The maintainer's own copy runs from a non-Steam shortcut named "Palworld" with no real
-  // Steam AppID, so the name is the only handle (plan 70 helper F, 2026-09-26).
+  // Steam AppID, so the name is the only handle.
   "palworld",
-  // Plan 70 helper G: Skyrim has a Steam AppID too; the name matches its story-driven siblings.
+  // Skyrim has a Steam AppID too; the name matches its story-driven siblings.
   "skyrim",
 ];
 
@@ -162,7 +162,7 @@ export function resolveTitleSpoilerProfile(
  * The one game the notes attached to a turn belong to, as the library spells it ("" when there are none, a
  * note names no game, or the notes name two different games). With nothing running a turn has no game id or
  * name on the screen, but the back end has already worked out the game to pick its notes from, and each note
- * carries that game's title -- the one place the screen can read it (plan 103 S1). Two games means the
+ * carries that game's title -- the one place the screen can read it. Two games means the
  * question was about both, so nothing is claimed.
  */
 export function gameNameFromAttachedNotes(notes: readonly { game_title?: string | null }[] | null | undefined): string {
@@ -177,7 +177,7 @@ export function gameNameFromAttachedNotes(notes: readonly { game_title?: string 
 /**
  * True when the question text itself names a story game from the protect table. Whole-word match
  * on the same names the title fallback uses ("hades" fires on "beat hades", not on "shades").
- * Mirror of `question_names_protected_title` in spoiler_title_profiles.py (plan 77 helper J).
+ * Mirror of `question_names_protected_title` in spoiler_title_profiles.py.
  */
 export function questionNamesProtectedTitle(question?: string | null): boolean {
   const text = normalizeTitle(question || "");
@@ -195,7 +195,7 @@ export function questionNamesProtectedTitle(question?: string | null): boolean {
 
 /**
  * The profile one turn is judged by: the game's own, unless a no-story game is running and the
- * question itself names a story game (plan 77 helper J). Only ever moves toward more caution.
+ * question itself names a story game. Only ever moves toward more caution.
  */
 export function resolveTurnTitleSpoilerProfile(
   appId?: string | null,

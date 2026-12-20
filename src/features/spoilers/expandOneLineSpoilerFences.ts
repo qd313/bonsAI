@@ -11,18 +11,18 @@
  * both a streaming and a finished answer; and answerCopyText.ts, so Copy hides such a block
  * exactly as the screen does.
  *
- * A third shape (plan 77): the opening marker glued onto the end of a sentence, the block's text on
+ * A third shape: the opening marker glued onto the end of a sentence, the block's text on
  * the lines below ("The```bonsai-spoiler"). Markdown reads a marker that is not at the start of a
  * line as the start of inline code, so the words below were drawn in plain view, and while the
  * answer streamed they showed as text. The marker gets its own line, so the block is a block.
  *
- * A fourth shape (plan 78): the label between two sets of backticks with nothing between them
+ * A fourth shape: the label between two sets of backticks with nothing between them
  * ("```bonsai-spoiler```"), used by a small model as both the opening and the closing mark. The page
  * showed the word twice as plain text, drew no cover, and the words between were readable. Such a
  * mark is never text: outside a hidden block it opens one, inside it closes it. It is turned into
  * the usual opener or closer on its own line, before the rules above see the text.
  *
- * A fifth shape (plan 97): the hidden block sits inside bold marks on one line ("**7. ```bonsai-spoiler
+ * A fifth shape: the hidden block sits inside bold marks on one line ("**7. ```bonsai-spoiler
  * Name```**"). The marker gets its own lines, which cut the bold pair in two, and Markdown then
  * drew both pairs of stars as plain text. The bold is closed just before the block and, if the line
  * closed it again after the block, reopened there (or dropped when nothing else follows).

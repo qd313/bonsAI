@@ -45,13 +45,13 @@ export type UnwrapSpoilerOpts = {
   appId?: string | null;
   /**
    * The game's display name, for a title reachable only by name — an emulator shortcut with no
-   * Steam AppID (plan 54 gap 1). Passed straight through to `turnProfileIsLowNarrative`, which
+   * Steam AppID. Passed straight through to `turnProfileIsLowNarrative`, which
    * already checks the AppID first and only falls back to the name.
    */
   appName?: string | null;
   /**
    * The thing the backend worked out the question named — a card title such as "Wheatley" or
-   * "Dreadnought Twins" (plan 54 gap 2). The backend recognises far more ways of naming a boss
+   * "Dreadnought Twins". The backend recognises far more ways of naming a boss
    * than the local regex below does ("wheatley fight", "deal with the exploders", a knowledge-base
    * card's own title). When set, it wins outright; `extractAskedBeatEntity(question)` is only the
    * fallback, kept for turns saved before this field existed.
@@ -60,16 +60,16 @@ export type UnwrapSpoilerOpts = {
   /** When true, unwrap every spoiler fence for this turn (explicit consent). */
   spoilerConsentEffective?: boolean;
   /**
-   * This turn's protected names (D112 #7, plan 70): boss or enemy notes the question did not
+   * This turn's protected names: boss or enemy notes the question did not
    * name, on a turn whose spoilers are covered -- read off the notes the back end marked
    * (`protectedNamesFromNotes`). A cover naming one is never opened by the asked-about rules.
    */
   protectedNames?: readonly string[] | null;
   /**
-   * Settings -> "How much to hide" (plan 100 lane V). Under "strict" (Hide more) a game on the
+   * Settings -> "How much to hide". Under "strict" (Hide more) a game on the
    * no-story list no longer opens every cover on its own, which is what the back end already
    * assumes when it asks for those covers. Everything else -- "default", "open", missing --
-   * behaves as it always did. A cover naming what the question asked about, consent, and the
+   * leaves that rule as it is. A cover naming what the question asked about, consent, and the
    * protected-note rule are not touched by it.
    */
   spoilerTier?: SpoilerTier | null;
@@ -113,7 +113,7 @@ function namesInText(text: string, name: string): boolean {
 /**
  * The thing this turn asked about: the back end's own reading, but only when the question really
  * contained it -- a back-end name the person never typed is exactly what the cover exists to
- * hide (plan 70) -- otherwise the local reading of the question.
+ * hide -- otherwise the local reading of the question.
  */
 function askedEntityFor(opts: UnwrapSpoilerOpts): string {
   const question = opts.question || "";

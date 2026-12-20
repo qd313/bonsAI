@@ -96,8 +96,8 @@ afterEach(() => {
 // the ring 0% visible, at y 336 to 366 behind the question box, and the next Up left the section above it 67% behind
 // the dock. Walking Down the same section showed.
 // The walk places a box as it lands, but Steam glides the panel a moment after the press, and the dock lift leaves
-// answer sections to the walk, so nothing put the box back. The glide is modelled here as the Deck measured it: the
-// whole answer bubble scrolled "nearest", which for a bubble taller than the pane puts its bottom on the pane's
+// answer sections to the walk, so nothing put the box back. The glide is modelled here as the Deck measured it
+// (revealBelowDock's note in answerBubbleBandGeometry.ts): the whole answer bubble scrolled "nearest", which for a bubble taller than the pane puts its bottom on the pane's
 // bottom, under the dock. Then the timers run, as a second on the Deck would, and the box must be wholly in the band,
 // with each of the harness's own glide rules too and both dock heights.
 {

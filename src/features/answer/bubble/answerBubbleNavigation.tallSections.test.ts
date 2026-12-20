@@ -109,7 +109,7 @@ beforeEach(resetDeckAnswerWalk);
 
 // Up onto a section taller than the screen never leaves just a sliver of it showing at the top.
 // A section taller than the room above the dock is entered going Up from its end: the walk brings its bottom edge to
-// the dock so it is read upward. That only ever scrolled when the end was hidden behind the dock. A tall section whose
+// the dock so it is read upward (`revealTallFromItsEnd`). That only ever scrolled when the end was hidden behind the dock. A tall section whose
 // end sat above the dock, the usual shape when the section below has been read from its top and the panel stands just
 // past the tall one, was left where it was: 1 to 8 px of it showing under the header, the ring on it. Now an end that
 // sits more than 4 px above the dock is brought down to the dock too (never past scrollTop 0), so the last lines show

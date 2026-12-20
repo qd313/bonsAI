@@ -403,9 +403,9 @@ import { registerOpenCoverHideLine } from "../../../shared/dpad/spoilerFenceRegi
 // Cause: coming into an answer, a hidden cover anywhere in its first section took the ring before the section, however
 // deep it sat; and after a hop to the next section, a cover of that section peeking into the band did the same. Both
 // now apply only to a cover at the head of its section: one whose bottom is within the first screenful of the section
-// (cover bottom minus section top, plus the 8 px the walk leaves above a section, no more than the band). A deeper
-// cover is reached by reading: the walk lands on the section with its top on the header, scrolls it 80 px a press,
-// and lands on the cover when it comes on screen. Built the way the Deck behaves, under both of the lift's measured
+// (cover bottom minus section top, plus the 8 px the walk leaves above a section, no more than the band), so landing
+// on it leaves no unread text above the header. A deeper cover is reached by reading: the walk lands on the section
+// with its top on the header, scrolls it 80 px a press, and lands on the cover when it comes on screen. Built the way the Deck behaves, under both of the lift's measured
 // behaviours.
 {
   const at = (a: ReturnType<typeof shapedAnswer>) => {

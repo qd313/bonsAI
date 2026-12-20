@@ -84,7 +84,7 @@ ${M} .bonsai-chats-menu__mark {
   border-radius: 50%;
   box-sizing: border-box;
 }
-/* The old row's dot language: solid green for a reply waiting, a hollow cyan ring while still writing. */
+/* Dot language: solid green for a reply waiting, a hollow cyan ring while still writing. */
 ${M} .bonsai-chats-menu__mark--unread {
   background: #52d88a;
 }

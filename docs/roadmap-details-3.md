@@ -59,6 +59,14 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [On Search, Permissions and About, the D-pad could not reach the download bar's Cancel (plan 112, third pass)](#on-search-permissions-and-about-the-d-pad-could-not-reach-the-download-bars-cancel-plan-112-third-pass)
   - [Developer option: sections open and close by themselves as the D-pad walks through them (plan 112, third pass)](#developer-option-sections-open-and-close-by-themselves-as-the-d-pad-walks-through-them-plan-112-third-pass)
   - [In Browse models, "Type a model name by hand": the D-pad cannot reach the text field (plan 112, third pass)](#in-browse-models-type-a-model-name-by-hand-the-d-pad-cannot-reach-the-text-field-plan-112-third-pass)
+- [Entry notes moved out of the parked-work file 2026-12-20 (plan 112 step 2, third pass)](#entry-notes-moved-out-of-the-parked-work-file-2026-12-20-plan-112-step-2-third-pass)
+  - [KB visual maps (your screenshot, marked) (plan 112, third pass)](#kb-visual-maps-your-screenshot-marked-plan-112-third-pass)
+  - [The licence file says nothing about the game characters or what is downloaded later (plan 112, third pass)](#the-licence-file-says-nothing-about-the-game-characters-or-what-is-downloaded-later-plan-112-third-pass)
+  - [The changelog says nothing about the old chip and answer animation settings (plan 112, third pass)](#the-changelog-says-nothing-about-the-old-chip-and-answer-animation-settings-plan-112-third-pass)
+  - [KB download Cancel, the Deck check (plan 112, third pass)](#kb-download-cancel-the-deck-check-plan-112-third-pass)
+  - [The characters document does not cover the small character pictures (plan 112, third pass)](#the-characters-document-does-not-cover-the-small-character-pictures-plan-112-third-pass)
+  - [Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed (plan 112, third pass)](#search-packs-imported-in-versions-046-to-049-can-no-longer-be-removed-plan-112-third-pass)
+  - [Web permission (plan 112, third pass)](#web-permission-plan-112-third-pass)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -472,3 +480,49 @@ A switch on the Developer tab, "Open sections as you walk", off by default: walk
 Entry: **In Browse models, "Type a model name by hand": the D-pad cannot reach the text field**
 
 Now Left from the close X steps to Pull and then to the field; the walk passed on the Deck 2026-11-20. Up or Down out of the field and back now lands on the field (plan 109 lane PB; passed on the Deck 2026-12-02, row P109-PB-MODELS-BOX-01, `workshop:test-evidence/plan109-P109-PB-MODELS-BOX-01.json`). The typed-name halves (typing a name and pulling it) have not run, so row **P107-P1-TYPED-NAME-01** stays open for them. On the outside screen 2026-12-19 (block O1) the field, Pull and the close x stood in one line and the D-pad reached them in two presses from the word chips; nothing was typed (`workshop:test-evidence/plan111-P107-P1-TYPED-NAME-01-O.json`). [Long notes](roadmap-details-2.md#in-browse-models-type-a-model-name-by-hand-the-d-pad-cannot-reach-the-text-field).
+
+## Entry notes moved out of the parked-work file 2026-12-20 (plan 112 step 2, third pass)
+
+Moved by the bookkeeper to make room. Each block is the text of the entry named after its status, word for word as it stood (the rest of the entry's first line, then its lines below). The entry keeps its title, its status, its first sentences and a link here. Nothing reworded.
+
+### KB visual maps (your screenshot, marked) (plan 112, third pass)
+
+Entry: **KB visual maps (your screenshot, marked)**
+
+Nothing draws anything in a reply today. The marks test (this PC, 22 boss pictures, four picture models, three tries each, graded by two Opus helpers by one written rule) needed 7 out of 10 or more on at least 15 pictures; the best average over 66 tries was 2.95 (`qwen3.5:4b`) and at most 5 of 22 pictures had any try at 7 or more. Grades `workshop:screenshots/plan103-marks/qwen3.5-4b/grades.json`; the test is `scripts/kb/eval_screenshot_marks.py`. [Detail](roadmap-kb-details.md#kb-visual-maps) · [Mock-up board, tab 5](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR)
+
+### The licence file says nothing about the game characters or what is downloaded later (plan 112, third pass)
+
+Entry: **The licence file says nothing about the game characters or what is downloaded later**
+
+A reader of the licence file would not learn that the 31 characters' names belong to their games' owners and that the plugin is not linked to them, nor the licences of what it downloads when asked (Ollama, the speech engine and models, the two starter models). Nothing in the zip needs this: it is a gap in what people are told, not a breach. The fix is two short paragraphs in `NOTICE`. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 4.
+
+### The changelog says nothing about the old chip and answer animation settings (plan 112, third pass)
+
+Entry: **The changelog says nothing about the old chip and answer animation settings**
+
+Someone who had set static chips or turned the letter scramble off on the Developer tab now gets decoding chips and scrambled answers (Decode is the default and the settings left the Developer tab, on purpose). Reduced motion and a running game still turn the effects off. The open part is one line in the changelog. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 12.
+
+### KB download Cancel, the Deck check (plan 112, third pass)
+
+Entry: **KB download Cancel, the Deck check**
+
+The Cancel button stays; the maintainer said keep it. It was shipped 2026-08-05 and has six passing unit tests, but the real download takes about a second, too fast to press Cancel in. The D-pad reaching Cancel has never been seen on the Deck. Row [KB-CANCEL-01](testing.md) · [Decision D113](audit/maintainer-decisions-locked.md#d113--locked-2026-09-19-raised-2026-09-18--plan-61-automated-verification-session-the-thirteen-questions).
+
+### The characters document does not cover the small character pictures (plan 112, third pass)
+
+Entry: **The characters document does not cover the small character pictures**
+
+The document covers voices only; the small emblems that still ship (a letter, a prop and a colour per character) are not reviewed in it. Nothing changes on the Deck. The fix is one sentence on what ships now and one saying the emblems were not reviewed. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 13.
+
+### Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed (plan 112, third pass)
+
+Entry: **Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed**
+
+Only someone who imported a settings-search pack in those versions is touched (0.6.0 had no import screen). Their pack still loads, and nothing removes it except Clear all data. The fix would be to drop imported packs once, on load; or leave it. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 9.
+
+### Web permission (plan 112, third pass)
+
+Entry: **Web permission**
+
+An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). It needs the person's own search key or their own search server. [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).

@@ -12,19 +12,19 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
 ## Parked on purpose
 
 
-- ★ `[docs]` **The changelog says nothing about the old chip and answer animation settings** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** Someone who had set static chips or turned the letter scramble off on the Developer tab now gets decoding chips and scrambled answers (Decode is the default and the settings left the Developer tab, on purpose). Reduced motion and a running game still turn the effects off. The open part is one line in the changelog. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 12.
+- ★ `[docs]` **The changelog says nothing about the old chip and answer animation settings** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** Someone who had set static chips or turned the letter scramble off on the Developer tab now gets decoding chips and scrambled answers (Decode is the default and the settings left the Developer tab, on purpose). [Long notes](roadmap-details-3.md#the-changelog-says-nothing-about-the-old-chip-and-answer-animation-settings-plan-112-third-pass)
   Unshelves when: the maintainer asks for the line.
 
-- ★ `[docs]` **The characters document does not cover the small character pictures** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** The document covers voices only; the small emblems that still ship (a letter, a prop and a colour per character) are not reviewed in it. Nothing changes on the Deck. The fix is one sentence on what ships now and one saying the emblems were not reviewed. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 13.
+- ★ `[docs]` **The characters document does not cover the small character pictures** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** The document covers voices only; the small emblems that still ship (a letter, a prop and a colour per character) are not reviewed in it. [Long notes](roadmap-details-3.md#the-characters-document-does-not-cover-the-small-character-pictures-plan-112-third-pass)
   Unshelves when: the maintainer asks for the sentences.
 
 - ★ `[ui]` **Picking a setting from the settings card opens the right Steam settings page but does not scroll to that setting** — **shelved 2026-10-10, a limit of Steam the maintainer accepted.** Steam's links take only a page name, so A on a setting opens the right page at its top; nothing was built. Full note, word for word: [Detail](roadmap-kb-details.md#plan-102-notes-moved-from-the-shelved-roadmap-2026-11-02).
   Unshelves when: Steam offers a way to open a settings page at one setting.
 
-- ★ `[ui]` **Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** Only someone who imported a settings-search pack in those versions is touched (0.6.0 had no import screen). Their pack still loads, and nothing removes it except Clear all data. The fix would be to drop imported packs once, on load; or leave it. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 9.
+- ★ `[ui]` **Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** Only someone who imported a settings-search pack in those versions is touched (0.6.0 had no import screen). Their pack still loads, and nothing removes it except Clear all data. [Long notes](roadmap-details-3.md#search-packs-imported-in-versions-046-to-049-can-no-longer-be-removed-plan-112-third-pass)
   Unshelves when: the maintainer asks, or someone reports an old pack they cannot remove.
 
-- ★★ `[docs]` **The licence file says nothing about the game characters or what is downloaded later** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** A reader of the licence file would not learn that the 31 characters' names belong to their games' owners and that the plugin is not linked to them, nor the licences of what it downloads when asked (Ollama, the speech engine and models, the two starter models). Nothing in the zip needs this: it is a gap in what people are told, not a breach. The fix is two short paragraphs in `NOTICE`. [Review report](../../bonsAI-workshop/planning/assets/105-review-report.md#the-findings-most-important-first), entry 4.
+- ★★ `[docs]` **The licence file says nothing about the game characters or what is downloaded later** — **shelved 2026-11-17, the maintainer's call (plan 106 § 2, D143).** A reader of the licence file would not learn that the 31 characters' names belong to their games' owners and that the plugin is not linked to them, nor the licences of what it downloads when asked (Ollama, the speech engine and models, the two starter models). [Long notes](roadmap-details-3.md#the-licence-file-says-nothing-about-the-game-characters-or-what-is-downloaded-later-plan-112-third-pass)
   Unshelves when: the maintainer asks for the paragraphs.
 
 - ★★ `[QA]` `[platform]` **Handheld runs over Bluetooth** — **shelved 2026-11-23, the maintainer's call (plan 108e, D145 call e1 (a)).** The test rig's runs over Bluetooth on the Deck itself were part of plan 19's two-connection design. The reason for them is gone and no row waits on them, so they come off "Finish the controller test rig" and are parked, not built.
@@ -37,21 +37,16 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
 - ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** The maintainer shelved it: too much UI change, not ready. Full note, word for word: [Detail](roadmap-details.md#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110).
   Unshelves when: the maintainer says so.
 
-- ★★★ `[KB]` **KB download Cancel, the Deck check** — **shelved 2026-09-19.** The Cancel button stays; the maintainer said
-  keep it. It was shipped 2026-08-05 and has six passing unit tests, but the real download takes about a second, too fast
-  to press Cancel in. The D-pad reaching Cancel has never been seen on the Deck.
-  Row [KB-CANCEL-01](testing.md) · [Decision D113](audit/maintainer-decisions-locked.md#d113--locked-2026-09-19-raised-2026-09-18--plan-61-automated-verification-session-the-thirteen-questions).
+- ★★★ `[KB]` **KB download Cancel, the Deck check** — **shelved 2026-09-19.** The Cancel button stays; the maintainer said keep it. It was shipped 2026-08-05 and has six passing unit tests, but the real download takes about a second, too fast to press Cancel in. [Long notes](roadmap-details-3.md#kb-download-cancel-the-deck-check-plan-112-third-pass)
   Unshelves when: a throttle or a slower test copy of the download exists.
 
 
 
 
-- ★★★ `[KB]` **KB visual maps (your screenshot, marked)** — **shelved 2026-11-14 (D141 call 16): measured, not built.** Nothing draws anything in a reply today. The marks test (this PC, 22 boss pictures, four picture models, three tries each, graded by two Opus helpers by one written rule) needed 7 out of 10 or more on at least 15 pictures; the best average over 66 tries was 2.95 (`qwen3.5:4b`) and at most 5 of 22 pictures had any try at 7 or more. Grades `workshop:screenshots/plan103-marks/qwen3.5-4b/grades.json`; the test is `scripts/kb/eval_screenshot_marks.py`. [Detail](roadmap-kb-details.md#kb-visual-maps) · [Mock-up board, tab 5](https://claude.ai/artifact/XyZfUSPGRZdm2P3mTGV9tR)
+- ★★★ `[KB]` **KB visual maps (your screenshot, marked)** — **shelved 2026-11-14 (D141 call 16): measured, not built.** Nothing draws anything in a reply today. The marks test (this PC, 22 boss pictures, four picture models, three tries each, graded by two Opus helpers by one written rule) needed 7 out of 10 or more on at least 15 pictures; the best average over 66 tries was 2.95 (`qwen3.5:4b`) and at most 5 of 22 pictures had any try at 7 or more. [Long notes](roadmap-details-3.md#kb-visual-maps-your-screenshot-marked-plan-112-third-pass)
   Unshelves when: a picture model the Deck can run averages 7 or more on at least 15 of the 22 boss pictures, graded by Opus by the written rule.
 
-- ★★★★ `[perms]` **Web permission** — **shelved 2026-12-06, the maintainer's call ([plan 110](planning/110-four-features-and-a-deck-check-wave.md), § 2 answer 1).**
-  An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). It needs the person's own search key or their own search server.
-  [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).
+- ★★★★ `[perms]` **Web permission** — **shelved 2026-12-06, the maintainer's call ([plan 110](planning/110-four-features-and-a-deck-check-wave.md), § 2 answer 1).** An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). [Long notes](roadmap-details-3.md#web-permission-plan-112-third-pass)
   Unshelves when: the maintainer asks for it.
 
 - ★★★★★ `[perms]` `[shelved]` **VAC Phase 2: opponent IDs** *— **shelved 2026-10-16.** Show who you are playing against so you can check their ban record, when the game's data allows it. The Steam ban lookup it stood on was removed in plan 86 step 3 (`357e5b55`), so the idea has nothing to build on. Moved here by the maintainer's call ([plan 86 § 4 call 12](planning/86-clean-up-round-three.md)).*

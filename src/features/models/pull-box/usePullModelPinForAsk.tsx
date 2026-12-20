@@ -45,7 +45,7 @@ export type PullModelPinForAsk = {
  * too, for a tag the catalog already knows is vision-capable), the same field
  * the try-order places (useTryOrderPlaces.ts) reorder and resolve_routing_order() reads first. Reuses the existing
  * `load_settings` / `save_settings` RPCs directly rather than adding a new one — `save_settings`
- * merges a partial payload into the settings already on disk (main.py:784-799), so only the
+ * merges a partial payload into the settings already on disk (see `save_settings` in main.py), so only the
  * changed order(s) need to be sent.
  *
  * The star moves to the pressed row at the press. The saves run one after another (a press on another

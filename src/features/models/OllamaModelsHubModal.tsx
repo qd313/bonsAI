@@ -38,7 +38,7 @@
  *   the count line Browse reports up). It sits in a
  *   Focusable of its own so Up from the top of Browse (the
  *   try-order switch, the first row) can hand the ring to it by Steam's own transfer, never a plain
- *   focus() across containers. Its one move of its own is Down, into Browse's Clear, so Down
+ *   focus() across containers. Its one move of its own is Down, into Browse's first switch, so Down
  *   and Up mirror each other. On the Advanced screen Down is Steam's own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -285,7 +285,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   /** The Advanced link's nav node: Up from the top of Browse hands the ring here by Steam's transfer. */
   const advancedNavRef = useRef<NavRefHolder["current"]>(null);
   const upToAdvanced = useCallback(() => handRingTo(advancedNavRef), []);
-  /** Down from Advanced: Browse's Clear (Browse fills this while drawn). */
+  /** Down from Advanced: Browse's first switch (Browse fills this while drawn). */
   const browseDownFromAboveRef = useRef<(() => boolean) | null>(null);
   const downFromAdvanced = useCallback(() => browseDownFromAboveRef.current?.() ?? false, []);
 

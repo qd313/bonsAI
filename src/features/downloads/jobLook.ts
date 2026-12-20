@@ -2,7 +2,7 @@
  * Title: The job card's and the job bar's look: a fixed-height card for a running download, and the bar under the pane
  *
  * Purpose: The stylesheet for JobCard.tsx and JobBar.tsx, drawn from the mock-up (`b5t2Card2` and
- * `b5t2R2Bar` in docs/demos/mockup-board-5/src/72-ollama.js, `.b5t2-card` and `.b5t2-wb` in 62-ollama.css). The card:
+ * `b5t2R2Bar` in workshop:demos/mockup-board-5/src/72-ollama.js, `.b5t2-card` and `.b5t2-wb` in 62-ollama.css). The card:
  * the title and Cancel on one row, a thin progress bar, then three one-line rows (what it is doing, how far, the
  * sites), on a dark card with a blue edge. The bar: one title row with Cancel (and "2 jobs"), one line of facts, a
  * 3 px progress line along its foot. The heights add up to the drawing's measured 110 px and 56 px, and they are

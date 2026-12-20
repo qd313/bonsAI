@@ -167,7 +167,8 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
             }
             /*
              * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit changes
-             * nothing (with a third button, "Not now", the box opened with the ring on the action). B is Cancel.
+             * nothing. Steam's own box starts the ring on its first button, so it either opens on the action or, with a safe
+             * "Not now" put first, has three buttons with Steam's own Cancel. B is Cancel.
              */
             actionLabel="Enable Tier 2 and pull"
             onCancel={() => completeNestedModalClose(() => handle.Close())}

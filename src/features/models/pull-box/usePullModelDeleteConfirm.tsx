@@ -90,7 +90,8 @@ export function usePullModelDeleteConfirm(a: UsePullModelDeleteConfirmArgs): Pul
           }
           /*
            * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit removes
-           * nothing (with a third button, "Not now", the box opened with the ring on "Remove model"). B is Cancel.
+           * nothing. Steam's own box starts the ring on its first button, so it either opens on "Remove model" or, with a safe
+           * "Not now" put first, has three buttons with Steam's own Cancel. B is Cancel.
            */
           actionLabel="Remove model"
           onCancel={() => {

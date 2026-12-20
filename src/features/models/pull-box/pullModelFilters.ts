@@ -19,8 +19,8 @@ import type { CatalogMetadataResponse } from "./PullModelsModal.types";
 /**
  * Which of the requested tags the Ollama registry does not actually publish.
  *
- * `pull_ollama_models` (`main.py:_start_custom_ollama_pull`) already runs this exact check on the
- * back end before starting anything, but when the request mixes good and bad names it starts the
+ * `pull_ollama_models` (`_start_custom_ollama_pull` in
+ * `py_modules/backend/ollama/ollama_local_setup_rpc.py`) already runs this exact check on the back end before starting anything, but when the request mixes good and bad names it starts the
  * good ones and only logs the bad ones -- without this check the screen would say "Pull started" for every name
  * with no sign one was dropped. Running the same live-registry lookup here first means the queued
  * "Pull selected" request can leave the bad name out and say so, instead of the person finding out

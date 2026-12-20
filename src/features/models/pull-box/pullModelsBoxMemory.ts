@@ -54,7 +54,7 @@ export function usePullModelsSessionFilters(): [PullModelsSessionFilters, (chang
 }
 
 /**
- * Steam's own transfer of the ring onto a part's nav node (the column or the list), the only way the
+ * Steam's own transfer of the ring onto a part's nav node (the strip or the list), the only way the
  * ring crosses from one part of the box to another (docs/focus-graph.md). False
  * when the part is not drawn, Decky has not filled its node yet, or Steam declines; the caller then
  * leaves the press to Steam. The page's window gets its focus back first if it lost it.
@@ -71,7 +71,7 @@ export function handRingTo(part: NavRefHolder): boolean {
 }
 
 /**
- * The plain move inside one part of the box (a stop to its neighbour in the column, a row to the next
+ * The plain move inside one part of the box (a stop to its neighbour in the strip, a row to the next
  * row in the list): `.focus()` then `.scrollIntoView()` when the element has one. Safe only between
  * siblings in one container; crossing to the other part goes through `handRingTo` first. jsdom (the
  * tests' DOM) has no scrollIntoView, so an unguarded call would throw there; the Deck always has it.

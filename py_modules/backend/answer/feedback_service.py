@@ -32,7 +32,7 @@ _VALID_CHIP_IDS = frozenset(
         "too_short",
         "misidentified_game",
         "unfenced_spoiler",
-        # Plan 98 lane C: the three reasons "Not really" adds on an answer that used a note.
+        # The three reasons "Not really" adds on an answer that used a note.
         "wrong_tip",
         "outdated",
         "wrong_edition",

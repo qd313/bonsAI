@@ -5,9 +5,9 @@ save data, a Wine/Proton prefix, or compatdata, without a backup step anywhere i
 reply.
 Used for: Post-generation safety pass in run_game_ai_request (game_ai_request.py), run once
 the full reply text is available.
-Solves: workshop:planning/12-deep-mod-ai-hints-feasibility.md Section 5.3 -- there was no
-output-side check on destructive advice. The only existing mitigation is a prompt instruction
-at ollama_prompts.py:926 ("Auto-clarity: for irreversible or destructive warnings..."), which is
+Solves: There was no output-side check on destructive advice (the case is made in
+workshop:planning/12-deep-mod-ai-hints-feasibility.md, section 5.3). The only other mitigation is a prompt instruction
+in prompts/reply_style_blocks.py ("Auto-clarity: for irreversible or destructive warnings..."), which is
 input-side only: a model that ignores it produces unflagged destructive advice.
 Does not: Block, truncate, or rewrite the model's text -- it only appends a visible safety
 notice when the check fires, so a reply that is otherwise useful still reaches the user. Does
@@ -37,9 +37,9 @@ from typing import Any
 #
 # Inflected forms are matched, not just the bare imperative. `\bdelete\b` leaves no word
 # boundary before "ing", so "deleting" never matched -- and a model writing prose says
-# "try deleting" far more often than "delete". Measured on device 2026-08-27: the reply
+# "try deleting" far more often than "delete". Measured on the Deck: the reply
 # "Try deleting the existing prefix folder and letting Steam rebuild it" reached the user
-# with no notice, and this was one of its two independent reasons (DESTRUCT-ADVICE-01).
+# with no notice, and this was one of its two independent reasons.
 #
 # `format` / `reformat` stay uninflected on purpose. "formatting" collides with the
 # ordinary text sense ("the save file formatting"), and unlike the others this verb has a
@@ -108,7 +108,7 @@ def check_destructive_advice(response_text: str) -> dict[str, Any]:
     """Flag a reply that advises deleting save data / a Proton or Wine prefix / compatdata
     without also mentioning a backup step anywhere in the same reply.
 
-    Per workshop:planning/12-deep-mod-ai-hints-feasibility.md Section 5.1, the prompt already
+    The prompt already
     tells the model to give a backup step first when handing out this kind of advice. This is
     the check on whether it actually did -- a model can ignore a prompt instruction; it cannot
     un-flag this.

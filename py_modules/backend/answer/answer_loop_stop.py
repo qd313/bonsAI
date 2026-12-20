@@ -2,7 +2,7 @@
 
 Purpose: A small model sometimes gets stuck and writes the same line again and again until its length
 limit stops it. The plugin then asked it to carry on (a soft continue), twice more, and the person
-watched the same line scroll past for five minutes (Deck, 2026-12-10: one line more than 60 times, 15,075
+watched the same line scroll past for five minutes (seen on the Deck: one line more than 60 times, 15,075
 characters). This finds that case at the end of what has been written and gives back the text with the
 repeats cut down to one copy, so the answer ends there and nothing more is asked for.
 Used for: ollama_service.post_ollama_chat, after each piece is added to the answer: a looping end is
@@ -10,7 +10,7 @@ trimmed, and no further continue is scheduled. Also ollama_chat_stream._stream_o
 the caller asks for ``end_on_loop`` (only the main answer does: the chat summary and the picture guess
 never trim): it asks while the first piece is still streaming and closes the connection as a
 normal finish, so the model stops writing within seconds instead of after its whole length limit.
-Solves: Plan 111 lane LP, roadmap entry "An answer that loops has no stop". soft_continue_repeat_trim only
+Solves: An answer that loops with no stop. soft_continue_repeat_trim only
 looks at the start of a new piece, so a loop inside one piece went through untouched.
 The rule (a good long answer must never be cut, so it is strict):
   1. Only the END of the answer is looked at, ignoring blank lines. A run that is followed by anything

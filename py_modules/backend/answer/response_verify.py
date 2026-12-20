@@ -180,14 +180,14 @@ def run_verifier_second_pass(
     return {"ran": True, "passed": passed, "model": model, "verdict": "NO" if passed else "YES"}
 
 
-# Plan 70 helper A (D112 #7, the spoiler safety net). The prompt already tells the model to
+# The spoiler safety net. The prompt already tells the model to
 # keep spoilery detail behind ```bonsai-spoiler``` fences on a turn that needs it
 # (strategy_spoiler_policy.py); nothing ever checked whether it did, and a question that
 # describes a boss without naming it ("the boss past the crystal spike area" in Hollow Knight)
 # came back with the boss named -- and its fake death spoiled -- in plain text (measured on the
 # Deck, 83 reads during streaming, never covered). This is that check: find every sentence that
 # names something the caller says is protected, and fence it, leaving anything already fenced
-# (a real cover, a doubled block from the bug plan 68's 6843f8e1 found, the strategy-branches
+# (a real cover, a doubled block, the strategy-branches
 # menu) completely alone.
 _PROTECTED_NAME_RE_CACHE: dict[str, "re.Pattern[str]"] = {}
 
@@ -209,8 +209,8 @@ def _unit_mentions_protected_name(unit: str, names: Sequence[str]) -> bool:
 # a line starting with three or more backticks OR tildes opens one; only a line holding nothing
 # but the same mark, at least as long as the opener, closes it (quote marks and indent in front
 # of a closer are ignored); every other line, another kind of marker included, is the block's own
-# text. A block with no closer runs to the end of the reply. Until 2026-09-29 this knew only
-# three-backtick blocks, so a ``~~~`` hidden block was never seen as a block. An opener is only
+# text. A block with no closer runs to the end of the reply. Both kinds count, so a ``~~~``
+# hidden block is seen as a block too. An opener is only
 # recognised at the very start of a line (up to three spaces of indent, as the markdown standard
 # has it) and only once its line has ended -- a line still being typed is held back separately.
 _FENCE_OPENER_LINE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$")
@@ -318,8 +318,8 @@ def _cover_sentences_in_text(text: str, names: Sequence[str]) -> str:
     """Wrap each contiguous run of protected sentences in one ```bonsai-spoiler``` fence.
 
     Consecutive protected sentences share a single fence rather than one each -- two fences
-    back to back, wrapping the same reply, is exactly the doubled-block shape plan 68 found and
-    filed as a bug; this is what keeps this checker from ever producing that shape itself.
+    back to back, wrapping the same reply, is exactly the doubled-block shape (a block
+    whose markers are written twice); this is what keeps this checker from ever producing that shape itself.
     """
     units = _split_sentence_units(text)
     out: list[str] = []
@@ -405,7 +405,7 @@ def cover_named_spoilers(
     is never held back. The same holding-back applies to a fence marker itself, both a half-typed
     opener ("```bon", never shown raw) and a fully-opened ```bonsai-spoiler``` fence with no
     closing ``` yet (its body held back entirely rather than shown while it forms) -- measured
-    on the Deck (SPOILER-COVER-01): a name inside one of these read plain for 4.7 s before the
+    on the Deck: a name inside one of these read plain for 4.7 s before the
     finished-reply cover caught up.
     """
     if not response_text or not protected_names:
@@ -427,7 +427,7 @@ def cover_named_spoilers(
         else:
             # A one-line block ("```bonsai-spoiler text ```") whose closing backticks are still
             # arriving is neither a fence yet (no newline after it) nor a half-typed opener (it
-            # already holds a backtick past the opener), so it used to be wrapped in a second
+            # already holds a backtick past the opener), so without this it would be wrapped in a second
             # fence. Every ``` starts its own line by now, so hold back any unfinished one.
             partial = (
                 partial_fence_tail_match(last_chunk)
@@ -482,12 +482,12 @@ def cover_thinking_text(
     *,
     hold_back_incomplete_trailing: bool = False,
 ) -> str:
-    """D112 #7 in the model's own thinking, not just its answer.
+    """The spoiler cover applied to the model's own thinking, not just its answer.
 
-    Measured on the Deck (THINKING-SPOILER-01): the live thinking line and the saved reasoning
+    Measured on the Deck: the live thinking line and the saved reasoning
     shown in the fold afterwards both named a protected boss/enemy in plain words in 4 of 6
     tries, plus raw ```bonsai-spoiler``` marker text twice. Sentence-finding and the
-    still-forming-name holdback are shared with ``cover_named_spoilers`` above; the only
+    still-forming-name holdback are shared with ``cover_named_spoilers``; the only
     difference is what happens to a sentence that names a protected thing -- there is no
     markdown fence to hide it behind here, so it is replaced with a short placeholder instead of
     wrapped.
@@ -536,7 +536,7 @@ def build_live_spoiler_cover(
     question: str,
     system_content: str,
 ) -> LiveSpoilerCover:
-    """One call, at turn setup, folding the whole D112 #7 policy lookup (was a cover promised
+    """One call, at turn setup, folding the whole spoiler-cover policy lookup (was a cover promised
     this turn, and on which names) plus the two coverers themselves behind a pair of functions
     the caller runs every flushed chunk through -- so ``ollama_ask_service.py``'s own `_on_delta`
     needs only this call plus one line per flush for the answer and one for the thinking, not

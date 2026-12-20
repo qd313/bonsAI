@@ -68,7 +68,7 @@ from backend.answer.context_chip_builders import (  # noqa: F401
 )
 
 
-# The route of a typed "remember …" / "note: …" turn (plan 92): answered here, never sent to the AI.
+# The route of a typed "remember …" / "note: …" turn: answered here, never sent to the AI.
 NOTE_COMMAND_ROUTE = "note_command"
 
 
@@ -231,7 +231,7 @@ def build_knowledge_base_transparency(
     ``best_meaning`` is None whenever the meaning half never ran, which is a different fact from
     a low score and must stay tellable apart from one.
 
-    ``best_meaning_without_game_name`` (HONESTY-TEXT-GAME-01, part two, plan 56 lane K) is the
+    ``best_meaning_without_game_name`` is the
     same meaning score measured again with the resolved game's own name stripped out of the
     question -- see KnowledgeRetrievalResult.best_meaning_without_game_name for when it is
     filled in. None on every turn that predates this field, same reading as `best_meaning`.
@@ -311,7 +311,7 @@ def transparency_snapshot_for_chat_slot(snapshot: dict[str, Any]) -> dict[str, A
         "success": bool(enriched.get("success")),
         "context_chips": enriched.get("context_chips") or [],
         "overflow_skips": enriched.get("overflow_skips") or [],
-        # Plan 92: the notes that went in, so a saved chat can say so (always a key).
+        # The notes that went in, so a saved chat can say so (always a key).
         "user_notes_attached": list(enriched.get("user_notes_attached") or []),
         "user_notes_off_count": int(enriched.get("user_notes_off_count") or 0),
     }
@@ -344,7 +344,7 @@ def build_context_chips_manifest(
     rank = 1
 
     if snapshot.get("route") == NOTE_COMMAND_ROUTE:
-        # Plan 92: a typed "remember …" never reached the AI, so the only things to show are that
+        # A typed "remember …" never reached the AI, so the only things to show are that
         # fact and the raw record; the answer chips (spoiler band, model, knowledge base) do not apply.
         chips.append(local_command_chip(rank))
         return {"context_chips": chips + [_developer_chip(snapshot, [])], "overflow_skips": []}
@@ -445,9 +445,9 @@ def build_ollama_route_snapshot(
         "response_verify": verify_result,
         "reply_verbosity": str(ollama_result.get("reply_verbosity") or "balanced"),
         "ask_mode": str(ollama_result.get("ask_mode") or "speed"),
-        "auto_pick": ollama_result.get("auto_pick"),  # plan 110b: Auto's mode and reason, or None
-        # Plan 57: the model's own thinking for this turn. "" / null / 0 on a turn with no
-        # thinking (thinking Off, or a model that cannot think) -- the chip below is skipped
+        "auto_pick": ollama_result.get("auto_pick"),  # Auto's mode and reason, or None
+        # The model's own thinking for this turn. "" / null / 0 on a turn with no
+        # thinking (thinking Off, or a model that cannot think) -- the reasoning chip is skipped
         # entirely in that case.
         "reasoning_text": str(ollama_result.get("reasoning_text") or ""),
         "reasoning_seconds": ollama_result.get("reasoning_seconds"),
@@ -458,7 +458,7 @@ def build_ollama_route_snapshot(
         "spoiler_risk_signals": ollama_result.get("spoiler_risk_signals"),
         "spy_lying_active": bool(ollama_result.get("spy_lying_active")),
         "spy_lies": list(ollama_result.get("spy_lies") or []),
-        # Plan 92: which of the person's own notes went into this question (always a key).
+        # Which of the person's own notes went into this question (always a key).
         "user_notes_attached": list(ollama_result.get("user_notes_attached") or []),
         "user_notes_off_count": int(ollama_result.get("user_notes_off_count") or 0),
     }

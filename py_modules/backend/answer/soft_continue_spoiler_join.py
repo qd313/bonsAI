@@ -11,11 +11,11 @@ A cut-off answer that is not carried on (Stop pressed, or the last allowed piece
 Used for: ollama_chat_stream._stream_ollama_chat_once, on each later piece of a soft continue: both
 what the screen is shown while it streams and the words it hands back, which
 ollama_service.post_ollama_chat stitches into the answer that is saved.
-Solves: Plan 81 helper N3, 2026-10-03: a stopped answer saved ending on a bare "```bonsai-spoiler" and
+Solves: A stopped answer saved ending on a bare "```bonsai-spoiler" and
 a finished answer ending on a half-typed "```bons" both reopened as an empty code box.
-Plan 81 helper I, 2026-10-03: every saved answer on the Deck with a doubled opening marker
-at a joining point was a long guide cut off inside a hidden block (roadmap entry "Some saved answers
-have a hidden block's markers written twice").
+Also: a saved answer with a doubled opening marker
+at a joining point was a long guide cut off inside a hidden block (some saved answers
+had a hidden block's markers written twice).
 Does not: touch a piece when the answer so far is outside a hidden block (a new block is the
 model's own choice), touch any other kind of block, or touch a marker that is not the first thing
 the piece writes. A doubling the model writes inside one piece is the model's own and is left to
@@ -36,7 +36,7 @@ from backend.spoilers.strategy_spoiler_policy import move_midline_fence_openers_
 # The piece's first words: optional blank space and status lines, then a hidden block's opening
 # marker alone on its line, or with the block's text after it on the same line. The status line
 # matters: with the Deck's model (gemma4:e2b-it-qat) nearly every continued piece starts with one,
-# "<bonsai-status>Continuing the guide</bonsai-status>", and the marker right after it (2026-10-03).
+# "<bonsai-status>Continuing the guide</bonsai-status>", and the marker right after it.
 # Not the label-between-backticks mark ("```bonsai-spoiler```"): inside a block that one closes it.
 _LEADING_SPOILER_OPENER_RE = re.compile(
     r"\A((?:[ \t\r\n]*<bonsai-status>(?:(?!</bonsai-status>).)*</bonsai-status>)*[ \t\r\n]*)"

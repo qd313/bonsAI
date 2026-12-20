@@ -1,12 +1,11 @@
 """Title: The short names on the Show details chips
 
-Purpose: Each Show details chip carries a short name beside its full label (plan 105, the density
-board's round 2 option A, decided 2026-10-11): the chip says only the fact ("Thought 16 s",
+Purpose: Each Show details chip carries a short name beside its full label: the chip says only the fact ("Thought 16 s",
 "Spoilers: high", "gemma4:e2b"), and the box that opens under it keeps the full label in grey
 under its title. These are the rules that turn the facts a chip is built from into its short name.
 Used for: transparency_service.py's ``build_context_chips_manifest``, which puts the result on each
 chip as ``short_label``; the screen draws it on the chip and falls back to ``label`` when it is
-empty (a chip saved before plan 105 has none).
+empty (a chip saved before short names existed has none).
 Solves: Smaller chips, so the usual eight take three short rows instead of five long ones. The
 short name needs facts the full label does not spell out (the watts, the model's tag), so it is
 built here on the back end, where those facts are, and not cut out of the label on the screen.

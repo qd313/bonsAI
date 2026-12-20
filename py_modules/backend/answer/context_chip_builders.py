@@ -65,7 +65,7 @@ def kb_retrieval_detail_label(retrieval_method: str) -> str:
     return "Keyword search"
 
 
-# Plan 57: the same four words the Thinking row on the Ollama tab shows
+# The same four words the Thinking row on the Ollama tab shows
 # (``src/features/settings/askThinkEffort.ts`` on the screen side) -- kept here as a plain copy rather than an
 # import so this backend file does not reach into ``src/``. An effort key this map does not know
 # (or "off") falls back to "Thinking" in ``reasoning_chip_label`` below.
@@ -171,11 +171,10 @@ def _captured_date(value: Any) -> str:
 
 # A card `build_attribution_entries` groups with no source page to credit -- a shared
 # troubleshooting tip, or a note written from bonsAI's own memory with no wiki behind it.
-# These used to be dropped from the credit line entirely (`if not url: continue`), so the one
-# line under a reply that says what it was built on never once named them, even on a reply
-# that plainly used one. See docs/roadmap.md, "The credit line under a reply never names a
-# note with no source page, or a shared tip." Kept in its own group, separate from any real
-# wiki: a citation for an actual third party must never be diluted by one with nothing to cite.
+# Dropping them from the credit line would leave the one line under a reply that says what it was
+# built on never naming them, even on a reply that plainly used one. Kept in its own group,
+# separate from any real wiki: a citation for an actual third party must never be diluted by one
+# with nothing to cite.
 _NO_SOURCE_LABEL = "No source page"
 
 
@@ -183,8 +182,8 @@ def _kb_tip_source_line(kb_sources: Any) -> str:
     """The knowledge-base card's "Source:" line on a tips turn.
 
     Each source title is "<game> — <tip>"; a shared tip's game is ``_COMPAT_GAME_TITLE``, a game's
-    own tip's is that game (``_label_own_game_tips``). Seen on the Deck (plan 72): this line said
-    "shared troubleshooting tips" over Deep Rock Galactic: Survivor's own tip.
+    own tip's is that game (``_label_own_game_tips``). Without that rule this line said
+    "shared troubleshooting tips" over a game's own tip (seen with Deep Rock Galactic: Survivor).
     """
     games: list[str] = []
     shared = False
@@ -211,7 +210,7 @@ def build_attribution_entries(sources: Any) -> list[dict[str, Any]]:
     A card with no ``source_url`` -- a shared troubleshooting tip, or a note written from
     bonsAI's own memory -- is grouped under ``_NO_SOURCE_LABEL`` rather than skipped: it still
     named the notes that shaped the reply, it just cannot credit a third party for them (see
-    ``_NO_SOURCE_LABEL`` above for why this used to drop them instead).
+    the comment on ``_NO_SOURCE_LABEL`` for why they are kept).
     """
     grouped: dict[tuple[str, str], dict[str, Any]] = {}
     for item in sources or []:
@@ -464,7 +463,7 @@ def reply_verbosity_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[s
 
 
 def reasoning_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
-    # Plan 57: the model's own thinking, if it thought at all. Nothing shown on a turn with
+    # The model's own thinking, if it thought at all. Nothing shown on a turn with
     # thinking Off, or on a model that cannot think -- ``reasoning_text`` is "" in both cases.
     reasoning_text = str(snapshot.get("reasoning_text") or "").strip()
     if not reasoning_text:

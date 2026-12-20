@@ -106,7 +106,7 @@ AskThinkingPhase = Literal[
     "summing_up",
 ]
 
-# Plan 68: shown while the chat's own summary of its older turns is being written, just before
+# Shown while the chat's own summary of its older turns is being written, just before
 # an answer that needed one. One fixed line, the same for every tone and character on purpose --
 # every other phase's line is woven around the question or dressed up for a character voice, but
 # this is bookkeeping the plugin is doing about the CHAT, not about what was asked, so weaving the
@@ -114,9 +114,9 @@ AskThinkingPhase = Literal[
 # pass so far"). The maintainer picked this exact wording.
 SUMMING_UP_LINE = "Summing up the chat so far"
 
-# Plan 96 F2: shown once a question has waited more than about 10 s for its first word. After a
-# fresh install the model loads cold on the first question and the first word took 95 to 120 s
-# (Deck, plan 94 block 4) with only "Still going..." lines and no reason. One fixed sentence for
+# Shown once a question has waited more than about 10 s for its first word. After a
+# fresh install the model loads cold on the first question and the first word takes 95 to 120 s
+# (measured on the Deck), with only "Still going..." lines and no reason. One fixed sentence for
 # every tone and character, like the summing-up line: it is a fact about the AI, not about the
 # question, and it is never rotated away by `escalate_static_thinking_line()`. The maintainer
 # picked this exact wording. It goes when the first word, or the model's own status line, arrives.
@@ -125,7 +125,7 @@ LOADING_MODEL_LINE = "Loading the AI. The first time takes a minute or two."
 
 def summing_up_line(seconds: float) -> str:
     """The wait line while the chat's own summary is being written, with whole seconds counted
-    since that line first went up appended (plan 68 step 4): "Summing up the chat so far · 12 s".
+    since that line first went up appended: "Summing up the chat so far · 12 s".
 
     Unlike every other pending-Ask line, this one is never handed to
     ``escalate_static_thinking_line()`` -- the caller (main.py's status merge) must skip that
@@ -380,7 +380,7 @@ def extract_question_snippet(question: str, max_len: int = _SNIPPET_MAX_LEN) -> 
     """First meaningful clause from the user question for status-line weaving."""
     text = (question or "").strip()
     # A branch pick is sent to the model as "[Strategy follow-up] I'm at: ...", and the lines built from
-    # this snippet are read by the person: quote their words, not the internal tag (KB-FOLLOWUP-QUOTE-02).
+    # this snippet are read by the person: quote their words, not the internal tag.
     if text.startswith(STRATEGY_FOLLOWUP_PREFIX):
         text = text[len(STRATEGY_FOLLOWUP_PREFIX):].strip()
     raw = re.sub(r"\s+", " ", text)
@@ -1081,7 +1081,7 @@ def escalate_static_thinking_line(
     """Replace a line that has not changed in a while with a rotating "still working" line.
 
     This is the one deliberate exception to the rule that copy changes only on a phase key or a
-    model tag (THINKING-COPY-01). That rule exists because rotating *interchangeable* copy on a
+    model tag. That rule exists because rotating *interchangeable* copy on a
     timer felt random and fake. This is the opposite failure: after the last prep phase publishes,
     nothing else fires unless the model emits a ``<bonsai-status>`` tag, and small models often do
     not -- so the line sat on "Model's warming up…" for a whole 40-second generation. Static there

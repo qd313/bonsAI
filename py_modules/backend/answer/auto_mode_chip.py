@@ -6,7 +6,7 @@ reason Auto gave ("This reads like a boss question."). It also finds the pick fo
 is running, so the record built at the end of the answer can carry it.
 Used for: `transparency_service.py` (`build_context_chips_manifest` puts the chip first in the row;
 `build_ollama_route_snapshot` carries the pick) and `game_ai_request.py` (hands the running
-question's pick to the record). Plan 110b, lane AF1, the drawing picked as b3-A on board 9.
+question's pick to the record).
 Solves: Auto answers in a mode the person did not pick, and nothing on the answer said which one or
 why. The chip is part of the saved chat's chip list, so a chat reopened later shows it too.
 Does not: Make the pick (that is `ask/auto_mode_join.py`), draw anything (the screen already draws

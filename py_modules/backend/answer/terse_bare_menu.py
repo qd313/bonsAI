@@ -2,8 +2,8 @@
 
 Purpose: On the Terse stop of the Reply style slider (answers of about 40 words) the AI is asked to end every answer with a
 menu of choices, written as a fenced block. The small model on the Deck sometimes writes the menu
-as a plain JSON object with no fence (three answers in ten on 2026-10-08), and the plugin used to
-show that JSON as text inside the answer. This file finds such a menu at the end of the answer,
+as a plain JSON object with no fence (three answers in ten when measured), and without this file the plugin
+would show that JSON as text inside the answer. This file finds such a menu at the end of the answer,
 turns it into the same choice buttons a fenced menu gives, and takes it out of the text.
 
 Used for: Terse Speed and Expert replies only. The Ask path calls `split_trailing_bare_branch_menu()` on the

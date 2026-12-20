@@ -11,8 +11,8 @@ later piece of a soft continue: both what the screen is shown while the piece st
 it hands back, which ollama_service.post_ollama_chat stitches into the saved answer. So the person
 never sees the restated text appear; the live view holds back the first words of a piece until they
 are known not to be a restatement.
-Solves: Plan 87 lane B5, roadmap entry "After an answer is cut and continued, the saved text
-repeats whole paragraphs across the join" (Deck 2026-10-08, plan 83, row P81-CONTINUE-ONE-MARK: a
+Solves: After an answer is cut and continued, the saved text
+repeated whole paragraphs across the join (seen on the Deck: a
 4067-character answer in 4 pieces held the same paragraphs twice; another answer repeated one
 sentence at its one join).
 The rule (words are compared, so a changed line break or space does not hide a repeat):

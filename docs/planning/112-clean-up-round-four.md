@@ -439,3 +439,39 @@ above half at go, say so before starting (call 4d).
 
 *(The session writes here after every landing wave, every Deck block and every consult, and commits it, so a
 look from a phone shows where things stand.)*
+
+**19 December, 22:15, go.** In the maintainer's words: "Go, keep the 65 percent line". The week stood at 14 percent, Fable's
+own week at 7, the five-hour window at 26. Another chat committed its four files just before, so the folder was clean; no
+other chat commits while this runs.
+
+**The starting point** (`f20a9cfa1`): the full check passes, every step, in 11 minutes. The built plugin is 3,972,786 bytes and
+is byte for byte the one already on the Deck, so nothing had to be put on it. Unused exports and types, the size
+numbers and the list of back-end methods are saved in `workshop:audit/clean-up-round-four/start/`.
+
+**Deck block 0** (22:25 to 22:40, 14 rows): the panel's parts, sizes, spacing and colours are written down for every tab but one, the
+menus, an answer with and without Show details, at Normal and Large text: 20 records in
+`workshop:audit/clean-up-round-four/before/`. The free-play walk passed and is saved as `P112-FREE-PLAY-before`. The settings
+are as they were. **The records are from the outside monitor** (855 by 766 points), not from the Deck's own screen as the
+evidence files say; the "after" records must be taken on the same one. Two records were missing, the Developer tab (switched
+off on this Deck) and the AI models box (drawn on another Steam page); block 0b takes them.
+
+**Found so far** (each goes on the roadmap with the bookkeeper's first sweep):
+
+1. At Text size Large the chats menu cuts "Save to Desktop note" to "Save to Desktop no". Seen on the outside monitor, picture
+   `workshop:test-evidence/plan112-B0-LARGE-chats-menu.png`. Older than this plan. What to do about it changes what a person sees, so it
+   is drawn before it is asked.
+2. `KnowledgeBaseSection.update.test.tsx` is not plain UTF-8 (one stray byte). Harmless to the tests; a script that reads every file
+   trips on it.
+
+**Second opinion, consult 1** (before the first helpers; Fable at max, 15 minutes). Question: are the first briefs safe to send?
+Answer: not as they stand. Nineteen exact changes, all taken. The ones that mattered: one brief said a return was written four
+times when only two match; three menus were said to share a list when only their four move handlers are the same; three pairs
+of helpers would have owned the same file; a size target for the testing document could only be met by cutting open rows; and
+a move check was named that does not exist. It also set the landing order now at the end of the briefs page.
+
+**Deck block 0b** (five rows, all passed): the Developer tab and the AI models box are recorded too, at both text sizes. 25 records in all.
+The settings file is the same as before both blocks. The test chat stays on the Deck until the proof at the end: "In Portal 2 what does
+the excursion funnel do".
+
+**The first helpers** (22:50, the five-hour window at 44 percent): nine start together, after the two tools. K1 (the roadmap entry and the
+decision), D-K (helper files), D-A, D-B, D-D, D-E, D-F (five guides), C-D and C-C (the back end's ask and the Ask hook).

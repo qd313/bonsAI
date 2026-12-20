@@ -9,18 +9,22 @@ from five days before, so **find every place by its words, not by its line numbe
 
 - Your copy's path and the commit it was cut from are in your task. First act: confirm it (clean-up-helpers rule 1).
 - Nothing a player sees or presses changes. You install nothing, run only light checks, and end every test run you start.
-- You edit only the files under "Yours". Anything else that needs a change goes in your report.
+- You edit only the files under "Yours". For this plan that line replaces rule 9 of the older rules page: a file named
+  under "Yours" is yours even if rule 9 lists it, and every other file rule 9 lists stays closed to you. Anything else that
+  needs a change goes in your report.
 - Scratch files go in your copy's `.scratch/`. Text that leaves a document for the workshop is written as ONE new file at
   the path your brief names under `C:\Users\still\Documents\bonsAI-workshop\`. You do not commit there; the session does.
 - Commit titles start with the kind of change (rules page, rule 2). Commits end with the `Co-Authored-By:` line of the
   model you run on.
+- A file that leaves this repo for the workshop is a `Docs:` commit (a document) or a `Remove:` commit (code), never `Move:`:
+  the move check fails on a file with no new home here. A split that gives code a new signature is `Change:`.
 - A document helper saves its fact list as `.scratch/facts-<document>.md` in its copy (rules page, rule 4) and says so.
 
 ## One home for every rule that is now said twice
 
 | Rule | Its one home | What the others keep |
 |---|---|---|
-| Plain language to the maintainer; the drawing rule | `AGENTS.md` | `CLAUDE.md` and the hook: their one line, because the hook repeats it by machine |
+| Plain language to the maintainer; the drawing rule | `AGENTS.md` | `CLAUDE.md`: its one line. The hook: its full text exactly as it is today |
 | How many helpers, the usage lines, landing, Deck blocks | `docs/agents/bug-wave-runbook.md` | `AGENTS.md`: five lines and a link |
 | Which documents to update when work is done | `AGENTS.md` | a link |
 | Which model does which work | the table in `AGENTS.md` | the hook's short form; the evidence stays in plan 33 |
@@ -43,7 +47,10 @@ once as a person who has never seen this project. Everyday words, short sentence
 heading that another file links to keeps its name, or you list the link to fix (the survey's link lists were made at
 go: `git grep -n "<document>.md#"`). Run `python scripts/docs_toc.py` after changing headings in a document it covers.
 The length in each brief is an estimate of what is left when stories go, **not a limit**: never cut a rule or a reason
-to reach it.
+to reach it. Plans 98, 99, 100 and 102 to 107, their side pages, five audit files and sixteen board files leave this repo
+during this wave (brief D-L). Do not link to them: write `workshop:planning/<file name>` as plain text. Link to another
+document as a whole, not to a heading inside it, unless your brief says that heading is kept. **Nothing about Steam's
+December update or Decky Loader 4.0.0 goes into any document:** it waits for the maintainer's yes.
 
 ### D-A. The D-pad guide (Sonnet 5.5, high)
 **Yours:** `docs/focus-graph.md`; new `workshop:archive/focus-graph-history-2026-12.md`.
@@ -52,9 +59,9 @@ every rule with one sentence of why; (2) the four worked examples kept in full (
 row, the Story spoilers tier row, the two-button confirm box), corrected where the code moved on; (3) where the ring
 starts when the plugin opens; (4) one line per control: its stops in order, the file that owns them, **and the test
 that pins them** (open the test and confirm it does); a control no test pins keeps its full description and is listed in
-your report. The old text goes to the workshop file word for word. Keep the three headings AGENTS.md links to
-("Where the ring starts when the plugin opens", "Three controls from plan 62", "The AI models box's Filters column"),
-or list the links. Plan 111 changed four places last week (the opened cover's "tap to hide" line, Down when the page has
+your report. The old text goes to the workshop file word for word. Keep three headings character for character, plan numbers included, because AGENTS.md's links are built from every word:
+"Where the ring starts when the plugin opens", "Three controls from plan 62" and "The AI models box's filters column
+(plan 91, M1)". Plan 111 changed four places last week (the opened cover's "tap to hide" line, Down when the page has
 lost focus, the AI models box's order, Up out of a very tall answer): those are the newest facts and the likeliest to be
 right. About 500 lines.
 
@@ -70,22 +77,26 @@ your report by comparing the old and new bytes of that entry. About 340 lines.
 
 ### D-C. The main guide (Sonnet 5.5, high)
 **Yours:** `AGENTS.md`. (`CLAUDE.md` only if a link in it breaks; it may not grow.)
-396 lines, at its size limit of 26 KB. Use the home table above: keep the rule, link the rest. Correct what the survey's
+396 lines, at its size limit of 26 KB. Use the home table above: keep the rule, link the rest. **Before you cut anything
+to a link, find it in its home as that file is in your copy;** if the home does not say it, keep it here and report it. Correct what the survey's
 "Builder guides" table lists for it. Name the two slider builder functions and the two gamepad-aware helpers, with their
 files. Re-measure the count of files that call Steam's transfer directly, or say it without a number. Say the five hooks
 exist (one line each), so other tools learn that a push is refused. The maintainer's decision of 14 December: the Haiku
-helper for mechanical one-star fixes and the second-opinion helper are **adopted**, so the word "trial" goes. Models: Fable
+helper for mechanical one-star fixes and the second-opinion helper are **adopted**, so the word "trial" goes: only in the
+"One exception" sentence, the Haiku cell and its rule, and the second-opinion row, and only the word; the limits and the
+logging stay. "A blind trial" in the Sonnet sentence is history and stays. Tool-server findings now go to
+`workshop:archive/mcp-setup-findings-log.md`: correct that sentence. Models: Fable
 5.2 and Haiku 5.5 where it says Fable 5.1 and Haiku 4.5. **Keep word for word** the paragraph that starts "Note from
-maintainer". Add one line to "Conventions" for the comment rule (a comment says what the code does now and why; no plan
-numbers, dates or row names; details in code-clarity.md). Must end under 20.5 KB, because the limit is meant to have room
-again; if a rule would have to go to reach that, stop and say which. About 300 lines.
+maintainer", its own word "trial" included; prove it by comparing the old and new bytes. Add one line to "Conventions" for the comment rule (a comment says what the code does now and why; no plan
+numbers, dates or row names; details in code-clarity.md). Aim to end under 20.5 KB, because the limit is meant to have
+room again. If a rule would have to go for that, keep it, finish at the size you reach, and say which. About 300 lines.
 
 ### D-D. Troubleshooting (Sonnet 5.5, high)
 **Yours:** `docs/troubleshooting.md`; new `workshop:archive/troubleshooting-history-2026-12.md` for builder stories.
 For players first. The survey's "Player guides" table lists about twelve wrong passages; look for more as you go, reading
 the screen's real words in `src/`. The plugin never changes the power limit; it suggests. Builder material (the plugin's
-own development, the debug tunnel) moves to a short section at the end or to the development guide: if it belongs in the
-development guide, put the text in your report for that helper. Keep the four headings the survey's link list names. The
+own development, the debug tunnel) moves to a short section at the end or to the development guide: what belongs in the development guide
+stays in your end section for now, and your report says which parts it is. Keep the four headings the survey's link list names. The
 entry plan 111 added on 15 December about free memory is new and right. **Do not add anything about Steam's December
 update and Decky Loader 4.0.0:** that sentence waits for the maintainer's yes. About 520 lines.
 
@@ -141,15 +152,21 @@ limits); the four Opus versions are deleted after a search shows nothing names t
 `kb-lane` point at the same rules page and keep only what is theirs. Rules in the old files that differ between them: keep
 the one the runbook states and list the difference. The naming rule for back-end methods is in `AGENTS.md`, not
 `CLAUDE.md`. No helper installs packages: a copy's packages folder is a link. "On trial" goes for the Haiku helper and
-the advisor (adopted). Models as in D-C: the advisor's file names `claude-fable-5-1`; the maintainer's pick is Fable 5.2, and the exact
+the advisor (adopted): only the words; limits and logging stay. The hook's other trial, Haiku for read-only lookups, is not
+part of that decision: leave it and say so. Models as in D-C: the advisor's file names `claude-fable-5-1`; the maintainer's pick is Fable 5.2, and the exact
 name is `claude-fable-5-2`. The bookkeeper is Sonnet 5.5 medium everywhere. `clean-up-helpers.md` and the five
 `cleanup-*` files stay until this plan ends: correct nothing in them but broken links. The runbook keeps its shape, its
 rules lose their stories (the story stays in the lessons file or plan it came from).
-Run the hooks' own tests and start each changed hook once by hand with a sample input.
+The two hooks have no tests. Run each with the same sample inputs before and after and put both outputs in your report: only
+model names, the two "on trial" wordings and helper file names may differ. The hook's plain-language and drawing rules stay
+to the letter.
 
 ### D-L. History out (Sonnet 5.5, medium)
 **Yours:** `docs/planning/` (not 33, 86, 112, 111 or `spoiler-constitution.md`, and no `112-*` or `111-*` asset), `docs/demos/`,
-the five loose files in `docs/audit/` the inventory names, the source comments that name a moved file (listed below),
+the five loose files in `docs/audit/` the inventory names, five comments that name a moved file
+(`src/features/plugin-shell/useSteamTabRowGuard.ts` line 8, `src/features/about/AboutReplyLanguage.savedAfterPick.test.tsx`
+line 7, `src/features/answer/transcript/questionBubble.ts` line 241, `src/features/answer/transcript/questionCutCue.test.tsx`
+line 3, `scripts/kb/eval_screenshot_reading.py` line 16: those lines only),
 and in the workshop: the moved files, `MOVED-FROM-BONSAI.tsv`, its README's folder table.
 Work from [the inventory](112-survey-paperwork.md), sections 1, 3, 4 and 7, in this order, one commit each:
 1. Correct the headers of plans 98, 103, 104, 105 and 107 (each has a finished report; say "FINISHED <date>, report in §
@@ -162,22 +179,29 @@ Work from [the inventory](112-survey-paperwork.md), sections 1, 3, 4 and 7, in t
 For each move: copy to the workshop, compare the bytes, add the row to the list, `git rm` here, then repoint. **Nothing is
 moved that a test, a script or a hook opens:** search for the file's name and its folder first, every time. Source comments
 that name a moved file: change the path to `workshop:...` and nothing else in the line (`Comments:` commits, apart from the
-moves). Links in `docs/archive/` and the decisions file: repoint them with a script you keep in `.scratch/`, and prove with
-the link check that no link that worked before is broken after.
+moves). **You edit no file outside "Yours" to fix a link.** Write one script that rewrites every link to a moved file into the workshop
+form, and one that lists every relative link in the tracked documents and whether it opens (no such check exists in the repo).
+Run them on your own files. Hand both back by path, with the list of other files that still link to what you moved: the
+session runs them once, after the other document helpers have landed.
 The workshop has four uncommitted files that are not yours; do not touch them. You do not commit in the workshop.
 
 ### K1. The bookkeeper (Sonnet 5.5, medium)
-**Yours:** `docs/roadmap*.md`, `docs/testing*.md`, `docs/archive/`, `docs/audit/maintainer-decisions-locked.md`, `CHANGELOG.md`.
+Two runs: step 1 is a short run that lands first; step 2 follows, and nothing else writes the roadmap until it has landed.
+**Yours:** `docs/roadmap*.md`, `docs/testing.md`, `docs/testing-manual.md`, `docs/testing-plan-*.md`, `docs/archive/`, `docs/audit/maintainer-decisions-locked.md`, `CHANGELOG.md`.
 1. Plan 112 onto the roadmap as running (one entry, plain words). The maintainer's twelve answers as decision D151
    (read the file's tail first; take the next free number), copied from the plan's § 3, with their words at go: "Go,
-   keep the 65 percent line".
-2. Make room: **every one of the seven size-limited documents ends under 80 percent of its limit** (`python scripts/ratchet.py
-   measure` prints them; the limits are in `scripts/ratchet.json`). Closed entries and closed rows move word for word to the
+   keep the 65 percent line". And the finds in the plan's run log ("Found so far"), as bugs.
+2. Make room: **bring each of the six that are yours (the five roadmap files and `docs/testing.md`) as far under 80 percent
+   of its limit as closed text and long notes allow.** An open entry or row always wins over the number: if a document cannot
+   get there without shortening one, stop and report the size reached. (`python scripts/ratchet.py
+   measure` prints them; the limits are in `scripts/ratchet.json`.) Closed entries and closed rows move word for word to the
    archive files that exist for them. Long notes of entries that are still open move word for word to the long-notes
    file that has room; if neither has, start `docs/roadmap-details-3.md` with a first line that says what it is, and link
    it where the second file is linked. No open entry is deleted, merged or shortened in meaning. **The proof:** a script
    in `.scratch/` that lists every entry title and every row name before and after, with where each one is now, and shows
-   none is missing and none is in two places.
+   none is missing and none is in two places (an entry's line and its long note count as one place). It also records whether
+   each is marked open or closed, and shows none marked open is in an archive file. **And it compares the text itself:** every
+   line that was in these files before is in exactly one of them after, unchanged, apart from the lines your report lists.
 3. `scripts/closed_rows_check.py` and `scripts/docs_toc.py --check` pass.
 
 ---
@@ -189,7 +213,8 @@ code under them goes: the comment pass comes later. A finding is reported, not f
 
 ### C-A. Unused exports, screen side (Sonnet 5.5, medium)
 **Yours:** the files named in the list your task gives (made with `npx knip` at go), their tests when a test is the only user.
-For each name: search every tracked file, scripts and documents included. Three outcomes: not used anywhere, delete the
+Not the Ask hook's file (C-C has it) and not a file another brief here names. For each name: search every tracked file,
+scripts and documents included. Three outcomes: not used anywhere, delete the
 thing; used only inside its own file, take the word `export` off; used only by its test, report it and leave it
 (deleting a test is the session's call). Tools that find dead code are wrong in three known ways (lessons file): they
 count a comment as a use, they miss `scripts/`, and they miss names built at run time.
@@ -197,35 +222,50 @@ count a comment as a use, they miss `scripts/`, and they miss names built at run
 ### C-B. One button list for the three popup menus (Sonnet 5.5, high)
 **Yours:** `src/features/ask/bar/MainTabAskModeMenuPopover.tsx`, `src/features/ask/bar/MainTabAttachMenuPopover.tsx`,
 `src/features/characters/SettingsTabAccentIntensityMenuPopover.tsx`, one new file beside the shared helpers, its test.
-About 58 lines are written three times. **The page they draw must be the same to the last attribute, and so must every
-handler.** First write a test that draws each menu in each of its states and saves the markup and the list of handlers per
-button, on the old code; then share; the saved results must not change. If one menu needs a special case that makes the
-shared piece harder to read than the copies, stop, keep the copies, and say so. You may not change any move handler.
+**Only the four move handlers are the same in all three.** The accent menu's rows are a different element, have no cancel
+handler of their own and have an extra activate handler. The attach menu's rows can be disabled, and after a pick it does
+not hand the ring back, while the ask-mode menu does. Share only what is truly the same. First a `Tests:` commit on the old
+code: draw each menu in each of its states and save the markup, then call every handler of the first, a middle, the last and
+a disabled row with stand-ins, and save the order of the calls and what each returns. Then share; the saved results must not
+change. What any handler does must not change. If a special case makes the shared piece harder to read than the copies, stop,
+keep the copies, and say so. This is D-pad code: it lands only after the second opinion has read it.
 
 ### C-C. The Ask hook (Sonnet 5.5, high)
-**Yours:** `src/features/ask/flow/useBonsaiAskOrchestration.ts`, new files beside it, its tests.
+**Yours:** `src/features/ask/flow/useBonsaiAskOrchestration.ts`, new files beside it, its tests, and
+`tests/test_ask_hook_order.py` with `tests/contracts/ask-hook-order.json` (they pin the order of the hook's parts: read them
+first; the order they pin does not change).
 Three commits. (1) `Share:` the "clear the answer extras" lines, written eight or nine times, become one named
-function; each copy is compared line by line first, and one that differs keeps its difference in plain sight. (2)
-`Change:` the argument `a` becomes `args`, nothing else in that commit. (3) `Move:` the status mapper inside
+function; each copy is compared line by line first (the comparison goes in your report), and one that differs keeps its
+difference in plain sight. (2)
+`Change:` the argument `a` becomes `args`, nothing else in that commit. (3) First a `Tests:` commit on the old code that feeds the mapper each status and records which setters are called, in
+order. Then `Change:` the status mapper inside
 `applyBackgroundStatusToUi` becomes a plain function in its own file, with everything it reads passed in and everything it
-sets returned or handed in as named setters. The order of the state changes must not move: write down the order before
-and after. If (3) cannot be done without changing when something happens, stop after (2) and say why.
+sets returned or handed in as named setters. The recorded order must not change. If (3) cannot be done without changing when something happens, stop after (2) and say why.
 
 ### C-D. The back end's ask, first pass (Sonnet 5.5, high)
 **Yours:** `py_modules/backend/ask/game_ai_request.py`, its tests.
-Two commits. `Share:` the sixteen-line early return, written four times, becomes one function. `Change:` `pcls` becomes
+First a `Tests:` commit that pins the exact result of each of the four early returns, or name the tests that already do.
+**Only two are the same:** the "needs media library access" return and the blocked-question return. The first return spreads
+`keyword_result` and must keep every key it carries; the last, in the `except`, also carries the note offer. `Share:` the two
+that match; add the others only if each keeps its difference in plain sight. `Change:` `pcls` becomes
 `plugin_class`. The big split of this function is a later job; leave its shape alone.
 
-### C-E. The screenshot file into three (Sonnet 5.5, high)
-**Yours:** `py_modules/backend/media/screenshot_media.py`, new files beside it, every file that imports from it, their tests.
-Finding paths, capturing, and shrinking for the AI. Moving only: every function's body stays the same. `main.py`
-imports from it: change only those import lines there.
+### C-E. The screenshot file into three (Sonnet 5.5, high; after C-D has landed)
+**Yours:** `py_modules/backend/media/screenshot_media.py`, new files beside it, and only the import lines in the six files that
+import from it (`main.py`, `ask/game_ai_request.py`, `ask/ollama_ask_service.py`, `ask/picture_guess.py`,
+`media/media_desktop_rpc.py`, `media/screenshot_watch.py`) and in the 17 test files that name it.
+Finding paths, capturing, and shrinking for the AI. Moving only: every function's body stays the same. Prove it with a script
+you hand back: every top-level function, class and constant of the old file is in exactly one of the three files, with the same
+text. Let the part that shrinks pictures keep the old file name, so the many test lines that replace that function at its old
+address need no change. The old file passes nothing on under an old name. An import inside a function stays inside it. Run every
+test file that names the screenshot file.
 
 ### C-F. The "Show details" chips (Sonnet 5.5, high)
 **Yours:** `py_modules/backend/answer/transparency_service.py`, a new file beside it, its tests.
 `build_context_chips_manifest` is 331 lines: one builder per chip, then a short function that calls them in today's
-order. First save the manifest it makes for at least twenty varied snapshots taken from the tests, on the old code; the
-new code must give the same ones, key order included.
+order. First a `Tests:` commit on the old code: enough snapshots that every chip the function can make appears at least once, and so
+does the early exit near its top; build one by hand where the tests hold none. Save and compare as text, written without
+sorting keys, because a plain comparison in Python does not see key order. Then `Change:`. Mind the counter set at its top.
 
 ### C-G. Scripts nothing calls (Sonnet 5.5, medium)
 **Yours:** `scripts/`, and the documents' lines that name a moved script go in your report, not in your commits.
@@ -236,4 +276,90 @@ moves only if no code, hook, workflow, test, package script or other script name
 it. **These stay whatever the count says:** `comment_only_check.py`, `strip_ts_comments.mjs`, `check_move_commit.py`,
 `move_*`, `land_lane.sh`, `keep_awake.py`, `worktree.py`, `code_line_count.py`, everything named by `.claude/agents/` or
 `docs/agents/`, and `scripts/kb/` (the knowledge library's tools: list candidates, move none). A moved script's own test
-moves with it; list each test name.
+moves with it; list each test name. Do not write to the workshop's list of moved files (D-L is writing it): put your rows in
+your report. The two tools being built now (`test_names.py` and the landing queue) also stay.
+
+### C-H. The models box's style file (Sonnet 5.5, medium; after C-A)
+**Yours:** `src/features/models/pull-box/gamepadAndPullModels.ts`, new files beside it, every file that imports from it.
+The file says itself that it holds three things with no home. Give each one: the white focus ring
+(`buildGamepadFocusRingStylesheet`), the bundle a popup carries (`buildModalPortalStylesheet`), and the models table
+(`buildPullModelsStylesheet` with its measures). `Move:` only. Proof beyond the usual: a script in `.scratch/` writes each
+builder's whole text before and after, and they are the same to the byte.
+
+### C-I. The tab list (Sonnet 5.5, high; after C-A)
+**Yours:** `src/index.tsx`, one new file under `src/features/plugin-shell/`, the main screen's tests.
+The list of tabs (`deckyTabs`, about 85 lines) moves into its own hook or function. The hand-over objects the main screen
+builds for each tab stay where they are. What each `useMemo` watches may not change: list it before and after. Also goes:
+the "Split note" in the file's header, which lists where things moved to and is already wrong.
+
+### C-J. The background question block of `main.py` (Sonnet 5.5, high; after C-E)
+**Yours:** `main.py`, one new module under `py_modules/backend/ask/`, its tests.
+The bodies of `_run_background_request`, `start_background_game_ai`, `get_background_game_ai_status` and
+`abort_background_game_ai` move into a service module that takes the plugin object. **Every method stays in `main.py` with
+its name, its arguments and its docstring,** because the screen calls it by name. Which thing holds the lock, and for how
+long, does not change: write down each `async with self._background_lock` block before and after. Tests that reach into the
+plugin object by name keep working unchanged; if one cannot, stop and report it.
+
+### C-K. The thousand-line question function (Sonnet 5.5, high; the last code job, after C-D; its own second opinion)
+Its brief is written when the rest has landed.
+
+---
+
+## Tests (these start when `scripts/test_names.py` has landed)
+
+**For every test brief.** Before you touch a file, save the counted list of test names for your files with
+`python scripts/test_names.py write .scratch/before --files <your files>`; after, save it again and compare. A test that
+goes, comes or is renamed is named in your report with the reason. A stand-in that differs from the shared one in any
+way stays in its file. A test that cannot fail is reported, not deleted.
+
+### T-1. One-line stand-ins that change nothing (Sonnet 5.5, medium)
+**Yours:** every `src/**/*.test.tsx` whose own `vi.mock("@decky/ui", ...)` hands back exactly the shared stand-in, and a
+script in `.scratch/`.
+The shared stand-in is on for every test already (`src/test-harness/setup.ts`). About 72 files repeat it in one line. The
+script removes a block only when its text, spaces aside, is one of the exact forms you list in your report; anything
+else it prints and leaves. Then remove an import that nothing uses any more. Proof: the counted list is identical, and
+every changed file passes.
+
+### T-2. Named overrides (Sonnet 5.5, high; after T-1)
+**Yours:** `src/test-harness/`, and three files that show the new helpers in use.
+Three overrides are written again and again on top of the shared stand-in: the one that shows where Steam's ring is (22
+files with the same five lines, ten more with those plus one), the one that hands the opened box to the test (43), and the
+one that records props (7). Each becomes a named helper beside the shared stand-in, with a header that says when to use
+it. `vi.mock` is lifted to the top of a file before its imports, so check that the helper works from there, and write down
+the exact two or three lines a test file will use. Show it on one file of each kind. A list of every file that could
+switch, by feature folder, with the ones that differ marked "keep its own", goes in your report: the next helpers work
+from it.
+
+### T-4a, b, c. The three giant back-end test files (Sonnet 5.5, medium, one helper each)
+**Yours:** (a) `tests/test_knowledge_base_service.py` (3,861 lines); (b) `tests/test_ollama_service.py` (2,624); (c)
+`tests/test_eval_kb_answers.py` (2,238); the new files each becomes.
+Split by topic into files of about 600 lines at most, classes whole, names unchanged. Set-up repeated inside the old file
+becomes one shared helper per family (`tests/<family>_support.py`), only where the copies are the same. The module part
+of a test's name changes; nothing else does. `python scripts/test_names.py compare` without `--strict` must be equal, and
+each new file must pass on its own and in the group. Search for the old file's name in every tracked file (documents
+name it); list those places in your report.
+
+### T-5. Tests that find screen files by a fixed folder (Sonnet 5.5, medium)
+**Yours:** the back-end test files that open a screen file by a fixed `src/features/...` path. Seven at go:
+`test_ask_hook_order.py`, `test_download_sites_match_backend.py`, `test_model_policy_docs.py`, `test_ollama_ask_service.py`,
+`test_ollama_download_progress.py`, `test_ollama_memory_guard.py`, `test_pull_tag_shape_contract.py` (a path in a comment or a
+message is not one).
+They use the by-name helper the other tests use (find it in `tests/`), so a moved file does not break them. A test that
+only pins the code's wording is reported under "Found", with what it would miss if it went; none is deleted.
+
+### T-3. Merging by topic, the pilot (reviewer Sonnet 5.5 high, then Sonnet 5.5 medium applies)
+**The reviewer's part, read only:** the test files for `answerBubbleNavigation` (29 today). A grouping: which files go
+together, by what a person would look for; the new names; every file that cannot merge and why (another stand-in, another
+mocked module, fake timers, state kept at module level). Files of about 600 lines at most. Then the same for the test
+files of `MainTabChatTranscript`, `KnowledgeBaseSection`, `OllamaWhereAiRunsSection` and `PullModelsModal`, one page each.
+**The applier's part:** one group per commit. A merged file keeps each old file's `describe`, with the old header's
+purpose as a line above it. Proof per group: the counted names match, one assertion broken on purpose fails, and one run
+with `--sequence.shuffle` passes.
+
+---
+
+## Who lands before whom (from the second opinion, consult 1)
+
+1. The two tools, then K1 step 1. 2. D-K before D-C. 3. C-D before C-E, C-E before C-J. 4. C-B only after its own second
+opinion. 5. D-L last of the documents; then its two scripts run once over every document. 6. K1 step 2 before anything else
+writes the roadmap. 7. While C-C, C-E and C-F are open, no test helper touches their test files.

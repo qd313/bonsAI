@@ -14,11 +14,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...fake, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import { FirstRunSetupCardOrEmpty } from "./FirstRunSetupCard";
 import { beginFirstRunSetup, resetFirstRunSetupForTests } from "./firstRunSetupStore";

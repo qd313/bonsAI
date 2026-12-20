@@ -20,13 +20,14 @@ const hoisted = vi.hoisted(() => ({
   savedIp: "",
 }));
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
-    hoisted.box = el;
-    return { Close: () => (hoisted.closed += 1), Update: () => {} };
-  },
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
+      hoisted.box = el;
+    },
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 vi.mock("../../plugin-shell/pluginStorage", () => ({ loadSavedIp: () => hoisted.savedIp }));
 vi.mock("@decky/api", () => ({ toaster: { toast: () => {} } }));
 vi.mock("../../../shared/deckyCall", () => ({

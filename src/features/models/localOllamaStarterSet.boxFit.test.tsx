@@ -23,15 +23,14 @@ import { render, renderHook, waitFor } from "@testing-library/react";
 
 const hoisted = vi.hoisted(() => ({ modal: null as unknown }));
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  const showModal = (element: unknown) => {
-    hoisted.modal = element;
-    return { Close: () => {} };
-  };
-  return { ...fake, Focusable: SteamRingFocusable, showModal };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (element: unknown) => {
+      hoisted.modal = element;
+    },
+    { ring: true },
+  ),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: () => {} } }));
 vi.mock("../../shared/deckyCall", () => ({
   DECKY_RPC_TIMEOUT_MS: 1000,

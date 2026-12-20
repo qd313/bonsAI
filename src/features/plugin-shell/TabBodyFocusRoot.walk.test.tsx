@@ -25,11 +25,9 @@ import { TAB_TURN_MIN_PX, TAB_TURN_MS } from "./tabTurnMotion";
 import { TAB_GLIDE_EASE } from "./tabGlide";
 import { stubReducedMotion } from "../../test-harness/reducedMotion";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import {
   MONITOR_PANE_PX,

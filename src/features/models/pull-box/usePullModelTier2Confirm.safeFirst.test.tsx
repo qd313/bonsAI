@@ -17,13 +17,14 @@ import type { PullModelEntry } from "../pullModelCatalog";
 
 const hoisted = vi.hoisted(() => ({ box: null as unknown, closed: 0 }));
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
-    hoisted.box = el;
-    return { Close: () => (hoisted.closed += 1), Update: () => {} };
-  },
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
+      hoisted.box = el;
+    },
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 
 import { drawConfirmBox } from "../../../test-harness/confirmBoxProbe";
 import { usePullModelTier2Confirm } from "./usePullModelTier2Confirm";

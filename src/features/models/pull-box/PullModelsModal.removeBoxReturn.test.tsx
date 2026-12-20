@@ -19,16 +19,11 @@ configure({ asyncUtilTimeout: 10000 });
 
 const hoisted = vi.hoisted(() => ({ shown: [] as unknown[] }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.shown.push(el);
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.shown.push(el);
+  }),
+);
 
 import { PullModelsModal } from "./PullModelsModal";
 import { IP_STORAGE_KEY } from "../../../shared/storageKeys";

@@ -15,13 +15,11 @@ import { configure, fireEvent, render, waitFor } from "@testing-library/react";
 configure({ asyncUtilTimeout: 10000 });
 
 const hoisted = vi.hoisted(() => ({ shown: [] as Array<{ props: Record<string, unknown> }> }));
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
     hoisted.shown.push(el as { props: Record<string, unknown> });
-    return { Close: () => {}, Update: () => {} };
-  },
-}));
+  }),
+);
 
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";

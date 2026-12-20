@@ -20,13 +20,14 @@ const hoisted = vi.hoisted(() => ({
   tier2Applied: 0,
 }));
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: (el: unknown) => {
-    hoisted.box = el;
-    return { Close: () => (hoisted.closed += 1), Update: () => {} };
-  },
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: unknown) => {
+      hoisted.box = el;
+    },
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 vi.mock("../../downloads/downloadNotice", () => ({
   confirmDownload: async () => {
     hoisted.notices += 1;

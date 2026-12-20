@@ -25,10 +25,9 @@ import { type TryOrderHost } from "../useTryOrderPlaces";
 
 configure({ asyncUtilTimeout: 5000 });
 
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../../test-harness/fakeDeckyUi")),
-  showModal: () => ({ Close: () => {}, Update: () => {} }),
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(),
+);
 
 beforeEach(() => {
   window.localStorage.clear();

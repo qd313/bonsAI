@@ -24,16 +24,11 @@ const hoisted = vi.hoisted(() => ({
   shown: [] as Array<{ props: Record<string, (() => void) | string | undefined> }>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.shown.push(el as { props: Record<string, (() => void) | string | undefined> });
-      return { Close: () => {}, Update: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.shown.push(el as { props: Record<string, (() => void) | string | undefined> });
+  }),
+);
 
 import { PullModelsModal } from "./PullModelsModal";
 import { IP_STORAGE_KEY } from "../../../shared/storageKeys";

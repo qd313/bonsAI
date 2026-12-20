@@ -255,7 +255,7 @@ beforeEach(() => {
   const PULL_LETTERS_PX = 24.5;
   /** "Skipped: too big" at Normal, read off the same pictures. */
   const SKIPPED_WORDS_PX = 60.3;
-  /** How far the ring reaches outside an arrow (PullModelsModal.tickRing.test.tsx reads it off the drawn ring). */
+  /** How far the ring reaches outside an arrow (PullModelsModal.listLook.test.tsx reads it off the drawn ring). */
   const RING_PX = 5;
   /** The space after each letter of PULL: the header's own 0.05em of its 10 px letters, and less at Large. */
   function pullLetterSpace(css: string, scale: number): number {

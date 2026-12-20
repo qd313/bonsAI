@@ -8,7 +8,7 @@
  * read inside each queued job, so another machine's change is not wiped; when the jobs end the screen
  * shows what was saved.
  *
- * Does not: draw anything (PullModelsModal.tryOrderAtPress.test.tsx does), or re-pin the saving rules
+ * Does not: draw anything (PullModelsModal.atPress.test.tsx does), or re-pin the saving rules
  * (useTryOrderPlaces.test.tsx does).
  */
 import { act, render, waitFor } from "@testing-library/react";

@@ -9,7 +9,7 @@
  *
  * Used for: communityCopyKind, communityCopyPassedOver.
  *
- * Does not: draw anything (PullModelsModal.communityCopy.test.tsx shows the tag, the dimming and the words).
+ * Does not: draw anything (PullModelsModal.licence.test.tsx shows the tag, the dimming and the words).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -6,7 +6,7 @@
  * section line is one row: its name in small capitals, its summary greyed and cut off with an
  * ellipsis, a chevron. Each section is one small rounded block a few points in from the sides, its
  * line a lighter band on top and, while open, its settings on the same shade below
- * (docs/demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`). The strip is a dark band over the bottom of the panel: the ringed row's name in
+ * (workshop:demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`). The strip is a dark band over the bottom of the panel: the ringed row's name in
  * small grey capitals, then its text. The Open all button sits in the bottom-right corner above it, on a
  * band of the panel's own colour across the whole width (floating alone, it would sit over the words
  * and arrow of whichever row scrolled under it).
@@ -31,7 +31,7 @@ const FOLD_LINE_MIN_HEIGHT_PX = 34;
 const FOLD_ROW_SIDE_PAD_PX = 12;
 
 /**
- * The block each section is drawn as (docs/demos/mockup-board-5/src/61-sections.css). The block is `FOLD_BLOCK_SIDE_PX` in from each side of the
+ * The block each section is drawn as (workshop:demos/mockup-board-5/src/61-sections.css). The block is `FOLD_BLOCK_SIDE_PX` in from each side of the
  * pane, so a line and its settings are twice that narrower than the 300 the pane gives: foldLineFit.test.ts reads the
  * margin back out of the rules. Shades, one step apart: the panel (#0e141b), the block, the line, and Steam's own
  * focus fill (#32373d) a step lighter again, so a ringed line's fill still shows against its shade.

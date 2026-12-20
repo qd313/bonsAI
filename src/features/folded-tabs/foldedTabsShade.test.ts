@@ -1,7 +1,7 @@
 /**
  * Title: A folded section is one shaded block, and the ring on its line stays clear
  * Purpose: Pin plan 105 lane C1 (row P105-SECTION-SHADE-01), the look the maintainer picked on board 5, tab 1, option
- *          B (docs/demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`): every section is a small rounded block a few
+ *          B (workshop:demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`): every section is a small rounded block a few
  *          points in from the sides; an open section is its line and its settings on one shade; the line is a lighter
  *          band; the name is a little bigger and bolder. Read back out of the built stylesheet (lessons-learned § 5).
  *          The pair that must not erase each other is checked too: the white ring on a line (inset, 2 px) and the

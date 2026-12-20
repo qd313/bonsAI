@@ -128,7 +128,7 @@ export const TAB_BAR_HEIGHT_PX = 20;
  */
 /** The bar's left and right padding: LB and RB sit this far in from each edge, as Decky's back button does. */
 export const TAB_BAR_EDGE_PAD_PX = 16;
-/** The gap between the bar's five columns. */
+/** The gap between the bar's three columns. */
 export const TAB_BAR_COLUMN_GAP_PX = 6;
 /** The current tab's name — the size the chat-slot bumper pills already use. */
 export const TAB_BAR_NAME_PX = 11;

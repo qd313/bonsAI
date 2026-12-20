@@ -84,8 +84,8 @@ Estimates. The "today" column is measured; phase 7 measures the "after" column w
 | Biggest screen functions | about 1,350 and 1,015 lines | unchanged | need Deck measurements: plan 113 | unchanged |
 | Unused exports and types | 20 and 28 | 0, or kept with a reason | deleted after a search | 2, on the roadmap |
 | Copy-pasted lines, app code | 695 | 560 to 600 | three shared pieces | 706, eleven more. **Missed** |
-| **Screen tests** | 699 files, 127,700 lines | 440 to 490 files, 121,000 to 123,500 lines | merged by topic (call 6) | 635 files, 127,850 lines, the same 8,251 tests and 18 new ones. **Missed:** five families were reviewed and merged |
-| Back-end tests | 379 files, 86,800 lines | about 396 files, 86,000 to 86,500 | three giant files split by topic | 409 files, 90,150 lines, 70 tests more. **Missed on lines** |
+| **Screen tests** | 699 files, 127,700 lines | 440 to 490 files, 121,000 to 123,500 lines | merged by topic (call 6) | 635 files, 127,850 lines. All 8,245 tests are still there by name, and 24 are new. **Missed:** five families were reviewed and merged |
+| Back-end tests | 379 files, 86,800 lines | about 396 files, 86,000 to 86,500 | three giant files split by topic | 409 files, 90,150 lines. All 5,544 tests are still there by name, and 183 are new, nearly all for the repo's own tools. **Missed on lines** |
 | Scripts | 118 files, 40,700 lines | 95 to 105 files, 33,000 to 36,000 | one-offs to the workshop | 115 files, 41,870 lines. **Missed:** seven out, four new, and the guides use most of the rest |
 | Places a simple new setting is written | 9 to 12 | 3 or 4 | phase 5 (call 1: yes, once everything before it is green) | 4, and three test files the type check points to |
 | Things the main screen hands to its tabs | 201 | 201 | not this session: plan 113 | not touched |
@@ -768,6 +768,7 @@ monitor was used for all of it. **The Deck's own screen was not checked.**
 - The longest function of the back end is cut into named steps: 980 lines became 574.
 - A simple new switch is written in 4 places and not 9, and a check fails when one is forgotten.
 - The roadmap and the testing guide have room again.
+- No test was lost: all 13,789 from the start are still there by name, and 207 are new.
 
 **What did not work out as planned**
 - **Most of the size goals were missed,** and § 2 says by how much. The guides are about a tenth shorter, not a third: the auditor found reasons in them that nothing

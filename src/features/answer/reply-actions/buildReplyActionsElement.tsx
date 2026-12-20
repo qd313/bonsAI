@@ -437,7 +437,7 @@ export function buildReplyActionsElement(
   const hasStrategyChromeAboveReply = (slot: HTMLElement | null): boolean =>
     Boolean(slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel"));
   /*
-  * Up from the thumbs row (Helpful / Not really); the outer reply-actions container's own
+   * Up from the thumbs row (Helpful / Not really); the outer reply-actions container's own
    * `onMoveUp` falls back to the same handler. It must not be a bare `() => false` that yields to
    * Steam: Steam's own geometry move lands on the bare answer bubble, never its last section (measured
    * on the Deck: ring on Helpful, Up landed on `.bonsai-chat-ai-bubble`), because every ordinary reply
@@ -474,7 +474,7 @@ export function buildReplyActionsElement(
 
 
   /*
-  * With the "What went wrong?" choices showing, Down from the thumbs row goes straight to the
+   * With the "What went wrong?" choices showing, Down from the thumbs row goes straight to the
    * choice drawn under the button: Helpful to Bad info, Not really to Wrong game or topic.
    * Left to Steam it follows the choice last left (workshop:test-evidence/plan79-P79-M7-RATING-ROW.json).
    */
@@ -490,7 +490,7 @@ export function buildReplyActionsElement(
   const thumbsRowNav: SteamNavHolder = { current: null };
   thumbsRowNavByKey.set(replyKey, thumbsRowNav);
   /*
-  * Helpful swaps both thumbs for "Saved on this Deck", so the button the ring was on is gone and
+   * Helpful swaps both thumbs for "Saved on this Deck", so the button the ring was on is gone and
    * nothing holds the ring (workshop:test-evidence/plan70-F4-THUMBS-UP.json, 3 of 3). Once the pressed button has been replaced -- and only if the ring was on it and nothing
    * else has it now -- hand the ring down to the next stop (Show details, else what follows it): the
    * row's own Down. Not really keeps its (greyed) button, which still holds the ring, so nothing
@@ -577,7 +577,7 @@ export function buildReplyActionsElement(
   };
   /*
    * Last fallback on the way up: hand the ring straight to a glossary chip inside this turn's
-  * answer bubble. On the Deck, on a turn with no thumbs row, Up from Show details yielded to Steam, which landed on the
+   * answer bubble. On the Deck, on a turn with no thumbs row, Up from Show details yielded to Steam, which landed on the
    * bubble — reaching the chip took Up-then-Down. This runs only after every existing fallback
    * declined, so a thumbs row or refinement chips still win when they exist, and turns with no
    * chip in view are unchanged.
@@ -603,7 +603,7 @@ export function buildReplyActionsElement(
   };
   /*
    * Last of all: the answer bubble's own last section, when nothing above claimed the press
-  * (typically no thumbs row and no glossary chip in view). Same double-landing shape as Down from
+   * (typically no thumbs row and no glossary chip in view). Same double-landing shape as Down from
    * the turn header, approached from underneath: without this, Up yields to Steam and lands on the
    * bare bubble, and only a second Up walks into its last `.bonsai-answer-stop`.
    */
@@ -631,7 +631,7 @@ export function buildReplyActionsElement(
   const upFromDivider = () => focusRegisteredReplyStop("suggest-tip") || upFromSuggestTip();
 
   /*
-  * The two "What went wrong?" rows. Each row owns its Up, because the chip lookup by the live
+   * The two "What went wrong?" rows. Each row owns its Up, because the chip lookup by the live
    * turn finds nothing on a finished answer, so no reason chip could be reached going Up. The bottom row goes to the chip in the same place in
    * the top row (the third chip, with no chip above it, to the top row's last); the top row goes to
    * the thumbs row -- Helpful, greyed or not -- and past that, the same way the thumbs row itself
@@ -816,7 +816,7 @@ export function buildReplyActionsElement(
           /*
            * Two sources, deliberately not three. `onOKButton` is the D-pad A press; `onClick` is a
            * finger on the screen. `onActivate` is left off on purpose: Steam fires it for the A
-          * press as well, so wiring all three would toggle twice on one press. Keeping `onClick`
+           * press as well, so wiring all three would toggle twice on one press. Keeping `onClick`
            * keeps a press testable without giving up touch.
            */
           onOKButton={askInFlight ? undefined : onToggleTransparency}

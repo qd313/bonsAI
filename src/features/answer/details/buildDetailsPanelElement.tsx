@@ -49,7 +49,7 @@ import type { CreditsView } from "./contextChipsFromSnapshot";
 /**
  * The chip ladder's own root, per turn, registered by name.
  *
-* Why a registry rather than the `focusContextChipLadder` page query: that finds `.bonsai-chip-ladder`
+ * Why a registry rather than the `focusContextChipLadder` page query: that finds `.bonsai-chip-ladder`
  * by class and hands it to `focusDeckOwner`, which returns FALSE for this element. `focusDeckOwner`
  * refuses to stamp a `tabindex` on a genuine `.Panel.Focusable` (rightly: that stamp corrupted a
  * permission row), and the ladder's root carries no `tabindex` on device and holds no natively

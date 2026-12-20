@@ -306,7 +306,7 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   /*
    * A masked spoiler wins over the first section only when it sits inside that first section (or
    * there is no section list yet to compare it against). Grabbing ANY spoiler in the bubble
-  * regardless of position would skip every paragraph ahead of a spoiler that
+   * regardless of position would skip every paragraph ahead of a spoiler that
    * renders as a LATER section: Down from the question would go
    * straight to a hidden spoiler block and never stop on either paragraph before it. A spoiler
    * further down is still reached in its own turn, by the ordinary per-press walk in
@@ -370,12 +370,11 @@ export function handleUpFromSpoilerCover(
 }
 
 /**
-* The reverse of `focusFirstAnswerChunk`, for entering from below: the reply-actions row's Up, once
+ * The reverse of `focusFirstAnswerChunk`, for entering from below: the reply-actions row's Up, once
  * refinement chips and (for the utility row: Retry / Show details) the opposite thumbs column
  * have declined, and a glossary chip in view has also declined (buildReplyActionsElement.tsx). The
- * thumbs row (Helpful / Not really) must end its chain here too: its own `onMoveUp` is a bare
- * `() => false`, so without this fallback Up yields straight to Steam's own geometry move, which lands on
- * the bare bubble (`.bonsai-chat-ai-bubble`) rather than its last section (`.bonsai-answer-stop`).
+ * thumbs row (Helpful / Not really) ends its chain here too: were its `onMoveUp` a bare `() => false`,
+ * Up would yield straight to Steam's own geometry move, which lands on the bare bubble (`.bonsai-chat-ai-bubble`) rather than its last section (`.bonsai-answer-stop`).
  * Same TakeFocus-then-focus shape; see `focusFirstAnswerChunk`'s comment for why the transfer is needed.
  */
 export function focusLastAnswerChunk(answerKey: string): boolean {
@@ -395,8 +394,8 @@ export function focusLastAnswerChunk(answerKey: string): boolean {
     text runs on under the cover, the stop Down made after the cover. Going straight to the cover would skip
      that box. */
   if (last && scroll && stepUpIntoSection(last, scroll)) return true;
-  /* Coming into the answer from below (Up out of the Show details line) lands here, and it is
-     the one entry point that needs the dock check as well. The section's last word
+  /* Coming into the answer from below (Up out of the Show details line) lands here, and it
+     needs the dock check like every other landing. The section's last word
      comes first when it has one on screen: a walk Down left the answer from it. */
   if (last && scroll && landGoingUpInto(el, last, scroll)) return true;
   if (!last || !landOnBox(last)) return focusPanelEl(el);
@@ -561,7 +560,7 @@ function keepRingOnScreen(
 }
 
 /**
-* A on a section that holds a cover the ring never landed on: open the first hidden cover inside it
+ * A on a section that holds a cover the ring never landed on: open the first hidden cover inside it
  * that is on screen, the way A on the cover itself does. A section's own A would otherwise
  * do nothing there. The walk lands on the cover itself on a cover-only section, and this keeps the
  * section a fair place to press A from too.
@@ -589,7 +588,7 @@ export function openHiddenCoverIn(section: HTMLElement): boolean {
  * yet. Only after all of that does it scroll the panel, and even then, only
  * while this particular bubble still has more content below.
  *
-* What can go wrong: a spoiler or glossary chip below the fold is correctly
+ * What can go wrong: a spoiler or glossary chip below the fold is correctly
  * skipped here, and becomes reachable once scrolling brings it into view on a
  * later press. Two traps on this path are explained inline below: a masked
  * spoiler that a touchless Deck could not otherwise reach at all, and the

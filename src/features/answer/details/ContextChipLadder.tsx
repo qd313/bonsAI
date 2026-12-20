@@ -21,7 +21,7 @@
  *
  * Gotchas: Each chip is its own Focusable, so Steam's ring sits on the one
  * chip, and the D-pad moves it chip to chip; the chip holding the ring is the
-* open one. The whole ladder must not be one Focusable: the Deck
+ * open one. The whole ladder must not be one Focusable: the Deck
  * drew the ring round the label, the row and the open chip's panel together,
  * a box 169 to 337 px tall that changed size on every press and reached down
  * behind the question box (workshop:test-evidence/plan79-P79-M3-DETAILS-RING.json). The ladder's
@@ -130,7 +130,7 @@ export type ContextChipLadderProps = {
   /** D-pad Down from ladder (last chip) → session context strip. */
   onMoveDownFromLadder?: () => boolean;
   /**
-  * Full `ask_diagnostics` payload, shown inside the "Developer details" chip's body when that
+   * Full `ask_diagnostics` payload, shown inside the "Developer details" chip's body when that
    * chip is active, so Show details is the single disclosure entry point rather than a second
    * button beside it. The caller is responsible for the gate: pass `null`/`undefined` unless desktop
    * verbose logging is on.
@@ -138,7 +138,7 @@ export type ContextChipLadderProps = {
   devDiagnostics?: AskDiagnosticsSnapshot | null;
   /**
    * The ladder's own root element, handed back to the caller so it can be registered and focused
-  * by name. `focusContextChipLadder` finds this element by class and then `focusDeckOwner`s it,
+   * by name. `focusContextChipLadder` finds this element by class and then `focusDeckOwner`s it,
    * and that returns false here, because the root is a genuine `.Panel.Focusable` carrying no
    * `tabindex` on device and holding no natively focusable descendant to fall back to. That is the
    * trade-off `focusDeckOwner`'s own comment (liveTurnFocusGraph.ts) says is unmeasured for this
@@ -158,7 +158,7 @@ export type ContextChipLadderProps = {
 };
 
 /**
-* The Session chip: on the newest answer, the last chip of the grid,
+ * The Session chip: on the newest answer, the last chip of the grid,
  * drawn dashed, and its box is the Session view (Sum up this chat, the summary card, the chat's questions), drawn
  * in the chip box's place while the chip is open. Whether it is open is the caller's, so A on the summed-up note
  * can open the panel with it open. With no answer chips at all it is the only chip, and open.
@@ -331,7 +331,7 @@ export function ContextChipLadder({
    * container, the case AGENTS.md ("The Steam Deck focus graph") says a plain focus() carries the
    * ring. Out of the grid the press goes to the caller.
    *
-  * Except while the panel's page lacks the browser's focus: a plain
+   * Except while the panel's page lacks the browser's focus: a plain
    * focus() then moves only the page's focus (lostFocusHop.ts), and a step that claimed the press anyway would,
    * on two rows, move the open chip's fill once on Down from the top row and then nothing, never reaching the
    * question box. Then the step is Steam's transfer onto the chip's own node, and a refused transfer gives the press up to
@@ -377,7 +377,7 @@ export function ContextChipLadder({
    */
   const enterSession = () => Boolean(session?.enter());
   /*
-  * A box too tall to show with its chip keeps its end behind the dock, and a Down that moved on at once
+   * A box too tall to show with its chip keeps its end behind the dock, and a Down that moved on at once
    * would take the ring to the text box before the end was ever shown. So Down on any chip whose box's
    * end is hidden first scrolls that end into view, smoothly, and keeps the ring on the chip; the next
    * Down moves on, always (useChipLadderReveal's showRestOfBox remembers it showed the rest, so a Down
@@ -406,9 +406,9 @@ export function ContextChipLadder({
      */
     if (move.leave === "down") return idx === SESSION ? enterSession() || dir === "right" : leaveDown();
     /*
-    * Left off the first chip with nothing above to take it is held: a press
+     * Left off the first chip with nothing above to take it is held: a press
      * nothing claims is Steam's own, and Steam's own Left carries the ring out of the plugin into its
-     * side tabs on the Deck. Up falls through to the caller.
+     * side tabs on the Deck. Up, when the caller does not take it, goes to Steam.
      * That held Left is a dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts).
      */
     if (onMoveUpFromLadder?.()) return true;

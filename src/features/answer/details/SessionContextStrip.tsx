@@ -103,7 +103,7 @@ export function computeSessionContextRows(
   );
   /*
    * The words the person saw, not the ones the model was sent: a branch pick is saved as
-   * "[Strategy follow-up] I'm at: ..." with the friendly "I'm at: ..." beside it, and the header,
+   * "[Strategy follow-up] I'm at: ..." with the friendly "I'm at: ..." beside it, and the header and
    * the waiting line already show the friendly one.
    */
   const archivedRows: SessionContextTurn[] = archivedWithChips.map((t) => {

@@ -38,7 +38,7 @@ export const STREAM_SCRAMBLE_STOCK: StreamScrambleSettings = {
   settleMs: 400,
 };
 
-/** The stock values with the switch off: what a reader sees before `MainTab` provides the real value, and what a running game gets. */
+/** The stock values with the switch off: what a reader sees before `MainTab` provides the real value, and what an answer gets when the Deck's test switch skips the scramble while a game runs. */
 export const STREAM_SCRAMBLE_OFF: StreamScrambleSettings = { ...STREAM_SCRAMBLE_STOCK, enabled: false };
 
 /**

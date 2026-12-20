@@ -78,7 +78,7 @@ type SwitchWindow = Window & { __bonsaiGameLoad?: unknown };
 /**
  * The switch from the page the code runs in, else from the page the panel draws into. Both,
  * because on the Deck the first is Steam's hidden main page and a person measuring naturally sets
- * it in the second (set there, it changes nothing).
+ * it in the second (if only the first were read, a switch set there would change nothing).
  */
 export function readDeckSwitch(): Record<string, unknown> | null {
   try {

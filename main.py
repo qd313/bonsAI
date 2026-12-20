@@ -196,7 +196,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
-from backend.ask.auto_mode_join import forget_mode, remember_answered, resolve_auto_choice
+from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
 from backend.ask import background_ask_rpc
 from backend.ask.ask_payload import (
     coerce_payload_bool,
@@ -1549,131 +1549,20 @@ class Plugin:
         question_for_display: str = "",
     ) -> None:
         """Execute a queued background request and publish terminal status for polling clients."""
-        try:
-            result = await self._execute_game_ai_request(
-                question,
-                pc_ip,
-                app_id,
-                app_name,
-                attachments=attachments or [],
-                ask_mode=ask_mode,
-                spoiler_consent=spoiler_consent,
-                token_stream_request_id=request_id,
-                strategy_checklist_state=strategy_checklist_state,
-                reply_followup=reply_followup,
-                roleplay_meta=roleplay_meta,
-                question_for_display=question_for_display,
-            )
-        except asyncio.CancelledError:
-            return
-        bg_abort = getattr(self, "_abort_current_ollama_chat", None)
-        if isinstance(bg_abort, threading.Event):
-            bg_abort.clear()
-        async with self._background_lock:
-            active_request_id = self._background_state.get("request_id")
-            if active_request_id != request_id:
-                return
-            if self._background_state.get("status") != "pending":
-                return
-            cancelled_rq = bool(result.get("cancelled"))
-            rest_missing = result.get("rest_missing")  # plan 111: a later part failed; kept like a stopped answer, with why
-            success = bool(result.get("success", False)) and not cancelled_rq
-            response_text = str(result.get("response", "") or "No response text.")
-            if cancelled_rq:
-                terminal = "cancelled"
-                # The executor returns a transport message ("Request stopped (connection closed).")
-                # and drops the text it had already streamed. Whether the user keeps that text must
-                # not depend on which of the two cancel paths won the lock.
-                response_text = self._cancelled_response_text(request_id, "Request cancelled.")
-            elif success:
-                terminal = "completed"
-            else:
-                terminal = "failed"
-            self._background_state = {
-                **self._background_state,
-                "status": terminal,
-                "success": success if not cancelled_rq else False,
-                "response": response_text,
-                "applied": result.get("applied"),
-                "elapsed_seconds": result.get("elapsed_seconds", 0),
-                "error": None if (success or (cancelled_rq and not rest_missing)) else str(result.get("response") or response_text),
-                "completed_at": time.time(),
-                "app_name": result.get("app_name", app_name),
-                "strategy_guide_branches": result.get("strategy_guide_branches"),
-                "strategy_checklist": result.get("strategy_checklist"),
-                "model_policy_disclosure": result.get("model_policy_disclosure"),
-                "strategy_spoiler_consent_effective": result.get("strategy_spoiler_consent_effective"),
-                "strategy_spoiler_asked_entity": result.get("strategy_spoiler_asked_entity", ""),
-                "shortcut_setup": result.get("shortcut_setup"),
-                "cancelled": cancelled_rq,
-                "preset_carousel_inject": result.get("preset_carousel_inject"),
-                # True only on the Ask that discovered the model cannot think, so the UI can
-                # say so once. `model` names which model, to key that warning per model.
-                "thinking_unsupported": bool(result.get("thinking_unsupported")),
-                "model": result.get("model"),
-                "partial_response": None,
-                "streaming": False,
-                # Plan 57: the whole reasoning (capped, end kept), the whole seconds from the
-                # first thinking chunk to the first answer chunk, and a token estimate -- "" / null
-                # / 0 on a turn with no thinking, the same shape ``new_background_state`` defaults.
-                "reasoning_text": str(result.get("reasoning_text") or ""),
-                "reasoning_seconds": result.get("reasoning_seconds"),
-                "reasoning_tokens": int(result.get("reasoning_tokens") or 0),
-                # Plan 68 step 2: whether this answer summed the chat up first, so the screen can
-                # paint the note or the warning line from the state before it reloads the chat.
-                # None on a stopped request, the same as ``reasoning`` above is dropped for one --
-                # a stopped answer gets no mark.
-                "chat_summary": None if cancelled_rq else result.get("chat_summary"),
-                # Plan 92 lane N2: the offer to keep a note, worked out from the question before the AI answered.
-                "note_offer": result.get("note_offer"),
-                "low_memory": result.get("low_memory"),  # plan 111: a refusal's four numbers, else None
-                "rest_missing": rest_missing,
-            }
-            remember_answered(self._background_state, success)  # plan 110b: only an answer moves the chat's last mode
-            self._clear_partial_stream_snapshot()
-        slot_id = self._chat_slot_by_request.pop(request_id, None)
-        if slot_id is None:
-            logger.error(
-                "chat_slots: no slot for request_id=%s — assistant turn dropped",
-                request_id,
-            )
-        else:
-            # A cancelled request's response_text is overwritten above with the cancel message,
-            # so the underlying ask's transparency (whatever it was mid-flight) would describe a
-            # reply that was never shown — only attach it for a real terminal answer.
-            await chat_turn_recorder.record_assistant_turn(
-                self,
-                slot_id=slot_id,
-                response_text=response_text,
-                transparency=None if cancelled_rq else result.get("transparency"),
-                app_id=app_id,
-                app_name=app_name,
-                asked_entity=result.get("strategy_spoiler_asked_entity") or "",
-                spoiler_consent=result.get("strategy_spoiler_consent_effective") is True,
-                reasoning=None if cancelled_rq else chat_turn_recorder.reasoning_payload_for_chat_slot(result),
-                chat_summary="" if cancelled_rq else str(result.get("chat_summary") or ""),
-                # Marked when it is not a finished answer, so a chat reopened later does not offer
-                # Helpful / Retry on half an answer or an error message.
-                outcome="stopped" if cancelled_rq else ("" if success else "failed"),
-                auto_pick=self._background_state.get("auto_pick"),
-                low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
-                rest_missing=rest_missing,
-                # Plan 110: the choice buttons go into the chat file with the answer, so a chat reopened
-                # after a reload still has them. Only for a finished answer, like the reasoning above.
-                strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
-            )
-        await self._maybe_app_log(
-            "ask.background",
-            f"background ask {terminal}",
-            fields={
-                "status": terminal,
-                "success": success,
-                "ask_mode": ask_mode,
-                "app_id": app_id,
-                "attachment_count": len(attachments or []),
-                "question_len": len(question or ""),
-                "elapsed_seconds": result.get("elapsed_seconds", 0),
-            },
+        return await background_ask_rpc.run_background_request(
+            self,
+            request_id,
+            question,
+            pc_ip,
+            app_id,
+            app_name,
+            attachments=attachments,
+            ask_mode=ask_mode,
+            spoiler_consent=spoiler_consent,
+            strategy_checklist_state=strategy_checklist_state,
+            reply_followup=reply_followup,
+            roleplay_meta=roleplay_meta,
+            question_for_display=question_for_display,
         )
 
     async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):

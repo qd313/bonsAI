@@ -303,6 +303,9 @@ The rule, pinned by `tests/test_source_attribution.py`:
 - A note with a `source_url` must carry `crawled_at`, the day the text was read. The build refuses without it. Guessing
   that date is a licensing error, and stamping build time on maintainer rows made every build different.
 
+The notes chip's colour must not reuse the model licence colour (`tier_class`), and it sits on the chip's outline, not its
+fill.
+
 **Read the licence from the snapshot, not from the archive.org item.** They can disagree. The Hades
 wiki's item said CC BY-SA 3.0 and its own `siteinfo.json` said CC BY-NC-SA 3.0, which the library cannot carry.
 `scripts/kb/fetch_wiki_dump_pages.py` prints both and keeps the snapshot's.

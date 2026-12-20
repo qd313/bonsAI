@@ -18,9 +18,10 @@
  *        the answer (Copy in its lower-right corner)
  *        (a Strategy Guide branch picker or checklist, if one applies)
  *        Helpful / Not really, chips, Show details
- *          (opened: This answer | Session · N tabs, then that tab's own
- *           content — the chip ladder, or the session row list and Clear.
- *           Only the newest answer ever carries the Session tab.)
+ *          (opened: this answer's chips in rows, then the dashed Session
+ *           chip last. The Session chip opens the Session box: Sum up this
+ *           chat, the summary card, the chat's questions. Only the newest
+ *           answer carries the Session chip.)
  *
  *     (situational hints: no game detected, a troubleshooting-shaped
  *      question with game-reading off, a permission denial)
@@ -61,9 +62,9 @@
  *    permission off), then the slow-answer and applied-tuning banners.
  * 6. (Save chat to Desktop is not drawn here: it is an action in the chats
  *    menu opened from the chat's name in Decky's title bar, ChatsMenu.tsx.)
- *    (The session's row list, chips and Clear live in the newest answer's own
- *    Show details panel as a second tab; see `buildDetailsPanelElement`'s own
- *    doc comment for that focus graph.)
+ *    (Sum up this chat, the summary card and the chat's questions live in the
+ *    Session box of the newest answer's Show details panel; see
+ *    `buildDetailsPanelElement`'s own doc comment for that focus graph.)
  *
  * Gotchas:
  * - There is deliberately no raw keyboard listener in this file for D-pad
@@ -687,8 +688,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * be the expanded one before a lone response can summon it avoids that stub without hiding a
    * real answer: when live IS expanded, the response still shows.
    *
-   * The separate case where a background Ask restores a response with no question is NOT
-   * addressed here — that one needs the question carried through get_background_game_ai_status.
+   * A background Ask that comes back after the panel reopens is not handled here. The status from
+   * get_background_game_ai_status carries the question, and applyBackgroundStatus.ts puts it back
+   * into the blank live header, so `liveQuestion` is set and the turn shows.
    */
   const showLiveTurn =
     Boolean(liveQuestion) ||

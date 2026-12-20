@@ -6,7 +6,7 @@ sha256 fingerprint and the time the file was last changed. The About tab shows
 the fingerprint next to the version number so a tester can tell two builds
 with the same version apart.
 Used for: the get_build_info call that the About tab makes.
-Solves: "Version 0.5.0" being the only thing on screen, with no way to tell
+Solves: A bare version number being the only thing on screen, with no way to tell
 which build is on the Deck. The fingerprint is the same one the Deck drivers
 record by running sha256sum on that file, so the two can be compared.
 Does not: change anything on disk, or notice a file replaced after the back

@@ -104,7 +104,7 @@ async def sum_up_chat_slot(plugin: Any, slot_id: str = "", pc_ip: str = "") -> d
     if not sid:
         return {"accepted": False, "status": "invalid"}
     if is_https_ollama_address(str(pc_ip or "")):
-        # Never sent as plain http behind the person's back (0.6.0 review, finding 7).
+        # Never sent as plain http behind the person's back.
         return {"accepted": False, "status": "invalid", "error": HTTPS_NOT_SUPPORTED_MESSAGE}
 
     settings_dir = plugin._chat_slots_settings_dir()

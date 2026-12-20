@@ -1,8 +1,8 @@
 """Title: Turning Internet downloads off stops the downloads that are running
 
-Purpose: The Internet downloads permission used to be checked once, when a download started. Turn it off in the
+Purpose: The Internet downloads permission is checked when a download starts. Turn it off in the
 middle of a setup and the downloads already running (the AI engine, the models, the knowledge library, the voice
-engine and its build) carried on. This asks each of them to stop, the same way its own Cancel button does, at the
+engine and its build) would carry on. This asks each of them to stop, the same way its own Cancel button does, at the
 moment the permission is saved as off.
 Used for: main.py's save_settings, which every way of flipping the switch ends up in (the Permissions tab, the
 first-time setup box, the download notice), and set_kids_lock_state, because Steam's parental lock denies downloads

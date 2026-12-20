@@ -60,7 +60,7 @@ Gotchas:
     already doing at the time: writing files, reading the screenshot library, and
     reading Steam's logs. Two are deliberately left off even so -- the microphone,
     because it is a microphone; and internet downloads, because the first download
-    notice asks for it in place (the maintainer, 2026-09-26: off on a fresh install,
+    notice asks for it in place (the maintainer's call: off on a fresh install,
     and nothing reaches the internet while it is off).
 """
 

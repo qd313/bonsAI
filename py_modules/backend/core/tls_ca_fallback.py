@@ -63,8 +63,7 @@ def _is_cert_verification_failure(exc: BaseException) -> bool:
     # OSError — and re-raises it as `urllib.error.URLError(err)`, with the original
     # exception preserved as `.reason`. So the raw SSLCertVerificationError never actually
     # escapes a real urlopen() call; only URLError does, wrapping it. Confirmed on-device:
-    # the first version of this function caught ssl.SSLCertVerificationError directly and
-    # never fired — the live traceback was `URLError: <urlopen error [SSL:
+    # catching ssl.SSLCertVerificationError directly never fires — the live traceback was `URLError: <urlopen error [SSL:
     # CERTIFICATE_VERIFY_FAILED] ...>`. Checking both here is deliberate: URLError is what
     # a real urlopen() raises, direct SSLCertVerificationError is kept as a defensive
     # fallback in case a future Python version or a non-http:// caller raises it unwrapped.

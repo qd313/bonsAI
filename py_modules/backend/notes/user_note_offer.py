@@ -13,12 +13,12 @@ after the prefix are the note).
 
 Solves: Keeps the rule in one pure place, so the twenty phrases it must and must not catch are one
 test file, and the Ask flow only has to call one function. The rule is a plain word match by the
-maintainer's call (plan 90, D129): it will miss some phrasings and offer on some odd ones, and the
+maintainer's call: it will miss some phrasings and offer on some odd ones, and the
 card is only an offer -- nothing is saved until the person presses Keep.
 
 Does not: Save anything, read the notes file, or call the AI. It never looks at the answer.
 
-The phrases it listens for (plan 90 § 2a): "I'm / I am doing, playing or on … run (playthrough,
+The phrases it listens for: "I'm / I am doing, playing or on … run (playthrough,
 challenge, mode, difficulty)", "I'm playing on …", "I prefer …", "I don't want / like …", "no
 spoilers …", "don't spoil …", and "I use / have … mapped to …". A phrase that is itself a question
 ("should I prefer …", "when I'm on a run …") is skipped.

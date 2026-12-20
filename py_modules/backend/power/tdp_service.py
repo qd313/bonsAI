@@ -3,8 +3,7 @@
 Purpose: Read current Steam Deck TDP and supply the clamp bounds Ask recommendations use.
 Used for: TDP Ask recommendations and the preview sandbox hwmon path.
 Solves: Clamped watt/MHz bounds, clean subprocess env, and current-cap reads from amdgpu hwmon.
-Does not: Write to sysfs, or report sandbox writes. The apply path was removed on
-  2026-07-30 (TDP is suggestion-only) and the sandbox write log it fed went with it.
+Does not: Write to sysfs. TDP is suggestion-only: the plugin reads the cap and never sets it.
 """
 
 import glob
@@ -19,7 +18,8 @@ GPU_CLK_MAX_MHZ = 1600
 
 
 def sandbox_sysfs_root() -> Optional[str]:
-    """Preview sidecar sandbox root; when set, sysfs writes are mocked."""
+    """The sandbox root named by ``DECKY_SANDBOX_ROOT``, or ``None``. When set,
+    ``find_amdgpu_hwmon`` returns a fixed stand-in path instead of reading the real sysfs."""
     raw = (os.environ.get("DECKY_SANDBOX_ROOT") or "").strip()
     return raw or None
 

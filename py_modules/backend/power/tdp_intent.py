@@ -8,14 +8,14 @@ instead of waiting on the AI model to reply. It also reads a proposed new power
 cap and clock speed back out of the model's own reply, and can remove that
 proposal from the words a person actually sees. A proposal is only read when the
 words around it are about power too: a boss answer that carries a copy of the
-prompt's example block gives no suggestion (plan 78).
+prompt's example block gives no suggestion.
 Used for: deciding, before a question reaches the model, whether it is a
 "what is it right now" question the plugin can answer itself; reading a
 proposed new power cap out of the model's reply and keeping it inside the
 Deck's real limits; and cleaning that same proposal out of a reply's visible
 text once it has been used, so a person is not shown raw computer-readable
 text in the middle of a sentence.
-Solves: a plain "what's my TDP" question used to wait on a full model reply
+Solves: a plain "what's my TDP" question would otherwise wait on a full model reply
 just to report a number the plugin already had. And without the last part, the
 model's raw suggestion -- a line that looks like `{"tdp_watts": 12, ...}` --
 could show up in the middle of a reply meant for a person to read.
@@ -80,7 +80,7 @@ def is_current_tdp_read_intent(question: str) -> bool:
 
 # The prompt for Speed and Expert teaches the model the power block's shape on every question, and
 # a small model sometimes copies it onto the end of an answer that has nothing to do with power
-# (a Hollow Knight boss answer, seen 2026-09-27). A block only counts when the words around it
+# (seen on a Hollow Knight boss answer). A block only counts when the words around it
 # are about power too. Words that mean something else in a game ("power", "heat") are left out.
 _POWER_WORDS_RE = re.compile(
     r"\b(?:tdp|watts?|wattage|battery|batteries|gpu|mhz|fps|frame\s*rate|frame\s*limit|thermal|"

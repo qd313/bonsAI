@@ -167,8 +167,8 @@ listed): `deck_readFocus`, `deck_readPage`, `deck_pressButton`, `deck_runSequenc
 `deck_saveCheck` and `deck_replayChecks` call. The Deck tool's own default is `<workspace>/checks`, which no
 longer exists in this repo, so a call without `checksDir` saves into or replays from the wrong place.
 
-The repo also has `scripts/probe_deck_*.py` scripts that read the page over the same debug connection.
-They are run the same way as the send-question script, piped into `python3 -` on the Deck.
+The repo also has `scripts/probe_deck_ui_look.py`, which reads the page over the same debug connection.
+It is run the same way as the send-question script, piped into `python3 -` on the Deck.
 
 ## Your report
 

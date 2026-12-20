@@ -3,7 +3,7 @@
  *
  * Purpose: The one wrapper every pressable control on the tab uses: a Steam `Focusable` that is a stop
  * (it carries the nav node and the four move handlers from useSearchNav) and does something on A. It is
- * built the way the chats menu's rows are (plan 84 step 5, verified on the Deck): `focusable` so Steam does
+ * built the way the chats menu's rows are: `focusable` so Steam does
  * not skip a stop that holds only text, `noFocusRing` so the tab draws its own ring, A on `onOKButton` and a
  * tap on `onClick`.
  *

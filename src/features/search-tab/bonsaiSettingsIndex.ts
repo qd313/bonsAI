@@ -4,8 +4,7 @@
  * Purpose: One plain table of the settings a player can change in bonsAI itself, so the Search tab can find
  * them the way it finds Steam's: typing "mic" lists Voice input, "spoiler" lists Story spoilers, "text size"
  * lists Text size. Each entry says what the setting is called as drawn, a few other words a person might type
- * for it, and where it lives: the tab, the folded section on it and the row inside that section (plan 96,
- * lane N2; the maintainer's call of 2026-10-17). Every row of the Settings, Ollama and Permissions tabs a
+ * for it, and where it lives: the tab, the folded section on it and the row inside that section. Every row of the Settings, Ollama and Permissions tabs a
  * person can change has an entry.
  *
  * Used for: SearchTab.tsx (the "bonsAI settings" group) and bonsaiSettingJump.ts (where A goes).
@@ -68,7 +67,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Thinking", words: ["think", "effort", "reasoning", "reason"], tab: "ollama", section: "reply", row: "thinking" },
   { label: "Custom timeouts", words: ["timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
   { label: "Keep models loaded", words: ["keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
-  /* The memory bar under that slider (plan 108b), drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
+  /* The memory bar under that slider, drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
   { label: "AI in memory", words: ["free memory", "free the ai", "free", "memory", "ram", "unload now", "let go", "nothing loaded"], tab: "ollama", section: "tuning", row: "memory-bar" },
   { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "where", row: "ai-models" },
 

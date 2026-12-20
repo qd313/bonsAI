@@ -2,7 +2,7 @@
  * Title: What the Search tab has to search
  *
  * Purpose: Loads the lists the tab searches and keeps them fresh: every question from the saved chats
- * (contract C6) and every note the person kept (C3), read when the tab opens and again each time an answer
+ * and every note the person kept, read when the tab opens and again each time an answer
  * finishes (a new question has been saved, and a chat may have made a note). It also owns the switch on a
  * note: pressing A flips it at once and asks the back end to save it; a refusal flips it back and tells the
  * person why in the back end's own words.

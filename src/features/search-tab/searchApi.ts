@@ -1,15 +1,15 @@
 /**
  * Title: Asking the back end for what the Search tab searches
  *
- * Purpose: The calls the Search tab makes: the questions asked in every saved chat (contract C6), the notes
- * the person kept and the switch on each (C3), and the knowledge library's game notes for a word (C7). They go
+ * Purpose: The calls the Search tab makes: the questions asked in every saved chat, the notes
+ * the person kept and the switch on each, and the knowledge library's game notes for a word. They go
  * through the same deadline wrapper as every other call and come back as plain lists, with a failed call
  * reading as "nothing found" rather than an error the tab has to handle; a failed save comes back with the
  * back end's own plain words so the tab can show them.
  *
  * Used for: useSearchIndex.ts, useGameNotes.ts and this file's own test.
  *
- * Solves: Keeps the call names and the answer shapes of plan 92's contract in one file.
+ * Solves: Keeps the call names and the answer shapes of the back end's search calls in one file.
  *
  * Does not: Search or sort anything; searchModel.ts does that.
  */
@@ -46,7 +46,7 @@ export async function listUserNotes(): Promise<UserNote[]> {
 
 export type SaveNoteResult = { ok: true; note: UserNote } | { ok: false; error: string };
 
-/** Turn a note on or off (contract C3: `{id, on}` edits only what is present). */
+/** Turn a note on or off (`{id, on}` edits only what is present). */
 export async function saveUserNote(patch: { id: string; on: boolean }): Promise<SaveNoteResult> {
   try {
     const res = await callDeckyWithTimeout<[{ id: string; on: boolean }], SaveNoteRpc>("save_user_note", [patch]);
@@ -57,7 +57,7 @@ export async function saveUserNote(patch: { id: string; on: boolean }): Promise<
   }
 }
 
-/** The knowledge library's game notes that hold `word` (contract C7); an uninstalled library is a plain empty answer. */
+/** The knowledge library's game notes that hold `word`; an uninstalled library is a plain empty answer. */
 export async function searchRagCorpusNotes(word: string, gameTitle: string): Promise<GameNotesResult> {
   try {
     const res = await callDeckyWithTimeout<[string, string], GameNotesRpc>("search_rag_corpus_notes", [word, gameTitle]);

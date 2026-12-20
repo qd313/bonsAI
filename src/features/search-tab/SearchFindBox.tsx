@@ -2,8 +2,8 @@
  * Title: The Search tab's find box and its word buttons
  *
  * Purpose: The box at the top of the tab (a magnifier and "Chats, settings, notes...") and, under it, the
- * word buttons: the eight words in the most of the person's own questions, each with its count, in two rows
- * of four (plan 90 § 2b, the drawing's `.s-box` and `.s-word`). Pressing a word button is the first way to
+ * word buttons: the eight words found in the most of the person's own questions, each with its count, in two rows
+ * of four. Pressing a word button is the first way to
  * search, with no typing: it puts the word in the box. Typing is the second: A on the box opens Steam's
  * keyboard on a plain Steam text field, and the matches follow what is typed.
  *
@@ -60,7 +60,7 @@ export function SearchFindBox({ nav, value, onType, onPickWord, words }: SearchF
             placeholder: "Chats, settings, notes…",
             "aria-label": "Search for a word",
             // Left and Right hold still: the field is the whole row. Left is a dead end, so the third Left in a row
-            // goes to Steam's menu (leftEdge.ts, plan 105).
+            // goes to Steam's menu (leftEdge.ts).
             onMoveLeft: (evt: unknown) => leftAtEdge("search-box", evt),
             onMoveRight: () => true,
           } as Record<string, unknown>)}

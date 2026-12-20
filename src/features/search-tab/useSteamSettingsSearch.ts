@@ -1,11 +1,10 @@
 /**
  * Title: Opening a Steam settings page from a search match
  * Purpose: Deep-link to a Steam or Quick Access settings page through Router or steam:// URLs, and say so in a toast.
- * Used for: The Search tab's Settings matches (plan 92, lane N3), and the controller shortcut.
- * Solves: One way to open a page, from wherever a settings match is shown. The search itself moved with the card
- *         that used to show it above the Main tab's question box: the Search tab finds settings with
- *         searchModel.ts and the intent packs (utils/intentPackSearch.ts).
- * Does not: Own intent pack data or the page list (data/settingsDatabase.ts, data/steamSettingsNavigation.ts).
+ * Used for: The Search tab's Settings matches, and the controller shortcut.
+ * Solves: One way to open a page, from wherever a settings match is shown. The search itself is not here: the
+ *         Search tab finds settings with searchModel.ts and the intent packs (intentPackSearch.ts).
+ * Does not: Own intent pack data or the page list (settingsDatabase.ts, shared/steamSettingsNavigation.ts).
  */
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { toaster } from "@decky/api";

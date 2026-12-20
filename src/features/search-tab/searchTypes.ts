@@ -1,9 +1,9 @@
 /**
  * Title: The shapes the Search tab reads
  *
- * Purpose: One place for the data shapes the Search tab passes around: a saved chat with its questions
- * (plan 92's contract C6), a note the person kept (C1), a game note from the knowledge library (C7), and
- * the rows the tab draws from them. They are copied from the contract word for word, so the back end and
+ * Purpose: One place for the data shapes the Search tab passes around: a saved chat with its questions,
+ * a note the person kept, a game note from the knowledge library, and
+ * the rows the tab draws from them. They are copied from what the back end returns, so the back end and
  * the screen cannot drift without a type noticing.
  *
  * Used for: searchModel.ts, searchApi.ts, useSearchIndex.ts and the tab's components.
@@ -14,7 +14,7 @@
  * Does not: Fetch or search anything; see searchApi.ts and searchModel.ts.
  */
 
-/** One question the person typed in a saved chat (contract C6). `created_at` is in seconds. */
+/** One question the person typed in a saved chat `created_at` is in seconds. */
 type SearchChatQuestion = {
   turn_id: string;
   text: string;
@@ -23,7 +23,7 @@ type SearchChatQuestion = {
   game_title: string;
 };
 
-/** A saved chat with the questions asked in it, oldest first (contract C6). */
+/** A saved chat with the questions asked in it, oldest first. */
 export type SearchChat = {
   slot_id: string;
   label: string;
@@ -31,7 +31,7 @@ export type SearchChat = {
   questions: SearchChatQuestion[];
 };
 
-/** A note the person kept for Ask to read (contract C1). */
+/** A note the person kept for Ask to read. */
 export type UserNote = {
   id: string;
   text: string;
@@ -43,7 +43,7 @@ export type UserNote = {
   source_turn_id: string;
 };
 
-/** A note from the knowledge library (contract C7). */
+/** A note from the knowledge library. */
 export type GameNote = {
   name: string;
   kind: string;
@@ -55,7 +55,7 @@ export type GameNote = {
   name_matches: boolean;
 };
 
-/** The answer of the game-notes search (contract C7). */
+/** The answer of the game-notes search. */
 export type GameNotesResult = {
   installed: boolean;
   notes: GameNote[];
@@ -84,7 +84,7 @@ export type SettingMatch = {
   qam: boolean;
 };
 
-/** How a game note is drawn before the person opens it (contract C7, "Spoilers"). */
+/** How a game note is drawn before the person opens it (see "Spoilers" in the knowledge library). */
 export type GameNoteLabel = {
   title: string;
   /** "" while the note is hidden. */

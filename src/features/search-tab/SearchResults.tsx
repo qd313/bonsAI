@@ -1,9 +1,8 @@
 /**
  * Title: The Search tab's matches
  *
- * Purpose: What shows once a word is picked (plan 90 § 2b, the drawing's `.s-count`, `.s-group`, `.s-hit`):
- * the line "N matches for 'word'" with a Clear button, then the matches in five groups in a fixed order,
- * Your chats, Your notes, bonsAI settings (bonsAI's own, plan 96), Settings (Steam's), Game and help notes.
+ * Purpose: What shows once a word is picked: the line "N matches for 'word'" with a Clear button, then the matches in five groups in a fixed order,
+ * Your chats, Your notes, bonsAI settings (bonsAI's own), Settings (Steam's), Game and help notes.
  * A match shows its words with the picked word lit and a small line under it (the chat's name and the day, the note's game, the setting's place, the game note's
  * snippet). A game note whose name does not hold the word is shown by a neutral title and no snippet until A
  * opens it, so a search for a boss does not name another boss.

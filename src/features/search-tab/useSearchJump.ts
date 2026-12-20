@@ -1,8 +1,7 @@
 /**
  * Title: A on a chat match: open that chat on the question that matched
  *
- * Purpose: What the Search tab does when the person presses A on a match from their chats (plan 90 § 3d, the
- * drawing's `sJump`): remember the word, the game and the match (searchJumpStore.ts, so the way back finds
+ * Purpose: What the Search tab does when the person presses A on a match from their chats: remember the word, the game and the match (searchJumpStore.ts, so the way back finds
  * them even though the tab is rebuilt), then ask the plugin root to open that chat and switch to the Main tab.
  * The Main tab does the rest once its chat has loaded: opens "N earlier", the day that holds the question,
  * "Show N more" as often as needed, and puts the ring on the question (useEarlierTurnsPill.ts), under the

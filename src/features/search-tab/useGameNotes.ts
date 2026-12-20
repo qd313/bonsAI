@@ -1,7 +1,7 @@
 /**
  * Title: The game notes for the picked word
  *
- * Purpose: Asks the knowledge library for the notes that hold the picked word (contract C7), narrowed by the
+ * Purpose: Asks the knowledge library for the notes that hold the picked word, narrowed by the
  * game row, and keeps only the newest answer: a word typed letter by letter makes a call after a short
  * pause, and an answer that arrives after the word has changed is thrown away. No word, or a word under two
  * letters, asks nothing.

@@ -1,7 +1,7 @@
 /**
  * Title: A on one of bonsAI's own settings in the Search tab: the jump there, and B back
  *
- * Purpose: What happens when the person presses A on a row of the "bonsAI settings" group (plan 96, lane N2):
+ * Purpose: What happens when the person presses A on a row of the "bonsAI settings" group:
  * the tab the setting lives on is shown (the shell's own tab switch), the folded section it sits in is opened,
  * and Steam's ring goes onto the setting's row, or onto its section's line when the row cannot take the ring.
  * B from there (useSearchShortcut.ts) comes back to the Search tab with the same word, game and match, the way
@@ -10,11 +10,9 @@
  *
  * Used for: SearchTab.tsx (A on a row) and useSearchShortcut.ts (B, and the end of the jump).
  *
- * Solves: Nothing opened a given section and landed the ring on a given row: the only jump into one of
- * bonsAI's own rows was the permission jump. This is the same shape (remember where we are going, switch, then
- * take the ring once the tab has drawn, retried because Steam moves it as the tab settles), kept as a sibling
- * rather than folded into the permission registry so the permission jump's tests and device checks stay as
- * they were.
+ * Solves: Opening a given section and landing the ring on a given row. It has the same shape as the permission
+ * jump (remember where we are going, switch, then take the ring once the tab has drawn, retried because Steam
+ * moves it as the tab settles), and is kept as a sibling rather than folded into the permission registry.
  *
  * Does not: Search, or draw anything. Does not move the ring across containers any other way than Steam's own
  * transfer onto a registered nav node (`takeHolderFocus`, `takeFoldLine`): no page search, no plain `focus()`.
@@ -28,8 +26,7 @@
  *   - The page is placed again at every look, not only when the ring lands. The shell's arrival code puts the page
  *     back at its top at 0, 16 and 80 ms counted from when the tab was drawn, not from the press, so its last look can
  *     come after the first landing; taking a ring the row already holds makes no focus event, so nothing scrolled
- *     again and the AI models button stayed below the panel (Deck 2026-12-15, workshop:test-evidence/
- *     plan111-P107-M2-AI-MODELS-01-pc.json). Later looks, up to 4 seconds, do the same for a row pushed down by
+ *     again and the AI models button would stay below the panel (seen on the Deck). Later looks, up to 4 seconds, do the same for a row pushed down by
  *     lines drawn late, and hand the ring on to a row drawn late. They never take a
  *     section's line again, and they end for good once the person moves the ring, presses a section line, touches the
  *     tab, or anything else has scrolled the page since the look before (the right stick moves no ring).

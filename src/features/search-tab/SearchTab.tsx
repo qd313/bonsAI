@@ -1,13 +1,12 @@
 /**
  * Title: The Search tab
  *
- * Purpose: The tab to the left of Main with a magnifier on it (plan 90 § 2b, drawn as option B of round 2 on
- * the mock-up board): one place to find a word across the person's chats, their own notes, bonsAI's own
+ * Purpose: The tab to the left of Main with a magnifier on it: one place to find a word across the person's chats, their own notes, bonsAI's own
  * settings, the Steam settings bonsAI can open and the knowledge library's game notes. From the top: a game
  * row (All, then each game the chats mention) that narrows everything to one game, a find box with eight word
  * buttons made from the person's own questions (so the D-pad can pick a word with no typing), then either the
  * matches in five groups once a word is picked, or, before that, every note the person kept with its on/off
- * switch. A on a Steam setting opens it in Steam, as the old card on the Main tab did; A on one of bonsAI's own
+ * switch. A on a Steam setting opens it in Steam; A on one of bonsAI's own
  * settings goes to it (bonsaiSettingJump.ts); A on a game note reads it in its own words; A on a note flips its
  * switch; A on a chat match opens that chat on the question (useSearchJump.ts), and the "Back to where you
  * were" line over that chat brings the person back here with the ring on the same match. B anywhere on the tab
@@ -241,7 +240,7 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
     return searching ? [...top, "clear", ...resultRowNames] : [...top, ...shownNotes.map((_, i) => `n${i}`)];
   }, [openNote, searching, resultRowNames, shownNotes]);
   /* The find box spans its row, so its x names no stop: Up from it lands on the picked game (All when none),
-     Down from it on the first word (plan 92, the Deck's walk of build 649daecc). */
+     Down from it on the first word. */
   const pickedGameCol = game === null ? 0 : 1 + games.findIndex((g) => g.toLowerCase() === game.toLowerCase());
   const nav = useSearchNav(rowOrder, (from, to) => (from !== "find" ? null : to === "games" ? Math.max(pickedGameCol, 0) : 0));
 

@@ -1,8 +1,7 @@
 /**
  * Title: How the Search tab looks
  *
- * Purpose: The stylesheet for the Search tab (plan 90 § 2b, drawn on the mock-up board in
- * docs/demos/mockup-board/src/49-search.css and 49b-search-r2.js, option B of round 2): the tab's heading, the
+ * Purpose: The stylesheet for the Search tab: the tab's heading, the
  * game row (rounded buttons, the picked one gold), the find box with its magnifier, the word buttons (two rows
  * of four with a small count), the "N matches" line with Clear, the group headings, the match rows with the
  * picked word lit in cyan, the notes with their on/off switch, and the game note sheet. The white inset ring

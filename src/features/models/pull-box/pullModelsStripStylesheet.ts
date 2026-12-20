@@ -25,8 +25,8 @@ export function buildPullModelsStripStylesheet(): string {
           width: 100%;
         }
         /* The row is a flex row at full width, but a flex child does not stretch unless told to,
-           and Steam's DialogInput does not tell it to. Measured on the Deck 2026-09-05
-           (PULL-CUSTOM-01): the row was 569px and the field inside it was 50px, so a model name
+           and Steam's DialogInput does not tell it to. Measured on the Deck: the row was 569px and
+           the field inside it was 50px, so a model name
            you had just typed was almost entirely unreadable. min-width:0 as well, or the input's
            own intrinsic width stops it shrinking inside the row on a narrow dialog. */
         .bonsai-scope .bonsai-pullmodels-custom-tag-row .DialogInput_Wrapper,
@@ -66,7 +66,7 @@ export function buildPullModelsStripStylesheet(): string {
           line-height: 1.3;
           margin-top: 3px;
         }
-        /* The line for a community copy that is typed (board 6, tab 4, B): amber, like its tag in the list. */
+        /* The line for a community copy that is typed: amber, like its tag in the list. */
         .bonsai-scope .bonsai-pullmodels-custom-tag-hint--copy {
           color: #fde68a;
         }
@@ -75,7 +75,7 @@ export function buildPullModelsStripStylesheet(): string {
           flex-shrink: 0 !important;
           min-height: 24px !important;
         }
-        /* The strip, the try-order switch and the list, top to bottom (plan 105; board 5, tab 3, option C). The list
+        /* The strip, the try-order switch and the list, top to bottom. The list
            takes what is left and scrolls on its own, so the strip above it never moves. */
         .bonsai-scope .bonsai-pullmodels-main {
           display: flex;
@@ -91,7 +91,7 @@ export function buildPullModelsStripStylesheet(): string {
           flex-direction: column;
           gap: ${LINE_GAP_PX}px;
         }
-        /* One line (board 10, tab 4): the switches as wide as their words, the folded words, the count at the right. */
+        /* One line: the switches as wide as their words, the folded words, the count at the right. */
         .bonsai-scope .bonsai-pullmodels-strip-switches {
           display: flex;
           flex-direction: row;

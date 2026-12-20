@@ -140,15 +140,15 @@ export function buildPullModelsStylesheet(): string {
           --bonsai-pullmodels-row-border: rgba(72, 98, 124, 0.35);
           --bonsai-pullmodels-accent: #9ce7ff;
         }
-        /* Plan 109 lane PB (Deck 2026-12-01, plan109-M-PULL.json): on the Deck's own screen the list's window was
-           42.8 tall, 25.6 of it the column-header row, so a ringed 34.7 row was half cut on every row. The legend
-           sits after the last model inside the list, and the open typed-name field is a 26 line like its Pull and
-           "×" (Steam drew it 46). Plan 111 lane MR: 210, five whole rows (pullModelsBoxRoom.ts has the sum). */
+        /* On the Deck's own screen the list's window was 42.8 tall, 25.6 of it the column-header row, so a
+           ringed 34.7 row was half cut on every row. The legend sits after the last model inside the list,
+           and the open typed-name field is a 26 line like its Pull and "×" (Steam drew it 46). The list is
+           210 tall, five whole rows (pullModelsBoxRoom.ts has the sum). */
         .bonsai-scope .bonsai-pullmodels-shell {
           display: flex;
           flex-direction: column;
           gap: ${LINE_GAP_PX}px;
-          /* Room for the ring on whatever is flush with an edge: "chat", the switches (P111-TK-LEFT-EDGE-RING). */
+          /* Room for the ring on whatever is flush with an edge: "chat", the switches. */
           padding-top: ${RING_REACH_PX}px;
           margin-right: -${RING_REACH_PX}px;
           margin-left: -${RING_REACH_PX}px;
@@ -156,10 +156,10 @@ export function buildPullModelsStylesheet(): string {
           padding-left: ${RING_REACH_PX}px;
           min-width: 0;
           /* Fill whatever the models popup's body gives us, instead of taking a share of the
-             whole screen. This was max-height: min(48vh, 400px), and 48vh is measured against
-             the screen the Deck happens to be driving: 400px on an external 1080p monitor, but
-             only ~300px on the Deck's own 1280x800 panel, which is where the "you only see two
-             models before you have to scroll" bug came from. Measured on the device 2026-09-20.
+             whole screen. A cap of min(48vh, 400px) gave 400px on an external 1080p monitor but
+             only ~300px on the Deck's own 1280x800 panel (48vh is measured against the screen the
+             Deck happens to be driving), which showed only two models before the list had to
+             scroll. Measured on the device.
              The body above us is already a capped flex column and the list below us already has
              flex: 1 1 auto + min-height: 0 + overflow-y: auto, so filling the body keeps the
              counts, the name box and the filters still while only the list scrolls. */
@@ -301,8 +301,8 @@ ${buildPullModelsStripStylesheet()}
           width: 100%;
           max-width: 100%;
         }
-        /* Fully opaque, in Steam's own box colour: at 96% the rows scrolling under it showed through (Deck D2,
-           plan 109 lane PB2; PullModelsModal.headerOpaque.test.tsx). */
+        /* Fully opaque, in Steam's own box colour: at 96% the rows scrolling under it showed through
+           (PullModelsModal.listLook.test.tsx checks it). */
         .bonsai-scope .bonsai-pullmodels-table-row--head {
           position: sticky;
           top: 0;
@@ -337,7 +337,7 @@ ${buildPullModelsStripStylesheet()}
         .bonsai-scope .bonsai-pullmodels-table-row--stretch {
           border-left: 2px solid rgba(251, 146, 60, 0.55);
         }
-        /* A model outside the licence setting is dimmed, not hidden (plan 105): its words fade, its buttons do not. */
+        /* A model outside the licence setting is dimmed, not hidden: its words fade, its buttons do not. */
         .bonsai-scope .bonsai-pullmodels-table-row--dim .bonsai-pullmodels-tag-name,
         .bonsai-scope .bonsai-pullmodels-table-row--dim .bonsai-pullmodels-col--size,
         .bonsai-scope .bonsai-pullmodels-table-row--dim .bonsai-pullmodels-col--modes,
@@ -388,7 +388,7 @@ ${buildPullModelsStripStylesheet()}
         }
         /* "Skipped: too big": the model keeps its place but is passed over when someone asks. Under the stars and the
            number, at the row's foot, ending where the ring on the up arrow begins: under the arrows the ring covered
-           part of it (P111-BX-SKIPPED-UNDER-RING). It takes no height, so the row is as tall as its neighbours. */
+           part of it. It takes no height, so the row is as tall as its neighbours. */
         .bonsai-scope .bonsai-pullmodels-place-skipped {
           position: absolute;
           right: calc(100% - ${PLACE_NUM_PX + PLACE_GAP_PX - RING_REACH_PX}px);
@@ -451,7 +451,7 @@ ${buildPullModelsStripStylesheet()}
           justify-content: center;
         }
         /* A cell with buttons is as tall as they are (and Del as wide), so cutting off what sticks out took the ring
-           with it; the row's own 5 px of padding is the ring's room (P111-TK-TICK-RING, P111-TK-REMOVE-RING). */
+           with it; the row's own 5 px of padding is the ring's room. */
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--pull,
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--try,
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--del {
@@ -459,7 +459,7 @@ ${buildPullModelsStripStylesheet()}
         }
         /* At Large "PULL" is wider than its column. Its letters stand closer there (the other three sizes keep the
            header's 0.05em), and the little still over sticks out on both sides, into the row's padding and the gap
-           before "MODEL", rather than being cut off (P111-BX-PULL-HEADER-LARGE). */
+           before "MODEL", rather than being cut off. */
         .bonsai-scope .bonsai-pullmodels-table-row--head .bonsai-pullmodels-col--pull {
           overflow: visible;
           letter-spacing: min(0.05em, calc(0.5px - 3px * (var(${TEXT_SCALE_VAR}, 1) - 1)));

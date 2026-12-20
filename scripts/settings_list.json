@@ -37,12 +37,12 @@
   {
     "name": "screenshot_notice_enabled",
     "fresh_install": "off",
-    "why": "Shows a notice after a Steam screenshot. Off unless saved as exactly true: the word \"true\" or a number does not turn it on."
+    "why": "Shows a notice after a Steam screenshot. The back end's screenshot watch reads it. Off unless saved as exactly true: the word \"true\" or a number does not turn it on."
   },
   {
     "name": "input_sanitizer_user_disabled",
     "fresh_install": "off",
-    "why": "When on, the clean-up of what you type before it is sent is switched off. It is set with a magic phrase from the README, not on the Settings screen."
+    "why": "When on, the clean-up of what you type before it is sent is switched off. It is set with a magic phrase from the troubleshooting guide, not on the Settings screen."
   },
   {
     "name": "latency_timeouts_custom_enabled",

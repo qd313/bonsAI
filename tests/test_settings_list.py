@@ -16,8 +16,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "py_modules"))
 
 import settings_list  # noqa: E402
+from backend.ask.ask_payload import SAVED_ASK_MODES  # noqa: E402
+from backend.settings.plain_switches import PLAIN_SWITCHES  # noqa: E402
+from backend.settings.settings_service import sanitize_settings  # noqa: E402
 
 TWO_SWITCHES = [
     {"name": "switch_a", "fresh_install": "off", "why": "The first one."},
@@ -27,6 +31,23 @@ BACK_END_RULES = 'RULES = {"some_choice": 1}\n'
 SCREEN_RULES = "const RULES = {\n  some_choice: 1,\n};\n"
 # The fresh-install file as the script writes it: other settings (one nested) and the two switches.
 DEFAULTS = {"some_choice": "x", "switch_a": False, "switch_b": True, "nested": {"k": [], "a": 1}, "other_switch": True}
+
+
+# What `Plugin` (main.py) passes into the sanitizer; the same values the contract tests use.
+SANITIZE_ARGS = {
+    "default_latency_warning_seconds": 60,
+    "default_request_timeout_seconds": 180,
+    "min_latency_warning_seconds": 5,
+    "max_latency_warning_seconds": 300,
+    "min_request_timeout_seconds": 10,
+    "max_request_timeout_seconds": 600,
+    "valid_persistence_modes": {"persist_all", "persist_search_only", "no_persist"},
+    "default_persistence_mode": "no_persist",
+    "valid_ask_modes": SAVED_ASK_MODES,
+    "default_ask_mode": "speed",
+}
+NO_VALUE = object()
+SAVED_VALUES = [True, False, "true", "false", "off", "", 0, 1, [], {}, None, NO_VALUE]
 
 
 class SettingsListTests(unittest.TestCase):
@@ -104,9 +125,9 @@ class SettingsListTests(unittest.TestCase):
         path = self.root / settings_list.PYTHON_OUT_REL
         path.write_bytes(path.read_bytes().replace(b'"switch_a": False', b'"switch_a": True'))
         message = self.problems()
-        self.assertIn("plain_switches.py is not what the list makes", message)
+        self.assertIn("plain_switches.py is not what the list makes: the list changed and write was not run, or the file was edited by hand.", message)
         self.assertIn('"switch_a" starts on in the file, but the list says off.', message)
-        self.assertIn("Change the list, not the file", message)
+        self.assertIn("To change a switch, change the list, not the file.", message)
 
     def test_a_comment_changed_by_hand_fails_too(self) -> None:
         self.build()
@@ -218,6 +239,37 @@ class SettingsListTests(unittest.TestCase):
         self.assertFalse((self.root / settings_list.PYTHON_OUT_REL).exists())
         path.unlink()
         self.assertIn("settings-defaults.json is missing.", self.problems())
+
+    def test_a_name_written_only_where_it_is_harmless_is_not_reported(self) -> None:
+        # A dict elsewhere in the back end and a type line before the screen's table name the switch,
+        # but neither is a rule, so the check must stay quiet.
+        self.build(
+            back_end_rules='OTHER = {"switch_a": 1}\n_SIMPLE_FIELDS = {"some_choice": 1}\n\ndef sanitize_settings():\n    return {}\n',
+            screen_rules="type T = {\n  switch_a: boolean;\n};\nconst SIMPLE_FIELDS = {\n  some_choice: 1,\n};\n",
+        )
+        self.write_files()
+        self.assertEqual(settings_list.check(self.root), [])
+
+    def test_a_rule_written_in_the_special_rules_is_reported(self) -> None:
+        self.build(
+            back_end_rules='_SIMPLE_FIELDS = {}\n\ndef sanitize_settings():\n    out = {}\n    out.update({"switch_a": 1})\n    return out\n',
+            screen_rules="const SIMPLE_FIELDS = {};\nfunction normalizeSettings() {\n  return {\n    switch_b: 1,\n  };\n}\n",
+        )
+        message = self.problems()
+        self.assertIn('"switch_a" is on the list and also has a rule of its own on the back end', message)
+        self.assertIn('"switch_b" is on the list and also has a rule of its own on the screen', message)
+
+    def test_every_listed_switch_reads_the_plain_rule_through_the_real_clean_up(self) -> None:
+        """Whatever shape a rule of its own is written in, a listed switch must still get the plain rule:
+        off unless saved as exactly True, or on unless saved as exactly False."""
+        self.assertTrue(PLAIN_SWITCHES)
+        for name, on_for_fresh_install in PLAIN_SWITCHES.items():
+            for saved in SAVED_VALUES:
+                with self.subTest(setting=name, saved="(no value)" if saved is NO_VALUE else saved):
+                    data = {} if saved is NO_VALUE else {name: saved}
+                    got = sanitize_settings(data, **SANITIZE_ARGS)[name]
+                    plain = (saved is not False) if on_for_fresh_install else (saved is True)
+                    self.assertIs(got, plain, f'"{name}" must read the plain rule, but did not for {saved!r}')
 
     def test_the_command_line_needs_exactly_one_of_write_and_check(self) -> None:
         for argv in ([], ["write", "--check"]):

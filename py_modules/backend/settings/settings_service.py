@@ -388,7 +388,9 @@ def sanitize_rag_corpus_path(value: Any) -> str:
 # migration, another field's value, or a nested structure is deliberately absent -- see the
 # functions above and `sanitize_settings` below. A name must not be in both the list and the
 # special rules in `sanitize_settings`: those are laid over the table afterwards, so its row
-# would do nothing, and `scripts/settings_list.py --check` refuses it.
+# would do nothing. `scripts/settings_list.py --check` finds the usual shapes (a name written as a
+# key here or in `sanitize_settings`); `tests/test_settings_list.py` sends every listed name through
+# `sanitize_settings` and finds any other shape.
 
 
 def _plain_switch_rows() -> dict[str, Any]:

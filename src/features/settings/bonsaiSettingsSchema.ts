@@ -123,7 +123,7 @@ export type BonsaiSettings = {
    * by side. Off (two chips) is the default.
    */
   preset_single_chip: boolean;
-  /** When true, Ask input sanitizer lane is off (set via README magic phrases, not the Settings UI). */
+  /** When true, Ask input sanitizer lane is off (set with a magic phrase from the troubleshooting guide, not the Settings UI). */
   input_sanitizer_user_disabled: boolean;
   capabilities: BonsaiCapabilities;
   /** Opt-in character tone for model replies (system prompt augmentation on the backend). */

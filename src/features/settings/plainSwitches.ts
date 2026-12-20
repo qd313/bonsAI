@@ -38,11 +38,11 @@ export const PLAIN_SWITCHES = {
   // A developer option. In a folded tab, sections open and close as the D-pad walks through
   // them. Only the screen uses it; the back end just keeps the saved value.
   sections_open_as_you_walk: false,
-  // Shows a notice after a Steam screenshot. Off unless saved as exactly true: the word "true"
-  // or a number does not turn it on.
+  // Shows a notice after a Steam screenshot. The back end's screenshot watch reads it. Off
+  // unless saved as exactly true: the word "true" or a number does not turn it on.
   screenshot_notice_enabled: false,
   // When on, the clean-up of what you type before it is sent is switched off. It is set with a
-  // magic phrase from the README, not on the Settings screen.
+  // magic phrase from the troubleshooting guide, not on the Settings screen.
   input_sanitizer_user_disabled: false,
   // When on, the saved warning and timeout times are used. When off, the defaults are used.
   latency_timeouts_custom_enabled: false,

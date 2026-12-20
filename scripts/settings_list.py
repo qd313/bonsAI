@@ -26,9 +26,15 @@ How it works:
        with it: a row with no name, a name that is not snake_case, a name twice, a starting value
        that is not "on" or "off", a missing reason.
     2. A name on the list must not also have a rule of its own on either side. Both sides lay the
-       special rules over the table afterwards, so a list row for such a name would do nothing and
-       every test would still pass. `names_with_rules_of_their_own()` finds those names by reading
-       the two source files, and the check refuses any it finds on the list.
+       special rules over the table afterwards, so a list row for such a name would do nothing.
+       `names_with_rules_of_their_own()` finds the usual shapes: a name written as a key in the
+       back end's field table or special rules, or as a key at the start of a line in the screen's
+       field table or `normalizeSettings`, and the check refuses any it finds on the list. It does
+       not find every shape (`out["name"] = ...`, `out.update(name=...)`, a quoted name, two names
+       on one line). The tests find those: one test on each side (`tests/test_settings_list.py` and
+       `src/features/settings/plainSwitches.test.ts`) sends every name in the written file through
+       the real clean-up with a dozen values and fails, naming the setting, when it does not get the
+       plain rule.
     3. `render_python()` and `render_typescript()` make the two files, always with Unix line
        endings. `--check` compares the bytes on disk with what the list makes. A file that matches
        except for Windows line endings gets its own sentence, because that is a wrong checkout and
@@ -130,21 +136,54 @@ def rows_of(data: object) -> tuple[list[Row], list[str]]:
     return rows, problems
 
 
+def _back_end_keys(source: str) -> set[str]:
+    """String keys of the dicts in the field table and in `sanitize_settings`, where the rules are written.
+
+    A dict anywhere else in the module (a constant, a type table) is left out, so a harmless line that
+    names a listed switch is not reported. If neither place is found, every dict in the module counts.
+    """
+    tree = ast.parse(source)
+    places: list[ast.AST] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "sanitize_settings":
+            places.append(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(isinstance(t, ast.Name) and t.id == "_SIMPLE_FIELDS" for t in targets):
+                places.append(node)
+    keys: set[str] = set()
+    for place in places or [tree]:
+        for node in ast.walk(place):
+            if isinstance(node, ast.Dict):
+                keys.update(k.value for k in node.keys if isinstance(k, ast.Constant) and isinstance(k.value, str))
+    return keys
+
+
+def _screen_keys(source: str) -> set[str]:
+    """Keys at the start of a line from the field table onward, where the screen's rules are written.
+
+    Lines before the table (a return type, a helper's object) are left out. If the table is not found,
+    the whole file counts.
+    """
+    start = re.search(r"^const SIMPLE_FIELDS\b", source, re.M)
+    text = source[start.start():] if start else source
+    return set(re.findall(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:", text, re.M))
+
+
 def names_with_rules_of_their_own(root: Path) -> dict[str, set[str]]:
-    """The names each side writes as a key in its own code: {"back end": {...}, "screen": {...}}.
+    """The names each side writes as a key where its rules are: {"back end": {...}, "screen": {...}}.
 
     Both sides build their table from the written file and then lay the special rules over it. A
-    name found here as well as on the list would have a list row that does nothing.
+    name found here as well as on the list would have a list row that does nothing. This finds the
+    usual shapes only; the tests that send every listed name through the real clean-up find the rest.
     """
     found: dict[str, set[str]] = {"back end": set(), "screen": set()}
     rules = root / PYTHON_RULES_REL
     if rules.exists():
-        for node in ast.walk(ast.parse(rules.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Dict):
-                found["back end"].update(k.value for k in node.keys if isinstance(k, ast.Constant) and isinstance(k.value, str))
+        found["back end"] = _back_end_keys(rules.read_text(encoding="utf-8"))
     screen = root / TYPESCRIPT_RULES_REL
     if screen.exists():
-        found["screen"].update(re.findall(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:", screen.read_text(encoding="utf-8"), re.M))
+        found["screen"] = _screen_keys(screen.read_text(encoding="utf-8"))
     return found
 
 
@@ -251,7 +290,7 @@ def written_file_problems(root: Path, rel: str, expected: str, wanted_values: di
             "checkout, check that .gitattributes pins this file with `text eol=lf`."
         ]
     have = _values_in(actual.decode("utf-8", errors="replace"))
-    sentences = [f"{rel} is not what the list makes: it was probably edited by hand."]
+    sentences = [f"{rel} is not what the list makes: the list changed and write was not run, or the file was edited by hand."]
     only_list = sorted(set(wanted_values) - set(have))
     only_file = sorted(set(have) - set(wanted_values))
     flipped = sorted(n for n in set(have) & set(wanted_values) if have[n] != wanted_values[n])
@@ -261,7 +300,7 @@ def written_file_problems(root: Path, rel: str, expected: str, wanted_values: di
         sentences.append(f"The file has {', '.join(only_file)}, which the list does not.")
     for name in flipped:
         sentences.append(f'"{name}" starts {have[name]} in the file, but the list says {wanted_values[name]}.')
-    sentences.append(f"Change the list, not the file, then run `{WRITE_COMMAND}`.")
+    sentences.append(f"Run `{WRITE_COMMAND}` to write it from the list. To change a switch, change the list, not the file.")
     return [" ".join(sentences)]
 
 

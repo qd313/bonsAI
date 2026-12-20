@@ -417,7 +417,9 @@ function normalizeModelRoutingOrder(raw: unknown): string[] {
 // disagree. Anything needing a legacy key, another field's value, or a nested structure is
 // deliberately absent — see the functions above and `normalizeSettings` below. A name must not be in
 // both the list and the special rules below: those are laid over the table afterwards, so its row
-// would do nothing, and `scripts/settings_list.py --check` refuses it.
+// would do nothing. `scripts/settings_list.py --check` finds the usual shapes (a name at the start of
+// a line from this table onward); `plainSwitches.test.ts` sends every listed name through
+// `normalizeSettings` and finds any other shape.
 //
 // A few rows delegate to a named function rather than a kind, because the rule's option list
 // lives in that field's own module.

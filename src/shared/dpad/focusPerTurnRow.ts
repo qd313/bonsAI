@@ -46,7 +46,7 @@ function takeRowNav(el: HTMLElement): boolean {
  */
 function focusNoScroll(el: HTMLElement): void {
   try {
-    // focus-patterns-allow: only gives a stop with no tabindex one; shared by the answer's three stop registries.
+    // focus-patterns-allow: only gives a stop with no tabindex one; moved here from the answer's three stop registries (plan 97).
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
     el.focus({ preventScroll: true });
   } catch {

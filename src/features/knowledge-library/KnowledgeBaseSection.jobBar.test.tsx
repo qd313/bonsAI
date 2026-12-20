@@ -25,8 +25,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
 
 // Title: The library download follows you: the bar while the card is out of sight, and gone when you are back
 //
-// Purpose: Pin plan 106 lane F3's row P105-JOB-CARD-ELSEWHERE-01 for the knowledge library (board 5, tab 2, round 2
-// "Elsewhere"): a download is pressed and the card shows; leave the tab (the section goes away) and the bar at the
+// Purpose: Pin, for the knowledge library, what the download shows when you leave the tab: a download is pressed and the card shows; leave the tab (the section goes away) and the bar at the
 // bottom of the panel shows the download with its Cancel; come back and the bar goes; Cancel from the bar stops the
 // download; a download that ends while you are away is read by the job itself (no section is on screen to read it),
 // the bar says how it ended and the section, when it is back, says the library is installed.

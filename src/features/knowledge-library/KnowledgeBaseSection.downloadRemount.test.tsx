@@ -41,8 +41,7 @@ beforeEach(() => {
 
 // Title: After a library download finishes, "Use local knowledge base" reads on, as the file does
 //
-// Purpose: Pin plan 93 block C part 2, round 3 (workshop:test-evidence/plan93-P93-K1-KB-SWITCH-try2.json). On the
-// Deck, after Remove and then Download, the back end saved the switch on, but the screen still read OFF, also
+// Purpose: Pin this: on the Deck, after Remove and then Download, the back end saved the switch on, but the screen still read OFF, also
 // after leaving the tab and returning, until a Text size change a minute later. The mirror of the Remove
 // fix: the switch is read from the settings hook, the box that picks the place rebuilds the screen and the
 // hook with it, and the hook is refilled from the note taken as the box opened (which says "off"). These
@@ -87,9 +86,8 @@ beforeEach(() => {
 
 // Title: The library's status follows a download that starts after the screen was rebuilt
 //
-// Purpose: Pin plan 76 lane 2 round 3, bug 3 (roadmap: 'After reinstalling the library, its status
-// reads "Not installed" for about a minute, then shows a leftover "100% Downloading... Cancel" row';
-// workshop:test-evidence/plan76-P76-KB-BOX-RING-RETURN.json). With internet downloads off, the download
+// Purpose: Pin this bug: after reinstalling the library, its status reads "Not installed" for about a minute,
+// then shows a leftover "100% Downloading... Cancel" row. With internet downloads off, the download
 // notice first saves the permission and only then says yes -- and closing its box rebuilds the Ollama
 // tab before that. The download therefore started in the copy of the section that was already gone;
 // the new copy had read "Not installed" a moment earlier and had nothing telling it a download began,

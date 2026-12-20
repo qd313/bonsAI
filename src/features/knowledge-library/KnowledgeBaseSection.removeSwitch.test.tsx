@@ -38,7 +38,7 @@ beforeEach(() => {
 
 // Title: Removing the library turns "Use local knowledge base" off on the screen that is there afterwards
 //
-// Purpose: Pin plan 93 block C part 2 (workshop:test-evidence/plan93-P90-SEARCH-KB.json). The Remove box says
+// Purpose: Pin this: the Remove box says
 // Remove turns the switch off, and the back end does write it off in settings.json, but on the Deck the
 // switch read "on" before and after. Closing the box rebuilds the Ollama tab (lessons-learned.md,
 // 'Closing a Decky popup rebuilds the tab behind it'), and the delete takes a few seconds, so the answer
@@ -135,8 +135,7 @@ beforeEach(() => {
 
 // Title: After Remove, the switch reads off when its value comes from the plugin's settings hook
 //
-// Purpose: Pin plan 93 block C part 2, round 2 (workshop:test-evidence/plan93-P93-K1-KB-SWITCH.json). The first
-// fix told the section on screen, and the Deck still showed the switch ON for 30 s and after leaving the tab,
+// Purpose: Pin this: telling only the section on screen was not enough, and the Deck still showed the switch ON for 30 s and after leaving the tab,
 // while settings.json said off. The switch does not live in the section: it is read from the settings hook
 // above the tab, and a box rebuilds that hook too. The hook that comes back is filled from the note taken as
 // the box opened (bonsaiSessionSurvival.ts), and that note still says "on". So these tests use the real hook,

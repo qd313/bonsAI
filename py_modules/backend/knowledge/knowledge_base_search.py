@@ -104,6 +104,7 @@ RRF_W_TOPIC = 0.30
 # Measured: on the tune split it cost a case and gained none -- 27/27 without it, 26/27 with it,
 # and 4/4 on the four routing sentences either way. Shipping it anyway would have been symmetry
 # with the strategy path for its own sake.
+# The measurement: workshop:archive/rag-compat-topic-preference-2026-08-18.md
 
 TYPE_RECALL_K = 3
 

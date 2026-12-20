@@ -276,6 +276,8 @@ VECTOR_RECALL_K = 3
 #   correct card, paraphrased question   0.519 .. 0.738
 #   best card for an off-topic Ask       0.435 .. 0.593
 #
+# The measurement: workshop:archive/rag-vector-recall-floor-2026-08-18.md
+#
 # Precision on this path is carried by the route gate rather than by the floor: the pass runs
 # only when the user declared the Ask to be about the game (see IMPLICIT_ROUTE_RELEVANCE_FLOOR
 # and the vector_recall_ready branch). A card at cosine 0.52 is weaker evidence than a keyword
@@ -345,6 +347,8 @@ VECTOR_RECALL_FLOOR = 0.515
 # "repeat", "team", "hours"), and keyword/vector agreement is an anti-signal ("what time is
 # it" has keyword hits AND vector hits and is still junk, while genuine paraphrases are
 # keyword-blind by construction).
+#
+# The measurements: workshop:archive/kb-second-signal-2026-08-28.md
 #
 # The gate is ANDed with the floor, not a replacement: "our team" has margin 0.0523 (its best
 # card merely stands out from a very unrelated pool) but tops out at cosine 0.4997, so the
@@ -727,6 +731,7 @@ def _vector_recall_sections(
 # Set by a bake-off on the deepened 119-section / 124-tip seed against kb_eval_v2 (140 labeled
 # rows; tune 104 / holdout 36). Holdout top-3 could not separate RRF from keyword (overlapping
 # CIs). Equal weights stay; do not "tune" from a later peek at holdout.
+# The bake-off: workshop:archive/research/kb-retrieval-pr2-bakeoff-2026-08-09.md
 RRF_K = 60
 RRF_W_FTS = 1.0
 RRF_W_VEC = 1.0
@@ -792,14 +797,15 @@ CROWDING_FIRST_PICK_ON = False
 # differently from a specific one while this is off.
 #
 # Mutated directly the same way `RRF_W_FTS` / `RRF_W_VEC` above are, by measurement scripts and
-# tests; nothing in the plugin turns it on. The blend does read it. The generic note is told
-# apart by its name, not by a "kind" the card carries, which is why it stays a switch, off.
+# tests; nothing in the plugin turns it on. The blend does read it.
+# It stays off because of the measurement above: demoting loses every question whose right answer
+# is a game's "Starting out" note.
 DEMOTE_STARTING_OUT_NOTES = False
 
 # Guessed from the name only -- every "Starting out in ..." card the seed corpus has
 # (data/kb/strategy_seed.json) starts exactly this way, including the ones with a longer subtitle
-# ("Starting out in DOOM Eternal: the combat loop"). The card's own kind would be firmer, but a
-# card does not carry one.
+# ("Starting out in DOOM Eternal: the combat loop"). Each of these cards also carries the kind
+# `starting_out`, which would be firmer. This check still reads the name.
 _STARTING_OUT_NAME_PREFIX = "starting out in"
 
 # (`_question_asks_how_to_start`, with the phrases it reads, lives in knowledge_base_search.py: the
@@ -1456,7 +1462,7 @@ def _retrieve_notes_and_tips(
             t_embed = time.perf_counter()
             try:
                 query_vector = query_embedding.get()
-                # Leave the question and its vector for the chips fetched right after the answer
+                # Leave the question and its vector for the chips fetched right after the answer.
                 # Not for a tips turn (the chips are about the game's notes)
                 # and never a reason for a search to fail.
                 if game_id is not None and domain != "compat":

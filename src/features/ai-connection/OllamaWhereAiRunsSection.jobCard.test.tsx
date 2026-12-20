@@ -41,9 +41,9 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 
 // Title: Update on the Ollama tab: the buttons give way to the job card, and the ring is on its Cancel at once
 //
-// Purpose: Pin plan 105 lane D4's row P105-OLLAMA-BUTTONS-01 at the level the Deck check reads, Steam's own ring
+// Purpose: Pin, at the level the Deck check reads, Steam's own ring
 // (the `gpfocus` marker the stand-in moves only on Steam's transfer): A on "Update AI & models" swaps Update
-// for one job card (AI models stays under it, plan 107 lane M2) and the ring is on the card's Cancel on the same press;
+// for one job card (AI models stays under it) and the ring is on the card's Cancel on the same press;
 // a second A in the first half second
 // cancels nothing (a double press cannot start and cancel at once); a later A cancels once and the card reads
 // "Stopping the update"; when the run ends the card goes and the ring is on Update, never on nothing; AI models

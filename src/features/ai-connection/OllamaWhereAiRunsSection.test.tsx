@@ -272,7 +272,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
 // Title: The ring comes back to "Update AI & models" after its box closes
 //
-// Purpose: Pin plan 74 lane 3, bug 3 (roadmap: 'After the "Update Ollama and models?" box closes
+// Purpose: Pin the bug (roadmap: 'After the "Update Ollama and models?" box closes
 // with B, the ring goes to the Ollama tab bar'). Closing a Decky box rebuilds the tab behind it, so
 // the ring lands wherever Steam puts it -- the tab bar, on the Deck
 // (workshop:test-evidence/plan72-F3-DL.json, ringAfterBoxClosed). The shell already hands the ring back
@@ -342,7 +342,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
 // Title: Turning "Run AI on this Deck" off while an install runs: the job carries on, so the card and the bar must too
 //
-// Purpose: Plan 106 lane F3 (the third card note from plan 105's second opinion). Switching "Run AI on this Deck" off
+// Purpose: Switching "Run AI on this Deck" off
 // only hides the setup block; the install or update the back end is running does not stop. The tab used to tell the
 // job's memory "nothing is running" at that moment, so the card and the bar dropped a run that was still going (and
 // Cancel with them). Now the job stays: with the switch off the card is out of sight and the bar shows the run with

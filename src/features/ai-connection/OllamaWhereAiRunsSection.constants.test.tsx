@@ -29,9 +29,9 @@ import { starterSetBoxWords, starterSetSizeLine } from "../models/localOllamaSta
 
 // Title: The starter-set box's line on time is one short sentence pair
 //
-// Purpose: Plan 93 lane B9 (the maintainer, 2026-10-13: every warning should be much shorter) cut the time and power hint under
-// the starter-set and Install Ollama download boxes from 48 words to 22. Plan 107 (board 6 tab 9, the pick "Short: 80 words in
-// place of 238") cut it again: one line, "Keep the Deck awake and online. It takes a while.", with "Keep Ollama running" and
+// Purpose: The maintainer asked for every warning to be much shorter, so the time and power hint under
+// the starter-set and Install Ollama download boxes was cut from 48 words to 22. Then (the short pick: 80 words in
+// place of 238) it was cut again: one line, "Keep the Deck awake and online. It takes a while.", with "Keep Ollama running" and
 // "Plug in if you can" left out. This pins that line in the box and that the two left-out sentences stay gone.
 {
   describe("the starter-set box's line on time", () => {

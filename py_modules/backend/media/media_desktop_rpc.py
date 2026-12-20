@@ -33,7 +33,7 @@ from backend.notes.desktop_note_service import (
 )
 from backend.prompts.reply_language_service import reply_language_snapshot
 from backend.media.screenshot_capture import take_steam_game_screenshot
-from backend.media.screenshot_media import (
+from backend.media.screenshot_listing import (
     build_screenshot_preview_data_uri,
     extract_app_id_from_screenshot_path,
     merge_recent_screenshot_paths,

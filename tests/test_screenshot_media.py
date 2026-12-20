@@ -16,14 +16,16 @@ from backend.media.screenshot_capture import (
     _finalize_steam_capture_file,
     try_gamescope_atom_screenshot,
 )
-from backend.media.screenshot_media import (
-    FFMPEG_ATTACHMENT_PRESETS,
-    encode_image_with_ffmpeg,
+from backend.media.screenshot_listing import (
     extract_app_id_from_screenshot_path,
     lookup_screenshot_vdf_metadata,
     lookup_steam_app_name,
-    prepare_image_attachment,
     resolve_steam_screenshot_output_dir,
+)
+from backend.media.screenshot_media import (
+    FFMPEG_ATTACHMENT_PRESETS,
+    encode_image_with_ffmpeg,
+    prepare_image_attachment,
 )
 
 
@@ -91,7 +93,7 @@ class ScreenshotMediaTests(unittest.TestCase):
         makedirs_calls: list[str] = []
 
         with mock.patch(
-            "backend.media.screenshot_media._list_steam_userdata_dirs",
+            "backend.media.screenshot_listing._list_steam_userdata_dirs",
             return_value=[fake_root],
         ):
             with mock.patch("os.path.isdir", side_effect=isdir):
@@ -101,30 +103,30 @@ class ScreenshotMediaTests(unittest.TestCase):
         self.assertEqual(makedirs_calls, [expected])
 
     def test_merge_recent_screenshot_paths_sorts_by_mtime(self) -> None:
-        from backend.media.screenshot_media import merge_recent_screenshot_paths
+        from backend.media.screenshot_listing import merge_recent_screenshot_paths
 
         with mock.patch(
-            "backend.media.screenshot_media.os.path.getmtime",
+            "backend.media.screenshot_listing.os.path.getmtime",
             side_effect=lambda p: {"a.png": 3.0, "b.png": 9.0, "c.png": 6.0}[os.path.basename(p)],
         ):
             with mock.patch(
-                "backend.media.screenshot_media.os.path.realpath",
+                "backend.media.screenshot_listing.os.path.realpath",
                 side_effect=lambda p: p,
             ):
                 merged = merge_recent_screenshot_paths(["a.png"], ["b.png", "c.png"], limit=3)
         self.assertEqual(merged, ["b.png", "c.png", "a.png"])
 
     def test_merge_recent_screenshot_paths_skips_plugin_mirror_of_steam_shot(self) -> None:
-        from backend.media.screenshot_media import merge_recent_screenshot_paths
+        from backend.media.screenshot_listing import merge_recent_screenshot_paths
 
         steam = ["/u/760/remote/1/screenshots/20260627-172051.png"]
         plugin = ["/data/bonsAI/captures/bonsai-game-20260627-172051.png"]
         with mock.patch(
-            "backend.media.screenshot_media.os.path.getmtime",
+            "backend.media.screenshot_listing.os.path.getmtime",
             side_effect=lambda p: 100.0 if "172051" in p else 50.0,
         ):
             with mock.patch(
-                "backend.media.screenshot_media.os.path.realpath",
+                "backend.media.screenshot_listing.os.path.realpath",
                 side_effect=lambda p: p,
             ):
                 merged = merge_recent_screenshot_paths(steam, plugin, limit=5)

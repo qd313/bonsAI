@@ -55,7 +55,7 @@ import time
 from typing import Optional
 
 from backend.media.screenshot_media import _remove_capture_file
-from backend.media.screenshot_media import (
+from backend.media.screenshot_listing import (
     extract_app_id_from_screenshot_path,
     resolve_steam_screenshot_output_dir,
 )

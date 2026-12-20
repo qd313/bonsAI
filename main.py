@@ -176,12 +176,11 @@ from backend.commands.input_sanitizer_service import (
 )
 from backend.commands.ask_local_commands import detect_local_ask_commands
 from backend.commands import ask_local_command_handlers
+from backend.media.screenshot_listing import lookup_screenshot_vdf_metadata, lookup_steam_app_name
 from backend.media.screenshot_media import (
     MAX_ATTACHMENT_FILE_BYTES,
     MAX_ATTACHMENT_INLINE_BYTES,
     SUPPORTED_IMAGE_EXTENSIONS,
-    lookup_screenshot_vdf_metadata,
-    lookup_steam_app_name,
 )
 from backend.ask.game_ai_request import run_game_ai_request
 from backend.ollama.network_service import get_deck_ip_async

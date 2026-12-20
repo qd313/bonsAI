@@ -160,7 +160,7 @@ from backend.knowledge.kb_attached_notes import (
     kb_choice_log_line,
     mark_spoiler_protected_notes,
 )
-from backend.media.screenshot_media import lookup_screenshot_vdf_metadata
+from backend.media.screenshot_listing import lookup_screenshot_vdf_metadata
 from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.spoilers.spoiler_title_profiles import (

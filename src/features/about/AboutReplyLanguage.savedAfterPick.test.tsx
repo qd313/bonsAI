@@ -4,7 +4,7 @@
  * Purpose: Open Steam's language list on the About tab, pick Czech, let Decky rebuild the screen as the
  * list closes, and check two things: the settings FILE says czech, and the rebuilt screen shows Czech.
  * Used for: Guarding `AboutReplyLanguageSection.tsx` and `useAboutTabPayload.tsx` against the 2026-10-17 and
- * 2026-10-18 device bug (workshop:test-evidence/plan94-P94-ABOUT.json; docs/audit/plan96-scope-reply-language.md):
+ * 2026-10-18 device bug (workshop:test-evidence/plan94-P94-ABOUT.json; workshop:audit/plan96-scope-reply-language.md):
  * the button went back to Follow system and the file still said follow system.
  * Solves: The About tests used a list with nothing in it and a do-nothing change function, so nothing checked
  * that a pick gets to the file or survives a rebuilt screen. Here the real settings hook runs against a

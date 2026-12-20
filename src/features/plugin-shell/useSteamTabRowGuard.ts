@@ -5,7 +5,7 @@
  * box, because Steam reads the shoulder buttons through it, and hides it with one style rule
  * (section-1.ts, the "Plan 30 (D44)" block). With a game running, after a pop-up or a touch, a big
  * second strip has been seen over the top of the chat three times in six weeks; the scoping note
- * (docs/audit/plan96-scope-ghost-tab-bar.md) reads it as that row showing because the rule stopped
+ * (workshop:audit/plan96-scope-ghost-tab-bar.md) reads it as that row showing because the rule stopped
  * hiding it, for one of three reasons it lists. This guard checks the row on every change to the
  * page around it and on every touch and focus move; when the row is not `display: none` it sets
  * that inline and writes one line to the plugin log carrying the page read the note needs to tell

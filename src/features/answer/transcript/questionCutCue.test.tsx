@@ -1,6 +1,6 @@
 /**
  * Title: A cut question fades at its right edge while the ring is on it (plan 105, lane A5)
- * Purpose: Pin the maintainer's pick of 2026-09-05 (option A of docs/demos/question-bubble-cue-mockups.html):
+ * Purpose: Pin the maintainer's pick of 2026-09-05 (option A of workshop:demos/question-bubble-cue-mockups.html):
  *          a CLOSED question that is cut short ends in three dots at rest; with the controller ring on it,
  *          the dots give way to a soft fade at the right-hand edge, and nothing changes for a finger.
  * Used for: questionCutCue.ts, buildTurnHeaderElement.tsx and questionBubble.ts.

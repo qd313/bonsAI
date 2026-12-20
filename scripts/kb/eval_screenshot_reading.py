@@ -13,7 +13,7 @@ Purpose: Measure how well the AI reads a screenshot a player attaches to a quest
          plugin's own short first question (py_modules/backend/ask/picture_guess.py), judges the guess against the
          labels, and, for the pictures that carry an expected note, searches the notes with and without the
          guess's words and counts how often the right note is among those attached, with the seconds the call added.
-Used for: the screenshot reading measurement of plan 98 (docs/planning/98-kb-feature-wave-and-deck-test-wave.md
+Used for: the screenshot reading measurement of plan 98 (workshop:planning/98-kb-feature-wave-and-deck-test-wave.md
           section 5e); the labels are tests/fixtures/screenshot_eval_v0.json and the pictures live outside the
           repo (the workshop's screenshots/plan98 folder, or any folder given with --root).
 Solves: Attaching a screenshot is a headline feature and nothing measured how well the AI reads one, so every

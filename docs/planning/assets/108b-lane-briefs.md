@@ -105,7 +105,7 @@ values of the plugin's settings file.
 
 - Loaded models, names only: `curl -s 127.0.0.1:11434/api/ps`.
 - Unload: for each model listed, `curl -s 127.0.0.1:11434/api/generate -d "{\"model\":\"<name>\",\"keep_alive\":0}"`;
-  read `/api/ps` again until it is empty (as `103-runbook-block-D0.md:49-51`).
+  read `/api/ps` again until it is empty (as `workshop:planning/assets/103-runbook-block-D0.md:49-51`).
 - Memory: `grep -E "MemAvailable|Cached|SwapFree" /proc/meminfo; cat /proc/pressure/memory`.
 - **The timed load** (no plugin, so no answer cache):
   `curl -s 127.0.0.1:11434/api/generate -d '{"model":"<T>","prompt":"Say the single word ready.","stream":false,"keep_alive":"10m","options":{"num_ctx":<W>,"num_predict":4}}'`

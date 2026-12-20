@@ -43,7 +43,7 @@ this plan's and win where they differ.
     back-end methods the screen never calls, 1; screen exports nobody uses, 21. So a new back-end method lands with
     its screen caller, and a new screen export with its first user, in the same landing. A Python module with no
     caller yet is fine.
-13. **Nothing new is passed to a tab** (`105-helper-rules.md` rule 4: the count may only shrink; 201 today by
+13. **Nothing new is passed to a tab** (`workshop:planning/assets/105-helper-rules.md` rule 4: the count may only shrink; 201 today by
     `node scripts/shell_seam.mjs`). A value reaches a tab through a published-value file in the shape of
     `src/features/settings/openSectionsAsYouWalkSignal.ts`, written by the lane whose row first reads it. If that
     cannot work, stop and report.

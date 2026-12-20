@@ -36,7 +36,7 @@ building the brief's mistake (rule 1 of the helper rules).
    back-end methods the screen never calls, 1; screen exports nobody uses, 21. A new back-end method lands with its
    screen caller, and a new screen export with its first user, in the same landing. Python modules with no caller
    yet are fine.
-7. **No new thing passed to a tab** (`105-helper-rules.md` rule 4: the count may only shrink; 201 today by
+7. **No new thing passed to a tab** (`workshop:planning/assets/105-helper-rules.md` rule 4: the count may only shrink; 201 today by
    `node scripts/shell_seam.mjs`, Permissions 5). A value reaches a tab through a published-value file in the shape
    of `src/features/settings/openSectionsAsYouWalkSignal.ts` (published at `usePluginSettings.ts` L361-363).
 8. **Room** (`scripts/growth_limits.json`; code lines, comments and docstrings excluded): `main.py` 1685 of 1710,

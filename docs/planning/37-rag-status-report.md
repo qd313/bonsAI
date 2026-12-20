@@ -104,7 +104,7 @@ questions 572 to 574 of 629, nothing lost; the eight questions no note can answe
 notes there (62 by set, 66 by order, counted from the two result files) and nobody judged those. The Deck was put back as it was on
 15 November, with the published library 2026.10.25 again, except its Ollama stays at 0.40.16 (it was 0.40.9; a downgrade is the
 maintainer's call); the plugin answered a last question after the put-back. Open: [roadmap-kb.md](../roadmap-kb.md); the plan's report is § 13 of
-[plan 104](104-kb-wave-seven-honest-answers-and-the-leftovers.md).
+[plan 104](../../../bonsAI-workshop/planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md).
 
 **Coverage was the thing wave two set out to fix.** Of the 72 questions a player might plainly ask about
 the twelve games added earlier this month, only 43 had a note behind them a month ago. **64 do now** —

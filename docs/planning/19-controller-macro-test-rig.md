@@ -44,7 +44,7 @@ on-Deck QA.
 
 Sources: [01-qa-automation-plan.md](../../../bonsAI-workshop/archive/01-qa-automation-plan.md) (findings F1–F7),
 [02-dps-upstream-findings.md](../../../bonsAI-workshop/planning/02-dps-upstream-findings.md) + the
-[mcp-setup.md findings log](../mcp-setup.md#dps-findings-log-bonsai) (P1-5),
+[the findings log](../../../bonsAI-workshop/archive/mcp-setup-findings-log.md) (P1-5),
 [deck_send_ask.py](../../scripts/deck_send_ask.py), [record-deck.sh](../../scripts/record-deck.sh),
 [troubleshooting.md](../troubleshooting.md) § 5, and the DPS repo at `qd313/decky-plugin-studio`
 (read at v0.3.6, local checkout).

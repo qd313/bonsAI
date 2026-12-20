@@ -3,7 +3,7 @@
 Clickable mock-ups for every open call on the two roadmaps where the choice changes what a person sees or presses.
 One tab per call, each choice drawn at the Deck's real size in Steam's own font and colours, on the density board's
 kit. Started 2026-11-19 in the planning chat of
-[plan 107](../../planning/107-bugs-and-verify-toward-zero-third-sweep.md), under the project rule made the same day:
+[plan 107](../../../../bonsAI-workshop/planning/107-bugs-and-verify-toward-zero-third-sweep.md), under the project rule made the same day:
 a call that changes what a person sees or presses is drawn before it is asked (AGENTS.md, "Writing to the
 maintainer").
 
@@ -37,7 +37,7 @@ rest by Opus.
 ## Where things stand
 
 Drawn 2026-11-19. The maintainer picked in three rounds that evening; the picks are in
-[plan 107, section 4](../../planning/107-bugs-and-verify-toward-zero-third-sweep.md), with the notes word for word.
+[plan 107, section 4](../../../../bonsAI-workshop/planning/107-bugs-and-verify-toward-zero-third-sweep.md), with the notes word for word.
 
 **Every call is picked.** Tab 1 (A), tab 2 (A1), tab 3 (B, and one library line), tab 4 (B), tab 5 (AI models
 goes under the first section, which is called "AI & models"), tab 6 (B), tab 7 (Update asks first; X stops

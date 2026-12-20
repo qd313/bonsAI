@@ -6,9 +6,9 @@ check your work must pass. Your brief is your lane's section in that plan's brie
 (`108<letter>-lane-briefs.md`, beside this page). Where this page and your helper definition file disagree, the
 stricter one wins.
 
-**Plan 106's rules are kept.** Read [106-helper-rules.md](106-helper-rules.md) in full and follow it, reading "plan 108"
-for "plan 106", and through it [105-helper-rules.md](105-helper-rules.md) and the sections of
-[103-helper-rules.md](103-helper-rules.md) it names ("Your copy of the repo", "The work", "Before every commit",
+**Plan 106's rules are kept.** Read [106-helper-rules.md](../../../../bonsAI-workshop/planning/assets/106-helper-rules.md) in full and follow it, reading "plan 108"
+for "plan 106", and through it [105-helper-rules.md](../../../../bonsAI-workshop/planning/assets/105-helper-rules.md) and the sections of
+[103-helper-rules.md](../../../../bonsAI-workshop/planning/assets/103-helper-rules.md) it names ("Your copy of the repo", "The work", "Before every commit",
 "Never", "Your commit messages and your report"). The lines below are this plan's and win where they differ.
 
 ## New for plan 108

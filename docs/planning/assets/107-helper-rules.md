@@ -5,11 +5,11 @@ path of your own copy of the repo, the files you own, and the check your work mu
 your lane's paragraph in [107-lane-briefs.md](107-lane-briefs.md). Where this page and your helper definition file
 disagree, the stricter one wins.
 
-**Plan 106's rules are kept.** Read [106-helper-rules.md](106-helper-rules.md) in full and follow it, reading "plan 107"
-for "plan 106", and through it [105-helper-rules.md](105-helper-rules.md) and the sections of
-[103-helper-rules.md](103-helper-rules.md) it names ("Your copy of the repo", "The work", "Before every commit",
+**Plan 106's rules are kept.** Read [106-helper-rules.md](../../../../bonsAI-workshop/planning/assets/106-helper-rules.md) in full and follow it, reading "plan 107"
+for "plan 106", and through it [105-helper-rules.md](../../../../bonsAI-workshop/planning/assets/105-helper-rules.md) and the sections of
+[103-helper-rules.md](../../../../bonsAI-workshop/planning/assets/103-helper-rules.md) it names ("Your copy of the repo", "The work", "Before every commit",
 "Never", "Your commit messages and your report"). A knowledge-base lane also follows
-[104-helper-rules.md](104-helper-rules.md) (the measuring rules and its commit checks). The lines below are this plan's
+[104-helper-rules.md](../../../../bonsAI-workshop/planning/assets/104-helper-rules.md) (the measuring rules and its commit checks). The lines below are this plan's
 and win where they differ.
 
 ## New for plan 107

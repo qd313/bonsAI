@@ -21,7 +21,7 @@ made from, [assets/109-mockup-briefs.md](assets/109-mockup-briefs.md). The stand
 [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook.md); this plan says only what is different.
 
 **Read first:** [docs/lessons-learned.md](../lessons-learned.md) § 3 and § 4, plan 107's report
-([§ 16](107-bugs-and-verify-toward-zero-third-sweep.md#16-report)), and `.claude/agents/deck-driver.md`.
+([§ 16](../../../bonsAI-workshop/planning/107-bugs-and-verify-toward-zero-third-sweep.md#16-report)), and `.claude/agents/deck-driver.md`.
 
 ---
 

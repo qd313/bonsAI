@@ -474,7 +474,7 @@ greyed state with a way to the permission, copied from `VoiceInputSettingsSectio
 line goes there, landed after S1); the gated permission through that same file or an object the tab already receives
 (look at how `microphoneAccessEnabled` reaches it: `src/index.tsx:946`,
 `plugin-shell/tabs/useSettingsTabPayload.tsx:51`, `:85`, `:109`). **No new tab property:** the count of things passed
-to a tab may only shrink (`105-helper-rules.md` rule 4; 201 today by `node scripts/shell_seam.mjs`). If the permission
+to a tab may only shrink (`workshop:planning/assets/105-helper-rules.md` rule 4; 201 today by `node scripts/shell_seam.mjs`). If the permission
 cannot reach the row without one, stop and report; the session decides. The section's summary and help words in `settingsTabFolds.ts`
 (`:36-43`, `:84-85`, `:121-122`) as drawn; one entry in `search-tab/bonsaiSettingsIndex.ts` (the shape of `:74`).
 

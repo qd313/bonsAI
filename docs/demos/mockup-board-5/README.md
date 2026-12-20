@@ -2,7 +2,7 @@
 
 Clickable mock-ups for five roadmap items that change how something looks or behaves, drawn at the Deck's real size
 in Steam's own font and colours, on the density board's kit. Started 2026-11-14 in the planning chat of
-[plan 105](../../planning/105-main-roadmap-wave-bugs-verify-and-features.md), at the maintainer's ask ("Now, in this
+[plan 105](../../../../bonsAI-workshop/planning/105-main-roadmap-wave-bugs-verify-and-features.md), at the maintainer's ask ("Now, in this
 chat").
 
 **Live page (private to the maintainer):** https://claude.ai/artifact/1LTEzAHYtXZHTJtPAzv7i5

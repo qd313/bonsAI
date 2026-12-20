@@ -95,7 +95,7 @@ switch-off, switching off works at once). The code's own note that a live search
   L131); lock banner L92-94, L195-205; each switch saves at once, no box (L223-245). The box to copy:
   `downloads/downloadNotice.tsx` `confirmDownload` L309-390 and `saveDownloadsPermission` L223-248, reached through a
   bridge set at `src/index.tsx` L381-389. The tab gets no box hooks. A new value passed to a tab breaks a standing
-  helper rule (`105-helper-rules.md` rule 4: the count may only shrink; 201 today, `scripts/shell_seam.mjs`), though
+  helper rule (`workshop:planning/assets/105-helper-rules.md` rule 4: the count may only shrink; 201 today, `scripts/shell_seam.mjs`), though
   the ratchet itself fails only above its recorded 215. Values reach a tab through a small published-value file
   instead (`settings/openSectionsAsYouWalkSignal.ts`, published at `usePluginSettings.ts` L361-363).
 - **Two ratchet counts sit at their best today** (measured 2026-12-05): back-end methods the screen never calls

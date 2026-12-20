@@ -159,7 +159,7 @@ shown as a mock-up of each choice before it is asked (AGENTS.md, "Writing to the
   for this game" line. It was built and measured and not landed: 10 against 11 of 24 answers said they did not
   know (too close to call). Show two real answers to the same question side by side, one from each setup, taken
   from the measurement files: search `C:\Users\still\Documents\bonsAI-workshop\archive\research` for the plan 104
-  files on this (and `docs/planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md` section 13 for their
+  files on this (and `workshop:planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md` section 13 for their
   names). If no pair of real answers can be found, say so in your report and draw the numbers only. Options:
   tell the AI · leave it.
 - **Call two:** the honest answer's Speed-mode option. Measured twice, it changes nothing: 8 of 18 made-up

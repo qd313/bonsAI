@@ -2,12 +2,12 @@
 
 Purpose: Turns a saved chat into a short piece of text the AI can be shown
 along with the next question, so it answers knowing what has already been
-said. Until now a chat kept two hundred questions and answers on disk and
-almost none of it ever reached the AI: a new question carried the subject of
-a very recent Strategy or Expert answer and nothing else.
+said. A chat keeps two hundred questions and answers on disk. Without this,
+almost none of it would reach the AI: a new question would carry the subject
+of a very recent Strategy or Expert answer and nothing else.
 Used for: the block that goes in front of the next question, and, once a
 chat has outgrown the room it is given, the chat's own summary of its older
-turns (plan 68) rides in the same block, ahead of the word-for-word part.
+turns rides in the same block, ahead of the word-for-word part.
 Solves: a person asking a follow-up had to repeat themselves, because the AI
 had no idea what it had just told them. It also keeps that memory small on
 purpose -- it is handed an allowance by the budget and never goes over it,
@@ -38,7 +38,7 @@ How it works:
     instructions to the screen and not part of a conversation.
  5. Puts what survived back in the order it happened, oldest first, so it
     reads as a conversation rather than a stack.
- 6. When a summary is passed in (plan 68), only the turns AFTER its
+ 6. When a summary is passed in, only the turns AFTER its
     ``covers_through_turn_id`` are walked at all -- the summary already
     speaks for everything up to and including that turn. If that turn id is
     no longer among the ones on disk (the 200-turn cap dropped it), every
@@ -47,8 +47,8 @@ How it works:
     so its own text stays byte-for-byte the same between rewrites while only
     the word-for-word tail changes -- see ``apply_chat_memory_to_prompt``'s
     doc comment for why that placement matters.
- 7. When the new turn is about a different game from the previous turn (plan 78,
-    ``subject_changed``), the earlier ANSWERS are left out and only the person's earlier
+ 7. When the new turn is about a different game from the previous turn
+    (``subject_changed``), the earlier ANSWERS are left out and only the person's earlier
     questions are carried. A turn's game is the game its question names, else the game that was
     running for it. A small model copies an answer it is shown: 49 words of a Doom answer came
     back in an answer about another game, and "soul orbs" from Hollow Knight answers came back
@@ -74,12 +74,12 @@ from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
 # Every block the plugin fences off with three backticks and a bonsai- name. A spoiler is the one
 # that matters; the others are instructions for the screen rather than anything a person said.
-# Hardened 2026-09-25 (plan 68 Deck pass): an answer saved with its hidden block's markers written
-# twice -- the opening marker twice, then the text, then the closing marker twice -- used to match
-# only as far as the second opening marker, so the hidden text itself came through as plain words.
-# The screen still drew one closed block, so nobody could see it happen. Repeated opening markers
-# are now part of the opening, the block ends only at a bare closing marker (one not followed by a
-# name), and repeated closing markers go with it. When in doubt this hides more, never less.
+# An answer can be saved with its hidden block's markers written twice -- the opening marker twice,
+# then the text, then the closing marker twice. A pattern that stopped at the second opening marker
+# would let the hidden text itself through as plain words, and the screen would still draw one closed
+# block, so nobody could see it happen. So repeated opening markers are part of the opening, the
+# block ends only at a bare closing marker (one not followed by a name), and repeated closing markers
+# go with it. When in doubt this hides more, never less.
 _FENCED_BLOCK = re.compile(
     r"```bonsai-[a-z-]+\b"  # the opening marker
     r"(?:\s*```bonsai-[a-z-]+\b)*"  # the same marker written again
@@ -88,7 +88,7 @@ _FENCED_BLOCK = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 
-# The same for a cover fenced with tildes, which the screen hides as it hides a backtick one (plan 111 lane SM):
+# The same for a cover fenced with tildes, which the screen hides as it hides a backtick one:
 # the opener may have a space before its name, the closer is a bare run of tildes not followed by a name, and a
 # block left open runs to the end. Hides more rather than less, like the one above.
 _TILDE_FENCED_BLOCK = re.compile(
@@ -116,11 +116,11 @@ MAX_REMEMBERED_ANSWER_CHARS = 400
 # The same for a question. Questions are short; this only catches a pasted wall of text.
 MAX_REMEMBERED_QUESTION_CHARS = 200
 
-# The header is an instruction, not a label. Carrying the conversation was not enough on its own:
-# run on the Deck 2026-09-21 with the turns plainly listed under "What this chat has already
-# covered", the model still answered a follow-up with "please specify which game you are referring
-# to" -- it could see the chat and did not know it was allowed to use it. Saying what the block is
-# FOR is the part that makes it work.
+# The header is an instruction, not a label. Carrying the conversation is not enough on its own:
+# with the turns plainly listed under "What this chat has already covered", the model still answered
+# a follow-up with "please specify which game you are referring to" (seen on the Deck) -- it could
+# see the chat and did not know it was allowed to use it. Saying what the block is FOR is the part
+# that makes it work.
 MEMORY_HEADER = (
     "What this chat has already covered, oldest first. Use it to make sense of a follow-up that "
     "names nothing on its own: unless the person says otherwise, they are still asking about the "
@@ -128,9 +128,9 @@ MEMORY_HEADER = (
 )
 MEMORY_TRUNCATED_NOTE = "(Earlier turns of this chat are not included here.)"
 
-# Plan 78 (borrowed wording): when the new question names a different game from the previous
-# turn's, the earlier ANSWERS are not carried at all -- only what the person asked. Measured on the
-# PC's copy of the Deck's model, a label telling the model not to copy did nothing (a 49-word
+# When the new question names a different game from the previous turn's, the earlier ANSWERS are
+# not carried at all -- only what the person asked. Measured on the PC's copy of the Deck's
+# model, a label telling the model not to copy did nothing (a 49-word
 # stretch of a Doom answer came back word for word in an answer about a different game); the only
 # thing that stops the copying is not handing it the answer. The questions stay, so the AI still
 # knows what has been talked about.
@@ -140,7 +140,7 @@ MEMORY_QUESTIONS_ONLY_HEADER = (
     "answer the new question fresh."
 )
 
-# Plan 68: the heading a chat's own summary of its older turns sits under, ahead of the
+# The heading a chat's own summary of its older turns sits under, ahead of the
 # word-for-word part. Its own line, not folded into MEMORY_HEADER, so the two stay separately
 # testable and the summary can be dropped in without changing the header's own wording.
 MEMORY_SUMMARY_HEADER = "Summary of earlier turns:"
@@ -162,8 +162,8 @@ class ChatMemory:
     turns_left_out: int
     hidden_notes_removed: int
     tokens: int
-    # Plan 78: True when only the earlier questions were carried because the new question stands on
-    # its own. Shown in the ask log so a device check can read it.
+    # True when only the earlier questions were carried because the new question stands on
+    # its own. Shown in the ask log.
     answers_left_out: bool = False
 
     def as_dict(self) -> dict[str, Any]:
@@ -278,7 +278,7 @@ def subject_changed(
 
 
 def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> list:
-    """The turns a chat's own summary (plan 68) does not already speak for.
+    """The turns a chat's own summary does not already speak for.
 
     Coverage is by turn id, not a count -- counts shift once the 200-turn cap drops old turns.
     Every turn up to and including ``summary["covers_through_turn_id"]`` is covered. If that id is
@@ -368,8 +368,8 @@ def build_memory_lines(
     # "Left out" means only turns the walk never reached because the room ran out. A turn it reached
     # and skipped on purpose -- a stopped answer, or an answer that was nothing but a hidden note --
     # was not left out for lack of room. Counting it here made every stopped question look like a
-    # chat that had outgrown its room, so the chat summed itself up again on the next question just
-    # to fold that one stopped exchange in (seen on the Deck 2026-09-25, plan 68).
+    # chat that had outgrown its room, so the chat would sum itself up again on the next question
+    # just to fold that one stopped exchange in.
     left_out = len(rows) - scanned
     return lines, carried, left_out, hidden_removed, used, scanned
 
@@ -384,11 +384,11 @@ def build_chat_memory(
 ) -> ChatMemory:
     """Build the memory block for a chat, fitting whatever allowance the budget gave it.
 
-    ``with_answers=False`` (plan 78) carries only what the person asked, under
+    ``with_answers=False`` carries only what the person asked, under
     ``MEMORY_QUESTIONS_ONLY_HEADER``; ``plan_and_build_chat_memory`` sets it when the new question
     stands on its own.
 
-    When ``summary`` is given (plan 68), only the turns after its own coverage are walked, and its
+    When ``summary`` is given, only the turns after its own coverage are walked, and its
     text is placed first in the block, right after the header -- see the module doc comment.
     """
     allowance = max(0, int(allowance_tokens or 0))
@@ -510,7 +510,7 @@ def plan_and_build_chat_memory(
         memory_wanted=memory_wanted,
     )
     # A question that names a different game from the previous turn's does not get the earlier
-    # answers to read: a small model copies them (plan 78). Its earlier questions still go with it.
+    # answers to read: a small model copies them. Its earlier questions still go with it.
     with_answers = not subject_changed(question, rows, library_title, running_game)
     return plan, build_chat_memory(
         rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers, asked_now=asked_now
@@ -537,12 +537,12 @@ def apply_chat_memory_to_prompt(
     at the END of what the AI is told, after the rules and after the game's cards, on purpose:
     the server skips re-reading any part of the front of a question that has not changed since
     last time, and this block changes on every turn. Anything that changes every turn has to sit
-    behind everything that does not, or it spoils that saving for all of it (measured on the Deck
-    2026-09-20: 15.3 seconds to the first word with the front rewritten each turn, 1.1 and 0.8
-    seconds with it left alone).
+    behind everything that does not, or it spoils that saving for all of it (measured on the Deck:
+    15.3 seconds to the first word with the front rewritten each turn, 1.1 and 0.8 seconds with it
+    left alone).
 
-    The same reasoning decides the ORDER inside the memory block once there is a summary (plan
-    68): the summary's own text is the same across many questions -- it only changes when it is
+    The same reasoning decides the ORDER inside the memory block once there is a summary:
+    the summary's own text is the same across many questions -- it only changes when it is
     next rewritten -- while the word-for-word tail after it grows and shrinks on every question.
     Putting the summary right after the header keeps that stable prefix stable; putting it at the
     end would put the part that changes every turn ahead of the part that does not, and lose the

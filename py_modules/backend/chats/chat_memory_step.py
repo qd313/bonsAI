@@ -75,7 +75,7 @@ async def add_chat_memory_to_prompt(
     3. ``apply_chat_memory_to_prompt``: the summary, then the newest turns word for word, at the
        END of what the AI is told (see that function's own doc comment for why the end). Given the
        library's title lookup, so a question naming a different game from the previous turn's is
-       not handed the earlier answers to copy (plan 78).
+       not handed the earlier answers to copy.
 
     Returns ``(system_content, chat_summary_mark, stopped)``. ``stopped`` True means a Stop landed
     mid-summary; the prompt comes back unchanged and the caller must make no answer call.

@@ -63,8 +63,8 @@ def plan_summary(
     """Decide whether ``chat`` has outgrown its room, and if so, how the next summary should
     split its older turns from the newest word-for-word tail.
 
-    "Outgrown its room" (plan 68 section 4): the turns a previous summary does not already cover
-    would be left behind by today's ordinary memory. Reuses ``chat_memory_service.build_chat_memory``
+    "Outgrown its room": the turns a previous summary does not already cover
+    would be left behind by the ordinary memory. Reuses ``chat_memory_service.build_chat_memory``
     to answer that -- it is the exact same allowance-fitting walk an ordinary question's memory
     goes through, run here as a probe rather than to build a prompt.
     """

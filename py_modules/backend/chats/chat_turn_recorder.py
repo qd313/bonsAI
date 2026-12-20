@@ -107,7 +107,7 @@ async def record_user_turn(
 
 
 def reasoning_payload_for_chat_slot(result: dict) -> Optional[dict]:
-    """Plan 57: the ``{text, seconds, tokens}`` shape a saved turn keeps, or ``None`` when the
+    """The ``{text, seconds, tokens}`` shape a saved turn keeps, or ``None`` when the
     Ask's result carried no thinking (thinking Off, or a model that cannot think) -- absent,
     not an empty dict, so ``_normalize_turn`` leaves the ``reasoning`` key off the turn.
     """
@@ -188,7 +188,7 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
         "response_text": plugin._cancelled_response_text(rid, "Request cancelled."),
         "app_id": str(state.get("app_id") or ""),
         "outcome": "stopped",
-        # Plan 110b: an unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the
+        # An unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the
         # answer task's own save), so a reopened chat says the same thing whichever won the race.
         "auto_pick": state.get("auto_pick"),
     }
@@ -201,7 +201,7 @@ async def save_answer_a_clear_stopped(plugin, stopped: Optional[dict]) -> None:
 
 
 async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> None:
-    """Set a chat's own summary of its older turns (plan 68 step 2). A blank slot id does
+    """Set a chat's own summary of its older turns. A blank slot id does
     nothing -- there is no chat to attach the summary to, the same guard ``record_user_turn`` and
     ``record_assistant_turn`` both open with."""
     sid = str(slot_id or "").strip()
@@ -217,7 +217,7 @@ async def save_chat_summary(plugin, slot_id: str, summary: Optional[dict]) -> No
 
 
 async def save_chat_subject(plugin, slot_id: str, subject: Optional[dict]) -> None:
-    """Set a chat's own remembered follow-up subject (plan 68 step 2). Same blank-slot-id guard
+    """Set a chat's own remembered follow-up subject. Same blank-slot-id guard
     as ``save_chat_summary`` above."""
     sid = str(slot_id or "").strip()
     if not sid:

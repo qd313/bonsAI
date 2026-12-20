@@ -32,11 +32,11 @@ from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
 
-# Plan 70 helper A (D112 #7, the spoiler safety net): a name is "named" in the question the
-# same tolerant way strategy_entity_extraction.py's own known-entity matcher already treats a
-# corpus title as present -- case-insensitive, word-boundary anchored, one trailing plural "s"
-# allowed ("exploders" for the card "Exploder"). Kept here rather than imported, since that
-# matcher lives inside a private closure this lane's file list marks read-only.
+# For the spoiler safety net: a name is "named" in the question the same tolerant way
+# strategy_entity_extraction.py's own known-entity matcher treats a corpus title as present --
+# case-insensitive, word-boundary anchored, one trailing plural "s" allowed ("exploders" for the
+# card "Exploder"). Kept here rather than imported, since that matcher lives inside a private
+# closure in that file.
 _NAME_PATTERN_CACHE: dict[str, "re.Pattern[str]"] = {}
 
 
@@ -91,9 +91,9 @@ def _strategy_title_is_low_spoiler_risk(
     """True when this title treats named bosses/enemies as routine gameplay, not story spoilers.
 
     ``title_profile``, when set, is the profile already resolved for the risk chip on this same
-    turn (plan 54 gap 3) -- a game recognised only from the question, with nothing running, has
-    no ``app_id``/``app_name`` to look up here otherwise. When absent (every call before this
-    change), falls back to the id/name lookup exactly as before.
+    turn -- a game recognised only from the question, with nothing running, has
+    no ``app_id``/``app_name`` to look up here otherwise. When absent, falls back to the
+    id/name lookup.
     """
     if title_profile:
         return title_profile == "low_narrative"
@@ -269,7 +269,7 @@ def _strategy_spoiler_policy_block(
             "when the user has not opted in.\n"
             f"{low_risk}\n"
         )
-    # The fence-format sentences are subtractive too. Measured 2026-09-02 with
+    # The fence-format sentences are subtractive too. Measured with
     # scripts/kb/eval_kb_answers.py (Deck model on the PC, 37 cases x 3 samples, two runs each):
     # with the two sentences below in place, 28 of 96 low-risk / named-entity samples carried a
     # fence around a harmless opening line ("This guide focuses on general tactics against the
@@ -305,11 +305,10 @@ def _strategy_spoiler_policy_block(
                 else ""
             )
         )
-    # The opening steer is worded so there is nothing machine-like to repeat. It once read
-    # "Coaching is spoiler-minimized by default; say so briefly in your opening." and the model
-    # said it back to the player ("Strategy guide mode active. I will keep the coaching
-    # spoiler-minimized." -- workshop:test-evidence/plan70-FOLLOWUP-BOSS-01.json). Only this sentence
-    # changed; the avoid list and the fence rules below are untouched.
+    # The opening steer is worded so there is nothing machine-like to repeat. A wording like
+    # "Coaching is spoiler-minimized by default; say so briefly in your opening." made the model
+    # say it back to the player ("Strategy guide mode active. I will keep the coaching
+    # spoiler-minimized." -- workshop:test-evidence/plan70-FOLLOWUP-BOSS-01.json).
     return (
         "STRATEGY SPOILER POLICY (default): Keep your coaching as free of spoilers as you can. "
         "Early in your reply, let the player know in your own casual words that you are keeping "
@@ -335,7 +334,7 @@ def _strategy_spoiler_constitution_compact_block(
     ``terse_branch_menu``: the Terse stop is on for this Speed or Expert turn, so the reply must end with the
     branch menu (reply_style_blocks.build_terse_reply_block). The closing line then bans only the
     checklist; banning the menu too gave the model two orders that clash on exactly the
-    knowledge-base questions Terse mode's ten-question test asks (plan 83, the judge's finding).
+    knowledge-base questions Terse mode's ten-question test asks.
     """
     policy = _strategy_spoiler_policy_block(
         consent,
@@ -373,9 +372,9 @@ def spoiler_cover_required(
     spoiler-minimized -- the one branch that puts spoilery detail behind ```bonsai-spoiler```
     fences at all.
 
-    D112 #7, the spoiler safety net: nothing has ever checked whether the model actually did
-    that once told to (the roadmap bug this answers: a question describing a boss without
-    naming it came back with the boss named in plain text). This is the one place both the
+    The spoiler safety net: the prompt cannot guarantee the model did what it was told (a
+    question describing a boss without naming it once came back with the boss named in plain
+    text), so the reply is checked afterwards. This is the one place both the
     streaming safety net (ollama_ask_service.py) and the finished-reply one
     (game_ai_request.py) ask "was a cover promised this turn at all" -- mirroring the exact
     branch ``_strategy_spoiler_policy_block`` above chose, so the safety net can never disagree
@@ -401,15 +400,15 @@ def spoiler_cover_required(
 
 # Only these two card kinds count as "an attached boss or story note" for the safety net --
 # an item, a mechanic, an area or a general tip is not, and treating one as protected is not
-# the harmless occasional miss the docstring below accepts elsewhere. Measured 2026-09-26
+# the harmless occasional miss the docstring below accepts elsewhere. Measured
 # against the eval fixture: scoping this to every attached card, not just these two kinds,
 # fenced an attached WEAPON's own card ("Shield of Chaos", kind "item") on a Hades turn that
 # named neither it nor any fence-worthy thing -- fence-not-misfired on the two existing rows
-# that name their own boss fell from 100% to 44% before this was narrowed. "enemy" is included
+# that name their own boss fell from 100% to 44% when it covered every kind. "enemy" is included
 # alongside "boss" because a notable named enemy can carry the same kind of reveal a boss does;
-# "story" is not a kind this corpus uses today (data/kb/strategy_seed.json's section_type
-# values, checked the same day: mechanic, boss, item, area, enemy, quest, dungeon), so nothing
-# is dropped from that other than the wording of D112 #7 itself suggesting it might exist.
+# "story" is not a kind this corpus uses (data/kb/strategy_seed.json's section_type values are
+# mechanic, boss, item, area, enemy, starting_out, versus, quest, dungeon), so leaving it out
+# drops nothing.
 _BOSS_LIKE_KINDS = frozenset({"boss", "enemy"})
 
 # The same header shape knowledge_base_service.py's `_card_lines` writes for a real strategy
@@ -468,7 +467,7 @@ def resolve_turn_spoiler_protected_names(
 ) -> list[str]:
     """This turn's protected names, or ``[]`` when the spoiler safety net was not needed at all.
 
-    D112 #7: the prompt already tells the model to fence a boss/story spoiler whenever
+    The prompt already tells the model to fence a boss/story spoiler whenever
     `spoiler_cover_required` says this turn needed the net -- nothing checked whether it
     actually did, and a question describing a boss without naming it could come back with the
     boss named in plain text (measured on the Deck, 83 replies never covered). This combines
@@ -478,7 +477,7 @@ def resolve_turn_spoiler_protected_names(
     (response_verify.py -- kept out of this module to avoid a circular import, since that module
     already imports from this one).
 
-    Moved out of game_ai_request.py (plan 70, growth-limit fix) so that file keeps one call for
+    Lives here rather than in game_ai_request.py so that file keeps one call for
     the "is this needed, and for whom" decision.
     """
     strategy_domain = strategy_domain_guidance or ask_mode == "strategy"
@@ -493,7 +492,7 @@ def resolve_turn_spoiler_protected_names(
     return protected_spoiler_names(question, boss_like_card_names(kb_text))
 
 
-# Plan 70 helper A (D112 #7 leak fix, SPOILER-COVER-01): the model sometimes glues a fence
+# The model sometimes glues a fence
 # marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
 # fence-open pattern nor the screen's own line-by-line scanner (streamMarkdownPrepare.ts's
 # isFenceLine) will ever recognise as a fence-open -- both require a fence marker to start its
@@ -567,7 +566,7 @@ def fence_opener_is_spoiler(fence_chunk: str) -> bool:
     return info == "bonsai-spoiler" or info.startswith("bonsai-spoiler")
 
 
-# D112 #7's third leak (SPOILER-COVER-01's own side finding, NO-CLOSE-MATCH-HK-02): the branch
+# A third way a name leaks: the branch
 # menu's question and option labels are buttons the screen draws from `strategy_guide_branches`
 # directly, never markdown-rendered and never looked at by cover_named_spoilers (fencing one
 # would break the button). Measured on the Deck: "Are you currently struggling with the Soul
@@ -581,11 +580,10 @@ _NEUTRAL_BOSS_PHRASE = "this boss"
 def _neutralizing_pattern(name: str) -> "re.Pattern[str]":
     """Matches a protected name, plus a leading "the"/"a"/"an" when the name has one, so the
     replacement can keep exactly one article -- without this, "the Soul Master's" became "the
-    this boss's" (measured while building this fix): the name's own replacement phrase already
+    this boss's": the name's own replacement phrase already
     carries "this", so a leading "the" has to be absorbed into the match, not left in place.
     A following "boss" is absorbed for the same reason: the replacement already says "boss", so
-    "facing the Soul Master boss?" read "facing the boss boss?" on the Deck (plan 70,
-    NO-CLOSE-MATCH-HK-02 try 2).
+    "facing the Soul Master boss?" read "facing the boss boss?" on the Deck.
     """
     pat = _NEUTRALIZING_NAME_RE_CACHE.get(name)
     if pat is None:

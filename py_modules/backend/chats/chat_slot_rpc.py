@@ -5,7 +5,7 @@ calls the screen makes to manage that list from outside an open chat: see the re
 chats, open one, start a new empty one, delete one, and rename one. Each stays a method
 of the same name on the plugin class in main.py; the method's body is now a one-line
 hand-off to the function here. Every call that hands a full chat back to the screen also
-carries plan 68's own `can_sum_up` flag, for the Session tab's *Sum up this chat* button.
+carries the `can_sum_up` flag, for the Session tab's *Sum up this chat* button.
 
 Used for: list_chat_slots, list_chat_slot_questions, get_chat_slot, create_chat_slot,
 delete_chat_slot, rename_chat_slot.
@@ -43,7 +43,7 @@ logger = decky.logger
 
 
 def _payload_with_can_sum_up(slot: dict) -> dict:
-    """``slot_to_rpc_payload`` plus plan 68 step 4's own greyed-out flag. Kept out of
+    """``slot_to_rpc_payload`` plus the greyed-out flag. Kept out of
     ``chat_slot_service.py`` itself: that file is imported *by* ``chat_summary_service.py``
     (for ``MAX_SUMMARY_TEXT_LEN``), so computing ``can_sum_up`` there would import back the
     other way and create a cycle. This file already sits above both, so it is the one place
@@ -66,7 +66,7 @@ async def list_chat_slots(self):
 
 
 async def list_chat_slot_questions(self):
-    """Every saved chat with the questions the person typed in it, for the Search tab (plan 90).
+    """Every saved chat with the questions the person typed in it, for the Search tab.
 
     Read only: it loads each chat the way ``get_chat_slot`` does and never writes. Only the person's
     own turns (role "user") come back, oldest first, in the chat list's own order (newest chat first).
@@ -212,7 +212,7 @@ async def _forget_answer_of_deleted_chat(self, sid: str) -> None:
 
 
 async def rename_chat_slot(self, payload: Any = None):
-    """Rename a chat slot label, or answer the summary card's title offer (plan 79).
+    """Rename a chat slot label, or answer the summary card's title offer.
 
     A plain rename is the person typing a title: the chat is marked as named by hand and is never
     offered another. ``from_title_offer`` is the same rename after a yes on the card's offer: the

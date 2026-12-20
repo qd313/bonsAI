@@ -16,9 +16,9 @@ written.
 Does not: hide or change any part of a reply -- see the real spoiler-masking
 system for that. It is also not fully wired up yet: this file can blend its
 own guess with a short tag the AI model would add to its own reply
-(`<bonsai-spoiler-risk>`), but no prompt today ever asks the model to add
+(`<bonsai-spoiler-risk>`), but no prompt ever asks the model to add
 that tag, so in the shipped product this blend never actually happens --
-every band shown today comes from the guess alone. The blending code is
+every band shown comes from the guess alone. The blending code is
 real, tested, and ready for the day a prompt asks for the tag; it is simply
 not connected to one yet, which was confirmed by reading `ollama_prompts.py`,
 not assumed.
@@ -60,7 +60,7 @@ _HIGH_SPOILER_SECTION_TYPES = frozenset(
         "secret",
     }
 )
-# `versus`, `coop`, `callout`, `survival` and `realism` (plan 17) are how-to-play notes -- a role in
+# `versus`, `coop`, `callout`, `survival` and `realism` are how-to-play notes -- a role in
 # a mode, a spot to hold, a way to survive -- so they sit here with `mechanic` and `tip`. Never in
 # the high list above: they carry no story.
 _LOW_SPOILER_SECTION_TYPES = frozenset(
@@ -217,7 +217,7 @@ def compute_heuristic_spoiler_risk_score(signals: dict[str, Any]) -> float:
     # supplies none does the AppID table decide. Re-checking the table here as well made an
     # explicit profile unoverridable.
     if profile == TIER_PROFILE_OPEN:
-        # Hide less (plan 98): the person asked for nothing to be covered, so nothing here is a risk.
+        # Hide less: the person asked for nothing to be covered, so nothing here is a risk.
         return 0.0
     if profile == "low_narrative":
         score -= 28.0

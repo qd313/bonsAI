@@ -1,6 +1,6 @@
 """Title: The two spoiler-tier paragraphs a Strategy turn can be told
 
-Purpose: The spoiler tiers setting (plan 98, D50) lets a person pick how much a Strategy answer
+Purpose: The spoiler tiers setting lets a person pick how much a Strategy answer
 hides. Default is the long-standing rule, written in strategy_spoiler_policy.py and left exactly
 as it was. This file holds the wording for the other two: Hide less (``open``), a short paragraph
 that asks for no ```bonsai-spoiler fence at all, and Hide more (``strict``), the avoid lines and

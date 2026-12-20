@@ -84,8 +84,8 @@ from urllib.parse import unquote
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
 
 # The menu's name is the two words joined by a hyphen or an underscore, in any case. The small model
-# on the Deck writes the underscore in many answers (2026-10-08), and the buttons must still show.
-# It also sometimes leaves "strategy" out ("bonsai-branches", plan 111), which reads the same.
+# on the Deck writes the underscore in many answers, and the buttons must still show.
+# It also sometimes leaves "strategy" out ("bonsai-branches"), which reads the same.
 # Every check that finds the menu fence uses this one spelling.
 _BRANCH_FENCE_NAME = r"bonsai[-_](?:strategy[-_])?branches"
 _BRANCH_FENCE_NAME_RE = re.compile(_BRANCH_FENCE_NAME, re.IGNORECASE)
@@ -137,7 +137,7 @@ def drop_unclosed_strategy_fence(raw: str) -> str:
     the fence hidden -- so the model never sees, and never finishes, the half-written JSON. The
     next piece is plain prose. Left in the stitched raw text, the open fence would sit in front of
     that prose, and both hide helpers cut "from the fence to the end", so the whole continuation
-    vanished with it (Deck 2026-09-30, SOFT-PREDICT-04: 1,018 letters lost, no choice menu).
+    vanished with it (seen on the Deck: 1,018 letters lost, no choice menu).
 
     Dropping the dead fence before the next piece is asked for keeps the prose in front of it and
     lets the continuation stand on its own. A fence that has a closing marker is left alone: the
@@ -165,9 +165,9 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     """
     Drop a checklist fence the parser refused, so raw JSON never reaches the answer bubble.
 
-    The branch path has had `hide_incomplete_strategy_branch_fence` since the picker shipped;
-    the checklist path had no twin, so a rejected fence stayed in the visible text. Measured on
-    device 2026-08-28: a one-item checklist fails `_normalize_checklist_payload`'s two-item floor,
+    The branch path has `hide_incomplete_strategy_branch_fence`; without a twin for the checklist
+    path a rejected fence would stay in the visible text. Measured on
+    device: a one-item checklist fails `_normalize_checklist_payload`'s two-item floor,
     `_extract_checklist_fence` returns the text untouched, and the user reads
     `{"title":"General Deck Performance Tip","items":[...]}` inside the reply -- where it is also
     its own D-pad stop that does nothing on A.
@@ -268,9 +268,9 @@ def _repair_truncated_json(blob: str) -> str:
 
 
 # Placeholder text the model sometimes copies straight out of the prompt's worked example instead
-# of filling it in. Seen on the Deck 2026-09-04 and again 2026-09-05: the picker asked
+# of filling it in. Seen on the Deck twice: the picker asked
 # "Where are you at in … ?" with the game's name replaced by three dots. The prompt example was
-# rewritten the same day so there is nothing left to copy; this is the belt to that pair of braces,
+# rewritten so there is nothing left to copy; this is the belt to that pair of braces,
 # because a picker whose question has a hole where the game's name belongs tells the player nothing.
 _ELLIPSIS_CHARS = ("…", "...")
 

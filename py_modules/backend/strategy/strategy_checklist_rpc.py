@@ -85,8 +85,8 @@ async def save_strategy_checklist_session(self, payload: Any = None):
 async def clear_strategy_checklist_session(self, app_id: str = ""):
     """Remove the persisted checklist for one game; a blank id means "no game" and clears only that list.
 
-    A blank id used to empty the whole file, every game's list included, so leaving Strategy mode
-    with no game running threw away the ticks kept for other games (plan 96, F4).
+    A blank id must not empty the whole file, every game's list included: leaving Strategy mode
+    with no game running would throw away the ticks kept for other games.
     """
     if not hasattr(self, "_strategy_checklist_store_lock"):
         self._strategy_checklist_store_lock = asyncio.Lock()

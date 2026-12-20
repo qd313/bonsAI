@@ -39,9 +39,9 @@ How it works:
     only swap it into place once the write has finished, so a crash or power
     loss mid-write cannot leave a half-written chat behind.
  6. At ten chats, `create_slot()` refuses with `ChatLimitReached` and changes
-    nothing on disk (plan 87 F2). It used to delete the oldest chat without a
-    word. A chat is now removed only by `delete_slot()`, which the screen calls
-    after the person picked that chat and pressed Delete in the confirm box.
+    nothing on disk. It must not delete the oldest chat on its own: a chat is
+    removed only by `delete_slot()`, which the screen calls after the person
+    picked that chat and pressed Delete in the confirm box.
 
 Gotchas:
  - A chat's title comes from the question asked, not the game it was asked
@@ -80,11 +80,11 @@ MAX_DISPLAY_TEXT_LEN = 300
 # belongs to without a lookup. The id alone cannot be shown to a reader, and resolving it needs the
 # game to be running, which it usually is not by the time you are browsing old chats.
 MAX_APP_NAME_LEN = 48
-# The thing the backend worked out a question named (plan 54 gap 2) — a card title such as
+# The thing the backend worked out a question named — a card title such as
 # "Wheatley" or "Dreadnought Twins". Longer than a game name, since a card title can run longer,
 # but still bounded: this is a display fact, not a place to smuggle a long question in.
 MAX_ASKED_ENTITY_LEN = 120
-# Plan 58 phase 1: the "From the notes" block's own material -- the notes retrieval attached to
+# The "From the notes" block's own material -- the notes retrieval attached to
 # a turn, kept alongside its saved transparency so reopening the chat shows the same block again.
 # Bounds below mirror what the backend already caps a card at (retrieve_knowledge_context's own
 # per-mode byte budget is a few KB at most; MAX_KB_NOTE_CARD_LEN is generous headroom on top of
@@ -97,9 +97,8 @@ MAX_KB_NOTE_TRUST_TIER_LEN = 40
 MAX_KB_NOTE_SOURCE_HOST_LEN = 120
 MAX_KB_NOTE_SOURCE_LICENSE_LEN = 60
 MAX_KB_NOTE_GAME_TITLE_LEN = 120
-# Plan 68 step 2: the chat's own summary of its older turns, written just before it would
-# otherwise outgrow its room, and the remembered subject of its last follow-up question -- now
-# kept per chat instead of for the whole plugin. Caps here mirror the rest of this file: generous
+# The chat's own summary of its older turns, written just before it would otherwise outgrow its
+# room, and the remembered subject of its last follow-up question, both kept per chat. Caps here mirror the rest of this file: generous
 # enough for what the feature actually writes, tight enough that a malformed file cannot balloon.
 MAX_SUMMARY_TEXT_LEN = 2_000
 MAX_SUMMARY_TURN_ID_LEN = 64
@@ -180,11 +179,11 @@ def _normalize_kb_attached_note(raw: Any) -> dict[str, Any] | None:
         "source_license": str(raw.get("source_license") or "")[:MAX_KB_NOTE_SOURCE_LICENSE_LEN],
         "domain": str(raw.get("domain") or "")[:20],
         "game_title": str(raw.get("game_title") or "")[:MAX_KB_NOTE_GAME_TITLE_LEN],
-        # Plan 98 lane C: the library's id of the note or tip (0 when unknown) and whether the
+        # The library's id of the note or tip (0 when unknown) and whether the
         # person has ranked it lower, so a reopened chat can still send a thumbs-down to it.
         "section_id": _normalize_note_section_id(raw.get("section_id")),
         "demoted": raw.get("demoted") is True,
-        # D112 #7 (plan 70): a protected boss note's name stays hidden on reopening a saved chat.
+        # A protected boss note's name stays hidden on reopening a saved chat.
         # Kept only when truly true, so every other note keeps the shape it was saved in.
         **({"spoiler_protected": True} if raw.get("spoiler_protected") is True else {}),
     }
@@ -202,7 +201,7 @@ def _normalize_kb_attached_notes(raw: Any) -> list[dict[str, Any]]:
 
 
 def _normalize_user_notes_attached(raw: Any) -> list[dict[str, str]]:
-    """The notes of the person's own that went into a turn (plan 92): ``id``, ``text`` and
+    """The notes of the person's own that went into a turn: ``id``, ``text`` and
     ``game_title`` each, at most eight (the most an Ask reads), anything else dropped."""
     out: list[dict[str, str]] = []
     for item in (raw if isinstance(raw, list) else [])[:8]:
@@ -225,13 +224,13 @@ def _normalize_turn_transparency(raw: Any) -> dict[str, Any] | None:
     .length > 0``). A turn with no chips is treated the same as no snapshot at all, so a slot
     round-tripped through disk cannot resurrect an empty placeholder as a countable turn.
 
-    ``kb_attached_notes`` (plan 58 phase 1) rides here too, kept even on a turn whose own chips
+    ``kb_attached_notes`` rides here too, kept even on a turn whose own chips
     list is empty for every OTHER reason but not for this one — in practice a turn with a note
     attached always carries a kb chip as well (build_context_chips_manifest adds one whenever
     kb_attached), so the two are not expected to disagree; if they ever do, the chip gate above
     still wins and the whole transparency object is dropped, notes included.
 
-    ``user_notes_attached`` and ``user_notes_off_count`` (plan 92) are kept when the snapshot
+    ``user_notes_attached`` and ``user_notes_off_count`` are kept when the snapshot
     carries them -- the Ask flow always does -- and left off a turn saved before they existed.
     """
     if not isinstance(raw, dict):
@@ -253,7 +252,7 @@ def _normalize_turn_transparency(raw: Any) -> dict[str, Any] | None:
 
 
 def _normalize_turn_reasoning(raw: Any) -> dict[str, Any] | None:
-    """Sanitize a turn's saved reasoning (plan 57): the model's thinking, its whole seconds and
+    """Sanitize a turn's saved reasoning: the model's thinking, its whole seconds and
     a token estimate. Returns ``None`` on a turn with no thinking, so ``_normalize_turn`` leaves
     the ``reasoning`` key off entirely rather than writing an empty placeholder -- the same rule
     ``_normalize_turn_transparency`` already follows for an empty chip list.
@@ -279,7 +278,7 @@ def _normalize_turn_reasoning(raw: Any) -> dict[str, Any] | None:
 
 
 def _normalize_summary(raw: Any) -> dict[str, Any] | None:
-    """Sanitize a chat's own summary of its older turns (plan 68 step 2).
+    """Sanitize a chat's own summary of its older turns.
 
     ``text`` is the only field that has to be there for a summary to mean anything -- a summary
     with no words is not a summary. The rest are clamped rather than required: a bad or missing
@@ -317,14 +316,14 @@ def _normalize_summary(raw: Any) -> dict[str, Any] | None:
         "seconds": _clamped_seconds(raw.get("seconds")),
         "model": str(raw.get("model") or "")[:MAX_SUMMARY_MODEL_LEN],
     }
-    # Plan 79: the fresher chat title the summary call suggested, waiting for a yes or a no on the
+    # The fresher chat title the summary call suggested, waiting for a yes or a no on the
     # summary card. Only present while an offer is open -- "absent, not empty", like ``reasoning``.
     suggested = " ".join(str(raw.get("suggested_title") or "").split())[:MAX_SUGGESTED_TITLE_CHARS]
     if suggested:
         summary["suggested_title"] = suggested
-    # Plan 108c: how likely the summary is to spoil the game. Kept only as a level plus known codes
-    # (``clean_spoiler_chance``); "absent, not empty", so a summary written before this key existed
-    # loads and saves as it always did.
+    # How likely the summary is to spoil the game. Kept only as a level plus known codes
+    # (``clean_spoiler_chance``); "absent, not empty", so a summary saved without this key
+    # loads and saves unchanged.
     chance = clean_spoiler_chance(raw.get("spoiler_chance"))
     if chance is not None:
         summary["spoiler_chance"] = chance
@@ -332,12 +331,12 @@ def _normalize_summary(raw: Any) -> dict[str, Any] | None:
 
 
 def _normalize_subject(raw: Any) -> dict[str, Any] | None:
-    """Sanitize a chat's own remembered follow-up subject (plan 68 step 2) -- the same
-    ``{game_key, subject}`` pair ``kb_followup_memory`` keeps today, now stored per chat. Both
+    """Sanitize a chat's own remembered follow-up subject -- the same
+    ``{game_key, subject}`` pair ``kb_followup_memory`` keeps in memory, stored per chat. Both
     parts are required: a game with no remembered subject, or a subject with no game to attach it
     to, is not something a reader could ever use, so it is dropped here rather than kept half-full.
 
-    Plan 109 lane KF1: ``"held_back": True`` (the last game question had its notes held back) is kept
+    ``"held_back": True`` (the last game question had its notes held back) is kept
     when set, and then a blank subject is kept with it -- the mark is the record's whole use there.
     Absent, not false, on every other record, so a file saved before the mark existed reads the same.
     """
@@ -389,19 +388,18 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
         #
         # Turns saved before this field existed round-trip as "" — a load-bearing empty string,
         # not a bug. ``turnsToCollapsedTurns`` in TS falls back to the slot's ``origin_app_id``
-        # for those, which is right in the ordinary one-chat-one-game case and no worse than the
-        # "" the frontend used to hardcode in every other case.
+        # for those, which is right in the ordinary one-chat-one-game case.
         "app_id": str(raw.get("app_id", "") or "").strip()[:32],
         # Display name of the game running when this turn happened, alongside ``app_id`` above —
-        # needed for a title reachable only by name (an emulator shortcut with no Steam AppID,
-        # plan 54 gap 1). Same "" round-trip for turns saved before this field existed.
+        # needed for a title reachable only by name (an emulator shortcut with no Steam AppID).
+        # Same "" round-trip for turns saved before this field existed.
         "app_name": str(raw.get("app_name", "") or "").strip()[:MAX_APP_NAME_LEN],
-        # The thing the backend worked out this question named (plan 54 gap 2). Only ever set on
+        # The thing the backend worked out this question named. Only ever set on
         # the assistant turn — the backend does not know it until the question has been run. ""
         # round-trips the same way for a turn with nothing named and one saved before this field
         # existed; the two are indistinguishable and that is fine, both re-fence by default.
         "asked_entity": str(raw.get("asked_entity", "") or "").strip()[:MAX_ASKED_ENTITY_LEN],
-        # Whether the person said spoilers were okay for this answer (plan 77, CONST-SPOIL-CONSENT-01).
+        # Whether the person said spoilers were okay for this answer.
         # Only ever True on an assistant turn the back end answered with consent in force; a chat
         # reloaded the moment a reply lands reads it back so the answer does not re-cover itself.
         # False for every turn saved before this field existed, which re-fences by default.
@@ -416,12 +414,12 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
         "transparency": _normalize_turn_transparency(raw.get("transparency")),
         "created_at": int(raw.get("created_at") or time.time()),
     }
-    # Plan 57: only ever set on a turn that actually thought -- absent on every older turn and on
+    # Only ever set on a turn that actually thought -- absent on every older turn and on
     # a turn made with thinking Off, not a key holding ``None``.
     reasoning = _normalize_turn_reasoning(raw.get("reasoning"))
     if reasoning is not None:
         turn["reasoning"] = reasoning
-    # Plan 68 step 2: whether this answer summed the chat up first, so the screen can draw the
+    # Whether this answer summed the chat up first, so the screen can draw the
     # note or the warning line straight off the saved turn. Only ever set on an assistant turn,
     # and only to a mark ``normalize_summary_mark`` keeps ("written", "failed", or "failed:" and
     # why it failed) -- absent otherwise, the same "absent, not empty" rule ``reasoning``
@@ -436,23 +434,23 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     outcome = raw.get("outcome")
     if role == "assistant" and outcome in ("stopped", "failed"):
         turn["outcome"] = outcome
-    # Plan 110b lane AJ: when the question was sent as Auto, the pick that chose its mode, so Show
+    # When the question was sent as Auto, the pick that chose its mode, so Show
     # details can say why after a reopen. Kept only on an answer, only with a known mode and reason
     # key, the reason's words re-read from Auto's own table; absent otherwise, like the marks above.
     auto_pick = saved_auto_pick(raw.get("auto_pick"))
     if role == "assistant" and auto_pick is not None:
         turn["auto_pick"] = auto_pick
-    # Plan 110: the answer's choice buttons, so a chat reopened after a reload can draw them again
-    # (they lived only in memory before). Only on an answer, only a real set; absent otherwise.
+    # The answer's choice buttons, so a chat reopened after a reload can draw them again
+    # (they would otherwise exist only in memory). Only on an answer, only a real set; absent otherwise.
     branches = saved_branch_menu(raw.get("strategy_guide_branches"))
     if role == "assistant" and branches is not None:
         turn["strategy_guide_branches"] = branches
-    # Plan 111 lane RN: a low-memory refusal's four numbers, so the warning's room bar is drawn from
+    # A low-memory refusal's four numbers, so the warning's room bar is drawn from
     # them after a reopen. Only on an answer, only four real numbers that add up; absent otherwise.
     low_memory = saved_low_memory(raw.get("low_memory"))
     if role == "assistant" and low_memory is not None:
         turn["low_memory"] = low_memory
-    # Plan 111: a long answer whose later part failed is kept as a stopped one, with why, for the line
+    # A long answer whose later part failed is kept as a stopped one, with why, for the line
     # under it. Only on a stopped answer and only a known reason; absent otherwise.
     rest_missing = raw.get("rest_missing")
     if turn.get("outcome") == "stopped" and rest_missing in REST_MISSING_REASONS:
@@ -500,8 +498,8 @@ def sanitize_slot(raw: Any) -> dict[str, Any] | None:
         "updated_at": int(raw.get("updated_at") or time.time()),
         "origin_app_id": str(raw.get("origin_app_id", "") or "").strip()[:32],
         "origin_app_name": str(raw.get("origin_app_name", "") or "").strip()[:MAX_APP_NAME_LEN],
-        # Plan 79: True once the person typed this title themselves (the rename box). A typed title
-        # is never second-guessed by the summary. A chat saved before the flag existed has no such
+        # True once the person typed this title themselves (the rename box). A typed title
+        # is never second-guessed by the summary. A chat saved without the flag has no such
         # key: it counts as typed unless its title is one the plugin would have given it itself.
         "label_by_hand": (
             raw["label_by_hand"] is True
@@ -510,7 +508,7 @@ def sanitize_slot(raw: Any) -> dict[str, Any] | None:
         ),
         # The title the person last answered Keep to, so the same suggestion is not offered again.
         "declined_title": " ".join(str(raw.get("declined_title") or "").split())[:MAX_SUGGESTED_TITLE_CHARS],
-        # Plan 68 step 2: the chat's own summary of its older turns, and its remembered follow-up
+        # The chat's own summary of its older turns, and its remembered follow-up
         # subject. Always present as a key, ``None`` when there is none yet -- the same "always a
         # key, sometimes null" shape ``_normalize_turn_transparency`` gives a turn, not the
         # "absent, not null" shape ``reasoning`` gets, because every slot file already has a fixed
@@ -524,11 +522,10 @@ def sanitize_slot(raw: Any) -> dict[str, Any] | None:
 def heuristic_slot_label(first_question: str, app_name: str = "") -> str:
     """Name a slot after what was ASKED, not after where it was asked.
 
-    The label used to be f"{app_name}: {question}". In the slot row that reads as a column of
-    identical prefixes — every chat opened while the same game is running begins with the same
-    twenty-odd characters, and the part that actually distinguishes them is pushed past the
-    ellipsis. Reported by the maintainer on 2026-08-30 looking at a row of "Deep Rock Galactic:
-    Survivor: …" entries; the row window is ~167px, so the game name alone could consume it.
+    A label of the form f"{app_name}: {question}" would read in the slot row as a column of
+    identical prefixes — every chat opened while the same game is running would begin with the same
+    twenty-odd characters, and the part that actually distinguishes them would be pushed past the
+    ellipsis. The row window is ~167px, so the game name alone could consume it.
 
     The game is not lost: it is stored per slot as `origin_app_id`, shown by the context line, and
     carried on every turn. Falling back to the game name only when there is no question keeps a
@@ -878,10 +875,10 @@ def slot_to_rpc_payload(slot: dict[str, Any]) -> dict[str, Any]:
         "updated_at": slot.get("updated_at"),
         "origin_app_id": slot.get("origin_app_id", ""),
         "origin_app_name": slot.get("origin_app_name", ""),
-        # Plan 68 step 2: the chat's own summary of its older turns, so the Session tab's card can
+        # The chat's own summary of its older turns, so the Session tab's card can
         # draw straight from the loaded chat. ``subject`` deliberately stays off this payload --
-        # it is the same in-process-only bookkeeping ``kb_followup_memory`` already keeps, never
-        # shown to a reader, now just stored per chat instead of for the whole plugin.
+        # it is the same bookkeeping ``kb_followup_memory`` keeps in memory, never shown to a
+        # reader, stored here per chat.
         "summary": _summary_for_screen(slot),
         "label_by_hand": slot.get("label_by_hand") is True,
         "turns": slot.get("turns") or [],

@@ -15,7 +15,7 @@ of a longer guide they had already done.
 Does not: come up with the checklist items in the first place -- that is the
 AI model's job, done elsewhere. This file only remembers which of the items
 it was given have been ticked.
-The steps a person uncovered by hand on a route (plan 100, lane R) are kept in the same entry under
+The steps a person uncovered by hand on a route are kept in the same entry under
 `revealed`, beside `checked_ids`, so a route comes back with the same steps open as ticked, and clearing a game's
 entry takes both away together.
 Gotchas: only the 32 most recently updated games are kept; once a 33rd game

@@ -6,7 +6,7 @@ Deck answers by itself ("remember ...", the input-check switch, the shortcut gui
 saved chat those are, so the chat's history can leave them out.
 Used for: chat_memory_service.build_memory_lines, the one walk that builds what the AI is told of the chat before a
 question, and what the chat's running summary and "Sum up this chat" read (they use the same walk).
-Solves: Plan 111, row P111-ASK-ANYWAY-OFF-TOPIC. The warning was handed to the AI as its own earlier answer, so after
+Solves: The warning was handed to the AI as its own earlier answer, so after
 "Ask anyway" it answered about free memory, and the question went in twice (once from the first try, once as the new
 question).
 Does not: Judge a stopped answer ("Request cancelled." or the words that had arrived, which are the AI's own and stay) or

@@ -3,10 +3,10 @@
 Purpose: Cleans the choice buttons (a question and two or more labelled options) that a saved chat
 answer carries, so a chat reopened after the plugin restarts can draw them under its newest answer.
 Used for: `chat_slot_service._normalize_turn`, for every turn written to or read from a chat file
-(plan 110, the reopen bug seen on the Deck 2026-12-11). The buttons themselves are read out of the
+(so a reopened chat shows its buttons again). The buttons themselves are read out of the
 model's reply by `strategy_guide_parse.extract_strategy_guide_branches`.
-Solves: The buttons used to live only in the plugin's memory, so a reload dropped them while the
-answer above them came back from the file. A chat file is plain text on the Deck and can hold
+Solves: The buttons are otherwise held only in the plugin's memory, so a reload would drop them while
+the answer above them came back from the file. A chat file is plain text on the Deck and can hold
 anything, so only a set with a real question and at least two real options comes back, cut to size.
 Does not: Read a model reply, cover spoilers (the set saved is the one the screen was given, already
 covered), or decide whether the screen shows the set.

@@ -86,9 +86,9 @@ from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
 logger = decky.logger
 
-# Measured on the Deck 2026-09-25 (workshop:test-evidence/plan68-GATE-01.json): the worst run with a
-# game running and a cold model start took 39.6 seconds. Plan 68 section 8 question 2's default:
-# three times the worst measured, never under 60 -- 120 comfortably covers a slower Deck.
+# Measured on the Deck (workshop:test-evidence/plan68-GATE-01.json): the worst run with a game
+# running and a cold model start took 39.6 seconds. The limit is three times the worst measured,
+# never under 60 -- 120 comfortably covers a slower Deck.
 SUMMARY_TIME_LIMIT_SECONDS = 120
 
 
@@ -97,7 +97,7 @@ SUMMARY_TIME_LIMIT_SECONDS = 120
 # a memory for this model this session. See ``last_memory_allowance_tokens`` below.
 DEFAULT_MEMORY_ALLOWANCE_TOKENS = 2000
 
-# Wording fixed in plan 68's step 0 desk test (workshop:planning/68-chat-sums-itself-up.md Appendix A):
+# Wording settled by a desk test (workshop:planning/68-chat-sums-itself-up.md Appendix A):
 # an earlier draft that asked for "one fact per line" made the model list every question asked and
 # ran into the 400-token cap (47 seconds). This wording reliably stops itself at 50-85 words. Do
 # not change it without re-running the desk test.
@@ -129,7 +129,7 @@ def note_memory_allowance_tokens(model_name: str, allowance_tokens: int) -> None
     """Remember how much room the most recent real Ask's memory was actually given.
 
     Called from the wiring in ``ollama_ask_service.run_ask_ollama`` after it has planned an
-    ordinary question's memory. The *Sum up this chat* button (helper C) has no Ask of its own in
+    ordinary question's memory. The *Sum up this chat* button has no Ask of its own in
     flight when it needs to decide whether it should be greyed out, so it reads this instead of
     planning a fresh one.
     """
@@ -199,8 +199,8 @@ def _summary_request_messages(
 def _unwrap_plain_fence(match: "re.Match[str]") -> str:
     """What a fenced block leaves behind: its notes when the fence is a plain one (no tag, or a
     tag like ``text``), nothing when it is a hidden block. A model that wraps its whole summary
-    in a plain fence used to have the summary taken out with the fence, and the call was then
-    counted as an empty reply."""
+    in a plain fence must not have the summary taken out with the fence: the call would then
+    be counted as an empty reply."""
     tag = str(match.group(1) or "").lower()
     if tag and tag not in _PLAIN_FENCE_TAGS:
         return ""
@@ -279,7 +279,7 @@ async def write_chat_summary(
         sum(len(str(m.get("content") or "")) for m in messages), model_name
     )
 
-    # The stop-flag trap (plan 68 section 1 / section 9): after a Stop the flag stays raised
+    # The stop-flag trap: after a Stop the flag stays raised
     # until the next call lowers it. A summary that ran first without doing this would stop
     # itself the instant it started, every time the previous question had been stopped.
     abort_evt = getattr(plugin, "_abort_current_ollama_chat", None)

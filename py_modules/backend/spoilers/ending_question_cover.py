@@ -7,10 +7,10 @@ sentence included, inside one ```bonsai-spoiler``` cover the person opens on pur
 it, in every Ask mode, so the cover does not depend on the AI remembering a rule.
 Used for: ollama_ask_service.py (every flush of a streaming answer, and the decision for the turn) and
 game_ai_request.py (the finished answer before it is saved and returned).
-Solves: Deck, plan 105 Headline-first check, question "How does Hollow Knight end?" (no game running,
-Speed): the answer opened "The game ends after you defeat the final boss, who is the Hollow Knight itself
-..." with nothing covering it. The maintainer's call, 2026-11-17: allow the ending question, but make sure
-the whole response is spoilered.
+Solves: Seen on the Deck, question "How does Hollow Knight end?" (no game running, Speed): the answer
+opened "The game ends after you defeat the final boss, who is the Hollow Knight itself ..." with nothing
+covering it. The maintainer decided to allow the ending question, but make sure the whole response is
+spoilered.
 Does not: change the Default spoiler paragraph or the Strategy Guide policy text, hide a sentence of any
 other answer, or look at the model's words to decide (only at the question). It never covers an answer
 when the person said spoilers are fine or chose Hide less.

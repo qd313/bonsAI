@@ -4,8 +4,9 @@ Purpose: Before an Ask question can be searched or answered, a few plain facts a
 settled. Which saved chat it belongs to and which game it is about (usually the game Steam says is
 running; a question that names a story game while a different game runs is answered about the named
 one, for that one turn). What the question looks like once a "refine my last answer" button's earlier
-question and answer are put in front of it. And which character voice speaks, picked exactly once.
-This file settles them, one named step each, and hands each answer back as one record.
+question and answer are put in front of it. Which character voice speaks, picked exactly once. And
+the name of a non-Steam game that an attached screenshot's folder tells us. This file settles them,
+one named step each, and hands each answer back as one record.
 
 Used for: Called once per question, in order, by ``run_game_ai_request`` in game_ai_request.py, right
 after the early exits.
@@ -23,6 +24,7 @@ from typing import Any, NamedTuple, Optional
 
 from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
 from backend.knowledge import kb_followup_memory
+from backend.media.screenshot_listing import lookup_screenshot_vdf_metadata
 from backend.prompts.ollama_prompts import build_reply_followup_context_block
 from backend.spoilers.spoiler_title_profiles import (
     questions_the_answer_above_answered,
@@ -129,3 +131,20 @@ def follow_up_and_character_of_this_turn(
     # rewrite itself from one generic opener to another within the first poll.
     rp_meta = roleplay_meta or build_roleplay_system_suffix_meta(settings, ask_mode)
     return FollowUpFacts(question_for_model, preferred_model, chat_id, rp_meta)
+
+
+def shortcut_name_from_pictures(atts: list) -> str:
+    """The name of the non-Steam game an attached screenshot belongs to, or "" when none says.
+
+    Needs the attachments as the screen sent them (dictionaries with a ``path``; anything else is
+    skipped). The first picture whose folder names a shortcut wins.
+    """
+    shortcut_name = ""
+    for attachment in atts:
+        if isinstance(attachment, dict):
+            hint = lookup_screenshot_vdf_metadata(str(attachment.get("path", "") or ""))
+            sn = str(hint.get("shortcut_name", "") or "").strip()
+            if sn:
+                shortcut_name = sn
+                break
+    return shortcut_name

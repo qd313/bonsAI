@@ -109,7 +109,11 @@ from backend.prompts.ollama_prompts import (
     user_consents_strategy_spoilers,
 )
 from backend.ask.ask_early_returns import refuse_or_answer_early
-from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
+from backend.ask.ask_turn_facts import (
+    chat_and_game_of_this_turn,
+    follow_up_and_character_of_this_turn,
+    shortcut_name_from_pictures,
+)
 from backend.ask.ask_game_logs import collect_game_logs
 from backend.ask.ask_answer_cleanup import (
     check_the_finished_answer,
@@ -152,7 +156,6 @@ from backend.knowledge.kb_attached_notes import (
     kb_choice_log_line,
     mark_spoiler_protected_notes,
 )
-from backend.media.screenshot_listing import lookup_screenshot_vdf_metadata
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.spoilers.spoiler_title_profiles import (
     apply_spoiler_tier,
@@ -261,14 +264,7 @@ async def run_game_ai_request(
             plugin, settings, question_for_model, app_id, app_name, ask_mode, active_rid, rp_meta
         )
 
-        shortcut_name = ""
-        for attachment in atts:
-            if isinstance(attachment, dict):
-                hint = lookup_screenshot_vdf_metadata(str(attachment.get("path", "") or ""))
-                sn = str(hint.get("shortcut_name", "") or "").strip()
-                if sn:
-                    shortcut_name = sn
-                    break
+        shortcut_name = shortcut_name_from_pictures(atts)
 
         # D19: with nothing running, a title the question names is the only way into the
         # strategy corpus. Resolved only when Steam gives us neither an AppID nor a name, so a

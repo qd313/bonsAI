@@ -79,8 +79,10 @@ your report by comparing the old and new bytes of that entry. About 340 lines.
 **Yours:** `AGENTS.md`. (`CLAUDE.md` only if a link in it breaks; it may not grow.)
 396 lines, at its size limit of 26 KB. Use the home table above: keep the rule, link the rest. **Before you cut anything
 to a link, find it in its home as that file is in your copy;** if the home does not say it, keep it here and report it. Correct what the survey's
-"Builder guides" table lists for it. Name the two slider builder functions and the two gamepad-aware helpers, with their
-files. Re-measure the count of files that call Steam's transfer directly, or say it without a number. Say the five hooks
+"Builder guides" table lists for it. Name the slider builder and the two gamepad-aware helpers, with their files. There is
+one slider builder today, not two (the second left with the UI scale in October): use the `DeckFocusSlider` component, or
+`buildDeckThumbNavHandlers` from the same file, `src/features/ai-connection/DeckFocusSlider.tsx`. The ring helpers are
+`elementHasGamepadFocus` and `uiGamepadFocusElement` in `src/shared/dpad/uiDocument.ts`. Re-measure the count of files that call Steam's transfer directly, or say it without a number. Say the five hooks
 exist (one line each), so other tools learn that a push is refused. The maintainer's decision of 14 December: the Haiku
 helper for mechanical one-star fixes and the second-opinion helper are **adopted**, so the word "trial" goes: only in the
 "One exception" sentence, the Haiku cell and its rule, and the second-opinion row, and only the word; the limits and the

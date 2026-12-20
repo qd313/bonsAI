@@ -2,7 +2,7 @@
  * Title: The knowledge library's download or update, as a job on the card and the bar
  *
  * Purpose: Turns the library download's status (the back end's `get_rag_corpus_status`) into the job card's words
- * (downloads/runningJobs.ts; board 5 tab 2, round 2 "Elsewhere", plan 105 lane D4b, built in plan 106 lane F3): the
+ * (downloads/runningJobs.ts): the
  * title ("Updating the library" with a library already installed, "Downloading the library" without), what it is
  * doing, how far, the sites it comes from, and how it ended. While no knowledge library section is on screen to read
  * the status (its section folded shut, another tab, a Decky box rebuilding the tab) the job reads the status itself
@@ -11,8 +11,8 @@
  * Used for: KnowledgeBaseSection.tsx, which tells the job when a download is pressed, hands it every status it reads
  * and draws the card; index.tsx's bar reads the same job from runningJobs.ts.
  *
- * Solves: The library's download had its own Cancel button and a "43% (62 / 210 MB)" line, and nothing at all once the
- * person left the section. Now it is the same card as the Ollama tab's, and the bar shows it elsewhere.
+ * Solves: The library's download is the same card as the Ollama tab's, and the bar shows it once the person leaves
+ * the section.
  *
  * Does not: Start a download (the section does, after its notices), cancel it by itself (the card's Cancel calls
  * `cancel_rag_corpus_download` through runningJobs.ts), or draw anything.
@@ -60,11 +60,11 @@ function face(st: KbJobStatus | null): JobFace {
 
 /**
  * What the lines under the buttons say once a download has installed: one sentence for a first download and for an
- * update, so a reload cannot change it (plan 107 lane D2). The tick is drawn in front of it, so there is none here.
+ * update, so a reload cannot change it. The tick is drawn in front of it, so there is none here.
  */
 export const kbLibraryDoneSentence = (): string => "Library ready.";
 
-/** How the run ended, for the bar when its card was out of sight (the drawing's own sentences). */
+/** How the run ended, for the bar when its card was out of sight (its own sentences). */
 function result(st: KbJobStatus): JobResult | undefined {
   const error = (st.error ?? "").replace(/`+/g, "").trim();
   if (st.phase === "done" && !error) {

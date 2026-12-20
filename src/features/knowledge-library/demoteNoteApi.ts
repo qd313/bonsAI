@@ -6,8 +6,8 @@
  * and says how many marks the note holds now. The same call with `undo` takes the newest mark back. Two more
  * calls count every note holding a mark and clear them all at once.
  *
- * Used for: The "Wrong tip", "Outdated" and "Wrong edition" choices under an answer that used notes (plan 98),
- * and the Knowledge base section's "Lowered notes: N" row with its Clear button (plan 100).
+ * Used for: The "Wrong tip", "Outdated" and "Wrong edition" choices under an answer that used notes,
+ * and the Knowledge base section's "Lowered notes: N" row with its Clear button.
  *
  * Solves: Keeps the call names and the answer shapes of the back end's `demote_rag_corpus_note`,
  * `list_rag_corpus_demotes` and `clear_rag_corpus_demotes` in one file,

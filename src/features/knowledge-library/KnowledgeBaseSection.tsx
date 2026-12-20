@@ -6,7 +6,7 @@
  * downloaded set of offline strategy cards; below it, a status line and a
  * button that reads Download or Update depending on what is already
  * installed, next to Remove (once something is installed). While a download
- * runs, one job card (downloads/JobCard.tsx, plan 106 lane F3) stands in for
+ * runs, one job card (downloads/JobCard.tsx) stands in for
  * both buttons, with the download's progress, the sites it comes from and
  * Cancel; the bar at the bottom of the panel shows the same download whenever
  * the card is out of sight. Starting a fresh download first opens a
@@ -61,7 +61,7 @@
  *    never on its own. Skipped the same way the standing hint is when Ask
  *    is routed elsewhere.
  * 7. refreshStatus() also reads how many notes and tips hold a thumbs-down
- *    mark (plan 100). The row and its Clear box live in KbLoweredNotesRow.tsx:
+ *    mark. The row and its Clear box live in KbLoweredNotesRow.tsx:
  *    Clear asks first, then empties the marks; the row goes, and every copy
  *    of this section on screen re-reads the count, because the box closing
  *    rebuilds the tab.
@@ -200,11 +200,11 @@ type Props = {
   cancelBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** The "Lowered notes" row's Clear button, for Up from the Reply style line (only while the row shows). */
   loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** Up from the switch: in the folded Ollama tab, the section's own line (plan 91). */
+  /** Up from the switch: in the folded Ollama tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;
   /**
-   * Not used any more (plan 93 lane B10): it rode on the action row's Decky Buttons, which never pass move
-   * handlers on, so Steam's own Down has always done this hop. Kept so the tab that hands it in still compiles.
+   * Not used: it rode on the action row's Decky Buttons, which never pass move
+   * handlers on, so Steam's own Down does this hop. Kept so the tab that hands it in still compiles.
    */
   onMoveDownFromRemove?: () => boolean;
 };
@@ -224,14 +224,13 @@ const KB_ACTION_ROW_MIN_HEIGHT = 44;
 
 /*
  * A download outlives the component that started it. Closing the storage picker is a Decky modal
- * close, which remounts the tab's content: `downloadBusy`, and the poll it drives, died with the old
- * instance while the download ran on, and the new instance's one mount-time status read came before
- * the download finished. Measured on the Deck (workshop:test-evidence/plan64-TWO-TAPS-DOWNLOAD-try2.json):
- * the section read "Not installed" for 37 s and more after the library was installed and saved, and
- * only a second modal (another remount) brought it back. This marker lives at module scope so a
- * remounted section picks the poll back up; it clears when a poll sees the download end.
+ * close, which remounts the tab's content: `downloadBusy`, and the poll it drives, die with the old
+ * instance while the download runs on, and the new instance's one mount-time status read comes before
+ * the download finishes, so the section would read "Not installed" long after the library was
+ * installed. The marker that lets a remounted section pick the poll back up lives at module scope in
+ * kbDownloadMarker.ts, which also tells copies that mounted before the download started; it clears when
+ * a poll sees the download end.
  */
-// (Now in kbDownloadMarker.ts, which also tells copies that mounted before the download started.)
 
 /**
  * Set the instant a fresh install (never an Update — that starts already installed) is
@@ -245,9 +244,9 @@ let kbInstallNomicOfferPending = false;
 
 /*
  * The meaning-search model's pull outlives this section for the same reason a download does: the
- * offer's Download closes a Decky modal, which remounts the section. The new copy read "missing"
- * once on mount and never looked again, so the hint stayed on the open tab for over a minute after
- * the model landed (workshop:test-evidence/plan70-R5.json). Module scope lets a remounted copy keep
+ * offer's Download closes a Decky modal, which remounts the section. The new copy would read "missing"
+ * once on mount and never look again, so the hint would stay on the open tab for over a minute after
+ * the model landed. Module scope lets a remounted copy keep
  * polling; cleared when a poll sees the model, or after the window so a failed pull cannot poll
  * forever.
  */
@@ -257,7 +256,7 @@ const KB_NOMIC_PULL_RESUME_WINDOW_MS = 15 * 60 * 1000;
 /*
  * How often an open, idle section re-reads status. The meaning-search model can be removed (or
  * added) outside this screen -- a shell `ollama rm`, another tool -- and a status read only on
- * open left the hint missing until the tab was reopened (plan70-KB-UPDATE-HINT.json). The back
+ * open would leave the hint missing until the tab was reopened. The back
  * end remembers "is the model there" for up to 30 s, so the hint shows within about 40 s.
  */
 export const KB_STATUS_IDLE_RECHECK_MS = 10 * 1000;
@@ -377,7 +376,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     }
   }, [focusPrimaryBtn]);
   const nomicHostRef = useHandRingOnGone(takePrimaryBtn);
-  /* The press swaps the buttons for the card: a ring on Download / Update goes to the card's Cancel (the drawing: on the same press). */
+  /* The press swaps the buttons for the card: a ring on Download / Update goes to the card's Cancel (on the same press). */
   const primaryRowRef = useHandRingOnGone(() => void takeCancel());
   /* The download ends and the card goes: a ring on Cancel goes back to Download / Update. */
   const cancelRowRef = useHandRingOnGone(takePrimaryBtn);
@@ -474,7 +473,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     setUseLocalKnowledgeBase(on);
     if (!on) {
       setUpdateNote(null);
-      // Plan 107 lane D2: the buttons follow the status, so mark it removed now, in the same update as the
+      // The buttons follow the status, so mark it removed now, in the same update as the
       // "Removing the library…" line going; the status read below only confirms it.
       setStatus((prev) => (prev ? { ...prev, installed: false } : prev));
       void refreshStatus();
@@ -678,7 +677,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     if (!ollamaLocalOnDeck) return;
     if (status.embeddings_populated !== true) return;
     if (status.embed_model_available !== false) return;
-    // The offer is the download notice itself (plan72-F-DL): the site, the size, the permission
+    // The offer is the download notice itself: the site, the size, the permission
     // question while downloads are off, and the ring on Cancel rather than on Download.
     void confirmDownload([MEANING_SEARCH_MODEL_NOTICE], {
       always: true,
@@ -694,8 +693,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   }, [downloadBusy, status, ollamaLocalOnDeck, onBeforeDeckyModal, onCompleteDeckyModalClose]);
 
   const openStoragePicker = () => {
-    // B or "Not now" rebuilds the tab and the ring would land on the tab bar
-    // (plan74-P74-SAFE-FIRST-PICKER.json); the shell hands it back to this button instead.
+    // B or "Not now" rebuilds the tab and the ring would land on the tab bar;
+    // the shell hands it back to this button instead.
     rememberModalReturnFocus("kb-download");
     onBeforeDeckyModal();
     const internal = status?.storage_options?.internal ?? { install_path: "~/.bonsai/rag" };
@@ -718,8 +717,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   /**
    * Update says what it did in the row's status text: "Checking…" while the manifest is
    * fetched, then up to date (with the version), a newer version downloading (the progress
-   * line below takes over), or a plain error. On the Deck two presses showed nothing at all
-   * (plan70-R5.json). A press while a check is already running is ignored rather than
+   * line below takes over), or a plain error, so a press never shows nothing at all.
+   * A press while a check is already running is ignored rather than
    * disabling the button, so focus never lands on a dead control.
    */
   const runUpdate = () => {
@@ -799,10 +798,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           </div>
         }
         /*
-         * Two buttons, Remove on the left and Cancel on the right where the ring starts. On the Deck this box
-         * once opened with the ring on "Remove" and one A deleted the whole library (six runs,
-         * plan74-P74-SAFE-FIRST-PICKER.json, t75-*-Q6); then it was Not now / Remove / Cancel
-         * (Steam adds a Cancel to its own box), now just Remove / Cancel (plan 93, order swapped plan 96). B is Cancel.
+         * Two buttons, Remove on the left and Cancel on the right where the ring starts, so one A cannot delete
+         * the whole library (with the ring on Remove it did, on the Deck). B is Cancel.
          */
         actionLabel="Remove"
         onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
@@ -855,12 +852,12 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    */
   const wasCancelled = status?.phase === "cancelled";
   const errorText = wasCancelled ? "" : (status?.error ?? "").trim();
-  // Plan 107 lane D3: the line stayed after a removal, because the phase still reads "done" from the last download.
+  // Needs `installed` too: after a removal the phase still reads "done" from the last download.
   const justInstalled = status?.phase === "done" && !errorText && installed;
 
   return (
     <PanelSection>
-      {/* Folded (plan 91 § 2b): the switch is one line; its longer text shows in the tab's help strip. */}
+      {/* The switch is one line; its longer text shows in the tab's help strip. */}
       <PanelSectionRow>
         <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
           <DenseSwitchRow
@@ -1005,7 +1002,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                   minHeight: KB_ACTION_ROW_MIN_HEIGHT,
                   height: KB_ACTION_ROW_MIN_HEIGHT,
                   boxSizing: "border-box",
-                  /* The words wrap to a second line at Large instead of being cut (plan 93, M10): two lines of the
+                  /* The words wrap to a second line at Large instead of being cut : two lines of the
                      largest step fit the fixed 44 by design (KnowledgeBaseButtonLabel.tsx), so the row keeps its height. */
                   padding: "4px 10px",
                   whiteSpace: "normal",

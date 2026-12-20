@@ -6,17 +6,17 @@
  *
  * Used for: KnowledgeBaseSection, inside its Download/Update and Remove buttons.
  *
- * Solves: Both buttons were text only while the buttons around them carry an icon; one shared
- * piece keeps the icon size and the gap identical on the two.
+ * Solves: The buttons around these carry an icon; one shared piece keeps the icon size and the gap
+ * identical on the two.
  *
  * Does not: Handle clicks or focus; the button around it does. The words are passed in
  * unchanged, so anything that finds a button by its text still finds it.
  *
  * How it works: a row with the icon first, a 6 px gap, then the label text. The text may shrink and wrap
  * (min-width 0, a tight line height) and the icon may not shrink, so on Large "Update knowledge base"
- * takes two lines inside the button's fixed 44 points instead of being cut to "Update knowledge bas"
- * (plan 93, M10); at Normal it is one line, as before. Words only ever break at a space: a one-word label
- * is marked `oneWord` and stays whole ("Remove" had split into "Remov" / "e" at Large, plan 93 round 3).
+ * takes two lines inside the button's fixed 44 points instead of being cut to "Update knowledge bas"; at Normal
+ * it is one line. Words only ever break at a space: a one-word label
+ * is marked `oneWord` and stays whole (otherwise "Remove" splits into "Remov" / "e" at Large).
  */
 import React from "react";
 

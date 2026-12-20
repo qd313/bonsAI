@@ -5,7 +5,7 @@
  * note, and says what the back end answered: the file it saved and the link to send it in, or the words of a refusal
  * (with "Save files to Desktop" off they name the Permissions tab).
  *
- * Used for: useReplySuggestTip.ts, the state behind the button under a finished answer (plan 100, lane J).
+ * Used for: useReplySuggestTip.ts, the state behind the button under a finished answer.
  *
  * Solves: Keeps the call name and the answer shape of the back end's `suggest_rag_corpus_tip` in one file, and turns a
  * failed or malformed call into a plain "not ok" with a line to show, so no screen has to catch an error.

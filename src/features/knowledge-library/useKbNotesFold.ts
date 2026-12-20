@@ -9,19 +9,16 @@
  * Does not: Draw the block — buildKbNotesBlockElement.tsx does that, using the state this hands
  * back. Does not decide what counts as "open by default" for a note nobody has touched yet — that
  * judgement call (KB_NOTES_BLOCK_OPEN_BY_DEFAULT) lives here because nothing else needs it.
- * Caution: Lifted out of MainTabChatTranscript on 2026-09-24, called from the exact spot the block
- * occupied — see tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
+ * Caution: MainTabChatTranscript calls this from the exact spot the block occupies — see
+ * tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
  */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { scrollElementTopToPaneTop } from "../../shared/dpad/chatPanelScroll";
 
 /*
- * The "From the notes" block (plan 58 phase 1), under a reply that used a note from the
- * knowledge base or a shared troubleshooting tip. The maintainer has not yet picked open or
- * closed by default (the mockup page at workshop:archive/assets/58-phase-1-block-mockups.html is
- * what they are picking from) — this lane's own recommendation and the session's are both
- * closed, so that is what ships behind this one constant. Flipping it to `true` is meant to be
- * the entire change once an answer comes back.
+ * The "From the notes" block, under a reply that used a note from the knowledge base or a shared
+ * troubleshooting tip, is closed by default. Flipping this one constant to `true` is the entire
+ * change to open it by default.
  */
 const KB_NOTES_BLOCK_OPEN_BY_DEFAULT = false;
 
@@ -43,9 +40,9 @@ export function useKbNotesFold(): KbNotesFold {
   /**
    * The block's own header row, one per turn key — separate from `kbNotesBlockEls` (the whole
    * Focusable, header plus body) because opening the block has to scroll to the HEADER alone,
-   * not to the block's own bottom edge. First Deck rows (NOTES-BLOCK-01): a three-note block
-   * opens to about 970 px in a 366 px pane, and the pane scrolled to follow the growing
-   * Focusable's own bottom edge, leaving the header 768 px above the top — a person had to
+   * not to the block's own bottom edge. Measured on the Deck: a three-note block
+   * opens to about 970 px in a 366 px pane, and a pane that scrolls to follow the growing
+   * Focusable's own bottom edge leaves the header 768 px above the top — a person would have to
    * scroll back up to read the very first note the press was meant to reveal.
    */
   const kbNotesHeaderElRefs = useRef<Record<string, HTMLElement | null>>({});

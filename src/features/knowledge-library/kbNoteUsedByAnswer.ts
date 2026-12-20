@@ -3,15 +3,15 @@
  *
  * Purpose: For each knowledge-base note the search attached to a turn, decide whether the answer
  * actually said something from it, so the gold "From the notes" block under an answer shows only
- * then. The maintainer's rule (2026-09-24): the block shows up when the answer has just stated
+ * then. The rule: the block shows up when the answer has just stated
  * something from those notes, not every time a note was attached.
  *
  * Used for: buildKbNotesBlockElement.tsx's `kbNotesToShow`, for the live turn and every archived
  * one. The Show details panel still lists every note that was attached, used or not.
  *
  * Solves: The search attaches a note to nearly every Strategy question (three of them, usually),
- * whether or not the answer ends up using it. Measured on the maintainer's own saved chats,
- * 2026-09-24: 49 answers had notes attached and the block showed all 144 of those notes, including
+ * whether or not the answer ends up using it. Measured on saved chats:
+ * 49 answers had notes attached and the block showed all 144 of those notes, including
  * Strider and Ravenholm notes under a question about taming a horse and Sandtraps notes under a
  * crash report. With this check, 52 of the 144 show.
  *
@@ -19,7 +19,7 @@
  * enough of the words that belong to that note alone, or names the note's subject when the
  * question did not. A paraphrase that shares no words is missed on purpose -- the block staying
  * away from an answer it may have informed costs less than the block sitting under an answer it
- * did not, which is the bug this fixes.
+ * did not.
  *
  * How it works:
  * 1. Words are lowercase letters and digits, four letters or longer, with a trailing plural "s"
@@ -37,7 +37,7 @@
  *    ("crash", "proton"), so their names never count this way.
  * 5. The footer lines the back end adds under an answer ("No close match in my notes, ...") are
  *    cut off before counting, so their own words cannot match a note; the same line above a covered answer
- *    (plan 111) is taken off too.
+ *    is taken off too.
  */
 import type { KbAttachedNote } from "../../types/inputTransparency";
 import { isChecklistAloneAnswer, isUnreadChoicesAnswer } from "../answer/transcript/noWordsAnswer";

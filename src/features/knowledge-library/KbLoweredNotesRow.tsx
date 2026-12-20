@@ -3,8 +3,8 @@
  *
  * Purpose: Shows how many notes and shared tips the person has ranked lower with a thumbs-down under an answer,
  * with one Clear button that takes every mark back after asking first ("Clear lowered notes?", Clear then Cancel,
- * the ring on Cancel). Before this row, three marks left a note out of answers for good with nothing on screen to
- * see or undo it once a newer answer had moved the Undo button away (plan 100, lane U).
+ * the ring on Cancel). Without this row, three marks leave a note out of answers for good with nothing on screen to
+ * see or undo it once a newer answer has moved the Undo button away.
  *
  * Used for: KnowledgeBaseSection.tsx, which reads the count with its status and draws this under the Update /
  * Remove row only while the count is above 0.

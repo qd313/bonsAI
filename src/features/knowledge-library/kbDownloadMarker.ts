@@ -5,10 +5,9 @@
  * Ollama tab, so the copy on screen is often not the copy that pressed the button. This holds, at
  * module level, when the last download started (so a copy that mounts afterwards resumes polling)
  * and tells every mounted copy when a download starts or ends (so a copy that mounted BEFORE it
- * began hears too). That second half is plan 76 lane 2 round 3: with internet downloads off, the
- * download notice saves the permission first and says yes only then, after the rebuild; the copy on
- * screen had read "Not installed" and never heard, and showed it for about a minute
- * (workshop:test-evidence/plan76-P76-KB-BOX-RING-RETURN.json).
+ * began hears too). The second half matters because with internet downloads off, the
+ * download notice saves the permission first and says yes only then, after the rebuild; a copy
+ * that mounted before would have read "Not installed" and never heard, and shown it for about a minute.
  *
  * Used for: KnowledgeBaseSection.tsx.
  */

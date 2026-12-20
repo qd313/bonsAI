@@ -7,8 +7,8 @@
  *           in MainTabPresetAnimatedChips and presetDecodeSlots.
  * Solves: One chip draws the eye, even more so when it fades in, so it needs far less still time than
  *         two chips side by side, which are busier and more to read. The hold is a time per letter
- *         kept between a least and a most: 6 to 12 s with one chip and 9 to 18 s with two (about 7 s and
- *         11 s for a typical label), slow enough that chips do not seem to change too fast.
+ *         kept between a least and a most: 6 to 12 s with one chip and 9 to 18 s with two, slow
+ *         enough that chips do not seem to change too fast.
  * Does not: Decide which chip comes next (nextChipRule) or how long a long label needs to scroll
  *           (presetRowLayout, which makes the hold at least one full scroll).
  */

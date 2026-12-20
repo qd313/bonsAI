@@ -321,7 +321,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   const takeFindLan = useCallback((): boolean => takeRowThenFocus(findLanNavRef, findLanBtnRef.current), []);
   /*
    * Up from the connection row (Find LAN, Test connection) with the AI on a PC: the PC address box, else the Save
-   * row, never past them. Steam's own move skips both and lands on the second switch (5 of 5 presses on the Deck);
+   * row, never past them. Steam's own move skips both (seen on the Deck);
    * with the tab scrolled, the panel scroll takes the press and the ring stays put. Both moves go through the stop's own Steam node (the box's `navRef`, the shape the
    * Search tab's find box uses). The address box is a sibling of the buttons inside the row, so a plain focus is
    * a safe second try there; the Save row is another row, so only Steam's transfer moves the ring onto it.

@@ -45,7 +45,7 @@ import { getUiDocument, uiGamepadFocusElement } from "./uiDocument";
 
 /** The Left in a row that goes to Steam. */
 export const LEFT_PRESSES_TO_LEAVE = 3;
-/** With no Left for this long, a run starts again ("about two seconds"). */
+/** With no Left for this long, a run starts again (about two seconds). */
 export const LEFT_RUN_PAUSE_MS = 2000;
 /** A fresh Left this soon after the last Left call does not count: the pace of a held-down repeat. */
 export const LEFT_REPEAT_FLOOR_MS = 150;

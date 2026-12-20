@@ -11,7 +11,8 @@
  * hands them in.
  *
  * Solves: The PC half of the first-time setup gets its own screen, since the first screen is the checklist. Its
- * address field, Find LAN and test result line are the Ollama tab's, and walk the same way (docs/focus-graph.md).
+ * own address field, Find LAN and test result line work like the Ollama tab's, and walk the same way
+ * (docs/focus-graph.md).
  *
  * Does not: Save or test anything itself; the popup does (the address is remembered only after a test that
  * connected, as on the Ollama tab).

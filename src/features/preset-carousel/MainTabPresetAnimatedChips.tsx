@@ -80,7 +80,7 @@ import {
 // public prop type) work; the real definitions live in presetRowFocusNav.tsx
 // / presetChipDecodeText.ts / presetChipShared.ts alongside the rest of the row's D-pad wiring,
 // decode maths and shared row timings/prop contract, respectively. MainTabPresetAnimatedChipsProps
-// in presetChipShared.ts specifically so presetDecodeSlots.tsx (which needs the type) does
+// is in presetChipShared.ts specifically so presetDecodeSlots.tsx (which needs the type) does
 // not have to import it back from this file, which imports presetDecodeSlots.tsx itself.
 export { usePresetRowNav };
 export { composeDecodeText, PRESET_DECODE_CARET_CHAR };

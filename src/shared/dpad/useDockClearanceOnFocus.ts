@@ -117,9 +117,9 @@ export function liftAboveDock(el: HTMLElement): boolean {
    * Measure again, and finish the job by hand if scrollIntoView left the element covered.
    *
    * On the Deck the request moves the pane, inside the answer and out, and can overshoot. Steam's pane
-   * carries scroll-padding-bottom: 80px, so "end" lands 80px above the pane's bottom, and the scroll-margin
-   * set above would land it the dock's height higher again if it counted the covered strip and the pad as
-   * well: the element's bottom ended 86px above the dock's top. A 180px answer section was left at y 24 to
+   * carries scroll-padding-bottom: 80px, so "end" already lands 80px above the pane's bottom. A scroll-margin
+   * of the covered strip plus the pad on top of that lifted the element 80px too far: its bottom ended 86px
+   * above the dock's top. A 180px answer section was left at y 24 to
    * 204 with the dock at 290, its top 64px above the pane; the choices and Helpful under an answer landed at
    * 172 to 204 the same way. Answer sections are not lifted at all (liftForFocus), and the margin above
    * leaves Steam's 80px out, so everything else ends 6px above the dock (the Deck's landings are in the test).

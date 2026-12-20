@@ -220,10 +220,10 @@ export function takeHolderFocus(holder: NavRefHolder): boolean {
 
 /**
  * Steam's ring onto the stop right above the chat: Up from the chat's first stop, and Up from the
- * suggestion chips on an empty chat. That is the chat's name in Steam's strip above Decky's bar; when
- * Decky's bar could not be reshaped, the tab bar is still in bonsAI's box right above the chat, and it
- * is the tab bar. Both by their registered nav nodes. False
- * when nothing is registered, and the caller leaves the press to Steam.
+ * suggestion chips on an empty chat. That is the chat's name in Decky's bar (the tab bar sits in
+ * Steam's strip above it); when Decky's bar could not be reshaped, the tab bar is still in bonsAI's box
+ * right above the chat, and it is the tab bar. Both by their registered nav nodes. False when nothing is
+ * registered, and the caller leaves the press to Steam.
  */
 export function takeAboveTheChat(): boolean {
   if (topStripActive() && takeNavFocus("chat-name")) return true;

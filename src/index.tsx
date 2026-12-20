@@ -5,7 +5,7 @@
  * person opens from the Quick Access Menu. `definePlugin()` at the very
  * bottom hands Decky the plugin's name, icon, and its whole React tree;
  * everything above that builds the tree. `Content` is that tree: it wires
- * together every setting and every tab — Main, Ollama, Settings,
+ * together every setting and every tab — Search, Main, Ollama, Settings,
  * Permissions, Developer, About — and the many hooks each one needs, then
  * draws the tab strip and whichever tab is open.
  *
@@ -70,7 +70,7 @@
  *    component draws from, and render the tab strip above it.
  * 6. definePlugin(), at the very end, is the actual handoff to Decky: the
  *    plugin's name, its title (ChatTitleView: the chat's name on the Main
- *    tab, plan 84) and icon, and content: <Root />.
+ *    tab) and icon, and content: <Root />.
  *
  * Gotchas:
  * - The order these hooks are declared in matters. Several are declared
@@ -220,7 +220,7 @@ const Content: React.FC = () => {
   const quickAccessVisible = useQuickAccessVisible();
 
   useReplySurfaceVisibility(quickAccessVisible && currentTab === "main");
-  useBonsaiPanelVisibility(quickAccessVisible); // no screenshot notice while the panel shows (plan 110d d4-A)
+  useBonsaiPanelVisibility(quickAccessVisible); // no screenshot notice while the panel shows
 
   useLayoutEffect(() => {
     if (consumePendingFocusMainTab()) {
@@ -601,7 +601,7 @@ const Content: React.FC = () => {
     aiCharacterCustomText,
     textScaleStyle,
   });
-  /* The chat's name in Decky's bar is drawn outside this box (plan 84 step 5): it learns the
+  /* The chat's name in Decky's bar is drawn outside this box: it learns the
      character's lit colour (the tab bar's own) through its store, not through props; the tab showing
      goes the same way, with the tab bar's data (useTopStripTabBar, below). */
   const tabLitColor = (bonsaiScopeStyle as Record<string, unknown>)["--bonsai-ui-tab-lit"];
@@ -765,7 +765,7 @@ const Content: React.FC = () => {
     finalizeShowModalAndRestoreActiveTab,
   });
 
-  // A suggestion chip's preferred mode never turns Auto off (plan 110b, lane AK).
+  // A suggestion chip's preferred mode never turns Auto off.
   const onPresetPreferAskMode = useMemo(() => chipModeHandler(askMode, setAskMode), [askMode, setAskMode]);
   const tryOrderHost = useMemo(
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
@@ -891,7 +891,7 @@ const Content: React.FC = () => {
     streamDisplayText,
     askStopped,
     isForeignPendingAsk,
-    /* The waiting phrase, the model's own thinking, and (plan 58 phase 1) the "From the notes"
+    /* The waiting phrase, the model's own thinking, and the "From the notes"
        block's own material all travel together while the live turn still streams — see
        LiveThinkingSnapshot. */
     liveThinking: { summary: thinkingSummary, reasoning: liveReasoning, kbAttachedNotes },
@@ -1060,16 +1060,16 @@ const Content: React.FC = () => {
   /** The bar's dash count follows the mounted tabs — six without Developer, seven with. */
   const tabBarIds = useMemo(() => deckyTabs.map((row) => row.id as BonsaiTabId), [deckyTabs]);
   /**
-   * Down from the tab bar (plan 30 W4). On Main, the chat's first stop, or the question box
-   * when the chat is empty (plan 84 step 5: the saved-chats row that used to sit there is gone; the Main
-   * tab's own action, through the chat title store). Every other body is wrapped in a TabBodyFocusRoot.
+   * Down from the tab bar. On Main, the chat's first stop, or the question box
+   * when the chat is empty (the Main tab's own action, through the chat title store). Every other body
+   * is wrapped in a TabBodyFocusRoot.
    * False when the target is not registered, and the bar lets Steam decide (the hidden-header trap
    * covers that landing).
    */
   const tabBarExitDown = useCallback(() => tabBarExitDownFor(currentTab), [currentTab]);
   /**
-   * The tab bar in Steam's strip at the top of the panel, drawn by the title view in Decky's bar (plan 84
-   * step 6): true once Decky's bar has been reshaped for it. Until then, and whenever Decky's bar is not
+   * The tab bar in Steam's strip at the top of the panel, drawn by the title view in Decky's bar:
+   * true once Decky's bar has been reshaped for it. Until then, and whenever Decky's bar is not
    * the shape that needs, the bar is drawn here in bonsAI's box as before.
    */
   const barInStrip = useTopStripTabBar({
@@ -1081,7 +1081,7 @@ const Content: React.FC = () => {
   /**
    * B inside a tab body. Steam's `Tabs` would focus its own header — hidden now, so that is the
    * ghost stop — unless `cancelSkipTabHeader` is set, in which case the press reaches this handler on
-   * the page's outer Focusable (read from Steam's source 2026-09-02, plan 30 § 8). The bar takes the
+   * the page's outer Focusable (read from Steam's source). The bar takes the
    * ring and the press is consumed the way DrgGlossaryTermChip consumes B; if the bar is not
    * registered the press is left alone and Steam backs out of the panel as it always could.
    */
@@ -1145,11 +1145,11 @@ const Root: React.FC = () => (
 
 export default definePlugin(() => {
   const stopGameSessionWatch = startGameSessionWatch(); // Steam's game notices reach the back end while the panel is closed
-  const stopKidsLockReport = startKidsLockReport(); // the back end hears Steam's Kids lock from load, panel open or not (plan 110d d5-A)
-  const stopScreenshotNotice = startScreenshotNoticeWatch(); // bonsAI's notice after a Steam screenshot (plan 110d)
+  const stopKidsLockReport = startKidsLockReport(); // the back end hears Steam's Kids lock from load, panel open or not
+  const stopScreenshotNotice = startScreenshotNoticeWatch(); // bonsAI's notice after a Steam screenshot
   return {
     name: "bonsAI",
-    /* The chat's name on the Main tab, the bonsAI wordmark elsewhere (plan 84 step 5). */
+    /* The chat's name on the Main tab, the bonsAI wordmark elsewhere. */
     titleView: <ChatTitleView />,
     content: <Root />,
     icon: (

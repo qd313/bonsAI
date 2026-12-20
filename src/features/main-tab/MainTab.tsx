@@ -10,7 +10,7 @@
  * Decky's title bar; this file tells them which chat is
  * open (useChatTitlePublisher) and hands them the chat moves.
  *
- * Used for: index.tsx's Main tab panel, fed by the large bundle of state and
+ * Used for: The Main tab panel (tabs/useMainTabPayload.tsx), fed by the large bundle of state and
  * callbacks the Ask logic builds elsewhere.
  *
  * Solves: Keeps the Main tab's layout in one place, separate from the logic
@@ -217,7 +217,7 @@ export type MainTabProps = {
  *    answer bubble inside it can read the scramble setting without it being threaded
  *    through as a prop — both the transcript and the Ask hook that feeds it are already
  *    at their size limit, with no room for one more.
- * 5. Draw the dock (marked while an answer's text is arriving, see
+ * 4. Draw the dock (marked while an answer's text is arriving, see
  *    mainTabDockClassName): the suggestion row, the Ask bar (which hands its own
  *    focus-jump functions back up through onFocusHandlersReady), a
  *    mic-permission notice if the microphone was refused, the screenshot

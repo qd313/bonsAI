@@ -10,7 +10,7 @@ const UNIFIED_INPUT_HEIGHT_MAX_PX = 200;
 /**
  * Room (px) between the corner icons (paperclip, mode chip, mic) and the question box's inner
  * edge, on the left, the right and underneath: the white focus ring reaches this far past a button
- * (outline 2 + offset 2, soft glow 5; gamepadAndPullModels.ts), and the box clips anything outside
+ * (outline 2 + offset 2, soft glow 5; src/styles/gamepadFocusRing.ts), and the box clips anything outside
  * itself. With the icons flush against the edge (0 px at the right and the bottom), the ring showed only
  * its top and left sides. Not scaled: the ring
  * it makes room for is not scaled either.

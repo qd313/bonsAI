@@ -8,7 +8,7 @@
   },
   "files_over_400_lines": {
     "label": "Files over 400 lines (app code, both sides)",
-    "best": 28,
+    "best": 27,
     "target": 30,
     "start_2026_09_09": 41,
     "direction": "lower_is_better",
@@ -34,7 +34,7 @@
   },
   "duplicate_lines_app": {
     "label": "Copy-pasted lines, app code",
-    "best": 867,
+    "best": 706,
     "target": 350,
     "start_2026_09_09": 717,
     "direction": "lower_is_better",
@@ -46,7 +46,7 @@
   },
   "duplicate_lines_be_tests": {
     "label": "Copy-pasted lines, back-end tests",
-    "best": 1801,
+    "best": 1793,
     "target": 700,
     "start_2026_09_09": 1372,
     "direction": "lower_is_better",
@@ -56,7 +56,7 @@
   },
   "unused_exports_fe": {
     "label": "Unused exports, front end",
-    "best": 21,
+    "best": 2,
     "target": 0,
     "start_2026_09_09": null,
     "direction": "lower_is_better",
@@ -64,7 +64,7 @@
   },
   "shell_props_to_tabs": {
     "label": "Things the main screen hands down to its tabs",
-    "best": 215,
+    "best": 201,
     "target": 150,
     "added_2026_09_14": "The screen file is the largest piece of screen code and its job is passing things along, so this is the size of that job. 108 of the 215 go to the Ask tab alone. Each tab's argument list is derived from the tab itself, so the compiler catches a missing one but nothing notices the list growing.",
     "direction": "lower_is_better",
@@ -194,7 +194,7 @@
   },
   "doc_size_kb_roadmap_details_2": {
     "label": "Living doc size: roadmap long notes, second file",
-    "best": 85.18,
+    "best": 70.66,
     "target": 50,
     "start_2026_11_24": 85.18,
     "direction": "lower_is_better",
@@ -228,7 +228,7 @@
   },
   "doc_size_kb_claude": {
     "label": "Living doc size: orientation (CLAUDE.md)",
-    "best": 2.91,
+    "best": 2.89,
     "target": 8,
     "start_2026_09_09": 13,
     "direction": "lower_is_better",

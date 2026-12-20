@@ -4,8 +4,7 @@
  *          ring to the Ask field, Up hands it to the transcript.
  * Used for: MainTabPresetAnimatedChips, every animation mode.
  * Solves: Steam treats a Focusable container as a column unless told otherwise, and the
- *         `flow-children="horizontal"` hint alone did not change that on device (2026-09-01,
- *         runs/PRESET-ONE-LINE-03-carousel-dpad.json): Left left the plugin for the Quick Access
+ *         `flow-children="horizontal"` hint alone did not change that on the Deck: Left left the plugin for the Quick Access
  *         rail and Down/Up stepped between chips. Explicit handlers — the same shape the Ask bar's
  *         buttons use — make the row behave like a row.
  * Does not: Move Steam's ring across containers itself; Down and Up call the registered handovers
@@ -34,16 +33,15 @@ export type BuildChipNavHandlersArgs = {
   /**
    * Fired the instant a Left/Right press is claimed *without* moving anywhere — Left at the first
    * chip, or Right at the last chip.
-   * Purely a signal for a caller-owned visual cue (the chip-row-out-of-chips glow, roadmap `[chips]`
-   * ★★, 2026-09-04) — it changes nothing about the move itself, which is why it is a separate,
+   * Purely a signal for a caller-owned visual cue (the chip-row-out-of-chips glow) — it changes nothing about the move itself, which is why it is a separate,
    * optional callback rather than folded into the return value.
    */
   onBlockedEdge?: (direction: "left" | "right") => void;
   /**
    * True while the panel's page has lost the browser's focus (lostFocusHop.ts's `panelLacksFocus`). A
    * Left or Right whose chip hop could not move Steam's ring is then declined rather than claimed, so Steam
-   * walks the row itself (plan 97, workshop:test-evidence/plan97-P97-L14-FREEZE.json: claimed, the press was
-   * dead and only the page's focus moved). With the page's focus present a press is claimed as before.
+   * walks the row itself (a claimed press was dead and only the page's focus moved). With the page's
+   * focus present a press is claimed as before.
    */
   lostFocus?: () => boolean;
 };
@@ -53,7 +51,7 @@ export type BuildChipNavHandlersArgs = {
  * chip and Right at the last both claim the move without moving by default: Steam's choice for
  * "left of the first chip" is the Quick Access rail, which walks the user out of the plugin by
  * accident.
- * Left at the first chip is a dead end (plan 105, lane C5): the first and second Left in a row hold, with the edge
+ * Left at the first chip is a dead end: the first and second Left in a row hold, with the edge
  * glow, and the third goes to Steam's menu (leftEdge.ts), with no glow, since the ring leaves the row.
  */
 export function buildChipNavHandlers(args: BuildChipNavHandlersArgs): ChipNavHandlers {

@@ -2,12 +2,11 @@
  * Title: The screenshot just taken, offered in the suggestion chips' place
  *
  * Purpose: A player takes a screenshot with Steam's own button, opens bonsAI on the Main tab, and wants
- * to ask about it. Finding that picture used to take five presses and a wait through the paperclip's
- * menu. Now, for two minutes after the picture was saved, the row above the question box holds one
+ * to ask about it. Finding that picture through the paperclip's menu takes five presses and a wait.
+ * Instead, for two minutes after the picture was saved, the row above the question box holds one
  * full-width chip instead of the two suggestion chips: the picture small at its left and the words
  * "Attach the screenshot you just took". Up from the question box reaches it and A attaches the
- * picture; the chips come back and the ring is on the question box, ready for the question. This is
- * option C on mock-up board 7, tab 6, the maintainer's pick for plan 108f.
+ * picture; the chips come back and the ring is on the question box, ready for the question.
  *
  * Used for: MainTabPresetRow.tsx, which draws `FreshScreenshotChip` as the row's third face (after the
  * help chip, before the suggestion chips) and decides what it shows with `useFreshShotHeldForRing`.
@@ -35,7 +34,7 @@
  *    the A press does. The dock does not scroll, so this hand-over moves no page.
  * 4. A on the chip attaches while the ring still rests on it, then hands the ring to the question box
  *    before the chip goes; `pressThenHandRingOn` hands it on again if the ring was left on nothing.
- * 5. The one exception (plan 111, board 10, tab 7, card B), only on the reopening that follows bonsAI's
+ * 5. The one exception, only on the reopening that follows bonsAI's
  *    own "Close menu & take screenshot", only once, and only while nothing has been pressed since
  *    (ownCaptureReopening.ts): the offer takes the row at once and the ring is moved onto it by
  *    Steam's transfer. The chip under the ring is never taken away first: the offer is drawn over the
@@ -79,7 +78,7 @@ import {
 } from "../media/ownCaptureReopening";
 import { registerFreshShotChipNav, takeFreshShotChipFocus, unregisterFreshShotChipNav } from "./freshShotChipNav";
 
-/** The words on the chip and its spoken name (the plan's wording, drawn on board 7). */
+/** The words on the chip and its spoken name. */
 const FRESH_SHOT_OFFER_WORDS = "Attach the screenshot you just took";
 
 /** The drawing's small picture: 34 by 21, 2 px corners, cropped to fill (68-share.css, `.b7t6-thumb`). */
@@ -273,7 +272,7 @@ function FreshShotChipRoot(props: {
 }
 
 /**
- * The one chip, as drawn on board 7 (card C): 26 tall and the row's whole width, in the suggestion
+ * The one chip: 26 tall and the row's whole width, in the suggestion
  * chips' look, the picture 34 by 21 at its left, a 7 px gap, then the words, cut with "…" if they do
  * not fit. `leaveDown` is the row's Down; `focusQuestionBox` hands the ring to the question box by
  * Steam's transfer; `onAttach` is the hook's `attachOffer`; `overChips` lays it over the chips for the

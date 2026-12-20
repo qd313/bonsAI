@@ -7,7 +7,7 @@
  *          reported, and for a chip that does not scroll).
  * Used for: MainTabPresetAnimatedChips, sessionRagComposer (which slot
  *           the corpus guarantee converts), section-4 styles.
- * Solves: One place for "two across" (D43, 2026-09-01) so the composer, the chip row and the
+ * Solves: One place for "two across" so the composer, the chip row and the
  *         row never disagree about what is on screen.
  * Does not: Measure anything — widths come from CSS (design-language rule 4). The character estimate
  *           here only sizes a hold time; the fit check that decides whether a label scrolls is made
@@ -17,8 +17,8 @@ import { holdMsForPresetText } from "./presets";
 import { presetPace } from "./presetPace";
 
 /**
- * Chips side by side in the row. The drawing (major-redesign.md § 2.3) has three; the maintainer
- * chose two on 2026-09-01 (D43) because three left ~12 characters per chip on the 300px column and
+ * Chips side by side in the row. The first drawing (docs/archive/major-redesign.md § 2.3) had three;
+ * two is the choice because three left ~12 characters per chip on the 300px column and
  * two leave ~20 — enough to recognise most suggestions without waiting for them to scroll.
  */
 export const PRESET_VISIBLE_SLOTS = 2;
@@ -33,29 +33,27 @@ export const PRESET_VISIBLE_SLOTS = 2;
 export function effectivePresetVisibleSlots(singleChip: boolean): number {
   return singleChip ? 1 : PRESET_VISIBLE_SLOTS;
 }
-/** Chip height, per the drawing (was 34 when the row was one chip). */
+/** Chip height in px. (The first drawing had 30; the chip in use is 26.) */
 export const PRESET_CHIP_HEIGHT_PX = 26;
-/** Space between the chips. From the design boards of 2026-09-16 (plan 60, board B): widened from
- * 4 so the two chips stop reading as one slab. */
+/** Space between the chips: wide enough that the two chips do not read as one slab. */
 export const PRESET_CHIP_GAP_PX = 6;
 /** Set explicitly so the label room is known by construction rather than by Steam's button default. */
 export const PRESET_CHIP_SIDE_PADDING_PX = 8;
 
 /**
- * How long the "ran out of chips" edge glow stays on screen (roadmap `[chips]` ★★, filed
- * 2026-09-04). One `usePresetRowNav` state clears the cue after this many ms so a second press at
+ * How long the "ran out of chips" edge glow stays on screen.
+ * One `usePresetRowNav` state clears the cue after this many ms so a second press at
  * the same edge always starts the glow fresh rather than extending a still-running one. The CSS
  * transition in section-4.ts ramps in over a fraction of this window — see the comment there.
  */
 export const PRESET_CHIP_BLOCKED_EDGE_FLASH_MS = 320;
 
 /*
- * Scroll settings. "Slow and calm" per the maintainer (2026-09-01). The units are Steam's Marquee and
- * undocumented (measured on device: about one pixel a second per unit); calibrated on device (row
- * PRESET-ONE-LINE-04) and only ever changed here. The suggestion chips' own scroller
- * (PresetChipScrollText) and the chat's name in Decky's bar (ChatNameWords.tsx, plan 84 step 5) both
- * read them through `presetScrollPlan`, so a chip label and a chat name move alike. Speed lowered 20%,
- * 25 to 20, by the maintainer's call in plan 72 (2026-09-27); the pause before the start is unchanged.
+ * Scroll settings, meant to be slow and calm. The units are Steam's Marquee and
+ * undocumented (measured on the Deck: about one pixel a second per unit), so they are calibrated there
+ * and only ever changed here. The suggestion chips' own scroller
+ * (PresetChipScrollText) and the chat's name in Decky's bar (ChatNameWords.tsx) both
+ * read them through `presetScrollPlan`, so a chip label and a chat name move alike.
  */
 export const PRESET_MARQUEE_SPEED = 20;
 export const PRESET_MARQUEE_DELAY_S = 1.5;
@@ -68,8 +66,8 @@ export const PRESET_MARQUEE_FADE_LENGTH = 8;
  */
 export const PRESET_CHIP_END_PAUSE_MS = 1500;
 /**
- * How long a long suggestion chip stands still each time its words reach their end (plan 96 F22, the
- * maintainer, 2026-10-18: "stop for a second"). It happens twice, once after each pass, and the chip
+ * How long a long suggestion chip stands still each time its words reach their end (one second).
+ * It happens twice, once after each pass, and the chip
  * may leave only after the second one.
  */
 export const PRESET_CHIP_READ_PAUSE_MS = 1000;
@@ -135,7 +133,7 @@ export function presetScrollPlan(overflowPx: number, startDelayMs?: number): Pre
 }
 
 /**
- * Device-measured 6.45 px per character at 12 px (PHASE4-CHIPS-01, 2026-08-29: 219.2 px for 34
+ * Measured on the Deck: 6.45 px per character at 12 px (219.2 px for 34
  * characters, 379.8 px for 59). Used only to size a hold floor, where an over-estimate costs a
  * longer hold and nothing else.
  */
@@ -145,8 +143,8 @@ const PRESET_COLUMN_PX = 300;
 
 /**
  * The room for one chip's label: the column (less the gap between chips) shared by the chips
- * showing, minus the chip padding. One chip has ~284 px, two ~131 px. This used to assume two
- * even when one wide chip was showing, which held a one-chip label longer than it needed.
+ * showing, minus the chip padding. One chip has ~284 px, two ~131 px. It must follow the real
+ * chip count: assuming two when one wide chip shows would hold a one-chip label longer than it needs.
  */
 function labelRoomPx(chipCount: number): number {
   const n = Math.max(1, chipCount);

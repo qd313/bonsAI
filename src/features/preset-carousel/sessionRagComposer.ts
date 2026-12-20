@@ -130,15 +130,15 @@ export function composeSessionPresets({
 
   // V1, the guarantee. Rolling per slot at ~30% means three static chips come up about a third
   // of the time (0.7^3 = 34%), so a player with a covered game could open the plugin and see no
-  // sign the corpus exists -- which is what Phase 4's discovery found on Deck. When candidates
+  // sign the corpus exists -- which was seen on the Deck. When candidates
   // exist, at least one slot is a RAG chip.
   //
   // The converted slot is the last one that is actually on screen — not the first, and not the
   // last seed. The first chip is the one a contextual reseed has deliberately chosen for the
   // category the user just used, and overwriting that would trade one kind of relevance for
-  // another. And seeds arrive in threes while the row shows PRESET_VISIBLE_SLOTS of them (two,
-  // D43 2026-09-01): converting the third seed would satisfy the guarantee somewhere nobody can
-  // see, which is the original Phase 4 discovery all over again.
+  // another. And seeds arrive in threes while the row shows PRESET_VISIBLE_SLOTS of them (two):
+  // converting the third seed would satisfy the guarantee somewhere nobody can
+  // see, which is the same no-sign-of-the-corpus problem again.
   if (!out.some((prompt) => ragTexts.has(prompt.text))) {
     const forced = pickRag();
     if (forced) {
@@ -165,7 +165,7 @@ export function composeSessionPresets({
 }
 
 /**
- * Plan 104, lane C2. After an answer the back end names the game's chips closest to what was asked
+ * After an answer the back end names the game's chips closest to what was asked
  * (see closest on the candidate). They take the first places in the row, in the back end's order, so
  * the chips on screen are the closest ones; whatever the rolls placed is dealt behind them, and none
  * shows twice. Only as many as the row has places for: the rest are dealt by the next-chip rule.

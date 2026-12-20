@@ -50,7 +50,7 @@ export const PRESET_DECODE_CARET_CHAR = "▋";
  * Churn glyph pool for the still-scrambling tail: printable ASCII plus half-width katakana
  * (U+FF66-U+FF9D). Both render half-width. Full-width CJK would not: a double-width churn glyph
  * would run past the end of the scramble layer and be cut off mid-glyph. The layer is clipped to the
- * width of the real words (presetChipButton.tsx, plan 105 lane B3), so the glyphs never change the
+ * width of the real words (presetChipButton.tsx), so the glyphs never change the
  * chip's width; half-width ones keep the scramble looking like the letters it will become.
  */
 const PRESET_DECODE_GLYPH_POOL: string = (() => {
@@ -87,9 +87,9 @@ export function composeDecodeText(
 
 /**
  * The same label, cut where the colour changes: the locked real letters, the caret (empty while
- * it blinks off), and everything after it. The caret used to be a character inside one string with
- * the letters, so it could only ever be drawn in their colour -- pale, not the accent green (row
- * PRESET-STREAM-ANIM-01, failed on the Deck 2026-09-26). While the caret is off, the churn glyph
+ * it blinks off), and everything after it. The caret is its own part because a caret that is a
+ * character inside one string with the letters can only be drawn in their colour -- pale, not the
+ * accent green. While the caret is off, the churn glyph
  * under it belongs to the tail, so it keeps the letters' colour too.
  */
 export type DecodeTextParts = { locked: string; caret: string; tail: string };

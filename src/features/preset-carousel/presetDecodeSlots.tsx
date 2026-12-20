@@ -6,7 +6,7 @@
  * caret. The chip button it draws is DecodePresetChipButton, in presetDecodeChipButton.tsx.
  *
  * Used for: MainTabPresetAnimatedChipsInner in src/features/preset-carousel/MainTabPresetAnimatedChips.tsx,
- * whenever the row is not drawing the static look (plan 105: decode unless the system asks for less
+ * whenever the row is not drawing the static look (decode unless the system asks for less
  * motion; the row decides, and under less motion this component is not drawn at all).
  *
  * Solves: Runs the reveal on a single shared requestAnimationFrame loop, writing straight to each
@@ -48,12 +48,12 @@ import {
 
 
 /**
- * Writes one frame of a reveal into a label's spans. It runs only when the old single whole-label
- * write ran -- a lock advance, a churn refresh or a blink, never every frame -- and a part that did
+ * Writes one frame of a reveal into a label's spans. It runs only on a lock advance, a churn refresh
+ * or a blink, never every frame, and a part that did
  * not change is not written: a blink touches the caret alone, a churn refresh the tail (and the
- * caret only if it blinked too). Plan 69's frame-rate lesson is that what costs frames is how often
- * and how much of the panel changes, and neither grows here: the label is redrawn on the same ticks
- * as before, one chip-sized box, still with no React render.
+ * caret only if it blinked too). What costs frames is how often
+ * and how much of the panel changes, so the label is redrawn only on those ticks,
+ * one chip-sized box, with no React render.
  */
 function paintDecodeLabel(nodes: DecodeLabelNodes | undefined, parts: DecodeTextParts): void {
   if (!nodes) return;
@@ -251,7 +251,7 @@ export function MainTabPresetDecodeSlots(
       window.cancelAnimationFrame(rafId);
       timeouts.forEach((id) => window.clearTimeout(id));
     };
-    // askRestartToken restarts this whole effect on every completed Ask (D58 #3) even when
+    // askRestartToken restarts this whole effect on every completed Ask even when
     // seedsKey is unchanged, which is exactly what happens under a pinned QA batch: it always
     // resolves to the same three chips, so seedsKey alone never signals that an Ask happened.
   }, [seedsKey, seeds, useLocalKnowledgeBase, slotCount, askRestartToken, stayBoard]);

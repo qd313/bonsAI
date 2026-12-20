@@ -7,7 +7,7 @@
  * of suggestions; after that it hands over to the animated preset chips, and
  * it can also show one extra chip: a hint offering to fold the running game
  * into the question, or a suggestion the AI itself put forward. For two
- * minutes after a screenshot (plan 108f), one chip offering to attach it takes
+ * minutes after a screenshot, one chip offering to attach it takes
  * the suggestion chips' place (FreshScreenshotChip.tsx).
  *
  * Used for: MainTab, in the row directly above the Ask bar.
@@ -45,7 +45,7 @@ import { useFreshScreenshotOffer } from "../media/useFreshScreenshotOffer";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { FreshScreenshotChip, useFreshShotHeldForRing } from "./FreshScreenshotChip";
 
-/** What the screenshot offer needs from the Main tab (plan 108f). */
+/** What the screenshot offer needs from the Main tab. */
 type ScreenshotOfferInputs = {
   /** The Media library permission after the Kids lock (index.tsx's gated capabilities); false: no look, no offer. */
   allowed: boolean;
@@ -57,8 +57,8 @@ const NO_SCREENSHOT_OFFER: ScreenshotOfferInputs = { allowed: false, hasAttachme
 /**
  * The help chip's own focus container. The chip sits alone in the row, so it needs the same two things the
  * suggestion chips' container gives them: a nav node registered as "preset-carousel", so the ring is carried
- * to it by Steam's transfer (a plain focus() moves the DOM's focus only; the stand-in's D-pad went past the
- * chip to the tab bar, plan87-S-S1-HELP-CHIP.json), and the row's moves: Up to the stop above the chat,
+ * to it by Steam's transfer (a plain focus() moves the DOM's focus only, so the D-pad went past the
+ * chip to the tab bar), and the row's moves: Up to the stop above the chat,
  * Down to the question box, Left and Right held so the ring does not leave the plugin.
  */
 function HelpChipRoot(props: { focusUnifiedTextField: () => boolean; children: React.ReactNode }) {
@@ -73,7 +73,7 @@ function HelpChipRoot(props: { focusUnifiedTextField: () => boolean; children: R
         navRef,
         onMoveUp: () => chipRowExitUp(),
         onMoveDown: () => props.focusUnifiedTextField() === true,
-        /* A dead end: the first and second Left in a row hold, the third goes to Steam's menu (leftEdge.ts, plan 105). */
+        /* A dead end: the first and second Left in a row hold, the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("help-chip", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}
@@ -102,7 +102,7 @@ function InjectChipRoot(props: { focusUnifiedTextField: () => boolean; children:
         navRef,
         onMoveUp: () => takeChipSlotFocus() || chipRowExitUp(),
         onMoveDown: () => props.focusUnifiedTextField() === true,
-        /* The same dead end as the help chip's (leftEdge.ts, plan 105). */
+        /* The same dead end as the help chip's (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("ai-chip", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}
@@ -198,9 +198,8 @@ export function MainTabPresetRow({
    * Every chip mode's walk restarts from the new chips because a completed Ask reseeds
    * `suggestedPrompts` with new text -- `seedsKeyFrom` changes, so the mode's own effect restarts.
    * A pinned QA batch breaks that: it always resolves to its first three entries verbatim
-   * (data/presets.ts's `applyTempFrozenCarousel`), so the text never changes and the effect never
-   * restarts. That mattered most while the walk stopped after one minute (chips 6-10 of ten never
-   * came into view, D58 #3, KB-ANSWER-02; the minute was dropped in plan 72). This token is
+   * (presets.ts's `applyTempFrozenCarousel`), so the text never changes and the effect never
+   * restarts. This token is
    * independent of the seed text, so it restarts the walk even when the reseed produced exactly
    * the same three chips. Bumped on the Ask *completing* (isAsking true -> false), which is when
    * useBonsaiAskOrchestration actually reseeds -- not on Ask start.
@@ -214,10 +213,10 @@ export function MainTabPresetRow({
     wasAskingRef.current = isAsking;
   }, [isAsking]);
   /* New chips wait while the ring is on the row: a finished answer must not change the chip a
-     person is standing on (useChipsHeldUnderRing.ts, plan 93). */
+     person is standing on (useChipsHeldUnderRing.ts). */
   const newestChips = useMemo(() => ({ seeds: suggestedPrompts, token: askRestartToken }), [suggestedPrompts, askRestartToken]);
   const chips = useChipsHeldUnderRing(presetCarouselHostRef, newestChips);
-  /* The screenshot just taken (plan 108f, option C): looked for when the panel opens, only with the permission on.
+  /* The screenshot just taken: looked for when the panel opens, only with the permission on.
      It does not run out while the ring rests on it (FreshScreenshotChip.tsx, point 2). */
   const offerChipRef = useRef<HTMLDivElement | null>(null);
   const ringOnOffer = useCallback(() => elementHasGamepadFocus(offerChipRef.current), []);

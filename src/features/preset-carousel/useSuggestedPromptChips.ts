@@ -6,9 +6,9 @@
  *         what the knowledge base knows about the running game, and it re-rolls on four
  *         different triggers. None of that has anything to do with asking a question.
  * Does not: Ask anything, or know a reply has arrived.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-14 with the order of its own
+ * Caution: Taken out of useBonsaiAskOrchestration with the order of its own
  *          hooks unchanged, because React only tolerates a fixed order. It is called from
- *          exactly the position the block used to occupy. Keep it there.
+ *          exactly the position the block holds there. Keep it there.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Router } from "@decky/ui";
@@ -56,8 +56,8 @@ export interface SuggestedPromptChips {
  * Four things cause a re-roll, and they are not interchangeable: the first open once
  * settings have loaded, the running game changing, the developer override being flipped,
  * and the Ask code asking for a contextual set after a reply. Each has its own guard,
- * because the guards used to overlap and the result was that chips drawn from the
- * knowledge base could never appear at all.
+ * because overlapping guards would keep chips drawn from the
+ * knowledge base from ever appearing.
  *
  * Every hook below must keep its position. React matches hooks by the order they run in.
  */
@@ -82,10 +82,10 @@ export function useSuggestedPromptChips(
     candidates: [],
   });
   const prevAppIdForPresetReseedRef = useRef<string | undefined>(undefined);
-  // Always reseed on mount, so reopening the QAM draws fresh chips. This used to start as
-  // `!!survivalPeek?.suggestedPrompts?.length`, which meant a restored session skipped the
-  // reseed entirely and kept the same three chips for the rest of the Steam session — the
-  // session RAG roll never re-ran, so RAG chips could never appear after the first seeding.
+  // Always reseed on mount, so reopening the QAM draws fresh chips. Starting it as
+  // `!!survivalPeek?.suggestedPrompts?.length` would make a restored session skip the
+  // reseed entirely and keep the same three chips for the rest of the Steam session — the
+  // session RAG roll would never re-run, so RAG chips could never appear after the first seeding.
   // The ref still guards against re-running when `reseedSuggestedPrompts` changes identity.
   //
   // Restored prompts stay on screen until the reseed's RPC resolves, so there is no empty
@@ -147,7 +147,7 @@ export function useSuggestedPromptChips(
           staticSeeds,
           ragCandidates: candidates,
           // QA override: every eligible slot takes a RAG chip instead of rolling 0.3, so
-          // SESSION-RAG-CHIPS-01 stops depending on luck. Developer tab only, default off.
+          // a check of those chips does not depend on luck. Developer tab only, default off.
           ...(a.devForceSessionRagChips ? { ragProbability: 1 } : {}),
         }),
       );
@@ -176,10 +176,10 @@ export function useSuggestedPromptChips(
   /*
    * One identity for the life of the hook, always running the newest reseedNow. The Ask hook calls
    * this after every answer from applyBackgroundStatusToUi, a useCallback that does not list it as
-   * a dependency, so it kept the copy from its first render -- when the knowledge-base setting still
-   * read its UI default (off) because settings had not loaded. Every after-answer reseed then drew
-   * from the pool that holds the "Enable local knowledge base" chip, with the knowledge base on
-   * (plan 70 flow L7; plan72-F4-TIP.json), and never mixed in the game's own note chips.
+   * a dependency, so it would keep the copy from its first render -- when the knowledge-base setting still
+   * read its UI default (off) because settings had not loaded. Every after-answer reseed would then draw
+   * from the pool that holds the "Enable local knowledge base" chip, with the knowledge base on,
+   * and never mix in the game's own note chips.
    */
   const reseedNowRef = useRef(reseedNow);
   reseedNowRef.current = reseedNow;

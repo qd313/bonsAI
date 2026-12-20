@@ -8,11 +8,11 @@
  * that stays when two are showing. So with one chip at least every second chip is the game's, with
  * two chips one of the pair is always the game's, and the game's share overall is about 55 in 100.
  * Right after an answer the chips closest to the question that are not yet shown go first, whatever
- * the anchor is (closestPending, plan 104 lane C2); once they are all shown the rule above runs.
+ * the anchor is (closestPending); once they are all shown the rule above runs.
  *
  * Used for: presetSlotRotation (fade, static, decode) and the carousel's auto-advance tick.
  *
- * Solves: Plan 70's finding (PHASE4-CHIPS-01, CHIP-ROTATION-01): with a game running and one chip
+ * Solves: One rule for every style. Measured on the Deck, with a game running and one chip
  * showing, the game's own chip showed for 17 of 420 seconds and never came back, because three of the
  * four styles refilled from the fixed pool only and the fourth had its own, different rule. Also: the
  * game's chips are dealt in turns, so one does not come back while the others have not had theirs, and
@@ -53,7 +53,7 @@ export type NextChipArgs = {
   /** Chance of another game chip after a game chip; the Developer-tab override sets it, else 0.2. */
   againChance?: number;
   /**
-   * Plan 104, lane C2. Right after an answer: the texts of the game's chips closest to the question
+   * Right after an answer: the texts of the game's chips closest to the question
    * that have not been on screen yet, closest first. They come before every other rule.
    */
   closestPending?: readonly string[];

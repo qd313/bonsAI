@@ -2,7 +2,7 @@
  * Title: Where the ring goes to reach the screenshot offer
  *
  * Purpose: Right after a screenshot, the row above the question box can hold one chip, "Attach the
- * screenshot you just took", in the suggestion chips' place (FreshScreenshotChip.tsx, plan 108f). Like
+ * screenshot you just took", in the suggestion chips' place (FreshScreenshotChip.tsx). Like
  * the help chip and the AI's own suggestion chip, it sits in a focus container of its own, and the
  * ring can only be carried into a container by Steam's own transfer. This file keeps the handle to
  * that container and does the transfer, the same way injectChipNav.ts does for the AI's chip.

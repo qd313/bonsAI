@@ -32,7 +32,7 @@ import {
  * A chip that decodes in starts to slide this long after the last letter the eye can see has settled.
  * The scramble beyond the chip's right edge is hidden, so that moment, not the last letter, is where the
  * reveal ends for the person; the Deck timed 0.45 to 0.55 s of stillness when the slide waited out the
- * ordinary 1.5 s from the reveal's start instead (plan105-P105-CHIP-DECODE-STEP-01).
+ * ordinary 1.5 s from the reveal's start instead.
  */
 const PRESET_DECODE_SLIDE_LEAD_MS = 100;
 import type { ChipScrollListener } from "./presetChipStay";
@@ -70,13 +70,13 @@ type ScrollLeg = "waiting" | "crawl1" | "read1" | "back" | "crawl2" | "read2";
 /**
  * The words of a chip, scrolled sideways when they are too long for it. The chip's own scroll rather
  * than Steam's Marquee, because the Marquee has no stop at the end: its scroll cannot be told to stand
- * still for a moment once the last words are in view, and that is what the maintainer asked for
- * (2026-10-02). The overflow is still decided on the live element, never from a predicted width: the
+ * still for a moment once the last words are in view, and the chip needs that stop. The overflow is
+ * decided on the live element, never from a predicted width: the
  * words' width and the room are read off the two elements after they are laid out (and again when the
- * room changes), as the roadmap's marquee item insists.
+ * room changes).
  *
  * The time line is presetScrollPlan (presetRowLayout.ts), the same one the chip's stay time reads.
- * The chip shows its words twice before it changes (plan 96 F22): they wait at the left edge, scroll
+ * The chip shows its words twice before it changes: they wait at the left edge, scroll
  * to the end at the set speed, stand a second, jump back to the start in a moment, scroll to the end
  * again, and then stay where they are. Nothing moves after the second pass, so the last stand lasts
  * for as long as the chip stays; the row replaces the chip when it is over (below). Each leg is one
@@ -332,11 +332,10 @@ function PresetChipPlainText({ text, onNeed }: { text: string; onNeed?: ChipNeed
 /**
  * The Test and Tip badges, pinned before the prompt text -- shared by every animation mode's
  * label so the two checks that decide "is this chip pinned/note-sourced" and "does its badge
- * draw" can never drift apart again. Decode mode used to build its own label from scratch
- * (DecodePresetChipButton) and carried the Test badge over but not this one: a real, note-sourced
- * chip's `ragTip` flag was true, yet nothing in decode's JSX ever read it, so the dot never drew
- * even though the chip's words really did come from the game's own notes (CHIP-BUTTON-09, found
- * on the Deck with Half-Life 2 running, 2026-09-18). Both label components now render this same
+ * draw" can never drift apart. Decode mode has to render this too: a label built separately
+ * (DecodePresetChipButton) that carried the Test badge but not this one would never draw the Tip
+ * dot on a real, note-sourced chip, though its `ragTip` flag is true and the words do come from
+ * the game's own notes. Both label components render this same
  * function instead of their own copy of the badge markup.
  */
 export function PresetChipLeadingBadges({ p }: { p: PresetPrompt }) {
@@ -382,7 +381,7 @@ export function PresetChipLeadingBadges({ p }: { p: PresetPrompt }) {
 
 /**
  * Badges stay pinned at the left of the chip and only the prompt text scrolls: the Tip badge exists
- * to be seen at a glance (Phase 4 track 1), and a badge that scrolled away would defeat that.
+ * to be seen at a glance, and a badge that scrolled away would defeat that.
  */
 function PresetChipLabel({
   p,

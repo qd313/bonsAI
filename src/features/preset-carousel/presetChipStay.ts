@@ -1,16 +1,16 @@
 /**
  * Title: How long a long chip stays, read off the chip itself
  * Purpose: A long chip scrolls its words to the end, stands, jumps back and scrolls to the end a
- *          second time, then stands still (PresetChipScrollText; plan 96 F22). This module carries that
+ *          second time, then stands still (PresetChipScrollText). This module carries that
  *          chip's real time line up to the row (its `stayMs` is the whole read-twice time), so the row
  *          replaces the chip one stand after the second pass, never earlier, instead of on the row's
  *          own beat.
  * Used for: The fade, plain and decode chip styles (MainTabPresetAnimatedChips.tsx,
  *           presetDecodeSlots.tsx); the chip reports through PresetChipButton's onScrollPlan.
  * Solves: The row timed a chip from a character count (presetHoldMs) and only used the scroll as a
- *         floor, so a long chip stood still 3 to 10 s after its words stopped (Deck, 2026-10-02,
- *         plan 79: the maintainer asked for about 1.5 s). The chip knows its real overflow, so the
- *         row now asks the chip.
+ *         floor, so a long chip stood still 3 to 10 s after its words stopped (measured on the Deck;
+ *         about 1.5 s is wanted). The chip knows its real overflow, so the
+ *         row asks the chip.
  * Does not: Draw anything or move anything. A chip whose words fit reports nothing, and the row
  *           keeps the stay time it always had for it. The sliding (carousel) style does not report:
  *           its chips are re-created as the history trims, so it keeps its own beat.

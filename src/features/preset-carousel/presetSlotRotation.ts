@@ -4,10 +4,10 @@
  *          order, otherwise the one next-chip rule (nextChipRule.ts) over the opening seeds not yet
  *          shown, the running game's own chips and the sampled pool.
  * Used for: MainTabPresetAnimatedChips fade / static / decode modes (PRESET_VISIBLE_SLOTS across).
- * Solves: Seeds arrive in threes and the row shows two (D43, 2026-09-01), so the third seed has to
+ * Solves: Seeds arrive in threes and the row shows two, so the third seed has to
  *         wait its turn instead of never appearing; and a pinned batch longer than the row has to be
  *         walked in order, which "first entry not on screen" alone cannot do with fewer than three
- *         slots (it ping-ponged between the first two when the row was one chip, 2026-08-31).
+ *         slots (it ping-pongs between the first two when the row is one chip).
  * Does not: Pick the game's chips for a fresh row — see sessionRagComposer.
  */
 import {
@@ -38,7 +38,7 @@ export type SlotRotation = {
   /** Opening seeds that carry the game's own mark, so a chip's kind is known from its text alone. */
   gameSeeds: readonly string[];
   /**
-   * Plan 104, lane C2: the game's chips closest to the question just answered that have not been on
+   * The game's chips closest to the question just answered that have not been on
    * screen yet, closest first. Each change takes the next one before any other rule applies.
    */
   closestPending: readonly string[];

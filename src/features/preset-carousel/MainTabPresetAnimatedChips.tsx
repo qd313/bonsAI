@@ -10,8 +10,7 @@
  *
  * Used for: MainTabPresetRow, whenever it is not showing the plain "How to use
  * bonsAI" help chip instead. The row picks static when the system asks for less
- * motion and decode otherwise; there is no setting (plan 105 removed the fade
- * and sideways-carousel styles and the Developer tab's picker).
+ * motion and decode otherwise; there is no setting.
  *
  * Solves: Keeps two chip-arrival looks sharing the same D-pad wiring and the
  * same chip button, so a change to how a chip looks or behaves is one change,
@@ -36,7 +35,7 @@
  *    runs on a single shared animation frame rather than React state, so a
  *    churning chip does not force a re-render on every frame.
  * 4. Both keep changing chips for as long as the row is mounted (the
- *    maintainer's call, plan 72). They hold while an answer is written or
+ *    maintainer's call). They hold while an answer is written or
  *    Steam's ring is on the row (usePresetRowNav's rowHeld). Closing the Quick
  *    Access panel or leaving the Main tab unmounts the row, and the effect
  *    cleanups stop every timer.
@@ -54,13 +53,10 @@
  * - The shared focus container needs both the flow-children="horizontal"
  *   hint and its own registered Up/Down handovers: Steam treats a Focusable
  *   as a column by default, and the hint alone was not enough to change that
- *   on its own, measured on device.
+ *   on its own, measured on the Deck.
  *
- * Split across files (plan 65): the decode-text maths, the stagger timings and
- * normalizeThreeSeeds, the plain chip button and its badges, PresetRowFocusRoot/usePresetRowNav,
- * and decode mode's own chip row live in src/features/preset-carousel/ (presetChipDecodeText,
- * presetChipShared, presetChipButton, presetRowFocusNav, presetDecodeSlots). This file re-exports
- * the few names the test file still imports by the old path.
+ * This file re-exports usePresetRowNav, composeDecodeText, PRESET_DECODE_CARET_CHAR and the props type
+ * for the tests, which import them from here.
  */
 import React, { useEffect, useRef, useState } from "react";
 import { type PresetPrompt } from "./presets";
@@ -80,11 +76,11 @@ import {
   prefersReducedMotion,
 } from "./presetChipShared";
 
-// Re-exported so MainTabPresetAnimatedChips.test.tsx's existing imports (and this file's own
-// public prop type) keep working unchanged; the real definitions now live in presetRowFocusNav.tsx
+// Re-exported so MainTabPresetAnimatedChips.test.tsx's imports (and this file's own
+// public prop type) work; the real definitions live in presetRowFocusNav.tsx
 // / presetChipDecodeText.ts / presetChipShared.ts alongside the rest of the row's D-pad wiring,
 // decode maths and shared row timings/prop contract, respectively. MainTabPresetAnimatedChipsProps
-// moved to presetChipShared.ts specifically so presetDecodeSlots.tsx (which needs the type) does
+// in presetChipShared.ts specifically so presetDecodeSlots.tsx (which needs the type) does
 // not have to import it back from this file, which imports presetDecodeSlots.tsx itself.
 export { usePresetRowNav };
 export { composeDecodeText, PRESET_DECODE_CARET_CHAR };
@@ -194,7 +190,7 @@ function MainTabPresetPlainSlots(props: Omit<MainTabPresetAnimatedChipsProps, "a
       timeouts.forEach((id) => window.clearTimeout(id));
       standDown.forEach((stop) => stop());
     };
-    // askRestartToken restarts this whole effect on every completed Ask (D58 #3) even when
+    // askRestartToken restarts this whole effect on every completed Ask even when
     // seedsKey is unchanged, which is exactly what happens under a pinned QA batch: it always
     // resolves to the same three chips, so seedsKey alone never signals that an Ask happened.
   }, [seedsKey, seeds, useLocalKnowledgeBase, slotCount, askRestartToken, rowHeld, stayBoard]);
@@ -211,7 +207,7 @@ function MainTabPresetPlainSlots(props: Omit<MainTabPresetAnimatedChipsProps, "a
         >
           {/* No key of its own: one button per slot, only its words change -- decode mode's
               shape. Keyed by its text, a swap destroyed the button holding the ring and nothing
-              took it over (plan70-PRESET-ONE-LINE-03.json, static and fade). */}
+              took it over. */}
           <PresetChipButton
             preset={p}
             setUnifiedInput={setUnifiedInput}

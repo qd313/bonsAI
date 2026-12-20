@@ -6,10 +6,9 @@
  * Used for: presetRowLayout (hold and turn lengths), the fade, plain, decode and sliding chip styles
  *           in MainTabPresetAnimatedChips and presetDecodeSlots.
  * Solves: One chip draws the eye, even more so when it fades in, so it needs far less still time than
- *         two chips side by side, which are busier and more to read. Before plan 78 the hold was
- *         300 ms a letter, 8 to 32 s, with a 2 s fade out, whatever the chip count (about 15 s a turn
- *         for a typical label: two chips a minute with one chip showing, "useless to show off the
- *         features"). Plan 78 made that about 7 s with one chip, 11 s with two; plan 96 (maintainer: "change too fast") slowed it to a 6 to 12 s hold with one chip and 9 to 18 s with two.
+ *         two chips side by side, which are busier and more to read. The hold is a time per letter
+ *         kept between a least and a most: 6 to 12 s with one chip and 9 to 18 s with two (about 7 s and
+ *         11 s for a typical label), slow enough that chips do not seem to change too fast.
  * Does not: Decide which chip comes next (nextChipRule) or how long a long label needs to scroll
  *           (presetRowLayout, which makes the hold at least one full scroll).
  */

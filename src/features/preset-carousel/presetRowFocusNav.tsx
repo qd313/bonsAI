@@ -35,8 +35,8 @@ import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
  * `navRef` is what lets the Ask bar hand the ring up across that boundary. Steam populates it with
  * the container's nav node, which is the only supported way to move the gamepad ring between
  * containers — a plain `focus()` moves `activeElement` and leaves the ring where it was
- * (navFocusRegistry, measured 2026-08-04). That split is what put a ring on a chip while the D-pad
- * was really on the tab strip, found on device 2026-08-28.
+ * (navFocusRegistry). Using `focus()` across that boundary left the ring on a chip while the D-pad
+ * was really on the tab strip.
  */
 export function PresetRowFocusRoot(props: {
   className: string;
@@ -64,7 +64,7 @@ export function PresetRowFocusRoot(props: {
  * The D-pad graph for the chips, the same shape as the Ask bar's buttons: each chip carries its own
  * Left/Right/Up/Down handlers, spread onto the Decky Button through the cast the repo uses for the
  * Steam props Decky's types omit. Steam treats a Focusable as a column unless told otherwise, and
- * the `flow-children="horizontal"` hint alone did not change that on device (2026-09-01): Left left
+ * the `flow-children="horizontal"` hint alone did not change that on the Deck: Left left
  * the plugin for the Quick Access rail and Down/Up walked between chips. Left/Right move DOM focus
  * between siblings of this one container, which is the one case a plain `focus()` is right for;
  * Down and Up hand the ring across a container boundary through the registered handovers.
@@ -93,16 +93,16 @@ export function usePresetRowNav(
     (i: number): boolean => {
       const el = buttonRefs.current[i];
       if (!el) return false;
-      /* Siblings of one container; still a plain focus() Steam does not see while the page lacks focus (plan 97). */
+      /* Siblings of one container; still a plain focus() Steam does not see while the page lacks focus. */
       return plainHop(el, "chip");
     },
     [],
   );
   /*
-   * Which chip, if any, should show the "ran out of chips" edge cue right now (roadmap `[chips]`
-   * ★★, filed 2026-09-04). `buildChipNavHandlers`' `onBlockedEdge` fires only on a Left/Right press
-   * that was claimed *without moving anything* -- exactly the case that used to leave the screen
-   * looking identical to a stall. A timeout clears it after PRESET_CHIP_BLOCKED_EDGE_FLASH_MS so a
+   * Which chip, if any, should show the "ran out of chips" edge cue right now.
+   * `buildChipNavHandlers`' `onBlockedEdge` fires only on a Left/Right press
+   * that was claimed *without moving anything*, a case that would otherwise look identical to a
+   * stall. A timeout clears it after PRESET_CHIP_BLOCKED_EDGE_FLASH_MS so a
    * second press at the same edge always restarts the cue rather than extending one already
    * running out.
    */
@@ -131,23 +131,13 @@ export function usePresetRowNav(
         exitDown: () => exitDown?.() === true,
         // The lowest stop of the newest reply is what sits above the dock whenever a reply is on
         // screen; with no reply at all (an empty chat), fall back to the stop above the chat
-        // (`takeAboveTheChat`: the chat slot row until plan 84 step 5 removed it, the tab bar since)
-        // rather than let Steam's own navigation take over. D58 #2, measured
-        // 2026-09-03: leaving that unclaimed made Steam's own multi-step fallback walk one chip
-        // to the left per Up press -- four wasted presses before a fifth finally reached the slot
-        // row (runs/PRESET-ROW-up-from-chips-probe.json). Trying both here, in order, claims the
-        // move on the first press instead.
-        //
-        // This used to aim at the session context strip, which really was the last stop above the
-        // dock -- until plan 62 3c folded that strip into the Show details panel as a tab and
-        // removed it. Nothing has been registered under that name since, so the first half always
-        // reported false and every Up press fell through to the chat slot row, stepping over the
-        // whole reply. Measured on the Deck 2026-09-21, roadmap: "Walking up from the question box
-        // skips every reply row".
+        // (`takeAboveTheChat`) rather than let Steam's own navigation take over. Leaving Up
+        // unclaimed makes Steam's multi-step fallback walk one chip to the left per press, four
+        // wasted presses before it reaches the stop above the chat. Trying the stops in order
+        // (`chipRowExitUp`) claims the move on the first press instead.
         //
         // The two permission rows sit between the reply and the chips when they show, lowest
-        // first; Up skipped both for Show details (plan70-PERMS-CLEAN-05-06.json). The Save chat to
-        // Desktop row that sat below them is gone since plan 72 (it is the chat row's save icon).
+        // first; Up has to stop on them, not skip past both to Show details.
         exitUp: chipRowExitUp,
         onBlockedEdge: () => flagBlockedEdge(index),
         lostFocus: panelLacksFocus,
@@ -159,8 +149,8 @@ export function usePresetRowNav(
   /*
    * The row may not start a new chip change right now: an answer is being written, or Steam's ring
    * sits on one of its chips. A chip that changed under the ring took the press meant for the words
-   * the person had just read (plan72-Z-FREEPLAY.json finding 4, decode style), and a fading chip
-   * stops being a focus stop, so Steam dropped the ring (plan70-PRESET-ONE-LINE-03.json). The whole
+   * the person had just read, and a fading chip
+   * stops being a focus stop, so Steam dropped the ring. The whole
    * row holds, not only the ringed chip, and every style asks this at each cycle boundary -- never
    * as an effect dependency, because restarting a style's effect resets and re-animates the row.
    * Steam's ring, not DOM focus: on device the two disagree (elementHasGamepadFocus).
@@ -176,12 +166,12 @@ export function usePresetRowNav(
  * Up out of the suggestion chips: the stop just above the dock, tried in the order the comment in
  * usePresetRowNav's `handlersFor` explains. Its own named function so the Show details line, when it
  * takes the chip's place above the question box (DetailsSlot.tsx), leaves by exactly the same way.
- * The first-time setup's card (FirstRunSetupCard.tsx, plan 105 D3) is tried first: it only shows on an empty chat.
+ * The first-time setup's card (FirstRunSetupCard.tsx) is tried first: it only shows on an empty chat.
  *
- * With the newest question closed (an older one open, plan 79) its row is the stop right above, and
+ * With the newest question closed (an older one open) its row is the stop right above, and
  * nothing of the newest reply is drawn: the reply's Show details is found by name, not by turn, so
- * the old order landed on the open OLDER question's Show details, skipping the day lines and the
- * newest question that Down visits one by one (helper Y's sighting; plan79-ONBUTTONDOWN-AUDIT-01.json).
+ * without the "newest-closed-question" step Up would land on the open OLDER question's Show details,
+ * skipping the day lines and the newest question that Down visits one by one.
  */
 export function chipRowExitUp(): boolean {
   return (

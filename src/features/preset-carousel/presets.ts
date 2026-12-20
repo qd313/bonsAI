@@ -58,7 +58,7 @@ export type PresetPrompt = {
   /** When set, tapping this chip also switches Ask mode (e.g. Strategy Guide). */
   preferAskMode?: AskModeId;
   /**
-   * Phase 4 V4: this chip names something from the corpus for the running game, so it carries a
+   * This chip names something from the corpus for the running game, so it carries a
    * **Tip** badge. Game RAG chips only — shared Proton/Deck troubleshooting chips do not get one,
    * because the badge is a claim about *this game* being covered, and a generic Deck tip is not.
    */
@@ -100,8 +100,8 @@ export const TEMP_PRESET_CAROUSEL_FROZEN = false;
  * `getRandomPresetExcluding` plus every caller, for a value that is global by nature.
  *
  * Fewer than three entries is treated as off — a short freeze would silently mix frozen and
- * sampled chips, which is the one thing a deterministic QA run cannot have. (The threshold dates
- * from the three-slot row; the row shows two chips since 2026-09-01 and the rule stays as a floor,
+ * sampled chips, which is the one thing a deterministic QA run cannot have. (The threshold comes
+ * from the three-slot row; the row shows two chips now and the rule stays as a floor,
  * because seeds are still drawn in threes.)
  */
 let runtimeFrozenChipTexts: readonly string[] = [];
@@ -125,8 +125,8 @@ export function frozenTestChipsActive(): boolean {
  * The frozen entry after `currentText`, wrapping at the end; null when no batch is in force.
  *
  * With fewer than three chips on screen, "first frozen entry not on screen" — the rule
- * `getRandomPresetExcluding` uses — cannot walk a batch: it ping-ponged between the first two
- * entries when the row was one chip (2026-08-31). Round-robin from the last entry the row
+ * `getRandomPresetExcluding` uses — cannot walk a batch: it ping-pongs between the first two
+ * entries when the row is one chip. Round-robin from the last entry the row
  * introduced walks the whole batch in order, which is what a staged QA run needs; the slot
  * rotation (presetSlotRotation.ts) drives it and skips entries another chip is still showing.
  */
@@ -139,7 +139,7 @@ export function nextFrozenPresetAfter(currentText: string): PresetPrompt | null 
 
 /**
  * Frozen chip texts in order. The chip row walks the batch in this order (two chips on screen at a
- * time since 2026-09-01; carousel mode keeps up to five in its history) — list more than three to
+ * time; carousel mode keeps up to five in its history) — list more than three to
  * stage a whole QA batch in one deploy. Each entry must match a `text` in `PRESET_PROMPTS`; an
  * entry that matches nothing is skipped, and if fewer than three resolve the freeze falls back to
  * random sampling.
@@ -163,7 +163,7 @@ export type PresetSamplerOptions = {
 };
 
 /**
-  * Chips marked `beta` are left out of every sampler while this is false (0.6.0, plan 72): they ask
+  * Chips marked `beta` are left out of every sampler while this is false: they ask
   * about unbuilt or shelved features (fan profiles, mods, Steam Input layout reading, Proton logs,
   * the old streaming switch, the quick-launch chord, Find LAN), or read like a button that opens a
   * Steam screen when they only send words. Set it to true to bring them all back with their
@@ -172,8 +172,8 @@ export type PresetSamplerOptions = {
 export const SHOW_BETA_PRESET_CHIPS = false;
 
 /**
- * A raw typed command ("bonsai:...") is never offered as a suggestion chip either: plan 70 saw
- * "bonsai:vac-check" rotate through the chips like a question. The shortcut-setup and note
+ * A raw typed command ("bonsai:...") is never offered as a suggestion chip either: "bonsai:vac-check"
+ * would rotate through the chips like a question. The shortcut-setup and note
  * commands still match that rule.
  */
 function samplerPool(options?: PresetSamplerOptions): PresetPrompt[] {
@@ -224,10 +224,9 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Help me beat this boss or encounter", category: "strategy", preferAskMode: "strategy" },
   { text: "How do I use strategy mode?", category: "strategy", preferAskMode: "strategy" },
   { text: "What's ahead (without spoilers)?", category: "strategy", preferAskMode: "strategy" },
-  // Wave 2 refresh (roadmap "Preset chip expansion"): shipped features from mid-August/September
-  // 2026 with no chip yet. Wave 1 (2026-08-07) already covers Ollama LAN discovery, the
-  // quick-launch chord and token streaming — see the "ollama"/"controls" entries above and the
-  // beta streaming pair below. All plain informational asks about the plugin itself, so none
+  // Chips for later features that had none yet. Ollama LAN discovery, the
+  // quick-launch chord and token streaming are covered by earlier entries — see the "ollama"/"controls"
+  // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
   // preferAskMode (none of these need a different Ask mode to answer well).
   { text: "How do I turn on Thinking mode?", category: "general" },

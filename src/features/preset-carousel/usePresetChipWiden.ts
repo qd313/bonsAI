@@ -27,7 +27,7 @@ export type ChipNeedListener = (text: string, needPx: number | null) => void;
 /**
  * Whether a DOM focus is the ring and not a pointer press. A mouse or finger press focuses a button
  * too, but never matches `:focus-visible`; a browser that does not know the selector says yes, which
- * is the old behaviour (every focus counts).
+ * counts every focus as the ring.
  */
 function focusIsRing(el: Element): boolean {
   try {

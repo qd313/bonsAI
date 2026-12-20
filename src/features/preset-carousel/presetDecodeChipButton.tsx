@@ -5,12 +5,12 @@
  * scrolling label as every other style. While the prompt is still being revealed the label's real
  * words are in it but hidden, and a scramble layer (three spans written straight from the reveal loop)
  * is drawn over them, so the chip is exactly as wide as its settled self from frame 0 and the slide is
- * one time line from the reveal to the end (plan 105 lane B3).
+ * one time line from the reveal to the end.
  *
  * Used for: MainTabPresetDecodeSlots in presetDecodeSlots.tsx, which owns the reveal loop.
  *
  * Solves: Keeps the row component under the file-size limit, and the button's markup apart from the
- * timers that drive it (moved out of presetDecodeSlots.tsx unchanged, plan 81 helper E).
+ * timers that drive it.
  *
  * Does not: Time or write anything itself -- the label spans are written by the row's loop.
  */
@@ -99,20 +99,19 @@ export function DecodePresetChipButton(props: {
         width: "100%",
         minHeight: PRESET_CHIP_HEIGHT_PX,
         fontSize: textPx(11),
-        // Same normal chip-text colour PresetChipButton uses below (never the accent): the label
-        // used to be tinted `--bonsai-ui-accent-toned` by a CSS rule in section-4.ts, which made a
+        // Same normal chip-text colour PresetChipButton uses below (never the accent): tinting the
+        // label with `--bonsai-ui-accent-toned` would make a
         // decode chip's words read in the same colour family as its Tip dot -- the dot is the only
-        // thing meant to carry the accent (maintainer bug report, 2026-09-19). Set inline, not left
+        // thing meant to carry the accent. Set inline, not left
         // to the Button's own default, so it reads the same as every other animation mode.
         color: "#c4d3e2",
       }}
     >
       <span className="bonsai-preset-chip-label">
-        {/* Shared with every other animation mode (PresetChipLeadingBadges, above) -- decode used
-            to draw its own copy of just the Test badge and never picked up the Tip one when it
-            was added later, which is exactly how CHIP-BUTTON-09 happened (a real, note-sourced
-            chip with ragTip=true whose dot never drew in decode mode). One function now, not two
-            copies that can go out of sync again. */}
+        {/* Shared with every other animation mode (PresetChipLeadingBadges, above). A separate
+            copy of just the Test badge would miss the Tip badge, and a real, note-sourced
+            chip with ragTip=true would never draw its dot in decode mode. One function, not two
+            copies that can go out of sync. */}
         <PresetChipLeadingBadges p={p} />
         <PresetChipText
           text={p.text}

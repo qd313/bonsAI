@@ -1,8 +1,7 @@
 /**
  * Title: The chip with the ring takes the row
  *
- * Purpose: The pure maths of the "selected chip widens" look (board 5, tab 5, round 2's C, picked
- * 2026-11-16): while Steam's ring is on a chip whose words do not fit, that chip widens across the
+ * Purpose: The pure maths of the "selected chip widens" look: while Steam's ring is on a chip whose words do not fit, that chip widens across the
  * row on one line so every word shows, and its neighbours shrink to their first word and "...". The
  * widths, which neighbour is cut to a stub, the stub's words, and the CSS length each slot takes.
  *

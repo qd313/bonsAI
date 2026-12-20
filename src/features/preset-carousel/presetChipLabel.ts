@@ -4,14 +4,14 @@
  * Purpose: The CSS for one suggestion chip: its size and side padding, how its label lays out
  * (pinned badges, then the words), the cut-off ellipsis fallback, the decode caret colour.
  *
- *     [ Test  words of the suggestion ]    <- one chip, 30px tall
+ *     [ Test  words of the suggestion ]    <- one chip (PRESET_CHIP_HEIGHT_PX tall)
  *
  * Used for: Written into the middle of section 4 by buildSection4Section (section-4.ts), at the
- * exact spot the rules used to sit, so the cascade order against the chip row, carousel and focus
- * rules around it is unchanged.
+ * exact spot the chip rules sit, so the cascade order against the chip row, carousel and focus
+ * rules around it stays fixed.
  *
  * Solves: section-4.ts had reached its line limit; the chip rules are the one self-contained piece
- * of it, and the chip work (centred words, the end-of-scroll pause) needed room to grow.
+ * of it.
  *
  * Does not: Style the row the chips sit in, the carousel track, the focus bar or the out-of-chips
  * flash. Those stay in section-4.ts.

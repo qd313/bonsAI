@@ -183,7 +183,7 @@ async def start_local_ollama_setup(self, data: Any = None):
                     on_verbose_line=on_verbose_line,
                     **starter_kwargs,
                 )
-                # Plan 96 F2: "done" is already on screen. Now load the model Ask will pick, in the
+                # "Done" is already on screen. Now load the model Ask will pick, in the
                 # background, so the first question does not pay a two-minute cold load. Fresh
                 # settings: the run may have changed the try order. Never raises, never waits.
                 try:
@@ -349,7 +349,7 @@ async def _start_custom_ollama_pull(self, pull_tags: list[str]) -> dict[str, Any
                     await merge_pulled_tags_into_routing_orders(self, tags)
             finally:
                 # A pull of the meaning-search model must be seen at once, not after the
-                # 30 s "is it installed" memory runs out (plan70-R5.json).
+                # 30 s "is it installed" memory runs out.
                 forget_embed_availability_after_pull(tags)
                 pull_resume.clear_note_unless_unloading(decky.DECKY_PLUGIN_SETTINGS_DIR)
 
@@ -473,11 +473,9 @@ async def delete_ollama_model(self, tag: str = "", pc_ip: str = ""):
     # Removing the meaning-search model must be seen at once too, not after the 30 s "is it
     # installed" memory runs out (otherwise the note-search hint took up to 40 s to appear).
     forget_embed_availability_after_pull([t])
-    # A removed model also leaves the saved try orders. remove_tag_from_routing_orders was
-    # written for this and never called: on the Deck (plan 64 flow H) qwen2.5:1.5b was removed
-    # through its row and the saved text order still read ['qwen2.5:1.5b'], so Ask's first
-    # choice was a model no longer there. Only the two order keys are written. The order is one list
-    # for whichever computer answers, so a name a saved PC still has stays in it (roadmap Bugs).
+    # A removed model also leaves the saved try orders, or Ask's first choice would be a
+    # model no longer there (the saved text order would still name it). Only the two order keys are written. The order is one list
+    # for whichever computer answers, so a name a saved PC still has stays in it.
     current = await self.load_settings()
     cleaned = remove_tag_from_routing_orders(current, t)
     if cleaned != current:  # the name is in an order: ask the saved PCs before it goes
@@ -515,7 +513,7 @@ async def fetch_ollama_catalog_metadata(self, tags: Any = None, pc_ip: str = "")
     """A tag already installed gets its real size from this Deck's own Ollama; registry.ollama.ai
     is only asked about a tag that is not installed yet.
 
-    A tag outside the curated catalog (nomic-embed-text, the meaning-search model plan 70's own
+    A tag outside the curated catalog (nomic-embed-text, the meaning-search model the
     knowledge base installs) has no bundled size to fall back on, and the registry does not
     answer for it either -- so asking there left it with no size at all: "?" in the models list,
     and undercounted in the header's own total (workshop:test-evidence/plan70-ROUTING-MERGE-SIZE-01.json).

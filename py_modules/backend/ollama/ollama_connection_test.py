@@ -7,9 +7,6 @@ Solves: The whole decision -- bad address, unreachable host, not installed here,
         it and it worked, started it and it still failed -- in one place that can be
         tested without a running Ollama and without the plugin object.
 Does not: Log anything, or touch plugin state. It returns what happened; main.py logs it.
-
-Lifted out of main.py on 2026-09-14 in one piece, 140 lines, with the decisions
-unchanged. It had no test of its own before the move; it has one now.
 """
 
 from __future__ import annotations

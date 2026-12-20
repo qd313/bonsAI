@@ -8,7 +8,7 @@ is known) that the download did not finish. This reads the failure text the run 
 Used for: run_local_setup (local_ollama_setup_service.py), which stores the sentence in the run's status as `error_plain`
 for a plain pull; the screen reads it in src/features/ai-connection/pullRunWords.ts.
 
-Solves: A failed download used to show the raw command line and its last output, and a lost connection read like any other
+Solves: A failed download would show the raw command line and its last output, and a lost connection would read like any other
 failure. The raw text stays in the status's `error` and in the plugin's log.
 
 Also says which of a cancelled run's names are installed after all (`still_installed`): a model that was there before, or

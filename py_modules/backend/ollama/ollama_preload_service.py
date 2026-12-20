@@ -32,11 +32,11 @@ from backend.ollama.ollama_reply_limits import read_capped, read_json_capped
 from backend.ollama.ollama_routing import resolve_routing_order
 from backend.ollama.token_accounting_service import choose_window_tokens
 
-# Boot-time preload (roadmap: Speed-mode VRAM preload, developer switch first) only ever warms a
+# Boot-time preload (the Speed-mode preload switch) only ever warms a
 # model at or under this size, so the switch can never accidentally load a big model at startup.
 PRELOAD_MAX_PARAMETER_BILLIONS = 3.0
 
-# A cold load of the 4.6B starter model took 95 to 120 s on the Deck (plan 94 block 4). The warm
+# A cold load of the 4.6B starter model took 95 to 120 s on the Deck. The warm
 # request after a setup must wait for it: hanging up part-way can stop the load it started.
 WARM_AFTER_SETUP_TIMEOUT_SECONDS = 300.0
 
@@ -86,13 +86,13 @@ def pick_preload_model(
 
     **The try order decides which model; the size cap only decides whether to bother.** Warming
     *some* small model is worse than warming none: it spends memory on a model no question will
-    touch and leaves the first question exactly as slow as before. Measured on the Deck
-    2026-09-05 (PRELOAD-01): the only installed model under the cap was ``qwen2.5:1.5b`` at 1.5B,
+    touch and leaves the first question exactly as slow as before. Measured on the Deck:
+    the only installed model under the cap was ``qwen2.5:1.5b`` at 1.5B,
     while Ask was routed to ``gemma4:e2b-it-qat`` at 4.6B. Picking "the first small one" would
     have loaded a model that never answers anything.
 
     So when Ask's first installed model is over ``PRELOAD_MAX_PARAMETER_BILLIONS``, the answer is
-    ``None``. Warming nothing is the honest outcome of the roadmap's "models of 3B or under" —
+    ``None``. Warming nothing is the honest outcome of the "models of 3B or under" rule —
     not warming something else instead.
 
     ``try_order`` is ``text_model_routing_order`` from settings. With none given (a fresh install
@@ -102,7 +102,7 @@ def pick_preload_model(
 
     A model whose size Ollama did not report is skipped rather than guessed at -- unless
     ``size_cap`` is ``None``, which is the one-off "warm whatever Ask will pick, however big" used
-    right after a setup (plan 96 F2): the starter model is 4.6B, over the boot-time cap, and it is
+    right after a setup: the starter model is 4.6B, over the boot-time cap, and it is
     exactly the model the first question will reach for. An embedding model is still never warmed.
     """
     sizes = _installed_sizes(tags_models)
@@ -148,8 +148,8 @@ def preload_ask_model_sync(
     model into memory without generating anything.
 
     Never raises. A missing host, no eligible small model installed, or the host declining the
-    warm request for lack of memory are all silent no-ops here on purpose: the roadmap entry
-    calls for "skip silently -- no error, no toast, no stuck status line," because this is a
+    warm request for lack of memory are all silent no-ops here on purpose (no error, no toast, no stuck
+    status line), because this is a
     startup nicety, never something the plugin should surface as broken. There is no retry and no
     polling loop behind this; the caller runs it once, at boot, and never again.
     """
@@ -160,7 +160,7 @@ def preload_ask_model_sync(
         models_list = tags_data.get("models") if isinstance(tags_data, dict) else None
         # Ask's own resolver, so the warm-up and the Ask agree on which model comes first. It
         # covers the case a saved order cannot: an empty order (never set, which is the state on
-        # a fresh install and was the state on the maintainer's Deck) still resolves to the
+        # a fresh install) still resolves to the
         # order Ask would build for itself from what is installed.
         try_order = None
         if isinstance(settings, dict):
@@ -190,7 +190,7 @@ def preload_ask_model_sync(
         warm: dict[str, Any] = {"model": model, "prompt": "", "keep_alive": hold}
         # Load it with the room Ask will ask for. Without num_ctx the server loads at its own
         # default (4,096 on the Deck), and the first Ask -- which asks for more -- reloads the
-        # model: measured on the Deck (plan 64 flow H, PRELOAD-01), warm and cold both took 9.8 s
+        # model: measured on the Deck, warm and cold both took 9.8 s
         # to first words, the journal showing a second load 2 s after the press. choose_window_tokens
         # remembers its answer per server and model for the session, so Ask gets the same number.
         window = choose_window_tokens(base_http, model, logger=logger)
@@ -218,7 +218,7 @@ def warm_after_setup(
 ) -> bool:
     """After a finished install or starter set, load the model Ask will pick, in the background.
 
-    Deck, plan 94 block 4: the first question after a fresh install waited 95 to 120 s for its
+    The first question after a fresh install waited 95 to 120 s for its
     first word, because the model loaded cold at that moment. Loading it once here, while the
     person is still reading "done", moves that wait out of the first question.
 

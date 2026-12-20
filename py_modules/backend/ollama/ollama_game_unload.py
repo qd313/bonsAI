@@ -5,13 +5,13 @@ Deck's model, kept for the "Keep models loaded" time of the last question) is le
 gets that memory back. A question still being answered finishes first; nothing is ever cut off.
 Used for: ``main.Plugin.note_ollama_game_session`` hands every game-started and game-ended notice the
 screen sends (``src/features/ai-connection/gameSessionWatch.ts``) to ``on_game_session``.
-``_let_go_when_quiet`` is the one place that waits for a quiet moment and unloads; the other plan 108b
-lanes (``let_go_after_ask_anyway`` here, the Ollama tab's memory bar, later a memory watch) call it with
+``_let_go_when_quiet`` is the one place that waits for a quiet moment and unloads; the other callers
+(``let_go_after_ask_anyway`` here and the Ollama tab's memory bar) call it with
 their own ``reason``. ``game_ai_request.run_game_ai_request`` calls ``let_go_after_ask_anyway`` where every
-Ask ends. ``main.Plugin.free_ollama_memory_now`` (A on the memory bar, lane D2) hands to ``free_memory_now``,
+Ask ends. ``main.Plugin.free_ollama_memory_now`` (the memory bar's button) hands to ``free_memory_now``,
 and ``main.Plugin.get_ollama_memory_in_use`` (the bar's reading) to ``memory_in_use``.
 Solves: Ollama keeps a model for the hold time of the last request that touched it, so a question
-asked before the game keeps the long hold, and until now the plugin only learned a game was running
+asked before the game keeps the long hold, and without this the plugin would only learn a game was running
 when the next question was asked (``game_ai_request``), never when the game started.
 How it works: 1. ``on_game_session`` first tells the keep-alive rule whether any game is running, so
 every later request carries the game's one minute. A stop ends there. A start makes sure exactly one
@@ -21,7 +21,7 @@ Deck's own AI (``take_asked_anyway``) does anything: it puts one waiting task in
 needs a game (a game-start task already waiting is replaced, so there is still at most one). Because the
 Ask's state still reads pending at that moment, the wait below holds the unload back until the answer is
 finished.
-1c. ``free_memory_now`` (the memory bar, plan 108b lane D2, board 7 card 2C): with all quiet it lets go
+1c. ``free_memory_now`` (the memory bar): with all quiet it lets go
 now and says how much it freed; with an answer being written it puts the same kind of waiting task in
 place (still one at most) and returns at once. ``memory_in_use`` only reads what is loaded, quietly.
 2. ``_let_go_when_quiet`` looks straight away, then every ``CHECK_SECONDS`` for up to

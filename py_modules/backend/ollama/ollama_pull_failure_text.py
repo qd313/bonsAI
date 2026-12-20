@@ -8,7 +8,6 @@ Used for: run_ollama_pull (local_ollama_setup_service.py), which imports it unde
 `_format_ollama_pull_failure`.
 
 Solves: Keeps this self-contained piece of wording out of the Ollama setup file, which is at its size limit.
-Moved here unchanged from local_ollama_setup_service.py on 2026-11-17 (plan 105, lane D3).
 
 Does not: Run anything or read any file; it only rewrites the text it is given.
 """
@@ -38,9 +37,8 @@ _REPEATED_PHRASE_RE = re.compile(r"(?<!\S)(\S.{1,38}?\S)(?:\s+\1)+(?!\S)")
 def format_ollama_pull_failure(tag: str, code: int, tail_lines: list[str]) -> str:
     """Human-readable pull failure: what to do about it first, the raw output after.
 
-    The order matters now, and it did not before. Until the pull picker grew a field for typing
-    any model name, every pull came from a curated list, so a tag that does not exist was nearly
-    unreachable and almost nobody saw this line. Measured on the Deck 2026-09-05 (PULL-CUSTOM-02):
+    The order matters because the pull picker has a field for typing any model name, so a tag that
+    does not exist is easy to reach and this line is often seen. Measured on the Deck:
     a made-up name produced a message opening with ``ollama pull ... failed with exit code 1. Last
     output: pulling manifest ⠋ pulling manifest ⠙ pulling manifest ⠹ ...`` and ending with the one
     sentence a person can act on. Spinner frames first, the answer last.

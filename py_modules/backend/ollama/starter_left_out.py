@@ -1,6 +1,6 @@
 """Title: The pieces of the starter set, which of them a person left out, and how far each got
 
-Purpose: The first-time setup (plan 105, lane D3) shows the starter set as five pieces, each with a tick box:
+Purpose: The first-time setup shows the starter set as five pieces, each with a tick box:
 Ollama, the answer model, the note-search model, the speech models and the voice engine. Ollama and the answer
 model are always ticked; the note-search model can be unticked, and the speech models and the voice engine can
 be unticked together (Voice input needs both). This file reads that choice from the start call, takes the

@@ -9,8 +9,8 @@ Used for: the setup run in local_ollama_setup_service.py, right after the progra
     refreshed. Also holds `try_restart_ollama_user_service()`, the "wake a stopped Ollama" helper
     that the connection test and the setup run already used.
 
-Solves: Found on the Deck 2026-10-09: the program file was the new 0.40.2 while the Ollama that
-    answered had run for three days and was still 0.34.1. The tab shows the running server's
+Solves: A refreshed program file with an old Ollama still answering (seen on the Deck: file 0.40.2, the
+    server that answered had run for three days and was still 0.34.1). The tab shows the running server's
     version, so the button looked like it did nothing. Two causes sat behind it. The restart code
     only ever asked for a unit called ``ollama``, but the unit this plugin writes is called
     ``bonsai-ollama-autostart.service``. And the plugin's own process cannot reach the user's
@@ -85,7 +85,7 @@ def _host_env() -> dict[str, str]:
 
 def user_bus_env() -> dict[str, str]:
     """Environment for ``systemctl --user``: the plugin's backend starts without the session bus
-    variables (measured on the Deck 2026-09-12), so fill them in from /run/user/<uid> when the
+    variables (measured on the Deck), so fill them in from /run/user/<uid> when the
     socket is there."""
     env = _host_env()
     getuid = getattr(os, "getuid", None)

@@ -1,8 +1,8 @@
 """Title: How full the Deck's graphics memory is
 
 Purpose: Read two numbers, the graphics memory the Deck has in all and how much of it is in use, so the
-low-memory check can refuse a load that would not fit there. On 2026-12-10 an AI model loading beside a game
-used up the graphics memory and took Steam and the game down; only ordinary memory was read then.
+low-memory check can refuse a load that would not fit there. An AI model loading beside a game once
+used up the graphics memory and took Steam and the game down, when only ordinary memory was read.
 Used for: ``ollama_memory_guard`` only, at every question to the Deck's own AI.
 Solves: The graphics memory's own counters are the one honest way to see that room; free ordinary memory does
 not show it.

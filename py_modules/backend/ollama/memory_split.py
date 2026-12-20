@@ -1,9 +1,9 @@
 """Title: What the Ollama tab's memory bar is handed: the Deck's total, its free memory and the AI's share
 
-Purpose: The bar used to measure the AI against a fixed 16 GB. It now needs the Deck's real total, the memory
+Purpose: The bar measures the AI against the Deck's real total, the memory
 the Deck can hand out at once, and how much of the rest the AI holds, so it can draw "the AI", "everything
-else" and "free" that add up to the total. The game is never counted on its own (plan 110c, call c7 answered
-(a) on 2026-12-11: no honest way to read a game's memory was found on the Deck), so it stays inside
+else" and "free" that add up to the total. The game is never counted on its own (no honest way to read a game's memory was
+found on the Deck), so it stays inside
 "everything else" and the reply says so with ``game_bytes`` None and ``game_state`` "off".
 Used for: ``main.Plugin.get_ollama_memory_in_use`` merges ``add_memory_split`` into the reading
 ``ollama_game_unload.memory_in_use`` gives (``reachable``, ``loaded_bytes``, ``waiting``).

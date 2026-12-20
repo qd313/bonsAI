@@ -61,8 +61,7 @@ def _dedupe_preserve_order(tags: list[str]) -> list[str]:
     return out
 
 
-# --- Essentials routing: the starter model first (gemma4:e2b-it-qat since the maintainer's call of
-# 2026-10-13, for text and for pictures: it reads both), then older picks and the open-weight fallbacks.
+# --- Essentials routing: the starter model first (gemma4:e2b-it-qat, for text and for pictures: it reads both), then older picks and the open-weight fallbacks.
 # Ask mode (speed/strategy/expert) differs by prompt and token budget only — not separate tag lists.
 # These seeds only order models that are already installed, and only when the person has not saved an
 # order by hand ("Automatic", a fresh install). The same order is copied in src/features/models/modelRoutingOrder.ts;
@@ -132,7 +131,7 @@ _VISION_HIGH_VRAM_DEEP: list[str] = [
 ]
 
 # Deck essentials — the starter model, one multimodal pull. Keep in sync with README and
-# deckEssentialsTags.ts (tests/test_starter_tag_parity.py fails if they drift). Since 2026-10-13 it is
+# deckEssentialsTags.ts (tests/test_starter_tag_parity.py fails if they drift). It is
 # Gemma 4 (Apache 2.0), not qwen2.5vl:3b, whose own licence is research-only.
 STARTER_NOTE_SEARCH_TAG = "nomic-embed-text"
 # The starter set: the answer model first, then the note-search model (both through Ollama). The two speech
@@ -534,8 +533,7 @@ def ai_not_set_up_message() -> str:
     """The answer when Ollama is not installed or cannot be reached, so no model can be named at all.
 
     A Deck with no Ollama has an empty installed list and no saved try order, so there is nothing
-    for a policy tier to filter. Naming the tier there blamed the wrong thing (plan 94,
-    P94-ASK-NO-AI); the real cause is that the AI itself is not set up.
+    for a policy tier to filter. Naming the tier there would blame the wrong thing; the real cause is that the AI itself is not set up.
     """
     return (
         f"{AI_NOT_SET_UP_MESSAGE_START} Open the Ollama tab and use Install Ollama, "

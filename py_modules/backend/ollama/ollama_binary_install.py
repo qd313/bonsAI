@@ -34,8 +34,8 @@ How it works:
            come from one release even if a newer one appears meanwhile
 
 The sites contacted are github.com (the release page, the check number's address and the file's address) and the
-file site github.com redirects to, githubusercontent.com (release-assets.githubusercontent.com on 2026-11-19,
-read from the real release address with a header-only request; objects.githubusercontent.com before that). The
+file site github.com redirects to, githubusercontent.com (release-assets.githubusercontent.com now,
+read from the real release address with a header-only request; objects.githubusercontent.com earlier). The
 download box names both (downloadSites.ts), RELEASE_FILES_SITE here is the same name, and after the download the
 log says which host the file really came from.
 

@@ -1,7 +1,7 @@
 """Title: Picking a model download back up after the plugin reloads
 
-Purpose: A model download that was running when the plugin reloaded used to die with it (a
-reload at 16% killed the pull; asking again resumed from the partial file). This keeps a small
+Purpose: A model download that is running when the plugin reloads dies with it (a
+reload at 16% kills the pull; asking again resumes from the partial file). This keeps a small
 note on disk while a download runs, and when the plugin loads again it starts the noted download
 again by itself -- resuming from the partial file, exactly as asking again does.
 Used for: ollama_local_setup_rpc.py (writes the note when a download starts, clears it when the

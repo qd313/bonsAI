@@ -3,11 +3,11 @@
 Purpose: Before a question loads the AI on this Deck, read how much memory is free and how much
 the AI needs, and say whether loading it would leave the game and the system too little, of ordinary
 memory or of the graphics memory a loaded model sits in (a load beside a game that ran it out took
-Steam down on 2026-12-10). If so the
+Steam down). If so the
 Ask answers with a plain warning and loads nothing; the player can press "Ask anyway" once.
-On 2026-11-09 a picture question with God of War running loaded the 5.8 GB model into 3.5 GB of free
+A picture question with God of War running once loaded the 5.8 GB model into 3.5 GB of free
 memory: free memory fell under 1 GB, both tries timed out at 181 s and the Deck had to be restarted
-by hand (workshop:planning/assets/103-handover-D0a.md). Nothing in the plugin read free memory before.
+by hand (workshop:planning/assets/103-handover-D0a.md).
 Used for: ollama_ask_service.run_ask_ollama (every Ask, between the two "no model" refusals and the
 chat's own summing-up, which is then covered, and again where the answer ends, for the log),
 chat_sum_up_job (the Sum up this chat button, which refuses with the ``low_memory`` status), and the one plugin method
@@ -75,11 +75,11 @@ except ImportError:  # pragma: no cover - only outside the Decky host
     decky = None
     logger = logging.getLogger(__name__)
 
-# How much free memory the Deck must still have AFTER the AI loads. On 2026-11-09 the Deck froze with God of
+# How much free memory the Deck must still have AFTER the AI loads. The Deck froze with God of
 # War running when free memory fell from 3,578 MB to 1,370 and then 970 MB. 2,000 MB sits above the 970 that
 # froze the Deck, so it stays.
 MEMORY_LIMIT_MB = 2000
-# How much graphics memory must still be free after the AI loads. The Deck has 8,192 MB of it. On 2026-12-15 it was seen
+# How much graphics memory must still be free after the AI loads. The Deck has 8,192 MB of it. It was seen
 # at 6,920 MB in use for a few seconds beside a game with Steam still well, so 1,300 kept back stays just under that.
 GRAPHICS_LIMIT_MB = 1300
 # This much graphics memory in use means a game is up: with none it read 85 to 345 MB, beside the lightest game 1,792.
@@ -87,18 +87,18 @@ GAME_GRAPHICS_MB = 1000
 # THE TABLE: what loading a model really takes from the Deck, in MB, for the models measured there. One row is
 # (installed size, need); to change a number, change it here and nowhere else. A row counts only for exactly that
 # name with an installed size within ``ROW_SIZE_TOLERANCE``: another build under the same name is another model.
-# Each need is the highest reading of 2026-12-15 (workshop:test-evidence/plan111-P111-M8-NOGAME-LOADS.json and
+# Each need is the highest reading measured on the Deck (workshop:test-evidence/plan111-P111-M8-NOGAME-LOADS.json and
 # -GAME-LOADS.json, the 16,384-token window) plus 500 MB for the answer itself, rounded up. The two biggest were
 # stopped while still growing, so theirs are the least they need. No size formula fits: the window alone costs 604 MB
 # on the first model and 3,348 MB on the third.
-# Watch the first row: those loads asked no question. On 2026-11-15 the same model took about 5,850 MB of free memory
+# Watch the first row: those loads asked no question. The same model took about 5,850 MB of free memory
 # once it had answered (workshop:test-evidence/plan104-P104-M-MEMORY-try2.json). A real answer that takes more than
 # 4,100 on the Deck means the row is too low; the log line written after each answer gives the number.
 NEED_BY_TAG: dict[str, tuple[int, int]] = {
     "gemma4:e2b-it-qat": (4135, 4100),  # highest reading 3,518, beside a game
     "qwen2.5:1.5b": (940, 2900),  # highest reading 2,340, beside a game
     "qwen3:1.7b": (1296, 5700),  # at least 5,128 (stopped)
-    "qwen3.5:0.8b": (1260, 7300),  # at least 6,710 (stopped); the model that took Steam down on 2026-12-10
+    "qwen3.5:0.8b": (1260, 7300),  # at least 6,710 (stopped); the model that took Steam down
 }
 ROW_SIZE_TOLERANCE = 0.05
 # Added to the loaded size Ollama reported: its figure ran 1,060 MB under what the Deck lost for the everyday model.
@@ -113,7 +113,7 @@ MEMORY_LIMIT_FILE = "ask_memory_limit_mb"
 GRAPHICS_LIMIT_ENV = "BONSAI_ASK_GRAPHICS_MEMORY_LIMIT_MB"
 GRAPHICS_LIMIT_FILE = "ask_graphics_memory_limit_mb"
 # The whole warning, the back end's one copy: one short sentence, so the person's own question stays in view above "Ask anyway"
-# (board 10, card g1-A; lowMemoryWarningFit.test.tsx adds up the heights). The screen finds the warning by these exact
+# (lowMemoryWarningFit.test.tsx adds up the heights). The screen finds the warning by these exact
 # words: src/features/answer/transcript/lowMemoryNotice.ts holds the same ones and
 # tests/test_ollama_memory_guard.py proves they match.
 LOW_MEMORY_MESSAGE = "Not enough free memory to start the AI, and asking anyway may freeze the Deck."

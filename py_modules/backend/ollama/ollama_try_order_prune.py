@@ -38,7 +38,7 @@ async def prune_saved_orders_to_installed(
 ) -> None:
     """Drop saved try-order entries for models no longer on this Deck's own Ollama.
 
-    A model removed outside the plugin (`ollama rm` in a terminal, plan 76 row PULL-TRY-ORDER-01)
+    A model removed outside the plugin (`ollama rm` in a terminal)
     never went through delete_ollama_model, so its tag stayed in the saved orders. The AI models
     screen reads the installed list every time it opens; this uses that read. It prunes only when
     the read answered with at least one model: an unreachable Ollama, a timeout and an empty

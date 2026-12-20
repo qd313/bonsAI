@@ -14,7 +14,7 @@ and keeping the Model policy setting itself internally consistent (the strictest
 option cannot be on while a looser tier is chosen, and vice versa).
 Solves: One shared, named list of which model families count as which kind of open, so
 that decision is not made slightly differently in Settings and at Ask time.
-Licence facts (read from each model's Ollama page and its maker's model card on 2026-09-29): a
+Licence facts (read from each model's Ollama page and its maker's model card): a
 few Qwen sizes, one LLaVA size and the old Vicuna / orca-mini models are NOT under an
 open-source licence even though their family mostly is, so those are listed by name below.
 Does not: Give legal advice about any model's licence, or actually stop a model from
@@ -31,8 +31,8 @@ ModelSourceClass = Literal["foss", "open_weight", "non_foss", "unknown"]
 DEFAULT_MODEL_POLICY_TIER: Final[str] = "open_source_only"
 _VALID_TIERS: frozenset[str] = frozenset(("open_source_only", "open_weight", "non_foss"))
 
-# Sizes whose licence is NOT the family's open-source one (family base -> tag sizes). Sources,
-# all read 2026-09-29: Qwen2.5 3B/72B = Qwen Research / Qwen licence (ollama.com/library/qwen2.5
+# Sizes whose licence is NOT the family's open-source one (family base -> tag sizes). Sources:
+# Qwen2.5 3B/72B = Qwen Research / Qwen licence (ollama.com/library/qwen2.5
 # and the Qwen/Qwen2.5-3B-Instruct, -72B-Instruct, Qwen2.5-Coder-3B-Instruct and
 # Qwen2.5-VL-3B/72B-Instruct cards); Qwen2 72B = Tongyi Qianwen licence (ollama.com/library/qwen2);
 # LLaVA 13b = Llama 2 community licence (ollama.com/library/llava:13b). llava:7b/34b ship Apache 2.0.
@@ -48,18 +48,16 @@ _SIZE_LIMITED_LICENCE: Final[dict[str, tuple[str, ...]]] = {
 # licences on every size, ollama.com/library/qwen) and llava-llama3 (a Llama 3 fine-tune).
 _LIMITED_LICENCE_FAMILIES: Final[frozenset[str]] = frozenset(("qwen", "llava-llama3"))
 
-# Sizes the plugin once kept in Tier 1 although Qwen's own cards give them the Qwen Research licence
-# (2026-09-29, plan 77 helper D: "labels only, never change what gets picked"). It is empty now: both
-# left on 2026-10-13 (plan 93, the maintainer's calls). qwen2.5vl:3b was the old starter model;
-# qwen2.5:3b was the second text fallback. Each is classed by its licence like any other research-only
-# model, so "Open source only" no longer offers or tries them. Kept as a name so a size could be put back
-# on purpose, with a reason written here.
+# Sizes that would stay in Tier 1 on purpose although Qwen's own cards give them the Qwen Research licence. It is
+# empty: qwen2.5vl:3b (the old starter model) and qwen2.5:3b (the second text fallback) are classed by
+# their licence like any other research-only model, so "Open source only" does not offer or try them.
+# Kept as a name so a size could be put back on purpose, with a reason written here.
 KEPT_IN_TIER_1_PENDING_CALL: Final[frozenset[tuple[str, str]]] = frozenset()
 
 # Exact tags that carry an open-source licence inside a family the name rules class as open weight or leave
 # unknown (a whole Mistral or DeepSeek family is NOT open: other Mistral sizes use other licences, and DeepSeek's
 # 8b and 70b distills are built on Llama). Each is checked before any family rule. Sources: the licence text on
-# the tag's own Ollama page, read 2026-11-17 (listed in src/features/models/pullModelCatalog.sources.md).
+# the tag's own Ollama page (listed in src/features/models/pullModelCatalog.sources.md).
 _OPEN_LICENCE_EXACT_TAGS: Final[frozenset[str]] = frozenset((
     "mistral:7b",  # Apache 2.0: ollama.com/library/mistral:7b (licence blob 43070e2d4e53)
     "deepseek-r1:1.5b",  # MIT: ollama.com/library/deepseek-r1:1.5b (licence blob 6e4c38e1172f)
@@ -201,7 +199,7 @@ def classify_ollama_model_name(name: str) -> ModelSourceClass:
     # ("library/mistral:7b" is the same thing written out in full, so that one prefix is allowed.)
     # A community copy of a family on the list below is not "open source" either, but it is not "unknown":
     # it is used from the middle level ("Also try open-weight models") up, as a copy of an open-weight family
-    # already is (the maintainer's pick on mock-up board 6, tab 4, B, 2026-11-19; plan 107).
+    # already is.
     own_library = "/" not in (name or "").strip().lower().removeprefix("library/")
 
     if own_library and _is_open_licence_exact_tag(name):

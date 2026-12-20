@@ -1,7 +1,7 @@
 """Title: The working memory of the Deck's own AI, counted from its programs
 
 Purpose: Ollama's own report of what it holds reads low on the Deck (0.72 of what the Deck's free memory
-really lost when a model loaded, measured 2026-12-11, check P110C-S0-AI-2). The memory the Deck gives up is
+really lost when a model loaded, measured on the Deck). The memory the Deck gives up is
 the working memory (VmRSS) of the Ollama server and every program started under it: the model runner, a
 child of the server, holds about 2.35 GB of it. Summed together that came within 5 percent of what free
 memory lost (0.96, 1.05 and 0.96 across three loads). This adds those up.

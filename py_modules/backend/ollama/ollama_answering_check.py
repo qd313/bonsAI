@@ -9,7 +9,7 @@ Used for: run_local_setup (the question before the run touches anything) and _le
 before a Stop starts Ollama again), both in local_ollama_setup_service.py. The probe itself
 (probe_ollama_http_ok) is handed in, so a test or a later change to it is not bypassed.
 
-Solves: Security review gap 5 (plan 107, lane O1): a single probe decided the hand-back.
+Solves: A single probe deciding the hand-back: one "no" from a busy Ollama would leave the person without an AI after a Stop.
 
 Does not: Probe anything itself, start or stop Ollama, or try more than twice (a third wait would only make a
 real Stop slower).

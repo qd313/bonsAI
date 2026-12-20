@@ -1,16 +1,14 @@
 """Title: Which small AI answers when the usual one would not fit in memory
 
-Purpose: Auto mode (plan 110b) answers a question with one small model, instead of warning the person, when
+Purpose: Auto mode answers a question with one small model, instead of warning the person, when
 a game leaves too little memory for the usual first model. This file names that small model (one constant,
 ``AUTO_SMALL_MODEL_TAG``) and decides, for one question, whether it may be used: ``small_model_instead()`` hands
 back the model to use ALONE, or says in one word why not.
-Used for: lane AJ's call at the memory check in ollama_ask_service (not wired yet); lane AE reads ``why_not``
-and ``installed`` to offer the download. The screen's copy of the tag and the download label
+Used for: the memory check in ollama_ask_service is meant to call ``small_model_instead()``; nothing outside
+the tests calls it yet. ``why_not`` and ``installed`` are for offering the download. The screen's copy of the tag and the download label
 is src/features/ask/auto/autoSmallModel.ts; tests/test_auto_small_model_parity.py fails if the two differ.
-(The per-model memory needs that used to be handed to the memory check from here now live in
-ollama_memory_guard.py, ``NEED_BY_TAG``.)
-Solves: Swapping the small model later (the Deck test confirms the leading candidate) is a one-line change on
-each side, and the rule "the small model answers alone" lives in one tested place: a slow small answer must
+(The per-model memory needs the memory check uses live in ollama_memory_guard.py, ``NEED_BY_TAG``.)
+Solves: Swapping the small model later is a one-line change on each side, and the rule "the small model answers alone" lives in one tested place: a slow small answer must
 never fall back to a bigger model, because the bigger one is what had no room.
 How it works: ``small_model_instead()`` asks, in this order: is a picture attached (``picture``: the small model
 never reads pictures, and nothing is asked of Ollama); does the person's licence rule allow the tag (``licence``);
@@ -20,7 +18,7 @@ PC; ``also_short`` when even the small model would leave under the limit). Allow
 exactly ``[AUTO_SMALL_MODEL_TAG]``.
 Does not: download anything, change any setting, write a log line, or put any word of a question anywhere: it never
 sees the question. It does not decide whether the first model is short (the memory warning does) or whether the
-request came in as Auto (lane AJ does).
+request came in as Auto (the code that resolves Auto's choice does).
 """
 from __future__ import annotations
 
@@ -31,8 +29,8 @@ from typing import Any, Collection, Optional
 from backend.ollama import ollama_memory_guard as guard
 from backend.ollama.model_policy import filter_model_list
 
-# The leading candidate (qwen3:1.7b, Apache 2.0). The Deck test (plan 110b step 0) confirms it or changes this
-# one line; src/features/ask/auto/autoSmallModel.ts holds the same tag and tests/test_auto_small_model_parity.py
+# The small model (qwen3:1.7b, Apache 2.0). Changing it is this one line;
+# src/features/ask/auto/autoSmallModel.ts holds the same tag and tests/test_auto_small_model_parity.py
 # keeps them equal.
 AUTO_SMALL_MODEL_TAG = "qwen3:1.7b"
 # What the download is, in the words the offer box shows (kept equal to the screen's copy).

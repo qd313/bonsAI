@@ -8,8 +8,7 @@ Used for: every back-end call to the Ollama address that reads a whole reply bod
 check, the model list, the embeddings, the warm-up, the unload, the token counts, the second-pass
 check), the error body of a failed chat request, and the line and answer limits in the streamed
 chat reply (`ollama_chat_stream.py`).
-Solves: The address is whatever the person typed, so it can be a fake Ollama (security review
-0.6.0, finding 6). A bare `resp.read()` on a reply that never ends, or a streamed line that never
+Solves: The address is whatever the person typed, so it can be a fake Ollama. A bare `resp.read()` on a reply that never ends, or a streamed line that never
 reaches a newline, fills the Deck's memory. The limits below are far above anything a real Ollama
 sends, so no real answer, model list or embedding is ever cut.
 Does not: Touch the downloads from the internet (those have their own size limits), or decide what

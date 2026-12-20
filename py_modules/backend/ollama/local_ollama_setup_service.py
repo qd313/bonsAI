@@ -166,10 +166,9 @@ def _is_steam_deck_hardware() -> bool:
 # How many models Ollama keeps loaded at once, for both ways bonsAI starts it: the
 # start-with-the-Deck service (ollama_local_autostart_service.py) and the plugin starting
 # it directly (below). Two lets the answering model and the note-searching model stay
-# loaded together, which turns a ~700ms swap on every question into ~24ms (measured
-# runs/plan48-R6-deck-model-eviction.json). The two paths used to disagree -- the service
-# wrote 2, the direct start 1 -- so the same Deck behaved differently depending on how
-# Ollama had been started. Read live on the Deck 2026-09-23: the service's copy runs with 2.
+# loaded together, which turns a ~700ms swap on every question into ~24ms (measured,
+# workshop:test-evidence/plan48-R6-deck-model-eviction.json). Both paths must use this one number, or the same Deck
+# behaves differently depending on how Ollama was started.
 OLLAMA_MAX_LOADED_MODELS_DEFAULT = "2"
 
 
@@ -536,7 +535,7 @@ def list_installed_ollama_tag_sizes(base_http: str, timeout_seconds: float = 5.0
 
     Ollama's own /api/tags already reports each installed model's real size on disk -- the size
     the AI models screen's header and its "remove this model" box both need. A model outside the
-    curated catalog (nomic-embed-text, the meaning-search model that plan 70's own knowledge base
+    curated catalog (nomic-embed-text, the meaning-search model that the knowledge base
     installs) has no entry in the bundled catalog to fall back on, and registry.ollama.ai does not
     answer for it either, so asking there left its size unknown ("?", and undercounted in the
     header total -- workshop:test-evidence/plan70-ROUTING-MERGE-SIZE-01.json). This is the same
@@ -934,7 +933,7 @@ async def run_local_setup(
             raise RuntimeError("Cancelled.")
 
         # The new program file does nothing until the server that is already running is replaced
-        # (Deck 2026-10-09: file 0.40.2, server still 0.34.1 after three days).
+        # (seen on the Deck: file 0.40.2, server still 0.34.1 after three days).
         restart_info: dict[str, Any] = {}
         if installed_now and probe_ollama_http_ok(DEFAULT_BASE):
             state["stage"] = "restart"

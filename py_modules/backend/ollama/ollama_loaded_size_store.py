@@ -1,15 +1,15 @@
 """Title: The memory sizes the low-memory guard has learned, kept in a small file
 
 Purpose: The low-memory warning learns how much memory a model really took once Ollama has loaded it
-(``ollama_memory_guard``). That lesson used to live only in memory, so after every plugin reload the first
-question guessed again from the installed size and could say "AI needs about 1,840 MB" for a model that takes
+(``ollama_memory_guard``). That lesson is kept on disk, because in memory alone every plugin reload made the first
+question guess again from the installed size and could say "AI needs about 1,840 MB" for a model that takes
 5,100. This file keeps each lesson in one small file in the plugin's settings folder, next to the settings.
 Each saved size is tied to the model's name AND its installed size in bytes: a model that was downloaded
 again or changed has another installed size, so its old number is not used.
 Used for: ``ollama_memory_guard`` only: it reads the file once per plugin start (``read_sizes``) and writes it
 again whenever it learns a new size (``write_sizes``). "Clear all data" removes the file with the rest of the
 settings folder (``wipe_settings_dir_contents`` in settings/plugin_data_reset.py empties that folder).
-Solves: A warning that guesses too little for the first question after every reload (plan 111, lane MG).
+Solves: A warning that guesses too little for the first question after every reload.
 Does not: Raise. A missing, broken, hostile, huge or wrong-version file reads as "nothing saved" and a write
 that fails answers False; the guard then simply guesses from the installed size as before. It reads and writes
 whole numbers and model names only: no process name, no command line, nothing under /sys or /proc, no root.

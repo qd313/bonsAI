@@ -47,7 +47,7 @@ UNIT_NAME = "bonsai-ollama-autostart.service"
 _OLLAMA_BIN_RELATIVE = Path(".local") / "bin" / "ollama"
 _SYSTEMD_USER_DIR_RELATIVE = Path(".config") / "systemd" / "user"
 
-# The environment the running copy uses today (checked on-device 2026-09-12), copied
+# The environment the running copy uses (checked on the Deck), copied
 # verbatim except OLLAMA_MAX_LOADED_MODELS. The others decide how Ollama uses the
 # Deck's graphics (Vulkan GPU offload, flash attention, parallel request count) --
 # changing them would change how answers behave, so this entry leaves them exactly
@@ -133,8 +133,8 @@ def _wants_link_path(home: Path) -> Path:
 def _unit_enabled(home: Path) -> bool:
     """Whether this unit really will start at login.
 
-    Read off the filesystem, not from ``systemctl is-enabled``. Measured on the Deck
-    2026-09-12: the plugin's backend runs without DBUS_SESSION_BUS_ADDRESS or
+    Read off the filesystem, not from ``systemctl is-enabled``. Measured on the Deck:
+    the plugin's backend runs without DBUS_SESSION_BUS_ADDRESS or
     XDG_RUNTIME_DIR, so every ``systemctl --user`` call from here cannot reach the user
     bus -- ``is-enabled`` answers "not-found" for a unit sitting right there on disk.
     The symlink is what systemd actually acts on at login, so the symlink is what this
@@ -308,10 +308,10 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     except OSError as exc:
         return {"ok": False, "changed": False, "reason": f"Could not write the startup entry: {exc}"}
 
-    # systemctl's return code was ignored here, so a failed enable reported success and
-    # the entry never started with the Deck -- found on the device 2026-09-12: the file
-    # written, and no start-at-login link beside it. The link is now made directly and
-    # read back, so what is reported is what is actually on disk.
+    # Making the start-at-login link through systemctl would report success even when it
+    # failed, leaving the file written with no link beside it, so the entry never started
+    # with the Deck. The link is made directly and read back, so what is reported is what
+    # is actually on disk.
     link_problem = _link_unit_into_default_target(home)
     if link_problem:
         return {"ok": False, "changed": True, "reason": link_problem}

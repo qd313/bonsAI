@@ -288,7 +288,7 @@ drawn.
    system.
 4. Find the PC's address on your network, such as `192.168.1.20`.
 5. On the Deck, **Ollama** tab: make sure **Run AI on this Deck** is off, type
-   `http://192.168.1.20:11434` (with your PC's address) into **PC address**, and press **Test
+   `192.168.1.20` (with your PC's address, no `http://` and no port) into **PC address**, and press **Test
    connection**.
 
 **Save current PC address as quick host** keeps up to four addresses, so you can switch between PCs
@@ -402,4 +402,4 @@ Found something else? [Open an issue on GitHub](https://github.com/qd313/bonsAI/
 | **Ollama** | A free program that runs AI models, on the Deck or a PC |
 | **Model** | The AI that actually writes the answers. Bigger models are smarter but slower |
 | **Home network** | The Wi-Fi or wired network your Deck and PC share |
-| **PC address** | Where bonsAI finds Ollama on a PC, such as `http://192.168.1.20:11434` |
+| **PC address** | Where bonsAI finds Ollama on a PC, such as `192.168.1.20` (just the address; bonsAI adds Ollama's port, 11434) |

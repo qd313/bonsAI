@@ -65,7 +65,7 @@ export const JOB_BAR_HEIGHT_PX = BAR_BORDER_PX + BAR_PAD_TOP_PX + BAR_ROW_PX + B
 export function buildJobLookSection(): string {
   return `
 /* ==========================================================================
-           JOB CARD (plan 105, lane D4): one running download in place of its buttons
+           JOB CARD: one running download in place of its buttons
            ========================================================================== */
         .bonsai-scope .bonsai-job-card {
           box-sizing: border-box;

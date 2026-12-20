@@ -586,3 +586,19 @@ accent intensity menu the last row, "Wild", lies under the bottom bar, so the ri
 
 **04:17, the sample library is built once.** The twelve test files that share it went from 2 minutes 35 seconds to 16 seconds, with the
 same 229 tests. The split of the knowledge-base test file can land after the auditor has read this last change.
+
+**04:26, group 4, full check green:** the knowledge package's comments, and seven scripts nothing calls (two of the nine stayed: the guides
+name them).
+
+**The auditor, batch 10:** the tab list, the tests that find screen files by name, and the landing queue: LAND. The models box's styles: the
+style text is the same to the byte, with five places that still named the old file (put right). Two landings nobody had read were fine.
+
+**Second opinion, consult 3** (the thousand-line question function): the split keeps every step's order, waiting and values, and may land. One
+of the 29 saved questions holds a Windows line ending and path, so the test would have turned red on the Linux machine that checks every
+push. Fixed first. It also asked to call this half done: 573 lines, where the brief wanted a short function.
+
+**04:27 to 04:50, group 5, red the first time.** The four branches above went in with one full check, the first one run through the new
+landing queue. Five back-end tests failed, twice: the queue's own tests of the landing script. The queue tells that script which step to run
+through two settings, the tests inherited them, and their practice landings did nothing. Nothing in the plugin was wrong, and every other
+test, the build, the D-pad check and the quick check were green. The session mended it itself, because no helper could start at 95 percent
+usage: two lines, with a test that fails without them. The corrected main guide went in with the repeat of the full check.

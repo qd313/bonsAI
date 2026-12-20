@@ -116,6 +116,7 @@ from backend.ask.ask_answer_cleanup import (
     take_out_power_suggestion_and_cover_ending,
 )
 from backend.ask.ask_power_facts import power_facts_of_this_turn
+from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.answer.response_verify import (
@@ -159,7 +160,6 @@ from backend.spoilers.spoiler_title_profiles import (
 )
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.answer.transparency_service import (
-    build_error_route_snapshot,
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
     transparency_snapshot_for_chat_slot,
@@ -869,38 +869,9 @@ async def run_game_ai_request(
     except Exception as exc:
         elapsed = round(time.time() - start, 1)
         logger.exception("run_game_ai_request failed (%.1fs)", elapsed)
-        error_route_snapshot = build_error_route_snapshot(
-            raw_question=question,
-            final_response=(
-                "Something went wrong while processing your Ask. "
-                "If this repeats, check the plugin log on the Deck."
-            ),
-            app_id=app_id,
-            app_name=app_name,
-            pc_ip=pc_ip,
-            elapsed_seconds=elapsed,
+        return await error_result(
+            plugin, question, pc_ip, app_id, app_name, app_context, note_offer, elapsed
         )
-        await plugin._persist_input_transparency(error_route_snapshot)
-        return {
-            "success": False,
-            "response": (
-                "Something went wrong while processing your Ask. "
-                "If this repeats, check the plugin log on the Deck."
-            ),
-            "app_id": app_id,
-            "app_name": app_name,
-            "app_context": app_context,
-            "applied": None,
-            "elapsed_seconds": elapsed,
-            "strategy_spoiler_asked_entity": "",
-            "kb_attached_notes": [],
-            "note_offer": note_offer,
-            "transparency": transparency_snapshot_for_chat_slot(error_route_snapshot),
-            "strategy_guide_branches": None,
-            "strategy_checklist": None,
-            "model_policy_disclosure": None,
-            "strategy_spoiler_consent_effective": False,
-        }
     finally:
         # Success, failure and Stop alike (a Stop cancels this task): an "Ask anyway" answer is followed by
         # the Deck's AI leaving memory once the answer is written. Never raises, never waits.

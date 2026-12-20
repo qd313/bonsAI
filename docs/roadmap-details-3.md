@@ -132,6 +132,30 @@ Entry: **Reading the focus ring from a picture**
 
 A script looked for the D-pad ring in a screenshot of each stop. It found the ring at 34 of 64 stops, 53 percent against the 95 needed; it never called a ring where there was none (56 of 56) and two runs agreed on every stop. It sees only a bright white ring, and on some tabs the ring is grey or sits on a white control. Nothing was built; the script stays in the workshop (`archive/research/plan108e-ring-reader/`) for a later try. Evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; row **P108E-RING-READ** in [testing-plan-108e.md](testing-plan-108e.md).
 
+### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do
+
+Entry: **After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do**
+
+**Deck 2026-12-16 (plan 111 block V3, build `ca27b38b6218`): the same-frame half is UNCLEAR, the download half PASSES.** A recorder on the page saw one frame with "Removing", "Download knowledge base" and "Not installed" and no Update or Remove, and the "Removing" line went 34 ms later, so the line did not leave first. When Update and Remove left cannot be seen, because Quick Access is not drawn while the box is up. The download gave 2026.11.10, 38 games, the same fingerprint as before, settings unchanged (`workshop:test-evidence/plan111-P107-D2-LIBRARY-REMOVE-01-v3.json`).
+
+### An unused X-sign style is left in jobLook.ts
+
+Entry: **An unused X-sign style is left in `jobLook.ts`**
+
+**Deck 2026-12-15 (plan 111 block 2a, `workshop:test-evidence/plan111-P109-X1-DEAD-STYLE-01.json`):** the numbers pass (card 110 high, bar 56, the word Cancel on both).
+
+### A kept half answer could end with a stray mark, such as a lone bold mark
+
+Entry: **A kept half answer could end with a stray mark, such as a lone bold mark**
+
+**Deck 2026-12-16 (block V1, build `ca27b38b6218`): the result is clean but UNCLEAR as proof.** After one real Stop in the middle of a bold item, the kept text on screen and in the saved chat ended "* [Charm Name 7", with no lone mark and no word lost. The raw text before the cut is not logged, so the cut inside a mark is inferred from the line above, not seen (`workshop:test-evidence/plan111-P111-PARTIAL-STRAY-MARK-v1.json`).
+
+### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all
+
+Entry: **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all**
+
+**Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no).
+
 ## Bundles of older notes moved from roadmap-details.md, 2026-12-19 (plan 112 step 2)
 
 These sections came over whole, with their own headings, from the first long-notes file.

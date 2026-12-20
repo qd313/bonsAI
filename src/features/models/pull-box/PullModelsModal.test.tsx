@@ -40,7 +40,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Covers the three parts plan 36 added to the picker: a typed custom-tag pull, the "Use for Ask"
+// Covers the three parts added to the picker: a typed custom-tag pull, the "Use for Ask"
 // pin, and the 30-day "New" badge. The TextField Decky stub renders as a plain `<div>`
 // (fakeDeckyUi.tsx), and React's ChangeEventPlugin only synthesizes `onChange` for real form
 // elements, so a DOM-dispatched "change"/"input" event on it never reaches the component (checked
@@ -497,14 +497,13 @@ beforeEach(() => {
 
 // Title: Ticking a model does not submit the enclosing Pull/Done form
 //
-// Purpose: Pins the fix for the "first tick downloads immediately" bug (one sighting 2026-09-19,
-// workshop:test-evidence/plan61-PULL-MISSING-NAME-01.json's own notes: "selecting the very first
-// catalog model in a fresh picker session ... downloaded it immediately with no Pull selected
-// press and no confirmation, unlike every later selection in the same session which correctly
-// just queued").
+// Purpose: Pins the fix for the "first tick downloads immediately" bug (one sighting on the Deck, whose notes
+// read: "selecting the very first catalog model in a fresh picker session ... downloaded it immediately
+// with no Pull selected press and no confirmation, unlike every later selection in the same session which
+// correctly just queued").
 //
 // Root cause (same mechanism this codebase already found and fixed once before, in
-// ModelRoutingOrderModal.tsx, row PICKER-REORDER-02, 2026-09-04): Decky's `Button` renders a plain
+// ModelRoutingOrderModal.tsx): Decky's `Button` renders a plain
 // `<button>` with no `type` attribute, which defaults to "submit". PullModelsModal is always
 // rendered inside Steam's own `ConfirmModal`, which renders a real `<form>` (embedded, inside
 // OllamaModelsHubModal's ConfirmModal; standalone, inside its own). A click on a Button whose
@@ -562,8 +561,8 @@ beforeEach(() => {
 
 // Title: An installed model outside the curated catalog gets its real size
 //
-// Covers: docs/roadmap.md "The remove box and the models list undercount a big model's size"
-// (evidence workshop:test-evidence/plan64-ROUTING-MERGE-01-top-try2.json). Removing a 17 GB model
+// Covers: docs/roadmap.md "The remove box and the models list undercount a big model's size".
+// Removing a 17 GB model
 // (gemma3:27b, not in the bundled/overlay catalog) showed "< 0.1 GB" in the confirm box, and the
 // header's own "Installed N · X GB" total did not count it either.
 //

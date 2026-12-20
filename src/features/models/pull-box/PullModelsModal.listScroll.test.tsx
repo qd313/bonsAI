@@ -46,12 +46,12 @@ beforeEach(() => {
 
 // Title: The model list's last row hands Down on, and reaches a model kept under Deck essentials only
 //
-// Purpose: Moved out of the old Filters panel's test file when plan 91 replaced the panel with the
-// filters column (lane M1 of plan 92); these two pin the list's own bottom edge, which the column did
+// Purpose: Moved out of the old Filters panel's test file when the filters column replaced the
+// panel; these two pin the list's own bottom edge, which the column did
 // not change. The last row hands Down back to Steam, which carries the ring to the dialog's Done / Pull
-// selected footer (plan64-MODELS-HUB-RETURN-01.json: Down used to stop on the last row with Done on
+// selected footer (Down used to stop on the last row with Done on
 // screen below it); and a model already on the Deck keeps its row under Deck essentials only, and the
-// walk Down reaches it (plan 64 flow G).
+// walk Down reaches it.
 //
 // The move handlers are read off the props each button was drawn with, as Steam calls them.
 {
@@ -115,8 +115,7 @@ beforeEach(() => {
 
 // Title: The model list's rows never hide behind its column-header row, going down or back up
 //
-// Purpose: Pins the Deck bug found 2026-10-02 (workshop:test-evidence/plan79-P79-M9-MODELS-BOX-TOP.json):
-// in the AI models box, walking Down to the bottom and back Up left the list scrolled 41 px, so the
+// Purpose: Pins the Deck bug: in the AI models box, walking Down to the bottom and back Up left the list scrolled 41 px, so the
 // first model's row had 16 of its 35 px behind the sticky "PULL MODEL SIZE ..." header row. The
 // browser's scroll-into-view treats the sticky header as free space, so a row just under it counts as
 // "already visible" and nothing scrolls it out.

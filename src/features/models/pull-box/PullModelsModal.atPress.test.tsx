@@ -40,7 +40,7 @@ afterEach(() => {
 
 // Title: The "use for Ask" star shows at the press
 //
-// Purpose: Pins the 2026-11-18 round: pressing a model's star in Browse models puts the star on that row
+// Purpose: Pins the press: pressing a model's star in Browse models puts the star on that row
 // at the press, not only after the settings have been read and written again. The real screen is drawn,
 // the calls after the press are held unanswered, and the test reads the star straight after the click.
 // A failed save puts the star back on the row it was on, with the "Could not pin model" notice. A press on
@@ -133,7 +133,7 @@ afterEach(() => {
 
 // Title: Moving a model in the try order shows at the press
 //
-// Purpose: Pins the 2026-11-18 round: pressing a model's up or down button in Browse models swaps the two
+// Purpose: Pins the press: pressing a model's up or down button in Browse models swaps the two
 // place numbers on screen at that press, not only after the saved order has been read and written again
 // (two round trips). The real screen is drawn, the saved-order read after the press is held unanswered,
 // and the test reads the place numbers straight after the click. A failed save puts the numbers back and

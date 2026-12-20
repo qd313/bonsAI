@@ -31,13 +31,13 @@ beforeEach(() => {
 
 // Title: The licence pill in the models list says what the licence really is
 //
-// Purpose: Pin plan 77 (licence labels, round 3). A row whose licence label is not Apache or MIT
-// shows that licence's name in the pill instead of a green "FOSS" (found on the Deck, P77-LICENCE-FILTER).
+// Purpose: Pin the licence labels. A row whose licence label is not Apache or MIT
+// shows that licence's name in the pill instead of a green "FOSS" (found on the Deck).
 // Both Qwen 3B sizes that used to sit in "Open source only" despite Qwen's Research licence
-// (qwen2.5vl:3b and qwen2.5:3b) left that class in plan 93, so "Open source only" draws them dimmed (plan 105:
-// a model outside the setting is dimmed, not hidden).
+// (qwen2.5vl:3b and qwen2.5:3b) have since left that class, so "Open source only" draws them dimmed (a model
+// outside the setting is dimmed, not hidden).
 //
-// Plan 96 F18: every row that is not open source now carries an amber pill naming why ("Research only"
+// Every row that is not open source now carries an amber pill naming why ("Research only"
 // for the Qwen 3B sizes, "Open weight", "Not open", "Unknown"); before, those rows had no pill at all
 // and the research-only wording sat in a blurb the list hides.
 {
@@ -136,9 +136,9 @@ beforeEach(() => {
   });
 }
 
-// Title: The AI models list tags a community copy and says why a licence level passes it over (plan 107, lane M1)
+// Title: The AI models list tags a community copy and says why a licence level passes it over
 //
-// Purpose: The maintainer's pick, mock-up board 6, tab 4, B. An installed community copy (a name with a part before
+// Purpose: The maintainer's pick. An installed community copy (a name with a part before
 // the slash) used to sit under "Other installed" with an empty tag slot and no hint, so a person could not tell why a
 // question never used it. Now its row carries the tag "Community copy", is dimmed at the levels that pass it over, and
 // the sentence under the list says why, in plain words. At the level a person sees: the row's tag, its dimming, and
@@ -223,7 +223,7 @@ beforeEach(() => {
   });
 }
 
-// Title: A model outside the licence setting is dimmed, never hidden (plan 105, lane D5)
+// Title: A model outside the licence setting is dimmed, never hidden
 //
 // Purpose: Pin two things the AI models box got wrong. (1) It opened on 2 rows, not the 3 Deck essentials,
 // because the licence setting hid the one essential that is not open source. (2) The licence check ran before

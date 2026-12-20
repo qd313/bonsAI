@@ -37,8 +37,7 @@ beforeEach(() => {
 
 // Title: The model list's column-header row hides the rows that scroll under it
 //
-// Purpose: Pins plan 109 lane PB2 (Deck block D2, 2026-12-02, workshop:test-evidence/plan109-P109-PB-MODELS-BOX-01.json,
-// pictures -middle and -last). As the AI models list scrolled, the sticky "PULL MODEL / SIZE / GOOD FOR ..." row
+// Purpose: Pins what the Deck's pictures showed. As the AI models list scrolled, the sticky "PULL MODEL / SIZE / GOOD FOR ..." row
 // showed the words underneath it (a section heading, a model name and its "Open weight" pill) faintly through
 // itself: its background was 96% opaque, so 4% of every row behind it came through. On the Deck's screen that was
 // about five colour steps, enough to read.
@@ -106,8 +105,8 @@ beforeEach(() => {
 
 // Title: The ring on a control in the AI models box is whole on all four sides
 //
-// Purpose: Pins plan 111 lane TK. The ring is drawn outside a button, and parts of the box cut off what sticks out of
-// them (Deck 2026-12-15, workshop:screenshots/plan111-D2-A-press5.png and -words-open.png): a row's cells, as tall as
+// Purpose: Pins the room the ring needs. The ring is drawn outside a button, and parts of the box cut off what sticks out of
+// them (seen on the Deck): a row's cells, as tall as
 // their buttons, took the top and bottom lines off a tick box and nearly the whole ring off the red X and the arrows, and the box's own
 // left edge took the left side off every control that starts a line ("chat", "Fits this Deck", "Type a name").
 //
@@ -241,8 +240,7 @@ beforeEach(() => {
 
 // Title: The small words in the AI models list are whole on every Text size
 //
-// Purpose: Pins plan 111 lane LT, from the Deck's own picture at Text size Large
-// (workshop:screenshots/plan111-P111-TL-PC-LIST-END-up-large-p11c.png): the column name "PULL" lost the left part of
+// Purpose: Pins what the Deck's own picture showed at Text size Large: the column name "PULL" lost the left part of
 // its P, because the word is wider than its column there and the cell cut off what stuck out. "Skipped: too big" stood
 // under the place arrows, 0.4 of a point off them, so the ring on an arrow (5 points all round) covered part of it.
 //
@@ -353,7 +351,7 @@ beforeEach(() => {
 // Title: The AI models box suggests only models the "Open source only" switch allows
 //
 // Purpose: On a Deck with no AI model the one "Suggested" model was qwen2.5vl:3b, which the same box marks "Research
-// only" and draws dimmed while "Open source only" is on, the default (found while drawing mock-up board 11, plan 111).
+// only" and draws dimmed while "Open source only" is on, the default (found while drawing a mock-up).
 // Pins what is drawn: with the switch on, no suggested model has a dimmed row; with it off, the suggestion is what it
 // was; with nothing left to suggest, the word "Suggested" is not drawn.
 //

@@ -8,8 +8,9 @@
  *          status and writes down every state write, every note to the chat list, every back-end request and
  *          every toast, in the order they happen, together with what the screen holds afterwards. It compares
  *          that list with the one saved in __recorded__/statusMapperOrder.recorded.
- * Used for: useBonsaiAskOrchestration.ts (`applyBackgroundStatusToUi`). Moving that function into a file of its
- *          own must leave the saved list exactly as it is.
+ * Used for: applyBackgroundStatus.ts, which useBonsaiAskOrchestration.ts reaches through
+ *          `applyBackgroundStatusToUi`. This list was first recorded while that code was still inside the hook,
+ *          and moving it out left the list exactly as it was.
  * Solves: A tidy-up that moves or regroups those lines could change when something is written without any
  *         other test noticing, because the other tests look at where the screen ends up, not how it got there.
  * Does not: Check what the screen looks like, or that any one write is the right one. It only says whether

@@ -70,7 +70,8 @@
  * own running-game poll is useOllamaGameContextSync, and the Show-details refresh is
  * useInputTransparencyRefresh. The mount-time restore effect itself (point 4 below) is
  * useAskMountRestore, and the Strategy Guide branch-pick and checklist-toggle callbacks are
- * useStrategyBranchActions.
+ * useStrategyBranchActions. What each status does to the screen's state, step by step, is
+ * applyBackgroundStatus, in its own file.
  *
  * Gotchas:
  * - The mount-time restore effect runs exactly once (an empty dependency
@@ -90,20 +91,12 @@ import { Router } from "@decky/ui";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { BonsaiAskOrchestration } from "./askOrchestration";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
-import { type AskModeChoice, type AskModeId } from "../../settings/bonsaiSettingsSchema";
+import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
-import { buildResponseText } from "../../power/appliedTuningText";
-import { detectPromptCategory } from "../../preset-carousel/presets";
 import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
-import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
-import { paintAnswerChecklist } from "../../strategy/strategyChecklistAnswer";
-import {
-  normalizeStrategyChecklist,
-  strategyChecklistToAskPayload,
-} from "../../strategy/strategyChecklist";
+import { strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
-import { stripSoftContinueCue } from "./stripSoftContinueCue";
 import { uiActiveElement } from "../../../shared/dpad/uiDocument";
 import { BACKGROUND_STREAM_POLL_MS, useBackgroundGameAi } from "./useBackgroundGameAi";
 import type {
@@ -125,23 +118,16 @@ import type {
   AskThreadCollapsedTurn,
   AskThreadExpandedTurnKey,
 } from "../../../types/bonsaiUi";
-import { hasResponseAutosaved } from "../../user-notes/desktopChatAutosave";
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
-import { normalizePresetCarouselInject } from "../../preset-carousel/presetCarouselInject";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
-import { keepIfUnchanged } from "./keepIfUnchanged";
 import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
-import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDisplay";
-import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
-import { normalizeRestMissing } from "../../answer/transcript/restMissingLine";
-import { isPendingPlaceholderResponse, isStopNoticeResponse } from "./askThinkingPhases";
+import { isPendingPlaceholderResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
 import {
   initialExpandedTurnKeyFromSurvival,
   resolveInitialOllamaContext,
-  gameFieldsFromStatus,
 } from "./askOrchestrationRestore";
 import { type ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
 import { startAskCompletionWatch, stopAskCompletionWatch } from "./bonsaiAskCompletionWatch";
@@ -154,7 +140,7 @@ import { useInputTransparencyRefresh } from "../../answer/details/useInputTransp
 import { useAskMountRestore } from "./useAskMountRestore";
 import { useStrategyBranchActions } from "../../strategy/useStrategyBranchActions";
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
-import { receiveStatusOffer } from "../../user-notes/userNotesStore";
+import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext } from "./applyBackgroundStatus";
 
 export type { AskThreadExpandedTurnKey } from "../../../types/bonsaiUi";
 
@@ -197,8 +183,10 @@ export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
  *    strategy panels, and a handful of refs used to survive a re-render or a
  *    remount without losing track of an in-flight question.
  * 2. Build applyBackgroundStatusToUi, the function every poll result passes
- *    through: it reads a status object's `status` field and writes the
- *    matching React state for pending, cancelled, completed or failed.
+ *    through. It hands the status, with the state setters and refs it writes,
+ *    to applyBackgroundStatus (applyBackgroundStatus.ts), which reads the
+ *    status object's `status` field and writes the matching React state for
+ *    pending, cancelled, completed or failed.
  * 3. Wire up useBackgroundGameAi, the polling engine, feeding it
  *    applyBackgroundStatusToUi as the callback it drives.
  * 4. On mount, try once to resume a question that was already running
@@ -280,11 +268,7 @@ export function useBonsaiAskOrchestration(
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
    * it dropped the Strategy checklist and sent refine chips out in the wrong mode (plan 78).
    */
-  const lastAskContextRef = useRef<{
-    attachments: AskAttachmentSnapshot[] | null;
-    askMode: AskModeId | null;
-    rawQuestion: string;
-  }>({ attachments: null, askMode: null, rawQuestion: "" });
+  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "" });
 
   // --- Ask thread archive refs ---
   // The shape moved to PendingArchiveTurn in ../types/backgroundAsk.ts, so it can be shared
@@ -426,12 +410,7 @@ export function useBonsaiAskOrchestration(
    * yet, so it waits here and is settled the moment the settings arrive (plan 78, finding 6). It
    * lives in this ref, not a ref of its own, so the Ask hook's recorded hook order stays as it was.
    */
-  const desktopAutoSavePrefsRef = useRef<{
-    autoSave: boolean;
-    fsWrite: boolean;
-    settingsLoaded: boolean | undefined;
-    waiting: { rid: number; answer: string; question: string; checklist: ReturnType<typeof normalizeStrategyChecklist> } | null;
-  }>({
+  const desktopAutoSavePrefsRef = useRef<DesktopAutoSavePrefs>({
     autoSave: args.desktopDebugNoteAutoSave,
     fsWrite: args.filesystemWrite,
     settingsLoaded: args.settingsLoaded,
@@ -482,406 +461,45 @@ export function useBonsaiAskOrchestration(
   // --- Poll bridge: map get_background_game_ai_status → UI state ---
   const applyBackgroundStatusToUi = useCallback(
     (status: BackgroundRequestStatus, fallbackQuestion: string = "", fromMountRead: boolean = false) => {
-      /* Plan 68: the Sum up button's own job has no question and no answer to paint (useChatSumUpJob). */
-      if (status.kind === "sum_up") return;
-      const appId = status.app_id ?? "";
-      const appContext = status.app_context === "active" ? "active" : "none";
-      // The line's game: this status's, unless it names none while Steam has one running (PLAN76-L6).
-      const statusGame = gameFieldsFromStatus(
-        appId,
-        appContext,
-        status.app_name ?? "",
-        fromMountRead && status.status !== "pending",
-      );
-
-      /*
-       * After Stop, only `cancelled` may still touch this turn. The poll is left running on purpose
-       * so the kept draft can arrive, but a `completed`/`failed` result that was already in flight
-       * must not resurrect the answer the user just stopped — and a `pending` one must not put the
-       * spinner back. The loop re-arms only while pending, so terminal statuses end it either way.
-       */
-      if (stopRequestedRef.current && status.status !== "cancelled") {
-        return;
-      }
-
-      /*
-       * Which slot these tokens belong to. Until the backend started sending `chat_slot_id`
-       * the frontend could not tell, so cycling slots mid-stream painted slot A's answer into
-       * slot B. When it is foreign we actively write the quiet values rather than merely
-       * skipping the paint: nothing else clears A's paint after a switch — `selectSlot` /
-       * `applySlotTranscript` reset the archived thread but not the live paint.
-       */
-      const payloadSlotId = typeof status.chat_slot_id === "string" ? status.chat_slot_id : null;
-      const activeSlotIdNow = args.activeSlotIdRef?.current ?? null;
-      /*
-       * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
-       * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
-       * closes and this read runs on every start, so the answer the back end still held came back
-       * under a blank question, drawn as "..." (the last chat deleted, plan 93 lane B8). The safer
-       * rule is to refuse it, finished or pending: a chat to put the answer in always exists before a
-       * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
-       * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
-       */
-      if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow) return;
-      const paintsForeignSlot = Boolean(
-        payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
-      );
-
-      if (status.status === "pending") {
-        // keepIfUnchanged: this arrives as a new object on every 150 ms poll; the same one must
-        // not re-render the whole plugin (keepIfUnchanged.ts has the Deck measurement).
-        setOllamaContext((prev) => keepIfUnchanged(prev, {
-          // Plan 54 gap 1/2: the pending poll is the only source of these while the answer is
-          // still streaming — lastExchange stays empty until completion.
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-          // The same fact the finished status carries, known from the first poll so the live
-          // bubble never covers a hidden block the person said they were fine seeing.
-          spoiler_consent: status.strategy_spoiler_consent_effective === true,
-        }));
-        setIsAsking(true);
-        setIsForeignPendingAsk(paintsForeignSlot);
-        args.onGeneratingSlotChange?.(payloadSlotId);
-        if (paintsForeignSlot) {
-          // Returning to the origin slot flips this back to false and the next poll repaints
-          // question, partial and caret on its own — that is the restore-on-return behavior.
-          setOllamaResponse("");
-          setThinkingSummary(null);
-          setLiveReasoning(null);
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-          setLastApplied(null);
-          setElapsedSeconds(null);
-          clearAnswerExtras();
-          return;
-        }
-        /*
-         * Refill the live header only when it is blank. A remount mid-Ask (QAM close/reopen
-         * while still thinking) starts askThreadDisplayQuestion over at "" — the in-memory ref
-         * that would normally hold it does not survive the remount — so this poll is the only
-         * source left. Guarding on "currently blank" means a normal in-session poll, which
-         * already has the right value (set synchronously at submit), is never overwritten with
-         * a plainer caption than the one the app substituted for some presets.
-         */
-        const polledQuestion = typeof status.question === "string" ? status.question.trim() : "";
-        if (polledQuestion) {
-          setAskThreadDisplayQuestion((prev) => prev || polledQuestion);
-        }
-        /*
-         * Python is the only writer. When a poll carries no summary — a remount mid-Ask, or a
-         * status read before the opener was published — keep whatever is on screen rather than
-         * composing a replacement, and fall back to the placeholder only if nothing is there.
-         * Recomposing here is what let the client disagree with the backend about both the
-         * template and the intent pool (06-thinking-blurbs-review.md § 2.1, § 2.2).
-         */
-        const polledThinking = sanitizeThinkingSummary(
-          typeof status.thinking_summary === "string" ? status.thinking_summary : "",
-        );
-        if (polledThinking) {
-          setThinkingSummary(polledThinking);
-        } else {
-          setThinkingSummary((prev) => prev || THINKING_BLURB_PLACEHOLDER);
-        }
-        /*
-         * The model's own newest thinking, read on every poll beside the partial answer.
-         *
-         * A poll that carries nothing leaves what is already on screen alone. Two reasons: the
-         * computer side stops republishing the slice once the answer starts, and a poll can land
-         * before the first piece of thinking has been written. Blanking here would make the lines
-         * flash away and the fold row's seconds disappear the moment the answer began.
-         */
-        const polledReasoning =
-          typeof status.reasoning_partial === "string" ? status.reasoning_partial : "";
-        const polledReasoningSeconds =
-          typeof status.reasoning_seconds === "number" && Number.isFinite(status.reasoning_seconds)
-            ? status.reasoning_seconds
-            : null;
-        if (polledReasoning.trim() || polledReasoningSeconds !== null) {
-          setLiveReasoning((prev) => keepIfUnchanged(prev, {
-            partial: polledReasoning.trim() ? polledReasoning : prev?.partial ?? "",
-            seconds: polledReasoningSeconds ?? prev?.seconds ?? null,
-          }));
-        }
-        /*
-         * Plan 58 phase 1: the "From the notes" block's own material, read on every poll the
-         * same way the reasoning slice above is. Unlike that slice this is not "keep the old
-         * value when a poll carries nothing new" -- retrieval decides this once per turn and the
-         * published value is stable for the rest of it, so an empty array here is itself the
-         * correct, current fact ("nothing attached this turn"), not a gap to paper over.
-         */
-        if (Array.isArray(status.kb_attached_notes)) {
-          setKbAttachedNotes((prev) => keepIfUnchanged(prev, status.kb_attached_notes ?? []));
-        }
-        const partialRaw =
-          typeof status.partial_response === "string" ? status.partial_response : "";
-        const streamingActive = status.streaming === true;
-        if (streamingActive || partialRaw.trim()) {
-          setOllamaResponse(partialRaw);
-          setIsStreamingPreview(streamingActive);
-          setIsStreamSettling(false);
-        } else {
-          const raw = status.response?.trim() ? status.response : "";
-          setOllamaResponse(isPendingPlaceholderResponse(raw) ? "" : raw);
-          setIsStreamingPreview(false);
-        }
-        setLastApplied(null);
-        setElapsedSeconds(null);
-        clearAnswerExtras();
-        return;
-      }
-
-      /* Plan 111: a long answer's later part failed. It ends as a stopped answer does, except for a chat that is not
-         on screen: nobody pressed Stop here, so that one takes the quiet road a failed answer takes below. */
-      const restMissing = normalizeRestMissing(status.rest_missing);
-      const brokeOffElsewhere = restMissing !== undefined && paintsForeignSlot;
-      if (status.status === "cancelled" && !brokeOffElsewhere) {
-        stopRequestedRef.current = false;
-        setThinkingSummary(null);
-        /* Stopped on purpose: the kept draft stays, the thinking lines go with the waiting phrase. */
-        setLiveReasoning(null);
-        const partialKeep =
-          typeof status.partial_response === "string" && status.partial_response.trim()
-            ? stripSoftContinueCue(status.partial_response).trim()
-            : "";
-        // `response` carries the kept draft (Plugin._cancelled_response_text); it falls back to a
-        // stop status only when nothing readable had arrived, and that belongs in the notice.
-        const cancelledText =
-          partialKeep && !isPendingPlaceholderResponse(partialKeep)
-            ? partialKeep
-            : (status.response ?? "").trim();
-        const cancelledBody = isStopNoticeResponse(cancelledText) ? "" : cancelledText;
-        setIsStreamSettling(false);
-        setIsStreamingPreview(false);
-        setAskStopped(true);
-        setOllamaContext({
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-          rest_missing: restMissing,
-        });
-        setIsAsking(false);
-        setShortcutSetupVariant(null);
-        setOllamaResponse(cancelledBody);
-        setLastApplied(null);
-        setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-        setLastExchange(null);
-        clearAnswerExtras();
-        pendingArchiveTurnRef.current = null;
-        pendingThreadQuestionDisplayRef.current = null;
-        void refreshInputTransparency();
-        args.onGeneratingSlotChange?.(null);
-        args.onSlotTurnsChanged?.();
-        return;
-      }
-
-      if (status.status === "completed" || status.status === "failed" || brokeOffElsewhere) {
-        const applied = status.applied ?? null;
-        /*
-         * The whole thinking, as the computer side kept it. From here on this is what the fold row
-         * and the block it opens read, so the newest-600-characters slice the poll was publishing
-         * is no longer needed — and an answer that came back with no thinking at all clears it,
-         * which is what keeps the row off a turn that has nothing behind it.
-         */
-        const finishedReasoning = reasoningFromFinishedStatus(status);
-        setLiveReasoning(null);
-        const terminalText = buildResponseText(status.response ?? "No response text.", applied);
-        setOllamaContext({
-          ...statusGame,
-          asked_entity: status.strategy_spoiler_asked_entity ?? "",
-          low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // plan 111: the warning's room bar
-        });
-        setIsAsking(false);
-        setIsForeignPendingAsk(false);
-        args.onGeneratingSlotChange?.(null);
-        if (paintsForeignSlot && payloadSlotId && status.status === "completed" && status.success) {
-          args.onSlotAnswerFinished?.(payloadSlotId);
-        }
-        if (!paintsForeignSlot) {
-          setShortcutSetupVariant(
-            status.status === "completed" && status.success ? status.shortcut_setup ?? null : null,
-          );
-          setOllamaResponse(terminalText);
-        }
-        setLastApplied(applied);
-        setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
-
-        if (paintsForeignSlot) {
-          // The answer belongs to a slot the user left. Never settle a stream that is not on
-          // screen — `setIsStreamSettling(true)` here would animate slot B's card.
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-        } else if (streamPreviewActiveRef.current) {
-          // T3: snap smooth reveal to full text in stream bubble, then swap to terminal layout (may change later).
-          setIsStreamSettling(true);
-        } else {
-          setThinkingSummary(null);
-          setIsStreamingPreview(false);
-          setIsStreamSettling(false);
-        }
-
-        setLastRequestId(typeof status.request_id === "number" ? status.request_id : null);
-        receiveStatusOffer(status); // plan 92: the offer to keep the question as a note, or none
-        if (status.status === "completed" && status.success) {
-          const q = (status.question || fallbackQuestion || "").trim();
-          // Same blank-only guard as the pending branch above: closes the case where the Ask
-          // finished the remount still holding a blank live header (nothing polled while
-          // pending, or the poll loop was never reached — e.g. the mount-restore effect's
-          // one-shot status.status === "completed" read on reopen). Never fires once a real
-          // caption is already showing.
-          if (q && !paintsForeignSlot) {
-            setAskThreadDisplayQuestion((prev) => prev || q);
-          }
-          const answer = buildResponseText(status.response ?? "No response text.", applied);
-          const disc = status.model_policy_disclosure;
-          setModelPolicyDisclosure(
-            disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
-              ? (disc as ModelPolicyDisclosurePayload)
-              : null,
-          );
-          setPresetCarouselInject(normalizePresetCarouselInject(status.preset_carousel_inject));
-          if (status.thinking_unsupported) {
-            // Say it once per model. Silently doing nothing would leave the Thinking setting
-            // looking broken on a model that simply cannot do it.
-            const warnKey = (status.model || "").trim() || "__unknown_model__";
-            if (!thinkingUnsupportedWarnedRef.current.has(warnKey)) {
-              thinkingUnsupportedWarnedRef.current.add(warnKey);
-              toaster.toast({
-                title: "Thinking not supported",
-                body: status.model
-                  ? `${status.model} answered without it.`
-                  : "This model answered without it.",
-                duration: 4000,
-              });
-            }
-          }
-          if (q) {
-            const category = detectPromptCategory(q);
-            /*
-             * Re-seed suggested prompts at most once per completed request: the same terminal
-             * status can be applied more than once (restore + poll), and getContextualPresets
-             * is randomized — repeated calls churned seedsKey and made the carousel twitch.
-             */
-            const reseedRid = typeof status.request_id === "number" ? status.request_id : null;
-            if (reseedRid === null || promptsReseededForRequestRef.current !== reseedRid) {
-              promptsReseededForRequestRef.current = reseedRid;
-              void reseedSuggestedPrompts("contextual", category, true);
-            }
-            /*
-             * The mode the question was asked in: the finished status says so (the back end knows),
-             * which is the only source left after the panel was closed and reopened mid-answer.
-             * This open's own Ask is the fallback for a back end that does not say. Neither known
-             * leaves it unset, never Speed -- the chip then follows the panel's own mode.
-             */
-            const statusMode = ASK_MODE_IDS.find((m) => m === status.ask_mode);
-            const requestAskMode: AskModeId | undefined =
-              statusMode ?? lastAskContextRef.current.askMode ?? undefined;
-            const displayQ = (pendingThreadQuestionDisplayRef.current?.trim() || q).trim();
-            pendingThreadQuestionDisplayRef.current = null;
-            // Skipped for a foreign slot: otherwise the slot on screen grows a feedback/retry
-            // row that would act on another slot's answer. The origin slot's feedback row stays
-            // empty until a later reload — accepted.
-            if (!paintsForeignSlot) {
-              setLastExchange({
-                question: displayQ,
-                answer,
-                originalQuestion: q,
-                model:
-                  disc && typeof disc === "object" && typeof (disc as ModelPolicyDisclosurePayload).model === "string"
-                    ? (disc as ModelPolicyDisclosurePayload).model
-                    : null,
-                attachments: lastAskContextRef.current.attachments ?? undefined,
-                spoilerConsentEffective: status.strategy_spoiler_consent_effective ?? false,
-                askMode: requestAskMode,
-                appName: status.app_name ?? "",
-                askedEntity: status.strategy_spoiler_asked_entity ?? "",
-                reasoning: finishedReasoning,
-              });
-            }
-            lastStrategyAskQuestionRef.current = q;
-            /*
-             * Tag the payload with the slot that asked it, whether or not that is the slot on
-             * screen right now — CHAT-SLOTS-V3-05a: a Strategy branch block from slot A's poll
-             * used to paint straight into the shared state and show up in slot B, because this
-             * write (unlike `setLastExchange` just above) never checked `paintsForeignSlot`.
-             * The exposed value below hides it again the moment the owner and the active slot
-             * disagree, so it reappears correctly if the user switches back to slot A instead
-             * of leaking into whichever slot happens to be on screen when the poll lands.
-             */
-            const branchesForThisSlot = normalizeStrategyGuideBranches(status.strategy_guide_branches);
-            if (branchesForThisSlot) {
-              strategyGuideBranchesOwnerSlotIdRef.current = payloadSlotId ?? activeSlotIdNow;
-            }
-            setStrategyGuideBranches(branchesForThisSlot);
-            const checklistPayload = normalizeStrategyChecklist(status.strategy_checklist);
-            /*
-             * The mode the REQUEST ran under, not the mode the panel is showing now.
-             *
-             * This read used to be `a.askMode`, and `applyBackgroundStatusToUi` is a `useCallback`
-             * whose deps are `[refreshInputTransparency, syncOllamaContextFromRunningApp]` — neither
-             * changes when the ask mode does, so the prop was frozen at its first-render value.
-             * Settings hydrate after mount, so that value is the default `"speed"` essentially
-             * always: the guard was false on every completed Ask and the checklist could never be
-             * stored, no matter what the user had selected. Measured on device 2026-08-27 through
-             * `dbg_fe_log` — the panel read Strategy, the backend logged `checklist_parsed=True`,
-             * and this line saw `askMode: "speed"`.
-             *
-             * `requestAskMode` (above) comes from the finished status, with `lastAskContextRef`
-             * (written at submit from `askModeForRequest`) as the fallback — the checklist belongs
-             * to the reply, so what matters is the mode that produced it, not what the panel
-             * switched to since. The `lastExchange` write above sources it the same way.
-             */
-            if (checklistPayload && requestAskMode === "strategy") {
-              /*
-               * Only the game this answer was for may have its checklist drawn (plan 78,
-               * finding 3). A game quit or switched while the answer wrote leaves the on-screen
-               * list (and the ticks on it) belonging to another game or to none: merging into it
-               * showed the old game's list under the answer, and its plain "1", "2", "3" item ids
-               * carried ticks across. The list is still saved, under the game it was for, from
-               * nothing but the answer's own items and that game's name.
-               */
-              paintAnswerChecklist({
-                payload: checklistPayload,
-                appId: status.app_id ?? "",
-                statusAppName: status.app_name ?? "",
-                runningAppId: Router.MainRunningApp?.appid?.toString() ?? "",
-                runningAppName: Router.MainRunningApp?.display_name ?? "",
-                readCurrent: () => strategyChecklistRef.current,
-                fromMountRead,
-                draw: setStrategyChecklist,
-              });
-            }
-
-            const { autoSave, fsWrite, settingsLoaded } = desktopAutoSavePrefsRef.current;
-            const rid = status.request_id;
-            if (rid != null && typeof rid === "number" && !hasResponseAutosaved(rid)) {
-              if (settingsLoaded === false) {
-                // The two switches are still the first render's defaults: decide when they load.
-                desktopAutoSavePrefsRef.current.waiting = { rid, answer, question: q, checklist: checklistPayload };
-              } else if (autoSave && fsWrite) {
-                saveReplyToDesktopNote(rid, answer, q, checklistPayload);
-              }
-            }
-          } else {
-            setLastExchange(null);
-            setStrategyGuideBranches(null);
-            pendingArchiveTurnRef.current = null;
-            pendingThreadQuestionDisplayRef.current = null;
-          }
-        } else {
-          setLastExchange(null);
-          clearAnswerExtras();
-          pendingArchiveTurnRef.current = null;
-          pendingThreadQuestionDisplayRef.current = null;
-        }
-      void refreshInputTransparency();
-      args.onSlotTurnsChanged?.();
-      return;
-    }
-
-    setIsStreamingPreview(false);
-    syncOllamaContextFromRunningApp();
-    setIsAsking(false);
-    setPresetCarouselInject(null);
-  },
+      applyBackgroundStatus(status, fallbackQuestion, fromMountRead, {
+        args,
+        setOllamaContext,
+        setIsAsking,
+        setIsForeignPendingAsk,
+        setOllamaResponse,
+        setThinkingSummary,
+        setLiveReasoning,
+        setKbAttachedNotes,
+        setIsStreamingPreview,
+        setIsStreamSettling,
+        setLastApplied,
+        setElapsedSeconds,
+        setStrategyGuideBranches,
+        setModelPolicyDisclosure,
+        setPresetCarouselInject,
+        setShortcutSetupVariant,
+        setAskThreadDisplayQuestion,
+        setAskStopped,
+        setLastExchange,
+        setLastRequestId,
+        setStrategyChecklist,
+        clearAnswerExtras,
+        stopRequestedRef,
+        streamPreviewActiveRef,
+        pendingArchiveTurnRef,
+        pendingThreadQuestionDisplayRef,
+        thinkingUnsupportedWarnedRef,
+        promptsReseededForRequestRef,
+        lastAskContextRef,
+        lastStrategyAskQuestionRef,
+        strategyGuideBranchesOwnerSlotIdRef,
+        desktopAutoSavePrefsRef,
+        strategyChecklistRef,
+        refreshInputTransparency,
+        syncOllamaContextFromRunningApp,
+        reseedSuggestedPrompts,
+      });
+    },
     [refreshInputTransparency, syncOllamaContextFromRunningApp],
   );
 

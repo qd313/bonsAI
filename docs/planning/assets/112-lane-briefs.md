@@ -363,3 +363,60 @@ with `--sequence.shuffle` passes.
 1. The two tools, then K1 step 1. 2. D-K before D-C. 3. C-D before C-E, C-E before C-J. 4. C-B only after its own second
 opinion. 5. D-L last of the documents; then its two scripts run once over every document. 6. K1 step 2 before anything else
 writes the roadmap. 7. While C-C, C-E and C-F are open, no test helper touches their test files.
+
+---
+
+## Comments (phase 4; a folder's comments start when its tests and its splits have landed)
+
+**For every comment brief.** The rules page's rule 3 is the whole job; read examples 11 to 16 of
+[the wording page](112-wording-examples.md) before the first file. **Yours:** the app files (not the tests) of the folders
+named. One commit per folder, `Comments:`. The counts are comment lines that name a plan, a date, a decision or a test row
+at go; they show where the work is, they are not a target: a line that needs its pointer keeps it. Read each comment
+**against the code under it**: a comment that is wrong today is put right, and one over code that is gone goes. Proof:
+`python scripts/comment_only_check.py <base> HEAD`. Headers: a list of where things moved to goes; purpose, "Does not" and
+"Gotchas" stay.
+
+| Helper (Sonnet 5.5, medium) | Folders | History lines |
+|---|---|---:|
+| M-1 | `features/answer/transcript` | about 240 |
+| M-2 | the rest of `features/answer` | about 250 |
+| M-3 | `src/shared`, `src/types` | 289 |
+| M-4 | `features/chats`, `spoilers`, `user-notes` | 191 |
+| M-5 | `features/ask`, `main-tab`, `strategy`, `glossary` | 159 |
+| M-6 | `features/models`, `downloads` | 138 |
+| M-7 | `features/ai-connection`, `knowledge-library`, `search-tab` | 172 |
+| M-8 | `features/plugin-shell`, `folded-tabs`, `src/styles`, `src/index.tsx` | 212 |
+| M-9 | `features/preset-carousel`, `settings`, `about`, `developer`, `permissions`, `media`, `characters`, `voice`, `power` | 227 |
+| M-10 | `backend/knowledge` | 248 |
+| M-11 | `backend/ask`, `prompts` | 194 |
+| M-12 | `backend/ollama`, `answer`, `voice`, `main.py` | 151 |
+| M-13 | `backend/chats`, `spoilers`, `settings`, `strategy`, and every package not named above | about 150 |
+
+---
+
+## Phase 5: each setting written once (Sonnet 5.5, high, after everything above is landed and green)
+
+**The design (the session's).** One list, `settings/settings-list.json`, holds one entry per **plain** setting: its saved name,
+its kind (`switch`, `choice`, `number`, `text`), its default, its choices or its limits, and one sentence of why. The screen's name
+is made from the saved one by the rule `usePluginSettings.readBack.test.ts` already uses. A script, `scripts/settings_list.py`, writes
+three saved files from it, each with a first line that says it is written by a script:
+
+1. the back end's table of plain rules, which `settings_service.py` imports in place of `_SIMPLE_FIELDS`;
+2. the screen's one file: the plain part of both types, of `SIMPLE_FIELDS`, of the save translation and of
+   `SETTINGS_FIELD_BACKEND_KEY`, which the four files that hold them today take in and add their own rows to;
+3. `tests/contracts/settings-defaults.json`, plain settings from the list, the others from a short hand-written part of the list.
+
+`--check` fails when a saved file is not what the list makes; the quick check runs it. Nothing reads the list while the plugin runs.
+
+**What stays written by hand, on purpose:** every setting with a rule of its own (a move from an old name, two values that depend on
+each other, permissions, the model order lists); the hostile-input file and the read-back test's `NON_DEFAULT` table, because they are
+the outside check on the list; the control on its tab. Where the two languages differ today (the two waiting times, permissions),
+**neither side changes**: those settings are not plain.
+
+**A new plain switch is then written in:** the list, its control on the tab, the read-back test's row, and, only when another tab or
+the back end reads it, that one place. The two silent places: `--check` covers the hand-over of a value that reaches a tab through a
+signal; a hostile case becomes required for every setting whose kind is not a plain switch.
+
+**Proof:** the settings tests on both sides, unchanged; a script that loads, cleans and saves about 200 made-up settings files
+(empty, old, broken, every value at its edges) through the old and the new code on both sides and gets the same bytes; the Deck's
+block 2. It is built in three landings: the back end, the screen, the defaults file with the check.

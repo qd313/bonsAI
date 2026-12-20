@@ -475,3 +475,10 @@ the excursion funnel do".
 
 **The first helpers** (22:50, the five-hour window at 44 percent): nine start together, after the two tools. K1 (the roadmap entry and the
 decision), D-K (helper files), D-A, D-B, D-D, D-E, D-F (five guides), C-D and C-C (the back end's ask and the Ask hook).
+
+**The starting numbers for the tests:** 8,245 screen tests in 699 files and 5,544 back-end tests, all passing, every name saved in
+`workshop:audit/clean-up-round-four/start/`. Coverage: 94.52 percent of the screen's lines, 87.96 percent of the back end's statements. With
+coverage switched on, two very long D-pad walk tests ran past their 20 seconds; with more time they pass, as they do without it.
+
+**Settled while reading:** the README's "38 games" is right. The library on the Deck holds 38 games, each with at least one note; the repo's
+notes folder holds files for 35 because the other three come from the older starter file.

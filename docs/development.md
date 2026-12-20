@@ -233,10 +233,10 @@ Use these before writing your own. Search for a name, then open the file for its
 | Family | Scripts |
 | ---- | ---- |
 | Setup, build and deploy | `setup-dev.sh`, `setup-ollama.sh`, `build.sh`, `watch-deploy.sh` (each with a `.ps1` for Windows where there is one), `revert-dev.sh` (undoes the SSH key setup), `bump-version.mjs`, `sync-version-from-plugin.mjs` |
-| The checks | `verify.py`, `check_headers.py`, `ratchet.py`, `growth_limit.py`, `check-focus-patterns.mjs`, `docs_toc.py`, `run_python_tests.py` |
+| The checks | `verify.py`, `check_headers.py`, `ratchet.py`, `growth_limit.py`, `check-focus-patterns.mjs`, `docs_toc.py`, `run_python_tests.py`, `test_names.py` (a counted list of every test name, before and after) |
 | Moving and removing code | `move_screen_file.mjs`, `move_backend_file.py`, `check_move_commit.py`, `comment_only_check.py`, `remove_dead_exports.mjs`, `remove_dead_python.py` |
 | Maps and inventories | `code_map.py`, `py_import_graph.py`, `architecture_maps.py` (builds the maps the checks and the tool server read), `code_line_count.py` |
-| Helper sessions | `worktree.py`, `land_lane.sh`, `keep_awake.py` |
+| Helper sessions | `worktree.py`, `land_lane.sh` (one branch), `land_queue.py` (several branches as one group, with the checks each kind of change needs), `keep_awake.py` |
 | The Deck | `deck/` (device scripts), `screenshot-deck.sh`, `record-deck.sh`, `reverse-tunnel-deck-ingest.sh`, the `deck_*` scripts |
 | The knowledge library | `kb/` (build, check, publish and measure the library), the `measure_*` scripts |
 

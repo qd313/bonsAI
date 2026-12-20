@@ -41,7 +41,7 @@ A short guide to the documents in this repo. The **[README](../README.md)** is t
 | [roadmap.md](roadmap.md) | The open bugs, the fixes waiting for a check, the planned features and what closed since 0.5.0 |
 | [roadmap-kb.md](roadmap-kb.md) | The same for the knowledge library |
 | [roadmap-shelved.md](roadmap-shelved.md) | Work that is parked, and sightings being watched |
-| [roadmap-details.md](roadmap-details.md), [roadmap-details-2.md](roadmap-details-2.md), [roadmap-kb-details.md](roadmap-kb-details.md) | The long notes behind the open entries |
+| [roadmap-details.md](roadmap-details.md), [roadmap-details-2.md](roadmap-details-2.md), [roadmap-details-3.md](roadmap-details-3.md), [roadmap-kb-details.md](roadmap-kb-details.md) | The long notes behind the open entries |
 | [audit/maintainer-decisions-locked.md](audit/maintainer-decisions-locked.md) | The maintainer's decisions from D90 on, and any older one still open |
 | [audit/maintainer-decisions-archive.md](audit/maintainer-decisions-archive.md) | The settled decisions before D90 |
 | [planning/](planning/) | One file per plan, with its side pages in `planning/assets/` |

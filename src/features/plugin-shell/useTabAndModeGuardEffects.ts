@@ -8,8 +8,8 @@
  * Used for: `index.tsx`, right after the settings and Ask orchestration hooks they read from
  * exist.
  *
- * Solves: Nothing new — the same two effects `Content` used to declare inline, moved out as a
- * tight, adjacent pair (each is a one-line guard with no state of its own).
+ * Solves: Keeps the two effects out of `Content` as a tight, adjacent pair (each is a one-line
+ * guard with no state of its own).
  *
  * Does not: Decide what strategy mode's branch state means, or draw the Developer tab toggle —
  * `useBonsaiAskOrchestration.ts` and `DeveloperTab`/`SettingsTab` do that.

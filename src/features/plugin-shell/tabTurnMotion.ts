@@ -14,22 +14,22 @@
  * calls `turned` after its write when the page really moved (and no row is being held in place), and
  * `settle` before it measures anything.
  *
- * Solves: The snap (plan 108a). The maintainer picked B on mock-up board 7, "a short hop, then a glide",
- * which is the step 0 script's `flipband` mode. Measured on the Deck's own screen with that script: Steam
+ * Solves: The snap: without this the page turn is a jump in a single frame. The look chosen, "a short hop,
+ * then a glide", was picked from four drawn on a mock-up board. Measured on the Deck's own screen with a probe: Steam
  * added no move of its own after any of the 13 drawn page turns, and every drawing showed from the frame
- * the page moved (workshop:test-evidence/plan108a-P108A-M-PROBE.json); in the deciding side-by-side run,
+ * the page moved (workshop:test-evidence/plan108a-P108A-M-PROBE.json); in the side-by-side run,
  * 72 drawn page turns each ended exactly where the plain page ends, with no more slow frames than the plain
- * page and about 85 frames a second while drawing (plan108a-P108A-M-PAIRED-try2.json).
+ * page and about 85 frames a second while drawing (workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json).
  *
  * Does not: Move the page, the ring, or anything Steam reads as a scroll: the drawing is a transform on
  * the tab body, never a change to `scrollTop`. Time anything from the plugin's own window: the plugin's
- * code runs in Steam's hidden page, whose frame callbacks and size watchers are not the panel's (plan
- * 108a's rule 3), so there is no requestAnimationFrame and no ResizeObserver here. The drawing starts on
+ * code runs in Steam's hidden page, whose frame callbacks and size watchers are not the panel's,
+ * so there is no requestAnimationFrame and no ResizeObserver here. The drawing starts on
  * the pane's own `scroll` event, which the panel's page sends before it paints the frame the page moved
  * in, and it is drawn by the element's own animate(). The one timer is the give-up when no `scroll` event
  * comes. Draw anything while motion is held (tabMotionHeld in tabGlide.ts): Steam's Reduce Motion, or a
  * game running in the plugin's lighter mode, where this drawing cost about 9.7 frames a second against the
- * 5 allowed (plan108a-P108A-M-GAME.json). Keep anything once it ends: the drawing has no fill.
+ * 5 allowed (workshop:test-evidence/plan108a-P108A-M-GAME.json). Keep anything once it ends: the drawing has no fill.
  *
  * How it works:
  *   1. `turned(pane, movedBy, row)`: a move shorter than TAB_TURN_MIN_PX, held motion, or a tab body with
@@ -49,14 +49,14 @@
 import { TAB_GLIDE_EASE, tabMotionHeld } from "./tabGlide";
 import type { TabBodyTurnMotion, TabBodyTurnRow } from "../../shared/dpad/useTabBodyFocusScroll";
 
-/** How a page turn is drawn: the whole move as a glide, a hop then a glide, a fade, or a blur (board 7's options). */
+/** How a page turn is drawn: the whole move as a glide, a hop then a glide, a fade, or a blur. */
 export type TabTurnLook = "glide" | "hop-glide" | "fade" | "blur";
 
-/** The look the maintainer picked (B, "a short hop, then a glide"). A constant, not a setting. */
+/** The look in use: "a short hop, then a glide". A constant, not a setting. */
 export const TAB_TURN_LOOK: TabTurnLook = "hop-glide";
-/** How long the glide takes: the tab slide's 180 ms (tabGlide.ts), the length of the pick. */
+/** How long the glide takes: the tab slide's 180 ms (tabGlide.ts). */
 export const TAB_TURN_MS = 180;
-/** A page move shorter than this is not drawn (the step 0 script's own floor). */
+/** A page move shorter than this is not drawn. */
 export const TAB_TURN_MIN_PX = 20;
 /** How long `turned` waits for the pane's `scroll` event before it gives up and draws nothing. */
 const SCROLL_WAIT_MS = 100;
@@ -65,7 +65,7 @@ const SCROLL_WAIT_MS = 100;
  * The drawing for a page that moved by `movedBy` px (positive: the page went down, its content up). The
  * glides start at `translateY(start)`, the content drawn where it was before the move, and end at 0. For
  * "hop-glide" the start is clamped so the ringed row, drawn there, stays inside the band: its top not above
- * `bandTop` and its bottom not below `bandBottom`, all in screen y after the move (the step 0 script's sum).
+ * `bandTop` and its bottom not below `bandBottom`, all in screen y after the move.
  */
 function turnKeyframes(look: TabTurnLook, movedBy: number, row: TabBodyTurnRow): Keyframe[] {
   if (look === "fade") return [{ opacity: 0.5 }, { opacity: 1 }];

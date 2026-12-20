@@ -13,7 +13,7 @@
  * Used for: The plugin's main screen, and every place that opens one of
  * Steam's popups (the character picker, the models hub, and others).
  *
- * Solves: A person switching tabs, then opening a picker, used to always
+ * Solves: Without this, a person switching tabs, then opening a picker, would always
  * end up back on the Ask tab when the picker closed — this is the one
  * place that remembers and restores where they actually were.
  *
@@ -51,7 +51,7 @@ import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 let __bonsaiTabRestoreAfterModal: string | null = null;
 
 /**
- * OK on the first-time setup popup (plan 109, lane G8-b; board 8, tab 8, card A): the popup's close lands on the
+ * OK on the first-time setup popup: the popup's close lands on the
  * Main tab, where the setup's card and its Stop are, with Steam's ring on the question box, whichever tab the person
  * was on. Set by the popup just before it closes; read once by the close. Every shell on screen hears the jump, so
  * a screen Decky rebuilt while the popup was open (it came back on the old tab from the note) moves too.
@@ -87,8 +87,8 @@ function resolveInitialTab(): string {
   const snap = peekBonsaiSessionPendingRestore();
   if (snap?.currentTab) return snap.currentTab;
   if (__bonsaiTabRestoreAfterModal != null) return __bonsaiTabRestoreAfterModal;
-  // The two sources above are modal round-trip machinery and are empty on a normal open, which is
-  // why every reopen used to land on Main. What happens instead is the user's D15 choice —
+  // The two sources above are modal round-trip machinery and are empty on a normal open. So the
+  // person's own choice of where to reopen decides:
   // `resolveResumeTab` reads it from the synchronous mirror and falls back to Main.
   return resolveResumeTab("main");
 }
@@ -231,12 +231,11 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
         }
         // Focus last: the tab has to be active and its controls mounted before the opener can be
         // focused, and after a Content remount the ref callbacks only re-register on that mount.
-        // A miss is a no-op, which is exactly the behavior this had before.
-        // Logged because this bug has already survived two attempts that looked successful: the
-        // registry used to report "claimed" whenever the control existed, so nobody could tell a
-        // restore from a miss without a Deck in hand. `claimed` now means Steam's ring actually
-        // moved, and `opener` names which of the five entry points it was, so a device run says
-        // which cases work rather than that "some pickers" do. PICKER-FOCUS-01.
+        // A miss is a no-op.
+        // Logged so a restore can be told from a miss without a Deck in hand: `claimed` means
+        // Steam's ring actually moved (not merely that the control existed), and `opener` names
+        // which of the five entry points it was, so a device run says which cases work rather
+        // than that "some pickers" do.
         const opener = peekModalReturnFocus();
         window.requestAnimationFrame(() => {
           restoreModalReturnFocusWithRetry((claimed, attempts) => {
@@ -278,8 +277,7 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
   }, [currentTab, getSessionSnapshot]);
 
   /**
-   * A person moved to another tab: every folded tab's sections close again (plan 92, the maintainer's call of
-   * 2026-10-12). Called only from the two paths that are a real switch: a bar press or Y (`selectTab`) and
+   * A person moved to another tab: every folded tab's sections close again. Called only from the two paths that are a real switch: a bar press or Y (`selectTab`) and
    * Steam's shoulder switch to a tab that is not the one showing (`onTabsShowTab`). Never from the lock's
    * redirect back to the tab, from asking for the tab already showing, from a popup closing and the tab being
    * rebuilt, or from the session restore: those do not come through here.
@@ -315,7 +313,7 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
   }, [noteRealTabSwitch]);
 
   /**
-   * A tab chosen on bonsAI's own bar (plan 30). Sets the tab and clears the post-picker lock rather
+   * A tab chosen on bonsAI's own bar. Sets the tab and clears the post-picker lock rather
    * than going through `onTabsShowTab`: that lock exists to block Steam's spurious jump to Main
    * after a modal closes, and a press on our bar is never spurious — redirecting it would be the
    * bug, not the protection. Steam's shoulder switches keep going through `onTabsShowTab`.

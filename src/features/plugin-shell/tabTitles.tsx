@@ -6,7 +6,8 @@
  * name read out for accessibility, and the short word and the small
  * icon shown on the tab bar.
  *
- * Used for: index.tsx, once per tab, when the tabs are put together.
+ * Used for: useDeckyTabs.tsx (the titles Decky shows) and TabIndicatorBar.tsx (the short names and
+ * small icons on the tab bar).
  *
  * Solves: Keeps the markup every tab's title is built from in one place,
  * instead of each tab repeating it.
@@ -37,7 +38,7 @@ export type BonsaiTabId = "search" | "main" | "ollama" | "settings" | "permissio
 
 /**
  * Every tab id in the strip's own order, including ones not always mounted (Developer). Search comes
- * first, left of Main (plan 92, D129 call 3); LB on Search wraps to About and RB on About to Search.
+ * first, left of Main; LB on Search wraps to About and RB on About to Search.
  * The scoped stylesheet emits one active-marker rule per id, so a new tab that is missing here
  * renders correctly but never shows the marker.
  */
@@ -59,7 +60,7 @@ export function mountedBonsaiTabIds(showDeveloperTab: boolean): BonsaiTabId[] {
 /**
  * What each tab is called out loud. The titles are icons with no text, so without this a tab has no
  * accessible name of its own and anything reading labels falls back to the nearest text it can find
- * — which, on device 2026-08-28, was *the whole tab's contents*: a probe sitting on the Main tab
+ * — which, on the Deck, was *the whole tab's contents*: a probe sitting on the Main tab
  * icon reported the chip carousel's text, so a chip looked focused when the D-pad was on the strip
  * above it. Screen readers hit the same wall. Short names, the way the tab is spoken about in the
  * UI, not sentences.
@@ -75,14 +76,14 @@ export const BONSAI_TAB_ACCESSIBLE_NAMES: Readonly<Record<BonsaiTabId, string>> 
 };
 
 /**
- * The short name the tab bar shows for the current tab (plan 30 § 4.7). One word each, the way the
+ * The short name the tab bar shows for the current tab. One word each, the way the
  * tab is spoken about, not the accessible sentence above: the bar has room for one name at 11px and
  * "AI & models" would wrap. Not translated — every label on this surface is an English literal
  * today; the UI catalog holds toasts only.
  */
 export const BONSAI_TAB_SHORT_NAMES: Readonly<Record<BonsaiTabId, string>> = {
   search: "Search",
-  // Drawn in small caps on the bar (tabIndicatorBarStyles.ts), not upper-cased like the other names (plan 87 F1).
+  // Drawn in small caps on the bar (tabIndicatorBarStyles.ts), not upper-cased like the other names.
   main: "bonsAI",
   ollama: "Ollama",
   settings: "Settings",
@@ -92,8 +93,8 @@ export const BONSAI_TAB_SHORT_NAMES: Readonly<Record<BonsaiTabId, string>> = {
 };
 
 /**
- * A tab's icon on the tab bar, at `size` (12 for the current tab, 11 for the others; plan 84's T3).
- * The same drawings the drop-down strip used (plan 59 § 3, § 5): Main is the plugin's own logo, not
+ * A tab's icon on the tab bar, at `size` (TAB_BAR_CURRENT_ICON_PX for the current tab,
+ * TAB_BAR_SIDE_ICON_PX for the others). Main is the plugin's own logo, not
  * the outline tree Steam's hidden header still carries, and the bug, whose artwork carries inner
  * padding, is drawn larger so its footprint matches the rest.
  */

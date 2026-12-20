@@ -64,7 +64,7 @@ export function saveIp(ip: string): void {
 }
 
 /**
- * Load the tab to open on, per D15 option B — reopening resumes where you left off.
+ * Load the tab to open on, for the `resume` choice — reopening resumes where you left off.
  * Returns null when nothing is stored, so the caller keeps its own default.
  */
 export function loadLastTab(): string | null {
@@ -93,7 +93,7 @@ export function loadActiveChatSlotId(): string | null {
  * Record the active saved chat, or clear it when `id` is null.
  *
  * Clearing on null is load-bearing, not tidiness: *Clear cache* detaches the slot by calling
- * `setActiveSlot(null)`, and the whole D32 fix rests on there being nothing left to restore
+ * `setActiveSlot(null)`, which relies on there being nothing left to restore
  * afterwards. If this only ever wrote ids, the next reopen would read a stale pointer and refill
  * the thread the user had just cleared.
  */
@@ -109,7 +109,7 @@ export function saveActiveChatSlotId(id: string | null): void {
 /**
  * Remember the active tab so the next open resumes there. Called on every tab change.
  *
- * Stamps the time alongside it because D15 option C expires the resume; written unconditionally
+ * Stamps the time alongside it because the `resume_recent` choice expires the resume; written unconditionally
  * rather than only in that mode, so switching modes takes effect on the next open instead of
  * waiting for one more tab change to lay down a timestamp.
  */
@@ -140,8 +140,8 @@ function loadLastTabSavedAt(): number | null {
 }
 
 /**
- * Read the mirrored `tab_resume_mode` setting. Falls back to the locked D15 default, so a first
- * open — or one where the mirror was wiped with the rest of plugin data — behaves as option B.
+ * Read the mirrored `tab_resume_mode` setting. Falls back to `DEFAULT_TAB_RESUME_MODE`, so a first
+ * open — or one where the mirror was wiped with the rest of plugin data — behaves as that default.
  */
 export function loadTabResumeMode(): TabResumeMode {
   if (typeof window === "undefined") return DEFAULT_TAB_RESUME_MODE;
@@ -164,13 +164,13 @@ export function saveTabResumeMode(mode: TabResumeMode): void {
 }
 
 /**
- * The tab a reopen should land on, per the selected D15 option:
+ * The tab a reopen should land on, per the selected mode:
  *
- * - `always_main` (A) — ignore the stored tab entirely.
- * - `resume` (B) — resume it, however long ago you were there.
- * - `resume_recent` (C) — resume it only within `TAB_RESUME_RECENT_WINDOW_MS`.
+ * - `always_main` — ignore the stored tab entirely.
+ * - `resume` — resume it, however long ago you were there.
+ * - `resume_recent` — resume it only within `TAB_RESUME_RECENT_WINDOW_MS`.
  *
- * A missing timestamp under C counts as expired: the only way to get one is a tab written by an
+ * A missing timestamp under `resume_recent` counts as expired: the only way to get one is a tab written by an
  * older build, and treating an unknown age as stale keeps the fallback the predictable tab.
  */
 export function resolveResumeTab(fallbackTab: string): string {

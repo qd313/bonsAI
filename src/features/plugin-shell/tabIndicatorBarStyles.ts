@@ -1,10 +1,9 @@
 /**
  * Title: The plugin's own tab bar, at the very top of the screen
  *
- * Purpose: Styles the thin bar that replaced Steam's own tab strip, as
- * plan 84's design "T3" with plan 87 F4's fixed order: one 20-point row of
- * three columns, LB, the tabs and RB. The tabs are all drawn, always in the
- * strip's own order (Search far left since plan 92, About far right, never wrapping round):
+ * Purpose: Styles the thin bar that replaced Steam's own tab strip: one
+ * 20-point row of three columns, LB, the tabs and RB. The tabs are all drawn, always in the
+ * strip's own order (Search far left, About far right, never wrapping round):
  * the current tab's icon and name sit at its own place in the row and every
  * other tab is a small dimmed icon, 18 points wide at the least. LB and RB
  * marks sit 16 points in from each edge, dim until the ring is on the bar.
@@ -16,14 +15,14 @@
  * Used for: Folded into the plugin's one combined stylesheet by
  * bonsaiScopeStylesheet.ts, alongside the other numbered section files
  * (`buildTabIndicatorBarSection`). The bar's own rules are also built for
- * bonsAI's title view in Decky's bar (`buildTabBarRules`), where plan 84
- * step 6 draws the bar in the strip at the very top: that view sits
+ * bonsAI's title view in Decky's bar (`buildTabBarRules`), where the bar
+ * is drawn in the strip at the very top: that view sits
  * outside bonsAI's box, so the box's stylesheet does not reach it.
  *
  * Does not: Hide Steam's own original tab header — that is section-1.ts.
- * Draws nothing outside the bar's own 20 points: the drop-down strip that used to float over the chip row,
- * and its fade, were deleted in plan 84 step 4. The one motion in the bar is the 2-point line gliding under
- * the current tab (plan 97 G1), and the page's glide in is the last rules of the section.
+ * Draws nothing outside the bar's own 20 points: no drop-down strip floats over the chip row. The one
+ * motion in the bar is the 2-point line gliding under the current tab, and the page's glide in is the
+ * last rules of the section.
  */
 import {
   TAB_BAR_COLUMN_GAP_PX,
@@ -82,7 +81,7 @@ const ACCENT = "var(--bonsai-ui-tab-lit, #52d88a)";
  *    reaches into the bar's edge padding without moving anything.
  * 5. Styles the other tabs' icons: each its own tap target, a fixed width
  *    that never shrinks, so six tabs on the Deck's 300 points never crush
- *    an icon (plan 87 F4; the old bar shrank them to 15 on Permissions).
+ *    an icon (a shrinking row once squeezed them to 15 on Permissions).
  * 6. Styles the current tab: its icon then its name, as one item at the
  *    tab's own place in the row; its width follows the name.
  * 7. Draws the ring on the whole bar, and lights LB and RB, while Steam's
@@ -108,7 +107,7 @@ ${buildTabBarRules(".bonsai-scope")}${buildTabGlideRules()}`;
 }
 
 /**
- * The page's side of the tab glide (plan 97 G1, option A): the tab body's root wears a class saying
+ * The page's side of the tab glide: the tab body's root wears a class saying
  * which side it comes in from (TabBodyFocusRoot) and slides 48 points in while it
  * fades up, 180 ms (tabGlide.ts holds the numbers), with transform and opacity only. Nothing is held at the end (no fill
  * forwards), so a settled page has no transform on it. Reduced motion switches it off. The `!important`
@@ -145,7 +144,7 @@ function buildTabGlideRules(): string {
 /**
  * In: the root class every rule is scoped under (`.bonsai-scope` for bonsAI's own box,
  * `.bonsai-chat-title` for bonsAI's title view in Decky's bar).
- * Out: the bar's own rules, numbered as in the list above (1 and 3 to 7).
+ * Out: the bar's own rules, items 1 and 3 to 7 of the list on buildTabIndicatorBarSection.
  */
 export function buildTabBarRules(root: string): string {
   const halfColumnGap = TAB_BAR_COLUMN_GAP_PX / 2;

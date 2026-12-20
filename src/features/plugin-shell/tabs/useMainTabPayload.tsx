@@ -412,7 +412,7 @@ export function useMainTabPayload({
       aiCharacterDebugLineForMainTab,
       transparencySnapshot,
       // Note for a future reader: several existing props above this line (liveThinking, which now
-      // also carries the plan 58 phase 1 kb-notes material, plus isStreamingPreview,
+      // also carries the kb-notes material, plus isStreamingPreview,
       // streamDisplayText, lastRequestId, desktopAskVerboseLogging, and
       // strategySpoilerAutoRevealAfterConsent among them) are already missing from this
       // hand-maintained list despite being destructured and rendered above — pre-existing and out

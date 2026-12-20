@@ -8,7 +8,7 @@
  * so the "Back to where you were" line, B on the Search tab and Y on the Main tab (useSearchShortcut.ts) switch
  * tabs exactly the way a press on the tab bar does, and where the tab the person came from is noted each time Search opens.
  *
- * Used for: The tab bar's always-present Search tab (plan 92, lanes N3 and N3b).
+ * Used for: The tab bar's always-present Search tab.
  *
  * Solves: Keeps the Search tab's hand-down from the main plugin screen in one small file, beside the
  * other tabs' payload hooks, so index.tsx only has to list the tab.

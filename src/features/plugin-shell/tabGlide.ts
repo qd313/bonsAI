@@ -3,7 +3,7 @@
  *
  * Purpose: Remembers which tab was showing and which one is showing now, so the page that has just
  * arrived knows which side to slide in from (RB: from the right, LB: from the left), and holds the
- * numbers of the picked motion (plan 97 G1, option A in docs/demos/tab-switch-mockups.html): 180 ms,
+ * numbers of the chosen motion (drawn in docs/demos/tab-switch-mockups.html): 180 ms,
  * the page moving 48 points, the mock-up's own easing.
  *
  * Used for: TabBodyFocusRoot.tsx (asks once, when a tab body is built), TabIndicatorBar.tsx (tells
@@ -27,7 +27,7 @@ import { ALL_BONSAI_TAB_IDS } from "./tabTitles";
 import { prefersReducedMotion } from "../preset-carousel/presetChipShared";
 import { gameIsRunning, lighterWhileGameRuns } from "../answer/stream/lighterWhileGameRuns";
 
-/** How long the glide takes: the picked mock-up's 180 ms. */
+/** How long the glide takes: the mock-up's 180 ms. */
 export const TAB_GLIDE_MS = 180;
 /** How far the page moves, in points (16 percent of the 300-point column). */
 export const TAB_GLIDE_SHIFT_PX = 48;

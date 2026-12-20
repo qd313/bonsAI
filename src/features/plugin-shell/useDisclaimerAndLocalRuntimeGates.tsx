@@ -2,9 +2,9 @@
  * Title: The one-time first-time setup popup (which now carries the beta line)
  *
  * Purpose: Shows the first-time setup popup once, the first time the plugin is opened
- * (FirstRunWhereAiRunsModal.tsx; plan 105, lane D3): the checklist of downloads, the Internet downloads switch,
- * "OK, install on this Deck", "Use the AI on my PC", "Not now", and one short beta line. It replaced two boxes:
- * the Beta Notice (its warning is the beta line now) and the old "Where should the AI run?" popup (its PC half is
+ * (FirstRunWhereAiRunsModal.tsx): the checklist of downloads, the Internet downloads switch,
+ * "OK, install on this Deck", "Use the AI on my PC", "Not now", and one short beta line. It stands in for two
+ * boxes: the Beta Notice (its warning is the beta line) and the "Where should the AI run?" popup (its PC half is
  * the popup's second screen). Both of their "already seen" flags are set the moment the popup opens, in the
  * browser's local storage, so once shown it does not come back, whatever the person pressed.
  *
@@ -16,7 +16,7 @@
  * Used for: index.tsx, on first mount and again once the saved settings have loaded; useSessionResetActions.tsx,
  * which shows the popup again after Clear all data (`showDisclaimerModalAgain`).
  *
- * Solves: First-time setup took three boxes (plan 105, § 12: six presses to the first question); it is one now.
+ * Solves: First-time setup is one box, not three, so a person reaches the first question in fewer presses.
  * Anything the person changed that is still waiting for its automatic save is saved before the popup opens,
  * because opening it closes Quick Access and throws that waiting save away.
  *
@@ -35,7 +35,7 @@ import {
   type FirstRunWhereAiRunsHost,
 } from "../ai-connection/first-run/FirstRunWhereAiRunsModal";
 import { DISCLAIMER_STORAGE_KEY, FIRST_RUN_WHERE_AI_RUNS_SEEN_STORAGE_KEY } from "../../shared/storageKeys";
-/** The Thinking row's own one-time notice (plan 57 step 2) -- see useThinkingNoticeGate.tsx. */
+/** The Thinking row's own one-time notice -- see useThinkingNoticeGate.tsx. */
 export const THINKING_NOTICE_STORAGE_KEY = "bonsai:thinking-notice-accepted-v1";
 
 export type DeckyModalSurvivalHooks = {
@@ -81,8 +81,8 @@ export function useDisclaimerAndLocalRuntimeGates(
   modalHooks?: DeckyModalSurvivalHooks & {
     /**
      * Writes settings to disk right now. Called with no patch before the popup opens: opening it closes
-     * Quick Access, which throws away the automatic save still waiting on its 400 ms timer (Deck
-     * 2026-09-30). Called with a patch by the popup each time the person changes the address or where the AI
+     * Quick Access, which throws away the automatic save still waiting on its 400 ms timer.
+     * Called with a patch by the popup each time the person changes the address or where the AI
      * runs, so the change is on disk before the popup can close and rebuild the screen; settles once tried.
      */
     saveSettingsNow?: (patch?: Partial<BonsaiSettings>) => void | Promise<void>;

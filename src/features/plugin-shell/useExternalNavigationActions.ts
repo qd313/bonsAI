@@ -7,8 +7,8 @@
  *
  * Used for: `index.tsx`'s Ollama tab payload and Main tab payload.
  *
- * Solves: Nothing new — the same two callbacks `Content` used to declare inline, moved out
- * because neither one needs anything from the rest of `Content` (no closure params at all).
+ * Solves: Keeps the two callbacks out of `Content`, because neither one needs anything from the
+ * rest of `Content` (no closure params at all).
  *
  * Does not: Decide what the README URL or the settings breadcrumb is — `modelPolicy.ts` and
  * `steamSettingsNavigation.ts` do that.

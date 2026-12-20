@@ -2,9 +2,9 @@
  * Title: The plugin's own tab bar
  *
  * Purpose: Draws the thin bar that replaced Steam's own tab strip at the
- * top of the plugin, as plan 84's design "T3" in plan 87 F4's fixed order:
- * every tab, always in the strip's own order, Search (left of Main, since
- * plan 92) at the far left and About at the far right and nothing wrapping round. The current tab is
+ * top of the plugin:
+ * every tab, always in the strip's own order, Search (left of Main) at the far left and About at the
+ * far right and nothing wrapping round. The current tab is
  * drawn as its icon and name at its own place in the row, every other tab
  * as a small dimmed icon (the tabs before it on its left, the tabs after
  * it on its right), and LB and RB marks sit at the two ends. LB and RB
@@ -14,7 +14,7 @@
  *
  * Used for: The plugin's main screen, while Steam's own original tab row
  * is hidden: drawn by bonsAI's title view in Steam's strip at the very
- * top (plan 84 step 6, TitleTabStrip.tsx), or above the tab body in
+ * top (TitleTabStrip.tsx), or above the tab body in
  * bonsAI's own box when Decky's bar could not be reshaped for it. It
  * draws only from its props, so it does not care which holds it.
  *
@@ -32,9 +32,8 @@
  *
  * Does not: Actually switch which tab is showing — that is the plugin
  * shell's job; this bar only asks for the switch. It also keeps no open
- * or closed state of its own: the drop-down strip of tab icons it used to
- * open was deleted in plan 84 step 4, because its fade could freeze part
- * way and leave a ghost of it over the chip row.
+ * or closed state of its own: nothing drops down from it, because a fading drop-down strip of tab
+ * icons could freeze part way and leave a ghost of itself over the chip row.
  */
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { Focusable } from "@decky/ui";
@@ -60,7 +59,7 @@ export type TabIndicatorBarProps = {
   selectTab: (id: string, opts?: { fromShoulder?: boolean }) => void;
   /** Hand the ring to the current tab's first stop; true when it moved. */
   exitDown: () => boolean;
-  /** Up holds still instead of being left to Steam (the bar at the very top, plan 84 step 6). */
+  /** Up holds still instead of being left to Steam (the bar at the very top). */
   upHolds?: boolean;
   /** An extra class on the bar (where it is drawn: `bonsai-tab-bar--strip` in Decky's bar). */
   className?: string;
@@ -92,7 +91,7 @@ export type TabIndicatorBarProps = {
  *    the ring or a tap, so there is nothing that could be left half drawn.
  * 6. Tells the tab glide which tab is showing (so the page arriving knows its
  *    side) and keeps a 2-point green line under the current tab, which glides
- *    to the next tab by a stylesheet transition (plan 97 G1; useTabMarker.ts).
+ *    to the next tab by a stylesheet transition (useTabMarker.ts).
  *    Neither waits for anything: a press is handled the moment it comes.
  */
 export function TabIndicatorBar({
@@ -154,8 +153,7 @@ export function TabIndicatorBar({
     <Focusable
       /*
         The return-focus registry is handed this element itself, not a wrapper: `focusOwnerById`
-        walks up to the nearest `.Panel.Focusable`, and this is the bar's own (the hidden-header trap the
-        deleted saved-chats row met).
+        walks up to the nearest `.Panel.Focusable`, and this is the bar's own.
       */
       ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("tab-bar", el)}
       className={className ? `bonsai-tab-bar ${className}` : "bonsai-tab-bar"}
@@ -165,8 +163,7 @@ export function TabIndicatorBar({
         navRef,
         /*
           Steam treats a Focusable with no focusable children as a container and skips it; the
-          bar's children are plain spans, so this marks it as a stop (the deleted saved-chats row
-          met this, measured 2026-08-30).
+          bar's children are plain spans, so this marks it as a stop.
         */
         focusable: true,
         onMoveLeft: handlers.onMoveLeft,

@@ -2,21 +2,21 @@
  * Title: Tab body focus root
  * Purpose: One `Focusable` around a tab's content that the tab bar can hand the ring to
  *          (Down from the bar) and that hands it back (Up from the tab's first control).
- * Used for: index.tsx, around every tab body except Main, whose first chat stop is already a
- *           registered stop (plan 30 W4, decision D55).
+ * Used for: useDeckyTabs.tsx, around every tab body except Main, whose first chat stop is already a
+ *           registered stop.
  * Solves: Steam's own way in and out of a tab body passes through its hidden tab button — a stop a
- *         person cannot see (runs/TAB-BAR-W1b-*.json, -W1c-*.json). Registering the body under
+ *         person cannot see. Registering the body under
  *         `navFocusRegistry` lets both hops skip it: `TakeFocus` on a container focuses within it,
  *         the same call Steam's `Tabs` makes on its own content container.
  *         It also keeps a few lines of clear space above the first heading, so it is not left under the
- *         pane's top fade (plan 87, B9), and turns the page by a step, before Steam's own scroll, when the
- *         ring walks near the pane's edge (plan 87 B10, plan 89; useTabBodyFocusScroll). That turn is drawn as a
- *         short hop and a glide of this body over 180 ms, unless motion is held (plan 108a, tabTurnMotion.ts).
+ *         pane's top fade, and turns the page by a step, before Steam's own scroll, when the
+ *         ring walks near the pane's edge (useTabBodyFocusScroll). That turn is drawn as a
+ *         short hop and a glide of this body over 180 ms, unless motion is held (tabTurnMotion.ts).
  *         On a real tab switch it also wears a class saying which side the page comes in from, and the
- *         stylesheet glides it in (plan 97 G1, tabGlide.ts); the class is fixed when the body is built.
+ *         stylesheet glides it in (tabGlide.ts); the class is fixed when the body is built.
  * Does not: Style anything or claim any press but Up at the top; every other move stays with the controls
- *           inside. X is not heard here: it stops nothing, not even a running download (plan 107 lane X2; board 6
- *           tab 7, pick C: only A on a Cancel stops a job). Never waits for the glide: the next press is handled at once.
+ *           inside. X is not heard here: it stops nothing, not even a running download; only A on a
+ *           Cancel button stops a job. Never waits for the glide: the next press is handled at once.
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
@@ -29,9 +29,9 @@ import { createTabTurnMotion } from "./tabTurnMotion";
 
 /**
  * Clear space above the first thing in a tab, in px. The top of the pane fades over about 20 px (read off
- * screenshots/DeckCapture_20261009_194005_game.png: the letters of the Settings tab's "UI scale" heading go
- * from a fifth to full brightness across their own height), and the first heading sat inside the fade at
- * scroll 0, where no scrolling can take it out. A spacer rather than padding: the plugin's stylesheet pins
+ * a Deck screenshot: the letters of the Settings tab's "UI scale" heading go from a fifth to full
+ * brightness across their own height), so a first heading at
+ * scroll 0 would sit inside the fade, where no scrolling can take it out. A spacer rather than padding: the plugin's stylesheet pins
  * the pane's children to `padding-top: 0 !important`.
  */
 const TAB_BODY_TOP_INSET_PX = 24;

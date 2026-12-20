@@ -54,7 +54,7 @@ export function useDeckyTabs({
   return useMemo(
     () => {
       const rows: DeckyTabRow[] = [
-        // Search is the first tab, left of Main (plan 92, D129 call 3).
+        // Search is the first tab, left of Main.
         {
           id: "search",
           title: DECKY_TAB_TITLES.search,
@@ -84,7 +84,7 @@ export function useDeckyTabs({
           ),
         },
         // Every body but Main sits in a TabBodyFocusRoot so the tab bar can hand the
-        // ring down into it and the body can hand it back up (plan 30 W4). Main hands the ring to
+        // ring down into it and the body can hand it back up. Main hands the ring to
         // the chat's own first stop (tabBarExitDown in src/index.tsx), and the top of the chat hands it back.
         {
           id: "ollama",

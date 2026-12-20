@@ -8,11 +8,11 @@
  * handled, so Steam takes the ring upward (to Decky's own Back button
  * today), the same as it did from Steam's own tab strip.
  *
- * Used for: The plugin's own tab bar (plan 30, week 4; plan 84 step 4).
+ * Used for: The plugin's own tab bar.
  *
  * Solves: Two things found by testing on a real Deck. First, the shoulder
- * buttons wrap around at the ends (see runs/TAB-BAR-W3-shoulder-wrap.json:
- * pressing LB while on Main lands on About), so Left/Right have to wrap
+ * buttons wrap around at the ends (pressing LB on the first tab, Search,
+ * lands on About), so Left/Right have to wrap
  * the same way or the two ways of switching tabs would disagree with each
  * other. Second, the bar sits outside Steam's own tab container, so Steam
  * never even sees a shoulder button press while the ring is sitting on the
@@ -43,7 +43,7 @@ export type BuildTabBarNavHandlersArgs = {
   exitDown: () => boolean;
   /**
    * Up holds still (claimed, nothing moves) instead of being left to Steam: for the bar at the very top
-   * of the panel (plan 84 step 6), where nothing lies above it. Off by default.
+   * of the panel, where nothing lies above it. Off by default.
    */
   upHolds?: boolean;
 };
@@ -61,12 +61,11 @@ export function neighbourTab(tabIds: readonly string[], currentTab: string, step
 }
 
 /**
- * Which tabs the bar draws beside the current one (plan 87 F4): the tabs before it, in strip order, on its
+ * Which tabs the bar draws beside the current one: the tabs before it, in strip order, on its
  * left, and the tabs after it, in strip order, on its right. Nothing wraps round here, so the first tab is
  * always the leftmost thing and About the rightmost; only LB, RB, Left and Right wrap (`neighbourTab`), and
- * the drawing does not move with them. The first tab is Search, since plan 92 (D129 call 3) put it left of
- * Main; before that Main was always the leftmost. A current tab that is not mounted gets no sides, so a stale id claims
- * nothing.
+ * the drawing does not move with them. The first tab is Search, left of Main. A current tab that is not
+ * mounted gets no sides, so a stale id claims nothing.
  */
 export function tabBarSides<T extends string>(tabIds: readonly T[], currentTab: string): { left: T[]; right: T[] } {
   const index = (tabIds as readonly string[]).indexOf(currentTab);

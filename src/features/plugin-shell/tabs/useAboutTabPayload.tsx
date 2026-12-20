@@ -10,8 +10,8 @@
  *
  * How it works: the reply-language list is Steam's own, and closing it makes Decky throw the whole screen
  * away and build a new one, which reads the settings file. Nothing else on the screen is opened that way
- * without first writing down what it shows, so this list did not survive its own pick (Deck 2026-10-17 and
- * 2026-10-18: the button went back to Follow system and the file still said follow system). Two things
+ * without first writing down what it shows, so this list would not survive its own pick (on the Deck the
+ * button went back to Follow system and the file still said follow system). Two things
  * make the pick survive, the same two the Thinking pick and the downloads notice use:
  *   1. When Steam opens the list, the caller's `onReplyLanguageMenuOpened` takes the note of the screen
  *      (the shell's `captureSessionBeforeModal`).

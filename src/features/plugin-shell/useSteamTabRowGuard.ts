@@ -3,24 +3,24 @@
  *
  * Purpose: The plugin still mounts Steam's tab row (LB badge, the tab icons, RB badge) inside its
  * box, because Steam reads the shoulder buttons through it, and hides it with one style rule
- * (section-1.ts, the "Plan 30 (D44)" block). With a game running, after a pop-up or a touch, a big
- * second strip has been seen over the top of the chat three times in six weeks; the scoping note
+ * (section-1.ts, the rule that sets Steam's tab header to `display: none`). With a game running, after a
+ * pop-up or a touch, a big second strip has been seen over the top of the chat; the scoping note
  * (workshop:audit/plan96-scope-ghost-tab-bar.md) reads it as that row showing because the rule stopped
  * hiding it, for one of three reasons it lists. This guard checks the row on every change to the
  * page around it and on every touch and focus move; when the row is not `display: none` it sets
  * that inline and writes one line to the plugin log carrying the page read the note needs to tell
  * the three reasons apart.
  *
- * Used for: plan 97 lane L15. Drawn as `SteamTabRowGuard` next to `HiddenTabHeaderTrap` in
+ * Used for: The plugin's tabs root. Drawn as `SteamTabRowGuard` next to `HiddenTabHeaderTrap` in
  * index.tsx, inside the same keyed group, so it comes and goes with the tabs root.
  *
  * Narrow on purpose: it acts only on a direct child of Steam's tab panel (the element that holds
  * the tab body) that holds one of the plugin's own title icons and does not hold the body. It never
  * climbs past that panel, never treats the tabs root itself as the panel, and does nothing while
  * the body is missing (Steam mid-rebuild). `display: none` is the measured-safe state: Steam keeps
- * handling LB/RB with the row hidden that way (TAB-BAR-W1a, with and without a game).
+ * handling LB/RB with the row hidden that way, with and without a game running.
  *
- * Does not: change the style rule (plan 97 consult 2 keeps that out until this log names the
+ * Does not: change the style rule (that waits until this log names the
  * failing condition), move the ring, or touch anything outside the tabs root. Nothing here calls
  * `focus()`.
  *

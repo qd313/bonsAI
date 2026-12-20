@@ -4,11 +4,11 @@
  * Used for: index.tsx `.bonsai-scope` alongside useTabStripBodyOffset.
  * Solves: Shrinking or jumping QAM content area when pointer enters the plugin panel. Also keeps
  *         the ResizeObserver pointed at the live TabContentsScroll, which Steam replaces on every
- *         tab switch. And plan 84 step 6: while Decky's bar is reshaped for the tab bar in Steam's
+ *         tab switch. And while Decky's bar is reshaped for the tab bar in Steam's
  *         strip, the header changes height with the tab (and when it is applied or undone), so the
  *         lock re-measures on every such change, against Decky's own page, whose bottom is the
- *         screen's (deckyHeaderShape.ts gives it back the 14 points it moved up). Measured on the Deck
- *         2026-10-08 without this: the panel ended 14 points short, and did not notice a tab switch.
+ *         screen's (deckyHeaderShape.ts gives it back the 14 points it moved up). Without this the
+ *         panel ended 14 points short on the Deck, and did not notice a tab switch.
  * Does not: Measure tab strip reserve — see useTabStripBodyOffset and tabBodyViewport.
  */
 import { useLayoutEffect, useRef } from "react";
@@ -63,10 +63,10 @@ function pinFlexColumn(el: HTMLElement, px: string): void {
  * Height that puts an element's BOTTOM edge on the host's bottom edge, given where its own top
  * already sits.
  *
- * The chain used to be pinned to the host's full height at every level, which is only right for
+ * The chain must not be pinned to the host's full height at every level: that is only right for
  * the element that starts at the host's top. Every level below starts lower, so the same number
- * hangs each one past the bottom by however much chrome sits above it. Measured on device
- * 2026-08-30: host bottom 766, `.bonsai-scope` top 64 yet pinned to the host's 752 -> scope bottom
+ * hangs each one past the bottom by however much chrome sits above it. Measured on device:
+ * host bottom 766, `.bonsai-scope` top 64 yet pinned to the host's 752 -> scope bottom
  * 816, fifty pixels below a `overflow: hidden` ancestor that clips at 766. The scroll viewport
  * inherits that overshoot from the scope, so the last 50px of every tab was unreachable: not
  * scrolled off, clipped away, with no scrollbar position that could ever reveal it.
@@ -158,8 +158,8 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
       const layoutStable = scopeH >= CRUSHED_SCOPE_MAX_PX;
 
       /* No host found, nothing pinned: the chain runs from the scope up to the host, and with no host it
-         would run up to the page's root, through Steam's own containers (plan 84 step 6 found this when
-         the reshape was undone as bonsAI closed and the lock measured once more). */
+         would run up to the page's root, through Steam's own containers (this happens when
+         the reshape is undone as bonsAI closes and the lock measures once more). */
       if (host && lockPx >= QAM_HOST_MIN_PX && (needsLock || layoutStable)) {
         fittedHeightRef.current = pinScopeChain(scope, host, lockPx);
       }
@@ -170,8 +170,8 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
     let settleRaf = 0;
 
     /* The write sizes the very pane this watches, so doing it inside the callback makes the browser
-       report "ResizeObserver loop completed with undelivered notifications" (14 lines in the
-       Developer tab's log on the Deck, 2026-11-17). The next frame takes the write out of that pass. */
+       report "ResizeObserver loop completed with undelivered notifications" (seen 14 times in the
+       Developer tab's log on the Deck). The next frame takes the write out of that pass. */
     let syncRaf = 0;
     const ro = new ResizeObserver(() => {
       cancelAnimationFrame(syncRaf);
@@ -180,8 +180,8 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
     ro.observe(scope);
 
     /*
-      Steam replaces the TabContentsScroll node on every tab switch — measured on device
-      2026-08-07, node identity changed on all five captured transitions. Observing whatever
+      Steam replaces the TabContentsScroll node on every tab switch — measured on device,
+      the node's identity changed on all five captured transitions. Observing whatever
       node happened to exist at mount meant the ResizeObserver watched a detached element from
       the first switch onward, so `--bonsai-tab-body-height` stopped tracking content and
       section-3 pinned the pane to a stale pixel value. Re-resolve instead of assuming.
@@ -246,7 +246,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
     };
     scope.addEventListener("pointerenter", onPointer);
     scope.addEventListener("pointermove", onPointer, { passive: true });
-    /* Decky's bar changed shape (plan 84 step 6): measure again now, and once more after it settles. */
+    /* Decky's bar changed shape: measure again now, and once more after it settles. */
     const stopHeader = subscribeDeckyHeader(() => {
       applyLock();
       resyncTabContents();

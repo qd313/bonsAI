@@ -534,3 +534,32 @@ settled both: where the settings are listed, and a claim about a chip's outline 
 
 **For the maintainer's eye:** the README now says "About 8 GB free on the Deck" where it said 5. The downloads are about 6.9 GB and unpack to
 about 7.8.
+
+**20 December, 00:16 to 01:00.** More landings with the light checks: 68 finished files out (19,147 lines, proved the same to the byte by the
+auditor's own script); the roadmap tidy-up, after the auditor brought five newest Deck results back into their entries and found three open
+items of plans 103 and 104 that no list carried; two of the three giant test files in fourteen (287 tests before and after).
+
+**Group 1** (the back end's early returns, the screenshot file in three, the Ask hook's status handling): full check. One screen test failed the
+first time, at 100 percent processor load, and passed on the retry: it counts on a real pause of 120 milliseconds.
+
+**Second opinion, consult 2** (the popup menus' shared moves): land, after the D-pad check has learned to see them. Done: 73 known, as
+before. It also asked for a longer press list on the Deck, on the old build and on the new one.
+
+**Deck block 0c** (that press list on the old build): not a clean "before". B did not close a menu and Down did not move, though both worked on
+19 December; that is how the panel behaves when it has lost the keyboard's focus. It runs again after Quick Access is closed and opened.
+
+**The auditor since midnight:** eleven branches LAND as they were, four after exact fixes. On the chips it ran 40,000 made-up records through the
+old and the new code and found no difference. On the landing queue it found two ways a change could have got too light a check; both are mended,
+and the queue now runs the 372 Node tests that nothing ran.
+
+**The comment pass** so far: six of thirteen parts, 278 files changed. About thirty comments said something the code no longer does.
+
+**Usage:** 65 percent at 00:32. No new helper until 04:11 (under an hour to the reset) unless the maintainer asks.
+
+**Group 2** (full check, green): unused exports and types out, 74 test lines that changed nothing, one builder per "Show details" chip, main.py's
+background-question block in a file of its own, the popup menus' shared moves with the D-pad check that sees them, the design pages, and the
+links (1,680 that did not open before, 370 now; those point at files that are gone for good). **Group 3** (comment checks): the comments of the
+chats, spoilers and notes screens and of nine smaller back-end packages.
+
+**Held back by the session:** the split of the knowledge-base test file passed its audit, but it builds its sample library seven times where the
+old file built it once, one to two minutes more in every full run. It lands when it builds it once.

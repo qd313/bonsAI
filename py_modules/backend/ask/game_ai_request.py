@@ -94,10 +94,6 @@ from typing import Any, Optional
 import decky
 
 from backend.characters.ai_character_service import spy_lying_mode_active
-from backend.answer.destructive_advice_guard import (
-    append_destructive_advice_notice,
-    check_destructive_advice,
-)
 from backend.chats import chat_turn_recorder
 from backend.chats.chat_own_game_title import chat_own_game_title, text_resolved_title_for_turn
 from backend.notes.user_note_offer import note_offer_for_question
@@ -115,7 +111,10 @@ from backend.prompts.ollama_prompts import (
 from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
 from backend.ask.ask_game_logs import collect_game_logs
-from backend.ask.ask_answer_cleanup import take_out_power_suggestion_and_cover_ending
+from backend.ask.ask_answer_cleanup import (
+    check_the_finished_answer,
+    take_out_power_suggestion_and_cover_ending,
+)
 from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -123,7 +122,6 @@ from backend.answer.response_verify import (
     cover_named_spoilers,
     cover_thinking_text,
     drop_branch_menu_copying_the_worked_example,
-    verify_ollama_response,
 )
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
@@ -701,55 +699,10 @@ async def run_game_ai_request(
                 ending_cover_consent, strategy_title_profile, logger,
             )
 
-        # Output-side safety check: run once the full reply is in hand (see
-        # destructive_advice_guard.py for why this is finished-reply, not per-token). Runs on
-        # the actual model text (base_response_text) so a prior append can't hide a second
-        # flaggable sentence from itself, but the notice lands on response_text -- the copy
-        # that reaches the user and transparency.
-        destructive_advice_check: dict[str, Any] = {"flagged": False, "signals": []}
-        if ollama_result.get("success"):
-            destructive_advice_check = check_destructive_advice(base_response_text)
-            # Logged whether or not it fires. Only the firing case used to say anything, which
-            # meant a reply that reached the user with no notice was indistinguishable from a
-            # guard that never ran -- and the ask trace records the final text, not whether the
-            # matcher executed. DESTRUCT-ADVICE-01 sat on exactly that ambiguity: the roadmap
-            # entry could not say whether it was a wiring failure or a wording gap without a
-            # code change first. It was the wording; this line is so the next one is cheaper.
-            logger.info(
-                "run_game_ai_request: destructive advice guard ran flagged=%s signals=%d backup_mention=%s",
-                bool(destructive_advice_check.get("flagged")),
-                len(destructive_advice_check.get("signals") or []),
-                bool(destructive_advice_check.get("has_backup_mention")),
-            )
-            if destructive_advice_check.get("flagged"):
-                logger.warning(
-                    "run_game_ai_request: destructive advice guard fired (%d signal(s))",
-                    len(destructive_advice_check.get("signals") or []),
-                )
-                response_text = append_destructive_advice_notice(
-                    response_text, destructive_advice_check
-                )
-
-        # The rule-based answer checker (response_verify.py) has existed since before this
-        # session but was never actually called from anywhere -- it ran zero times. It looks for
-        # a short list of patterns a hallucinated reply tends to show (an invented AppID when no
-        # game was attached, a promised power-tuning block that never showed up, an
-        # over-confident claim with no game context) and returns which of them fired. Log only,
-        # on purpose: nothing here changes the reply or shows on screen. This is a quiet trial
-        # run so the plugin log can say how often the rules would have fired before anyone
-        # decides whether a screen-visible version is worth building.
         verify_result: Optional[dict[str, Any]] = None
         if ollama_result.get("success"):
-            verify_result = verify_ollama_response(
-                response_text=base_response_text,
-                app_id=app_id,
-                app_name=app_name,
-                promised_json=tdp_grounding_requested,
-            )
-            logger.info(
-                "run_game_ai_request: answer checker ran rules_fired=%d warnings=%s",
-                len(verify_result.get("warnings") or []),
-                verify_result.get("warnings") or [],
+            response_text, verify_result = check_the_finished_answer(
+                response_text, base_response_text, app_id, app_name, tdp_grounding_requested, logger
             )
 
         # Attribution notes: footers saying the reply did not get help from the notes.

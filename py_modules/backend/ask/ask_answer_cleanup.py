@@ -1,9 +1,11 @@
 """Title: What is done to the AI's answer before the person reads it
 
 Purpose: The AI's reply is not shown as it came. This file holds the steps that turn it into what the
-person reads. First, a power-setting suggestion the AI wrote as a small block of data is read out for
-the "suggestion" chip and removed from the visible words, and an answer to an ending question is put
-inside one spoiler cover. Each step takes the reply so far and hands back the changed reply.
+person reads. A power-setting suggestion the AI wrote as a small block of data is read out for the
+"suggestion" chip and removed from the visible words, and an answer to an ending question is put
+inside one spoiler cover. The finished reply is then checked for advice that could cost the person
+their saves, which adds a safety notice, and run past a quiet rule-based answer checker that only
+writes to the log. Each step takes the reply so far and hands back the changed reply.
 
 Used for: Called in order by ``run_game_ai_request`` in game_ai_request.py, once the AI has answered
 and only when it answered successfully.
@@ -13,7 +15,7 @@ stretch reading many values from the steps before it. Named steps say what each 
 it hands back.
 
 Does not: Ask the AI, decide which spoiler names are protected or write anything to the Deck. A power
-suggestion is only ever read, never applied.
+suggestion is only ever read, never applied. The checker changes nothing the person sees.
 """
 
 from __future__ import annotations
@@ -21,6 +23,11 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Optional
 
+from backend.answer.destructive_advice_guard import (
+    append_destructive_advice_notice,
+    check_destructive_advice,
+)
+from backend.answer.response_verify import verify_ollama_response
 from backend.power.tdp_intent import parse_tdp_recommendation, strip_tdp_recommendation_block
 from backend.power.tdp_service import GPU_CLK_MAX_MHZ, GPU_CLK_MIN_MHZ, TDP_MAX_W, TDP_MIN_W
 from backend.spoilers.ending_question_cover import cover_whole_answer, ending_cover_applies
@@ -93,3 +100,67 @@ async def take_out_power_suggestion_and_cover_ending(
     ):
         response_text = cover_whole_answer(response_text, done=True)
     return response_text, applied, ending_covered
+
+
+def check_the_finished_answer(
+    response_text: str,
+    base_response_text: str,
+    app_id: str,
+    app_name: str,
+    tdp_grounding_requested: bool,
+    logger: Any,
+) -> tuple[str, dict[str, Any]]:
+    """``(response_text, verify_result)``: the reply with a safety notice added when it describes
+    deleting saves without a backup step, and what the quiet answer checker found.
+
+    Needs a successful reply, as the AI wrote it (``base_response_text``, which both checks read) and
+    as the person reads it so far (``response_text``, which the notice is added to). The safety notice
+    comes first, so a reply that also gets a notes footer later shows the warning first.
+    """
+    # Output-side safety check: run once the full reply is in hand (see
+    # destructive_advice_guard.py for why this is finished-reply, not per-token). Runs on
+    # the actual model text (base_response_text) so a prior append can't hide a second
+    # flaggable sentence from itself, but the notice lands on response_text -- the copy
+    # that reaches the user and transparency.
+    destructive_advice_check = check_destructive_advice(base_response_text)
+    # Logged whether or not it fires. Only the firing case used to say anything, which
+    # meant a reply that reached the user with no notice was indistinguishable from a
+    # guard that never ran -- and the ask trace records the final text, not whether the
+    # matcher executed. DESTRUCT-ADVICE-01 sat on exactly that ambiguity: the roadmap
+    # entry could not say whether it was a wiring failure or a wording gap without a
+    # code change first. It was the wording; this line is so the next one is cheaper.
+    logger.info(
+        "run_game_ai_request: destructive advice guard ran flagged=%s signals=%d backup_mention=%s",
+        bool(destructive_advice_check.get("flagged")),
+        len(destructive_advice_check.get("signals") or []),
+        bool(destructive_advice_check.get("has_backup_mention")),
+    )
+    if destructive_advice_check.get("flagged"):
+        logger.warning(
+            "run_game_ai_request: destructive advice guard fired (%d signal(s))",
+            len(destructive_advice_check.get("signals") or []),
+        )
+        response_text = append_destructive_advice_notice(
+            response_text, destructive_advice_check
+        )
+
+    # The rule-based answer checker (response_verify.py) has existed since before this
+    # session but was never actually called from anywhere -- it ran zero times. It looks for
+    # a short list of patterns a hallucinated reply tends to show (an invented AppID when no
+    # game was attached, a promised power-tuning block that never showed up, an
+    # over-confident claim with no game context) and returns which of them fired. Log only,
+    # on purpose: nothing here changes the reply or shows on screen. This is a quiet trial
+    # run so the plugin log can say how often the rules would have fired before anyone
+    # decides whether a screen-visible version is worth building.
+    verify_result = verify_ollama_response(
+        response_text=base_response_text,
+        app_id=app_id,
+        app_name=app_name,
+        promised_json=tdp_grounding_requested,
+    )
+    logger.info(
+        "run_game_ai_request: answer checker ran rules_fired=%d warnings=%s",
+        len(verify_result.get("warnings") or []),
+        verify_result.get("warnings") or [],
+    )
+    return response_text, verify_result

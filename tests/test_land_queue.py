@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "scripts"
@@ -540,6 +541,139 @@ class PreconditionTests(QueueTestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("compare", (self.box.logs / "compared.txt").read_text())
         self.assertRegex(self.summary(out), r"test-names\s+PASS")
+
+
+class CommentReaderTests(QueueTestCase):
+    extra = {
+        "py_modules/backend/longfolder/mod.py": "# keep this note\nVALUE = 1\n",
+        "tests/test_reads_mod.py": (
+            "import unittest\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent\n\n\n"
+            "class T(unittest.TestCase):\n    def test_text(self):\n"
+            "        text = (ROOT / 'py_modules/backend/longfolder/mod.py').read_text()\n        self.assertIn('keep this note', text)\n"
+        ),
+        "tests/test_names_only_the_folder.py": (
+            "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_x(self):\n        self.assertEqual('longfolder', 'longfolder')\n"
+        ),
+    }
+
+    def edit(self, box):
+        box.edit("py_modules/backend/longfolder/mod.py", "# keep this note", "# keep this note, and say why")
+
+    def test_a_comments_commit_runs_the_test_that_names_the_file_but_not_one_that_names_only_its_folder(self):
+        out = self.dry(self.box.branch("b-cr", ("Comments: say why", self.edit)))
+        self.checked_as(out, "COMMENTS")
+        self.assertIn("python-tests (1 test file(s))", out)  # test_reads_mod, not test_names_only_the_folder
+        self.assertNotIn("python-all", out)
+
+    def test_the_named_test_really_runs_in_a_comments_landing_and_a_broken_one_fails_the_group(self):
+        def edit(box):
+            box.edit("py_modules/backend/longfolder/mod.py", "# keep this note", "# a different note")
+
+        code, out = self.box.land(self.box.branch("b-cr2", ("Comments: reword", edit)))
+        self.assertEqual(code, 3, out)
+        self.assertIn("FAILED STEP: python-tests", out)
+
+    def test_a_comments_commit_with_no_reader_runs_no_back_end_test(self):
+        out = self.dry(self.box.branch("b-cr3", ("Comments: say why", lambda b: b.edit("py_modules/backend/svc.py", "# keep this", "# keep this one"))))
+        self.checked_as(out, "COMMENTS")
+        self.assertNotIn("python-tests", out)
+
+
+class MovedFileTests(QueueTestCase):
+    extra = {"main.py": "# entry\nVALUE = 1\n"}
+
+    def test_a_moved_back_end_file_runs_every_back_end_test_even_when_no_test_names_it(self):
+        out = self.dry(self.box.branch("b-mv", ("Move: svc to its folder", lambda b: b.git("mv", "py_modules/backend/svc.py", "py_modules/svc2.py"))))
+        self.checked_as(out, "MOVE")
+        self.assertIn("python-all", out)
+
+    def test_a_moved_main_file_runs_every_back_end_test(self):
+        out = self.dry(self.box.branch("b-mv2", ("Move: main to scripts", lambda b: b.git("mv", "main.py", "scripts/main_moved.py"))))
+        self.checked_as(out, "MOVE")
+        self.assertIn("python-all", out)
+
+    def test_a_moved_screen_file_does_not_run_every_back_end_test(self):
+        out = self.dry(self.box.branch("b-mv3", ("Move: b to its folder", lambda b: b.git("mv", "src/features/x/b.ts", "src/features/y_b.ts"))))
+        self.checked_as(out, "MOVE")
+        self.assertNotIn("python-all", out)
+
+
+class FullGroupTests(QueueTestCase):
+    def test_a_full_group_does_not_run_the_type_check_and_tests_twice(self):
+        light = self.box.branch("b-t", ("Tests: pin it", lambda b: b.edit("src/features/x/b.test.ts", "= 2", "= 3")))
+        code_pair = self.box.branch("b-code", ("Change: new value", lambda b: b.edit("src/features/x/b.ts", "= 2", "= 7")))
+        code, out = self.box.land(light, code_pair)
+        self.assertEqual(code, 0, out)
+        calls = self.box.calls()
+        self.assertEqual(calls.count("npx tsc --noEmit"), 1)  # land_lane.sh's gate only
+        self.assertFalse(any(c.startswith("npx vitest related") for c in calls), calls)
+        self.assertRegex(self.summary(out), r"full-set \(land_lane.sh gates\)\s+PASS")
+
+    def test_a_full_group_still_compares_the_test_names(self):
+        self.box.write("scripts/test_names.py", "import sys\nopen(sys.argv[2] + '/compared.txt', 'w').write(' '.join(sys.argv[1:]))\n")
+        self.box.commit("test_names arrives")
+        light = self.box.branch("b-t", ("Tests: pin it", lambda b: b.edit("src/features/x/b.test.ts", "= 2", "= 3")))
+        code_pair = self.box.branch("b-code", ("Change: new value", lambda b: b.edit("src/features/x/b.ts", "= 2", "= 7")))
+        code, out = self.box.land(light, code_pair, extra=("--names-before", str(self.box.logs)))
+        self.assertEqual(code, 0, out)
+        self.assertRegex(self.summary(out), r"test-names\s+PASS")
+        self.assertEqual(self.box.calls().count("npx tsc --noEmit"), 1)
+
+
+class SearchFailureTests(QueueTestCase):
+    def test_a_failed_text_search_is_the_full_set_not_no_reader(self):
+        import importlib.util
+
+        self.box.branch("b-s", ("Docs: better note text", docs_edit))
+        sha = self.box.git("rev-parse", "b-s")
+        spec = importlib.util.spec_from_file_location("land_queue_sandbox", self.box.root / "scripts" / "land_queue.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        self.addCleanup(sys.modules.pop, spec.name, None)
+        spec.loader.exec_module(module)
+        module.REPO = self.box.root
+        self.assertEqual(module.classify(sha).profile, "docs")
+        real_run = subprocess.run
+
+        def grep_fails(cmd, *args, **kwargs):
+            if "grep" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, stdout=b"", stderr=b"fatal: the search broke")
+            return real_run(cmd, *args, **kwargs)
+
+        with mock.patch.object(subprocess, "run", grep_fails):
+            plan = module.classify(sha)
+        self.assertEqual(plan.profile, "full")
+        self.assertIn("git grep", " ".join(plan.reasons))
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class NodeTestsTests(QueueTestCase):
+    extra = {
+        "scripts/tool.mjs": "export const tool = 1;\n",
+        "scripts/tool.test.mjs": "import test from 'node:test';\ntest('ok', () => {});\n",
+    }
+
+    def test_a_changed_script_asks_for_the_node_tests_in_a_full_group_and_a_docs_group_does_not(self):
+        out = self.dry(self.box.branch("b-n", ("Change: tool value", lambda b: b.edit("scripts/tool.mjs", "= 1", "= 2"))))
+        self.checked_as(out, "FULL")
+        self.assertIn("node-tests", out)
+        out = self.dry(self.box.branch("b-d", ("Docs: better note text", docs_edit)))
+        self.assertNotIn("node-tests", out)
+
+    def test_a_tests_commit_for_a_node_test_runs_them_in_the_light_profile(self):
+        out = self.dry(self.box.branch("b-nt", ("Tests: pin the tool", lambda b: b.edit("scripts/tool.test.mjs", "ok", "still ok"))))
+        self.checked_as(out, "TESTS")
+        self.assertIn("node-tests", out)
+
+    def test_the_node_tests_really_run_and_a_failing_one_fails_the_group(self):
+        passing = self.box.branch("b-n1", ("Change: tool value", lambda b: b.edit("scripts/tool.mjs", "= 1", "= 2")))
+        code, out = self.box.land(passing)
+        self.assertEqual(code, 0, out)
+        self.assertRegex(self.summary(out), r"node-tests\s+PASS")
+        failing = self.box.branch("b-n2", ("Tests: break it", lambda b: b.edit("scripts/tool.test.mjs", "() => {}", "() => { throw new Error('no'); }")))
+        code, out = self.box.land(failing)
+        self.assertEqual(code, 3, out)
+        self.assertIn("FAILED STEP: node-tests", out)
 
 
 class LandLaneTests(QueueTestCase):

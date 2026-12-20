@@ -24,17 +24,26 @@ How it works:
     profile. Anything unknown, any mismatch, and every `Remove:`, `Share:` and `Change:` is the profile `full`.
  2. `Docs` needs only documents (`.md` outside the code folders, and files under docs/), plus the tests that
     read the changed file, found with a text search (`find_readers`). `Comments` must pass
-    scripts/comment_only_check.py and carry no comment that a tool reads. `Move` must pass
-    scripts/check_move_commit.py. `Tests` may touch only test files and src/test-harness.
+    scripts/comment_only_check.py and carry no comment that a tool reads, and it also runs the tests whose
+    code names the changed file (by file name or full path; about 69 tests read source files as text).
+    `Move` must pass scripts/check_move_commit.py; a moved file under py_modules/ or main.py runs every
+    back-end test, because four of them find things by their own location. `Tests` may touch only test files
+    and src/test-harness.
  3. After the cherry-picks (land_lane.sh in its `pick` step) the landed commits are classified again and the
     heavier of the two answers wins. Then the checks run: the quick ones side by side, then the type check and
-    the tests one at a time. One `full` commit means land_lane.sh's `gates` step for the group.
+    the tests one at a time. One `full` commit means land_lane.sh's `gates` step for the group, which runs the
+    type check and the tests itself, so the queue skips its own copy of them and keeps only the Node tests
+    and the test-name comparison. A commit that changes a .mjs file under scripts/ adds
+    `node --test --test-concurrency=2 scripts/*.test.mjs` (about a minute) to either kind of group.
  4. The last lines of the log are a summary: what landed, the new tip, each check and its result, the time.
 
 Gotchas:
  - The text search for readers can miss a document read through a path built from pieces, a folder listing,
-   a shell script, or a file named only in a config file. It matches the file name, the full path and long
-   folder names, and ignores comments and docstrings. `--dry-run` prints what it found.
+   a shell script, or a file named only in a config file. It matches the file name, the full path and (for
+   documents, not for source files) long folder names, and ignores comments and docstrings. `--dry-run`
+   prints what it found. If the search itself fails, the group gets the full set.
+ - The Node tests (scripts/*.test.mjs) are in no land_lane.sh gate. The queue runs them only when a commit
+   changes a .mjs file under scripts/, or when a changed file is named by one of them.
  - `comment_only_check.py` covers .py, .ts and .tsx only; `.sh`, `.mjs` and the rest fall to the full set. A
    comment a tool reads (`@ts-ignore`, `# noqa`, `eslint-disable`, `__doc__` in a script) also falls to it.
 """
@@ -114,6 +123,7 @@ class Needs:
     vitest_filters: set = dataclasses.field(default_factory=set)
     py_tests: set = dataclasses.field(default_factory=set)
     py_all: bool = False
+    node_tests: bool = False  # scripts/*.test.mjs: no landing set of land_lane.sh runs them
 
     def merge(self, other: "Needs") -> None:
         for field in dataclasses.fields(self):
@@ -216,27 +226,36 @@ def code_text_without_comments(path: str) -> str:
     return re.sub(r"(^|\s)//[^\n]*", r"\1", text)
 
 
-def needles_for(path: str) -> set[str]:
+def needles_for(path: str, folders: bool = True) -> set[str]:
     needles = {path, posixpath.basename(path)}
-    for folder in path.split("/")[2:-1]:
+    for folder in path.split("/")[2:-1] if folders else []:
         if folder not in GENERIC_FOLDERS and len(folder) >= 6:
             needles.add(folder)
     return needles
 
 
-def find_readers(paths: list[str]) -> tuple[Needs, list[str]]:
-    """Tests that name a changed document in code (not in a comment); the notes list other code that names it."""
+def find_readers(paths: list[str], folders: bool = True) -> tuple[Needs, list[str]]:
+    """Tests that name a changed file in code (not in a comment); the notes list other code that names it.
+
+    folders=False matches the file name and full path only (a source file's folder name is too common a word).
+    A search that fails (exit code above 1; 1 only means "no match") is not an answer, so it returns full."""
     needs, notes, others = Needs(), [], set()
-    wanted = {path: needles_for(path) for path in paths}
+    wanted = {path: needles_for(path, folders) for path in paths}
     pattern_args = [arg for needle in sorted(set().union(*wanted.values())) for arg in ("-e", needle)] if wanted else []
     if not pattern_args:
         return needs, notes
-    out = git("grep", "-l", "-I", "-F", *pattern_args, "--", "tests", "src", "scripts", "py_modules", "packages", "main.py", check=False)
+    done = subprocess.run(
+        ["git", "-C", str(REPO), "grep", "-l", "-I", "-F", *pattern_args, "--", "tests", "src", "scripts", "py_modules", "packages", "main.py"],
+        capture_output=True,
+    )
+    if done.returncode > 1:
+        return Needs(full=True), [f"the search for tests that read these files failed (git grep exit {done.returncode}): {done.stderr.decode('utf-8', 'replace').strip()[:120]}"]
+    out = done.stdout.decode("utf-8", "replace")
     for hit in sorted(h for h in out.splitlines() if h and not is_doc_path(h)):
         code = code_text_without_comments(hit)
         for path in (p for p, needles in wanted.items() if any(n in code for n in needles)):
             if hit.endswith(".test.mjs"):
-                notes.append(f"{hit} names {path} (a node test that no landing set runs)")
+                needs.node_tests = True
             elif is_ts_test(hit):
                 needs.vitest_filters.add(hit)
             elif hit.startswith("tests/") and hit.endswith(".py") and posixpath.basename(hit).startswith("test_") and hit.count("/") == 1:
@@ -248,7 +267,7 @@ def find_readers(paths: list[str]) -> tuple[Needs, list[str]]:
             elif not hit.endswith(".md"):
                 others.add(hit)
     if others:
-        notes.append(f"{len(others)} code file(s) name a changed document, for example {', '.join(sorted(others)[:3])}; a document is not code")
+        notes.append(f"{len(others)} code file(s) name a changed file, for example {', '.join(sorted(others)[:3])}; only a test is run for that")
     return needs, notes
 
 
@@ -263,6 +282,8 @@ def verify_docs(sha: str, changes: list[Change]) -> tuple[str, list[str], Needs,
         if ch.mode not in ("100644", "000000"):
             return "full", [f"{ch.path} has the file mode {ch.mode}"], Needs(full=True), []
     needs, notes = find_readers(sorted({p for c in changes for p in (c.path, c.old) if p}))
+    if needs.full:
+        return "full", notes, needs, []
     why = f"{len(changes)} file(s), all documents"
     if needs.vitest_filters or needs.py_tests or needs.py_all:
         why += f"; read by {len(needs.vitest_filters)} screen test(s) and {len(needs.py_tests)} back-end test(s)" + (" and a test helper" if needs.py_all else "")
@@ -299,8 +320,17 @@ def verify_comments(sha: str, changes: list[Change]) -> tuple[str, list[str], Ne
     if problem:
         return "full", [problem], Needs(full=True), []
     paths = [c.path for c in changes]
+    # About 69 tests read source files as text, so a comment can change what they see: run the ones that name the file.
+    readers, notes = find_readers(paths, folders=False)
+    if readers.full:
+        return "full", notes, readers, []
     needs = Needs(tsc=any(not p.endswith(".py") for p in paths), focus=any(p.startswith("src/") for p in paths), code=True)
-    return "comments", [f"comment_only_check.py: code unchanged in {len(paths)} file(s)"], needs, []
+    needs.merge(readers)
+    needs.py_all = needs.py_all or len(needs.py_tests) > MAX_PY_TESTS
+    why = f"comment_only_check.py: code unchanged in {len(paths)} file(s)"
+    if readers.vitest_filters or readers.py_tests or readers.node_tests:
+        why += f"; read as text by {len(readers.vitest_filters)} screen test(s) and {len(readers.py_tests)} back-end test(s)"
+    return "comments", [why], needs, notes
 
 
 def module_names(path: str) -> set[str]:
@@ -348,6 +378,9 @@ def verify_move(sha: str, changes: list[Change]) -> tuple[str, list[str], Needs,
     needs = Needs(tsc=any(p.startswith("src/") for p in live), focus=any(p.startswith("src/") for p in live), code=True)
     needs.vitest_related |= {p for p in live if is_ts(p)}
     select_py_tests(live, needs)
+    # Four back-end files find things by where they live, so moving one changes what it finds with its text unchanged.
+    if any(p.startswith("py_modules/") or p == "main.py" for c in changes for p in (c.path, c.old) if p):
+        needs.py_all = True
     return "move", ["check_move_commit.py passed"], needs, []
 
 
@@ -369,6 +402,14 @@ VERIFIERS = {"docs": verify_docs, "comments": verify_comments, "move": verify_mo
 
 
 def classify(sha: str) -> Plan:
+    """The plan for one commit. Whatever its kind, a changed .mjs under scripts/ also asks for the Node tests."""
+    plan = classify_kind(sha)
+    if any(re.match(r"^scripts/.*\.mjs$", p) for c in commit_changes(sha) for p in (c.path, c.old) if p):
+        plan.needs.node_tests = True
+    return plan
+
+
+def classify_kind(sha: str) -> Plan:
     title = git("log", "-1", "--format=%s", sha).strip()
     match = re.match(r"^([A-Za-z]+):\s", title)
     declared = match.group(1) if match else ""
@@ -526,8 +567,17 @@ def light_steps(landed: list[str], needs: Needs) -> list[Step]:
 
 
 def heavy_steps(needs: Needs, names_before: str | None, workers: int | None) -> list[Step]:
-    """The checks that run one at a time, in order. A full group does not use these: it runs land_lane.sh's gates."""
+    """The checks that run one at a time, in order. A full group skips the type check and the tests (land_lane.sh's
+    gates run them), and keeps the Node tests, which no gate runs, and the test-name comparison."""
     steps: list[Step] = []
+    if needs.node_tests:
+        files = sorted(p.relative_to(REPO).as_posix() for p in (REPO / "scripts").glob("*.test.mjs"))
+        if files:
+            steps.append(Step("node-tests", ["node", "--test", "--test-concurrency=2", *files], detail=f"{len(files)} file(s) in scripts/"))
+    if needs.full:
+        if names_before:
+            steps.append(Step("test-names", names_compare_command(names_before)))
+        return steps
     if needs.tsc:
         steps.append(Step("tsc", ["npx", "tsc", "--noEmit"]))
     related, filters = sorted(needs.vitest_related), sorted(needs.vitest_filters)
@@ -577,7 +627,8 @@ def describe_checks(needs: Needs, steps: list[Step], heavy: list[Step], out: Out
     out.line("checks for the group")
     out.line("  at the same time: " + (", ".join(s.name for s in steps) or "none"))
     if needs.full:
-        out.line("  then one at a time: the full set of land_lane.sh (type check, screen tests, back-end tests, build, focus, quick check)")
+        out.line("  then one at a time: the full set of land_lane.sh (type check, screen tests, back-end tests, build, focus, quick check)"
+                 + "".join(f", {s.name}" for s in heavy))
     else:
         out.line("  then one at a time: " + (", ".join(s.name + (f" ({s.detail})" if s.detail else "") for s in heavy) or "none"))
     if names_before:

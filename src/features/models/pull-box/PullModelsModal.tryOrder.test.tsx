@@ -67,7 +67,7 @@ import { openModelWords } from "../../../test-harness/openModelWords";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
-import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pullModelsStylesheet";
 import { LIST_HEIGHT, LIST_TOP, layOutList, steamNearest } from "../../../test-harness/pullModelsListLayout";
 
 const DECK: TryOrderHost = {

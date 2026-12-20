@@ -44,7 +44,7 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, ConfirmModal: CapturingConfirmModal };
 });
 
-import { buildPullModelsStylesheet } from "./pull-box/gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pull-box/pullModelsStylesheet";
 import { OllamaModelsHubModal, type OllamaModelsHubModalProps } from "./OllamaModelsHubModal";
 
 function buildProps(overrides: Partial<OllamaModelsHubModalProps> = {}): OllamaModelsHubModalProps {

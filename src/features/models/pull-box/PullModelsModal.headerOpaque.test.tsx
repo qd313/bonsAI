@@ -21,7 +21,7 @@ configure({ asyncUtilTimeout: 10000 });
 
 import { PullModelsModal } from "./PullModelsModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
-import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pullModelsStylesheet";
 import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 
 /** Steam's own box colour behind the AI models box, read off the Deck's pictures. */

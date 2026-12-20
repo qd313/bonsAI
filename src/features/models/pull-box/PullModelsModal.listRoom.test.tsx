@@ -28,7 +28,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/modelsBoxD
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import type { TryOrderHost } from "../useTryOrderPlaces";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
-import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pullModelsStylesheet";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
 import { DialogStandIn, pressDpad, sameContainerFocusFollows } from "../../../test-harness/modelsBoxDpad";

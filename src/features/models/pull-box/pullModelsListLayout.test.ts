@@ -11,7 +11,7 @@
  * the rest (P105-MODELS-BOX-01).
  */
 import { describe, expect, it } from "vitest";
-import { buildPullModelsStylesheet, PULL_MODELS_ROW_GAP_PX, PULL_MODELS_ROW_PAD_X_PX, PULL_MODELS_TRACKS } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet, PULL_MODELS_ROW_GAP_PX, PULL_MODELS_ROW_PAD_X_PX, PULL_MODELS_TRACKS } from "./pullModelsStylesheet";
 
 /** The list's box on the Deck (plan 92, M-A): the box's content 572.9, less the hub's 4 px right padding. */
 const LIST_BOX_PX = 568.9;

@@ -14,7 +14,7 @@
  * Does not: Build any rule itself. Each part comes from the file that owns it.
  */
 import { buildChatSlotModalStylesheet } from "../features/chats/slots/chatSlotModal";
-import { buildPullModelsStylesheet } from "../features/models/pull-box/gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "../features/models/pull-box/pullModelsStylesheet";
 import { buildGamepadFocusRingStylesheet } from "./gamepadFocusRing";
 import { TEXT_SCALE_ROOT_CSS } from "./textPx";
 

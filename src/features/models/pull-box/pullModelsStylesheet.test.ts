@@ -24,7 +24,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { buildGamepadFocusRingStylesheet } from "../../../styles/gamepadFocusRing";
-import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "./pullModelsStylesheet";
 import { buildBonsaiScopeStylesheet } from "../../../styles/bonsaiScopeStylesheet";
 
 /** Drop CSS comments, so a rule that explains the old mistake is not read as still making it. */

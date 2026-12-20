@@ -20,7 +20,7 @@ configure({ asyncUtilTimeout: 10000 });
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
 import { buildModalPortalStylesheet } from "../../../styles/modalPortalStylesheet";
-import { PULL_MODELS_ROW_GAP_PX, PULL_MODELS_TRACKS } from "./gamepadAndPullModels";
+import { PULL_MODELS_ROW_GAP_PX, PULL_MODELS_TRACKS } from "./pullModelsStylesheet";
 import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
 import { TEXT_SCALE } from "../../../shared/text-size/chatTextSize";

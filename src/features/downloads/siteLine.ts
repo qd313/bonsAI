@@ -12,7 +12,7 @@
  */
 
 /**
- * How many characters of the line fit on the Deck's card, "From " included. Measured on the Deck on 2026-11-17: the
+ * How many characters of the line fit on the Deck's card, "From " included. Measured on the Deck: the
  * card cut "From ollama.com, github.com and registry.ollam..." at about 46 characters.
  */
 export const SITES_LINE_BUDGET = 46;

@@ -13,45 +13,43 @@
  * Used for: every download button (useLocalOllamaSetupFlow, usePullModelSubmitSelected,
  * usePullModelCustomTagPull, KnowledgeBaseSection, VoiceInputSettingsSection), each of which
  * awaits `confirmDownload` right before the call that starts its download. index.tsx keeps the
- * permission bridge below current with `useDownloadPermissionBridge`. The first-time setup's Internet
- * downloads switch (plan 105, lane D3) reads and saves the permission through it too
+ * permission bridge (`PermissionBridge`) current with `useDownloadPermissionBridge`. The first-time setup's Internet
+ * downloads switch reads and saves the permission through it too
  * (`internetDownloadsSwitchState`, `setInternetDownloadsFromSwitch`), so it is the real permission.
  *
- * Solves: the maintainer's call (plan 71, 2026-09-26): say where every download goes, and let the
- * player switch the internet off without being sent hunting for a switch the first time.
+ * Solves: Says where every download goes, and lets the player switch the internet off without being
+ * sent hunting for a switch the first time.
  *
  * Does not: enforce anything. The back end refuses every download while the permission is off
  * (capabilities.py, error "downloads_off"); this only asks first.
  *
- * A button whose own confirm box used to open first (Install Ollama, Update AI & models, Tier 1,
- * Tier 2, the meaning-search offer) passes `always`: the notice IS that box, shown every time with
- * the button's own title, text and action label, so no box ever opens on a download choice. On
- * the Deck (plan72-F-DL) "Update AI & models" opened its older box with the ring on "Start update"
- * and no site or size.
+ * A button that has its own confirm box (Install Ollama, Update AI & models, Tier 1, Tier 2, the
+ * meaning-search offer) passes `always`: the notice IS that box, shown every time with the button's
+ * own title, text and action label, so no box ever opens on a download choice. A separate older box
+ * would open with the ring on "Start update" and show no site or size.
  *
  * Focus: the box is the shared two-button box (TwoButtonConfirmModal, the Delete chat box's shape):
  * the download on the left and Cancel on the right, where the ring starts, so an A pressed by habit
- * downloads nothing and B is Cancel too. It used to be Steam's own ConfirmModal with "Not now" as
- * OK and the download in the middle, and Steam's added Cancel made it three buttons (plan 93). No
+ * downloads nothing and B is Cancel too. Steam's own ConfirmModal is not used: it adds a Cancel
+ * of its own, so "Not now" as OK and the download in the middle would make three buttons. No
  * DOM focus() or keydown is involved.
  *
- * Fit (plan 103): the box's words scroll inside a fixed height, so a long box (the fresh-install starter
+ * Fit: the box's words scroll inside a fixed height, so a long box (the fresh-install starter
  * set) fits the Deck's own screen. The site lines are pinned to the top of the words and stay on screen while
  * the rest scrolls under them, and the last block carries no bottom margin, which a scrolling box would keep
  * and add to the gap above the buttons (TwoButtonConfirmModal.tsx, Gotchas).
  *
- * The short box (plan 107, board 6 tab 9, the maintainer's pick "Short: 80 words in place of 238, with nothing to scroll"):
- * the starter models box passes `compact`. It pins nothing and has nothing to scroll: the closing paragraph first (while downloads
+ * The short box: the starter models box passes `compact`. It pins nothing and has nothing to scroll: the closing paragraph first (while downloads
  * are off), the size, one line per site ("sites · what · size", `shortNoticeLine`), then the box's last lines. The other
  * boxes keep their own sentence per site (`downloadNoticeLine`).
  *
  * Gotcha: opening a box snapshots the whole session, and Decky's remount after it closes restores
- * settings from that snapshot (see useThinkingNoticeGate.tsx, bug b). Turning the permission on
+ * settings from that snapshot (see useThinkingNoticeGate.tsx). Turning the permission on
  * therefore also patches the pending snapshot, and saves straight to the back end, so the download
  * that starts next is not refused by a back end that has not heard yet. When that save fails, the
- * yes does not go on as if it had worked (plan 104, B1): the screen goes back to off, nothing
- * downloads, and a message says the setting could not be saved. It used to be swallowed, and the
- * press then failed with "check the Internet downloads permission" right after the person had
+ * yes does not go on as if it had worked: the screen goes back to off, nothing
+ * downloads, and a message says the setting could not be saved. Swallowing the failure would let the
+ * press fail with "check the Internet downloads permission" right after the person had
  * turned it on.
  */
 import { useEffect, type ReactNode } from "react";
@@ -72,7 +70,7 @@ export type DownloadNotice = {
   /** e.g. "about 270 MB"; null when not known ahead of time. */
   size: string | null;
   /**
-   * The short box's own words (`compact` below): the sites to name when they are more than `site` (the voice engine's build also
+   * The short box's own words (`compact` in `DownloadBoxOptions`): the sites to name when they are more than `site` (the voice engine's build also
    * reaches the Ubuntu servers) and what comes from them in a few words. Without it the line uses `site` and `what`.
    */
   short?: { sites?: string; what: string };
@@ -86,7 +84,7 @@ const SIZE_NOT_KNOWN = "size not known ahead of time";
 /** What a yes to "Turn on internet downloads?" means; the short box says it first. */
 const closingWords =
   "Internet downloads are off. Turning them on lets bonsAI download only when you press a download button. You can turn them off in Permissions.";
-/** The same sentence in the short box (plan 109, board 8 tab 8 card A): fewer words, the same facts. */
+/** The same sentence in the short box: fewer words, the same facts. */
 const shortClosingWords = "Internet downloads are off. Once on, they start only from a download button. Turn them off in Permissions.";
 const CLOSING_STYLE = { color: "#c5d4e3" } as const;
 
@@ -172,7 +170,7 @@ export function downloadNoticeLine(n: DownloadNotice): string {
   return `bonsAI will connect to ${n.site} to download ${n.what} (${n.size ?? SIZE_NOT_KNOWN}).`;
 }
 
-/** The short box's line for one site (plan 107, board 6 tab 9): "registry.ollama.ai, cloudflarestorage.com · the models · about 4.6 GB". */
+/** The short box's line for one site: "registry.ollama.ai, cloudflarestorage.com · the models · about 4.6 GB". */
 function shortNoticeLine(n: DownloadNotice): string {
   const sites = n.short?.sites ?? n.site.replace(/^https:\/\//, "");
   return `${sites} · ${n.short?.what ?? n.what} · ${n.size ?? SIZE_NOT_KNOWN}`;
@@ -225,7 +223,7 @@ async function saveDownloadsPermission(b: PermissionBridge, on: boolean): Promis
   const next: BonsaiCapabilities = { ...before, internet_downloads: on };
   b.setCapabilities(next);
   patchPendingSessionSettingsSnapshot({ capabilities: next });
-  // Off reads as off at once, while its save is on its way: nothing (the one-time "send it again" above
+  // Off reads as off at once, while its save is on its way: nothing (the one-time resend in `sendDownloadsOnAgain`
   // included) may treat the permission as on after the person turned it off. On waits for the save.
   if (!on && bridge === b) bridge = { ...b, capabilities: next, enabled: false };
   const turningOffBridge = bridge;
@@ -256,8 +254,8 @@ export function internetDownloadsSwitchState(): { on: boolean; kidsLock: boolean
 }
 
 /**
- * The first-time setup's Internet downloads switch (plan 105, lane D3): the real permission, saved the moment it is
- * switched, both ways, on the same path as the "Turn on internet downloads?" yes (plan 104). Resolves the value the
+ * The first-time setup's Internet downloads switch: the real permission, saved the moment it is
+ * switched, both ways, on the same path as the "Turn on internet downloads?" yes. Resolves the value the
  * switch must show now: the new one when the save got through; the old one, with a message saying the setting
  * could not be saved, when it did not. Under the parental lock nothing changes and the lock's message shows.
  */
@@ -284,7 +282,7 @@ export type DownloadBoxOptions = {
   /** The download choice's label while downloads are on (default "Download"). */
   actionLabel?: string;
   /**
-   * The short box (plan 107, board 6 tab 9: the starter models box): no pinned block and nothing to scroll. When downloads are
+   * The short box (the starter models box): no pinned block and nothing to scroll. When downloads are
    * off the closing paragraph comes first, then `lead` (the size), then one short line per site (`shortNoticeLine`), then
    * `after`. Each is a list of blocks the caller spaces itself; `after`'s last block has no bottom margin. Replaces `body`.
    */

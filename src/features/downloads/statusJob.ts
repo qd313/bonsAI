@@ -1,7 +1,7 @@
 /**
  * Title: A running download that is read from the back end's status, as a job on the card and the bar
  *
- * Purpose: The shape every download that has a status call shares (plan 106, lane F3: the knowledge library's
+ * Purpose: The shape every download that has a status call shares (the knowledge library's
  * download and the voice install; the Ollama install keeps its own, ollamaSetupJob.ts). Hand it how to read the
  * status, how to tell a running one, the card's words, how a run ended and how to stop it, and it keeps the job
  * (runningJobs.ts) in step with the back end wherever the person is: a status that says "running" publishes the

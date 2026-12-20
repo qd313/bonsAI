@@ -1,21 +1,20 @@
 /**
  * Title: The downloads running right now, for the job card and the bar that follows you
  *
- * Purpose: A small memory, outside React, of every long job the plugin is running (the Ollama tab's install or
- * update now; the knowledge library's download and the voice install next, lane D4b): what its card says (the
+ * Purpose: A small memory, outside React, of every long job the plugin is running (the Ollama install or
+ * update, the knowledge library's download, the voice install): what its card says (the
  * title, two lines, the sites, how far), when it started, whether a Cancel is on its way (one that fails or goes
  * unanswered puts the button back and the card says "Could not stop. Try again."), how to cancel it, and
  * whether its card is in sight. The job card (JobCard.tsx) draws one job where its buttons were; the bar at the
- * bottom of the panel (JobBar.tsx; plan 105, board 5 tab 2, round 2 "Elsewhere") reads the same job from here, so
+ * bottom of the panel (JobBar.tsx) reads the same job from here, so
  * the two can never say different things. The bar shows only the jobs whose card cannot be seen, newest first, one
  * at a time ("2 jobs" switches). A card counts as seen only while its own tab is the one the panel is on (`panelTab`): the
- * old tab's card stays on the page a few frames while its tab slides away, and the bar must not wait for that (plan 111,
- * board 10 tab 3, pick A). And for a few seconds after one ends out of sight, how it ended (a failure stays
+ * old tab's card stays on the page a few frames while its tab slides away, and the bar must not wait for that. And for a few seconds after one ends out of sight, how it ended (a failure stays
  * until its card is seen again).
  *
  * Used for: OllamaWhereAiRunsSection.tsx through ollamaSetupJob.ts, which turns the setup run's status into a card;
  * JobCard.tsx (whether its card is in sight); JobBar.tsx. Only a press on a Cancel button stops a job: X stops
- * nothing (plan 107 lane X2; board 6 tab 7, pick C).
+ * nothing.
  *
  * Solves: Two things a job's own screen cannot hold. A job outlives the screen that started it: folding its section
  * shut, switching tabs or a Decky box closing all take the screen away, and the job must still be known (and still
@@ -36,7 +35,7 @@ export const CANCEL_TIMEOUT_MS = 10_000;
 /** What the card says when a Cancel request failed or never answered: what happened, then what to do. */
 export const COULD_NOT_STOP = "Could not stop. Try again.";
 
-/** What a running job's card shows (board 5 tab 2: `b5t2Card2`). */
+/** What a running job's card shows (drawn in the mock-up as `b5t2Card2`). */
 export interface JobFace {
   /** The card's title while it runs: "Updating AI & models". */
   title: string;
@@ -81,8 +80,8 @@ export interface JobResult {
 }
 
 /**
- * How long a result stays on the bar: a finished job's 4 seconds (board 5), a cancel's 2 ("quiet": the person asked for
- * it, so there is little to read; board 10 tab 3). A failure stays until its card is seen.
+ * How long a result stays on the bar: a finished job's 4 seconds, a cancel's 2 ("quiet": the person asked for
+ * it, so there is little to read). A failure stays until its card is seen.
  */
 const RESULT_MS = { ok: 4000, quiet: 2000, bad: Infinity } as const;
 

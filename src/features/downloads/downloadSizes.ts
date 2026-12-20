@@ -2,16 +2,15 @@
  * Title: How big each first-time download is, as looked up on 2026-11-16
  *
  * Purpose: The five things a first setup on the Deck can download, each with its size as a named
- * constant, the date it was read and where it was read from (plan 105, § 12), and the one way a
+ * constant, the date it was read and where it was read from, and the one way a
  * total of them is written. Every size is rounded ("about 1.5 GB") so an ordinary new release does
  * not make it wrong.
  *
  * Used for: the first-time setup's checklist (first-run/firstRunChecklist.tsx), the starter set's box
  * (models/localOllamaStarterSet.tsx) and the download notices' sizes (downloadSites.ts).
  *
- * Solves: The first popup said "about 4.6 GB" for Ollama and the starter models, and the starter box
- * "about 4.5 GiB in all": both were the models alone, about 1.5 GB short, because Ollama's own size
- * was not known to the code (plan 105, § 12, found 2026-11-16).
+ * Solves: Ollama's own size is counted with the models. Without it, a total for Ollama and the starter
+ * models (or the starter box's "in all") would be the models alone, about 1.5 GB short.
  *
  * Does not: Measure anything while the plugin runs, or know a size of something not listed here (the
  * knowledge library's size is only known once its list file is fetched).

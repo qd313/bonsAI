@@ -1,15 +1,14 @@
 /**
  * Title: The job card: one running download where its buttons were, with Cancel at its top right
  *
- * Purpose: While a long job runs, the buttons that start it give way to this one card (plan 105, board 5 tab 2,
- * round 2 B and "Elsewhere"): what is downloading, how far, how fast, the sites it comes from, and Cancel. It is
+ * Purpose: While a long job runs, the buttons that start it give way to this one card: what is downloading, how far, how fast, the sites it comes from, and Cancel. It is
  * 110 px tall in every state (jobLook.ts adds the parts up), so nothing below it moves while it runs.
  *
- * Used for: OllamaWhereAiRunsSection.tsx (Install / Update) now; lane D4b puts the knowledge library's download and
- * the voice install on it. Any job: the card reads a `RunningJob` from runningJobs.ts and knows nothing else.
+ * Used for: the Ollama Install / Update (OllamaLocalSetupBlock.tsx, OllamaWhereAiRunsSection.tsx), the knowledge
+ * library's download (KnowledgeBaseSection.tsx) and the voice install (VoiceInputSettingsSection.tsx). Any job: the card reads a `RunningJob` from runningJobs.ts and knows nothing else.
  *
- * Solves: Cancel used to be a red button on a row of its own under greyed buttons, with a box of raw installer lines
- * below; the maintainer picked one card instead (board 5, tab 2, round 2, "Let's go with this one").
+ * Solves: One card in place of a red Cancel on a row of its own under greyed buttons with a box of raw installer lines
+ * under it.
  *
  * It also tells runningJobs.ts whether it is in sight (`useJobFaceInSight`): its top row wholly inside Steam's
  * scroll pane and above the tab's help strip. The bar at the bottom of the panel (JobBar.tsx) shows the job only
@@ -20,9 +19,9 @@
  * Does not: Decide where the ring goes. Cancel is the card's one stop, a Decky Button inside a Focusable that holds
  * the moves its owner hands in (Up, Down) and a Steam node (`cancelNavRef`) the owner transfers the ring onto. Right
  * holds still; Left is Steam's own, out to its side menu on the first press, as from the plain buttons the card stands
- * in for (plan 105 lane C5: Steam already let Left out of a plain button, so nothing counts there). A press on Cancel goes through `cancelJob`,
+ * in for (Steam already lets Left out of a plain button, so nothing counts there). A press on Cancel goes through `cancelJob`,
  * which ignores one in the first half second (a double press on the starting button cannot start and cancel at once).
- * Only A (or a tap) on Cancel stops the job: X stops nothing, and Cancel carries no X sign (plan 107 lane X2).
+ * Only A (or a tap) on Cancel stops the job: X stops nothing, and Cancel carries no X sign.
  */
 import React, { useId, useLayoutEffect, useRef } from "react";
 import { Button, Focusable } from "@decky/ui";

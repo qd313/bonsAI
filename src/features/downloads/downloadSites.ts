@@ -30,7 +30,7 @@ const OLLAMA_SITE = "https://ollama.com";
 const OLLAMA_REGISTRY_SITE = "https://registry.ollama.ai";
 /**
  * ollama_catalog_service.py: REGISTRY_FILE_SITE. The registry does not serve a model's files itself: `ollama pull` is sent on to
- * Cloudflare's storage, <id>.r2.cloudflarestorage.com (found 2026-11-20). Named by its telling part, as githubusercontent.com is.
+ * Cloudflare's storage, <id>.r2.cloudflarestorage.com. Named by its telling part, as githubusercontent.com is.
  */
 const OLLAMA_STORAGE_SITE = "https://cloudflarestorage.com";
 /** voice_engine_build_service.py: WHISPER_CPP_IMAGE. */
@@ -78,8 +78,8 @@ export const UPDATE_AI_NOTICES: DownloadNotice[] = [
 ];
 
 /**
- * The box A on "Update AI & models" opens before anything downloads (plan 107 lane X1, board 6 tab 7, the maintainer's pick
- * A): "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
+ * The box A on "Update AI & models" opens before anything downloads:
+ * "Update Ollama?", the size and the sites (UPDATE_AI_NOTICES), the ring on Cancel (the shared box). `installed` is the
  * names of the models on this Deck: a community copy among them is left as it is (the back end's `keep_own_library_for_update`),
  * and the box says how many, so nothing is pulled from a site the person was not told about. With Internet downloads off the
  * box is the "Turn on internet downloads?" one (downloadNotice.tsx owns its title and button), so its words say that the yes
@@ -181,7 +181,7 @@ export const VOICE_ENGINE_NOTICE: DownloadNotice = {
   site: VOICE_ENGINE_IMAGE_SITE,
   what: `the voice engine's build image, which then fetches its compilers from ${VOICE_BUILD_PACKAGE_SITES_LONG}`,
   size: VOICE_ENGINE_DOWNLOAD_SIZE.label,
-  // The short box names the same three sites, and the same hand-off, in one line (plan 107, board 6 tab 9).
+  // The short box names the same three sites, and the same hand-off, in one line.
   short: { sites: `ghcr.io, ${VOICE_BUILD_PACKAGE_SITES.join(", ")} and sites they hand off to`, what: "voice engine and compilers" },
 };
 

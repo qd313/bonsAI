@@ -10,8 +10,8 @@
  * Used for: statusJob.ts and ollamaSetupJob.ts (through `createPacedFollower`), useLocalOllamaSetupFlow.tsx, KnowledgeBaseSection.tsx,
  * VoiceInputSettingsSection.tsx, FirstRunSetupCard.tsx.
  *
- * Solves: A Cancel used to leave the card on "Stopping" until the next routine read, up to 1.5 seconds after the back
- * end had stopped the job in a fifth of a second. Every reader asks this one place, so they all speed up together and
+ * Solves: Without a faster pace after a Cancel, the card would stay on "Stopping" until the next routine read, up to
+ * 1.5 seconds after the back end had stopped the job in a fifth of a second. Every reader asks this one place, so they all speed up together and
  * the screen's copy of the status is never older than the card's.
  *
  * Does not: know what is read or why a job is stopping. The caller hands in when its Cancel was sent (a job's

@@ -1,14 +1,13 @@
 /**
  * Title: The bar at the bottom of the panel: a running download, with its Cancel, while its card is out of sight
  *
- * Purpose: One bar, 56 px, under everything at the very bottom of bonsAI's panel, on every tab (plan 105, board 5
- * tab 2, round 2 "Elsewhere", with B's rule): the job's title, what it is doing, a thin progress line, and Cancel.
- * It shows only while the job's card cannot be seen: its section folded shut, the card scrolled off, or another tab
+ * Purpose: One bar, 56 px, under everything at the very bottom of bonsAI's panel, on every tab: the job's title, what it is doing, a thin
+ * progress line, and Cancel. It shows only while the job's card cannot be seen: its section folded shut, the card scrolled off, or another tab
  * (runningJobs.ts keeps which cards are in sight). The card never shrinks for it. With two jobs out of sight it
  * shows the newest and a "2 jobs" chip; A on the chip switches. When a job ends out of sight the bar says how it
  * ended for a few seconds (a failure stays until its card is seen), with no button.
  *
- * Used for: index.tsx draws it once, as the last child of bonsAI's tabs box. Lane D4b's jobs use it unchanged.
+ * Used for: index.tsx draws it once, as the last child of bonsAI's tabs box.
  *
  * Solves: Where the bar sits without covering anything. It is part of the tabs box's column, not drawn over it: the
  * stylesheet takes its height off Steam's scroll pane while it shows (jobLook.ts), so the pane, the Main tab's
@@ -17,16 +16,16 @@
  *
  * Focus: the bar is outside Steam's pane, so every way onto it is a transfer onto a registered node (`takeJobBar`),
  * landing on Cancel: Down from a folded tab's floating Open all button, on Main Down from any stop of the
- * question box's strip (plan 107 lane M3, board 6 tab 6 pick B; the strip's side is `StripNavStop` in
+ * question box's strip (the strip's side is `StripNavStop` in
  * AskStripSendButtons.tsx), and on Search, Permissions and About Down from the tab's last stop, where nothing else
- * lies below (plan 107 lane X2: useSearchNav.ts, PermissionsTab.tsx, AboutLinks.tsx); Up there goes back to that
+ * lies below (useSearchNav.ts, PermissionsTab.tsx, AboutLinks.tsx); Up there goes back to that
  * stop, or with it gone to the tab's last stop. On the bar: Left from Cancel goes to the
  * "2 jobs" chip and Right from the chip back to Cancel; Left at the bar's left end (the chip, or Cancel alone) holds
- * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts, plan 105 lane C5); Up and B go back to
+ * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts); Up and B go back to
  * where the ring came from (a strip stop that now rests counts as gone, and so does a stop on a tab since left by
  * LB or RB: the way back is then that tab's first stop); Down holds still; LB and RB switch tabs as
  * from anywhere. X stops nothing, here or anywhere: only A (or a tap) on a Cancel stops a job, and Cancel carries no
- * X sign (plan 107 lane X2; board 6 tab 7, pick C). When the bar's Cancel goes away under the
+ * X sign. When the bar's Cancel goes away under the
  * ring (the job ended, or its card came into sight), the ring goes back to where it came from; with that gone, to
  * the tab's own first stop (the question box on Main), then the tab bar: never on nothing. The "2 jobs" chip goes the
  * same way: when it leaves under the ring (one of the two jobs ended, or its card came back) the ring goes to Cancel,

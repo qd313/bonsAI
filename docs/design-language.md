@@ -7,10 +7,6 @@ Every rule here was paid for by a bug. Each one cites the specific failure that 
 future reader can judge whether the rule still applies rather than obeying it on faith. If a rule
 disagrees with the code, the code is right and this file is a bug.
 
-Written 2026-08-16, after the *Unified input + Ask bar no longer span QAM width* bug took four
-passes to close — three of them wrong because they were reasoned from screenshots instead of
-measured on device.
-
 ---
 
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
@@ -32,7 +28,7 @@ measured on device.
 ## The space we are designing for
 
 Measured on device 2026-08-16 with
-[workshop:scripts/probe_deck_ask_row_width.py](../../bonsAI-workshop/scripts/probe_deck_ask_row_width.py), Deck output at
+`workshop:scripts/probe_deck_ask_row_width.py`, Deck output at
 1080p (`devicePixelRatio` 1.28):
 
 | Surface | CSS px | Notes |
@@ -44,28 +40,25 @@ Measured on device 2026-08-16 with
 **300 px.** That is the entire horizontal budget. It is the number every rule below is arguing
 about.
 
-**The Deck's own screen (added 2026-10-09, plan 84).** The table above is the 1080p TV. The Deck's
-screen is smaller, and it is the screen the layout is designed for first. Measured on the Deck itself
-in the plan 84 Deck runs (2026-10-08 and 2026-10-09; evidence in
-[plan84-STEP6-DECK.json](../../bonsAI-workshop/test-evidence/plan84-STEP6-DECK.json) and
-[plan84-STEPS2-3-DECK.json](../../bonsAI-workshop/test-evidence/plan84-STEPS2-3-DECK.json)): the screen is 1280 × 800
-pixels, and the Quick Access page is 854 × 454 points, at **1.5 screen pixels per point**.
+**The Deck's own screen.** The table above is the 1080p TV. The Deck's screen is smaller, and it is
+the screen the layout is designed for first. Measured on the Deck itself on 2026-10-08 and 2026-10-09
+(evidence: `workshop:test-evidence/plan84-STEP6-DECK.json` and
+`workshop:test-evidence/plan84-STEPS2-3-DECK.json`): the screen is 1280 × 800 pixels, and the Quick Access page is 854 × 454 points, at **1.5 screen pixels per point**.
 
 | Surface | Points | Notes |
 |---|---|---|
-| Quick Access page | 854 × 454 | Same 454 the roadmap measured on 2026-09-16 |
+| Quick Access page | 854 × 454 | |
 | bonsAI's column | **300 × 454** | Runs from x 48 to x 348, centre at x 198. The 454 reaches the bottom of the screen |
 | Header, chat tab | **52** | The tab strip 20 at the very top, Decky's back arrow and the chat's name 28, then a 4-point gap |
 | Header, every other tab | **24** | The tab strip 20 and the 4-point gap. No back arrow, no name |
-| Ask area | **107** | Chips row 32, a 2-point gap, then the question box with its strip (73, by subtraction) |
-| The answer (chat tab) | **295** | From y 52 to y 347 (where the ask area starts). It was 204 before plan 84 |
+| Ask area | **107** when measured | Chips row 32, a 2-point gap, then the question box with its strip (73, by subtraction). The chips have been 26 tall instead of 30 since 2026-10-17, so the row is now 28 (26, plus 5 for the shadow, less 3 of overlap) and the area about 103. Not re-measured |
+| The answer (chat tab) | **295** when measured | From y 52 to y 347 (where the ask area starts). It was 204 before the header and the ask area were slimmed. About 4 more now, not re-measured |
 
-The TV's own numbers have not been re-measured since plan 84. Treat them as the old layout: the
-LB/RB tab strip they mention (about 85 points) no longer exists.
+The TV's own numbers have not been re-measured since the layout was redrawn. Treat them as the old
+layout: the LB/RB tab strip they mention (about 85 points) no longer exists.
 
-> `design-tokens.md` has long said the column is "roughly 400 × 800". That is **not** what this
-> configuration measures. Treat 300 × 752 as the number for a docked/streamed 1080p Deck and
-> re-measure before trusting either figure on handheld — the one-liner is at the bottom of Rule 6.
+> The column is **not** 400 × 800 on any screen measured. Treat 300 as the width, and re-measure
+> before trusting any other figure on a new screen: the one-liner is at the bottom of Rule 6.
 > Designing against 400 when you have 300 makes every layout 25% too optimistic.
 
 ---
@@ -83,8 +76,8 @@ scroll column adds horizontal padding. Anything narrower needs a reason you coul
 
 ### The example this rule exists for
 
-*Unified input + Ask bar no longer span QAM width* — [roadmap.md § Bugs](roadmap.md#bugs), closed by
-commit **`0fcaf00`**.
+*Unified input + Ask bar no longer span QAM width* — written up in
+[roadmap-bugs-fixed.md](archive/roadmap-bugs-fixed.md), closed by commit **`0fcaf00`**.
 
 Preset chips, the Ask textarea and the ASK button all sat ~16px short of the panel on both sides.
 Four passes:
@@ -103,7 +96,7 @@ written for exactly this problem* — had been silently inert for as long as it 
 element (`_3gY0aBuNR8_NPTpXIYfkby`) kept its `padding: 0 16px`, and that was the whole gutter.
 
 The fix reaches it by structure instead of by name —
-[section-4.ts:59](../src/styles/sections/section-4.ts) — so it cannot rot the next time Steam
+[section-4.ts](../src/styles/sections/section-4.ts) — so it cannot rot the next time Steam
 rehashes:
 
 ```css
@@ -136,7 +129,7 @@ row in the column.
 
 Worked example, the same input card: the host is `width: 100%` and reaches x=48…348, while the field
 inside keeps `UNIFIED_TEXT_INSET_LEFT_PX` / `..._RIGHT_PX` = **8px**
-([constants.ts:26-28](../src/shared/constants.ts)). The card is flush; the typed
+([constants.ts](../src/shared/constants.ts)). The card is flush; the typed
 text is not jammed against the panel.
 
 **Corollary:** when a row looks too tight after going full-bleed, add padding *inside* it. Never
@@ -199,7 +192,7 @@ In priority order:
 
 A dead selector is worse than a missing one: it silently grants false confidence, and everyone who
 reads the file afterwards assumes the case is handled. The known-dead ones are flagged in
-[section-3.ts:12](../src/styles/sections/section-3.ts) — several rules there beyond padding
+[section-3.ts](../src/styles/sections/section-3.ts) — several rules there beyond padding
 (`overflow-wrap`, `min-width`, `padding-top`) are equally inert and have not been re-homed.
 
 ---
@@ -216,7 +209,7 @@ whose `document` contains none of our markup — so `bonsaiDebugLog` cannot see 
 the QuickAccess target is the only honest instrument.
 
 ```bash
-ssh deck@<DECK_IP> 'python3 -' < workshop:scripts/probe_deck_ask_row_width.py
+ssh deck@<DECK_IP> 'python3 -' < <workshop>/scripts/probe_deck_ask_row_width.py
 ```
 
 Read **V0** for ancestor insets and **V1** for the row-vs-column gap; `--watch` catches geometry that
@@ -231,22 +224,21 @@ survives review. "Looks better" does not, and cost three rounds here.
 ## Rule 7 — Vertical space is scarcer than it looks; spend it on content.
 
 On the Deck's own screen the whole column is only **454 points** tall, and the header and the ask
-area take a good part of it before any answer appears (measured on the Deck 2026-10-09, plan 84 step 6):
+area take a good part of it before any answer appears (measured on the Deck on 2026-10-09):
 
 | Part | Points | What is in it |
 |---|---|---|
 | Header, chat tab | 52 | tab strip 20 + back arrow and chat name 28 + a 4-point gap |
 | Header, other tabs | 24 | tab strip 20 + a 4-point gap |
 | Ask area | 107 | chips 32, 2-point gap, question box with its strip 73 |
-| The answer | 295 | what is left on the chat tab (204 before plan 84) |
+| The answer | 295 | what is left on the chat tab (204 before the header and the ask area were slimmed) |
 
-That is a little over a third of the column in chrome (159 of 454) on the chat tab. The 2026-08-16
-TV figures this rule was first written from (a 667px body, about 85px of tab strip, about 107px of
-Ask input and Ask button) described the old layout and the TV, and are kept only as history.
+That is a little over a third of the column in chrome (159 of 454) on the chat tab. The 667px body
+of the TV table above described the old layout and the TV.
 
 So: **no new persistent chrome rows without removing one.** Status, context and transparency
 information belongs in progressive disclosure (*Show details*, the chip ladder) rather than a
-permanent band. This is why the game is a small tag inside the question box's strip and not a row of its own: plan 84 removed the old context line and the big Ask button, 55 points, to give them to the answer.
+permanent band. This is why the game is a small tag inside the question box's strip and not a row of its own: the old context line and the big Ask button (55 points together) were removed to give those points to the answer.
 
 Unlike width, the user *can* scroll for more height — which is exactly why it is tempting to spend
 it and why the limit has to be deliberate.
@@ -256,12 +248,11 @@ it and why the limit has to be deliberate.
 ## Rule 8 — A control that cannot be reached does not exist.
 
 Every new Settings or QAM control needs a focus-graph entry **before** it is written —
-`AGENTS.md (Decky focus graph)`. This is not a new rule; it is listed here because it is the
+[focus-graph.md](focus-graph.md). This is not a new rule; it is listed here because it is the
 one most often skipped when a layout change adds an element, and because a D-pad dead end is
 invisible in a screenshot for exactly the same reason a 16px gutter's cause is.
 
-Related standing bugs: **PICKER-FOCUS-01**, **ASK-WIDTH-01** and the focus rows in
-[testing-manual.md](testing-manual.md).
+Related checks: **PICKER-FOCUS-01** and the focus rows in [testing-manual.md](testing-manual.md).
 
 ---
 

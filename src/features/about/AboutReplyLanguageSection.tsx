@@ -9,8 +9,7 @@
  * chosen language and its chevron and no label of its own (the section title says
  * "Reply language", so a "Language" label beside it was redundant); while the ring is on it, the hint text opens
  * under it and spells out which language is actually in effect right now, so
- * "follow system" is never a guess. The hint closes when the ring leaves
- * (plan 92, lane T3).
+ * "follow system" is never a guess. The hint closes when the ring leaves.
  *
  * Used for: Drawn by the About tab, between the beta notice and the links.
  *
@@ -53,7 +52,7 @@ type Props = {
  * The one-line row, plus the hint text that opens under it while the ring is on it.
  *
  * In: the language currently chosen, a callback to run when the user picks a
- * different one, the language currently in effect (used to translate the
+ * different one, the language currently in effect (it translates the
  * hint text itself), and the label Steam reports for its own display
  * language (shown only when "follow system" is the current choice).
  * Out: the About tab section — its title, the full-width dropdown, and (ring on the row) the hint lines.

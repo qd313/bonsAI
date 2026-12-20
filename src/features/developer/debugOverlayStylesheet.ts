@@ -4,10 +4,10 @@
  * Purpose: The rules for the opt-in debug HUD (Developer, On-screen debug HUD): a small fixed box in the
  * bottom-left corner with its header and lines.
  *
- * Used for: gamepadAndPullModels.ts appends it to the AI models box's stylesheet, where it always lived;
+ * Used for: gamepadAndPullModels.ts appends it to the AI models box's stylesheet;
  * BonsaiDebugOverlay.tsx draws the elements.
  *
- * Solves: Moved out of gamepadAndPullModels.ts word for word (plan 109 lane PB), which had reached its size
+ * Solves: Keeps the overlay's styles out of gamepadAndPullModels.ts, which has reached its size
  * limit and has nothing else to do with the overlay.
  *
  * Does not: Decide when the overlay shows; the Developer tab's switch does.

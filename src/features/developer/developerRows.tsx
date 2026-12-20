@@ -1,7 +1,7 @@
 /**
  * Title: The Developer tab's rows: the list a section draws, and the row shapes it is made of
  *
- * Purpose: A folded section of the Developer tab (plan 91 § 2b, plan 92 lane T2) is a list of rows. Some
+ * Purpose: A folded section of the Developer tab is a list of rows. Some
  * are stops the ring can land on, some are only words. This file draws such a list, hands the section's two
  * edges their D-pad moves (the first stop's Up goes to the section's line, the last stop's Down to the next
  * line), and keeps each stop's element so the section line can put the ring on the first or the last stop.

@@ -2,10 +2,10 @@
  * Title: The Kids lock told to the back end from the moment the plugin loads
  *
  * Purpose: Steam's own parental lock ("Kids lock") turns off every bonsAI permission while it is on.
- * Until now only the open panel told the back end about it, and only when it changed, so with the
- * panel never opened since the Deck started the back end believed the lock was off. This file
+ * The open panel alone would tell the back end only when the lock changed, so with the
+ * panel never opened since the Deck started the back end would believe the lock was off. This file
  * listens to Steam for as long as the plugin is loaded, panel open or not, and tells the back end
- * every time Steam gives a clear answer, locked or not (plan 110d, call d5-A: "for everything").
+ * every time Steam gives a clear answer, locked or not.
  * Downloads, the screenshot watch and every other back-end guard then follow Steam with the panel
  * closed too.
  *

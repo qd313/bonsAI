@@ -5,12 +5,12 @@
  * checks (once, at most every five seconds) whether a screenshot was taken in the last two minutes
  * and hands back that picture as `offer`, plus `attachOffer` for the press that attaches it. Nothing
  * is attached without a press, with two exceptions: a tap on the notice after a Steam screenshot
- * (plan 110d, call d3-B: the tap was the yes) attaches the newest fresh picture when bonsAI opens, in
- * place of anything already attached; and, off today, if the maintainer's call f3 is ever switched to
+ * (the tap was the yes) attaches the newest fresh picture when bonsAI opens, in
+ * place of anything already attached; and, off today, if `OWN_CAPTURE_BEHAVIOUR` is ever switched to
  * "attach", bonsAI's own capture is attached on the next open.
  *
  * Used for: MainTabPresetRow.tsx, the row above the question box, mounts it and draws the offer as
- * FreshScreenshotChip.tsx (plan 108f, lane C).
+ * FreshScreenshotChip.tsx.
  *
  * Solves: Gives the screen one object to read ("is there a picture to offer, and may I show it?")
  * so the offer's rules live in one place: hidden while a question is being answered or a picture is
@@ -51,7 +51,7 @@ export type UseFreshScreenshotOfferOptions = {
   /**
    * True while Steam's ring rests on the offer. The offer then does not run out at the two-minute
    * mark: it stays, and can still be attached, until the ring leaves it, because the clock must never
-   * change the chip under the ring (plan 108f). Read at every render and at the press. Left out: the
+   * change the chip under the ring. Read at every render and at the press. Left out: the
    * offer runs out on time. The permission going off or a question going out still end it at once.
    */
   ringOnOffer?: () => boolean;
@@ -83,7 +83,7 @@ function attachmentFromItem(item: ScreenshotItem): AskAttachment {
  * 4. `offer` is null while asking or while something is attached. Past the window it is null too,
  *    unless `ringOnOffer` says the ring rests on it; the screen re-renders when the ring moves.
  * 5. When the store asks for a re-check (a new screenshot while the panel shows), it looks again.
- * 6. After each of its looks, a tap's mark (plan 110d) is taken once: with `allowed` true and no
+ * 6. After each of its looks, a tap's mark is taken once: with `allowed` true and no
  *    question going, the newest fresh picture is attached, replacing what was attached, with no
  *    extra notice. With `allowed` false the mark is left alone (on opening, the saved settings may
  *    not have arrived yet), and so is a look that finishes after the row is gone.
@@ -109,7 +109,7 @@ export function useFreshScreenshotOffer({
     };
   }, []);
 
-  /* The tap on the notice was the yes (call d3-B): attach the newest fresh picture, in place of any. */
+  /* The tap on the notice was the yes: attach the newest fresh picture, in place of any. */
   const lookThenAttachIfTapped = useCallback(() => {
     void refreshFreshScreenshot({ allowed: latest.current.allowed }).then(() => {
       // Not allowed (yet): the mark waits. The panel's first render can still hold the permission
@@ -132,7 +132,7 @@ export function useFreshScreenshotOffer({
     if (!allowed || latest.current.hasAttachment) return;
     const own = takePendingOwnCapture();
     if (!own) return;
-    // Call f3's "attach" branch; the capture notice already said it is attached, so no second one.
+    // The "attach" branch of `OWN_CAPTURE_BEHAVIOUR`; the capture notice already said it is attached, so no second one.
     setSelectedAttachment(attachmentFromItem(own));
     markFreshScreenshotHandled(own.path);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount and when permission changes

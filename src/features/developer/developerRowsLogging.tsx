@@ -38,7 +38,7 @@ import { DevSwitchRow } from "./developerRowsDiagnostics";
 
 /**
  * The Navigation section's rows: which tab the plugin reopens on, then the Open sections as you walk switch
- * (plan 105; its value and change function come from openSectionsAsYouWalkSignal.ts through the tab).
+ * (its value and change function come from openSectionsAsYouWalkSignal.ts through the tab).
  */
 export function navigationRows(args: {
   tabResumeMode: TabResumeMode;

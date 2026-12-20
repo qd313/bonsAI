@@ -24,14 +24,11 @@
  *     file's `restorePermissionJumpFocusWithRetry()` takes the ring three times over the following
  *     third of a second — in case the row has not registered yet the instant the tab renders, and
  *     because the tab's own first button takes the ring back about 22ms after the first claim
- *     (timed on the Deck 2026-09-23).
- *   - The earlier version of that retry step (`focusOwnerById`) reported success the moment any
- *     element under the target row was found, whether or not the controller's highlight had
- *     actually moved there — and it kept trying further elements even after one attempt had
- *     already "succeeded". Because that always reported success on the very first try, the
- *     retries described above never actually got a second attempt in practice. Measured on
- *     device 2026-09-05 (build 4/517804a): the highlight landed on the "Back to Main" button
- *     instead of the row that was supposed to be armed.
+ *     (timed on the Deck).
+ *   - The retry step (`focusOwnerById`) must report success only when the ring really moved to the target row, not
+ *     when some element under the row was merely found. Reporting success on the first try would
+ *     stop the retries described above from ever getting a second attempt, and the highlight
+ *     would stay on the "Back to Main" button instead of the row that was supposed to be armed.
  */
 import type { PermissionFocusTargetId } from "./permissionDeepLink";
 import {
@@ -66,12 +63,11 @@ function permissionRowNavFocusId(id: PermissionFocusTargetId): NavFocusId {
 
 /**
  * Called from PermissionsTab's own `PermissionToggleHost` on mount/unmount — the `navRef` prop on
- * that row's wrapping Focusable. Replaces a plain element ref (`registerPermissionFocusOwner`,
- * removed 2026-09-05): focus jumped here from a different tab, a different navigation container
+ * that row's wrapping Focusable. It is a nav node, not a plain element ref: focus jumps here from a
+ * different tab, a different navigation container
  * from Steam's point of view, and a DOM `.focus()` on a registered element does not carry Steam's
- * gamepad ring across that boundary — the same failure `chat-perm-hint-*` and
- * `session-context-strip` exist to work around. Measured on device 2026-09-05 (build 4/517804a,
- * PERM-JUMP-01 step 3): the ring landed on "Back to Main" instead of the armed toggle.
+ * gamepad ring across that boundary — the same failure the `chat-perm-hint-*` nodes exist to work
+ * around. Measured on the Deck: the ring landed on "Back to Main" instead of the armed toggle.
  */
 export function registerPermissionRowNavFocus(id: PermissionFocusTargetId, holder: NavRefHolder): void {
   registerNavFocus(permissionRowNavFocusId(id), holder);
@@ -129,7 +125,7 @@ function focusOwnerById(id: PermissionFocusTargetId): boolean {
  * the pending focus target at the end either way.
  *
  * Every attempt runs, including after one succeeds. A claim does not stay claimed: timed on the
- * Deck 2026-09-23 (plan 64, PERM-JUMP-01), the 0ms attempt put the ring on the armed switch and the
+ * the Deck, the 0ms attempt put the ring on the armed switch and the
  * tab's own first button, "Back to Main", took it about 22ms later — and the schedule, which
  * stopped at the first success, never took it back. Re-taking a ring the row already holds changes
  * nothing, so the later attempts cost nothing when the first one stuck. The one thing they could

@@ -45,7 +45,7 @@ function stopIn(host: HTMLElement | null | undefined): HTMLElement | null {
 function focusStopIn(host: HTMLElement | null | undefined): boolean {
   const target = stopIn(host);
   if (!target) return false;
-  /* False only while the page lacks the browser's focus and the ring did not follow (plan 97, lostFocusHop.ts). */
+  /* False only while the page lacks the browser's focus and the ring did not follow (lostFocusHop.ts). */
   return plainHop(target, "developer-tab", () => focusInTabBody(target));
 }
 

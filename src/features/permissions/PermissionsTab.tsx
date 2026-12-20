@@ -111,10 +111,10 @@ function PermissionToggleHost({
    * Registered as this row's own Steam nav node (navFocusRegistry.ts), not an element ref: a jump
    * here arrives from a different tab, a different navigation container, and a plain DOM `.focus()`
    * on a queried element does not carry Steam's gamepad ring across that boundary. Measured on
-   * device 2026-09-05 (build 4/517804a, PERM-JUMP-01 step 3): the ring landed on "Back to Main"
+   * the Deck: the ring landed on "Back to Main"
    * instead of this row's toggle. `Focusable` needs no `focusable` of its own here — the `ToggleField`
-   * inside is the real stop, the same shape `session-context-strip` and the chat permission-hint
-   * rows already use successfully.
+   * inside is the real stop, the same shape the chat permission-hint
+   * rows use.
    */
   const navRef = useRef<NavRefHolder["current"]>(null);
   useEffect(() => {
@@ -124,9 +124,9 @@ function PermissionToggleHost({
 
   /*
    * Down from the last row, while a download's bar shows at the bottom of the panel: onto the bar's Cancel by Steam's
-   * transfer, and Up or B there comes back onto this row by its own node (plan 107 lane X2). On this wrapper, not the
+   * transfer, and Up or B there comes back onto this row by its own node. On this wrapper, not the
    * switch: a move handler on Steam's switch cannot claim the press (docs/lessons-learned.md). With no bar it
-   * returns false and the press is Steam's own, as before.
+   * returns false and the press is Steam's own.
    */
   const downToBar = last ? { onMoveDown: () => takeJobBar(() => takeHolderFocus(navRef)) } : {};
 

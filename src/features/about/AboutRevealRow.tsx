@@ -2,9 +2,8 @@
  * Title: Say whether the ring is on a row, so its hint can open
  *
  * Purpose: `useRevealWhileRinged` says whether the ring is on a row right now. The Reply language row uses it
- * to open its hint text under the picker (plan 92, lane T3; the maintainer's pick, "text under the ringed
- * row"). The "What bonsAI is" row that used it too is gone: on 2026-10-12 the maintainer asked for that
- * paragraph back at the top, always shown, so only the hook is left here.
+ * to open its hint text under the picker. The "What bonsAI is" paragraph does not use it: that paragraph
+ * is at the top, always shown.
  *
  * Used for: AboutReplyLanguageSection.tsx (the hint under the picker).
  *

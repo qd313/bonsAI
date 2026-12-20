@@ -1,12 +1,11 @@
 /**
  * Title: The Developer tab's folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Developer tab (plan 91 § 2b, plan 92 lane T2) says about itself: the four
+ * Purpose: What the folded Developer tab says about itself: the four
  * sections in order (Knowledge base, Diagnostics, Navigation, Logging & exports),
  * each one's summary line from the current settings, the labels the tab's choice rows
- * show, and the longer text of each row that the strip shows, word for word as the tab used to print it
- * under or above the row (the density board's data file, docs/demos/mockup-board-2/src/42-tabs-data.js,
- * lists every one).
+ * show, and the longer text of each row that the strip shows (the density board's data file,
+ * docs/demos/mockup-board-2/src/42-tabs-data.js, lists every one).
  *
  * Used for: DeveloperTab.tsx and the Developer section files (the sections and summaries, the rows'
  * text), and developerTabFolds.test.ts (which checks the words against the board's data file).
@@ -58,8 +57,8 @@ export const desktopAppLogLevelDescription: Record<DesktopAppLogLevel, string> =
 
 const TAB_RESUME_RECENT_WINDOW_MINUTES = Math.round(TAB_RESUME_RECENT_WINDOW_MS / 60000);
 
-// Labelled by roadmap option letter on purpose: this control exists to compare D15 A/B/C
-// on-device, so the mapping back to the decision record should be readable from the Deck.
+// Labelled by option letter on purpose: this control exists to compare the three modes
+// on-device, so the mapping back to the option list should be readable from the Deck.
 export const tabResumeModeLabel: Record<TabResumeMode, string> = {
   always_main: "A · Main",
   resume: "B · Resume",

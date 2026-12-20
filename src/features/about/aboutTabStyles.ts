@@ -1,10 +1,8 @@
 /**
  * Title: The About tab, one line per row
  *
- * Purpose: Styles the About tab's dense layout (plan 92, lane T3; the maintainer's pick, "round 2 option A
- * with round 3 option D" on the density board): the version on the title line, the "What bonsAI is" paragraph and the
- * beta notice (both always drawn, as before plan 92: the maintainer asked for them back at the top on
- * 2026-10-12), the Reply language row, and the three small link buttons (in the floating
+ * Purpose: Styles the About tab's dense layout: the version on the title line, the "What bonsAI is" paragraph and the
+ * beta notice (both always drawn), the Reply language row, and the three small link buttons (in the floating
  * Open all button's glass grey with light text, shared from settingsGlassButton.ts) beside a smaller QR code. Every number here is read off the drawing
  * (docs/demos/mockup-board-2/src/43-tabs.css, `.k-row`, `.k-text`, `.k-lsmall`, `.k-lqrbtn`) and the
  * colours are the ones sampled from the Deck (docs/demos/mockup-board-2/README.md).
@@ -26,7 +24,7 @@ import {
 } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
-/** The QR picture's side, in points: 132 before plan 92, about 88 in the drawing's "links beside the QR". */
+/** The QR picture's side, in points: about 88, as in the drawing's "links beside the QR". */
 export const ABOUT_QR_SIZE_PX = 88;
 
 /** A link button's height, in points (the drawing's `.k-lsmall` is a 28 point `.k-btn`). */

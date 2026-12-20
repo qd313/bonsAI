@@ -9,8 +9,8 @@
  * `useBonsaiAskOrchestration`'s `onExternalFailure` callback, which reads `appLogPrefs` back
  * out).
  *
- * Solves: Nothing new — the same memo, hook call, and effect `Content` used to declare inline,
- * moved out as one feature's state plus its effects.
+ * Solves: Keeps one feature's state plus its effects (the memo, hook call and effect) out of `Content`
+ * in index.tsx.
  *
  * Does not: Decide what counts as verbose logging, or write the log line itself —
  * `appDesktopLog.ts` does both; this only builds the prefs object and calls it.

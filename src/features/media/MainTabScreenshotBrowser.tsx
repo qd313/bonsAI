@@ -72,8 +72,8 @@ export type MainTabScreenshotBrowserProps = {
  *    ring to the question box; Escape or Backspace do the same from a
  *    keyboard. When it opens, the ring is handed into the grid (its first
  *    stop is the newest picture) once pictures are listed, else to the Back
- *    button, through Steam's own transfer (plan 96 F5: before this nothing in
- *    the picker could hold the ring, plan94-P94-SCREENSHOT-try2.json).
+ *    button, through Steam's own transfer (without it nothing in
+ *    the picker could hold the ring).
  * 3. A small toolbar: Back, Paste clipboard, and Refresh (the last one
  *    disabled while already loading or while media-library access is off).
  * 4. An error, if there is one — as a permission prompt when the caller can
@@ -137,7 +137,7 @@ export function MainTabScreenshotBrowser({
 
   /*
    * Hand the ring into the picker when it opens: the paperclip menu's A unmounted the row that
-   * held the ring, so nothing owned it (plan 94). The grid once pictures are listed (Steam's
+   * held the ring, so nothing owned it. The grid once pictures are listed (Steam's
    * transfer onto a container lands on its first stop, the newest picture), else the Back button.
    * Once only per open, and the grid is tried once more when its pictures arrive after the box.
    */
@@ -174,7 +174,7 @@ export function MainTabScreenshotBrowser({
         navRef: browserNav,
         /*
          * B closes the picker only. `onCancelButton` is the one handler that consumes Steam's B (measured
-         * for the glossary chip, 2026-08-28); without it B went to the page and backed out of the plugin.
+         * for the glossary chip); without it B goes to the page and backs out of the plugin.
          */
         onCancelButton: (e: unknown) => {
           (e as { preventDefault?: () => void })?.preventDefault?.();

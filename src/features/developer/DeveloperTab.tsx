@@ -7,7 +7,7 @@
  * whether app activity gets written to Desktop as a log file, and a handful of QA-only controls for
  * testing the preset chip carousel and the knowledge base.
  *
- * Folded (plan 91 § 2b, plan 92 lane T2): each section is one line (FoldedSection) showing a summary of its
+ * Folded: each section is one line (FoldedSection) showing a summary of its
  * values; A opens or closes it, several can be open at once, and a first visit starts with every section
  * closed. Inside, one line per setting; a row's longer words show in the help strip at the bottom of the
  * panel while the ring is on it; the floating Open all button opens or closes every section.
@@ -44,8 +44,8 @@
  *    disables its own button while running, calls the passed-in
  *    onInstallSeedKnowledgeBase, and shows a toast only if that fails.
  * 4. Everything else here reads and writes one setting directly, with no local state of its own; every change
- *    goes straight back out through the setter it was handed. (The Animations section went in plan 105:
- *    chips always decode and answers always scramble, so there is nothing left to set.)
+ *    goes straight back out through the setter it was handed. (There is no Animations section:
+ *    chips always decode and answers always scramble, so there is nothing to set.)
  */
 import React from "react";
 import { toaster } from "@decky/api";
@@ -212,8 +212,7 @@ export const DeveloperTab: React.FC<DeveloperTabProps> = (props) => {
             summary={summaries[section.id]}
           >
             {/* The same PanelSection the Settings tab wraps each section in: it is what gives the rows their
-                16 px side gap. Without it the Developer rows ran flush against both panel edges (plan 86
-                step 4 look check, plan 96 F25). */}
+                16 px side gap. Without it the Developer rows run flush against both panel edges. */}
             <PanelSection>
               <SectionRows
                 rows={rowsFor(section.id)}

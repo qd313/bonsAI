@@ -2,12 +2,12 @@
  * Title: About tab
  *
  * Purpose: The About tab — the version (on the title line, beside "About bonsAI"),
- * what bonsAI is (its paragraph) and the beta notice, both always drawn as plain text at the top (as before
- * plan 92; the maintainer asked for them back on 2026-10-12), the reply-language row (its own file,
+ * what bonsAI is (its paragraph) and the beta notice, both always drawn as plain text at the top,
+ * the reply-language row (its own file,
  * AboutReplyLanguageSection),
  * and the links out to GitHub, the Ollama project, the bug tracker and
  * support, as small buttons beside a smaller QR code (its own file,
- * AboutLinks). One line per row, so the tab fits on about one screen (plan 92).
+ * AboutLinks). One line per row, so the tab fits on about one screen.
  * Nothing here changes how the AI behaves; it is entirely things to read or
  * tap through to leave the plugin.
  *

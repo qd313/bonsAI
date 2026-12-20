@@ -36,11 +36,11 @@
  *    paths so none is offered twice.
  * 5. `getFreshScreenshotOffer()` drops a picture past its window; `getScreenshotOfferPastWindow()`
  *    does not, for the hook's one case: the ring resting on the offer when the two minutes run out.
- * 6. The notice after a Steam screenshot (plan 110d): `requestFreshScreenshotRecheck()` lifts the
+ * 6. The notice after a Steam screenshot: `requestFreshScreenshotRecheck()` lifts the
  *    five-second wait and tells the open panel's hook to look again; a tap on the notice also leaves
  *    `markAttachNextOffer()`, which the hook takes once (`takeAttachNextOffer()`) when bonsAI opens,
  *    to attach the newest fresh picture from the listing. The mark is held until bonsAI opens, at
- *    most the two-minute window (board 9, tab 9, e1-A: "bonsAI is holding the picture").
+ *    most the two-minute window ("bonsAI is holding the picture").
  *
  * Gotchas: The picture's time (`mtime`) is in seconds, the window is in milliseconds. A picture
  * copied into Steam's folder gets the copy's time, so it counts as just taken (the Deck driver's
@@ -51,14 +51,14 @@
 import type { ScreenshotItem } from "../../types/bonsaiUi";
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
 
-/** A picture counts as fresh for this long after it was saved (call f2, answered: two minutes). */
+/** A picture counts as fresh for this long after it was saved: two minutes. */
 export const FRESH_SCREENSHOT_WINDOW_MS = 120_000;
 /** The back end is asked about the newest picture at most this often. */
 export const FRESH_SCREENSHOT_RECHECK_MS = 5_000;
 
-/** What happens to the picture bonsAI's own "Close menu & take screenshot" makes (call f3). */
+/** What happens to the picture bonsAI's own "Close menu & take screenshot" makes. */
 export type OwnCaptureBehaviour = "offer" | "attach" | "today";
-/** Call f3, answered: "offer". The question box offers it like any fresh screenshot. */
+/** "offer": the question box offers it like any fresh screenshot. */
 export const OWN_CAPTURE_BEHAVIOUR: OwnCaptureBehaviour = "offer";
 
 const CLOCK_ALLOWANCE_S = 5;
@@ -132,7 +132,7 @@ export async function refreshFreshScreenshot({
   setOffer(next);
 }
 
-/** The picture `take_steam_screenshot` just answered with. What it does is call f3 (see the top). */
+/** The picture `take_steam_screenshot` just answered with. What it does follows `OWN_CAPTURE_BEHAVIOUR` (see the top). */
 export function noteOwnCapture(
   item: ScreenshotItem,
   behaviour: OwnCaptureBehaviour = OWN_CAPTURE_BEHAVIOUR,
@@ -147,7 +147,7 @@ export function noteOwnCapture(
 }
 
 /**
- * The second line of the "Screenshot saved" notice after bonsAI's own capture, per call f3. Only for
+ * The second line of the "Screenshot saved" notice after bonsAI's own capture, per `OWN_CAPTURE_BEHAVIOUR`. Only for
  * a player with the Media library permission on; `useScreenshotBrowser.ts` keeps its old line otherwise.
  */
 export function ownCaptureNoticeBody(behaviour: OwnCaptureBehaviour = OWN_CAPTURE_BEHAVIOUR): string {

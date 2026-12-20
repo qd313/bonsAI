@@ -6,11 +6,11 @@
  * settle" and "Scrambled letter colour" rows are two more with the exact same look, so this is the one place
  * that button block is written instead of pasted a third and fourth time.
  *
- * Folded (plan 91 § 2b, plan 92 T2): drawn as one line, the title over the buttons and nothing else. The line
+ * Folded: drawn as one line, the title over the buttons and nothing else. The line
  * that says what the active choice does (`description`) is not drawn in the row: it rides on the row and shows
  * in the help strip at the bottom of the panel while the ring is on it. It is the description of the active
  * choice, so it changes with the pick (the strip watches the row and re-reads it). A row that passes
- * `optionHelp` also puts each option's own words on its button (plan 93 B15): the strip then describes the
+ * `optionHelp` also puts each option's own words on its button: the strip then describes the
  * option the ring is on as soon as the ring lands on it, not only the chosen one; the row's words show
  * when the ring is on the row but on none of the buttons.
  *

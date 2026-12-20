@@ -20,7 +20,7 @@
  *
  * How it works: only the most recent 24 notes are kept; adding a 25th drops the oldest. A second,
  * unrelated counter kept alongside them tracks how many times the plugin's main screen has mounted,
- * which is its own small piece of debug information used to catch an unexpected re-mount.
+ * which is its own small piece of debug information, there to catch an unexpected re-mount.
  */
 
 const MAX_RING = 24;

@@ -10,7 +10,7 @@
  * Used for: The Main tab's help chip, and the Clear all plugin data reset,
  * which needs to make the chip reappear.
  *
- * Solves: The same "already seen" flag used to live in three different
+ * Solves: The same "already seen" flag lives in three different
  * places (on-screen state, a value kept alive between screen rebuilds, and
  * permanent storage); this hook is the one place that keeps all three in
  * step instead of each caller doing it by hand.

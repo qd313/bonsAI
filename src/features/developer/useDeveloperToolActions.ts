@@ -7,7 +7,7 @@
  *
  * Used for: `index.tsx`'s `useDeveloperTabPayload` call.
  *
- * Solves: Nothing new — the same two callbacks `Content` used to declare inline, moved out as a
+ * Solves: Keeps these two callbacks out of `Content` in index.tsx, as a
  * tight, related pair (both are Developer-tab-only, one-shot actions with no state of their
  * own).
  *

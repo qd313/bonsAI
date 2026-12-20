@@ -4,7 +4,7 @@
  * Purpose: "Close menu & take screenshot" closes the panel, and the person opens it again to ask about
  * that picture. This file answers one question for the suggestion-chip row: is this that reopening, and
  * has nothing been pressed since? Only then may the offer take the row at once and the ring be moved
- * onto it (board 10, tab 7, card B: the one written exception to "the row never changes under the
+ * onto it (the one written exception to "the row never changes under the
  * ring", docs/focus-graph.md).
  *
  * Used for: useScreenshotBrowser.ts (starts and settles the note around the capture, and mounts

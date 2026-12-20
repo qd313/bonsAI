@@ -14,12 +14,10 @@
  * It is the shared two-button box (TwoButtonConfirmModal), which keeps its
  * title and buttons on screen and scrolls the words inside a fixed height,
  * with Down and Up on either button scrolling them and "More below" under
- * them while there is more. Until plan 103 it was Steam's own ConfirmModal,
- * which has no height limit: about 544 points tall where the Deck's screen
- * shows 452 between Steam's bars, so Steam slid it up to show its buttons
- * and the title and first lines sat under Steam's top bar
- * (workshop:test-evidence/plan103-P103-QUICKSTART-01.json; already so on
- * 2026-10-17, plan94-P94-HELP-CHIP-try2-open.png).
+ * them while there is more. Steam's own ConfirmModal is not used: it has no
+ * height limit, so at about 544 points tall where the Deck's screen
+ * shows 452 between Steam's bars, Steam slides it up to show its buttons
+ * and the title and first lines sit under Steam's top bar.
  *
  * Does not: Remember that someone has already seen it. Whether this popup
  * shows again is decided by the caller, which checks a value already saved

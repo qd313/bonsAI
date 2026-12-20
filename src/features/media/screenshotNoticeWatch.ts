@@ -4,14 +4,14 @@
  * Purpose: When the back end's folder watch sees a new Steam screenshot it sends one message
  * ("bonsai_new_screenshot") per burst. This file hears it for as long as the plugin is loaded and,
  * with bonsAI's panel closed, shows bonsAI's notice: "bonsAI" over "Ask about this screenshot"
- * (plan 110d, call d1-B). A tap opens Quick Access, and when bonsAI opens it has the newest fresh
- * picture already attached, with its Remove button (call d3-B; board 9, tab 9, card e1-A: the tap
+ * A tap opens Quick Access, and when bonsAI opens it has the newest fresh
+ * picture already attached, with its Remove button (the tap
  * reaches Decky's list, the person picks bonsAI, and bonsAI holds the picture until then). With the
- * panel showing, no notice: the offer by the question box is refreshed instead (call d4-A).
+ * panel showing, no notice: the offer by the question box is refreshed instead.
  *
  * Used for: `src/index.tsx` starts it when the plugin loads and stops it on unload. The back end's
  * side is py_modules/backend/media/screenshot_watch.py; the switch is "Offer to ask about new
- * screenshots" in Settings, off until turned on (call d2).
+ * screenshots" in Settings, off until turned on.
  *
  * Solves: Steam's screenshot gave bonsAI no way in; a person had to open bonsAI and find the picture.
  *
@@ -22,7 +22,7 @@
  *
  * Gotchas: Decky has no way to open one plugin's panel; `openBonsaiReplyFromToast` opens Quick
  * Access on Decky's tab and marks "open on Main", as the reply notice does. Decky draws a logo beside
- * a notice only when one is passed, so bonsAI's logo is passed, as drawn on board 9.
+ * a notice only when one is passed, so bonsAI's logo is passed.
  */
 import { createElement } from "react";
 import { addEventListener, removeEventListener, toaster, type ToastNotification } from "@decky/api";
@@ -32,9 +32,9 @@ import { isBonsaiPanelVisible, openBonsaiReplyFromToast } from "../answer/notice
 import { kidsLockReadAtLoad } from "../permissions/kidsLockAtLoad";
 import { markAttachNextOffer, requestFreshScreenshotRecheck } from "./freshScreenshot";
 
-/** The back end's message name (the contract with lane NA). */
+/** The back end's message name (the contract with the back end's screenshot watch). */
 export const NEW_SCREENSHOT_EVENT = "bonsai_new_screenshot";
-/** Call d1-B, as drawn on board 9: the small line, then the words. */
+/** The small line, then the words. */
 export const SCREENSHOT_NOTICE_TITLE = "bonsAI";
 export const SCREENSHOT_NOTICE_BODY = "Ask about this screenshot";
 const SCREENSHOT_NOTICE_MS = 5000;

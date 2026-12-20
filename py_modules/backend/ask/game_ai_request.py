@@ -108,7 +108,6 @@ from backend.notes.user_note_offer import note_offer_for_question
 from backend.notes.user_notes_for_ask import notes_for_ask
 from backend.knowledge import kb_followup_memory
 from backend.ollama import ollama_game_unload, ollama_keep_alive_rule
-from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
 from backend.knowledge.kb_notes_footers import append_kb_notes_footers
 from backend.knowledge.kb_notes_turn_flags import notes_for_the_ai, prompt_turn_flags
 from backend.prompts.ollama_prompts import (
@@ -123,6 +122,7 @@ from backend.ask.ollama_service import (
     question_matches_troubleshooting_log_context,
     user_asks_ollama_bonsai_host_or_latency,
 )
+from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -171,13 +171,10 @@ from backend.spoilers.spoiler_title_profiles import (
 )
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.answer.transparency_service import (
-    build_capability_denied_snapshot,
     build_error_route_snapshot,
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
     build_proton_log_transparency,
-    build_sanitizer_block_snapshot,
-    build_sanitizer_command_snapshot,
     transparency_snapshot_for_chat_slot,
 )
 from backend.power.tdp_service import (
@@ -199,38 +196,6 @@ logger = decky.logger
 def _chat_own_game_title(settings: dict, chat: dict) -> str:
     """The chat's own game (body in chat_own_game_title.py); the resolver is read here at call time."""
     return chat_own_game_title(settings, chat, resolve_title_from_question)
-
-
-def _refusal_result(
-    response: str,
-    app_id: str,
-    app_name: str,
-    app_context: str,
-    elapsed_seconds: float,
-    snapshot: dict,
-) -> dict:
-    """The result when a question is refused before the AI is asked (screenshot permission off, or
-    the input cleaner blocked it): not a success, no answer fields, and the saved snapshot's chat copy.
-
-    The final error return in run_game_ai_request has the same fields plus ``note_offer``; it keeps
-    its own dict so that one extra field stays visible where it is returned.
-    """
-    return {
-        "success": False,
-        "response": response,
-        "app_id": app_id,
-        "app_name": app_name,
-        "app_context": app_context,
-        "applied": None,
-        "elapsed_seconds": elapsed_seconds,
-        "strategy_guide_branches": None,
-        "strategy_checklist": None,
-        "model_policy_disclosure": None,
-        "strategy_spoiler_consent_effective": False,
-        "strategy_spoiler_asked_entity": "",
-        "kb_attached_notes": [],
-        "transparency": transparency_snapshot_for_chat_slot(snapshot),
-    }
 
 
 async def run_game_ai_request(
@@ -289,74 +254,12 @@ async def run_game_ai_request(
         else:
             request_timeout_seconds = plugin_class.DEFAULT_REQUEST_TIMEOUT_SECONDS
 
-        keyword_result = await plugin._try_handle_sanitizer_keyword_command(question, app_id)
-        if keyword_result is not None:
-            elapsed = round(time.time() - start, 1)
-            out = {**keyword_result, "elapsed_seconds": elapsed}
-            logger.info("run_game_ai_request: sanitizer keyword command handled (elapsed=%.1fs)", elapsed)
-            keyword_snapshot = build_sanitizer_command_snapshot(
-                raw_question=question,
-                final_response=str(out.get("response", "") or ""),
-                app_id=app_id,
-                app_name=app_name,
-                pc_ip=pc_ip,
-                elapsed_seconds=elapsed,
-            )
-            await plugin._persist_input_transparency(keyword_snapshot)
-            return {
-                **out,
-                "app_name": app_name,
-                "model_policy_disclosure": None,
-                "strategy_guide_branches": None,
-                "strategy_checklist": None,
-                "strategy_spoiler_consent_effective": False,
-                "strategy_spoiler_asked_entity": "",
-                "kb_attached_notes": [],
-                "transparency": transparency_snapshot_for_chat_slot(keyword_snapshot),
-            }
-
         atts = attachments or []
-        if atts and not capability_enabled(settings, "media_library_access"):
-            elapsed = round(time.time() - start, 1)
-            msg = (
-                "Screenshot attachments require media library access. "
-                "Enable it in the Permissions tab, then try again."
-            )
-            capability_denied_snapshot = build_capability_denied_snapshot(
-                raw_question=question,
-                attachment_paths=[str(a.get("path", "") or "") for a in atts if isinstance(a, dict)],
-                final_response=msg,
-                app_id=app_id,
-                app_name=app_name,
-                pc_ip=pc_ip,
-                elapsed_seconds=elapsed,
-            )
-            await plugin._persist_input_transparency(capability_denied_snapshot)
-            return _refusal_result(
-                msg, app_id, app_name, app_context, elapsed, capability_denied_snapshot
-            )
-
-        user_sanitizer_disabled = bool(settings.get("input_sanitizer_user_disabled"))
-        lane = apply_input_sanitizer_lane(question, user_sanitizer_disabled)
-        if lane.action == "block":
-            elapsed = round(time.time() - start, 1)
-            logger.info("run_game_ai_request: input blocked by sanitizer (%s)", lane.reason_codes)
-            um = str(lane.user_message or "")
-            sanitizer_block_snapshot = build_sanitizer_block_snapshot(
-                raw_question=question,
-                sanitizer_action=str(lane.action),
-                sanitizer_reason_codes=list(lane.reason_codes),
-                text_after_sanitizer=str(lane.text or ""),
-                final_response=um,
-                app_id=app_id,
-                app_name=app_name,
-                pc_ip=pc_ip,
-                elapsed_seconds=elapsed,
-            )
-            await plugin._persist_input_transparency(sanitizer_block_snapshot)
-            return _refusal_result(
-                um, app_id, app_name, app_context, elapsed, sanitizer_block_snapshot
-            )
+        early_result, lane = await refuse_or_answer_early(
+            plugin, settings, question, pc_ip, app_id, app_name, atts, start, logger
+        )
+        if early_result is not None:
+            return early_result
         question_for_model = lane.text
         # Retrieval searches the user's actual words. question_for_model grows a follow-up
         # header below, and _fts_match_query keeps only a bounded number of tokens, so a

@@ -1,7 +1,7 @@
 /**
  * Title: The tap-to-define words for the running game, kept for the screen
  *
- * Purpose: A game's jargon (a short peek and a full definition for each word) now lives in the
+ * Purpose: A game's jargon (a short peek and a full definition for each word) lives in the
  * downloaded knowledge library, not in the plugin. This file asks the back end for a game's words
  * once, keeps the answer, and lets the reply renderer read it. `ensureGlossaryLoaded(key)` starts
  * the one call; `useGlossaryTerms(key)` reads what has arrived. The key is the running game's id, or,
@@ -54,7 +54,7 @@ type GlossaryRpc = { ok?: boolean; game_title?: string; terms?: GlossaryRpcTerm[
 
 const NO_TERMS: readonly DrgGlossaryTerm[] = Object.freeze([]);
 
-/** What the back end is asked for a key that is not a plain app id (plan 97 L5). */
+/** The arguments sent to the back end for a key that is not a plain app id: no id, the question, the earlier questions. */
 const argsByKey = new Map<string, unknown[]>();
 const termsByApp = new Map<string, readonly DrgGlossaryTerm[]>();
 const askedNow = new Set<string>();

@@ -109,9 +109,10 @@ function isAnyDirectionEvent(evt: unknown): boolean {
  * 3. On the D-pad: A calls activate(), which opens straight to full and,
  *    from full, calls onExplainFurther, closes and hands the ring to the
  *    question box (handRingOnAfterSend); the full box says so in a
- *    hint line (plan 96 F6: a separate D-pad stop inside the box, a portal to
- *    the page body, took Steam's ring but no A or B reached it on the Deck,
- *    plan96-P96-F6-EXPLAIN.json). B or any direction press closes the popup.
+ *    hint line (a separate D-pad stop inside the box, a portal to the page
+ *    body, took Steam's ring but no A or B reached it on the Deck:
+ *    workshop:test-evidence/plan96-P96-F6-EXPLAIN.json). B or any direction
+ *    press closes the popup.
  * 4. On touch: a tap calls onTermTap(), which steps
  *    idle → peek → full → idle one stage at a time, with peek and full
  *    each dismissing themselves on a timer.
@@ -142,11 +143,11 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
   const [box, setBox] = useState<GlossaryTooltipPlacement | null>(null);
 
   /*
-   * Place the tooltip from the word's box RIGHT NOW. It used to be placed once, from where the
-   * word stood at the press; Steam then scrolled the word into view and the tooltip stayed
-   * behind, so a word that had been under the dock ended up under its own definition (3 of 14
-   * stops on the Deck, 2026-10-03). So this runs after the render AND after every scroll. The
-   * bottom edge is the dock's top as the page reports it (readableBottomOf), never a number.
+   * Place the tooltip from the word's box RIGHT NOW. Placing it once, from where the word stood at
+   * the press, would leave it behind when Steam scrolls the word into view, and a word that had
+   * been under the dock would end up under its own definition (glossaryTooltipPlacement.ts has
+   * the Deck measurement). So this runs after the render AND after every scroll. The bottom
+   * edge is the dock's top as the page reports it (readableBottomOf), never a number.
    */
   const reposition = () => {
     const wordEl = chipElRef.current;
@@ -247,8 +248,8 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
   /*
    * After A sends the question, the ring goes to the question box, the way the Ask button's own send does
    * (useAskBarPressHandlers). The send moves this answer into the earlier turns, which draws it again, so this
-   * word leaves the page with the ring on it and nothing held the ring until the next press (Deck 2026-10-18,
-   * plan96-P96-F6-EXPLAIN-try2.json). The box is another container, so only Steam's transfer can reach it; if
+   * word leaves the page with the ring on it and nothing held the ring until the next press (seen on the Deck:
+   * workshop:test-evidence/plan96-P96-F6-EXPLAIN-try2.json). The box is another container, so only Steam's transfer can reach it; if
    * that is refused the word keeps the ring (focusing itself, never crossing a container).
    */
   const handRingOnAfterSend = () => {
@@ -257,7 +258,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
 
   /*
    * The touch path, distinct from `activate` on purpose. A tap wants the short plain-language
-   * peek first (maintainer request 2026-08-28), self-dismissing; a second tap while it shows
+   * peek first (the maintainer asked for it), self-dismissing; a second tap while it shows
    * escalates to the full definition. A third tap dismisses rather than firing explain-further —
    * on a touchscreen an accidental triple-tap must not cost an Ask, so only the explicit
    * Explain further button sends one from this path.
@@ -293,7 +294,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
         ? ({
             /*
              * B closes the popup without leaving the reply — and only `onCancelButton` can deliver
-             * that. Instrumented on device 2026-08-28: `onButtonDown` receives the B press (button
+             * that. Instrumented on the Deck: `onButtonDown` receives the B press (button
              * 2) and returning true does NOT stop Steam from also backing the ring out of the
              * pane, while `onCancelButton` + preventDefault genuinely consumes it. The handler is
              * attached only while the popup is open, and that too is measured, not styling: its
@@ -344,7 +345,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
           /*
            * Chrome's default skip-ink breaks the underline around descenders, and in "kiting" the
            * g's descender eats the whole last letter — on device the underline visibly stopped at
-           * the n (maintainer screenshot 2026-08-28). Underline every letter instead.
+           * the n. Underline every letter instead.
            */
           textDecorationSkipInk: "none",
           cursor: "pointer",
@@ -355,7 +356,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
       {state !== "idle" && (
         /*
          * Portal to the document body, positioned fixed — both halves load-bearing, measured on
-         * device 2026-08-28. Rendered inside the chip, the popup inherited the chip's ~33px width
+         * the Deck. Rendered inside the chip, the popup inherited the chip's ~33px width
          * (an absolutely-positioned box resolves width against its containing block) and every
          * ancestor from the response stack up clips overflow, so all that survived on screen was
          * a one-word-per-line sliver over the reply text. `position: fixed` alone cannot escape
@@ -396,7 +397,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
               {/*
                * Not a D-pad stop: a Focusable here (the box is a portal to the page body) took Steam's ring
                * but no A or B ever reached it on the Deck and the ring was stuck until a reload
-               * (plan96-P96-F6-EXPLAIN.json). A on the word asks instead, and the hint line says so.
+               * (workshop:test-evidence/plan96-P96-F6-EXPLAIN.json). A on the word asks instead, and the hint line says so.
                */}
               <span className="bonsai-drg-glossary-explain-stop" style={{ display: "inline-block", marginTop: 8 }}
               >

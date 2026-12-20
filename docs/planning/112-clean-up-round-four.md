@@ -651,3 +651,32 @@ tonight's changes. The recording is green in the shared folder too.
 
 **05:46: 66 percent of the window.** No new helper, not even the auditor, until 09:11. The merged families wait for the auditor; the full
 check on the next stack needs no helper and runs.
+
+**06:06, group 9 landed:** the last comment passes, the last finished paperwork, and the closing of two small holes in the question function's
+test. Full check green on the first run: 5,670 back-end tests and 8,251 screen tests.
+
+**06:15 to 09:11, waiting.** The full check of the four merged families was green at 06:15. They waited for the auditor.
+
+**09:11, under the second exception** (69 percent used, 59 minutes to the reset): two auditors on the four families, a helper on the notes inside
+the style code, the second opinion on the settings list, and the Deck. The window went from 75 to 95 percent in ten minutes; nothing new was started from
+there to the reset at 10:10.
+
+**09:17, the new build went onto the Deck** (218 files checked after the copy). It holds everything landed up to 06:06.
+
+**The auditor on the merged families:** no test lost, renamed or weakened. One real catch: in the AI models box's file a filter switched on by one
+block stayed on for the next. One line clears it. The rest was wording: nine evidence names put back, seven headers that had lost their
+subject, two dead file names. **09:26, landed:** 634 screen test files where the plan began with 699, with the same 8,251 tests.
+
+**The notes inside the style code:** 117 rewritten. All 39 pieces of style text are the same as before with the notes taken out. Two notes
+contradicted each other about what the Deck's browser can do; the Deck was asked, and the wrong one is put right.
+
+**The tool server's 17 pages** still named files, style names and tools that are gone. Corrected; the longest went from 290 to 178 lines.
+
+**The folder tables** were checked against the code: all 24 screen folders and all back-end folders are in them.
+
+**Second opinion 4, the settings list: build it smaller.** Only the 17 on/off switches are read the same way on both sides. The other 29
+settings stay written by hand. The screen's names come from one naming rule, without a script. The first landing touches only the screen.
+
+**The Deck, block 1a:** 26 records against last night's. In 24 nothing differs but words that move by themselves: suggestion chips, a "10 h" label, live download
+sizes. Two are looked at again in block 1b: the empty chat (the question box had typing focus this time) and where the highlight lands on
+Permissions at Large text.

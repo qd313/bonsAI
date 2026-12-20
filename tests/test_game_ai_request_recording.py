@@ -1,7 +1,7 @@
 """One recording of the whole question function, so a change inside it can be checked.
 
 ``run_game_ai_request`` is cut into named steps. A cut like that must change nothing a person
-can notice, so this test runs 29 varied questions through the whole function with a stand-in AI and
+can notice, so this test runs 30 varied questions through the whole function with a stand-in AI and
 compares four things with a saved recording (tests/fixtures/game_ai_request_recording.json):
 
 1. the result the screen gets back;
@@ -69,6 +69,7 @@ ADDRESS = "127.0.0.1:11434"
 _LOG_LEVELS = ("info", "warning", "error", "exception", "debug")
 
 _CHAT = {"id": "chat-77", "turns": [{"role": "user", "text": "earlier question"}], "summary": ""}
+_OTHER_CHAT = {"id": "chat-88", "turns": [{"role": "user", "text": "earlier question"}], "summary": ""}
 _RISKY_REPLY = "Just delete your compatdata folder and relaunch the game."
 _TDP_REPLY = (
     "For this game a lower power limit saves battery and keeps it cool.\n"
@@ -100,6 +101,9 @@ CASES = [
     {"name": "ending_question_cover", "question": "How does Hollow Knight end?", "app_id": _HK_APP_ID,
      "app_name": _HK_APP_NAME, "ask_mode": "strategy",
      "reply": "The Knight faces the Radiance and seals the infection away.\n\nWhich ending are you after?"},
+    {"name": "ending_question_cover_with_power_suggestion", "question": "How does Hollow Knight end?", "app_id": _HK_APP_ID,
+     "app_name": _HK_APP_NAME, "ask_mode": "strategy",
+     "reply": "The Knight faces the Radiance and seals the infection away.\n" + _TDP_REPLY.split("\n", 1)[1]},
     {"name": "bare_follow_up_after_a_strategy_turn", "chat": _CHAT, "turns": [
         {"question": "How do I beat the Glyphid Dreadnought boss in Deep Rock Galactic Survivor?", "reply": _DRG_REPLY},
         {"question": "what about the second phase", "reply": "In the second phase it charges, so keep moving."},
@@ -375,7 +379,8 @@ class GameAiRequestRecordingTests(unittest.TestCase):
             cls.recorded.append(one)
             cls.copies += copies
         if os.environ.get("BONSAI_RECORD_GAME_AI_REQUEST") == "1":
-            RECORDING.write_text(json.dumps(cls.recorded, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            # Raw bytes with plain line ends, so Windows and Linux save the same file.
+            RECORDING.write_bytes((json.dumps(cls.recorded, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
 
     @classmethod
     def tearDownClass(cls):
@@ -418,6 +423,27 @@ class GameAiRequestRecordingTests(unittest.TestCase):
                 if "kb_attached_notes" in record:
                     expected["kb_attached_notes"] = record["kb_attached_notes"]
                 self.assertEqual(own_copy, expected)
+
+    def test_a_bare_follow_up_in_another_chat_does_not_get_this_chats_subject(self):
+        # The remembered subject and previous turn are kept per chat. A follow-up in chat B that comes
+        # right after a question in chat A must not pick up chat A's question; the same follow-up in
+        # chat A does. (The recording cannot show this: it never has two chats at once.)
+        follow_up = {"question": "what about the second phase", "reply": "It charges, so keep moving."}
+        case = {
+            "name": "two_chats", "app_id": _DRG_APP_ID, "app_name": _DRG_APP_NAME, "ask_mode": "strategy",
+            "chat": _CHAT, "turns": [
+                {"question": "How do I beat the Glyphid Dreadnought boss in Deep Rock Galactic Survivor?",
+                 "reply": _DRG_REPLY},
+                {**follow_up, "chat": _OTHER_CHAT},
+                follow_up,
+            ],
+        }
+        turns = _record_case(case, self.library, self.workdir)[0]["turns"]
+        in_other_chat = turns[1]["handed_to_the_ai"][0]["args"][0]
+        in_same_chat = turns[2]["handed_to_the_ai"][0]["args"][0]
+        self.assertNotIn("Glyphid Dreadnought", in_other_chat)
+        self.assertNotIn("FOLLOW-UP CONTEXT", in_other_chat)
+        self.assertIn("Glyphid Dreadnought", in_same_chat)
 
     def test_the_questions_run_twice_the_same(self):
         again = [_record_case(case, self.library, self.workdir)[0] for case in CASES[:6]]

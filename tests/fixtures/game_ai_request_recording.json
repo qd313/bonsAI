@@ -3542,6 +3542,320 @@
   ]
  },
  {
+  "case": "ending_question_cover_with_power_suggestion",
+  "turns": [
+   {
+    "question": "How does Hollow Knight end?",
+    "result": {
+     "success": true,
+     "cancelled": false,
+     "response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away.\n```",
+     "app_id": "367520",
+     "app_name": "Hollow Knight",
+     "app_context": "active",
+     "applied": {
+      "tdp_watts": null,
+      "gpu_clock_mhz": null,
+      "errors": [],
+      "suggestion": {
+       "tdp_watts": 9,
+       "gpu_clock_mhz": 1000
+      }
+     },
+     "elapsed_seconds": "<time>",
+     "strategy_guide_branches": null,
+     "strategy_checklist": null,
+     "model_policy_disclosure": null,
+     "strategy_spoiler_consent_effective": false,
+     "strategy_spoiler_asked_entity": "",
+     "preset_carousel_inject": null,
+     "spy_lying_active": false,
+     "spy_lies": [],
+     "model": "stand-in-model",
+     "thinking_unsupported": false,
+     "reasoning_text": "",
+     "reasoning_seconds": null,
+     "reasoning_tokens": 0,
+     "chat_summary": "",
+     "kb_attached_notes": [],
+     "note_offer": null,
+     "low_memory": null,
+     "rest_missing": null
+    },
+    "saved_for_show_details": [
+     {
+      "route": "ollama",
+      "raw_question": "How does Hollow Knight end?",
+      "sanitizer_action": "pass",
+      "sanitizer_reason_codes": [],
+      "text_after_sanitizer": "How does Hollow Knight end?",
+      "ollama_model": "stand-in-model",
+      "system_prompt": null,
+      "user_text_for_model": null,
+      "user_image_count": 0,
+      "attachment_paths": [],
+      "assistant_raw": null,
+      "assistant_after_attachment_format": "The Knight faces the Radiance and seals the infection away.\n{\"tdp_watts\": 9, \"gpu_clock_mhz\": 1000}",
+      "final_response": "*Not in my notes — this answer is from the model's own knowledge.*\n\n```bonsai-spoiler\nThe Knight faces the Radiance and seals the infection away.\n```",
+      "applied": {
+       "tdp_watts": null,
+       "gpu_clock_mhz": null,
+       "errors": [],
+       "suggestion": {
+        "tdp_watts": 9,
+        "gpu_clock_mhz": 1000
+       }
+      },
+      "success": true,
+      "app_id": "367520",
+      "app_name": "Hollow Knight",
+      "pc_ip": "127.0.0.1:11434",
+      "error_message": "",
+      "elapsed_seconds": "<time>",
+      "model_policy_disclosure": null,
+      "proton_log_excerpt_attached": false,
+      "proton_log_sources": [],
+      "proton_log_notes": "",
+      "proton_journal_attached": false,
+      "proton_journal_entry_count": 0,
+      "proton_journal_notes": "",
+      "tdp_cap_watts": null,
+      "kb_attached": false,
+      "kb_trust_tier": "",
+      "kb_sources": [],
+      "kb_notes": "no_hit (app_id:367520)",
+      "kb_timing_ms": "<time>",
+      "kb_unavailable_reason": "",
+      "kb_retrieval_method": "keyword",
+      "kb_domain": "strategy",
+      "kb_coverage_status": "sections",
+      "kb_coverage_section_count": 2,
+      "kb_coverage_reason": "",
+      "ask_diagnostics": null,
+      "response_verify": {
+       "passed": true,
+       "warnings": []
+      },
+      "reply_verbosity": "balanced",
+      "ask_mode": "strategy",
+      "auto_pick": null,
+      "reasoning_text": "",
+      "reasoning_seconds": null,
+      "reasoning_tokens": null,
+      "reasoning_effort": "",
+      "spoiler_risk_signals": {
+       "ask_mode": "strategy",
+       "app_id": "367520",
+       "app_name": "",
+       "game_genres": "",
+       "asked_entity": "",
+       "kb_entity_match": false,
+       "kb_section_types": [],
+       "title_profile": "protect_progression",
+       "is_troubleshooting": false
+      },
+      "spy_lying_active": false,
+      "spy_lies": [],
+      "user_notes_attached": [],
+      "user_notes_off_count": 0,
+      "context_chips": [
+       {
+        "id": "kb",
+        "rank": 1,
+        "label": "Knowledge base (skipped)",
+        "short_label": "KB skipped",
+        "attached": false,
+        "tier_class": "",
+        "body": {
+         "title": "Local knowledge base",
+         "paths": [],
+         "bullets": [
+          "no_hit (app_id:367520)"
+         ]
+        }
+       },
+       {
+        "id": "kb_coverage",
+        "rank": 2,
+        "label": "KB: 2 sections",
+        "short_label": "2 sections",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Knowledge base coverage",
+         "paths": [],
+         "bullets": [
+          "2 strategy sections in corpus for this game."
+         ]
+        }
+       },
+       {
+        "id": "reply_verbosity",
+        "rank": 3,
+        "label": "Reply style: balanced",
+        "short_label": "Balanced",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Reply verbosity",
+         "paths": [],
+         "bullets": [
+          "Active style: balanced"
+         ]
+        }
+       },
+       {
+        "id": "spoiler_risk",
+        "rank": 4,
+        "label": "Spoiler risk: high",
+        "short_label": "Spoilers: high",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Spoiler likelihood estimate",
+         "paths": [],
+         "bullets": [
+          "Estimated band: high",
+          "Ask mode: strategy",
+          "Title profile: protect_progression",
+          "Transparency only — does not change spoiler masking."
+         ]
+        }
+       },
+       {
+        "id": "model",
+        "rank": 5,
+        "label": "Routed stand-in-model",
+        "short_label": "stand-in-model",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Model source policy",
+         "paths": [],
+         "bullets": [
+          "Routed stand-in-model"
+         ]
+        }
+       },
+       {
+        "id": "developer",
+        "rank": 999,
+        "label": "Developer details",
+        "short_label": "Developer",
+        "attached": true,
+        "tier_class": "",
+        "body": {
+         "title": "Full transparency snapshot",
+         "paths": [],
+         "bullets": [
+          "Raw RPC snapshot JSON below"
+         ],
+         "dev_json": {
+          "route": "ollama",
+          "success": true,
+          "app_id": "367520",
+          "app_name": "Hollow Knight",
+          "ollama_model": "stand-in-model",
+          "elapsed_seconds": "<time>",
+          "kb_attached": false,
+          "user_image_count": 0,
+          "reply_verbosity": "balanced",
+          "note": "Enable Desktop Ask verbose logging for full prompt dump."
+         }
+        }
+       }
+      ],
+      "overflow_skips": [],
+      "kb_attached_notes": []
+     }
+    ],
+    "handed_to_the_ai": [
+     {
+      "args": [
+       "How does Hollow Knight end?",
+       "127.0.0.1:11434",
+       "367520",
+       "Hollow Knight"
+      ],
+      "kwargs": {
+       "chat": {},
+       "request_timeout_seconds": 45,
+       "attachments": [],
+       "ask_mode": "strategy",
+       "question_for_display": "How does Hollow Knight end?",
+       "read_tdp": false,
+       "tdp_grounding_requested": false,
+       "tdp_cap_w": null,
+       "proton_log_attachment": null,
+       "proton_log_transparency": {
+        "proton_log_excerpt_attached": false,
+        "proton_log_sources": [],
+        "proton_log_notes": ""
+       },
+       "followup_subject": "",
+       "strategy_spoiler_consent": false,
+       "strategy_spoiler_asked_entity": "",
+       "strategy_spoiler_kb_entity_match": false,
+       "strategy_domain_guidance": true,
+       "strategy_title_profile": "protect_progression",
+       "token_stream_request_id": null,
+       "strategy_checklist_state": null,
+       "preferred_model": null,
+       "user_notes_block": "",
+       "courtesy_turn": false,
+       "turn_flags": [
+        "notes_do_not_cover"
+       ]
+      },
+      "live_snapshot_at_the_call": {
+       "request_id": 77
+      }
+     }
+    ],
+    "log_and_plugin_calls_in_order": [
+     "log.info: run_game_ai_request: host=127.0.0.1:11434 game='Hollow Knight' appid=367520 question_len=27",
+     "plugin.load_settings",
+     "plugin._try_handle_sanitizer_keyword_command",
+     "plugin.chat_for_request 77",
+     "log.info: user_notes=0 off=0 game='Hollow Knight' appid=367520",
+     [
+      "plugin._publish_thinking_phase_key",
+      77,
+      "searching_kb",
+      {
+       "app_name": "Hollow Knight",
+       "ask_mode": "strategy",
+       "question": "How does Hollow Knight end?",
+       "character_enabled": false,
+       "character_preset_id": null
+      }
+     ],
+     [
+      "plugin._publish_thinking_phase_key",
+      77,
+      "building_context",
+      {
+       "app_name": "Hollow Knight",
+       "attachment_count": 0,
+       "ask_mode": "strategy",
+       "question": "How does Hollow Knight end?",
+       "character_enabled": false,
+       "character_preset_id": null
+      }
+     ],
+     "log.info: kb: question chose domain=strategy route=no_hit (app_id:367520) method=keyword keyword=0.00 meaning=- attached=0 dropped_for_room=0 demoted=-",
+     "plugin.ask_ollama",
+     "log.info: ask_game_ai: parsed TDP recommendation (suggestion-only): {'tdp_watts': 9, 'gpu_clock_mhz': 1000}",
+     "log.info: run_game_ai_request: destructive advice guard ran flagged=False signals=0 backup_mention=False",
+     "log.info: run_game_ai_request: answer checker ran rules_fired=0 warnings=[]",
+     "log.info: ask_ollama: notes for this answer: no notes attached; 'Not in my notes' line added to the reply (nothing matched)",
+     "plugin._persist_input_transparency",
+     "log.info: run_game_ai_request: completed in 0.0s"
+    ]
+   }
+  ]
+ },
+ {
   "case": "bare_follow_up_after_a_strategy_turn",
   "turns": [
    {

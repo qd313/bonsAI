@@ -188,7 +188,7 @@ ancestors, before filing a "never changes" finding. Story: “the parent's opaci
 **The plugin never upgrades an installed library. Only the build script adds a new column.** A per-game tip
 check read a column that libraries built before 2026-09-26 lack, and emptied every answer's notes. Code that
 reads a newer column must survive its absence, and a test on a copy of the library with the column dropped
-proves it. Enforced by: `tests/test_knowledge_base_service.py`,
+proves it. Enforced by: `tests/test_knowledge_base_routing_and_game_tips.py`,
 `test_a_library_from_before_per_game_tips_still_attaches_strategy_notes`. Story: “the library that never
 upgrades”.
 

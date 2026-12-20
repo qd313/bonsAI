@@ -4,15 +4,14 @@
  *          alone while the control is comfortably in view, and when it is not, turn the page by a fixed step
  *          that puts the control back in view with room ahead, so Steam's own scroll-on-focus has nothing to do.
  * Used for: useTabBodyFocusScroll (Ollama, Settings, Permissions, Developer and About tabs).
- * Solves: Two rounds of history. Plan 87: Steam alone moved the pane half a screen at some presses (329 px of a
- *         741 px pane going Down; workshop:test-evidence/plan87-M4-OTHER-TABS.json), because a control wholly
- *         outside its band (116 px clear at the pane's top, 80 at its bottom) is put in the middle. Plan 87's
- *         answer moved the pane itself, a little at EVERY landing, spreading each gap ahead over the presses
- *         before it, and sent the last control to the pane's very bottom. Plan 89 measured what that felt like
- *         (workshop:test-evidence/plan89-M1-TAB-WALK.json): Settings moved at 12 of 16 Down presses and 13 of 14 Up,
- *         Developer at 15 of 18 and 13 of 16 (up to 216 px), and Left or Right inside the Text size row, which
- *         stays on one line, still scrolled 100.8, 81.2 and 64.1 px, because the spreading looked ahead even
- *         when the ring had not moved down at all.
+ * Solves: Steam alone moves the pane half a screen at some presses (329 px of a 741 px pane going Down),
+ *         because a control wholly outside its band (116 px clear at the pane's top, 80 at its bottom) is put in
+ *         the middle. The plan must not answer by moving the pane a little at EVERY landing, spreading each gap
+ *         ahead over the presses before it, and sending the last control to the pane's very bottom. Measured on
+ *         the Deck, that moved Settings at 12 of 16 Down presses and 13 of 14 Up, Developer at 15 of 18 and 13
+ *         of 16 (up to 216 px), and Left or Right inside the Text size row, which stays on one line, still
+ *         scrolled 100.8, 81.2 and 64.1 px, because the spreading looked ahead even when the ring had not moved
+ *         down at all.
  * Does not: Touch the DOM or Steam; it is arithmetic on boxes. Does not place Main's answer sections, which the
  *           answer walk places itself. Does not glide: the step is one write, drawn as a slide by tabTurnMotion.ts.
  *
@@ -27,7 +26,7 @@
  * stays in the band, so the next press moves one step and no more. A sideways press has no next control and never
  * moves. Nothing special happens at the last control: no move to the very end of the page because the end was
  * reached. The first control does take the pane to the very top when that keeps
- * it in the band (a few px, so the tab's first heading is not left under the pane's top fade, plan 87 B9). A
+ * it in the band (a few px, so the tab's first heading is not left under the pane's top fade). A
  * control taller than the band is met by the edge it is entered from: its top at the band's top going down, its
  * bottom at the band's bottom going up.
  */
@@ -58,29 +57,29 @@ export interface TabScrollPlanInput {
   /**
    * The bottom margin to keep `next` clear of, when it differs from `current`'s: a folded tab's help strip
    * shows each row's own text, so the row after this one may bring a taller strip with it, and the look-ahead
-   * must count that or the next press needs more than a step (plan 91 § 4, T0).
+   * must count that or the next press needs more than a step.
    */
   nextPadBottom?: number;
   /**
    * The page-turn step as a share of the pane, when a tab wants a shorter one than
    * TAB_SCROLL_STEP_FRACTION: a folded tab's rows sit a line apart, and its Deck check allows no more
-   * than a third of the pane at one press (plan 91 § 4, T0; FOLDED_TAB_SCROLL_STEP_FRACTION).
+   * than a third of the pane at one press (FOLDED_TAB_SCROLL_STEP_FRACTION).
    */
   stepFraction?: number;
 }
 
 /**
- * The page-turn step, as a share of the pane's height. Plan 89 asked for no more than half the pane at one press
- * and a move on no more than one press in three. Settings' controls are about 140 px apart (plan89-M1), so a move
+ * The page-turn step, as a share of the pane's height. The aim is no more than half the pane at one press
+ * and a move on no more than one press in three. Settings' controls are about 140 px apart, so a move
  * every third press has to cover about 420 px, more than half of a 741 px pane: the largest step under half moves
  * least often. 0.48 rather than 0.5 leaves room for the 2 px slack the band is measured with, and for rounding.
  */
 export const TAB_SCROLL_STEP_FRACTION = 0.48;
 
 /**
- * The step for a folded tab (plan 91 § 2b). Its rows are one line each, about 35 to 45 px apart, so a
+ * The step for a folded tab. Its rows are one line each, about 35 to 45 px apart, so a
  * third of the pane still covers three rows or more and the page still turns on at most one press in
- * three; plan 91's Deck check allows no more than a third of the pane at any one press. 0.32, not a
+ * three; the Deck check allows no more than a third of the pane at any one press. 0.32, not a
  * third, for the same rounding room 0.48 leaves under a half.
  */
 export const FOLDED_TAB_SCROLL_STEP_FRACTION = 0.32;

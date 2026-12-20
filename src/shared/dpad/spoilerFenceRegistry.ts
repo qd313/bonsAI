@@ -21,17 +21,16 @@
  * Gotchas:
  *   - Unlike the cross-area jumps elsewhere in this project (see `navFocusRegistry.ts`), a plain
  *     `.focus()` call here does move Steam's own highlight, not just the browser's idea of what
- *     is focused — confirmed on device 2026-08-04. That is because the spoiler sits inside the
+ *     is focused — confirmed on the Deck. That is because the spoiler sits inside the
  *     same connected area as the rest of the reply, rather than in a separate one; the
  *     cross-area trick that other file exists for is not needed here. This code never overwrites
  *     an existing `tabindex` for the same reason that trick's target rows have to be handled with
  *     care: this element already carries `tabindex="0"` from how the screen is built, and forcing
  *     it to `-1` would take it back out of Steam's list of controller-reachable things.
- *   - There is no "already offered" flag any more (plan 76 lane 3). It was set when the highlight
- *     landed on a cover and never cleared, so a walk UP that had parked on a cover made every later
- *     walk DOWN skip it and land on the section around it, where A does nothing (Deck, Hollow
- *     Knight Soul Sanctum: workshop:test-evidence/plan76-P76-M-COVER-ONLY.json and
- *     plan74-REPLY-STOPS-MIRROR-01-r2.json — every run began with an Up walk). Which cover Down
+ *   - There is no "already offered" flag. A flag set when the highlight landed on a cover and never
+ *     cleared would make a walk UP that had parked on a cover make every later walk DOWN skip it and
+ *     land on the section around it, where A does nothing (seen on the Deck, Hollow Knight Soul
+ *     Sanctum; every run began with an Up walk). Which cover Down
  *     offers is worked out fresh on every press from where the ring is, the way glossary chips
  *     are (glossaryTermRegistry.ts): the cover the ring is on is never offered again, and one
  *     the ring has moved past is not either, so nothing can trap the walk.
@@ -100,7 +99,7 @@ export function findNextSpoilerFenceInView(
 
 /**
  * The last still-masked fence inside `section` that is on screen, whether or not Down already
- * parked on it -- for Up (plan 74 lane 3). Up has no trap to avoid: from a fence it steps on to the
+ * parked on it -- for Up. Up has no trap to avoid: from a fence it steps on to the
  * section above. Last in reading order, since Up arrives from below.
  */
 export function findLastSpoilerFenceIn(
@@ -148,17 +147,17 @@ export function revealSpoilerFence(el: HTMLElement): boolean {
  *
  * The fence element is itself the `.Panel.Focusable` Decky renders for our `<Focusable>`, and a
  * plain `.focus()` on it moves Steam's own gamepad ring onto it — verified on device over CEF
- * remote debugging (2026-08-04): `gpfocus gpfocuswithin` appeared on the fence one tick later.
+ * remote debugging: `gpfocus gpfocuswithin` appeared on the fence one tick later.
  *
  * Two details are load-bearing:
  *  - Do not overwrite an existing `tabindex`. Decky gives the node `tabindex="0"`; forcing `-1`
  *    takes it back out of Steam's navigation graph for the presses that follow.
- *  - Verify with `elementHasFocus`, which asks the fence's own document. The earlier
- *    `contains(document.activeElement)` shape asked SharedJSContext's shell document and returned
- *    false even when the focus move had succeeded.
+ *  - Verify with `elementHasFocus`, which asks the fence's own document. A
+ *    `contains(document.activeElement)` check asks SharedJSContext's shell document and returns
+ *    false even when the focus move succeeded.
  */
 export function focusSpoilerFence(el: HTMLElement | null): boolean {
-  /* Plan 97: honest while the page lacks the browser's focus (focusPerTurnRow.ts's focusStopHonestly). */
+  /* Honest while the page lacks the browser's focus (focusPerTurnRow.ts's focusStopHonestly). */
   return el ? focusStopHonestly(el, "answer-cover") : false;
 }
 

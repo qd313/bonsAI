@@ -1,17 +1,16 @@
 /**
  * Title: Focus a row from its own per-turn registry
  * Purpose: The one move shared by every per-turn row registry in the chat transcript (the "From
- * the notes" block, the details tabs row, the chip ladder) — given the map that registry keeps
+ * the notes" block, the chip ladder) — given the map that registry keeps
  * from a turn key to that turn's own row element, put Steam's ring on it.
  * Used for: MainTabChatTranscript.tsx and buildKbNotesBlockElement.tsx's own per-turn registries;
  * its last step, `focusRowElement`, is shared with liveTurnFocusGraph.ts's `focusOwnBonsaiRow`.
- * Solves: Written once so it is not copied per registry — a second copy for the details-tabs row
- * is what pushed this repo's copy-pasted-lines count up by eleven on 2026-09-20.
+ * Solves: Written once so it is not copied per registry, which would add copy-pasted lines for each.
  * Does not: Keep the rows themselves — each caller keeps its own `Map<string, HTMLElement>` and
  * only hands this function the map and the key to look up. The one thing registered here is a row's
  * own Steam nav node, by element (`registerRowNav`), so the shared last step can use Steam's transfer.
  *
- * Plan 97 (workshop:test-evidence/plan97-P97-L14-FREEZE.json): with the panel's page out of the
+ * With the panel's page out of the
  * browser's focus, Up from a suggestion chip moved the page's focus onto the notes block by the plain
  * focus() below while Steam's ring stayed on the chip, every press. A row with its own nav node now takes
  * Steam's transfer first; a row without one is a plain hop that reports honestly (lostFocusHop.ts) and
@@ -47,7 +46,7 @@ function takeRowNav(el: HTMLElement): boolean {
  */
 function focusNoScroll(el: HTMLElement): void {
   try {
-    // focus-patterns-allow: only gives a stop with no tabindex one; moved here from the answer's three stop registries (plan 97).
+    // focus-patterns-allow: only gives a stop with no tabindex one; shared by the answer's three stop registries.
     if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
     el.focus({ preventScroll: true });
   } catch {
@@ -63,7 +62,7 @@ function focusNoScroll(el: HTMLElement): void {
  * In: a stop inside the answer (a section, a hidden cover, an underlined word) and a short name for the
  *     log line.
  * Out: true only when focus landed. With the panel's page holding the browser's focus this is exactly the
- *     plain focus and check these stops always had: nothing changes. While the page lacks focus (plan 97,
+ *     plain focus and check these stops always had: nothing changes. While the page lacks focus (see
  *     lostFocusHop.ts) a plain focus() leaves Steam's ring behind, so the stop's own nav node
  *     (`registerRowNav`) takes Steam's transfer first; a stop with no node is a plain hop that reports false
  *     unless the ring followed, and the walk goes on to its next choice or yields the press to Steam.
@@ -117,7 +116,7 @@ export function focusRowElement(el: HTMLElement): boolean {
     if (lost) noteLostFocusHop("row", "transfer", el);
     /*
      * The transfer already put the page's focus on the row or inside it (the chip grid's stop lands on its open
-     * chip, plan 103 F1): leave it there. Focusing the row's own element now would pull the page's focus off the
+     * chip): leave it there. Focusing the row's own element now would pull the page's focus off the
      * chip, and with the page out of the browser's focus no focus event follows to hand it back, so the page's
      * focus and Steam's ring would part.
      */

@@ -4,7 +4,7 @@
  * Purpose: Some controls disappear without being pressed: the knowledge-base section's "Pull
  * nomic-embed-text" button is removed the moment the model lands on this Deck, whether or not the
  * player's ring was on it. Steam then has nothing holding the ring and the next press starts from
- * nowhere (plan 76 lane 2, docs/roadmap-details.md "Flow L10 findings"). This is the counterpart of
+ * nowhere. This is the counterpart of
  * handRingOnWhenGone.ts, for a removal nobody pressed: a ref callback for the control (or a plain
  * wrapper around it) that, at the moment React removes it, notes whether the ring was on it, and if
  * so, once it is gone and nothing else has picked the ring up, runs the caller's hand-over.

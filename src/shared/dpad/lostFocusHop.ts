@@ -9,14 +9,13 @@
  * (the strip's own hops), buildTurnHeaderElement.tsx (Down from the question onto Show reasoning) and
  * useSettingsTabFocus.ts (Down from a section line into its open section).
  *
- * Solves: Plan 97 block B (workshop:test-evidence/plan97-P97-B-FREEZE-2.json and
- * plan97-P97-B-AFTER-POPUP-FOCUS.json): after a Steam box or the menu closing, the panel's page sometimes
+ * Solves: After a Steam box or the menu closes, the panel's page sometimes
  * comes back without the browser's focus (the page reads that it has no focus; about one in three with a game up)
  * and nothing wins it back. In that state a plain `focus()` moves the page's own focus but sends no focus
  * event, so Steam's ring stays where it was, while the handler still told Steam the press was handled: the
- * press is dead. Every dead press in those readings was such a plain hop; every press that moved was
- * Steam's own or a transfer onto a registered node. Before this file nothing recorded the state, so a
- * freeze was only ever seen by someone watching.
+ * press is dead. Every dead press in the Deck readings was such a plain hop; every press that moved was
+ * Steam's own or a transfer onto a registered node. This file records the state, so a freeze is not
+ * only ever seen by someone watching.
  *
  * Does not: Win the browser's focus back (navFocusRegistry's `refocusPanelWindowIfLost` asks, and the
  * readings show the window often refuses), and does not re-take a node before a plain hop: the readings

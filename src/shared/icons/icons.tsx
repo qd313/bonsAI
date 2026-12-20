@@ -5,7 +5,7 @@
  * file: the tab-title icons (a magnifier for Search, a lock for Permissions, a gear for Settings, a
  * bonsai tree for Main, a bug for Developer, the Ollama mark, a lowercase
  * "i" for About), the plugin's own logo as an inline icon (the open tab
- * strip's Main cell, plan 59), the thumbs-up/down and copy icons on a
+ * strip's Main cell), the thumbs-up/down and copy icons on a
  * reply, and a handful of smaller marks — a paperclip, a stop square, a
  * back arrow, a spinner, and so on. Each one is its own small component,
  * and every one of them accepts just a size in pixels.
@@ -136,13 +136,10 @@ export const BonsaiTreeTabIcon: React.FC<{ size?: number }> = ({ size = 14 }) =>
 );
 
 /**
- * The plugin's own logo as an inline icon, so it takes the colour around it (the roadmap's
- * two-star tab-icon entry, closed by D109 item 1). The tab bar's Main tab uses this. The
- * Steam-level tab title (`DECKY_TAB_TITLES.main`, `BonsaiTreeTabIcon`) is still its own separate
- * stroke-only drawing (plan 59 § 3) — that one sits in Steam's own header, outside the plugin.
- * Decky's own plugin-list icon (`BonsaiSvgIcon`, below) used to be a third drawing too, until the
- * roadmap's "The Decky plugin icon does not match the tab bar's bonsai icon" (reported
- * 2026-09-19): it now renders this same path, so what a person sees picking bonsAI in Decky's
+ * The plugin's own logo as an inline icon, so it takes the colour around it. The tab bar's Main tab
+ * uses this. The Steam-level tab title (`DECKY_TAB_TITLES.main`, `BonsaiTreeTabIcon`) is its own
+ * separate stroke-only drawing: that one sits in Steam's own header, outside the plugin.
+ * Decky's own plugin-list icon (`BonsaiSvgIcon`, below) renders this same path, so what a person sees picking bonsAI in Decky's
  * list is the same drawing they see on the tab bar once it opens.
  */
 export const BonsaiLogoIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
@@ -356,8 +353,7 @@ export const ImageAttachmentIcon: React.FC<{ size?: number }> = ({ size = 14 }) 
 );
 /**
  * The icon Decky shows for bonsAI in its own plugin list (definePlugin's `icon:` prop, index.tsx).
- * Used to draw a smaller, separate canopy+pot outline of its own; roadmap: "The Decky plugin icon
- * does not match the tab bar's bonsai icon" (reported 2026-09-19). Now the same path, viewBox and
+ * The same path, viewBox and
  * fill rule as `BonsaiLogoIcon` above (the tab bar's Main tab) so the two read as one drawing.
  */
 export const BonsaiSvgIcon: React.FC<{ size?: number }> = ({ size = 24 }) => {
@@ -386,7 +382,7 @@ export const TrashBinIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
   </IconShell>
 );
 
-/** The chat row's Delete button: a bin with two slots (the maintainer's pick, 2026-10-02), stroked like the Save disk beside it. */
+/** The chat row's Delete button: a bin with two slots, stroked like the Save disk beside it. */
 export const TrashBinSlotsIcon: React.FC<{ size?: number }> = ({ size = 14 }) => (
   <IconShell size={size}>
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

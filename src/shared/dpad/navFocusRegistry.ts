@@ -22,11 +22,11 @@
  * never moved.
  *
  *   This has been measured on the Deck twice, in two different spots, not guessed at:
- *   - 2026-08-04: moving into the game-context strip with a plain `.focus()` changed the
+ *   - Moving into the game-context strip with a plain `.focus()` changed the
  *     browser's own idea of what was focused, but Steam's ring stayed on the Retry button for a
  *     moment and then disappeared entirely. Three D-pad presses afterward all still went to the
  *     reply row, and each one was logged as a successful move.
- *   - 2026-09-04 (build 49241e7): the same mistake reappeared in a different row — the
+ *   - The same mistake in a different row — the
  *     troubleshooting permission-hint row below the transcript used a plain `.focus()` call
  *     (`focusDeckOwner`) instead of this file, and hit a second problem at the same time: on
  *     a real Deck, none of these rows carry the `tabindex` attribute Steam is supposed to look
@@ -62,53 +62,51 @@ export type NavFocusId = "session-context-strip" | "preset-carousel" | "unified-
   | "tab-bar"
   /** The small Ask button and the X beside it, at the question box strip's right end (AskStripSendButtons.tsx).
    *  Down from the box and the strip's own hops onto them are Steam's transfer, which still moves the ring
-   *  while the panel's page has lost the browser's focus; a plain focus() then does not (plan 97, L14). */
+   *  while the panel's page has lost the browser's focus; a plain focus() then does not. */
   | "ask-primary" | "ask-strip-clear"
-  /** The paperclip and the mode button in the same strip: Left and Right from the question box (plan 97 round two). */
+  /** The paperclip and the mode button in the same strip: Left and Right from the question box. */
   | "ask-paperclip" | "ask-mode"
-  /** The mic, or Stop in its place, in the same strip: the way back Up from the download bar's Cancel (plan 107 M3). */
+  /** The mic, or Stop in its place, in the same strip: the way back Up from the download bar's Cancel. */
   | "ask-mic"
-  /** An attached screenshot's row under the box: the stop between the strip and the download bar (plan 107 M3). */
+  /** An attached screenshot's row under the box: the stop between the strip and the download bar. */
   | "ask-attachment-row"
   /** The troubleshooting Ask hint row below the transcript — see
    *  MainTabChatTranscript.tsx's `focusChatPermissionHintRow`. */
   | "chat-perm-hint-troubleshoot"
   /** The same row's node while it holds the button under a refusal (ChatTranscriptHintRows.tsx): "Ask anyway" under
    *  the low-memory warning, or "Open the Ollama tab" under "The AI is not set up". The question box's Up asks for
-   *  it before the chips, so that button is one press away (plan 104). */
+   *  it before the chips, so that button is one press away. */
   | "answer-row-button"
   /** The mic hint row under the question box (MainTabMicPermissionHintRow.tsx): Open Permissions and
-   *  Dismiss side by side; Up and Dismiss hand the ring to the question box (plan 96 F11). */
+   *  Dismiss side by side; Up and Dismiss hand the ring to the question box. */
   | "chat-perm-hint-mic"
   /** The recent-screenshots picker (MainTabScreenshotBrowser.tsx): the whole box, whose first stop is its Back
    *  button, and the grid of pictures, whose first stop is the newest one. Opening the picker hands the ring to
-   *  the grid once pictures are listed, else to the box (plan 96 F5). */
+   *  the grid once pictures are listed, else to the box. */
   | "screenshot-browser" | "screenshot-grid"
   /** One per Permissions-tab capability row — see permissionJumpRegistry.ts's `focusOwnerById`.
-   *  Recurred 2026-09-05 (build 4/517804a, PERM-JUMP-01 step 3): the jump landed on "Back to Main"
-   *  instead of the armed toggle, because `focusOwnerById` climbed to a registered element and
-   *  called a plain `.focus()` on it — the same cross-container failure this whole file exists
-   *  for, just in a file neither chat fix had touched yet. */
+   *  A plain `.focus()` on a registered element it climbed to made the jump land on "Back to Main"
+   *  instead of the armed toggle: the same cross-container failure this whole file exists for. */
   | "permissions-row-game-context-read" | "permissions-row-filesystem-write"
   | "permissions-row-microphone-access"
   | "permissions-row-internet-downloads"
   /** The Session tab's "What the AI remembers" card: where the ring goes when Sum up finishes
-   *  (plan 72 job E2; a plain focus() there left Steam's ring on the button, plan72-F6-SUMUP.json). */
+   *  (a plain focus() there left Steam's ring on the button). */
   | "session-summary-card"
   /** The Show details line while it stands in the chip's place above the question box (DetailsSlot.tsx). */
   | "details-slot-line"
-  /** The first-time setup's card on the empty chat, its Stop or Start again (FirstRunSetupCard.tsx, plan 105 D3). */
+  /** The first-time setup's card on the empty chat, its Stop or Start again (FirstRunSetupCard.tsx). */
   | "first-run-setup-card"
   /** The bar at the bottom of the panel while a download's card is out of sight: its Cancel, and its "2 jobs" chip
-   *  (downloads/JobBar.tsx, plan 105 D4). Outside Steam's pane, so every way onto them is a transfer. */
+   *  (downloads/JobBar.tsx). Outside Steam's pane, so every way onto them is a transfer. */
   | "job-bar" | "job-bar-more"
-  /** The newest question's row while it is closed (plan 79): the chips' Up lands here, the stop right
+  /** The newest question's row while it is closed: the chips' Up lands here, the stop right
    *  above them, registered by useLiveTurnHeaderRingRestore.ts. */
   | "newest-closed-question"
-  /** The chat's name in Decky's title bar (plan 84 step 5, ChatTitleView.tsx): outside bonsAI's box, so
+  /** The chat's name in Decky's title bar (ChatTitleView.tsx): outside bonsAI's box, so
    *  every way onto it is a transfer. Registered by chatNameNav.ts. */
   | "chat-name"
-  /** The + and the delete icon at the two ends of the chat's name row (plan 87 F5): same view, same rule.
+  /** The + and the delete icon at the two ends of the chat's name row: same view, same rule.
    *  Registered by chatRowIconNav.ts. */
   | "chat-name-new" | "chat-name-delete"
   /** One per tab body except Main (TabBodyFocusRoot): the collapsing bar's Down hands the ring here. */
@@ -120,7 +118,7 @@ export type NavFocusId = "session-context-strip" | "preset-carousel" | "unified-
   /** The Default button of the Settings tab's "How much to hide" row (SettingsTabSpoilerTierRow.tsx): Down from the
    *  "Hide spoilers until I tap" switch hands the ring here, so the row is always entered on its middle button. */
   | "spoiler-tier-default"
-  /** A folded tab's section lines and its floating Open all button (plan 91 § 2b, src/features/folded-tabs). */
+  /** A folded tab's section lines and its floating Open all button (src/features/folded-tabs). */
   | `fold-line:${string}` | `fold-all:${string}`;
 
 /** The object Steam assigns to a `navRef`: a thin wrapper over the nav node. */
@@ -151,7 +149,7 @@ export function registerNavFocus(id: NavFocusId, holder: NavRefHolder): void {
  * cleanup runs before a new instance's setup. Whenever two instances of the same component are
  * briefly alive at once — a panel reopen, a tab switch, a remount under a new key, StrictMode's
  * double-invoke — the order can be: new instance registers, THEN old instance's cleanup runs. With
- * the old unconditional `delete`, that cleanup wiped the live instance's entry, and the id was left
+ * an unconditional `delete`, that cleanup would wipe the live instance's entry, and the id would be left
  * with no registration at all while its component sat on screen.
  *
  * What that cost a user, measured as a symptom rather than a cause: `takeNavFocus` then returns
@@ -172,8 +170,7 @@ export function unregisterNavFocus(id: NavFocusId, holder: NavRefHolder): void {
  * without it. Returns true when it asked. With the focus already there — every ordinary case — it
  * reads two values and does nothing else.
  *
- * Plan 76, measured on the Deck 2026-09-29 with a game running (plan76-P76-TRAP-SPLIT.json,
- * plan76-P76-TRAP-REPRO.json, plan76-P76-TRAP-CONTROL.json): after Quick Access reopened without
+ * Measured on the Deck with a game running: after Quick Access reopened without
  * that focus, each plain `focus()` hop moved the page's focus while Steam's ring stayed behind, and
  * nothing short of closing the game put them back together for good. Why a plain hop splits there:
  * see
@@ -198,7 +195,7 @@ export function refocusPanelWindowIfLost(): boolean {
  *
  * A transfer is the plugin putting Steam's ring inside the panel, so the panel's page should hold
  * the browser's focus when it lands; `refocusPanelWindowIfLost` asks for it first when it is
- * missing (plan 76). That is also what lets a panel already caught in the split state heal on its
+ * missing. That is also what lets a panel already caught in the split state heal on its
  * next transfer, rather than only until the next plain hop.
  */
 export function takeNavFocus(id: NavFocusId): boolean {

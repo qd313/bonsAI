@@ -10,8 +10,8 @@
  * save-to-desktop, the character picker, the models hub, chat rename, the
  * tab bar, and the two Settings data-clearing confirmations.
  *
- * Solves: Closing a popup used to put a person back on the right tab but
- * not on the button they had pressed, so they had to walk the whole panel
+ * Solves: Without it, closing a popup puts a person back on the right tab but
+ * not on the button they had pressed, so they have to walk the whole panel
  * again with the D-pad to find where they were.
  *
  * Does not: Decide which tab is showing — useBonsaiPluginShell owns that.
@@ -33,65 +33,61 @@ export type ModalReturnFocusId =
   | "character-picker-settings"
   /**
    * The Ollama tab's one "AI models" button (OllamaModelsButton.tsx), in its first section, "AI & models".
-   * Until plan 107 (lane M2) the box had two openers with two ids: "Browse models..." here and the
-   * fifth section's "AI models..." button, whose id ("ollama-models-hub-settings") went with it. Measured
-   * on the Deck 2026-09-20: an opener that remembered nothing left the ring on Steam's Quick Access
-   * rail after B, outside the plugin altogether.
+   * It is the box's only opener, so it has the one id. On the Deck an opener that remembered nothing
+   * left the ring on Steam's Quick Access rail after B, outside the plugin altogether.
    */
   | "ollama-models-hub"
   /**
    * AI & models' "Update AI & models" / "Install Ollama" button, whose box is the download
-   * notice (plan 74 lane 3). On the Deck the ring went to the Ollama tab bar once that box closed
-   * (workshop:test-evidence/plan72-F3-DL.json, ringAfterBoxClosed).
+   * notice. On the Deck the ring went to the Ollama tab bar once that box closed.
    */
   | "ollama-local-setup"
   /**
-   * The Ollama tab's Find LAN button, for its ask-first box (plan 96). B on the box put the ring on the tab
-   * bar while the other boxes gave it back to their opener (workshop:test-evidence/plan96-P96-CANCEL-RIGHT.json).
+   * The Ollama tab's Find LAN button, for its ask-first box. Without an id, B on the box put the ring on the
+   * tab bar while the other boxes gave it back to their opener.
    */
   | "ollama-find-lan"
   /**
-   * The Knowledge base section's two buttons whose boxes rebuild the tab on close (plan 76 lane 2):
+   * The Knowledge base section's two buttons whose boxes rebuild the tab on close:
    * the Download / Update button (its "Choose download location" box; also where the ring goes once
    * Remove has removed the library, since the Remove button is gone by then) and Remove itself.
-   * On the Deck the ring went to the Ollama tab bar (plan74-P74-SAFE-FIRST-PICKER.json).
+   * On the Deck the ring went to the Ollama tab bar without them.
    */
   | "kb-download"
   | "kb-remove"
-  /** The library's "Pull nomic-embed-text" button, for its download notice's box (plan 76 lane 2). */
+  /** The library's "Pull nomic-embed-text" button, for its download notice's box. */
   | "kb-nomic-pull"
   /**
-   * The Voice input section's install button, and the card's Cancel once the install runs (plan 106 lane F3): its
+   * The Voice input section's install button, and the card's Cancel once the install runs: its
    * download notice's box ("Turn on internet downloads?", or the once-per-site notice) rebuilds the tab on close.
    */
   | "voice-install"
-  /** The library's "Lowered notes" row's Clear button, for its "Clear lowered notes?" box (plan 100). */
+  /** The library's "Lowered notes" row's Clear button, for its "Clear lowered notes?" box. */
   | "kb-lowered-clear"
   | "chat-slot-rename"
-  /** The tab bar (plan 30): where a picker's return lands when its opener is gone. */
+  /** The tab bar: where a picker's return lands when its opener is gone. */
   | "tab-bar"
-  /** Settings -> Data's two confirm-modal openers (plan 32 bug 4). */
+  /** Settings -> Data's two confirm-modal openers. */
   | "settings-clear-cache"
   | "settings-clear-all-data"
-  /** The Session context strip's own Clear button (plan 56 D105). */
+  /** The Session context strip's own Clear button. */
   | "session-context-clear"
   /**
-   * The Session tab's own Clear button, folded into a turn's Show details panel (plan 62 3c) —
-   * a distinct id from "session-context-clear" above (the still-present standalone strip) so the
-   * two do not fight over one registry entry while both can be on screen at once, before the
-   * standalone strip is removed.
+   * The Session tab's own Clear button, inside a turn's Show details panel — a distinct id from
+   * "session-context-clear" above (the standalone strip) so the two do not fight over one registry
+   * entry while both can be on screen at once.
    */
   | "session-tab-clear"
-  /** Ollama tab's two "Set ... model try order..." openers (plan 55 bug B2). */
+  /** Ollama tab's two "Set ... model try order..." openers. */
   | "ollama-text-try-order"
   | "ollama-vision-try-order"
-  /** The Thinking row's one-time notice (plan 57 bug D): its own container, since any of the
+  /** The Thinking row's one-time notice: its own container, since any of the
    *  row's four buttons can be the one that opened the popup. */
   | "ollama-thinking-effort";
 
 /**
  * Steam's own transfer onto a return target that sits in another Steam container, where a plain
- * `focus()` does not move the ring: the chat's name in Decky's title bar (plan 84 step 5). Returns
+ * `focus()` does not move the ring: the chat's name in Decky's title bar. Returns
  * whether Steam took it; whether the ring really landed is still read off the element.
  */
 export type ModalReturnTransfer = () => boolean;
@@ -172,8 +168,8 @@ export function restoreModalReturnFocus(): boolean {
  * is left wherever it is and the callback is told it failed.
  *
  * Retries the restore across a few frames before giving up, rather than
- * trying once. Measured on a real Deck: the save-to-desktop button's
- * opener reported failure because the button had not registered itself
+ * trying once. On a real Deck a single try failed for the save-to-desktop button's
+ * opener because the button had not registered itself
  * yet — after the plugin's screen is rebuilt, its tabs mount on their own
  * schedule, and a single attempt right after switching tabs can run before
  * the button exists. Each try is cheap, so a button that is just slow to
@@ -191,9 +187,8 @@ export function restoreModalReturnFocusWithRetry(
   let index = 0;
   const attempt = () => {
     if (pendingReturn !== id) return; // something else armed or cleared it meanwhile
-    // Keep trying while the ring has not actually moved, not just while the control is unmounted.
-    // The old loop stopped the moment the owner appeared in the map and reported whatever the
-    // first try returned — and since that return was always `true`, it always stopped at one.
+    // Keep trying while the ring has not actually moved, not just while the control is unmounted:
+    // stopping the moment the owner appears in the map would end at the first try.
     if (owners.has(id) && focusOwnerById(id)) {
       pendingReturn = null;
       onResult?.(true, index + 1);
@@ -217,29 +212,21 @@ export function restoreModalReturnFocusWithRetry(
  * Can go wrong: a button that is not currently registered (unmounted, or
  * never registered) reports false immediately.
  *
- * Two things changed here on 2026-08-28, both of them rule violations that had been shipping since
- * this registry landed:
+ * Two rules shape this function:
  *
- * 1. **It used to write `tabindex="-1"` onto all three targets, and never put it back.**
- *    `AGENTS.md (Decky focus graph)`: *"NEVER overwrite an existing `tabindex`... Decky sets
- *    `tabindex="0"` on the nodes it navigates; replacing it removes them from Steam's graph, so
- *    navigating onto a control is what stops it responding."* So every modal close quietly took
- *    its own opener out of the nav graph. That is the strongest available explanation for the
- *    models-hub and desktop-note openers landing focus on the tab strip instead.
- * 2. **It returned `true` whenever the element merely existed.** A plain `focus()` sets
- *    `activeElement` while `gpfocus` stays behind, so "claimed" meant nothing — which is why two
- *    on-device attempts at this bug both looked like they had worked. The check is now
- *    `elementHasGamepadFocus`, i.e. Steam's ring, not the DOM's idea of focus.
+ * 1. **Never write `tabindex` onto a target.** Decky sets `tabindex="0"` on the nodes it navigates;
+ *    replacing it removes them from Steam's graph, so a modal close that stamped `tabindex="-1"` would
+ *    quietly take its own opener out of the nav graph (the strongest explanation for the models-hub and
+ *    desktop-note openers landing focus on the tab strip).
+ * 2. **"Claimed" means Steam's ring is on the target.** A plain `focus()` sets `activeElement` while
+ *    `gpfocus` stays behind, so the check is `elementHasGamepadFocus`, not the DOM's idea of focus.
  *
- * A plain `focus()` is still the mechanism, and that is allowed: the rule bans it for crossing
- * navigation containers, and permits it within one. If the honest check shows it is not enough
- * here, the sanctioned fix is a `navRef` + `TakeFocus(true)` per
- * [navFocusRegistry.ts](../../utils/navFocusRegistry.ts) — but that needs each opener to expose a
- * nav node, so it is a bigger change and wants its own measurement first.
- *
- * That measurement came on 2026-10-08 for the chat's name in Decky's title bar (plan 84 step 5): the
- * plain `focus()` left Steam's ring on Decky's back arrow. An owner registered with a transfer gets
- * that transfer instead, and never the plain `focus()`.
+ * A plain `focus()` is the mechanism, and that is allowed: the rule bans it for crossing navigation
+ * containers, and permits it within one. Where it is not enough, the sanctioned fix is a `navRef` +
+ * `TakeFocus(true)` per navFocusRegistry.ts, but that needs each opener to expose a nav node, so it wants
+ * its own measurement first. One case has that measurement: the chat's name in Decky's title bar, where the
+ * plain `focus()` left Steam's ring on Decky's back arrow. An owner registered with a transfer gets that
+ * transfer instead, and never the plain `focus()`.
  */
 function focusOwnerById(id: ModalReturnFocusId): boolean {
   const el = owners.get(id);

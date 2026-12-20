@@ -1,22 +1,21 @@
 /**
- * Title: Left out to Steam's menu: the one count every dead end shares (plan 105, lane C5)
+ * Title: Left out to Steam's menu: the one count every dead end shares
  *
  * Purpose: Where bonsAI holds Left on purpose and nothing moves (the paperclip, an answer's sections, the first
  * suggestion chip, the "N earlier" line, a slider at its first stop and the rest), the first and second Left in a
- * row still hold the ring still, as the shipped fix made them (row LEFT-HOLDS-STILL-01), and the third goes to
- * Steam, which carries the ring out to its own side menu. The maintainer's call 19: "when Left has nowhere to go
- * inside bonsAI, the third Left in a row hands the press to Steam; the tab bar keeps wrapping."
+ * row still hold the ring still, and the third goes to
+ * Steam, which carries the ring out to its own side menu. The rule: when Left has nowhere to go
+ * inside bonsAI, the third Left in a row hands the press to Steam; the tab bar keeps wrapping.
  *
  * Used for: every such dead end's own Left handler (`leftAtEdge`), the sliders' first stop, and the "N earlier"
  * line's flip (`leftEdgePress`). Places where Steam already lets Left out on the first press are not counted:
- * the Deck showed them working (workshop:test-evidence/plan105-P105-M-LEFT-EDGES.json).
+ * the Deck showed them working.
  *
- * Solves: Two shipped promises that pull apart. A stray Left must not throw the ring out of the plugin (the
- * 2026-09-16 fix, commits b7420f0 and 42aafe1); and a person pressing Left on purpose must reach Steam's menu,
- * the way other plugins let you out (roadmap, asked 2026-11-11). One or two stray Lefts hold; three in a row leave.
+ * Solves: Two promises that pull apart. A stray Left must not throw the ring out of the plugin; and a person
+ * pressing Left on purpose must reach Steam's menu, the way other plugins let you out. One or two stray Lefts hold; three in a row leave.
  *
  * Does not: Move the ring. The hand-off is a declined press: the handler returns false and Steam's own Left runs,
- * the same step that took the ring to the rail before the 2026-09-16 fix. No transfer, no `focus()`, no page
+ * the same step that takes the ring to the rail when nothing holds Left. No transfer, no `focus()`, no page
  * search. Does not count Right: the right ends keep holding.
  *
  * How it works:
@@ -28,9 +27,9 @@
  *    since the last call, or when the handler itself was handed a press marked fresh. A call with only repeats
  *    heard is "repeat". A call with nothing heard at all is "unheard": not counted either (the safer side, so a
  *    held Left can never leave), but a place whose Left also does something (the "N earlier" line's flip) still
- *    does it, as before this file. The very first call, made before the listener could hear anything, counts:
- *    a held first press then counts once and its repeats, heard, do not. A time floor backs the repeat mark
- *    (consult 7): a fresh Left that comes within `LEFT_REPEAT_FLOOR_MS` (about 150 ms) of the last Left call does
+ *    does it. The very first call, made before the listener could hear anything, counts:
+ *    a held first press then counts once and its repeats, heard, do not. A time floor backs the repeat mark:
+ *    a fresh Left that comes within `LEFT_REPEAT_FLOOR_MS` (about 150 ms) of the last Left call does
  *    not count either, so a held Left can never leave even if Steam leaves the mark off. The cost: taps quicker than
  *    about seven a second count as one, so a very fast spammer leaves once the taps slow a little.
  * 3. The run starts again on: any other button the plugin knows (Up, Down, Right, A, B, X, Y, View, Menu, the
@@ -46,9 +45,9 @@ import { getUiDocument, uiGamepadFocusElement } from "./uiDocument";
 
 /** The Left in a row that goes to Steam. */
 export const LEFT_PRESSES_TO_LEAVE = 3;
-/** With no Left for this long, a run starts again (consult 7: "about two seconds"). */
+/** With no Left for this long, a run starts again ("about two seconds"). */
 export const LEFT_RUN_PAUSE_MS = 2000;
-/** A fresh Left this soon after the last Left call does not count: the pace of a held-down repeat (consult 7). */
+/** A fresh Left this soon after the last Left call does not count: the pace of a held-down repeat. */
 export const LEFT_REPEAT_FLOOR_MS = 150;
 
 /**

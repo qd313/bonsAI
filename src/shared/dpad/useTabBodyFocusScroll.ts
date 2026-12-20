@@ -4,22 +4,22 @@
  *          comfortably in view, and otherwise turn the page by one step first, so Steam's own scroll-into-view
  *          finds nothing to do.
  * Used for: TabBodyFocusRoot, around the Search, Ollama, Settings, Permissions, Developer and About tabs.
- * Solves: A D-pad step that scrolled the tab half a screen (plan 87, B10): Steam moves a control that lies
- *         wholly outside its padded band to the middle of the pane. Then the page moving at nearly every press,
- *         Left and Right on one line included, and jumping to its end at the last control (plan 89): the plan
- *         (tabBodyScrollPlan.ts) now moves only when the control is out of the band.
+ * Solves: A D-pad step that scrolled the tab half a screen: Steam moves a control that lies
+ *         wholly outside its padded band to the middle of the pane. Also the page moving at nearly every press,
+ *         Left and Right on one line included, and jumping to its end at the last control: the plan
+ *         (tabBodyScrollPlan.ts) moves only when the control is out of the band.
  * Does not: Move the ring, scroll Main (its answer sections and dock have their own placement), or react to a
  *           tap or the mouse (Steam's own scroll handles those). Does not scroll smoothly: the page still moves
  *           in one write. Steam looks at the control the moment focus lands and scrolls it in itself if it is
  *           outside its band (to the middle, if it is wholly outside); a real smooth scroll would still have it
  *           outside at that look. The Deck shows Steam acting on that moment: where the plan left a row a few px
- *           outside Steam's band, Steam glided it in itself (4 to 8 px over 3 or 4 frames, plan89-M1-TAB-WALK.json).
- *           What a person sees instead is a drawing of the turn (plan 108a, tabTurnMotion.ts): the page has already
+ *           outside Steam's band, Steam glided it in itself (4 to 8 px over 3 or 4 frames).
+ *           What a person sees instead is a drawing of the turn (tabTurnMotion.ts): the page has already
  *           moved, and the tab body is painted where it was, or only as far back as keeps the ringed row inside the
- *           band, then slides to its true place. Steam leaves that drawing alone: in the deciding run on the Deck's
- *           own screen, 72 drawn page turns each ended exactly where the plain page ends, and the only later moves
+ *           band, then slides to its true place. Steam leaves that drawing alone: on the Deck's own screen, in a
+ *           run of 72 drawn page turns each ended exactly where the plain page ends, and the only later moves
  *           (about 7 to 8 points, at Developer's 5th and 8th Down page turn, Steam's own glide-in) came the same
- *           with nothing drawn (workshop:test-evidence/plan108a-P108A-M-PAIRED-try2.json, plan108a-P108A-GLIDE-01.json).
+ *           with nothing drawn.
  *
  * How it works: two entry points, both ending in the same plan. A `focusin` listener in the capture phase on
  * the tab body, so it runs before Steam's own scroll (which comes after the focus event, and glides); and
@@ -30,16 +30,16 @@
  * plan keeps the control in is the pane's own `scroll-padding` (Steam's 116 px at the top and 80 at the
  * bottom), read off the pane, so what the plan leaves is what Steam's scroll leaves alone.
  *
- * Landing watchers (plan 92, the folded tabs' help strip): a tab can register one watcher, run first at
+ * Landing watchers (the folded tabs' help strip): a tab can register one watcher, run first at
  * every landing in its body, on the same event, before the plan. The watcher hands back how much of
  * the pane's bottom it now covers (the strip, sized for the ringed row's text), and the plan's bottom
  * margin grows by that much, so the ringed row is placed clear of it. A ring leaving the body tells the
  * watcher with null, and a landing a tap brought says so.
  *
- * Held stops (plan 105, "Open sections as you walk"): when a landing makes the folded tab open or close a section
+ * Held stops ("Open sections as you walk"): when a landing makes the folded tab open or close a section
  * above the ringed control, `holdTabBodyStop` keeps that control where it is on screen across the redraw.
  *
- * Drawn page turns (plan 108a): the tab body may hand in a motion (TabBodyFocusRoot passes tabTurnMotion.ts's). Its
+ * Drawn page turns: the tab body may hand in a motion (TabBodyFocusRoot passes tabTurnMotion.ts's). Its
  * `settle` is the first thing `placeFor` and `holdTabBodyStop` do, so no box and no range is ever measured while a
  * drawing is on; after its write, `placeFor` hands a real page turn to the motion's `turned` with the ringed row's box
  * and the band it was planned in, in screen y, unless a row is being held in place, which is never drawn sliding.
@@ -49,7 +49,7 @@ import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
 import { planTabBodyScroll, type PlanBox } from "./tabBodyScrollPlan";
 
 /**
- * Steam's own margins on the pane (docs/lessons-learned.md § 3), used when the pane's style cannot be read.
+ * Steam's own margins on the pane (docs/lessons-learned.md), used when the pane's style cannot be read.
  * They are kept, not shrunk: a band of our own that lay inside Steam's would put controls where Steam still
  * moves them, and nothing here can see which of the two the Deck's Steam really goes by.
  */
@@ -103,8 +103,8 @@ function stopsUnder(el: Element, out: HTMLElement[] = []): HTMLElement[] {
 
 /**
  * How far a stop's box may reach beyond the control itself, above and below. A toggle's row reaches about
- * 20 px above the switch and up to about 100 below it (measured 2026-10-09: toggles come to rest 65 to
- * 120 px above the band's bottom edge; 2026-10-11, plan89-M1-TAB-WALK.json: where the plan left a switch 12 px
+ * 20 px above the switch and up to about 100 below it (measured on the Deck: toggles come to rest 65 to
+ * 120 px above the band's bottom edge; where the plan left a switch 12 px
  * below the band's top, Steam glided it another 4 to 8 px, to rest 20 px below). A section that holds one control
  * can reach much further (its heading and description), and keeping all of it in the band would move the
  * pane for text nobody is on. A limit, not a measurement of any one section.
@@ -162,8 +162,7 @@ function scrollPlaceFor(
   /*
    * The stop the ring is on: the target itself, the stop around it (a text field inside its wrapper), or the one
    * stop inside it. Steam puts the ring on the Focusable wrapper around a button (the voice model rows, Reinstall
-   * voice engine): skipping those left Settings' 326 px Up press untouched by two rounds (plan 87, B10 round
-   * three). A target holding several stops is a section or the body, not a control: left alone.
+   * voice engine): skipping those left Settings' 326 px Up press unfixed. A target holding several stops is a section or the body, not a control: left alone.
    */
   const inside = holdsStop(target) ? stops.filter((s) => target.contains(s)) : [];
   if (holdsStop(target) && inside.length !== 1) return null;
@@ -304,7 +303,7 @@ function placeFor(body: BodyState, target: HTMLElement, again = false): boolean 
  * calls (the Reply style slider's Up and Down, the knowledge base toggle, the first and last controls), and the
  * browser scrolls for such a call BEFORE it fires the focus event: a control wholly outside the band is put in
  * the middle of the pane, and only then does the focus listener run. That was the 310 to 372 px Up jump left
- * on Ollama, Settings and Developer after the first version (plan 87, second Deck walk), which a focus
+ * on Ollama, Settings and Developer, which a focus
  * listener alone cannot stop. An element outside any tab body, or one the plan leaves alone (no range to
  * scroll, a tap just before), is focused with a plain `focus()`. It is a call the tabs make, not a change to
  * `HTMLElement.prototype.focus`: that belongs to Steam's whole page.
@@ -341,14 +340,14 @@ export function keepTabBodyStopInView(el: HTMLElement, since: number): boolean {
 
 /**
  * How long after a held stop was put back the late look runs: Steam's own glide takes 3 or 4 frames
- * (plan89-M1-TAB-WALK.json), so by about ten frames it has ended.
+ * so by about ten frames it has ended.
  */
 const LATE_LOOK_MS = 160;
 
 /**
  * How long after a held stop was put back a layout change above it still puts it back: long enough for a section that
- * has just opened to draw its own late lines (Where AI runs' status, on the Deck about 4 frames after it opened, plan
- * 105 block D3a), short of anything a person would call a new moment.
+ * has just opened to draw its own late lines (Where AI runs' status, on the Deck about 4 frames after it opened),
+ * short of anything a person would call a new moment.
  */
 const LATE_GROWTH_MS = 1500;
 
@@ -359,8 +358,8 @@ const LATE_GROWTH_MS = 1500;
  * that change moved the row in the page, less what the browser already pulled the pane back at the page's end (a change
  * shortening the page there), so the row never moves on screen; a scroll in between (Steam's own) is left as it is.
  * Not a ResizeObserver: one made in the plugin's window is not driven by the panel page's frames
- * (useAskBarInitialRingClaim.ts), and on the Deck it never put the row back before the late look did
- * (plan105-P105-SECTIONS-AUTO-01-d3b.json). A MutationObserver's call comes from the event loop both pages share, as
+ * (useAskBarInitialRingClaim.ts), and on the Deck it never put the row back before the late look did.
+ * A MutationObserver's call comes from the event loop both pages share, as
  * the help strip's. A look about ten frames later catches Steam's own glide, which changes nothing on the page, only
  * when the row's place was inside Steam's band.
  */

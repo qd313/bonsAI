@@ -8,7 +8,7 @@
  *         own). So inside plugin code the global `document` describes a page that contains none of
  *         our markup: `document.querySelector(".bonsai-…")` is always null, `document.activeElement`
  *         is always that shell's `<body>`, and `document.contains(ourElement)` is always false.
- *         Measured on device 2026-08-04 over CEF remote debugging; see docs/audit/decky-realms.md.
+ *         Measured on the Deck over CEF remote debugging; see docs/audit/decky-realms.md.
  * Does not: Hold element references — see answerBubbleElRegistry, spoilerFenceRegistry,
  *           replyStopRegistry. Refs from React are still the most reliable way to reach a node;
  *           this module only covers the cases where there is no ref to start from.
@@ -68,9 +68,8 @@ export function elementHasFocus(el: HTMLElement | null | undefined): boolean {
  * and the two routinely disagree: Steam moves `.gpfocus` without moving
  * `activeElement`.
  *
- * Measured on device 2026-08-26 (MICRO-04). `focusedStop()` in
- * buildReplyActionsElement asked which of the four reply stops had focus using
- * `elementHasFocus`, could not tell the columns apart, and fell through to the
+ * Measured on the Deck: asking which of the four reply stops had focus with
+ * `elementHasFocus` could not tell the columns apart and fell through to the
  * left column every time — so Down from *Not really* landed on *Retry* instead
  * of *Show details*, and Up from *Show details* landed on *Helpful* instead of
  * *Not really*. The right column was unreachable vertically.
@@ -120,8 +119,7 @@ export function uiGamepadFocusElement(): HTMLElement | null {
  * browser's focus (`hasFocus()` false); null in every other case. A read only: see
  * `refocusPanelWindowIfLost` in navFocusRegistry.ts for the one caller that acts on it.
  *
- * Why it matters, measured on the Deck 2026-09-29 with a game running
- * (workshop:test-evidence/plan76-P76-TRAP-SPLIT.json): Quick Access sometimes reopens with Steam's
+ * Why it matters, measured on the Deck with a game running: Quick Access sometimes reopens with Steam's
  * active window still the main one and the panel's `hasFocus()` false. Six reopens: all three that
  * read false split Steam's ring from `activeElement` later, none of the three that read true did.
  * Every press that split was one of the plugin's own plain `focus()` hops (Down and Right from the

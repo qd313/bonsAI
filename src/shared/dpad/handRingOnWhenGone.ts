@@ -10,8 +10,7 @@
  * Used for: buildReplyActionsElement.tsx (Helpful) and chatTranscriptNavHelpers.ts (the hint's
  * Dismiss).
  *
- * Solves: plan70-F4-THUMBS-UP.json (3 of 3) and plan70-L5-PERMS-CLEAN-06.json: the ring left on
- * nothing after each press.
+ * Solves: the ring left on nothing after each press (3 of 3 on the Deck).
  *
  * Does not: Decide where the ring goes -- the caller's `handOver` does -- or do anything when the
  * ring was not on the pressed control (a touch press), or when the control stays mounted.

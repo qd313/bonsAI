@@ -3399,3 +3399,81 @@ Asked by the planning chat for [plan 111](../planning/111-bugs-and-verify-toward
 | 9 | The thumbs under half an answer | **A:** "A is good." Under a stopped or broken-off answer the rating row is gone | RL, P111-PARTIAL-RATING-LOOK |
 
 **Added 2026-12-15 (sweep K5), the maintainer's words, copied as given.** Tab 9 and the semicolons, 17:27: "A is good. Yes change the semi colons" (A on tab 9, and full stops in place of semicolons in every sentence the plugin shows: lane RL `4b29886cb`, commits `a4bd30619` and `2eeef42ed`). Also, 11:20: "Just use fable now". And 18:12: "Continue now". The session's list gave the times.
+
+### D151 — LOCKED 2026-12-14 (raised 2026-12-14; go given 2026-12-19) — Plan 112, clean-up round four: the maintainer's twelve answers
+
+Asked one at a time by the planning chat (Fable 5.2) for [plan 112](../planning/112-clean-up-round-four.md) and answered by the maintainer on 2026-12-14. Plan 112's own § 3 holds the same text, and the § marks below point into that plan. At go on 2026-12-19, about 22:15, the maintainer said: "Go, keep the 65 percent line". So call 4a stands as written below: the five-hour line is 65 percent as in D149, with D149's two exceptions. Every answer is the recommendation as written, except call 4c, which carries one condition. None of these changes what a player sees.
+
+**All twelve were answered on 2026-12-14,** one at a time, in the planning chat. Every answer is the
+recommendation as it was written, except call 4c, which carries one condition. The bold "Answer" under each call
+is what the session follows. None of these changes what a player sees, so none needed a drawing.
+
+1. **How far this session goes.**
+   **(A)** documents, trimming, tests, readable code, and the Deck proof (phases 0 to 4, 6 and 7).
+   **(B)** A, plus "each setting written once" (phase 5), only if everything before it is landed and green.
+   **(C)** B, plus the other two knots (one D-pad helper; the main screen handing down less).
+   **Answer: B.** C touches every D-pad route and needs Deck measurements before each step; it gets its
+   own plan (113), written at the end of this session from fresh numbers.
+2. **Models.** The maintainer's picks stand: Opus 5.5 extra-high runs it; Haiku 5.5 high and Sonnet 5.5 medium
+   help; Fable 5.2 high audits; Fable 5.2 max is the second opinion. The one bump asked for was **Sonnet 5.5
+   high** for five kinds of job that need judgment (§ 5). In the plan 75 trial Sonnet medium scored 14 of 25 on
+   the judgment job and rebuilt the bug; Sonnet high scored 21.
+   **Answer: yes, the one bump.** Everything else stays as picked.
+3. **How many helpers at once.** The standing rule is three for a refactor, because refactor helpers used to
+   share files. Since October every feature has its own folder.
+   **Answer: for this plan, up to twelve editing at once,** each owning whole folders or whole documents, and no
+   more than **eight** at once when they run tests; plus the auditor, the bookkeeper and one Deck driver.
+4. **Usage.** The maintainer said: no stopping for the five-hour window. So for this session:
+   **(a)** the five-hour line is off. Helpers keep starting until the limit itself stops them, and
+   the session restarts itself after the reset (§ 7). **Changed later the same day (14 December, 23:20, D149):** the
+   maintainer set the five-hour line to 65 percent "for all sessions". **At go (19 December) they said: "keep the 65
+   percent line".** So no new helper starts past 65 percent here either, with D149's two exceptions: they ask for
+   helpers at once, or the window resets in under an hour and is under 90 percent used.
+   **(b)** **Answer: the 90 percent weekly line stays.** At 90 percent of the week the session starts no new
+   helper, finishes what is running, reports, and waits for the maintainer.
+   **(c)** May the session wait with a Deck block (only that) until just after a reset when the window is
+   nearly full? A Deck driver cut off mid-press leaves the Deck wherever it was.
+   **Answer: yes, with a condition.** In the maintainer's words: "notify me in the chat and give me the option
+   to override immediately". So the moment the session holds a Deck block back it says so in the chat (which
+   block, how full the window is, when the block will start), and one word from the maintainer starts the
+   block at once. Nothing else is ever held back.
+   **(d)** **Answer: yes.** If Fable's own weekly counter runs out, the audit goes on with Opus extra-high and
+   the report says which work was audited by which model.
+5. **The comment rule.** Take plan numbers, dates, test-row names and "this used to" out of code comments;
+   keep every reason, in plain words. Add the rule to `docs/code-clarity.md` so it does not grow back. Examples
+   11 to 16 on the [wording page](../planning/assets/112-wording-examples.md) show it.
+   **Answer: yes, everywhere.** This does not undo the October call that the explanations stay; it makes them
+   about the code as it is now.
+6. **Tests: merge the small files by topic?** One screen part has 57 test files. Merging takes the screen
+   tests from 667 files to about 450. It saves few lines (3 to 5 %); the gain is finding things. The risk is a
+   test that quietly stops running; a counted list of test names, before and after, catches it.
+   **Answer: yes, with a pilot first** (the easiest group, 26 files into 7); if the pilot's proof shows a
+   problem, the merge stops there and the rest of the test work goes on.
+7. **Documents.** **Answer: yes to all four.**
+   **(a)** Finished plans, finished audits and settled mock-up boards move to the workshop repo, as in October.
+   **(b)** The lessons file becomes one row per lesson (what to do, one sentence of why, what enforces it),
+   with each story kept in the workshop. **The maintainer's quoted words about the held helpers (2026-10-25)
+   stay in the repo exactly as they are,** as asked then.
+   **(c)** The D-pad guide keeps its rules and four worked examples, and gets one line per control naming the
+   test that pins it. The long per-control descriptions, which repeat what those tests check, go to the workshop.
+   **(d)** From now on a finished plan moves to the workshop in its own wrap-up, so this does not grow back.
+8. **Helper files and two long trials.** Fold the seven bug-fix helper files into one rules page and three
+   short files; delete the four Opus versions (no routing table names them); retire October's five clean-up
+   helpers at the end of this plan. Haiku for mechanical one-star fixes has been "on trial" for 67 days and the
+   second-opinion helper for 62.
+   **Answer: fold them, adopt both trials and drop the word "trial".**
+   One part is already done: the two rules that disagreed with the runbook were corrected on 2026-12-14, on
+   the maintainer's word, in those seven files and in the feature and knowledge-base helper files, so that
+   plan 111 runs on the right rules (§ 1).
+9. **Checking scripts.** Plan 86 said to ask before retiring any.
+   **Answer: keep everything `verify.py` runs** (the size limits and the growth limit are what stop the regrowth
+   this plan cleans up); move one-off scripts that nothing calls to the workshop, each named in the report.
+   Nothing is deleted.
+10. **The biggest back-end function** (`run_game_ai_request`, about 1,000 lines, 13 inputs): split it into
+    named steps this session? It has no D-pad code and thirteen test files.
+    **Answer: yes, as the last code job,** with the audit and a second opinion before it lands; dropped without
+    argument if its tests do not hold.
+11. **The freeze.** **Answer: yes.** While this runs, no other chat commits to the branch. Other chats may
+    read and plan.
+12. **Pushing.** **Answer: as before, the session pushes nothing** and hands the maintainer the command at the
+    end.

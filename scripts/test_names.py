@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Title: test names
 
-Purpose: write down the name of every test the repo has, one line per test, and compare two such
+Purpose: write down the name of every screen and back-end test, one line per test, and compare two such
     lists. When test files are merged or split, a test can quietly stop running: two tests with
     the same name become one, a moved file takes a test with it, a file fails to load and its tests
     vanish. A counted list of names before the change and after it makes that visible. Repeated
@@ -16,8 +16,12 @@ Solves: October's lists were made by hand from a recipe (docs/audit/clean-up-rou
 Does not: run any test body. Screen tests are listed by vitest's own `list` command, back-end tests
     by unittest's loader, which imports each test module but runs nothing. Does not list skipped,
     todo or conditionally-skipped screen tests (vitest leaves them out of its list; the repo has
-    none today), and does not tell you whether a test passes. Does not install anything and never
-    writes outside the folder it is told to write to.
+    none today). A back-end test whose method or class carries a skip mark stays on the list with
+    " [skip]" after its name, so a new skip shows as a change; a skip decided while the test runs
+    (self.skipTest, a skip inside setUp) cannot be seen. Does not list the node test files under
+    scripts/ (*.test.mjs), only src/**/*.test.ts(x) and tests/test_*.py. Does not tell you whether
+    a test passes. Does not install anything and never writes outside the folder it is told to
+    write to.
 
 Commands:
   test_names.py write <out-dir> [--side screen|python|both] [--files <paths...>]
@@ -255,11 +259,21 @@ def _flatten(suite):
             yield item
 
 
+SKIP_MARK = " [skip]"
+
+
+def _is_marked_skip(case) -> bool:
+    """True when the test method or its class carries a skip mark (@skip, @skipIf(True), @skipUnless(False))."""
+    method = getattr(case, getattr(case, "_testMethodName", ""), None)
+    return bool(getattr(method, "__unittest_skip__", False) or getattr(type(case), "__unittest_skip__", False))
+
+
 def python_test_names(tests_dir: Path, files: Optional[list[str]] = None) -> tuple[list[str], list[str]]:
     """Every back-end test as `module.Class.test_name`, sorted; plus warnings.
 
     `files` are file names inside `tests_dir` (like `test_x.py`). A module that fails to import
-    comes back from unittest as a `_FailedTest`; that raises ToolError naming the module and the
+    comes back from unittest as a `_FailedTest`; a test whose method or class carries a skip mark
+    gets " [skip]" after its name, so a skip added by a merge reads as a change; that raises ToolError naming the module and the
     import error, never a test line. Needs prepare_python_path() to have run when the test
     modules import repo code.
     """
@@ -289,7 +303,7 @@ def python_test_names(tests_dir: Path, files: Optional[list[str]] = None) -> tup
                 err = getattr(case, "_exception", None)
                 broken.append(f"{module}: {type(err).__name__ if err else 'failed'}: {err}")
             else:
-                lines.append(case.id())
+                lines.append(case.id() + (SKIP_MARK if _is_marked_skip(case) else ""))
     finally:
         # Leave no trace: test modules added to sys.modules and the path entry unittest inserted.
         for mod_name in set(sys.modules) - modules_before:
@@ -445,7 +459,6 @@ def side_pairs(before: Path, after: Path, only: str) -> list[tuple[str, Path, Pa
 
 def compare_lists(before: Path, after: Path, strict: bool, allow: Optional[Path], only: str, out=print) -> int:
     expected = parse_allow(allow) if allow else collections.Counter()
-    pooled_delta: collections.Counter = collections.Counter()
     full_diff_total = 0
     full_diff_unexplained = 0
     per_side = []
@@ -454,19 +467,33 @@ def compare_lists(before: Path, after: Path, strict: bool, allow: Optional[Path]
         for where, lines in ((b_file, b_lines), (a_file, a_lines)):
             if lines and guess_side(lines, str(where)) != side:
                 raise ToolError(f"{where} looks like a {guess_side(lines, str(where))} list, not a {side} list")
+        if not b_lines and not a_lines:
+            raise ToolError(f"both lists are empty, nothing was compared ({side}: {b_file} and {a_file})")
         b_names = collections.Counter(bare_name(x, side) for x in b_lines)
         a_names = collections.Counter(bare_name(x, side) for x in a_lines)
         b_full, a_full = collections.Counter(b_lines), collections.Counter(a_lines)
         delta = collections.Counter({n: a_names[n] - b_names[n] for n in set(b_names) | set(a_names) if a_names[n] != b_names[n]})
-        pooled_delta.update(delta)
         per_side.append((side, b_lines, a_lines, b_names, a_names, b_full, a_full, delta))
 
     # Compare the real change of every name with what --allow expected (nothing, by default).
+    # Each side is judged on its own: a name lost on the screen side is never cancelled by the
+    # same name gained on the back-end side.
     allowed_names = set(expected)
-    names_with_delta = {n for n, d in pooled_delta.items() if d != 0}
-    unexpected = sorted(n for n in names_with_delta if n not in allowed_names)
-    wrong_amount = sorted(n for n in allowed_names if pooled_delta.get(n, 0) not in (0, expected[n]))
-    not_happened = sorted(n for n in allowed_names if pooled_delta.get(n, 0) == 0 and expected[n] != 0)
+    unexpected: list[tuple[str, str, int]] = []   # (side, name, change)
+    wrong_amount: list[tuple[str, str, int]] = []
+    met: set[str] = set()
+    any_change = False
+    for side, *_rest, delta in per_side:
+        for n, d in sorted(delta.items()):
+            any_change = True
+            if n not in allowed_names:
+                unexpected.append((side, n, d))
+            elif d != expected[n]:
+                wrong_amount.append((side, n, d))
+            else:
+                met.add(n)
+    touched = {n for _side, n, _d in wrong_amount}
+    not_happened = sorted(n for n in allowed_names if expected[n] != 0 and n not in met and n not in touched)
 
     for side, b_lines, a_lines, b_names, a_names, b_full, a_full, delta in per_side:
         out(f"== {side} ==")
@@ -481,7 +508,7 @@ def compare_lists(before: Path, after: Path, strict: bool, allow: Optional[Path]
         def tag(n: str) -> str:
             if not allowed_names:
                 return ""
-            return "   [expected: --allow]" if n in allowed_names and pooled_delta[n] == expected[n] else "   [NOT in --allow]"
+            return "   [expected: --allow]" if n in allowed_names and delta[n] == expected[n] else "   [NOT in --allow]"
 
         out(f"names that WENT (gone from the after list): {len(went)}")
         for n in went:
@@ -509,13 +536,13 @@ def compare_lists(before: Path, after: Path, strict: bool, allow: Optional[Path]
 
     names_ok = not unexpected and not wrong_amount and not not_happened
     out("== result ==")
-    for n in unexpected:
+    for side, n, d in unexpected:
         if allow:
-            out(f"FAIL: a change that --allow does not list: '{n}' ({pooled_delta[n]:+d} copies)")
+            out(f"FAIL: a change that --allow does not list ({side}): '{n}' ({d:+d} copies)")
         else:
-            out(f"FAIL: the names differ: '{n}' ({pooled_delta[n]:+d} copies); see the lists above")
-    for n in wrong_amount:
-        out(f"FAIL: --allow said {expected[n]:+d} for '{n}' but the real change is {pooled_delta[n]:+d}")
+            out(f"FAIL: the names differ ({side}): '{n}' ({d:+d} copies); see the lists above")
+    for side, n, d in wrong_amount:
+        out(f"FAIL: --allow said {expected[n]:+d} for '{n}' but the real change on the {side} side is {d:+d}")
     for n in not_happened:
         out(f"FAIL: --allow expected a change that did not happen: '{n}' (wanted {expected[n]:+d}, found 0)")
     strict_ok = True
@@ -524,7 +551,7 @@ def compare_lists(before: Path, after: Path, strict: bool, allow: Optional[Path]
         out(f"FAIL (--strict): {full_diff_unexplained} full line(s) differ, so a test moved to another file/class or was renamed")
     if names_ok and strict_ok:
         extra = f" ({full_diff_total} full line(s) differ only in file/class)" if full_diff_total and not strict else ""
-        out(("OK: the names and their counts are " + ("exactly as --allow expected" if allow and names_with_delta else "identical")) + extra)
+        out(("OK: the names and their counts are " + ("exactly as --allow expected" if allow and any_change else "identical")) + extra)
         return 0
     return 1
 

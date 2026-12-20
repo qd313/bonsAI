@@ -110,6 +110,47 @@ class CompareScreenTests(TempDirCase):
         self.assertIn("1 copy fewer", out)
 
 
+class CompareGuardTests(TempDirCase):
+    def test_two_empty_lists_are_a_tool_error_not_identical(self):
+        before, after = self.lists("b", screen=[]), self.lists("a", screen=[])
+        write(before / "screen.txt", "")
+        write(after / "screen.txt", "")
+        code, out, err = run_main("compare", str(before), str(after))
+        self.assertEqual(code, 2)
+        self.assertIn("both lists are empty, nothing was compared", err)
+        self.assertNotIn("identical", out)
+
+    def test_a_list_that_emptied_is_still_a_difference_not_an_error(self):
+        before = self.lists("b", screen=["f.test.ts > t"])
+        after = self.lists("a", screen=[])
+        write(after / "screen.txt", "")
+        self.assertEqual(run_main("compare", str(before), str(after))[0], 1)
+
+    def test_a_name_lost_on_the_screen_side_is_not_cancelled_by_the_same_name_gained_on_the_back_end_side(self):
+        before = self.lists("b", screen=["f.test.ts > X", "f.test.ts > keep"], python=["test_a.T.test_k"])
+        after = self.lists("a", screen=["f.test.ts > keep"], python=["test_a.T.test_k", "test_a.T.X"])
+        code, out, _ = run_main("compare", str(before), str(after))
+        self.assertEqual(code, 1, out)
+        self.assertIn("(screen): 'X' (-1 copies)", out)
+        self.assertIn("(python): 'X' (+1 copies)", out)
+
+    def test_an_allowed_loss_on_one_side_does_not_excuse_a_gain_of_the_same_name_on_the_other(self):
+        before = self.lists("b", screen=["f.test.ts > X", "f.test.ts > keep"], python=["test_a.T.test_k"])
+        after = self.lists("a", screen=["f.test.ts > keep"], python=["test_a.T.test_k", "test_a.T.X"])
+        allow = write(self.tmp / "allow.txt", "- X\n")
+        code, out, _ = run_main("compare", str(before), str(after), "--allow", str(allow))
+        self.assertEqual(code, 1, out)
+        self.assertIn("on the python side is +1", out)
+
+    def test_a_skip_mark_added_to_a_back_end_test_shows_as_a_change(self):
+        before = self.lists("b", python=["test_a.T.test_x", "test_a.T.test_y"])
+        after = self.lists("a", python=["test_a.T.test_x [skip]", "test_a.T.test_y"])
+        code, out, _ = run_main("compare", str(before), str(after))
+        self.assertEqual(code, 1)
+        self.assertIn("- test_x\n", out)
+        self.assertIn("+ test_x [skip]", out)
+
+
 class CompareAllowTests(TempDirCase):
     def setUp(self):
         super().setUp()
@@ -146,7 +187,7 @@ class CompareAllowTests(TempDirCase):
         after2 = self.lists("a2", screen=["g.test.ts > keep", "g.test.ts > old"])
         code, out, _ = run_main("compare", str(self.before), str(after2), "--allow", str(allow))
         self.assertEqual(code, 1)
-        self.assertIn("--allow said -1 for 'dup' but the real change is -2", out)
+        self.assertIn("--allow said -1 for 'dup' but the real change on the screen side is -2", out)
 
     def test_a_badly_written_allow_line_is_a_tool_error_not_a_pass(self):
         after = self.lists("a", screen=["f.test.ts > keep", "f.test.ts > old", "f.test.ts > dup", "f.test.ts > dup"])
@@ -263,6 +304,53 @@ class PythonListingTests(TempDirCase):
         """)
         lines, _ = tn.python_test_names(self.tests_dir, ["test_names_fx_twice.py"])
         self.assertEqual(lines, ["test_names_fx_twice.TwiceTests.test_same"])
+
+    def test_a_method_with_a_skip_mark_stays_listed_with_the_mark_after_its_name(self):
+        write(self.tests_dir / "test_names_fx_skips.py", """
+            import unittest
+
+            class MethodTests(unittest.TestCase):
+                @unittest.skip("not now")
+                def test_marked(self): pass
+
+                @unittest.skipIf(True, "yes")
+                def test_marked_if(self): pass
+
+                @unittest.skipIf(False, "no")
+                def test_not_marked_if(self): pass
+
+                def test_plain(self): pass
+
+                def test_skips_while_running(self):
+                    self.skipTest("decided at run time; cannot be seen")
+        """)
+        lines, _ = tn.python_test_names(self.tests_dir, ["test_names_fx_skips.py"])
+        self.assertEqual(lines, [
+            "test_names_fx_skips.MethodTests.test_marked [skip]",
+            "test_names_fx_skips.MethodTests.test_marked_if [skip]",
+            "test_names_fx_skips.MethodTests.test_not_marked_if",
+            "test_names_fx_skips.MethodTests.test_plain",
+            "test_names_fx_skips.MethodTests.test_skips_while_running",
+        ])
+
+    def test_every_test_of_a_class_with_a_skip_mark_carries_the_mark(self):
+        write(self.tests_dir / "test_names_fx_classskip.py", """
+            import unittest
+
+            @unittest.skip("whole class")
+            class OffTests(unittest.TestCase):
+                def test_a(self): pass
+                def test_b(self): pass
+
+            class OnTests(unittest.TestCase):
+                def test_c(self): pass
+        """)
+        lines, _ = tn.python_test_names(self.tests_dir, ["test_names_fx_classskip.py"])
+        self.assertEqual(lines, [
+            "test_names_fx_classskip.OffTests.test_a [skip]",
+            "test_names_fx_classskip.OffTests.test_b [skip]",
+            "test_names_fx_classskip.OnTests.test_c",
+        ])
 
     def test_loading_leaves_no_fixture_module_behind(self):
         tn.python_test_names(self.tests_dir)

@@ -1,0 +1,118 @@
+/**
+ * Title: The paperclip's menu opens where a person can see it
+ * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, and that its
+ *          keys did not change.
+ * Used for: MainTabAttachMenuPopover.tsx.
+ * Solves: Measured on the Deck 2026-12-19 (row P111-PAPERCLIP-MENU-HIDDEN). The menu opened below the paperclip, and the Ask
+ *         row is the last thing in the panel: with a long answer scrolled to its middle its two lines stood at 765 to 836 on
+ *         a page 766 high, with the ring on a line nobody could see. At the end of an answer Steam pushed the page up to
+ *         make room, so it looked fine there.
+ * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours).
+ */
+import React from "react";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
+
+import { DECK_MENU_GAP_PX } from "../../../shared/constants";
+import { MainTabAttachMenuPopover, type MainTabAttachMenuPopoverProps } from "./MainTabAttachMenuPopover";
+
+const MENU_HEIGHT = 71;
+
+/** The question box with its strip, the paperclip in it, and the page's height, as read on the Deck. */
+const SCREENS = [
+  { name: "the outside screen", page: 766, host: [691, 759], clip: [738, 758] },
+  { name: "the Deck's own screen", page: 454, host: [380, 448], clip: [427, 447] },
+] as const;
+
+function rect(top: number, bottom: number, left: number, right: number): DOMRect {
+  return { top, bottom, left, right, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) };
+}
+
+function place(box: readonly [number, number], left: number, right: number): HTMLElement {
+  const el = document.createElement("div");
+  el.getBoundingClientRect = () => rect(box[0], box[1], left, right);
+  document.body.appendChild(el);
+  return el;
+}
+
+function buildProps(overrides: Partial<MainTabAttachMenuPopoverProps>): MainTabAttachMenuPopoverProps {
+  return {
+    open: true,
+    anchorRef: { current: null },
+    hostRef: { current: null },
+    firstMenuItemRef: { current: null },
+    onSelect: vi.fn(),
+    onRequestClose: vi.fn(),
+    onFocusPaperclip: vi.fn(() => true),
+    ...overrides,
+  };
+}
+
+/** The component's own tree, read before React mounts it: the fake Decky parts drop Steam's nav props on the way to the DOM. */
+let lastTree: React.ReactNode = null;
+function Harness(props: MainTabAttachMenuPopoverProps) {
+  lastTree = MainTabAttachMenuPopover(props);
+  return lastTree;
+}
+function rows(node: React.ReactNode, out: React.ReactElement[] = []): React.ReactElement[] {
+  if (Array.isArray(node)) node.forEach((child) => rows(child, out));
+  else if (React.isValidElement(node)) {
+    const props = node.props as { className?: string; children?: React.ReactNode };
+    if (props.className?.split(" ").includes("bonsai-attach-menu-item-btn")) out.push(node);
+    rows(props.children, out);
+  }
+  return out;
+}
+const key = (row: React.ReactElement, name: string) => (row.props as Record<string, () => unknown>)[name];
+
+describe("the paperclip's menu", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+    lastTree = null;
+  });
+
+  for (const screen of SCREENS) {
+    it(`stands wholly in view above the paperclip on ${screen.name}`, () => {
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(MENU_HEIGHT);
+      const host = place(screen.host, 48, 348);
+      const clip = place(screen.clip, 56, 76);
+      const { container } = render(
+        <MainTabAttachMenuPopover {...buildProps({ anchorRef: { current: clip }, hostRef: { current: host } })} />,
+      );
+
+      const menu = container.querySelector<HTMLElement>(".bonsai-attach-menu-floater")!;
+      const top = screen.host[0] + parseFloat(menu.style.top);
+      expect(menu.style.visibility).toBe("visible");
+      expect(top + MENU_HEIGHT).toBe(screen.clip[0] - DECK_MENU_GAP_PX);
+      expect(top).toBeGreaterThan(0);
+      expect(top + MENU_HEIGHT).toBeLessThanOrEqual(screen.page);
+    });
+  }
+
+  it("stays hidden until its height is known, so it never flashes in a wrong place", () => {
+    const { container } = render(
+      <MainTabAttachMenuPopover
+        {...buildProps({ anchorRef: { current: place([738, 758], 56, 76) }, hostRef: { current: place([691, 759], 48, 348) } })}
+      />,
+    );
+    expect(container.querySelector<HTMLElement>(".bonsai-attach-menu-floater")!.style.visibility).toBe("hidden");
+  });
+
+  it("keeps its keys: Up from the first line and B go back to the paperclip, Down on the last line holds", () => {
+    const onRequestClose = vi.fn();
+    const onFocusPaperclip = vi.fn(() => true);
+    render(<Harness {...buildProps({ onRequestClose, onFocusPaperclip })} />);
+    const [first, last] = rows(lastTree);
+
+    expect(key(last, "onMoveDown")()).toBe(true);
+    expect(onRequestClose).not.toHaveBeenCalled();
+    key(first, "onMoveUp")();
+    key(last, "onCancelButton")();
+    expect(onRequestClose).toHaveBeenCalledTimes(2);
+    expect(onFocusPaperclip).toHaveBeenCalledTimes(2);
+  });
+});

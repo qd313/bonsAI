@@ -18,8 +18,8 @@
  *     │           ...........................................│
  *     │ [clip] (game) ...... [mode ▾] [mic/stop] [x] [Ask →] │  <- bottom strip
  *     └──────────────────────────────────────────────────────┘
- *        (the attach menu opens under the paperclip;
- *         the mode menu opens under [mode ▾]; [x] only with words)
+ *        (the attach menu opens above the paperclip;
+ *         the mode menu above [mode ▾]; [x] only with words)
  *
  *     (attached screenshot, only while one is attached)
  *     [ thumbnail + name ......................... ] [ x ]

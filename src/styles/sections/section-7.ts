@@ -107,7 +107,7 @@ export function buildSection7Section(): string {
           background-color: rgb(40, 50, 62) !important;
         }
 
-        /* Attach menu: same solid-stack paint model as ask-mode (opens downward below paperclip). */
+        /* Attach menu: same solid-stack paint model as ask-mode (opens upward above the paperclip). */
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater,
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater div,
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater .Panel.Focusable,

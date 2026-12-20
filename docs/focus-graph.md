@@ -514,6 +514,9 @@ that empties the box (only while the box has words), the small ASK. The game tag
   (plan 110 lane AC put Auto first). Up and Down walk the rows, siblings in one container; Down on Expert holds
   still; Up from Auto, B, or A on a row closes the menu and hands the ring back to the mode button; Left and Right
   do nothing.
+- **The paperclip's menu** opens upward too, with the ring on its first row that can be used (since 2026-12-19; downward it
+  was out of sight while the answer stood at its middle). Up from the first row or B closes it and hands the ring back to the
+  paperclip; Down on the last row holds still; Left and Right do nothing.
 - **Up from the mode button, the mic or Stop, the X and ASK goes to the question box,** by Steam's own
   transfer (`takeNavFocus("unified-input")`), the mirror of Down. Up from the paperclip is unchanged: the
   character picture when it shows, else Steam's own step onto the box.

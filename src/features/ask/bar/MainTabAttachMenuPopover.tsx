@@ -4,16 +4,19 @@
  * Purpose: The small pop-up list that opens when someone taps the paperclip
  * next to the Ask bar. It offers two things: close the menu and take a new
  * screenshot, or attach a screenshot already on the system. It draws itself
- * just below the paperclip and moves the D-pad ring onto its first row —
+ * just above the paperclip and moves the D-pad ring onto its first row —
  * skipping whichever one is greyed out — the moment it opens.
  *
  * Used for: The unified Ask bar, wherever the paperclip sits, on both the
  * Steam Deck and desktop.
  *
  * Solves: Like the mode menu next to it, this has to float in exactly the
- * right spot below a small icon inside a cramped row, so it is its own
+ * right spot above a small icon inside a cramped row, so it is its own
  * small popover, positioned by reading the paperclip's own on-screen
- * position rather than relying on Steam's own menu placement.
+ * position rather than relying on Steam's own menu placement. The Ask row is
+ * the last thing in the panel, so there is no room under it: opened downward,
+ * the menu was out of sight whenever the answer was scrolled to its middle
+ * (seen on the Deck 2026-12-19).
  *
  * Does not: Take the screenshot or open the screenshot browser itself, and
  * does not talk to the backend at all. It only reports which of the two
@@ -60,7 +63,7 @@ type MenuPosition = {
 };
 
 /**
- * Inline attach menu below the paperclip — host-relative absolute positioning (no portal).
+ * Inline attach menu above the paperclip — host-relative absolute positioning (no portal).
  */
 export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
   const {
@@ -99,7 +102,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
       if (menuH === 0) return;
       const nextPos: MenuPosition = {
         left: Math.max(0, a.left - h.left),
-        top: a.bottom - h.top + DECK_MENU_GAP_PX,
+        top: a.top - h.top - menuH - DECK_MENU_GAP_PX, // upward, like the mode menu: negative, over the box
         minWidth: menuW,
       };
       setMenuPos(nextPos);

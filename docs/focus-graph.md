@@ -363,7 +363,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   lands on its hidden tab buttons, and the hidden-header trap throws the ring back, so the press does nothing. Up from the
   chat's top is the mirror (`takeAboveTheChat`). Pinned by `MainTab.tabBarDownEarlier.test.tsx` (the first three stops)
   and `topStrip.test.tsx` (a bounded walk from the strip to the chat and back). **Not pinned:** the fourth and fifth stops (no test I opened names them).
-- **The chats menu** (stops in one container: "Your chats", chat 1 to chat n, then New chat, Rename chat, Sum up this chat,
+- **The chats menu** (stops in one container, under the heading "Your chats": chat 1 to chat n, then New chat, Rename chat, Sum up this chat,
   Save to Desktop note, Delete chat). A or a tap on the name opens it and hands the ring to the open chat's row by
   transfer, retried for 0.6 seconds. Up and Down walk the chats, Left and Right cross a row of actions and hold at its
   ends, and Left and Right on a chat hold. Up from the first chat, B on any stop, and every action put the ring back on the
@@ -627,10 +627,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   section's first control, else to the next line. Up goes to the previous section's last control when it is open, else to its
   line. The first line's Up goes to the tab bar. The last line's Down, and the last control's Down, go to the floating Open
   all button, and Up from the button comes back. Right from any line puts the ring on the button. On the button, A opens or
-  closes every section and the ring stays on it, Up, Down, Left and B put the ring back on the line it came from, and Right
-  holds. LB and RB work with the ring on the button, because the dock is outside Steam's Tabs. **Each tab's first visit, and
+  closes every section and the ring stays on it, Up, Left and B put the ring back on the line it came from. Right
+  holds. Down holds too, or goes to the download bar's Cancel while a download shows. LB and RB work with the ring on the button, because the dock is outside Steam's Tabs. **Each tab's first visit, and
   every return after a tab switch, has its first section open and the rest shut**, and the open set survives a popup
-  closing but not a tab switch (`closeAllFoldedSections`, called from the shell's `selectTab`). Owner: `FoldedSection.tsx`,
+  closing but not a tab switch (`closeAllFoldedSections`, called from the shell's `selectTab` for the bar or Y, and from `onTabsShowTab` for Steam's LB and RB). Owner: `FoldedSection.tsx`,
   `FoldAllButton.tsx`, `TabHelpStrip.tsx`, `foldedTabsStore.ts`, `src/features/folded-tabs/`. Pinned by
   `FoldedSection.test.tsx`, `FoldAllButton.test.tsx` and the three tab walks below. *Why one column:* every line, every
   control of an open section and the next line are children of one `Focusable` with `flow-children="vertical"`

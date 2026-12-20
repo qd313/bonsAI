@@ -11,7 +11,7 @@
  *
  * Used for: the pending-poll branch of useBonsaiAskOrchestration.ts.
  *
- * Solves: Measured on the Deck 2026-09-24 with a game running: each of those renders took 85 to
+ * Solves: Measured on the Deck with a game running: each of those renders took 85 to
  * 100 ms of the Steam page's own time, and the panel dropped to 10-30 frames a second while the
  * question was answered. Renders that change nothing on screen are the cheapest ones to remove.
  *

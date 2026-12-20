@@ -4,14 +4,14 @@
  *          with whichever game Steam reports running, on its own timer.
  * Used for: The Ask hook calls this and gets back the one function it also calls directly
  *           elsewhere — before and after an Ask, and whenever a saved snapshot is restored.
- * Solves: The game tag used to only learn about a game change through the Strategy
+ * Solves: Without its own timer, the game tag would only learn about a game change through the Strategy
  *         checklist's own poll (a different feature) or an Ask's status poll landing.
  *         Measured on the Deck: it stayed wrong for minutes in both directions — naming a
  *         game after it was exited, and never naming one that had just launched — while the
  *         panel stayed open the whole time. This hook gives the game tag its own timer.
  * Does not: Decide what to show when nothing is running, or read the survived snapshot —
  *           both stay the caller's job (see askOrchestrationRestore.ts for the mount case).
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-24. It must stay at exactly
+ * Caution: Called from useBonsaiAskOrchestration. It must stay at exactly
  *          this point in the Ask hook's own hook list — React matches hooks by the order
  *          they run, not by name.
  */
@@ -22,11 +22,10 @@ import type { OllamaContextUi } from "../../../types/bonsaiUi";
 
 /**
  * How often the Ask box's game tag re-checks which game Steam reports as running while this hook
- * stays mounted. Before this poll existed, the game tag only picked up a game change through
+ * stays mounted. Without this poll the game tag only picks up a game change through
  * `trackedRunningAppId` (owned by the Strategy checklist, a different feature) or by restarting
  * the plugin outright — on the Deck the tag was measured staying wrong for minutes, in both
- * directions, while the panel never closed (roadmap: "The panel only learns which game is
- * running when it starts, and never again"). A few seconds, not faster: this is cheap but it
+ * directions, while the panel never closed. A few seconds, not faster: this is cheap but it
  * does not need to be instant.
  */
 const GAME_CONTEXT_POLL_MS = 2000;
@@ -63,7 +62,7 @@ export function useOllamaGameContextSync(a: UseOllamaGameContextSyncArgs): () =>
       ) {
         return prev;
       }
-      /* The low-memory warning's numbers belong to the answer, not the game: closing the game, as the warning says, keeps them (plan 111).
+      /* The low-memory warning's numbers belong to the answer, not the game: closing the game, as the warning says, keeps them.
          So does why the rest of an answer did not arrive. */
       const { low_memory, rest_missing } = prev ?? {};
       return { ...next, ...(low_memory && { low_memory }), ...(rest_missing && { rest_missing }) };

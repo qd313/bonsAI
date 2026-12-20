@@ -215,11 +215,11 @@ export function applyBackgroundStatus(
     reseedSuggestedPrompts,
   } = parts;
 
-  /* Plan 68: the Sum up button's own job has no question and no answer to paint (useChatSumUpJob). */
+  /* The Sum up button's own job has no question and no answer to paint (useChatSumUpJob). */
   if (status.kind === "sum_up") return;
   const appId = status.app_id ?? "";
   const appContext = status.app_context === "active" ? "active" : "none";
-  // The line's game: this status's, unless it names none while Steam has one running (PLAN76-L6).
+  // The line's game: this status's, unless it names none while Steam has one running.
   const statusGame = gameFieldsFromStatus(
     appId,
     appContext,
@@ -250,7 +250,7 @@ export function applyBackgroundStatus(
    * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
    * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
    * closes and this read runs on every start, so the answer the back end still held came back
-   * under a blank question, drawn as "..." (the last chat deleted, plan 93 lane B8). The safer
+   * under a blank question, drawn as "..." (the last chat deleted). The safer
    * rule is to refuse it, finished or pending: a chat to put the answer in always exists before a
    * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
    * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
@@ -264,7 +264,7 @@ export function applyBackgroundStatus(
     // keepIfUnchanged: this arrives as a new object on every 150 ms poll; the same one must
     // not re-render the whole plugin (keepIfUnchanged.ts has the Deck measurement).
     setOllamaContext((prev) => keepIfUnchanged(prev, {
-      // Plan 54 gap 1/2: the pending poll is the only source of these while the answer is
+      // The pending poll is the only source of these while the answer is
       // still streaming — lastExchange stays empty until completion.
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
@@ -336,7 +336,7 @@ export function applyBackgroundStatus(
       }));
     }
     /*
-     * Plan 58 phase 1: the "From the notes" block's own material, read on every poll the
+     * The "From the notes" block's own material, read on every poll the
      * same way the reasoning slice above is. Unlike that slice this is not "keep the old
      * value when a poll carries nothing new" -- retrieval decides this once per turn and the
      * published value is stable for the rest of it, so an empty array here is itself the
@@ -363,7 +363,7 @@ export function applyBackgroundStatus(
     return;
   }
 
-  /* Plan 111: a long answer's later part failed. It ends as a stopped answer does, except for a chat that is not
+  /* A long answer's later part failed. It ends as a stopped answer does, except for a chat that is not
      on screen: nobody pressed Stop here, so that one takes the quiet road a failed answer takes below. */
   const restMissing = normalizeRestMissing(status.rest_missing);
   const brokeOffElsewhere = restMissing !== undefined && paintsForeignSlot;
@@ -420,7 +420,7 @@ export function applyBackgroundStatus(
     setOllamaContext({
       ...statusGame,
       asked_entity: status.strategy_spoiler_asked_entity ?? "",
-      low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // plan 111: the warning's room bar
+      low_memory: paintsForeignSlot ? undefined : normalizeLowMemory(status.low_memory), // the warning's room bar
     });
     setIsAsking(false);
     setIsForeignPendingAsk(false);
@@ -452,7 +452,7 @@ export function applyBackgroundStatus(
     }
 
     setLastRequestId(typeof status.request_id === "number" ? status.request_id : null);
-    receiveStatusOffer(status); // plan 92: the offer to keep the question as a note, or none
+    receiveStatusOffer(status); // the offer to keep the question as a note, or none
     if (status.status === "completed" && status.success) {
       const q = (status.question || fallbackQuestion || "").trim();
       // Same blank-only guard as the pending branch above: closes the case where the Ask
@@ -532,9 +532,9 @@ export function applyBackgroundStatus(
         lastStrategyAskQuestionRef.current = q;
         /*
          * Tag the payload with the slot that asked it, whether or not that is the slot on
-         * screen right now — CHAT-SLOTS-V3-05a: a Strategy branch block from slot A's poll
-         * used to paint straight into the shared state and show up in slot B, because this
-         * write (unlike `setLastExchange` just above) never checked `paintsForeignSlot`.
+         * screen right now: a Strategy branch block from slot A's poll would otherwise paint
+         * straight into the shared state and show up in slot B, because this write (unlike
+         * `setLastExchange` just above) never checks `paintsForeignSlot`.
          * The exposed value below hides it again the moment the owner and the active slot
          * disagree, so it reappears correctly if the user switches back to slot A instead
          * of leaking into whichever slot happens to be on screen when the poll lands.
@@ -548,14 +548,14 @@ export function applyBackgroundStatus(
         /*
          * The mode the REQUEST ran under, not the mode the panel is showing now.
          *
-         * This read used to be `a.askMode`, and `applyBackgroundStatusToUi` is a `useCallback`
+         * Reading `a.askMode` here would be wrong: `applyBackgroundStatusToUi` is a `useCallback`
          * whose deps are `[refreshInputTransparency, syncOllamaContextFromRunningApp]` — neither
-         * changes when the ask mode does, so the prop was frozen at its first-render value.
+         * changes when the ask mode does, so the prop is frozen at its first-render value.
          * Settings hydrate after mount, so that value is the default `"speed"` essentially
-         * always: the guard was false on every completed Ask and the checklist could never be
-         * stored, no matter what the user had selected. Measured on device 2026-08-27 through
+         * always: the guard would be false on every completed Ask and the checklist could never be
+         * stored, no matter what the user had selected. Measured on the device through
          * `dbg_fe_log` — the panel read Strategy, the backend logged `checklist_parsed=True`,
-         * and this line saw `askMode: "speed"`.
+         * and a read of `a.askMode` saw `"speed"`.
          *
          * `requestAskMode` (above) comes from the finished status, with `lastAskContextRef`
          * (written at submit from `askModeForRequest`) as the fallback — the checklist belongs
@@ -564,11 +564,10 @@ export function applyBackgroundStatus(
          */
         if (checklistPayload && requestAskMode === "strategy") {
           /*
-           * Only the game this answer was for may have its checklist drawn (plan 78,
-           * finding 3). A game quit or switched while the answer wrote leaves the on-screen
-           * list (and the ticks on it) belonging to another game or to none: merging into it
-           * showed the old game's list under the answer, and its plain "1", "2", "3" item ids
-           * carried ticks across. The list is still saved, under the game it was for, from
+           * Only the game this answer was for may have its checklist drawn. A game quit or
+           * switched while the answer wrote leaves the on-screen list (and the ticks on it)
+           * belonging to another game or to none: merging into it would show the old game's list
+           * under the answer, and its plain "1", "2", "3" item ids would carry ticks across. The list is still saved, under the game it was for, from
            * nothing but the answer's own items and that game's name.
            */
           paintAnswerChecklist({

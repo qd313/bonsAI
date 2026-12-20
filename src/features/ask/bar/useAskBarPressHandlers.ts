@@ -22,7 +22,7 @@
  * 2. handleStopPress: cancel, then take the ring to the question box.
  * 3. handleMicPress: remember when isAsking last went from true to false; a press within
  *    STOP_TURNS_MIC_GRACE_MS of that does what Stop does with the ring and starts nothing, a later
- *    press calls onMicInput as before.
+ *    press calls onMicInput.
  * 4. The moment isAsking goes from true to false (the answer finished, with no press), look where
  *    Steam's ring is. On nothing (and the page shown, no pop-up box open): take it to the question
  *    box through Steam's own transfer. Anywhere else, the corner button included: leave it alone.
@@ -35,7 +35,7 @@ import { getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDoc
 
 /*
  * How long after an answer ends a press on the corner button still counts as the Stop it was meant
- * for (plan 109, Deck block A2, 2026-12-01: the answer finished between the read of "Stop generation"
+ * for (seen on the Deck: the answer finished between the read of "Stop generation"
  * and the A press, and the A started a recording). 600 ms covers a press already on its way: seeing
  * the icon change and holding back takes a person about 400 to 500 ms, and the Deck adds its own press
  * delay. It stays short enough that someone who sees the microphone and means to use it is almost
@@ -46,8 +46,8 @@ import { getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDoc
 export const STOP_TURNS_MIC_GRACE_MS = 600;
 
 /*
- * Where the ring goes when an answer finishes with no press (plan 109 lane QB2). Measured on the Deck
- * 2026-12-01 in four blocks (workshop:test-evidence/plan109-M-BOX.json, plan109-M-BOX-2.json): a question
+ * Where the ring goes when an answer finishes with no press. Measured on the Deck
+ * (workshop:test-evidence/plan109-M-BOX.json, plan109-M-BOX-2.json): a question
  * sent with the keyboard's Enter leaves the ring on nothing -- the Enter path blurs the box to close the
  * keyboard, and nothing claims the ring after -- so once the answer was in, the first Down only placed the
  * ring, typing was refused, and the first RB changed no tab, every time. A ring on nothing goes to the
@@ -78,15 +78,15 @@ export function useAskBarPressHandlers(args: {
   const { isAsking, unifiedInput, onAskOllama, onCancelAsk, onMicInput, focusAskPrimary } = args;
 
   /*
-   * Every press of the Ask button used to leave nothing highlighted, with a real question and an
-   * empty box alike (measured 2026-09-05, four times). The cause lives outside this file: onAskOllama
+   * Every press of the Ask button would leave nothing highlighted, with a real question and an
+   * empty box alike (measured four times). The cause lives outside this file: onAskOllama
    * (useBonsaiAskOrchestration.ts) blurs whatever the page's own focus happens to be sitting on
    * before it even checks whether there is a question to send -- dismissing the on-screen keyboard
    * is bound to activeElement, not to whether this press did anything. Nothing downstream then
    * claims the ring, so it drops to nothing, and the next D-pad press has to place it again -- on a
    * fresh panel, that placing press lands on Decky's own back arrow above the plugin.
    *
-   * Fixed at the press itself rather than in the orchestration hook: hand the ring on to somewhere
+   * Handled at the press itself rather than in the orchestration hook: hand the ring on to somewhere
    * sensible right after firing the ask, through Steam's own transfer. A send moves it to the
    * question box, since a person may want to type a follow-up right away. An empty-box press never
    * sends anything, so the ring simply goes back to this same button -- a plain focus() here is
@@ -104,8 +104,8 @@ export function useAskBarPressHandlers(args: {
   }, [isAsking, unifiedInput, onAskOllama, focusAskPrimary]);
 
   /*
-   * Stop hands the ring to the question box, like a send does. Measured on the Deck 2026-09-27
-   * (plan 72, workshop:test-evidence/plan72-A2-STOP-RING-try1..3.json): Stop and Voice input are the
+   * Stop hands the ring to the question box, like a send does. Measured on the Deck
+   * (workshop:test-evidence/plan72-A2-STOP-RING-try1..3.json): Stop and Voice input are the
    * same corner button, so React keeps the one element when the answer ends and the ring stayed on
    * it, now reading "Voice input" -- the very next A turned the microphone on, 3 tries of 3. The
    * box is where a person goes next after cutting an answer short (a new or reworded question).

@@ -15,8 +15,8 @@
  * small popover, positioned by reading the paperclip's own on-screen
  * position rather than relying on Steam's own menu placement. The Ask row is
  * the last thing in the panel, so there is no room under it: opened downward,
- * the menu was out of sight whenever the answer was scrolled to its middle
- * (seen on the Deck 2026-12-19).
+ * the menu would be out of sight whenever the answer was scrolled to its middle
+ * (seen on the Deck).
  *
  * Does not: Take the screenshot or open the screenshot browser itself, and
  * does not talk to the backend at all. It only reports which of the two

@@ -8,8 +8,8 @@
  * field's own hint, and the drawn overlay used where the field cannot show a
  * multi-line hint itself).
  *
- * Solves: Only Strategy used to have a hint; Speed and Expert showed an empty
- * box. One table keyed by mode keeps all three in one place so a new mode
+ * Solves: Every mode, and Auto, has a hint, so no mode shows an empty box. One
+ * table keyed by mode keeps them in one place so a new mode
  * cannot be forgotten and the two drawing paths cannot disagree.
  *
  * Does not: decide when the hint shows (the box being empty is the caller's

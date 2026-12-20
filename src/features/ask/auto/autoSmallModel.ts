@@ -6,7 +6,7 @@
  * mention it. It is the screen's copy of the back end's `AUTO_SMALL_MODEL_TAG` and
  * `AUTO_SMALL_MODEL_DOWNLOAD_LABEL` (py_modules/backend/ollama/auto_small_model.py).
  *
- * Used for: the box that offers the small model's download (plan 110b lane AE) and the lines that name it.
+ * Used for: the box that offers the small model's download and the lines that name it.
  *
  * Solves: Swapping the model later is a one-line change on each side; tests/test_auto_small_model_parity.py
  * fails if the two sides are changed alone.

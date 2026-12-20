@@ -2,39 +2,35 @@
  * Title: The game tag in the question box's strip
  *
  * Purpose: A small game icon and the running game's name, drawn in the question box's bottom strip just
- * right of the paperclip; "No game" when none is running. It replaces the italic "Context: active game …" /
- * "Context: no active game detected" line that used to sit under the big Ask button (plan 84 step 2,
- * drawing frames "D" and "Z" in docs/planning/assets/84-vertical-room.html).
+ * right of the paperclip; "No game" when none is running.
  *
  * Used for: MainTabUnifiedAskBar.tsx, inside the strip's own row.
  *
- * Solves: The context line cost a whole row (18 points) under the ask area on a screen that has 454 in
- * all. The tag says the same thing inside a row that was already there, so the answer gets that room.
+ * Solves: Names the game inside a row the strip already has, instead of a line of its own under the ask area,
+ * which would cost a whole row (18 points) on a screen that has 454 in all. The answer gets that room.
  *
  * Does not: Take the D-pad ring or do anything when pressed. It only reads, so it is a label, not a stop
- * (docs/focus-graph.md, "The ask box's strip"). Does not decide which game is running; the game context
- * comes in from the caller, the same value the context line read.
+ * (docs/focus-graph.md). Does not decide which game is running; the game context
+ * comes in from the caller.
  *
  * How it works:
- * 1. askStripGameLabel turns the game context into the words the context line would have said, minus the
- *    "Context:" part: the game's name, its number when the name is missing, "No game" otherwise, and no
- *    tag at all while the context is not known yet (the line was not drawn then either).
- * 2. AskStripGameTag draws those words after a small game-pad icon, in the context line's colour and
+ * 1. askStripGameLabel turns the game context into the words to show: the game's name, its number
+ *    when the name is missing, "No game" otherwise, and no tag at all while the context is not known yet.
+ * 2. AskStripGameTag draws those words after a small game-pad icon, in a muted blue and
  *    italics, and lets the name shrink to an ellipsis when the strip runs out of room.
  */
 import type { OllamaContextUi } from "../../../types/bonsaiUi";
 import { textPx } from "../../../styles/textPx";
 
-/** The context line's own colour (MainTab.tsx before plan 84), kept so the tag reads as the same fact. */
+/** The tag's colour, a muted blue. */
 const GAME_TAG_COLOR = "#8fa8c4";
 
 /**
  * In: the game context MainTab hands the Ask bar (null or undefined before the first sync).
- * Out: the tag's words, or null for "draw no tag". Every branch of the old context line is here: an
- *      active game with a number shows its name, or "AppID <number>" when the name is blank; anything
- *      else is "No game" (the line's "no active game detected"); no context at all draws nothing, as the
- *      line did.
- * Can go wrong: nothing; a name of only spaces counts as missing, as it did on the line.
+ * Out: the tag's words, or null for "draw no tag". An active game with a number shows
+ *      its name, or "AppID <number>" when the name is blank; anything else is "No game"; no context at
+ *      all draws nothing.
+ * Can go wrong: nothing; a name of only spaces counts as missing.
  */
 function askStripGameLabel(context: OllamaContextUi | undefined): string | null {
   if (!context) return null;
@@ -44,7 +40,7 @@ function askStripGameLabel(context: OllamaContextUi | undefined): string | null 
   return "No game";
 }
 
-/** The drawing's game-pad glyph (ICON.game in the plan 84 drawing), drawn in the text's own colour. */
+/** A game-pad glyph, drawn in the text's own colour. */
 function GamePadGlyph() {
   return (
     <svg

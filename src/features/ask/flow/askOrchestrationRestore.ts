@@ -33,17 +33,17 @@ export function initialExpandedTurnKeyFromSurvival(): AskThreadExpandedTurnKey {
 
 /**
  * The Ask box's game tag context, resolved once at mount rather than left to wait for the
- * first Ask's status poll. Measured (CHIP-ROTATION-01, runs/CHIP-ROTATION-01-carousel-sample-half-life-2.json):
- * with Half-Life 2 already running, the game line read "Context: no active game detected" for a
+ * first Ask's status poll. Measured (workshop:test-evidence/CHIP-ROTATION-01-carousel-sample-half-life-2.json):
+ * with Half-Life 2 already running, the game tag read "No game" for a
  * full 96-second sample while the preset carousel already showed Half-Life 2's own chips — the
  * carousel detects the running game on mount (`Router.MainRunningApp`, same id `trackedRunningAppId`
- * tracks) but the game tag used to start from the last survived snapshot (or nothing) and only
- * ever got corrected once an Ask's status poll ran.
+ * tracks) but the game tag would start from the last survived snapshot (or nothing) and only
+ * get corrected once an Ask's status poll ran.
  *
  * `liveAppId` is the same id the preset carousel already reads on mount — when it names a running
  * game, that wins outright. Only when nothing is running does a modal-remount's survived context
  * apply, so a mid-Ask restore (disclaimer modal, tab switch) is unaffected. No repeating poll is
- * added; this runs once, at the `useState` initializer.
+ * involved; this runs once, at the `useState` initializer.
  */
 export function resolveInitialOllamaContext(
   liveAppId: string,
@@ -62,9 +62,9 @@ export function resolveInitialOllamaContext(
  * The back end's status names the game the question was asked about. A question asked before the
  * game was launched says "none" — and the mount-time status read on every panel reopen hands that
  * old status straight back. Written verbatim it blanked the line for ~1.8 s (until the next 2 s
- * poll) while the game was running the whole time (PLAN76-L6, Deck: 4 of 4). So when the status
+ * poll) while the game was running the whole time (seen on the Deck, 4 of 4). So when the status
  * names no game (no id and no name) but Steam reports one running right now, the running game wins. When the status
- * names a game, or nothing is running, the status is used exactly as before — a real "the game
+ * names a game, or nothing is running, the status is used exactly as it is — a real "the game
  * closed" still shows "none" because the poll and the sync read Steam, not this status.
  */
 export function gameFieldsFromStatus(

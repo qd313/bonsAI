@@ -13,7 +13,7 @@
  * Solves: Strategy's extras kept working only when the panel itself said "strategy", so an Auto question the
  * back end answered in Strategy showed no checklist and its choice buttons sent no ticks.
  *
- * Does not: pick the mode (the back end does, plan 110b lane AJ), draw anything, or change what the panel's
+ * Does not: pick the mode (the back end does), draw anything, or change what the panel's
  * saved mode is.
  */
 import { STRATEGY_FOLLOWUP_PREFIX } from "../../strategy/strategyGuideFollowup";

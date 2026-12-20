@@ -19,20 +19,19 @@
  *
  * Gotchas:
  *   - `THINKING_BLURB_PLACEHOLDER` is deliberately one fixed line ("Thinking…"), not one of
- *     several picked at random. An earlier version picked a random opener for the placeholder
- *     that could differ from the real line that replaced it, which read as the line changing its
- *     mind rather than a placeholder finishing its job.
+ *     several picked at random. A random opener could differ from the real line that replaced it,
+ *     which would read as the line changing its mind rather than a placeholder finishing its job.
  *   - `sanitizeThinkingSummary()` mirrors `sanitize_thinking_summary` in `bonsai_stream_tags.py`
  *     and has to keep agreeing with it exactly, because the model's own status tag reaches the
  *     screen as plain text and both run on that same text, one after the other.
  *   - If cleaning up the line would leave nothing at all — the model's entire line was a filler
  *     word with nothing after it — this shows the original, uncleaned line instead of a blank
  *     one. A flippant-sounding line beats no line at all while an Ask is still running.
- *   - This file used to also write the actual wording of that line itself, with several pools of
- *     phrasing and hand-copied rules for choosing between them. That was removed after the
- *     wording it guessed sometimes disagreed with the back end's own separate guess about the
- *     same question, which could change the line's wording partway through a single reply. See
- *     `workshop:archive/06-thinking-blurbs-review.md` for the full account.
+ *   - This file must not write the wording of that line itself, from pools of phrasing and
+ *     hand-copied rules for choosing between them: the wording it guessed sometimes disagreed
+ *     with the back end's own separate guess about the same question, which could change the
+ *     line's wording partway through a single reply. `workshop:archive/06-thinking-blurbs-review.md`
+ *     has the full account.
  */
 
 /**

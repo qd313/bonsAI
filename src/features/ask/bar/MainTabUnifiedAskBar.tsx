@@ -7,9 +7,7 @@
  * a button), the button that picks which AI mode to ask in, the microphone
  * (which turns into a Stop button while a recording or an answer is running),
  * the X that empties the box (only while it has words) and the small Ask
- * button at the strip's right end (both AskStripSendButtons.tsx). Since plan
- * 84 step 2 the strip holds what used to be two rows under the box: the big
- * Ask button and the "Context: ..." line.
+ * button at the strip's right end (both AskStripSendButtons.tsx).
  * This file also draws the two small menus those buttons open, and the
  * preview strip that shows an attached screenshot with a way to remove it.
  *
@@ -24,9 +22,8 @@
  *     (attached screenshot, only while one is attached)
  *     [ thumbnail + name ......................... ] [ x ]
  *
- * Typing here only asks the AI. The card of matching Steam settings that used to
- * pop up above the box while a setting's name was typed moved to the Search tab
- * (plan 92).
+ * Typing here only asks the AI. The card of matching Steam settings is on the
+ * Search tab, not here.
  *
  * Used for: MainTab, as the Ask bar sitting in the dock at the bottom of the
  * screen.
@@ -54,14 +51,14 @@
  *    the attach menu. Each closes the other menu first, and each guards
  *    against running twice for a single press.
  * 5. Assemble the question box itself: the visible field, a hidden "measure"
- *    copy used to size it, and, on the Deck skins that cannot show a real
+ *    copy that sizes it, and, on the Deck skins that cannot show a real
  *    multiline field, a text overlay that mirrors what the field holds.
  *    Enter submits the question.
  * 6. Render everything top to bottom, matching the drawing above: the input
  *    host with its strip, the two popovers anchored to their buttons, a status row for a screenshot
  *    capture or a media error, and the attached-screenshot preview when there
  *    is one. Every D-pad route in the strip is written down in
- *    docs/focus-graph.md, "The ask box's strip (plan 84)".
+ *    docs/focus-graph.md.
  *
  * Gotchas:
  * - Every focus hand-off that crosses from one button or menu into another
@@ -77,8 +74,8 @@
  *   the menu itself renders as a popover that needs to sit above other Main
  *   tab content, not just above this bar.
  *
- * Split out: the prop type and its one helper live in
- * MainTabUnifiedAskBar.types.ts now (re-exported below, so nothing that
+ * The prop type and its one helper live in
+ * MainTabUnifiedAskBar.types.ts (re-exported below, so nothing that
  * imports them from here needs to change).
  */
 import React, { useEffect, useRef, useState } from "react";
@@ -138,7 +135,7 @@ import {
 import { textPx } from "../../../styles/textPx";
 import { ASK_MODE_HINTS } from "./askModeHints";
 
-// The prop type lives in MainTabUnifiedAskBar.types.ts now; re-exported here so nothing
+// The prop type lives in MainTabUnifiedAskBar.types.ts; re-exported here so nothing
 // that imports it from this file (tests included) needs to change.
 export type { MainTabUnifiedAskBarProps };
 
@@ -255,15 +252,15 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
   });
 
   /*
-   * The strip's right end (plan 84, AskStripSendButtons.tsx). The X's own element, so Right from the mic
+   * The strip's right end (AskStripSendButtons.tsx). The X's own element, so Right from the mic
    * or Stop can step onto it; past it Right goes to ASK, and holds still once neither can take the ring.
    */
   const clearButtonRef = useRef<HTMLDivElement | null>(null);
   const rightFromMicOrStop = () => focusOwnRef(clearButtonRef) || focusAskPrimary() || true;
-  /* Down from a strip stop may go to the download bar's Cancel (StripNavStop, plan 107 M3), but not while a menu of
+  /* Down from a strip stop may go to the download bar's Cancel (StripNavStop), but not while a menu of
      the strip is open, nor past an attached screenshot's row, which sits between the strip and the bar. */
   const stripDownToBar = !askModeMenuOpen && !attachMenuOpen && !selectedAttachment;
-  /* The X vanishes once the box is empty, so the ring goes to the box (Deck 2026-10-02: nothing owned it). */
+  /* The X vanishes once the box is empty, so the ring goes to the box (seen on the Deck: nothing owned it). */
   const onClearPress = () => {
     clearUnifiedInput();
     takeNavFocus("unified-input");
@@ -282,12 +279,12 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
   }, []);
 
   // "Opening the panel leaves nothing highlighted": tries a few times to place Steam's ring on
-  // the question box when nothing owns it yet. Lives in useAskBarInitialRingClaim now
-  // (src/hooks) -- see that file for the full story and the Deck evidence behind it.
+  // the question box when nothing owns it yet. Lives in useAskBarInitialRingClaim.ts, beside
+  // this file -- see it for the full story and the Deck evidence behind it.
   useAskBarInitialRingClaim();
 
   // The two menus' toggle/close handlers, and the effect that marks the bar's scope while
-  // either is open, live in useAskBarMenuToggles now (src/hooks) -- see that file.
+  // either is open, live in useAskBarMenuToggles.ts, beside this file.
   const {
     toggleAskModeMenu,
     closeAskModeMenu,
@@ -335,7 +332,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
         {...({ multiline: true, rows: 3 } as unknown as Record<string, unknown>)}
         {...({ placeholder: ASK_MODE_HINTS[askMode] } as Record<string, unknown>)}
         /* Down lands on the small Ask button in the strip under the box, or Stop while an answer is being
-           written (plan 84, useMainTabAskBarFocus.ts; docs/focus-graph.md, "The ask box's strip"). */
+           written (useMainTabAskBarFocus.ts; docs/focus-graph.md). */
         {...unifiedInputDeckNavHandlers}
         {...({ navRef: unifiedInputNavRef } as Record<string, unknown>)}
         style={{
@@ -359,16 +356,13 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
         }}
         onKeyDown={(ev: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
           /*
-           * ArrowUp/ArrowDown used to slide a row marker through the settings list from
-           * a distance, and Enter used to jump straight to whichever row it landed on -- a shape a
-           * real D-pad press never produces (the focus law: Steam invokes a Focusable's own move
-           * handlers directly, never a DOM keydown, and never delivers a direction press through
-           * onButtonDown either). Deleted with the settings-results card's rewiring into real
-           * Focusable stops (plan 45 step 3 / plan 56 lane E2); the card itself moved to the Search tab
-           * (plan 92), so Enter here only has to keep doing the one thing a physical or on-screen
-           * keyboard's Enter key still means -- submit the question. It sends through the Ask button's
-           * own hand-off, which puts the ring back on this box by Steam's transfer: sent straight, the
-           * blur left the ring on nothing until the answer ended (plan 110 lane BG3, Deck 2026-12-02).
+           * No ArrowUp/ArrowDown handling here: a real D-pad press never produces a DOM keydown
+           * (the focus law: Steam invokes a Focusable's own move handlers directly, never a DOM
+           * keydown, and never delivers a direction press through onButtonDown either). Enter
+           * only has to do the one thing a physical or on-screen keyboard's Enter key means --
+           * submit the question. It sends through the Ask button's own hand-off, which puts the
+           * ring back on this box by Steam's transfer: sent straight, the blur left the ring on
+           * nothing until the answer ended (seen on the Deck).
            */
           if (ev.key === "Enter") {
             ev.preventDefault();
@@ -419,8 +413,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
   return (
     <>
 {/*
-  position: relative, left from when the settings-results card was anchored to it (the card moved to the
-  Search tab, plan 92). Nothing else about the box's own box model changes: this wrapper has no size of
+  position: relative is kept from when the settings-results card was anchored to this wrapper (the card is on
+  the Search tab now). Nothing else about the box's own box model changes: this wrapper has no size of
   its own beyond its one child's, so it never nudges the box.
 */}
 <div style={{ position: "relative" }}>
@@ -571,24 +565,24 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             padding: 0,
           }}
         >
-          {/* Its own nav node (plan 97): the box's Left reaches it by Steam's transfer, focus or no focus. */}
+          {/* Its own nav node: the box's Left reaches it by Steam's transfer, focus or no focus. */}
           <StripNavStop id="ask-paperclip" downToBar={stripDownToBar} resting={isAsking}>
           <Button
             ref={attachMenuAnchorRef}
             className="bonsai-askbar-target bonsai-unified-input-corner-left"
             {...({
               /*
-               * Roadmap: "Left from the Ask button, and from the paperclip, hands the highlight
-               * to Steam's Quick Access rail" (measured 2026-09-15 evening,
+               * Left from the Ask button, and from the paperclip, would hand the highlight to
+               * Steam's Quick Access rail (measured on the Deck,
                * workshop:test-evidence/plan55-trap-run5-empty-chat-session-row-hades-running.json
                * steps 3 and 4). The paperclip is the leftmost stop in this row and has no sibling
-               * further left, so nothing ever claimed Left -- Steam's own "past the edge" nav ran
-               * and handed the ring out of the plugin entirely. Same shape, same fix as the
+               * further left, so unless this claims Left, Steam's own "past the edge" nav runs
+               * and hands the ring out of the plugin entirely. Same shape as the
                * collapsed-history pill's Left (earlierPillLeftNavHandlers,
                * MainTabChatTranscript.tsx): claim the move on onMoveLeft itself, the handler
                * Steam actually invokes on device, with the onButtonDown twin only for the
                * string-shaped presses tests and desktop keyboards deliver (focusNavigation.ts).
-               * Since plan 105 (lane C5) the first and second Left in a row hold and the third goes
+               * The first and second Left in a row hold and the third goes
                * to Steam's menu (leftEdge.ts). Greyed while an answer writes, the paperclip is
                * reached only by Steam's own step after the mode button or the box handed a Left
                * on, so a Left here then goes straight on too.
@@ -665,12 +659,12 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             </span>
           </Button>
           </StripNavStop>
-          {/* The game tag (plan 84): what the "Context: …" line under the ask area used to say. A label, not a stop. */}
+          {/* The game tag: the running game's name, or "No game". A label, not a stop. */}
           <AskStripGameTag context={ollamaContext} />
           {/*
             Up from the mode button, the mic or Stop, the X and Ask: back to the box by Steam's transfer,
             the mirror of the box's Down. On this group, not the buttons: a Decky Button does not forward Up.
-            While a menu is open Up is left to Steam, as Down from the strip used to be.
+            While a menu is open Up is left to Steam.
           */}
           <Focusable
             className="bonsai-unified-input-actions-right"
@@ -695,8 +689,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             <Button
               className="bonsai-askbar-target bonsai-ask-mode-trigger"
               {...({
-                /* The paperclip rests during an answer but would still take the ring (measured on the Deck
-                   2026-10-14): decided by our own state, so the mode button is the strip's left end then,
+                /* The paperclip rests during an answer but would still take the ring (measured on the Deck):
+                   decided by our own state, so the mode button is the strip's left end then,
                    a dead end whose third Left in a row goes to Steam (leftEdge.ts). */
                 onMoveLeft: (evt: unknown) => (isAsking ? leftAtEdge("ask-mode", evt) : focusAttachPaperclip()),
                 onMoveRight: () => focusMicOrStop(),
@@ -741,7 +735,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
             </Button>
             </StripNavStop>
             </div>
-            {/* Its own node too (plan 107 M3): Up from the download bar's Cancel comes back to the mic or Stop. */}
+            {/* Its own node too: Up from the download bar's Cancel comes back to the mic or Stop. */}
             <StripNavStop id="ask-mic" downToBar={stripDownToBar}>
             {isAsking ? (
               <Button
@@ -827,7 +821,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
               </Button>
             )}
             </StripNavStop>
-            {/* The X (only with words) and the small Ask at the strip's right end (plan 84). */}
+            {/* The X (only with words) and the small Ask at the strip's right end. */}
             <AskStripSendButtons
               isAsking={isAsking}
               askLooksReady={askLooksReady}
@@ -939,7 +933,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps) {
       }}
       style={{ ...fullBleedRowStyle, display: "flex", flexDirection: "column", gap: 6 }}
     >
-      {/* Its own node (plan 107 M3): Down from it reaches the download bar's Cancel, and Up from there comes back. */}
+      {/* Its own node: Down from it reaches the download bar's Cancel, and Up from there comes back. */}
       <StripNavStop
         id="ask-attachment-row"
         row

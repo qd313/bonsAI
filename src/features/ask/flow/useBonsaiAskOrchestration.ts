@@ -61,12 +61,12 @@
  *    plugin last closed, by asking get_background_game_ai_status once and
  *    resuming polling if it is still pending.
  * 5. Everything else here — the archived-turn history, the strategy branch
- *    and checklist state, the reply-feedback chips (lifted into
+ *    and checklist state, the reply-feedback chips (kept in
  *    useReplyFeedbackChips), and session restore — is state this hook keeps
  *    so the screen files can stay simple.
  *
  * This file's own argument type lives beside its return type, in
- * ../types/askOrchestrationArgs.ts and ../types/askOrchestration.ts. The Ask box's game tag's
+ * askOrchestrationArgs.ts and askOrchestration.ts, in this folder. The Ask box's game tag's
  * own running-game poll is useOllamaGameContextSync, and the Show-details refresh is
  * useInputTransparencyRefresh. The mount-time restore effect itself (point 4 below) is
  * useAskMountRestore, and the Strategy Guide branch-pick and checklist-toggle callbacks are
@@ -149,13 +149,13 @@ import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext }
  */
 const STOP_STATUS_GRACE_MS = 4000;
 
-// Both moved to ../utils/askOrchestrationRestore.ts — pure functions, testable with no React.
-// Re-exported so the existing import in this hook's own test file keeps working unchanged.
+// Both live in askOrchestrationRestore.ts — pure functions, testable with no React.
+// Re-exported so this hook's own test file can import them from here.
 export { resolveInitialOllamaContext } from "./askOrchestrationRestore";
 
-// UseBonsaiAskOrchestrationArgs now lives in ../types/askOrchestrationArgs, beside the
-// return-type it pairs with. Re-exported so the existing import in this hook's own test
-// file keeps working unchanged.
+// UseBonsaiAskOrchestrationArgs lives in askOrchestrationArgs.ts, beside the
+// return-type it pairs with. Re-exported so this hook's own test
+// file can import it from here.
 export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 
 /*
@@ -264,13 +264,13 @@ export function useBonsaiAskOrchestration(
    * What THIS open of the panel pressed Ask with. Both stay null until Ask is pressed here: on a
    * fresh open (Quick Access closed and reopened) nothing in this hook knows what the question on
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
-   * it dropped the Strategy checklist and sent refine chips out in the wrong mode (plan 78).
+   * it drops the Strategy checklist and sends refine chips out in the wrong mode.
    */
   const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "" });
 
   // --- Ask thread archive refs ---
-  // The shape moved to PendingArchiveTurn in ../types/backgroundAsk.ts, so it can be shared
-  // with useStrategyBranchActions below without a second, drifting copy of it.
+  // The shape is PendingArchiveTurn in src/types/backgroundAsk.ts, so it can be shared
+  // with useStrategyBranchActions without a second, drifting copy of it.
   const pendingArchiveTurnRef = useRef<PendingArchiveTurn | null>(null);
   const pendingThreadQuestionDisplayRef = useRef<string | null>(null);
   /** Last request_id whose completion already re-seeded suggested prompts (reseed is randomized). */
@@ -316,7 +316,7 @@ export function useBonsaiAskOrchestration(
   askThreadDisplayQuestionRef.current = askThreadDisplayQuestion;
 
   // --- Running game context (Ollama app_id chip) ---
-  // Lifted into useOllamaGameContextSync. It must stay at exactly this point in the list:
+  // Lives in useOllamaGameContextSync. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const syncOllamaContextFromRunningApp = useOllamaGameContextSync({
     trackedRunningAppId,
@@ -325,7 +325,7 @@ export function useBonsaiAskOrchestration(
   });
 
   // --- Preset carousel + session RAG chips ---
-  // Lifted into useSuggestedPromptChips. It must stay at exactly this point in the list:
+  // Lives in useSuggestedPromptChips. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const {
     lastApplied,
@@ -361,17 +361,15 @@ export function useBonsaiAskOrchestration(
    * Restored from the note the panel leaves behind when it closes, so a panel closed mid-think and
    * reopened still shows the lines rather than dropping back to the stock waiting phrase. It is
    * written on EVERY poll, not only when the answer finishes: a per-turn fact that only reaches the
-   * screen at the end shows up on screen as a flicker at the end — plan 54 needed a whole extra
-   * commit for exactly that on the live answer bubble.
+   * screen at the end shows up on screen as a flicker at the end, on the live answer bubble.
    */
   const [liveReasoning, setLiveReasoning] = useState<LiveReasoningSnapshot | null>(
     () => survivalPeek?.liveReasoning ?? null
   );
   /**
-   * Plan 58 phase 1: the "From the notes" block's own material for the live turn, read off
+   * The "From the notes" block's own material for the live turn, read off
    * every "pending" poll the same reason `liveReasoning` above is -- a per-turn fact that only
-   * reaches the screen once the reply finishes shows up as a flicker at the end (plan 54's own
-   * lesson). Not carried in the session-survival snapshot: a panel closed mid-stream and
+   * reaches the screen once the reply finishes shows up as a flicker at the end. Not carried in the session-survival snapshot: a panel closed mid-stream and
    * reopened falls back to the stock waiting phrase the same as `thinkingSummary` does, not to a
    * stale note list.
    */
@@ -397,7 +395,7 @@ export function useBonsaiAskOrchestration(
 
   const streamDisplayText = useSmoothStreamReveal({
     targetText: ollamaResponse,
-    // While a game runs each status check's text shows as it lands, unsmoothed (plan 70).
+    // While a game runs each status check's text shows as it lands, unsmoothed.
     enabled: streamRevealActive && smoothRevealFor(gameIsRunning(ollamaContext)),
     done: !isAsking && !isStreamSettling,
   });
@@ -405,7 +403,7 @@ export function useBonsaiAskOrchestration(
   /*
    * `waiting` is a finished reply painted while the two switches are still at their first-render
    * defaults (the panel reopened and the reply was already done). Whether to save it is not known
-   * yet, so it waits here and is settled the moment the settings arrive (plan 78, finding 6). It
+   * yet, so it waits here and is settled the moment the settings arrive. It
    * lives in this ref, not a ref of its own, so the Ask hook's recorded hook order stays as it was.
    */
   const desktopAutoSavePrefsRef = useRef<DesktopAutoSavePrefs>({
@@ -449,7 +447,7 @@ export function useBonsaiAskOrchestration(
   }, [lastExchange, ollamaContext?.app_id, args.activeSlotIdRef]);
 
   // --- Input transparency (Show details chip) ---
-  // Lifted into useInputTransparencyRefresh. It must stay at exactly this point in the list:
+  // Lives in useInputTransparencyRefresh. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const refreshInputTransparency = useInputTransparencyRefresh({
     setLastTransparency,
@@ -534,7 +532,7 @@ export function useBonsaiAskOrchestration(
   );
 
   // --- Mount restore: resume pending Ask after plugin remount ---
-  // Lifted into useAskMountRestore. It must stay at exactly this point in the list: React
+  // Lives in useAskMountRestore. It must stay at exactly this point in the list: React
   // matches hooks by the order they run, not by name.
   useAskMountRestore({
     applyBackgroundStatusToUi,
@@ -545,7 +543,7 @@ export function useBonsaiAskOrchestration(
 
   // --- Reply rating + follow-up chips ---
   /*
-   * Lifted into useReplyFeedbackChips. Two things fix it to exactly this point in the list, and
+   * Lives in useReplyFeedbackChips. Two things fix it to exactly this point in the list, and
    * React matches hooks by the order they run rather than by name: it needs `lastRequestId`,
    * declared above, and `clearUnifiedInput` just below wipes the chip error, so the setter has to
    * be in scope before that callback is written. Retry stays behind because it asks again.
@@ -578,7 +576,7 @@ export function useBonsaiAskOrchestration(
       stopAskCompletionWatch();
       setIsAsking(false);
       /* Only a question in flight clears the last exchange. A finished answer keeps it, because the
-         "Was this helpful?" row under the answer reads it (plan 107 lane A2). */
+         "Was this helpful?" row under the answer reads it. */
       setLastExchange(null);
     }
     args.setUnifiedInput("");
@@ -690,15 +688,14 @@ export function useBonsaiAskOrchestration(
 
       const arch = pendingArchiveTurnRef.current;
       /*
-       * Guard added for the "ghost question" bug: this flush exists to replay the just-finished
+       * This guard keeps a "ghost question" out: this flush exists to replay the just-finished
        * turn into `askThreadCollapsed` synchronously, ahead of the disk reload's own race (see
        * the comment below). That is only correct when the flush lands in the SAME chat the turn
        * belongs to. `resetLiveAskPresentation` (a plain chat switch) deliberately leaves this ref
-       * alone, so asking the first question in a brand-new chat used to replay the PREVIOUS
+       * alone, so asking the first question in a brand-new chat would replay the PREVIOUS
        * chat's last question above the new one, for as long as it took that previous chat's own
-       * disk reload to overwrite it — roadmap: "the previous chat's question shows in a brand-new
-       * chat for about 40 seconds". A turn whose slot no longer matches the chat we're asking
-       * into now is simply stale and dropped below, not replayed.
+       * disk reload to overwrite it (about 40 seconds). A turn whose slot no longer matches the
+       * chat we're asking into is simply stale and dropped, not replayed.
        */
       const archBelongsToActiveSlot = (arch?.slotId ?? null) === (args.activeSlotIdRef?.current ?? null);
       if (arch && archBelongsToActiveSlot && arch.question.trim() && arch.answer.trim()) {
@@ -708,18 +705,18 @@ export function useBonsaiAskOrchestration(
          *
          * Two writers reach this list and neither knows about the other. When the previous reply
          * landed, `onSlotTurnsChanged` fired `reloadActiveSlotTranscript`, which rebuilt the whole
-         * list from the saved chat — turn N included. This flush then appended turn N a second time
-         * from `pendingArchiveTurnRef`. Measured on device 2026-08-27 mid-Ask: the same question
+         * list from the saved chat — turn N included. This flush would then append turn N a second time
+         * from `pendingArchiveTurnRef`. Measured on the device mid-Ask: the same question
          * appeared twice, once under its slot id and once under a freshly minted `turn-<ts>-<i>` id,
          * which is what named this line as the doubling writer. The next reload flattens it back,
          * so it self-corrects — but only after a generation that runs one to three minutes on this
          * hardware, which is exactly the window a QA pass is looking at.
          *
-         * A row the reload already put there is left exactly as it is (plan 78, finding 2). It
-         * used to be swapped for this flush's own copy, which is thinner: no thinking row, no
+         * A row the reload already put there is left exactly as it is. Swapping it for this
+         * flush's own copy would lose detail, because that copy is thinner: no thinking row, no
          * summary mark, and after a branch pick no game, named boss or spoiler consent either. The
-         * reloaded row reads all of that off disk, including the consent flag (plan 77) and the
-         * AppID, so there is nothing left for this copy to add. Swapping it also re-listed the
+         * reloaded row reads all of that off disk, including the consent flag and the
+         * AppID, so there is nothing left for this copy to add. Swapping it would also re-list the
          * answer twice after a branch pick or a tapped glossary word: the screen's copy is titled
          * with the short caption ("I'm at: ..."), the saved row keeps the long prompt as its
          * question, and a question-text comparison said "different turn".
@@ -781,7 +778,7 @@ export function useBonsaiAskOrchestration(
 
       lastAskContextRef.current = {
         attachments: [...attachments],
-        // Only a real answer mode is remembered: "auto" is never an answer's own mode (plan 110).
+        // Only a real answer mode is remembered: "auto" is never an answer's own mode.
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
       };
@@ -971,14 +968,13 @@ export function useBonsaiAskOrchestration(
             error: null,
             started_at: now,
             completed_at: now,
-            // Null is correct here, and this was filed as a bug on 2026-08-27 for looking like it
-            // was not. `start_background_game_ai` only ever answers "completed" from
-            // `_finalize_immediate_background_local_command` (main.py:2173), whose three call
-            // sites are all guarded by `local_kinds.sanitizer` / `.shortcut` / `.note`
-            // (main.py:2588, :2607, :2627). Those are local commands -- the model is never asked,
-            // so there is no branch picker, no checklist and no policy disclosure to carry. The
-            // old note guessed this path was unreachable only because replies are slow; it is
-            // unreachable for model answers by construction. Do not "fix" this by passing
+            // Null is correct here, though it can look like a missed field. `start_background_game_ai`
+            // only ever answers "completed" from `_finalize_immediate_background_local_command`
+            // (main.py), whose three call sites (backend/ask/background_ask_rpc.py) are all
+            // guarded by `local_kinds.sanitizer` / `.shortcut` / `.note`. Those are local
+            // commands -- the model is never asked, so there is no branch picker, no checklist
+            // and no policy disclosure to carry. This path is not unreachable merely because
+            // replies are slow; it is unreachable for model answers by construction. Do not "fix" this by passing
             // `data.strategy_*` through: that would be dead code on the only path that gets here.
             strategy_guide_branches: null,
             model_policy_disclosure: null,
@@ -1056,7 +1052,7 @@ export function useBonsaiAskOrchestration(
   );
 
   // --- Strategy branches + checklist toggles ---
-  // Lifted into useStrategyBranchActions. It must stay at exactly this point in the list,
+  // Lives in useStrategyBranchActions. It must stay at exactly this point in the list,
   // after onAskOllama is declared above: React matches hooks by the order they run, not by
   // name, and this closes over onAskOllama rather than reading it through a ref.
   const { onStrategyBranchPick, onStrategyChecklistToggle } = useStrategyBranchActions({
@@ -1090,7 +1086,7 @@ export function useBonsaiAskOrchestration(
   }, [lastExchange?.question, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---
-  // Lifted into useAskSessionSnapshotActions. It must stay at exactly this point in the list:
+  // Lives in useAskSessionSnapshotActions. It must stay at exactly this point in the list:
   // React matches hooks by the order they run, not by name.
   const {
     restoreSessionSnapshot,
@@ -1136,7 +1132,7 @@ export function useBonsaiAskOrchestration(
     });
 
   /*
-   * The read-side half of CHAT-SLOTS-V3-05a's fix: hide the branch block the instant its owning
+   * The read-side half of the slot tag on the branch block: hide the block the instant its owning
    * slot and the slot on screen disagree, rather than trust every past and future write site to
    * have remembered to check. Missing ids (no chat-slots caller, or a legacy payload with no
    * owner recorded) fall back to showing it — same permissive default `paintsForeignSlot` uses

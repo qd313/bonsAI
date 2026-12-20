@@ -60,7 +60,7 @@ export type MainTabUnifiedAskBarProps = {
   onAskModeChange: (mode: AskModeChoice) => void;
   onFocusHandlersReady?: (handlers: { focusUnifiedTextField: () => boolean }) => void;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
-  /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx, plan 84). */
+  /** The running game, for the game tag in the box's strip (AskStripGameTag.tsx). */
   ollamaContext?: OllamaContextUi;
 };
 

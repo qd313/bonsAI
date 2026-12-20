@@ -13,7 +13,7 @@
  *
  * Used for: The Main tab's question box and the caret drawn over it.
  *
- * Solves: On the Deck, the drawn caret and the drawn text used to drift
+ * Solves: On the Deck, the drawn caret and the drawn text would drift
  * away from where the real, invisible field actually was, because the
  * wrapping layer Decky puts around the native field does not always start
  * at the same point the field itself does. Measuring the real field
@@ -95,7 +95,7 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
      * `.bonsai-unified-input-text-box`, which starts where the field starts. `layer` sits further
      * out, and the gap between the two is the avatar slot (18px + 6px margins). Measuring against
      * `layer` and then positioning against the text box pushed the placeholder ~24px right of the
-     * real caret (measured on device 2026-08-12: field text at x=100.7, overlay text at x=124.7).
+     * real caret (measured on the device: field text at x=100.7, overlay text at x=124.7).
      */
     const container = (measure.offsetParent as HTMLElement | null) ?? layer ?? host;
     const cr = container.getBoundingClientRect();
@@ -103,8 +103,7 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
     /*
      * `getBoundingClientRect().width`, not `clientWidth` -- clientWidth rounds to an integer pixel
      * and excludes the border, so it can read narrower than what the field actually renders at.
-     * Measured on device 2026-09-04 (roadmap: "The question overlay sits a few pixels off the
-     * native text field"): field border-box 274.463px, rounded clientWidth 274px. A mirror sized
+     * Measured on the device: field border-box 274.463px, rounded clientWidth 274px. A mirror sized
      * from the rounded number wraps a long line one character sooner than the real field does,
      * which is what drifted the caret and typed-text overlay on a three-line question.
      */
@@ -112,8 +111,7 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
     /*
      * Never let the mirror end up wider than the box it is positioned inside.
      *
-     * Measured on device 2026-09-20 while testing the plugin's own UI size setting (since removed) at
-     * its "Couch" step: the typed-text mirror came out 298.44px wide inside a 274.46px box, so it hung 23px
+     * Seen on the device at the "Couch" step of a UI size setting that no longer exists: the typed-text mirror came out 298.44px wide inside a 274.46px box, so it hung 23px
      * past the right edge of the plugin's 300px column and the end of a typed line sat outside the
      * panel. The real field was fine at 274.46px. The bad width had been written during an earlier
      * frame, before the avatar slot laid out, when the field briefly filled the whole 300px host —
@@ -139,7 +137,7 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
     layerEl.style.setProperty("--bonsai-unified-field-width", `${Math.round(textWidth * 100) / 100}px`);
     /*
      * Copy the field's own wrapping and font stack onto the mirrors rather than letting them
-     * declare their own. Measured on device 2026-09-04: the field's `white-space` and
+     * declare their own. Measured on the device: the field's `white-space` and
      * `overflow-wrap` come out as `normal` (no mid-word wrap) while the mirrors had hard-coded
      * `pre-wrap` / `anywhere`, and the field's font-family stack omits "Arial" where the mirrors'
      * ambient inheritance includes it -- dormant while Motiva Sans is installed, but not on a Deck
@@ -167,11 +165,11 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
     );
     setUnifiedInputSurfacePx(nextPx);
     /*
-     * The Ask row is NOT sized from this measurement any more (2026-08-15). It used to take
-     * `hostW - 1px` as a fixed width plus a measured left-edge correction, which made it the one
-     * row that could not track the panel: any sample taken mid-carousel, at first paint, or before
-     * a padding change settled froze the Ask bar narrower than every neighbouring row, and the
-     * user saw it as "the Ask button does not span the panel". It and the unified host are sibling
+     * The Ask row is NOT sized from this measurement. Taking `hostW - 1px` as a fixed width plus a
+     * measured left-edge correction would make it the one row that could not track the panel: any
+     * sample taken mid-carousel, at first paint, or before a padding change settled would freeze
+     * the Ask bar narrower than every neighbouring row, and the user would see it as "the Ask
+     * button does not span the panel". It and the unified host are sibling
      * PanelSectionRow children of one column, so `width: 100%` on both makes them equal by
      * construction — no sample to go stale, no correction to compound. See section-4.ts.
      *

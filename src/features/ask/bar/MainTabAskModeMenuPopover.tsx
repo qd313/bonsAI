@@ -3,7 +3,7 @@
  *
  * Purpose: The small pop-up list that opens when someone taps the mode chip
  * next to the Ask bar, letting them pick how the AI should answer: Auto
- * (bonsAI picks for each question, plan 110), Speed, Strategy, or Expert.
+ * (bonsAI picks for each question), Speed, Strategy, or Expert.
  * It draws itself just above that chip, sized to fit
  * its own text, and moves the D-pad ring onto its first row the moment it
  * opens.
@@ -104,8 +104,8 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
         left: Math.max(0, a.right - h.left - menuW),
         /*
          * No lower clamp: the menu opens ABOVE the chip, i.e. above the host top → negative
-         * host-relative top. The old Math.max(0, …) clamp pinned a 108px menu inside a ~70px
-         * host, overlapping the text area and sliding under the Ask row (proven by geometry log).
+         * host-relative top. A Math.max(0, …) clamp would pin a 108px menu inside a ~70px
+         * host, overlapping the text area and sliding under the Ask row (shown by a geometry log).
          */
         top: a.top - h.top - menuH - DECK_MENU_GAP_PX,
         minWidth: menuW,

@@ -6,9 +6,9 @@
  * Used for: useAskBarInitialRingClaim.ts, which starts a window on a fresh build of the plugin, when
  *           Quick Access is shown again, and when the plugin's pane is shown again after another
  *           Quick Access tab.
- * Solves: Plan 81. After a tab switch the ring came back on Decky's own back arrow; after a fresh
+ * Solves: After a tab switch the ring came back on Decky's own back arrow; after a fresh
  *         close-and-open it came back on the plugin's own tab bar, 3 of 3 times
- *         (plan81-P81-TAB-SWITCH-RING-reopen.json). The plugin's one-time claim at mount cannot see
+ *         (workshop:test-evidence/plan81-P81-TAB-SWITCH-RING-reopen.json). The plugin's one-time claim at mount cannot see
  *         either: the plugin stays mounted across these, and on a rebuild Steam (through the hidden
  *         tab-button catcher) can park the ring on the tab bar before the claim looks, and the claim
  *         yields to "something already owns it". The tab bar is a plugin control, so "a plugin
@@ -21,7 +21,7 @@
  *     -> take it
  *   - any other plugin control                -> the window ends, nothing is touched
  *   - the tab icon column, or anywhere outside the pane -> leave it, the person may be choosing a tab
- * "The plugin" is bonsAI's own box and bonsAI's own title view in Decky's bar (plan 84: the chat's
+ * "The plugin" is bonsAI's own box and bonsAI's own title view in Decky's bar (the chat's
  * name, and the tab bar once it moves up there). Only Decky's own parts of that bar count as Decky's.
  * The window also ends after a take (once the ring is seen on a plugin control, or after a few
  * takes), when a box (modal) is open, when the page turns hidden, and when its time is up. After it

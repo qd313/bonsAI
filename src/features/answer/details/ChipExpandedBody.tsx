@@ -8,11 +8,11 @@
  * Used for: ContextChipLadder.tsx, which draws one of these under its chips.
  *
  * Solves: Keeps the box's drawing in one place of its own, apart from the ladder's walking and
- * scrolling rules, which kept the ladder file near its size limit (moved out unchanged, plan 87).
+ * scrolling rules.
  *
  * Does not: Take focus or scroll anything. The ladder keeps the box's end in view
  * (useChipLadderReveal.ts); this only draws it. The `bonsai-chip-body` class on the root is how
- * the Text size setting sizes the details text (plan 87 F6, plan 89); keep it on the root.
+ * the Text size setting sizes the details text; keep it on the root.
  */
 import {
   ATTRIBUTION_ACCENT,
@@ -47,7 +47,7 @@ import { textPx } from "../../../styles/textPx";
  * 1. Pull the possible sections off the chip: bullets, paths, attribution
  *    entries, and any raw JSON blob.
  * 2. Always show the title from chipBodyTitle(), and under it the chip's full label (the chip itself
- *    shows only its short name since plan 105) unless that label is the title.
+ *    shows only its short name) unless that label is the title.
  * 3. If there is attribution, show it first, as a highlighted block with
  *    source, license, and capture date.
  * 4. Then any file paths, one per line.
@@ -92,8 +92,8 @@ export function ChipExpandedBody({
     >
       <div style={{ fontWeight: 700, marginBottom: 6 }}>
         {chipBodyTitle(chip)}
-        {/* Plan 105: the chip shows only its short name, so the box keeps the full wording, small and grey under
-            the title, as drawn (density board, tab 1, round 2 A). Not when it would repeat the title. */}
+        {/* The chip shows only its short name, so the box keeps the full wording, small and grey under
+            the title. Not when it would repeat the title. */}
         {chip.label && chip.label !== chipBodyTitle(chip) ? (
           <div className="bonsai-chip-body-full" style={{ display: "block", fontSize: textPx(10), fontWeight: 400, color: "#9fb7d5", marginTop: 1 }}>
             {chip.label}
@@ -184,9 +184,8 @@ export function ChipExpandedBody({
       ) : null}
       {devDiagnostics != null ? (
         <>
-          {/* Formerly a separate "Show diagnostics" button next to Show details (roadmap: "Fold
-              Show diagnostics into Show details") — same raw ask_diagnostics dump, same gate on
-              desktop verbose logging, now reached by opening this chip instead of a second button. */}
+          {/* The raw ask_diagnostics dump, gated on desktop verbose logging, reached by opening this chip
+              rather than by a second button next to Show details. */}
           <div style={{ fontWeight: 700, marginTop: 10, marginBottom: 6 }}>Ask diagnostics</div>
           <pre
             style={{

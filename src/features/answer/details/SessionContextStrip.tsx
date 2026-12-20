@@ -2,10 +2,10 @@
  * Title: The Session view, the Session chip's box inside the newest answer's Show details panel
  *
  * Purpose: What the AI carries from this chat, in one tab: at the top, *Sum up this chat* and the
- * summary the AI remembers in place of the chat's older turns (plan 68); below it, the list of
+ * summary the AI remembers in place of the chat's older turns; below it, the list of
  * every turn that attached anything extra to what was actually sent to the AI — a screenshot, a log
  * excerpt, a memory note — with the active row's own chips. It is the box of the newest answer's last
- * Show details chip, the dashed "Session · N" (plan 105; a tab beside "This answer" from plan 62 3c),
+ * Show details chip, the dashed "Session · N",
  * drawn under the chips while that chip holds the ring; older answers have no Session chip, so it never
  * repeats down the chat.
  *
@@ -28,8 +28,8 @@
  *   for why an unscoped query is safe here (at most one of these bodies is ever mounted at a time).
  * - B closes the WHOLE Show details panel via `onRequestClose`, not just this body — see its own
  *   `onCancelButton` comment for why that has to be `onCancelButton`, not `onButtonDown`.
- * - Nothing here opens a Decky modal any more (Clear's confirm box went with Clear), so this body
- *   no longer needs the before/after-modal hooks that keep the expanded turn across a remount.
+ * - Nothing here opens a Decky modal, so this body
+ *   needs no before/after-modal hooks that keep the expanded turn across a remount.
  *
  * How it works:
  * 1. `computeSessionContextRows()` builds the row list once: every archived turn with at least one
@@ -38,12 +38,11 @@
  *    Ask the live turn and its own freshly-archived copy would otherwise count as two rows for one
  *    real turn.
  * 2. Always draws the Sum up section first, even with no rows: the tab shows whenever the chat has
- *    a question in it (plan 68 § 2 item 6).
+ *    a question in it.
  * 3. Works out which row is active — an outside `highlightTurnId` if it points at a real row,
  *    otherwise whichever row was last tapped — and falls back to the newest row.
  * 4. Draws the newest five rows (the list is oldest first, so the last five) and, when the chat has
- *    more, one "Show all N" line under them in the look of an open day's "Show N more" (plan 111,
- *    board 10 tab 1, pick B). A on it draws every row, oldest first, and puts the ring on the first row
+ *    more, one "Show all N" line under them in the look of an open day's "Show N more". A on it draws every row, oldest first, and puts the ring on the first row
  *    that was hidden. It stays that way until the box closes.
  * 5. Wires the first drawn row's own Up to the section above and the list's last stop's Down (the
  *    line while it shows, else the last row) to the active row's chips, via the shared ladder, whose
@@ -72,7 +71,7 @@ import { SessionSumUpSection, focusLastSumUpStop } from "../../chats/sum-up/Sess
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
 
-/** How many of the chat's questions the box lists before "Show all N" (plan 111, board 10 tab 1, pick B). */
+/** How many of the chat's questions the box lists before "Show all N". */
 const NEWEST_SHOWN = 5;
 
 export type SessionContextTurn = {
@@ -84,12 +83,12 @@ export type SessionContextTurn = {
 };
 
 /**
- * The row list a Session tab (or the standalone strip) actually shows: every archived turn with at
+ * The row list the Session box actually shows: every archived turn with at
  * least one chip, plus the still-live turn when it has chips of its own and is not the same turn as
  * the newest archived row.
  *
- * Pulled out of the component body so `SessionContextTabBody` (the Session tab's own content, folded
- * into Show details) and `SessionContextStrip` (kept standalone below the transcript for now) share
+ * Pulled out of the component body so `SessionContextTabBody` (the Session box's own content, folded
+ * into Show details) and `buildDetailsPanelElement` (which counts the rows) share
  * one de-dup rule instead of two copies quietly drifting apart. See `liveIsNewestArchived` below for
  * why the de-dup is needed at all: after a completed Ask, `liveTurn` stays populated at the same
  * moment the slot reload archives the identical turn, and there is no shared id between the two, so
@@ -105,7 +104,7 @@ export function computeSessionContextRows(
   /*
    * The words the person saw, not the ones the model was sent: a branch pick is saved as
    * "[Strategy follow-up] I'm at: ..." with the friendly "I'm at: ..." beside it, and the header,
-   * the waiting line and the "This answer" tab already show the friendly one.
+   * the waiting line already show the friendly one.
    */
   const archivedRows: SessionContextTurn[] = archivedWithChips.map((t) => {
     const shown = (t.questionDisplay || t.question).trim();
@@ -141,10 +140,10 @@ export type SessionContextTabBodyProps = {
   archivedTurns?: AskThreadCollapsedTurn[];
   highlightTurnId?: string | null;
   onHighlightClear?: () => void;
-  /** D-pad Up off the top of this body (the Sum up button) -> the Session chip above it (plan 105). */
+  /** D-pad Up off the top of this body (the Sum up button) to the Session chip above it. */
   onMoveUpFromTop?: () => boolean;
   /**
-   * B anywhere inside this body. Plan 62 3c: "B anywhere inside closes the panel" — the whole Show
+   * B anywhere inside this body closes the panel: the whole Show
    * details panel, not the local re-collapse `ContextChipLadder` does on its own B press (see the
    * `onExpandChange` wiring below). The caller is expected to close the panel AND move Steam's ring
    * back onto the (still-mounted) Show details / Hide details line in one step, the same way
@@ -155,12 +154,12 @@ export type SessionContextTabBodyProps = {
    * D-pad Down off the last stop in this tab -- the last chip of the ladder, or, in a chat with no
    * rows, Sum up or the summary card under it: on to whatever sits below Show details, through
    * Steam's own transfer. False lets Steam's own navigation carry the press. Absent: the press is
-   * consumed, as it was before plan 72.
+   * consumed.
    */
   onMoveDownPastTab?: () => boolean;
-  /** Plan 68: the open chat's summary and the Sum up button's job, from the back end. */
+  /** The open chat's summary and the Sum up button's job, from the back end. */
   sumUp?: ChatSumUpState | null;
-  /** Plan 68: an answer is being written, so the button is greyed out and says so. */
+  /** An answer is being written, so the button is greyed out and says so. */
   answerInFlight?: boolean;
   /** How a row's credit line treats a spoiler, asked by that row's own turn id
    *  (buildDetailsPanelElement.tsx passes the same function its own ladder uses). */
@@ -171,25 +170,24 @@ export type SessionContextTabBodyProps = {
 };
 
 /**
- * The Session view, the Session chip's box in the newest turn's Show details panel (plan 105; a tab
- * there from plan 62 3c). Drawn in the chip boxes' own look, as the density board draws it (tab 1,
- * round 2 option A). Top to bottom (plan 68, as drawn): *Sum up this chat* with its reason
+ * The Session view, the Session chip's box in the newest turn's Show details panel. Drawn in the
+ * chip boxes' own look. Top to bottom: *Sum up this chat* with its reason
  * line and the summary card (SessionSumUpSection.tsx), then the row list and the active row's chip
- * ladder, exactly as before. Clear and its confirm box are gone: summing up keeps a chat's memory
- * where Clear could only throw it away, and nothing is deleted, so there is nothing to confirm.
+ * ladder. There is no Clear and no confirm box: summing up keeps a chat's memory,
+ * and nothing is deleted, so there is nothing to confirm.
  *
- * In: the same live/archived turn data `SessionContextStrip` takes, the open chat's summary state,
+ * In: the live and archived turn data, the open chat's summary state,
  * whether an answer is being written, an escape for D-pad Up off the top, and a request-close
  * callback for B.
- * Out: always the button (plan 68 § 2 item 6: the tab shows whenever the chat has a question),
+ * Out: always the button (the tab shows whenever the chat has a question),
  * then the row list and the active row's chips when any turn attached something extra.
  *
  * What can go wrong: only one turn is ever "the newest answer" and therefore ever mounts this body
  * at a time (the caller gates on that), so — like `focusAnyContextChipLadder` in liveTurnFocusGraph.ts
  * — a plain, unscoped query for this body's own row class to find "the last row" is safe, and so is
  * one module-level slot for its first row. `bonsai-details-session-row` is a class of this
- * component's own so `focusLastSessionContextRow` (liveTurnFocusGraph.ts, the old standalone
- * strip's) can never match it.
+ * component's own so `focusLastSessionContextRow` (liveTurnFocusGraph.ts, which looks for the
+ * standalone strip's rows) can never match it.
  */
 export function SessionContextTabBody({
   liveTurn = null,
@@ -232,17 +230,17 @@ export function SessionContextTabBody({
   const upFromFirstRow = () => focusLastSumUpStop() || (onMoveUpFromTop?.() ?? false);
   /*
    * Down off the list's last stop ("Show all N" while it shows, else the last row) goes to the active
-   * row's chips, by the chips' own registered root, and is consumed either way. Left to Steam's own guess it jumped over the chips to "Save chat to Desktop"
-   * outside the tab, with the chips on screen right there (measured on the Deck 2026-09-26,
-   * plan68-FOCUS-SWEEP-p2: chips at 250-548, dock top 600). The chips' root is one of our own bare
-   * rows, so it is focused the same measured way the "This answer" tab's chips are
+   * row's chips, by the chips' own registered root, and is consumed either way. Left to Steam's own guess it jumps over the chips to "Save chat to Desktop"
+   * outside the tab, with the chips on screen right there (measured on the Deck: chips at 250-548, dock top
+   * 600, workshop:test-evidence/plan68-FOCUS-SWEEP-p2.json). The chips' root is one of our own bare
+   * rows, so it is focused the same way the answer's own chips are
    * (buildDetailsPanelElement.tsx, focusChipLadderRow), never by a page search.
    */
   const downFromListEnd = () => (sessionLadderEl ? focusRowElement(sessionLadderEl) : false) || true;
   /*
-   * Down off the Sum up section: the first row when there is one (consumed either way, as before).
-   * With no rows, Sum up or its card is the tab's last stop, and swallowing Down there was the same
-   * trap as the ladder's last chip (plan 72), so it leaves by the same route.
+   * Down off the Sum up section: the first row when there is one (consumed either way).
+   * With no rows, Sum up or its card is the tab's last stop, and swallowing Down there would be the same
+   * trap as the ladder's last chip, so it leaves by the same route.
    */
   const downPastSumUp = () =>
     rows.length > 0
@@ -261,7 +259,7 @@ export function SessionContextTabBody({
         display: "flex",
         flexDirection: "column",
         gap: 6,
-        /* The Session chip's box, in the look every chip's box has (ChipExpandedBody.tsx), as drawn. */
+        /* The Session chip's box, in the look every chip's box has (ChipExpandedBody.tsx). */
         padding: "8px 10px",
         borderRadius: 8,
         border: "1px solid rgba(100, 140, 180, 0.28)",
@@ -270,7 +268,7 @@ export function SessionContextTabBody({
       /*
        * B closes the whole panel via `onRequestClose`, not a local collapse — `onCancelButton` +
        * `preventDefault`, not `onButtonDown` checking the button code: measured on device
-       * 2026-08-28 (GlossaryTermChip.tsx, buildReasoningFoldElement.tsx) that `onButtonDown`
+       * (GlossaryTermChip.tsx, buildReasoningFoldElement.tsx) that `onButtonDown`
        * does receive B, but returning `true` does NOT stop Steam also backing the ring out of the
        * panel — only `onCancelButton` genuinely consumes the press. Safe to attach
        * unconditionally: this body only exists while the Session chip is open, so there is no
@@ -364,11 +362,10 @@ export function SessionContextTabBody({
             (hasShowAllLine && takeHolderFocus(showAllLineNav)) || focusLastSessionTabRow() || upFromFirstRow()
           }
           /*
-           * The ladder is the last thing in the tab now that Clear is gone. Down past it used to
-           * stay put (plan 68 § 6: Steam's own guess once threw the ring into the dock), and that
-           * was a trap: on the Deck, seven Downs and a Right left the ring on "Behind this answer · 6 of 6" with
-           * the question box unreachable except by B (plan 70 flow L6; plan 72 free play,
-           * plan72-Z-FREEPLAY.json finding 1). It now leaves the panel by name.
+           * The ladder is the last thing in the tab. Down past it must not stay put (it once did, because
+           * Steam's own guess had thrown the ring into the dock), and that is a trap: on the Deck, seven Downs
+           * and a Right left the ring on "Behind this answer · 6 of 6" with the question box unreachable except
+           * by B (workshop:test-evidence/plan72-Z-FREEPLAY.json, finding 1). So it leaves the panel by name.
            */
           onMoveDownFromLadder={() => onMoveDownPastTab?.() ?? true}
           /*
@@ -396,8 +393,7 @@ const showAllLineNav: NavRefHolder = { current: null };
  * "Show all N" was pressed: the ring onto the first row that was hidden, now the list's first, the whole
  * row on screen. The line that held the ring has just gone, so the hop is the row's own Steam transfer,
  * with a plain focus behind it (the rows and the line are siblings in this body's one container). The row
- * was drawn in this same instant, and the Deck has shown a just-drawn stop miss a single transfer (plan 72's
- * summary card, plan 90's search jump), so settleRing asks again until Steam's ring is on it or a button is
+ * was drawn in this same instant, and the Deck has shown a just-drawn stop miss a single transfer, so settleRing asks again until Steam's ring is on it or a button is
  * pressed. The
  * hidden rows are drawn above where the ring was, so the row can start off the pane's top: its top is
  * brought back at once and again as Steam's own glide settles, only while the ring is still on it. The

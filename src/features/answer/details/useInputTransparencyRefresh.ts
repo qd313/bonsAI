@@ -9,7 +9,7 @@
  * Does not: Decide when to refresh — every call site is still in the Ask hook, which knows
  *           which turn just finished. Does not own the archived-turn ref itself; it only
  *           writes the transparency field onto whatever the Ask hook is currently pointing it at.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-24. It must stay at exactly
+ * Caution: It must stay at exactly
  *          this point in the Ask hook's own hook list — React matches hooks by the order
  *          they run, not by name.
  */

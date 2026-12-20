@@ -2,8 +2,7 @@
  * Title: Which answer's Show details line the chip slot can stand in for
  *
  * Purpose: While a person reads an answer whose own "Show details" line is out of sight, that line
- * takes the suggestion chip's place above the question box (plan 79, the maintainer's pick: way 2,
- * the short cross-fade). The line is drawn inside the chat and the slot sits in the dock, in two
+ * takes the suggestion chip's place above the question box (a short cross-fade). The line is drawn inside the chat and the slot sits in the dock, in two
  * different parts of the screen's code; this file is the small shared store between them.
  *
  * Used for: buildReplyActionsElement.tsx registers the real line here (its element, open or shut,
@@ -15,7 +14,7 @@
  * 1. Only one answer at a time has a Show details line (the expanded one), so one entry is kept.
  *    `syncDetailsLine()` is called from the line's ref callback on every render, so the entry always
  *    carries the newest open state and handler; a cleanup only clears the entry it owns.
- * 2. `slotShouldShowLine()` is the drawing's rule, in numbers: the answer (its header to its line,
+ * 2. `slotShouldShowLine()` is the rule for when the line takes the chip's place, in numbers: the answer (its header to its line,
  *    or to the bottom of its open panel) overlaps the reading area, and the line itself is not
  *    wholly inside that area (not at the bottom edge once the pane is scrolled to its end: the line
  *    cannot come further in). While the slot already shows the line, the real one must be 8 px
@@ -129,8 +128,8 @@ export type DetailsSlotGeometry = {
   lineBottom: number;
   /**
    * The pane is scrolled as far down as it goes. The line cannot come any further inside, so the 8 px
-   * of holding on at the bottom edge would keep the slot on the line for good (plan 105: the line
-   * stood 3 px above the dock at the end of a long answer, and the chips never came back).
+   * of holding on at the bottom edge would keep the slot on the line for good (the line
+   * stands 3 px above the dock at the end of a long answer, and the chips would never come back).
    */
   paneAtEnd?: boolean;
 };
@@ -141,7 +140,7 @@ export function isReadingThisAnswer(g: DetailsSlotGeometry): boolean {
 }
 
 /**
- * The drawing's rule (details-line-swap.html, `computeOwner`). `showingNow` adds the 8 px the real
+ * The rule for when the line takes the chip's place. `showingNow` adds the 8 px the real
  * line must come inside the area before the chip returns; a pixel of slack keeps a line pinned at
  * exactly 8 px (A on the slot) from reading as 7.99. At the bottom edge the 8 px is not asked of a pane
  * that cannot scroll any further (`paneAtEnd`): there is nothing to blink against, and nowhere further to go.

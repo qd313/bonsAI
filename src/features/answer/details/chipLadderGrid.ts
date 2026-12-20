@@ -1,16 +1,15 @@
 /**
  * Title: Show details chips: packing into rows, and the four-direction walk
  *
- * Purpose: Two small rules for the chips under an answer's Show details (plan 87 F3, the
- * maintainer's call 2): how the chips are packed into rows that fit the 300 px column, and where
+ * Purpose: Two small rules for the chips under an answer's Show details: how the chips are packed into rows that fit the 300 px column, and where
  * each D-pad press goes once they are drawn in a grid: Left and Right step through the chips in
  * the order they are drawn, Up and Down move to the nearest chip in the row above or below.
  *
  * Used for: ContextChipLadder.tsx (the packing decides each chip's drawn place; the walk decides
  * every press on a chip).
  *
- * Solves: The chips used to be one list, so Up and Down did what Left and Right did: one chip at a
- * time through a wrapped row, eight presses to cross five rows. Now Down crosses one drawn row per
+ * Solves: chips treated as one list would make Up and Down do what Left and Right do: one chip at a
+ * time through a wrapped row, eight presses to cross five rows. Here Down crosses one drawn row per
  * press. The walk reads the rows from where the chips really are on screen, never from the packing,
  * so whatever the browser draws is what the D-pad walks.
  *
@@ -18,14 +17,14 @@
  *
  * Packing, in plain words: the chips keep their reading order and fill each row in turn (what the
  * browser's wrapping does anyway), unless letting a narrow chip move up into the room left at the
- * end of an earlier row saves a whole row; only then does it. For the eight chips measured on the
- * Deck on 2026-10-09 the two give the same five rows: every row can hold at most two of them (the
- * three narrowest side by side need 301.6 px) and the 205.7 px Thinking chip fits beside none, so
- * five rows was the fewest possible at 300 px with the 6 px gaps of then. Since plan 105 the chips carry
- * short names in smaller pills 4 px apart, and the usual eight take three rows.
+ * end of an earlier row saves a whole row; only then does it. Measured on the Deck with the long
+ * chip names and 6 px gaps of an earlier look, the eight chips gave the same five rows either way: every
+ * row can hold at most two of them (the three narrowest side by side need 301.6 px) and the 205.7 px
+ * Thinking chip fits beside none, so five rows was the fewest possible at 300 px. With short names in
+ * smaller pills 4 px apart, the usual eight take three rows.
  */
 
-/** The space between two chips, across and down: 4 px, as plan 105's drawing has it (6 px before). */
+/** The space between two chips, across and down: 4 px. */
 export const CHIP_GAP_PX = 4;
 
 /** Rounding slack: a chip measured 0.4 px wider than the room left still fits (the Deck reads to 0.1 px). */
@@ -96,7 +95,7 @@ export function rowWidthOf(row: number[], widths: number[], gap = CHIP_GAP_PX): 
  * Out: rows of chip indices, top row first, each row left to right.
  *
  * With no layout at all (every box empty: a test page, or a ladder not drawn yet) each chip is a
- * row of its own, so Up and Down still step one chip at a time, as they did before the grid.
+ * row of its own, so Up and Down still step one chip at a time, as they would without the grid.
  */
 export function rowsFromBoxes(order: number[], boxOf: (index: number) => ChipBox): number[][] {
   const boxes = order.map((i) => ({ i, box: boxOf(i) }));

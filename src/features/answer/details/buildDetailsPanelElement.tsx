@@ -2,8 +2,7 @@
  * Title: The Show details panel
  *
  * Purpose: Builds the panel a turn's "Show details" line opens: the chip ladder, and on the newest turn its last
- * chip, the dashed Session chip, whose box is the chat's Session view (plan 105; until then a "This answer /
- * Session · N" tabs row sat above the chips, plan 62 3c). On any older, hand-expanded turn, the bare ladder.
+ * chip, the dashed Session chip, whose box is the chat's Session view. On any older, hand-expanded turn, the bare ladder.
  *
  * Used for: MainTabChatTranscript, once per turn while that turn's details panel is open.
  *
@@ -50,23 +49,19 @@ import type { CreditsView } from "./contextChipsFromSnapshot";
 /**
  * The chip ladder's own root, per turn, registered by name.
  *
- * Why a registry rather than the existing `focusContextChipLadder` page query: measured on the
- * Deck 2026-09-21 (build 29ca207). With the details panel open on "This answer", Down from the
- * tabs row called `focusContextChipLadder`, which finds `.bonsai-chip-ladder` by class and hands
- * it to `focusDeckOwner`. That returns FALSE for this element. `focusDeckOwner` refuses to stamp a
- * `tabindex` on a genuine `.Panel.Focusable` -- rightly, that stamp is what corrupted a permission
- * row on 2026-09-04 -- and the ladder's root carries no `tabindex` on device and holds no natively
- * focusable descendant to fall back to, so the plain `.focus()` does nothing and the move is
- * reported as unhandled. Steam's own navigation then ran and threw the ring clean out of the panel
- * onto a preset chip in the dock (measured: ring on `.bonsai-preset-glass`, "TEST", y 600, while
- * the ladder sat unreached at y 449). `focusDeckOwner`'s own comment names this target as the
- * UNKNOWN case of that trade-off; this is the measurement, and the answer is yes.
+* Why a registry rather than the `focusContextChipLadder` page query: that finds `.bonsai-chip-ladder`
+ * by class and hands it to `focusDeckOwner`, which returns FALSE for this element. `focusDeckOwner`
+ * refuses to stamp a `tabindex` on a genuine `.Panel.Focusable` (rightly: that stamp corrupted a
+ * permission row), and the ladder's root carries no `tabindex` on device and holds no natively
+ * focusable descendant to fall back to, so the plain `.focus()` does nothing and the move is reported
+ * as unhandled. Steam's own navigation then runs and throws the ring clean out of the panel onto a
+ * preset chip in the dock (measured: ring on `.bonsai-preset-glass`, "TEST", y 600, while the ladder
+ * sat unreached at y 449). That is the unmeasured case of the trade-off `focusDeckOwner`'s comment
+ * names (liveTurnFocusGraph.ts); here it is measured.
  *
- * `focusPerTurnRow` is the fix because it is the one already proven on this device, in this
- * container, on the same night: the tabs row then drawn above (gone since plan 105) was also a bare
- * `.Panel.Focusable`, focused through this same helper, and took the ring correctly. Stamping our own
- * component's root is not the ancestor-climbing stamp that caused the 2026-09-04 damage. The root
- * carries its own Steam stop (plan 103 F1), a transfer onto its open chip, the Session chip included.
+ * `focusPerTurnRow` is the way round it: it focuses a component's own root by name, which is not the
+ * ancestor-climbing stamp that did the damage. The root carries its own Steam stop, a transfer onto
+ * its open chip, the Session chip included.
  */
 const chipLadderEls = new Map<string, HTMLElement>();
 
@@ -82,8 +77,8 @@ export function focusChipLadderRow(turnKey: string): boolean {
 /**
  * B's one way out of an open Show details panel: shut it and hand the ring back to the Show
  * details line that opened it. The ladder and the Session box use it, and so does the "From
- * the notes" block above the panel (plan 74 lane 3) -- a stop with no B of its own let the press
- * fall through to Steam's back-out, which threw the ring to the tab bar and left the panel open.
+ * the notes" block above the panel -- a stop with no B of its own lets the press
+ * fall through to Steam's back-out, which throws the ring to the tab bar and leaves the panel open.
  */
 export function closeDetailsPanel(args: {
   setTransparencyDetailsOpen: (open: boolean) => void;
@@ -111,16 +106,16 @@ function openingLine(querySlot: () => HTMLElement | null): HTMLElement | null {
 }
 
 /**
- * Bring a just-opened panel out from behind the dock, once per opening (plan 70 flow 4.2,
- * workshop:test-evidence/plan70-F4-SHOW-DETAILS.json: the tab row opened at y 617 behind the dock at
- * 600, with no scroll, so only the words "Hide details" changed). A frame later, so the panel's
+ * Bring a just-opened panel out from behind the dock, once per opening (it opened at y 617 behind the
+ * dock at 600, with no scroll, so only the words "Hide details" changed:
+ * workshop:test-evidence/plan70-F4-SHOW-DETAILS.json). A frame later, so the panel's
  * content has laid out; never past the line that opened it.
  *
- * Held back by that line, not by wherever the ring reads at that instant (plan 104 F1): the scroll
+ * Held back by that line, not by wherever the ring reads at that instant: the scroll
  * skips its "keep the ring on screen" limit when the ring reads as nothing, as the page, or as
  * something inside the panel, and then a panel taller than the room scrolls until its own top meets
  * the pane's, carrying the line above it out of sight. On the Deck's own screen, B then A with the
- * Session tab showing left "Hide details" at -22 and -39 against a pane top of 52, 4 of 6 tries
+ * Session box open left "Hide details" at -22 and -39 against a pane top of 52, 4 of 6 tries
  * (workshop:test-evidence/plan103-P103-DETAILS-STRIP-01.json and -try2.json); the scroll matched
  * that limit exactly (410 to 715). The ring is still asked when the line cannot be found.
  */
@@ -135,7 +130,7 @@ function revealWhenOpened(panel: HTMLElement | null, querySlot: () => HTMLElemen
 /**
  * What the reveal above keeps on screen: the line that opened the panel, or the control holding the ring
  * when the ring truly sits on one in the chat above that line, whichever is higher. The case is the
- * summed-up note above the answer's reply row (plan 104 F1, the second opinion's consult 4): A on it
+ * summed-up note above the answer's reply row: A on it
  * opens the panel on the Session tab, and held back by the line alone the scroll could carry the note
  * off the top while the ring was still on it, which is where the ring stays when the panel's page lacks
  * the browser's focus and the hop on to "Sum up" cannot carry it. A ring that reads as nothing, as the
@@ -153,7 +148,7 @@ function keepWhenOpened(panel: HTMLElement, querySlot: () => HTMLElement | null)
 }
 
 /**
- * Focus graph (plan 105; docs/focus-graph.md, "The Show details chips grid"):
+ * Focus graph (docs/focus-graph.md):
  *
  *   Hide details (the "show-details" reply stop), or the notes line under it when one is drawn
  *      | Down                                          ^ Up (from the top row, or Left off the first chip)
@@ -171,7 +166,7 @@ function keepWhenOpened(panel: HTMLElement, querySlot: () => HTMLElement | null)
  *
  * - Only the newest turn (`isNewest`) carries the Session chip, so it never repeats down the chat; an
  *   older, hand-expanded turn keeps the bare ladder.
- * - The ladder's root carries its own Steam stop (plan 103 F1), a transfer onto its open chip, so every
+ * - The ladder's root carries its own Steam stop, a transfer onto its open chip, so every
  *   way onto the chips (Down from Hide details, Up from Sum up, Up from below) is Steam's transfer, which
  *   still moves the ring when the panel's page has lost the browser's focus.
  * - Which box is open survives B then A: `detailsTab` is the transcript's ("session": the Session chip is
@@ -195,9 +190,9 @@ export function buildDetailsPanelElement(args: {
   sessionHighlightTurnId: string | null;
   setSessionHighlightTurnId: (id: string | null) => void;
   setTransparencyDetailsOpen: (open: boolean) => void;
-  /** Plan 68: the open chat's summary and the Sum up button's job, for the Session box. */
+  /** The open chat's summary and the Sum up button's job, for the Session box. */
   sumUp?: ChatSumUpState | null;
-  /** Plan 68: an answer is being written right now (the Sum up button is greyed out). */
+  /** An answer is being written right now (the Sum up button is greyed out). */
   answerInFlight?: boolean;
   /**
    * How a turn's credit line treats a spoiler the rest of the screen hides (CreditsView,
@@ -243,11 +238,10 @@ export function buildDetailsPanelElement(args: {
 
   if (!isNewest) {
     /*
-     * Unchanged: an older, hand-expanded turn keeps the bare ladder, no Session chip.
+     * An older, hand-expanded turn keeps the bare ladder, no Session chip.
      *
-     * `onMoveDownFromLadder` keeps the same shape it always had — try the standalone strip below —
-     * even though plan 62 3c removed that strip: `focusSessionContextStrip()` (liveTurnFocusGraph.ts,
-     * not owned by this lane) now safely reports false with nothing left to find, and Down past the
+     * `onMoveDownFromLadder` still tries the standalone strip, `focusSessionContextStrip()`
+     * (liveTurnFocusGraph.ts), which reports false when there is no such strip to find, and Down past the
      * last chip on an older turn falls through to Steam's own default nav, exactly as Down past
      * anything else with nothing wired below it already does elsewhere in this file.
      */
@@ -296,13 +290,12 @@ export function buildDetailsPanelElement(args: {
         registerChipLadderEl(turnKey, el);
         revealWhenOpened(el?.parentElement ?? null, querySlot);
       }}
-      /* Up off the top row: Hide details, or the notes line under it (no tabs row between since plan 105). */
+      /* Up off the top row: Hide details, or the notes line under it (no tabs row between). */
       onMoveUpFromLadder={upPastPanel}
       /*
-       * Down off the bottom row leaves the panel by name, the Session box's way (plan 72). It used to
-       * fall through to Steam's own guess, which found the suggestion chips from the ladder as a whole;
-       * since plan 79 the ring is on one chip nested inside the ladder, so the guess would start from
-       * somewhere else. `focusSessionContextStrip()` stays first for the older-turn branch's reason
+       * Down off the bottom row leaves the panel by name, the Session box's way. Steam's own guess would
+       * start from the one chip, nested inside the ladder, that holds the ring, not from the ladder as a
+       * whole, so it would not find the suggestion chips. `focusSessionContextStrip()` stays first for the older-turn branch's reason
        * above: it safely reports false.
        */
       onMoveDownFromLadder={() => focusSessionContextStrip() || downPastPanel()}

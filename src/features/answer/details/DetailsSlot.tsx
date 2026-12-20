@@ -3,8 +3,7 @@
  *
  * Purpose: While a person reads an answer whose own Show details line is out of sight, that line
  * sits in the suggestion chip's place above the question box; when the real line is on screen, or
- * the person has scrolled past that answer, the chip is back (plan 79, drawn in
- * details-line-swap.html; the maintainer picked way 2, the 120 ms cross-fade).
+ * the person has scrolled past that answer, the chip is back (a 120 ms cross-fade).
  *
  * Used for: MainTabPresetRow.tsx wraps the suggestion chips in `DetailsSlot`.
  *
@@ -16,11 +15,11 @@
  * 2. Both faces are always drawn, stacked in one grid cell, so the dock never changes height and the
  *    chips keep their own fade cycle underneath. The face going away fades out over the tab bar's
  *    120 ms and is then hidden (visibility). That hides it from a person but NOT from Steam: Steam's
- *    own step reads no CSS, and on the Deck (plan81-QA-FREE-PLAY-01-NOGAME.json) Down from the answer's
+ *    own step reads no CSS, and on the Deck Down from the answer's
  *    Show details landed on the hidden chip. So every Down that enters the slot is claimed
  *    and handed in through Steam's transfer (detailsSlotStore's slot helpers), never left to Steam's own
  *    step. With reduced motion the swap
- *    is instant (styles/sections/detailsSlot.ts).
+ *    is instant (detailsSlotStyles.ts).
  * 3. The line is its own Focusable with a registered stop ("details-slot-line"). A runs the real
  *    line's handler (detailsSlotStore's `pressDetailsSlotLine()`); Up leaves the way Up from a chip
  *    does (`chipRowExitUp()`); Down goes to the question box; Left and Right are claimed so Steam
@@ -28,14 +27,14 @@
  * 4. Never both lines at once: while the slot holds the line, the answer's own line carries
  *    `data-slot-holds-line` and is faded out (120 ms, instant with reduced motion; it keeps its space).
  *    With the ring on the answer's own line the slot's 8 px of holding on is off, so that line, once
- *    wholly inside the reading area, is the drawn one and the slot shows the chips (the Deck,
- *    plan82-M6-TWO-DETAILS-LINES.json: both drawn at once with the ring on the real line).
+ *    wholly inside the reading area, is the drawn one and the slot shows the chips (without
+ *    this both were drawn at once with the ring on the real line).
  * 5. A swap while the ring is in the slot keeps the ring in the slot: it is handed, through Steam's
  *    own transfer, to whichever face replaces the one it was on.
- * 6. Up and Down meet the same stops (plan83-QA-FREE-PLAY-01.json). Up from the box stops on the
+ * 6. Up and Down meet the same stops. Up from the box stops on the
  *    slot's line, then on the answer's own line; Steam scrolls that line on screen, point 4 makes the
- *    slot draw the chips for it, and Down from the line used to land on a chip: another stop than the
- *    one Up met (and the next Up from the box, with the line now on screen, met a chip too). So the
+ *    slot draw the chips for it, and Down from the line would land on a chip: another stop than the
+ *    one Up met (and the next Up from the box, with the line now on screen, would meet a chip too). So the
  *    hook remembers, for a stay in the answer (the ring in the answer's turn or in the dock), which
  *    face the ring last stood on, or met on the way in. While that memory says line, a Down from the
  *    answer to the slot, and an Up from the box, go to the slot's line even if the slot draws the
@@ -44,11 +43,11 @@
  *    dock, when another answer takes over, or when the answer is out of the reading area.
  * 7. An answer finishing with the ring on a chip is not a swap: its line arrives out of sight, but
  *    the slot keeps the chips until the ring leaves them (or a finger scrolls the chat). Handing the
- *    ring to the line at that moment moved it off the chip by itself and the page jumped about 215 px
- *    (plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B); nothing in the dock changes under the ring.
- * 8. The ring is never left on the line's copy while it is hidden (plan 109 FA). Point 5 moves it only
+ *    ring to the line at that moment would move it off the chip by itself and the page would jump about 215 px
+ *    (workshop:test-evidence/plan93-P93-M4-ANSWER-FINISH-after-try2.json, run B); nothing in the dock changes under the ring.
+ * 8. The ring is never left on the line's copy while it is hidden. Point 5 moves it only
  *    at a swap; a ring that reaches the copy while it is already hidden (Steam's own step reads no CSS)
- *    stayed on a stop nobody could see. Every measure, the regular tick too, and also when there is no
+ *    would stay on a stop nobody could see. Every measure, the regular tick too, and also when there is no
  *    live line to stand in for, hands such a ring to the chips, else to the question box.
  *
  * Does not: Open the details itself (the real line's own handler does, in the chat under that
@@ -272,7 +271,7 @@ function DetailsSlotLine(props: { shown: boolean; open: boolean; onMoveDown: () 
         navRef,
         onMoveUp: () => chipRowExitUp(),
         onMoveDown: () => props.onMoveDown() === true,
-        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts, plan 105). */
+        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("details-slot-line", evt),
         onMoveRight: () => true,
       } as Record<string, unknown>)}

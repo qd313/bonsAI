@@ -42,8 +42,8 @@ def _refusal_result(
     """The result when a question is refused before the AI is asked (screenshot permission off, or
     the input cleaner blocked it): not a success, no answer fields, and the saved snapshot's chat copy.
 
-    The final error return in run_game_ai_request has the same fields plus ``note_offer``; it keeps
-    its own dict so that one extra field stays visible where it is returned.
+    The failure reply in ask_turn_result.py (``error_result``) has the same fields plus ``note_offer``;
+    it keeps its own dict so that one extra field stays visible where it is returned.
     """
     return {
         "success": False,

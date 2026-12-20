@@ -71,11 +71,9 @@ def chat_and_game_of_this_turn(
     """
     active_rid = plugin._active_request_id() if hasattr(plugin, "_active_request_id") else None
     # Plan 68 step 2: the chat this request belongs to, loaded once here -- {} when the Ask
-    # did not come from a saved chat. Used below for this chat's own remembered follow-up
-    # subject, and (task 3) for the chat's-own-game fallback when nothing is running and the
-    # question names nothing. A restart loses every in-memory subject, so the chat's own
-    # saved one is seeded back in here, once, before anything below might read it -- never
-    # overwriting a subject this process already worked out by asking (see seed()'s guard).
+    # did not come from a saved chat. It goes on to ``follow_up_and_character_of_this_turn``
+    # for this chat's own remembered follow-up subject, and to the main function for the
+    # chat's-own-game fallback when nothing is running and the question names nothing.
     request_chat = (
         plugin.chat_for_request(active_rid) if hasattr(plugin, "chat_for_request") else {}
     )
@@ -136,6 +134,9 @@ def follow_up_and_character_of_this_turn(
     )
 
     chat_id = str(request_chat.get("id") or "")
+    # A restart loses every in-memory subject, so the chat's own saved one is seeded back in
+    # here, once, before the notes search might read it -- never overwriting a subject this
+    # process already worked out by asking (see seed()'s guard).
     kb_followup_memory.seed(chat_id, request_chat.get("subject"))
     # The opening blurb is composed by start_background_game_ai and published before this task
     # runs, so there is no second opener here -- a duplicate compose is what made the line

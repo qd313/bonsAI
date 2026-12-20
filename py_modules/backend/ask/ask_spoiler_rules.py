@@ -114,15 +114,16 @@ def spoiler_rules_for_turn(
     # profile, so asking about Ocarina of Time by name is fenced like Ocarina of Time
     # even with nothing running. `app_name` stays empty everywhere else on purpose --
     # the reply must not start claiming a game is running when none is. Computed once and
-    # reused for the prompt below (plan 54 gap 3) so the chip and the prompt can never
+    # reused for the prompt (plan 54 gap 3) so the chip and the prompt can never
     # disagree about which game this is.
     # Plan 77 helper J: a story game the question names outranks a running no-story game's
     # profile -- see resolve_turn_title_spoiler_profile.
-    # Plan 78 helper A: when the named story game picked the notes (see named_story_game
-    # above) it is the game this turn is about even if the library has no title for it, so it
-    # is judged as itself -- "unknown" there would be a weaker fence than a story game gets.
+    # Plan 78 helper A: when the named story game picked the notes (``named_story_game`` in
+    # ``ChatAndGame``, ask_turn_facts.py) it is the game this turn is about even if the library
+    # has no title for it, so it is judged as itself -- "unknown" there would be a weaker fence
+    # than a story game gets.
     # The spoiler tiers setting (plan 98): Hide more and Hide less replace this profile for
-    # the turn, so the prompt, the cover check and the chip below all follow the person's pick.
+    # the turn, so the prompt, the cover check and the chip all follow the person's pick.
     strategy_title_profile = apply_spoiler_tier(
         resolve_turn_title_spoiler_profile(
             game.app_id, game.app_name or game.text_resolved_title or game.named_story_game, question_for_retrieval
@@ -131,8 +132,8 @@ def spoiler_rules_for_turn(
     )
     # D112 #7: this turn's protected names, decided once, here, before the model is called --
     # the attached notes are marked with them before they are published live, so the "From
-    # the notes" block never names a protected note in plain text (plan 70). Reused below for
-    # the finished answer, its thinking and the branch menu. See
+    # the notes" block never names a protected note in plain text (plan 70). Reused later, by
+    # the main function, for the finished answer, its thinking and the branch menu. See
     # resolve_turn_spoiler_protected_names's own doc for what it decides and why.
     spoiler_protected_names_for_turn = resolve_turn_spoiler_protected_names(
         question, kb_text, spoiler_consent_effective=strategy_spoiler_consent_effective,

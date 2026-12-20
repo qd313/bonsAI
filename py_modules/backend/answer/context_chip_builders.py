@@ -1,24 +1,48 @@
-"""Title: The words and small labels behind each "Show details" chip
+"""Title: One builder for each chip in "Show details", and the words they use
 
-Purpose: Each chip in the "Show details" panel has a label, a short label and a few lines of
-detail. The small functions here make those words: how a knowledge-base search is named, how long
-the model thought, what the knowledge base covered for this game, and the credit line for each
-wiki the answer drew on. They are plain text-in, text-out functions, so they can be used and
-tested without building a whole record.
-Used for: `transparency_service.py`, which builds the chips from them and still offers every name
-here to the files that already import it from there; `kb_not_in_notes_notice.py` and the knowledge
-base's credit lines reach them through it.
-Solves: One file holding both the record of an answer and every word on every chip.
-Does not: Decide which chips an answer gets or in what order (that is `build_context_chips_manifest`
-in `transparency_service.py`), or look at a record of an answer: it is handed plain values.
+Purpose: The "Show details" panel under an answer shows a row of chips: Screenshot attached,
+Knowledge base used, Routed to such-and-such model, and so on. Each chip is made by one small
+function here. A builder looks at the record of the answer and either makes its chip or says there
+is nothing to show (it gives back None). The row's order is the order of `ANSWER_CHIP_BUILDERS`,
+and each chip that is made takes the next number in that order. Above the builders are the small
+text-in, text-out functions they use for the words: how a knowledge-base search is named, how long
+the model thought, what the knowledge base covered for this game, and the credit line for each wiki
+the answer drew on.
+Used for: `transparency_service.build_context_chips_manifest`, which calls the builders in order and
+numbers the chips, and the typed "remember ..." answer, which uses `local_command_chip` on its own.
+`transparency_service.py` also offers every wording helper here to the files that already import
+it from there (`kb_not_in_notes_notice.py`, the knowledge base's credit lines).
+Solves: One 330-line function that built every chip, so that finding the words of one chip meant
+reading all of them.
+Does not: Decide the order of the row beyond `ANSWER_CHIP_BUILDERS`, make the Auto chip (that is
+`auto_mode_chip.py`) or the Developer details chip at the end (that stays in `transparency_service.py`
+with the raw record it summarises), or change any word a chip shows.
+
+How it works:
+1. `transparency_service.build_context_chips_manifest()` walks `ANSWER_CHIP_BUILDERS` from the top.
+2. Each builder (`proton_logs_chip`, `journal_chip`, `screenshot_chip`, `user_notes_chip`, `kb_chip`,
+   `kb_coverage_chip`, `tdp_chip`, `reply_verbosity_chip`, `reasoning_chip`, `spoiler_risk_chip`,
+   `model_chip`, `spy_chip`) reads the record and is handed the number the chip would take. It gives
+   back the chip, or None when its fact is not in the record.
+3. A chip that comes back takes that number and the next chip gets the one after; None uses none.
+4. The builders get their words from the helpers above them (`kb_retrieval_chip_label()`,
+   `reasoning_chip_label()`, `kb_coverage_chip_label()`, `build_attribution_entries()` and the rest).
 """
 
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
+from backend.answer import chip_short_labels as short
 from backend.knowledge.knowledge_base_cards import _COMPAT_GAME_TITLE
+from backend.spoilers.spoiler_risk_service import (
+    compute_spoiler_risk_band,
+    parse_bonsai_spoiler_risk_tag,
+    spoiler_risk_chip_label,
+    spoiler_risk_detail_bullets,
+    spoiler_risk_signals_from_snapshot,
+)
 
 
 def kb_retrieval_chip_label(retrieval_method: str) -> str:
@@ -228,3 +252,336 @@ def _tier_class_from_source_class(source_class: str) -> str:
     if sc in ("non_foss", "non-foss", "nonfoss"):
         return "non_foss"
     return ""
+
+
+def local_command_chip(rank: int) -> dict[str, Any]:
+    """The one chip of a typed "remember ..." turn: it was answered here and never reached the AI."""
+    return {
+        "id": "local_command", "rank": rank, "label": "Local note command", "short_label": "",
+        "attached": True, "tier_class": "",
+        "body": _chip_body(title="Local note command", bullets=["Answered on this Deck. The AI was not asked."]),
+    }
+
+
+def proton_logs_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    if not (snapshot.get("proton_log_excerpt_attached") or snapshot.get("proton_log_notes")):
+        return None
+    sources = snapshot.get("proton_log_sources") or []
+    paths = [str(s.get("path", "")) for s in sources if isinstance(s, dict) and s.get("path")]
+    bullets: list[str] = []
+    if snapshot.get("proton_log_excerpt_attached"):
+        bullets.append("Excerpt attached to system prompt")
+    else:
+        bullets.append("No excerpt attached")
+    notes = str(snapshot.get("proton_log_notes") or "").strip()
+    if notes:
+        bullets.append(notes)
+    return {
+        "id": "proton_logs",
+        "rank": rank,
+        "label": "Read Proton log tail" if snapshot.get("proton_log_excerpt_attached") else "Proton logs (skipped)",
+        "short_label": "Proton log" if snapshot.get("proton_log_excerpt_attached") else "",
+        "attached": bool(snapshot.get("proton_log_excerpt_attached")),
+        "tier_class": "",
+        "body": _chip_body(title="Proton / Steam logs", paths=paths, bullets=bullets),
+    }
+
+
+def journal_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    journal_count = int(snapshot.get("proton_journal_entry_count") or 0)
+    if not (journal_count > 0 or snapshot.get("proton_journal_notes")):
+        return None
+    bullets_j: list[str] = []
+    if snapshot.get("proton_journal_attached"):
+        bullets_j.append(f"{journal_count} prior attempt(s) injected")
+    else:
+        bullets_j.append("Journal present but not injected this Ask")
+    jnotes = str(snapshot.get("proton_journal_notes") or "").strip()
+    if jnotes:
+        bullets_j.append(jnotes)
+    return {
+        "id": "journal",
+        "rank": rank,
+        "label": f"Inject {journal_count} prior tries" if journal_count else "Experiment journal",
+        "short_label": short.journal_short_label(journal_count),
+        "attached": bool(snapshot.get("proton_journal_attached")),
+        "tier_class": "",
+        "body": _chip_body(title="Proton experiment journal", bullets=bullets_j),
+    }
+
+
+def screenshot_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    img_count = int(snapshot.get("user_image_count") or 0)
+    att_paths = [str(p) for p in (snapshot.get("attachment_paths") or []) if p]
+    if not (img_count > 0 or att_paths):
+        return None
+    return {
+        "id": "screenshot",
+        "rank": rank,
+        "label": f"Attach {img_count or len(att_paths)} screenshot(s)",
+        "short_label": short.screenshot_short_label(img_count or len(att_paths)),
+        "attached": img_count > 0 or len(att_paths) > 0,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Screenshot attachment",
+            paths=att_paths,
+            bullets=[f"{img_count or len(att_paths)} image(s) sent to vision model"],
+        ),
+    }
+
+
+def user_notes_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    user_notes = [n for n in (snapshot.get("user_notes_attached") or []) if isinstance(n, dict)]
+    if not user_notes:
+        return None
+    return {
+        "id": "user_notes",
+        "rank": rank,
+        "label": f"Your notes ({len(user_notes)})",
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Your notes",
+            bullets=[str(n.get("text") or "") for n in user_notes],
+        ),
+    }
+
+
+def kb_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    if not (snapshot.get("kb_attached") or snapshot.get("kb_notes") or snapshot.get("kb_unavailable_reason")):
+        return None
+    kb_sources = snapshot.get("kb_sources") or []
+    kb_bullets: list[str] = []
+    retrieval_method = str(snapshot.get("kb_retrieval_method") or "keyword")
+    if snapshot.get("kb_attached"):
+        kb_bullets.append(f"Retrieval: {kb_retrieval_detail_label(retrieval_method)}")
+        kb_domain = str(snapshot.get("kb_domain") or "").strip().lower()
+        kb_notes = str(snapshot.get("kb_notes") or "").strip().lower()
+        if kb_domain == "compat" or kb_notes == "compat_tips":
+            kb_bullets.append(_kb_tip_source_line(kb_sources))
+        tier = str(snapshot.get("kb_trust_tier") or "").strip()
+        if tier:
+            kb_bullets.append(f"Trust tier: {tier}")
+        kb_notes = str(snapshot.get("kb_notes") or "").strip()
+        if kb_notes:
+            kb_bullets.append(kb_notes)
+        timing = snapshot.get("kb_timing_ms") or {}
+        embed_ms = timing.get("embed_ms")
+        rerank_ms = timing.get("rerank_ms")
+        if embed_ms:
+            kb_bullets.append(f"Embed: {embed_ms} ms")
+        if rerank_ms:
+            kb_bullets.append(f"Re-rank: {rerank_ms} ms")
+    else:
+        reason = str(snapshot.get("kb_unavailable_reason") or snapshot.get("kb_notes") or "").strip()
+        kb_bullets.append(reason or "Not attached")
+    chip_label = (
+        kb_retrieval_chip_label(retrieval_method)
+        if snapshot.get("kb_attached")
+        else "Knowledge base (skipped)"
+    )
+    return {
+        "id": "kb",
+        "rank": rank,
+        "label": chip_label,
+        "short_label": short.kb_short_label(bool(snapshot.get("kb_attached"))),
+        "attached": bool(snapshot.get("kb_attached")),
+        "tier_class": "",
+        "body": _chip_body(
+            title="Local knowledge base",
+            bullets=kb_bullets,
+            # `paths` only ever held plain strings, and retrieval has always emitted
+            # dicts, so every source was filtered out here and no card was ever
+            # credited in the UI. Structured attribution now has its own field; the
+            # string branch stays for any caller still passing bare paths.
+            paths=[str(s) for s in kb_sources if isinstance(s, str)],
+            attribution=build_attribution_entries(kb_sources),
+        ),
+    }
+
+
+def kb_coverage_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    kb_coverage_status = str(snapshot.get("kb_coverage_status") or "").strip()
+    if not kb_coverage_status:
+        return None
+    kb_section_count = int(snapshot.get("kb_coverage_section_count") or 0)
+    kb_coverage_reason = str(snapshot.get("kb_coverage_reason") or "").strip()
+    return {
+        "id": "kb_coverage",
+        "rank": rank,
+        "label": kb_coverage_chip_label(
+            status=kb_coverage_status,
+            section_count=kb_section_count,
+        ),
+        "short_label": short.kb_coverage_short_label(kb_coverage_status, kb_section_count),
+        "attached": kb_coverage_status == "sections" and kb_section_count > 0,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Knowledge base coverage",
+            bullets=kb_coverage_detail_bullets(
+                status=kb_coverage_status,
+                section_count=kb_section_count,
+                reason=kb_coverage_reason,
+            ),
+        ),
+    }
+
+
+def tdp_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    tdp_w = snapshot.get("tdp_cap_watts")
+    if tdp_w is None:
+        return None
+    return {
+        "id": "tdp",
+        "rank": rank,
+        "label": "Read current TDP",
+        "short_label": short.tdp_short_label(tdp_w),
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Power context",
+            bullets=[f"{tdp_w} W cap read for this reply"],
+        ),
+    }
+
+
+def reply_verbosity_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    reply_verbosity = str(snapshot.get("reply_verbosity") or "").strip()
+    if not reply_verbosity:
+        return None
+    return {
+        "id": "reply_verbosity",
+        "rank": rank,
+        "label": f"Reply style: {reply_verbosity}",
+        "short_label": short.reply_style_short_label(reply_verbosity),
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Reply verbosity",
+            bullets=[f"Active style: {reply_verbosity}"],
+        ),
+    }
+
+
+def reasoning_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    # Plan 57: the model's own thinking, if it thought at all. Nothing shown on a turn with
+    # thinking Off, or on a model that cannot think -- ``reasoning_text`` is "" in both cases.
+    reasoning_text = str(snapshot.get("reasoning_text") or "").strip()
+    if not reasoning_text:
+        return None
+    return {
+        "id": "reasoning",
+        "rank": rank,
+        "label": reasoning_chip_label(
+            effort_key=str(snapshot.get("reasoning_effort") or ""),
+            seconds=snapshot.get("reasoning_seconds"),
+            tokens=snapshot.get("reasoning_tokens"),
+        ),
+        "short_label": short.reasoning_short_label(snapshot.get("reasoning_seconds")),
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Reasoning",
+            bullets=[
+                "The token count is an estimate — Ollama's own count does not separate "
+                "thinking from the answer.",
+            ],
+        ),
+    }
+
+
+def spoiler_risk_chip(snapshot: dict[str, Any], rank: int) -> dict[str, Any]:
+    """Always made: every answer carries a spoiler estimate."""
+    spoiler_signals = spoiler_risk_signals_from_snapshot(snapshot)
+    assistant_for_tag = str(
+        snapshot.get("assistant_raw") or snapshot.get("final_response") or ""
+    )
+    model_band = parse_bonsai_spoiler_risk_tag(assistant_for_tag)
+    spoiler_band = compute_spoiler_risk_band(spoiler_signals, assistant_text=assistant_for_tag)
+    return {
+        "id": "spoiler_risk",
+        "rank": rank,
+        "label": spoiler_risk_chip_label(spoiler_band),
+        "short_label": short.spoiler_short_label(spoiler_band),
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(
+            title="Spoiler likelihood estimate",
+            bullets=spoiler_risk_detail_bullets(
+                spoiler_band,
+                spoiler_signals,
+                model_band=model_band,
+            ),
+        ),
+    }
+
+
+def model_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    disclosure = snapshot.get("model_policy_disclosure")
+    model_name = str(snapshot.get("ollama_model") or "").strip()
+    if not (isinstance(disclosure, dict) or model_name):
+        return None
+    src_class = ""
+    label = "Model routing"
+    short_model = short.model_short_label(model_name)
+    if isinstance(disclosure, dict):
+        src_class = str(disclosure.get("source_class") or "")
+        m = str(disclosure.get("model") or model_name or "").strip()
+        tier_num = disclosure.get("tier")
+        label = f"Routed {m}" if m else "Model policy"
+        short_model = short.model_short_label(m)
+        if tier_num is not None:
+            label += f" · Tier {tier_num}"
+    elif model_name:
+        label = f"Routed {model_name}"
+    bullets_m: list[str] = []
+    if isinstance(disclosure, dict) and disclosure.get("rationale"):
+        bullets_m.append(str(disclosure.get("rationale")))
+    return {
+        "id": "model",
+        "rank": rank,
+        "label": label,
+        "short_label": short_model,
+        "attached": bool(model_name),
+        "tier_class": _tier_class_from_source_class(src_class),
+        "body": _chip_body(title="Model source policy", bullets=bullets_m or [label]),
+    }
+
+
+def spy_chip(snapshot: dict[str, Any], rank: int) -> Optional[dict[str, Any]]:
+    # Only shown at all when the Spy actually lied this turn (Heavy/Unleashed accent) -- below
+    # that he is the ordinary smooth voice and this chip never appears, the same way the safety
+    # notice above only shows up when the destructive-advice guard actually fired.
+    if not snapshot.get("spy_lying_active"):
+        return None
+    spy_lies = [str(s).strip() for s in (snapshot.get("spy_lies") or []) if str(s).strip()]
+    bullets_spy = ["The Spy was on"] + spy_lies if spy_lies else [
+        "The Spy was on and did not confess"
+    ]
+    return {
+        "id": "spy",
+        "rank": rank,
+        "label": "Spy",
+        "short_label": "",
+        "attached": True,
+        "tier_class": "",
+        "body": _chip_body(title="The Spy was lying", bullets=bullets_spy),
+    }
+
+
+# The row, in the order the screen shows it. A builder that gives back None adds nothing and
+# does not use up a number.
+ANSWER_CHIP_BUILDERS: tuple[Callable[[dict[str, Any], int], Optional[dict[str, Any]]], ...] = (
+    proton_logs_chip,
+    journal_chip,
+    screenshot_chip,
+    user_notes_chip,
+    kb_chip,
+    kb_coverage_chip,
+    tdp_chip,
+    reply_verbosity_chip,
+    reasoning_chip,
+    spoiler_risk_chip,
+    model_chip,
+    spy_chip,
+)

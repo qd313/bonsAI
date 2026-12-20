@@ -49,29 +49,22 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from backend.answer import chip_short_labels as short
 from backend.answer.auto_mode_chip import auto_mode_chips
 
-# The words each chip uses live in context_chip_builders.py. They are imported here so that every
-# name other files and tests already import from this file still comes from this file.
+# The chip builders and the words they use live in context_chip_builders.py. The wording helpers are
+# imported here as well, so every name other files and tests already import from this file still
+# comes from this file.
 from backend.answer.context_chip_builders import (  # noqa: F401
+    ANSWER_CHIP_BUILDERS,
     _chip_body,
-    _kb_tip_source_line,
-    _tier_class_from_source_class,
     build_attribution_entries,
     kb_coverage_chip_label,
     kb_coverage_detail_bullets,
     kb_retrieval_chip_label,
     kb_retrieval_detail_label,
+    local_command_chip,
     reasoning_chip_label,
     source_display_name,
-)
-from backend.spoilers.spoiler_risk_service import (
-    compute_spoiler_risk_band,
-    parse_bonsai_spoiler_risk_tag,
-    spoiler_risk_chip_label,
-    spoiler_risk_detail_bullets,
-    spoiler_risk_signals_from_snapshot,
 )
 
 
@@ -353,320 +346,14 @@ def build_context_chips_manifest(
     if snapshot.get("route") == NOTE_COMMAND_ROUTE:
         # Plan 92: a typed "remember …" never reached the AI, so the only things to show are that
         # fact and the raw record; the answer chips (spoiler band, model, knowledge base) do not apply.
-        chips.append(
-            {
-                "id": "local_command", "rank": rank, "label": "Local note command", "short_label": "",
-                "attached": True, "tier_class": "",
-                "body": _chip_body(title="Local note command", bullets=["Answered on this Deck. The AI was not asked."]),
-            }
-        )
+        chips.append(local_command_chip(rank))
         return {"context_chips": chips + [_developer_chip(snapshot, [])], "overflow_skips": []}
 
-    if snapshot.get("proton_log_excerpt_attached") or snapshot.get("proton_log_notes"):
-        sources = snapshot.get("proton_log_sources") or []
-        paths = [str(s.get("path", "")) for s in sources if isinstance(s, dict) and s.get("path")]
-        bullets: list[str] = []
-        if snapshot.get("proton_log_excerpt_attached"):
-            bullets.append("Excerpt attached to system prompt")
-        else:
-            bullets.append("No excerpt attached")
-        notes = str(snapshot.get("proton_log_notes") or "").strip()
-        if notes:
-            bullets.append(notes)
-        chips.append(
-            {
-                "id": "proton_logs",
-                "rank": rank,
-                "label": "Read Proton log tail" if snapshot.get("proton_log_excerpt_attached") else "Proton logs (skipped)",
-                "short_label": "Proton log" if snapshot.get("proton_log_excerpt_attached") else "",
-                "attached": bool(snapshot.get("proton_log_excerpt_attached")),
-                "tier_class": "",
-                "body": _chip_body(title="Proton / Steam logs", paths=paths, bullets=bullets),
-            }
-        )
-        rank += 1
-
-    journal_count = int(snapshot.get("proton_journal_entry_count") or 0)
-    if journal_count > 0 or snapshot.get("proton_journal_notes"):
-        bullets_j: list[str] = []
-        if snapshot.get("proton_journal_attached"):
-            bullets_j.append(f"{journal_count} prior attempt(s) injected")
-        else:
-            bullets_j.append("Journal present but not injected this Ask")
-        jnotes = str(snapshot.get("proton_journal_notes") or "").strip()
-        if jnotes:
-            bullets_j.append(jnotes)
-        chips.append(
-            {
-                "id": "journal",
-                "rank": rank,
-                "label": f"Inject {journal_count} prior tries" if journal_count else "Experiment journal",
-                "short_label": short.journal_short_label(journal_count),
-                "attached": bool(snapshot.get("proton_journal_attached")),
-                "tier_class": "",
-                "body": _chip_body(title="Proton experiment journal", bullets=bullets_j),
-            }
-        )
-        rank += 1
-
-    img_count = int(snapshot.get("user_image_count") or 0)
-    att_paths = [str(p) for p in (snapshot.get("attachment_paths") or []) if p]
-    if img_count > 0 or att_paths:
-        chips.append(
-            {
-                "id": "screenshot",
-                "rank": rank,
-                "label": f"Attach {img_count or len(att_paths)} screenshot(s)",
-                "short_label": short.screenshot_short_label(img_count or len(att_paths)),
-                "attached": img_count > 0 or len(att_paths) > 0,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Screenshot attachment",
-                    paths=att_paths,
-                    bullets=[f"{img_count or len(att_paths)} image(s) sent to vision model"],
-                ),
-            }
-        )
-        rank += 1
-
-    user_notes = [n for n in (snapshot.get("user_notes_attached") or []) if isinstance(n, dict)]
-    if user_notes:
-        chips.append(
-            {
-                "id": "user_notes",
-                "rank": rank,
-                "label": f"Your notes ({len(user_notes)})",
-                "attached": True,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Your notes",
-                    bullets=[str(n.get("text") or "") for n in user_notes],
-                ),
-            }
-        )
-        rank += 1
-
-    if snapshot.get("kb_attached") or snapshot.get("kb_notes") or snapshot.get("kb_unavailable_reason"):
-        kb_sources = snapshot.get("kb_sources") or []
-        kb_bullets: list[str] = []
-        retrieval_method = str(snapshot.get("kb_retrieval_method") or "keyword")
-        if snapshot.get("kb_attached"):
-            kb_bullets.append(f"Retrieval: {kb_retrieval_detail_label(retrieval_method)}")
-            kb_domain = str(snapshot.get("kb_domain") or "").strip().lower()
-            kb_notes = str(snapshot.get("kb_notes") or "").strip().lower()
-            if kb_domain == "compat" or kb_notes == "compat_tips":
-                kb_bullets.append(_kb_tip_source_line(kb_sources))
-            tier = str(snapshot.get("kb_trust_tier") or "").strip()
-            if tier:
-                kb_bullets.append(f"Trust tier: {tier}")
-            kb_notes = str(snapshot.get("kb_notes") or "").strip()
-            if kb_notes:
-                kb_bullets.append(kb_notes)
-            timing = snapshot.get("kb_timing_ms") or {}
-            embed_ms = timing.get("embed_ms")
-            rerank_ms = timing.get("rerank_ms")
-            if embed_ms:
-                kb_bullets.append(f"Embed: {embed_ms} ms")
-            if rerank_ms:
-                kb_bullets.append(f"Re-rank: {rerank_ms} ms")
-        else:
-            reason = str(snapshot.get("kb_unavailable_reason") or snapshot.get("kb_notes") or "").strip()
-            kb_bullets.append(reason or "Not attached")
-        chip_label = (
-            kb_retrieval_chip_label(retrieval_method)
-            if snapshot.get("kb_attached")
-            else "Knowledge base (skipped)"
-        )
-        chips.append(
-            {
-                "id": "kb",
-                "rank": rank,
-                "label": chip_label,
-                "short_label": short.kb_short_label(bool(snapshot.get("kb_attached"))),
-                "attached": bool(snapshot.get("kb_attached")),
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Local knowledge base",
-                    bullets=kb_bullets,
-                    # `paths` only ever held plain strings, and retrieval has always emitted
-                    # dicts, so every source was filtered out here and no card was ever
-                    # credited in the UI. Structured attribution now has its own field; the
-                    # string branch stays for any caller still passing bare paths.
-                    paths=[str(s) for s in kb_sources if isinstance(s, str)],
-                    attribution=build_attribution_entries(kb_sources),
-                ),
-            }
-        )
-        rank += 1
-
-    kb_coverage_status = str(snapshot.get("kb_coverage_status") or "").strip()
-    if kb_coverage_status:
-        kb_section_count = int(snapshot.get("kb_coverage_section_count") or 0)
-        kb_coverage_reason = str(snapshot.get("kb_coverage_reason") or "").strip()
-        chips.append(
-            {
-                "id": "kb_coverage",
-                "rank": rank,
-                "label": kb_coverage_chip_label(
-                    status=kb_coverage_status,
-                    section_count=kb_section_count,
-                ),
-                "short_label": short.kb_coverage_short_label(kb_coverage_status, kb_section_count),
-                "attached": kb_coverage_status == "sections" and kb_section_count > 0,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Knowledge base coverage",
-                    bullets=kb_coverage_detail_bullets(
-                        status=kb_coverage_status,
-                        section_count=kb_section_count,
-                        reason=kb_coverage_reason,
-                    ),
-                ),
-            }
-        )
-        rank += 1
-
-    tdp_w = snapshot.get("tdp_cap_watts")
-    if tdp_w is not None:
-        chips.append(
-            {
-                "id": "tdp",
-                "rank": rank,
-                "label": "Read current TDP",
-                "short_label": short.tdp_short_label(tdp_w),
-                "attached": True,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Power context",
-                    bullets=[f"{tdp_w} W cap read for this reply"],
-                ),
-            }
-        )
-        rank += 1
-
-    reply_verbosity = str(snapshot.get("reply_verbosity") or "").strip()
-    if reply_verbosity:
-        chips.append(
-            {
-                "id": "reply_verbosity",
-                "rank": rank,
-                "label": f"Reply style: {reply_verbosity}",
-                "short_label": short.reply_style_short_label(reply_verbosity),
-                "attached": True,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Reply verbosity",
-                    bullets=[f"Active style: {reply_verbosity}"],
-                ),
-            }
-        )
-        rank += 1
-
-    # Plan 57: the model's own thinking, if it thought at all. Nothing shown on a turn with
-    # thinking Off, or on a model that cannot think -- ``reasoning_text`` is "" in both cases.
-    reasoning_text = str(snapshot.get("reasoning_text") or "").strip()
-    if reasoning_text:
-        chips.append(
-            {
-                "id": "reasoning",
-                "rank": rank,
-                "label": reasoning_chip_label(
-                    effort_key=str(snapshot.get("reasoning_effort") or ""),
-                    seconds=snapshot.get("reasoning_seconds"),
-                    tokens=snapshot.get("reasoning_tokens"),
-                ),
-                "short_label": short.reasoning_short_label(snapshot.get("reasoning_seconds")),
-                "attached": True,
-                "tier_class": "",
-                "body": _chip_body(
-                    title="Reasoning",
-                    bullets=[
-                        "The token count is an estimate — Ollama's own count does not separate "
-                        "thinking from the answer.",
-                    ],
-                ),
-            }
-        )
-        rank += 1
-
-    spoiler_signals = spoiler_risk_signals_from_snapshot(snapshot)
-    assistant_for_tag = str(
-        snapshot.get("assistant_raw") or snapshot.get("final_response") or ""
-    )
-    model_band = parse_bonsai_spoiler_risk_tag(assistant_for_tag)
-    spoiler_band = compute_spoiler_risk_band(spoiler_signals, assistant_text=assistant_for_tag)
-    chips.append(
-        {
-            "id": "spoiler_risk",
-            "rank": rank,
-            "label": spoiler_risk_chip_label(spoiler_band),
-            "short_label": short.spoiler_short_label(spoiler_band),
-            "attached": True,
-            "tier_class": "",
-            "body": _chip_body(
-                title="Spoiler likelihood estimate",
-                bullets=spoiler_risk_detail_bullets(
-                    spoiler_band,
-                    spoiler_signals,
-                    model_band=model_band,
-                ),
-            ),
-        }
-    )
-    rank += 1
-
-    disclosure = snapshot.get("model_policy_disclosure")
-    model_name = str(snapshot.get("ollama_model") or "").strip()
-    if isinstance(disclosure, dict) or model_name:
-        src_class = ""
-        label = "Model routing"
-        short_model = short.model_short_label(model_name)
-        if isinstance(disclosure, dict):
-            src_class = str(disclosure.get("source_class") or "")
-            m = str(disclosure.get("model") or model_name or "").strip()
-            tier_num = disclosure.get("tier")
-            label = f"Routed {m}" if m else "Model policy"
-            short_model = short.model_short_label(m)
-            if tier_num is not None:
-                label += f" · Tier {tier_num}"
-        elif model_name:
-            label = f"Routed {model_name}"
-        bullets_m: list[str] = []
-        if isinstance(disclosure, dict) and disclosure.get("rationale"):
-            bullets_m.append(str(disclosure.get("rationale")))
-        chips.append(
-            {
-                "id": "model",
-                "rank": rank,
-                "label": label,
-                "short_label": short_model,
-                "attached": bool(model_name),
-                "tier_class": _tier_class_from_source_class(src_class),
-                "body": _chip_body(title="Model source policy", bullets=bullets_m or [label]),
-            }
-        )
-        rank += 1
-
-    # Only shown at all when the Spy actually lied this turn (Heavy/Unleashed accent) -- below
-    # that he is the ordinary smooth voice and this chip never appears, the same way the safety
-    # notice above only shows up when the destructive-advice guard actually fired.
-    if snapshot.get("spy_lying_active"):
-        spy_lies = [str(s).strip() for s in (snapshot.get("spy_lies") or []) if str(s).strip()]
-        bullets_spy = ["The Spy was on"] + spy_lies if spy_lies else [
-            "The Spy was on and did not confess"
-        ]
-        chips.append(
-            {
-                "id": "spy",
-                "rank": rank,
-                "label": "Spy",
-                "short_label": "",
-                "attached": True,
-                "tier_class": "",
-                "body": _chip_body(title="The Spy was lying", bullets=bullets_spy),
-            }
-        )
-        rank += 1
+    for build_chip in ANSWER_CHIP_BUILDERS:
+        chip = build_chip(snapshot, rank)
+        if chip is not None:
+            chips.append(chip)
+            rank += 1
 
     skips = [str(s) for s in (overflow_skips or []) if str(s).strip()]
     chips.append(_developer_chip(snapshot, skips))

@@ -455,8 +455,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to
   Retry). A opens Show details on the Session chip, and B is Steam's. Nothing under the answer leads back up to it.
   `focusIntoAnswerFromAbove` is the one way into an answer from above. Owner: `liveTurnFocusGraph.ts`,
-  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx` and
-  `MainTabChatTranscript.summaryNote.test.tsx`.
+  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx`.
 - **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. **Down from the end of an answer never
   goes up.** It tries only stops drawn below the answer (the choices, the checklist, Helpful, the "What went wrong?"
   choices, the note card or "Suggest as a tip", Show details), and says no when there are none, so the walk goes on to the
@@ -492,8 +491,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the reply row. With no answer bubble at all (the AI wrote only a checklist), Down from the question, the notes line, the
   reasoning line or the summed-up row goes to step 1 (`focusIntoAnswerBody`), and Up from step 1 goes to the nearest line
   above, then the question's text, never Retry (`focusAboveMissingAnswer`). The list is drawn only for the running game and
-  Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx` and
-  `MainTabChatTranscript.checklistAndDetails.test.tsx`.
+  Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`.
 - **The rating row and its choices** (Helpful, Not really, then the "What went wrong?" choices when rated down, then the
   three "note was wrong" reasons when a note was used). Down from the thumbs goes to the choices, else the note card, else
   "Suggest as a tip", else Show details. Up from the first choice goes to the thumb above. After A on Helpful both thumbs

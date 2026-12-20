@@ -260,6 +260,18 @@ export function useBonsaiAskOrchestration(
   const [shortcutSetupVariant, setShortcutSetupVariant] = useState<NonNullable<
     BackgroundRequestStatus["shortcut_setup"]
   > | null>(() => survivalPeek?.shortcutSetupVariant ?? null);
+  /*
+   * Blanks the three things that hang off a finished answer: the Strategy Guide branch picker,
+   * the model-policy notice and the preset-carousel injection. Several places blank exactly
+   * these three, in this order. The shortcut-setup notice is not part of it: only some of those
+   * places also blank it, so they do that on the next line. It is a plain function, not a hook,
+   * so it adds nothing to the hook order.
+   */
+  const clearAnswerExtras = () => {
+    setStrategyGuideBranches(null);
+    setModelPolicyDisclosure(null);
+    setPresetCarouselInject(null);
+  };
   const lastStrategyAskQuestionRef = useRef<string>("");
   const pendingReplyFollowUpRef = useRef<ReplyFollowUpPending | null>(null);
   /*
@@ -540,9 +552,7 @@ export function useBonsaiAskOrchestration(
           setIsStreamSettling(false);
           setLastApplied(null);
           setElapsedSeconds(null);
-          setStrategyGuideBranches(null);
-          setModelPolicyDisclosure(null);
-          setPresetCarouselInject(null);
+          clearAnswerExtras();
           return;
         }
         /*
@@ -616,9 +626,7 @@ export function useBonsaiAskOrchestration(
         }
         setLastApplied(null);
         setElapsedSeconds(null);
-        setStrategyGuideBranches(null);
-        setModelPolicyDisclosure(null);
-        setPresetCarouselInject(null);
+        clearAnswerExtras();
         return;
       }
 
@@ -656,9 +664,7 @@ export function useBonsaiAskOrchestration(
         setLastApplied(null);
         setElapsedSeconds(Number.isFinite(status.elapsed_seconds) ? status.elapsed_seconds : null);
         setLastExchange(null);
-        setStrategyGuideBranches(null);
-        setModelPolicyDisclosure(null);
-        setPresetCarouselInject(null);
+        clearAnswerExtras();
         pendingArchiveTurnRef.current = null;
         pendingThreadQuestionDisplayRef.current = null;
         void refreshInputTransparency();
@@ -862,9 +868,7 @@ export function useBonsaiAskOrchestration(
           }
         } else {
           setLastExchange(null);
-          setStrategyGuideBranches(null);
-          setModelPolicyDisclosure(null);
-          setPresetCarouselInject(null);
+          clearAnswerExtras();
           pendingArchiveTurnRef.current = null;
           pendingThreadQuestionDisplayRef.current = null;
         }
@@ -897,9 +901,7 @@ export function useBonsaiAskOrchestration(
     setLastApplied(null);
     syncOllamaContextFromRunningApp();
     setLastExchange(null);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
@@ -969,9 +971,7 @@ export function useBonsaiAskOrchestration(
     setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
     a.setSelectedAttachment(null);
     pendingReplyFollowUpRef.current = null;
@@ -1028,9 +1028,7 @@ export function useBonsaiAskOrchestration(
     setLastApplied(null);
     setElapsedSeconds(null);
     setShowSlowWarning(false);
-    setStrategyGuideBranches(null);
-    setModelPolicyDisclosure(null);
-    setPresetCarouselInject(null);
+    clearAnswerExtras();
     setShortcutSetupVariant(null);
   }, [a, invalidateRequests, syncOllamaContextFromRunningApp]);
 
@@ -1201,6 +1199,7 @@ export function useBonsaiAskOrchestration(
       setThinkingSummary(THINKING_BLURB_PLACEHOLDER);
       /* A new question starts with no thinking of its own; the last one's lines must not linger. */
       setLiveReasoning(null);
+      // Not clearAnswerExtras(): this place clears the carousel injection first, so it stays written out.
       setPresetCarouselInject(null);
       setStrategyGuideBranches(null);
       setModelPolicyDisclosure(null);

@@ -662,7 +662,7 @@ bonsAI uses [Decky Plugin Studio](https://github.com/qd313/decky-plugin-studio) 
 **When something is wrong with it** (a broken tool, a bad capture, a missing feature):
 1. Write it at the top of `workshop:archive/mcp-setup-findings-log.md`. If the finding still bites, add one line for it to the list in [mcp-setup.md](mcp-setup.md).
 2. Open or update an issue or PR on [qd313/decky-plugin-studio](https://github.com/qd313/decky-plugin-studio).
-3. Do not patch its behaviour only inside bonsAI. Fix it upstream, then bump the pin.
+3. Do not patch its behaviour only inside bonsAI. Fix it upstream, then rebuild the tools and reload the MCP client.
 
 ### GitHub Actions: `validate-mcp` fails
 The workflow [`.github/workflows/validate-mcp.yml`](../.github/workflows/validate-mcp.yml) checks the tool server's knowledge files, and that `src/types/rpcMethods.ts` still matches `main.py`. It fails after a back-end method is added or removed and that file was not refreshed.

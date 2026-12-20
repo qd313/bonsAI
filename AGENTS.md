@@ -1,11 +1,11 @@
 # How to work on bonsAI
 
 The one "how to work here" guide, for people and for any AI tool. Claude Code also reads
-[CLAUDE.md](CLAUDE.md), which holds only what is specific to that one tool and points back here for
-everything else. Every other tool should read this file and nothing else to get started.
+[CLAUDE.md](CLAUDE.md), which holds only what is specific to that one tool. Every other tool should
+read this file and nothing else to get started.
 
-Alongside this, read [docs/lessons-learned.md](docs/lessons-learned.md) — the traps this project has
-already fallen into. This file says how things work; that one says what has gone wrong.
+Alongside this, read [docs/lessons-learned.md](docs/lessons-learned.md), starting with "Read these
+twelve first". This file says how things work. That one says what has gone wrong.
 
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
 **Contents**
@@ -17,8 +17,7 @@ already fallen into. This file says how things work; that one says what has gone
 - [Settings](#settings)
 - [The Steam Deck focus graph](#the-steam-deck-focus-graph)
   - [Adding a new control](#adding-a-new-control)
-  - [The "From the notes" block — a worked example](#the-from-the-notes-block--a-worked-example)
-  - [A check backs three of these up](#a-check-backs-three-of-these-up)
+  - [A check backs four of these up](#a-check-backs-four-of-these-up)
   - [When a focus bug lands](#when-a-focus-bug-lands)
 - [Commands](#commands)
   - [Long sessions: keep this PC awake](#long-sessions-keep-this-pc-awake)
@@ -34,16 +33,13 @@ already fallen into. This file says how things work; that one says what has gone
 **Everything written to the maintainer is in simple, plain language.** Chat replies, questions,
 reports, plans, and any document they will read.
 
-Short sentences. Say what a person using the plugin would notice before any term of art. Minimal internal
-reference numbers, file paths, symbol names or measurement shorthand inside a sentence. Everyday
-words alongside of industry ones. Code-level detail belongs in a commit message, an audit document or
-a test row — not in a reply.
+Short sentences. Say what a person using the plugin would notice before any term of art. Keep internal
+reference numbers, file paths, symbol names and measurement shorthand out of sentences. Use everyday
+words, not industry ones. Code-level detail belongs in a commit message, an audit document or a test
+row, not in a reply. Write-ups of measurements are where this slips most: say what changed for a
+person, then give the number.
 
-Write-ups of measurements are where this slips most: say what changed for a person, then give the
-number.
-
-They have asked for this five times. On Claude Code a hook repeats it on every prompt; other tools
-read it here.
+They have asked for this five times. On Claude Code a hook repeats it on every prompt.
 
 **A call that changes what a person sees or presses is drawn before it is asked**: a
 mock-up of each choice at true size, in the code's real words. Opus draws; Fable on request.
@@ -52,36 +48,28 @@ Note from maintainer: we are going to trial the following things. At the end of 
 
 ## What bonsAI is
 
-A plugin for Decky Loader on the Steam Deck. It puts AI chat into the Quick Access Menu — the panel
-that opens with the `...` button — and talks to Ollama running on the Deck itself or on a PC on the
-same network. Nothing goes to a paid cloud service.
-
-It ships as a TypeScript and React front end bundled into one file, plus a Python back end that
-Decky Loader imports directly.
+A plugin for Decky Loader on the Steam Deck. It puts AI chat into the Quick Access Menu (the panel
+that opens with the `...` button) and talks to Ollama running on the Deck itself or on a PC on the
+same network. Nothing goes to a paid cloud service. It ships as a TypeScript and React front end
+bundled into one file, plus a Python back end that Decky Loader imports directly.
 
 ## Where things live
 
 | Path | What is in it |
 |---|---|
-| `src/` | The screen side, TypeScript and React. Bundled to `dist/index.js` |
-| `src/features/<feature>/` | One folder per feature, tests beside the code; docs/development.md lists the 25 |
-| `src/shared/` | Used by several features: the D-pad helpers, the Decky call wrapper, icons |
-| `src/test-harness/` | Test setup and the Decky stand-in |
+| `src/` | The screen side, bundled to `dist/index.js`. It starts at `src/index.tsx`. `features/<feature>/` is one folder per feature, tests beside the code. `shared/` holds what several features use (the D-pad helpers, the Decky call wrapper, icons). `test-harness/` holds test setup and the Decky stand-in |
 | `main.py` | The class Decky loads. Every method the screen can call lives here |
-| `py_modules/backend/<package>/` | The back end, one package per area; docs/development.md lists the 17 |
-| `tests/` | Python tests |
-| `packages/bonsai-mcp/` | An in-repo tool server; it builds the architecture maps when it starts |
-| `scripts/` | Build, deploy, the checks; `deck/` the device scripts; `kb/` the knowledge-library tooling |
-| `docs/code-map.md` | Not saved; `python scripts/code_map.py` writes it. Every file's title and purpose in one place |
-| `docs/audit/` | The maintainer's decisions and open audits |
+| `py_modules/backend/<package>/` | The back end, one package per area |
+| `tests/` | Python tests. `tests/contracts/` holds files that both languages test against |
+| `packages/bonsai-mcp/` | An in-repo tool server |
+| `scripts/` | Build, deploy, the checks and the move tools. `deck/` is device scripts, `kb/` knowledge-library tools |
+| `docs/` | The documents. `planning/` holds one file per plan. `audit/maintainer-decisions-locked.md` holds the maintainer's numbered decisions: read it before you re-decide something. `code-map.md` is not saved: `python scripts/code_map.py` writes every file's title and purpose |
 | `../bonsAI-workshop/` | The private workshop repo: test evidence, saved Deck walks, finished plans and audits. `workshop:x` names its file `x` |
 
-**Where each side starts.** The screen side starts at `src/index.tsx`, which wires up the tabs, the
-styles and the calls to the back end; it is a composition root, not a god file. The back end starts
-at `main.py`, named in `plugin.json`, with `class Plugin` and its `_main` and `_unload` lifecycle
-hooks. `main.py` puts the plugin root on the import path itself, which is why back-end imports read
-`from backend.<package>.X import ...`; `scripts/run_python_tests.py` reproduces that setup so tests
-match what the loader does.
+[docs/development.md](docs/development.md) gives each feature folder, back-end package and shared
+helper one line of purpose. The back end starts at `main.py` (`class Plugin`, with `_main` and
+`_unload`). Decky puts `py_modules/` on the import path, so back-end imports read
+`from backend.<package>.<module> import ...`.
 
 ## How the two sides talk
 
@@ -91,148 +79,107 @@ This is the only channel between them. There is no HTTP server in the middle.
 2. **Use `callDeckyWithTimeout()`** from [src/shared/deckyCall.ts](src/shared/deckyCall.ts) instead. It
    adds a 15-second deadline and tidies up error payloads. A bare `call()` can hang the panel
    forever. Watch the argument style: `call()` spreads its arguments, the wrapper takes an **array**.
-3. Four places deliberately use the bare `call()`, each with a comment saying why: clearing plugin
-   data, installing a knowledge-base corpus, and starting and stopping voice input. All four can
-   outrun any deadline the panel could set. Anything new that skips the wrapper needs the same
-   justification in a comment.
+3. Four files deliberately use the bare `call()`, each with a comment saying why: clearing plugin
+   data, installing the seed library from the Developer tab, and starting and stopping voice input.
+   All can outrun any deadline. A new one needs the same comment.
 4. **A method the screen can call is any public `async def` indented four spaces inside
-   `class Plugin`.** There is no decorator and no registry — the indentation *is* the contract.
-5. `rpc-map.json` (built by the tool server, or `npm run mcp:generate`) lists every one of them.
+   `class Plugin`.** There is no decorator and no registry. The indentation *is* the contract.
+5. `rpc-map.json` (built by the tool server, or `pnpm run mcp:generate`) lists every one of them.
 6. **That generated map sorts methods by matching words in the name, so the name you choose decides
    where it is filed.** A knowledge-base method named `get_knowledge_base_*` lands under "other",
-   away from its siblings, with no warning and no failure. Match the word the domain already uses.
+   with no warning and no failure. Match the word the domain already uses.
 
-Nothing checks at build time that a called name exists in Python, so a typo is a failure at run
-time, on the device. Two calls once pointed at methods that existed nowhere; both call sites
-swallowed the error, which is why nobody noticed for weeks. That is the lesson worth keeping.
+Nothing checks at build time that a called name exists in Python, so a typo fails on the device. Two
+calls once pointed at methods that existed nowhere, and nobody noticed for weeks.
 
 ## Settings
 
-Settings live in `settings.json` under the folder Decky gives the plugin.
+Settings live in `settings.json` under the folder Decky gives the plugin. **Python wins where the two
+languages disagree**, because the save method decides what reaches disk. One deliberate exception is
+documented where it happens. A new setting a person can see touches:
 
-Adding one setting the user can see touches the Settings tab, the settings hook, the load and save
-methods, the back-end settings service, and two schema files on the screen side.
+- its control on its tab;
+- `bonsaiSettingsSchema.ts` and `bonsaiSettingsNormalizers.ts` in `src/features/settings/` (the default,
+  the limits, the clean-up of a saved file: one row in `SIMPLE_FIELDS` for an ordinary rule);
+- `usePluginSettings.ts`, where `SETTINGS_FIELD_BACKEND_KEY` names every setting once and will not
+  compile with one missing;
+- `py_modules/backend/settings/settings_service.py`: one row in `_SIMPLE_FIELDS` for an ordinary rule.
+  A custom rule stays a function with a note on why;
+- `settings-defaults.json` and `settings-hostile-inputs.json` in `tests/contracts/`, which both
+  languages test;
+- a row in `usePluginSettings.readBack.test.ts`, which saves every setting and loads it again.
 
-**That list is the cheap half.** Measured: one true/false setting is about 18 files and 30 separate
-edits end to end (measured before the hook was folded into one table). The cost is not the
-value-checking, it is the plumbing. The settings hook now names every setting **once**, in one table
-(`SETTINGS_FIELD_BACKEND_KEY`) that will not compile with a setting missing, and a read-back test
-(`9c8d7157`) saves every setting and loads it again. The plugin root still repeats a setting in five
-places and each tab's payload hook in three; a type or a test does not catch those. Budget for the
-plumbing.
-
-Two things make it survivable:
-
-- A setting with an ordinary rule is **one row per language**, in the simple-field tables on each
-  side. The two row counts differ on purpose. Only genuinely custom rules stay as functions, each
-  annotated with why it is exempt.
-- Two shared contract files are asserted from both languages — the fresh-install payload and a set
-  of hostile inputs — so an incomplete two-language edit fails a test instead of shipping.
-
-**Python wins where the two disagree.** The save method decides what reaches disk. One deliberate
-exception is documented where it happens.
+Nothing fails when these are forgotten, so check them by hand: the plugin root (`src/index.tsx`) and
+each tab's payload hook (`src/features/plugin-shell/tabs/`) repeat a setting when another tab reads it,
+and a hostile-input case is optional per setting.
 
 ## The Steam Deck focus graph
 
-This is the section that has cost the most time. Everything here was earned by a bug.
-
-Full patterns:
+This section has cost the most time. Everything here was earned by a bug. The full rules (each with its
+reason), worked examples and one line per control are in [docs/focus-graph.md](docs/focus-graph.md): read
+it before you add or change a control. Patterns:
 [focus-graph-patterns.md](packages/bonsai-mcp/knowledge/architecture/focus-graph-patterns.md).
 
 ### Adding a new control
 
-- **Design a new Settings or panel row as an explicit focus graph in the section's parent**: list
-  every stop, wire the move handlers on the element that owns focus, and check it on the device.
-  Copy the Ollama tab or the pull-models dialog.
-  - **The common case is an exception: a plain toggle added to a section that already has some needs
-    no focus wiring at all.** It inherits the section's chain. The rule above is about a *new focus
-    owner* — a new section, a slider, a row of buttons, or anything that must hand focus to a
-    different container. Adding one toggle to an existing section? Stop here and just add it.
-- **For sliders, use the two shared builder functions** rather than wiring a bridge by hand. A
-  hand-wired version let one press step a slider twice or escape the row entirely. Four sliders share
-  the fixed version now; build new ones the same way.
-- **Never hop between controls by searching the page** — no `document.querySelector`, no attribute
-  or class lookup, no checking `document.activeElement` to confirm a move worked. Under Decky the
-  global `document` is **the wrong document**: plugin code runs in a context whose document is a
-  14-element shell, while the panel renders into a different one. Use a ref, the registry, or the
-  helpers in [uiDocument.ts](src/shared/dpad/uiDocument.ts).
-- **A DOM `focus()` does not move Steam's own focus ring between containers.** It sets the active
-  element while Steam's ring stays behind and then clears, so presses keep going to the container
-  you were trying to leave — and any helper that checks the active element will report a move that
-  never happened. Inside one container a plain `focus()` is fine. To leave a container, use the
-  register, unregister and take functions in
-  [navFocusRegistry.ts](src/shared/dpad/navFocusRegistry.ts), which add a null check and a real
-  did-it-work check around the underlying Steam call. 23 other files call Steam's transfer directly (2026-11-17 count);
-  new code uses takeNavFocus.
-- **Know which handler actually fires before wiring one.** The move-up and move-down handlers are
-  props on Steam's focusable wrapper. A Decky button was thought to ignore them, yet on the Deck
-  Left handlers ran there and held the ring (P105-M-PAPERCLIP-LEFT, P105-M-DECKY-BUTTON-LEFT,
-  2026-11-17); Up and Down unmeasured. The button-down handler fires on both, for **every** button,
-  so read which button it was through the helpers in [focusNavigation.ts](src/shared/dpad/focusNavigation.ts) — never by turning the
-  event into a string. A button-down handler that ignores which button came in fires on a D-pad
-  press: three controls toggled themselves that way. Checking for keyboard Up and Down is dead code
-  here: a D-pad press sends no keyboard events (measured).
-- **Never overwrite an existing `tabindex`, and never put `-1` on something naturally focusable.**
-  Decky sets `tabindex="0"` on the things it navigates, so replacing it removes them from Steam's
-  graph. **But adding a missing one can be just as wrong.** A helper used to stamp one onto any
-  element that lacked it, on the theory that a real Steam-owned control always carries one. Measured
-  on the device, that theory is false: three controls Steam really was focusing carried none, and
-  the helper broke them. Check before writing either.
-- **To ask which control the ring already owns, use the two gamepad-aware helpers**, not the DOM
-  ones. They read Steam's own on-screen ring marker, where the older active-element check can return
-  a confident wrong answer. Two shipped bugs came from exactly that.
-- **The plugin now places the ring on the question box when it opens, unless something else already
-  owns it** — except on the very first open right after a deploy. Details and how to test it:
-  [focus-graph.md § Where the ring starts](docs/focus-graph.md#where-the-ring-starts-when-the-plugin-opens).
+- **Design a new Settings or panel row as an explicit focus graph in the section's parent.** List every
+  stop, wire the moves on the element that owns focus, and check it on the Deck. Copy the Ollama tab or
+  the AI models box. *A plain toggle added to a section that already has some needs no wiring:* it
+  inherits the section's chain. The rule is for a new focus owner (a section, a slider, a row of buttons).
+- **Sliders:** use `DeckFocusSlider`, or `buildDeckThumbNavHandlers` from the same file
+  (`src/features/ai-connection/DeckFocusSlider.tsx`). A hand-wired one let a press step twice.
+- **Never find a control by searching the page.** Under Decky the global `document` is not the panel's. Use a ref, the registry, or [uiDocument.ts](src/shared/dpad/uiDocument.ts).
+- **A DOM `focus()` does not move Steam's ring between containers.** The ring stays behind. Between
+  siblings in one container a plain `focus()` is fine. To leave one, use `takeNavFocus` and the register
+  functions in [navFocusRegistry.ts](src/shared/dpad/navFocusRegistry.ts). Other files still call Steam's
+  transfer directly. New code uses `takeNavFocus`.
+- **Know which handler actually fires.** Put move handlers on a `Focusable` around a Decky button or
+  toggle, never on the button. Read which button a press was through
+  [focusNavigation.ts](src/shared/dpad/focusNavigation.ts), never by turning the event into a string. A
+  D-pad press sends no keyboard events (measured).
+- **Never overwrite an existing `tabindex`, never put `-1` on something naturally focusable, and never
+  stamp a missing one.** A helper that stamped one broke three controls Steam really was focusing.
+- **To ask which control holds the ring, use `elementHasGamepadFocus` or `uiGamepadFocusElement`** from
+  `src/shared/dpad/uiDocument.ts`, not the DOM's active element. Steam moves its marker without moving it.
+- **The plugin places the ring on the question box when it opens,** unless something else owns it,
+  except on the very first open after a deploy. See
+  [where the ring starts](docs/focus-graph.md#where-the-ring-starts-when-the-plugin-opens).
 - **Never mark Deck-facing work done without a D-pad row** in [docs/testing.md](docs/testing.md) or
-  [docs/testing-manual.md](docs/testing-manual.md) for the new chain.
-- **Plan 62's two controls (Filters panel, Show details' Session tab)** have
-  their D-pad routes written down in [focus-graph.md](docs/focus-graph.md#three-controls-from-plan-62).
-  The Filters button is now a column (plan 91): [routes](docs/focus-graph.md#the-ai-models-boxs-filters-column-plan-91-m1).
+  [docs/testing-manual.md](docs/testing-manual.md).
 
-### The "From the notes" block — a worked example
+### A check backs four of these up
 
-One control wired end to end, with every trap it hit on the Deck. Read it before adding a control
-between two existing stops: [docs/focus-graph.md](docs/focus-graph.md).
-
-### A check backs three of these up
-
-`scripts/check-focus-patterns.mjs`, run as `pnpm test:focus` in the build checks, reads the actual
-code — not a text search — on every push. It fails when a **new** case appears of: hopping by page
-search, a move handler wired onto a control that ignores it, or a `tabindex` of `-1` taking a
-control out of the graph. Existing cases are grandfathered in a baseline file, updated with
-`--update` after a deliberate, reviewed fix. It is a net that catches a mistake after it lands, not
-a substitute for reading this section first.
+`scripts/check-focus-patterns.mjs` (`pnpm test:focus`) reads the real code on every push. It fails on a
+**new** case of: hopping by page search, a move handler on a control that ignores it, a `tabindex` of `-1`
+taking a control out of the graph, or asking the active element where the ring is. Old cases are in
+`scripts/focus-baseline.json`, updated with `--update` after a reviewed fix. It catches a mistake after it
+lands. It does not replace reading this section first.
 
 ### When a focus bug lands
 
-1. If a screenshot or capture is mentioned: `screenshots/` is not tracked by git, so list it with a
-   plain directory listing sorted by time — a file-search tool returns nothing for untracked files —
-   then read the newest one to three.
-2. Name the section parent and the focus stops, and match them to a pattern in the patterns file
-   before editing anything at the leaves.
-3. Apply **one** fix that the evidence supports — graph owner, registry, or the slider bridge. Not
-   speculative styling.
-4. Still wrong after that? Escalate to the focus triage prompt first, and only then the fuller
-   debugger persona. Do not jump to the full debugger for every mention of the D-pad.
+The steps are in the D-pad guide. Still wrong after one fix? Try the tool server's prompt
+`bonsai/triage/focus-bug` first, and only then the fuller `master-debugger` persona.
 
 ## Commands
 
+Packages are installed with `pnpm` (the lock file is pnpm's). `npm run x` and `pnpm x` both run a script.
+
 ```bash
-npm test                 # screen-side tests
-npm run test:py          # Python tests
-npx tsc --noEmit         # type check (the build does not type-check)
-npm run build            # bundle to dist/index.js
-npm run mcp:generate     # build the architecture maps (never saved)
-npm run mcp:validate     # fails if src/types/rpcMethods.ts is stale
-python scripts/verify.py --quick    # the gate to run before every commit
-python scripts/verify.py --full     # everything above, for a merge
+pnpm test                 # screen-side tests
+pnpm run test:py          # Python tests
+pnpm run test:focus       # the D-pad pattern check
+pnpm exec tsc --noEmit    # type check (the build does not type-check)
+pnpm run build            # bundle to dist/index.js
+pnpm run mcp:generate     # build the architecture maps (never saved)
+pnpm run mcp:validate     # fails if src/types/rpcMethods.ts is stale
+python scripts/verify.py --quick    # the quick check: run it before every commit
+python scripts/verify.py --full     # the quick check plus the whole screen suite and the build
+python scripts/test_names.py write <folder>   # counted list of every test name; "compare <before> <after>" diffs two
 ```
 
 All of them pass on a clean tree. Any failure is a regression.
 
-Deploying to a Deck needs a `.env` — copy `.env.example`. It supplies the address, user, port,
-folder and plugin name.
+Deploying needs a `.env`: run `./scripts/setup-dev.sh`, or copy `.env.example`.
 
 ```bash
 ./scripts/build.sh dev       # build and deploy to a Deck over SSH
@@ -244,153 +191,142 @@ folder and plugin name.
 
 ### Long sessions: keep this PC awake
 
-The maintainer's PC sleeps after an idle hour, which freezes a session. Only the Claude Code
-desktop app prevents that; from anywhere else,
-start `python scripts/keep_awake.py --hours 8` in the background at the start of a long session.
+The maintainer's PC sleeps after an idle hour, which freezes a session. Only the Claude Code desktop
+app prevents that. From anywhere else, start `python scripts/keep_awake.py --hours 8` in the background.
 
 ## Testing on the Deck
 
-**When the maintainer has to run questions on the device, offer to pin them as fixed test chips
-first — every time, before asking them to type anything.** Standing instruction.
+**When the maintainer has to run questions on the device, offer to pin them as fixed test chips first,
+every time, before asking them to type anything.** One mistyped word on the on-screen keyboard changes
+what is under test without saying so. Work out the exact questions the row needs, **show the list and get
+it confirmed**, and only then pin them. A wrong sentence invalidates the row.
 
-1. Work out the exact questions the test row needs.
-2. **Show the list and get it confirmed before pinning anything.** A wrong sentence invalidates the
-   row it was meant to test; several knowledge-base rows are worded specifically around which words
-   they avoid.
-3. Only then pin them.
-
-The reason it is a rule: the alternative is thumb-typing a sentence on an on-screen keyboard, once
-per case, and one mistyped word changes what is under test without saying so.
-
-Pin a batch by writing the fixed-chip setting (free text, 3 to 12 entries, 160 characters each — a
-batch under 3 counts as off), or from the Developer tab. The pinned batch replaces the rotation in
-order, badges each chip in amber, and stops reseeding until cleared. Pressing A fills the Ask field
-exactly and **does not send** — sending is a separate step. `scripts/deck_send_ask.py` is the
-fallback for a one-off sentence not worth a batch; it types the question and deliberately stops
-short of sending.
+Pin a batch by writing the fixed-chip setting (free text, 3 to 12 entries, 160 characters each, and a
+batch under 3 counts as off), or from the Developer tab. It replaces the rotation in order, badges each
+chip in amber, and stops reseeding until cleared. Pressing A fills the Ask field exactly and **does not
+send**. `scripts/deck_send_ask.py` is the fallback for a one-off sentence: it types the question and
+stops short of sending.
 
 ## Before marking work done
 
-Before marking Deck-facing work done — a feature, a plan step, or a bug fix — update these in the
+Before marking Deck-facing work done (a feature, a plan step, or a bug fix), update these in the
 **same change set as the code**, not as a follow-up:
 
-1. **[docs/roadmap.md](docs/roadmap.md)** (knowledge-base entries are in [docs/roadmap-kb.md](docs/roadmap-kb.md), parked ones in [docs/roadmap-shelved.md](docs/roadmap-shelved.md)). Feature shipped: move it to the completed archive and
-   update anything that depended on it. Bug fixed: resolve the row. Partly shipped: move what
-   landed, leave a smaller entry for the rest.
-2. **[docs/testing.md](docs/testing.md).** Add or update the coverage row, with the test's status
-   left open until it has run on the device. Add steps when the change needs new ones. For a bug
-   fix, note which check now passes, or add a row that would catch it coming back.
+1. **[docs/roadmap.md](docs/roadmap.md)** (knowledge-base entries are in [docs/roadmap-kb.md](docs/roadmap-kb.md), parked ones in [docs/roadmap-shelved.md](docs/roadmap-shelved.md)). Feature shipped: move it to the completed archive. Bug fixed: resolve the row. Partly shipped: move what landed, leave a smaller entry for the rest.
+2. **[docs/testing.md](docs/testing.md).** Add or update the coverage row, with its status left open
+   until it has run on the device. For a bug fix, note which check now passes, or add a row that would
+   catch it coming back.
 3. **[docs/testing-manual.md](docs/testing-manual.md).** When a check there passes, tick it and move it to
-   the closed archive in the same change. A pass written only in the roadmap or testing.md leaves the box
-   looking owed; that happened to the ban lookup's four checks on 2026-09-23. The closed-rows check in
-   `scripts/verify.py` now fails a change that closes a row in one place and leaves it open in another.
-4. **[docs/troubleshooting.md](docs/troubleshooting.md)** — whenever setup, permissions or what the
-   user sees has changed.
+   the closed archive in the same change. The closed-rows check in `scripts/verify.py` fails a change that
+   closes a row in one place and leaves it open in another.
+4. **[docs/troubleshooting.md](docs/troubleshooting.md)**, whenever setup, permissions or what the user
+   sees has changed.
+5. **[CHANGELOG.md](CHANGELOG.md)**, for what shipped.
 
 A documents-only change needs no matching code change. The reverse is not true.
 
 ## Conventions
 
-- **Every file opens with a header** — title, purpose, what it is used for, what problem it solves,
-  and what it deliberately does not do. Match it when adding a file. The rules, and what is exempt,
-  are in [docs/code-clarity.md](docs/code-clarity.md). Headers never carry counts or line numbers.
-- **Screen work follows [docs/design-language.md](docs/design-language.md).** Eight rules, each
-  earned by a bug. The first: the panel column is 300 pixels — use all of it, and treat a gutter as
-  a bug until proven otherwise. Also: never target Steam or Decky by class name, because those names
-  are scrambled at build time and match nothing; width comes from the stylesheet, not from a
-  measurement; and measure on the device before changing layout, because a screenshot cannot show
-  which element is at fault. The values live in [docs/design-tokens.md](docs/design-tokens.md).
-- **Keep the names of back-end methods stable.** Renaming one is a breaking change across two
-  languages with no compiler to catch it.
-- **Generated files are not editable.** The architecture maps are built when needed and never
-  saved; `src/types/rpcMethods.ts` and the build stamp are rewritten on every commit, so a comment
-  typed into one vanishes ([details](docs/code-clarity.md)). Change the generator instead.
-- **The contents list at the top of each major document is written by a script.** After adding,
-  renaming or removing a heading in one of them, run `python scripts/docs_toc.py`; never edit the
-  list by hand. `verify.py --quick` fails while a list is out of date. The documents it covers are
-  listed at the top of that script.
-- **`import-graph.json` answers "who imports this?"** (`npm run mcp:generate` builds it) — the full
-  both-ways list for every file on the screen side, plus cycles and orphans. Check it before moving anything; it is more reliable
-  than a text search, which misses imports written at a different relative depth. `hotspots.json` is
-  a size ranking, not a dependency map.
+- **Every file opens with a header:** title, purpose, what it is used for, what problem it solves, and
+  what it deliberately does not do. Headers never carry counts or line numbers. Rules and exemptions:
+  [docs/code-clarity.md](docs/code-clarity.md).
+- **A comment says what the code does now and why it has to.** No plan numbers, dates or row names. The
+  reason stays. Details in [docs/code-clarity.md](docs/code-clarity.md).
+- **Screen work follows [docs/design-language.md](docs/design-language.md).** Eight rules, each earned by
+  a bug. The first: the panel column is 300 pixels, so use all of it. Never target Steam or Decky by class
+  name (the names are scrambled at build time). Measure on the device before changing layout. Values:
+  [docs/design-tokens.md](docs/design-tokens.md).
+- **Keep the names of back-end methods stable.** Renaming one is a breaking change across two languages
+  with no compiler to catch it. Name a new one by the rule in "How the two sides talk".
+- **Generated files are not editable.** `src/types/rpcMethods.ts` and the build stamp are rewritten on
+  every commit, so a comment typed into one vanishes. Change the generator instead.
+- **The contents list at the top of each major document is written by a script.** After changing a
+  heading in one, run `python scripts/docs_toc.py`. Never edit the list by hand.
+- **Before moving anything, ask who imports it.** `import-graph.json` (`pnpm run mcp:generate`) lists
+  them for the screen side, and `python scripts/py_import_graph.py` for the back end. A text search
+  misses imports written at a different relative depth. Move files with `scripts/move_screen_file.mjs`
+  or `scripts/move_backend_file.py`, then run `python scripts/check_move_commit.py HEAD`.
 - **One change per commit**, behaviour preserved, tests green in between. Never mix moving code with
-  rewriting it — it makes the change unreadable and makes it impossible to find the breaking commit
-  later.
+  rewriting it. When a test fails after a move, check whether it asserted the shape of the code before
+  contorting the code to keep it passing.
 - **No new shared abstraction without three existing places** that would collapse into it.
-- **Cite the file and line for a factual claim.** Write "unknown" rather than guessing.
-- **Write findings into `docs/audit/`, not into chat**, so the next session reads a summary instead
-  of working it out again.
-- **Establish who calls what with a text search and `git log -S`.** Read a whole file only when
-  changing it or when its logic is genuinely unclear.
-- **When a test fails after a move**, check whether it was asserting the shape of the code rather
-  than the behaviour, before contorting the code to keep it passing.
-- **Do not `git push` unless the maintainer explicitly asks.**
+- **Cite the file and line for a factual claim.** Write "unknown" rather than guessing. Find who calls
+  what with a text search and `git log -S`. Write findings into `docs/audit/`, not into chat.
+- **Do not `git push` unless the maintainer explicitly asks.** Five Claude Code hooks in `.claude/hooks/`
+  (wired in `.claude/settings.json`) help hold the rules. They run only in Claude Code, so other tools
+  follow the same rules by hand:
+  - `no-push.py` refuses any `git push` unless `BONSAI_ALLOW_PUSH=1` is set for the session.
+  - `model-routing-check.py` repeats the plain-language rule on every prompt and helper start, and the
+    routing table on implementation work.
+  - `bookkeeper-guard.py` refuses a Fable-model edit to the roadmap, the testing documents, the
+    changelog or a test file.
+  - `read-range.py` only reminds you to read a file over 600 lines by line range.
+  - `spawn-line.py` stops new helpers once the five-hour window has cost too much.
 
 ## Which model does which work
 
 The short form. The evidence and the cost table are in
 [docs/planning/33-model-routing.md](docs/planning/33-model-routing.md).
 
-The model tier is the expensive lever, not the effort setting. Opus from high to max costs about a
-quarter more per turn; Opus to Fable is two and a half to three times more. Eight of ten times the
-usage limit stopped a session, it was a Fable session at max. Focus and layout fixes failed at every
-tier until someone measured on the device — the measurement fixed them, not a stronger model.
+The model tier is the expensive lever, not the effort setting. Opus to Fable costs two and a half to
+three times more per turn, and eight of ten times the usage limit stopped a session it was a Fable session
+at max. Focus and layout fixes failed at every tier until someone measured on the device.
 
 **Every helper runs on Sonnet 5.5 since 2026-09-28** (the maintainer's call after a blind trial, plan
-75): high for features, knowledge-base work and fixes that need a judgment; medium for mechanical work.
-**One exception, on trial since 2026-10-08** (plan 83): a mechanical one-star fix goes to Haiku 5.5 high
+75): high for features, knowledge-base work and fixes that need a judgment, medium for mechanical work.
+**One exception, since 2026-10-08** (plan 83): a mechanical one-star fix goes to Haiku 5.5 high
 (`bugfix-lane-haiku-high`), which won that job blind at a quarter of Sonnet's cost.
 
 | Work | Plan | Implement | Land and review |
 |---|---|---|---|
-| Five and six stars | Fable 5.1 max: decisions and briefs, not a long document | Sonnet high helpers | Opus extra-high |
-| Three and four stars | Opus extra-high | Sonnet high helpers when the cause is known; Opus extra-high itself when it is not | Opus extra-high |
-| One and two stars | none, or Opus in the same session | Sonnet high helper; **Sonnet medium** when the fix is mechanical (see below); **Haiku high** for a mechanical one-star fix, on trial | Opus only if it touches focus or settings plumbing |
-| Focus, layout, screen work | Opus extra-high, **after** a device measurement | Opus with the measurement in hand | Opus; the device row is the gate |
-| Pixel polish | a measurement or a person — the tools cannot see pixels | Opus extra-high | human eyes |
-| Knowledge base and back end | Opus extra-high | Sonnet high helpers | Opus; the answer-quality harness, not the device |
-| Documents and bookkeeping | | The `bookkeeper` helper, Sonnet medium; every status it changes names its evidence | |
-| Read-only lookups with a checkable answer | | Haiku 4.5 or Sonnet 5.5 low; whoever asked confirms with a search | |
-| Deck testing | Opus writes the rows and the expected results | The `deck-driver` helper (Sonnet medium) runs rows already written; never Haiku | Opus reads the failures |
-| A second opinion for whoever runs a big session (trial) | | The `advisor` helper, Fable 5.1 high, read-only: one bounded question per consult point, one recommendation back, each logged ([persona](docs/agents/advisor.md)) | |
+| Five and six stars | Fable 5.2 max: decisions and briefs only | Sonnet high helpers | Opus extra-high |
+| Three and four stars | Opus extra-high | Sonnet high helpers when the cause is known. Opus extra-high itself when it is not | Opus extra-high |
+| One and two stars | none, or Opus in the same session | Sonnet high helper. **Sonnet medium** when the fix is mechanical (see below). **Haiku high** for a mechanical one-star fix | Opus only if it touches focus or settings plumbing |
+| Focus, layout, screen work | Opus extra-high, **after** a device measurement | Opus with the measurement in hand | Opus. The device row is the gate |
+| Pixel polish | a measurement or a person: the tools cannot see pixels | Opus extra-high | human eyes |
+| Knowledge base and back end | Opus extra-high | Sonnet high helpers | Opus. The answer-quality harness is the gate |
+| Documents and bookkeeping | | The `bookkeeper` helper, Sonnet medium. Every status it changes names its evidence | |
+| Read-only lookups with a checkable answer | | Haiku 5.5 or Sonnet 5.5 low. Whoever asked confirms with a search | |
+| Deck testing | Opus writes the rows and the expected results | The `deck-driver` helper (Sonnet medium) runs rows already written. Never Haiku | Opus reads the failures |
+| A second opinion for whoever runs a big session | | The `advisor` helper, Fable 5.2 high, read-only: one question, one recommendation, each logged ([persona](docs/agents/advisor.md)) | |
 
 Rules that go with it:
 
 - **Move up a tier only after the tier below failed on the device twice, with a measurement in
-  hand.** Going up because a fix feels hard is what the record says does not help.
-- **Opus effort:** extra-high for whoever plans and lands, and for anything that writes a plan.
-  Medium for explanations and tooling fixes. Max bought nothing measurable over extra-high.
+  hand.** Going up because a fix feels hard does not help.
+- **Opus effort:** extra-high for whoever plans and lands. Medium for explanations and tooling fixes.
+  Max bought nothing measurable over extra-high.
 - **Sonnet medium or high: judge by the decision, not the stars.** Medium when the cause is known and
-  there is one obvious way (wording, a number, moving or linking text); high when there is a real choice
-  (timing, spoilers, saved chats, settings), even on a one-star bug. When unsure, high. Long jobs:
-  medium if every step is the same checkable kind. Each helper run adds a row to plan 33 § 4b.
-- **Haiku high on trial:** mechanical one-star fixes only. Log each run and any miss in plan 33 § 4d; a
-  miss that needed Sonnet to finish counts against it. Not for judgment fixes, features or bookkeeping:
-  plan 83 found it falls short there.
-- **Helper lanes:** at most fifteen for feature or bug work (D128, 2026-10-11),
-  at most three for a refactor, because refactor lanes overlap on files. Each brief carries the check on what its copy is based on, which
-  files it owns, one change per commit, and the gates to run. **Lanes hand back code, tests and a
-  short report only** — they never edit the roadmap, the testing documents or the changelog. **A ready helper starts at
-  once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). No new helpers past 90 percent of the week or 65 of the
-  five-hour window, unless asked or reset is near (D149). **The whole procedure for a bug wave** (briefs,
-  landing, the Deck in blocks, paperwork, running unattended) is written down in
-  [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md); land with `scripts/land_lane.sh`.
+  there is one obvious way (wording, a number, moving or linking text). High when there is a real choice
+  (timing, spoilers, saved chats, settings). When unsure, high. Long jobs: medium if every step is the
+  same checkable kind. Each helper run adds a row to plan 33 § 4b.
+- **Haiku high:** mechanical one-star fixes only. Log each run and any miss in plan 33 § 4d. A miss that
+  needed Sonnet to finish counts against it. Not for judgment fixes, features or bookkeeping.
+- **Helper lanes:** at most fifteen at once for feature or bug work, three for a refactor (refactor
+  lanes touch the same files). A lane hands back code, tests and a short report. It never edits the
+  roadmap, the testing documents or the changelog. Start a helper as soon as it is ready. Only the
+  maintainer may hold one back. Start none past 90 percent of the weekly limit or 65 percent of the
+  five-hour window. The helpers' rules: [docs/agents/lane-rules.md](docs/agents/lane-rules.md). Briefs,
+  landing, Deck blocks and paperwork: [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md).
+  `scripts/land_lane.sh` lands one helper branch and runs the full checks. `scripts/land_queue.py` lands
+  many branches as a group and picks the checks by what their commits changed.
 
 ## The two tool servers
 
-Setup, and the running log of problems found, are in [docs/mcp-setup.md](docs/mcp-setup.md).
+Setup, and the Deck tools' problems that still bite: [docs/mcp-setup.md](docs/mcp-setup.md).
 
 **bonsai** is in this repo, under `packages/bonsai-mcp/`. It serves the policies, the workflows, the
-personas, the architecture snapshots and a search over `docs/`. Call its session bootstrap yourself
-at the start of a session — nothing injects it automatically.
+personas, the architecture snapshots and a search over `docs/`. Call its session bootstrap yourself at
+the start of a session. Nothing injects it automatically.
 
 **decky-plugin-studio** builds, deploys and drives a real Deck. **It is a separate project and that
-repo is the source of truth.** When it has a bug or a gap, write it in the findings log in
-[docs/mcp-setup.md](docs/mcp-setup.md) *and* raise it upstream. Do not quietly fix or fork its
-tooling inside bonsAI.
+repo is the source of truth.** When it has a bug or a gap, write it at the top of
+`workshop:archive/mcp-setup-findings-log.md`, add a line to the short list in
+[docs/mcp-setup.md](docs/mcp-setup.md) if it still bites, *and* raise it upstream. Do not quietly fix or
+fork its tooling inside bonsAI.
 
-The two personas that review code live in [docs/agents/](docs/agents/) as plain documents, so they
-read the same whether a person opens them, Claude runs them as an agent, or another tool calls the
-matching prompt.
+The personas (`foss-advocate.md`, `security-auditor.md`, `advisor.md`) live in
+[docs/agents/](docs/agents/) as plain documents, so they read the same whether a person opens them,
+Claude runs them as an agent, or another tool calls the matching prompt.
 
-**The in-panel preview test tool was removed in plan 86. The Deck is the check.**
+There is no in-panel preview. The Deck is the check.

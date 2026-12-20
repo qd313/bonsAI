@@ -104,7 +104,7 @@ documented where it happens. A new setting a person can see touches:
 - `usePluginSettings.ts`, where `SETTINGS_FIELD_BACKEND_KEY` names every setting once and will not
   compile with one missing;
 - `py_modules/backend/settings/settings_service.py`: one row in `_SIMPLE_FIELDS` for an ordinary rule.
-  A custom rule stays a function with a note on why;
+  The two row counts differ on purpose. A custom rule stays a function with a note on why;
 - `settings-defaults.json` and `settings-hostile-inputs.json` in `tests/contracts/`, which both
   languages test;
 - a row in `usePluginSettings.readBack.test.ts`, which saves every setting and loads it again.
@@ -162,7 +162,8 @@ The steps are in the D-pad guide. Still wrong after one fix? Try the tool server
 
 ## Commands
 
-Packages are installed with `pnpm` (the lock file is pnpm's). `npm run x` and `pnpm x` both run a script.
+Packages are installed with `pnpm` (the lock file is pnpm's). `npm run x` and `pnpm x` both run a script. In a helper's own copy use `npm run x` and `npx`. pnpm tries to
+reinstall the packages there and stops.
 
 ```bash
 pnpm test                 # screen-side tests
@@ -212,9 +213,9 @@ stops short of sending.
 Before marking Deck-facing work done (a feature, a plan step, or a bug fix), update these in the
 **same change set as the code**, not as a follow-up:
 
-1. **[docs/roadmap.md](docs/roadmap.md)** (knowledge-base entries are in [docs/roadmap-kb.md](docs/roadmap-kb.md), parked ones in [docs/roadmap-shelved.md](docs/roadmap-shelved.md)). Feature shipped: move it to the completed archive. Bug fixed: resolve the row. Partly shipped: move what landed, leave a smaller entry for the rest.
+1. **[docs/roadmap.md](docs/roadmap.md)** (knowledge-base entries are in [docs/roadmap-kb.md](docs/roadmap-kb.md), parked ones in [docs/roadmap-shelved.md](docs/roadmap-shelved.md)). Feature shipped: move it to the completed archive and update anything that depended on it. Bug fixed: resolve the row. Partly shipped: move what landed, leave a smaller entry for the rest.
 2. **[docs/testing.md](docs/testing.md).** Add or update the coverage row, with its status left open
-   until it has run on the device. For a bug fix, note which check now passes, or add a row that would
+   until it has run on the device. Add steps when the change needs new ones. For a bug fix, note which check now passes, or add a row that would
    catch it coming back.
 3. **[docs/testing-manual.md](docs/testing-manual.md).** When a check there passes, tick it and move it to
    the closed archive in the same change. The closed-rows check in `scripts/verify.py` fails a change that
@@ -241,7 +242,7 @@ A documents-only change needs no matching code change. The reverse is not true.
 - **Generated files are not editable.** `src/types/rpcMethods.ts` and the build stamp are rewritten on
   every commit, so a comment typed into one vanishes. Change the generator instead.
 - **The contents list at the top of each major document is written by a script.** After changing a
-  heading in one, run `python scripts/docs_toc.py`. Never edit the list by hand.
+  heading in one, run `python scripts/docs_toc.py`. Never edit the list by hand. The quick check fails while a list is out of date.
 - **Before moving anything, ask who imports it.** `import-graph.json` (`pnpm run mcp:generate`) lists
   them for the screen side, and `python scripts/py_import_graph.py` for the back end. A text search
   misses imports written at a different relative depth. Move files with `scripts/move_screen_file.mjs`
@@ -251,7 +252,8 @@ A documents-only change needs no matching code change. The reverse is not true.
   contorting the code to keep it passing.
 - **No new shared abstraction without three existing places** that would collapse into it.
 - **Cite the file and line for a factual claim.** Write "unknown" rather than guessing. Find who calls
-  what with a text search and `git log -S`. Write findings into `docs/audit/`, not into chat.
+  what with a text search and `git log -S`. Read a whole file only when changing it or when its logic is
+  genuinely unclear. Write findings into `docs/audit/`, not into chat.
 - **Do not `git push` unless the maintainer explicitly asks.** Five Claude Code hooks in `.claude/hooks/`
   (wired in `.claude/settings.json`) help hold the rules. They run only in Claude Code, so other tools
   follow the same rules by hand:
@@ -269,7 +271,7 @@ The short form. The evidence and the cost table are in
 [docs/planning/33-model-routing.md](docs/planning/33-model-routing.md).
 
 The model tier is the expensive lever, not the effort setting. Opus to Fable costs two and a half to
-three times more per turn, and eight of ten times the usage limit stopped a session it was a Fable session
+three times more per turn, and eight of ten times the usage limit stopped a session, it was a Fable session
 at max. Focus and layout fixes failed at every tier until someone measured on the device.
 
 **Every helper runs on Sonnet 5.5 since 2026-09-28** (the maintainer's call after a blind trial, plan
@@ -294,19 +296,19 @@ Rules that go with it:
 
 - **Move up a tier only after the tier below failed on the device twice, with a measurement in
   hand.** Going up because a fix feels hard does not help.
-- **Opus effort:** extra-high for whoever plans and lands. Medium for explanations and tooling fixes.
+- **Opus effort:** extra-high for whoever plans and lands, and for anything that writes a plan. Medium for explanations and tooling fixes.
   Max bought nothing measurable over extra-high.
 - **Sonnet medium or high: judge by the decision, not the stars.** Medium when the cause is known and
   there is one obvious way (wording, a number, moving or linking text). High when there is a real choice
-  (timing, spoilers, saved chats, settings). When unsure, high. Long jobs: medium if every step is the
+  (timing, spoilers, saved chats, settings), even on a one-star bug. When unsure, high. Long jobs: medium if every step is the
   same checkable kind. Each helper run adds a row to plan 33 § 4b.
 - **Haiku high:** mechanical one-star fixes only. Log each run and any miss in plan 33 § 4d. A miss that
   needed Sonnet to finish counts against it. Not for judgment fixes, features or bookkeeping.
 - **Helper lanes:** at most fifteen at once for feature or bug work, three for a refactor (refactor
   lanes touch the same files). A lane hands back code, tests and a short report. It never edits the
   roadmap, the testing documents or the changelog. Start a helper as soon as it is ready. Only the
-  maintainer may hold one back. Start none past 90 percent of the weekly limit or 65 percent of the
-  five-hour window. The helpers' rules: [docs/agents/lane-rules.md](docs/agents/lane-rules.md). Briefs,
+  maintainer may hold one back. Start none past 90 percent of the weekly limit. Start none past 65 percent of the five-hour window,
+  unless the maintainer asks or the reset is near (see [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md)). The helpers' rules: [docs/agents/lane-rules.md](docs/agents/lane-rules.md). Briefs,
   landing, Deck blocks and paperwork: [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md).
   `scripts/land_lane.sh` lands one helper branch and runs the full checks. `scripts/land_queue.py` lands
   many branches as a group and picks the checks by what their commits changed.

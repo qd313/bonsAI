@@ -3,7 +3,7 @@
  *
  * Purpose: Decides what Up and Down do while the ring is sitting inside one
  * AI answer. An answer is cut into sections — stops the D-pad can walk down
- * one at a time (see the reply-bubble file for why) — and this file works
+ * one at a time (see buildAnswerSections.tsx for how they are drawn) -- and this file works
  * out whether a press should move to the next section, scroll the panel to
  * bring an off-screen section into view, stop on a hidden spoiler or a
  * glossary-term chip that happens to be in the way, or give up and let Steam
@@ -12,7 +12,7 @@
  *     Pressing Down, in order:
  *       1. the ring is on the LAST hidden cover of its section and text runs on below it
  *          -> land on the section's box (`boxAfterLastCover`), once per walk; before any other cover,
- *          so a cover of the next section already on screen cannot skip this box (plan 93)
+ *          so a cover of the next section already on screen cannot skip this box
  *       2. a hidden spoiler cover on screen and ahead of the ring, in the ring's own section or the one
  *          right after it -> land on the cover; a word (step 3) that comes before it on the page goes first
  *       3. a glossary-term chip on screen, ahead of the ring and in the ring's own section -> land on
@@ -32,7 +32,7 @@
  *          line, an underlined word), the ring moves to the section that holds it, and when that
  *          stop sat in the section's first screenful the panel is set so the section's top sits
  *          just under the tab header (`revealSectionInBand`): a landing is never left half hidden
- *          (Deck, 2026-09-29: the box sat 67% visible, its cover under the header)
+ *          (the Deck showed a box 67% visible with its cover under the header)
  *
  *     Pressing Up is the mirror, and lands on the same stops in reverse:
  *       1. an underlined word of the ring's own section, on screen and before the ring -> land on it;
@@ -58,18 +58,15 @@
  *     underlined word, once each. A section that holds a hidden cover and has text below the last
  *     one (`hasBoxStop`, worked out from the page's own boxes, not from what is on screen) has its
  *     box as a stop too: Down goes cover, then the box, then on; Up goes the box, then the cover,
- *     then on. So a walk Down and a walk Up visit the same stops (the maintainer's call,
- *     2026-09-29; before it Down stopped on that box only when a scroll happened to cut the cover
- *     off, and Up never did). A section that is only its cover, or ends with it, has no box stop in
+ *     then on. So a walk Down and a walk Up visit the same stops. A section that is only its cover, or ends with it, has no box stop in
  *     either direction. A on a section that holds a hidden cover on screen opens it
  *     (`openHiddenCoverIn`), so a cover can be opened from wherever the ring lands. Which cover is
  *     "ahead" is worked out from where the ring is on every press, never remembered across walks:
- *     an earlier flag set on landing made a walk Down skip every cover a walk Up had parked on
- *     (Deck, 2026-09-28).
+ *     a flag set on landing would make a walk Down skip every cover a walk Up had parked on.
  *
  *     The memory a walk Down does keep is inside a section: the last cover or word the ring was on
- *     there (`walkAnchor`), which is what stops a cover and its section trading the ring for ever
- *     (Deck, 2026-09-29): the stop and everything before it are never offered again until the ring
+ *     there (`walkAnchor`), which is what stops a cover and its section trading the ring for ever:
+ *     the stop and everything before it are never offered again until the ring
  *     leaves the section, whatever Steam then does to the panel. And the one section whose box it
  *     has landed on (`boxLandedIn`), so a cover deep inside a tall section does not send the ring
  *     back to a box it entered on. Going Up, every step among covers moves the ring to an EARLIER
@@ -120,8 +117,7 @@
  *   did.
  * - The order in the drawing above is deliberate, and only a section that is
  *   already visible is allowed to take focus next. See the comments inside
- *   handleAnswerBubbleMoveDown() for the on-device bugs each of those rules
- *   was added to fix.
+ *   handleAnswerBubbleMoveDown() for the reason behind each of those rules.
  */
 import { focusStopHonestly } from "../../../shared/dpad/focusPerTurnRow";
 import {
@@ -206,9 +202,9 @@ function ringSection(bubble: HTMLElement, answerKey: string | undefined): HTMLEl
 /**
  * The edge of the answer's text a press must still read past: its last section going Down, its first going
  * Up, not the bubble around them. The bubble's own frame (8 px of padding and a 1 px border) runs 9 px past
- * both, so asked of the bubble, a last section whose bottom sat on the dock still had empty frame under it:
- * the next Down only scrolled the panel 80 px, ring left in place, and the press after it left the answer
- * (Deck: plan77-P77-WALK-COVERS-MIRROR-R2.json, plan77-P77-FINAL-SMOKE.json). The registered stops, not a
+ * both, so asked of the bubble, a last section whose bottom sits on the dock would still have empty frame under it:
+ * the next Down would only scroll the panel 80 px, ring left in place, and the press after it leave the answer
+ * (workshop:test-evidence/plan77-P77-WALK-COVERS-MIRROR-R2.json). The registered stops, not a
  * page search, as everywhere else in the walk. With the ring on a cover at that edge that has only its
  * margin past it, the cover (`readPartOf`).
  */
@@ -226,8 +222,8 @@ const COVER_MARGIN_MAX_PX = 24;
  * `hopToSectionBelow` / `hopToSectionAbove`, or leaving the answer, `answerTextEdge`): the section, or, with
  * the ring on a hidden cover that has nothing after it (Down) or before it (Up) but its own margin, that
  * cover. The margin is 8 px on the Deck (a 55 px cover in a 71 px section), and a landing lifts the cover
- * clear of the dock, not its margin, so asking about the section left 8 px of empty margin "unread" under
- * the dock and the next press only scrolled the panel 80 px, ring left on the cover.
+ * clear of the dock, not its margin, so asking about the section would leave 8 px of empty margin "unread" under
+ * the dock and the next press would only scroll the panel 80 px, ring left on the cover.
  */
 function readPartOf(section: HTMLElement, dir: "down" | "up"): HTMLElement {
   const ring = uiGamepadFocusElement();
@@ -264,8 +260,8 @@ function findAnswerBubbleByKey(answerKey: string): HTMLElement | null {
 /**
  * Focus the `.Panel.Focusable` Decky navigates by, and report whether focus actually landed.
  *
- * `elementHasFocus` asks the element's own document; the previous `contains(document.activeElement)`
- * asked SharedJSContext's shell and so returned false on every successful move (uiDocument.ts).
+ * `elementHasFocus` asks the element's own document; `contains(document.activeElement)` would ask
+ * SharedJSContext's shell and so return false on every successful move (uiDocument.ts).
  * An existing `tabindex` is left alone — overwriting Decky's `0` with `-1` drops the node out of
  * Steam's navigation graph for subsequent presses.
  */
@@ -275,7 +271,7 @@ function focusPanelEl(el: HTMLElement): boolean {
   ) as HTMLElement | null;
   const target = panel ?? el;
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-  /* Plan 97: honest while the panel's page lacks the browser's focus (focusPerTurnRow.ts). */
+  /* Honest while the panel's page lacks the browser's focus (focusPerTurnRow.ts). */
   return focusStopHonestly(target, "answer-bubble") || focusStopHonestly(el, "answer-bubble");
 }
 
@@ -291,11 +287,10 @@ function focusPanelEl(el: HTMLElement): boolean {
  * hop into this bubble. Best-effort by design — `focusPanelEl` right after is what actually lands
  * and verifies focus, on whichever element is correct once inside.
  *
- * Before this fix the fallback focused the bubble itself (`el`), which is a stop of its own: Down
- * from the header parked there, and only a second Down descended into `.bonsai-answer-stop` — one
- * wasted press per reply, filed 2026-09-02 ("Down from the chat slot lands on the whole reply
- * before its first section"). The masked-spoiler-first check above this is unchanged: an unrevealed
- * fence anywhere in the bubble still wins over the first section, exactly as before.
+ * The fallback must not focus the bubble itself (`el`), which is a stop of its own: Down from the header would
+ * park there, and only a second Down would descend into `.bonsai-answer-stop`, one wasted press per reply.
+ * A masked spoiler can still win over the first section, but only one at the head of that section (see the
+ * comment in the body).
  */
 export function focusFirstAnswerChunk(answerKey: string): boolean {
   forgetWalk();
@@ -311,13 +306,12 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   /*
    * A masked spoiler wins over the first section only when it sits inside that first section (or
    * there is no section list yet to compare it against). Grabbing ANY spoiler in the bubble
-   * regardless of position — the previous rule — skipped every paragraph ahead of a spoiler that
-   * rendered as a LATER section: measured on device 2026-09-05
-   * (workshop:test-evidence/round35-spoiler-block-down-and-up.json), Down from the question went
-   * straight to a hidden spoiler block and never stopped on either paragraph before it. A spoiler
+  * regardless of position would skip every paragraph ahead of a spoiler that
+   * renders as a LATER section: Down from the question would go
+   * straight to a hidden spoiler block and never stop on either paragraph before it. A spoiler
    * further down is still reached in its own turn, by the ordinary per-press walk in
    * handleAnswerBubbleMoveDown below. And only when it is at the head of that section (`isCoverAtHead`):
-   * a cover 383 px into a 446 px section took the ring straight from the line above, its opening never on
+   * a cover 383 px into a 446 px section took the ring straight from the line before it, its opening never on
    * screen (workshop:test-evidence/plan78-P78-TALL-SECTION-LOOP-BEFORE.json). The section is entered instead
    * and read down to it.
    */
@@ -326,7 +320,7 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
   const first = stops[0];
   /*
    * The same head of the first section once its cover is OPEN: its "tap to hide" line, never the box around it
-   * (the Deck, 2026-12-14, plan111-P111-M3-COVER-WORD-UP.json: Down from the question landed on "Answer, part 1").
+   * (without this, Down from the question lands on the box around it).
    */
   if (first && landOnHideLineGoingDown(first, scroll)) return true;
   if (
@@ -340,9 +334,9 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
     boxLandedIn = first; // as Down's own landing on a section: a cover deep in it does not send the ring back here
     /*
      * Placed the way Down's own landing places a section: its bottom just above the dock (one taller
-     * than the band keeps its top edge). Left where it was, mostly behind the dock, the section was
-     * placed by the plugin's lift off the dock, whose scroll ends 86 px above the dock: on the Deck a
-     * 180 px first section landed at y 24 to 204, its top 64 px above the panel
+     * than the band keeps its top edge). Left where it was, mostly behind the dock, the section would be
+     * placed by the plugin's lift off the dock, whose scroll ends 86 px above the dock: on the Deck that put a
+     * 180 px first section at y 24 to 204, its top 64 px above the panel
      * (workshop:test-evidence/plan78-P78-DOWN-SHORT-SECTION.json). Coming in from below already does this.
      */
     if (scroll) {
@@ -355,12 +349,12 @@ export function focusFirstAnswerChunk(answerKey: string): boolean {
 }
 
 /**
- * Up with the ring on a spoiler cover (plan 74 lane 3): step to the section above the cover's own,
+ * Up with the ring on a spoiler cover: step to the section above the cover's own,
  * or that section's own cover, exactly as Up from any section does; from the first section, yield
- * the way the first section does, so the ring leaves the answer upward. This used to send the ring
- * back to the top of the answer, which skipped every section between and, from a cover in the first
- * section, landed on that same cover again. A cover outside every section, or one whose step up
- * cannot run (the section above off screen with nothing left to scroll), keeps that old way back.
+ * the way the first section does, so the ring leaves the answer upward. Sending the ring
+ * back to the top of the answer (`focusFirstAnswerChunk`) would skip every section between and, from a cover
+ * in the first section, land on that same cover again. A cover outside every section, or one whose step up
+ * cannot run (the section above off screen with nothing left to scroll), does go back to the top that way.
  */
 export function handleUpFromSpoilerCover(
   bubbleEl: HTMLElement | null,
@@ -376,16 +370,13 @@ export function handleUpFromSpoilerCover(
 }
 
 /**
- * The reverse of `focusFirstAnswerChunk`, for entering from below: the reply-actions row's Up, once
- * refinement chips and — for the utility row (Retry / Show details) — the opposite thumbs column
+* The reverse of `focusFirstAnswerChunk`, for entering from below: the reply-actions row's Up, once
+ * refinement chips and (for the utility row: Retry / Show details) the opposite thumbs column
  * have declined, and a glossary chip in view has also declined (buildReplyActionsElement.tsx). The
- * thumbs row (Helpful / Not really) never claimed the press first at all — its own `onMoveUp` was a
- * bare `() => false` — so on a normal reply, which always has a thumbs row, this fallback used to be
- * unreachable: Up yielded straight to Steam's own geometry move, which landed on the bare bubble
- * rather than its last section. Measured on device 2026-09-04 (build f9a4c17, CHAT-REPLY-ENTRY-01):
- * ring on Helpful, Up landed on `.bonsai-chat-ai-bubble`, never the last `.bonsai-answer-stop`. Both
- * the thumbs row's and the utility row's chains now end here. Same TakeFocus-then-focus shape; see
- * `focusFirstAnswerChunk`'s comment for why the transfer is needed.
+ * thumbs row (Helpful / Not really) must end its chain here too: its own `onMoveUp` is a bare
+ * `() => false`, so without this fallback Up yields straight to Steam's own geometry move, which lands on
+ * the bare bubble (`.bonsai-chat-ai-bubble`) rather than its last section (`.bonsai-answer-stop`).
+ * Same TakeFocus-then-focus shape; see `focusFirstAnswerChunk`'s comment for why the transfer is needed.
  */
 export function focusLastAnswerChunk(answerKey: string): boolean {
   forgetWalk();
@@ -401,11 +392,11 @@ export function focusLastAnswerChunk(answerKey: string): boolean {
   const last = stops[stops.length - 1];
   const scroll = findScrollablePanel(el);
   /* A hidden cover in the last section: as Up into any section (`stepUpIntoSection`), its box first when
-     text runs on under the cover, the stop Down made after the cover. Going straight to the cover skipped
-     that box (plan 79, plan79-QA-FREE-PLAY-01-NOGAME-b3a.json: Up from choice A landed on cover 2). */
+    text runs on under the cover, the stop Down made after the cover. Going straight to the cover would skip
+     that box. */
   if (last && scroll && stepUpIntoSection(last, scroll)) return true;
-  /* Coming into the answer from below — Up out of the Show details line — lands here, and it is
-     the one entry point that skipped the dock check (measured 2026-09-06). The section's last word
+  /* Coming into the answer from below (Up out of the Show details line) lands here, and it is
+     the one entry point that needs the dock check as well. The section's last word
      comes first when it has one on screen: a walk Down left the answer from it. */
   if (last && scroll && landGoingUpInto(el, last, scroll)) return true;
   if (!last || !landOnBox(last)) return focusPanelEl(el);
@@ -466,7 +457,7 @@ function resolveAnswerBubbleEl(
  * A cover, a revealed cover's "tap to hide" line and an underlined game word are stops the ring can
  * sit on INSIDE a section, and they are small. When a press has nothing to step to and scrolls the
  * panel instead, the ring stays where it is while its stop slides away under it. The Deck measured it
- * both ways (workshop:test-evidence/plan76-P76-M-GLOSSARY-STICK.json, plan76-P76-M-COVER-SCROLL.json): on
+ * both ways (workshop:test-evidence/plan76-P76-M-GLOSSARY-STICK.json, workshop:test-evidence/plan76-P76-M-COVER-SCROLL.json): on
  * a word five presses in a row scrolled it 300 px above the screen with the ring still on it, and a
  * cover was left with a third of it cut off at the top.
  *
@@ -480,8 +471,8 @@ function resolveAnswerBubbleEl(
  * walk already makes from a cover or a word to the next section, and Steam invokes the press handler
  * that got us here (a section's onMoveDown/onMoveUp, reached from the inline stop because it has none
  * of its own). It moves nothing across containers. While the panel's page lacks the browser's focus the ring may
- * stay on its word: then nothing here scrolls the panel back, and the next press reads on (plan 111,
- * answerBubbleBoxLanding.ts).
+ * stay on its word: then nothing here scrolls the panel back, and the next press reads on
+ * (answerBubbleBoxLanding.ts).
  *
  * The walk remembers the last small stop the ring was on in a section (`walkAnchor`), so that when
  * the ring is moved up to the section the stop is not offered to it again. See there.
@@ -493,11 +484,11 @@ function resolveAnswerBubbleEl(
  * section around a cover the ring has been on (or was moved off by a scroll) does not count that
  * cover, or any stop before it, as still ahead.
  *
- * Without this the first version looped on the Deck (workshop:test-evidence/plan76-P76-WALK-COVERS.json):
- * the ring went from cover 1 to its section, Steam then glided the panel so the cover was fully on
- * screen again, and a rule that only remembered the cover while it was cut off forgot it; the cover,
- * which sits inside its section, counted as ahead of the section, so Down landed on it again, the
- * next scroll cut it off, the ring moved to the section, and so on for ever.
+ * Without this the walk loops on the Deck (workshop:test-evidence/plan76-P76-WALK-COVERS.json):
+ * the ring goes from cover 1 to its section, Steam then glides the panel so the cover is fully on
+ * screen again, and a rule that only remembered the cover while it was cut off forgets it; the cover,
+ * which sits inside its section, counts as ahead of the section, so Down lands on it again, the
+ * next scroll cuts it off, the ring moves to the section, and so on for ever.
  *
  * So the memory belongs to the section, not to any geometry: it is kept for as long as the ring stays
  * in that section, and dropped the moment a press finds the ring in another one, or the ring lands
@@ -570,11 +561,10 @@ function keepRingOnScreen(
 }
 
 /**
- * A on a section that holds a cover the ring never landed on: open the first hidden cover inside it
- * that is on screen, the way A on the cover itself does (plan 76 lane 3). A section's own A used to
- * do nothing there. Walking Down onto a cover-only section landed on the section, not the cover
- * (workshop:test-evidence/plan74-REPLY-STOPS-MIRROR-01-r2.json), and A on it left the cover hidden; the
- * walk now lands on the cover itself, and this keeps the section a fair place to press A from too.
+* A on a section that holds a cover the ring never landed on: open the first hidden cover inside it
+ * that is on screen, the way A on the cover itself does. A section's own A would otherwise
+ * do nothing there. The walk lands on the cover itself on a cover-only section, and this keeps the
+ * section a fair place to press A from too.
  * Calls the cover's own reveal, which also hands the ring to its "tap to hide" line, exactly as A on
  * the cover does.
  */
@@ -599,12 +589,12 @@ export function openHiddenCoverIn(section: HTMLElement): boolean {
  * yet. Only after all of that does it scroll the panel, and even then, only
  * while this particular bubble still has more content below.
  *
- * What can go wrong: a spoiler or glossary chip below the fold is correctly
- * skipped here — it becomes reachable once scrolling brings it into view on a
- * later press. Two real bugs already found through this exact path are noted
- * inline below: a masked spoiler that a touchless Deck could never reach at
- * all, and a whole branch of this function that ran against the wrong
- * document and did nothing, silently, until that was found and fixed.
+* What can go wrong: a spoiler or glossary chip below the fold is correctly
+ * skipped here, and becomes reachable once scrolling brings it into view on a
+ * later press. Two traps on this path are explained inline below: a masked
+ * spoiler that a touchless Deck could not otherwise reach at all, and the
+ * bubble lookup, which must ask the plugin's own document or the whole
+ * branch does nothing, silently.
  */
 export function handleAnswerBubbleMoveDown(
   bubbleEl: HTMLElement | null,
@@ -618,12 +608,12 @@ export function handleAnswerBubbleMoveDown(
     return moveDownInAnswer(bubbleEl, focusedChunkRef, chunkTotal, answerKey);
   }
   /*
-   * Steam's ring is on the whole bubble, not on one of its sections (the ★★★ trap of 2026-10-02: one
-   * tall ring the width of the answer, Down dead until Steam restarted). The step below hops into a
+   * Steam's ring is on the whole bubble, not on one of its sections (one tall ring the width of the
+   * answer: without the steps below, Down is dead until Steam restarts). The step below hops into a
    * section with a plain focus(), and while the panel's page is without the browser's focus (Quick
-   * Access back from another of its tabs; plan 76, plan76-P76-TRAP-SPLIT.json) that hop moves the page's
-   * focus and leaves Steam's ring where it was. The press was still reported as used, so every Down did
-   * the same nothing. So: ask for the panel's focus first, which lets the hop take the ring; and if the
+   * Access back from another of its tabs) that hop moves the page's
+   * focus and leaves Steam's ring where it was. The press would still be reported as used, so every Down
+   * would do the same nothing. So: ask for the panel's focus first, which lets the hop take the ring; and if the
    * hop still left the ring behind (the page's focus went in, the ring did not), decline the press, so
    * the bubble's own Down goes on to the row under the answer by Steam's own transfer. A press that only
    * scrolled the panel, the ring and the page's focus both still on the bubble, is a press that moved.
@@ -654,19 +644,18 @@ function moveDownInAnswer(
    * Park on a masked spoiler before scrolling past it.
    *
    * The bubble is a single Focusable and the chunks inside are plain divs, so the fence's own
-   * Focusable never received focus — masked strategy text was unreachable without a touchscreen
-   * (reported 2026-08-04). Diverting here rather than restructuring the bubble keeps the scroll-step
-   * logic intact, which the roadmap explicitly says not to disturb without on-Deck proof.
+   * Focusable never received focus — masked strategy text was unreachable without a touchscreen.
+   * Diverting here rather than restructuring the bubble keeps the scroll-step
+   * logic intact, which should not be disturbed without proof on the Deck.
    *
    * Only fences already on screen and ahead of the ring are eligible: press A to reveal, or press
    * Down again to walk on. The cover the ring is on is not "ahead", so a cover you chose not to
-   * open cannot trap Down. That used to be a flag set on landing and never cleared, which made a
-   * walk Down skip every cover an earlier walk Up had parked on (plan 76 lane 3: it landed on the
+   * open cannot trap Down. It must not be a flag set on landing: that is never cleared, and it made a
+   * walk Down skip every cover an earlier walk Up had parked on (it landed on the
    * section around the cover instead, where A does nothing).
    *
-   * The first two attempts at this diversion never ran at all: `bubble` could not resolve, because
-   * both routes to it asked the global `document` (uiDocument.ts). Everything below this point was
-   * dead code on device, which is why the instrumentation added for it logged nothing.
+   * `bubble` must be resolved through the plugin's own document (uiDocument.ts): both routes to it that
+   * asked the global `document` found nothing, and everything below this point was dead code on the device.
    */
   const inView = (el: HTMLElement) => elementIsWithinViewportOf(el, scroll);
   const anchor = walkAnchor(bubble, answerKey);
@@ -677,15 +666,15 @@ function moveDownInAnswer(
    * The ring is on the last hidden cover of its section and text runs on below it: the section's box
    * is the next stop (`boxAfterLastCover`), the mirror of Up landing on the box before the cover. It
    * comes before any other cover on screen: with the next section's cover already showing, that cover
-   * used to win and the box was never a stop going Down, while Up stopped on it (plan 93, the Deck:
-   * plan93-M6-UP-SKIPS-PARAGRAPH.json, a 141 px section whose cover sat 8 px below its top).
+   * would win and the box would never be a stop going Down, while Up stops on it (the Deck: a 141 px section
+   * whose cover sat 8 px below its top, workshop:test-evidence/plan93-M6-UP-SKIPS-PARAGRAPH.json).
    */
   const box = answerKey ? boxAfterLastCover(bubble, answerKey) : null;
   const toBox = box ? handRingToBox(box, uiGamepadFocusElement()) : "no";
   if (box && toBox !== "no") {
     boxLandedIn = box;
-    /* Placed as any landing: clear of the dock, a box taller than the band up to the header. The lift
-       used to do the second half and now leaves sections to the walk (useDockClearanceOnFocus.ts). */
+    /* Placed as any landing: clear of the dock, a box taller than the band up to the header. The dock lift
+       (useDockClearanceOnFocus.ts) leaves answer sections to the walk, so both halves are done here. */
     revealBelowDock(box, scroll);
     if (toBox === "on") revealSectionInBand(box, scroll);
     return true; // the walk keeps its memory: the cover the ring just left is not offered again
@@ -693,8 +682,8 @@ function moveDownInAnswer(
 
   /*
    * A cover ahead is one in the ring's own section or the section right after it, never further: a cover
-   * two sections on, already on screen, took the ring past the whole short section between (Up walks
-   * through that section, so the walks no longer matched). With the ring on the bubble itself, any.
+   * two sections on, already on screen, would take the ring past a whole short section between (Up walks
+   * through that section, so the walks would not match). With the ring on the bubble itself, any.
    */
   const own = ringSection(bubble, answerKey);
   const sections = answerKey ? orderedAnswerStops(answerKey, bubble) : [];
@@ -702,20 +691,20 @@ function moveDownInAnswer(
   const near = (el: HTMLElement) => !own || own.contains(el) || Boolean(following?.contains(el));
   const fence = findNextSpoilerFenceInView(bubble, (el) => inView(el) && near(el), anchor);
   /*
-   * Same diversion, same reason, for a DRG Survivor glossary term chip (roadmap: tap-to-define
+   * Same diversion, same reason, for a DRG Survivor glossary term chip (tap-to-define
    * jargon). The term chip is a nested Focusable inside plain reply prose, not a stop of its own,
-   * so without this it is as unreachable by D-pad as a masked spoiler fence was before its own step
-   * existed. Both can be ahead at once (an opened cover's word, and the next section's shut cover
-   * already on screen): the first in the page is the next stop, as Up has them. The cover used to win,
-   * and Down skipped the word Up stopped on (plan 111 CV).
+   * so without this it is as unreachable by D-pad as a masked spoiler fence would be without its own step.
+   * Both can be ahead at once (an opened cover's word, and the next section's shut cover
+   * already on screen): the first in the page is the next stop, as Up has them. The cover must not win:
+   * Down would skip the word Up stopped on.
    *
    * Like the fence, eligibility is geometric (chips *after* the ring) rather than visited-once,
    * so every pass down the reply can land on the chip again — see glossaryTermRegistry.ts. When
    * the ring was moved up to a section from a small stop in it (`keepRingOnScreen`), "the ring" for
    * this purpose is that stop (`walkAnchor`), so it and the ones before it are not offered again.
    * Only words of the ring's own section: a word in the next section comes after that section's box,
-   * which Down skipped when the word was already on screen (plan 79 helper AC; the Deck,
-   * plan78-QA-FREE-PLAY-01-GAME-try3.json, went from the last word of section 1 to the first of 2).
+   * which Down skipped when the word was already on screen (on the Deck, Down went from the last
+   * word of section 1 to the first of section 2).
    */
   const termChip = findNextDrgGlossaryTermChipInView(
     bubble,
@@ -801,8 +790,8 @@ function moveDownInAnswer(
 
   /*
    * Only scroll while THIS answer's text still extends below the viewport (its text, not the bubble's
-   * frame: `answerTextEdge`). Previously we scrolled TabContentsScroll until max (past branches/thumbs to
-   * Save chat), so D-pad Down never yielded to live-turn focus peers (MICRO-04).
+   * frame: `answerTextEdge`). Scrolling the whole tab on to its end, past the branches and thumbs to
+   * Save chat, would mean D-pad Down never yields to the live turn's focus peers.
    */
   if (!chunkHasContentBelowViewport(answerTextEdge(bubble, answerKey, "down"), scroll)) {
     return false;
@@ -836,8 +825,8 @@ export function handleAnswerBubbleMoveUp(
   if (!scroll) return false;
 
   /*
-   * Up-direction glossary chip diversion — the other half of "consistently D-pad focusable"
-   * (maintainer, 2026-08-28): without it, a chip walked past was unreachable until remount. Only
+   * Up-direction glossary chip diversion, the other half of "consistently D-pad focusable":
+   * without it, a chip walked past would be unreachable until remount. Only
    * chips strictly *before* the ring in reading order are eligible, and the registry's ancestor
    * rule keeps the exit intact: with the ring on the bubble itself, no chip is "before" it, so
    * heading out to the header stays one press, exactly like the stop-walk asymmetry below.
@@ -847,8 +836,7 @@ export function handleAnswerBubbleMoveUp(
    * With the ring in a section, only that section's own words count, before the ring or, with the ring
    * moved onto the section by a scroll, before the last word passed (`upWalk`): Down reads a section's
    * box, then its words, then the next section, so Up goes the next section, these words last to first,
-   * then the box (plan 79 helper AC; the Deck skipped every word going Up,
-   * plan78-QA-FREE-PLAY-01-GAME-try3.json). Words of the section above are reached through it.
+   * then the box (without this the Deck skipped every word going Up). Words of the section above are reached through it.
    */
   const ringSec = ringSection(bubble, answerKey);
   if (
@@ -885,7 +873,7 @@ export function handleAnswerBubbleMoveUp(
      * on it instead of only scrolling. The mirror of the same step going Down.
      */
     if (prev && !elementIsWithinViewportOf(prev, scroll)) hopToSectionAbove(readPartOf(stops[at]!, "up"), prev, scroll);
-    /* A hidden cover in that section takes the ring first (plan 74 lane 3; `stepUpIntoSection`). */
+    /* A hidden cover in that section takes the ring first (`stepUpIntoSection`). */
     if (prev && elementIsWithinViewportOf(prev, scroll) && stepUpIntoSection(prev, scroll)) {
       forgetWalk();
       return true;

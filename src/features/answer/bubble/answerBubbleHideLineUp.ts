@@ -13,10 +13,9 @@
  * into a section with no word on screen, which is also the entry from below (`focusLastAnswerChunk`, Up from the
  * follow-up choice's first button).
  *
- * Solves: the same stop missed from one side after another. Up from the first button skipped the words (the Deck,
- * 2 December, plan109-P109-G5B-COVER-UP-01-try2.json); Down from the question, once the cover was open, landed on
- * the section's box (the Deck, 14 December, plan111-P111-M3-COVER-WORD-UP.json); and Down from a section above an
- * opened cover landed on the box Up never visits. Which line stands in for a box is now asked in one place
+ * Solves: the same stop being missed from one side or another: Up from the follow-up choice's first button skipping
+ * the words, Down from the question (once the cover was open) landing on the section's box, and Down from a section
+ * above an opened cover landing on the box Up never visits. Which line stands in for a box is asked in one place
  * (`hideLineAtHeadOf`), by both directions.
  *
  * Does not: Choose when a landing is tried, keep any memory, or offer Up the line it is leaving (Up from the line

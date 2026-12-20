@@ -5,9 +5,9 @@
  * to the box from a cover or an underlined word inside it. The second needs care while the panel's page is without
  * the browser's focus. The move is then Steam's own transfer onto the section, and Steam may give the ring to the
  * first stop inside the section instead, which can be the very word the ring is already on. `focusAnswerStop` still
- * says yes, because the section holds the ring. The walk then scrolled back to the section's top as if the ring were
- * on the box, the next Down scrolled on again, and every press swung between the same two places (plan 111, row
- * P111-XD-LONG-ANSWER-TRAP: Down stuck in a long answer until Quick Access was closed).
+ * says yes, because the section holds the ring. The walk would then scroll back to the section's top as if the ring
+ * were on the box, the next Down would scroll on again, and every press would swing between the same two places (Down
+ * stuck in a long answer until Quick Access was closed).
  *
  * Used for: answerBubbleNavigation.ts, answerBubbleWordsUp.ts and answerBubbleCoverUp.ts, wherever the walk puts the
  * ring on a section.

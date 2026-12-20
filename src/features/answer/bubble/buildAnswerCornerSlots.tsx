@@ -38,7 +38,7 @@
  * Gotchas:
  * - Down from the corner is named, not left to Steam's geometry: the icon draws inside the bubble
  *   (still a sibling in the DOM), overlapping the last section's box by a few pixels, and an overlap
- *   is what made Steam treat two boxes as each below the other in runs/reply-block-copy-trap.json.
+ *   is what made Steam treat two boxes as each below the other in workshop:test-evidence/reply-block-copy-trap.json.
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
@@ -104,21 +104,21 @@ export function buildAnswerCorners(args: AnswerCornerArgs): AnswerCorners {
   const upOutOfCorner = () => focusLastAnswerChunk(answerKey);
   /*
    * Left: the button at the bubble's own foot when this answer draws one (its Right is Copy, so Left mirrors it),
-   * else the answer's last section as before. On the Deck Left from Copy under the low-memory warning went to the
-   * words, not to "Ask anyway" beside it (workshop:test-evidence/plan109-M-GAPS.json, part 2, plan 109 FA). The
+   * else the answer's last section. On the Deck Left from Copy under the low-memory warning went to the
+   * words, not to "Ask anyway" beside it (workshop:test-evidence/plan109-M-GAPS.json, part 2). The
    * button's own nav node, so the landing is Steam's transfer; false when this bubble holds no button.
    */
   const leftOutOfCorner = () => takeAnswerFootButton(getRegisteredAnswerBubble(answerKey)) || upOutOfCorner();
   /*
-   * Down out of the corner: the first choice button or the checklist's first step (plan 103 F1: without them
-   * Down skipped the whole list onto Helpful on the Deck), then the reply row (liveTurnFocusGraph.ts,
-   * `focusDownFromAnswerCorner`). The summed-up note is above the answer since plan 107 T1, so not on this way. This answer's own turn, found the way the last
+   * Down out of the corner: the first choice button or the checklist's first step (without them
+   * Down skips the whole list onto Helpful on the Deck), then the reply row (liveTurnFocusGraph.ts,
+   * `focusDownFromAnswerCorner`). The summed-up note is above the answer, so not on this way. This answer's own turn is found the way the last
    * section's Down finds it, so both Downs reach the same stop.
    */
   /*
    * With none of those drawn (a stopped answer reopened after leaving its chat), the answer's own way down past the
-   * bubble, the one its last section takes: on to what is under the turn. Left unclaimed, the press went to Steam's own
-   * pick (plan 109 FA, the second opinion's call; plan109-M-GAPS.json part 1 read the first chip, by Steam's guess).
+   * bubble, the one its last section takes: on to what is under the turn. Left unclaimed, the press goes to Steam's own
+   * pick (on the Deck it read the first chip, by Steam's guess: workshop:test-evidence/plan109-M-GAPS.json part 1).
    */
   const downOutOfCorner = () =>
     focusDownFromAnswerCorner(queryTurnSlot(answerKey) ?? queryLiveTurnSlot()) || downPastAnswer();

@@ -9,8 +9,7 @@
  * Used for: answerBubbleNavigation.ts, whose Up press (`handleAnswerBubbleMoveUp`) and entry from
  * below (`focusLastAnswerChunk`) call these.
  *
- * Solves: The navigation file was past its size limit; this is a self-contained piece of it, moved out
- * unchanged with its explanations, to make room there for the Up walk over underlined game words.
+ * Solves: keeps the Up steps over covers apart from the rest of the walk, which is already long.
  *
  * Does not: Hold any memory between presses, or choose between a cover and a section; the navigation
  * file decides when each step is tried.
@@ -31,16 +30,15 @@ import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
 /**
  * Going Up into `section`: land on a still-hidden spoiler cover inside it instead of on the section
- * (plan 74 lane 3). A section's own A does nothing, so Up used to leave the ring beside the cover
- * with no way to open it (workshop:test-evidence/plan70-SPOILER-CREDITS-01.json); Down already parks on
- * a cover first. A plain focus: the cover is inside the answer's own container, the move Down's
+ * A section's own A does nothing, so Up would otherwise leave the ring beside the cover
+ * with no way to open it; Down already parks on a cover first. A plain focus: the cover is inside the answer's own container, the move Down's
  * cover step already makes on the device (spoilerFenceRegistry.ts). The next Down walks on past it
  * because the ring is on it, not because it was flagged.
  *
- * A cover still above the screen counts too (plan 74 lane 3, round two). Going Up, a section comes
- * into view from its bottom, so a cover at its top is the last part of it to appear: the Deck found
- * Up out of a tall second section landing on the first section around its cover, every time
- * (workshop:test-evidence/plan74-P74-COVER-UP.json). `showCoverFromAbove` brings such a cover down onto
+ * A cover still above the screen counts too. Going Up, a section comes
+ * into view from its bottom, so a cover at its top is the last part of it to appear: without this, Up
+ * out of a tall second section landed on the first section around its cover, every time on the Deck.
+ * `showCoverFromAbove` brings such a cover down onto
  * the screen first, when that is no more than a screen's scroll.
  */
 function focusCoverGoingUp(section: HTMLElement, scroll: HTMLElement | null): boolean {
@@ -54,14 +52,13 @@ function focusCoverGoingUp(section: HTMLElement, scroll: HTMLElement | null): bo
 
 /**
  * Going Up into `section` from the one below: the stops it offers, mirroring what a walk Down does
- * there (plan 77 helper E; the maintainer's call of 2026-09-29, workshop:test-evidence/
- * plan76-REPLY-STOPS-MIRROR-01-try2.json). Down goes cover, then the section's box (`boxAfterLastCover`),
+ * there. Down goes cover, then the section's box (`boxAfterLastCover`),
  * so Up goes the box, then the cover:
  *
  * - a section with a box stop (`hasBoxStop`) -> the box, brought into the band from its top when that
  *   takes no more than a screen's scroll, and put back again once Steam's own glide is over
  *   (`settleBoxGoingUp`, as for a section with no cover: on the Deck Up from the rating row left this
- *   box's last line under the dock, plan93-QA-FREE-PLAY-01-before.json); the next Up
+ *   box's last line under the dock); the next Up
  *   (`coverToLandOnGoingUp`) then lands on the cover, scrolling it into view first if it still is not;
  * - a section that is only its cover, or ends with it -> the cover (`focusCoverGoingUp`).
  *
@@ -96,7 +93,7 @@ export function coverToLandOnGoingUp(section: HTMLElement, scroll: HTMLElement):
   /*
    * Wholly on screen only. A cover cut off at the bottom is not offered: the Up scroll that follows
    * carries it further down, `keepRingOnScreen` moves the ring back to the box, and offering it again
-   * would trade the ring between the two for ever (found in the harness, 2026-09-29). One that is
+   * would trade the ring between the two for ever. One that is
    * wholly on screen can only be left again by a scroll that carries it out for good.
    */
   const inBand = findLastSpoilerFenceIn(section, (el) => before(el) && elementIsWhollyInBandOf(el, scroll));

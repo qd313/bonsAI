@@ -8,10 +8,8 @@
  *
  * Used for: buildAnswerBubbleElement.tsx, for both a streaming answer and a finished one.
  *
- * Solves: The flicker and jump when an answer finished (plan 93, the maintainer's bug report of
- * 2026-10-13 and the feature picked on the mock-up board 2026-10-10, tab 3, option A). The answer
- * used to be one live block while it wrote and was cut into sections at the finish, so every
- * section was drawn again at that moment. Here a closed section is a memoised component whose
+ * Solves: the flicker and jump when an answer finishes. An answer drawn as one live block and cut
+ * into sections only at the finish would draw every section again at that moment. Here a closed section is a memoised component whose
  * props never change again, so a new word redraws the live section only, and the finish redraws
  * only the section that was still live.
  *
@@ -90,7 +88,7 @@ function sameBody(a: SectionBody, b: SectionBody): boolean {
 const AnswerSection = memo(
   function AnswerSection(p: AnswerSectionProps) {
     const { answerKey, index, body } = p;
-    /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus (plan 97). */
+    /* The section's own Steam nav node: the walk's way onto it while the panel's page lacks focus. */
     const navRef = useRef<{ TakeFocus?: (gamepad?: boolean) => unknown } | null>(null);
     const register = useCallback(
       (el: HTMLElement | null) => {
@@ -107,8 +105,8 @@ const AnswerSection = memo(
         {...({
           ...p.nav,
           navRef,
-          /* Steam's frame is drawn above the whole panel and ran over the question box on a section
-             taller than the chat (plan 109, block A3); the section draws it itself (answerBubble.ts). */
+          /* Steam's frame is drawn above the whole panel and runs over the question box on a section
+             taller than the chat; the section draws it itself (answerBubble.ts). */
           noFocusRing: true,
           /* A plain name for the rig and screen readers; never the answer's own words (spoilers). */
           "aria-label": `Answer, part ${index + 1}`,
@@ -153,7 +151,7 @@ export function answerSectionBodies(
 ): SectionBody[] {
   /* A fence opener still being written is left off until it says what it is: the back end hides
      the Strategy choice menu only once its opener names it, and the box drawn for it before then
-     made the answer jump 48.6 px taller near the end (plan 97, L4; undecidedFenceOpener.ts). */
+     makes the answer jump 48.6 px taller near the end (undecidedFenceOpener.ts). */
   const sections = cutAnswerSections(streaming ? withoutUndecidedFenceOpener(text) : text, !streaming);
   const bodies: SectionBody[] = sections.map((s) => ({ kind: "text", text: s, live: false }));
   if (!streaming || sections.length === 0) return bodies;
@@ -186,7 +184,7 @@ export type AnswerSectionsArgs = {
 
 /**
  * The sections as D-pad stops, keyed by position: section N keeps its element from its first word
- * to the finish and through the chat's reload (plan 64: a key that changed at the finish destroyed
+ * to the finish and through the chat's reload (a key that changed at the finish would destroy
  * the section holding Steam's ring).
  */
 export function buildAnswerSections(a: AnswerSectionsArgs): React.ReactNode[] {

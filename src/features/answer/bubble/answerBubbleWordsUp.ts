@@ -3,10 +3,10 @@
  *
  * Purpose: Walking Down through an answer, a section is read as its box, then each underlined game word
  * in it, top to bottom, then the next section. Walking Up has to visit the same stops in the opposite
- * order (the maintainer's rule, D120 item 6): the next section, this section's words last to first, then
- * its box. Before this file, Up skipped every word: with the ring on a section, the word finder never
- * counts that section's own words as before the ring (the Deck, 2026-10-01,
- * workshop:test-evidence/plan78-QA-FREE-PLAY-01-GAME-try3.json: three words, one landing, two scrolls).
+ * order: the next section, this section's words last to first, then
+ * its box. The word finder alone would skip every word: with the ring on a section, it never
+ * counts that section's own words as before the ring (on the Deck: three words, one landing, two scrolls,
+ * workshop:test-evidence/plan78-QA-FREE-PLAY-01-GAME-try3.json).
  *
  * Used for: answerBubbleNavigation.ts, whose Up press (`handleAnswerBubbleMoveUp`) tries
  * `wordStepUp()` first and steps into the section above through `landGoingUpInto()`, and whose entry
@@ -78,7 +78,7 @@ function lastWordGoingUp(
 /**
  * Up with the ring in `section` (on it, or on a word in it), or in no section at all: land on a word or on
  * the section's box, as the header describes. True when the ring moved. With no section, any word on
- * screen before the ring, as before this file (the ring on the bubble itself, or outside the sections).
+ * screen before the ring (the ring on the bubble itself, or outside the sections).
  */
 export function wordStepUp(
   bubble: HTMLElement, section: HTMLElement | undefined, scroll: HTMLElement, downPassed: HTMLElement | null = null,
@@ -96,8 +96,8 @@ export function wordStepUp(
   /*
    * On the box right after a walk Down: when the ring came back to the box because a scroll carried the
    * word it was on off the screen (`downPassed`, Down's own memory), that word and the ones before it are
-   * still ahead going Up: Down landed on them after the box. Without this the walk Up from there went
-   * straight on to the section above (plan79-P79-UP-MIRRORS-DOWN-WORDS.json).
+   * still ahead going Up: Down landed on them after the box. Without this the walk Up from there goes
+   * straight on to the section above.
    */
   const afterDown = ring === section && !upWalk && downPassed && isDrgGlossaryTermChip(downPassed) ? downPassed : null;
   /* On the box with no memory, the box is the section's first stop: nothing of it is before the ring, but an
@@ -191,7 +191,7 @@ export function landGoingUpInPlace(bubble: HTMLElement, section: HTMLElement, sc
 
 /**
  * A section whose words all sit above the screen once its end is placed (a section a little taller than
- * the band with its words on its first lines, the Deck's Zhukov answer, plan79-P79-UP-MIRRORS-DOWN-WORDS.json):
+ * the band with its words on its first lines, the Deck's Zhukov answer):
  * scroll its last word to just under the header and return it, so Up lands on the words before the box as it
  * does when they are on screen, whatever the panel showed before. Only when the screen moves by no more than
  * a band from what the press started on (`shownBefore`), give or take less than a line, so no line goes by
@@ -229,8 +229,9 @@ const AFTER_GLIDE_MS = [150, 300, 900];
  * Place a box the ring just landed on going Up clear of the dock and the question box: once now, after the
  * focus, and again once Steam's own glide is over, for as long as the ring stays on it. Steam glides after
  * the press, and the dock lift leaves answer sections to the walk, so nothing else puts a box back: on the
- * Deck (plan79-P79-UP-MIRRORS-DOWN-NEWEST-CLOSED.json) Up into an older answer from its Read aloud row left
- * its last section 0% visible behind the question box, and the section above it 67% behind the dock. Only a
+ * Deck Up into an older answer from its Read aloud row left
+ * its last section 0% visible behind the question box, and the section above it 67% behind the dock
+ * (workshop:test-evidence/plan79-P79-UP-MIRRORS-DOWN-NEWEST-CLOSED.json). Only a
  * box that fits the band: a taller one is read by scrolling and runs past the dock on purpose.
  */
 export function settleBoxGoingUp(section: HTMLElement, scroll: HTMLElement): void {

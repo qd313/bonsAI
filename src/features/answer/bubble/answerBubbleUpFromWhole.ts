@@ -3,9 +3,9 @@
  *
  * Purpose: Steam sometimes rings the whole answer instead of one of its parts: coming back to the Main tab with LB
  * or RB does it, and so does a redraw that takes away the part holding the ring. Down already steps from there into
- * a part on screen. Up used to keep the ring where it was and move the page 80 points a press, so in the Deck's
- * 6,257-point answer the top was some 73 presses away and the ring looked stuck
- * (workshop:test-evidence/plan111-P111-Z-LONG-ANSWER-UP.json). Now Up steps into a part too, and the presses after
+ * a part on screen. Without this step Up would keep the ring where it was and move the page 80 points a press, so in the Deck's
+ * 6,257-point answer the top is some 73 presses away and the ring looks stuck
+ * (workshop:test-evidence/plan111-P111-Z-LONG-ANSWER-UP.json). So Up steps into a part too, and the presses after
  * it go part by part like any other walk Up.
  *
  * Used for: answerBubbleNavigation.ts, `handleAnswerBubbleMoveUp`, only while the answer's top is above the screen.
@@ -22,7 +22,7 @@
  *
  * Gotcha: while the panel's page is without the browser's focus Steam may bring its ring to the part only after the
  * press, or never. The browser is asked for the focus first, as Down does, and the part is asked for once. If the next
- * Up finds the ring still on the whole answer (`askedInVain`), the press scrolls the page as Up did before this file,
+ * Up finds the ring still on the whole answer (`askedInVain`), the press scrolls the page, as Up does with the ring on the whole answer,
  * so at most one press finds nothing to do, as everywhere in answerBubbleBoxLanding.ts.
  */
 import { chunkHasContentAboveViewport, readableBottomOf } from "../../../shared/dpad/chatPanelScroll";

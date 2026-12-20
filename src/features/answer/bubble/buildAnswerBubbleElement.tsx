@@ -113,30 +113,30 @@ export type BuildAnswerBubbleElementArgs = {
   spoilerDefaultExpanded?: boolean;
   maxWidthCss: string;
   answerKey: string;
-  /** The newest answer in the chat: only there does a warning carry its button (plan 107 L1). */
+  /** The newest answer in the chat: only there does a warning carry its button. */
   isNewestAnswer?: boolean;
   /** This turn's Strategy checklist is drawn under the answer: an answer that is only that checklist then has no bubble. */
   checklistDrawn?: boolean;
-  /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them (plan 111). */
+  /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them. */
   lowMemory?: LowMemoryMarker | null;
   /** Live Ask question — used to unwrap false-positive spoilers for the named entity. */
   askQuestion?: string;
   /** Active game AppID — used with title spoiler profile for unwrap. */
   appId?: string | null;
-  /** Active game's display name — for a title reachable only by name (plan 54 gap 1). */
+  /** Active game's display name — for a title reachable only by name. */
   appName?: string | null;
-  /** The thing the backend worked out the question named (plan 54 gap 2). */
+  /** The thing the backend worked out the question named. */
   askedEntity?: string | null;
   /** When true, unwrap every spoiler fence for this turn (explicit consent). */
   spoilerConsentEffective?: boolean;
-  /** This turn's protected names (D112 #7): a cover naming one is never opened. */
+  /** This turn's protected names: a cover naming one is never opened. */
   protectedNames?: readonly string[] | null;
   /** Settings -> "How much to hide": under "strict" a no-story game's covers no longer open on their own. */
   spoilerTier?: SpoilerTier | null;
   /** DRG Survivor glossary "explain further" chip — starts a new Ask turn about the tapped term. */
   onDrgGlossaryExplainFurther?: (term: DrgGlossaryTerm) => void;
   /**
-   * When set, the bubble's bottom-right corner gains a small faded Copy icon (D77).
+   * When set, the bubble's bottom-right corner gains a small faded Copy icon.
    *
    * Only on a finished answer: a still-arriving one has no bottom to pin it to, and the text it
    * would copy changes under the press.
@@ -144,9 +144,9 @@ export type BuildAnswerBubbleElementArgs = {
   getAnswerCopyText?: () => string;
   /**
    * Down past the answer onto what is drawn under its turn (the notes block, an open details panel, the next
-   * question or day line, the dock). Used while the answer is still writing, when there is no reply row yet
-   * (plan 93), and on a finished answer with nothing drawn under it: a stopped answer reopened after leaving
-   * its chat has no Helpful row and no Show details (plan 107 FL). Without it both chains ended on the turn's
+   * question or day line, the dock). Used while the answer is still writing, when there is no reply row yet,
+   * and on a finished answer with nothing drawn under it: a stopped answer reopened after leaving
+   * its chat has no Helpful row and no Show details. Without it both chains ended on the turn's
    * Retry, at the turn's top, and Down went round the question and the answer for ever.
    */
   onMoveDownPastAnswer?: () => boolean;
@@ -175,12 +175,9 @@ function captureBubble(answerKey: string): HTMLElement | null {
  * to continue the walk. Both directions delegate to the bubble's own handlers rather than
  * reimplementing anything — the bubble stays the single owner of what Down and Up mean in an answer.
  *
- * `onMoveDown`/`onMoveUp` carry the directions. The previous design bet the other way — its comment
- * called nested-Focusable `onMove*` "the one thing about this design that is unproven on device"
- * and made `onButtonDown` the sole direction handler. Measured 2026-08-27, the bet lost: a real
- * D-pad press reaches neither a DOM keydown listener nor (on this path) a direction `onButtonDown`,
- * while `onMove*` on nested plugin Focusables is exactly what CONTEXT-LADDER-03's on-device runs
- * exercised. So `onMove*` is the wiring Steam honors, and `onButtonDown` stays only for the
+ * `onMoveDown`/`onMoveUp` carry the directions. A real D-pad press reaches neither a DOM keydown
+ * listener nor (on this path) a direction `onButtonDown`, while `onMove*` on nested plugin Focusables
+ * is what Steam honors. So `onMove*` is the wiring, and `onButtonDown` stays only for the
  * string-shaped presses tests and desktop keyboards deliver — with the string-only predicates, so
  * one press can never fire both (the pairing rule documented in focusNavigation.ts).
  *
@@ -191,20 +188,21 @@ function captureBubble(answerKey: string): HTMLElement | null {
  * renders neither, so the query simply finds nothing there. With no revealed cover to close, A opens
  * the first HIDDEN cover inside this section that is on screen (`openHiddenCoverIn`), so a section
  * the ring landed on instead of the cover inside it is not a dead press. A wait chip has no cover
- * and does nothing, and A must not early-reveal a cover that is off screen (STREAM-03). Reads the
+ * and does nothing, and A must not early-reveal a cover that is off screen (`openHiddenCoverIn` finds only covers on screen). Reads the
  * ring, not `activeElement`, for the same reason `moveUp` below does: Steam moves `.gpfocus`
  * without moving `activeElement`.
  *
  * `onMoveLeft`/`onMoveRight` hold still (claim the press, do nothing) rather than returning
- * `false`. Measured on the Deck 2026-09-16 (plan56-GREYED-STEP-OVER-01-thumbs.json, steps 4-5):
- * with neither direction claimed, Left moved the ring onto Steam's own Quick Access rail — out of
+ * `false`. Measured on the Deck
+ * (workshop:test-evidence/plan56-GREYED-STEP-OVER-01-thumbs.json, steps 4-5): with neither direction
+ * claimed, Left moved the ring onto Steam's own Quick Access rail — out of
  * the plugin entirely — and Right only brought it back because the rail happened to hand focus
- * back to the reply's container. Nothing inside a paragraph answers Left or Right today: a
+ * back to the reply's container. Nothing inside a paragraph answers Left or Right: a
  * glossary-term chip or a masked spoiler fence is only ever offered on a Down or Up press (see
  * handleAnswerBubbleMoveDown/handleAnswerBubbleMoveUp above), so there is nothing for either
  * direction to reach here. The last section's own Right-into-Copy hand-off overrides this default
  * where it applies — it is spread in after `stopNavProps` as the last section's `lastNav`, below.
- * Left at a section is a dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts, plan 105).
+ * Left at a section is a dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts).
  */
 export function stopNavProps(
   moveDown: () => boolean,
@@ -221,7 +219,7 @@ export function stopNavProps(
         return;
       }
       /* No revealed cover to close: open the first hidden one on screen instead, so A on the section
-         around a cover is never a dead press (plan 76 lane 3; openHiddenCoverIn). */
+         around a cover is never a dead press (openHiddenCoverIn). */
       if (stop) openHiddenCoverIn(stop);
     },
     onMoveDown: () => moveDown(),
@@ -278,7 +276,7 @@ export function buildAnswerBubbleElement(
     protectedNames,
     spoilerTier,
   };
-  /* The checklist drawn under the question is the whole answer: no bubble (board 11 tab 6, plan 111). */
+  /* The checklist drawn under the question is the whole answer: no bubble. */
   const checklistAlone = isChecklistAloneAnswer(body, streaming);
   if (checklistAlone && (checklistDrawn || streaming)) return null;
   /* With the list not drawn (an older question, another mode, its game closed) the answer says it was a checklist. */
@@ -298,7 +296,7 @@ export function buildAnswerBubbleElement(
     : undefined;
 
   /* The same sections live and finished (buildAnswerSections.tsx): only the last one is still
-     filling while the answer writes, so the finish changes nothing above it (plan 93). */
+     filling while the answer writes, so the finish changes nothing above it. */
   const bodies = answerSectionBodies(displayBody, streaming, unwrapOpenSpoilerFence);
   const chunkTotal = bodies.length;
   const lastBody = bodies[bodies.length - 1];
@@ -308,21 +306,21 @@ export function buildAnswerBubbleElement(
     const bubble = captureBubble(answerKey);
     /*
      * Masked spoilers are handled inside handleAnswerBubbleMoveDown, which only diverts to a fence
-     * that is already on screen and not yet offered. The unconditional `focusSpoilerRevealIn(bubble)`
-     * that used to run first jumped to the first fence in the bubble however far below it was,
-     * skipping the answer text between here and there.
+     * that is already on screen and not yet offered. An unconditional `focusSpoilerRevealIn(bubble)`
+     * here would jump to the first fence in the bubble however far below it was, skipping the
+     * answer text between here and there.
      */
     if (handleAnswerBubbleMoveDown(bubble, noopChunkRef, chunkTotal, answerKey)) return true;
-    /* The button at the bubble's own foot, under a warning that carries one (plan 107 L1), before anything below. */
+    /* The button at the bubble's own foot, under a warning that carries one, before anything below. */
     if (!streaming && takeAnswerFootButton(bubble)) return true;
     return moveDownPastBubble();
   };
 
   /* Down past the whole bubble: from its last section when nothing is left inside, and from the foot's button. */
   const moveDownPastBubble = () => {
-    /* Still writing: no reply row yet, so the chain below would end on Retry, above the answer (plan 93). */
+    /* Still writing: no reply row yet, so the chain below would end on Retry, at the top of the turn. */
     if (streaming && onMoveDownPastAnswer) return onMoveDownPastAnswer();
-    showRestMissingLine(captureBubble(answerKey)); // plan 111: the line under this answer is no stop, so it is shown on the way out
+    showRestMissingLine(captureBubble(answerKey)); // the line under this answer is no stop, so it is shown on the way out
     /*
      * Nothing left inside the bubble. Name the branch buttons / checklist / reply chrome that comes
      * next instead of leaving it to Steam's own sibling geometry to guess — the walk needs to reach
@@ -331,22 +329,21 @@ export function buildAnswerBubbleElement(
      * is already shipped and tested for exactly this hand-off (liveTurnFocusGraph.ts) — but its own
      * next fallback after branches/checklist/thumbs tries this turn's Retry / Copy corner icons
      * before Show details below them, which is backwards for a Down press: Retry sits
-     * above the answer, in the turn's own header. Measured on the Deck 2026-09-16
-     * (plan56-BUG-restored-turn-down-loop.json): on a turn with no live thumbs row — a chat restored
-     * from its saved slot, with no exchange this session, so the thumbs never mount — Down from the
+     * above the answer, in the turn's own header. On the Deck, on a turn with no live thumbs row (a chat restored
+     * from its saved slot, with no exchange this session, so the thumbs never mount), Down from the
      * last paragraph reached Retry and the walk never escaped the turn, looping forever between it,
      * the question row and the paragraphs. Trying the reply row's own live stops directly first, in
      * reading order, keeps Down moving forward whenever there is no branch picker or checklist ahead
      * of them to reach first. `queryTurnSlot` resolves THIS turn's own slot by id — falling back to
-     * `queryLiveTurnSlot` for a caller that never marked it — so this reaches a restored turn's
-     * chrome exactly the way it already reached the live turn's.
+     * `queryLiveTurnSlot` for a caller that never marked it, so this reaches a restored turn's
+     * chrome exactly the way it reaches the live turn's.
      *
      * When none of those is drawn (a stopped answer reopened after leaving its chat: saved with no
      * details, its "stopped" mark and last exchange cleared), Down goes on to what is under the turn
-     * (`onMoveDownPastAnswer`), never back up: the Retry try that used to end the chain looped on the
-     * Deck again on 19 November (cancel1118-CHATS.json, plan 107 FL).
+     * (`onMoveDownPastAnswer`), never back up: ending the chain on a try at Retry loops on the
+     * Deck.
      */
-    /* The summed-up row is drawn above the answer since plan 107 T1, so it is not on this way down. */
+    /* The summed-up row is drawn above the answer, so it is not on this way down. */
     const slot = queryTurnSlot(answerKey) ?? queryLiveTurnSlot();
     const hasStrategyChrome = Boolean(
       slot?.querySelector(".bonsai-strategy-branch-picker, .bonsai-strategy-checklist-panel")
@@ -373,14 +370,13 @@ export function buildAnswerBubbleElement(
   const moveUp = () => {
     const bubble = captureBubble(answerKey);
     /*
-     * Parked on a fence? Then Up steps to the section above the fence's own (plan 74 lane 3;
-     * handleUpFromSpoilerCover). It used to go back to the top of the answer, skipping the sections
-     * between, and from a fence in the first section it landed on that same fence again.
+     * Parked on a fence? Then Up steps to the section above the fence's own
+     * (handleUpFromSpoilerCover). Going back to the top of the answer would skip the sections
+     * between, and from a fence in the first section land on that same fence again.
      *
      * Reads the ring, not `activeElement`: the fence is exactly where the two disagree. It is the
      * one stop the D-pad reaches by our own diversion rather than by Steam's graph, so on device
-     * `activeElement` was still on the bubble here and this branch never ran — the same dead-code-
-     * on-device shape as MICRO-04, in the feature the diversion exists to serve.
+     * `activeElement` is still on the bubble here and a branch that read it would never run.
      */
     const ringed = uiGamepadFocusElement();
     if (ringed?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target")) {
@@ -389,20 +385,20 @@ export function buildAnswerBubbleElement(
       const from = coverOf(ringed);
       const moved = handleUpFromSpoilerCover(bubble, chunkTotal, answerKey);
       /* A cover that is the answer's first stop has nowhere above it inside the answer (the step lands on the same
-         cover again): the summed-up row above the answer, by name, when this turn has one (plan 107 T1). */
+         cover again): the summed-up row above the answer, by name, when this turn has one. */
       if (moved && coverOf(uiGamepadFocusElement()) !== from) return true;
       return focusSummaryRowAboveAnswer(answerKey) || moved;
     }
     if (handleAnswerBubbleMoveUp(bubble, noopChunkRef, chunkTotal, answerKey)) return true;
-    /* Off the top: the summed-up row drawn right above this answer, by name (plan 107 T1); Steam's own Up
-       went to Retry on the Deck. With no row, yield to the turn header (previous sibling in turn-slot). */
+    /* Off the top: the summed-up row drawn right above this answer, by name; Steam's own Up
+       goes to Retry on the Deck. With no row, yield to the turn header (previous sibling in turn-slot). */
     return focusSummaryRowAboveAnswer(answerKey);
   };
 
   const stopNav = stopNavProps(moveDown, moveUp);
 
   /*
-   * The corner icon -- Copy lower-right (D77) -- and where the D-pad goes between it and the
+   * The corner icon -- Copy lower-right -- and where the D-pad goes between it and the
    * answer. Built in buildAnswerCornerSlots.tsx; the bubble only needs to know whether it shows (to
    * mark itself for the stylesheet) and where Right from its last section goes.
    */
@@ -444,10 +440,10 @@ export function buildAnswerBubbleElement(
   const bubble = (
     <Focusable
       /* Not the answer's key: when the chat reload turns the live answer into its saved twin, the
-         answer's key changes ("live" to the turn's id) but the element must stay (plan 93). There is
+         answer's key changes ("live" to the turn's id) but the element must stay. There is
          one bubble per turn's row, so a fixed key is unique where it matters. */
       key="answer-bubble"
-      /* Mount-time registration. Without it the only route to this element was `activeElement`,
+      /* Mount-time registration. Without it the only route to this element is `activeElement`,
          which plugin code cannot read for its own UI — see uiDocument.ts. */
       ref={(el: HTMLElement | null) => registerAnswerBubbleEl(answerKey, el)}
       className={`bonsai-chat-ai-bubble bonsai-glass-panel${
@@ -506,9 +502,9 @@ export function buildAnswerBubbleElement(
             onDrgGlossaryExplainFurther,
           })}
         </div>
-        {/* The room bar under the low-memory warning's words (plan 110c, board 9 card e2-A); not a stop. */}
+        {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
-        {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble (plan 107 L1); nothing on any other answer. */}
+        {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble; nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}
           onMoveUp={() => focusLastAnswerChunk(answerKey)}
@@ -520,22 +516,22 @@ export function buildAnswerBubbleElement(
   );
 
   /*
-   * Always the same wrapper, with or without Copy. This used to return the bare bubble while Copy
-   * was hidden (while an answer streams) and a fragment of bubble + Copy once it showed, so at the
-   * finish the element at this position changed type and React rebuilt the whole bubble: every
-   * section, including the one holding Steam's ring, was a new element, the ring vanished and the
-   * view fell to the end (Deck, workshop:test-evidence/plan64-STREAM-WALK-REC-01-try3.json). With one
+   * Always the same wrapper, with or without Copy. Returning the bare bubble while Copy is
+   * hidden (while an answer streams) and a fragment of bubble + Copy once it shows would change the type of
+   * the element at this position at the finish, and React would rebuild the whole bubble: every
+   * section, including the one holding Steam's ring, would be a new element, the ring would vanish and the
+   * view would fall to the end (Deck, workshop:test-evidence/plan64-STREAM-WALK-REC-01-try3.json). With one
    * wrapper shape the bubble keeps its identity, and its sections keep theirs (keyed by position, buildAnswerSections.tsx).
    *
    * Copy sits just under the answer, tucked to its bottom right — a SIBLING of the bubble, not a
-   * child of it. Measured twice on the Deck 2026-09-06, and both failures came from it being
+   * child of it. Two failures measured on the Deck both came from it being
    * inside:
    *
-   *   runs/reply-block-copy-trap.json — absolutely positioned over the last section's corner, the
+   *   workshop:test-evidence/reply-block-copy-trap.json: absolutely positioned over the last section's corner, the
    *   overlap made Steam's geometry treat each box as below the other, and Down bounced Copy →
    *   section → Copy for as long as anyone kept pressing.
    *
-   *   runs/reply-block-full-walk.json and the walk after it — in flow but still inside the bubble,
+   *   workshop:test-evidence/reply-block-full-walk.json and the walk after it — in flow but still inside the bubble,
    *   Down from it stalled (nothing below it inside the bubble to go to) and on a long answer the
    *   ring landed on it 0% visible, completely behind the Ask bar, because the bubble's own scroll
    *   handling does not run for it.
@@ -543,8 +539,8 @@ export function buildAnswerBubbleElement(
    * As a sibling it is an ordinary step between the answer and the thumbs: Steam scrolls it into
    * view like any other, and Down continues to the reply block. Reached from the answer by Right
    * as well, which is the route a person is told about. Where it DRAWS is a separate matter: the
-   * stylesheet pulls it up into the bubble's bottom-right corner (the maintainer asked for it
-   * inside the bubble, 2026-09-06), and a spacer on the answer's last line keeps the text clear
+   * stylesheet pulls it up into the bubble's bottom-right corner so it reads as inside the
+   * bubble, and a spacer on the answer's last line keeps the text clear
    * of it — the --with-copy rules in answerBubble.ts.
    */
   return (

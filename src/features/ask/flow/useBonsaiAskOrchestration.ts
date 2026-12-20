@@ -142,8 +142,6 @@ import { useStrategyBranchActions } from "../../strategy/useStrategyBranchAction
 import { useAskSessionSnapshotActions } from "./useAskSessionSnapshotActions";
 import { applyBackgroundStatus, type DesktopAutoSavePrefs, type LastAskContext } from "./applyBackgroundStatus";
 
-export type { AskThreadExpandedTurnKey } from "../../../types/bonsaiUi";
-
 /**
  * How long Stop keeps polling for the `cancelled` status that carries the kept draft, before
  * giving up and tearing the poll down. Generous next to the 150ms/1200ms cadences — this is the

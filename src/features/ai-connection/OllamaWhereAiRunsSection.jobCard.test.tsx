@@ -240,7 +240,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 // hands every status to the card) and once with the tab away (the bar's Cancel; the follower reads fast). A run that
 // is not being cancelled is read at the routine pace, not faster.
 //
-// Does not: move the ring (OllamaWhereAiRunsSection.jobCard.test.tsx pins where it goes when the card ends).
+// Does not: move the ring (the first block of this file pins where it goes when the card ends).
 {
   const UPDATE = "Update AI engine and installed models";
   const CANCEL = "Cancel local Ollama setup";

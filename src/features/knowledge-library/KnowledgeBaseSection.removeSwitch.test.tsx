@@ -136,7 +136,7 @@ beforeEach(() => {
 // Title: After Remove, the switch reads off when its value comes from the plugin's settings hook
 //
 // Purpose: Pin this: telling only the section on screen was not enough, and the Deck still showed the switch ON for 30 s and after leaving the tab,
-// while settings.json said off. The switch does not live in the section: it is read from the settings hook
+// while settings.json said off (workshop:test-evidence/plan93-P93-K1-KB-SWITCH.json). The switch does not live in the section: it is read from the settings hook
 // above the tab, and a box rebuilds that hook too. The hook that comes back is filled from the note taken as
 // the box opened (bonsaiSessionSurvival.ts), and that note still says "on". So these tests use the real hook,
 // the real note, and a back end stand-in with a "disk", and read the switch the section draws.

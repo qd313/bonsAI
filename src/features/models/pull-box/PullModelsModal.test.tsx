@@ -497,13 +497,13 @@ beforeEach(() => {
 
 // Title: Ticking a model does not submit the enclosing Pull/Done form
 //
-// Purpose: Pins the fix for the "first tick downloads immediately" bug (one sighting on the Deck, whose notes
-// read: "selecting the very first catalog model in a fresh picker session ... downloaded it immediately
+// Purpose: Pins the fix for the "first tick downloads immediately" bug (one sighting on the Deck, whose notes,
+// workshop:test-evidence/plan61-PULL-MISSING-NAME-01.json, read: "selecting the very first catalog model in a fresh picker session ... downloaded it immediately
 // with no Pull selected press and no confirmation, unlike every later selection in the same session which
 // correctly just queued").
 //
 // Root cause (same mechanism this codebase already found and fixed once before, in
-// ModelRoutingOrderModal.tsx): Decky's `Button` renders a plain
+// another box): Decky's `Button` renders a plain
 // `<button>` with no `type` attribute, which defaults to "submit". PullModelsModal is always
 // rendered inside Steam's own `ConfirmModal`, which renders a real `<form>` (embedded, inside
 // OllamaModelsHubModal's ConfirmModal; standalone, inside its own). A click on a Button whose

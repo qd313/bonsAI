@@ -138,7 +138,7 @@ beforeEach(() => {
 
 // Title: The AI models list tags a community copy and says why a licence level passes it over
 //
-// Purpose: The maintainer's pick. An installed community copy (a name with a part before
+// Purpose: An installed community copy (a name with a part before
 // the slash) used to sit under "Other installed" with an empty tag slot and no hint, so a person could not tell why a
 // question never used it. Now its row carries the tag "Community copy", is dimmed at the levels that pass it over, and
 // the sentence under the list says why, in plain words. At the level a person sees: the row's tag, its dimming, and

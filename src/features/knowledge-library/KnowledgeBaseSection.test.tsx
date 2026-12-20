@@ -293,7 +293,7 @@ beforeEach(() => {
 
 // With an https Ollama address in the field, the meaning-search hint does not offer that address
 // ("Install nomic-embed-text on https://..."); it says to use an http:// address first. A plain
-// address is still named as before.
+// address is still named as before (0.6.0 security review, finding 7).
 {
   function section(ollamaIp: string) {
     return (

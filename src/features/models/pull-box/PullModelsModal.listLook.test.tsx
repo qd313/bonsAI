@@ -37,7 +37,8 @@ beforeEach(() => {
 
 // Title: The model list's column-header row hides the rows that scroll under it
 //
-// Purpose: Pins what the Deck's pictures showed. As the AI models list scrolled, the sticky "PULL MODEL / SIZE / GOOD FOR ..." row
+// Purpose: Pins what the Deck's pictures showed (workshop:test-evidence/plan109-P109-PB-MODELS-BOX-01.json,
+// pictures -middle and -last). As the AI models list scrolled, the sticky "PULL MODEL / SIZE / GOOD FOR ..." row
 // showed the words underneath it (a section heading, a model name and its "Open weight" pill) faintly through
 // itself: its background was 96% opaque, so 4% of every row behind it came through. On the Deck's screen that was
 // about five colour steps, enough to read.
@@ -240,7 +241,8 @@ beforeEach(() => {
 
 // Title: The small words in the AI models list are whole on every Text size
 //
-// Purpose: Pins what the Deck's own picture showed at Text size Large: the column name "PULL" lost the left part of
+// Purpose: Pins what the Deck's own picture showed at Text size Large
+// (workshop:screenshots/plan111-P111-TL-PC-LIST-END-up-large-p11c.png): the column name "PULL" lost the left part of
 // its P, because the word is wider than its column there and the cell cut off what stuck out. "Skipped: too big" stood
 // under the place arrows, 0.4 of a point off them, so the ring on an arrow (5 points all round) covered part of it.
 //

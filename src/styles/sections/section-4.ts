@@ -37,8 +37,8 @@
  * 1. The chips had no room under them at all — the bottom of a chip and
  *    the top of the question box were the same line — in every animation
  *    mode but fade. The design boards had assumed a gap everywhere. So
- *    the chips looked crammed, and the soft shadow the chip gained in the
- *    same time could not be seen, because the row hides anything drawn
+ *    the chips looked crammed, and the chip's soft shadow could not
+ *    be seen, because the row hides anything drawn
  *    outside itself. The row now keeps 8px under the chips (5 for the
  *    shadow, 3 clear); fade mode's own gap drops from 12 to 4 so its
  *    total is unchanged; the sideways carousel takes 5px and gives the
@@ -49,11 +49,10 @@
  *    exactly, and the row hides everything outside itself — so a focused
  *    chip showed only a thin blue line, which was
  *    meant as a position marker, not a focus cue. The chips therefore
- *    do not take that ring (gamepadFocusRing.ts) and show a lit
- *    bar along their own bottom edge instead, drawn inside the chip where
- *    nothing can cut it off. The "ran out of chips" flash is drawn on the
- *    same bar. The resting cue is a pale blue fill, not a
- *    bar, and only the flash draws one.
+ *    do not take that ring (gamepadFocusRing.ts). The chip the ring is on
+ *    shows a pale blue fill, drawn inside the chip where nothing can cut
+ *    it off. Only the "ran out of chips" flash draws a lit bar along the
+ *    bottom edge.
  *
  * Both bar rules repeat the chip's resting hairline and drop shadow in
  * their own list on purpose: box-shadow replaces the whole list rather

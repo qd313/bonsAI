@@ -12,7 +12,7 @@
  * the three reasons apart.
  *
  * Used for: The plugin's tabs root. Drawn as `SteamTabRowGuard` next to `HiddenTabHeaderTrap` in
- * index.tsx, inside the same keyed group, so it comes and goes with the tabs root.
+ * index.tsx, inside the same fragment as the tabs root, so it mounts and unmounts with it.
  *
  * Narrow on purpose: it acts only on a direct child of Steam's tab panel (the element that holds
  * the tab body) that holds one of the plugin's own title icons and does not hold the body. It never

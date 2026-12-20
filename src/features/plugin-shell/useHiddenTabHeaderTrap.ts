@@ -147,7 +147,7 @@ export function useHiddenTabHeaderTrap(onBounce?: (bounced: boolean) => void): v
 
 /**
  * The trap as a component that draws nothing, for index.tsx to place beside the tabs root, inside the
- * same keyed group, so it is rebuilt whenever the root is.
+ * same fragment as the tabs root, so it mounts and unmounts with it.
  */
 export function HiddenTabHeaderTrap(): null {
   useHiddenTabHeaderTrap();

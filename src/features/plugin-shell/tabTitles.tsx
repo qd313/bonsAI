@@ -39,8 +39,7 @@ export type BonsaiTabId = "search" | "main" | "ollama" | "settings" | "permissio
 /**
  * Every tab id in the strip's own order, including ones not always mounted (Developer). Search comes
  * first, left of Main; LB on Search wraps to About and RB on About to Search.
- * The scoped stylesheet emits one active-marker rule per id, so a new tab that is missing here
- * renders correctly but never shows the marker.
+ * `mountedBonsaiTabIds` and tabGlide.ts read this order.
  */
 export const ALL_BONSAI_TAB_IDS: readonly BonsaiTabId[] = [
   "search",

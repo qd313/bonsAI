@@ -14,7 +14,7 @@
  * (features/models/pull-box/pullModelsStylesheet.ts).
  *
  * Does not: Style the tab bar's own ring (features/plugin-shell/tabIndicatorBarStyles.ts), or the suggestion
- * chips' lit bar (sections/section-4.ts).
+ * chips' own focus cue (sections/section-4.ts).
  */
 
 /**
@@ -38,8 +38,9 @@ export function buildGamepadFocusRingStylesheet(): string {
    * once a character was picked.
    *
    * The suggestion chips do not take this ring: the row around them hides anything drawn outside itself,
-   * and the ring is drawn 2 to 5px outside the chip, so it would never be seen on a chip. A lit bar along
-   * the bottom edge of the chip, drawn inside it and so never cut off, takes its place.
+   * and the ring is drawn 2 to 5px outside the chip, so it would never be seen on a chip. A pale blue
+   * fill inside the chip, which nothing can cut off, takes its place. Only the out-of-chips flash draws a bar
+   * along the bottom edge.
    *
    * Nothing in the stylesheets reads those two variables now: the tab bar's ring is white too
    * (tabIndicatorBarStyles.ts).

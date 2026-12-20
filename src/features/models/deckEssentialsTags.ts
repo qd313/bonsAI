@@ -31,6 +31,3 @@ export const STARTER_NOTE_SEARCH_TAG = "nomic-embed-text" as const;
 /** The two speech models the starter set downloads through the voice engine, not Ollama. */
 export const STARTER_SPEECH_MODELS: readonly string[] = ["tiny.en", "base.en"];
 
-/** What Ollama pulls for the starter set, in order. Python's TIER1_ESSENTIALS_PULL_TAGS must match (tests/test_starter_set_extras.py). */
-export const TIER1_ESSENTIALS_PULL_TAGS: readonly string[] = [TIER1_ESSENTIALS_TAG, STARTER_NOTE_SEARCH_TAG];
-

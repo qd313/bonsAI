@@ -37,10 +37,6 @@ const DEPRIORITIZED_OLLAMA_TAGS = new Set(
 
 const DEPRIORITIZED_OLLAMA_BASES = new Set(["tinyllama", "orca-mini", "vicuna", "phi"]);
 
-export const BLOCKED_PULL_CATALOG_TAGS = new Set(
-  ["qwen3-vl:30b-a3b", "internvl3.5:38b", "internvl2.5:38b"].map((t) => t.toLowerCase())
-);
-
 export function isDeprioritizedOllamaTag(tag: string): boolean {
   const t = (tag || "").trim().toLowerCase();
   if (!t) return false;

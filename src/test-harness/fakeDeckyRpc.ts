@@ -74,8 +74,6 @@ export const FRONTEND_RPC_METHODS = [
   "sum_up_chat_slot",
 ] as const;
 
-export type FrontendRpcMethod = (typeof FRONTEND_RPC_METHODS)[number];
-
 function intentPacksFixture() {
   return {
     schema_version: 1,

@@ -111,7 +111,8 @@ export function useUnifiedInputSurface(currentTab: string, unifiedInput: string)
     /*
      * Never let the mirror end up wider than the box it is positioned inside.
      *
-     * Seen on the device at the "Couch" step of a UI size setting that no longer exists: the typed-text mirror came out 298.44px wide inside a 274.46px box, so it hung 23px
+     * Seen on the device at the "Couch" step of a UI size setting that no longer exists: the typed-text
+     * mirror came out 298.44px wide inside a 274.46px box, so it hung 23px
      * past the right edge of the plugin's 300px column and the end of a typed line sat outside the
      * panel. The real field was fine at 274.46px. The bad width had been written during an earlier
      * frame, before the avatar slot laid out, when the field briefly filled the whole 300px host —

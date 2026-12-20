@@ -59,6 +59,19 @@
   - [Hidden spoiler box stays shut on games with no Steam ID and on name-first questions](#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions-1)
   - [Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3](#four-180-second-stalls-with-a-game-running-plan-98-block-k1-not-seen-again-in-block-k3)
   - [A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section](#a-where-am-i-stuck-answer-for-hollow-knight-added-an-if-you-want-to-cheat-section)
+- [Entry notes moved out of the knowledge-base roadmap 2026-12-20 (plan 112 step 2, third pass)](#entry-notes-moved-out-of-the-knowledge-base-roadmap-2026-12-20-plan-112-step-2-third-pass)
+  - [After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes (plan 112, third pass)](#after-the-honest-no-notes-opening-the-reply-can-still-give-advice-borrowed-from-the-loosely-matching-notes-plan-112-third-pass)
+  - [Mod knowledge for modded games (plan 112, third pass)](#mod-knowledge-for-modded-games-plan-112-third-pass)
+  - [A bare follow-up after "I have no notes on X" can be handed loose notes (plan 112, third pass)](#a-bare-follow-up-after-i-have-no-notes-on-x-can-be-handed-loose-notes-plan-112-third-pass)
+  - [KB online / versus strategy content (plan 112, third pass)](#kb-online--versus-strategy-content-plan-112-third-pass)
+  - [Hidden spoiler box stays shut on games with no Steam ID and on name-first questions (plan 112, third pass)](#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions-plan-112-third-pass)
+  - [Headline first weakens the honest "no notes" opening on marked turns that keep their notes (plan 112, third pass)](#headline-first-weakens-the-honest-no-notes-opening-on-marked-turns-that-keep-their-notes-plan-112-third-pass)
+  - [The "No close match" line shows over a right note when the question shares no word with it (plan 112, third pass)](#the-no-close-match-line-shows-over-a-right-note-when-the-question-shares-no-word-with-it-plan-112-third-pass)
+  - [Four small gaps found by lane KC and not fixed (plan 112, third pass)](#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
+  - [The AI almost never admits that no note covers the question: 0 of 24 in its own words, in two runs (plan 112, third pass)](#the-ai-almost-never-admits-that-no-note-covers-the-question-0-of-24-in-its-own-words-in-two-runs-plan-112-third-pass)
+  - [RAG Phase 8: catalog corpus (plan 112, third pass)](#rag-phase-8-catalog-corpus-plan-112-third-pass)
+  - [The search sends any question containing "load order" to the troubleshooting tips (plan 112, third pass)](#the-search-sends-any-question-containing-load-order-to-the-troubleshooting-tips-plan-112-third-pass)
+  - [Where things stood 2026-11-19 (plan 112, third pass)](#where-things-stood-2026-11-19-plan-112-third-pass)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2109,3 +2122,80 @@ Block K1's chat held many error turns. In block K3 the AI was two to three times
 Entry: **A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section**
 
 The route answer suggested emulator and fast-travel exploits. Evidence `workshop:test-evidence/plan100-P100-ROUTE-CHEAT-COUNT.json`. [Detail](archive/roadmap-trimmed-2026-10-roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
+
+## Entry notes moved out of the knowledge-base roadmap 2026-12-20 (plan 112 step 2, third pass)
+
+Moved by the bookkeeper to make room. Each block is the text of the entry named after its status, word for word as it stood (the rest of the entry's first line, then its lines below). The entry keeps its title, its status, its first sentences and a link here. Nothing reworded.
+
+### After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes (plan 112, third pass)
+
+Entry: **After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes**
+
+A made-up boss, "Grimthak", got the right opening, then advice borrowed from the nearby Dreadnought notes (`workshop:test-evidence/plan103-P103-HONEST-02.json`). Lane KC's fix is switched on (the maintainer was told and can ask for it off): an independent read of 24 test answers found 6 of 6 made-up-boss answers clean of borrowed detail in both runs, at the cost of 2 of 1,524 test questions losing their right note. **Not fixed by it:** invented detail after the admission. [Detail](roadmap-kb-details.md#plan-107-sweep-k4-notes-moved-from-the-knowledge-base-roadmap-2026-11-20) **Typo half, fixed 2026-12-14 (plan 111 lane KV), passed on the Deck 2026-12-15 (block K, build `6c24541eda34`):** "vortigant" attached the Vortigaunt note first of three and "vortigants" third of three, with no "No close match" line. The made-up control ("Zorblax-Quillmire") showed the line, but the AI gave made-up advice with no honest opening: UNCLEAR. Full text: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-16-plan-111-sweep-k8). [Dated notes](roadmap-kb-details.md#after-the-honest-no-notes-opening-the-reply-can-still-give-advice-borrowed-from-the-loosely-matching-notes). **Still owed:** the honest opening on a made-up name (row **P109-KH1-HONEST-OPENING-01** in [testing-plan-109.md](testing-plan-109.md)), **P111-K-BORROWED-01** (not run, skipped on the session's order, `workshop:test-evidence/plan111-P111-K-BORROWED-01.json`) and **P107-KC-BORROWED-ADVICE-01** in [testing-plan-107.md](testing-plan-107.md).
+
+### Mod knowledge for modded games (plan 112, third pass)
+
+Entry: **Mod knowledge for modded games**
+
+Offline answers about mod load order; Nexus Mods pages are never copied. LOOT's rule lists are CC0; the Cyberpunk wiki has no licence (next step: its admins' written permission). Plan 104: lane L1 landed LOOT's lists for Fallout 4 and Skyrim as their own table (2026-11-15; nothing on the Deck); lane L2 below. Full text: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16) · [Plan 101](planning/101-deep-mod-ai-hints.md) **Lane L2 landed switched off 2026-11-16, a call for you (six commits, `0ff9f968a` to `b5ee2fd48`, then `dbf89d075`: the PC's measuring scripts can load the notes search again without the Deck's own module):** the right rule for 3 of the 10 mods the data holds (the bar is 9), none wrong; four well-known mods have only conditional rules, so nothing to quote. Not switched on until odd characters in names are refused at build time, two places in the ask request that read "notes attached" are fixed, and short names and typos (USSEP, SS2) can match. Row P104-MODS-LOOKUP-01: not run (off). Full numbers: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+
+### A bare follow-up after "I have no notes on X" can be handed loose notes (plan 112, third pass)
+
+Entry: **A bare follow-up after "I have no notes on X" can be handed loose notes**
+
+After a made-up boss is held back, a bare "what about its weak spot?" used to search on its own words and be sent a real boss's note. With the switch on, no notes go, the AI is told the notes do not cover it, and "No close match" shows. **The auditor's advice: keep it off for now.** On this PC, with the switch on, "what about weapons?" after a made-up boss loses its notes 3 of 3, and the found-detail bar missed on one run on everyday-word questions in answers that got no notes. Owes row **P109-KF1-BARE-FOLLOWUP-01** in [testing-plan-109.md](testing-plan-109.md); no Deck run. **Narrower rule landed 2026-12-15 (plan 111 lane KF2, `ce2be6eb5`, `0eae7e602`), still switched OFF (D148 call 11):** a new topic keeps its notes, and "beating the big guy" and "phase two strategy" count as the boss before. Fresh test on this PC, 104 questions worded by another AI: 47 of 48 good notes kept and 16 of 55 loose ones held back (the older rule: 25 of 48 and 39 of 55). Row **P111-KF2-NARROW-FOLLOWUP-01** in [testing-plan-111.md](testing-plan-111.md); no Deck row.
+
+### KB online / versus strategy content (plan 112, third pass)
+
+Entry: **KB online / versus strategy content**
+
+Multiplayer questions got nothing specific. 15 versus notes and a note-order fix are in and passed on the Deck (P103-VERSUS-01); lane V4 fixed three mix-ups (passed on the Deck 2026-11-16; two points open, see Bugs); lane V5's fifteen more versus and Scavenge notes attach on the Deck (row P104-VERSUS-02 passed 2026-11-16, block D2c: notes 4523, 4526, 4525 and 4521; the Dark Carnival last-map question gave no ending away; evidence `workshop:test-evidence/plan104-P104-VERSUS-02.json`). Only Counter-Strike 2 is left, which stays out, so the entry stays PARTIAL until you say close it. [Plan](planning/17-kb-online-versus-strategy-content.md) · Dates, hashes and evidence: [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+
+### Hidden spoiler box stays shut on games with no Steam ID and on name-first questions (plan 112, third pass)
+
+Entry: **Hidden spoiler box stays shut on games with no Steam ID and on name-first questions**
+
+A game known only by name opens its box; name-first and knowledge base off passed on the Deck. Plan 103 block D0a, 2026-11-09: two boss questions got general answers with no box. Full text: [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16) [Dated notes](roadmap-kb-details.md#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions). [Dated notes](roadmap-kb-details.md#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions). On the checks page for your yes or no (2026-12-16).
+
+### Headline first weakens the honest "no notes" opening on marked turns that keep their notes (plan 112, third pass)
+
+Entry: **Headline first weakens the honest "no notes" opening on marked turns that keep their notes**
+
+On a turn the plugin marks as "the notes do not cover this", the Headline-first order now steps aside, so the reply opens with the honest sentence. A test pins the switch on. Measured on this PC: only one of the 71 answer-test questions, a Cyberpunk ending question, is asked differently by this switch; on it the honest opening went from 1 of 6 answers to 3 of 6. The other moves in the first numbers were chance (the question's name and how the six were run: row P109-KH1-HONEST-OPENING-01). Owes row **P109-KH1-HONEST-OPENING-01** in [testing-plan-109.md](testing-plan-109.md).
+
+### The "No close match" line shows over a right note when the question shares no word with it (plan 112, third pass)
+
+Entry: **The "No close match" line shows over a right note when the question shares no word with it**
+
+Seven notes now use the player's word inside the fact they held, and on this PC "No close match" over a right note fell from 10 to 1 of the test questions ([the list and the numbers](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)). **Still open:** "gunner or scout" (Deep Rock Survivor classes): no permitted source names them; it needs a source or the maintainer's word. [Dated notes](roadmap-kb-details.md#the-no-close-match-line-shows-over-a-right-note-when-the-question-shares-no-word-with-it).
+
+### Four small gaps found by lane KC and not fixed (plan 112, third pass)
+
+Entry: **Four small gaps found by lane KC and not fixed**
+
+**Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). (2) The answer test no longer counts the notes block's header line as note text (`a66297989`). (3) One failed model-list read no longer switches the meaning search off for 30 seconds (`410bcbcd9`). Gaps 2 and 3 are closed on tests only: the two test files hold 188 tests and all pass at `2c15d77f3`; row P109-KG1-KB-GAPS-01 is closed.
+
+### The AI almost never admits that no note covers the question: 0 of 24 in its own words, in two runs (plan 112, third pass)
+
+Entry: **The AI almost never admits that no note covers the question: 0 of 24 in its own words, in two runs**
+
+Before: 0 of 24 admitted it; on the PC now 6 of 6 made-up-boss answers open honestly. **Deck 2026-11-10:** the opening showed 2 of 2, made-up detail was kept out 1 of 2 (Bugs). Lane H1's fix landed switched off (2026-11-15), so it stays on (D141 call 12); the Speed-mode option stays off (Calls). Evidence `workshop:test-evidence/plan103-P103-HONEST-02.json`. [Detail](roadmap-kb-details.md#plan-103-sweep-k13-notes-moved-from-the-knowledge-base-roadmap-2026-11-11)
+
+### RAG Phase 8: catalog corpus (plan 112, third pass)
+
+Entry: **RAG Phase 8: catalog corpus**
+
+The change that gets most people's games real notes instead of the model's memory: top 1000 Steam titles, top 100 on Deck, an emulated slice. Months of work. [Detail](roadmap-kb-details.md#plan-103-notes-moved-from-the-knowledge-base-roadmap-2026-11-09) · [Detail](roadmap-kb-details.md#rag-phase-8-catalog-corpus) · **From Phase 7 (call 8):** add-on packs come first.
+
+### The search sends any question containing "load order" to the troubleshooting tips (plan 112, third pass)
+
+Entry: **The search sends any question containing "load order" to the troubleshooting tips**
+
+With the lookup switched on, "skyrim load order for Alternate Start - Live Another Life" now gets the mod's own rule alone, not the generic mods tip first. The tests cover both directions: with the switch off the result is today's, byte for byte. Row **P107-KD-LOAD-ORDER-01** in [testing-plan-107.md](testing-plan-107.md): tests only, no Deck run (the lookup is off).
+
+### Where things stood 2026-11-19 (plan 112, third pass)
+
+The second half of the "Since then (checked 2026-11-20)" paragraph of the knowledge-base roadmap, word for word.
+
+**Earlier (checked 2026-11-19):** plans 105 and 106 and the cancel round ran on the Deck; its newest plugin build is `bf446f1bc` (2026-11-19) and its Ollama is still 0.40.16. Knowledge-library changes from those rounds (the library download's job card and its Cancel, the Notes list's switch and Remove reacting at the press, notes winning over Headline first) are tracked in [the main roadmap](roadmap.md); the library card itself was checked by tests and the PC stand-in only, not on the Deck.
+

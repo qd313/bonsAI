@@ -89,7 +89,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 
 import decky
 
@@ -167,6 +167,108 @@ logger = decky.logger
 def _chat_own_game_title(settings: dict, chat: dict) -> str:
     """The chat's own game (body in chat_own_game_title.py); the resolver is read here at call time."""
     return chat_own_game_title(settings, chat, resolve_title_from_question)
+
+
+class _SearchWords(NamedTuple):
+    """``kb_memory_eligible``: this turn may store and recall a subject. ``question_for_kb_search``:
+    the words the notes search uses. ``followup_subject_for_prompt``: the remembered subject a bare
+    follow-up carries on from (blank otherwise). ``finish3_prev_turn_block``: the previous turn's
+    question and trimmed answer as a reminder for the AI (blank otherwise)."""
+
+    kb_memory_eligible: bool
+    question_for_kb_search: str
+    followup_subject_for_prompt: str
+    finish3_prev_turn_block: str
+
+
+async def _follow_up_memory_before_the_search(
+    plugin: Any,
+    settings: dict,
+    ask_mode: str,
+    kb_domain: str,
+    question_is_courtesy_or_junk: bool,
+    question_for_retrieval: str,
+    game: GameOfTurn,
+    chat_id: str,
+) -> _SearchWords:
+    """The words to search the notes with, and what a bare follow-up carries on from.
+
+    Needs the search's domain (``strategy``, ``compat`` or empty) and whether the question is a
+    thank-you or off-topic. Only Strategy and Expert turns recall a subject. When the library is off,
+    or the question is a troubleshooting one, this chat's remembered subject is cleared instead.
+    """
+    app_id, app_name, text_resolved_title = game.app_id, game.app_name, game.text_resolved_title
+    # Follow-up memory, step one. A bare follow-up ("what about her second phase") carries
+    # none of the previous turn into the search on its own -- there is no argument that
+    # could. Strategy and Expert only; a troubleshooting question neither stores a subject
+    # nor picks one up, and turning the library off clears whatever was remembered. This
+    # only ever changes the words handed to the search below -- question_for_model, and so
+    # what the person and the model see, is untouched.
+    kb_ask_mode = (ask_mode or "speed").strip().lower()
+    kb_memory_eligible = kb_ask_mode in ("strategy", "expert") and not question_is_courtesy_or_junk
+    question_for_kb_search = question_for_retrieval
+    # D98: the model still answered about a different, better-matching note even once the
+    # right one was ranked first, so the exact turn this augments the search words on is
+    # also the only turn the built prompt gets told which thing the question is carrying on
+    # from -- see ollama_prompts.build_system_prompt's `followup_subject`. Blank everywhere
+    # else, including the question the person and the model see, which never changes here.
+    async def _forget_this_chats_subject() -> None:
+        """The library is off, or this question is troubleshooting -- either way this chat
+        keeps no remembered subject going forward. Only saves to the chat's own file when
+        there was actually something to clear (plan 68 step 2)."""
+        had_one = bool(chat_id) and kb_followup_memory.snapshot(chat_id) is not None
+        kb_followup_memory.forget(chat_id=chat_id)
+        if had_one:
+            await chat_turn_recorder.save_chat_subject(plugin, chat_id, None)
+
+    followup_subject_for_prompt = ""
+    # Plan 70 helper K, finish 3: set below when send_prev_qa_enabled() has something to send,
+    # but not spliced into question_for_model until right before the ask_ollama call further
+    # down -- after strategy_spoiler_asked_entity, spoiler_risk_signals and the person's own
+    # spoiler consent are all read off question_for_model. Splicing it in here, where an
+    # earlier commit did, let the previous turn's own boss name (a system reminder, not
+    # anything the person typed) get picked up by extract_strategy_asked_entity as if the
+    # person had named it themselves on *this* turn -- unfencing spoilers nobody asked to
+    # unfence, and reproduced by
+    # FollowupMemoryPromptSubjectWiringTests.test_the_remembered_subject_never_reaches_the_spoiler_consent_kwargs
+    # once this switch defaulted on. build_previous_turn_context_block's own template already
+    # says "a system reminder, not something the user typed"; the code has to actually keep it
+    # out of the person's-own-words checks too, not just say so in the prompt.
+    finish3_prev_turn_block = ""
+    if settings.get("use_local_knowledge_base") is not True:
+        await _forget_this_chats_subject()
+    elif kb_domain == "compat":
+        await _forget_this_chats_subject()
+    elif kb_memory_eligible and kb_domain == "strategy":
+        remembered_subject = kb_followup_memory.recall(
+            app_id=app_id,
+            app_name=app_name,
+            text_resolved_title=text_resolved_title,
+            chat_id=chat_id,
+        )
+        if remembered_subject and not extract_strategy_asked_entity(question_for_retrieval):
+            question_for_kb_search = kb_followup_memory.augment_search_words(
+                question_for_retrieval, remembered_subject=remembered_subject
+            )
+            followup_subject_for_prompt = remembered_subject
+            # Plan 70 helper K, finish 3 (the maintainer's pick, on unless
+            # send_prev_qa_enabled() is turned off): hand the model the previous turn's own
+            # question and a trimmed copy of its answer, on the same bare-follow-up turn the
+            # subject note above is carried on. Computed here, spliced into question_for_model
+            # later -- see finish3_prev_turn_block's own comment above for why.
+            if kb_followup_memory.send_prev_qa_enabled():
+                prev_question, prev_answer = kb_followup_memory.recall_previous_turn(
+                    app_id=app_id,
+                    app_name=app_name,
+                    text_resolved_title=text_resolved_title,
+                    chat_id=chat_id,
+                )
+                finish3_prev_turn_block = kb_followup_memory.build_previous_turn_context_block(
+                    prev_question, prev_answer
+                )
+    return _SearchWords(
+        kb_memory_eligible, question_for_kb_search, followup_subject_for_prompt, finish3_prev_turn_block
+    )
 
 
 async def run_game_ai_request(
@@ -318,74 +420,12 @@ async def run_game_ai_request(
         question_is_courtesy_or_junk = kb_followup_memory.is_courtesy_or_junk_phrase(question_for_retrieval)
         should_kb = should_kb and not question_is_courtesy_or_junk
 
-        # Follow-up memory, step one. A bare follow-up ("what about her second phase") carries
-        # none of the previous turn into the search on its own -- there is no argument that
-        # could. Strategy and Expert only; a troubleshooting question neither stores a subject
-        # nor picks one up, and turning the library off clears whatever was remembered. This
-        # only ever changes the words handed to the search below -- question_for_model, and so
-        # what the person and the model see, is untouched.
-        kb_ask_mode = (ask_mode or "speed").strip().lower()
-        kb_memory_eligible = kb_ask_mode in ("strategy", "expert") and not question_is_courtesy_or_junk
-        question_for_kb_search = question_for_retrieval
-        # D98: the model still answered about a different, better-matching note even once the
-        # right one was ranked first, so the exact turn this augments the search words on is
-        # also the only turn the built prompt gets told which thing the question is carrying on
-        # from -- see ollama_prompts.build_system_prompt's `followup_subject`. Blank everywhere
-        # else, including the question the person and the model see, which never changes here.
-        async def _forget_this_chats_subject() -> None:
-            """The library is off, or this question is troubleshooting -- either way this chat
-            keeps no remembered subject going forward. Only saves to the chat's own file when
-            there was actually something to clear (plan 68 step 2)."""
-            had_one = bool(chat_id) and kb_followup_memory.snapshot(chat_id) is not None
-            kb_followup_memory.forget(chat_id=chat_id)
-            if had_one:
-                await chat_turn_recorder.save_chat_subject(plugin, chat_id, None)
-
-        followup_subject_for_prompt = ""
-        # Plan 70 helper K, finish 3: set below when send_prev_qa_enabled() has something to send,
-        # but not spliced into question_for_model until right before the ask_ollama call further
-        # down -- after strategy_spoiler_asked_entity, spoiler_risk_signals and the person's own
-        # spoiler consent are all read off question_for_model. Splicing it in here, where an
-        # earlier commit did, let the previous turn's own boss name (a system reminder, not
-        # anything the person typed) get picked up by extract_strategy_asked_entity as if the
-        # person had named it themselves on *this* turn -- unfencing spoilers nobody asked to
-        # unfence, and reproduced by
-        # FollowupMemoryPromptSubjectWiringTests.test_the_remembered_subject_never_reaches_the_spoiler_consent_kwargs
-        # once this switch defaulted on. build_previous_turn_context_block's own template already
-        # says "a system reminder, not something the user typed"; the code has to actually keep it
-        # out of the person's-own-words checks too, not just say so in the prompt.
-        finish3_prev_turn_block = ""
-        if settings.get("use_local_knowledge_base") is not True:
-            await _forget_this_chats_subject()
-        elif kb_domain == "compat":
-            await _forget_this_chats_subject()
-        elif kb_memory_eligible and kb_domain == "strategy":
-            remembered_subject = kb_followup_memory.recall(
-                app_id=app_id,
-                app_name=app_name,
-                text_resolved_title=text_resolved_title,
-                chat_id=chat_id,
+        kb_memory_eligible, question_for_kb_search, followup_subject_for_prompt, finish3_prev_turn_block = (
+            await _follow_up_memory_before_the_search(
+                plugin, settings, ask_mode, kb_domain, question_is_courtesy_or_junk, question_for_retrieval,
+                GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), chat_id,
             )
-            if remembered_subject and not extract_strategy_asked_entity(question_for_retrieval):
-                question_for_kb_search = kb_followup_memory.augment_search_words(
-                    question_for_retrieval, remembered_subject=remembered_subject
-                )
-                followup_subject_for_prompt = remembered_subject
-                # Plan 70 helper K, finish 3 (the maintainer's pick, on unless
-                # send_prev_qa_enabled() is turned off): hand the model the previous turn's own
-                # question and a trimmed copy of its answer, on the same bare-follow-up turn the
-                # subject note above is carried on. Computed here, spliced into question_for_model
-                # later -- see finish3_prev_turn_block's own comment above for why.
-                if kb_followup_memory.send_prev_qa_enabled():
-                    prev_question, prev_answer = kb_followup_memory.recall_previous_turn(
-                        app_id=app_id,
-                        app_name=app_name,
-                        text_resolved_title=text_resolved_title,
-                        chat_id=chat_id,
-                    )
-                    finish3_prev_turn_block = kb_followup_memory.build_previous_turn_context_block(
-                        prev_question, prev_answer
-                    )
+        )
 
         # Plan 103 lane P2: with the switch on, a Strategy picture turn asks the picture model what it sees first; its words join the search words only (picture_guess.py).
         question_for_kb_search, picture_guess_stopped = await picture_guess.add_picture_guess_words(plugin, settings, atts, pc_ip, preferred_model, ask_mode, question_for_kb_search, should_kb, kb_domain)

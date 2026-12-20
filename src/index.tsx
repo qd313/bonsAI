@@ -48,22 +48,6 @@
  * ones too one-off to belong in any more specific hook. See main.py for the
  * backend side of everything this file wires up.
  *
- * Split note (plan 65): the empty starting snapshot moved to
- * features/plugin-shell/initialSessionSnapshot.ts; the two "clear the session" /
- * "clear everything" actions moved to features/plugin-shell/useSessionResetActions.tsx; the
- * post-remount session restore moved to
- * features/plugin-shell/useSessionRestoreAfterRemount.ts; the chat-slot activity refs moved to
- * features/plugin-shell/useChatSlotActivityState.ts; the accent and Text size scope style moved to
- * features/plugin-shell/useBonsaiScopeStyle.ts; voice input plus its Ask glue moved to
- * features/voice/useVoiceAskWithReadAloud.ts; the two Developer-tab actions moved to
- * features/plugin-shell/useDeveloperToolActions.ts; the slow-warning timer and the unified-input
- * persistence effects moved to features/plugin-shell/useUnifiedInputBehaviors.ts; the two
- * leave-the-panel navigation actions (and the SteamUrlApi type) moved to
- * features/plugin-shell/useExternalNavigationActions.ts; the desktop-log prefs, captured
- * frontend errors, and the tab-open log line moved to
- * features/plugin-shell/useAppLogPrefsAndCapturedErrors.ts; the two small settings-driven guard
- * effects moved to features/plugin-shell/useTabAndModeGuardEffects.ts.
- *
  * How it works:
  * 1. Load every hook Content depends on: settings, the one-time disclaimer
  *    and local-AI warning pop-ups, kids-lock, chat slots, intent
@@ -82,8 +66,8 @@
  *    useMainTabPayload, useSettingsTabPayload, useOllamaTabPayload,
  *    usePermissionsTabPayload, useDeveloperTabPayload, useAboutTabPayload — each one turning the state
  *    gathered above into exactly the props that tab's own components need.
- * 5. Assemble deckyTabs, the list Steam's own Tabs component draws from, and
- *    render the tab strip above it.
+ * 5. Hand the finished tab bodies to useDeckyTabs, which builds the list Steam's own Tabs
+ *    component draws from, and render the tab strip above it.
  * 6. definePlugin(), at the very end, is the actual handoff to Decky: the
  *    plugin's name, its title (ChatTitleView: the chat's name on the Main
  *    tab, plan 84) and icon, and content: <Root />.

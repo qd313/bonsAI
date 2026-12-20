@@ -9,34 +9,34 @@
  * words) is on the right in the plugin's frosted glass, the same height (styles/confirmBoxButtons.ts), and
  * the ring starts on it, so an A pressed by habit changes nothing (one box opens on its action instead: the
  * quick-start box, whose two buttons both only close it; ringStartsOn). B is Cancel. Left and Right step between
- * the two and hold still at the ends. The maintainer's rule of 2026-10-18: Cancel on the right in every box.
- * Since 2026-10-22 Cancel is glass, not Steam's plain button: that one turns solid white the moment the ring
- * lands on it, and the ring starts there, so every box opened with a white block beside a grey one, and the
- * two buttons were different heights (the maintainer's screenshot of the Delete chat? box).
+ * the two and hold still at the ends. The rule: Cancel on the right in every box.
+ * Cancel is glass, not Steam's plain button: that one turns solid white the moment the ring
+ * lands on it, and the ring starts there, so every box would open with a white block beside a grey one, and the
+ * two buttons would be different heights.
  * The words under the title have a fixed height they cannot pass (WORDS_MAX_PX) and scroll inside it, so the
  * title and the buttons always fit the Deck's own screen; Down and Up on either button scroll the words, and a
  * plain "More below" line shows under them while more is below. A caller can keep its first lines on screen while
- * the rest scrolls (CONFIRM_BOX_PINNED_STYLE: the download notice's site lines). Before plan 103 the
- * fresh-install starter box was taller than the screen: Steam slid it up to show Cancel, its title went under
- * Steam's top bar, and Up did nothing (workshop:test-evidence/readme-STARTER-BOX-TOO-TALL.md).
+ * the rest scrolls (CONFIRM_BOX_PINNED_STYLE: the download notice's site lines). A box taller than the screen
+ * is the failure the limit prevents: Steam slides it up to show Cancel, its title goes under Steam's top bar,
+ * and Up does nothing.
  *
  * Used for: SettingsTabDataSection.tsx (Clear cache, Clear all data), downloadNotice.tsx (every download box,
  * the starter set's included), KnowledgeBaseSection.tsx (Remove), KbLoweredNotesRow.tsx (Clear lowered notes),
  * PullModelsTryOrder.tsx, usePullModelDeleteConfirm.tsx, usePullModelSubmitSelected.tsx,
  * usePullModelTier2Confirm.tsx, usePullModelToggleSelection.tsx, ChatSlotDeleteModal.tsx (Delete chat),
  * useMdnsOllamaDiscovery.tsx (Find LAN), useThinkingNoticeGate.tsx (Show thinking / Keep it off) and
- * PluginHelpModal.tsx (the quick-start box, "Using bonsAI"; until plan 103 Steam's own ConfirmModal, which had no
- * height limit and opened with its title under Steam's top bar), each through showModal.
+ * PluginHelpModal.tsx (the quick-start box, "Using bonsAI"; Steam's own ConfirmModal has no height limit and
+ * opens with its title under Steam's top bar), each through showModal.
  *
  * Solves: Steam's own ConfirmModal always draws a Cancel button beside its OK button, so a box built as
- * "safe choice first" ended with three buttons (Keep cache / Clear / Cancel; plan 93 bug, measured on the
- * Deck 2026-10-13, workshop:test-evidence/plan93-P93-M9-CONFIRM-BOXES.json). Built on ModalRoot, the base a
+ * "safe choice first" ends with three buttons (Keep cache / Clear / Cancel; measured on the
+ * Deck). Built on ModalRoot, the base a
  * ConfirmModal is made from, the buttons are ours, so there are exactly two. The ring cannot start on the
  * right-hand button by order alone (Steam starts a box on its first button, which is the action here), so
  * the box hands the ring to Cancel's nav node a moment after it mounts, the way the first-run popup does.
  *
  * For the first half second after the box is on screen its acting button swallows A, OK, Enter and a tap, because
- * Steam's first ring is on it until the box hands the ring to Cancel (useConfirmGap.ts; plan 111, P111-CONFIRM-GAP).
+ * Steam's first ring is on it until the box hands the ring to Cancel (useConfirmGap.ts).
  *
  * Does not: do anything itself, close itself, or move the ring after it closes. The caller passes onCancel
  * (Cancel and B) and onAction and closes the box from both, through the plugin's own close path
@@ -90,7 +90,7 @@ export type TwoButtonConfirmModalProps = {
    * For a box that stays open while its action works (Clear all data, Delete chat): the words the action button
    * shows from the moment it is pressed, so the box does not look frozen. Cancel and B stay ignored after the
    * press (the work cannot be undone half way); these words are what tells the person why. Left out, the box
-   * behaves as it always did. Keep it no longer than the action's own label, so it stays on one line.
+   * does not change on the press. Keep it no longer than the action's own label, so it stays on one line.
    */
   actionBusyLabel?: string;
   /** The safe button's label when "Cancel" is not the word (the Thinking notice's "Keep it off"). */
@@ -101,7 +101,7 @@ export type TwoButtonConfirmModalProps = {
   onAction: () => void;
   /**
    * Where the ring opens: on Cancel (left out), or on the action for a box whose two buttons both only close it
-   * (the quick-start box's Got it, where Steam's own box used to open it).
+   * (the quick-start box's Got it).
    */
   ringStartsOn?: "cancel" | "action";
 };
@@ -116,8 +116,8 @@ const CHOICE_CELL_STYLE: CSSProperties = { flex: "1 1 0", minWidth: 0 };
  * The tallest the words (with the "More below" line, when they scroll) may be: fixed points, never a share of the
  * screen (the Deck's own screen and a monitor differ). The Deck's own screen is 800 pixels tall at 1.5 pixels per
  * point, 534 points; Steam's top and bottom bars leave y 40 to 492, its popup layer keeps 24 and 24.5 of that
- * clear above and below the box, and the box's own frame takes 26 above and 26 below
- * (workshop:test-evidence/plan64-MODELS-LIST-CAP-01-try2.json): 351.5 points for what this box draws. The
+ * clear above and below the box, and the box's own frame takes 26 above and 26 below,
+ * which leaves 351.5 points for what this box draws. The
  * 16-point title at 1.45 (23.2; 26.7 on Large text, the largest, twice that if it wraps), the 10-point gaps under
  * the title and the words, and the 32-point buttons (their height is fixed; only their words grow) leave 276 on
  * Normal and 246 for a two-line title on Large. 240 fits every case. TwoButtonConfirmModal.fit.test.tsx works it
@@ -166,7 +166,7 @@ const MORE_ROW_STYLE: CSSProperties = {
 /**
  * For words that must stay on screen while the rest scroll under them (the download notice's "bonsAI will connect
  * to ..." lines): they stick to the top of the words' box over Steam's own box colour, rgb(14, 20, 27), read off
- * the Deck's pictures (readme-STARTER-BOX-TOO-TALL-1.png, plan94-P94-STARTER-SET-box.png), so nothing shows
+ * the Deck's pictures, so nothing shows
  * through. The gap under them is the caller's padding, so the colour covers it too. With words that fit it
  * changes nothing on screen.
  */

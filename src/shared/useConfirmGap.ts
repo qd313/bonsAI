@@ -2,8 +2,8 @@
  * Title: The half second after a confirm box is drawn, in which its acting button does nothing
  *
  * Purpose: Steam first puts the ring on the first button of a new box, which here is the one that acts (wipe,
- * remove, clear), and the box hands it to Cancel a moment later. An A in that gap confirmed the action
- * (plan 111, row P111-CONFIRM-GAP). For the first CONFIRM_GAP_MS after the box is really on screen the acting
+ * remove, clear), and the box hands it to Cancel a moment later. An A in that gap would confirm the action.
+ * For the first CONFIRM_GAP_MS after the box is really on screen the acting
  * button swallows A, OK, Enter and a tap: nothing is greyed or changed to the eye and the box stays. A press that
  * began inside the gap does not count either, however late it ends. Cancel and B are never held back.
  *

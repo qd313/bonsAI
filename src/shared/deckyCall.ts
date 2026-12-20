@@ -11,9 +11,9 @@
  * Used for: every question the screen asks the back end that must not be allowed to hang forever —
  * sending a question to the AI, sending feedback, saving settings, and more.
  *
- * Solves: a Python back end that never answers used to leave the screen stuck waiting with no way
- * out; and different kinds of failure used to come back shaped differently, which made showing the
- * player a clear error message harder than it needed to be.
+ * Solves: a Python back end that never answers would leave the screen stuck waiting with no way
+ * out; and different kinds of failure come back shaped differently, which makes showing the
+ * player a clear error message harder than it needs to be.
  *
  * Does not: decide which questions exist to ask, or what each one does on the back end's side — see
  * main.py for the full list.

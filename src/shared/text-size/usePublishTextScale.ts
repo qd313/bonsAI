@@ -10,7 +10,7 @@
  *
  * Used for: index.tsx, once, with the saved Text size.
  *
- * Solves: Plan 89 (S1). A popup's words are written through `textPx`, which reads the variable; a
+ * Solves: A popup's words are written through `textPx`, which reads the variable; a
  * popup with no box of the plugin's own around it (no BonsaiModalScope) found nothing and stayed at
  * Normal on Large.
  *

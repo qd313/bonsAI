@@ -8,7 +8,7 @@
 import { Navigation, QuickAccessTab } from "@decky/ui";
 
 /**
- * How one Steam Settings page is opened. Measured on the Deck 2026-10-11 (build f561c0e5): a
+ * How one Steam Settings page is opened. Measured on the Deck: a
  * steam:// link opens 22 of the 24 pages; Internet needs the name "network" in that link, and
  * Remote Play has no steam:// spelling that works at all, so it opens through Decky's own route.
  */

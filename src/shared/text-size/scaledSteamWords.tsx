@@ -10,7 +10,7 @@
  * inside Steam's buttons (developerRowsDiagnostics.tsx) and the titles of Steam's sections (AboutTab.tsx,
  * AboutReplyLanguageSection.tsx, PermissionsTab.tsx).
  *
- * Solves: Plan 93 (M10): the words Steam draws inside its own controls stayed the same size at Small,
+ * Solves: The words Steam draws inside its own controls stayed the same size at Small,
  * Normal and Large, because Steam gives them a fixed size of its own. Those controls accept an element
  * where they accept words, so the plugin passes the words as an element it sizes itself. Nothing here
  * names a Steam or Decky class (they are scrambled at build time).

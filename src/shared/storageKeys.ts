@@ -28,9 +28,9 @@ export const IP_STORAGE_KEY = "bonsai:pc-ip";
 export const IP_DEFAULT = "192.168.1.";
 export const DISCLAIMER_STORAGE_KEY = "bonsai:disclaimer-accepted";
 export const PLUGIN_HELP_DISMISSED_STORAGE_KEY = "bonsai:plugin-help-dismissed";
-/** Last tab the user was on, so reopening the plugin resumes there instead of Main (D15 option B). */
+/** Last tab the user was on, so reopening the plugin resumes there instead of Main. */
 export const LAST_TAB_STORAGE_KEY = "bonsai:last-tab";
-/** Epoch ms the last tab was recorded at; only D15 option C (`resume_recent`) reads it. */
+/** Epoch ms the last tab was recorded at; only the `resume_recent` mode reads it. */
 export const LAST_TAB_AT_STORAGE_KEY = "bonsai:last-tab-at";
 /**
  * Synchronous mirror of the `tab_resume_mode` setting. `settings.json` is the source of truth;
@@ -38,19 +38,18 @@ export const LAST_TAB_AT_STORAGE_KEY = "bonsai:last-tab-at";
  */
 export const TAB_RESUME_MODE_STORAGE_KEY = "bonsai:tab-resume-mode";
 /**
- * The first-time setup popup has been shown (plan 96, N1; since plan 105, lane D3, the one popup that also
- * carries the beta line, and showing it sets DISCLAIMER_STORAGE_KEY too). It replaced the old "Local runtime
- * (beta)" notice, whose own flag is no longer read or written. `bonsai:`-prefixed so *Clear all plugin data*
+ * The first-time setup popup has been shown. It is the one popup that also carries the beta line, and showing
+ * it sets DISCLAIMER_STORAGE_KEY too. `bonsai:`-prefixed so *Clear all plugin data*
  * and the first-run clear take it with every other flag.
  */
 export const FIRST_RUN_WHERE_AI_RUNS_SEEN_STORAGE_KEY = "bonsai:first-run-where-ai-runs-seen-v1";
 /**
  * Which saved chat the session is in, so a QAM close/reopen resumes it.
  *
- * The turns themselves live on disk in the slot file; this is only the pointer. It was previously
- * carried by the modal-survival snapshot alone, which is written when a Decky modal opens — and a
- * QAM close/reopen is not that, so the pointer came back null and the thread read as empty while
- * the slot on disk still held every turn (SESSION-CONTEXT-COUNT-01).
+ * The turns themselves live on disk in the slot file; this is only the pointer. The modal-survival
+ * snapshot alone is not enough to carry it: that is written when a Decky modal opens, and a
+ * QAM close/reopen is not that, so the pointer would come back null and the thread would read as empty
+ * while the slot on disk still held every turn.
  *
  * `bonsai:`-prefixed deliberately: `clearBonsaiBrowserStorage` removes the whole prefix, so
  * *Clear all plugin data* takes this with it and needs no separate line.

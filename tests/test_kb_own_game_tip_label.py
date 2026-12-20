@@ -28,8 +28,8 @@ from backend.answer.transparency_service import (  # noqa: E402
     build_context_chips_manifest,
     build_knowledge_base_transparency,
 )
-# The module, not its test class: a class imported by name here would run all of its tests twice.
-import test_knowledge_base_service as kb_service_tests  # noqa: E402
+# The module, not a test class: a class imported by name here would run its tests twice.
+import knowledge_base_service_support as kb_service_tests  # noqa: E402
 
 SEED_DB = kb_service_tests.SEED_DB
 
@@ -161,7 +161,7 @@ class OwnGameTipLabelTests(unittest.TestCase):
 
     def test_a_library_from_before_per_game_tips_keeps_the_shared_label(self):
         """No ``app_id`` column at all: nothing to look up, and nothing must raise."""
-        helper = kb_service_tests.KnowledgeBaseServiceTests("test_should_retrieve_strategy_when_enabled")
+        helper = kb_service_tests.SeedLibraryTestCase()
         with helper._old_library_without_app_id_column() as old_dir:
             result = retrieve_knowledge_context(
                 _settings(old_dir),

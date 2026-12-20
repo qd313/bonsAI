@@ -26,7 +26,7 @@ from backend.knowledge.knowledge_base_schema import (
     corpus_has_usable_section_vectors,
     unpack_embedding_vector,
 )
-from test_knowledge_base_service import SEED_DB, _ensure_seed_db
+from knowledge_base_service_support import SEED_DB, _ensure_seed_db
 
 _SERVICE = "backend.knowledge.knowledge_base_service"
 _SETTINGS = {"use_local_knowledge_base": True, "rag_corpus_path": str(SEED_DB.parent)}

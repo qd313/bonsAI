@@ -38,8 +38,8 @@ from backend.knowledge.ollama_embed_service import (  # noqa: E402
     OllamaEmbedError,
     nomic_embed_available,
 )
-# The module, not its test class: a class imported by name here would run all of its tests twice.
-import test_knowledge_base_service as kb_service_tests  # noqa: E402
+# The module, not a test class: a class imported by name here would run its tests twice.
+import knowledge_base_service_support as kb_service_tests  # noqa: E402
 
 SEED_DB = kb_service_tests.SEED_DB
 REPO_ROOT = kb_service_tests.REPO_ROOT

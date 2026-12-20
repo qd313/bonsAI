@@ -214,16 +214,14 @@ const POLICY_FETCH_WHEN: Record<string, string> = {
  * Slim session bootstrap: policy ids + one-liners. Full bodies via `bonsai.policy.get`.
  * Used by the `bonsai.session.bootstrap` tool. No hook runs it at session start.
  */
-export function formatSessionBootstrap(opts?: { autoInjected?: boolean }): string {
+export function formatSessionBootstrap(): string {
   const policies = getPolicies({ alwaysApply: true });
   const lines = policies.map((p) => {
     const desc = p.meta.description ?? p.id;
     const when = POLICY_FETCH_WHEN[p.id] ?? "when the task matches this policy";
     return `- \`${p.id}\` — ${desc}. Fetch when ${when} (\`bonsai.policy.get\` id=\`${p.id}\`).`;
   });
-  const title = opts?.autoInjected
-    ? "# bonsAI session bootstrap (auto-injected)"
-    : "# bonsAI session bootstrap";
+  const title = "# bonsAI session bootstrap";
   return [
     title,
     "",

@@ -72,6 +72,7 @@
   - [RAG Phase 8: catalog corpus (plan 112, third pass)](#rag-phase-8-catalog-corpus-plan-112-third-pass)
   - [The search sends any question containing "load order" to the troubleshooting tips (plan 112, third pass)](#the-search-sends-any-question-containing-load-order-to-the-troubleshooting-tips-plan-112-third-pass)
   - [Where things stood 2026-11-19 (plan 112, third pass)](#where-things-stood-2026-11-19-plan-112-third-pass)
+  - [A pile of old backups is left on the Deck and on this PC (about 8.4 GB on the Deck) (plan 112, third pass)](#a-pile-of-old-backups-is-left-on-the-deck-and-on-this-pc-about-84-gb-on-the-deck-plan-112-third-pass)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2199,3 +2200,8 @@ The second half of the "Since then (checked 2026-11-20)" paragraph of the knowle
 
 **Earlier (checked 2026-11-19):** plans 105 and 106 and the cancel round ran on the Deck; its newest plugin build is `bf446f1bc` (2026-11-19) and its Ollama is still 0.40.16. Knowledge-library changes from those rounds (the library download's job card and its Cancel, the Notes list's switch and Remove reacting at the press, notes winning over Headline first) are tracked in [the main roadmap](roadmap.md); the library card itself was checked by tests and the PC stand-in only, not on the Deck.
 
+### A pile of old backups is left on the Deck and on this PC (about 8.4 GB on the Deck) (plan 112, third pass)
+
+Entry as it stood before the maintainer answered on 2026-12-20, word for word:
+
+- **A pile of old backups is left on the Deck and on this PC (about 8.4 GB on the Deck)** — **OPEN, raised 2026-11-16 (plan 104 sweep K2); sized 2026-12-20 (plan 112, read only).** On the Deck's home folder: about 8.4 GB from plans 64 to 110, in about 40 files and folders whose names start with p81 to p110, bonsai-backup, bonsai-plan70 or bonsai-prefilming, plus the folder qa-backups, which alone is 1.4 GB. The plan 100 settings file this entry began with (199 MB here; its old title said 208 MB, which is the same size counted in thousands) is one of them. The Deck has 710 GB free, so nothing is urgent. On this PC: the folder bonsAI-private-backups holds 1.5 GB; p110w in it is 208 MB. Three more folders in the home folder, measured by the session: p105-standin-backup (25 MB), p107-deck-backup (412 MB) and p107-standin-backup (80 MB). So the PC holds about 2 GB in all. Also two real screenshots bonsAI's button made in the folder of Deep Rock Galactic: Survivor. **One question for the maintainer:** keep or delete, all of them, and how many of the newest to keep. Nobody deletes any before the answer.

@@ -469,6 +469,9 @@ off on this Deck) and the AI models box (drawn on another Steam page); block 0b 
 5. Ten D-pad behaviours have no test that holds them (the D-pad guide keeps their full description; the list is in the report of the
    helper who rewrote it, and goes into plan 113): among them the Permissions tab's order, the title bar's + and delete icons, and Y while
    Steam's keyboard is open.
+6. The scripts' own Node tests (13 files, 372 tests) are run by nothing: no landing check, no quick or full check, no workflow. Run by
+   hand at 23:12, all pass.
+7. Plan 99's last check, installing once from the README's address, was on no list. It is now.
 
 **Second opinion, consult 1** (before the first helpers; Fable at max, 15 minutes). Question: are the first briefs safe to send?
 Answer: not as they stand. Nineteen exact changes, all taken. The ones that mattered: one brief said a return was written four
@@ -490,7 +493,7 @@ coverage switched on, two very long D-pad walk tests ran past their 20 seconds; 
 **Settled while reading:** the README's "38 games" is right. The library on the Deck holds 38 games, each with at least one note; the repo's
 notes folder holds files for 35 because the other three come from the older starter file.
 
-**22:56 to 23:02, first landings and first audit.** Landed with the document checks: the roadmap entry and decision D151; the helper files
+**22:56 to 22:58, first landings and first audit.** Landed with the document checks: the roadmap entry and decision D151; the helper files
 (seven copies of one text are now one rules page and three short files; the four Opus versions are gone; nothing outside finished plans
 names them). **The auditor's first batch:** one LAND, two FIX FIRST. It found that the test-name tool would have called a newly skipped test
 "the same" (52 back-end tests carry skip marks), and one rule lost in the helper files. Both are being or have been put right by the helper
@@ -503,3 +506,17 @@ end's early returns, and the landing queue.
 
 **Usage.** 65 percent of the five-hour window at 22:52, 76 at 22:58: no new helper since 22:51. The window resets at 00:10, so the second
 exception (under an hour to go, under 90 percent used) applies from 23:10.
+
+**23:09, second landing:** the test-name tool (with the auditor's four fixes) and the hooks' wording, on the full check, ten minutes, every
+step green. The test work can start.
+
+**The first wave is written.** Besides the pieces above: the lessons file (149 entries to 125, 946 lines to 710; the maintainer's quoted entry
+is the same to the byte, checked by the session); the roadmap files (the main one from 95 to 80 KB, the long notes from 99 and 97 to 79 and
+71, a third long-notes file started; the knowledge-base roadmap, the shelved list and the testing page stay above 80 percent because
+what is left in them is open); 68 finished files, about 19,000 lines, to the workshop; the screenshot file in three; the Ask hook's status
+handling in a file of its own, with a recorded order that proves nothing is set at another moment. The session compared every line of the
+roadmap move itself: no words were lost.
+
+**23:10, under the second exception** (84 percent used, 59 minutes to the reset): four auditors on fourteen branches, and eight helpers: the
+main guide (D-C), the design pages (D-H), the test stand-ins (T-1), the three giant back-end test files (T-4a, b, c), the "Show details" chips
+(C-F) and main.py's background-question block (C-J).

@@ -696,6 +696,9 @@ def say_what_is_landed(out: Out, old_tip: str, logdir: Path) -> None:
         new_tip = git("rev-parse", "HEAD").strip()
     except QueueError:
         new_tip = "HEAD"
+    if new_tip == old_tip:
+        out.line("Nothing has landed yet. Nothing was reset or removed. After putting it right, run the queue again.")
+        return
     out.line(
         f"Landed as {old_tip[:9]}..{new_tip[:9]}, checks not finished. Nothing was reset or removed. "
         f"After putting it right, run: python scripts/land_queue.py --log-dir {logdir} --already-landed {old_tip}"
@@ -753,6 +756,7 @@ def run_group(args, pairs: list[tuple[str, str]]) -> int:
                     out.line("Not landed yet: " + (", ".join(b for b, _ in pairs[index:]) or "nothing else"))
                 else:
                     say_what_is_landed(out, old_tip, logdir)
+                    out.line("Not landed yet: " + ", ".join(b for b, _ in pairs[index - 1:]))
                 return code if code in (1, 2) else 1
         return finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, started)
     except QueueError as exc:

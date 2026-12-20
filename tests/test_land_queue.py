@@ -710,6 +710,19 @@ class StoppedHalfwayTests(QueueTestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("STOPPED at b-two: land_lane.sh exited 1", out)
         self.assertSaysWhatIsLanded(out, old_tip, self.box.git("rev-parse", "HEAD"))
+        self.assertIn("Not landed yet: b-two", out)
+
+    def test_a_first_branch_that_fails_says_that_nothing_has_landed(self):
+        self.stage(self.BEFORE_PICKING, 'if [ "$STAGE" = pick ] && [ "$BR" = b-one ]; then echo "stand-in: no pick"; exit 1; fi')
+        one, two = self.two_docs_branches("b-two")
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(one, two)
+        self.assertEqual(code, 1, out)
+        self.assertEqual(self.box.git("rev-parse", "HEAD"), old_tip)
+        self.assertIn("Nothing has landed yet. Nothing was reset or removed. After putting it right, run the queue again.", out)
+        self.assertIn("Not landed yet: b-one, b-two", out)
+        self.assertNotIn("Landed as", out)
+        self.assertNotIn("--already-landed", out)
 
     def test_a_failed_method_list_step_says_what_is_landed(self):
         self.stage(self.AFTER_REGENERATING, 'if [ "$STAGE" = regen ]; then echo "stand-in: no list"; exit 1; fi')

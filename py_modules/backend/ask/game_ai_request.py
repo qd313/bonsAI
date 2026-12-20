@@ -105,7 +105,6 @@ from backend.knowledge.kb_notes_turn_flags import notes_for_the_ai, prompt_turn_
 from backend.prompts.ollama_prompts import (
     extract_strategy_asked_entity,
     kb_card_names,
-    kb_text_covers_asked_entity,
     user_consents_strategy_spoilers,
 )
 from backend.ask.ask_early_returns import refuse_or_answer_early
@@ -120,6 +119,7 @@ from backend.ask.ask_answer_cleanup import (
     take_out_power_suggestion_and_cover_ending,
 )
 from backend.ask.ask_power_facts import power_facts_of_this_turn
+from backend.ask.ask_spoiler_rules import what_the_question_names
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -136,7 +136,6 @@ from backend.spoilers.strategy_spoiler_policy import (
 )
 from backend.knowledge.knowledge_base_service import (
     kb_coverage_to_transparency,
-    lookup_game_genres,
     resolve_title_from_question,
     retrieve_knowledge_context,
     should_retrieve_knowledge,
@@ -515,29 +514,10 @@ async def run_game_ai_request(
         )
 
         strategy_spoiler_consent_effective = False
-        strategy_spoiler_game_genres = lookup_game_genres(settings, app_id)
-        # Card titles from the attached block are a gazetteer, so a question that names one is
-        # resolved as a fact rather than guessed from phrasing. Empty when nothing attached,
-        # which just falls the extractor back to its patterns.
-        strategy_spoiler_asked_entity = extract_strategy_asked_entity(
-            question_for_model,
-            known_entities=kb_card_names(kb_text),
-            # A game whose own name doubles as one of its own entities' names (Hollow Knight is
-            # both the game and its final boss) must not have that name alone read as naming a
-            # note -- see extract_strategy_asked_entity's ``game_name`` doc.
-            game_name=app_name or text_resolved_title,
-        )
-        # Plan 54 gap 2, streaming: hand the named thing to the live poll before ask_ollama runs,
-        # the same guard shape _publish_thinking_phase_key already uses, so the screen can open a
-        # spoiler box on the first streamed word instead of waiting for completion.
-        if (
-            strategy_spoiler_asked_entity
-            and isinstance(active_rid, int)
-            and hasattr(plugin, "_publish_asked_entity")
-        ):
-            plugin._publish_asked_entity(active_rid, strategy_spoiler_asked_entity)
-        strategy_spoiler_kb_entity_match = kb_text_covers_asked_entity(
-            kb_text, strategy_spoiler_asked_entity
+        strategy_spoiler_asked_entity, strategy_spoiler_kb_entity_match, strategy_spoiler_game_genres = (
+            what_the_question_names(
+                plugin, settings, question_for_model, kb_text, app_id, app_name, text_resolved_title, active_rid
+            )
         )
         # Follow-up memory, step one: remember this question's named thing (or, failing that,
         # the top attached note's own name) for the *next* Strategy/Expert question about this

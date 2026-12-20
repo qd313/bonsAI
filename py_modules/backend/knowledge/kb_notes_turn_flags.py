@@ -7,15 +7,14 @@ next fact about a turn can join it without another argument threading through th
 
 Used for: Called once per turn by game_ai_request.py's run_game_ai_request, just before it
 asks the model; the result goes to ``ask_ollama`` as ``turn_flags`` and on to
-``build_system_prompt``. The same facts also decide, behind a switch (plan 104, lane H1), whether
-a turn's notes are kept from the AI (``notes_for_the_ai``). Since plan 107 (lane KC) that is only
+``build_system_prompt``. The same facts also decide, behind a switch, whether
+a turn's notes are kept from the AI (``notes_for_the_ai``). That is only
 the turn whose question names a thing no found note names, the second fact in the set; a turn
 that only the two scores doubt keeps its notes, because those scores doubt right notes too.
 
 Solves: The two lines are decided after the AI has written (kb_notes_footers.py), so the AI's
 own instructions carried no sign of them: asked about a boss the notes do not have, it answered
-as if it knew, and the back end's line was the only place the reply admitted it (plan 103,
-lane R2). Everything the lines are decided from is already known before the call, so the same
+as if it knew, and the back end's line was the only place the reply admitted it. Everything the lines are decided from is already known before the call, so the same
 two rules can run first. A genre card is attached when nothing matches, so "No close match"
 carries most of these turns and this has to be true for it as much as for "Not in my notes".
 
@@ -59,7 +58,7 @@ def prompt_turn_flags(
     """The named facts about this turn for the prompt: ``TURN_FLAG_NOTES_DO_NOT_COVER`` when
     either honesty line will show on the finished reply, nothing otherwise. With it comes
     ``TURN_FLAG_NAMED_THING_NOT_IN_NOTES`` when "No close match" shows because the question names
-    a thing that is in none of the attached notes (plan 107 lane KC), and not merely because the
+    a thing that is in none of the attached notes, and not merely because the
     two scores are low.
 
     A thank-you or off-topic turn searched no notes, so it is never flagged (the footer step
@@ -69,7 +68,7 @@ def prompt_turn_flags(
     ``ollama_prompts.HONEST_UNKNOWN_IN_SPEED_ON`` set, a Speed turn is read by the Strategy rules
     (the footer step is not changed and still writes nothing in Speed).
 
-    ``carried_hold_back`` (plan 109 lane KF1, kb_followup_memory.held_back_carries_on): a bare
+    ``carried_hold_back`` (kb_followup_memory.held_back_carries_on): a bare
     follow-up after a held-back turn. It gets both facts, as that turn did, whatever its own search
     found; the footer step is told the same, so it ends the reply with "No close match" too.
     """
@@ -110,8 +109,7 @@ def prompt_turn_flags(
 
 def notes_held_back_from_ai(turn_flags: Collection[str]) -> bool:
     """True when this turn's notes are to be kept from the AI: the question names a thing that no
-    found note names, and ``ollama_prompts.NOTES_LEFT_OUT_ON`` is on (plan 104 lane H1, version one,
-    narrowed by plan 107 lane KC). A turn marked by the two scores alone keeps its notes."""
+    found note names, and ``ollama_prompts.NOTES_LEFT_OUT_ON`` is on. A turn marked by the two scores alone keeps its notes."""
     return bool(ollama_prompts.NOTES_LEFT_OUT_ON) and TURN_FLAG_NAMED_THING_NOT_IN_NOTES in turn_flags
 
 

@@ -8,15 +8,13 @@ troubleshooting question in the first place. This file makes that call by matchi
 question's wording against a list of known problem topics.
 Used for: The one moment, in the knowledge-base search code, that decides whether to
 search the troubleshooting tips at all for this question.
-Solves: The check this file replaced only recognised a question as troubleshooting if it
-literally contained the word "deck" or "proton". Most of the tip sheet's topics -- stick
-drift, a stuck download, no sound -- have nothing to do with either word, so 24 of the tip
-sheet's 27 topics could never be reached by anything a real person would type.
+Solves: A check that only looked for the word "deck" or "proton" would miss most of the tip
+sheet's topics -- stick drift, a stuck download, no sound -- which have nothing to do with
+either word. This file knows a word list for every topic the tip sheet covers (the list is
+``_TOPIC_RULES`` below), so a question about any of them can reach its tip.
 Does not: Change how the question is phrased to the AI, whether a Proton log gets
 attached, what the reply is tagged with, or the message about permissions shown on
-screen. All four of those keep the older, narrower word check they were already using.
-
-Locked as decision D16 (2026-08-06). See docs/archive/rag-pr2-signoff.md.
+screen. All four of those keep the older, narrower word check they already use.
 
 Why this is its own separate check rather than widening the older one
 (``question_matches_troubleshooting_log_context``, which several other things already
@@ -64,11 +62,11 @@ from __future__ import annotations
 
 import re
 
-# Plan 100 lane T2 (Deck bug P100-TIPS-01): sentences that say the GAME closes, quits or will
-# not open. Unlike the bare word "crash" (a car crashes, a boss crashes into you) these cannot
-# be a strategy question, so they route to the crash tips even when a game is in context -- the
-# chat's own game counts as one, which is why "my game keeps closing on its own" in a chat about
-# Hollow Knight used to get three Hollow Knight notes and no tip. They are still listed under the
+# Sentences that say the GAME closes, quits or will not open. Unlike the bare word "crash" (a car
+# crashes, a boss crashes into you) these cannot be a strategy question, so they route to the crash
+# tips even when a game is in context. The chat's own game counts as one: without this, "my game
+# keeps closing on its own" in a chat about Hollow Knight would get three Hollow Knight notes and
+# no tip. They are still listed under the
 # "crash" topic below (retrieval prefers that topic's tips); question_targets_compat_corpus reads
 # this tuple to let them through the weak-topic gate. "quit" is spelled out as quits/quitting/
 # quiting because the bare stem also starts "quite". "shut off" and "shuts off" are different
@@ -101,8 +99,8 @@ _CRASH_SENTENCE_RULES: tuple[tuple[str, ...], ...] = (
 # "my controller" alone does not route a strategy question into troubleshooting.
 #
 # Rules were written from the corpus's own topic list plus the `tune` compat intents in
-# tests/fixtures/kb_eval_v2.json. The `holdout` intents were not read while writing them --
-# they are the blind check, and the misses are recorded rather than patched away.
+# tests/fixtures/kb_eval_v2.json. The `holdout` intents were deliberately not read while writing
+# them: they are the blind check, so a miss there is recorded, not patched away. Keep it that way.
 _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
     "proton": (
         ("proton",),
@@ -136,8 +134,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("online", "kicks"),
         ("online", "kicked"),
     ),
-    # Plan 103 lane G1: setting up and fixing mods (the tips filed under "mods"). Three things shape
-    # these rules. (1) No bare "mod": _term_matches checks a boundary only before a term, so "mod"
+    # Setting up and fixing mods (the tips filed under "mods"). Three things shape these rules. (1) No bare "mod": _term_matches checks a boundary only before a term, so "mod"
     # starts "model" and "modern". "mods" and "modding" do not start either word, and "mod " with its
     # trailing space is the exact word (the "lan " trick, see "network"). (2) Weapon and armour "mods"
     # are game items in Fallout 4, Cyberpunk and Warframe, so "mods" alone never routes; it needs a
@@ -261,7 +258,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("storage", "install"),
         ("storage", "gb"),
         ("storage", "out of"),
-        # Plan 100 lane T: how people say "the drive is full" without the word "storage". Each
+        # How people say "the drive is full" without the word "storage". Each
         # needs a second word -- "not enough space" alone is also what a full backpack says.
         # ("isnt enough space",) is the spelling _normalize makes of "isn't enough space".
         ("not enough space", "install"),
@@ -294,7 +291,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         # Written "lan " with a trailing space on purpose. _term_matches only checks a
         # boundary before a term, not after, so a bare "lan" matched inside "land",
         # "language" and "lane" too -- a Paper Mario question ending "...right before they
-        # land" was routed as a network problem (found by helper H, 2026-09-26). _normalize
+        # land" was routed as a network problem. _normalize
         # always pads its output with a single space on both ends and collapses whitespace
         # runs, so every real word is followed by a space somewhere in the haystack; putting
         # that space in the term itself is a boundary check on the term's own end without
@@ -305,7 +302,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("wifi", "cannot see"),
         ("wifi", "cant see"),
         ("wifi", "cant find"),
-        # Plan 102 lane H: tip 167 answers a Deck that cannot find its PC. "pc " carries a trailing
+        # Tip 167 answers a Deck that cannot find its PC. "pc " carries a trailing
         # space like "lan " above, so "cant find the pcsx2 bios" is not a network question.
         # "cant find" with pc or computer also needs a third word about the connection, or
         # "I can't find my computer terminal in the base" (a game question) gets this tip.
@@ -371,7 +368,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("audio", "output device"),
         ("audio", "crackl"),
         ("headphones", "not"),
-        # Plan 100 lane T: sound on the wrong output. "tv speakers" is not an ordinary phrase in a
+        # Sound on the wrong output. "tv speakers" is not an ordinary phrase in a
         # strategy question; "instead of" needs "headphones" beside it.
         ("tv speakers",),
         ("headphones", "instead of"),
@@ -389,7 +386,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         # a stem with it so needs its own entry. Paired with "screen" -- "torn" alone shows
         # up in plenty of sentences that have nothing to do with a display.
         ("screen", "torn"),
-        # Plan 100 lane T: a black screen in the words people use. "black screen" itself stays
+        # A black screen in the words people use. "black screen" itself stays
         # a crash word (weak, below); these name the screen going black and need "screen" beside
         # them so "goes black" alone (a fade, a death) does not route.
         ("screen", "goes black"),
@@ -429,7 +426,7 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("closes itself",),
         ("shuts itself",),
         ("black screen",),
-        # Plan 100 lane T: a game that ends on its own, said the way people say it. Weak like
+        # A game that ends on its own, said the way people say it. Weak like
         # "crash": these route alone only with no game running or named. "game" pairs the words
         # that would otherwise fit a door or a timer ("closes on its own"). The rules that already
         # name the game are in _CRASH_SENTENCE_RULES below and route even with a game in context.

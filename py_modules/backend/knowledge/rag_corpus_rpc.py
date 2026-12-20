@@ -6,7 +6,7 @@ download, cancel one in progress, check for and pull an update, remove it, insta
 from a local folder for testing, pull the preset-chip suggestions it can offer for
 the game you're playing, read that game's tap-to-define words, rank a note lower
 (or take that back) after a thumbs-down, and list or clear every such mark. Each stays a method of the same name on the
-plugin class in main.py; the method's body is now a one-line hand-off to the function here.
+plugin class in main.py; the method's body is a one-line hand-off to the function here.
 
 Used for: get_rag_corpus_status, start_rag_corpus_download, cancel_rag_corpus_download,
 update_rag_corpus, remove_rag_corpus, install_rag_corpus_local,
@@ -224,8 +224,9 @@ async def update_rag_corpus(self):
     Every call ends in one of five ``outcome`` values the screen shows in the row's
     status line -- up_to_date, installed_newer, download_started, download_not_started,
     check_failed --
-    and writes exactly one plugin-log line saying which. On the Deck an Update that
-    found nothing new used to leave no trace at all (plan70-R5.json).
+    and writes exactly one plugin-log line saying which. An Update that
+    finds nothing new must still leave a trace in the log: without the line, nothing on the
+    Deck would say the check ran.
     """
     settings = await self.load_settings()
     local_ver = str(settings.get("rag_corpus_version") or "")

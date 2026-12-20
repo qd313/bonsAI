@@ -4,8 +4,8 @@ Purpose: Tell "what about weapons?" (a new topic, whose notes are worth having) 
 second phase?" or "what about its weak spot?" (still about the thing asked before), from the words alone.
 Used for: kb_followup_memory.held_back_carries_on only, on the question after "I have no notes on X",
 behind that module's HELD_BACK_CARRY_ON switch (off).
-Solves: Plan 109's rule held back the notes of every follow-up there that named no note by its title, so
-"what about weapons?" after a made-up boss lost its good note 3 times of 3 (plan 111 lane KF2).
+Solves: Holding back the notes of every follow-up that named no note by its title would take away a
+good note: "what about weapons?" after a made-up boss lost its good note 3 times of 3 when measured.
 Does not: Decide whether a question is a follow-up at all (kb_followup_memory.looks_like_followup, which
 Auto's choosing rules also use), look at the notes a search found, or change any search words.
 

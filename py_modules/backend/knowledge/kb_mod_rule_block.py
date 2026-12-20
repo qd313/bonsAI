@@ -44,7 +44,7 @@ line each, cut to 60 characters, with new lines, control characters and double q
 and are quoted. A message, a display name or any other free text of a row is never used. The
 question's own words are never copied into the block.
 
-Tips that only "load order" pulled in (plan 107, lane KD): the topic router sends any question holding those two
+Tips that only "load order" pulled in: the topic router sends any question holding those two
 words to the mods tips. When the block is found for a mod the question names and nothing but those
 words sent the turn to the tips (compat_topic_router.question_routes_only_by_load_order, and the
 troubleshooting gate in ask_topic_instructions does not claim it either), the generic tip is
@@ -77,7 +77,7 @@ except ImportError:  # pragma: no cover - only outside the Decky host
 
     logger = logging.getLogger(__name__)
 
-# The switch (plan 104, lane L2, on trial). Off: with_mod_rule_block() returns its argument untouched.
+# The switch (off while the block is being tried out). Off: with_mod_rule_block() returns its argument untouched.
 MOD_RULE_BLOCK_ON = False
 
 # Most mods one question gets a block for, most items quoted per part of a rule, longest name quoted.
@@ -361,7 +361,7 @@ def _tips_only_because_of_load_order(
 ) -> bool:
     """True when every attached card is a tip and the words "load order" are all that routed the turn there.
 
-    Plan 107, lane KD. The router sends any "load order" question to the mods tips (plan 103); with a
+    The router sends any "load order" question to the mods tips; with a
     rule found for a mod the question names, the generic tip ("load order picks the winner ...")
     would only go ahead of the rule. A turn the log-context gate or another router rule also sends to
     the tips keeps them.

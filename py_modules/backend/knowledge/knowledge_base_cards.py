@@ -54,7 +54,7 @@ def _open(db_path: str) -> sqlite3.Connection:
     # immutable=1, not just mode=ro: the shipped corpus is written once on the
     # maintainer PC and never mutated on device. It tells SQLite to skip WAL/locking
     # machinery entirely, which is what makes reads safe on an exFAT SD card where
-    # lock files are unreliable. The builder now checkpoints and VACUUMs before
+    # lock files are unreliable. The builder checkpoints and VACUUMs before
     # shipping, so there is no -wal alongside the file to ignore.
     # check_same_thread=False only so close_connection() can close a connection whose thread has
     # ended; no live thread ever reads through another's (see _get_connection).
@@ -76,14 +76,13 @@ def _forget(db_path: str, conn: sqlite3.Connection) -> None:
 def _get_connection(db_path: str) -> sqlite3.Connection:
     """This thread's own read-only connection to the corpus at ``db_path``.
 
-    One connection per thread, never shared. Until 2026-11-11 every thread read through one
-    shared connection, opened with ``check_same_thread=False`` and guarded only while it was
-    being opened. The answer screen asks for its tap-to-define words, chips and notes at the
-    same moment, each in its own worker thread, so two reads ran on one connection at once,
-    and a database error in one read closed the connection under the others. On the Deck
-    (2026-11-11) that crashed the plugin's whole back end inside SQLite 41 s after load; every
-    button then timed out, Install Ollama included. With a connection per thread there is
-    nothing to share, and only the owning thread closes its own while that thread is alive.
+    One connection per thread, never shared. The answer screen asks for its tap-to-define words,
+    chips and notes at the same moment, each in its own worker thread. On one shared connection
+    (opened with ``check_same_thread=False`` and guarded only while it was being opened) two reads
+    ran at once, and a database error in one read closed the connection under the others. On the
+    Deck that crashed the plugin's whole back end inside SQLite 41 s after load; every button then
+    timed out, Install Ollama included. With a connection per thread there is nothing to share,
+    and only the owning thread closes its own while that thread is alive.
     """
     conns: dict[str, tuple[int, sqlite3.Connection]] = getattr(_LOCAL, "conns", None) or {}
     _LOCAL.conns = conns
@@ -105,7 +104,7 @@ def close_connection(db_path: str) -> None:
 
     This thread's own connection and any left by a thread that has ended are closed now.
     A live thread's connection is closed by that thread itself, at the start of its next
-    read, because its number is now out of date.
+    read, because its number is out of date.
     """
     conns: dict[str, tuple[int, sqlite3.Connection]] = getattr(_LOCAL, "conns", None) or {}
     with _CONN_LOCK:
@@ -154,13 +153,12 @@ def _trust_tier_for_compat_row(row: sqlite3.Row) -> str:
 def _trust_tier_for_row(row: sqlite3.Row) -> str:
     """Both wiki tiers require a wiki. ``source_version`` alone is not evidence of one.
 
-    Ordering fault found on device 2026-08-22: this tested ``source_version`` first, and the seed
-    writes a *build* tag there (``seed-1.1``) for maintainer-authored cards that have no source at
-    all. Those 24 cards were reported to the user -- and to the model, which is told the tier --
-    as ``wiki_verified``, the strongest claim available, while the 59 cards with a real wiki URL
-    got the weaker ``wiki_no_patch`` because they carry no revision. No card in the corpus had
-    both, so the top tier was reachable *only* by the fault. Requiring the URL first is what the
-    tier names have always meant.
+    The URL is tested before ``source_version``, never the other way round: the seed writes a
+    *build* tag there (``seed-1.1``) for maintainer-authored cards that have no source at all.
+    Testing the version first reports those cards to the user -- and to the model, which is told
+    the tier -- as ``wiki_verified``, the strongest claim available, while cards with a real wiki
+    URL but no revision would get the weaker ``wiki_no_patch``. Requiring the URL first is what
+    the tier names mean.
     """
     if not row["source_url"]:
         return TRUST_TIER_FALLBACK
@@ -210,11 +208,10 @@ def _lowest_trust_tier(cards: list[KnowledgeCard]) -> str:
 
 # The `game_title` every shared troubleshooting tip card carries. Named here, not inlined,
 # because `_format_block`'s `sources` list builds each entry's title as
-# f"{c.game_title} — {c.name}" (this value, for a tip) while game_ai_request.py's
-# `_parse_kb_attached_notes` used to rebuild that same key from the parsed text block instead --
-# where a tip's header never writes the game title at all (`_card_lines` writes "[Tip: Name]"
-# only), so that side always rebuilt "" and the two keys never matched. See docs/roadmap.md,
-# "A shared troubleshooting tip that has a source page never gets it shown."
+# f"{c.game_title} — {c.name}" (this value, for a tip), and `_parse_kb_attached_notes`
+# (kb_attached_notes.py) has to rebuild that same key from the parsed text block -- where a tip's
+# header never writes the game title at all (`_card_lines` writes "[Tip: Name]" only). It uses this
+# constant so the two keys match.
 _COMPAT_GAME_TITLE = "Shared troubleshooting"
 
 
@@ -250,7 +247,7 @@ def _label_own_game_tips(
 
     ``_compat_row_to_card`` labels every tip shared, because the tip searches that feed it do
     not read ``compat_patterns.app_id``. Relabelled once here, just before ``_format_block``,
-    rather than in each of those searches. Found on the Deck by plan 70: Show details credited
+    rather than in each of those searches. Seen on the Deck: Show details credited
     Deep Rock Galactic: Survivor's Render Scale tip as "Shared troubleshooting — display".
     ``app_id`` holds a Steam AppID or, for a title Steam never numbered, its ``igdb_id``.
     Cards come back unchanged on a library built before that column existed.
@@ -325,9 +322,9 @@ def _format_block(
 ) -> tuple[str, str, list[dict[str, str]]]:
     """Render the KB block, dropping whole cards to fit ``max_bytes``.
 
-    The predecessor byte-sliced the finished string. That cut the last card mid-sentence,
-    threw away the end sentinel so the model could not tell where the corpus stopped and the
-    conversation resumed, and still reported the truncated card in ``sources`` — a citation
+    Cutting the finished string by bytes instead would cut the last card mid-sentence, throw
+    away the end sentinel so the model could not tell where the corpus stopped and the
+    conversation resumed, and still report the truncated card in ``sources`` — a citation
     for text that was no longer there.
     """
     header = [_BLOCK_HEADER, f"Domain: {domain}"]
@@ -365,12 +362,10 @@ def _format_block(
         #
         # Every kept card gets an entry here, whether or not it has a source page -- `url` and
         # `license` are simply "" for a maintainer-authored note or a shared troubleshooting
-        # tip. This used to be `if c.source_url`, which dropped those cards from this list
-        # entirely: the one place the credit line under a reply (build_attribution_entries,
-        # transparency_service.py) reads what actually attached, so a shared tip or a
-        # memory-written note had never once named itself there, even though it plainly shaped
-        # the reply. See docs/roadmap.md, "The credit line under a reply never names a note
-        # with no source page, or a shared tip."
+        # tip. Leaving out cards without a source URL would hide them from the one place the
+        # credit line under a reply (build_attribution_entries, transparency_service.py) reads
+        # what actually attached: a shared tip or a memory-written note would never name itself
+        # there, even though it plainly shaped the reply.
         sources = [
             {
                 "title": f"{c.game_title} — {c.name}",

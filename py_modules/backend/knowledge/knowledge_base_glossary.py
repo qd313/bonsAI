@@ -146,7 +146,7 @@ def glossary_for_turn(
     settings: dict, app_id: str = "", question: str = "", earlier: Any = None
 ) -> dict[str, Any]:
     """The words for one turn's game: the running game when there is one, else the game the question
-    names, else the game the chat has been about -- the same pick the notes make (plan 97 L5)."""
+    names, else the game the chat has been about -- the same pick the notes make."""
     if str(app_id or "").strip():
         return glossary_for_game(settings, app_id)
     db_path = resolve_corpus_db_path(settings)

@@ -3,18 +3,18 @@
 Purpose: After the model has answered, decide whether the reply gets one of the three short
 footers about the notes -- "not in my notes" (the search found nothing for a game whose notes are
 covered), "no close match" (a note came back, but it was a stretch) or "no notes for this game"
-(the library holds nothing on the game, plan 104 lane H2) -- and append it. On an ending question, whose
-whole answer sits inside one cover, the line goes above the cover instead (plan 111).
+(the library holds nothing on the game) -- and append it. On an ending question, whose
+whole answer sits inside one cover, the line goes above the cover instead.
 
 Used for: Called by game_ai_request.py's run_game_ai_request, once per successful reply, right
 after the safety notice and before the spoiler cover step.
 
-Solves: The decision reads eight facts about the turn and was the biggest self-contained piece of
+Solves: The decision reads many facts about the turn and was the biggest self-contained piece of
 game_ai_request.py, which had reached its size limit. The wording of the footers and the rules
 for each one stay in kb_not_in_notes_notice.py; this only asks it and appends the answer.
 
 Does not: Write the footers' wording, search the notes, or touch a reply the model did not
-finish. The tip-sheet line "No tip for this" was retired by the maintainer on 2026-09-27.
+finish. There is no tip-sheet footer ("No tip for this" is not shown any more).
 """
 
 from __future__ import annotations
@@ -59,23 +59,22 @@ def append_kb_notes_footers(
     whose notes are covered, where this particular question read as troubleshooting and got
     routed to the tip sheet instead (kb_domain == "compat"), and nothing there matched either.
     The line would be true but misleading -- the search never looked in the notes this turn. Nor
-    on a turn whose note or tip was found but cut for room (kb_notes, plan 74 lane 5): the notes
-    did not come up empty there. Nor on a thank-you or an off-topic turn (``courtesy_turn``, plan 100
-    lane M2): the notes were never searched, so "not in my notes" would be a claim about a search
+    on a turn whose note or tip was found but cut for room (kb_notes): the notes
+    did not come up empty there. Nor on a thank-you or an off-topic turn (``courtesy_turn``): the notes were never searched, so "not in my notes" would be a claim about a search
     nobody ran, and the reply is returned exactly as the model wrote it.
 
-    ``notes_held_back`` (plan 104 lane H1) says the notes were found but kept from the AI. The lines are
+    ``notes_held_back`` says the notes were found but kept from the AI. The lines are
     still decided from what the search found, so "No close match" still shows; only the log line changes.
 
-    ``carried_hold_back`` (plan 109 lane KF1): a bare follow-up treated like the held-back turn before it.
+    ``carried_hold_back``: a bare follow-up treated like the held-back turn before it.
     Its own search may have found a close-looking note, but the AI was told the notes do not cover it
     (kb_notes_turn_flags.prompt_turn_flags), so a turn that found notes ends "No close match" all the same.
 
-    ``whole_answer_covered`` (plan 111): the caller has just put the whole answer inside an ending question's
+    ``whole_answer_covered``: the caller has just put the whole answer inside an ending question's
     cover. The line then stands above the cover and nothing is added under it. An answer that came back empty
     was not covered, so the text must also open with the cover. A cover the model wrote itself is not this one.
 
-    A checklist alone (plan 111) gets no line: no answer bubble is drawn to put it in.
+    A checklist alone gets no line: no answer bubble is drawn to put it in.
     """
     if courtesy_turn:
         return response_text
@@ -91,12 +90,12 @@ def append_kb_notes_footers(
         kb_coverage_status=str(kb_coverage_transparency.get("kb_coverage_status") or ""),
         kb_notes=str(kb_transparency.get("kb_notes") or ""),
     ) and not tip_sheet_came_back_empty
-    # The second line (D88). It fires on the case the first cannot reach: a note DID come back,
+    # The second line. It fires on the case the first cannot reach: a note DID come back,
     # and it was a stretch. No tie-break is needed or written -- "Not in my notes" requires
     # nothing to have attached and this requires something to have, so the two are mutually
     # exclusive by construction.
     #
-    # Plan 70 helper B, bug 1: `kb_attached_notes` carries each note's own card text alongside
+    # `kb_attached_notes` carries each note's own card text alongside
     # its title, so a question that describes a note instead of naming it still counts as a real
     # match -- see should_show_no_close_match_notice_for_turn's own doc for the rest of this.
     show_no_close_match = should_show_no_close_match_notice_for_turn(
@@ -107,7 +106,7 @@ def append_kb_notes_footers(
         question_for_kb_search=question_for_kb_search,
         kb_attached_notes=kb_attached_notes,
     ) or (carried_hold_back and bool(kb_transparency.get("kb_attached")) and not show_not_in_notes)
-    # The third line (plan 104 lane H2): the library holds nothing for the game. It needs a game
+    # The third line: the library holds nothing for the game. It needs a game
     # the library does not hold and the two above need one it does, so it never stacks with
     # them; the `not` terms say so in the code as well.
     show_no_notes_for_game = (

@@ -465,7 +465,7 @@ def write_manifest(path: str, manifest: dict[str, Any]) -> None:
 
 
 def _migrate_compat_patterns_v2(conn: Any) -> None:
-    """Add Phase 3 columns/tables when opening a v1 corpus.db."""
+    """Add the platforms column, the keyword-search table and the vector table when opening an older corpus.db."""
     row = conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='compat_patterns'"
     ).fetchone()
@@ -505,7 +505,7 @@ def _migrate_compat_patterns_v2(conn: Any) -> None:
 
 
 def _migrate_compat_patterns_v4(conn: Any) -> None:
-    """Add the per-game ``app_id`` column (schema v4, D29) when opening an older corpus.db.
+    """Add the per-game ``app_id`` column (schema version 4) when opening an older corpus.db.
 
     Null means the tip is shared, which is every tip that existed before this column --
     additive, no re-authoring needed. Not the numeric Steam AppID for every row: a title with

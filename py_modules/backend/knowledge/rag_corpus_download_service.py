@@ -453,8 +453,8 @@ async def run_rag_corpus_download(
     ``on_installed(root, version)`` runs after the files are in place and before the state
     says ``done``. The caller saves the new path there: the screen stops polling the moment it
     reads ``done`` and checks "installed" once, from settings, so a save that landed after
-    ``done`` left the section reading "Not installed" until the tab was reopened (measured on
-    the Deck, plan64-TWO-TAPS-DOWNLOAD.json). If it raises, the download counts as failed.
+    ``done`` left the section reading "Not installed" until the tab was reopened (seen on
+    the Deck). If it raises, the download counts as failed.
     """
 
     def log(msg: str) -> None:

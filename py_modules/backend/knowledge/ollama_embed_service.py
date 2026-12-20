@@ -36,7 +36,7 @@ class OllamaEmbedError(Exception):
 #
 # This module is the ONLY owner of prefix logic. scripts/kb/eval_kb_embed_models.py imports these
 # rather than keeping its own copies: the eval applying prefixes while production did not is
-# exactly how the 2026-07-31 bake-off ended up measuring something that was never shipped.
+# exactly how an earlier model comparison ended up measuring something that was never shipped.
 # Branching is by model family so the eval can sweep non-nomic models through one code path.
 
 

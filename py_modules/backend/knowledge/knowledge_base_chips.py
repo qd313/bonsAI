@@ -20,7 +20,7 @@ first.
 Solves: A chip carousel built from raw section names read "How do I beat
 Praetorian?" six times over once one title's card count skewed toward one
 kind -- `_list_game_sections_for_chips()` round-robins across kinds instead
-of taking the first N by kind. Coverage reporting used to conflate "nothing
+of taking the first N by kind. Coverage reporting must not conflate "nothing
 is running" with "a game is running but the corpus has nothing for it";
 `summarize_kb_coverage()` tells those two apart.
 
@@ -46,8 +46,7 @@ from backend.spoilers.strategy_spoiler_policy import name_appears_in_text
 _CHIP_TEXT_MAX_LEN = 80
 
 # How many of the running game's own chips the library offers. Ten, not six: with one chip
-# showing at a time a given chip came back about every 66 seconds on six, about 108 on ten
-# (plan 79, D122 item 9).
+# showing at a time a given chip came back about every 66 seconds on six, about 108 on ten.
 _GAME_CHIP_POOL_SIZE = 10
 
 # Section types surfaced first for session preset chips (boss / stuck-style). This is the
@@ -55,14 +54,14 @@ _GAME_CHIP_POOL_SIZE = 10
 # priority that lets an earlier kind take every slot. Kinds absent from this tuple still
 # appear, after the ones listed.
 #
-# "starting_out" goes first (D65): a new player should see the "How do I get started" chip
+# "starting_out" goes first: a new player should see the "How do I get started" chip
 # before anything else the corpus offers, when a game has one.
 _CHIP_SECTION_TYPE_ORDER = ("starting_out", "boss", "dungeon", "encounter", "area", "quest", "enemy", "item")
 
 # Insertion order is the display order for compat chips — see _compat_chip_candidates.
 # Note "deck" is textually identical to a static carousel seed (src/features/preset-carousel/presets.ts), so it is
 # ordered after "proton"; de-duplicating the two lists properly needs the seed list shared
-# across the TS/Python boundary and is tracked separately under roadmap Bugs.
+# across the TS/Python boundary, which nothing does yet.
 _COMPAT_CHIP_TEMPLATES: dict[str, str] = {
     "proton": "Any known Proton issues for this game?",
     "controller": "Any Steam Input issues for this game?",
@@ -72,7 +71,7 @@ _COMPAT_CHIP_TEMPLATES: dict[str, str] = {
 # Generic compat chips are capped so they cannot crowd out entity-named candidates.
 _MAX_COMPAT_CHIP_CANDIDATES = 2
 
-# Ordering the game's chips by the last question (plan 103, lane C1). After an Ask the notes closest to
+# Ordering the game's chips by the last question. After an Ask the notes closest to
 # what was asked come first and today's order carries on behind them, so nothing is favoured for ever:
 # the next question moves the front of the row again.
 #
@@ -147,8 +146,7 @@ class SessionRagChipCandidatesResult:
     ok: bool
     reason: str = ""
     candidates: list[SessionRagChipCandidate] = field(default_factory=list)
-    # How many of the first candidates are the notes closest to the last question (plan 104, lane C2;
-    # at most _CLOSEST_FIRST, fewer when few notes are close, 0 at every other time). The screen leads
+    # How many of the first candidates are the notes closest to the last question (at most _CLOSEST_FIRST, fewer when few notes are close, 0 at every other time). The screen leads
     # with that many before its usual rotation, so it must be told rather than guess.
     closest_count: int = 0
 
@@ -180,13 +178,12 @@ def summarize_kb_coverage(
 ) -> KbCoverageSummary:
     """Return how many strategy sections the offline corpus has for this game.
 
-    ``text_resolved_title`` is the same D19 text-resolved title game_ai_request.py already
-    hands to the prompt and to ``should_retrieve_knowledge`` when nothing is running -- a game
-    named in the question itself. Until this was threaded through here too, a question like
-    "black mesa how do i tame a horse" with nothing running fell straight into the "no_app"
-    branch below, so the honesty lines (kb_not_in_notes_notice.py) could never fire for it even
-    though a note did attach: the one case where a person is most likely leaning on the model's
-    own memory was the one case where they were never told either way.
+    ``text_resolved_title`` is the same text-resolved title game_ai_request.py hands to the
+    prompt and to ``should_retrieve_knowledge`` when nothing is running -- a game named in the
+    question itself. It has to count here too: without it, a question like "black mesa how do i
+    tame a horse" with nothing running would fall straight into the "no_app" branch below, so the
+    honesty lines (kb_not_in_notes_notice.py) could never fire for it even though a note did
+    attach -- the one case where a person is most likely leaning on the model's own memory.
     """
     if settings.get("use_local_knowledge_base") is not True:
         return KbCoverageSummary(status="kb_off")
@@ -198,7 +195,7 @@ def summarize_kb_coverage(
     # Nothing running at all (desktop context) is a different fact from "a game is running
     # but the corpus has no entry for it" -- conflating the two under one status made Show
     # details claim a match failure when there was no game to match against in the first
-    # place. Same emptiness test D19 already uses just above this call site (game_ai_request.py)
+    # place. Same emptiness test game_ai_request.py uses just above its call site
     # to decide whether text-resolution from the question is the only path into the corpus --
     # a resolved text title counts as "not nothing" here for the same reason it does there.
     if (
@@ -258,7 +255,7 @@ def _starting_out_game_name(name: str, game_title: str) -> str:
     return n
 
 
-# The four newer kinds that name a way of playing (plan 17): the label the chip leads with, and the
+# The four kinds that name a way of playing: the label the chip leads with, and the
 # words in a note's own name that already say the same thing. "Survival mode" is a note named for
 # its mode, so "Survival tips for Survival mode?" would repeat itself -- "Tips for Survival mode?"
 # reads right for it, and "Survival tips for The Mall atrium?" for a note that only names a place.
@@ -319,10 +316,10 @@ def _list_game_sections_for_chips(
 ) -> list[tuple[str, str]]:
     """One card per kind, then a second from each, until ``limit`` — not the first N by kind.
 
-    Strict kind-priority let one kind take every slot. It looked fine while no title had more
-    than a handful of cards of one kind, then the Phase 4 cards took Ocarina of Time to six
-    boss cards and the whole chip pool became six *"How do I beat X?"* — its items and enemies
-    unreachable, and six boss names offered up in a carousel a player is only browsing.
+    Strict kind-priority lets one kind take every slot. It looks fine while no title has more
+    than a handful of cards of one kind, but once Ocarina of Time had six boss cards the whole chip
+    pool became six *"How do I beat X?"* — its items and enemies unreachable, and six boss names
+    offered up in a carousel a player is only browsing.
 
     Round-robin costs nothing where kinds are already lopsided: Left 4 Dead 2 keeps its
     seventeen `mechanic` cards feeding the pool once the other kinds run dry, so it fills the
@@ -592,9 +589,9 @@ def stack_context_blocks(
 ) -> StackedContext:
     """Stack Proton logs then knowledge cards under a shared byte budget.
 
-    Returns what survived, not just the text. Callers were recording ``kb_attached=True`` from
-    the retrieval result and then stacking, so transparency could claim the knowledge base was
-    attached and cite its sources when stacking had dropped the block entirely.
+    Returns what survived, not just the text. Recording ``kb_attached=True`` from the retrieval
+    result before stacking would let transparency claim the knowledge base was attached, and
+    cite its sources, when stacking had dropped the block entirely.
 
     A block is reported attached only if it went in whole. A truncated block is a fragment
     whose sources no longer describe its contents, which is the same lie in a smaller form.

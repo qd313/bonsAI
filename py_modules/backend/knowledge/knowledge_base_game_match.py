@@ -13,7 +13,7 @@ measurement is not just measuring the game's name against itself.
 Used for: knowledge_base_service.py's retrieval entry point, and the
 coverage and chip-suggestion helpers, all resolve the game through
 `_resolve_game_id()` before searching or counting anything.
-`resolve_title_from_question()` is D19's last resort, tried by the caller
+`resolve_title_from_question()` is the last resort, tried by the caller
 only once nothing is running.
 
 Solves: Word search and title lookups being naive about wording. Without the
@@ -38,14 +38,14 @@ from backend.knowledge.kb_not_in_notes_notice import _content_words
 from backend.knowledge.knowledge_base_cards import _get_connection
 from backend.knowledge.knowledge_base_schema import normalize_alias, resolve_corpus_db_path
 
-# D19: a title named in the question is worth as much as a title Steam happens to be running.
-# 3 characters minimum, locked -- excluding 3-char aliases would fail `hl2 ravenholm`, which is
-# the documented KB-NEWTITLE-01 case this exists to fix.
+# A title named in the question is worth as much as a title Steam happens to be running.
+# 3 characters minimum -- excluding 3-char aliases would fail `hl2 ravenholm`, the kind of
+# question this exists to answer.
 _MIN_TEXT_TITLE_ALIAS_LEN = 3
 
 
 def resolve_title_from_question(settings: dict, question: str) -> str:
-    """Canonical title the question names outright, or "" (D19).
+    """Canonical title the question names outright, or "".
 
     **Last resort only.** Callers must not reach for this while a game is running -- a question
     that mentions Portal 2 while Hades is open is still an Ask about Hades, and letting the text
@@ -55,7 +55,7 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     on word boundaries over the same normalisation the alias table is built with, so `soh` does
     not fire inside "so here".
 
-    **Known risk, accepted at lock time:** short aliases appear in ordinary sentences -- "this
+    **Known risk, accepted:** short aliases appear in ordinary sentences -- "this
     game is hades on my battery" resolves Hades. BM25_RELEVANCE_FLOOR still has to be cleared
     for a card to attach, which catches most of it, not all. Widen the denylist only on evidence
     from QA, not pre-emptively.
@@ -97,7 +97,7 @@ def _resolve_game_id(
     shortcut_name: str,
     text_resolved_title: str = "",
 ) -> tuple[Optional[int], str]:
-    """AppID-first, then alias table, then a title the question named (D19).
+    """AppID-first, then alias table, then a title the question named.
 
     The text-resolved title is tried **last** and only carries what the caller handed over, so
     a running game always wins. Its resolution note is prefixed ``text:`` so Show details can
@@ -148,7 +148,7 @@ def _resolve_game_id(
 
 # Every card in the corpus is written in US English and FTS5's porter stemmer normalises word
 # endings, not spelling variants, so `armour` matched nothing while `armor` found the card
-# sitting right there (measured 2026-08-18, corpus 2026.08.16).
+# sitting right there (measured on corpus 2026.08.16).
 #
 # The query is **widened, never rewritten**: both spellings go in, and _fts_match_query ORs its
 # tokens, so a British question reaches a US-spelled card and a card that ever gets written in

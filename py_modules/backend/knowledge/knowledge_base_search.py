@@ -56,27 +56,26 @@ _COMPAT_BM25 = "bm25(compat_patterns_fts, 5.0, 2.0, 1.0)"
 # negative means better; flipping the sign once here keeps every comparison downstream the
 # obvious direction).
 #
-# Kept LOOSE after PR2: the holdout gate did not justify tightening. Off-topic Asks still
+# Kept LOOSE: the holdout gate of the retrieval bake-off did not justify tightening. Off-topic Asks still
 # score ≤0.75 on the seed; genuine hits remain well above 1.0. Stopword-only queries are
 # _fts_match_query's job, not the floor's.
 BM25_RELEVANCE_FLOOR = 1.0
 
-# --- Compat tips: routed topic + vector recall (D22, 2026-08-18) ---------------------------
+# --- Compat tips: routed topic + vector recall -------------------------------------------
 #
-# D16 works out which topic a troubleshooting question is about. Until now that answer was
-# thrown away -- `match_compat_corpus_topics` had no caller outside its own module -- and the
-# search ran across the whole tip sheet, which is how "the game only responds to the touchpad
-# and ignores the sticks" came back with a gamescope tip about screen resolution that happens
-# to contain the word "ignores".
+# compat_topic_router.py works out which topic a troubleshooting question is about, and this
+# search uses the answer. A search across the whole tip sheet alone is how "the game only
+# responds to the touchpad and ignores the sticks" came back with a gamescope tip about screen
+# resolution that happens to contain the word "ignores".
 #
-# Measured 2026-08-18 on corpus 2026.08.16, and the measurement moved the design: for three of
-# the four KB-ROUTER-01 sentences the on-topic tips were not ranked low, they were **absent** --
+# Measured on corpus 2026.08.16, and the measurement moved the design: for three of
+# the four routing sentences of the test fixture the on-topic tips were not ranked low, they were **absent** --
 # 0 of 8 storage tips, 0 of 10 steam_input tips, 0 of 2 emudeck tips reached the candidate list
 # at all, because the question shares no word with them. A ranking preference cannot promote a
 # card that was never a candidate, so the topic first has to open a recall path.
 COMPAT_TOPIC_RECALL_K = 6
 
-# D22 locks this as a **preference, not a filter**: on-topic tips get a bonus, nothing is
+# This is a **preference, not a filter**: on-topic tips get a bonus, nothing is
 # excluded, and a genuinely better match on another topic can still win. The router guesses,
 # and a filter turns every wrong guess into an empty result; questions that span two topics
 # ("my controller stops working after sleep" is steam_input *and* power) have no single right
@@ -89,23 +88,22 @@ COMPAT_TOPIC_RECALL_K = 6
 # The weight is small on purpose and the reason is arithmetic: with RRF_K = 60, the whole FTS
 # ordering from rank 1 to rank 30 spans 1/61 - 1/90 = 0.0053, while list *membership* is worth
 # 1/61 = 0.0164. A topic bonus at full weight would be three times the entire keyword ordering
-# and would behave as the hard filter D22 rejected. Swept on the tune split 2026-08-18.
+# and would behave as the hard filter this design rejects. Swept on the tune split.
 RRF_W_TOPIC = 0.30
 
 # **The compat path deliberately has no vector recall pass**, unlike strategy sections. It was
-# built, measured and removed on 2026-08-18, for a structural reason and a measured one.
+# built, measured and removed, for a structural reason and a measured one.
 #
 # Structural: the only doors into compat retrieval are `question_targets_compat_corpus` -- which
 # returns True only when a non-weak topic matched -- and the troubleshooting-log path. So
 # reaching this code almost always means a topic matched, which means topic recall has already
 # put candidates in the pool. A vector pass could then only add *off-topic* candidates, which is
-# the opposite of what D22 asks for. Across the 40 compat fixture rows, **zero** reach retrieval
+# the opposite of a preference that only reorders. Across the 40 compat fixture rows, **zero** reach retrieval
 # with no routed topic.
 #
 # Measured: on the tune split it cost a case and gained none -- 27/27 without it, 26/27 with it,
-# and 4/4 on the KB-ROUTER-01 sentences either way. Shipping it anyway would have been symmetry
-# with the strategy path for its own sake. Detail:
-# docs/audit/rag-compat-topic-preference-2026-08-18.md.
+# and 4/4 on the four routing sentences either way. Shipping it anyway would have been symmetry
+# with the strategy path for its own sake.
 
 TYPE_RECALL_K = 3
 
@@ -128,8 +126,8 @@ _FTS_STOPWORDS = frozenset(
     """.split()
 )
 
-# Raised from 12. With function words gone, 12 was cutting into the content of an ordinary
-# two-sentence question; the tail of a long question is now searched rather than dropped.
+# With function words dropped, 12 tokens cut into the content of an ordinary two-sentence
+# question; 24 searches the tail of a long question rather than dropping it.
 _FTS_MAX_TOKENS = 24
 
 # A contraction's ending, not the whole apostrophe. "\w+" alone splits "there's" into "there"
@@ -167,12 +165,12 @@ def _fts_match_query(query: str) -> str:
 
 def _compat_app_id_column_exists(conn: sqlite3.Connection) -> bool:
     """Whether this corpus.db's ``compat_patterns`` table has the per-game ``app_id`` column
-    (schema v4, D29). An installed corpus is never migrated after the fact (see
+    (schema version 4). An installed corpus is never migrated after the fact (see
     knowledge_base_schema.py's ``_migrate_compat_patterns_v4`` docstring, and the test
     ``test_a_library_from_before_per_game_tips_still_attaches_strategy_notes``), so a library
-    built before this column existed can still reach here today. Checked once per query rather
+    built before this column existed can still reach here. Checked once per query rather
     than letting ``AND p.app_id ...`` raise ``sqlite3.OperationalError`` from inside the WHERE
-    clause -- that used to empty every note on such a library (see plan 70's E2 fix note on
+    clause -- that would empty every note on such a library (the same reason as in
     ``_compat_tips_for_app_keys``, the read side this mirrors).
     """
     try:
@@ -186,16 +184,15 @@ def _compat_app_id_filter_clause(
     conn: sqlite3.Connection, *, own_app_keys: tuple[str, ...]
 ) -> tuple[str, list[str]]:
     """The ``AND ...`` clause and its bound params that keep a general tip search from handing
-    back a per-game tip that belongs to a *different* game (bug found on the release library,
-    2026-09-26: a Fallout 4 question also attached Deep Rock Galactic: Survivor's own Render
-    Scale tip -- see GAME_TIP_REROUTE_FLOOR's measurement comment in knowledge_base_service.py
-    for the fuller account).
+    back a per-game tip that belongs to a *different* game (on the release library a Fallout 4
+    question also attached Deep Rock Galactic: Survivor's own Render Scale tip -- see
+    GAME_TIP_REROUTE_FLOOR's measurement comment in knowledge_base_game_tip.py for the fuller
+    account).
 
     A shared tip (``app_id`` NULL) always passes; a per-game tip passes only when its key is
     one of ``own_app_keys`` -- the resolved game's own Steam AppID or ``igdb_id`` (see
     ``_compat_app_keys_for_game``). With no game resolved (``own_app_keys`` empty), only shared
-    tips pass: a general search with no game in context has no "own game" to prefer, and D29's
-    per-game tips were never meant to behave like shared ones.
+    tips pass: a general search with no game in context has no "own game" to prefer, and per-game tips are not meant to behave like shared ones.
 
     Empty string and no params on a library with no ``app_id`` column at all -- see
     ``_compat_app_id_column_exists`` for why that has to be checked rather than let the query
@@ -246,7 +243,7 @@ def _search_compat_patterns(
 # A section's type (`boss`, `area`, `mechanic`) is shown to the model but is not in the FTS
 # index, which indexes (name, card) only -- so "how do i beat the boss" returned **0** candidates
 # on a title whose one boss card was right there, and the vector half did not rescue it either
-# (measured 2026-08-18). The player who does not know the boss's name is the player who needs the
+# (measured). The player who does not know the boss's name is the player who needs the
 # card most.
 #
 # Chosen over indexing the type in FTS because it needs no schema change and no corpus rebuild,
@@ -260,7 +257,7 @@ _TYPE_WORDS: dict[str, tuple[str, ...]] = {
     "quest": ("quest", "quests", "mission", "missions", "sidequest"),
     "encounter": ("encounter", "encounters", "fight", "fights"),
     "mechanic": ("mechanic", "mechanics", "system", "systems"),
-    # "where do I start" / "how do I get started" / "new to this, where do I begin" (D65) --
+    # "where do I start" / "how do I get started" / "new to this, where do I begin" --
     # the same "generic word, not the note's own name" rescue as every other kind above, so a
     # game's own `starting_out` note is pulled in even when the question never says its name.
     "starting_out": ("start", "started", "starting", "begin", "beginner", "beginning", "newbie"),
@@ -446,8 +443,7 @@ def _question_without_typed_game_name(
     name, above the one that holds the real answer: "black mesa how do i get across the
     electrified water" listed "Starting out in Black Mesa" and the opening tram ride ahead of
     "Crossing the electrified waste pools"; "in black mesa how do I tame a horse" matched three
-    notes on "black mesa" alone (workshop:test-evidence/plan64-BLACKMESA-WATER.json,
-    plan70-NO-CLOSE-MATCH-HK-02.json). Taking the name out is not the rejected idea of ranking
+    notes on "black mesa" alone. Taking the name out is not the rejected idea of ranking
     generic notes lower: nothing is ranked down, a word that carried no information is dropped.
 
     Returned unchanged when the name is not in the question or is all of it, and when the question
@@ -483,9 +479,8 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
 
     The word search compares whole words, so "vortigant" matches nothing and "How do I beat a
     vortigant in Black Mesa?" found no Vortigaunt note: it attached three other Black Mesa notes
-    (Nihilanth, Gonarch, HECU Marines) and the answer ended "No close match in my notes"
-    (workshop:test-evidence/plan109-P104-HONEST-03-k.json). The meaning search had that note sixth
-    of the game's 26 and only takes three. A note's name is the one place a slip can be told from
+    (Nihilanth, Gonarch, HECU Marines) and the answer ended "No close match in my notes".
+    The meaning search had that note sixth of the game's 26 and only takes three. A note's name is the one place a slip can be told from
     a made-up word, and the "No close match" line already reads a slip the same way, for the same
     reason (kb_not_in_notes_notice.py `_found_with_a_slip`: five letters or more, the first letter
     the same, a letter missing, one too many or two swapped). A note's own text is not searched for
@@ -535,11 +530,11 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
     return " ".join(out)
 
 
-# Plan 103, lane V3. A note about one way of playing (a versus match, Survival, Realism, a named
+# A note about one way of playing (a versus match, Survival, Realism, a named
 # spot) is the right answer for a question that is about that way of playing, and the wrong note to
 # lead with for a question that never said so: "how to beat tank" put "Surviving the Tank" -- a
 # versus note -- ahead of the game's own "Tank" note, because its title holds the same word and its
-# text holds it three more times (measured 2026-11-10, test question A-L4D2-01).
+# text holds it three more times (measured on a Left 4 Dead 2 test question).
 #
 # So when the first note is of such a kind, the question names neither the mode nor a side, and an
 # ordinary note whose whole title the question spells out (and that the first note's title repeats)
@@ -547,27 +542,28 @@ def _with_note_name_spellings(conn: sqlite3.Connection, game_id: int, question: 
 # last of the notes that attach is the one that makes room, and a versus note still leads when nothing
 # else fits.
 #
-# Plan 104, lane V4: that was a preference and never a filter, and it left the answer leaning on the
-# versus note that attached second (facts kept 0 of 9 on the Tank question). When a question names no
+# That order alone is a preference and never a filter, and it leaves the answer leaning on the
+# versus note that attached second (facts kept 0 of 9 on the Tank question). So when a question names no
 # mode and no side, no game-mode note attaches beside the leading ordinary note; the next notes in line
-# take its place. (First written for notes about the same subject only, a title word in common; the
-# Deck's "what is a good way to deal with a Tank when one shows up" then attached "Versus special
-# infected spawn order and mixes" third, a title that shares nothing with "Tank" -- fix round, 2026-11-16.)
+# take its place. (This covers every game-mode note, not only notes about the same subject with a
+# title word in common: the Deck's "what is a good way to deal with a Tank when one shows up"
+# attached "Versus special infected spawn order and mixes" third, a title that shares nothing with
+# "Tank".)
 # Kept: a note about playing as the leading note's subject ("Playing as the Smoker"), because a plain
 # "how to use smoker" is asking for exactly that and six older Left 4 Dead 2 test questions expect it
-# (measured 2026-11-15: dropping those too pushed all six out of their first three); everything when the
+# (measured: dropping those too pushed all six out of their first three); everything when the
 # question names a mode; and everything when it spells out two or more notes' titles ("charger then
 # boomer then spitter?" is about the infected team's play).
 #
-# The other way round (also lane V4): a question that does name a side or a mode and spells out a
+# The other way round: a question that does name a side or a mode and spells out a
 # game-mode note's whole title ("tips for playing as the hunter in versus" spells out "Playing as the
 # Hunter") gets that note first. The meaning search liked the survivors' "Surviving Hunters and
 # Jockeys" better and it led.
 #
-# Plan 107, lane KA: a question that names a side without spelling a title out ("any tips for pouncing
-# well when I'm on the infected team") used to be left alone, on the thought that nothing in it says
-# which special infected is meant. Something does: "pouncing". Only the Hunter pounces, and the notes
-# agree (checked on the 16 November library: of the seven "Playing as ..." notes, only the Hunter's
+# A question that names a side without spelling a title out ("any tips for pouncing well when I'm
+# on the infected team") must not be left alone on the thought that nothing in it says which special
+# infected is meant. Something does: "pouncing". Only the Hunter pounces, and the notes
+# agree (checked on the library of the day: of the seven "Playing as ..." notes, only the Hunter's
 # text holds a pounce). The note was 18th of the word search, because "infected" and "team" sit in
 # the titles of a dozen versus notes and out-score the one rare word, and 12th by meaning for the same
 # reason. So a question that says the player is on the infected side ("on the infected team", "as the
@@ -587,7 +583,7 @@ _MODE_KINDS = frozenset({"versus", "callout", "survival", "realism"})
 _MODE_WORDS = frozenset({"versus", "vs", "survival", "realism", "callout", "callouts"})
 _MODE_PHRASES = ("playing as", "play as", "as the infected", "infected team", "infected side")
 # The phrases that say the player is ON the infected side. "infected team" alone does not: "how can I
-# trick the infected team" is a survivor's question about them (measured 2026-11-19, plan 107 lane KA).
+# trick the infected team" is a survivor's question about them.
 _PLAYER_SIDE_PHRASES = ("playing as", "play as", "as the infected", "on the infected", "play infected", "playing infected")
 
 
@@ -652,10 +648,9 @@ def _playing_as_note_the_question_describes(cards: list[KnowledgeCard], question
 def _lead_with_the_note_the_question_names(cards: list[KnowledgeCard], question: str) -> list[KnowledgeCard]:
     """``cards`` with the ordinary note the question names by title moved to the front, when the
     first card is a game-mode note the question did not ask for, and with the game-mode notes about
-    that note's subject left out (plan 104, lane V4). A question that names a mode or a side gets the
+    that note's subject left out. A question that names a mode or a side gets the
     game-mode note whose whole title it spells out moved to the front instead, or, when it says the
-    player is on the infected side, the one "Playing as ..." note its other words describe (plan 107,
-    lane KA); nothing else is reordered or dropped."""
+    player is on the infected side, the one "Playing as ..." note its other words describe; nothing else is reordered or dropped."""
     if not cards:
         return cards
     if _question_names_a_mode(question):
@@ -740,12 +735,11 @@ def _search_sections(
 def _genre_fallback(conn: sqlite3.Connection, game_id: Optional[int]) -> Optional[str]:
     """The general card for the game's genre, or None.
 
-    Only a game the library knows, with a genre on file that a card is tagged for, gets a card
-    (plan 104, row P104-M8-NO-NOTES-GENRE-CARD). It used to hand the first card to every game, so
-    a player asking about Terraria was given "Soulslike basics" and the AI borrowed its words
-    ("Vigor", "Energy") as if they were about Terraria: 3 answers of 3 (lane H1, 2026-11-15). A
-    card for another genre is not help with this game, so a game with no notes of its own and no
-    matching genre gets nothing here, and the turn says so (kb_notes_turn_flags.py).
+    Only a game the library knows, with a genre on file that a card is tagged for, gets a card.
+    Handing the first card to every game would give a player asking about Terraria "Soulslike
+    basics", and the AI borrowed its words ("Vigor", "Energy") as if they were about Terraria: 3
+    answers of 3 when measured. A card for another genre is not help with this game, so a game
+    with no notes of its own and no matching genre gets nothing here, and the turn says so (kb_notes_turn_flags.py).
     """
     if game_id is None:
         return None
@@ -772,14 +766,12 @@ def _compat_fallback(
 def _attached_keyword_score(cards: list[KnowledgeCard]) -> float:
     """Strongest keyword score among every card that attached this turn.
 
-    Was ``cards[0].bm25_score`` -- only the single highest-fused card's own score -- which let
-    ``should_show_no_close_match_notice`` print its warning under a reply the model plainly
-    built on a note attached second or third, whenever the fusion winner itself had no keyword
-    support. Sighted on a Hollow Knight boss question, 2026-09-18: fusion put "Starting out in
-    Hollow Knight" first (meaning-only, no keyword hit), while the reply's fight tactics came
-    straight from "Broken Vessel", attached second with a real keyword hit that this function
-    would have caught. See docs/roadmap-details.md, "The 'no close match' line reads wrong next
-    to a note the reply used".
+    Not ``cards[0].bm25_score`` alone -- only the single highest-fused card's own score -- which
+    would let ``should_show_no_close_match_notice`` print its warning under a reply the model
+    plainly built on a note attached second or third, whenever the fusion winner itself had no
+    keyword support. On a Hollow Knight boss question fusion put "Starting out in Hollow Knight"
+    first (meaning-only, no keyword hit), while the reply's fight tactics came straight from
+    "Broken Vessel", attached second with a real keyword hit that this function catches.
 
     0.0 (same as before) when ``cards`` is empty -- the fallback-card path, where nothing
     attached and there is no keyword score to report.
@@ -795,7 +787,7 @@ def _dot_similarity(a: list[float], b: list[float]) -> float:
     """Cosine similarity for L2-normalized Ollama embeddings (dot product).
 
     Length is checked rather than zipped. ``zip`` truncates to the shorter sequence, so a
-    corpus baked at a different dimension used to yield a plausible-looking score computed
+    corpus baked at a different dimension would yield a plausible-looking score computed
     over a prefix of two unrelated spaces — wrong answers with no error anywhere. Callers
     treat the raise as "disable hybrid for this request".
     """
@@ -811,7 +803,7 @@ def _best_meaning_score(
 ) -> Optional[float]:
     """Highest cosine similarity across every candidate ``vectors_by_id`` holds a vector for.
 
-    This is what the D87 "none of these fit" floor reads -- the strongest meaning match in the
+    This is what the "none of these fit" floor reads -- the strongest meaning match in the
     whole candidate pool for this turn, not any one card's rank after fusion. ``None`` when
     there is nothing to measure (an empty pool), which the caller reads as "the floor stands
     down": no embed model, Speed mode, and a corpus with no vectors all end here having never

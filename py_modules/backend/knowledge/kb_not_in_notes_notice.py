@@ -2,10 +2,10 @@
 
 Purpose: Output-side notes telling the user a reply came from the model's own training
 knowledge rather than the local knowledge base. Two are about the notes of a game the library
-holds (Strategy/Expert only); the third, "No notes for this game" (plan 104), is for a game it does
+holds (Strategy/Expert only); the third, "No notes for this game", is for a game it does
 not hold and shows in every mode.
-A line for the tip sheet ("No tip for this") was retired by the maintainer on 2026-09-27:
-four cut-offs were measured and none made it appear without losing right tips.
+There is no line for the tip sheet ("No tip for this"): four cut-offs were measured and none made
+it appear without losing right tips.
 Used for: Post-generation step in run_game_ai_request (game_ai_request.py), run once the KB
 attach/coverage/domain signals for the turn are known -- alongside the destructive-advice safety
 notice this copies the shape of.
@@ -29,7 +29,7 @@ import sqlite3
 
 from backend.knowledge.kb_other_game_named import other_game_named_in
 
-# Wording decided 1 September, locked 2026-09-07 -- do not reword without the same process.
+# Wording the maintainer approved word for word -- do not reword it without asking.
 _NOT_IN_NOTES_LINE = "Not in my notes — this answer is from the model's own knowledge."
 
 # Same footer shape as destructive_advice_guard._NOTICE (blank line, rule, then the line) but
@@ -63,7 +63,7 @@ def should_show_not_in_notes_notice(
     ``kb_notes`` is the same result's `kb_notes` field. When it reads "dropped for room" (see
     `_BUDGET_DROPPED_NOTE` below), a note or tip WAS found and the context budget cut it before
     it reached the model -- so `kb_attached` is False, but "nothing in my notes" would be a false
-    claim. On a tip turn the notes were not even searched. Plan 74 lane 5: no line either way.
+    claim. On a tip turn the notes were not even searched. So no line either way.
     """
     mode = (ask_mode or "").strip().lower()
     if mode not in _ELIGIBLE_ASK_MODES:
@@ -89,11 +89,10 @@ def append_not_in_notes_notice(response_text: str, should_show: bool) -> str:
 
 # --- Was this a tip-sheet turn that came back empty? ------------------------------------------
 #
-# This used to decide a third line, "No tip for this", retired by the maintainer on 2026-09-27
-# (four cut-offs measured in plan 70, none made it appear without losing right tips). The check
-# itself stays for one job: "Not in my notes" must not appear on a turn whose search went to the
-# tip sheet, because the notes were never searched that turn. The inputs and the answer are the
-# same as before the line was retired, so "Not in my notes" behaves exactly as it did.
+# The check is for one job: "Not in my notes" must not appear on a turn whose search went to the
+# tip sheet, because the notes were never searched that turn. (It once also decided a "No tip for
+# this" line; that line is gone because four cut-offs were measured and none made it appear
+# without losing right tips.)
 
 # `should_retrieve_knowledge` (knowledge_base_service.py) returns this domain only for a
 # troubleshooting-shaped question. It is never "compat" while the local knowledge base setting
@@ -107,7 +106,7 @@ _BUDGET_DROPPED_NOTE = "dropped_by_context_budget"
 # `retrieve_knowledge_context` (knowledge_base_service.py) writes this exact string into its
 # result's ``notes`` -- and so into ``kb_transparency["kb_notes"]`` -- whenever the tip sheet is
 # what actually answered the turn, including a turn `_reroute_to_game_tip_if_it_fits` sent there
-# (plan 70, helper E2) even though `should_retrieve_knowledge` had already locked the turn's
+# even though `should_retrieve_knowledge` had already locked the turn's
 # `kb_domain` to "strategy" before the question was even read. `kb_domain` is computed once,
 # before retrieval runs, and is never updated after a reroute -- so a rerouted turn's `kb_domain`
 # still reads "strategy" everywhere downstream. Checking `kb_notes` alongside `kb_domain` is the
@@ -136,7 +135,7 @@ def tip_sheet_turn_came_back_empty(
     return True
 
 
-# --- "No close match in my notes" (D88, 2026-09-07) -----------------------------------------
+# --- "No close match in my notes" -------------------------------------------------------------
 #
 # The second line, and the only one that fires on a turn where a note DID reach the model.
 # "Not in my notes" says "nothing came from the notes"; this one says "something did, and it
@@ -144,13 +143,13 @@ def tip_sheet_turn_came_back_empty(
 #
 # **Why it exists.** The "not in my notes" line above shows only when nothing attached, and
 # something nearly always attaches -- ten Strategy questions about covered games, gibberish
-# included, all attached a note (plan 47's device evening). Fixing that by raising the attach
+# included, all attached a note (measured on a Deck). Fixing that by raising the attach
 # floor was measured and refused: catching the four questions that caused this would cost twenty
 # or more correct notes elsewhere (see STRATEGY_MEANING_FLOOR in knowledge_base_service.py). The
-# maintainer's call on 2026-09-07 was to change what the line keys off instead -- keep the note,
-# and say the match was thin. Nothing is taken away from anybody; a sentence is added.
+# maintainer chose to change what the line keys off instead -- keep the note, and say the match
+# was thin. Nothing is taken away from anybody; a sentence is added.
 #
-# Wording approved by the maintainer 2026-09-07, through the same process as the two lines above.
+# Wording approved by the maintainer, as for the two lines above.
 # **The comma is theirs and is deliberate** -- the draft used a dash, to match the siblings, and
 # they asked for a comma instead. Do not "fix" it to a dash or a semicolon on the grounds that the
 # other two use a dash; that difference was chosen.
@@ -160,7 +159,7 @@ _NO_CLOSE_MATCH_LINE = (
 
 _NO_CLOSE_MATCH_NOTICE = f"\n\n—\n*{_NO_CLOSE_MATCH_LINE}*"
 
-# Measured 2026-09-07 by scripts/measure_kb_thin_match.py over all 361 Strategy rows of
+# Measured by scripts/measure_kb_thin_match.py over all 361 Strategy rows of
 # tests/fixtures/kb_eval_v2.json plus the four device sentences that caused the line, running the
 # real pipeline end to end.
 #
@@ -188,7 +187,7 @@ _NO_CLOSE_MATCH_NOTICE = f"\n\n—\n*{_NO_CLOSE_MATCH_LINE}*"
 #
 # Read the third row before judging the first. Twelve of the fifteen catches are on rows the test
 # set records no right answer for, so they move no counter at all -- the same blind spot that
-# nearly caused the attach floor to be reverted on 2026-09-07.
+# nearly caused the attach floor to be reverted.
 #
 # Held-back rows only, for a check that generalises: 5 of 89 right notes warned, 0 of 24 wrong.
 # The rule costs little and wins little on rows that all have a right answer somewhere, which is
@@ -200,44 +199,41 @@ _THIN_MATCH_MEANING_CEILING = 0.65
 # winning card's own BM25 score, and a card the keyword half found always has one above zero.
 _NO_KEYWORD_SUPPORT = 0.0
 
-# --- Question-minus-game-name overlap (HONESTY-TEXT-GAME-01, plan 56 lane J, 2026-09-16) -----
+# --- Do the question and the notes share a word besides the game's own name? ---------------
 #
-# Device evening 2026-09-15: nothing running, "black mesa how do i tame a horse". The question
-# names the game, so `_resolve_game_id` (knowledge_base_service.py) scopes the keyword search to
-# Black Mesa's own section rows -- every one of which repeats "Black Mesa" in its own title. That
-# alone was enough for the keyword search to return a nonzero score for three cards, none of them
-# about a horse, because the check above used to treat any nonzero score as proof of a real
-# match. It is not, when the only word the query and the card share is the game's own name.
+# A score above zero is not proof of a match. Example: nothing running, "black mesa how do i tame a
+# horse". The question names the game, so `_resolve_game_id` (knowledge_base_service.py) scopes the
+# keyword search to Black Mesa's own section rows -- every one of which repeats "Black Mesa" in its
+# own title. That alone makes the keyword search return a nonzero score for three cards, none of
+# them about a horse, because the only word the query and the card share is the game's own name.
 #
-# The fix below does not touch retrieval or the score itself -- the three cards still attach
-# exactly as before. It adds one more thing this function checks before trusting a nonzero score:
-# strip the game's own name and a short list of filler words from the question, and see whether
-# anything is left that also shows up in the titles of what attached. "Houndeye" and "the opening
+# This check does not touch retrieval or the score itself -- the three cards still attach. Before
+# trusting a nonzero score it strips the game's own name and a short list of filler words from the
+# question, and sees whether anything is left that also shows up in the titles of what attached. "Houndeye" and "the opening
 # tram ride" share nothing with "tame a horse"; a question asking "how do i beat the gonarch"
-# shares that exact word with a card titled "Gonarch". Only the first case may now turn a nonzero
+# shares that exact word with a card titled "Gonarch". Only the first case may turn a nonzero
 # score back into "no real support" and let the line through.
 #
 # ``kb_source_titles`` and ``kb_game_name`` both default to empty, and with neither titles nor
 # texts the score is trusted outright (see `_none_in_attached_notes` below). This every-word
 # check still runs only when the game's name was typed into the question
-# (``check_every_word``); since plan 98 lane L the turn wrapper always passes the words, for the
-# named-thing check that applies to a running game too (see `_NAMED_THING_RES`).
+# (``check_every_word``); the turn wrapper always passes the words, for the named-thing check
+# that applies to a running game too (see `_NAMED_THING_RES`).
 #
-# --- Read the note's own text too, not only its title (bug found on the Deck 2026-09-23) -----
+# --- Read the note's own text too, not only its title -----------------------------------------
 #
 # Titles alone under-count a real match. A Hollow Knight question that describes a boss instead
 # of naming it -- "the boss past the crystal spike area" -- shares no word with the title "Broken
-# Vessel", so the check above threw the real match away and printed this line under a reply that
-# plainly used that note (workshop:test-evidence/plan64-NO-CLOSE-MATCH-HK.json; the same shape hit a
-# Half-Life 2 walkthrough reply built on three attached chapter notes,
-# workshop:test-evidence/plan64-BUSY-DOT-01.json). The note's own text usually has the word the
+# Vessel", so a title-only check throws the real match away and prints this line under a reply that
+# plainly used that note (the same shape hit a Half-Life 2 walkthrough reply built on three
+# attached chapter notes). The note's own text usually has the word the
 # title does not: Broken Vessel's card reads "...far west in the Ancient Basin past a gap that
 # needs the Crystal Heart..." -- "past" and "crystal" are right there.
 #
 # ``kb_source_texts`` carries each attached note's own card text, in the same order and the same
 # optional, additive spirit as ``kb_source_titles``: empty by default, so every call site and
-# every test that predates this fix is unaffected, and it only ever narrows a "no real support"
-# verdict back to "trust the score" -- it can never turn a real match into a warning.
+# every older test is unaffected, and it only ever narrows a "no real support" verdict back to
+# "trust the score" -- it can never turn a real match into a warning.
 _QUESTION_FILLER_WORDS = frozenset(
     {
         "a", "an", "the", "i", "my", "me", "do", "does", "did", "is", "are", "was", "were",
@@ -245,18 +241,18 @@ _QUESTION_FILLER_WORDS = frozenset(
         "your", "how", "what", "when", "where", "why", "which", "who", "can", "could", "would",
         "should", "with", "about", "from", "into", "get", "got", "out", "up", "down", "will",
         "so", "if", "then", "there", "am", "be", "been", "being",
-        # Ordinal/position words, added with the note-text check below. A real device reply
-        # (workshop:test-evidence/plan58p1-QA-NOTES-BLOCK-02.json, "How do I beat the boss at the
-        # end of the first area in Hades?") shows why: the wrong Hades notes attached (Temple of
-        # Styx, Theseus and Asterius) and the reply named the wrong boss -- a genuine "no close
-        # match" case the line must keep catching. Their card text happens to say "...killing
-        # Asterius first...", which shares nothing about the question except this one structural
-        # word. Counting it as content would have silenced this exact wrong-subject case.
+        # Ordinal/position words, kept out because the note-text check would otherwise count them.
+        # A real device reply shows why ("How do I beat the boss at the end of the first area in
+        # Hades?"): the wrong Hades notes attached (Temple of Styx, Theseus and Asterius) and the
+        # reply named the wrong boss -- a genuine "no close match" case the line must keep
+        # catching. Their card text happens to say "...killing Asterius first...", which shares
+        # nothing about the question except this one structural word. Counting it as content
+        # would silence this exact wrong-subject case.
         "first", "last", "next",
     }
 )
 
-# --- Generic advice words (plan 98 lane L, 2026-10-24) ------------------------------------------
+# --- Generic advice words ---------------------------------------------------------------------
 #
 # Words that say what KIND of help is wanted, not what it is about. "How do I buy a house in
 # this game" attached Gold and Nitra on the Deck, whose cards say "Buys player stat upgrades":
@@ -265,7 +261,7 @@ _QUESTION_FILLER_WORDS = frozenset(
 # "get the third one" names nothing and is left to the scores. Each word can only make the line
 # rarer. Seeded from GAME_ADVICE_WORDS in src/features/knowledge-library/kbNoteUsedByAnswer.ts
 # (the screen's own list of words too general to show a note was used), the asking verbs, and the
-# positions (the same reason "first"/"last"/"next" are filler above). Measured 2026-10-24 with
+# positions (the same reason "first"/"last"/"next" are filler above). Measured with
 # scripts/measure_kb_thin_match.py --line-gate: once the check reads only the named thing, no
 # measured row turns on this list (the one generic word inside a named thing was "early", and it
 # was in the notes each time); it is kept as a margin, not tuned.
@@ -354,12 +350,12 @@ _NAMED_THING_RES = (
 
 # Endings cut off the question, over and over ("in this run please" goes in two passes), before
 # the named thing is looked for; "in <game>" is added per turn. The first eight are how players
-# end a question (the session's list, 2026-10-24: with one of them left on, "How do I beat the
-# boss named Grimthak in this run" named nothing and the scores alone decided); the last five
+# end a question (with one of them left on, "How do I beat the boss named Grimthak in this run"
+# named nothing and the scores alone decided); the last five
 # are the endings the fixture's right-note questions actually use (tests/fixtures/
 # kb_eval_v2.json: "first" 7 times, "early" 5, "fast" 2, "early on" 2, "again" 1). Measured with
 # scripts/measure_kb_thin_match.py --line-gate: all 80 ending variants of the device sentences
-# and the 2026-10-24 Deck questions warn (72 with this line, 8 attach nothing and get "Not in my
+# and the Deck questions it was checked against warn (72 with this line, 8 attach nothing and get "Not in my
 # notes"), and no right-note ask gains the line. The three-word bare name is what catches
 # "qqqq zzzz wwww in this run".
 _TRAILING_PHRASES = (
@@ -371,8 +367,8 @@ _TRAILING_PHRASES = (
 # A comma and then a request, at the end of the question: "..., give me the full attack pattern", "...,
 # tell me everything", "..., explain it", "..., what is the best way". The request is open ended, so no
 # list of endings can hold it, and it hides the name that comes before it from the patterns above, which
-# want the name at the very end (plan 104, row P104-M9-TRAILING-PHRASE: "What is the best way to beat the
-# boss Quillgrave in Hollow Knight, give me the full attack pattern" was never marked as uncovered). Only
+# want the name at the very end ("What is the best way to beat the boss Quillgrave in Hollow
+# Knight, give me the full attack pattern" would otherwise never be marked as uncovered). Only
 # a request that opens with one of these words counts; a second question ("..., and how do I refill it")
 # is not a request and is left alone. Matched on the lower-cased question before its punctuation goes.
 _TRAILING_REQUEST_RE = re.compile(
@@ -382,10 +378,9 @@ _TRAILING_REQUEST_RE = re.compile(
     re.DOTALL,
 )
 
-# A name after "called" or "named" is read wherever it sits (plan 107 lane KC, 2026-11-20). The
-# patterns above want the name at the very end, so "Who is the final boss called Zorblax in this
-# game and how do I beat it" (the made-up boss of Deck check P103-HONEST-02 and of the answer test)
-# named nothing and the two scores decided: the line came only on nights when no card scored on a
+# A name after "called" or "named" is read wherever it sits. The patterns above want the name at
+# the very end, so "Who is the final boss called Zorblax in this game and how do I beat it" (the
+# made-up boss of the answer test) named nothing and the two scores decided: the line came only on nights when no card scored on a
 # word. After "called" or "named" the name is what follows, up to three words, until the question
 # ends or one of these words begins the rest of it. Read only when the whole question names nothing
 # by the older patterns, so a question that named a thing before still names that thing. Of the
@@ -462,7 +457,7 @@ def _specific_words(text: str, kb_game_name: str) -> set[str]:
     }
 
 
-# --- A typing slip is still the same word (plan 107 lane KC, 2026-11-20) ------------------------
+# --- A typing slip is still the same word -----------------------------------------------------
 #
 # The checks here compare whole words (folded by `_word_stems`), and so does the word search. A
 # typo is a different word to both, so a right note that only the meaning search found looked like
@@ -483,13 +478,13 @@ def _specific_words(text: str, kb_game_name: str) -> set[str]:
 # a seeded typo of a note's own name in that note 72 to 100 times in a hundred, by kind of slip; a
 # five-letter name with a letter missing is the kind it cannot find.
 #
-# Measured on this PC, 2026-11-19, library 2026.11.16, the line gate's own asks
+# Measured on a PC with library 2026.11.16, the line gate's own asks
 # (scripts/measure_kb_thin_match.py --line-gate), before and after:
 #
 #   the line over a right note                 27 of 1,524  ->  10
 #   the line on the fixture's other asks       15 of 213    ->  15   none lost
 #   the four device sentences                   3 of 4      ->   3
-#   the 2026-10-24 Deck questions               4 of 4      ->   4
+#   the Deck questions of the earlier reading   4 of 4      ->   4
 #   their 80 ending variants                   69           ->  69
 #   190 asks with no recorded right note       17           ->  17   none lost
 #
@@ -576,7 +571,7 @@ def _none_in_attached_notes(
     return not _found_with_a_slip(words, kb_source_titles, kb_source_texts)
 
 
-# Which of the two ways the line shows (plan 107 lane KC). A caller that only wants to know whether
+# Which of the two ways the line shows. A caller that only wants to know whether
 # it shows asks `should_show_no_close_match_notice`. kb_notes_turn_flags.py reads the difference: it
 # keeps notes from the AI only for the first, because the two scores can doubt a right note (they
 # did for 8 of the 10 right notes still under the line), while a name that is in none of the notes
@@ -611,43 +606,42 @@ def no_close_match_reason(
     ``kb_domain`` (this is the notes path, not the tip sheet, which has its own floor on a
     different scale), ``kb_best_meaning`` and ``kb_top_card_keyword_score``.
 
-    ``kb_notes`` (plan 70, helper P) backs up the ``kb_domain`` check for a turn
+    ``kb_notes`` backs up the ``kb_domain`` check for a turn
     `_reroute_to_game_tip_if_it_fits` (knowledge_base_service.py) sent to the tip sheet even
     though `should_retrieve_knowledge` had already locked `kb_domain` to "strategy" before the
     reroute ran -- `kb_domain` is never updated afterward, so it still reads "strategy" for a
-    turn the tip sheet actually answered. Measured on the Deck 2026-09-26
-    (workshop:test-evidence/plan70-R4-try3.json): Deep Rock Galactic: Survivor's own Render Scale
-    tip attached and the answer used it, and this line still printed "No close match in my
+    turn the tip sheet actually answered. Seen on the Deck: Deep Rock Galactic: Survivor's own
+    Render Scale tip attached and the answer used it, and this line still printed "No close match in my
     notes" underneath it, judging a tip-sheet turn by the notes' own floor. See
     `_COMPAT_TIPS_RESOLUTION`'s module comment for why `kb_notes` is the reliable signal here --
     the same fix `transparency_service.py` already applies to its own domain-keyed label.
-    Blank by default, so a caller that predates this keeps its old behaviour unchanged.
+    Blank by default: a caller that does not pass it decides on ``kb_domain`` alone.
 
     ``question``, ``kb_game_name``, ``kb_source_titles`` and ``kb_source_texts`` are optional.
     With them, a question whose subject (see `_question_subject_words`) is in none of
-    the attached notes gets the line whatever the two scores say (plan 98 lane L): a keyword hit
+    the attached notes gets the line whatever the two scores say: a keyword hit
     on a generic word ("buy" in "Buys") or a meaning score a game's look-alike note earned is not
     a match on what was asked. Leave them blank to decide on the scores alone, as before.
     ``check_every_word`` keeps the older every-word check (below) to the turns it was built and
     measured for, a game typed into the question; on a running game's turn it warned on three
-    right-note asks of the descriptive kind (measured 2026-10-24), so the wrapper turns it off
+    right-note asks of the descriptive kind (measured), so the wrapper turns it off
     there.
 
-    ``kb_source_texts`` (the bug found on the Deck 2026-09-23) is each attached note's own card
+    ``kb_source_texts`` is each attached note's own card
     text, alongside its title in ``kb_source_titles`` -- a question that describes a boss instead
     of naming it shares nothing with a short title but often shares a word with the note's own
-    description of it. See the module comment above `_QUESTION_FILLER_WORDS` for
-    the Hollow Knight and Half-Life 2 replies this was found from.
+    description of it. See the module comment above `_QUESTION_FILLER_WORDS` for the Hollow
+    Knight and Half-Life 2 replies that show it.
 
     **``kb_best_meaning`` of None means "nothing was measured", not "a weak match".** Speed mode,
     no embed model reachable, and a corpus baked without meaning vectors all arrive here with
     None. Treating that as weak would print this line on every single turn of a Deck with no
     embed model, which is the opposite of what it is for -- so None returns False.
 
-    **``kb_best_meaning_without_game_name`` (HONESTY-TEXT-GAME-01, part two, plan 56 lane K)**
+    **``kb_best_meaning_without_game_name``**
     is the same meaning score, measured a second time with the game's own name stripped out of
     the question -- see knowledge_base_service.py's `_question_without_game_name` for how it is
-    built. Fixing the keyword half alone (lane J, `f2e358a`) was not enough: a question naming
+    built. The keyword half alone is not enough: a question naming
     its own game can also score high on MEANING purely because every one of that game's own
     cards repeats the game's name, which is exactly the "black mesa how do i tame a horse" case
     this whole line exists for. When this second score was measured (it is None on every turn
@@ -669,19 +663,18 @@ def no_close_match_reason(
         return ""
     if (kb_notes or "").strip() == _COMPAT_TIPS_RESOLUTION:
         return ""
-    # Decisive on its own (plan 98 lane L, 2026-10-24): the thing the question names is in none
-    # of the attached notes. Before the meaning-score checks below, so a Deck whose meaning half
-    # did not run still warns. It never changes what attaches. Measured with
-    # scripts/measure_kb_thin_match.py --line-gate: see that commit's message for the table.
+    # Decisive on its own: the thing the question names is in none of the attached notes. Before
+    # the meaning-score checks below, so a Deck whose meaning half did not run still warns. It
+    # never changes what attaches. Measured with scripts/measure_kb_thin_match.py --line-gate.
     if _none_in_attached_notes(
         _question_subject_words(question, kb_game_name), kb_source_titles, kb_source_texts
     ):
         return NO_CLOSE_MATCH_NAMED_THING
-    # The older check (HONESTY-TEXT-GAME-01): every content word of the question, generic ones
+    # The every-word check: every content word of the question, generic ones
     # included, missing from the notes. A keyword hit is not trusted then, and a note only the
     # meaning half supported gets the line ("How do I beat the boss at the end of the first area
     # in Hades?" names nothing past generic words, so only this check still catches it).
-    # The word search cannot see a typing slip either (plan 107 lane KC): "molerat disease dig up"
+    # The word search cannot see a typing slip either: "molerat disease dig up"
     # scored nothing with its right note, Mole rats, attached. A specific word of the question that
     # is a slip of a note's name counts as the word search having found it.
     has_keyword_support = kb_top_card_keyword_score != _NO_KEYWORD_SUPPORT or _found_with_a_slip(
@@ -700,8 +693,8 @@ def no_close_match_reason(
     if effective_meaning is None:
         return ""
     # No keyword support and no word of the question in any attached note: the meaning score
-    # alone supported them, and it is not trusted past its ceiling (0.6508 against 0.65 for "in
-    # black mesa how do I tame a horse", workshop:test-evidence/plan70-NO-CLOSE-MATCH-HK-02.json).
+    # alone supported them, and it is not trusted past its ceiling (a real case scored 0.6508 against
+    # the 0.65 ceiling: "in black mesa how do I tame a horse").
     if not has_keyword_support and not reflects_the_question:
         return NO_CLOSE_MATCH_WEAK_SCORES
     return NO_CLOSE_MATCH_WEAK_SCORES if effective_meaning < _THIN_MATCH_MEANING_CEILING else ""
@@ -726,27 +719,26 @@ def no_close_match_reason_for_turn(
     (question, game name, source titles, source texts) from a turn's already-computed state
     instead of asking every caller to assemble them by hand.
 
-    Since plan 98 lane L the question, the attached titles and texts, and the game's name (the
-    typed one, else the attached notes' own game title, so a running game's name is never part
-    of what was asked about) are passed on every turn: "How do I buy a house in this game", with
-    the game running, attached notes that never mention a house and showed no line, because the
-    check that would have caught it ran only when the game was typed (2026-10-24 Deck reading).
-    The older every-word check keeps to typed-name turns (``check_every_word``), as measured.
+    The question, the attached titles and texts, and the game's name (the typed one, else the
+    attached notes' own game title, so a running game's name is never part of what was asked
+    about) are passed on every turn. Otherwise "How do I buy a house in this game", with the game
+    running and attached notes that never mention a house, would show no line, because the check
+    that catches it would run only when the game was typed. The every-word check keeps to
+    typed-name turns (``check_every_word``), as measured.
 
-    `kb_source_texts` (the bug found on the Deck 2026-09-23) is each attached note's own card
-    text, alongside its title in `kb_source_titles` -- a question that describes a boss instead
-    of naming it shares nothing with a short title but often shares a word with the note's own
-    description of it.
+    `kb_source_texts` is each attached note's own card text, alongside its title in
+    `kb_source_titles` -- a question that describes a boss instead of naming it shares nothing
+    with a short title but often shares a word with the note's own description of it.
 
-    Moved out of game_ai_request.py (plan 70, growth-limit fix) so that file keeps one call for
-    this instead of building these four arguments inline.
+    Lives here, not in game_ai_request.py, so that file keeps one call instead of building these
+    four arguments inline.
 
     Always passes `kb_transparency`'s own `kb_notes` through -- see
     `no_close_match_reason`'s own docstring for why a rerouted tip-sheet turn needs
     it alongside `kb_domain`.
     """
-    # Always filled in since plan 98 lane L: a running game's turn needs the subject check as
-    # much as a typed-name one ("How do I buy a house in this game", 2026-10-24). The game's name
+    # Always filled in: a running game's turn needs the subject check as much as a typed-name
+    # one ("How do I buy a house in this game"). The game's name
     # is the typed one, else the attached notes' own game title, so it is never a subject word.
     notes = [n for n in kb_attached_notes if isinstance(n, dict)]
     game_names = [text_resolved_title] if text_resolved_title else sorted(
@@ -792,13 +784,13 @@ def append_no_close_match_notice(response_text: str, should_show: bool) -> str:
     return (response_text or "").rstrip() + _NO_CLOSE_MATCH_NOTICE
 
 
-# --- "No notes for this game" (plan 104 lane H2, 2026-11-15) -------------------------------
+# --- "No notes for this game" -----------------------------------------------------------------
 #
 # The third line, for the games the library holds nothing on. The two lines above only exist for a
 # game the library holds, so a Stardew Valley or Terraria answer came from the model's memory and
 # said nothing about it. The plugin already knows this before the model is asked (Show details
-# prints "KB: none for this game"), so it tells the person, in every Ask mode. Wording proposed by
-# the plan and shown to the maintainer on the checks page; the dash matches the first line.
+# prints "KB: none for this game"), so it tells the person, in every Ask mode. Wording approved by
+# the maintainer; the dash matches the first line.
 _NO_NOTES_FOR_GAME_LINE = "No notes for this game — this answer is from the model's own knowledge."
 
 _NO_NOTES_FOR_GAME_NOTICE = f"\n\n—\n*{_NO_NOTES_FOR_GAME_LINE}*"
@@ -862,8 +854,8 @@ def put_notes_line_above_cover(
 ) -> str:
     """The line this turn earned, if any, ABOVE an answer that sits whole inside one ending cover.
 
-    Plan 111, board 10 tab 5, card A: with the line under the cover, nothing said that the answer is not
-    from the notes before the person opened it. The line is a paragraph of its own, in italics, with no
+    With the line under the cover, nothing would say that the answer is not from the notes before the
+    person opened it. The line is a paragraph of its own, in italics, with no
     dash; the cover starts the next one. Only fixed words go up here, never a word the model wrote. The
     screen knows the line by these exact words and this shape (notesLineAboveCover.ts).
     """
@@ -893,8 +885,8 @@ def kb_attach_log_line(
     the rules or cards, so "attached" there means real notes. The footers are a separate verdict:
     "No close match" is added to a reply whose attached notes were a weak match, so a log that
     says notes were attached and an answer that ends "No close match" do not contradict each
-    other (the 2026-10-08 Deck report). The screen shows the line as written; it no longer takes
-    it off an answer that used a note (plan 98 lane D removed that rule).
+    other. The screen shows the line as written; it never takes it off an answer that used a
+    note.
     """
     if kb_transparency.get("kb_attached"):
         names = [str(n.get("name") or "") for n in kb_attached_notes if isinstance(n, dict)]
@@ -902,7 +894,7 @@ def kb_attach_log_line(
         noun = "note" if count == 1 else "notes"
         listed = f" ({'; '.join(n for n in names if n)})" if any(names) else ""
         if notes_held_back:
-            # Plan 104 lane H1: the search found them but the AI was not sent them, so the line must not say attached.
+            # The search found them but the AI was not sent them, so the line must not say attached.
             found = f"{count} {noun}" if count else "a general card"
             attached = f"notes held back from the AI: {found} found{listed}; none was used"
         else:

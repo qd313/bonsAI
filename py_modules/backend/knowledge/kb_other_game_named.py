@@ -4,12 +4,12 @@ Purpose: Tell a question that names a well-known game the notes library has noth
 Elden Ring, Minecraft ...) apart from a bare follow-up that names no game at all. The
 knowledge-base search falls back on the chat's own game when a question names nothing; that
 fallback is right for "what about the fourth one" and wrong for "any tips for the early nights
-in Valheim" asked in a Half-Life 2 chat, which used to get Half-Life 2's notes.
+in Valheim" asked in a Half-Life 2 chat, which would get Half-Life 2's notes.
 Used for: game_ai_request.py, asked only once nothing is running and the library's own title
 match found nothing, right before it would fall back on the chat's own game.
 Solves: A question about a different game, one the library has no notes on, was answered with
-the chat's own game's notes attached. Deck pass 1 of plan 74 saw a Valheim question in a
-Half-Life 2 chat do exactly that.
+the chat's own game's notes attached. A Valheim question in a Half-Life 2 chat did exactly
+that on a Deck.
 Does not: Search the library, guess at names it has not been told, or handle a game the
 library knows -- the library's own alias match wins before this is asked. The list is a
 deliberate short set of well-known titles, not every game on Steam; a title outside it behaves

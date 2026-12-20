@@ -7,8 +7,8 @@ file name or plain name and returns that mod's rule, with the date of LOOT's lis
 `rag_corpus_load_order_game_key()` turns a game given as a key, a Steam id or a title into the key
 the library files its rules under.
 
-Used for: Nothing on the Deck calls it yet. The lane that attaches a rule to a typed question (and
-scripts/kb/check_load_order.py's tests) will read through it.
+Used for: kb_mod_rule_block.py, which attaches a rule to a typed question (that step is switched
+off until it has been tried out on a Deck), and scripts/kb/check_load_order.py's tests.
 
 Solves: One agreed way to find a rule: names compared without case, file ending, spaces or
 underscores (the same key the builder filed them under), a pattern entry matched as a pattern over
@@ -18,7 +18,7 @@ read as "no rule" and is never an error (docs/lessons-learned.md, section 2).
 
 Does not: Search by meaning, rank, call the AI, check anyone's own load order or write anything. It
 opens the library read-only through this thread's own connection (never one shared between threads,
-the way every other library read has done since 2026-11-11) and never raises.
+like every other library read) and never raises.
 """
 
 from __future__ import annotations

@@ -676,6 +676,84 @@ class NodeTestsTests(QueueTestCase):
         self.assertIn("FAILED STEP: node-tests", out)
 
 
+class StoppedHalfwayTests(QueueTestCase):
+    """After the picking has begun, every way of stopping says what is already on the branch and how to go on.
+
+    The practice repo's own copy of land_lane.sh is given one extra step so that each stop can be staged: a
+    pick that exits 1, a missing commit object (git cannot read what was landed), a removed log folder (an error
+    nobody planned for). The branch is cut after that edit, so the queue still sees a clean tree.
+    """
+
+    BEFORE_PICKING = 'for c in $(git rev-list --reverse "$BASE..$BR"); do'
+    AFTER_PICKING = '[ "$STAGE" = pick ] && { echo "== PICKED $BR'
+    AFTER_REGENERATING = '[ "$STAGE" = regen ] && { echo "== REGENERATED'
+
+    def stage(self, anchor: str, shell: str) -> None:
+        self.box.edit("scripts/land_lane.sh", anchor, shell + "\n" + anchor)
+        self.box.commit("practice repo: a lane that goes wrong on purpose")
+
+    def two_docs_branches(self, second: str):
+        one = self.box.branch("b-one", ("Docs: better note text", docs_edit))
+        two = self.box.branch(second, ("Docs: other text", lambda b: b.edit("docs/other.md", "See", "Look at")))
+        return one, two
+
+    def assertSaysWhatIsLanded(self, out: str, old_tip: str, new_tip: str) -> None:
+        self.assertIn(f"Landed as {old_tip[:9]}..{new_tip[:9]}, checks not finished", out)
+        self.assertIn(f"--already-landed {old_tip}", out)
+        self.assertNotEqual(old_tip, new_tip)  # the first branch really is on the working branch
+
+    def test_a_pick_that_exits_1_says_what_is_landed(self):
+        self.stage(self.BEFORE_PICKING, 'if [ "$STAGE" = pick ] && [ "$BR" = b-two ]; then echo "stand-in: no pick"; exit 1; fi')
+        one, two = self.two_docs_branches("b-two")
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(one, two)
+        self.assertEqual(code, 1, out)
+        self.assertIn("STOPPED at b-two: land_lane.sh exited 1", out)
+        self.assertSaysWhatIsLanded(out, old_tip, self.box.git("rev-parse", "HEAD"))
+
+    def test_a_failed_method_list_step_says_what_is_landed(self):
+        self.stage(self.AFTER_REGENERATING, 'if [ "$STAGE" = regen ]; then echo "stand-in: no list"; exit 1; fi')
+        one = self.box.branch("b-code", ("Change: new value", lambda b: b.edit("src/features/x/b.ts", "= 2", "= 7")))
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(one)
+        self.assertEqual(code, 1, out)
+        self.assertIn("STOPPED: the back-end method list could not be regenerated", out)
+        self.assertSaysWhatIsLanded(out, old_tip, self.box.git("rev-parse", "HEAD"))
+
+    def test_a_git_error_after_picking_says_what_is_landed(self):
+        # The picked commit goes missing from the object folder, so listing what was landed fails.
+        self.stage(self.AFTER_PICKING, 'if [ "$STAGE" = pick ]; then h=$(git rev-parse HEAD); rm -f ".git/objects/${h:0:2}/${h:2}"; fi')
+        one = self.box.branch("b-one", ("Docs: better note text", docs_edit))
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(one)
+        self.assertEqual(code, 1, out)
+        self.assertIn("REFUSED: git rev-list", out)
+        self.assertSaysWhatIsLanded(out, old_tip, self.box.git("rev-parse", "HEAD"))
+
+    def test_an_unexpected_error_after_picking_says_what_is_landed_and_keeps_the_traceback(self):
+        # The folder the checks write their logs to is removed behind the queue's back.
+        self.stage(self.AFTER_PICKING, 'if [ "$STAGE" = pick ]; then rm -rf "$LOGDIR"/land-queue-*-steps; fi')
+        one = self.box.branch("b-one", ("Docs: better note text", docs_edit))
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(one)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Traceback", out)
+        self.assertIn("FileNotFoundError", out)
+        self.assertSaysWhatIsLanded(out, old_tip, self.box.git("rev-parse", "HEAD"))
+
+    def test_a_dry_run_of_the_resume_needs_no_log_folder(self):
+        pair = self.box.branch("b-one", ("Docs: better note text", docs_edit))
+        old_tip = self.box.git("rev-parse", "HEAD")
+        code, out = self.box.land(pair)
+        self.assertEqual(code, 0, out)
+        before = set(self.box.logs.iterdir())
+        code, out = self.box.queue("--dry-run", "--already-landed", old_tip)
+        self.assertEqual(code, 0, out)
+        self.assertIn("checked as: DOCS", out)
+        self.assertIn("(dry run: nothing was changed)", out)
+        self.assertEqual(set(self.box.logs.iterdir()), before)
+
+
 class LandLaneTests(QueueTestCase):
     """land_lane.sh keeps working when it is called the old way."""
 

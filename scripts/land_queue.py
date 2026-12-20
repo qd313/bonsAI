@@ -690,6 +690,18 @@ def failure_report(out: Out, step_name: str, log: str, pairs: list[tuple[str, st
     out.line(f"They are landed as {old_tip[:9]}..{new_tip[:9]}. Nothing was reset or removed: you decide what to do next.")
 
 
+def say_what_is_landed(out: Out, old_tip: str, logdir: Path) -> None:
+    """The line every stop after the picking has begun ends with: what is already on the branch, and how to go on."""
+    try:
+        new_tip = git("rev-parse", "HEAD").strip()
+    except QueueError:
+        new_tip = "HEAD"
+    out.line(
+        f"Landed as {old_tip[:9]}..{new_tip[:9]}, checks not finished. Nothing was reset or removed. "
+        f"After putting it right, run: python scripts/land_queue.py --log-dir {logdir} --already-landed {old_tip}"
+    )
+
+
 def summarize(out: Out, pairs, old_tip: str, new_tip: str, plans: list[Plan], results: list[Step], started: float, verdict: str) -> None:
     out.line("")
     out.line("== SUMMARY")
@@ -730,16 +742,26 @@ def run_group(args, pairs: list[tuple[str, str]]) -> int:
     out.line(f"== land queue: {len(pairs)} branch(es) onto {args.work_branch} at {time.ctime()}")
     describe(before, out)
     old_tip = git("rev-parse", "HEAD").strip()
-    for index, (branch, base) in enumerate(pairs, 1):
-        code = land_lane("pick", branch, base, logdir, args.work_branch, f"queue-{stamp}-pick{index}")
-        if code != 0:
-            out.line(f"STOPPED at {branch}: land_lane.sh exited {code}. See {logdir / f'land-queue-{stamp}-pick{index}.log'}")
-            if code == 2:
-                out.line("The cherry-pick is left open. Resolve it by hand and continue it. Then run the checks for what landed with:")
-                out.line(f"  python scripts/land_queue.py --log-dir {logdir} --already-landed {old_tip}")
-                out.line("Not landed yet: " + (", ".join(b for b, _ in pairs[index:]) or "nothing else"))
-            return code if code in (1, 2) else 1
-    return finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, started)
+    try:
+        for index, (branch, base) in enumerate(pairs, 1):
+            code = land_lane("pick", branch, base, logdir, args.work_branch, f"queue-{stamp}-pick{index}")
+            if code != 0:
+                out.line(f"STOPPED at {branch}: land_lane.sh exited {code}. See {logdir / f'land-queue-{stamp}-pick{index}.log'}")
+                if code == 2:
+                    out.line("The cherry-pick is left open. Resolve it by hand and continue it. Then run the checks for what landed with:")
+                    out.line(f"  python scripts/land_queue.py --log-dir {logdir} --already-landed {old_tip}")
+                    out.line("Not landed yet: " + (", ".join(b for b, _ in pairs[index:]) or "nothing else"))
+                else:
+                    say_what_is_landed(out, old_tip, logdir)
+                return code if code in (1, 2) else 1
+        return finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, started)
+    except QueueError as exc:
+        out.line(f"REFUSED: {exc}")
+        say_what_is_landed(out, old_tip, logdir)
+        return 1
+    except Exception:
+        say_what_is_landed(out, old_tip, logdir)
+        raise
 
 
 def finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, started) -> int:
@@ -749,6 +771,7 @@ def finish_group(args, pairs, before, old_tip, stamp, logdir, stepdir, out, star
         label = f"the queue ({', '.join(b for b, _ in pairs)})"
         if land_lane("regen", label, "-", logdir, args.work_branch, f"queue-{stamp}-regen") != 0:
             out.line("STOPPED: the back-end method list could not be regenerated")
+            say_what_is_landed(out, old_tip, logdir)
             return 1
     new_tip = git("rev-parse", "HEAD").strip()
     landed = git("rev-list", "--reverse", f"{old_tip}..{new_tip}").split()
@@ -854,8 +877,17 @@ def main(argv: list[str]) -> int:
 def resume(args, pairs) -> int:
     """Run only the checks for commits already on the working branch (after a hand-resolved conflict)."""
     out = Out()
-    if not preconditions(args.work_branch, [], args.dry_run, out):
+    if not preconditions(args.work_branch, [], args.dry_run, out) and not args.dry_run:
         return 1
+    if args.dry_run:  # no log folder is needed: nothing is written
+        landed = git("rev-list", "--reverse", f"{args.already_landed}..HEAD").split()
+        plans = [classify(sha) for sha in landed]
+        describe(plans, out)
+        needs = group_needs(plans)
+        heavy = heavy_steps(needs, args.names_before, args.max_workers)
+        describe_checks(needs, light_steps(landed, needs), heavy, out, args.names_before)
+        out.line("(dry run: nothing was changed)")
+        return 0
     logdir = Path(args.log_dir)
     logdir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")

@@ -28,17 +28,12 @@ const hoisted = vi.hoisted(() => ({
   boxes: [] as Array<{ props: Record<string, unknown> }>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("./test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: { props: { strTitle?: string } }) => {
-      hoisted.titles.push(String(content.props.strTitle ?? ""));
-      hoisted.boxes.push(content as { props: Record<string, unknown> });
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("./test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: { props: { strTitle?: string } }) => {
+    hoisted.titles.push(String(content.props.strTitle ?? ""));
+    hoisted.boxes.push(content as { props: Record<string, unknown> });
+  }),
+);
 
 const HELP_CHIP = "How to use bonsAI — open quick start";
 const STALE_FLAGS: Record<string, string> = {

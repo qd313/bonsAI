@@ -16,16 +16,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modal: null as unknown }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modal = content;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modal = content;
+  }),
+);
 
 import { VoiceInputSettingsSection } from "./VoiceInputSettingsSection";
 import { resetVoiceInstallMarkerForTests } from "./voiceInstallBusyStore";

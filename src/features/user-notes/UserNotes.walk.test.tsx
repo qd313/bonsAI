@@ -19,11 +19,12 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable, showModal: () => ({ Close: () => undefined }) };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    undefined,
+    { ring: true },
+  ),
+);
 
 import { WALK_RULES, deckAnswer, resetDeckAnswerWalk, type Box, type SteamScrollRule } from "../../test-harness/deckAnswerWalk";
 import { type SteamEl } from "../../test-harness/steamRing";

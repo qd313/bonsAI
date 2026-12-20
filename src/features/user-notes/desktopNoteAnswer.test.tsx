@@ -11,10 +11,11 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[], calls: [] as Record<string, string>[] }));
-vi.mock("@decky/ui", async () => ({
-  ...(await import("../../test-harness/fakeDeckyUi")),
-  showModal: (el: React.ReactElement) => (hoisted.modals.push(el), { Close: () => undefined }),
-}));
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: React.ReactElement) => {
+    hoisted.modals.push(el);
+  }),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: () => undefined } }));
 vi.mock("../../shared/deckyCall", () => ({
   DECKY_RPC_TIMEOUT_MS: 1,

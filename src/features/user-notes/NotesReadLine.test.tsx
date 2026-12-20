@@ -13,18 +13,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[], closed: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return {
-    ...stubs,
-    Focusable: SteamRingFocusable,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       hoisted.modals.push(el);
-      return { Close: () => void (hoisted.closed += 1) };
     },
-  };
-});
+    { ring: true, onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 
 import { NotesReadLine, buildNotesReadLine, notesLineLabel, notesReadFromSnapshot } from "./NotesReadLine";
 import { UserNotesSheet } from "./UserNotesSheet";

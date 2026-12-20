@@ -17,11 +17,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ release: null as null | ((go: boolean) => void), immediate: false }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 vi.mock("../downloads/downloadNotice", () => ({
   confirmDownload: () => (hoisted.immediate ? Promise.resolve(true) : new Promise<boolean>((resolve) => (hoisted.release = resolve))),
 }));

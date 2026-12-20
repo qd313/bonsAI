@@ -17,11 +17,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, renderHook, waitFor } from "@testing-library/react";
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../test-harness/steamRing");
-  return { ...fake, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import { TwoButtonConfirmModal } from "./TwoButtonConfirmModal";
 import { TEXT_SCALE_VAR } from "./text-size/chatTextSize";

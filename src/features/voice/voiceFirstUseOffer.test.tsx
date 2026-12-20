@@ -16,16 +16,11 @@ import { toaster } from "@decky/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ boxes: [] as ReactElement[] }));
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...fake,
-    showModal: (el: ReactElement) => {
-      hoisted.boxes.push(el);
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: ReactElement) => {
+    hoisted.boxes.push(el);
+  }),
+);
 
 import { useVoiceAskInput } from "./useVoiceAskInput";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

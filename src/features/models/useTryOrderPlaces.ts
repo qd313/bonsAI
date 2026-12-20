@@ -57,7 +57,7 @@ export type TryOrderHost = {
   modelAllowHighVramFallbacks: boolean;
 };
 
-export type TryOrderStatus = "off" | "loading" | "ready" | "refused";
+type TryOrderStatus = "off" | "loading" | "ready" | "refused";
 
 export type TryOrderPlaces = {
   status: TryOrderStatus;

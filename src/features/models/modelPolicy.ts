@@ -30,7 +30,7 @@ const GITHUB_REPO_BASE = "https://github.com/qd313/bonsAI";
  */
 export const MODEL_POLICY_README_URL = `${GITHUB_REPO_BASE}/blob/main/docs/guide.md#ai-models-and-licences`;
 
-export type ModelSourceClass = "foss" | "open_weight" | "non_foss" | "unknown";
+type ModelSourceClass = "foss" | "open_weight" | "non_foss" | "unknown";
 
 export type ModelPolicyTierId = "open_source_only" | "open_weight" | "non_foss";
 

@@ -49,7 +49,7 @@ export function normalizeThreeSeeds(
 }
 
 /** decode = Ghost in the Shell scramble-to-resolve reveal (the default); static = plain swaps, for less motion. */
-export type PresetChipAnimationMode = "static" | "decode";
+type PresetChipAnimationMode = "static" | "decode";
 
 export type MainTabPresetAnimatedChipsProps = {
   /** When upstream presets change (e.g. after ask), the row re-seeds from this list. */

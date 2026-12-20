@@ -18,7 +18,7 @@
 import type { ChangeSpacer } from "./changeSpacing";
 
 /** One chip's scroll time line: when it began (Date.now clock) and how long until it may leave. */
-export type ChipScrollReport = { startedAt: number; stayMs: number };
+type ChipScrollReport = { startedAt: number; stayMs: number };
 
 /** What a chip tells its row: for these words, the time line, or null when they fit (or are gone). */
 export type ChipScrollListener = (text: string, report: ChipScrollReport | null) => void;

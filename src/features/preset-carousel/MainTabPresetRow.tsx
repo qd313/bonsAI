@@ -46,7 +46,7 @@ import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { FreshScreenshotChip, useFreshShotHeldForRing } from "./FreshScreenshotChip";
 
 /** What the screenshot offer needs from the Main tab (plan 108f). */
-export type ScreenshotOfferInputs = {
+type ScreenshotOfferInputs = {
   /** The Media library permission after the Kids lock (index.tsx's gated capabilities); false: no look, no offer. */
   allowed: boolean;
   hasAttachment: boolean;

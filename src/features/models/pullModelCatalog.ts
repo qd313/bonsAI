@@ -40,7 +40,7 @@
  */
 import { PULL_MODEL_CATALOG_ADDED_2026_11 } from "./pullModelCatalogAdded";
 
-export type PullModelLicenseClass = "foss" | "open_weight" | "non_foss" | "unknown";
+type PullModelLicenseClass = "foss" | "open_weight" | "non_foss" | "unknown";
 
 export type PullModelUseTag = "chat" | "vision" | "ocr" | "strategy" | "coding";
 

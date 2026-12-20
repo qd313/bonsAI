@@ -38,9 +38,9 @@ export type ConnectionTestResult = {
   error?: string;
 };
 
-export type VisibleCatalogRow = { kind: "catalog"; entry: PullModelEntry; group: PullModelGroup };
-export type VisibleOtherRow = { kind: "other"; tag: string };
-export type VisibleTableRow = VisibleCatalogRow | VisibleOtherRow;
+type VisibleCatalogRow = { kind: "catalog"; entry: PullModelEntry; group: PullModelGroup };
+type VisibleOtherRow = { kind: "other"; tag: string };
+type VisibleTableRow = VisibleCatalogRow | VisibleOtherRow;
 
 export type TableSection = {
   title: string;

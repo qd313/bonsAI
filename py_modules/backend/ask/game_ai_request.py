@@ -93,7 +93,6 @@ from typing import Any, Optional
 
 import decky
 
-from backend.core.capabilities import capability_enabled
 from backend.characters.ai_character_service import spy_lying_mode_active
 from backend.answer.destructive_advice_guard import (
     append_destructive_advice_notice,
@@ -114,13 +113,10 @@ from backend.prompts.ollama_prompts import (
     user_consents_strategy_spoilers,
     user_wants_power_or_performance_topic,
 )
-from backend.ask.ollama_service import (
-    question_matches_troubleshooting_log_context,
-    user_asks_ollama_bonsai_host_or_latency,
-)
+from backend.ask.ollama_service import user_asks_ollama_bonsai_host_or_latency
 from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
-from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
+from backend.ask.ask_game_logs import collect_game_logs
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.answer.response_verify import (
@@ -169,7 +165,6 @@ from backend.answer.transparency_service import (
     build_error_route_snapshot,
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
-    build_proton_log_transparency,
     transparency_snapshot_for_chat_slot,
 )
 from backend.power.tdp_service import (
@@ -277,49 +272,8 @@ async def run_game_ai_request(
             question_for_model, reply_followup, request_chat, settings, ask_mode, roleplay_meta
         )
 
-        proton_attachment_text = ""
-        proton_sources: list = []
-        proton_notes_parts: list[str] = []
-        want_proton_logs = (
-            capability_enabled(settings, "steam_logs_read")
-            and question_matches_troubleshooting_log_context(question_for_model)
-            and bool(str(app_id or "").strip())
-        )
-        if want_proton_logs:
-            if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):
-                plugin._publish_thinking_phase_key(
-                    active_rid,
-                    "proton_logs",
-                    app_name=app_name,
-                    ask_mode=ask_mode,
-                    question=question_for_model,
-                    character_enabled=bool(settings.get("ai_character_enabled")),
-                    character_preset_id=rp_meta.resolved_preset_id,
-                )
-            _loop_pl = asyncio.get_running_loop()
-
-            def _collect_logs() -> dict:
-                return collect_proton_troubleshooting_logs(app_id)
-
-            pl_result = await _loop_pl.run_in_executor(None, _collect_logs)
-            proton_attachment_text = str(pl_result.get("text") or "")
-            proton_sources = list(pl_result.get("sources") or [])
-            for w in pl_result.get("warnings") or []:
-                if isinstance(w, str) and w.strip():
-                    proton_notes_parts.append(w.strip())
-        elif (
-            question_matches_troubleshooting_log_context(question_for_model)
-            and bool(str(app_id or "").strip())
-            and not capability_enabled(settings, "steam_logs_read")
-        ):
-            proton_notes_parts.append(
-                "Proton log excerpts skipped: enable Read game & screenshot context in Permissions."
-            )
-
-        proton_log_transparency = build_proton_log_transparency(
-            excerpt_attached=bool(proton_attachment_text.strip()),
-            sources=proton_sources,
-            notes=" ".join(note if note.endswith(".") else f"{note}." for note in proton_notes_parts),
+        proton_attachment_text, proton_log_transparency = await collect_game_logs(
+            plugin, settings, question_for_model, app_id, app_name, ask_mode, active_rid, rp_meta
         )
 
         shortcut_name = ""

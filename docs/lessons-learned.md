@@ -198,16 +198,17 @@ passed because other tests load a stand-in first, and every PC measuring script 
 Enforced by: `tests/test_kb_service_imports_without_decky.py` starts a fresh process with no `decky` module.
 Story: “the measuring scripts”.
 
-**After merging small test files, run every block alone and in reverse order.** A filter one block switched on stayed on
-for the next. Every test passed and the names and counts were the same, so only running the blocks apart showed it. Clear
-what a block leaves behind in that block's own set-up.
+**After merging small test files, look at what each block starts with.** A filter one block switched on stayed on for the
+next. Every test passed and the names and counts were the same. An auditor found it by comparing what the first test of the
+block saw before and after the merge. Clear what is left behind in the next block's own set-up. Story: “the filter that
+stayed on”.
 
 **Run a test that compares with a saved recording on Windows and on Linux before you trust it.** One matched on the PC
 that made it, and 17 of its 29 cases differed on the Deck's Linux. Leave out of a recording whatever changes with speed or
-place: counts of inner steps, folder names, line endings.
+place: counts of inner steps, folder names, line endings. Story: “the recording from Windows”.
 
 **Make a proof again after the last change, and look at the time of the file it reads.** A comparison said "all the same"
-about a change it had never seen, because it read output saved an hour earlier.
+about a change it had never seen, because it read output saved before the change. Story: “the proof that read old output”.
 
 ## 3. The D-pad and Steam's focus ring
 
@@ -428,17 +429,16 @@ and landings go one at a time while the session uses the Deck. Story: “five he
 
 **Land a group in a copy of its own first, then move the shared branch to those exact commits.** The checks run while the
 auditor reads, and nothing red reaches the shared branch. Commit nothing on the shared branch in between, or it can no
-longer move straight ahead. Build the copy on the newest landed commit.
+longer move straight ahead. A full check in such a copy counts as a landing: two side by side made a stopwatch test fail that had
+nothing to do with either change. Story: “the trial landings”.
 
-**Run one full check at a time on a PC.** Two side by side made a stopwatch test fail that had nothing to do with either
-change. Give a full check fewer workers when helpers run tests beside it.
-
-**Leave git's own housekeeping alone when a step seems to hang.** It can take three minutes in the middle of a commit. In a
-helper's copy, switch it off for that command: `git -c gc.auto=0 -c maintenance.auto=false commit`.
+**When a git step seems to hang, it may be git's own housekeeping: let it finish.** It ran for three minutes in the middle of a
+landing. Every commit and pick after that was made with `git -c gc.auto=0 -c maintenance.auto=false`, and none waited
+again. Story: “git's housekeeping”.
 
 **A script that takes settings from its surroundings clears them before it starts other scripts.** Two settings of the
-landing script reached the practice landings inside its own tests, which then did nothing. Enforced by: the landing
-script's tests.
+landing script reached the practice landings inside its own tests, which then did nothing. Enforced by:
+`tests/test_land_queue.py`. Story: “the settings that leaked”.
 
 ## 5. Layout and look
 

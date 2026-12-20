@@ -31,7 +31,7 @@ Long notes for knowledge-base items are in [roadmap-kb-details.md](roadmap-kb-de
   Unshelves when: the maintainer asks, or a check appears that only a Bluetooth run can do.
 
 - ★★★ `[QA]` `[platform]` **Reading the focus ring from a picture** — **shelved 2026-11-24, the maintainer's call (plan 108e, D145 call e8: "build it if its test passes"; the test missed its line).**
-  A script looked for the D-pad ring in a screenshot of each stop. It found the ring at 34 of 64 stops, 53 percent against the 95 needed; it never called a ring where there was none (56 of 56) and two runs agreed on every stop. It sees only a bright white ring, and on some tabs the ring is grey or sits on a white control. Nothing was built; the script stays in the workshop (`archive/research/plan108e-ring-reader/`) for a later try. Evidence `workshop:test-evidence/plan108e-P108E-RING-READ.json`; row **P108E-RING-READ** in [testing-plan-108e.md](testing-plan-108e.md).
+  [Dated notes](roadmap-details-3.md#reading-the-focus-ring-from-a-picture).
   Unshelves when: the maintainer asks, or the rig tools project adds its own way to read a colour inside a control.
 
 - ★★ `[ui]` **Glance view: the answer alone, in big text** — **shelved 2026-09-12.** The maintainer shelved it: too much UI change, not ready. Full note, word for word: [Detail](roadmap-details.md#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110).
@@ -67,7 +67,7 @@ Sorted by star, then tag, then title. The last item is a tool note, kept at the 
 Nine of the oldest sightings (each seen once or twice between 2026-09-04 and 2026-09-27 and never reproduced) moved to [the trimmed-shelved archive](archive/roadmap-trimmed-2026-10-roadmap-shelved.md#watched-sightings-moved-out-2026-11-14-plan-104-sweep-k0) on 2026-11-14, word for word; each comes back to this list on a new sighting.
 
 - ★ `[KB]` `[watching]` **Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3** — seen 2026-10-24, four asks in a row gave no answer within 180 seconds.
-  Block K1's chat held many error turns. In block K3 the AI was two to three times slower with the game on its title screen but always finished (reading in the knowledge-base doc). Watch for it. Evidence `workshop:test-evidence/plan98-P98-GAME-ANSWER-TIME.json`.
+  [Dated notes](roadmap-kb-details.md#four-180-second-stalls-with-a-game-running-plan-98-block-k1-not-seen-again-in-block-k3).
   Unshelves when: a new sighting.
 
 - ★ `[KB]` `[watching]` **A note titled "Steam_frame (From the shared Deck tips)" came with a Zhukov overclocks question and looks off-topic** — seen once,
@@ -75,7 +75,7 @@ Nine of the oldest sightings (each seen once or twice between 2026-09-04 and 202
   Unshelves when: a new sighting.
 
 - ★ `[KB]` `[watching]` **A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section** — seen once, 2026-10-24 (plan 98 Deck block K3); closed as a watched sighting by the maintainer, D139, 2026-11-02, after 0 in 2 route questions since (2026-10-25, plan 100 block L0).
-  The route answer suggested emulator and fast-travel exploits. Evidence `workshop:test-evidence/plan100-P100-ROUTE-CHEAT-COUNT.json`. [Detail](archive/roadmap-trimmed-2026-10-roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
+  [Dated notes](roadmap-kb-details.md#a-where-am-i-stuck-answer-for-hollow-knight-added-an-if-you-want-to-cheat-section).
   Unshelves when: a new sighting.
 
 - ★ `[KB]` `[watching]` **With a game running, the meaning search once read about a second** — seen once, 1,070 ms on

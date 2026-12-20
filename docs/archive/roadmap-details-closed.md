@@ -2345,3 +2345,265 @@ Moved word for word by sweep K0 of plan 105 to make room in the roadmap. Each bl
 *Features entry: finish the controller test rig (the 2026-11-16 note, as it stood)*
 
   **2026-11-16 (plan 104 block D2c):** saved walks that depend on chat contents cannot be replayed on a changed chat: four replayed and none matched (the test chat had changed since they were saved, and a replay sets up no start of its own); the two Ollama-tab walks were not run. Evidence `workshop:test-evidence/plan104-P104-D2C4-REPLAYS.json`.
+
+## Moved from roadmap-details.md and roadmap-details-2.md 2026-12-19 (plan 112 step 2)
+
+Long notes of entries that are closed (their entries are in the archive). Copied line for line, nothing reworded.
+
+## Flow 2b bugs
+
+Only the open sightings from plan 70's flow 2b + 2e D-pad walks (2026-09-26) stay here. The closed ones, with their
+fixes and Deck passes, are in [archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
+
+**In carousel style, Down from "Save chat to Desktop" can land on a chip slid mostly off screen.** Found
+on the Deck 2026-09-26 (plan 70, flow 2b.9). The ring landed on a chip showing only about 4% of itself at
+the left edge, with the fully visible chip beside it holding no ring; Right moved the ring onto the
+visible chip. Evidence `workshop:test-evidence/plan70-PRESET-ONE-LINE-03.json` (+ screenshot). **Not fixed
+this wave — helper F2's guess:** Steam may be ignoring a chip's own change to "focusable" after it first
+appears on screen. Needs one more Deck reading (flow L4.2) before a fix is attempted.
+
+**Re-measured on the Deck 2026-09-26 (plan 70, flow L4.2): not reproduced in 3 tries, kept as a sighting,
+not a bug.** The ring was left on "Save chat to Desktop", then the row was made to reappear by switching
+to another tab and back — in all three tries the ring, the page's own active element and the highlighted
+carousel slot were all the same chip, and that chip sat fully inside the visible strip, whether the
+carousel had moved on its own or not. The afternoon sighting may need a different way of making the row
+appear (right after an answer finishes, or a first open) rather than a tab switch. Evidence
+`workshop:test-evidence/plan70-L4-CAROUSEL-READING.json` (+ screenshots).
+
+**Three more one-off focus sightings from free play, 2026-09-26 (plan 70, flow 2b/2e), not yet reproduced
+on purpose:** the newest answer's turn folded shut by itself after switching tabs and back; after
+pressing Clear, nothing held the ring afterward; after picking a new character Accent, the ring landed on
+"Show Developer tab" and the first LB press did not switch tabs. Recorded to check for a pattern next
+time, not measured closely enough yet to fix.
+
+## Flow L6 findings
+
+Only the open sighting from plan 70's flow L6 Deck pass (2026-09-26, build `532b76f8`) stays here. The rest is in
+[archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
+
+**With details open, Down from "N earlier" jumps straight to the notes block.** Sighted during free play.
+Expanding an older turn and walking Down from its "N earlier" row skips over the newest turn's own Retry,
+question, answer and "Hide details" entirely, landing straight on the notes block underneath. Not yet
+reproduced on purpose or measured further.
+#### Chat controls that did not react or failed silently
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[chat]` **Chat controls that did not react or failed silently** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `955e96c66`, `7a315c196`, `8698e9a6e`, `688307075`, `52ad1cf3c`, `9baa02a69`, `8c4f29477`).**
+  The + pressed twice made two chats; "Sum up this chat" kept its label; Delete chat showed no sign of work; a failed delete, rename or open closed with no message; a picked chat showed the old chat's words until the fetch came back.
+  Now one chat per press, "Summing up" and "Deleting…" at the press, a message on a failure, and the old words cleared at the pick. **Deck 2026-11-19 (build `bf446f1bc`): part passed** (opening another chat, "Deleting…"; older reading: [Detail](archive/roadmap-details-closed.md#plan-107-sweep-k7-notes-moved-from-the-roadmap-2026-11-20)). **Still owed:** a true double press on + (tests only) and "Sum up this chat" turning busy at the press. **Deck 2026-11-20 (plan 107 block S3): the "Summing up" half COULD NOT RUN again** (full reading in [Detail](roadmap-details.md#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)).
+
+#### On Main the download bar shows "Cancel X", but X does nothing there and the D-pad cannot reach the bar
+
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 is closed and the entry is in Done.**
+
+The lines that left the roadmap entry, word for word:
+
+
+#### Clear all data looked frozen while it wiped (the box stayed up for minutes with nothing changing)
+
+The lines that left the roadmap entry, word for word:
+
+
+#### The notes list's switch and Remove, and Keep on a note card, changed only after the Deck answered
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ui]` **The notes list's switch and Remove, and Keep on a note card, changed only after the Deck answered** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `58d4e88be`, `0917bb3ad`, `341905dc3`, `b0e877f71`).**
+  Now the switch flips at the press (and back with a message if refused), Remove dims the row at once, and Keep reads "Saving…".
+  Owes **CANCEL1118-NOTES**: the Deck had no notes on 2026-11-19, so the row could not run (`workshop:test-evidence/cancel1118-NOTES.json`); the switch is in `workshop:planning/assets/cancel1118-runbook-A.md`; Remove and Keep are by hand, they are the maintainer's notes).
+  **Deck 2026-11-20 (plan 107 block A2b):** Remove PASSED; Keep and the switch UNCLEAR, still owed (`workshop:test-evidence/plan107-CANCEL1118-NOTES.json`). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### Stop in the middle of an answer closes the reply from another thread, which could wait on a stalled stream
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ask]` **Stop in the middle of an answer closes the reply from another thread, which could wait on a stalled stream** — **VERIFY, fixed 2026-11-19 (plan 107 lane A3, `ff81c978c`, `f2e714a01`). Was OPEN, noted 2026-11-19 (cancel and slow controls round).**
+  Not seen in use: words normally arrive many times a second. Tested with a server that goes quiet: Stop returned in 5.7 s before the fix and at once after; the chat summary's time limit likewise (8.0 s before, 0.7 s after).
+  Tests only for the stalled case (the rig cannot make a dead network). Owes row **P107-A3-STOP-STALL-01** in [testing-plan-107.md](testing-plan-107.md): on the Deck it only checks that a normal Stop still ends at once.
+  **Deck 2026-11-20 (plan 107 block C1b):** measured, not a strict pass: the notice came 413 ms and 360 ms after the stopwatch started, upper bounds (`workshop:test-evidence/plan107-P107-A3-STOP-STALL-01.json`). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[chat]` **Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** — **VERIFY, fixed 2026-11-19 (plan 107 lane A4, `0b5ef4760`). Was OPEN, noted 2026-11-19 (cancel and slow controls round).**
+  Now the header stays on "New chat" and the message reads "You are still on a new chat." Found while fixing the chat controls. Unit-tested; Deck result below.
+  Owes row **P107-A4-CHAT-UNREADABLE-01** in [testing-plan-107.md](testing-plan-107.md) (Deck; one chat's file in the plugin's chat folder is made unreadable on purpose).
+  Deck runs of 2026-11-20 (blocks B1 to B4): the toast, the header and the ring pass; the LT new-chat route is still owed. [Full note](roadmap-details.md#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20).
+
+#### A Cancel pressed while a download is still connecting to its site waits for the connection (up to two minutes on a dead network)
+
+The lines that left the roadmap entry, word for word:
+
+
+#### The "summed itself up before this answer" row sits under its answer
+
+The lines that left the roadmap entry, word for word:
+
+
+#### The download card's one line of site names is cut off with "…"
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ui]` **The download card's one line of site names is cut off with "…"** — **VERIFY, fixed 2026-11-20 (plan 107 lane C1, `885c331b4`). The site names were fixed 2026-11-17 (plan 106 lane L1, `a8ddc36d6`) and seen whole on the Deck (block W1e: "From ollama.com, github.com and ollama.ai" and "From ghcr.io, ubuntu.com and huggingface.co", `workshop:test-evidence/plan106-P106-W1E-V5.json`, `plan106-P105-JOB-CARD-ELSEWHERE-01-w1e-V1.json`). Found 2026-11-17 (plan 106 block W1c, row P105-OLLAMA-BUTTONS-01).**
+  The line above the site names, "Keep the Deck awake and online until this finishes.", was clipped with "…". It now reads "Keep the Deck awake and online until done.", short enough to fit. On the Deck the new words were read on the update card (block C2a, build `606388d72`, `workshop:test-evidence/plan107-P105-OLLAMA-BUTTONS-01-update.json`); the clipping and the 110 px were not measured. Evidence for the old sighting `workshop:test-evidence/plan106-P105-OLLAMA-BUTTONS-01.json`.
+  Owes row **P107-C1-CARD-LINE-01** in [testing-plan-107.md](testing-plan-107.md) (Deck): the line reads whole and the card stays 110 px. **Closed 2026-12-02 (plan 109 sweep 3): passed on the Deck (block C, build `486da7a695e2`): the line reads whole, 235 of 235 samples, card 110 points; evidence `workshop:test-evidence/plan109-P107-C1-CARD-LINE-01.json`.**
+
+#### On Main, the download bar's Cancel can only be reached by touch
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ollama]` **On Main, the download bar's Cancel can only be reached by touch** — **VERIFY, fixed 2026-11-20 (plan 107 lane M3, `d5866567f`, `aeb8ebe0d`, `a03859362`; the maintainer's pick, D144). Was OPEN, noted 2026-11-17 (plan 106 lane F3, found while building it).**
+  Down from any button under the question box now lands on the bar's Cancel, and Up goes back to the one it came from. It also works with a screenshot attached, and the way back never crosses to another tab's stop. The Deck measurement made before the fix (row P107-M-BAR-01, build `07d48537d`) read the bar (300 by 56 px) and its Cancel (54.4 by 26 px), saw no "Cancel X" hint, and could not reach the Cancel by pad: the bar was gone before the second press (`workshop:test-evidence/plan107-P107-M-BAR-01.json`). Unit-tested; Deck result below.
+  Owes row **P107-M3-BAR-CANCEL-01** in [testing-plan-107.md](testing-plan-107.md) (Deck): a small model pull makes about eight seconds of bar, so start the presses within a second: Down from Ask, Clear, the mic and the mode button, Up from the bar.
+  **Deck 2026-11-20 (plan 107 block B3, build `794f77093`): the route PASSES from the question box.** Down, Down landed on Cancel (visible, 2 of 2 tries); Up returned to Ask (1 try). Not run: Down from Clear, the mic and the mode button. **A on Cancel could not be judged** (the small download had finished; `workshop:test-evidence/plan107-P107-M3-BAR-CANCEL-01.json`).
+
+#### After +, a chat that cannot be opened says "You are back in the chat you were in.", not "You are still on a new chat."
+
+The lines that left the roadmap entry, word for word:
+
+
+#### Reinstall on a ready voice engine still shows the download notice, and "✓ Library updated." can read wrong after a reload
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[voice]` `[ollama]` **Reinstall on a ready voice engine still shows the download notice, and "✓ Library updated." can read wrong after a reload** — **VERIFY, fixed 2026-11-20 (plan 107 lane R1, nine commits `78533e5c5` to `42a4c936f`; the maintainer's pick, D144). Was OPEN, noted 2026-11-17 (plan 106 lane F3).**
+  Reinstall now asks first ("Reinstall the voice engine?", about 650 MB in all), really removes the engine, the chosen speech model and the build image, then installs again. A Cancel at any moment leaves something Install can finish; a linked engine folder is refused; a leftover pid file can no longer stop another program. The security read said land as is; three small fixes were taken. The "Library updated" line is lane D2's. Unit-tested; Deck result below.
+  Owes row **P107-R1-REINSTALL-01**, the size line only. **Deck 2026-11-20 (block C2b): both halves PASS; the size line is UNCLEAR** (the build image was already on the Deck). **For the maintainer:** a cancelled Reinstall leaves no engine and no speech model until Install is pressed. [Full note](roadmap-details.md#plan-108-notes-moved-from-the-roadmap-2026-11-23).
+
+#### The first-time setup card's small print left out githubusercontent.com
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ollama]` `[ui]` **The first-time setup card's small print left out `githubusercontent.com`** — **VERIFY, fixed 2026-11-20 (plan 107 lane O3, `773c1c180`). Was OPEN, found 2026-11-20 on the Deck (plan 107 block W2a, row P105-FIRST-RUN-STEPS-01, build `e7478cc84df3`).**
+  The card's line "Stop works at any moment. Downloads come from ..." named eight sites and left out `githubusercontent.com`, the file site GitHub hands Ollama's download to, though the first-time popup named it. The card now builds the list from the one the popup uses. Unit-tested only so far; the Deck has not seen the fix. Evidence for the sighting `workshop:test-evidence/plan107-P105-FIRST-RUN-STEPS-01.json`.
+  Owes row **P107-O3-SETUP-CARD-SITES-01** in [testing-plan-107.md](testing-plan-107.md) (Deck; needs another first-time setup).
+  **Closed 2026-12-02 (plan 109 sweep 5):** passed on the Deck (block W); the card names githubusercontent.com after github.com.
+
+#### Security leftovers from plan 106's reading of the download and voice-build code
+
+The lines that left the roadmap entry, word for word:
+
+
+#### Cancel on the knowledge library download waited on the network (up to two minutes when stalled, and for the whole "Looking up the newest library" step)
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[KB]` **Cancel on the knowledge library download waited on the network (up to two minutes when stalled, and for the whole "Looking up the newest library" step)** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round, `798e83d3c`, `cbaa0658a`).**
+  Now the lookup is dropped at once and a stalled read is woken. Measured over SSH by the session, 2026-11-18/19: shutting the connection wakes a stuck read at once (0.000 s). Still open: the wait while a connection is still being opened (see Bugs).
+  Owes **CANCEL1118-LIB-CANCEL, by hand** (library removed or a newer one published): cancel mid-download; the card ends within about a second with "Download cancelled. Nothing was installed". No Deck run yet.
+  **Deck 2026-11-20 (plan 107 block C1, build `07d48537d`): COULD NOT RUN.** The library is 5.9 MB; the whole Update lasted 1.56 s and ended by itself, so there was no part-way moment (`workshop:test-evidence/plan107-CANCEL1118-LIB-CANCEL.json`).
+  **Closed 2026-12-02 (plan 109 sweep 5):** the part-way Cancel passed on the Deck 2026-12-01; the lookup half is closed on tests only, by the maintainer's word of 2026-12-01.
+
+#### A Cancel that fails leaves the card on "Stopping" for good, and turning Internet downloads off does not stop a download already running
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ollama]` **A Cancel that fails leaves the card on "Stopping" for good, and turning Internet downloads off does not stop a download already running** — **VERIFY, fixed 2026-11-17 (plan 106 lane R2, `e286a0028`, `ec516c352`; follow-ups `64ef47517`, `77d4227b9`, `668972cc2`, `0a9151c88`, `ad430a363`, `63b22f577`, then `2267e6018` and `2d3905ff5`). Was OPEN, filed 2026-11-17 from plan 105's review (items 5 and 7); plan 106, lane R2.**
+  If the Cancel request itself fails or times out, the job card (and the first-time card's Stop) says "Stopping" while the job runs on, and Cancel cannot be pressed again. Turning the switch off during setup leaves the downloads, including the long voice build, running, because the permission is checked once at the start.
+  **Deck 2026-11-17 (block W1c):** turning downloads off mid-run ended it in about 3 s (row **P106-OLLAMA-CANCEL-01**); the rest is tests only. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
+
+#### On a fresh install, the starter-models box is taller than the Deck's screen: its title and the line saying where Ollama downloads from are hidden
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ui]` `[first-run]` **On a fresh install, the starter-models box is taller than the Deck's screen: its title and the line saying where Ollama downloads from are hidden** — **VERIFY, fixed 2026-11-09 (plan 103 lane F2, `14964796`). Was OPEN, found 2026-10-25 (README filming, the Deck's own screen, build deployed 2026-10-24).**
+  After Install Ollama in the first-run popup, with Internet downloads still off (as on every fresh install), the box's top sits above the screen and Up does not scroll it. On 2026-10-17, with downloads on, the title still just fit; the "Internet downloads are off" paragraph and the Ollama line push it off.
+  The README promises bonsAI says where each download comes from before it starts, so the hidden line matters. Evidence `workshop:test-evidence/readme-STARTER-BOX-TOO-TALL.md` (two pictures beside it).
+  **Fixed 2026-11-09 (plan 103 lane F2); shortened to 59 to 95 words by plan 107 lane N1 (2026-11-20, `a1f0e8534`).** **Deck 2026-11-20 (block W1):** the downloads-off form fits and nothing scrolls; its body is 102 words, above the 95 expected (a point for the maintainer). **Still owed:** the downloads-on form and the ring's return after Cancel; rows **P103-STARTER-BOX-01** and **P107-N1-SHORT-BOX-01**. [Full note](roadmap-details.md#plan-108-notes-moved-from-the-roadmap-2026-11-23).
+
+#### The voice engine's build fetches its compiler without a check, and the download sites named are not complete
+
+**2026-12-14 (plan 111 sweep K0): row P105-JOB-CARD-ELSEWHERE-01 is closed and the entry is in Done.**
+
+The lines that left the roadmap entry, word for word:
+
+
+#### At ten chats with no chat open, Ask shows the "pick a chat to delete" list first
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[chat]` **At ten chats with no chat open, Ask shows the "pick a chat to delete" list first** — **VERIFY, built 2026-11-17 (plan 105 lane A7, `4a2cbbcb3`). Was OPEN, the maintainer's call 2026-10-10.**
+  With ten chats saved and none open (for example after Clear cache), Ask now opens the same delete list the + button opens at ten chats. This replaces the old newest-chat behaviour and its owed notice row P87-F2B-NO-OPEN-CHAT. After a chat is picked and deleted the question goes into a fresh chat. On Cancel or B nothing is sent and the question stays in the box **The maintainer picked this on 2026-11-19 (D144, board 6, tab 8, pick 1A): the question stays in the box. Nothing more to build; the call is closed.**
+  Owed on the Deck: row **P105-TEN-CHATS-ASK-01** (landed 2026-11-17, commit `4a2cbbcb3`). **Deck 2026-11-20 (plan 107 block S3, the OUTSIDE screen live): COULD NOT RUN:** the ten-chat state could not be made by script without a plugin reload (`workshop:test-evidence/plan107-P105-TEN-CHATS-ASK-01.json`). **Closed 2026-12-02 (plan 109 sweep 3): passed on the Deck (block B2, build `952c74417e3a`), both halves; evidence `workshop:test-evidence/plan109-P105-TEN-CHATS-ASK-01.json`.**
+
+#### An ending question's whole answer sits inside one spoiler cover
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[reply]` **An ending question's whole answer sits inside one spoiler cover** — **VERIFY, built 2026-11-17 (plan 106 lane H2, `2eef601e2`; [D143](audit/maintainer-decisions-locked.md#d143--locked-2026-11-17-raised-2026-11-17--plan-106-plan-105s-wrap-up-the-eight-calls) addendum); passed on the Deck in part.**
+  Deck notes of 2026-11-17 and 2026-11-20: the cover and its opening passed. **Still owed:** the "Spoiler hidden until complete" chip was not seen, and the follow-up choice drawn outside the cover is a call for the maintainer (in Bugs). Row **P106-ENDING-COVER-01**. [Full note](roadmap-details.md#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20).
+
+#### X on a long job's controls stopped the job without asking: now X stops nothing, and only A on a Cancel stops a job
+
+The lines that left the roadmap entry, word for word:
+
+
+#### The Ollama tab's first section is "AI & models" and holds the one AI models button
+
+The lines that left the roadmap entry, word for word:
+
+- ★★ `[ui]` `[ollama]` **The Ollama tab's first section is "AI & models" and holds the one AI models button** — **VERIFY, built 2026-11-20 (plan 107 lane M2, six commits `e158172c1` to `606388d72`; the maintainer's pick, D144). Also ends the old Bugs entry about "AI models" being a section line that took two presses.**
+  Four sections; the first holds the button in both states (AI on this Deck, AI on a PC); one way back for the ring; Search's "AI models" result lands on it; messages that said "Where AI runs" or "Browse models" use the new names. The second opinion said land after four small changes (made). Unit-tested; Deck result below. Owes row **P107-M2-AI-MODELS-01** in [testing-plan-107.md](testing-plan-107.md). **Deck 2026-11-20 (block B4, build `606388d72`): the AI-on-this-Deck state PASSES;** the PC state and the picture are owed (`workshop:test-evidence/plan107-P107-M2-AI-MODELS-01.json`).
+
+#### The box before the first downloads is short: 59 to 95 words, nothing to scroll
+
+The lines that left the roadmap entry, word for word:
+
+
+#### The Ollama tab looks dated: fold Cancel into the buttons and modernise the look
+
+The lines that left the roadmap entry, word for word:
+
+- ★★★ `[ollama]` `[ui]` **The Ollama tab looks dated: fold Cancel into the buttons and modernise the look** — **VERIFY, built 2026-11-17 (plan 105 lane D4, `b6bd57049` to `1b45aa04b`, seven commits); the D4b half is built in plan 106 (lane F3). Was OPEN, asked 2026-11-11 by the maintainer; chosen for plan 105 (the maintainer, 2026-11-14, D142 call 4), look picked 2026-11-16: board 5, tab 2, round 2's "Elsewhere".**
+  The Cancel button for the Ollama download looks out of place; fold it into the existing buttons (for example, the button that started a job turns into its Cancel). Test connection and the "..." button feel old too. Make the whole section feel modern and quick to react.
+  Also sweep the plugin for other places that look dated in the same way, or where a Cancel could be folded in better. Build mock-ups when this is planned.
+  Built: Down from "Start the AI with the Deck" lands on Update; Install pressed before the check answers offers the starter models; Update and Install turn into one job card with Cancel (the ring goes to Cancel); Test connection is one live status line; a download bar at the panel's foot while the card is out of sight; on Main the first-time card wins over the bar; Left goes out from the card, the line and the bar.
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#cancel-and-slow-controls-sweep-notes-moved-from-the-roadmap-2026-11-19).
+  Older notes, word for word: [Detail](archive/roadmap-details-closed.md#plan-107-sweep-k3-notes-moved-from-the-roadmap-2026-11-20)
+
+#### The chat counter read "chat 2 of 6" for a while after a placed chat was removed
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[chat]` **The chat counter read "chat 2 of 6" for a while after a placed chat was removed** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B1; also seen in the row P107-A4-CHAT-UNREADABLE-01 run).**
+  The test chat's sub-line still counted the removed chat. It corrected itself on the next answer ("chat 1 of 5"). Evidence `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01.json`; handover `workshop:planning/assets/107-handover-B1.md`. **Seen again 2026-11-20 (plan 107 block B3):** pressing + saves an empty "New chat" slot that the plugin drops later, so the count is off meanwhile (`workshop:planning/assets/107-handover-B3.md`).
+
+#### Three of six Pyro answers ended with the AI's own sentence telling the player to check out the bonsAI repository
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[reply]` **Three of six Pyro answers ended with the AI's own sentence telling the player to check out the bonsAI repository** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B1, row P107-S1-PYRO-CHIP-01, build `07d48537d`); for the maintainer's eye.**
+  Answers 3, 4 and 6 (Stardew Valley, Elden Ring, Valheim) ended with a sentence of the AI's own, such as "check out the bonsAI repository". It is not one of the five fixed chip lines, so the Pyro row passed, but it is the same kind of nudge. Evidence `workshop:test-evidence/plan107-P107-S1-PYRO-CHIP-01.json`.
+
+#### Three small gaps left from the stopped-answer fix
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[focus]` **Three small gaps left from the stopped-answer fix** — **OPEN, filed 2026-11-20 (plan 107 lane FL's second opinion; the fix landed as it was).**
+  (1) Up from the chips skips a stopped answer that has nothing under it. (2) Down from Copy is left to Steam in that state. (3) With no chips row, the press could reach the hidden dock copy of Show details. Found by reading; not seen on the Deck. **Gap (1) seen on the Deck 2026-11-20 (plan 107 block B2):** Up from the question box skipped the answer (`workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`).
+
+#### Five small things from the wipe block, for the maintainer's eye (none is a bug yet)
+
+The lines that left the roadmap entry, word for word:
+
+- ★ `[ui]` `[first-run]` **Five small things from the wipe block, for the maintainer's eye (none is a bug yet)** — **OPEN, seen 2026-11-20 on the Deck (plan 107 block W).**
+  The first-time popup says Ollama is "about 1.5 GB" (its download) while it takes 2.49 GB once unpacked. After the first-time setup's OK, Quick Access stays on the tab it was on and the run card shows only on Main. After a wipe, Steam's start-up spinner shows for about 40 seconds and the popup appears only once the plugin is opened. The "Plugin data cleared" toast was seen the second wipe, not the first. The first-time card shows no line for the two speech models while they download. Evidence `workshop:test-evidence/plan107-CANCEL1118-CLEAR-ALL.json`, `plan107-P105-FIRST-RUN-STEPS-01.json`, `plan107-P107-SM-SPEECH-PROGRESS-01.json`.
+
+### The question scrolls out of view with the ring on Ask anyway
+
+- ★ `[ask]` `[ui]` **With the ring on "Ask anyway" in the low-memory warning, the question above scrolls out of view** — **OPEN, found 2026-12-12 on the Deck (plan 110c, row P110C-WARN-01, build `48bf6bcc6`); not a blocker.**
+  The warning is taller now that the room bar sits under its words. When the answer arrives with the ring on "Ask anyway", the pane is scrolled 68.7 points and the question row sits above the top of the pane; it shows again once the ring moves to the words. The audit had counted only about 7 points to spare. The Large text size was not run, so it may be worse there. Evidence `workshop:test-evidence/plan110-P110C-WARN-01-b10.json`.
+  **Picked on board 10, tab 2 (D148): A.** One short sentence, then the bar and its line: "Not enough free memory to start the AI, and asking anyway may freeze the Deck." Lane WF, after lane RN.
+
+### Closing the AI models box shows a false setup-complete notice
+
+- ★ `[ollama]` **Closing the AI models box shows "Local Ollama setup complete / Running connection test." although no setup ran** — **OPEN, seen on the Deck 2026-12-14 (plan 111 block M, in the checks M7 and M6).**
+  After a model was pulled from the AI models box, closing the box showed a notice with those words at the foot of the panel (`workshop:test-evidence/plan111-P111-M7-NO-RESPONSE-TEXT.json`). The second-plugin check showed it too when the box was only opened and closed with B, with nothing pressed that starts a setup (`workshop:test-evidence/plan111-P111-M6-SECOND-PLUGIN-BOX.json`). Not fixed yet. Row **P111-XT-FALSE-SETUP-NOTICE** in [testing-plan-111.md](testing-plan-111.md).
+
+### For a made-up final boss the whole answer sits behind a spoiler cover
+
+- ★★ `[reply]` **For a made-up "final boss", the whole answer sits behind a spoiler cover, so the honest "I have no notes" sentence is hidden until tapped** — **OPEN, found 2026-11-20 on the Deck (plan 107 block B2, row P104-HONEST-03); for the maintainer's eye.**
+  Two of three made-up bosses got the whole answer, admission included, inside a cover. The row passes by its written rule. Evidence `workshop:test-evidence/plan107-P104-HONEST-03.json`.
+  **Plan 109, 2026-12-01: lane G6 is held, nothing built.** The maintainer's pick (B, no cover when the AI says it has no notes) cannot be built safely: the plugin decides the cover before the AI writes, and cannot tell a made-up boss from a real one missing from its notes, so a real ending could show uncovered. A safe card ("A, made safe") is drawn on board 8, tab 6; **Picked on board 10, tab 5 (D148): A, "A, made safe".** The whole answer stays covered and only the plugin's own line sits above it; lane MB, after lane CV.

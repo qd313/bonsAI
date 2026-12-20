@@ -11,6 +11,8 @@ The knowledge base long notes live in [roadmap-kb-details.md](roadmap-kb-details
 This file is near its size limit. A second file, [roadmap-details-2.md](roadmap-details-2.md), holds the text moved by the
 roadmap's consolidation of 2026-11-24 and takes new long notes when this one has no room.
 
+A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes now, and holds some bundles that moved there on 2026-12-19 (plan 112 step 2).
+
 <!-- toc: written by scripts/docs_toc.py; do not hand-edit -->
 **Contents**
 
@@ -33,18 +35,14 @@ roadmap's consolidation of 2026-11-24 and takes new long notes when this one has
 - [Give the reclaimed height to the transcript](#give-the-reclaimed-height-to-the-transcript)
 - [The floating panel inside SteamVR](#the-floating-panel-inside-steamvr)
 - [One decision for three items: the SteamVR panel, leaving Decky, and reopening llama.cpp](#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp)
-- [Flow 2b bugs](#flow-2b-bugs)
-- [Flow L6 findings](#flow-l6-findings)
 - [Overnight run's first real run](#overnight-runs-first-real-run)
 - [Flow L10 findings](#flow-l10-findings)
 - [What bonsAI costs a running game](#what-bonsai-costs-a-running-game)
 - [A faded ghost of the tab bar is left drawn over the chip row after touching the screen](#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen)
 - [A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind](#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind)
 - [Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted](#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted)
-- [Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k5-notes-moved-from-the-roadmap-2026-11-20)
 - [Plan 107 sweep K6 notes moved from the roadmap (2026-11-20)](#plan-107-sweep-k6-notes-moved-from-the-roadmap-2026-11-20)
-- [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 - [Finish the controller test rig: older note, moved from the roadmap 2026-11-24](#finish-the-controller-test-rig-older-note-moved-from-the-roadmap-2026-11-24)
 - [Plan 108 sweep notes moved from the roadmap (2026-11-24)](#plan-108-sweep-notes-moved-from-the-roadmap-2026-11-24)
 - [Notes moved from the shelved roadmap, 2026-12-06 (plan 110)](#notes-moved-from-the-shelved-roadmap-2026-12-06-plan-110)
@@ -494,41 +492,6 @@ answer's corner: 297 points for the answer. Every option drawn is in [the drawin
 
 *Moved out of the roadmap on 2026-09-21, superseded by the current summary there.*
 
-## Flow 2b bugs
-
-Only the open sightings from plan 70's flow 2b + 2e D-pad walks (2026-09-26) stay here. The closed ones, with their
-fixes and Deck passes, are in [archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
-
-**In carousel style, Down from "Save chat to Desktop" can land on a chip slid mostly off screen.** Found
-on the Deck 2026-09-26 (plan 70, flow 2b.9). The ring landed on a chip showing only about 4% of itself at
-the left edge, with the fully visible chip beside it holding no ring; Right moved the ring onto the
-visible chip. Evidence `workshop:test-evidence/plan70-PRESET-ONE-LINE-03.json` (+ screenshot). **Not fixed
-this wave — helper F2's guess:** Steam may be ignoring a chip's own change to "focusable" after it first
-appears on screen. Needs one more Deck reading (flow L4.2) before a fix is attempted.
-
-**Re-measured on the Deck 2026-09-26 (plan 70, flow L4.2): not reproduced in 3 tries, kept as a sighting,
-not a bug.** The ring was left on "Save chat to Desktop", then the row was made to reappear by switching
-to another tab and back — in all three tries the ring, the page's own active element and the highlighted
-carousel slot were all the same chip, and that chip sat fully inside the visible strip, whether the
-carousel had moved on its own or not. The afternoon sighting may need a different way of making the row
-appear (right after an answer finishes, or a first open) rather than a tab switch. Evidence
-`workshop:test-evidence/plan70-L4-CAROUSEL-READING.json` (+ screenshots).
-
-**Three more one-off focus sightings from free play, 2026-09-26 (plan 70, flow 2b/2e), not yet reproduced
-on purpose:** the newest answer's turn folded shut by itself after switching tabs and back; after
-pressing Clear, nothing held the ring afterward; after picking a new character Accent, the ring landed on
-"Show Developer tab" and the first LB press did not switch tabs. Recorded to check for a pattern next
-time, not measured closely enough yet to fix.
-
-## Flow L6 findings
-
-Only the open sighting from plan 70's flow L6 Deck pass (2026-09-26, build `532b76f8`) stays here. The rest is in
-[archive/roadmap-trimmed-2026-10-roadmap-details.md](archive/roadmap-trimmed-2026-10-roadmap-details.md).
-
-**With details open, Down from "N earlier" jumps straight to the notes block.** Sighted during free play.
-Expanding an older turn and walking Down from its "N earlier" row skips over the newest turn's own Retry,
-question, answer and "Hide details" entirely, landing straight on the notes block underneath. Not yet
-reproduced on purpose or measured further.
 ## Overnight run's first real run
 
 **Run 2026-09-26, 20:03-20:04 EDT, 76 seconds, unattended.** `node scripts/deck_overnight_run.mjs` held
@@ -607,67 +570,6 @@ In block 3d a reload during a game's start was also followed by the game's windo
 
 **2026-10-03 (plan 81, Deck block 6, build `7e963807`):** a developer reload with a game running did not freeze Steam in either try, so the 2026-10-01 freeze was not reproduced. With plenty of memory the Decky tab was missing for about 1 min 40 s until Quick Access was closed and reopened; with the AI loaded and 2.4 to 3.4 GB free the plugin was back in about 45 s. The maintainer's call on marking it accepted is open (plan 81, question 3). Evidence `workshop:test-evidence/plan81-P81-RELOAD-LOOK.json`.
 
-## Plan 107 sweep K4 notes moved from the roadmap (2026-11-20)
-
-Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
-
-**Other size watchers made in the plugin's own window may react late on the Deck** (the older dated notes):
-  **Measured 2026-11-20 (plan 107 block C1, build `07d48537d`, the Deck's own screen; one 8.5 s bar from a small model pull, since the library is too short):** nothing answered late. The question box moved 56 px in the same frame as the bar, both ways, and no later jump was seen. The chip row was not on screen, and the help strip, the card and the panel height guard were not measured. **Measured, not seen; lane FW did not run.** It goes to the maintainer as a yes-or-no: close as not reproduced? Row **P107-FW-LATE-WATCHERS-01**: not run. Evidence `workshop:test-evidence/plan107-P107-M-WATCH-01.json`.
-
-**On the Developer tab with no test chips pinned, the last row ("Frozen test chips") can sit under the Open all band at the bottom of the page** (the older dated notes):
-  **Measured 2026-11-19 (plan 107, build `ecbfaf7bb`, the Deck's own screen, no test chips pinned, logging section open):** the last row clears the help strip by 99.9 px and the "Open all" band by 63.9 px at the first landing, and the band by 45.9 px after coming back from "Open all"; no negative gap at any stop; the help strip is 117.7 px tall on that row (`workshop:test-evidence/plan107-M-TAIL.json`). **Measured, not seen; no fix lane ran.** It goes to the maintainer as a yes-or-no: close as not reproduced? Row **P107-FT-DEV-TAIL-01** in [testing-plan-107.md](testing-plan-107.md): no lane ran.
-
-**Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second** (the older dated notes):
-  **Plan 97 (call 1, [D134](audit/maintainer-decisions-locked.md#d134--locked-2026-10-22-raised-2026-10-22--plan-97-the-bug-list-and-the-verify-list-toward-zero-the-second-sweep-the-ten-calls)):** out of plan 97: a filming job for the maintainer's PC and camera settings, not a helper's. Stays open. **Plan 105 (lane DF): not refilmed (weekly budget); stays open.**
-
-**Headline first: every answer opens with one line that stands alone** (the older dated notes):
-  **Deck 2026-11-17 (plan 106 block W1, build `4dfa35f7e`):** two questions opened with one short sentence that carries the point (PASS); the ending question's opening names the final boss and an outcome (UNCLEAR: the question asked for it); no pictures (`workshop:test-evidence/plan106-P105-HEADLINE-01.json`). An ending question's whole answer now sits inside one spoiler cover ([D143](audit/maintainer-decisions-locked.md#d143--locked-2026-11-17-raised-2026-11-17--plan-106-plan-105s-wrap-up-the-eight-calls) addendum, `2eef601e2`; row **P106-ENDING-COVER-01**).
-
-**If only the screen side reloads, the last answer's note offer can show again** (the older dated notes):
-  **Fixed 2026-10-14 (plan 93, `0e619d7c`):** a kept or dismissed offer is remembered across a screen-only reload. Owes row **P93-B6-NOTE-OFFER** on the Deck; proven by its tests only so far (the rig cannot reload only the screen side; a possible route is reloading only Steam's Quick Access page, not run).
-
-**Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words** (the older dated notes):
-  **Fixed 2026-10-18 (plan 96 F25, commits `098e8a08`, `a978d095`, `0fd1818b`, `a29f9eb0`):** the Developer tab's rows got the Settings side gap, About's long link wraps, the Ask pill takes its content's width (measured: `workshop:test-evidence/plan96-P96-F25-ASK-PILL.json`, content 56 px in 51), and the look check skips full-bleed rows and the chat's own rows. Owes **QA-LOOK-01** on the new build, on every tab.
-
-**The notes list's switch and Remove, and Keep on a note card, changed only after the Deck answered** (the older dated notes):
-  **Deck 2026-11-20 (plan 107 block A2b, build `07d48537d`): Remove PASSED** (the row dims to 0.45 within 23 ms of the press and is gone at 56 ms; the count fell by one; both test notes removed through the sheet). **UNCLEAR:** Keep reading "Saving…" and the switch flipping at the press (the press could not be stamped). Still owed (`workshop:test-evidence/plan107-CANCEL1118-NOTES.json`).
-
-**Stop in the middle of an answer closes the reply from another thread, which could wait on a stalled stream** (the older dated notes):
-  **Deck 2026-11-20 (plan 107 block C1b, build `07d48537d`, the Deck's own screen): measured, not a strict pass.** Two tries: the words already written stayed (232 and 561 characters) and the "Stopped - partial answer kept." notice came with the Stop button gone in one frame, 413 ms and 360 ms after the stopwatch started. The press itself could not be stamped, so those are upper bounds, not a pass of the one-second part (`workshop:test-evidence/plan107-P107-A3-STOP-STALL-01.json`).
-
-**The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)** (the older dated notes):
-  **Fixed 2026-11-17 (plan 105 lane D3, commits `646ae39b4` to `66dc60bfe`):** the first-time setup is one screen with a checklist of the downloads, and its totals are put right (about 6.9 GB in all, counting Ollama and the voice engine). Owes row **P105-FIRST-RUN-STEPS-01** (landed 2026-11-17; the box half passed on the Deck in block D3a, the maintainer's own run is owed).
-
-**In Browse models, "Type a model name by hand": the D-pad cannot reach the text field** (the older dated notes):
-  **Deck 2026-11-20 (plan 107 block C1b, build `07d48537d`, the Deck's own screen): the walk passed.** After A on the chip the ring sat on the close x; two Lefts reached the field (the greyed Pull took the ring on the way), the third Left held, Right twice came back to the x, A on the field brought Steam's keyboard and nothing downloaded, B closed the keyboard and the second B closed only the row. **Failed:** Up or Down out of the field and back lands on the close x, not the field (filed in Bugs). **Could not run:** the typed-name and slash-name halves (the rig cannot type into that field). Row **P107-P1-TYPED-NAME-01** stays open for those (`workshop:test-evidence/plan107-P107-P1-TYPED-NAME-01.json`).
-
-**A Cancel that fails leaves the card on "Stopping" for good, and turning Internet downloads off does not stop a download already running** (the older dated notes):
-  **Deck 2026-11-17 (block W1c):** turning Internet downloads off in the middle of a run ended it in under about 3 s with nothing left (`workshop:test-evidence/plan106-P106-OLLAMA-CANCEL-01.json`, row **P106-OLLAMA-CANCEL-01**). **Tests only:** a failed Cancel putting the button back (not made to happen on the Deck), the parental lock stopping a download, a stopped library download leaving no half file and the speech model download hearing a stop.
-
-**On a fresh install, the starter-models box is taller than the Deck's screen: its title and the line saying where Ollama downloads from are hidden** (the older dated notes):
-  **Fixed 2026-11-09:** the box has a fixed height; its title and site lines stay put, and Down and Up scroll the rest with a "More below" line. Proven by its tests' arithmetic (fits at Normal and at Large text). Owes **P103-STARTER-BOX-01** on the maintainer's checks page (needs a fresh install). **Deck 2026-11-20 (plan 107 block A1b): COULD NOT RUN:** the "Install the starter set" button is not drawn on a Deck that has its models (`workshop:test-evidence/plan107-P103-STARTER-BOX-01.json`). Open point for you: the paragraph explaining "Turn on and download" sits last, hidden until Down.
-
-**A faded ghost of the tab bar is left drawn over the chip row after touching the screen** (the older dated notes):
-  **Still owed: the maintainer's touch check** (**TAB-BAR-GHOST-01**); the rig cannot touch the screen, so the pop-up route is all the Deck run could show. The maintainer's call of 2026-10-18, the plan 96 hand check and the older notes: [roadmap-details.md](archive/roadmap-details-closed.md#plan-97-third-sweep-notes-moved-from-the-roadmap-2026-10-22); scoping note [plan96-scope-ghost-tab-bar.md](audit/plan96-scope-ghost-tab-bar.md).
-
-**Developer option: sections open and close by themselves as the D-pad walks through them** (the older dated notes):
-  **Deck 2026-11-17 (plan 106 block W1, build `4dfa35f7e`): five landings PASS**, within 0.4 px on every one of 91 to 92 frames; the 4 px settle on Reply style was not seen (`workshop:test-evidence/plan106-P105-SECTIONS-AUTO-01.json`). **Still owed:** a section opening above the ring with the tab scrolled to its end (could not run; **not produced in three more rounds on 2026-11-20, plan 107 block B1: the page was never at its end, so it goes to the maintainer's yes-or-no list**, `workshop:test-evidence/plan107-P106-SECTIONS-ABOVE-RING-01.json`); row **P105-SECTIONS-AUTO-01**.
-
-**First-time setup: bring back the starter set and make it simpler** (the older dated notes):
-  **Built 2026-11-17:** one first screen with a checklist of five downloads (sizes, sites, tick boxes), the real Internet downloads switch, OK grey until the switch is on and saved, "Use the AI on my PC" and "Not now"; the totals are put right (about 6.9 GB in all); what was left out stays out later; the run shows on the empty chat as a card with Stop; the first mic press offers its downloads. **Deck 2026-11-17 (block D3a, build `94a561bbf`): the box half PASSED on the Deck's own screen** (the box fits the screen, the ring starts on "Not now", grey OK starts nothing and moves the ring to the switch, no line wraps; `workshop:test-evidence/plan105-P105-FIRST-RUN-STEPS-01.json`; after that run the header read "New chat" until the test chat was picked again, and block D3b's put-back check found the maintainer's chat open). **Still owed:** the full flow by the maintainer's hands. **Not run this plan:** the stand-in block S2 (Decky's panel crashes on this PC until Steam is restarted). Row **P105-FIRST-RUN-STEPS-01**.
-**Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all** (the older dated note):
-  Deck 2026-11-19 (build `bf446f1bc`): a Cancel part way through a download ended the card in 382 ms (`workshop:test-evidence/cancel1118-PULL-MID.json`). **Row CANCEL1118-PULL-EARLY COULD NOT RUN** (`workshop:test-evidence/cancel1118-PULL-EARLY.json`): the rig cannot get the ring onto Cancel in the download's first second (megabytes show about 1.4 s after the card), so that case is proven by tests only and stays owed, by hand if ever. Steps in `workshop:planning/assets/cancel1118-runbook-A.md`.
-
-**Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** (the older dated note):
-  **Deck 2026-11-20 (plan 107 block B1, build `07d48537d`): half passed.** The header stayed "New chat", the ring stayed on the chat's name and a healthy chat opened afterwards. But the toast's second line read "You are back in the chat you were in." instead of "You are still on a new chat.": the driver reached "New chat" with the + icon (an unsaved new chat), not with LT past the newest chat, which is the spot the fix covers. **Still owed:** run it again by the LT route (`workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01.json`; the + case is filed in Bugs).
-
-**After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do** (the older dated note):
-  **Deck 2026-11-20 (plan 107 block C1b, build `07d48537d`):** the done-line half read "✓ Library ready." with one tick (not two), also after closing and reopening Quick Access, but that line was already on screen before the download, so it proves the end state and not a fresh write. The same-frame half is UNCLEAR: Quick Access is not drawn while the Remove box is up, so the recorder never saw the line (`workshop:test-evidence/plan107-P107-D2-LIBRARY-REMOVE-01.json`). Still owed.
-
-**On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens, and afterwards the ring is on the tab strip** (the older notes):
-  Seen with the "Turn on internet downloads?" box, the AI models box and the notes sheet. After the box closes, Quick Access has to be opened again and the ring starts on the tab strip, not on the control that opened the box, so "the ring is back on Update after B" could not be observed. Not yet known whether this is Steam's own behaviour on the small screen. Evidence `workshop:test-evidence/plan107-P105-OLLAMA-BUTTONS-01.json`; handovers `workshop:planning/assets/107-handover-A1b.md` and `107-handover-A2.md`.
-  **Also seen 2026-11-20 (plan 107 block C1b):** with the "Remove knowledge base?" box and with the AI models box after a pull; it made the "Removing the library…" line impossible to catch.
-
 ## Plan 107 sweep K5 notes moved from the roadmap (2026-11-20)
 
 Moved to make room, word for word; a short note of the same entry stays in the roadmap. Nothing deleted.
@@ -689,26 +591,7 @@ Moved to make room, word for word; a short note of the same entry stays in the r
   The newest line now follows into view while a long answer writes, even with the ring on the answer. **Deck 2026-11-17 (block D1, build `60fb81b61`), row P105-ANSWER-FOLLOW-01:** case A (nothing holding the ring) passed: the scroll position went 6 to 288 and the newest line was in view at every sample. Case B (ring on the answer's first paragraph) stays put by design, since the ring stays in view first. The newest line sat 71 to 86 px above the dock, wider than the planned 50 px. Evidence `workshop:test-evidence/plan105-P105-ANSWER-FOLLOW-01.json`. A related Bugs entry covers the page stopping 147 px short at the end. Older notes: [Detail](archive/roadmap-details-closed.md#plan-105-notes-moved-from-the-roadmap-2026-11-17) · [plan 69](../../bonsAI-workshop/planning/69-streamed-answers-scramble.md).
 
 **Picking a chat from the "new chat" spot, when that chat cannot be read, returns to the chat underneath, not to the new-chat spot** (the Deck runs of 2026-11-20):
-  **Deck 2026-11-20 (plan 107 block B1):** half passed (header and ring right; the second line's words wrong, because the Deck used +). [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20). **Deck 2026-11-20 (plan 107 blocks B2 and B3, build `794f77093`):** run 2 could not produce the toast (the menu did not list the placed chat; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try2.json`). Run 3: toast, header "New chat" and ring on the name pass; the second line still read "You are back in the chat you were in." twice, because the Deck used + (fixed in the entry below; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). A fourth run (block B4) passed the + route; the LT new-chat route is still owed.
-
-## Plan 108 notes moved from the roadmap (2026-11-23)
-
-Moved word for word by the plan 108 bookkeeper (round 1 close), to make room in the roadmap. Each block names the entry it stood in; the entry keeps a shorter note and a link here. Nothing deleted.
-
-**A question asked while a heavy game runs can use all the Deck's memory and freeze it (the Deck note of 2026-11-20, as it stood):**
-  **Deck 2026-11-20 (plan 107 block Z, the OUTSIDE screen live, build `34dfb8d91fac`, God of War running):** the warning showed (about 3,871 MB free, about 5,872 MB needed) and the ring part PASSES (one Down then one Up reaches "Ask anyway"; Down from the warning's words reaches it). **The press, MEASURED:** the AI loaded, free memory fell to 1,323 MB with about 6,600 MB of swap in use, and after 180.2 seconds the plugin showed "Ollama did not finish within 180 seconds for model gemma4:e2b-it-qat." No answer; the Deck did not freeze; the game was closed afterwards. **An open call for the maintainer:** is a three-minute wait ending in a failure acceptable, and should the warning say an answer is unlikely; it needs a drawing first. **Still owed:** the Deck's own screen half of "Ask anyway" (`workshop:test-evidence/plan107-P107-ASK-ANYWAY-HEAVY-01.json`, `workshop:test-evidence/plan107-P107-ASK-ANYWAY-HEAVY-01-press.json`).
-
-**The box before the first downloads (the Deck note of 2026-11-20, as it stood):**
-  **Fixed 2026-11-09 (plan 103 lane F2).** **Plan 107 lane N1 (2026-11-20, `a1f0e8534`) shortened the box to 59 to 95 words in its four forms, nothing to scroll: "More below" no longer shows.** **Deck 2026-11-20 (plan 107 block W1, the Deck's own screen, build `e7478cc84df3`), the downloads-off form ("Turn on internet downloads?"):** it fits (124 to 410 inside 40 to 492), nothing scrolls, all six sites are named and Cancel installs nothing; its body is 102 words, above the 95 the step list expected (N1's pick said about 80): a point for the maintainer, not a new bug (`workshop:test-evidence/plan107-P103-STARTER-BOX-01-try2.json`). **Still owed:** the downloads-on form ("Also install the starter models?") and the ring's return after Cancel; rows **P103-STARTER-BOX-01** and **P107-N1-SHORT-BOX-01**. [Full note](roadmap-details.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20).
-
-**The voice engine's Reinstall (the Deck note of 2026-11-20, as it stood):**
-  Owes row **P107-R1-REINSTALL-01** in [testing-plan-107.md](testing-plan-107.md), the size line only. **Deck 2026-11-20 (plan 107 block C2b, build `606388d72`): both halves PASS** (about 91 s; a Cancel while building left a state Install recovered from). **Size line UNCLEAR:** the 500 MB build image was already on the Deck; it needs a Deck with no build image (the wipe keeps podman's images). **For the maintainer:** a cancelled Reinstall leaves no engine and no speech model until Install is pressed (the line under the button says so) (`workshop:test-evidence/plan107-P107-R1-REINSTALL-01.json`).
-
-**Show details strip (the Deck note of 2026-11-09, as it stood):**
-  The strip and the chip grid now have their own D-pad stops, and a chip-to-chip step moves the ring while the page lacks focus. **Deck 2026-11-09 (plan 103 block D0b, old build, 15 tries):** the strip was reached by one Down when the newest answer had no notes line above it; with one, the first Down landed on the notes line and the second on the strip. The page never lost focus, so the strip was always reachable and the sighting's "cannot be reached" did not happen (`workshop:test-evidence/plan103-P103-M-DETAILS-STRIP.json`).
-
-**After you stop an answer, leave and come back (the Deck note of 2026-11-20, as it stood):**
-  **Deck 2026-11-20 (plan 107 block B2, build `794f77093`): passed by the session's reading, the driver's note kept.** After stop, leave and return, nothing was drawn under the answer; twelve Downs reached a visible chip, the question box and Ask, never Retry, never the hidden Show details copy; the control passes. **The driver wrote UNCLEAR** because one landing inside the answer (after the page scrolled) sat 70 px above the one before; **the session reads that as the normal order inside an answer.** Evidence `workshop:test-evidence/plan107-P107-FL-STOPPED-DOWN-01.json`.
+  **Deck 2026-11-20 (plan 107 block B1):** half passed (header and ring right; the second line's words wrong, because the Deck used +). [Full note](roadmap-details-3.md#plan-107-sweep-k4-notes-moved-from-the-roadmap-2026-11-20). **Deck 2026-11-20 (plan 107 blocks B2 and B3, build `794f77093`):** run 2 could not produce the toast (the menu did not list the placed chat; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try2.json`). Run 3: toast, header "New chat" and ring on the name pass; the second line still read "You are back in the chat you were in." twice, because the Deck used + (fixed in the entry below; `workshop:test-evidence/plan107-P107-A4-CHAT-UNREADABLE-01-try3.json`). A fourth run (block B4) passed the + route; the LT new-chat route is still owed.
 
 ## Finish the controller test rig: older note, moved from the roadmap 2026-11-24
 

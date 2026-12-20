@@ -239,3 +239,13 @@ ones from this month are D81 to D88.
   Months of work — needs a wiki-ingestion pipeline, licensing, a size budget, packs and an index. **As of
   2026-09-18:** the source study is done, the first ten games are written from cleared wiki sources, the
   library is at 38 games (since 2026-09-26), and landing them reopened the no-new-games lock (D111). [Detail](roadmap-details.md#rag-phase-8-catalog-corpus).
+
+## Answered calls moved from roadmap-kb.md 2026-12-19 (plan 112 step 2)
+
+Calls the maintainer answered, moved out of [roadmap-kb.md](../roadmap-kb.md) by plan 112 step 2, copied line for line, nothing reworded.
+
+- **Keep the honest answer on while its fix is built** — **ANSWERED 2026-11-14 (D141 call 12).** It stays on while the borrowed-advice fix is built. That fix is switched on since 2026-11-20 (below), so nothing is waiting on this.
+- **Updating Ollama starts at once with one press** — **ANSWERED 2026-11-20 (plan 107): A on Update now opens an "Update Ollama?" box first** (passed on the Deck, `workshop:test-evidence/plan107-P107-X1-UPDATE-ASK-01.json`). Earlier text: [Detail](roadmap-kb-details.md#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02).
+- **Doom 64: Retribution needs one hand play** — **ANSWERED 2026-12-15 (plan 111 block N), was OPEN, raised 2026-11-16.** It was not on the Recent Games shelf, so the spoiler check STRAT-SPOIL-NAME-01 could not run a second time. On 2026-12-15 the rig started it from the shelf by its title (tile 15; `workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01.json`). Evidence `workshop:test-evidence/plan104-STRAT-SPOIL-NAME-01-try2.json`.
+- **The crowding fix: keep the rule, or allow a small loss?** — **ANSWERED by the fifth try, 2026-11-20 (plan 107 lane KB, switched ON in `a006bc8ba`).** The fifth try gained 15 right notes and lost none over 1,829 asks, so no loss has to be allowed; the fourth try's 12 gained and 3 lost is history.
+- **Should the AI also be told when a game has no notes?** — **ANSWERED 2026-11-19 (D144, board 6, tab 9): leave it.** The AI is not told; only the player sees the "No notes for this game" line. Built and measured earlier (10 against 11 of 24 answers said they did not know: too close to call), never landed. Nothing to build.

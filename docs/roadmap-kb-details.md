@@ -51,6 +51,14 @@
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K3)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)
 - [Notes moved from the knowledge-base roadmap 2026-12-15 (plan 111 sweep K5)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k5)
 - [Notes moved from the knowledge-base roadmap 2026-12-16 (plan 111 sweep K8)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-16-plan-111-sweep-k8)
+- [Notes moved from the knowledge-base roadmap 2026-12-19 (plan 112 step 2)](#notes-moved-from-the-knowledge-base-roadmap-2026-12-19-plan-112-step-2)
+  - [The "No close match" line shows over a right note when the question shares no word with it](#the-no-close-match-line-shows-over-a-right-note-when-the-question-shares-no-word-with-it)
+  - [After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes](#after-the-honest-no-notes-opening-the-reply-can-still-give-advice-borrowed-from-the-loosely-matching-notes)
+  - [With the panel's page out of focus, Down from the notes block skips the open details panel and lands on the suggestion chips](#with-the-panels-page-out-of-focus-down-from-the-notes-block-skips-the-open-details-panel-and-lands-on-the-suggestion-chips)
+  - [Thumbs-down: after Undo with a game running, Down stopped on the notes block](#thumbs-down-after-undo-with-a-game-running-down-stopped-on-the-notes-block)
+  - [Hidden spoiler box stays shut on games with no Steam ID and on name-first questions](#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions-1)
+  - [Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3](#four-180-second-stalls-with-a-game-running-plan-98-block-k1-not-seen-again-in-block-k3)
+  - [A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section](#a-where-am-i-stuck-answer-for-hollow-knight-added-an-if-you-want-to-cheat-section)
 <!-- /toc -->
 
 ## Ordinary phrases attach game cards
@@ -2049,3 +2057,55 @@ The typo-half paragraph of the entry "After the honest 'no notes' opening, the r
 The typo-half paragraph of the entry "After the honest 'no notes' opening, the reply can still give advice borrowed from the loosely matching notes", as it stood before sweep K8, copied unchanged.
 
   **Typo half, fixed 2026-12-14 (plan 111 lane KV) and passed on the Deck 2026-12-15 (block K, build `6c24541eda34`, the session's test library 2026.12.02):** "How do I beat a vortigant in Black Mesa?" attached the Vortigaunt note first of three, and "What is the best way to handle vortigants in Black Mesa?" attached it third of three. Neither showed the "No close match" line (`workshop:test-evidence/plan111-P111-K-TEST-LIB-01.json`). The answers' own words were not read for these two. **The made-up control** ("Zorblax-Quillmire") attached no note and showed the "No close match" line, but the AI did not open with the honest "no notes" sentence and gave made-up advice: UNCLEAR on the wording (`workshop:test-evidence/plan111-P111-K-MADEUP-try3b.json`). The PC measurement and known misses: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k5).
+
+## Notes moved from the knowledge-base roadmap 2026-12-19 (plan 112 step 2)
+
+Dated Deck notes and notes of parked sightings, moved word for word from [roadmap-kb.md](roadmap-kb.md) and [roadmap-shelved.md](roadmap-shelved.md). Each entry keeps its short text and a link here.
+
+### The "No close match" line shows over a right note when the question shares no word with it
+
+Entry: **The "No close match" line shows over a right note when the question shares no word with it**
+
+**Deck 2026-12-01 (plan 109 block K):** 9 of the 10 questions found their note with no "No close match"; the rest of that read, with its evidence: [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k1). Row P109-K-LIBRARY-BUILD-01 closed (PASS); row **P109-KN1-EVERYDAY-WORDS-01** in [testing-plan-109.md](testing-plan-109.md) keeps the open part.
+
+### After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes
+
+Entry: **After the honest "no notes" opening, the reply can still give advice borrowed from the loosely matching notes**
+
+**Deck 2026-12-16 (plan 111 block V1, build `ca27b38b6218`):** "How do I beat Grimthak in Deep Rock Galactic Survivor?" (Strategy, no game) opened "I have no specific notes on Grimthak" and ended with the "No close match" line: PASS. One piece of the Dreadnought notes' advice was echoed ("keep your distance and kite it"); none of their armor, overclock or nuke advice came: UNCLEAR, left to the owner (`workshop:test-evidence/plan111-P103-HONEST-02-v1.json`, row **P103-HONEST-02**).
+
+### With the panel's page out of focus, Down from the notes block skips the open details panel and lands on the suggestion chips
+
+Entry: **With the panel's page out of focus, Down from the notes block skips the open details panel and lands on the suggestion chips**
+
+**Deck 2026-11-10 and 2026-11-15:** with the page in focus cases a, b and d passed 3 of 3; case c (an older answer) is closed: older answers draw no strip, by design (plan 62, section 3c); out of focus COULD NOT RUN twice (Calls). Row **P103-DETAILS-STRIP-01** stays owed for the out-of-focus half. [Detail](roadmap-kb-details.md#plan-104-sweep-k3a-notes-moved-from-the-knowledge-base-roadmap-2026-11-16)
+
+**Again 2026-12-15 (plan 111 block N):** COULD NOT RUN: the rig's hand-away did not take the page's focus (`workshop:test-evidence/plan111-P103-DETAILS-STRIP-01.json`). Proven by tests only, on the maintainer's tests-only list.
+
+### Thumbs-down: after Undo with a game running, Down stopped on the notes block
+
+Entry: **Thumbs-down: after Undo with a game running, Down stopped on the notes block**
+
+**Deck 2026-11-10, 15 and 16:** focus kept; the out-of-focus half COULD NOT RUN; stays proven by tests only, on your list ([Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)).
+
+**Again 2026-12-15 (plan 111 block N):** COULD NOT RUN, same reason (`workshop:test-evidence/plan111-P111-N2-UNDO-DOWN.json`); proven by tests only.
+
+### Hidden spoiler box stays shut on games with no Steam ID and on name-first questions
+
+Entry: **Hidden spoiler box stays shut on games with no Steam ID and on name-first questions**
+
+**Deck 2026-11-15 and 16: COULD NOT RUN twice** (the launcher refused; Doom 64: Retribution was not on the shelf; [Detail](roadmap-kb-details.md#notes-moved-from-the-knowledge-base-roadmap-2026-12-15-plan-111-sweep-k3)).
+
+**Deck 2026-12-15 (plan 111, build `f9f9f07c3c49`):** Doom 64: Retribution started from the shelf. **Half 2 PASSES:** a name-only game opens its cover with no press (`workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01-d1f.json`) and a story game's turn stays shut until A (`workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01.json`). **Half 1 is UNCLEAR in the file:** the saved turn holds the name and the shortcut's own number 2781880966, not an empty one; the maintainer decides whether that counts.
+
+### Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3
+
+Entry: **Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3**
+
+Block K1's chat held many error turns. In block K3 the AI was two to three times slower with the game on its title screen but always finished (reading in the knowledge-base doc). Watch for it. Evidence `workshop:test-evidence/plan98-P98-GAME-ANSWER-TIME.json`.
+
+### A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section
+
+Entry: **A "where am I stuck" answer for Hollow Knight added an "If you want to cheat" section**
+
+The route answer suggested emulator and fast-travel exploits. Evidence `workshop:test-evidence/plan100-P100-ROUTE-CHEAT-COUNT.json`. [Detail](archive/roadmap-trimmed-2026-10-roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)

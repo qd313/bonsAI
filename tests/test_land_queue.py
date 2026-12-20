@@ -512,6 +512,7 @@ class PreconditionTests(QueueTestCase):
         code, out = self.box.land(pair)
         self.assertEqual(code, 1, out)
         self.assertIn("not on the working branch", out)
+        self.assertIn("add --work-branch elsewhere", out)
 
     def test_a_base_that_is_not_an_ancestor_is_refused(self):
         name, _ = self.box.branch("b-docs", ("Docs: better note text", docs_edit))
@@ -837,6 +838,77 @@ class LandLaneTests(QueueTestCase):
         name, base = self.box.branch("refactor-u", ("Docs: one", docs_edit))
         code, _ = self.lane(name, base, stage="nonsense")
         self.assertEqual(code, 1)
+
+
+class TrialCopyTests(QueueTestCase):
+    """The queue run from a trial copy: a git worktree lying deeper than the shared checkout, on its own branch."""
+
+    def setUp(self):
+        super().setUp()
+        self.copy = self.box.logs / "deep" / "copy"
+        self.copy.parent.mkdir()
+        self.box.git("worktree", "add", "-q", "-b", "trial", str(self.copy))
+        self.workshop = self.box.root.parent / "bonsAI-workshop"
+        self.assertFalse(self.workshop.exists(), "a folder of that name already sits next to the practice repo")
+        self.addCleanup(shutil.rmtree, self.workshop, True)
+
+    def copy_git(self, *args: str) -> str:
+        done = subprocess.run(["git", "-C", str(self.copy), *args], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip()
+
+    def land_link(self, link: str, *flags: str, doc: str = "docs/note.md") -> tuple[int, str]:
+        """Add one line holding `link` to `doc` on a branch in the copy; land it with the copy's own queue."""
+        base = self.copy_git("rev-parse", "HEAD")
+        self.copy_git("checkout", "-q", "-b", "b-link")
+        (self.copy / doc).parent.mkdir(parents=True, exist_ok=True)
+        (self.copy / doc).write_text(f"# Note\n\nText. See [there]({link}).\n", encoding="utf-8", newline="\n")
+        self.copy_git("add", doc)
+        self.copy_git("commit", "-q", "-m", "Docs: a link")
+        self.copy_git("checkout", "-q", "trial")
+        done = subprocess.run(
+            [sys.executable, str(self.copy / "scripts" / "land_queue.py"), "--log-dir", str(self.box.logs), *flags, "b-link", base],
+            cwd=self.copy, env=self.box.env(), capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_link_into_the_workshop_is_tried_from_the_shared_checkouts_place(self):
+        self.workshop.mkdir()
+        (self.workshop / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        code, out = self.land_link("../../bonsAI-workshop/plan.md", "--work-branch", "trial")
+        self.assertEqual(code, 0, out)
+
+    def test_a_workshop_link_with_more_levels_is_also_tried_from_there(self):
+        self.workshop.mkdir()
+        (self.workshop / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        code, out = self.land_link("../../../../bonsAI-workshop/plan.md", "--work-branch", "trial", doc="docs/planning/assets/note.md")
+        self.assertEqual(code, 0, out)
+
+    def test_a_workshop_link_that_opens_nothing_anywhere_still_fails(self):
+        self.workshop.mkdir()
+        code, out = self.land_link("../../bonsAI-workshop/missing.md", "--work-branch", "trial")
+        self.assertEqual(code, 3, out)
+        self.assertIn("missing.md opens nothing", out)
+
+    def test_without_the_workshop_on_the_machine_the_link_is_reported_as_before(self):
+        code, out = self.land_link("../../bonsAI-workshop/plan.md", "--work-branch", "trial")
+        self.assertEqual(code, 3, out)
+        self.assertIn("plan.md opens nothing", out)
+
+    def test_any_other_link_out_of_the_copy_is_judged_as_before(self):
+        self.workshop.mkdir()
+        (self.workshop / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        (self.box.root.parent / "elsewhere-note.md").write_text("# x\n", encoding="utf-8")
+        self.addCleanup((self.box.root.parent / "elsewhere-note.md").unlink)
+        code, out = self.land_link("../../elsewhere-note.md", "--work-branch", "trial")
+        self.assertEqual(code, 3, out)
+        self.assertIn("elsewhere-note.md opens nothing", out)
+
+    def test_the_wrong_branch_refusal_names_the_flag_to_add(self):
+        code, out = self.land_link("note.md")
+        self.assertEqual(code, 1, out)
+        self.assertIn("REFUSED: not on the working branch experimental", out)
+        self.assertIn("add --work-branch trial", out)
 
 
 if __name__ == "__main__":

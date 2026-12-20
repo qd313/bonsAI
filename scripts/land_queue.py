@@ -10,6 +10,8 @@ Used for: `python scripts/land_queue.py --log-dir <dir> <branch> <base> [<branch
 shared checkout, on the working branch, with a clean tree. `--dry-run` prints what each commit is, how it
 was checked and which checks the group would run, and changes nothing. Exit codes are the same as
 land_lane.sh: 1 a precondition failed, 2 a real conflict (the cherry-pick is left open), 3 a check failed.
+To check a stack in a trial copy (a git worktree), run the queue from the copy with `--work-branch <the copy's own branch>`
+(the refusal names it); a link into ../bonsAI-workshop is then tried from the shared checkout's place.
 Solves: About 70 branches land in one session and most of them touch only documents or comments. Running the
 full set for each cost about 20 minutes a time, while a rule of "trust the title" would let a real code change
 through on light checks.
@@ -469,6 +471,29 @@ def link_target(doc: str, target: str) -> str:
     return posixpath.normpath(target.lstrip("/") if target.startswith("/") else posixpath.join(posixpath.dirname(doc), target))
 
 
+def main_checkout() -> Path:
+    """The place of the shared checkout. In a trial copy (a git worktree) git knows it; elsewhere it is REPO itself."""
+    done = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--git-common-dir"], capture_output=True, text=True, encoding="utf-8")
+    common = done.stdout.strip()
+    if done.returncode != 0 or not common:
+        return REPO
+    common_dir = (REPO / common).resolve()
+    return common_dir.parent if common_dir.name == ".git" else REPO
+
+
+def link_opens(doc: str, target: str) -> bool:
+    """Does the link open a file? A link into the private workshop repo is also tried from the shared checkout's place,
+    because a trial copy lies deeper than the shared checkout and the same number of `../` then ends in the wrong folder."""
+    path = link_target(doc, target)
+    if (REPO / path).exists():
+        return True
+    parts = [p for p in path.split("/") if p != ".."]
+    if path.startswith("../") and parts and parts[0] == "bonsAI-workshop":
+        main = main_checkout()
+        return main != REPO and (main / path).exists()
+    return False
+
+
 def link_problems(landed: list[str]) -> list[str]:
     """Links that the landed commits added or broke and that open no file. Old broken links are not counted."""
     problems, removed = [], set()
@@ -479,7 +504,7 @@ def link_problems(landed: list[str]) -> list[str]:
             if ch.path.endswith(".md") and ch.status[0] != "D":
                 lines = git("show", f"{sha}:{ch.path}").splitlines()
                 for target in links_in(lines, added_numbers(sha, ch.path)):
-                    if not (REPO / link_target(ch.path, target)).exists():
+                    if not link_opens(ch.path, target):
                         problems.append(f"{ch.path}: new link to {target} opens nothing ({sha[:9]})")
     removed = {p for p in removed if not (REPO / p).exists()}
     if removed:
@@ -671,8 +696,10 @@ def land_lane(stage: str, label: str, base: str, logdir: Path, work: str, lognam
 
 def preconditions(work: str, pairs: list[tuple[str, str]], dry: bool, out: Out) -> bool:
     problems = []
-    if git("rev-parse", "--abbrev-ref", "HEAD").strip() != work:
-        problems.append(f"not on the working branch {work}")
+    here = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    if here != work:
+        hint = "it is on a detached commit" if here == "HEAD" else f"it is on {here}: add --work-branch {here}"
+        problems.append(f"not on the working branch {work} ({hint})")
     if git("status", "--porcelain", "--untracked-files=no").strip():
         problems.append("the tree is not clean")
     for branch, base in pairs:

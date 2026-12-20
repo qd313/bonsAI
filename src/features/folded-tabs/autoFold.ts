@@ -1,7 +1,7 @@
 /**
  * Title: Sections that open and close as the D-pad walks through them ("Open sections as you walk")
  *
- * Purpose: The Developer switch the maintainer asked for on 2026-11-11 (plan 105, lane C2). While it is on, every
+ * Purpose: The Developer switch "Open sections as you walk". While it is on, every
  * landing of the ring in a folded tab decides which sections are open, from where the ring is alone. Walking Down,
  * when the ring reaches the last setting of a section the next section opens too (two open at once); on that
  * section's line and its first setting both stay open; its second setting closes the one left. Walking Up is the
@@ -28,11 +28,11 @@
  * own section.
  *
  * Gotchas: With the switch on, Open all opens every section only until the ring lands in the list again; then the
- * rule folds them back (the session's call, plan 105 consult 3). Up from the Open all button lands on a section's
+ * rule folds them back, by design. Up from the Open all button lands on a section's
  * line (after Right from that line; after Down from the tab's end it passes the last section's line on its way into
- * that section, plan 106 F1), so the line of an open section opens the one above as its first setting does; without
- * that, the walk back up from the button found every section above shut and went line to line (found by the walk
- * test, autoFold.walk.test.tsx).
+ * that section), so the line of an open section opens the one above as its first setting does; without
+ * that, the walk back up from the button finds every section above shut and goes line to line (the walk
+ * test, autoFold.walk.test.tsx, covers it).
  */
 import { holdTabBodyStop } from "../../shared/dpad/useTabBodyFocusScroll";
 import { peekOpenSectionsAsYouWalk } from "../settings/openSectionsAsYouWalkSignal";
@@ -70,7 +70,7 @@ export function sectionsOpenAfterLanding(order: readonly string[], open: Readonl
   /*
    * Never every section shut: from there no landing could open anything again. A line landing that would leave none
    * open opens its own section (on the Deck, Steam's first landing on a tab could be its last line, or a line it went
-   * back to from the tab bar, and the walk then found every section shut and opened nothing, plan 105 block D3a).
+   * back to from the tab bar, and the walk would then find every section shut and open nothing).
    */
   if (after.size === 0) after.add(place.section);
   return after;

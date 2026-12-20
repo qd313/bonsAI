@@ -1,20 +1,19 @@
 /**
  * Title: Filling the help strip from the row the ring lands on
  *
- * Purpose: A folded tab's rows are one line each; the longer text that used to sit under or above a
- * row now rides on the row as a data attribute, and the strip at the bottom of the panel shows it for
+ * Purpose: A folded tab's rows are one line each; the longer text that would sit under or above a
+ * row rides on the row as a data attribute, and the strip at the bottom of the panel shows it for
  * the row the ring is on: its name in bold, then the text. This hook does the filling, and tells the
  * tab's scroll plan how much of the pane's bottom the strip now covers.
  *
- * Used for: TabHelpStrip (the strip itself), on the Ollama tab now and the Settings and Developer tabs
- * next. Rows mark themselves with `helpAttributes(label, text)` (DenseRow does it for them).
+ * Used for: TabHelpStrip (the strip itself), on the Ollama, Settings and Developer tabs. Rows mark themselves with `helpAttributes(label, text)` (DenseRow does it for them).
  *
  * Solves: Two things the strip must get right at the same moment the ring lands, not a frame later.
- * The text must change on the frame the ring lands (plan 91 § 2b; the Deck check reads both together),
+ * The text must change on the frame the ring lands (a Deck check reads both together),
  * so the strip is written straight into its element by the same capture-phase focus listener the
  * tab's scroll plan uses (useTabBodyFocusScroll's landing watchers), not through React state. And the
  * scroll plan must keep the ringed row clear of the strip, so the watcher hands back the strip's own
- * measured height and the plan widens its bottom margin by exactly that (plan 92 brief, piece 4); it
+ * measured height and the plan widens its bottom margin by exactly that; it
  * also asks for the folded tabs' shorter page-turn step (FOLDED_TAB_SCROLL_STEP_FRACTION), and tells the
  * plan's look-ahead how tall the strip will be for the next row (measured on an unseen copy of the strip),
  * so a row bringing a taller strip than the last one is prepared for a press early, not met with a jump.

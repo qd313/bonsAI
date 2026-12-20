@@ -1,17 +1,17 @@
 /**
  * Title: The help strip and the floating button's corner, pinned over the bottom of a tab's pane
  *
- * Purpose: The bottom of a folded tab (plan 91 § 2b): a strip showing the ringed row's longer text
+ * Purpose: The bottom of a folded tab: a strip showing the ringed row's longer text
  * (its name in bold, then the text), and, above it, the corner where the floating Open all button
  * sits. Both stay put over the bottom of the panel while the list scrolls under them.
  *
- * Used for: the Ollama tab now, the Settings and Developer tabs next. The tab draws
+ * Used for: the Ollama, Settings and Developer tabs. The tab draws
  * `<TabHelpStrip tab="..."><FoldAllButton .../></TabHelpStrip>` once, at the end of its column.
  *
  * Solves: Where the two live. They are drawn beside Steam's scroll pane, inside bonsAI's own tabs
  * box, not inside the pane: a focusable button inside the pane at its very bottom sits outside the
  * band Steam keeps controls in (116 px clear at the top, 80 at the bottom), and Steam would scroll the
- * whole pane to bring it in, by up to half a screen (plan 87, B10). Outside the pane it is never
+ * whole pane to bring it in, by up to half a screen. Outside the pane it is never
  * scrolled for. Their place is measured, as the Main tab measures where its question box pins
  * (useMainTabColumnFill.ts): the gap between the bottom of bonsAI's tabs box and the bottom of the
  * pane is read off the screen and written as the dock's bottom, not guessed in the stylesheet. The pane

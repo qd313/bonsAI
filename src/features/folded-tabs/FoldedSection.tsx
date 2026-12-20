@@ -1,17 +1,17 @@
 /**
  * Title: A folded section: its one-line header, and its rows while it is open
  *
- * Purpose: One section of a folded tab (plan 91 § 2b). Folded, it is one line: its name, a short
+ * Purpose: One section of a folded tab. Folded, it is one line: its name, a short
  * summary of its values, and a chevron. A on the line opens it, A again closes it, and several can be
  * open at once. Open, its rows follow the line, one line per setting.
  *
- * Used for: the Ollama tab's five sections now, the Settings and Developer tabs next. A tab lists its
+ * Used for: the sections of the Ollama, Settings and Developer tabs. A tab lists its
  * sections once, in order, as a chain (`FoldChainSection[]`), and wraps each in a FoldedSection.
  *
  * Solves: The line is a stop with its own D-pad moves, so the walk through a folded tab never depends
  * on Steam guessing which control lies below a line that changes height:
  *   Down from a line: into the section's first control when open, else the next line; on the last
- *     line, the floating Open all button below the list (plan 93: Down never reached it before).
+ *     line, the floating Open all button below the list.
  *   Up from a line: the previous section's last control when that section is open, else its line;
  *     from the first line, the tab bar.
  *   Right from a line: the floating Open all button (FoldAllButton). Left is Steam's own.
@@ -53,7 +53,7 @@ import { FOLD_SECTION_ATTR } from "./useHelpStrip";
  * The column a folded tab's sections sit in: one Steam container that walks its children top to bottom.
  * Steam moves the ring between a container's own children only along that container's flow (a column
  * or a row); a container with no flow set does not hand a press on to the next child (the About tab's
- * link buttons, 2026-10-12 on the Deck). Every line, every control of an open section and the next
+ * link buttons, seen on the Deck). Every line, every control of an open section and the next
  * section's line are children of this column, in order, so a press nobody claims (Down from Test
  * connection or from the knowledge base's Download button, whose own handlers Decky's Button never
  * forwards) still goes to the next thing below. A tab wraps all its FoldedSections in one of these.
@@ -151,7 +151,7 @@ export function FoldedSection({ tab, chain, id, title, summary, children }: Fold
   const at = ids.indexOf(id);
   /*
    * Into an open section the entry is a plain focus() on its control (the tab's own focus callbacks). While
-   * the panel's page has lost the browser's focus that does not move Steam's ring (plan 97, lostFocusHop.ts),
+   * the panel's page has lost the browser's focus that does not move Steam's ring (lostFocusHop.ts),
    * so the entry reports false; the press is then declined rather than carried past the open section, and
    * Steam's own step along the column, whose next child is that same control, moves the ring and the page's
    * focus together.

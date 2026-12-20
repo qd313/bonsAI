@@ -2,21 +2,21 @@
  * Title: The floating Open all / Close all button of a folded tab
  *
  * Purpose: A small button in the bottom-right corner of a folded tab, above the help strip when it
- * shows (plan 91 § 2b, round 3 option C), on a band of the panel's colour across the tab's width so
- * it never sits over a row's words (plan 93; foldedTabs.ts draws the band). It reads "⊞ Open all"
+ * shows, on a band of the panel's colour across the tab's width so
+ * it never sits over a row's words (foldedTabs.ts draws the band). It reads "⊞ Open all"
  * while any section is closed and "⊟ Close all" once every section is open; A on it opens or closes
  * every section at once.
  *
- * Used for: TabHelpStrip's corner, on the Ollama tab now and the Settings and Developer tabs next.
+ * Used for: TabHelpStrip's corner, on the Ollama, Settings and Developer tabs.
  *
  * Solves: Opening or closing a whole tab without walking to each line. The D-pad rules:
  *   Right from any section line puts the ring here (FoldedSection's line does it), and so does Down
- *   from the tab's end: the last section's line, or its last control while it is open (plan 93).
+ *   from the tab's end: the last section's line, or its last control while it is open.
  *   A opens or closes every section and keeps the ring here.
  *   Up, Left or B put the ring back on the section line it came from; Up after Down from the tab's end,
- *   with that last section open, goes on into it from below, onto its last control (plan 106 F1: on the
- *   Deck Up landed on the line and skipped the section's own controls). Right holds still. Down goes on to the
- *   bar at the bottom of the panel while a download's card is out of sight (downloads/JobBar.tsx, plan 105 D4),
+ *   with that last section open, goes on into it from below, onto its last control (otherwise Up would land
+ *   on the line and skip the section's own controls). Right holds still. Down goes on to the
+ *   bar at the bottom of the panel while a download's card is out of sight (downloads/JobBar.tsx),
  *   and holds still otherwise: the button is then the tab's last stop, and Down going back up would walk in a circle.
  * The section it came from is the last one the ring landed in, kept in foldedTabsStore, so it
  * survives a rebuild of the tab. Every move to and from here is Steam's own transfer onto a registered

@@ -2,13 +2,13 @@
  * Title: Which folded sections are open, kept outside the tab
  *
  * Purpose: A small memory, outside React, of which sections of a folded tab are open, which
- * section the ring was last in, and whether it reached the Open all button from the tab's end. A folded tab (plan 91 § 2b) shows each section as one line; A opens
+ * section the ring was last in, and whether it reached the Open all button from the tab's end. A folded tab shows each section as one line; A opens
  * or closes it, several can be open at once, and the floating Open all button opens or closes them
  * all and then hands the ring back to the section line it came from.
  *
  * Used for: FoldedSection (open or closed), FoldAllButton (open all, close all, the way back),
- * useHelpStrip (which section the ring last landed in), on the Ollama tab now and the Settings and
- * Developer tabs next, bonsaiSettingJump.ts (opening the section a Search result points into), and
+ * useHelpStrip (which section the ring last landed in), on the Ollama, Settings and
+ * Developer tabs, bonsaiSettingJump.ts (opening the section a Search result points into), and
  * autoFold.ts (the sections the walk keeps open while "Open sections as you walk" is on).
  *
  * Solves: Closing a Decky popup rebuilds the whole tab behind it (docs/lessons-learned.md § 3). A flag
@@ -17,11 +17,10 @@
  * Kept here, the open set and the way back outlive any rebuild.
  *
  * Does not: Save anything to disk. The open set lasts while the plugin stays loaded, and a person
- * switching tabs puts it back to the start (the maintainer's call of 2026-10-12, replacing plan 92 § 14,
- * call 3); a new session starts the same way. Does not move the ring.
+ * switching tabs puts it back to the start; a new session starts the same way. Does not move the ring.
  *
  * Gotchas: A tab's first visit, and every return to it after a tab switch, has its first section open and
- * the rest shut (plan 105, lane C1; the first section is the first of the list the tab asks with, so on the
+ * the rest shut (the first section is the first of the list the tab asks with, so on the
  * Developer tab it is the first one on screen). That state is written the first time the tab asks. A jump from
  * the Search tab (openSection) opens its own section in place of that default, not beside it.
  */

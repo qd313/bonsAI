@@ -7,18 +7,17 @@
  *
  * Used for: useBonsaiPluginShell, which alone knows a switch from a popup closing and the tab being rebuilt.
  *
- * Solves: Steam keeps the pane that holds a tab where it was. Measured on the Deck's own screen 2026-10-12
- * (plan92-P92-FOLD-KEEPS-PLACE): the Ollama tab scrolled 408 px down, LB then RB, came back 330 px down with its
+ * Solves: Steam keeps the pane that holds a tab where it was. Measured on the Deck's own screen
+ * (workshop:test-evidence/plan92-P92-FOLD-KEEPS-PLACE.json): the Ollama tab scrolled 408 px down, LB then RB, came back 330 px down with its
  * first line off screen. With only the first section open on arrival (foldedTabsStore.closeAllFoldedSections starts
  * every tab over) the tab is short, and it should be seen from its top.
  *
  * The ring: Steam brings the ring back to the control it was last on in that tab. Every section but the first is
  * shut on arrival, so that control is usually gone, and the ring could be left on nothing or on the tab it came from. On the
- * Deck the ring came back to a switch deep in Reply style (the Terse mode switch of 2026-10-12, since replaced by
- * the Reply style slider's first stop), and went to "Retry same prompt" on Main.
+ * Deck the ring came back to a switch deep in Reply style, and went to "Retry same prompt" on Main.
  * So after a shoulder switch the tab's first section line takes the ring (Steam's own transfer onto the line's nav
- * node) unless it is there already. Not only when the ring is on nothing: on 2026-10-12 (plan92-P92-FOLD-SWITCH)
- * Steam itself put the ring on the LAST line, inside the tab, twice. A ring Steam placed on arrival is not the
+ * node) unless it is there already. Not only when the ring is on nothing: Steam itself put the ring on the
+ * LAST line, inside the tab, twice (workshop:test-evidence/plan92-P92-FOLD-SWITCH.json). A ring Steam placed on arrival is not the
  * person's, so it is put on the first line at every look until the person presses something on a section line
  * (notePersonPress); from then on it is theirs and is never moved. The first line, not the tab bar: it is what Steam does
  * on every other tab (the ring lands in the content, not on the bar), it is always on screen with the page at its

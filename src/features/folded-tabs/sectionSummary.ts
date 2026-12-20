@@ -5,8 +5,7 @@
  * read what a section is set to without opening it ("Balanced · Thinking: Off · Terse mode off" beside
  * "Reply style"). One pure function from the section's rows to that line.
  *
- * Used for: FoldedSection's line, on the Ollama tab now and the Settings and Developer tabs next
- * (plan 91 § 2b and § 3b).
+ * Used for: FoldedSection's line, on the Ollama, Settings and Developer tabs.
  *
  * Solves: Three tabs folding their sections, each needing the same rule. Written once, the rule
  * cannot drift between tabs: a choice or a slider shows "Label: value", the label dropped when it is
@@ -18,9 +17,7 @@
  * an ellipsis when the panel is too narrow.
  *
  * Gotchas: The order is the drawing's (docs/demos/mockup-board-2/src/44-tabs.js, `sectionSummary`):
- * the choices and sliders first, in row order, then the switches. Plan 91's own example sentence
- * ("Reply style · Balanced · Terse mode off · Thinking: Off") lists the Reply style rows in row order
- * instead; the plan says the drawing wins where the two disagree.
+ * the choices and sliders first, in row order, then the switches, not plain row order throughout.
  */
 
 /** One row of a section, as far as its summary needs it. */

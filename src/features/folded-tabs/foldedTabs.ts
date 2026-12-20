@@ -1,18 +1,18 @@
 /**
  * Title: The folded tabs' look: section lines, one-line rows, the help strip and the Open all button
  *
- * Purpose: The stylesheet for src/features/folded-tabs (plan 91 § 2b, drawn on the density board's
- * Ollama tab, round 2 option B and round 3 option C: docs/demos/mockup-board-2/src/43-tabs.css). A
+ * Purpose: The stylesheet for src/features/folded-tabs (drawn on the density board's
+ * Ollama tab: docs/demos/mockup-board-2/src/43-tabs.css). A
  * section line is one row: its name in small capitals, its summary greyed and cut off with an
  * ellipsis, a chevron. Each section is one small rounded block a few points in from the sides, its
- * line a lighter band on top and, while open, its settings on the same shade below (plan 105 lane C1,
- * board 5 tab 1 option B: docs/demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`). The strip is a dark band over the bottom of the panel: the ringed row's name in
+ * line a lighter band on top and, while open, its settings on the same shade below
+ * (docs/demos/mockup-board-5/src/61-sections.css, `.b5t1-v-b`). The strip is a dark band over the bottom of the panel: the ringed row's name in
  * small grey capitals, then its text. The Open all button sits in the bottom-right corner above it, on a
- * band of the panel's own colour across the whole width (plan 93: floating alone, it sat over the words
+ * band of the panel's own colour across the whole width (floating alone, it would sit over the words
  * and arrow of whichever row scrolled under it).
  *
  * Used for: bonsaiScopeStylesheet.ts, which folds it into the plugin's one stylesheet. The class
- * names are the contract the Settings and Developer tabs reuse unchanged.
+ * names are the contract the Ollama, Settings and Developer tabs share.
  *
  * Solves: The numbers the walk and the strip depend on live here once, as constants, and the tests
  * read them back out of the built stylesheet (lessons-learned § 5: anything drawn over another
@@ -31,7 +31,7 @@ const FOLD_LINE_MIN_HEIGHT_PX = 34;
 const FOLD_ROW_SIDE_PAD_PX = 12;
 
 /**
- * The block each section is drawn as (board 5 tab 1 option B). The block is ${"`"}FOLD_BLOCK_SIDE_PX${"`"} in from each side of the
+ * The block each section is drawn as (docs/demos/mockup-board-5/src/61-sections.css). The block is `FOLD_BLOCK_SIDE_PX` in from each side of the
  * pane, so a line and its settings are twice that narrower than the 300 the pane gives: foldLineFit.test.ts reads the
  * margin back out of the rules. Shades, one step apart: the panel (#0e141b), the block, the line, and Steam's own
  * focus fill (#32373d) a step lighter again, so a ringed line's fill still shows against its shade.
@@ -46,7 +46,7 @@ const BLOCK_EDGE = "#1c2530";
 const BLOCK_EDGE_OPEN = "#26313e";
 
 /**
- * A section line's sums (plan 97 L13; the Deck, plan 94: at Large the Story spoilers name pushed its arrow to 3 px
+ * A section line's sums (measured on the Deck: at Large the Story spoilers name pushed its arrow to 3 px
  * from the edge, and at Normal its summary showed as a 25 px "Hi..."). With W the line's width (300 on the Deck),
  * P the side padding, G the gap, C the arrow's box, S the summary's least width and n the name's width:
  *   the arrow's right edge is always W - P (12 px from the edge): the name may take W - 2P - G - C (260) at most,

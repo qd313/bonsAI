@@ -78,6 +78,14 @@
     "direction": "lower_is_better",
     "measured_by": "scripts/ratchet.py, Python AST over main.py and py_modules"
   },
+  "be_test_names_defined_twice": {
+    "label": "Back-end test names written out twice in one file or class",
+    "best": 0,
+    "target": 0,
+    "added_2026_12_19": "Added for plan 112, before ~700 small test files are merged and three giant Python test files split. Python keeps the last of two same-named test methods and the first silently never runs; be_names_defined_twice does not look in tests/. Measured 0 when added.",
+    "direction": "lower_is_better",
+    "measured_by": "scripts/ratchet.py, Python AST over tests/**/*.py"
+  },
   "import_cycles_be": {
     "label": "Import cycles, back end",
     "best": 0,

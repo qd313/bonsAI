@@ -5,7 +5,8 @@ Purpose: The tool exists so that merging or splitting test files cannot quietly 
     that only changed its name, a test module that fails to import, an expected change that did
     not happen, and a vitest run that could not collect a file. They use small fixtures in a
     temporary folder and a stand-in for vitest; no real test set is listed or run.
-Used for: scripts/test_names.py.
+Used for: scripts/test_names.py, and the ratchet number in scripts/ratchet.py that counts test names written
+    twice in tests/ (the last class here).
 Solves: A comparison that only passes when nothing is wrong proves nothing; each guard here has a
     test that would fail if the guard were removed (checked by breaking it on purpose).
 Does not: Run vitest (the screen side is tested through a stand-in runner) or list the repo's own tests.
@@ -407,6 +408,72 @@ class WriteTests(TempDirCase):
         p = write(root / "tests" / "test_q.py", "#\n")
         split = tn.split_requested_files(root, [str(s), str(p)])
         self.assertEqual(split, {"screen": ["src/x/a.test.tsx"], "python": ["tests/test_q.py"]})
+
+
+class TestNamesWrittenTwiceInRatchetTests(TempDirCase):
+    """The ratchet's "written twice" number also looks in tests/, where a repeated test method silently never runs."""
+
+    def setUp(self):
+        super().setUp()
+        self.ratchet = load_script("ratchet", "ratchet_under_test")
+        from unittest import mock
+
+        patcher = mock.patch.object(self.ratchet, "ROOT", self.tmp)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.tests_dir = self.tmp / "tests"
+
+    def test_a_clean_tests_folder_measures_zero(self):
+        write(self.tests_dir / "test_ok.py", """
+            import unittest
+
+            class OneTests(unittest.TestCase):
+                def test_a(self): pass
+                def test_b(self): pass
+
+            class TwoTests(unittest.TestCase):
+                def test_a(self): pass
+        """)
+        self.assertEqual(self.ratchet.metric_be_test_names_defined_twice(), (0, None))
+
+    def test_a_test_method_written_twice_in_one_class_is_counted(self):
+        write(self.tests_dir / "test_twice.py", """
+            import unittest
+
+            class OneTests(unittest.TestCase):
+                def test_a(self): pass
+                def test_a(self): pass
+                def test_a(self): pass
+        """)
+        self.assertEqual(self.ratchet.metric_be_test_names_defined_twice(), (2, None))
+
+    def test_a_test_class_written_twice_in_one_file_is_counted(self):
+        write(self.tests_dir / "test_twice_class.py", """
+            import unittest
+
+            class SameTests(unittest.TestCase):
+                def test_a(self): pass
+
+            class SameTests(unittest.TestCase):
+                def test_b(self): pass
+        """)
+        self.assertEqual(self.ratchet.metric_be_test_names_defined_twice(), (1, None))
+
+    def test_helpers_in_a_subfolder_of_tests_are_looked_at_too(self):
+        write(self.tests_dir / "support" / "helper.py", "def make(): pass\n\ndef make(): pass\n")
+        self.assertEqual(self.ratchet.metric_be_test_names_defined_twice(), (1, None))
+
+    def test_the_app_number_does_not_look_in_tests(self):
+        write(self.tests_dir / "test_twice.py", "def f(): pass\n\ndef f(): pass\n")
+        write(self.tmp / "main.py", "def g(): pass\n")
+        self.assertEqual(self.ratchet.metric_be_names_defined_twice(), (0, None))
+
+    def test_the_number_is_registered_and_has_a_ceiling_of_zero_in_ratchet_json(self):
+        self.assertIn("be_test_names_defined_twice", self.ratchet.MEASURERS)
+        data = json.loads((Path(__file__).resolve().parent.parent / "scripts" / "ratchet.json").read_text(encoding="utf-8"))
+        entry = data["be_test_names_defined_twice"]
+        self.assertEqual(entry["best"], 0)
+        self.assertEqual(entry["direction"], "lower_is_better")
 
 
 if __name__ == "__main__":

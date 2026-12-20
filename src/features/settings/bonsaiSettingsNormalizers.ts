@@ -31,10 +31,12 @@
  * How it works: Most settings are declared as one row in the `SIMPLE_FIELDS` table near the
  * bottom, built from one of a handful of shared field-kind functions near the top of the file
  * (`boolDefaultFalse`, `enumOf`, and the rest) — mirroring
- * `_SIMPLE_FIELDS` in settings_service.py row for row. `normalizeSettings()` runs every row
- * through its coercer, then layers the handful of settings that need something a table row
- * cannot express — a legacy key, another field's value, or a nested structure — on top by
- * calling their own named function directly.
+ * `_SIMPLE_FIELDS` in settings_service.py. The plain on/off switches are not written here: their
+ * names and starting values are in plainSwitches.ts, which a script writes from
+ * scripts/settings_list.json, and `plainSwitchRows()` turns each into a row. `normalizeSettings()`
+ * runs every row through its coercer, then layers the handful of settings that need something a
+ * table row cannot express — a legacy key, another field's value, or a nested structure — on top
+ * by calling their own named function directly.
  */
 import {
   AI_CHARACTER_ACCENT_INTENSITY_IDS,
@@ -101,6 +103,7 @@ import {
   type SpoilerTier,
   type VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
+import { PLAIN_SWITCHES } from "./plainSwitches";
 
 /** Tier ``non_foss`` without explicit unlock collapses to ``open_weight`` so we never persist an illegal pair. */
 function reconcileModelPolicySettings(
@@ -222,6 +225,21 @@ function boolDefaultFalse(value: unknown): boolean {
 /** On unless the user explicitly saved `false` — a missing key stays on. */
 function boolDefaultTrue(value: unknown): boolean {
   return value !== false;
+}
+
+/**
+ * One table row for each plain on/off switch in plainSwitches.ts: a switch that starts on stays on unless
+ * saved as exactly `false`, and one that starts off stays off unless saved as exactly `true`. The name
+ * must be a setting that `BonsaiSettings` has, or this does not type-check.
+ */
+function plainSwitchRows<K extends keyof BonsaiSettings>(
+  switches: Record<K, boolean>,
+): { [P in K]: (value: unknown) => boolean } {
+  const rows = {} as { [P in K]: (value: unknown) => boolean };
+  for (const name of Object.keys(switches) as K[]) {
+    rows[name] = switches[name] ? boolDefaultTrue : boolDefaultFalse;
+  }
+  return rows;
 }
 
 /** Membership in `options` or the default. `trim` normalizes first; matching stays case-sensitive. */
@@ -392,21 +410,19 @@ function normalizeModelRoutingOrder(raw: unknown): string[] {
 
 // --- the field table ---------------------------------------------------------
 // One row per setting whose rule is a plain shape, mirroring `_SIMPLE_FIELDS` in
-// settings_service.py. Adding such a setting is one row here plus one there;
+// settings_service.py. The plain on/off switches are not written here: their names and starting
+// values are in plainSwitches.ts, written by scripts/settings_list.py from scripts/settings_list.json,
+// and `plainSwitchRows` turns each into a row. Every other row is written by hand, here and there;
 // tests/contracts/settings-defaults.json and settings-hostile-inputs.json fail if the two
 // disagree. Anything needing a legacy key, another field's value, or a nested structure is
-// deliberately absent — see the functions above and `normalizeSettings` below.
+// deliberately absent — see the functions above and `normalizeSettings` below. A name must not be in
+// both the list and the special rules below: those are laid over the table afterwards, so its row
+// would do nothing, and `scripts/settings_list.py --check` refuses it.
 //
 // A few rows delegate to a named function rather than a kind, because the rule's option list
 // lives in that field's own module.
 const SIMPLE_FIELDS = {
-  // Developer and Desktop logging opt-ins.
-  desktop_debug_note_auto_save: boolDefaultFalse,
-  desktop_ask_verbose_logging: boolDefaultFalse,
-  show_onscreen_debug_hud: boolDefaultFalse,
-  dev_force_session_rag_chips: boolDefaultFalse,
-  dev_preload_ask_model: boolDefaultFalse,
-  preset_single_chip: boolDefaultFalse,
+  ...plainSwitchRows(PLAIN_SWITCHES),
   // Trimmed before matching so a hand-edited `" verbose "` reads the same as in Python.
   desktop_app_log_level: enumOf<DesktopAppLogLevel>(
     ["off", "default", "verbose"],
@@ -418,13 +434,6 @@ const SIMPLE_FIELDS = {
   tab_resume_mode: enumOf<TabResumeMode>(TAB_RESUME_MODE_OPTIONS, DEFAULT_TAB_RESUME_MODE, {
     trim: true,
   }),
-  // Sections that open and close as the D-pad walks; a Developer experiment, off unless explicitly true.
-  sections_open_as_you_walk: boolDefaultFalse,
-  // The notice after a Steam screenshot: off unless explicitly true.
-  screenshot_notice_enabled: boolDefaultFalse,
-  // Ask behavior.
-  input_sanitizer_user_disabled: boolDefaultFalse,
-  latency_timeouts_custom_enabled: boolDefaultFalse,
   // One on/off switch: `persist_all` is on, everything else is off. The old "Search" name is
   // still read from an older settings file, but it loads as off.
   unified_input_persistence_mode: normalizeUnifiedInputPersistenceMode,
@@ -441,14 +450,6 @@ const SIMPLE_FIELDS = {
   ),
   reply_language: normalizeReplyLanguage,
   ollama_keep_alive: normalizeOllamaKeepAlive,
-  // On for a fresh install: a missing value takes the default; a saved `false` stays off.
-  ollama_local_on_deck: boolDefaultTrue,
-  // Off unless the person turns it on — it changes how the Deck starts.
-  ollama_local_autostart: boolDefaultFalse,
-  model_allow_high_vram_fallbacks: boolDefaultFalse,
-  // Presentation, defaulting on: only an explicit `false` turns these off.
-  strategy_spoiler_masking_enabled: boolDefaultTrue,
-  strategy_spoiler_auto_reveal_after_consent: boolDefaultFalse,
   // Character.
   ai_character_enabled: boolDefaultFalse,
   ai_character_random: boolDefaultTrue,
@@ -459,10 +460,6 @@ const SIMPLE_FIELDS = {
     DEFAULT_AI_CHARACTER_ACCENT_INTENSITY,
     { trim: true },
   ),
-  // Knowledge base.
-  use_local_knowledge_base: boolDefaultFalse,
-  // Defaults on: only an explicit `false` drops retrieval back to keyword-only.
-  rag_hybrid_retrieval_enabled: boolDefaultTrue,
   rag_corpus_version: (value: unknown) => coerceScalarToTrimmedString(value).slice(0, 64),
   // Voice and credentials.
   voice_stt_model: enumOf<VoiceSttModelId>(VOICE_STT_MODEL_OPTIONS, DEFAULT_VOICE_STT_MODEL, {

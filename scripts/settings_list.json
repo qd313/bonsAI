@@ -1,0 +1,87 @@
+[
+  {
+    "name": "desktop_debug_note_auto_save",
+    "fresh_install": "off",
+    "why": "When on, each question and answer is added to a daily chat file in the Desktop log folder. It needs the file-writing permission."
+  },
+  {
+    "name": "desktop_ask_verbose_logging",
+    "fresh_install": "off",
+    "why": "When on, the full details of each Ask and its AI request are written to trace files on the Desktop. It needs the file-writing permission."
+  },
+  {
+    "name": "show_onscreen_debug_hud",
+    "fresh_install": "off",
+    "why": "When on, a see-through debug panel for incoming test data is drawn over the screen. It is a Developer tab option."
+  },
+  {
+    "name": "dev_force_session_rag_chips",
+    "fresh_install": "off",
+    "why": "For testing only. Fills every suggestion chip slot that can hold a knowledge-base chip with one."
+  },
+  {
+    "name": "dev_preload_ask_model",
+    "fresh_install": "off",
+    "why": "A developer option. Loads the default Ask model into memory when the plugin starts, instead of on the first question in Speed mode."
+  },
+  {
+    "name": "preset_single_chip",
+    "fresh_install": "off",
+    "why": "Shows one suggestion chip instead of two. Two is the default."
+  },
+  {
+    "name": "sections_open_as_you_walk",
+    "fresh_install": "off",
+    "why": "A developer option. In a folded tab, sections open and close as the D-pad walks through them. Only the screen uses it; the back end just keeps the saved value."
+  },
+  {
+    "name": "screenshot_notice_enabled",
+    "fresh_install": "off",
+    "why": "Shows a notice after a Steam screenshot. Off unless saved as exactly true: the word \"true\" or a number does not turn it on."
+  },
+  {
+    "name": "input_sanitizer_user_disabled",
+    "fresh_install": "off",
+    "why": "When on, the clean-up of what you type before it is sent is switched off. It is set with a magic phrase from the README, not on the Settings screen."
+  },
+  {
+    "name": "latency_timeouts_custom_enabled",
+    "fresh_install": "off",
+    "why": "When on, the saved warning and timeout times are used. When off, the defaults are used."
+  },
+  {
+    "name": "ollama_local_autostart",
+    "fresh_install": "off",
+    "why": "Starts the local AI engine when the Deck starts. Off unless the person turns it on, because it changes how the Deck starts."
+  },
+  {
+    "name": "model_allow_high_vram_fallbacks",
+    "fresh_install": "off",
+    "why": "Adds large models to the fall-back lists. They may need more than 16 GB of video memory."
+  },
+  {
+    "name": "strategy_spoiler_auto_reveal_after_consent",
+    "fresh_install": "off",
+    "why": "Spoiler blocks start open after the person agreed to see them on that Ask. They can still be closed."
+  },
+  {
+    "name": "use_local_knowledge_base",
+    "fresh_install": "off",
+    "why": "Adds the offline strategy and compatibility cards to Strategy and troubleshooting questions."
+  },
+  {
+    "name": "ollama_local_on_deck",
+    "fresh_install": "on",
+    "why": "Sends AI requests to the AI engine on this device only, and ignores the PC address. Only an exact false turns it off, so a missing value stays on."
+  },
+  {
+    "name": "strategy_spoiler_masking_enabled",
+    "fresh_install": "on",
+    "why": "Hides spoilers in Strategy answers until they are tapped. Only an exact false shows them as plain text."
+  },
+  {
+    "name": "rag_hybrid_retrieval_enabled",
+    "fresh_install": "on",
+    "why": "The off switch for the meaning-based half of knowledge search. Turning it off leaves keyword search fully working. Only an exact false turns it off."
+  }
+]

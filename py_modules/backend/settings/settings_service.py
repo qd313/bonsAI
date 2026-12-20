@@ -30,7 +30,9 @@ How it works:
     `_bool_default_false()`, `_bool_default_true()`, `_enum()` and
     `_coerced_str()`. Each setting that fits one of
     these shapes is one row in the `_SIMPLE_FIELDS` table rather than its
-    own function.
+    own function. The plain on/off switches are not written as rows: their
+    names and starting values are the list in `plain_switches.py` (written by
+    `scripts/settings_list.py`), and `_plain_switch_rows()` builds their rows.
  2. A setting whose rule needs something more -- another setting's value, an
     old name it migrated from, a nested structure, or a caller-supplied list
     of valid choices -- gets its own function instead
@@ -80,6 +82,7 @@ from backend.characters.ai_character_service import (
 from backend.core.capabilities import legacy_grandfather_capabilities, sanitize_capabilities
 from backend.ollama.model_policy import reconcile_model_policy_tier
 from backend.prompts.reply_language_service import sanitize_reply_language
+from backend.settings.plain_switches import PLAIN_SWITCHES
 from backend.voice.voice_transcription_service import sanitize_voice_stt_model
 
 
@@ -377,50 +380,30 @@ def sanitize_rag_corpus_path(value: Any) -> str:
 
 
 # --- the field table ---------------------------------------------------------
-# One row per setting whose rule is a plain shape. Adding such a setting is one row here
-# plus one in the TypeScript table; `tests/contracts/settings-defaults.json` fails if the
-# two disagree. Anything needing a legacy migration, another field's value, or a nested
-# structure is deliberately absent -- see the functions above and `sanitize_settings` below.
+# One row per setting whose rule is a plain shape. The plain on/off switches are not written
+# here: their names and starting values are the list in `scripts/settings_list.json`, written
+# into `plain_switches.py` by `scripts/settings_list.py`, and `_plain_switch_rows` turns each
+# into a row. Every other row is written by hand, here and in the TypeScript table;
+# `tests/contracts/settings-defaults.json` fails if the two disagree. Anything needing a legacy
+# migration, another field's value, or a nested structure is deliberately absent -- see the
+# functions above and `sanitize_settings` below. A name must not be in both the list and the
+# special rules in `sanitize_settings`: those are laid over the table afterwards, so its row
+# would do nothing, and `scripts/settings_list.py --check` refuses it.
+
+
+def _plain_switch_rows() -> dict[str, Any]:
+    """A row for each plain switch: off unless saved as exactly True, or on unless saved as exactly False."""
+    return {name: _bool_default_true if on else _bool_default_false for name, on in PLAIN_SWITCHES.items()}
+
+
 _SIMPLE_FIELDS: dict[str, Any] = {
-    # Developer and Desktop logging opt-ins.
-    "desktop_debug_note_auto_save": _bool_default_false,
-    "desktop_ask_verbose_logging": _bool_default_false,
-    "show_onscreen_debug_hud": _bool_default_false,
-    # QA only: forces every eligible preset-carousel slot to a session RAG chip.
-    "dev_force_session_rag_chips": _bool_default_false,
-    # Speed-mode VRAM preload: warm the default Ask model at boot instead of on the first
-    # question. A developer switch; off by default.
-    "dev_preload_ask_model": _bool_default_false,
-    # One suggestion chip instead of two. Two is the default.
-    "preset_single_chip": _bool_default_false,
+    **_plain_switch_rows(),
     "desktop_app_log_level": _enum(_VALID_DESKTOP_APP_LOG_LEVELS, "off", strip=True),
     # Defaults to "resume" rather than an off-like value: resuming the tab you left is the
     # intended behavior, and this control exists to compare the alternatives, not to gate it.
     "tab_resume_mode": _enum(_VALID_TAB_RESUME_MODES, DEFAULT_TAB_RESUME_MODE, strip=True),
-    # Developer switch: a folded tab's sections open and close as the D-pad walks
-    # through them. A screen-only behaviour; the back end only keeps it. Off by default.
-    "sections_open_as_you_walk": _bool_default_false,
-    # The notice after a Steam screenshot: off unless explicitly True. The
-    # back end's screenshot watch reads it; the string "true" or a number does not turn it on.
-    "screenshot_notice_enabled": _bool_default_false,
-    # Ask behavior.
-    "input_sanitizer_user_disabled": _bool_default_false,
-    "latency_timeouts_custom_enabled": _bool_default_false,
     "ask_think_effort": _enum(_VALID_ASK_THINK_EFFORTS, DEFAULT_ASK_THINK_EFFORT, strip=True),
     "ollama_keep_alive": _ollama_keep_alive_field,
-    # On for a fresh install: a missing value takes the default; a saved ``False`` stays off.
-    "ollama_local_on_deck": _bool_default_true,
-    # Off unless the person turns it on -- it changes how the Deck starts.
-    "ollama_local_autostart": _bool_default_false,
-    "model_allow_high_vram_fallbacks": _bool_default_false,
-    # Presentation, defaulting on: only an explicit ``False`` turns these off.
-    "strategy_spoiler_masking_enabled": _bool_default_true,
-    "strategy_spoiler_auto_reveal_after_consent": _bool_default_false,
-    # Knowledge base.
-    "use_local_knowledge_base": _bool_default_false,
-    # Kill-switch for the vector half of retrieval. Defaults on: only an explicit ``False``
-    # turns it off, and turning it off leaves keyword search fully working.
-    "rag_hybrid_retrieval_enabled": _bool_default_true,
     "rag_corpus_version": _coerced_str(64),
     # How big the chat's own words are drawn. Normal unless the person picks another; an old
     # settings file with no value, or an unrecognised one, reads as Normal.

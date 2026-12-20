@@ -5,8 +5,7 @@ Written 2026-11-19 by the planning chat (Fable 5.2), from [roadmap.md](../roadma
 the Deck's state read the same afternoon, and the maintainer's answers in the chat. Plain language on purpose: this
 file is for the maintainer first.
 
-**Status: READY, waiting for "go".** Nothing in it is built. Decision number D144 and the row prefix `P107-` are
-taken by this plan.
+**Status: FINISHED 2026-11-20, report in § 16.** The run took 19 and 20 November. The report says what was left for the maintainer.
 
 **Who runs it:** a fresh chat on **Fable 5.2 at high effort**, told "Run plan 107" (the maintainer's choice for this
 session; the routing table's usual pick is Opus at extra-high). A fresh chat, not the planning chat: the planning

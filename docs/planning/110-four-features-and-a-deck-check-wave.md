@@ -1,13 +1,8 @@
 # 110 — Four features and a Deck check wave: the front page
 
-**Status: THREE FEATURES, 2026-12-06. Searching the web was shelved by the maintainer that day (§ 2, answer 1), so
-its lanes, checks and reviews are out of this session. Every drawn pick is in since 2026-12-07 (§ 2a); nothing on
-the board waits for you. Planning only;
-nothing is built.** Four roadmap features were planned
-here, with the owed Deck checks the rig can run while they are built. Each feature has its own short plan; this page
-is the session: who does what, in what order, and what you do before you leave.
+**Status: FINISHED 2026-12-14, report in § 15.** Three features were built (Auto, the memory bar with its room bar, and the notice after a Steam screenshot) and checked on the Deck. Searching the web (110a) stayed shelved. The three calls and the hand checks still waiting for the maintainer are in § 15.1.
 
-**Where to pick up.**
+**Where to pick up (written before the run; it is done, see § 15).**
 
 1. **The picks on mock-up board 9 are all in** (§ 2a; the link is in § 12). To change one, change it there before
    you say go, and say so in the chat.

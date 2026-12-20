@@ -1,8 +1,6 @@
 # 110c — The memory bar shows what is using the memory: the plan
 
-**Status: EVERY DRAWN PICK IS IN, 2026-12-07 (§ 4). Planning only; nothing is built.** Part of
-[plan 110](110-four-features-and-a-deck-check-wave.md). The calls drawn on mock-up board 9, tab 5, are listed in § 4
-and are picked on the board; this page does not ask them again in words.
+**Status: BUILT 2026-12-14 in plan 110; report in [plan 110](110-four-features-and-a-deck-check-wave.md) § 15.** The memory bar on the Ollama tab and the room bar in the low-memory warning are built and were checked on the Deck. What is still owed is in plan 110 § 15.1.
 
 **Files for this plan:** the builders' briefs [assets/110c-lane-briefs.md](assets/110c-lane-briefs.md); the rules
 every helper reads [assets/110-helper-rules.md](assets/110-helper-rules.md); what the code looked like

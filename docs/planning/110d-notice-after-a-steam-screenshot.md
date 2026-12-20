@@ -1,8 +1,6 @@
 # 110d — A notice after a Steam screenshot: the plan
 
-**Status, 2026-12-06: every drawn pick is in (d1-B, d2-off, d3-B, d4-A). Planning only; nothing is built.** Part of [plan 110](110-four-features-and-a-deck-check-wave.md).
-Take a screenshot in a game and bonsAI offers, in a small notice, to answer a question about it. A tap opens bonsAI
-with the picture.
+**Status: BUILT 2026-12-14 in plan 110; report in [plan 110](110-four-features-and-a-deck-check-wave.md) § 15.** The notice after a Steam screenshot is built (a switch in Settings, off at the start) and was checked on the Deck. What is still owed is in plan 110 § 15.1.
 
 **Where to pick up.** Read §§ 1 and 4, then pick on mock-up board 9, tab 6 (calls d1 to d4). Call d5 is in words in
 § 4. Nothing here is built before its pick and step 0's numbers are in (§ 6).

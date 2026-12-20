@@ -6,9 +6,7 @@ copied here), plans 17, 37 and 101, the lessons file, the bug-wave runbook, the 
 and ten read-only lookups by Sonnet helpers, each checked against the code before a brief was written (§ 8 lists what
 they corrected). Plain language on purpose: this file is for the maintainer first.
 
-**Status: READY, waiting for "go".** The maintainer answered ten questions in the chat on 2026-11-14 (§ 2, calls 1 to
-10). Calls 11 to 31 are open and "go" takes every default. Nothing is started. Nothing on the Deck was touched (the
-planning chat only read its state).
+**Status: FINISHED 2026-11-16, report in § 13.** The report says what was left for the maintainer.
 
 **Who runs it:** a fresh **Opus 5.5 chat at extra-high**, told "Run plan 104" (the maintainer's choice for this wave; it
 is also what the routing table says). It reads every change and lands it; it writes no code and no roadmap rows. The

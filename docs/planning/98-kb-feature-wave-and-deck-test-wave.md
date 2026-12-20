@@ -5,11 +5,7 @@ from the knowledge-base roadmap and its long notes as filed at tip `b48241a8`, t
 report, the lessons file, the bug-wave runbook, plan 70 (the last knowledge-base wave with a Deck test wave) and plan 97
 (the last bug sweep). Plain language on purpose: this file is for the maintainer first.
 
-**Status: RUNNING since 2026-10-24, about 16:45** (go from the maintainer after the 0.6.0 release; an Opus 5.5
-extra-high chat in VS Code; the progress log is § 12). The maintainer answered the calls in § 2 on 2026-10-22 at about
-21:15: the defaults on all fourteen. They become decision D135 (135 was free; D134 was the last), written by the
-bookkeeper in the session's first sweep. The briefs, the helper rules and the first Deck runbook are written (see the
-files below), so the session can start helpers and the Deck in its first half hour.
+**Status: FINISHED 2026-10-24, report in § 13.** The session ran from about 16:45 that day (the progress log is § 12). Everything landed on `experimental`; the report says what was left for the maintainer.
 
 **Who runs it:** a **new** Claude Code chat on **Opus 5.5 at extra-high** orchestrates and lands (this planning chat is
 Fable and cannot switch its own model). **Sonnet 5.5 high** lanes build the features and the content; **Sonnet 5.5

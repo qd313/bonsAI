@@ -1,9 +1,6 @@
 # 110b — Auto mode: the plan
 
-**Status: EVERY DRAWN PICK IS IN, 2026-12-07 (§ 4). Planning only; nothing is built.** Auto is a
-fourth choice beside Speed, Strategy and Expert. It picks the mode from each question's words, and when a game leaves
-too little memory it answers with a small AI model instead of the warning. Version one is what you said yes to on
-2026-12-05 (the front page, § 2, answer 3); every other idea is a "later" card on tab 4.
+**Status: BUILT 2026-12-14 in plan 110; report in [plan 110](110-four-features-and-a-deck-check-wave.md) § 15.** Auto is a fourth choice beside Speed, Strategy and Expert. It picks the mode from each question's words. The small-AI part was dropped (D147): when a game leaves too little memory, Auto shows the warning as before. What is still owed is in plan 110 § 15.1.
 
 **Where to pick up.** Read §§ 1 and 4 and pick on board 9; the rest runs under "Run plan 110". Two tests to find out
 come first (§ 5): three small models tried beside a game on the Deck, and the choosing rules checked against a

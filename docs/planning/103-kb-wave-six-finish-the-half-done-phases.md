@@ -6,9 +6,7 @@ plans 100 and 102 and their reports, plans 17, 28, 37 and 101, the lessons file,
 project at version 0.3.12, and six read-only code lookups by Sonnet helpers, each spot-checked against the code before a
 brief was written (§ 8 lists what they corrected). Plain language on purpose: this file is for the maintainer first.
 
-**Status: READY, waiting for "go".** The maintainer answered eight questions in the chat on 2026-11-09 (§ 2, calls 1 to
-8). Calls 9 to 21 are open and "go" takes every default. Nothing is started; nothing on the Deck has been touched (the
-session only read its state).
+**Status: FINISHED 2026-11-10, report in § 13.** The session ran from the evening of 9 November. The report says what was left for the maintainer.
 
 **Who runs it:** one Fable chat **at high** (a fresh one told "Run plan 103", recommended; or the planning chat
 switched down from max, § 4) runs the session, reads every change and lands it. The briefs are already written. **Sonnet 5.5 high** helpers write the notes and build everything that needs a judgment;

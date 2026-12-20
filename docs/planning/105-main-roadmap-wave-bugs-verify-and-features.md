@@ -6,12 +6,7 @@ here) and its report, the lessons file, the Deck tools project at version 0.3.12
 and six read-only code lookups by Sonnet helpers (§ 8 lists what they corrected). Plain language on purpose: this file
 is for the maintainer first.
 
-**Status: READY. Both things it waited for are in (2026-11-16).**
-1. **Plan 104 has run** (your call, 2026-11-14: "104 first, then 105"; it finished 2026-11-16 and its report is its
-   § 13). This plan starts from what plan 104 left, with a fresh audit of the roadmap and a re-check of every brief
-   (§ 4, first acts).
-2. **Your picks on the drawing board are in, all five** (§ 12). The last one, first-time setup, was settled on
-   2026-11-16: round 4's B, the checklist with the Internet downloads switch and working tick boxes.
+**Status: FINISHED 2026-11-17, report in § 13.** Plan 106 is its wrap-up. The report says what was left for the maintainer.
 
 **The split with plan 104 is settled, read from its own plan file** (its § 2, call 1). Plan 104 holds the whole
 knowledge-base roadmap and six entries of the main roadmap: the low-memory warning (the freeze), the long chat that

@@ -727,6 +727,21 @@ class LandLaneTests(QueueTestCase):
         self.assertIn("== PICKED", out)
         self.assertEqual(self.box.calls(), [])
 
+    def test_the_checks_it_starts_do_not_inherit_its_own_settings(self):
+        # The repo's own tests run land_lane.sh again in a practice repo. With the outer run's step name still
+        # set, the inner one thinks it is in the middle of a landing and does nothing.
+        seen = self.box.logs / "seen.txt"
+        (self.box.fakebin / "shim.py").write_text(
+            "import os\n"
+            f"with open({str(seen)!r}, 'a') as out:\n"
+            "    out.write(os.environ.get('LAND_STAGE', 'unset') + ' ' + os.environ.get('LAND_LOG_NAME', 'unset') + '\\n')\n"
+        )
+        name, base = self.box.branch("refactor-t", ("Docs: one", docs_edit))
+        with mock.patch.dict(os.environ, {"LAND_LOG_NAME": name}):
+            code, out = self.lane(name, base, stage="gates")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(set(seen.read_text().splitlines()), {"unset unset"})
+
     def test_a_wrong_stage_name_is_refused(self):
         name, base = self.box.branch("refactor-u", ("Docs: one", docs_edit))
         code, _ = self.lane(name, base, stage="nonsense")

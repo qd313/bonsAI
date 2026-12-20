@@ -43,6 +43,8 @@ COAUTHOR="${LAND_COAUTHOR:-Claude Opus 5.5 <noreply@anthropic.com>}"
 STAGE="${LAND_STAGE:-all}"
 case "$STAGE" in all|pick|regen|gates) ;; *) echo "LAND_STAGE must be all, pick, regen or gates (got $STAGE)" >&2; exit 1 ;; esac
 LOG="$LOGDIR/land-${LAND_LOG_NAME:-$(echo "$BR" | tr '/' '-')}.log"
+# Both were meant for this run only. The tests started below run this script again, and must not inherit them.
+unset LAND_STAGE LAND_LOG_NAME
 cd "$REPO" || exit 1
 exec > "$LOG" 2>&1
 # Each gate step's whole output is kept here (the tail on screen cuts it); a failing step prints the path.

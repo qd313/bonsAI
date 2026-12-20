@@ -27,7 +27,9 @@ How it works:
     place, so what comes back describes the code and nothing else.
  3. TypeScript files go to `ts_fingerprint()`, which shells out to
     `scripts/strip_ts_comments.mjs` for the same idea in a language Python
-    cannot parse.
+    cannot parse. It lists the words of the parsed file with comments left
+    out. Types, casts, generic arguments, `readonly` and `?` stay in the list,
+    so a change that touches only a type fails like any other code change.
  4. Anything else -- a script, a document, a settings file -- is reported as
     unchecked rather than quietly passed. In this phase there should not be any.
  5. A file whose two fingerprints match changed only its comments. A file whose

@@ -8,6 +8,7 @@ checked by `scripts/check_headers.py`, which fails the build. See also [glossary
 
 - [Who you are writing for](#who-you-are-writing-for)
 - [The shape](#the-shape)
+- [What a comment says](#what-a-comment-says)
 - [What is checked, and what is not](#what-is-checked-and-what-is-not)
 - [Notes on functions](#notes-on-functions)
 - [Generated files](#generated-files)
@@ -56,11 +57,9 @@ clearest word is a fine answer; using one instead of explaining is not.
 
 Python modules use the same labels in the module docstring.
 
-**Write it at whatever length the file needs.** There is no limit and length is not measured. The
-count of large files excludes comments and docstrings entirely, so explaining a file well can
-never make it look worse. If you ever find yourself shortening an explanation to satisfy a number,
-the number is wrong — say so. Four workers did exactly that on 2026-09-14 against a measure that
-turned out to be broken, and all four wrote worse for a day before anybody spoke up.
+**Write as much as the file needs.** Length is not measured: the large-file count leaves out
+comments and docstrings. If you catch yourself shortening an explanation to satisfy a number,
+the number is wrong. Say so.
 
 **Drawings are welcome** where a shape is easier seen than read — an order of checks, what sits
 inside what on screen, the two routes a request can take.
@@ -72,6 +71,27 @@ reply bubble. Do not add one for its own sake.
 worse than one that says nothing, because the next person believes it. Read the lines that make a
 thing happen before writing what happens. Both worked examples above contained a confident
 falsehood on their first draft, caught only by going and checking.
+
+## What a comment says
+
+**Say what the code does now, and why it has to be that way.** Do not tell the story of how it got
+there. Leave out plan numbers, dates, helper names, test-row names, decision numbers, commit hashes
+and words like "used to" or "the first fix". The history is in the commit log.
+
+Keep the reason, though. If a comment is a reference wrapped round a real reason, write the reason
+in plain words (an invented pair, for the shape only):
+
+> Before: `// Plan 12, test row X: the ring stuck here, so we reset it first.`
+>
+> After: `// Reset the ring first, or it stays on the old button.`
+
+Never invent a reason. If the old comment does not say why and the code does not show it, keep the
+old words without the reference and leave the gap visible. A confident guess is worse than a gap.
+Keep a pointer only where a number looks wrong without its proof, and put it at the number.
+
+A comment inside style text (the CSS in a template string) is sent to the page along with the
+styles, so it counts as code, not as a comment, when `scripts/comment_only_check.py` proves that
+a change touched comments only.
 
 ## What is checked, and what is not
 
@@ -136,6 +156,7 @@ Walk this to trace a question from the Main tab to the AI and back — about ten
 | 4 | [`useBonsaiAskOrchestration.ts`](../src/features/ask/flow/useBonsaiAskOrchestration.ts) | Sending, waiting, the chat thread, strategy branches, revealing the reply as it arrives, restoring a session. |
 | 4b | [`useStrategyChecklistSession.ts`](../src/features/strategy/useStrategyChecklistSession.ts) | Keeps the per-game strategy checklist in step with the disk. |
 | 5 | [`useBackgroundGameAi.ts`](../src/features/ask/flow/useBackgroundGameAi.ts) | Asks "is it finished yet" over and over until it is. |
+| 5b | [`applyBackgroundStatus.ts`](../src/features/ask/flow/applyBackgroundStatus.ts) | Applies what each "is it finished yet" answer changes on screen. |
 | 6 | [`deckyCall.ts`](../src/shared/deckyCall.ts) | Sends a request to the back end and gives up if it hangs. |
 | 7 | [`main.py`](../main.py) | The back end's front door: start a question, ask how it is going, stop it. |
 | 8 | [`game_ai_request.py`](../py_modules/backend/ask/game_ai_request.py) | Builds the question: what game is running, the knowledge base, the safety check, then the AI. |

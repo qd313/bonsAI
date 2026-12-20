@@ -18,16 +18,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 let shown: React.ReactElement[] = [];
 const close = vi.fn();
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...fake,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       shown.push(el);
-      return { Close: close, Update: () => undefined };
     },
-  };
-});
+    { onClose: () => close() },
+  ),
+);
 
 import { SettingsTab, type SettingsTabProps } from "./SettingsTab";
 import { useBonsaiPluginShell } from "../plugin-shell/useBonsaiPluginShell";

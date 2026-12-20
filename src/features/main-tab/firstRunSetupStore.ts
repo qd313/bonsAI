@@ -2,7 +2,7 @@
  * Title: The setup the first-time setup screen started, as the Main tab's card follows it
  *
  * Purpose: When "OK, install on this Deck" is pressed on the first-time setup popup, the popup closes and the Main
- * tab's empty chat shows a card that follows the run (FirstRunSetupCard.tsx; board 5, tab 4: round 1 A's changing
+ * tab's empty chat shows a card that follows the run (FirstRunSetupCard.tsx: a changing
  * line and Stop on the chat). This small store is what links the two: it starts the starter set with what was left
  * unticked, keeps that list for Start again, keeps a refused start's reason, and says whether the back end has
  * taken the start (so the card does not read an older run's status as this one's).

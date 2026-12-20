@@ -46,15 +46,15 @@ const MAIN_COLUMN_MIN_HEIGHT_VAR = "--bonsai-main-column-min-height";
  * Space below the column that still belongs to the scroll content: every wrapper's bottom margin
  * on the way up, each wrapper's own bottom padding, and finally the scrollport's.
  *
- * The first version read this as `scroll.scrollHeight - columnBottom`, which is wrong whenever the
+ * Reading this as `scroll.scrollHeight - columnBottom` would be wrong whenever the
  * content does NOT overflow: `scrollHeight` is floored at `clientHeight`, so that subtraction
  * returns the *empty space left in the pane* rather than the chrome under the column — and then
  * subtracts it from the fill, which is exactly the space the fill exists to claim. The column
- * settles wherever it already was and stops short of the bottom. Measured on device 2026-08-30 on
+ * settles wherever it already was and stops short of the bottom. Measured on the device on
  * the `[+]` slot, whose short transcript is the case that triggers it: the dock floated about 30px
  * clear of the panel's bottom edge there while every populated slot sat flush.
  *
- * Erring low is the safe direction now that the dock is sticky: too tall a column costs a few
+ * Erring low is the safe direction because the dock is sticky: too tall a column costs a few
  * pixels of scroll and sticky still pins the dock, whereas too short leaves visible dead space.
  */
 function measureChromeBelow(column: HTMLElement, scroll: HTMLElement): number {

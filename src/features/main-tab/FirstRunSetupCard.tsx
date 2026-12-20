@@ -2,7 +2,7 @@
  * Title: The first-time setup's card on the empty chat: one changing line, a bar, and Stop
  *
  * Purpose: After "OK, install on this Deck" on the first-time setup popup, the box closes and the Main tab's empty
- * chat shows this card in place of the empty-chat picture (board 5, tab 4: round 1 A, kept by round 4 B). While the
+ * chat shows this card in place of the empty-chat picture. While the
  * run goes: "Setting up the AI on this Deck", the same changing line the Ollama tab shows, a bar for the whole
  * download, the sites it reaches, and Stop. After a Stop: "Stopped", what was kept and what was not installed, and
  * Start again (the same run; what finished is not downloaded twice). At the end: "The AI is ready on this Deck" and
@@ -12,11 +12,11 @@
  * Used for: answer/transcript/MainTabChatTranscript.tsx, in the empty chat's place while a first-time setup started
  * on this load (firstRunSetupStore.ts).
  *
- * Solves: The first-time setup used to keep its progress inside a box the person had to close, with no Stop in it;
- * Stop was a red Cancel on the Ollama tab.
+ * Solves: Shows the first-time setup's progress on the Main tab itself, with a Stop, instead of inside a box the
+ * person has to close with no Stop in it, or a red Cancel on the Ollama tab.
  *
- * While it is up it is the run's card on Main, so the download bar at the bottom of the panel (downloads/JobBar.tsx,
- * plan 105 D4) does not show the same run beside it: the card wins.
+ * While it is up it is the run's card on Main, so the download bar at the bottom of the panel (downloads/JobBar.tsx)
+ * does not show the same run beside it: the card wins.
  *
  * Does not: Start anything by itself (Start again is a press), or show after a plugin reload (the Ollama tab does).
  *
@@ -126,9 +126,9 @@ function FirstRunSetupCard(): React.ReactElement | null {
     registerNavFocus("first-run-setup-card", navRef);
     return () => unregisterNavFocus("first-run-setup-card", navRef);
   }, []);
-  // Up, this card is the run's card: the bar keeps the same run off Main (plan 105 D4; the card wins). Said before the
+  // Up, this card is the run's card: the bar keeps the same run off Main (the card wins). Said before the
   // paint, or the bar would flash beside it on the way in from the Ollama tab; named for Main, or it would hold the bar
-  // back on the next tab until this one has slid away (plan 111).
+  // back on the next tab until this one has slid away.
   useLayoutEffect(() => {
     if (!setup.active) return;
     noteJobCardSeen(OLLAMA_SETUP_JOB, true, "first-run-card", "main");

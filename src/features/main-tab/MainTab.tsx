@@ -7,7 +7,7 @@
  * suggestion row, the Ask bar, the chats menu when it is open, the screenshot
  * picker when it is open, and a couple of status lines. It does not ask a
  * question or produce an answer itself. The chat's name and LT/RT live in
- * Decky's title bar since plan 84 step 5; this file tells them which chat is
+ * Decky's title bar; this file tells them which chat is
  * open (useChatTitlePublisher) and hands them the chat moves.
  *
  * Used for: index.tsx's Main tab panel, fed by the large bundle of state and
@@ -150,7 +150,7 @@ export type MainTabProps = {
   shortcutSetupVariant?: "deck" | "stadia" | null;
   onOpenControllerSettings?: () => void;
   strategySpoilerMaskingEnabled?: boolean;
-  /** Settings -> "How much to hide"; handed on to the transcript (plan 100 lane V). */
+  /** Settings -> "How much to hide"; handed on to the transcript. */
   spoilerTier?: SpoilerTier | null;
   strategySpoilerAutoRevealAfterConsent?: boolean;
   presetCarouselInject?: { text: string } | null;
@@ -161,7 +161,7 @@ export type MainTabProps = {
   /** A pending Ask belongs to another chat slot: the ask bar shows busy, the transcript does not. */
   isForeignPendingAsk?: boolean;
   /** What fills the space under your question while the answer is being made, including
-   *  (plan 58 phase 1) the "From the notes" block's own material — see LiveThinkingSnapshot. */
+   *  the "From the notes" block's own material — see LiveThinkingSnapshot. */
   liveThinking?: LiveThinkingSnapshot | null;
   desktopAskVerboseLogging?: boolean;
   lastRequestId?: number | null;
@@ -172,7 +172,7 @@ export type MainTabProps = {
   onNavigateToOllama?: () => void;
   micPermissionDenied?: boolean;
   onDismissMicPermissionDeny?: () => void;
-  /** The chat list; the open chat's row also carries its summary and the Sum up job (plan 68). */
+  /** The chat list; the open chat's row also carries its summary and the Sum up job. */
   chatSlotSummaries?: ChatListRow[];
   activeChatSlotId?: string | null;
   onChatSlotCreate?: () => Promise<unknown>;
@@ -195,7 +195,7 @@ export type MainTabProps = {
  * menu while it is open, the suggestion row and the Ask bar, and, depending on
  * what the props say, a mic-permission notice, the screenshot browser and a
  * plain navigation message. The game in context is a tag in the Ask bar's own
- * strip since plan 84, not a footnote under it.
+ * strip, not a footnote under it.
  * What can go wrong: almost nothing is computed here — one wrapped callback
  * aside, this file only arranges props into JSX. A missing optional prop
  * (say, no onChatSlotCreate) just hides the piece that needed it rather than
@@ -203,16 +203,16 @@ export type MainTabProps = {
  *
  * 1. Set up what this file itself needs to track: which function currently
  *    focuses the question box, whether the new-chat spot is showing (LT from
- *    the newest chat reaches it, as LB did on the old saved-chats row), and
- *    the ref used to stretch the dock down to the bottom of the screen; then
+ *    the newest chat reaches it), and
+ *    the ref that stretches the dock down to the bottom of the screen; then
  *    publish the open chat and its moves for the name in Decky's bar, and
  *    listen for LT and RT.
  * 2. Wrap the real onAskOllama in one that creates a new chat slot first when
  *    asking from the "+" position, so the answer plays out on the new tab
  *    instead of landing behind the tab the person started on — see the
  *    comment on this wrapper for the bug it fixes.
- * 3. (The saved-chats row that sat here went in plan 84 step 5: its jobs are
- *    the chats menu's, opened from the chat's name in Decky's bar.)
+ * 3. Nothing is drawn here for switching chats: that is the chats menu, opened
+ *    from the chat's name in Decky's bar.
  * 4. Draw the chat transcript, wrapped in `StreamScrambleContext.Provider` so the
  *    answer bubble inside it can read the scramble setting without it being threaded
  *    through as a prop — both the transcript and the Ask hook that feeds it are already
@@ -228,10 +228,11 @@ export type MainTabProps = {
 /**
  * In: whether a game runs.
  * Out: the `StreamScrambleSettings` object the context provides: every answer scrambles with the
- * shared `STREAM_SCRAMBLE_STOCK` values (there is no setting, plan 105), except while the Deck's
+ * shared `STREAM_SCRAMBLE_STOCK` values (there is no setting), except while the Deck's
  * A/B switch asks for the scramble to be skipped with a game running (lighterWhileGameRuns.ts): with
- * a game running the panel drew 10 to 20 frames a second while an answer arrived (plan 70), and the
- * scramble alone cost about 10 with nothing running (plan 69).
+ * a game running the panel drew 10 to 20 frames a second while an answer arrived
+ * (workshop:test-evidence/plan70-FPS-baseline.json), and the scramble alone cost about 10 with
+ * nothing running (workshop:test-evidence/plan69-answer-frame-rate-2026-09-25.json).
  * Can go wrong: nothing.
  */
 export function resolveStreamScrambleSettings(gameRunning = false): StreamScrambleSettings {
@@ -252,7 +253,7 @@ export function mainTabDockClassName(isStreamingPreview: boolean | undefined, st
 /**
  * The column's class: marked while a game runs and a question is in flight, which holds the
  * panel's small animations still (gameRunningLighter.ts) -- with a game running the panel drew
- * 10 to 20 frames a second while an answer arrived (plan 70). Unmarked otherwise.
+ * 10 to 20 frames a second while an answer arrived (see resolveStreamScrambleSettings). Unmarked otherwise.
  */
 export function mainTabColumnClassName(gameRunning: boolean, isAsking: boolean): string {
   const steady = isAsking && lighterWhileGameRuns(gameRunning).steady;
@@ -266,20 +267,20 @@ export function MainTab(props: MainTabProps) {
   /* The new-chat spot: a view of an empty chat, before the first question makes it a saved one. */
   const [atNewChatSpot, setAtNewChatSpot] = useState(false);
   /* Any change of the open chat (a chat made from the spot, picked in the menu, a delete) leaves the
-     spot; the old row did this by following the open chat with its own carousel. */
+     spot. */
   useEffect(() => setAtNewChatSpot(false), [props.activeChatSlotId]);
   /* Bottom-pins the preset/Ask dock: the column stretches to the scroll viewport's bottom edge
      (measured — the offset crosses hashed Steam wrappers) and the dock carries margin-top: auto. */
   const columnRef = useRef<HTMLDivElement | null>(null);
   /*
-   * Plan 68: the open chat's summary state rides on its own row of the chat list. While the Sum up
+   * The open chat's summary state rides on its own row of the chat list. While the Sum up
    * button's own job runs (no question in flight), the Ask bar shows Stop and Stop ends that job —
    * never the Ask hook's own Stop, which would mark the last answer as stopped.
    */
   const chatSumUp = props.chatSlotSummaries?.find((row) => row.id === props.activeChatSlotId)?.sumUp ?? null;
   const sumUpOnly = Boolean(chatSumUp?.summingUp) && !props.isAsking;
   /* The chat's name in Decky's bar reads the open chat from here, and LT and RT step through the
-     chats in the old row's order from anywhere on this tab (plan 84 step 5). */
+     chats in the chat list's order from anywhere on this tab. */
   const transcriptEmpty = (props.askThreadCollapsed?.length ?? 0) === 0 && !props.askThreadDisplayQuestion?.trim();
   const chatActions = useChatSwitchActions({
     summaries: props.chatSlotSummaries,
@@ -309,9 +310,9 @@ export function MainTab(props: MainTabProps) {
     },
     chatActions,
   );
-  /* The note card and the notes line open popups from deep in the transcript: hand them the shell's hooks (plan 92). */
+  /* The note card and the notes line open popups from deep in the transcript: hand them the shell's hooks. */
   useUserNotesBridge({ activeSlotId: props.activeChatSlotId, before: props.onBeforeNestedDeckyModal, complete: props.onCompleteNestedDeckyModalClose });
-  /* The + and the delete icon on the chat's name row make a new chat and open the Delete chat? box (plan 87 F5). */
+  /* The + and the delete icon on the chat's name row make a new chat and open the Delete chat? box. */
   useChatRowActions({
     activeSlotId: props.activeChatSlotId ?? null,
     createSlot: props.onChatSlotCreate,
@@ -328,12 +329,12 @@ export function MainTab(props: MainTabProps) {
   useDockClearanceOnFocus(columnRef);
 
   /*
-   * Asking at the new-chat spot (the old row's [+] position) creates the chat FIRST, so the panel
+   * Asking at the new-chat spot (the [+] position) creates the chat FIRST, so the panel
    * lands on the new slot and the whole answer plays out where the user is looking: thinking blurbs,
-   * then the stream, then the chips. Without this, [+] was only a view — cycling there leaves the active slot alone by
-   * design — so an Ask submitted from it went into whichever slot the user came from, behind an
-   * empty-state screen that hides that slot's transcript. Measured on device 2026-08-31: the
-   * answer "never showed up" until the user LB'd back and found it in the old chat.
+   * then the stream, then the chips. Without this, [+] would only be a view — cycling there leaves the active slot alone by
+   * design — so an Ask submitted from it would go into whichever slot the user came from, behind an
+   * empty-state screen that hides that slot's transcript. Seen on the device: the
+   * answer "never showed up" until the user cycled back and found it in the old chat.
    */
   const { onAskOllama: submitAsk, onChatSlotCreate } = props;
   const onAskOllama = useCallback(
@@ -449,7 +450,7 @@ export function MainTab(props: MainTabProps) {
             <div style={{ color: "#81c784", fontSize: textPx(13) }}>{props.navigationMessage}</div>
           </PanelSectionRow>
         )}
-        {/* The "Context: …" line that sat here is the game tag in the question box's strip now (plan 84). */}
+        {/* The "Context: …" line that sat here is the game tag in the question box's strip, not a line here. */}
         </div>
         </div>
       </PanelSection>

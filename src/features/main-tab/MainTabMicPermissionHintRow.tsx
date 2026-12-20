@@ -8,9 +8,9 @@
  *
  * Used for: MainTab.tsx, drawn under the ask bar while `micPermissionDenied` is set.
  *
- * Solves: Plan 94 block 5 (workshop:test-evidence/plan94-P94-VOICE-PERM.json): the two buttons were
- * stacked with no move handlers, so Down from Open Permissions landed on Dismiss instead of leaving
- * the row, and A on Dismiss removed the row with the ring still on it, leaving the ring on nothing.
+ * Solves: Two buttons stacked with no move handlers: Down from Open Permissions landed on Dismiss instead of
+ * leaving the row, and A on Dismiss removed the row with the ring still on it, leaving the ring on nothing
+ * (workshop:test-evidence/plan94-P94-VOICE-PERM.json).
  * Same shape and same cure as the transcript's troubleshooting hint (ChatTranscriptHintRows.tsx):
  * a wrapping Focusable registered as a nav node, Left and Right between the two buttons, Up to the
  * question box through Steam's own transfer, and Dismiss handing the ring on once the row is gone.
@@ -99,8 +99,7 @@ export function MainTabMicPermissionHintRow({ fullBleedRowStyle, onNavigateToPer
   /*
    * Each button sits in its own Focusable with all four moves (the About links' shape): on the Deck, Down
    * from Open Permissions still reached Dismiss with the handlers on the row alone, because a move between
-   * two stops inside one container is Steam's own and the row's handler never ran (plan 96 block D,
-   * workshop:test-evidence/plan96-P96-F11-HINT-RING.json). Here Down and the outer ends hold still, Up goes
+   * two stops inside one container is Steam's own and the row's handler never ran (workshop:test-evidence/plan96-P96-F11-HINT-RING.json). Here Down and the outer ends hold still, Up goes
    * to the question box, and Left/Right step between the two buttons.
    */
   const stepTo = (to: number) => (): boolean => {

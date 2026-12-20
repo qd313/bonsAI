@@ -1675,8 +1675,8 @@ class Plugin:
         1. **Forget what carries forward** — ``_forget_game_ai_carried_context()``, called first and
            deliberately ahead of the state reset just below: that method reads the running game's
            AppID off ``self._background_state``, so calling it after that state is replaced with a
-           fresh one would always see no game at all. Clear cache gets the same forget as the
-           Session context strip's own Clear button, on one code path.
+           fresh one would always see no game at all. Clear cache is the only caller of that
+           forget.
         2. **Forget the stored answer**, under ``_background_lock`` and before any real suspension
            point. The lock's uncontended fast path does not yield, so a ``get_background_game_ai_status``
            sent right behind this one (the remount that follows the confirmation modal closing)

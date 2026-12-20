@@ -60,7 +60,7 @@ MIN_HISTORY_SLICES = 10
 # A window needs this many voiced slices (a quarter of a second) to count as speech, so one
 # click of the button does not start a decode.
 MIN_VOICED_SLICES = 4
-# How much quiet is kept after the last loud slice when the final read trims a recording's end
+# How much quiet is kept after the last loud slice when the final read trims a recording's end.
 # Half a second, not less: a soft last syllable can sit under the loudness gate, and a
 # quiet speaker's last word must not be clipped. The start of a recording is never trimmed -- the
 # same gate would clip the quiet first word of a soft speaker, and silence there did no harm.

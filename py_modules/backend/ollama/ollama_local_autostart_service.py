@@ -308,10 +308,10 @@ def _install_autostart(home: Path) -> dict[str, Any]:
     except OSError as exc:
         return {"ok": False, "changed": False, "reason": f"Could not write the startup entry: {exc}"}
 
-    # Making the start-at-login link through systemctl would report success even when it
-    # failed, leaving the file written with no link beside it, so the entry never started
-    # with the Deck. The link is made directly and read back, so what is reported is what
-    # is actually on disk.
+    # An enable through systemctl can fail without this code noticing (its return code was
+    # not read), leaving the file written with no start-at-login link beside it, so the entry
+    # never started with the Deck. The link is made directly and read back, so what is
+    # reported is what is on disk.
     link_problem = _link_unit_into_default_target(home)
     if link_problem:
         return {"ok": False, "changed": True, "reason": link_problem}

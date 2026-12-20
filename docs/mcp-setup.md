@@ -30,7 +30,7 @@ bonsAI uses **two complementary MCP servers**:
 | Situation | What to do |
 |-----------|------------|
 | Bug, gap, or confusing DPS behavior while working in bonsAI | Write it in the findings log (below) **and** open or update an issue or pull request on [qd313/decky-plugin-studio](https://github.com/qd313/decky-plugin-studio) |
-| Need to add, delete, or change DPS tooling, the MCP tools, pack skills, or capture scripts | Change **upstream first** (or in the same effort), then update the pin in `mcp.json` |
+| Need to add, delete, or change DPS tooling, the MCP tools, pack skills, or capture scripts | Change **upstream first** (or in the same effort), then rebuild the tools and reload the MCP client |
 | Temporary workaround only in bonsAI | Still write down the workaround **and** the fix you want upstream, so it is not forgotten |
 
 Do **not** permanently fork DPS behavior into bonsAI. Product-specific MCP (`bonsai`) and app code stay here. Studio operations stay in DPS.

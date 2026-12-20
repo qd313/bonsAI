@@ -33,8 +33,8 @@
  * 2. A few pieces of bookkeeping alongside the settings themselves: a
  *    "settings have loaded" flag, a "saving is currently safe" flag (off
  *    at first, so a failed very first load can never overwrite a good
- *    save file with blank defaults), and a couple of counters used to
- *    know whether a save is in flight or has been superseded.
+ *    save file with blank defaults), and a couple of counters that tell
+ *    whether a save is in flight or has been superseded.
  * 3. Every time this hook runs, it copies the very latest settings object
  *    into a ref. The automatic save below reads from that ref rather than
  *    from `settings` itself, so it always sends the newest values without
@@ -65,7 +65,7 @@
  *    a full copy of every setting. A change elsewhere that calls the pause
  *    function first cancels a wait already running, so the two paths to
  *    disk cannot both fire for the same change.
- * 7b. A save that fails is not forgotten (plan 104, lane B1). The settings it did not send are noted
+ * 7b. A save that fails is not forgotten. The settings it did not send are noted
  *    outside the hook (`unsentKeys`), a try is made again after 3, 10, 30 and 60 seconds, a first
  *    load that failed is asked again the same way (the person's changes made on the defaults screen
  *    are laid back over the disk's values and then saved), and a screen rebuilt after a popup sends
@@ -79,26 +79,21 @@
  *    every field into its own object by hand.
  *
  * Gotchas:
- * - The list of every setting used to be written out by hand in about six
- *   separate places in this one file: the starting value for each setting,
- *   the snapshot object copied into a ref, the function that writes a
- *   freshly loaded settings object into state, the reset that ran when a
- *   load failed, the automatic save's own list of what to watch for
- *   changes, and the object this hook hands back at the end. Nothing
- *   checked that a setting added to one of those lists was added to all
- *   the others, and the project still built and ran correctly with one
- *   missing from one list. That happened once, quietly, to four settings
- *   (reply language, both model routing orders, and the spoiler
- *   auto-reveal flag): they were left out of the failed-load reset, so a
- *   load that failed right after an earlier successful one left those four
- *   still showing values the plugin had just admitted it could not read,
- *   while every other setting correctly snapped back to its default.
- *   `SETTINGS_FIELD_BACKEND_KEY` below is now the one place a setting's
- *   name is written down in this file; every one of those six spots reads
- *   from it (or from `settings` as a whole) instead of repeating it, and a
- *   field missing from the table fails to compile rather than shipping
- *   with one silently-wrong path — see `usePluginSettings.test.ts` for the
- *   behavioral test that also guards this at runtime.
+ * - `SETTINGS_FIELD_BACKEND_KEY` below is the one place a setting's name is
+ *   written down in this file. Six spots need the whole list: the starting
+ *   value for each setting, the snapshot object copied into a ref, the
+ *   function that writes a freshly loaded settings object into state, the
+ *   reset when a load fails, the automatic save's own list of what to watch
+ *   for changes, and the object this hook hands back at the end. Each reads
+ *   from the table (or from `settings` as a whole) instead of repeating it,
+ *   because a setting missing from one hand-written list still built and ran
+ *   correctly: four settings (reply language, both model routing orders, and
+ *   the spoiler auto-reveal flag) were once left out of the failed-load
+ *   reset, so a load that failed right after a successful one left those
+ *   four showing values the plugin had just admitted it could not read,
+ *   while every other setting snapped back to its default. A field missing
+ *   from the table fails to compile, and `usePluginSettings.test.ts` guards
+ *   the behavior at runtime.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
@@ -123,10 +118,10 @@ import { publishScreenshotNotice } from "./screenshotNoticeSignal";
  * camelCase shape screen code uses), paired with the key `BonsaiSettings` uses for the same
  * setting on disk (`settingsPayload.ts`'s snake_case shape). `Record<keyof
  * BonsaiSettingsSnapshotInput, keyof BonsaiSettings>` means TypeScript refuses to compile this
- * file if a field is added to the type and forgotten here — the five other lists this hook used
- * to repeat by hand (state, ref snapshot, hydrate, failed-load reset, debounce deps, the returned
- * object) are all generated from this table plus `settings` at runtime, so there is nowhere left
- * for one setting to quietly go missing from just one of them.
+ * file if a field is added to the type and forgotten here. The other lists this hook needs (state,
+ * ref snapshot, hydrate, failed-load reset, debounce deps, the returned object) are all generated
+ * from this table plus `settings` at runtime, so there is nowhere for one setting to quietly go
+ * missing from just one of them.
  */
 const SETTINGS_FIELD_BACKEND_KEY: Record<keyof BonsaiSettingsSnapshotInput, keyof BonsaiSettings> = {
   latencyWarningSeconds: "latency_warning_seconds",
@@ -216,7 +211,7 @@ function defaultSettingsSnapshot(): BonsaiSettingsSnapshotInput {
  * change and is still sent.
  * Why: without this the baseline moves to the disk's value while the screen keeps the old one, and
  * the next unrelated save reads that gap as a change the person made and writes the old value back
- * (Deck 2026-10-01: the saved try order went back to an older list).
+ * (Measured on the Deck: the saved try order went back to an older list).
  */
 function untouchedFieldsWithNewerDiskValue(
   live: BonsaiSettingsSnapshotInput,
@@ -315,7 +310,7 @@ export function usePluginSettings() {
    * One generic setter that every per-field `setSomething` below delegates to. Supports a plain
    * value or a React-style functional update (`setSomething(prev => ...)`, which a few callers —
    * `PermissionsTab`'s capability toggles, `OllamaWhereAiRunsSection`'s named-host list — rely on),
-   * because it stands in for what used to be forty-eight independent `useState` setters.
+   * because it stands in for one independent `useState` setter per field.
    */
   const setSettingsField = useCallback(
     <K extends keyof BonsaiSettingsSnapshotInput>(
@@ -440,7 +435,7 @@ export function usePluginSettings() {
    * AI character): what changed on screen since the last confirmed disk state, plus the
    * popup's own patch. Same rule as the automatic save below, for the same reason — a full copy
    * writes this screen's stale belief about fields the back end changed on its own. Measured on
-   * the Deck (workshop:test-evidence/plan64-ROUTING-MERGE-01-top.json): Done on the AI models screen
+   * the Deck: Done on the AI models screen
    * wrote the knowledge base location back to the folder a download had just replaced, and the
    * tab offered to download the library again.
    */
@@ -558,7 +553,7 @@ export function usePluginSettings() {
   }, []);
 
   /*
-   * Plan 78 (entry C): a setting changed less than 400 ms before Quick Access closes was lost,
+   * A setting changed less than 400 ms before Quick Access closes would be lost,
    * because closing cancels the waiting timer above. So whatever is waiting is saved at once when
    * the panel's page is hidden or when this screen unmounts (Decky removes it for a popup).
    *
@@ -628,23 +623,20 @@ export function usePluginSettings() {
       })
       .catch(() => {
         /*
-         * A failed read shows defaults — all of them, no exceptions (D18, option A, locked
-         * 2026-08-27).
+         * A failed read shows defaults — all of them, no exceptions.
          *
-         * Four fields used to be missing from this reset with nothing saying why: reply
-         * language, both model routing orders, and the spoiler auto-reveal flag. They kept
-         * whatever was already in state, which is invisible on a first open (state is already at
-         * its defaults) but wrong after a read fails *following* a good one — a backend restart
-         * with the menu open. Everything else snapped back to defaults while those four kept
-         * showing values the plugin had just admitted it could not read, which is the worst of
-         * both: a screen telling two stories, and the four still showing user-set values are the
-         * ones a user would least suspect.
+         * Every field has to be in this reset, including reply language, both model routing
+         * orders, and the spoiler auto-reveal flag. A field left out keeps whatever was already
+         * in state, which is invisible on a first open (state is already at its defaults) but
+         * wrong after a read fails *following* a good one — a backend restart with the menu
+         * open. Everything else would snap back to defaults while those four kept showing values
+         * the plugin had just admitted it could not read, which is the worst of both: a screen
+         * telling two stories, and the four still showing user-set values are the ones a user
+         * would least suspect.
          *
-         * They fell out because this used to be a sixth hand-maintained copy of the field list in
-         * this file. It is not anymore: this reset and the successful-load path both call
-         * `setSettings` with a complete `BonsaiSettingsSnapshotInput` built from
-         * `SETTINGS_FIELD_BACKEND_KEY`, so a field missing from one and not the other is no
-         * longer an available mistake to make.
+         * This reset and the successful-load path both call `setSettings` with a complete
+         * `BonsaiSettingsSnapshotInput` built from `SETTINGS_FIELD_BACKEND_KEY`, so a field
+         * missing from one and not the other is not an available mistake.
          */
         if (cancelled) return;
         setSettingsPersistEnabled(false);

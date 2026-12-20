@@ -253,8 +253,8 @@ function normalizeUnifiedInputPersistenceMode(value: unknown): UnifiedInputPersi
 
 /**
  * QA-only: exact questions pinned into the preset carousel, in order. Mirrors Python's
- * `sanitize_frozen_test_chips`. Free text by design — the older compile-time freeze resolved
- * entries against the built-in preset list, which is why it could never hold a real QA question.
+ * `sanitize_frozen_test_chips`. Free text by design — resolving
+ * entries against the built-in preset list would leave it unable to hold a real QA question.
  */
 function normalizeFrozenTestChips(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -302,7 +302,7 @@ function coerceScalarToTrimmedString(value: unknown): string {
   return "";
 }
 
-/** D13: matches Python, which rejects traversal outright rather than storing it. */
+/** Matches Python, which rejects traversal outright rather than storing it. */
 function normalizeRagCorpusPath(value: unknown): string {
   const raw = coerceScalarToTrimmedString(value);
   if (!raw) return "";
@@ -337,7 +337,7 @@ function normalizeOllamaKeepAlive(value: unknown): OllamaKeepAliveDuration {
 
 function normalizeReplyVerbosity(value: unknown): ReplyVerbosityId {
   if (typeof value === "string") {
-    // Legacy Short (pre-Caveman rename) → caveman.
+    // The older name "Short" reads as caveman.
     const raw = value.trim().toLowerCase() === "short" ? "caveman" : value;
     if (isReplyVerbosityId(raw)) {
       return raw;
@@ -407,26 +407,26 @@ const SIMPLE_FIELDS = {
   dev_force_session_rag_chips: boolDefaultFalse,
   dev_preload_ask_model: boolDefaultFalse,
   preset_single_chip: boolDefaultFalse,
-  // Trimmed before matching so a hand-edited `" verbose "` reads the same as in Python (D13).
+  // Trimmed before matching so a hand-edited `" verbose "` reads the same as in Python.
   desktop_app_log_level: enumOf<DesktopAppLogLevel>(
     ["off", "default", "verbose"],
     DEFAULT_DESKTOP_APP_LOG_LEVEL,
     { trim: true },
   ),
-  // Defaults to `resume` rather than off, because D15 option B is the locked behavior and this
-  // control exists to compare the alternatives, not to gate the feature.
+  // Defaults to `resume` rather than off, because resuming the tab you left is the intended behavior and
+  // this control exists to compare the alternatives, not to gate the feature.
   tab_resume_mode: enumOf<TabResumeMode>(TAB_RESUME_MODE_OPTIONS, DEFAULT_TAB_RESUME_MODE, {
     trim: true,
   }),
-  // Sections that open and close as the D-pad walks (plan 105); a Developer experiment, off unless explicitly true.
+  // Sections that open and close as the D-pad walks; a Developer experiment, off unless explicitly true.
   sections_open_as_you_walk: boolDefaultFalse,
-  // The notice after a Steam screenshot (plan 110, pick d2-off): off unless explicitly true.
+  // The notice after a Steam screenshot: off unless explicitly true.
   screenshot_notice_enabled: boolDefaultFalse,
   // Ask behavior.
   input_sanitizer_user_disabled: boolDefaultFalse,
   latency_timeouts_custom_enabled: boolDefaultFalse,
-  // One on/off switch now: `persist_all` is on, everything else is off. The old "Search" name is
-  // still read from an older settings file, but it loads as off (the maintainer's call, plan 79).
+  // One on/off switch: `persist_all` is on, everything else is off. The old "Search" name is
+  // still read from an older settings file, but it loads as off.
   unified_input_persistence_mode: normalizeUnifiedInputPersistenceMode,
   // Normal unless the person picks another; an old settings file with no value reads as Normal.
   chat_text_size: enumOf<ChatTextSize>(CHAT_TEXT_SIZE_OPTIONS, DEFAULT_CHAT_TEXT_SIZE, { trim: true }),
@@ -441,7 +441,7 @@ const SIMPLE_FIELDS = {
   ),
   reply_language: normalizeReplyLanguage,
   ollama_keep_alive: normalizeOllamaKeepAlive,
-  // On for a fresh install (plan 93): a missing value takes the default; a saved `false` stays off.
+  // On for a fresh install: a missing value takes the default; a saved `false` stays off.
   ollama_local_on_deck: boolDefaultTrue,
   // Off unless the person turns it on — it changes how the Deck starts.
   ollama_local_autostart: boolDefaultFalse,
@@ -503,7 +503,7 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     // Read a legacy key as well as their own.
     screenshot_attachment_preset: normalizeScreenshotAttachmentPreset(rawRecord),
     ask_mode: normalizeAskMode(raw.ask_mode),
-    // The old Terse switch (`terse_mode`, before plan 93) is read once: a saved true is the slider's
+    // An older file's Terse switch (`terse_mode`) is read once: a saved true is the slider's
     // Terse stop, whatever style was saved; anything else leaves the slider where it was. The key
     // itself is not in the result, so the next save does not write it again.
     reply_verbosity: rawRecord?.terse_mode === true ? "terse" : normalizeReplyVerbosity(raw.reply_verbosity),

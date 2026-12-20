@@ -61,7 +61,7 @@ Gotchas:
    install being carried forward to its replacement, rather than falling back
    to the default -- which would otherwise look to the person like the setting
    had reset itself. The opposite case is the chip and answer animation
-   settings (plan 105): chips always decode and answers always scramble, so
+   settings: chips always decode and answers always scramble, so
    an old file's six animation keys are simply not read and not written back.
 """
 
@@ -125,8 +125,8 @@ def _enum(options: frozenset[str], default: str, *, strip: bool = False, lower: 
 def _coerced_str(max_len: int):
     """Trimmed and length-capped, and stringifies non-strings, so ``123`` becomes ``"123"``.
 
-    ``rag_corpus_version`` has always behaved this way and a version written as a number
-    would otherwise start coming back empty.
+    ``rag_corpus_version`` relies on this: a version written as a number would otherwise
+    come back empty.
     """
 
     def _coerce(value: Any) -> str:
@@ -151,9 +151,9 @@ def sanitize_unified_input_persistence_mode(
 ) -> str:
     """Validate persistence mode strings and fall back to the configured default.
 
-    "Remember what I typed" is one on/off switch now: ``persist_all`` is on, ``no_persist`` is off.
+    "Remember what I typed" is one on/off switch: ``persist_all`` is on, ``no_persist`` is off.
     ``persist_search_only`` is still a valid name so an older settings file loads and a downgrade
-    still reads it, but it loads as off, and the next save writes ``no_persist`` (plan 79).
+    still reads it, but it loads as off, and the next save writes ``no_persist``.
     """
     if isinstance(value, str) and value in valid_modes:
         return "no_persist" if value == "persist_search_only" else value
@@ -175,13 +175,14 @@ def sanitize_ask_mode(
 
 _VALID_DESKTOP_APP_LOG_LEVELS = frozenset({"off", "default", "verbose"})
 
-# Which tab a reopen lands on -- one value per option in roadmap D15. Read only by the
-# frontend; the backend's job here is to let the key survive a save_settings round trip.
+# Which tab a reopen lands on: always Main, the tab you left, or the tab you left only if it was left
+# recently. Read only by the frontend; the backend's job here is to let the key survive a
+# save_settings round trip.
 _VALID_TAB_RESUME_MODES = frozenset({"always_main", "resume", "resume_recent"})
 DEFAULT_TAB_RESUME_MODE = "resume"
 
 # How much hidden reasoning to ask the model for. Values match ASK_THINKING_BUDGET in
-# ollama_ask_budgets; the wire value is a boolean either way (D21). Defaults off: thinking
+# ollama_ask_budgets; the wire value is a boolean either way. Defaults off: thinking
 # costs latency and tokens, and an unrecognised value must not turn it on.
 _VALID_ASK_THINK_EFFORTS = frozenset({"off", "low", "medium", "high"})
 DEFAULT_ASK_THINK_EFFORT = "off"
@@ -219,9 +220,9 @@ NAMED_OLLAMA_HOST_VALUE_MAX = 128
 def sanitize_frozen_test_chips(value: Any) -> list[str]:
     """QA-only: exact questions pinned into the preset carousel, in order.
 
-    Free text on purpose. The carousel's older compile-time freeze resolved each entry against
-    the built-in preset list and skipped anything that did not match, which made it useless for
-    the questions QA actually runs -- those are not built-in presets. Order is preserved because
+    Free text on purpose. Resolving each entry against the built-in preset list and skipping
+    anything that did not match would be useless for the questions QA actually runs -- those are
+    not built-in presets. Order is preserved because
     a testing.md row is a sequence, and duplicates are dropped because a repeated chip wastes a
     carousel slot the tester is trying to step through.
     """
@@ -285,7 +286,7 @@ OLLAMA_KEEP_ALIVE_OPTIONS = frozenset(
 )
 DEFAULT_OLLAMA_KEEP_ALIVE = "5m"
 
-# "terse" is the first stop of the Reply style slider (plan 93): the short answer in every Ask mode.
+# "terse" is the first stop of the Reply style slider: the short answer in every Ask mode.
 REPLY_VERBOSITY_OPTIONS = frozenset({"terse", "caveman", "balanced", "detailed"})
 DEFAULT_REPLY_VERBOSITY = "balanced"
 
@@ -307,7 +308,7 @@ def sanitize_reply_verbosity(value: Any) -> str:
 def sanitize_reply_verbosity_with_old_terse_switch(value: Any, old_terse_mode: Any) -> str:
     """The slider's stop, reading the old Terse switch once.
 
-    Before plan 93 Terse was its own switch (``terse_mode``). A saved literal ``True`` puts the
+    An older settings file may still hold the old Terse switch (``terse_mode``). A saved literal ``True`` puts the
     slider on its Terse stop whatever style was saved; anything else (false, garbled, missing)
     leaves the slider where it was. ``terse_mode`` is never in the result, so the next save does
     not write it again.
@@ -388,18 +389,18 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     # QA only: forces every eligible preset-carousel slot to a session RAG chip.
     "dev_force_session_rag_chips": _bool_default_false,
     # Speed-mode VRAM preload: warm the default Ask model at boot instead of on the first
-    # question. Developer switch first (roadmap); off by default.
+    # question. A developer switch; off by default.
     "dev_preload_ask_model": _bool_default_false,
-    # One suggestion chip instead of two (roadmap [chips]). Two stays the shipped default (D43).
+    # One suggestion chip instead of two. Two is the default.
     "preset_single_chip": _bool_default_false,
     "desktop_app_log_level": _enum(_VALID_DESKTOP_APP_LOG_LEVELS, "off", strip=True),
-    # Defaults to "resume" rather than an off-like value: D15 option B is the locked
-    # behavior, and this control exists to compare the alternatives, not to gate it.
+    # Defaults to "resume" rather than an off-like value: resuming the tab you left is the
+    # intended behavior, and this control exists to compare the alternatives, not to gate it.
     "tab_resume_mode": _enum(_VALID_TAB_RESUME_MODES, DEFAULT_TAB_RESUME_MODE, strip=True),
-    # Developer switch (plan 105): a folded tab's sections open and close as the D-pad walks
+    # Developer switch: a folded tab's sections open and close as the D-pad walks
     # through them. A screen-only behaviour; the back end only keeps it. Off by default.
     "sections_open_as_you_walk": _bool_default_false,
-    # The notice after a Steam screenshot (plan 110, pick d2-off): off unless explicitly True. The
+    # The notice after a Steam screenshot: off unless explicitly True. The
     # back end's screenshot watch reads it; the string "true" or a number does not turn it on.
     "screenshot_notice_enabled": _bool_default_false,
     # Ask behavior.
@@ -407,7 +408,7 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     "latency_timeouts_custom_enabled": _bool_default_false,
     "ask_think_effort": _enum(_VALID_ASK_THINK_EFFORTS, DEFAULT_ASK_THINK_EFFORT, strip=True),
     "ollama_keep_alive": _ollama_keep_alive_field,
-    # On for a fresh install (plan 93): a missing value takes the default; a saved ``False`` stays off.
+    # On for a fresh install: a missing value takes the default; a saved ``False`` stays off.
     "ollama_local_on_deck": _bool_default_true,
     # Off unless the person turns it on -- it changes how the Deck starts.
     "ollama_local_autostart": _bool_default_false,
@@ -425,7 +426,7 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     # settings file with no value, or an unrecognised one, reads as Normal.
     "chat_text_size": _enum(frozenset({"tiny", "small", "normal", "large"}), "normal", strip=True),
     # How much a Strategy answer hides: ``strict`` also covers bosses, endings and chapters,
-    # ``default`` is the long-standing rule, ``open`` covers nothing (plan 98, D50). A missing or
+    # ``default`` is the long-standing rule, ``open`` covers nothing. A missing or
     # unrecognised value reads as ``default``, so an old file keeps today's behaviour.
     "spoiler_tier": _enum(frozenset({"strict", "default", "open"}), "default", strip=True),
 }
@@ -523,7 +524,7 @@ def sanitize_settings(
     return out
 
 
-# The removed Steam ban lookup's saved key name and permission name (plan 86). Only the names are
+# The removed Steam ban lookup's saved key name and permission name. Only the names are
 # kept here, to find and drop them from an older settings file.
 _RETIRED_STEAM_KEY = "steam_web_api_key"
 _RETIRED_STEAM_PERMISSION = "steam_web_api"

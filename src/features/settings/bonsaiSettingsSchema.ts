@@ -55,21 +55,21 @@ export { DEFAULT_MODEL_POLICY_TIER };
 /** "Remember what I typed" is one on/off switch: on is `persist_all`. The old "Search only" choice is retired; a saved one loads as off (bonsaiSettingsNormalizers.ts). */
 export type UnifiedInputPersistenceMode = "persist_all" | "no_persist";
 /**
- * How big the words are drawn, everywhere in the plugin (plan 87 F6, widened by plan 89): the chat, the
+ * How big the words are drawn, everywhere in the plugin: the chat, the
  * tab bar, the chat's name, the chips, the question box and every other tab. Tiny and Small step below
- * Normal, Large above it (Tiny is plan 105); the rows keep their heights.
+ * Normal, Large above it; the rows keep their heights.
  */
 export type ChatTextSize = "tiny" | "small" | "normal" | "large";
 /**
- * How much a Strategy answer hides (plan 98, D50): `strict` also covers bosses, endings and chapters,
+ * How much a Strategy answer hides: `strict` also covers bosses, endings and chapters,
  * `default` is the long-standing rule, `open` covers nothing. The row's buttons read Hide more, Default, Hide less.
  */
 export type SpoilerTier = "strict" | "default" | "open";
 export type DesktopAppLogLevel = "off" | "default" | "verbose";
 /**
- * Which tab a reopen lands on. One stop per option in roadmap **D15**, so the three can be
- * compared on-device without another code change:
- * `always_main` = A, `resume` = B (locked default), `resume_recent` = C.
+ * Which tab a reopen lands on. `always_main`: always Main. `resume`: the tab you left (the default).
+ * `resume_recent`: the tab you left, but only within `TAB_RESUME_RECENT_WINDOW_MS`, then Main. All three
+ * are kept as stops so they can be compared on-device without another code change.
  */
 export type TabResumeMode = "always_main" | "resume" | "resume_recent";
 export type ScreenshotAttachmentPreset = "low" | "mid" | "max";
@@ -98,7 +98,7 @@ export type BonsaiSettings = {
   /** When true, stored warning/timeout apply; when false, defaults (60s / 180s) for Ask + Ollama. */
   latency_timeouts_custom_enabled: boolean;
   unified_input_persistence_mode: UnifiedInputPersistenceMode;
-  /** How big the words are drawn, everywhere: small, normal (the default) or large. */
+  /** How big the words are drawn, everywhere: tiny, small, normal (the default) or large. */
   chat_text_size: ChatTextSize;
   /** How much a Strategy answer hides: strict, default (today's rule) or open. */
   spoiler_tier: SpoilerTier;
@@ -112,7 +112,7 @@ export type BonsaiSettings = {
   desktop_app_log_level: DesktopAppLogLevel;
   /**
    * When true, the suggestion row shows one chip with the whole 300px column instead of two side
-   * by side. Off (two chips) is the shipped default (D43, 2026-09-01).
+   * by side. Off (two chips) is the default.
    */
   preset_single_chip: boolean;
   /** When true, Ask input sanitizer lane is off (set via README magic phrases, not the Settings UI). */
@@ -132,8 +132,8 @@ export type BonsaiSettings = {
   ollama_keep_alive: OllamaKeepAliveDuration;
   /**
    * Global reply prose style (Terse / Caveman / Balanced / Detailed); Balanced = no verbosity inject.
-   * Terse is the short answer (about 40 words, then a menu) in every Ask mode; it was the separate
-   * `terse_mode` switch before plan 93.
+   * Terse is the short answer (about 40 words, then a menu) in every Ask mode. An older saved file
+   * may hold it as a separate `terse_mode` switch.
    */
   reply_verbosity: ReplyVerbosityId;
   /** Hidden model reasoning before the reply; `off` sends `think: false`. Off by default. */
@@ -168,7 +168,7 @@ export type BonsaiSettings = {
   show_onscreen_debug_hud: boolean;
   /**
    * QA only: force every eligible preset-carousel slot to a session RAG chip instead of rolling
-   * `SESSION_RAG_CHIP_PROBABILITY`. Makes SESSION-RAG-CHIPS-01 deterministic; not a user feature.
+   * `SESSION_RAG_CHIP_PROBABILITY`. Makes a QA run deterministic; not a user feature.
    */
   dev_force_session_rag_chips: boolean;
   /**
@@ -177,14 +177,14 @@ export type BonsaiSettings = {
    * model of 3B parameters or under and skips silently when memory is tight.
    */
   dev_preload_ask_model: boolean;
-  /** Which tab a reopen lands on — the three D15 options behind one Developer-tab control. */
+  /** Which tab a reopen lands on — the three stops of `TabResumeMode`, behind one Developer-tab control. */
   tab_resume_mode: TabResumeMode;
   /**
-   * Developer-tab switch (plan 105): a folded tab's sections open and close as the D-pad walks through them
+   * Developer-tab switch: a folded tab's sections open and close as the D-pad walks through them
    * (folded-tabs/autoFold.ts). Off by default.
    */
   sections_open_as_you_walk: boolean;
-  /** Settings switch (plan 110): offer a notice after each Steam screenshot. Off by default; needs screenshot access. */
+  /** Settings switch: offer a notice after each Steam screenshot. Off by default; needs screenshot access. */
   screenshot_notice_enabled: boolean;
   /** Labeled ``host:port`` presets for quick Connection switching (max 4). */
   named_ollama_hosts: NamedOllamaHost[];
@@ -276,11 +276,11 @@ export const DEFAULT_SPOILER_TIER: SpoilerTier = "default";
 export const SPOILER_TIER_OPTIONS: SpoilerTier[] = ["strict", "default", "open"];
 export const SCREENSHOT_ATTACHMENT_PRESET_OPTIONS: ScreenshotAttachmentPreset[] = ["low", "mid", "max"];
 export const DEFAULT_SCREENSHOT_ATTACHMENT_PRESET: ScreenshotAttachmentPreset = "low";
-/** D15 option B, the locked decision — a fresh install resumes the tab you left. */
+/** A fresh install resumes the tab you left. */
 export const DEFAULT_TAB_RESUME_MODE: TabResumeMode = "resume";
 export const TAB_RESUME_MODE_OPTIONS: TabResumeMode[] = ["always_main", "resume", "resume_recent"];
 /**
- * D15 option C's "N minutes". Long enough to cover popping out of the QAM to check something
+ * How long `resume_recent` keeps the tab you left. Long enough to cover popping out of the QAM to check something
  * mid-task, short enough that tomorrow's first open is a fresh start on Main.
  */
 export const TAB_RESUME_RECENT_WINDOW_MS = 5 * 60 * 1000;

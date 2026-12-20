@@ -6,6 +6,14 @@ Facts for whoever runs [plan 112](../112-clean-up-round-four.md). Measured on `e
 and no test set was run. **Plan 111 lands before plan 112 starts, so every list here is a starting point:
 re-measure in phase 0 and trust the code over this page.** Line numbers are lines at `f8bb8a102`.
 
+**Freshness check at go, 2026-12-19, `f20a9cfa1`.** Every wrong statement in § 2 that was looked up again still stands, and
+the guides it names are unchanged except for small additions. What moved: the story that stays word for word is now at
+lines 748-773 of the lessons file (**find it by its first words, "Never wait for a usage window to reset"**); the D-pad
+guide grew by 129 lines, most of it after line 332; `gamepadAndPullModels.ts` gave its filter strip's styles to
+`pullModelsStripStylesheet.ts` (899 lines then, 826 now), so split 1 is what is left; plans 110 and 111 are finished, and
+boards 10 and 11 and `testing-plan-111.md` are new. Two new tests keep semicolons out of every sentence the plugin shows.
+`ollama_ask_service.py` is in `ask/`. New line counts are in the plan's § 2.
+
 The paperwork inventory, file by file, is its own page: [112-survey-paperwork.md](112-survey-paperwork.md).
 
 ## 1. Sizes
@@ -109,7 +117,7 @@ AGENTS.md, so other tools learn that a push is refused; the move tools.
   starving the PC (703, 725); the copy-paste count in a helper's copy (98, 744); a popup rebuilds the tab (333,
   446). Out of date: 685 (Steam key), 830-835 (read aloud), 930 (ban lookup). A shape a builder can scan: one
   row per lesson (situation, do, why in one sentence, what enforces it, link to the story), a "read these
-  twelve first" box, four or five worked examples. **Lines 746-771 stay word for word** (the maintainer asked
+  twelve first" box, four or five worked examples. **The entry that starts "Never wait for a usage window to reset" (lines 748-773 at go) stays word for word** (the maintainer asked
   for that on 2026-10-25).
 
 ## 3. Code: how readable it is

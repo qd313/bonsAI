@@ -86,7 +86,7 @@ To repair: move `node_modules/.pnpm-workspace-state-v1.json` aside and run
 Story: workshop, lessons history, "the gutted packages folder".
 ```
 
-### 4. The one story you asked to keep word for word — `docs/lessons-learned.md`, lines 746 to 771
+### 4. The one story you asked to keep word for word — `docs/lessons-learned.md`, lines 748 to 773
 
 This is the 26-line entry about the session that held twelve helpers back for a usage-window reset, with your
 words quoted. On 2026-10-25 you asked for "this exact sequence ... notated in this repo, with my words quoted".
@@ -103,8 +103,8 @@ you would rather have the short rule in the lessons file and the full sequence i
   at most three for a refactor, because refactor lanes overlap on files. Each brief carries the check on what its copy is based on, which
   files it owns, one change per commit, and the gates to run. **Lanes hand back code, tests and a
   short report only** — they never edit the roadmap, the testing documents or the changelog. **A ready helper starts at
-  once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). Start no new helpers past 90 percent of the weekly limit or 75
-  percent of the five-hour window (D128). **The whole procedure for a bug wave** (briefs,
+  once; holding one back is the maintainer's choice alone, never the session's** (2026-10-25). No new helpers past 90 percent of the week or 65 of the
+  five-hour window, unless asked or reset is near (D149). **The whole procedure for a bug wave** (briefs,
   landing, the Deck in blocks, paperwork, running unattended) is written down in
   [docs/agents/bug-wave-runbook.md](docs/agents/bug-wave-runbook.md); land with `scripts/land_lane.sh`.
 ```

@@ -4,14 +4,14 @@ Written 2026-12-14 by a planning chat (Fable 5.2) after reading the guides, the 
 clean-up plan, and after six read-only helpers surveyed the repo. Planning only: nothing in the plugin has
 changed.
 
-**Status:** READY. The maintainer answered all twelve calls on 2026-12-14 (§ 3). It waits only for plan 111
-to finish, and runs in a new chat.
+**Status:** RUNNING since 2026-12-19, about 22:15 (go from the maintainer, with "keep the 65 percent line"). The
+maintainer answered all twelve calls on 2026-12-14 (§ 3). The run log is § 10.
 
 **When it starts:** after [plan 111](111-bugs-and-verify-toward-zero-fifth-sweep.md) (the bug-fix session) has
 finished and landed. Never alongside another session on the branch.
 
-**Written against:** `experimental` at `f8bb8a102`. Every number below was measured there. Phase 0 measures
-again, because plan 111 lands first.
+**Written against:** `experimental` at `f8bb8a102`. **Measured again at go** on `f20a9cfa1`, after plan 111's 160
+commits: the "today" column of § 2 holds the new numbers. The survey page keeps its own, older ones and says so.
 
 **One sentence:** make every guide say what is true today and at about half the length, move finished paperwork
 to the workshop, make the comments in the code say what the code does now and why, give the biggest files named
@@ -33,10 +33,10 @@ change its own model), do the four things in § 7 "Before you leave it running",
 The plugin works. The clutter around it has grown back since October's clean-up
 ([plan 86](86-clean-up-round-three.md), which stopped after its fourth step).
 
-- **The documents more than tripled.** About 129,000 lines today, from 36,000 in October. Finished plans, their helper
+- **The documents more than tripled.** About 139,500 lines today, from 36,000 in October. Finished plans, their helper
   briefs and settled mock-up boards are most of it.
-- **Six of the seven living documents with a size limit are within 7 percent of it** (the roadmap at 98.6 of
-  100 KB, the guide at 25.98 of 26), so every landing has to fight for room.
+- **All seven living documents with a size limit are within 7 percent of it** (the first long-notes file at 99.0 of
+  100 KB, the guide at 25.99 of 26), so every landing has to fight for room.
 - **The guides have drifted from the plugin.** About sixty statements are wrong today. The troubleshooting
   guide tells players that bonsAI changes the Deck's power limit; it stopped doing that. The player guide does
   not mention Auto mode, the memory bar or Text size.
@@ -62,29 +62,29 @@ Estimates. The "today" column is measured; phase 7 measures the "after" column w
 
 | | Today | After (estimate) | Mainly by |
 |---|---|---|---|
-| **Documents, all** | about 129,000 lines | 66,000 to 72,000 | finished paperwork to the workshop |
+| **Documents, all** | about 139,500 lines | 66,000 to 72,000 | finished paperwork to the workshop |
 | Wrong statements known in the guides | about 60 | 0 | one helper per guide, each rewrite audited |
-| The guides people read (top-level documents) | 14,466 lines | 9,500 to 10,500 | stories cut to rules; one place per rule |
-| — the D-pad guide (`focus-graph.md`) | 2,014 | about 500 | rules, four worked examples, one line per control |
-| — the lessons file | 944 | about 340 | one row per lesson; stories to the workshop |
-| — troubleshooting | 807 | about 520 | 20 wrong lines fixed; builder material moved out |
-| — the knowledge-base guide | 689 | about 300 | phase history out |
+| The guides people read (top-level documents) | 15,105 lines | 9,500 to 10,500 | stories cut to rules; one place per rule |
+| — the D-pad guide (`focus-graph.md`) | 2,143 | about 500 | rules, four worked examples, one line per control |
+| — the lessons file | 946 | about 340 | one row per lesson; stories to the workshop |
+| — troubleshooting | 813 | about 520 | 20 wrong lines fixed; builder material moved out |
+| — the knowledge-base guide | 720 | about 300 | phase history out |
 | — `AGENTS.md` | 396 (at its limit) | about 300 | history tags out; one place per rule |
 | — the tool-server guide (`mcp-setup.md`) | 62 KB | about 12 KB | its findings log to the workshop |
-| Living documents within 7 % of their size limit | 6 of 7 | 0 (each under 80 %) | closed rows archived; long notes moved word for word |
-| Plans and their briefs | 125 files, 37,900 lines | about 66 files, 20,000 lines | finished plans to the workshop |
-| Mock-up boards | 185 files | 78 to 169 | settled boards to the workshop |
-| Helper files | 19 files, 886 lines | about 12 files, 365 lines | one rules page per family |
-| **App code** | 764 files, 144,300 lines | about 775 files, 141,000 to 143,000 | dead code out; splits add a few files |
-| Comment lines that name a plan, a date or a test row | 2,473 | under 150 | the comment pass; reasons stay |
+| Living documents within 7 % of their size limit | 7 of 7 | 0 (each under 80 %) | closed rows archived; long notes moved word for word |
+| Plans and their briefs | 139 files, 41,900 lines | about 66 files, 20,000 lines | finished plans to the workshop |
+| Mock-up boards | 226 files | 78 to 169 | settled boards to the workshop |
+| Helper files | 19 files, 982 lines | about 12 files, 365 lines | one rules page per family |
+| **App code** | 793 files, 148,100 lines | about 805 files, 144,500 to 146,500 | dead code out; splits add a few files |
+| Comment lines that name a plan, a date or a test row | 2,588 | under 150 | the comment pass; reasons stay |
 | Share of the code that is explanation | about 3 lines in 10 | about the same | on purpose: explanations stay |
 | Files over 400 lines of code | 28 | about 22 | six safe splits |
 | Biggest back-end function | about 1,000 lines | named steps, none over about 150 | call 10 |
 | Biggest screen functions | about 1,350 and 1,015 lines | unchanged | need Deck measurements: plan 113 |
 | Unused exports and types | 20 and 28 | 0, or kept with a reason | deleted after a search |
-| Copy-pasted lines, app code | 705 | 560 to 600 | three shared pieces |
-| **Screen tests** | 667 files, 121,000 lines | 420 to 470 files, 115,000 to 117,000 lines | merged by topic (call 6) |
-| Back-end tests | 358 files, 82,400 lines | about 375 files, 81,600 to 82,100 | three giant files split by topic |
+| Copy-pasted lines, app code | 695 | 560 to 600 | three shared pieces |
+| **Screen tests** | 699 files, 127,700 lines | 440 to 490 files, 121,000 to 123,500 lines | merged by topic (call 6) |
+| Back-end tests | 379 files, 86,800 lines | about 396 files, 86,000 to 86,500 | three giant files split by topic |
 | Scripts | 118 files, 40,700 lines | 95 to 105 files, 33,000 to 36,000 | one-offs to the workshop |
 | Places a simple new setting is written | 9 to 12 | 3 or 4 | phase 5 (call 1: yes, once everything before it is green) |
 | Things the main screen hands to its tabs | 201 | 201 | not this session: plan 113 |
@@ -118,8 +118,9 @@ is what the session follows. None of these changes what a player sees, so none n
 4. **Usage.** The maintainer said: no stopping for the five-hour window. So for this session:
    **(a)** the five-hour line is off. Helpers keep starting until the limit itself stops them, and
    the session restarts itself after the reset (§ 7). **Changed later the same day (14 December, 23:20, D149):** the
-   maintainer set the five-hour line to 65 percent "for all sessions". Unless they say at go that this plan keeps its
-   exception, no new helper starts past 65 percent here either.
+   maintainer set the five-hour line to 65 percent "for all sessions". **At go (19 December) they said: "keep the 65
+   percent line".** So no new helper starts past 65 percent here either, with D149's two exceptions: they ask for
+   helpers at once, or the window resets in under an hour and is under 90 percent used.
    **(b)** **Answer: the 90 percent weekly line stays.** At 90 percent of the week the session starts no new
    helper, finishes what is running, reports, and waits for the maintainer.
    **(c)** May the session wait with a Deck block (only that) until just after a reset when the window is
@@ -352,9 +353,8 @@ The standing way is [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook
 
 **Before you leave it running** (the maintainer, about five minutes):
 
-1. Start the chat on Opus 5.5, extra-high. If the maintainer keeps this plan's exception (§ 2, item 4a) and the helper
-   budget guard is calibrated on this PC, set `BONSAI_SPAWN_LINE` to `100` for the chat (in
-   `.claude/settings.local.json`, under `"env"`), or it will refuse new helpers at 65 percent.
+1. Start the chat on Opus 5.5, extra-high. The five-hour line is 65 percent (§ 3, call 4a), which is the helper budget
+   guard's own default, so nothing has to be set.
 2. The Deck: on its charger, no game running, the controller rig's safety stop re-armed (only a person can).
 3. The PC: Windows Update paused for the day, so it cannot restart mid-session; the lid open.
 4. Phone notifications on in the app, so a real block can reach you.
@@ -370,10 +370,11 @@ The standing way is [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook
   instead of pressing on. It releases the hold at the very end.
 
 **The five-hour window (call 4).** The session reads the three usage numbers before every batch of helpers and
-says them. It does not slow down for the five-hour window. When the limit stops everything, a background timer
-set to end two minutes after the reset wakes the chat (the timed check alone has failed to do this twice); the
-session then sends each stopped helper one short message, checks the Deck's state, and carries on. Expect the
-limit to be reached once or twice: the session is about 70 to 85 helper runs, and a window holds about 25.
+says them. Past 65 percent it starts no new helper until the reset, with D149's two exceptions; helpers already
+running finish, and the session goes on landing and checking. When the line or the limit is reached, a background
+timer set to end two minutes after the reset wakes the chat (the timed check alone has failed to do this twice); the
+session then sends each stopped helper one short message, checks the Deck's state, and carries on. Expect this three
+or four times: the session is about 70 to 85 helper runs, and a window holds about 25.
 
 **The one thing it may hold back (call 4c).** When the window is nearly full and a Deck block is next, the
 session may keep that block, and only that block, until just after the reset. It says so in the chat the

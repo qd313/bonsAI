@@ -26,7 +26,7 @@ needs, [assets/111-owed-checks.md](assets/111-owed-checks.md); the briefs the dr
 [docs/agents/bug-wave-runbook.md](../agents/bug-wave-runbook.md); this plan says only what is different.
 
 **Read first:** [docs/lessons-learned.md](../lessons-learned.md) § 1, § 3 and § 4, plan 109's report
-([§ 17](109-bugs-and-verify-toward-zero-fourth-sweep.md#17-report)), plan 110's run log
+([§ 17](../../../bonsAI-workshop/planning/109-bugs-and-verify-toward-zero-fourth-sweep.md#17-report)), plan 110's run log
 ([§ 14](110-four-features-and-a-deck-check-wave.md#14-run-log)), and `.claude/agents/deck-driver.md`.
 
 ---

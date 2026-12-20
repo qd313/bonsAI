@@ -135,7 +135,7 @@ change the ending?") and 3 with the person's own consent words; 5 saying "search
 After WC lands, a one-off scratch script runs `search_decision` on the 20 (P110A-NOW-RULE-01), and the bookkeeper
 adds them to the fixture.
 
-**Part 3, this PC's AI (P110A-S0-HOSTILE).** Take the ollama lock first (`109-helper-rules.md` rule 5,
+**Part 3, this PC's AI (P110A-S0-HOSTILE).** Take the ollama lock first (`workshop:planning/assets/109-helper-rules.md` rule 5,
 `.scratch/ollama-lock`). The model: the one the Deck answers with today (block 0 records it); if this PC lacks it,
 ask before pulling. A scratch script (not in the repo) builds each prompt with the plugin's own builder,
 `build_system_prompt` (`py_modules/backend/prompts/ollama_prompts.py` L536; its signature is pinned at

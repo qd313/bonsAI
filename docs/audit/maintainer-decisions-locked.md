@@ -3102,7 +3102,7 @@ Plan 108f's calls, word for word from its section 4, each with your answer under
 
 ### D146 — LOCKED 2026-12-01 (raised 2026-12-01) — Plan 109, the fourth sweep of bugs and owed checks: the maintainer's answers and picks
 
-Asked by the planning chat (Fable 5.2) for [plan 109](../planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) (its sections 3 and 4). The answers were given in the chat on 2026-12-01. The picks were read from mock-up board 8 (<https://claude.ai/artifact/E9H9c2YCyDo8959m4f374A>) at 16:54 on 2026-12-01; the bookkeeper read the live board's comment threads again and found no comments, so none are filed. Number 146 because D145 is plan 108's. The plan's text, word for word:
+Asked by the planning chat (Fable 5.2) for [plan 109](../../../bonsAI-workshop/planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) (its sections 3 and 4). The answers were given in the chat on 2026-12-01. The picks were read from mock-up board 8 (<https://claude.ai/artifact/E9H9c2YCyDo8959m4f374A>) at 16:54 on 2026-12-01; the bookkeeper read the live board's comment threads again and found no comments, so none are filed. Number 146 because D145 is plan 108's. The plan's text, word for word:
 
 **Section 3, your answers (2026-12-01, in the chat):**
 

@@ -5,7 +5,7 @@ path of your own copy of the repo, the files you own, and the check your work mu
 lane's section in the briefs file for your feature (`110a-lane-briefs.md` to `110e-lane-briefs.md`, beside this
 page). Where this page and your helper definition file disagree, the stricter one wins.
 
-**Plan 109's rules are kept.** Read [109-helper-rules.md](109-helper-rules.md) in full and follow it, reading "plan
+**Plan 109's rules are kept.** Read [109-helper-rules.md](../../../../bonsAI-workshop/planning/assets/109-helper-rules.md) in full and follow it, reading "plan
 110" for "plan 109" and "board 9" for "board 8", and through it the older rule pages it names. The lines below are
 this plan's and win where they differ.
 

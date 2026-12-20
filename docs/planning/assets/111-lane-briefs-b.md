@@ -346,7 +346,7 @@ Two different things are in this one entry.
 - **The second opinion's reason not to build it (plan 109 S4):** with the slide on nobody can see the 52 ms settle; the
   fix would touch the one file every tab's page turn rests on, and wrong numbers there brought back a page move on nearly
   every press in plans 87 and 89; any change needs P108A-GLIDE-01, -02 and -05 re-run (brief DR,
-  `docs/planning/assets/109-lane-briefs.md` lines 185-198).
+  `workshop:planning/assets/109-lane-briefs.md` lines 185-198).
 - **Files a fix would own:** `src/shared/dpad/tabBodyScrollPlan.ts` (48 code lines, no limit listed),
   `tabBodyScrollPlan.test.ts` (86), and probably not `useTabBodyFocusScroll.ts` (259; AF1 landed there).
 - **Simplest safe fix:** the narrow one above, and nothing else.

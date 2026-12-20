@@ -17,7 +17,7 @@ E 10, F 22, G 8):
 ([testing-plan-110.md](../../testing-plan-110.md), [-109](../../testing-plan-109.md), [-108c](../../testing-plan-108c.md),
 [-108f](../../testing-plan-108f.md), [-108b](../../testing-plan-108b.md), [-108a](../../testing-plan-108a.md),
 [-107](../../testing-plan-107.md), [testing.md](../../testing.md), [testing-manual.md](../../testing-manual.md)), the
-sort of two weeks ago ([109-owed-checks.md](109-owed-checks.md)), plan 109's report (section 17) and plan 110's run log (section 14),
+sort of two weeks ago ([109-owed-checks.md](../../../../bonsAI-workshop/planning/assets/109-owed-checks.md)), plan 109's report (section 17) and plan 110's run log (section 14),
 and [110-code-look.md](110-code-look.md) section 5 (the rig-alone groups). The knowledge-base roadmap
 ([roadmap-kb.md](../../roadmap-kb.md)) is not in this list: the brief names the main roadmap only.
 

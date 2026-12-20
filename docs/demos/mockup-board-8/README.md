@@ -1,7 +1,7 @@
 # bonsAI board 8: plan 109, drawn
 
 Clickable mock-ups for the open "bugs" that are really choices about what a person sees or presses, drawn before
-[plan 109](../../planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) builds anything. One tab per call, each
+[plan 109](../../../../bonsAI-workshop/planning/109-bugs-and-verify-toward-zero-fourth-sweep.md) builds anything. One tab per call, each
 choice drawn at the Deck's real size in Steam's own font and colours, on the density board's kit. "Today" is the
 first card on every tab. Started 2026-12-01 under the project rule that a call which changes what a person sees or
 presses is drawn before it is asked (AGENTS.md, "Writing to the maintainer").
@@ -22,7 +22,7 @@ four font ids in `build.sh` are this page's own copies. To look at it on this PC
 
 ## The tabs
 
-Who drew what, and from which lines of the code: [the briefs](../../planning/assets/109-mockup-briefs.md).
+Who drew what, and from which lines of the code: [the briefs](../../../../bonsAI-workshop/planning/assets/109-mockup-briefs.md).
 
 | Tab | The call | Store id and option ids | Files |
 |---|---|---|---|

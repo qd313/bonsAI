@@ -80,7 +80,7 @@ describe("the Deck's own repeated press, replayed in its own numbers", () => {
     expect(at()).toBe("section1 88-310 st177"); // the Deck: box1 88-310 st177
     a.down();
     // The Deck: box1 again 9-230 st257, a whole 80 px press to show the last 20 px of a 222 px box. Since
-    // plan 78 round five the press stops with the box's bottom on the dock (answerBubbleNavigation.lastStep.test.ts).
+    // plan 78 round five the press stops with the box's bottom on the dock (answerBubbleNavigation.tallSections.test.ts).
     expect(at()).toBe("section1 68-290 st197");
     a.down();
     expect(a.label(document.activeElement)).toBe("cover2"); // the Deck: cover2

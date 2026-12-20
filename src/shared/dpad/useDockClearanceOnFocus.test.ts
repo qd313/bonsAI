@@ -326,7 +326,7 @@ describe("useDockClearanceOnFocus", () => {
  * Plan 78 helper D, round four. The D-pad walk places every answer section it lands on itself, or is
  * reading it by scrolling; the lift asking for a tall section's end jumped the panel, which looped Up
  * through a section with a spoiler cover deep in it and skipped a section's middle going Down from an
- * underlined word (answerBubbleNavigation.tallSectionLift.test.ts walks both). So a focused answer
+ * underlined word (answerBubbleNavigation.tallSections.test.ts walks both). So a focused answer
  * section is left alone, and everything else, the small stops inside a section included, is lifted as
  * before.
  */

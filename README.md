@@ -196,7 +196,7 @@ There's more: characters that change the tone of replies and a choice of AI mode
   Decky is a free add-on that lets plugins like bonsAI into the Quick Access Menu.
 - Somewhere to run the AI: the Deck itself, or a PC on your home network. bonsAI installs the
   program it needs, **Ollama**, on the Deck for you.
-- About 5 GB free on the Deck for the starter set, if the AI runs on the Deck.
+- About 7 GB free on the Deck, if the AI runs on the Deck. The first-run screen shows the exact size as you tick.
 
 ## Install
 

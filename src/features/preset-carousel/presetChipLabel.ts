@@ -27,10 +27,10 @@ export function buildPresetChipLabelCss(): string {
   return `
         /*
           One chip. Height and side padding are set here on purpose, not left to Steam's DialogButton
-          default: with two chips across a 300px column (D43, 2026-09-01) the label room is what
+          default: with two chips across a 300px column the label room is what
           decides whether a prompt reads at a glance, and a width that comes from CSS can be reasoned
           about (design-language rule 4) where Steam's padding could only be measured after the fact.
-          The drawing (major-redesign.md § 2.3) says 30px tall, radius 4.
+          The design (major-redesign.md § 2.3) says 30px tall, radius 4.
         */
         .bonsai-scope button.bonsai-preset-glass {
           max-width: 100% !important;
@@ -58,9 +58,9 @@ export function buildPresetChipLabelCss(): string {
           The label is a row: badges pinned before the prompt text, the whole centred. The text either
           scrolls (the chip's own scroller, below) or, when
           motion is reduced, is cut off with an ellipsis. The ellipsis
-          fallback is display:block on purpose — on the old display:inline span \`overflow\` did not
-          apply, the ellipsis could never fire, and a 59-character label simply ran 86px past the
-          column edge (measured on device 2026-08-29).
+          fallback is display:block on purpose: an inline span ignores overflow, so the ellipsis
+          could never fire, and a 59-character label simply ran 86px past the
+          column edge (measured on the device).
         */
         .bonsai-scope button.bonsai-preset-glass .bonsai-preset-chip-label {
           display: flex !important;
@@ -70,7 +70,7 @@ export function buildPresetChipLabelCss(): string {
           min-width: 0 !important;
           overflow: hidden !important;
           white-space: nowrap !important;
-          /* Centred (plan 79 I): the badges and the words sit together in the middle of the chip. */
+          /* Centred: the badges and the words sit together in the middle of the chip. */
           justify-content: center !important;
           text-align: center !important;
         }
@@ -110,7 +110,7 @@ export function buildPresetChipLabelCss(): string {
           position: relative;
         }
         /*
-          Decode mode draws its scramble inside the sliding label (plan 105 lane B3), over the real words,
+          Decode mode draws its scramble inside the sliding label, over the real words,
           which are there from the first frame but invisible until the last letter locks. The layer is as
           wide as the real words and no wider (max-width 100% of the words, clipped), so a scramble
           glyph wider than the letter it will become can never push the label out or add to the width the
@@ -125,23 +125,22 @@ export function buildPresetChipLabelCss(): string {
           white-space: nowrap;
         }
         /*
-          Decode mode (Ghost in the Shell chip decode -- replaces the old \`stream\` typewriter).
+          Decode mode (the Ghost in the Shell style chip decode).
           The reveal loop in MainTabPresetAnimatedChips.tsx writes scrambled/resolving glyphs and
           the blinking block caret straight into the label's textContent from a single shared
           requestAnimationFrame loop, so there is no CSS keyframe to gate here -- reduced motion is
           enforced entirely in JS (instant swap to the final prompt, no churn, no caret).
-          Plan 60, board B (D110, item 6) used to tint the whole label with
-          \`--bonsai-ui-accent-toned\` here, but the selector never said "still churning" -- it
-          stayed on the label whether resolved or not, so a decode chip's words read in the same
-          accent family as its Tip dot (maintainer bug report, 2026-09-19; only the dot should carry
-          that colour). Removed: DecodePresetChipButton now sets the label colour inline instead,
-          the same \`#c4d3e2\` every other mode already uses (PresetChipButton below).
+          The label itself is not tinted with --bonsai-ui-accent-toned here: a rule that never said
+          "still churning" stayed on the label whether resolved or not, so a decode chip's words read
+          in the same accent family as its Tip dot, and only the dot should carry that colour.
+          DecodePresetChipButton sets the label colour inline instead, the same #c4d3e2 every other
+          mode already uses (PresetChipButton below).
 
-          The typing caret is the one part that does carry the accent (row PRESET-STREAM-ANIM-01:
-          "green, the accent colour"). It failed on the Deck 2026-09-26 at about RGB 214,228,236,
-          the letters' own colour, because it was a character inside the letters' string; it has
-          its own span now (presetDecodeSlots.tsx). The same toned accent the chips' [beta] tag
-          uses, whose default is exactly the answer scramble's own green (#5b9e7e, answerBubble.ts).
+          The typing caret is the one part that does carry the accent (green, the accent colour).
+          It has its own span (presetDecodeSlots.tsx): as a character inside the letters' string it
+          read at about RGB 214,228,236 on the Deck, the letters' own colour. The same toned accent the
+          chips' [beta] tag uses, whose default is exactly the answer scramble's own green
+          (#5b9e7e, answerBubble.ts).
         */
         .bonsai-scope .bonsai-preset-chip-caret {
           color: var(--bonsai-ui-accent-toned, #5b9e7e) !important;

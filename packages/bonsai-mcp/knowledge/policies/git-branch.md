@@ -3,7 +3,7 @@ id: git-branch
 title: Git and remote branches
 tags: [git, alwaysApply]
 alwaysApply: true
-description: Branch policy, push rules, and Bugbot guidance
+description: Branch policy and push rules
 ---
 
 ## Git & remote branches

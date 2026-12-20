@@ -2,7 +2,7 @@
 
 **Purpose:** PR regression gates, Deck QA run order, shipped-feature coverage, Test Results, and failure retries.
 
-Related: [roadmap.md](roadmap.md) (planning), [development.md](development.md) (build/deploy), [troubleshooting.md](troubleshooting.md) (setup). Evidence artifacts: [test-evidence/](test-evidence/).
+Related: [roadmap.md](../roadmap.md) (planning), [development.md](../development.md) (build/deploy), [troubleshooting.md](../troubleshooting.md) (setup). Evidence artifacts: [test-evidence/](test-evidence/).
 
 ---
 
@@ -12,7 +12,7 @@ Related: [roadmap.md](roadmap.md) (planning), [development.md](development.md) (
 
 > Links in this file into the roadmap may be stale: the roadmap was split and trimmed on 2026-10-03 (plan 80). Current files: [roadmap.md](../roadmap.md), [roadmap-kb.md](../roadmap-kb.md), [roadmap-shelved.md](../roadmap-shelved.md).
 
-**Purpose:** Default checklist for **every PR** and **every Deck-facing change** before merge or release. Manual Deck work runs from **[testing.md](testing.md#device-qa-runbook)** (Tier 0ΓÇô1 first). Scenario detail and coverage index: **[testing.md](testing.md#shipped-feature-coverage)**. Hotspots: **[development.md](development.md#change-risk-hotspots)**.
+**Purpose:** Default checklist for **every PR** and **every Deck-facing change** before merge or release. Manual Deck work runs from **[testing.md](../testing.md#device-qa-runbook)** (Tier 0ΓÇô1 first). Scenario detail and coverage index: **[testing.md](../testing.md#shipped-feature-coverage)**. Hotspots: **[development.md](../development.md#change-risk-hotspots)**.
 
 **Contract:** Run **┬º1** always. Add **┬º2** rows that match touched paths. Run **┬º3** when `src/`, `main.py`, `plugin.json`, or Deck RPC contracts change (per [.cursor/rules/docs-on-ship.mdc](../.cursor/rules/docs-on-ship.mdc)).
 
@@ -30,7 +30,7 @@ Run from repo root (Windows or Linux shell as appropriate):
 | Bundle | `pnpm run build` | Any `src/` or build config change |
 | Preview suite | `pnpm run test:preview:tier -- --tier=<batch> --write` | Tier QA batches; requires **Decky: Open Preview** for C/D buckets; evidence ΓåÆ `workshop:test-evidence/` |
 | Deck deploy build | `.\scripts\build.ps1` or `./scripts/build.sh` | Any `src/`, `main.py`, `plugin.json`, or Deck-facing asset change |
-| Plugin zip CI | Run **Build plugin zip** in Actions (or `bash scripts/verify-decky-plugin-zip.sh` on a local `out/*.zip`) | Changes to [`.github/workflows/build-plugin-zip.yml`](../.github/workflows/build-plugin-zip.yml) or [`scripts/verify-decky-plugin-zip.sh`](../scripts/verify-decky-plugin-zip.sh) |
+| Plugin zip CI | Run **Build plugin zip** in Actions (or `bash scripts/verify-decky-plugin-zip.sh` on a local `out/*.zip`) | Changes to [`.github/workflows/build-plugin-zip.yml`](../../.github/workflows/build-plugin-zip.yml) or [`scripts/verify-decky-plugin-zip.sh`](../../scripts/verify-decky-plugin-zip.sh) |
 
 If a step does not apply (e.g. docs-only), state **N/A** in the PR description and still run the steps that do apply.
 
@@ -46,9 +46,9 @@ Use the **Touched area** column to extend ┬º1; prefer the narrowest tests fir
 | `main.py` background Ask / abort / settings save locks | `tests/test_background_abort_busy.py`, `tests/test_settings_save_lock.py`, `tests/test_intent_pack_store_lock.py`, `tests/test_strategy_checklist_store_lock.py` | Tier 1 **SMOKE-H** Stop then new Ask |
 | `backend/services/intent_pack_service.py` | `tests/test_intent_pack_service.py` (corrupt/oversized preserve) | Tier 0 Settings ΓåÆ intent packs |
 | `backend/services/voice_transcription_service.py` | `tests/test_voice_transcription_service.py` (`test_pcm_buffer_survives_concurrent_append_and_window`) | Tier 2 voice STT |
-| `backend/services/ollama_service.py`, `refactor_helpers.py` | `tests/test_ollama_service.py`, `tests/test_refactor_helpers.py` | Tier 1 one Ask per changed mode ([testing.md](testing.md#shipped-feature-coverage)) |
+| `backend/services/ollama_service.py`, `refactor_helpers.py` | `tests/test_ollama_service.py`, `tests/test_refactor_helpers.py` | Tier 1 one Ask per changed mode ([testing.md](../testing.md#shipped-feature-coverage)) |
 | `backend/services/desktop_note_service.py` | `tests/test_desktop_note_service.py` | Tier 2 desktop notes block |
-| `backend/services/ai_character_service.py`, character UI | `tests/test_ai_character_service.py`, `tests/test_pyro_asshole_safety.py`, catalog/accent tests under `src/data/` | Tier 2 character / Pyro ([testing.md](testing.md#shipped-feature-coverage) PYRO-EGG) |
+| `backend/services/ai_character_service.py`, character UI | `tests/test_ai_character_service.py`, `tests/test_pyro_asshole_safety.py`, catalog/accent tests under `src/data/` | Tier 2 character / Pyro ([testing.md](../testing.md#shipped-feature-coverage) PYRO-EGG) |
 | `backend/services/capabilities.py`, Permissions UI | `tests/test_capabilities.py` | Tier 0 **SMOKE-C** |
 | `src/components/MainTab.tsx`, unified input | `pnpm test` (utils/data) | Tier 0 **SMOKE-A** |
 | `src/index.tsx` tabs, CSS, RPC wiring | Full ┬º1 + ┬º3 | Tier 0 **SMOKE-A** |
@@ -58,11 +58,11 @@ Use the **Touched area** column to extend ┬º1; prefer the narrowest tests fir
 
 ### 3. Device smoke (Deck-facing PRs)
 
-Run after **`scripts/build.ps1`** or **`scripts/build.sh`** succeeds. Use **[testing.md](testing.md#device-qa-runbook)** ΓÇö do not duplicate the full matrix here.
+Run after **`scripts/build.ps1`** or **`scripts/build.sh`** succeeds. Use **[testing.md](../testing.md#device-qa-runbook)** ΓÇö do not duplicate the full matrix here.
 
 ### Required: Runbook Tier 0 (~15 min, BPM)
 
-Complete **SMOKE-A ΓåÆ SMOKE-C ΓåÆ SMOKE-F** and check off runbook + linked [testing.md](testing.md#shipped-feature-coverage) rows. State **Pass / Partial / Fail / N/A** in the PR.
+Complete **SMOKE-A ΓåÆ SMOKE-C ΓåÆ SMOKE-F** and check off runbook + linked [testing.md](../testing.md#shipped-feature-coverage) rows. State **Pass / Partial / Fail / N/A** in the PR.
 
 | Smoke | When N/A |
 |-------|----------|
@@ -85,8 +85,8 @@ Full Tier 2ΓÇô4 blocks (VAC matrix, Proton logs, QAMP reboot, clean install):
 
 ### 4. Prompt-testing and coverage
 
-Qualitative scenarios, **Shipped feature coverage** table, and Test Results log: **[testing.md](testing.md#shipped-feature-coverage)**.  
-Execution order: **[testing.md](testing.md#device-qa-runbook)**.
+Qualitative scenarios, **Shipped feature coverage** table, and Test Results log: **[testing.md](../testing.md#shipped-feature-coverage)**.  
+Execution order: **[testing.md](../testing.md#device-qa-runbook)**.
 
 After prompt/routing changes, add or update scenario rows and run the matching runbook tier.
 
@@ -94,14 +94,14 @@ After prompt/routing changes, add or update scenario rows and run the matching r
 
 ### 5. Release / clean install proof (Runbook Tier 4)
 
-**Purpose:** Prove a **new user** can succeed using only **[README.md](../README.md)** plus **[development.md](development.md) ΓåÆ Release (plugin zip)** for where the `.zip` comes fromΓÇöno unstated maintainer shortcuts.
+**Purpose:** Prove a **new user** can succeed using only **[README.md](../../README.md)** plus **[development.md](../development.md) ΓåÆ Release (plugin zip)** for where the `.zip` comes fromΓÇöno unstated maintainer shortcuts.
 
 **Prep:** Start from a target where **Ollama is not installed yet** on the path you are testing (**PC on LAN** or **Deck**). Decky Loader is installed.
 
 **Steps (checklist):**
 
 1. Install Ollama per README **Detailed setup** / **Quick start** (official installer or install script on the Ollama host).
-2. Obtain the plugin `.zip`: **GitHub Release** asset and/or **Actions** artifact from workflow **Build plugin zip** (see [development.md](development.md)).
+2. Obtain the plugin `.zip`: **GitHub Release** asset and/or **Actions** artifact from workflow **Build plugin zip** (see [development.md](../development.md)).
 3. Install the zip in Decky (developer / local ZIP path; wording varies by Loader version).
 4. In bonsAI **Settings**, set the Ollama base URL; pull at least one text model (README **Quick start**, step 4).
 5. Send one **text** Ask and confirm a normal reply (no import/traceback errors).
@@ -123,7 +123,7 @@ After prompt/routing changes, add or update scenario rows and run the matching r
 **Purpose:** What to run on Steam Deck **next**, in priority order. Quick wins first; heavy setup last.
 
 
-Record **build id / git SHA** and **SteamOS** in [testing.md](testing.md#shipped-feature-coverage) when marking Pass / Partial / Fail.
+Record **build id / git SHA** and **SteamOS** in [testing.md](../testing.md#shipped-feature-coverage) when marking Pass / Partial / Fail.
 
 ---
 
@@ -153,7 +153,7 @@ Reference implementations: `SettingsTabUiScaleSection.tsx`, `OllamaTab.tsx`, `Se
 
 ## Cross-cutting smokes
 
-One smoke run can check off many coverage rows. After each smoke, update [testing.md](testing.md#shipped-feature-coverage) **Shipped feature coverage** and linked scenario checkboxes.
+One smoke run can check off many coverage rows. After each smoke, update [testing.md](../testing.md#shipped-feature-coverage) **Shipped feature coverage** and linked scenario checkboxes.
 
 | ID | Name | Tier | Setup | Importance | Covers (feature IDs) |
 |----|------|------|-------|------------|----------------------|
@@ -185,7 +185,7 @@ Run in BPM (Desktop ΓåÆ Big Picture ΓåÆ QAM ΓåÆ bonsAI). Ollama reachab
 - [ ] Expand **Input handling (last Ask)** ΓÇö raw input, model name, system/user snapshot present.
 - [ ] Three preset chips visible on Main.
 
-**Links:** [testing.md](testing.md#shipped-feature-coverage) ΓåÆ Tier 0 scenarios; coverage rows `CORE-ASK`, `CORE-UI`, `CONN-TEST`, `TRANSPARENCY`.
+**Links:** [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ Tier 0 scenarios; coverage rows `CORE-ASK`, `CORE-UI`, `CONN-TEST`, `TRANSPARENCY`.
 
 ### SMOKE-C ΓÇö Permission gate (P0)
 
@@ -205,7 +205,7 @@ No Ollama call for these paths.
 - [ ] Ask exactly `bonsai:shortcut-setup-deck` ΓåÆ Guide/QAM/Decky copy; no model call.
 - [ ] Ask `bonsai:vac-check 76561198000000000` with **Steam Web API** off ΓåÆ capability message only; no network.
 
-**Links:** [testing.md](testing.md#shipped-feature-coverage) ΓåÆ Tier 0 deterministic; coverage `SANITIZER`, `SHORTCUT-KW`, `VAC-01`.
+**Links:** [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ Tier 0 deterministic; coverage `SANITIZER`, `SHORTCUT-KW`, `VAC-01`.
 
 ---
 
@@ -220,7 +220,7 @@ Requires a **game running** for some steps (Track B ΓÇö Gaming Mode or BPM wi
 - [ ] QAM re-open guidance in transcript (**Note** about Performance tab).
 - [ ] **Input handling** shows TDP route / JSON parse path.
 
-**Links:** Test Results #3ΓÇô4; coverage `TDP-APPLY`, `QAMP-BANNER`; [testing.md](testing.md#shipped-feature-coverage) ΓåÆ QAMP on-Deck (first two rows).
+**Links:** Test Results #3ΓÇô4; coverage `TDP-APPLY`, `QAMP-BANNER`; [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ QAMP on-Deck (first two rows).
 
 ### SMOKE-E ΓÇö Strategy one-shot (P1)
 
@@ -229,7 +229,7 @@ Requires a **game running** for some steps (Track B ΓÇö Gaming Mode or BPM wi
 - [ ] Reply uses tap-to-reveal spoiler blocks where applicable.
 - [ ] Enable **Spoilers OK for this Ask**; follow-up allows fuller guidance.
 
-**Links:** coverage `STRATEGY-CORE`, `STRATEGY-SPOILER`; [testing.md](testing.md#shipped-feature-coverage) ΓåÆ Tier 2 Strategy depth (partial ΓÇö expand in Tier 2).
+**Links:** coverage `STRATEGY-CORE`, `STRATEGY-SPOILER`; [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ Tier 2 Strategy depth (partial ΓÇö expand in Tier 2).
 
 ### SMOKE-D ΓÇö Frozen carousel triple (P0) ΓÇö verified
 
@@ -248,7 +248,7 @@ Attach one screenshot + one Ask. **Already verified** (vision sweep 2026-04) Γ�
 - [ ] Start a slow Ask; close QAM before completion; reopen ΓåÆ **ThinkingΓÇª** or restored pending state.
 - [ ] Repeat: close QAM; reopen after completion ΓåÆ full reply restored.
 
-**Links:** coverage `BG-ASK-V1`; [testing.md](testing.md#shipped-feature-coverage) ΓåÆ Appendix Tier 4 background matrix for full lifecycle.
+**Links:** coverage `BG-ASK-V1`; [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ Appendix Tier 4 background matrix for full lifecycle.
 
 ### Tier 1 extras (single Ask each)
 
@@ -283,11 +283,11 @@ Defer until Tier 0ΓÇô2 pass or release window.
 
 | Block | Why heavy | Detail |
 |-------|-----------|--------|
-| **QAMP on-Deck matrix** | Per-game profile, QAM reopen, Steam restart, reboot | [testing.md](testing.md#shipped-feature-coverage) ΓåÆ QAMP on-Deck |
+| **QAMP on-Deck matrix** | Per-game profile, QAM reopen, Steam restart, reboot | [testing.md](../testing.md#shipped-feature-coverage) ΓåÆ QAMP on-Deck |
 | **TDP boundary clamps** | Multiple watt asks with verification | TDP-15W, TDP-3W, TDP-1W, TDP-20W, GPU-800 |
 | **Background Ask full lifecycle** | Timeout, error, busy guard, session boundary | Appendix Tier 4 |
 | **Multi-game matrix** | Title-specific behavior | Games to test with |
-| **Guide-chord macro** | User-specific QAM rail depth | [troubleshooting.md](troubleshooting.md) ┬º5 |
+| **Guide-chord macro** | User-specific QAM rail depth | [troubleshooting.md](../troubleshooting.md) ┬º5 |
 | **Preset carousel timing (ms)** | Cosmetic animation | Appendix Tier 3 cosmetic |
 
 ---
@@ -296,8 +296,8 @@ Defer until Tier 0ΓÇô2 pass or release window.
 
 | Block | When |
 |-------|------|
-| **Clean install proof** | Before tagging a release ΓÇö [testing.md](testing.md#regression-gates) ┬º5 |
-| **Environment matrix** | Record Decky / SteamOS / Ollama in [testing.md](testing.md#shipped-feature-coverage) before Tier 1+ runs |
+| **Clean install proof** | Before tagging a release ΓÇö [testing.md](../testing.md#regression-gates) ┬º5 |
+| **Environment matrix** | Record Decky / SteamOS / Ollama in [testing.md](../testing.md#shipped-feature-coverage) before Tier 1+ runs |
 
 ---
 
@@ -324,7 +324,7 @@ Update after each maintainer pass:
 
 This file holds the **shipped-feature coverage index**, **Test Results log**, and **detailed scenario checkboxes** linked from the runbook.
 
-Related planning (not yet implemented): [roadmap.md](roadmap.md) **Planned** section. Research notes: [archive/research/steam-input-research.md](archive/research/steam-input-research.md), [archive/research/voice-character-catalog.md](archive/research/voice-character-catalog.md).
+Related planning (not yet implemented): [roadmap.md](../roadmap.md) **Planned** section. Research notes: [archive/research/steam-input-research.md](archive/research/steam-input-research.md), [archive/research/voice-character-catalog.md](archive/research/voice-character-catalog.md).
 
 ---
 
@@ -335,7 +335,7 @@ Mark `- [x]` when:
 1. **On-device PASS** recorded in Test Results (with build / date when known), or  
 2. **Documented verified sweep** ΓÇö e.g. vision V1 manual run (2026-04), QAMP banner unit tests (2026-04-26), frozen-carousel troubleshooting pass.
 
-Historical **FAIL** rows live in [testing.md](testing.md#failures-and-retries). Standardize on `- [x]` / `- [ ]` only.
+Historical **FAIL** rows live in [testing.md](../testing.md#failures-and-retries). Standardize on `- [x]` / `- [ ]` only.
 
 Preview-suite runs with `--write` upsert Test Results (PASS only) and the failures doc (FAIL), deduped by scenario ID. Artifacts: [test-evidence/](test-evidence/). Consolidate duplicate rows manually if needed after debug iterations; RPC/log dumps are redacted before commit.
 
@@ -356,7 +356,7 @@ Coverage table: **Verified** / **Partial** / **Open** / **N/A (unit-only)**.
 
 ## Shipped feature coverage
 
-Maps [roadmap.md](roadmap.md) **Completed** summary and [archive/roadmap-completed.md](archive/roadmap-completed.md) detail to test IDs. Update **Status** when runbook smokes or scenario rows pass.
+Maps [roadmap.md](../roadmap.md) **Completed** summary and [archive/roadmap-completed.md](roadmap-completed.md) detail to test IDs. Update **Status** when runbook smokes or scenario rows pass.
 
 ### Release and first-run
 
@@ -443,7 +443,7 @@ Maps [roadmap.md](roadmap.md) **Completed** summary and [archive/roadmap-complet
 | Feature ID | Shipped feature | Test ID(s) | Status | Evidence |
 |------------|-----------------|------------|--------|----------|
 | STEAM-JUMP | Debug Steam Input jump Phase 1 | ΓÇö | Open | Tier 2 optional; [preview 2026-05-26](test-evidence/tier2/2026-05-26-9e20a82/STEAM-JUMP-shim/manifest.json) |
-| QUICK-LAUNCH-DOC | Guide-chord macro documentation | ΓÇö | Open | Tier 3; [troubleshooting.md](troubleshooting.md) ┬º5 |
+| QUICK-LAUNCH-DOC | Guide-chord macro documentation | ΓÇö | Open | Tier 3; [troubleshooting.md](../troubleshooting.md) ┬º5 |
 | SHORTCUT-KW | Shortcut setup keywords | SMOKE-F | Partial | [SMOKE-F-shortcut-deck](test-evidence/tier0/2026-05-26-9e20a82/SMOKE-F-shortcut-deck/manifest.json); [preview 2026-05-26](test-evidence/tier0/2026-05-26-9e20a82/SMOKE-F-shortcut-deck/manifest.json) |
 | VAC-01ΓÇª06 | VAC / ban lookup Phase 1 | SMOKE-F, VAC-* | Partial | [VAC-01](test-evidence/tier0/2026-05-26-9e20a82/SMOKE-F-vac-capability-off/manifest.json); full matrix ΓåÆ Tier 2 |
 
@@ -502,7 +502,7 @@ Maps [roadmap.md](roadmap.md) **Completed** summary and [archive/roadmap-complet
 
 ## Test Results
 
-On-Deck and preview-suite **PASS** rows only. FAIL / retry queue: [testing.md](testing.md#failures-and-retries).
+On-Deck and preview-suite **PASS** rows only. FAIL / retry queue: [testing.md](../testing.md#failures-and-retries).
 
 | # | Build / date | Game | Prompt | Expected | Model | Status | Notes |
 |---|--------------|------|--------|----------|-------|--------|-------|
@@ -552,12 +552,12 @@ On-Deck and preview-suite **PASS** rows only. FAIL / retry queue: [testing.md](t
 
 ## Tier 0 scenarios (S0)
 
-Linked from [testing.md](testing.md#device-qa-runbook) **Tier 0**. Prefer smokes over individual rows.
+Linked from [testing.md](../testing.md#device-qa-runbook) **Tier 0**. Prefer smokes over individual rows.
 
 ### Deterministic commands (SMOKE-F)
 
 - [x] `bonsai:disable-sanitize` / `bonsai:enable-sanitize` ΓÇö whole message; confirmation; no Ollama text in transparency
-- [x] `bonsai:shortcut-setup-deck` ΓÇö Guide chord, QAM, Decky; points to [troubleshooting.md](troubleshooting.md) ┬º5
+- [x] `bonsai:shortcut-setup-deck` ΓÇö Guide chord, QAM, Decky; points to [troubleshooting.md](../troubleshooting.md) ┬º5
 - [ ] `bonsai:shortcut-setup-stadia` ΓÇö spare button / Stadia layout (not R4-only)
 - [ ] Shortcut: **Open Controller settings** with External/Steam on ΓåÆ `steam://open/settings/controller`
 - [ ] Shortcut: permissions off ΓåÆ toast to enable navigation
@@ -729,7 +729,7 @@ Deck-only (multi-output: handheld, docked monitor, TV). Unit: `src/data/uiScaleP
 
 ### Knowledge base (RAG Deck query v1)
 
-Coverage: **KB-DOWNLOAD** / **KB-RETRIEVE** / **KB-UNAVAIL**. Architecture: [knowledge-base.md](knowledge-base.md). Phase 2 hybrid shipped 2026-07-28; Phase 3 compat hybrid + corpus maturity shipped 2026-07-29 ΓÇö on-Deck QA **KB-SMOKE-07**ΓÇô**10** and maintainer eval **KB-EVAL-01** (`tests/fixtures/kb_eval_v0.json`).
+Coverage: **KB-DOWNLOAD** / **KB-RETRIEVE** / **KB-UNAVAIL**. Architecture: [knowledge-base.md](../knowledge-base.md). Phase 2 hybrid shipped 2026-07-28; Phase 3 compat hybrid + corpus maturity shipped 2026-07-29 ΓÇö on-Deck QA **KB-SMOKE-07**ΓÇô**10** and maintainer eval **KB-EVAL-01** (`tests/fixtures/kb_eval_v0.json`).
 
 - [x] **KB-SMOKE-01** Ollama tab: download (or verify installed) corpus + **Use local knowledge base** on; status shows ready ΓÇö *Partial 2026-07-27:* Developer tab seed install (HF/GitHub corpus not published yet); coverage **KB-DOWNLOAD** Partial
 - [x] **KB-SMOKE-02** Strategy or troubleshooting Ask with KB on + seeded AppID ΓåÆ **Show details** / context chips show local KB (or equivalent splice evidence); reply grounded in corpus ΓÇö *Verified 2026-07-27:* DRG Survivor `2321470`; Show details ΓåÆ Local Knowledge Base `wiki_verified` + AppID; [DeckCapture_20260727_170321_game.png](../screenshots/DeckCapture_20260727_170321_game.png); coverage **KB-RETRIEVE** Verified
@@ -742,7 +742,7 @@ Coverage: **KB-DOWNLOAD** / **KB-RETRIEVE** / **KB-UNAVAIL**. Architecture: [kno
 - [ ] **KB-SMOKE-06** Force embed failure (wrong host / timeout) ΓåÆ chip **Keyword search**; Show details bullet **Keyword search (embed unavailable)**; Ask succeeds
 - [ ] **KB-SMOKE-07** Troubleshooting Ask with vectorized Phase 3 seed + `nomic-embed-text` on Ask host ΓåÆ **Keyword + meaning** + Show details **Source: shared troubleshooting tips** ΓÇö *Open:* unit tests pass; on-Deck after Dev-tab reseed with schema v2 corpus
 
-**Spoiler confidence chip** (decisions locked 2026-07-29 in [roadmap.md](roadmap.md)): add smoke when implementing ΓÇö chip under Show details on any mode (`Spoiler risk: low|med|high`); heuristic without model tag; blend when `<bonsai-spoiler-risk>` closes; incomplete risk tag does not blank the answer; consent/masking do not change the band.
+**Spoiler confidence chip** (decisions locked 2026-07-29 in [roadmap.md](../roadmap.md)): add smoke when implementing ΓÇö chip under Show details on any mode (`Spoiler risk: low|med|high`); heuristic without model tag; blend when `<bonsai-spoiler-risk>` closes; incomplete risk tag does not blank the answer; consent/masking do not change the band.
 
 **Phase 3 compat hybrid + corpus (shipped 2026-07-29):**
 
@@ -986,7 +986,7 @@ Turn **off** before release builds. `vitest` asserts frozen triple when flag on.
 
 # bonsAI prompt testing ΓÇö failures & retries
 
-Open FAIL rows, superseded preview attempts, and optional on-Deck retests. **PASS** results live in [testing.md](testing.md#shipped-feature-coverage).
+Open FAIL rows, superseded preview attempts, and optional on-Deck retests. **PASS** results live in [testing.md](../testing.md#shipped-feature-coverage).
 
 **Retry:** `pnpm run test:preview:tier -- --tier=<batch> --filter=<id> --evidence --write`
 

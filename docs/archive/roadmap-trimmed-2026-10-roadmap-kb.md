@@ -9,14 +9,14 @@ written for the roadmap or for the file before it moved.
 
 # bonsAI Roadmap: knowledge base and RAG
 
-> Moved out of [roadmap.md](roadmap.md) word for word on 2026-10-03 (plan 80, step 3). The long notes for these entries are in [roadmap-kb-details.md](roadmap-kb-details.md).
+> Moved out of [roadmap.md](../roadmap.md) word for word on 2026-10-03 (plan 80, step 3). The long notes for these entries are in [roadmap-kb-details.md](../roadmap-kb-details.md).
 
 ## Knowledge base and RAG
 
 Everything about the game notes and the search that feeds them, in one place, so you can open this file and pick up
-where you left off. **Read first:** [the status report](planning/37-rag-status-report.md) — the zoomed-out picture, what
+where you left off. **Read first:** [the status report](../planning/37-rag-status-report.md) — the zoomed-out picture, what
 each next step buys a person, and rough costs. It is kept in step with this section. Architecture:
-[knowledge-base.md](knowledge-base.md). The agreed answer-quality work: [plan 30](planning/30-kb-answer-quality-plan.md).
+[knowledge-base.md](../knowledge-base.md). The agreed answer-quality work: [plan 30](../planning/30-kb-answer-quality-plan.md).
 
 Same rules as the lists above: five lines an entry, stars ascending in each list, a fix moves to **Deck check owed** and
 then to [Done](#done-for-v050) in the same commit. The one difference is that the knowledge base keeps its bugs, its owed
@@ -31,9 +31,9 @@ Edition — written by two helpers in their own words from wiki pages read that 
 and day recorded on every note. The library was built as version 2026.09.18 with every note and tip indexed and
 its publish check passing. **Published 2026-09-23:** both Hugging Face and the GitHub release now serve
 2026.09.18, read back after publishing to confirm it. **Blind test-question coverage finished 2026-09-26,**
-107 more added. [Detail](roadmap-details.md#blind-questions-done). **Three new games landed 2026-09-26** (plan
+107 more added. [Detail](../roadmap-details.md#blind-questions-done). **Three new games landed 2026-09-26** (plan
 70, helpers F and G): Brotato, Palworld and Skyrim, plus starting-out notes for Cyberpunk, Fallout 4 and Red
-Dead 2. [Detail](roadmap-details.md#three-new-games-and-their-notes). **The next release, 2026.09.26, is
+Dead 2. [Detail](../roadmap-details.md#three-new-games-and-their-notes). **The next release, 2026.09.26, is
 built: 38 games, 414 notes, 164 Deck tips.** It passes the release check and its Deck check, and the
 Deck's copy matches it byte for byte. **Published by the maintainer 2026-09-27**
 ([plan 70](archive/70-kb-wave-four-and-deck-test-wave.md)), replacing 2026.09.18 (372 notes, 35 games, 159 tips).
@@ -90,7 +90,7 @@ evening ran the same evening, once the Deck was free.
    models loaded," and `ollama ps` showed both the answering model and the note-search model loaded at
    every one of four reads across three questions, with no load or unload logged in between. Still open:
    the drift from August to September. **Whether two models cause trouble with a game running: measured
-   2026-09-26**, safety check stays unbuilt. [Detail](roadmap-details.md#cost-to-a-running-game-second-sighting).
+   2026-09-26**, safety check stays unbuilt. [Detail](../roadmap-details.md#cost-to-a-running-game-second-sighting).
    Evidence `workshop:test-evidence/plan64-FOLLOWUP-MEMORY-EVICTION.json`.
 6. **58 phase 1: finished.** [The plan](archive/58-phase-1-notes-shown-and-wiki-extracts.md)
    shows the note's own words under a reply and reads a wiki's own sentences into notes with no AI
@@ -117,7 +117,7 @@ advice to wait for a gap is gone. Evidence `workshop:test-evidence/plan48-R5-bla
 None right now.
 
 A new call lands here, one line, with what it decides. Every call already made is
-written up in full in [the locked decisions file](audit/maintainer-decisions-locked.md); the knowledge-base
+written up in full in [the locked decisions file](../audit/maintainer-decisions-locked.md); the knowledge-base
 ones from this month are D81 to D88.
 
 
@@ -127,34 +127,34 @@ ones from this month are D81 to D88.
 
 - ★ `[KB]` **A game's own tip is found only by its own words** — **OPEN, found 2026-09-26 (plan 70, flow
   L7).** "The words look blurry" misses the Render Scale tip that "the text looks blurry" finds.
-  [Detail](roadmap-details.md#flow-l7-findings).
+  [Detail](../roadmap-details.md#flow-l7-findings).
 - ★ `[KB]` **In Speed mode, the meaning check on troubleshooting tips never runs** — **ACCEPTED, 2026-09-28.** Skipped on
   purpose by the maintainer's decision D62 #2 (2026-09-05) to save about a second per Speed question. D62 sketched a fallback
   (run the meaning search only when the word hits are thin); it would need a threshold picked and measured. Kept as an entry.
-  `knowledge_base_service.py` line ~1121. [Detail](roadmap-details.md#speed-mode-tip-gap).
+  `knowledge_base_service.py` line ~1121. [Detail](../roadmap-details.md#speed-mode-tip-gap).
 - ★★ `[KB]` **Black Mesa's electrified-water question attaches two unrelated early-game notes instead of its
   own** — **OPEN, found 2026-09-19.** The right, specific answer comes back, but two generic early-game
   notes are named underneath it instead of the real one, which does exist and now attaches too, but still
   ranks behind them. **Measured 2026-09-26:** ranking general notes lower is not the fix — it stays off.
-  [Detail](roadmap-details.md#black-mesas-electrified-water-question).
+  [Detail](../roadmap-details.md#black-mesas-electrified-water-question).
 - ★★ `[KB]` **Four questions still get notes about the wrong subject** — **OPEN, three of the four now say
   so, found 2026-09-07.** Asking Black Mesa how to tame a horse, Portal 2 where to buy a house, and a
   nonexistent Hades boss all still attach a note; the floor added this wave cannot catch these without
   losing correct answers elsewhere. **Sighted again 2026-09-26 (plan 70, flow L1):** a Hades boss question
-  still attaches the wrong area's note, twice. [Detail](roadmap-details.md#wrong-subject-notes).
+  still attaches the wrong area's note, twice. [Detail](../roadmap-details.md#wrong-subject-notes).
 - ★★ `[KB]` **A troubleshooting question that only describes the symptom reaches no tips** — **ACCEPTED, held
   back 2026-09-06, re-measured 2026-09-07 and still held (D52, D81).** With nothing running, all 24 fresh
   plainly-worded problem sentences now reach the search, but six measured examples still attach a tip about
   something else. **Cause:** the meaning search only runs when the plain word search finds nothing, which is
-  almost never. The real fix is rewriting the tips, its own entry below. [Detail](roadmap-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips).
+  almost never. The real fix is rewriting the tips, its own entry below. [Detail](../roadmap-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips).
 - ★★ `[KB]` **Unrelated questions still get game cards stapled on** — **ACCEPTED 2026-08-27.** With a game running, *"thank
   you very much"* still attaches a card. Raising the keyword floor costs real matches, and the model mostly ignores an
-  irrelevant card. [Detail](roadmap-details.md#ordinary-phrases-attach-game-cards) · [Earlier wording](roadmap-details.md#unrelated-questions-still-get-game-cards-stapled-on-2026-09-02-wording).
+  irrelevant card. [Detail](../roadmap-details.md#ordinary-phrases-attach-game-cards) · [Earlier wording](../roadmap-details.md#unrelated-questions-still-get-game-cards-stapled-on-2026-09-02-wording).
 - ★★★★ `[KB]` **What ships loses to its own meaning half on questions nobody tuned against** — **ACCEPTED, decided
   2026-09-06.** Leaning the search toward meaning finds the right note first more often, but it buries a brand-new
   note whose meaning index is not built yet. **Not lifted until every note is guaranteed to have its index before
   it can be searched.** Two smaller objections are unanswered if this is ever revisited. Weights stay even for
-  now. (D68, D82) [Detail](roadmap-details.md#the-shipping-retrieval-arm-loses-to-the-vector-half-alone-on-rows-nobody-tuned-against).
+  now. (D68, D82) [Detail](../roadmap-details.md#the-shipping-retrieval-arm-loses-to-the-vector-half-alone-on-rows-nobody-tuned-against).
 
 
 ## Deck check owed
@@ -165,13 +165,13 @@ ones from this month are D81 to D88.
   landed 2026-09-15, four commits, unit-tested.** A game known only by name now opens its box, and naming the
   boss up front keeps the answer in plain text. **DRG-01b passed on the Deck 2026-09-23:** the boss tactics
   came back in plain text with no cover, as expected. **Still owed:** STRAT-SPOIL-NAME-01, blocked since its
-  game cannot be launched. [Detail](roadmap-details.md#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions).
+  game cannot be launched. [Detail](../roadmap-details.md#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions).
   **2026-09-30 (plan 77 block 3, row STRAT-SPOIL-NAME-01):** could not run: none of Doom 64, Super Mario 64, Mario Kart 64 or Pikmin 2 is on Recent Games. Evidence `workshop:test-evidence/plan77-STRAT-SPOIL-NAME-01.json`.
 - ★★ `[KB]` **The note's own words under the reply** — **VERIFY, third run 2026-09-19.** Header, open-scroll
   and live timing all pass; the upward walk lands cleanly on the block's header and the ladder walk holds up
   — the only stop still missing is the chip ladder inside the open block. Why the tip and
   one question in ten arrived late is now explained and fixed; a repeat check on the Deck 2026-09-19 showed
-  no gap at all. Rows **NOTES-BLOCK-01**–**07**, **TEN-GAMES-01**, in [testing-manual.md](testing-manual.md).
+  no gap at all. Rows **NOTES-BLOCK-01**–**07**, **TEN-GAMES-01**, in [testing-manual.md](../testing-manual.md).
 
 ## Next
 
@@ -186,7 +186,7 @@ ones from this month are D81 to D88.
 - ★★ `[KB]` **The eval cannot yet prove the meaning search rescues many questions** — **OPEN, one measurement owed.** The
   slice of questions the word search cannot answer at all was 3 rows when last counted, before 36 more blind rows landed.
   Re-count it on the next search run before calling this closed. No code needed — the search test already reports that
-  slice; it only needs a run (plan 70). [Detail](roadmap-details.md#eval-fixture-cannot-see-a-recall-failure).
+  slice; it only needs a run (plan 70). [Detail](../roadmap-details.md#eval-fixture-cannot-see-a-recall-failure).
 - ★★★ `[KB]` **Card style pass** — **OPEN, measure first, added 2026-09-05.** Rewrite the 139 prose cards as labelled short
   lines, the shape the 16 structured cards use. Facts kept is already 92%, so the ceiling is low; do it only if the answer
   test shows the labelled shape scores better. Two to three days of content plus a rebuild.
@@ -194,58 +194,58 @@ ones from this month are D81 to D88.
   the menu, and cannot see whether a reply was helpful or whether the model admitted not knowing. Add a small set of
   questions no card can answer, scored for an honest "I don't know", and a read by a person of ten replies a month.
   **Sighting 2026-09-26:** an answer turned a plain tip ("raise Render Scale") into advice that contradicts itself.
-  [Detail](roadmap-details.md#flow-l7-findings).
+  [Detail](../roadmap-details.md#flow-l7-findings).
 - ★★★ `[KB]` **KB visual maps** — **OPEN.** Two shapes you named 2026-08-29: a dungeon map, and a boss outline with weak
   points marked. Nothing draws anything in a reply today. A dungeon map has to be authored, which sits behind the source
   policy and a corpus rebuild. Research first. The maintainer raised dungeon maps again 2026-09-07 as a wave-four idea.
-  [Detail](roadmap-details.md#kb-visual-maps).
+  [Detail](../roadmap-details.md#kb-visual-maps).
 - ★★★ `[KB]` **Spoiler coverage as a tiered setting** — **OPEN, tiers confirmed 2026-09-01.** Strict fences bosses, endings
   and chapters; default fences only named story beats and endings; open fences nothing you asked about. Naming a boss still
   unlocks it in every tier. Needs the settings plumbing, a prompt per tier measured on the answer test, a control with a
-  focus entry, and Deck QA. About three days. (D50) [Detail](roadmap-details.md#spoiler-coverage-should-be-a-setting-with-tiers) · [Fencing](roadmap-details.md#user-adjustable-spoiler-fencing-absorbed-into-the-tiered-setting).
+  focus entry, and Deck QA. About three days. (D50) [Detail](../roadmap-details.md#spoiler-coverage-should-be-a-setting-with-tiers) · [Fencing](../roadmap-details.md#user-adjustable-spoiler-fencing-absorbed-into-the-tiered-setting).
 - ★★★ `[KB]` **A troubleshooting question mostly never reaches the tips** — **OPEN, widened 2026-09-07.**
   Measured 2026-09-07: nine of ten ordinary problem sentences ("my game keeps crashing", "my game won't
   launch") reach nothing at all, since the word "crash" alone is deliberately too weak to route a question.
   **Related work landed 2026-09-26:** the tip cut-off and a false-positive word match are now fixed, and the
-  "no tip for this" line was retired by the maintainer 2026-09-27 (`db4b3b4a`). (D81, D85) [Detail](roadmap-details.md#a-troubleshooting-question-mostly-never-reaches-the-tips).
+  "no tip for this" line was retired by the maintainer 2026-09-27 (`db4b3b4a`). (D81, D85) [Detail](../roadmap-details.md#a-troubleshooting-question-mostly-never-reaches-the-tips).
 - ★★★★ `[KB]` **KB online / versus strategy content** — **OPEN, discovery locked 2026-08-09.** Multiplayer questions
   (roles, callouts, co-op) get cards; today they get nothing specific. New card kinds and a spoiler table update, Left 4
-  Dead 2 first, then Counter-Strike 2, from archive dumps only. Two to three weeks. [Plan](planning/17-kb-online-versus-strategy-content.md)
-  [Detail](roadmap-details.md#kb-online--versus-strategy-content-and-rag-phase-5).
+  Dead 2 first, then Counter-Strike 2, from archive dumps only. Two to three weeks. [Plan](../planning/17-kb-online-versus-strategy-content.md)
+  [Detail](../roadmap-details.md#kb-online--versus-strategy-content-and-rag-phase-5).
 - ★★★★ `[KB]` `[QA]` **Measure how well the AI reads a screenshot: which game, which area, which boss** — **OPEN, added
   2026-09-25.** Never measured: no test question attaches a picture, and the notes are searched by the typed words only.
   First a scored set of real Deck screenshots (game, area, boss), run on each picture model the Deck offers; then fixes
   where it fails — the picture's guess fed into the search, notes that say what a place or boss looks like, and a screen
-  guide per game (health bar, weapon slots, boss bar). [Detail](roadmap-details.md#measure-how-well-the-ai-reads-a-screenshot).
+  guide per game (health bar, weapon slots, boss bar). [Detail](../roadmap-details.md#measure-how-well-the-ai-reads-a-screenshot).
 - ★★★★ `[KB]` **RAG Phase 4: extended retrieval** — **PARTIAL.** Tracks 1 and 2 shipped 2026-08-19 to
   2026-09-05 (D67); track 3, a running game's own Deck tip, is done and passed on the Deck 2026-09-26 (see
-  Done). The chip labels fit on 2026-09-26. The chip promise passed on the Deck 2026-10-01 (P78-TIP-CHIP, P78-CHIP-PACE). Full note: [roadmap-details.md](roadmap-details.md#rag-phase-4-extended-retrieval).
-  [Detail](roadmap-details.md#rag-phase-4-extended-retrieval).
+  Done). The chip labels fit on 2026-09-26. The chip promise passed on the Deck 2026-10-01 (P78-TIP-CHIP, P78-CHIP-PACE). Full note: [roadmap-details.md](../roadmap-details.md#rag-phase-4-extended-retrieval).
+  [Detail](../roadmap-details.md#rag-phase-4-extended-retrieval).
 - ★★★★ `[KB]` **RAG Phase 5: depth on the thirteen titles** — **PARTIAL.** 133 → 161 cards since 2026-08-29. **Counted
   2026-09-25:** only four of the original titles still have no enemy or item cards — Baldur's Gate 3, GTA San Andreas,
   The Sims 4 and Portal 2 — not eleven of thirteen as this entry used to say. Next: 40–60 entity cards in tranches with
   a quality read from you after the first; then chip ranking by meaning. Card authors cannot write blind test questions,
-  so content and eval rows go in separate sessions. [Plan](planning/28-phase5-corpus-depth.md).
+  so content and eval rows go in separate sessions. [Plan](../planning/28-phase5-corpus-depth.md).
 - ★★★★ `[KB]` **RAG Phase 7: retrieval infrastructure** — **OPEN.** Mostly nothing at 161 cards. What still
   matters: a thumbs-down that stops a wrong card coming back (three days), add-on packs before any large
   catalog (five days or more), a screenshot feeding the search. **The thumbs-down drawn 2026-09-26** (plan
   70, helper T): [three options, drawn true size](https://claude.ai/artifact/K2MXtVYoEYV6cNxsAzUh43).
   **Design C chosen by the maintainer 2026-09-27 (D112):** "Not really" opens the reason chips, and a
-  "which note?" row only when two or three notes were used. Not built; ready for a feature session. [knowledge-base.md](knowledge-base.md) § Phase 7. [Detail](roadmap-details.md#rag-phase-7-community-tip-contribution-rag-phase-8).
+  "which note?" row only when two or three notes were used. Not built; ready for a feature session. [knowledge-base.md](../knowledge-base.md) § Phase 7. [Detail](../roadmap-details.md#rag-phase-7-community-tip-contribution-rag-phase-8).
 - ★★★★★ `[KB]` **Community tip contribution** — **OPEN, unblocked.** A reader turns a good reply into a proposed card with
   one press: **Suggest as a tip** writes a valid card to the Desktop plus a GitHub attach link. Three to five days.
 - ★★★★★★ `[KB]` **RAG Phase 8: catalog corpus** — **OPEN, intent only.** The change that gets most people's
   games real notes instead of the model's memory: top 1000 Steam titles, top 100 on Deck, an emulated slice.
   Months of work — needs a wiki-ingestion pipeline, licensing, a size budget, packs and an index. **As of
   2026-09-18:** the source study is done, the first ten games are written from cleared wiki sources, the
-  library is at 38 games (since 2026-09-26), and landing them reopened the no-new-games lock (D111). [Detail](roadmap-details.md#rag-phase-8-catalog-corpus).
+  library is at 38 games (since 2026-09-26), and landing them reopened the no-new-games lock (D111). [Detail](../roadmap-details.md#rag-phase-8-catalog-corpus).
 
 ## Answered calls moved from roadmap-kb.md 2026-12-19 (plan 112 step 2)
 
 Calls the maintainer answered, moved out of [roadmap-kb.md](../roadmap-kb.md) by plan 112 step 2, copied line for line, nothing reworded.
 
 - **Keep the honest answer on while its fix is built** — **ANSWERED 2026-11-14 (D141 call 12).** It stays on while the borrowed-advice fix is built. That fix is switched on since 2026-11-20 (below), so nothing is waiting on this.
-- **Updating Ollama starts at once with one press** — **ANSWERED 2026-11-20 (plan 107): A on Update now opens an "Update Ollama?" box first** (passed on the Deck, `workshop:test-evidence/plan107-P107-X1-UPDATE-ASK-01.json`). Earlier text: [Detail](roadmap-kb-details.md#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02).
+- **Updating Ollama starts at once with one press** — **ANSWERED 2026-11-20 (plan 107): A on Update now opens an "Update Ollama?" box first** (passed on the Deck, `workshop:test-evidence/plan107-P107-X1-UPDATE-ASK-01.json`). Earlier text: [Detail](../roadmap-kb-details.md#plan-109-sweep-4-notes-moved-from-the-knowledge-base-roadmap-2026-12-02).
 - **Doom 64: Retribution needs one hand play** — **ANSWERED 2026-12-15 (plan 111 block N), was OPEN, raised 2026-11-16.** It was not on the Recent Games shelf, so the spoiler check STRAT-SPOIL-NAME-01 could not run a second time. On 2026-12-15 the rig started it from the shelf by its title (tile 15; `workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01.json`). Evidence `workshop:test-evidence/plan104-STRAT-SPOIL-NAME-01-try2.json`.
 - **The crowding fix: keep the rule, or allow a small loss?** — **ANSWERED by the fifth try, 2026-11-20 (plan 107 lane KB, switched ON in `a006bc8ba`).** The fifth try gained 15 right notes and lost none over 1,829 asks, so no loss has to be allowed; the fourth try's 12 gained and 3 lost is history.
 - **Should the AI also be told when a game has no notes?** — **ANSWERED 2026-11-19 (D144, board 6, tab 9): leave it.** The AI is not told; only the player sees the "No notes for this game" line. Built and measured earlier (10 against 11 of 24 answers said they did not know: too close to call), never landed. Nothing to build.

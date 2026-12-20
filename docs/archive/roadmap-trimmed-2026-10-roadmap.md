@@ -2,13 +2,13 @@
 
 > Links in this file into the roadmap may be stale: the roadmap was split and trimmed on 2026-10-03 (plan 80). Current files: [roadmap.md](../roadmap.md), [roadmap-kb.md](../roadmap-kb.md), [roadmap-shelved.md](../roadmap-shelved.md).
 
-This file holds text trimmed from [roadmap.md](roadmap.md) on 2026-10-03 by plan 80 step 4. Links in it may be stale. Each block is word for word as it stood in the roadmap, grouped under the section and entry it came from. The roadmap's own new text replaced these.
+This file holds text trimmed from [roadmap.md](../roadmap.md) on 2026-10-03 by plan 80 step 4. Links in it may be stale. Each block is word for word as it stood in the roadmap, grouped under the section and entry it came from. The roadmap's own new text replaced these.
 
 ## From: Header
 
 ### > Trim task, done 2026-09-15: the roadmap's earlier trims and what was left are 
 
-> Trim task, done 2026-09-15: the roadmap's earlier trims and what was left are written up in [roadmap-details.md](roadmap-details.md#roadmap-clean-up-task-trim-this-file-done-2026-09-15).
+> Trim task, done 2026-09-15: the roadmap's earlier trims and what was left are written up in [roadmap-details.md](../roadmap-details.md#roadmap-clean-up-task-trim-this-file-done-2026-09-15).
 
 ### Open bugs, work fixed but not yet confirmed on the Deck, planned features, parke
 
@@ -18,31 +18,31 @@ lists plus one section for the knowledge base, each sorted from one star to six.
 ### Knowledge base and RAG, all in one place:
 
 - **Knowledge base and RAG, all in one place:** [its own section](#knowledge-base-and-rag) — bugs, owed checks, next steps
-  and the calls waiting on the maintainer, with [a status report](planning/37-rag-status-report.md) kept in step with it.
+  and the calls waiting on the maintainer, with [a status report](../planning/37-rag-status-report.md) kept in step with it.
 
 ### Long notes for open items:
 
-- **Long notes for open items:** [roadmap-details.md](roadmap-details.md)
+- **Long notes for open items:** [roadmap-details.md](../roadmap-details.md)
 
 ### Shipped features, full detail:
 
-- **Shipped features, full detail:** [archive/roadmap-completed.md](archive/roadmap-completed.md) · **Fixed bugs, full detail:** [archive/roadmap-bugs-fixed.md](archive/roadmap-bugs-fixed.md)
+- **Shipped features, full detail:** [archive/roadmap-completed.md](roadmap-completed.md) · **Fixed bugs, full detail:** [archive/roadmap-bugs-fixed.md](roadmap-bugs-fixed.md)
 
 ### Parked work, full detail:
 
-- **Parked work, full detail:** [archive/roadmap-shelved.md](archive/roadmap-shelved.md) — one line each in [Shelved](#shelved).
+- **Parked work, full detail:** [archive/roadmap-shelved.md](roadmap-shelved.md) — one line each in [Shelved](#shelved).
 
 ### What shipped for v0.5.0, one line each:
 
-- **What shipped for v0.5.0, one line each:** moved out to its own file to keep this one small — [archive/roadmap-done-v0.5.0.md](archive/roadmap-done-v0.5.0.md).
+- **What shipped for v0.5.0, one line each:** moved out to its own file to keep this one small — [archive/roadmap-done-v0.5.0.md](roadmap-done-v0.5.0.md).
 
 ### Maintainer decisions (D1 onward):
 
-- **Maintainer decisions (D1 onward):** [audit/maintainer-decisions-locked.md](audit/maintainer-decisions-locked.md)
+- **Maintainer decisions (D1 onward):** [audit/maintainer-decisions-locked.md](../audit/maintainer-decisions-locked.md)
 
 ### QA rows and device evidence:
 
-- **QA rows and device evidence:** [testing.md](testing.md), [testing-manual.md](testing-manual.md) · **Release notes:** [CHANGELOG.md](../CHANGELOG.md)
+- **QA rows and device evidence:** [testing.md](../testing.md), [testing-manual.md](../testing-manual.md) · **Release notes:** [CHANGELOG.md](../../CHANGELOG.md)
 
 ### Checks only the maintainer can do
 
@@ -55,7 +55,7 @@ lists plus one section for the knowledge base, each sorted from one star to six.
 ### An entry is at most five lines
 
 1. **An entry is at most five lines**, in plain language, and says what a user would notice. Anything longer goes to
-   [roadmap-details.md](roadmap-details.md) (open) or [archive/](archive/) (finished) and is linked, never deleted.
+   [roadmap-details.md](../roadmap-details.md) (open) or [archive/](.) (finished) and is linked, never deleted.
 2. **Three lists for live work: [Bugs](#bugs), [Features](#features), [Verify](#verify)** — except knowledge-base work,
    which keeps its bugs, owed checks and plans together in [Knowledge base and RAG](#knowledge-base-and-rag). A new entry goes
    straight into the right list at its star position (ascending; within a star band by tag, then by title) with a tag. Do not
@@ -73,12 +73,12 @@ lists plus one section for the knowledge base, each sorted from one star to six.
    `[ollama]` models and routing · `[perms]` permissions · `[platform]` build, deploy, tooling, upstream · `[QA]` testing ·
    `[reply]` the answer itself · `[tabs]` the tab bar · `[ui]` everything else on screen · `[voice]` voice.
 7. **Parked work lives in [Shelved](#shelved)**, not in Bugs or Features: one line saying what unshelves it, with the
-   full entry in [archive/roadmap-shelved.md](archive/roadmap-shelved.md). Move the whole block back when it restarts.
+   full entry in [archive/roadmap-shelved.md](roadmap-shelved.md). Move the whole block back when it restarts.
 
 ### Every Main-tab UI change also owes the free-play sweep
 
 **Every Main-tab UI change also owes the free-play sweep** (standing row **QA-FREE-PLAY-01** in
-[testing-manual.md](testing-manual.md)): walk the pane like a user and require every focused stop to also be visible.
+[testing-manual.md](../testing-manual.md)): walk the pane like a user and require every focused stop to also be visible.
 
 ### Maintainer note (2026-09-05, helpers updated 2026-09-28): pick the model before you pick up an item.
 
@@ -86,8 +86,8 @@ lists plus one section for the knowledge base, each sorted from one star to six.
 on Sonnet 5.5: high by default, medium only when the fix is mechanical · ★★★–★★★★ Opus xhigh plans and lands · ★★★★★+
 Fable max plans only, Sonnet high helpers build, Opus xhigh lands · `[focus]` `[layout]` `[ui]` measure on the Deck
 first, then Opus xhigh, never a lane without the measurement · docs and bookkeeping the bookkeeper on Sonnet medium. The full policy — the bookkeeper guard, the escalation rule,
-the Haiku trial — is in [AGENTS.md § 3](../AGENTS.md), the evidence in
-[planning/33-model-routing.md](planning/33-model-routing.md). A prompt-time hook gives a gentle heads-up when a session
+the Haiku trial — is in [AGENTS.md § 3](../../AGENTS.md), the evidence in
+[planning/33-model-routing.md](../planning/33-model-routing.md). A prompt-time hook gives a gentle heads-up when a session
 starts work outside this.
 
 ## From: Bugs
@@ -102,7 +102,7 @@ starts work outside this.
   the same night, and the question-row entry has now been opened and closed twice on it. Until the check reads
   text rather than boxes, measure the text before filing. Evidence
   `workshop:test-evidence/plan63-CORNER-ICON-COVERAGE-01.json`.
-  **2026-10-01 (plan 78):** the answer's last line overlapped the Copy icon by 7 by 3 px. Full note: [roadmap-details.md](roadmap-details.md#the-walk-check-calls-a-stop-hidden-when-a-corner-icon-merely-overlaps-its-box).
+  **2026-10-01 (plan 78):** the answer's last line overlapped the Copy icon by 7 by 3 px. Full note: [roadmap-details.md](../roadmap-details.md#the-walk-check-calls-a-stop-hidden-when-a-corner-icon-merely-overlaps-its-box).
 
 ### Steam's own scroll keeps a top margin even for a stop already on screen, which the test setup does not model
 
@@ -170,12 +170,12 @@ starts work outside this.
   the highlight lands on the top bar, which then opens. Needs a Deck walk with the focus recorder before any
   fix.
   **2026-09-29 (plan 77):** the D-pad half did not reproduce. Only the touch half is left; it is on the maintainer's checks page (plan 77).
-  Older note: [details](roadmap-details.md#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen).
+  Older note: [details](../roadmap-details.md#a-faded-ghost-of-the-tab-bar-is-left-drawn-over-the-chip-row-after-touching-the-screen).
 
 ### Focus ring styling is inconsistent
 
 - ★★ `[focus]` **Focus ring styling is inconsistent** between plugin controls and Steam's own — **PARTIAL.** Modal scoping shipped; a
-  blanket rule was tried and reverted in favour of Steam's native outline. [Detail](roadmap-details.md#small-and-cosmetic-as-filed).
+  blanket rule was tried and reverted in favour of Steam's native outline. [Detail](../roadmap-details.md#small-and-cosmetic-as-filed).
 
 ### Up from the answer bubble, with Steam's ring on the whole answer, scrolls the whole answer instead of moving t
 
@@ -186,7 +186,7 @@ starts work outside this.
 
 - ★★★ `[layout]` **The chat summary card appears behind the dock until Down is pressed** — **PARTIAL, found
   2026-09-25 (plan 68). Accepted as is for 0.6.0 (the maintainer, 2026-09-27).**
-  [Detail](roadmap-details.md#the-chat-summary-card-appears-behind-the-dock-until-down-is-pressed); two older notes moved there 2026-10-01.
+  [Detail](../roadmap-details.md#the-chat-summary-card-appears-behind-the-dock-until-down-is-pressed); two older notes moved there 2026-10-01.
   **2026-09-27 (plan 72, `01127c79`, `5dbb9bff`):** two more tries FAILED the same way, `workshop:test-evidence/plan72-F7-SUMUP.json`,
   `plan72-F8-SUMUP.json`: Steam keeps the ring on the greyed "Sum up again". **The maintainer's call: leave it as is for 0.6.0** —
   the card shows itself and one Down reaches it; named in the release notes (plan 72 § 8). After the release: finish the
@@ -197,8 +197,8 @@ starts work outside this.
 - ★★★ `[reply]` **Some saved answers have a hidden block's markers written twice, cause unknown** — **PARTIAL,
   found 2026-09-25 (plan 68).** The chat memory now copes with the doubling (`6843f8e1`), but why it happens
   has not been found. Deck check owed.
-  [Detail](roadmap-details.md#some-saved-answers-have-a-hidden-blocks-markers-written-twice-cause-unknown).
-  **2026-09-30 (plan 77):** the guards PASSED on the Deck; cause unproven, so PARTIAL. Full note: [roadmap-details.md](roadmap-details.md#some-saved-answers-have-a-hidden-blocks-markers-written-twice-cause-unknown).
+  [Detail](../roadmap-details.md#some-saved-answers-have-a-hidden-blocks-markers-written-twice-cause-unknown).
+  **2026-09-30 (plan 77):** the guards PASSED on the Deck; cause unproven, so PARTIAL. Full note: [roadmap-details.md](../roadmap-details.md#some-saved-answers-have-a-hidden-blocks-markers-written-twice-cause-unknown).
 
 ## From: Features
 
@@ -236,7 +236,7 @@ starts work outside this.
 
 - ★★ `[chat]` **First-run ghost "New chat" label at the create position** — **OPEN, parked by decision.** The create position is the
   literal `[+]`, re-confirmed on board 8f and again in the v3 rows. Reopen that decision before building it.
-  [Detail](roadmap-details.md#first-run-ghost-new-chat-label).
+  [Detail](../roadmap-details.md#first-run-ghost-new-chat-label).
 
 ### The four chip styles still differ in small ways, and share no drawing code
 
@@ -249,7 +249,7 @@ starts work outside this.
   2026-09-08. Not yet (D99, 2026-09-12): it waits for its own go.** The model would open every answer with
   one short sentence that carries the point and gives nothing away. **The 2026-09-12 count:** only 2 of 10
   answers already opened that way and 0 of 10 gave anything away — by the maintainer's own rule that means
-  build it, but they read the count and said not yet. [Detail](roadmap-details.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
+  build it, but they read the count and said not yet. [Detail](../roadmap-details.md#headline-first-every-answer-opens-with-one-line-that-stands-alone).
 
 ### Should a streamed answer keep its layout when it finishes?
 
@@ -293,13 +293,13 @@ starts work outside this.
   built-in screen, no single cause, not built in plan 56.** The panel is only 454 pixels tall on the Deck's
   own screen, not the 696 every earlier number assumed, so even a two-turn chat overflows it and a person
   sees about three lines of chat. Fixed rows take 311 of the 454 pixels before any chat starts. Getting more
-  room means shrinking or hiding one of those rows — a design call for the maintainer. [Detail](roadmap-details.md#give-the-reclaimed-height-to-the-transcript).
+  room means shrinking or hiding one of those rows — a design call for the maintainer. [Detail](../roadmap-details.md#give-the-reclaimed-height-to-the-transcript).
 
 ### Dynamic keep-alive / smart unload
 
 - ★★★ `[ollama]` **Dynamic keep-alive / smart unload** — **OPEN, research spike.** Hold models loaded, or unload when a game takes
   focus on the Deck APU? The spike decides go or no-go; no production unload before it.
-  [Detail](roadmap-details.md#ask--reply-items-with-short-entries-as-filed).
+  [Detail](../roadmap-details.md#ask--reply-items-with-short-entries-as-filed).
 
 ### Per-mode latency timeouts
 
@@ -315,7 +315,7 @@ starts work outside this.
   and 31 again afterwards. It goes both ways — the answer itself drops to about a third of its usual speed. Memory is the other
   half: with that game running the Deck had 206 MB spare before the model loaded. **Giving the model more room costs nothing in
   frames**, so the real questions are what to reserve and whether to say plainly what a question costs. Pairs with keep-alive.
-  Older dated notes (2026-09-26 and 2026-09-27, the 30 frames a second target and the partial measurement): [roadmap-details.md](roadmap-details.md#what-bonsai-costs-a-running-game).
+  Older dated notes (2026-09-26 and 2026-09-27, the 30 frames a second target and the partial measurement): [roadmap-details.md](../roadmap-details.md#what-bonsai-costs-a-running-game).
   **2026-09-29 (plan 76, block 3):** with Deep Rock Galactic: Survivor on its title screen, the panel's median while an answer arrived was
   84.5 frames a second (thinking 90, idle 87.5). Title screen only; a mission running was not tried. Evidence `workshop:test-evidence/plan76-SCR-10-try2.json`.
 
@@ -325,7 +325,7 @@ starts work outside this.
   free plugin Quick Tab already pins any Decky plugin as its own menu icon, so the wait on Decky's team is over. Left for
   bonsAI: a Deck test, then small fixes. Read from the code, not yet seen: in its own tab the reply-ready notice pops up
   while you are looking at the answer, and tapping it opens Decky instead. Questions answered; the Deck test is next.
-  [Plan 66](planning/66-quick-tab-own-menu-icon.md).
+  [Plan 66](../planning/66-quick-tab-own-menu-icon.md).
 
 ### The Spy opens as somebody else
 
@@ -340,12 +340,12 @@ starts work outside this.
 - ★★★ `[reply]` **Terse mode: Speed answers in three lines** — **OPEN, planned 2026-08-29, nothing built.** A toggle beside the
   reply-style slider, off by default, capping a Speed answer at three lines. It overrides the slider and the character; destructive
   warnings and the depth phrases escape it. The real work is widening the branch picker (D40). **TERSE-01** passes at 8 of 10.
-  [Detail](roadmap-details.md#terse-mode-speed-answers-in-three-lines).
+  [Detail](../roadmap-details.md#terse-mode-speed-answers-in-three-lines).
 
 ### Adjustable text size in Settings
 
 - ★★★ `[ui]` **Adjustable text size in Settings** — **OPEN.** `uiScalePx()` already runs through the stylesheet; the work is exposing it,
-  deciding what must not scale (icons, the 300px column), and paying the settings plumbing. [Detail](roadmap-details.md#adjustable-text-size-in-settings).
+  deciding what must not scale (icons, the 300px column), and paying the settings plumbing. [Detail](../roadmap-details.md#adjustable-text-size-in-settings).
 
 ### Full-quality reading from a LAN PC
 
@@ -389,7 +389,7 @@ starts work outside this.
 
 - ★★★★ `[ask]` **A spoiler-chance rating for the chat's own summary** — **OPEN, not started (D118 call 14).** The
   chat now sums itself up on its own (see Verify, plan 68); rating how likely that summary swept up a spoiler is
-  a later plan of its own. [Detail](archive/roadmap-completed.md#the-chat-sums-itself-up-instead-of-being-cleared-closed-2026-09-26).
+  a later plan of its own. [Detail](roadmap-completed.md#the-chat-sums-itself-up-instead-of-being-cleared-closed-2026-09-26).
 
 ### LAN custom model pull
 
@@ -399,12 +399,12 @@ starts work outside this.
 ### Web permission
 
 - ★★★★ `[perms]` **Web permission** — **OPEN, discovery locked.** Opt-in live web answers; offline Ask and local KB when off. Kids
-  lock forces it off. [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).
+  lock forces it off. [Discovery](../planning/web-permission-discovery.md) · [Detail](../roadmap-details.md#permissions--safety-items-as-filed).
 
 ### Llama.cpp provider spike
 
 - ★★★★ `[platform]` **Llama.cpp provider spike** — **OPEN, research only.** Go or no-go against Deck-local Ollama. Prior:
-  [llama-cpp-provider.md](archive/spikes/llama-cpp-provider.md) · [Detail](roadmap-details.md#platform--upstream-items-as-filed).
+  [llama-cpp-provider.md](archive/spikes/llama-cpp-provider.md) · [Detail](../roadmap-details.md#platform--upstream-items-as-filed).
 
 ### Steam Input layout parse
 
@@ -415,12 +415,12 @@ starts work outside this.
 
 - ★★★★ `[QA]` `[platform]` **Finish the controller test rig** — **PRIORITY 1 (maintainer, 2026-09-24). PARTIAL: built and
   driving every Deck session since 2026-08-26.** Was ★★★★★ with "board ordered, next: S1 to S3", a month stale. Left from
-  [plan 19](planning/19-controller-macro-test-rig.md): a recording that is also a live view (S3), the highlight checked from the
+  [plan 19](../planning/19-controller-macro-test-rig.md): a recording that is also a live view (S3), the highlight checked from the
   video (S4), handheld runs over Bluetooth, and the nightly unattended run (P4), which needed the saved-walk replay bug
   fixed first — **now works** (see the bug entry above). Comes before stand-in Decks. Plan 70 built two of
   the four pieces: the replay, and a first slice of the nightly run. **Its first real run happened
   2026-09-26: the command itself works, the walks don't check anything yet.** Row **OVERNIGHT-RUN-01** in
-  [testing.md](testing.md). [Detail](roadmap-details.md#overnight-runs-first-real-run). [Program](planning/21-ai-owned-testing-program.md) · [History](roadmap-details.md#controller-macro-test-rig-and-live-view).
+  [testing.md](../testing.md). [Detail](../roadmap-details.md#overnight-runs-first-real-run). [Program](planning/21-ai-owned-testing-program.md) · [History](../roadmap-details.md#controller-macro-test-rig-and-live-view).
 
 ### A note pinned in space
 
@@ -451,7 +451,7 @@ starts work outside this.
   speed and completion; offer as try order with confirmation. Its own gate said: if timings do not hold still, descope to a
   one-shot readout. That readout is now its own three-star entry, [plan 43](planning/43-model-speed-readout.md), and its record
   of timings answers the gate over time. Whether this line retires is D75. **First input, 2026-09-05:** the desk survey of this
-  quarter's models in [41-deck-model-survey.md](planning/41-deck-model-survey.md); the calls are D72. [Detail](roadmap-details.md#deck-health-snapshot-local-reply-tts-on-deck-model-benchmark).
+  quarter's models in [41-deck-model-survey.md](planning/41-deck-model-survey.md); the calls are D72. [Detail](../roadmap-details.md#deck-health-snapshot-local-reply-tts-on-deck-model-benchmark).
 
 ### VAC Phase 2: opponent IDs
 
@@ -460,7 +460,7 @@ starts work outside this.
 ### Steam Controller copilot (Ibex gen-2)
 
 - ★★★★★ `[platform]` **Steam Controller copilot (Ibex gen-2)** — **OPEN.** AI copy tuned to gen-2 hardware.
-  [Detail](roadmap-details.md#the-five-star-and-six-star-platform-items-as-filed).
+  [Detail](../roadmap-details.md#the-five-star-and-six-star-platform-items-as-filed).
 
 ### The floating panel inside SteamVR
 
@@ -469,7 +469,7 @@ starts work outside this.
   plugin. **Locked rule (D97):** it goes only through SteamVR's own panel door and never touches the game
   itself, to avoid an anti-cheat ban. **Bench result, 2026-09-12: the panel works** — a sample answer
   appeared inside the headset view with no plugin code at all. **Still unknown:** pointing at the panel
-  (needs a real headset) and whether the notification card SteamVR accepted actually drew on screen. [Detail](roadmap-details.md#the-floating-panel-inside-steamvr).
+  (needs a real headset) and whether the notification card SteamVR accepted actually drew on screen. [Detail](../roadmap-details.md#the-floating-panel-inside-steamvr).
 
 ### Stand-in Decks on the maintainer's PC
 
@@ -477,7 +477,7 @@ starts work outside this.
   four virtual Decks (Bazzite, one Steam account, all but one offline) so several AI sessions test at once instead of queuing
   for the one Deck. A test lead splits the work; one rig lead per machine. Phase 0 first: one stand-in on Windows, screens
   drawn without the graphics card; if that fails, a Linux dual boot. Adds machines, not abilities, so it comes after the
-  controller test rig (priority 1, 2026-09-24). [Plan 67](planning/67-stand-in-decks.md).
+  controller test rig (priority 1, 2026-09-24). [Plan 67](../planning/67-stand-in-decks.md).
 
 ### The folded reasoning line in the character's own voice
 
@@ -506,7 +506,7 @@ starts work outside this.
   says.** One question underneath all three: does bonsAI grow a second way to run — there is no network
   door into its Python side today, so a panel on the PC would have a screen and no brain. **The price is
   now known (2026-09-12):** the Python side ran outside Decky on a Windows PC and all nine calls it normally
-  makes came back working. Still missing: a starter program and a way for a panel to reach it. [Detail](roadmap-details.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).
+  makes came back working. Still missing: a starter program and a way for a panel to reach it. [Detail](../roadmap-details.md#one-decision-for-three-items-the-steamvr-panel-leaving-decky-and-reopening-llamacpp).
 
 ### Remote Play diagnostics layer
 
@@ -525,7 +525,7 @@ starts work outside this.
 ### Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 
 Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row named in each entry; full evidence in
-[testing.md](testing.md) / [testing-manual.md](testing-manual.md). Once a Deck run confirms one, move it in the same commit: a line into
+[testing.md](../testing.md) / [testing-manual.md](../testing-manual.md). Once a Deck run confirms one, move it in the same commit: a line into
 [Done](#done-for-v050), the full entry into the matching archive file, drop it from here.
 
 ## From: Verify / Bugs that need verification
@@ -535,7 +535,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[focus]` **A press that never opens its box (parental lock on) can leave a stale "return the ring here" note behind** —
   **VERIFY, fixed for all buttons 2026-09-29 (plan 77, `11033561`, tip `7c8ac206`).** Earlier fixed (`6ef8cedf`) for the library's Update and
   "Pull nomic-embed-text" buttons; now also "Update AI & models" and the Tier 1 and Tier 2 install buttons. Deck check owed: row **P77-OLLAMA-NOBOX-NOTE**.
-  **2026-09-29 (plan 77):** box half PASSED; the parental-lock half is still owed (maintainer's checks page). Full note: [roadmap-details.md](roadmap-details.md#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind).
+  **2026-09-29 (plan 77):** box half PASSED; the parental-lock half is still owed (maintainer's checks page). Full note: [roadmap-details.md](../roadmap-details.md#a-press-that-never-opens-its-box-parental-lock-on-can-leave-a-stale-return-the-ring-here-note-behind).
 
 ### Dismissing the troubleshooting hint hands the ring to the chip's slot, not to chips that are hidden
 
@@ -549,27 +549,27 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   The "What the AI remembers" card no longer shows a Game line naming something that is not a game, and no longer shows lines that say nothing ("Stuck on: None apparent in this log"). The Game line is rebuilt from names that can be checked (the chat's own game, a game the library knows, a well-known game); a line is dropped only when its whole answer says nothing, and a real line is never cut. English summaries only.
   Measured on this PC, 45 summaries: a non-game on the Game line in 24 before, 0 after; real lines lost, 0. Unit tests: `tests/test_chat_summary_tidy.py`. Deck row **P78-SUMUP-WORDING**: partly passed, below.
   **2026-10-02 (plan 79, build `f0a4f2c4`), UNCLEAR for the in-a-game half:** the Sum up button stayed greyed ("already summed up") even with the chat's game set to Hades, so no card was made; that half rests on its unit tests. Evidence `workshop:test-evidence/plan79-P78-SUMUP-WORDING.json`.
-  Older note (2026-10-01): [roadmap-details.md](roadmap-details.md#the-chat-summary-reads-oddly-in-places).
+  Older note (2026-10-01): [roadmap-details.md](../roadmap-details.md#the-chat-summary-reads-oddly-in-places).
 
 ### The game's own chip never came back, and the chips turned over too slowly
 
 - ★★ `[chips]` **The game's own chip never came back, and the chips turned over too slowly** — **VERIFY, fixed 2026-09-30 (plan 78 helper F, `092517c1`, `5e3e0f7e`). Was OPEN, failed on the Deck 2026-09-26 (plan 70, rows PHASE4-CHIPS-01 and CHIP-ROTATION-01).**
-  One rule now decides which chip comes next in all four styles, and one rule decides how long a chip stays (one chip about 7 seconds a turn, two chips about 10 in each spot). The cause and the rules in full: [roadmap-details.md](roadmap-details.md#the-games-own-chip-never-came-back-and-the-chips-turned-over-too-slowly).
+  One rule now decides which chip comes next in all four styles, and one rule decides how long a chip stays (one chip about 7 seconds a turn, two chips about 10 in each spot). The cause and the rules in full: [roadmap-details.md](../roadmap-details.md#the-games-own-chip-never-came-back-and-the-chips-turned-over-too-slowly).
   The maintainer's calls: D121 items 9 and 10. Deck rows **P78-TIP-CHIP** and **P78-CHIP-PACE**: both passed on the Deck 2026-10-01. Still owed: the maintainer's own look at the pace and their pick from the preview page.
-  **2026-10-01 (plan 78, Deck block 1): both Deck rows passed.** The numbers: [roadmap-details.md](roadmap-details.md#the-games-own-chip-never-came-back-and-the-chips-turned-over-too-slowly).
+  **2026-10-01 (plan 78, Deck block 1): both Deck rows passed.** The numbers: [roadmap-details.md](../roadmap-details.md#the-games-own-chip-never-came-back-and-the-chips-turned-over-too-slowly).
 
 ### When the length limit cuts a choice menu, the next part of the answer is lost
 
 - ★★ `[reply]` **When the length limit cuts a choice menu, the next part of the answer is lost** — **VERIFY, fixed 2026-09-30 (plan 77 helper L, `4d750ae1`). Was OPEN, found 2026-09-30 (plan 77).**
   On a test build with the limit at 300 tokens, the piece after a menu cut by the length wall never reached the screen or the saved chat. Rare at the normal limit. Evidence `workshop:test-evidence/plan77-SOFT-PREDICT-04.json`.
-  A cut menu that the continuation does not finish is now dropped cleanly and the rest of the answer is kept, shown and saved. Deck check owed: row **P77-CUT-MENU-TEXT** (the same low-limit run as SOFT-PREDICT-04). Older notes and the full check: [roadmap-details.md](roadmap-details.md#when-the-length-limit-cuts-a-choice-menu-the-next-part-of-the-answer-is-lost).
-  **2026-10-01 (plan 78, 3c), UNCLEAR again;** unit tests are the proof. Full note: [roadmap-details.md](roadmap-details.md#when-the-length-limit-cuts-a-choice-menu-the-next-part-of-the-answer-is-lost).
+  A cut menu that the continuation does not finish is now dropped cleanly and the rest of the answer is kept, shown and saved. Deck check owed: row **P77-CUT-MENU-TEXT** (the same low-limit run as SOFT-PREDICT-04). Older notes and the full check: [roadmap-details.md](../roadmap-details.md#when-the-length-limit-cuts-a-choice-menu-the-next-part-of-the-answer-is-lost).
+  **2026-10-01 (plan 78, 3c), UNCLEAR again;** unit tests are the proof. Full note: [roadmap-details.md](../roadmap-details.md#when-the-length-limit-cuts-a-choice-menu-the-next-part-of-the-answer-is-lost).
 
 ### With Voice replies on "When I asked by voice", a spoken question's answer may not read itself aloud
 
 - ★★ `[voice]` **With Voice replies on "When I asked by voice", a spoken question's answer may not read itself aloud** — **VERIFY, fixed 2026-09-30 (plan 78 helper M, `c3a1f16a`, `27a450ed`). Was OPEN, found 2026-09-30 by reading the code (plan 78 helper G), not seen on the Deck.**
   The note "this came from the mic" is now written the moment Ask is pressed, so a spoken question's answer reads itself. Proven by tests that failed before the fix: panel open, panel closed, closed and reopened between question and answer, and a typed question after a spoken one. "Always" and "Off" were never affected.
-  Limits: a retry of a spoken question counts as typed and is not read. The first-moments finding (`27a450ed`) rests on its unit test only. Full text: [roadmap-details.md](roadmap-details.md#with-voice-replies-on-when-i-asked-by-voice-a-spoken-questions-answer-may-not-read-itself-aloud).
+  Limits: a retry of a spoken question counts as typed and is not read. The first-moments finding (`27a450ed`) rests on its unit test only. Full text: [roadmap-details.md](../roadmap-details.md#with-voice-replies-on-when-i-asked-by-voice-a-spoken-questions-answer-may-not-read-itself-aloud).
   Unit tests: `src/features/voice/useVoiceAskWithReadAloud.test.tsx` (6, two of them for finding 5), 2 in `src/hooks/useReadAloud.test.ts`. Deck check owed, and it is the maintainer's, with a real voice: row **READ-ALOUD-05**. Evidence for the finding `workshop:test-evidence/plan78-G-after-answer-readthrough.md` (findings 4 to 6).
 
 ### A Strategy checklist that arrives while the panel is closed never shows, and after any reopen a refine chip se
@@ -577,7 +577,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★★ `[reply]` **A Strategy checklist that arrives while the panel is closed never shows, and after any reopen a refine chip sends its follow-up in Speed mode** — **VERIFY, fixed 2026-09-30 (plan 78 helper L, `553f46ec`). Was OPEN, found 2026-09-30 by reading the code (plan 78 helper G), not seen on the Deck.**
   The back end's status now says which mode the question was asked in, and a reopened panel reads it from there instead of assuming Speed; a saved checklist still loading can no longer wipe a new one. Limit: after a reopen a refine chip does not re-send the original screenshot.
   Unit tests: `src/hooks/useBonsaiAskOrchestration.afterAnswer.test.ts`, `tests/test_background_status_ask_mode.py`. Deck row **P78-REOPEN-CHECKLIST**: partly passed, below. Evidence `workshop:test-evidence/plan78-G-after-answer-readthrough.md` (finding 1).
-  **2026-10-01 (plan 78), partly passed:** the follow-up's mode passed; the checklist half rests on unit tests. Full note: [roadmap-details.md](roadmap-details.md#a-strategy-checklist-that-arrives-while-the-panel-is-closed-never-shows-and-after-any-reopen-a-refine-chip-sends-its-follow-up-in-speed-mode).
+  **2026-10-01 (plan 78), partly passed:** the follow-up's mode passed; the checklist half rests on unit tests. Full note: [roadmap-details.md](../roadmap-details.md#a-strategy-checklist-that-arrives-while-the-panel-is-closed-never-shows-and-after-any-reopen-a-refine-chip-sends-its-follow-up-in-speed-mode).
 
 ### Quit or switch games while a Strategy answer writes, and the old game's checklist is drawn under it
 
@@ -588,9 +588,9 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 ### After the quick start is opened and closed, the help chip stayed and the suggestion chips never took the row
 
 - ★★ `[chips]` **After the quick start is opened and closed, the help chip stayed and the suggestion chips never took the row** — **VERIFY, fixed 2026-10-01 (plan 78 helper P, `f0a4f2c4`). Was OPEN, found on the Deck 2026-10-01 (build `9feef02e`).**
-  Real, and there for weeks; it showed once one chip filled the whole row. Opening the quick start left a note of the session saying "help not seen", and the fresh panel trusted it over the stored flag. The popup now marks the note as seen. Tests: `src/index.helpChip.test.tsx` (4, 2 fail without the fix). Full cause: [roadmap-details.md](roadmap-details.md#after-the-quick-start-is-opened-and-closed-the-help-chip-stayed-and-the-suggestion-chips-never-took-the-row).
+  Real, and there for weeks; it showed once one chip filled the whole row. Opening the quick start left a note of the session saying "help not seen", and the fresh panel trusted it over the stored flag. The popup now marks the note as seen. Tests: `src/index.helpChip.test.tsx` (4, 2 fail without the fix). Full cause: [roadmap-details.md](../roadmap-details.md#after-the-quick-start-is-opened-and-closed-the-help-chip-stayed-and-the-suggestion-chips-never-took-the-row).
   Deck row **P78-HELP-CHIP-DISMISS**; finding `workshop:test-evidence/plan78-PRESET-ONE-LINE-02.json`. The flag reading empty after a reload was the rig's own reload; only "Clear all plugin data" removes it.
-  **2026-10-01, UNCLEAR:** not run; rests on unit tests and the first-install check. Full note: [roadmap-details.md](roadmap-details.md#after-the-quick-start-is-opened-and-closed-the-help-chip-stayed-and-the-suggestion-chips-never-took-the-row).
+  **2026-10-01, UNCLEAR:** not run; rests on unit tests and the first-install check. Full note: [roadmap-details.md](../roadmap-details.md#after-the-quick-start-is-opened-and-closed-the-help-chip-stayed-and-the-suggestion-chips-never-took-the-row).
 
 ### When the Steam settings list above the question box closes while the ring is on one of its rows, the ring vani
 
@@ -608,7 +608,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 
 - ★★★ `[focus]` **After picking a setting from the search list above the question box, Down cannot get past the answer** — **VERIFY, fixes for kin cases landed 2026-10-02 (plan 79, `affa7fa0`, `8c8fffb0`); the maintainer's own route has never reproduced. Was OPEN, found by the maintainer 2026-10-02; only a Steam restart cleared it.**
   Three more routes on the Deck (build `678aaa3d`): the ring on the list's last row then B; the box text replaced from outside so the list closed by itself; A on the row to Quick Settings and back. None trapped: Down moved the ring off the box on the first press and Up walked back. The fix's own state (Steam's ring on the whole answer after a tab switch) could not be made on the rig, and the ring never stuck in two tries (one needed 3 Downs to leave, two of them only scrolled the panel). With the seven earlier tries, nothing has reproduced it.
-  **Owed:** the maintainer watching for it in daily use. Row **P79-TRAP-DOWN-BUBBLE**. Evidence `workshop:test-evidence/plan79-P79-TRAP-ROUTES-AFTER.json`, `plan79-P79-TRAP-ROUTE-H.json`. Older notes and the first wording: [roadmap-details.md](roadmap-details.md#after-picking-a-setting-from-the-search-list-above-the-question-box-down-cannot-get-past-the-answer).
+  **Owed:** the maintainer watching for it in daily use. Row **P79-TRAP-DOWN-BUBBLE**. Evidence `workshop:test-evidence/plan79-P79-TRAP-ROUTES-AFTER.json`, `plan79-P79-TRAP-ROUTE-H.json`. Older notes and the first wording: [roadmap-details.md](../roadmap-details.md#after-picking-a-setting-from-the-search-list-above-the-question-box-down-cannot-get-past-the-answer).
 
 ## From: Verify / Features that need verification
 
@@ -626,7 +626,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   its scrolling-label half is still owed. Row 07 passed in all three styles: decode 2026-09-26
   (`workshop:test-evidence/plan70-L5-FLOW5-REDUCED-MOTION.json`), fade and static 2026-10-02 (`workshop:test-evidence/plan79-CHIP-BUTTON-07.json`). Also owed:
   the maintainer's own look at rows 01 and 05, and at the help and agent chips.
-  [Plan](archive/60-chip-button-restyle.md) · [Detail](roadmap-details.md#make-the-preset-chips-look-more-like-chips).
+  [Plan](archive/60-chip-button-restyle.md) · [Detail](../roadmap-details.md#make-the-preset-chips-look-more-like-chips).
 
 ### Streamed answers arrive with the same scramble as the decode chips
 
@@ -636,7 +636,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   [Plan 69](planning/69-streamed-answers-scramble.md), D119. Deck rows **SCR-04**, **SCR-06**, **SCR-08**
   and **DEV-01** pass, and **SCR-05** (reopening mid-answer, `workshop:test-evidence/plan70-SCR-05.json`) and **SCR-07**
   (reduced motion, `workshop:test-evidence/plan70-L5-FLOW5-REDUCED-MOTION.json`) passed on the Deck 2026-09-26. Owed: the look
-  (**SCR-01**, the maintainer's eye) and the game's own frame rate (**SCR-03**). Full rows in [testing.md](testing.md).
+  (**SCR-01**, the maintainer's eye) and the game's own frame rate (**SCR-03**). Full rows in [testing.md](../testing.md).
 
 ### The streamed answer's own redraws were costing most of the panel's frame rate
 
@@ -646,7 +646,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   holding its glow still while text arrives, raised that to 56–58 with the scramble off, 44–50 with it on
   — the maintainer's own floor was 45. Evidence `workshop:test-evidence/plan69-answer-frame-rate-2026-09-25.json`.
   Owed: the maintainer's own eye on the look, and a run with a game in a mission (title screen passed 2026-09-29: 84.5). Rows **SCR-09**, **SCR-10** in
-  [testing.md](testing.md).
+  [testing.md](../testing.md).
 
 ### Kids master lock
 
@@ -663,7 +663,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   04, 05 and 06 pass; 03 waits on the maintainer's own look; 07 failed and is filed as its own bug above.
   **The free-play sweep's streaming half closed 2026-09-23** (fourth try of the recorded walk); that same
   pass found a new, unrelated bug instead — two tall answer sections only 33% visible on landing — tracked
-  on its own. [Detail](roadmap-details.md#the-open-tab-strip-redrawn-six-equal-cells-one-icon-family-only-the-current-tab-named) · [Tab icon](roadmap-details.md#replace-the-bonsai-tab-icon).
+  on its own. [Detail](../roadmap-details.md#the-open-tab-strip-redrawn-six-equal-cells-one-icon-family-only-the-current-tab-named) · [Tab icon](../roadmap-details.md#replace-the-bonsai-tab-icon).
 
 ### Named chat slots
 
@@ -672,7 +672,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   still-writing chat shows the question and partial text together); 05a's busy-indicator half, 06a and 06b
   failed on 2026-09-18 (evidence `workshop:test-evidence/plan61-CHAT-SLOTS-V3-05a-busyhalf.json`, `-06a.json`, `-06b.json`); that bug is on the watch list since 2026-09-29, not reproduced in two clean sessions, and those three rows are not re-run. **15d passed** and **06c passed on its fourth try** on the Deck
   2026-09-23 ("Reply ready" now shows within a second; fixed in `73be15f`); the runs are in the detail.
-  [Detail](archive/roadmap-completed.md#moved-from-the-roadmap-2026-09-02) · [More](roadmap-details.md#named-chat-slots).
+  [Detail](roadmap-completed.md#moved-from-the-roadmap-2026-09-02) · [More](../roadmap-details.md#named-chat-slots).
 
 ### Summing up offers a fresher title
 
@@ -701,10 +701,10 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 
 ## From: Knowledge base and RAG
 
-### Moved to its own file on 2026-10-03: [roadmap-kb.md](roadmap-kb.md) — bugs, owed
+### Moved to its own file on 2026-10-03: [roadmap-kb.md](../roadmap-kb.md) — bugs, owed
 
-Moved to its own file on 2026-10-03: [roadmap-kb.md](roadmap-kb.md) — bugs, owed checks, next steps and the calls
-waiting on the maintainer, with long notes in [roadmap-kb-details.md](roadmap-kb-details.md).
+Moved to its own file on 2026-10-03: [roadmap-kb.md](../roadmap-kb.md) — bugs, owed checks, next steps and the calls
+waiting on the maintainer, with long notes in [roadmap-kb-details.md](../roadmap-kb-details.md).
 
 ## From: Shelved
 
@@ -721,7 +721,7 @@ Parked work and watched sightings moved to their own file on 2026-10-03: [roadma
 ### Everything shipped since v0.4.9 (2026-07-08), one line each — moved out to its o
 
 Everything shipped since v0.4.9 (2026-07-08), one line each — moved out to its own file to keep this one small,
-copied line for line, nothing reworded: [archive/roadmap-done-v0.5.0.md](archive/roadmap-done-v0.5.0.md).
+copied line for line, nothing reworded: [archive/roadmap-done-v0.5.0.md](roadmap-done-v0.5.0.md).
 
 ### Newest first. Every earlier closed block, from 2026-09-16 up to plan 78's Deck b
 
@@ -749,11 +749,11 @@ These dated notes were cut word for word from the open entries in `docs/roadmap.
 
 ## Plan 89 note: the freeze reproduction try
 
-  **2026-10-11 (plan 89):** the lever is built and passed on the Deck (the Deck's own AI leaves memory about a minute after an answer with a game running; older note: [roadmap-details.md](roadmap-details.md#steams-screen-froze-after-an-answer-with-a-game-running-and-the-decks-own-ai)). **Reproduction try, Deck 2026-10-11 (build `f5e4dc12`, Deep Rock Galactic: Survivor running, a 153 s answer from the Deck's own AI): NOT REPRODUCED.** Free memory fell from 8,795 MB to 2,498 MB at the lowest and never under 1,000 MB; the model left memory about 60 s after the answer; all 17 rig reads over 16.5 minutes answered (52 to 291 ms); Steam's page processes did not grow. Not clear: memory never reached the old freeze's under-1 GB point. The entry stays OPEN, with the lever in place. Evidence `workshop:test-evidence/plan89-FREEZE-TRY.json`. A different freeze (no game, nothing running) is the entry "The Deck's screen froze when Steam's screensaver started".
+  **2026-10-11 (plan 89):** the lever is built and passed on the Deck (the Deck's own AI leaves memory about a minute after an answer with a game running; older note: [roadmap-details.md](../roadmap-details.md#steams-screen-froze-after-an-answer-with-a-game-running-and-the-decks-own-ai)). **Reproduction try, Deck 2026-10-11 (build `f5e4dc12`, Deep Rock Galactic: Survivor running, a 153 s answer from the Deck's own AI): NOT REPRODUCED.** Free memory fell from 8,795 MB to 2,498 MB at the lowest and never under 1,000 MB; the model left memory about 60 s after the answer; all 17 rig reads over 16.5 minutes answered (52 to 291 ms); Steam's page processes did not grow. Not clear: memory never reached the old freeze's under-1 GB point. The entry stays OPEN, with the lever in place. Evidence `workshop:test-evidence/plan89-FREEZE-TRY.json`. A different freeze (no game, nothing running) is the entry "The Deck's screen froze when Steam's screensaver started".
 
 ## Plan 81 note: a reload with a game running did not freeze Steam
 
-  **2026-10-03 (plan 81, Deck block 6, build `7e963807`):** a developer reload with a game running did not freeze Steam in either try, so the 2026-10-01 freeze was not reproduced. The maintainer's call on marking it accepted is open (plan 81, question 3). Evidence `workshop:test-evidence/plan81-P81-RELOAD-LOOK.json`. Older notes (block 3d, and the reload timings): [roadmap-details.md](roadmap-details.md#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted). Related: the entry above about the Home screen in front of a game.
+  **2026-10-03 (plan 81, Deck block 6, build `7e963807`):** a developer reload with a game running did not freeze Steam in either try, so the 2026-10-01 freeze was not reproduced. The maintainer's call on marking it accepted is open (plan 81, question 3). Evidence `workshop:test-evidence/plan81-P81-RELOAD-LOOK.json`. Older notes (block 3d, and the reload timings): [roadmap-details.md](../roadmap-details.md#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted). Related: the entry above about the Home screen in front of a game.
 
 ## Plan 81 note: two reloads left the game in front
 
@@ -779,7 +779,7 @@ These dated notes were cut word for word from the open entries in `docs/roadmap.
 
 Cut word for word from the two `[QA]` rig entries in the roadmap's Bugs list (the plugin-open failure and the settings snapshot):
 
-- Seen before on 2026-09-26 and 2026-10-01 (the rig findings table in [mcp-setup.md](mcp-setup.md)).
+- Seen before on 2026-09-26 and 2026-10-01 (the rig findings table in [mcp-setup.md](../mcp-setup.md)).
 
 - A leftover snapshot record sits on this PC (`C:\Users\still\.config\decky-plugin-studio\snapshots\settings-hold.json`).
 
@@ -793,40 +793,40 @@ Cut word for word from the roadmap's Search in bonsAI entry (2026-10-12 docs swe
 
 Cut word for word from the Bugs entry when the maintainer shelved it as watched (2026-10-16, D131 call 4):
 
-- ★ `[platform]` `[watching]` **A plugin reload while a game is running can put Steam's Home screen in front of the game** — **shelved as watched 2026-10-16 ([D131](audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, found 2026-09-28 (plan 75). Developer-only: a player has no route to it (2026-10-03).
-  Older notes and evidence, word for word: [roadmap-details.md](roadmap-details.md#a-plugin-reload-while-a-game-is-running-can-put-steams-home-screen-in-front-of-the-game).
+- ★ `[platform]` `[watching]` **A plugin reload while a game is running can put Steam's Home screen in front of the game** — **shelved as watched 2026-10-16 ([D131](../audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, found 2026-09-28 (plan 75). Developer-only: a player has no route to it (2026-10-03).
+  Older notes and evidence, word for word: [roadmap-details.md](../roadmap-details.md#a-plugin-reload-while-a-game-is-running-can-put-steams-home-screen-in-front-of-the-game).
   Unshelves when: a new sighting.
 
 ## Plan 93 note: shelved spoiler sentence readable
 
 Cut word for word from the Bugs entry when the maintainer shelved it as watched (2026-10-16, D131 call 4):
 
-- ★ `[reply]` `[watching]` **While an answer arrives, the start of a sentence that ends up behind a spoiler cover can be read for about a second** — **shelved as watched 2026-10-16 ([D131](audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen 2026-10-01 on the Deck (plan 78, Deck block 3a), a note. Not built for 0.6.0 ([D124](audit/maintainer-decisions-locked.md#d124--locked-2026-10-03-raised-2026-10-03--plan-81-the-final-bug-session-before-060-the-ten-calls) call 8); accepting it was a call (plan 81 question 1).
-  Older notes and evidence, word for word: [roadmap-details.md](roadmap-details.md#while-an-answer-arrives-the-start-of-a-sentence-that-ends-up-behind-a-spoiler-cover-can-be-read-for-about-a-second).
+- ★ `[reply]` `[watching]` **While an answer arrives, the start of a sentence that ends up behind a spoiler cover can be read for about a second** — **shelved as watched 2026-10-16 ([D131](../audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen 2026-10-01 on the Deck (plan 78, Deck block 3a), a note. Not built for 0.6.0 ([D124](../audit/maintainer-decisions-locked.md#d124--locked-2026-10-03-raised-2026-10-03--plan-81-the-final-bug-session-before-060-the-ten-calls) call 8); accepting it was a call (plan 81 question 1).
+  Older notes and evidence, word for word: [roadmap-details.md](../roadmap-details.md#while-an-answer-arrives-the-start-of-a-sentence-that-ends-up-behind-a-spoiler-cover-can-be-read-for-about-a-second).
   Unshelves when: a new sighting.
 
 ## Plan 93 note: shelved reload with heavy game
 
 Cut word for word from the Bugs entry when the maintainer shelved it as watched (2026-10-16, D131 call 4):
 
-- ★★ `[platform]` `[watching]` **Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted** — **shelved as watched 2026-10-16 ([D131](audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once, 2026-10-01 12:29 (plan 78, Deck block 3e). Developer-only: a player has no route to it (2026-10-03).
-  Older notes and evidence, word for word: [roadmap-details.md](roadmap-details.md#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted).
+- ★★ `[platform]` `[watching]` **Reloading the plugin while a heavy game is running can leave Steam's interface gone until the Deck is restarted** — **shelved as watched 2026-10-16 ([D131](../audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once, 2026-10-01 12:29 (plan 78, Deck block 3e). Developer-only: a player has no route to it (2026-10-03).
+  Older notes and evidence, word for word: [roadmap-details.md](../roadmap-details.md#reloading-the-plugin-while-a-heavy-game-is-running-can-leave-steams-interface-gone-until-the-deck-is-restarted).
   Unshelves when: a new sighting.
 
 ## Plan 93 note: shelved screensaver freeze
 
 Cut word for word from the Bugs entry when the maintainer shelved it as watched (2026-10-16, D131 call 4):
 
-- ★★ `[platform]` `[watching]` **The Deck's screen froze when Steam's screensaver started (no game, plugin idle)** — **shelved as watched 2026-10-16 ([D131](audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once, 2026-10-11 22:17 (plan 89); likely Steam's own.
-  Older notes and evidence, word for word: [roadmap-details.md](roadmap-details.md#the-decks-screen-froze-when-steams-screensaver-started-no-game-plugin-idle).
+- ★★ `[platform]` `[watching]` **The Deck's screen froze when Steam's screensaver started (no game, plugin idle)** — **shelved as watched 2026-10-16 ([D131](../audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once, 2026-10-11 22:17 (plan 89); likely Steam's own.
+  Older notes and evidence, word for word: [roadmap-details.md](../roadmap-details.md#the-decks-screen-froze-when-steams-screensaver-started-no-game-plugin-idle).
   Unshelves when: a new sighting.
 
 ## Plan 93 note: shelved freeze after answer
 
 Cut word for word from the Bugs entry when the maintainer shelved it as watched (2026-10-16, D131 call 4):
 
-- ★★★ `[platform]` `[watching]` **Steam's screen froze after an answer with a game running and the Deck's own AI** — **shelved as watched 2026-10-16 ([D131](audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once on the Deck 2026-10-03 (plan 81, build `afd2f444`); not reproduced in two later runs.
-  Older notes and evidence, word for word: [roadmap-details.md](roadmap-details.md#steams-screen-froze-after-an-answer-with-a-game-running-and-the-decks-own-ai).
+- ★★★ `[platform]` `[watching]` **Steam's screen froze after an answer with a game running and the Deck's own AI** — **shelved as watched 2026-10-16 ([D131](../audit/maintainer-decisions-locked.md#d131--partly-locked-2026-10-16-raised-2026-10-14--plan-93-report-the-nine-questions-on-the-report-page) call 4).** Was OPEN, seen once on the Deck 2026-10-03 (plan 81, build `afd2f444`); not reproduced in two later runs.
+  Older notes and evidence, word for word: [roadmap-details.md](../roadmap-details.md#steams-screen-froze-after-an-answer-with-a-game-running-and-the-decks-own-ai).
   Unshelves when: a new sighting.
 
 ## Plan 96 note: what plan 92 built of the session notes
@@ -839,4 +839,4 @@ Moved from the roadmap entry on 2026-10-18 (plan 96 docs sweep), word for word.
 
 Moved from the roadmap entry on 2026-10-18 (plan 96 docs sweep), word for word.
 
-  **Built 2026-10-12 (plan 92):** the tab (first night), then the jump into a chat with a way back (`1176af87`), B back to the tab you came from (`69c59597`) and Y from Main (`31a90a81`). [First night's long note](archive/roadmap-trimmed-2026-10-roadmap.md#plan-92-note-what-the-first-night-built-of-the-search-tab). **Passed on the Deck:** the tab's walk, words, games, Steam settings and game notes (first night); B from Main and from About (P90-SEARCH-B); Y from the question box, and no effect on the Ollama tab (P90-SEARCH-Y); the jump lands in the chat with the matched question on screen, and the Back line returns with the same word and the ring on the same match, and (second try, build `b8d9575f`) the ring is on the matched question at the first look and unchanged for 4.5 s, with a quick Down not pulled back (P90-SEARCH-JUMP-BACK). **Passed on the Deck 2026-10-14 (plan 93 Deck block C):** the 24 Steam settings pages each opened their own page from this tab (P90-SEARCH-SETTINGS, `workshop:test-evidence/plan93-P90-SEARCH-SETTINGS-try2.json`), and the notes library removed through the plugin's own Remove box and installed again by its own Download button (same version 2026.09.26) took the word "hollow" down from 2 game notes to none and back to 2 (P90-SEARCH-KB, `plan93-P90-SEARCH-KB.json`). **Also owed:** Y with Steam's on-screen keyboard open (the maintainer's hand check). Evidence `workshop:test-evidence/plan92-P90-SEARCH-JUMP-BACK-try2.json`, `plan92-P90-SEARCH-B.json`, `plan92-P90-SEARCH-Y.json`.
+  **Built 2026-10-12 (plan 92):** the tab (first night), then the jump into a chat with a way back (`1176af87`), B back to the tab you came from (`69c59597`) and Y from Main (`31a90a81`). [First night's long note](roadmap-trimmed-2026-10-roadmap.md#plan-92-note-what-the-first-night-built-of-the-search-tab). **Passed on the Deck:** the tab's walk, words, games, Steam settings and game notes (first night); B from Main and from About (P90-SEARCH-B); Y from the question box, and no effect on the Ollama tab (P90-SEARCH-Y); the jump lands in the chat with the matched question on screen, and the Back line returns with the same word and the ring on the same match, and (second try, build `b8d9575f`) the ring is on the matched question at the first look and unchanged for 4.5 s, with a quick Down not pulled back (P90-SEARCH-JUMP-BACK). **Passed on the Deck 2026-10-14 (plan 93 Deck block C):** the 24 Steam settings pages each opened their own page from this tab (P90-SEARCH-SETTINGS, `workshop:test-evidence/plan93-P90-SEARCH-SETTINGS-try2.json`), and the notes library removed through the plugin's own Remove box and installed again by its own Download button (same version 2026.09.26) took the word "hollow" down from 2 game notes to none and back to 2 (P90-SEARCH-KB, `plan93-P90-SEARCH-KB.json`). **Also owed:** Y with Steam's on-screen keyboard open (the maintainer's hand check). Evidence `workshop:test-evidence/plan92-P90-SEARCH-JUMP-BACK-try2.json`, `plan92-P90-SEARCH-B.json`, `plan92-P90-SEARCH-Y.json`.

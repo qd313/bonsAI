@@ -8,13 +8,13 @@ This file holds text trimmed from docs/roadmap-kb-details.md on 2026-10-03 by pl
 
 Removed or rewritten lines, word for word:
 
-> Moved out of [roadmap-details.md](roadmap-details.md) word for word on 2026-10-03 (plan 80, step 3). The long notes for the entries in [roadmap-kb.md](roadmap-kb.md), plus knowledge-base notes no entry links to yet.
+> Moved out of [roadmap-details.md](../roadmap-details.md) word for word on 2026-10-03 (plan 80, step 3). The long notes for the entries in [roadmap-kb.md](../roadmap-kb.md), plus knowledge-base notes no entry links to yet.
 
 ## Trimmed from: Ordinary phrases attach game cards
 
 Removed or rewritten lines, word for word:
 
-    **Method — and the correction it forced.** The card names are **not readable from the device UI**: *Show details* reports retrieval mode, `Trust tier`, and a corpus section count, but never names what was retrieved, and a `fallback_no_source` tier looks identical whether the payload was the genre fallback or a real game card. An earlier note on this row read that chip as "no cards attached" for *"one sentence"* — **that was wrong**, and the conclusion was only accidentally right. `kb_attached: true` was in the same snapshot the whole time, and `fallback_no_source` is a **trust tier** ([knowledge_base_schema.py:48](../py_modules/backend/services/knowledge_base_schema.py#L48)), not an attachment count. The authoritative source is the Desktop ask trace — `~/Desktop/bonsAI_logs/bonsai-ask-trace-<date>.md`, written when `desktop_ask_verbose_logging` is on ([main.py:2135](../main.py#L2135)) — which dumps the verbatim `--- Local knowledge base ---` block with one `[title / kind: Card] (trust: tier)` header per attached card. **Read the trace, not the panel**, for any card-attachment QA.
+    **Method — and the correction it forced.** The card names are **not readable from the device UI**: *Show details* reports retrieval mode, `Trust tier`, and a corpus section count, but never names what was retrieved, and a `fallback_no_source` tier looks identical whether the payload was the genre fallback or a real game card. An earlier note on this row read that chip as "no cards attached" for *"one sentence"* — **that was wrong**, and the conclusion was only accidentally right. `kb_attached: true` was in the same snapshot the whole time, and `fallback_no_source` is a **trust tier** ([knowledge_base_schema.py:48](../py_modules/backend/services/knowledge_base_schema.py#L48)), not an attachment count. The authoritative source is the Desktop ask trace — `~/Desktop/bonsAI_logs/bonsai-ask-trace-<date>.md`, written when `desktop_ask_verbose_logging` is on ([main.py:2135](../../main.py#L2135)) — which dumps the verbatim `--- Local knowledge base ---` block with one `[title / kind: Card] (trust: tier)` header per attached card. **Read the trace, not the panel**, for any card-attachment QA.
 
 ## Trimmed from: The shipping retrieval arm loses to the vector half alone on rows nobody tuned against
 
@@ -52,7 +52,7 @@ Removed or rewritten lines, word for word:
   finds something by shared words, so it wins first with a poor match and the meaning search never gets a turn. **What is
   missing is not a wider gate — it is a way to say "none of these tips fit."** Until there is one, opening the gate makes
   things worse. The real fix is rewriting the tips, filed as its own entry below. All six wrong tips:
-  [detail](roadmap-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips).
+  [detail](../roadmap-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips).
 
 *Moved out of the roadmap on 2026-09-21, superseded by the current summary there.*
 
@@ -66,7 +66,7 @@ See also [Ordinary phrases attach game cards](#ordinary-phrases-attach-game-card
   *"thank you very much"* still attaches a Nitra card and *"what time is it"* attaches three. Two of the six test phrases were fixed by the D28
   floor change; the other two come from the keyword half, and raising that floor pushes against D25. Confirmed on hardware, card for card.
   The residue is judged acceptable because the model mostly ignores an irrelevant card. Tables, method and the D28 numbers:
-  [roadmap-details.md](roadmap-details.md#ordinary-phrases-attach-game-cards).
+  [roadmap-details.md](../roadmap-details.md#ordinary-phrases-attach-game-cards).
 
 ## Trimmed from: User-adjustable spoiler fencing (absorbed into the tiered setting)
 
@@ -75,7 +75,7 @@ Removed or rewritten lines, word for word:
 - ★★ **User-adjustable spoiler fencing** (hide by risk band)
   - **Goal:** Settings control for tap-to-reveal / fence masking by estimated risk band.
   - **Depends on:** spoiler confidence chip; shipped `strategy_spoiler_masking_enabled`.
-  - **Related:** [spoiler-constitution.md](planning/spoiler-constitution.md).
+  - **Related:** [spoiler-constitution.md](../planning/spoiler-constitution.md).
 
 ## The corpus has no starting out card
 
@@ -613,11 +613,11 @@ Moved word for word by the plan 98 docs sweep 3 to keep the roadmap under its si
 
 **The knowledge library update: Deck readings 2026-10-22 and 2026-10-24:**
 
-**Deck 2026-10-22 (plan 97 block D4, build `15565346`): PASS for the first half, UNCLEAR for the wording.** Nothing downloaded (file dates unchanged), the status stayed "Installed" and the plugin log named both versions (installed 2026.10.17, newest 2026.10.17). The "newer than published" line could not appear: the maintainer has published the library since, so it now equals the installed one and the line read "Already up to date (version 2026.10.17)." That wording needs a published library older than the Deck's (`workshop:test-evidence/plan97-P97-L9-KB-UPDATE.json`). Row **P97-L9-KB-UPDATE** stays open for it. **2026-10-24 (plan 98 block K0): could not run** again: the clean install left no test library on the Deck, and the installed and published libraries are both 2026.10.17. It runs after the first deploy of plan 98's night (`workshop:test-evidence/plan98-P97-L9-KB-UPDATE.json`). Evidence of the failure `workshop:test-evidence/plan86-B6-RESTORE.json`. Older notes: [roadmap-kb-details.md](roadmap-kb-details.md#plan-97-notes-moved-from-the-knowledge-base-roadmap-2026-10-22).
+**Deck 2026-10-22 (plan 97 block D4, build `15565346`): PASS for the first half, UNCLEAR for the wording.** Nothing downloaded (file dates unchanged), the status stayed "Installed" and the plugin log named both versions (installed 2026.10.17, newest 2026.10.17). The "newer than published" line could not appear: the maintainer has published the library since, so it now equals the installed one and the line read "Already up to date (version 2026.10.17)." That wording needs a published library older than the Deck's (`workshop:test-evidence/plan97-P97-L9-KB-UPDATE.json`). Row **P97-L9-KB-UPDATE** stays open for it. **2026-10-24 (plan 98 block K0): could not run** again: the clean install left no test library on the Deck, and the installed and published libraries are both 2026.10.17. It runs after the first deploy of plan 98's night (`workshop:test-evidence/plan98-P97-L9-KB-UPDATE.json`). Evidence of the failure `workshop:test-evidence/plan86-B6-RESTORE.json`. Older notes: [roadmap-kb-details.md](../roadmap-kb-details.md#plan-97-notes-moved-from-the-knowledge-base-roadmap-2026-10-22).
 
 **The note's own words: plan 97 block B reading:**
 
-**2026-10-22 (plan 97 block B, build `73738058`, Deep Rock Galactic: Survivor running, Strategy mode):** NOTES-BLOCK-04's line half FAILED on the second of two questions (the first passed): see the new Bugs entry. NOTES-BLOCK-LADDER was UNCLEAR again (retired by the maintainer's call afterwards, see above): a "Soul Master" block ("From the Hollow Knight wiki") opens to one paragraph with no chip ladder, and Left and Right do nothing (`workshop:test-evidence/plan97-NOTES-BLOCK-LADDER.json`). The two 2026-10-14 notes, word for word: [roadmap-kb-details.md](roadmap-kb-details.md#the-notes-own-words-under-the-reply).
+**2026-10-22 (plan 97 block B, build `73738058`, Deep Rock Galactic: Survivor running, Strategy mode):** NOTES-BLOCK-04's line half FAILED on the second of two questions (the first passed): see the new Bugs entry. NOTES-BLOCK-LADDER was UNCLEAR again (retired by the maintainer's call afterwards, see above): a "Soul Master" block ("From the Hollow Knight wiki") opens to one paragraph with no chip ladder, and Left and Right do nothing (`workshop:test-evidence/plan97-NOTES-BLOCK-LADDER.json`). The two 2026-10-14 notes, word for word: [roadmap-kb-details.md](../roadmap-kb-details.md#the-notes-own-words-under-the-reply).
 
 **Unrelated questions: the 2026-10-24 reading:**
 
@@ -629,7 +629,7 @@ Moved word for word by the plan 98 docs sweep 3 to keep the roadmap under its si
 
 **STRAT-SPOIL-NAME-01: why it could not run:**
 
-**Still owed:** STRAT-SPOIL-NAME-01 could not run five times, last 2026-10-24 (plan 98 block K0): Doom 64: Retribution, Pikmin 2 and Super Mario 64 are on the Recent Games row now, but they are non-Steam shortcuts and the rig's launch tool cannot recognise their tiles (logged in [mcp-setup.md](mcp-setup.md)). A hand launch by the maintainer, left running, would let the rig run the rest; it is on the checks page. Evidence `workshop:test-evidence/plan98-STRAT-SPOIL-NAME-01.json`.
+**Still owed:** STRAT-SPOIL-NAME-01 could not run five times, last 2026-10-24 (plan 98 block K0): Doom 64: Retribution, Pikmin 2 and Super Mario 64 are on the Recent Games row now, but they are non-Steam shortcuts and the rig's launch tool cannot recognise their tiles (logged in [mcp-setup.md](../mcp-setup.md)). A hand launch by the maintainer, left running, would let the rig run the rest; it is on the checks page. Evidence `workshop:test-evidence/plan98-STRAT-SPOIL-NAME-01.json`.
 
 **A card named after a category: the 2026-10-24 measurement:**
 
@@ -649,7 +649,7 @@ A stopped answer with "Use local knowledge base" off (the settings file read fal
 
 **The note's own words under the reply: the status paragraph:**
 
-Most rows passed on the Deck and are closed: 01, 02, 03, 05, 06 and TEN-GAMES-01; 04's "no block" half passed 2026-10-03 (`workshop:test-evidence/plan81-NOTES-BLOCK-04.json`) and again with a game running 2026-10-14. **Still owed:** 04's "Not in my notes" line half (in Strategy or Expert). **NOTES-BLOCK-LADDER was retired by the maintainer's call 2026-10-22 (plan 98 call 11, D135): notes blocks carry no chip ladder by design now; last reading `workshop:test-evidence/plan97-NOTES-BLOCK-LADDER.json`.** (NOTES-BLOCK-07 was retired 2026-10-16: it checked Read aloud, removed in plan 86 step 3). Rows in [testing-manual.md](testing-manual.md). Older notes, word for word: [roadmap-kb-details.md](roadmap-kb-details.md#the-notes-own-words-under-the-reply).
+Most rows passed on the Deck and are closed: 01, 02, 03, 05, 06 and TEN-GAMES-01; 04's "no block" half passed 2026-10-03 (`workshop:test-evidence/plan81-NOTES-BLOCK-04.json`) and again with a game running 2026-10-14. **Still owed:** 04's "Not in my notes" line half (in Strategy or Expert). **NOTES-BLOCK-LADDER was retired by the maintainer's call 2026-10-22 (plan 98 call 11, D135): notes blocks carry no chip ladder by design now; last reading `workshop:test-evidence/plan97-NOTES-BLOCK-LADDER.json`.** (NOTES-BLOCK-07 was retired 2026-10-16: it checked Read aloud, removed in plan 86 step 3). Rows in [testing-manual.md](../testing-manual.md). Older notes, word for word: [roadmap-kb-details.md](../roadmap-kb-details.md#the-notes-own-words-under-the-reply).
 
 **Glossary words: the spot-check line (kept in the entry's first version), word for word:**
 
@@ -673,7 +673,7 @@ Reports `workshop:archive/research/kb-answer-eval-2026-10-24-p98b-default.md`, `
 
 **RAG Phase 7: the D112 link, word for word:**
 
-(design C, [D112](audit/maintainer-decisions-locked.md#d112--locked-2026-09-25-raised-2026-09-25--plan-70-knowledge-base-wave-four-with-an-automated-deck-test-wave-the-twelve-calls-before-go) item 8)
+(design C, [D112](../audit/maintainer-decisions-locked.md#d112--locked-2026-09-25-raised-2026-09-25--plan-70-knowledge-base-wave-four-with-an-automated-deck-test-wave-the-twelve-calls-before-go) item 8)
 
 **Screenshot reading: the thin-set paragraph, word for word:**
 
@@ -685,7 +685,7 @@ First figures: 8 Deck pictures (Deep Rock Galactic: Survivor, Brotato, Hades, Ha
 
 **The one-second wait on every question (the top-of-file paragraph), word for word:**
 
-**The one-second wait on every question is explained.** The Deck holds one model in memory at a time, so the answering model and the note-search model push each other out. With the limit raised to two, a search after an answer dropped from 732 to 24 thousandths of a second (2026-09-12, `workshop:test-evidence/plan48-R6-deck-model-eviction.json`). The maintainer's Deck runs with two models kept loaded since 2026-09-23 (`workshop:test-evidence/plan64-FOLLOWUP-MEMORY-EVICTION.json`); the drift from August to September is still open. Two models beside a running game was measured 2026-09-26 and the safety check stays unbuilt: [detail](roadmap-details.md#cost-to-a-running-game-second-sighting).
+**The one-second wait on every question is explained.** The Deck holds one model in memory at a time, so the answering model and the note-search model push each other out. With the limit raised to two, a search after an answer dropped from 732 to 24 thousandths of a second (2026-09-12, `workshop:test-evidence/plan48-R6-deck-model-eviction.json`). The maintainer's Deck runs with two models kept loaded since 2026-09-23 (`workshop:test-evidence/plan64-FOLLOWUP-MEMORY-EVICTION.json`); the drift from August to September is still open. Two models beside a running game was measured 2026-09-26 and the safety check stays unbuilt: [detail](../roadmap-details.md#cost-to-a-running-game-second-sighting).
 
 ## Plan 100 notes moved from the knowledge base roadmap (2026-10-25)
 
@@ -739,17 +739,17 @@ The tip cut-off and a false word match were fixed 2026-09-26, and the "no tip fo
 
 - ★★ `[KB]` **A troubleshooting question that only describes the symptom reaches no tips** — **ACCEPTED, held back
   2026-09-06 (D81).** "The game drops me back to the library" reaches no crash tip, because the tip search needs a topic
-  word. The held fix (a meaning search) attached wrong tips, six measured; it stays held (re-measured 2026-10-24: 8 of 24 plain sentences reach a tip today, the held branch reaches all 24 but only 13 right). Older notes: [Detail](roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
+  word. The held fix (a meaning search) attached wrong tips, six measured; it stays held (re-measured 2026-10-24: 8 of 24 plain sentences reach a tip today, the held branch reaches all 24 but only 13 right). Older notes: [Detail](../roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
   **Second opinion 2026-10-24 (plan 98 consult 2):** no score cut-off is worth building (two are already on). The fix is wording, written up in the Next entry "A troubleshooting question mostly never reaches the tips".
-  [Detail](roadmap-kb-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips)
+  [Detail](../roadmap-kb-details.md#a-troubleshooting-question-that-only-describes-the-symptom-reaches-no-tips)
 
 **A troubleshooting question mostly never reaches the tips: the entry before the wording fix:**
 
 - ★★★ `[KB]` **A troubleshooting question mostly never reaches the tips** — **OPEN, widened 2026-09-07.** Nine of ten
   ordinary problem sentences ("my game keeps crashing") reached nothing when measured 2026-09-07, because the word "crash"
-  alone is too weak to route a question. Remeasured 2026-10-24 (plan 98 lane F): 8 of 24 plain sentences reach a tip, 6 of them right (see the symptom entry in Bugs). (D81, D85) Older notes: [Detail](roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
-  **Second opinion 2026-10-24 (plan 98 consult 2): fix the wording in two places (five tips and the router's topic words), not a cut-off.** Two problems have no tip at all (sound to the TV instead of headphones; menus out of place on a TV), and the 24 test sentences need their right tips written into the fixture before any gate. The word lists: [Detail](roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
-  [Detail](roadmap-kb-details.md#a-troubleshooting-question-mostly-never-reaches-the-tips)
+  alone is too weak to route a question. Remeasured 2026-10-24 (plan 98 lane F): 8 of 24 plain sentences reach a tip, 6 of them right (see the symptom entry in Bugs). (D81, D85) Older notes: [Detail](../roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)
+  **Second opinion 2026-10-24 (plan 98 consult 2): fix the wording in two places (five tips and the router's topic words), not a cut-off.** Two problems have no tip at all (sound to the TV instead of headphones; menus out of place on a TV), and the 24 test sentences need their right tips written into the fixture before any gate. The word lists: [Detail](../roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
+  [Detail](../roadmap-kb-details.md#a-troubleshooting-question-mostly-never-reaches-the-tips)
 
 **Moved word for word by the plan 100 wave 2 docs sweep (2026-10-25), when these entries went to Deck check owed:**
 
@@ -763,7 +763,7 @@ The tip cut-off and a false word match were fixed 2026-09-26, and the "no tip fo
 
 - ★★★★★ `[KB]` **Community tip contribution** — **OPEN, unblocked.** A reader turns a good reply into a proposed note
   with one press. **Suggest as a tip** writes a valid card to the Desktop plus a GitHub attach link. Three to five days.
-  [Detail](roadmap-kb-details.md#rag-phase-7-community-tip-contribution-rag-phase-8)
+  [Detail](../roadmap-kb-details.md#rag-phase-7-community-tip-contribution-rag-phase-8)
 
 **Longer text moved by the plan 100 wave 2 docs sweep (2026-10-25) to keep the knowledge-base roadmap under its size limit:**
 
@@ -811,11 +811,11 @@ Five tips now carry the plain words people type, and two new tips (165: sound to
 
 **Removed words, plan 100 wave 2 sweep:** "A fresh-chat re-run 2026-10-25 (plan 100 block L0) still attached three notes for "what time is it" (`workshop:test-evidence/plan100-P98-JUNK-PHRASES-try2.json`); see the Deck check owed entry on junk phrases." and "(Doom 64: the launch tool cannot match a non-Steam shortcut; `workshop:test-evidence/plan100-STRAT-SPOIL-NAME-01.json`)".
 
-**Removed words, plan 100 wave 2 sweep:** "Earlier sightings (2026-08-23, 2026-09): [Detail](roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)" "(measured on the PC; the Deck check P100-TIPS-01 is owed)" "The maintainer's Deck keeps two loaded since 2026-09-23. Full text and evidence:" 
+**Removed words, plan 100 wave 2 sweep:** "Earlier sightings (2026-08-23, 2026-09): [Detail](../roadmap-kb-details.md#plan-100-notes-moved-from-the-knowledge-base-roadmap-2026-10-25)" "(measured on the PC; the Deck check P100-TIPS-01 is owed)" "The maintainer's Deck keeps two loaded since 2026-09-23. Full text and evidence:" 
 
-**Removed words, plan 100 wave 2 sweep (wording only):** "Clear asks first, then the file of marks is emptied and the notes come back on later questions." "**Known and not fixed:** an older answer's saved tag stays until a new question is asked. **Still owed:**" "Wave three's report](../../bonsAI-workshop/archive/48-kb-wave-three-session.md). More detail:" "Seven notes from Wikipedia only (its own wiki is NonCommercial): Owlbear" 
+**Removed words, plan 100 wave 2 sweep (wording only):** "Clear asks first, then the file of marks is emptied and the notes come back on later questions." "**Known and not fixed:** an older answer's saved tag stays until a new question is asked. **Still owed:**" "Wave three's report](../../../bonsAI-workshop/archive/48-kb-wave-three-session.md). More detail:" "Seven notes from Wikipedia only (its own wiki is NonCommercial): Owlbear" 
 
-**Removed words, plan 100 wave 2 sweep (hidden spoiler entry; the dates):** "Passed on the Deck: name-first (STRAT-SPOIL-FIRST-01, 2026-09-18), knowledge base off (DRG-01b, 2026-09-23) and library absent (DRG-01c, 2026-10-03; the AI wrote no hidden block, so a cover was not tested directly)." "Word for word: [Detail](roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
+**Removed words, plan 100 wave 2 sweep (hidden spoiler entry; the dates):** "Passed on the Deck: name-first (STRAT-SPOIL-FIRST-01, 2026-09-18), knowledge base off (DRG-01b, 2026-09-23) and library absent (DRG-01c, 2026-10-03; the AI wrote no hidden block, so a cover was not tested directly)." "Word for word: [Detail](../roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
   Evidence `workshop:test-evidence/plan79" 
 
 **Removed words, plan 100 wave 2 sweep (RAG Phase 4 entry):** "The maintainer's own look at the
@@ -839,8 +839,8 @@ Five tips now carry the plain words people type, and two new tips (165: sound to
 
 **Screenshot entry, the two lines before the K9 trim:**
 
-  First figures (8 Deck pictures, the Deck's own model `gemma4:e2b-it-qat`, 3 tries each): with the game handed over it named the game 75 times in 100 and the area 42; with nothing handed over, 17 and 29. No picture had a boss. It often invents and guesses Zelda: Ocarina of Time for pictures it does not know. Full text: [Detail](roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
-  The set is thin (most games stop at a save-slot screen the rig must not touch; Steam's overlay is on every picture); a bigger set with play scenes needs the maintainer's hand. **Step 2** (each picture model the Deck offers, then fix where it fails) is still open. Report `workshop:archive/research/screenshot-reading-2026-10-24.md`. Full text: [Detail](roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
+  First figures (8 Deck pictures, the Deck's own model `gemma4:e2b-it-qat`, 3 tries each): with the game handed over it named the game 75 times in 100 and the area 42; with nothing handed over, 17 and 29. No picture had a boss. It often invents and guesses Zelda: Ocarina of Time for pictures it does not know. Full text: [Detail](../roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
+  The set is thin (most games stop at a save-slot screen the rig must not touch; Steam's overlay is on every picture); a bigger set with play scenes needs the maintainer's hand. **Step 2** (each picture model the Deck offers, then fix where it fails) is still open. Report `workshop:archive/research/screenshot-reading-2026-10-24.md`. Full text: [Detail](../roadmap-kb-details.md#plan-98-notes-moved-from-the-knowledge-base-roadmap-2026-10-24)
 
 **Zero-score made-up question, the words before the K9 trim:** A floor at no keyword support clears the two made-up bosses (Zorblax, Grimthak) but loses 3 right notes; the house and Bone Hydra questions score 3.6 to 3.8 and a floor there loses 19. The "No close match" line already shows on all four. **The numbers say no new floor.**
 
@@ -922,7 +922,7 @@ flip it. A measured cut-off is not retuned for one question; no code change made
 **Moved from the roadmap 2026-10-24 (plan 98 docs sweep 2), word for word:**
 
   **2026-10-14 (plan 93 Deck block D3, Deep Rock Galactic: Survivor running, Strategy mode):** "How do I buy a house in this game" attached 3 notes (Gold, Nitra, Mining and the run timer) and drew a "From the notes" block (Gold), with no "No close match" line; the AI read "buy" as the in-game Gold shop. Evidence `workshop:test-evidence/plan93-NOTES-BLOCK-04-game-strategy-D3.json`.
-  **Plan 97 (call 8, [D134](audit/maintainer-decisions-locked.md#d134--locked-2026-10-22-raised-2026-10-22--plan-97-the-bug-list-and-the-verify-list-toward-zero-the-second-sweep-the-ten-calls)):** stays out of plan 97.
+  **Plan 97 (call 8, [D134](../audit/maintainer-decisions-locked.md#d134--locked-2026-10-22-raised-2026-10-22--plan-97-the-bug-list-and-the-verify-list-toward-zero-the-second-sweep-the-ten-calls)):** stays out of plan 97.
 
 **Moved from the roadmap 2026-10-24 (plan 98 docs sweep 3), word for word. The wrong-subject entry, before its fix landed:**
 
@@ -936,7 +936,7 @@ flip it. A measured cut-off is not retuned for one question; no code change made
 
 - ★★ `[KB]` **With a made-up subject, the "No close match" line can be skipped when weak notes are attached (row NOTES-BLOCK-04, the line half)** — **OPEN, failed on the Deck 2026-10-22 (plan 97 block B, build `73738058`); both questions passed on 2026-10-24, so it varies between runs.**
   Deep Rock Galactic: Survivor running, Strategy mode, the Deck's own AI. "Who is the final boss called Zorblax in this game": the line showed and no notes block was drawn (pass). "How do I defeat the boss named Grimthak in this game": no line, and a "Glyphid Dreadnought" notes block was drawn, because the back end attached two weak notes (Glyphid Dreadnought, Dreadnought Twins) and judged them close enough to skip the line; the first question had three weak notes attached and got the line.
-  It depends on what retrieval attaches, not on what the AI wrote; neither boss has a note. Same family as the wrong-subject entry above. Evidence `workshop:test-evidence/plan97-NOTES-BLOCK-04.json`. Row **NOTES-BLOCK-04** stays owed in [testing-manual.md](testing-manual.md).
+  It depends on what retrieval attaches, not on what the AI wrote; neither boss has a note. Same family as the wrong-subject entry above. Evidence `workshop:test-evidence/plan97-NOTES-BLOCK-04.json`. Row **NOTES-BLOCK-04** stays owed in [testing-manual.md](../testing-manual.md).
   **Deck 2026-10-24 (plan 98 block K0, release build `f0b72dae7b65`, Deep Rock Galactic: Survivor running, Strategy mode), MEASURED:** both questions drew the "No close match" line and no notes block. "Zorblax" had three weak notes attached (Glyphid Dreadnought, Dreadnought Twins, Exploder); "Grimthak" had Glyphid Dreadnought, Dreadnought Twins and Mactera, and did not repeat 2026-10-22 (block drawn, no line). Evidence `workshop:test-evidence/plan98-P98-NOTES-BLOCK-04-READING-1.json`, `workshop:test-evidence/plan98-P98-NOTES-BLOCK-04-READING-2.json`.
 
 ### RAG Phase 4: extended retrieval
@@ -949,21 +949,21 @@ flip it. A measured cut-off is not retuned for one question; no code change made
     authored with labelled lines (`Summary:` / `Weak points:` / `Uses:` / `Phases:` / `Tips:`), plus a
     conditional prompt clause that keeps those labels as light bullets in the reply. Corpus 117 → 133
     sections.
-    On-Deck **PHASE4-CARDS-01** — **not waiting on the device.** Its testing was completed 2026-08-22 (all six questions attach the right card first; the prose-only direction passes). What is left is a **maintainer call**, not a run: with `gemma4:e2b-it-qat` the bullets survive on 4 of 6 questions but the card's own labels on only 1 of 6, and whether to strengthen the prompt, route a larger model, or accept prose is the open question. Detail in [testing.md](testing.md).
+    On-Deck **PHASE4-CARDS-01** — **not waiting on the device.** Its testing was completed 2026-08-22 (all six questions attach the right card first; the prose-only direction passes). What is left is a **maintainer call**, not a run: with `gemma4:e2b-it-qat` the bullets survive on 4 of 6 questions but the card's own labels on only 1 of 6, and whether to strengthen the prompt, route a larger model, or accept prose is the open question. Detail in [testing.md](../testing.md).
   - **Track 3 (blocked):** per-game troubleshooting tips need an `app_id` column on `compat_patterns` —
     a **schema v4 bump and a corpus rebuild**, which by Decision 6 (no migration) makes every installed
     corpus stale until re-downloaded. Retrieval side is already built: it is the same recall-plus-flat-
     preference shape D22 introduced, so it reuses `preferred_ids` rather than adding a mechanism.
-    Plan: [18-phase4-track3-per-game-compat-tips.md](planning/18-phase4-track3-per-game-compat-tips.md).
+    Plan: [18-phase4-track3-per-game-compat-tips.md](../planning/18-phase4-track3-per-game-compat-tips.md).
   - **Ship-shape lock relaxed:** Phase 4 was locked to ship all three tracks together. Two shipped without
     the third because the blocker is a release action rather than effort, and the two that shipped are the
     visible ones. **Maintainer call owed:** either accept the split or hold tracks 1–2 from the release
-    notes until track 3 lands. [knowledge-base.md](knowledge-base.md) § Phase 4.
+    notes until track 3 lands. [knowledge-base.md](../knowledge-base.md) § Phase 4.
 
 **Track 3 built 2026-09-26 (plan 70, helper E):** the schema v4 bump landed with a per-game tip
 column; a game's own tip now joins the search pool ahead of an equally-good shared tip. Five tips
 ship this way, two labelled "Researched, unconfirmed". Deck check owed: row **KB-TIP-PERGAME-01**,
-flow R. See [Library format bump and per-game Deck tips](archive/roadmap-trimmed-2026-10-roadmap-kb-details.md#library-format-bump-and-per-game-deck-tips).
+flow R. See [Library format bump and per-game Deck tips](roadmap-trimmed-2026-10-roadmap-kb-details.md#library-format-bump-and-per-game-deck-tips).
 
 **FAILED (Deck) 2026-09-26 (plan 70, flow R):** neither game tried reached its own tip. With Deep Rock
 Galactic: Survivor running, "the text on screen looks blurry on my deck" got generic display-scaling

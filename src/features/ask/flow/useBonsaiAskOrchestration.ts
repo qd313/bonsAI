@@ -213,7 +213,7 @@ export type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
  * 8. Return the whole bundle described in Out above.
  */
 export function useBonsaiAskOrchestration(
-  a: UseBonsaiAskOrchestrationArgs,
+  args: UseBonsaiAskOrchestrationArgs,
 ): BonsaiAskOrchestration {
   const survivalPeek = peekBonsaiSessionPendingRestore();
 
@@ -224,7 +224,7 @@ export function useBonsaiAskOrchestration(
     strategyChecklistRef,
     hydrateStrategyChecklistFromDisk,
     trackedRunningAppId,
-  } = useStrategyChecklistSession(a.askMode);
+  } = useStrategyChecklistSession(args.askMode);
 
   // --- Presentation state (survival restore on mount) ---
   const [ollamaResponse, setOllamaResponse] = useState(() => survivalPeek?.ollamaResponse ?? "");
@@ -354,9 +354,9 @@ export function useBonsaiAskOrchestration(
   } = useSuggestedPromptChips({
     survivalPeek,
     trackedRunningAppId,
-    useLocalKnowledgeBase: a.useLocalKnowledgeBase,
-    settingsLoaded: a.settingsLoaded,
-    devForceSessionRagChips: a.devForceSessionRagChips,
+    useLocalKnowledgeBase: args.useLocalKnowledgeBase,
+    settingsLoaded: args.settingsLoaded,
+    devForceSessionRagChips: args.devForceSessionRagChips,
   });
 
   // --- Stream reveal + slow-warning timers ---
@@ -432,24 +432,24 @@ export function useBonsaiAskOrchestration(
     settingsLoaded: boolean | undefined;
     waiting: { rid: number; answer: string; question: string; checklist: ReturnType<typeof normalizeStrategyChecklist> } | null;
   }>({
-    autoSave: a.desktopDebugNoteAutoSave,
-    fsWrite: a.filesystemWrite,
-    settingsLoaded: a.settingsLoaded,
+    autoSave: args.desktopDebugNoteAutoSave,
+    fsWrite: args.filesystemWrite,
+    settingsLoaded: args.settingsLoaded,
     waiting: null,
   });
   useEffect(() => {
     const { waiting } = desktopAutoSavePrefsRef.current;
-    const settled = a.settingsLoaded !== false;
+    const settled = args.settingsLoaded !== false;
     desktopAutoSavePrefsRef.current = {
-      autoSave: a.desktopDebugNoteAutoSave,
-      fsWrite: a.filesystemWrite,
-      settingsLoaded: a.settingsLoaded,
+      autoSave: args.desktopDebugNoteAutoSave,
+      fsWrite: args.filesystemWrite,
+      settingsLoaded: args.settingsLoaded,
       waiting: settled ? null : waiting,
     };
-    if (waiting && settled && a.desktopDebugNoteAutoSave && a.filesystemWrite) {
+    if (waiting && settled && args.desktopDebugNoteAutoSave && args.filesystemWrite) {
       saveReplyToDesktopNote(waiting.rid, waiting.answer, waiting.question, waiting.checklist);
     }
-  }, [a.desktopDebugNoteAutoSave, a.filesystemWrite, a.settingsLoaded]);
+  }, [args.desktopDebugNoteAutoSave, args.filesystemWrite, args.settingsLoaded]);
 
   useEffect(() => {
     if (!lastExchange?.question?.trim()) return;
@@ -467,9 +467,9 @@ export function useBonsaiAskOrchestration(
       appName: lastExchange.appName || undefined,
       askedEntity: lastExchange.askedEntity || undefined,
       spoilerConsentEffective: lastExchange.spoilerConsentEffective === true,
-      slotId: a.activeSlotIdRef?.current ?? null,
+      slotId: args.activeSlotIdRef?.current ?? null,
     };
-  }, [lastExchange, ollamaContext?.app_id, a.activeSlotIdRef]);
+  }, [lastExchange, ollamaContext?.app_id, args.activeSlotIdRef]);
 
   // --- Input transparency (Show details chip) ---
   // Lifted into useInputTransparencyRefresh. It must stay at exactly this point in the list:
@@ -512,7 +512,7 @@ export function useBonsaiAskOrchestration(
        * `applySlotTranscript` reset the archived thread but not the live paint.
        */
       const payloadSlotId = typeof status.chat_slot_id === "string" ? status.chat_slot_id : null;
-      const activeSlotIdNow = a.activeSlotIdRef?.current ?? null;
+      const activeSlotIdNow = args.activeSlotIdRef?.current ?? null;
       /*
        * With no chat open at all, an answer that names a chat is nobody's on screen: the chat it came
        * from was deleted or is not the one remembered. The panel is rebuilt as the Delete chat box
@@ -522,7 +522,7 @@ export function useBonsaiAskOrchestration(
        * question is sent (`ensureActiveSlotForAsk`), and an answer asked with no chat carries no
        * `chat_slot_id`, so it is not refused. Only when the hook was given the chat pointer at all.
        */
-      if (payloadSlotId && a.activeSlotIdRef && !activeSlotIdNow) return;
+      if (payloadSlotId && args.activeSlotIdRef && !activeSlotIdNow) return;
       const paintsForeignSlot = Boolean(
         payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
       );
@@ -541,7 +541,7 @@ export function useBonsaiAskOrchestration(
         }));
         setIsAsking(true);
         setIsForeignPendingAsk(paintsForeignSlot);
-        a.onGeneratingSlotChange?.(payloadSlotId);
+        args.onGeneratingSlotChange?.(payloadSlotId);
         if (paintsForeignSlot) {
           // Returning to the origin slot flips this back to false and the next poll repaints
           // question, partial and caret on its own — that is the restore-on-return behavior.
@@ -668,8 +668,8 @@ export function useBonsaiAskOrchestration(
         pendingArchiveTurnRef.current = null;
         pendingThreadQuestionDisplayRef.current = null;
         void refreshInputTransparency();
-        a.onGeneratingSlotChange?.(null);
-        a.onSlotTurnsChanged?.();
+        args.onGeneratingSlotChange?.(null);
+        args.onSlotTurnsChanged?.();
         return;
       }
 
@@ -691,9 +691,9 @@ export function useBonsaiAskOrchestration(
         });
         setIsAsking(false);
         setIsForeignPendingAsk(false);
-        a.onGeneratingSlotChange?.(null);
+        args.onGeneratingSlotChange?.(null);
         if (paintsForeignSlot && payloadSlotId && status.status === "completed" && status.success) {
-          a.onSlotAnswerFinished?.(payloadSlotId);
+          args.onSlotAnswerFinished?.(payloadSlotId);
         }
         if (!paintsForeignSlot) {
           setShortcutSetupVariant(
@@ -873,7 +873,7 @@ export function useBonsaiAskOrchestration(
           pendingThreadQuestionDisplayRef.current = null;
         }
       void refreshInputTransparency();
-      a.onSlotTurnsChanged?.();
+      args.onSlotTurnsChanged?.();
       return;
     }
 
@@ -891,7 +891,7 @@ export function useBonsaiAskOrchestration(
 
   const onBackgroundPollError = useCallback((e: unknown) => {
     const msg = formatDeckyRpcError(e);
-    a.onExternalFailure?.("background_poll", msg);
+    args.onExternalFailure?.("background_poll", msg);
     setIsAsking(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
@@ -905,7 +905,7 @@ export function useBonsaiAskOrchestration(
     setShortcutSetupVariant(null);
     pendingArchiveTurnRef.current = null;
     pendingThreadQuestionDisplayRef.current = null;
-  }, [a, syncOllamaContextFromRunningApp]);
+  }, [args, syncOllamaContextFromRunningApp]);
 
   // --- Background status polling (useBackgroundGameAi) ---
   const {
@@ -945,8 +945,8 @@ export function useBonsaiAskOrchestration(
   } = useReplyFeedbackChips({
     lastExchange,
     lastRequestId,
-    setUnifiedInput: a.setUnifiedInput,
-    askMode: a.askMode,
+    setUnifiedInput: args.setUnifiedInput,
+    askMode: args.askMode,
     pendingReplyFollowUpRef,
   });
 
@@ -965,15 +965,15 @@ export function useBonsaiAskOrchestration(
          "Was this helpful?" row under the answer reads it (plan 107 lane A2). */
       setLastExchange(null);
     }
-    a.setUnifiedInput("");
-    a.setNavigationMessage("");
+    args.setUnifiedInput("");
+    args.setNavigationMessage("");
     setOllamaResponse("");
     setAskStopped(false);
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
     clearAnswerExtras();
     setShortcutSetupVariant(null);
-    a.setSelectedAttachment(null);
+    args.setSelectedAttachment(null);
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
     setElapsedSeconds(null);
@@ -981,7 +981,7 @@ export function useBonsaiAskOrchestration(
     setIsStreamingPreview(false);
     setThinkingSummary(null);
     setLiveReasoning(null);
-  }, [a, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
 
   const onCancelAsk = useCallback(() => {
     void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
@@ -1022,7 +1022,7 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      if (pendingQuestion) a.setUnifiedInput(pendingQuestion);
+      if (pendingQuestion) args.setUnifiedInput(pendingQuestion);
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -1030,7 +1030,7 @@ export function useBonsaiAskOrchestration(
     setShowSlowWarning(false);
     clearAnswerExtras();
     setShortcutSetupVariant(null);
-  }, [a, invalidateRequests, syncOllamaContextFromRunningApp]);
+  }, [args, invalidateRequests, syncOllamaContextFromRunningApp]);
 
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => {
@@ -1048,8 +1048,8 @@ export function useBonsaiAskOrchestration(
       }
 
       const followUpPending = pendingReplyFollowUpRef.current;
-      const q = (overrideQuestion ?? a.unifiedInput).trim();
-      const ip = a.effectiveOllamaPcIp;
+      const q = (overrideQuestion ?? args.unifiedInput).trim();
+      const ip = args.effectiveOllamaPcIp;
       if (!q) {
         toaster.toast({
           title: "Question required",
@@ -1070,7 +1070,7 @@ export function useBonsaiAskOrchestration(
        * The other two `setIsAsking(true)` calls are not submit paths: the pending poll repainting an
        * answer already running, and the "busy" reply to a send that already happened.
        */
-      if (a.holdAskAtChatLimit?.(q, opts)) return;
+      if (args.holdAskAtChatLimit?.(q, opts)) return;
 
       const arch = pendingArchiveTurnRef.current;
       /*
@@ -1084,7 +1084,7 @@ export function useBonsaiAskOrchestration(
        * chat for about 40 seconds". A turn whose slot no longer matches the chat we're asking
        * into now is simply stale and dropped below, not replayed.
        */
-      const archBelongsToActiveSlot = (arch?.slotId ?? null) === (a.activeSlotIdRef?.current ?? null);
+      const archBelongsToActiveSlot = (arch?.slotId ?? null) === (args.activeSlotIdRef?.current ?? null);
       if (arch && archBelongsToActiveSlot && arch.question.trim() && arch.answer.trim()) {
         /*
          * Do not append when the tail already holds this turn, or the previous turn shows up twice
@@ -1149,18 +1149,18 @@ export function useBonsaiAskOrchestration(
 
       const attachments: AskAttachmentSnapshot[] = followUpPending?.attachments?.length
         ? followUpPending.attachments
-        : a.selectedAttachment
+        : args.selectedAttachment
           ? [
               {
-                path: a.selectedAttachment.path,
-                name: a.selectedAttachment.name,
-                source: a.selectedAttachment.source,
-                app_id: a.selectedAttachment.app_id ?? "",
+                path: args.selectedAttachment.path,
+                name: args.selectedAttachment.name,
+                source: args.selectedAttachment.source,
+                app_id: args.selectedAttachment.app_id ?? "",
               },
             ]
           : [];
 
-      const askModeForRequest = followUpPending?.askMode ?? a.askMode;
+      const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
       lastAskContextRef.current = {
@@ -1225,9 +1225,9 @@ export function useBonsaiAskOrchestration(
        * round trip when one is already selected. Best-effort by design: if slot creation
        * fails the Ask still runs, unpersisted, exactly as it behaved before.
        */
-      let chatSlotIdForRequest = a.activeSlotIdRef?.current ?? null;
+      let chatSlotIdForRequest = args.activeSlotIdRef?.current ?? null;
       try {
-        chatSlotIdForRequest = (await a.ensureActiveSlotForAsk?.(q)) ?? chatSlotIdForRequest;
+        chatSlotIdForRequest = (await args.ensureActiveSlotForAsk?.(q)) ?? chatSlotIdForRequest;
       } catch {
         /* An Ask that cannot be filed still has to run. */
       }
@@ -1334,8 +1334,8 @@ export function useBonsaiAskOrchestration(
         );
         if (openingBlurb) setThinkingSummary(openingBlurb);
 
-        a.setUnifiedInput("");
-        a.setSelectedAttachment(null);
+        args.setUnifiedInput("");
+        args.setSelectedAttachment(null);
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
@@ -1376,7 +1376,7 @@ export function useBonsaiAskOrchestration(
           };
           applyBackgroundStatusToUi(terminal, "");
           if (ip.trim().length > 0) {
-            a.saveIp(ip);
+            args.saveIp(ip);
           }
           if (data.meta === "shortcut_setup") {
             toaster.toast({
@@ -1386,7 +1386,7 @@ export function useBonsaiAskOrchestration(
             });
           }
           if (data.meta === "sanitizer_keyword") {
-            void a.syncSettingsFromDisk().catch((err) => {
+            void args.syncSettingsFromDisk().catch((err) => {
               console.error("syncSettingsFromDisk failed (sanitizer keyword)", err);
             });
             toaster.toast({
@@ -1403,7 +1403,7 @@ export function useBonsaiAskOrchestration(
           setOllamaResponse(data.response ?? "A request is already in progress.");
         }
 
-        if (data.status === "pending" && a.desktopDebugNoteAutoSave && a.filesystemWrite) {
+        if (data.status === "pending" && args.desktopDebugNoteAutoSave && args.filesystemWrite) {
           const screenshotPaths = attachments.map((at) => at.path).filter((p) => p.trim().length > 0);
           void callDeckyWithTimeout<[AppendDesktopChatEventPayload], AppendDesktopNoteResult>(
             "append_desktop_chat_event",
@@ -1413,13 +1413,13 @@ export function useBonsaiAskOrchestration(
         }
 
         if (ip.trim().length > 0) {
-          a.saveIp(ip);
+          args.saveIp(ip);
         }
         startBackgroundStatusPolling(seq, q);
       } catch (e: unknown) {
         if (!isRequestActive(seq)) return;
         const msg = formatDeckyRpcError(e);
-        a.onExternalFailure?.("ask_ollama", msg);
+        args.onExternalFailure?.("ask_ollama", msg);
         setIsAsking(false);
         setOllamaResponse(`Error: ${msg}`);
         setLastApplied(null);
@@ -1429,7 +1429,7 @@ export function useBonsaiAskOrchestration(
       }
     },
     [
-      a,
+      args,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,
@@ -1447,10 +1447,10 @@ export function useBonsaiAskOrchestration(
     lastExchange,
     setStrategyGuideBranches,
     setStrategyChecklist,
-    setUnifiedInput: a.setUnifiedInput,
-    unifiedInputFieldLayerRef: a.unifiedInputFieldLayerRef,
-    unifiedInputHostRef: a.unifiedInputHostRef,
-    activeSlotIdRef: a.activeSlotIdRef,
+    setUnifiedInput: args.setUnifiedInput,
+    unifiedInputFieldLayerRef: args.unifiedInputFieldLayerRef,
+    unifiedInputHostRef: args.unifiedInputHostRef,
+    activeSlotIdRef: args.activeSlotIdRef,
     lastFlushedExchangeQuestionRef,
     pendingArchiveTurnRef,
     lastStrategyAskQuestionRef,
@@ -1461,7 +1461,7 @@ export function useBonsaiAskOrchestration(
   const onRetryLastResponse = useCallback(() => {
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
-    const q = (lastExchange?.question || a.unifiedInput || askThreadDisplayQuestion).trim();
+    const q = (lastExchange?.question || args.unifiedInput || askThreadDisplayQuestion).trim();
     if (!q) {
       toaster.toast({
         title: "Nothing to retry",
@@ -1471,7 +1471,7 @@ export function useBonsaiAskOrchestration(
       return;
     }
     void onAskOllama(q, { threadQuestionDisplay: q });
-  }, [lastExchange?.question, a.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
+  }, [lastExchange?.question, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---
   // Lifted into useAskSessionSnapshotActions. It must stay at exactly this point in the list:
@@ -1526,7 +1526,7 @@ export function useBonsaiAskOrchestration(
    * owner recorded) fall back to showing it — same permissive default `paintsForeignSlot` uses
    * above, so nothing regresses for a caller that never wires slots in.
    */
-  const activeSlotIdForExposure = a.activeSlotIdRef?.current ?? null;
+  const activeSlotIdForExposure = args.activeSlotIdRef?.current ?? null;
   const strategyGuideBranchesOwner = strategyGuideBranchesOwnerSlotIdRef.current;
   const exposedStrategyGuideBranches =
     strategyGuideBranches &&

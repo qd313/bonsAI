@@ -32,7 +32,7 @@ const BONSAI_STATUS_RE = /<bonsai-status>\s*[\s\S]*?<\/bonsai-status>/gi;
 const BONSAI_STATUS_OPEN = "<bonsai-status>";
 const BONSAI_STRATEGY_BRACKET_RE = /\[bonsai-strategy-branches\]\s*\([^)]*\)/gi;
 /*
- * The Spy's closing confession block (plan 77, SPY-REVEAL-01). Closed, or with its closing tag
+ * The Spy's closing confession block. Closed, or with its closing tag
  * missing the ">" at the very end of the text. A block with no closer yet (still arriving, or the
  * model never wrote one) is cut from its opener to the end by `stripSpyLiesOpen` below.
  */

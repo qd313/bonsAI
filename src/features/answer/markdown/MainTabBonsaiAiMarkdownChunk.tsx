@@ -16,8 +16,8 @@
  * have to be built again everywhere an answer might contain one.
  *
  * Does not: Decide where an answer is cut into pieces for the D-pad to stop
- * on — that split happens before this file ever sees the text (the
- * reply-bubble file). Does not decide whether a spoiler should start already
+ * on — that split happens before this file ever sees the text
+ * (splitResponseIntoChunks.ts). Does not decide whether a spoiler should start already
  * open — a caller passes that in already decided.
  *
  * How it works:
@@ -77,14 +77,13 @@ import { textPx } from "../../../styles/textPx";
 let spoilerFenceSeq = 0;
 
 /*
- * Plan 58 phase 1: whether any `bonsai-spoiler` fence anywhere is currently revealed, for the
+ * Whether any `bonsai-spoiler` fence anywhere is currently revealed, for the
  * "From the notes" block — that block must stay off a reply until its own spoiler cover (if it
  * has one) has been opened, and MainTabChatTranscript.tsx is the file that draws it, several
  * components away from this one's own open/closed state.
  *
- * A plain module count plus a subscriber list, not a prop threaded down: the caller that builds
- * this component (buildAnswerBubbleElement.tsx) is outside this change's own file list, so a new
- * prop could not reach here without editing a file this task was not given. A global count
+ * A plain module count plus a subscriber list, not a prop threaded down through
+ * buildAnswerBubbleElement.tsx to here. A global count
  * rather than one keyed per turn or per fence id is a deliberate simplification, safe today
  * because only one turn's answer is ever mounted at a time — MainTabChatTranscript.tsx only
  * renders a turn's answer body (and so only ever mounts this file's own spoiler fences) while
@@ -133,7 +132,7 @@ export type MainTabBonsaiAiMarkdownChunkProps = {
   /** Wired to onAskOllama by MainTabChatTranscript; starts a new Ask turn about the tapped term. */
   onDrgGlossaryExplainFurther?: (term: DrgGlossaryTerm) => void;
   /**
-   * Plan 69's scramble: when set, the first SCRAMBLE_SLOT_MARK character in `source` becomes an
+   * The scramble: when set, the first SCRAMBLE_SLOT_MARK character in `source` becomes an
    * empty `<span class="bonsai-stream-scramble">` handed to this ref, right where the mark sits --
    * at the end of whatever bold, list item or heading the settled text ends in. The scramble writes
    * the churning letters into that span itself; React never touches its contents.
@@ -209,7 +208,7 @@ const SCRAMBLE_SLOT_PLUGINS = [rehypeScrambleSlot];
  * The words inside a hidden block, without the line break the reader adds at the end. A block with
  * nothing in it (an answer cut off right after the opening mark, or a block closed at once) reaches
  * the draw step with no children at all, and String() of that is the word "undefined", which an
- * opened cover then showed on the Deck. Nothing arrived means no words.
+ * opened cover would show. Nothing arrived means no words.
  */
 function fenceBodyText(children: ReactNode): string {
   return children == null || typeof children === "boolean" ? "" : String(children).replace(/\n$/, "");
@@ -247,8 +246,8 @@ function buildMdComponents(args: MdArgs): Components {
      * `RefAttributes<HTMLDivElement>`) — invalid inside `<p>`, whose content model is phrasing
      * content only. `<li>` has no such restriction (flow content), so only `p` needs this; when
      * glossary markup is off (`drgGlossaryEnabled` false, i.e. a game the library has no words for) this
-     * renders a real `<p>` exactly as before. `.bonsai-md-p` is a class-only selector
-     * (section-6.ts:108) so the swap changes nothing visually.
+     * renders a real `<p>`. `.bonsai-md-p` is a class-only selector
+     * (answerMarkdownFormatting.ts) so the swap changes nothing visually.
      */
     p: ({ children }) => {
       const Tag = drgGlossaryEnabled ? "div" : "p";
@@ -256,7 +255,7 @@ function buildMdComponents(args: MdArgs): Components {
     },
     /*
      * Never draw a real <img>: Steam's browser would fetch whatever web address an answer or a
-     * saved chat names the moment it is drawn, with no press (0.6.0 security review). Show the
+     * saved chat names the moment it is drawn, with no press. Show the
      * picture's description as plain text; the address itself is dropped.
      */
     img: ({ alt }) => {
@@ -445,7 +444,7 @@ function BonsaiSpoilerFence(props: {
     [],
   );
   /*
-   * Plan 58 phase 1: count this fence in the module-level open tally while it is revealed, so
+   * Count this fence in the module-level open tally while it is revealed, so
    * MainTabChatTranscript.tsx's "From the notes" block can tell whether it is safe to show — see
    * openSpoilerFenceCount's own comment for why a global tally rather than a prop. Counts, not a
    * single flag, because a reply can hold more than one fence: only when the LAST one closes
@@ -467,11 +466,11 @@ function BonsaiSpoilerFence(props: {
   /*
    * Set only by the gamepad toggle paths, never by a touch tap: toggling unmounts the Focusable
    * the ring is sitting on, and Steam then leaves the ring unowned or drops it somewhere
-   * arbitrary — measured on device 2026-08-28 (SPOILER-B-01 run: A on the masked fence moved
-   * focus to "nothing"; the chip's B fix earlier caught the same drop landing on QAM chrome).
+   * arbitrary: measured on device, A on the masked fence moved
+   * focus to "nothing", and the same drop was seen landing on Quick Access chrome.
    * The counterpart Focusable mounts in the same render, so once React commits, hand the ring to
-   * it with `focusSpoilerFence` — a plain `.focus()` on these nodes moves Steam's ring, measured
-   * on device 2026-08-04.
+   * it with `focusSpoilerFence` — a plain `.focus()` on these nodes moves Steam's ring (measured
+   * on device).
    */
   const restoreRingRef = useRef(false);
   useEffect(() => {
@@ -582,8 +581,8 @@ function BonsaiSpoilerFence(props: {
         }}
         /*
          * B re-hides the spoiler instead of backing out of the pane — and only `onCancelButton`
-         * can deliver that, per the glossary chip's on-device instrumentation (2026-08-28,
-         * GlossaryTermChip.tsx): `onButtonDown` receives B but returning true does not stop
+         * can deliver that, per the glossary chip's on-device instrumentation
+         * (GlossaryTermChip.tsx): `onButtonDown` receives B but returning true does not stop
          * Steam's back-out, while `onCancelButton` + preventDefault consumes it; the handler's
          * mere presence also eats B even when it does nothing. Attaching it here is safe without
          * the chip's conditional-spread dance because this Focusable only exists while the
@@ -641,7 +640,7 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
    * the rules below. Those rules ARE the component types react draws every paragraph, list item and
    * spoiler cover with: a new set makes React throw the drawn answer away and draw it fresh, and a
    * fresh cover is hidden again. The caller's callback follows the Ask function, which is rebuilt on
-   * every keystroke in the question box, so an opened cover used to close itself about two seconds
+   * every keystroke in the question box, so an opened cover would close itself about two seconds
    * after a question was typed (workshop:test-evidence/plan76-P76-M-COVER-RECLOSE.json). Only whether a
    * callback exists can change what is drawn, so only that is a dependency.
    */

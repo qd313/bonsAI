@@ -3,12 +3,12 @@
  *
  * Purpose: The three short yellow lines under a chat's reply area: "Slow (>Ns): ensure Ollama uses your
  * GPU" while an answer is still being written, "Ns (>Ns): prefer GPU for Ollama" once a finished answer
- * took too long, and the line saying which tuning the answer was run with. Moved out of
- * MainTabChatTranscript.tsx unchanged, so that file stays under its size limit (plan 89).
+ * took too long, and the line saying which tuning the answer was run with. Kept apart from
+ * MainTabChatTranscript.tsx, which is already long.
  *
- * Used for: MainTabChatTranscript.tsx, in the same place the three lines always sat.
+ * Used for: MainTabChatTranscript.tsx, in the place of the three lines.
  *
- * Solves: Nothing new. Plain text rows: no buttons, no focus stops, no move handlers.
+ * Solves: keeps these rows out of the transcript file. Plain text rows: no buttons, no focus stops, no move handlers.
  *
  * Does not: Decide when an answer is slow (the caller's latency limit does) or work out the tuning
  * text (formatAppliedTuningBannerText does).

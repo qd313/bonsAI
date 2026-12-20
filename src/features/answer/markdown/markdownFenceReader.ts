@@ -8,10 +8,10 @@
  *   toastAnswerPreview (the reply-ready notification drops every fenced block),
  *   splitResponseIntoChunks (never cut a block in the middle) and streamMarkdownPrepare (a
  *   half-written block waits behind a chip).
- * Solves: Copy paired backtick runs anywhere and knew nothing of `~~~` fences, so a
- *   `~~~` hidden block, or one whose closing marker was glued onto the end of a sentence, could be
- *   copied; the splitter and the live parser knew only three backticks, so a `~~~`
- *   block with a blank line inside was cut in two and half of it drawn as plain text.
+ * Solves: a Copy that paired backtick runs anywhere and knew nothing of `~~~` fences would copy a
+ *   `~~~` hidden block, or one whose closing marker was glued onto the end of a sentence; a splitter
+ *   and live parser that knew only three backticks would cut a `~~~`
+ *   block with a blank line inside in two and draw half of it as plain text.
  * Does not: Decide whether a hidden block is shown (that is the unwrap step, run first), and does
  *   not draw anything.
  * Gotchas:

@@ -5,16 +5,16 @@
  *   block (hidden spoiler, branch menu, checklist, citation, code) is left out first, internal tags
  *   are removed, and markdown is flattened to plain words.
  * Used for: bonsaiReplyReadyToast.
- * Solves: The notification said only "Reply ready"; a short answer can now be read without
- *   leaving the game, and a hidden spoiler is never put on screen over the game.
+ * Solves: lets a short answer be read from the notification without leaving the game, and keeps a
+ *   hidden spoiler from ever being put on screen over the game.
  * Does not: Know the Ask mode, read settings, or decide whether to notify. Returns null when no
  *   safe text is left, and the caller then shows the plain notification.
  * Gotchas:
  *   - Steam draws each line on one row and cuts it with its own ellipsis. Measured on the Deck and
- *     on a monitor (plan 38 § 3, same on both): the title line held `T01-T02-…-T11` (43 characters)
+ *     on a monitor (same on both): the title line held `T01-T02-…-T11` (43 characters)
  *     and the body line `w01 w02 … w09` (35 characters). The font is proportional, so the budgets
  *     below are widths worked out from those two strings, not letter counts, with 18 percent to
- *     spare. The long dash, CJK text and emoji count as wide; a letter count let a dash-heavy line
+ *     spare. The long dash, CJK text and emoji count as wide; a letter count would let a dash-heavy line
  *     run past the edge.
  *   - A heading or list item with no closing mark gets a full stop, so items do not run together.
  *   - Lines break at a space, so Steam's cut never lands in the middle of a word. The one exception
@@ -72,7 +72,7 @@ function countingString(prefix: string, sep: string, count: number): string {
 }
 
 /**
- * How wide each line is, from what Steam drew before its own ellipsis (plan 38 M2): the title
+ * How wide each line is, from what Steam drew before its own ellipsis: the title
  * line showed `T01-…-T11-` and the body line `w01 … w09 w`, each followed by the ellipsis.
  */
 export const TITLE_LINE_WIDTH = toastTextWidth(`${countingString("T", "-", 11)}-${ELLIPSIS}`);

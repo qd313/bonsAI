@@ -4,7 +4,7 @@
  * Used for: the reply-ready notification's text (toastAnswerPreview), which drops the table.
  * Solves: A table's bars and dashes showing up as clutter in a one-line preview.
  * Does not: Touch anything but tables. The file's name is left over from the removed read-aloud
- *   feature; moving the finder next to toastAnswerPreview is a later step.
+ *   feature.
  */
 
 /** A row with a bar in it. A fence marker line never counts, even with a bar in its label, so

@@ -9,12 +9,11 @@
  * Used for: `buildAnswerBubbleElement`, both while an answer is still arriving and once it is
  * finished, and Copy (`answerCopyText`), which puts a blank line wherever the screen cuts.
  *
- * Solves: The answer must look the same while it writes and after it finishes (plan 93, the
- * maintainer's pick on the mock-up board, tab 3, option A). The old cut looked ahead: it merged
- * whole paragraphs up to 900 letters, so where a section ended depended on how long the NEXT
- * paragraph turned out to be, and a one-paragraph answer was cut every 300 letters only if no second
- * paragraph ever came. Text still arriving could not know either, so the answer was drawn as one
- * block while it wrote and re-cut at the finish. Every cut here is decided by the text BEFORE it, so
+ * Solves: the answer must look the same while it writes and after it finishes. A cut that looks
+ * ahead, merging whole paragraphs up to 900 letters, would make where a section ends depend on how
+ * long the NEXT paragraph turns out to be, and a one-paragraph answer would be cut every 300 letters
+ * only if no second paragraph ever came. Text still arriving cannot know either, so the answer would
+ * be drawn as one block while it wrote and re-cut at the finish. Every cut here is decided by the text BEFORE it, so
  * a section that has closed while the answer writes is exactly the section the finished answer has.
  *
  * Does not: Remove the model's own control tags (`stripAssistantDisplayTags.ts` runs first), or
@@ -39,8 +38,8 @@ import { stepFence, type OpenFence } from "./markdownFenceReader";
  * How full a section gets before it closes at the next good place, in letters.
  *
  * About a third of a screen of the Deck's reading area (roughly 45 letters a line, 40 lines a screen),
- * so a section usually ends between 600 and 900 letters: the "about half a screen" of the
- * maintainer's call of 2026-09-06, now decided looking backwards only (the session's call, plan 93).
+ * so a section usually ends between 600 and 900 letters, about half a screen. A section is decided
+ * looking backwards only.
  */
 export const SECTION_FULL_CHARS = 600;
 
@@ -119,8 +118,8 @@ export function cutAnswerSections(text: string, final = true): string[] {
       !SETEXT_UNDERLINE.test(line) &&
       !(prevInList && !LIST_ITEM.test(line));
     /* A fence that starts a paragraph starts a section; one that opens inside a paragraph stays
-       with it (the old cut kept such a paragraph whole: a "**7." heading above a hidden block was
-       otherwise a four-letter stop of its own, plan 93 round 2). */
+       with it (a "**7." heading above a hidden block would
+       otherwise be a four-letter stop of its own). */
     if ((sawBlank && (holdsFence || opensFence)) || (full && (sawBlank || safeLineBreak))) cut(lineStart);
     if (opensFence) holdsFence = true;
     sawBlank = false;

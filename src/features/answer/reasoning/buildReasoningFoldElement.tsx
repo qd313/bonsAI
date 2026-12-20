@@ -23,15 +23,15 @@
  *     the answer                   Up from its first section: Steam's own move, onto the block
  *
  * The two hand the ring to each other through `reasoningFoldHandles()`, filled by their refs; the
- * scrolling and the landing placement are in reasoningBlockReading.ts. The plan 82 bug this answers:
- * the block used to be plain text, so one Down from the line jumped the whole block into the answer.
+ * scrolling and the landing placement are in reasoningBlockReading.ts. The block is a stop of its own
+ * so that one Down from the line does not jump the whole block into the answer, as it would for plain text.
  *
  * Gotchas:
  *   - The line is drawn exactly like the Show details line below the answer, and shares its
- *     classes on purpose (D76 made that the shape a single reply-level control takes here). It is
+ *     classes on purpose: that is the shape a single reply-level control takes here. It is
  *     not the small-button component.
  *   - B is handled with `onCancelButton`, and attached only while the block is open. Measured on
- *     device 2026-08-28 (GlossaryTermChip.tsx): `onButtonDown` does receive B, but returning
+ *     device (GlossaryTermChip.tsx): `onButtonDown` does receive B, but returning
  *     true from it does NOT stop Steam also backing the ring out of the panel, while
  *     `onCancelButton` plus `preventDefault` genuinely consumes the press. The same measurement
  *     found that merely having the handler attached eats B even when it does nothing, which is why
@@ -114,7 +114,7 @@ export function buildReasoningFoldRow({
    * function called during render, so there are no hooks to keep one in.
    */
   const rowEl: { current: HTMLElement | null } = handles?.line ?? { current: null };
-  /* With the block open, Down reads it first (plan 82); the block's own Down goes on into the answer. */
+  /* With the block open, Down reads it first; the block's own Down goes on into the answer. */
   const moveDown = () =>
     (open && handles ? enterReasoningBlock(handles.block.current, handles.blockNav) : false) || onMoveDown();
 
@@ -126,8 +126,7 @@ export function buildReasoningFoldRow({
     /*
      * On the Deck this row can own the controller's highlight while the browser's own idea of the
      * focused element is somewhere else entirely, so the check has to read Steam's ring. Asking
-     * the browser instead is what made three earlier hand-offs dead code (docs/testing.md,
-     * MICRO-04).
+     * the browser instead is what made three earlier hand-offs dead code.
      */
     if (el && !elementHasGamepadFocus(el)) return false;
     return isDown ? moveDown() : onMoveUp();
@@ -153,9 +152,8 @@ export function buildReasoningFoldRow({
       {...({
         /*
          * Its own nav node, so Down from the question reaches the line by Steam's transfer
-         * (focusRegisteredReplyStop takes it first). The plain focus() it used to get moved the page's focus
-         * while the ring stayed on the question whenever the panel's page had lost the browser's focus
-         * (plan 97 block B, workshop:test-evidence/plan97-P97-B-FREEZE-2.json).
+         * (focusRegisteredReplyStop takes it first). A plain focus() would move the page's focus
+         * while the ring stayed on the question whenever the panel's page had lost the browser's focus.
          */
         navRef: replyStopNavRef("show-reasoning"),
         onMoveUp: () => onMoveUp(),
@@ -192,14 +190,14 @@ export type ReasoningOpenBlockNav = {
  * In: the whole thinking the computer side kept, and how it joins the line and the answer.
  * Out: it, as written, above the answer.
  *
- * Line breaks are kept as the model wrote them and nothing inside is masked — the maintainer's
- * call: the closed line is the fence, not the words inside. Only the marks the model writes for
+ * Line breaks are kept as the model wrote them and nothing inside is masked: the closed
+ * line is the fence, not the words inside. Only the marks the model writes for
  * itself go: its "Thinking Process:" heading, stars and backticks (a quoted tag showed as
- * `<bonsai-status>` with its backticks in 3 of 6 Deck tries, plan70-THINKING-SPOILER-01-try2.json).
+ * `<bonsai-status>` with its backticks in 3 of 6 Deck tries, workshop:test-evidence/plan70-THINKING-SPOILER-01-try2.json).
  *
- * The ring sits on the block while it is read (plan 82): the panel moves at most one screen a press
- * and the reasoning stays under the ring. It used to be plain text with the ring left on the line,
- * and the next Down went straight into the answer, 555 px in one press on the Deck. Left and Right
+ * The ring sits on the block while it is read: the panel moves at most one screen a press
+ * and the reasoning stays under the ring. With plain text and the ring left on the line,
+ * the next Down went straight into the answer, 555 px in one press on the Deck. Left and Right
  * hold still, as on an answer section (Left otherwise left the panel for Steam's own rail). B closes
  * it from here as from the line. Without `nav` (a test drawing the block alone) nothing hands on.
  */
@@ -226,15 +224,15 @@ export function buildReasoningOpenBlock(
         /*
          * Marks the block as a stop. Steam treats a Focusable as a container unless something does, and
          * skips a container with no stops inside; the block holds only text and has no A handler. On the
-         * Deck (build efd4258b, plan82-P82-REASONING-BLOCK-PAGES.json) it was skipped both ways: Down from
+         * Deck it was skipped both ways: Down from
          * the line went straight to the answer, Up from the answer straight to the line, 751 px in one
-         * press. The deleted saved-chats row hit the same trap and had the same flag.
+         * press (workshop:test-evidence/plan82-P82-REASONING-BLOCK-PAGES.json).
          */
         focusable: true,
         navRef: nav?.handles.blockNav,
         onMoveDown: () => moveDown(),
         onMoveUp: () => moveUp(),
-        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts, plan 105). */
+        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: (evt: unknown) => leftAtEdge("reasoning-block", evt),
         onMoveRight: () => true,
         /* String-shaped presses only (tests, a desktop keyboard), so one press never fires both. */
@@ -284,12 +282,11 @@ export function buildReasoningFold({ text, ...row }: BuildReasoningFoldArgs): Re
 }
 
 /**
- * Feature: the live thinking block's lines, while the model works (the maintainer's option B,
- * 2026-09-27).
+ * Feature: the live thinking block's lines, while the model works.
  * In: the step lines from useReasoningFoldState. Out: one line each, finished steps faded.
  *
  * The fade is set here rather than in the stylesheet so the block's rule in section-6.ts (size,
- * italics, six-line height, newest line at the bottom) stays exactly as it was.
+ * italics, six-line height, newest line at the bottom) is left alone.
  */
 export function buildLiveReasoningSteps(lines: readonly LiveStepLine[]): React.ReactElement[] {
   return lines.map((line, i) => (

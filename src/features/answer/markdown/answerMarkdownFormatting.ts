@@ -18,9 +18,8 @@ import { textPx } from "../../../styles/textPx";
 
 /**
  * The answer's line spacing, as a multiple of its 12px text: 15px from one line to the next.
- * Was 1.4 (16.8px, measured on the Deck 2026-09-25) until the maintainer asked for tighter lines
- * the same night -- "we're fighting for space" -- which gives a 20-line answer back about two
- * lines of room. Shared with answerBubble.ts, whose rules set it again inside the bubble.
+ * Tight on purpose, because room in the panel is short: against 1.4 (16.8px) it gives a 20-line
+ * answer back about two lines of room. Shared with answerBubble.ts, whose rules set it again inside the bubble.
  */
 export const ANSWER_LINE_HEIGHT = 1.25;
 

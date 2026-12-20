@@ -10,7 +10,7 @@
  * Used for: bonsaiReplyReadyToast, to decide whether to show a notification at all, and the main tab
  * itself, to know whether it should jump to the reply the moment it opens. A second flag says whether
  * bonsAI's panel shows at all (any tab), for the notice after a Steam screenshot
- * (screenshotNoticeWatch.ts), which shows no notice while the panel is in front (plan 110d, d4-A).
+ * (screenshotNoticeWatch.ts), which shows no notice while the panel is in front.
  *
  * Solves: without this, the "reply is ready" notification could not tell whether the player was
  * already looking at the answer, and would either notify every time regardless or never at all.
@@ -38,10 +38,10 @@ export function setReplySurfaceVisible(visible: boolean): void {
  * Keep the flag in step with the panel while it is mounted, and clear it when the panel goes.
  *
  * The clearing is the part that matters. Closing the Quick Access Menu, or backing out of bonsAI to
- * Decky's list, unmounts the panel, and nothing mounted is left to write `false`. The flag then held
- * its last value, true, so a reply finishing in the background read as "already on screen" and the
- * notification skipped itself. On the Deck 2026-09-23 (plan 64) it never appeared in two tries,
- * one closing the menu with the controller's shortcut and one backing out with B.
+ * Decky's list, unmounts the panel, and nothing mounted is left to write `false`. The flag would then hold
+ * its last value, true, so a reply finishing in the background would read as "already on screen" and the
+ * notification skipped itself. (On the Deck it never appeared in two tries,
+ * one closing the menu with the controller's shortcut and one backing out with B.)
  */
 export function useReplySurfaceVisibility(visible: boolean): void {
   useLayoutEffect(() => {

@@ -473,7 +473,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `MainTabChatTranscript.coveredEndingChoice.test.tsx`.
 - **The ring on a word inside a section, or round the whole answer.** With the page's focus gone, Steam may keep the ring
   on a section's first underlined word, and Down and Up then scroll on past it and never bring the panel back
-  (`answerBubbleBoxLanding.ts`). Pinned by `answerBubbleNavigation.lostFocusWord.test.ts`. Steam also puts the ring round
+  (`answerBubbleBoxLanding.ts`). Pinned by `answerBubbleNavigation.ringFollowsScroll.test.ts`. Steam also puts the ring round
   the whole answer when LB and RB leave the Main tab and come back, or when a redraw takes the section that held it. The
   bubble is no stop, so one press leaves it. Down puts the ring on the uppermost section showing. Up puts it on the topmost
   section that is whole on screen, or with none whole, on the one showing the most (`stepIntoPartFromWhole`,

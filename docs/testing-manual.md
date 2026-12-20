@@ -247,7 +247,7 @@ Policy: `bonsai://policy/decky-ui-focus`. Patterns: `bonsai://architecture/focus
 
 - [ ] **FOCUS-GRAPH-01** Every focus stop listed in the section parent
 - [ ] **FOCUS-GRAPH-02** D-pad Up/Down reaches each stop (no skips)
-- [ ] **FOCUS-GRAPH-03** Sliders / horizontal groups: Left/Right on the **focus owner** (bridge if needed)
+- [ ] **FOCUS-GRAPH-03** Sliders / horizontal groups: Left/Right on the **focus owner** (a slider's parent wires its thumb; no bridge)
 - [ ] **FOCUS-GRAPH-04** Cross-section links via parent refs
 - [ ] **FOCUS-GRAPH-05** Coverage note in [testing.md](testing.md) (template: any earlier control's coverage note)
 

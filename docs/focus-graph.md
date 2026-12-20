@@ -152,7 +152,7 @@ it lands, so it does not replace reading this page first.
 27. **When a focus bug lands:** read the newest screenshots by directory listing (`screenshots/` is not tracked, so a
     file search finds nothing), name the section parent and its stops, match them to a pattern in
     [focus-graph-patterns.md](../packages/bonsai-mcp/knowledge/architecture/focus-graph-patterns.md), and apply one fix
-    that the evidence supports: the graph owner, the registry, or the slider bridge. Not speculative styling.
+    that the evidence supports: the graph owner, the registry, or the slider's parent wiring. Not speculative styling.
 
 ## 2. Four worked examples
 

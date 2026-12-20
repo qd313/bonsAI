@@ -1,6 +1,6 @@
 """The search leaves its question vector for the chips fetched after the answer (plan 103, lane C1).
 
-Runs the real retrieval against the seed library (built the same way test_knowledge_base_service builds
+Runs the real retrieval against the seed library (built the same way knowledge_base_service_support builds
 it) with only the embedding call and its availability mocked. The question's vector is set to a stored
 note's own vector, so which chip should lead afterwards is known in advance. What this pins:
 

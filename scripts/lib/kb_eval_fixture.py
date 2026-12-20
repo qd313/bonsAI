@@ -12,7 +12,7 @@ Purpose: The search test's questions used to live in one file (tests/fixtures/kb
 Used for: scripts/kb/eval_kb_embed_models.py, scripts/measure_kb_thin_match.py,
     scripts/measure_kb_floor_holdout.py and the tests that read the questions (test_eval_kb_arms,
     test_compat_topic_router, test_compat_patterns_plain_words, test_asked_entity_extraction,
-    test_kb_game_tip_meaning, test_knowledge_base_service, test_kb_eval_fixture). Tests load it with
+    test_kb_game_tip_meaning, test_knowledge_base_routing_and_game_tips, test_kb_eval_fixture). Tests load it with
     `load_script("kb_eval_fixture")`; the scripts import it by name once scripts/lib is on their path.
 Solves: Four question writers working at the same time on one file, and a reader that quietly leaves out a
     question because it opened only the main file.

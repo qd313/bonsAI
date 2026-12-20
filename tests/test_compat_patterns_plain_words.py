@@ -27,7 +27,7 @@ BY_ID = {int(t["pattern_id"]): t for t in TIPS}
 # Every phrase is one a person typed in one of the 24 sentences, or the nearest everyday form of it.
 # Tip 76 does not say "install" on purpose: with that word a storage tip becomes a plain keyword hit for
 # "installs on the memory card", which test_topic_recall_reaches_tips_that_share_no_word_with_the_question
-# (tests/test_knowledge_base_service.py) pins as not happening.
+# (tests/test_knowledge_base_compat_meaning_search.py) pins as not happening.
 PLAIN_WORDS = {
     "01": (125, ("home screen", "quits")),
     "02": (125, ("shuts itself off", "home screen")),

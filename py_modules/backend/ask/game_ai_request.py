@@ -76,6 +76,15 @@ How it works:
    where they are appended for exactly why).
 7. A Show details record is built for this turn and saved, and the final answer is handed back.
 
+Where each step lives (each file's own header says what it needs and hands back): the three early
+exits in ask_early_returns.py; the chat, the game and the follow-up wording in ask_turn_facts.py;
+the game's logs in ask_game_logs.py; the power facts in ask_power_facts.py; what the question names
+and the spoiler profile in ask_spoiler_rules.py; the power suggestion, the ending cover, the safety
+notice and the quiet checker in ask_answer_cleanup.py; the failure reply in ask_turn_result.py. The
+notes search, the follow-up memory, the question to the AI, the Show details record and the final
+result stay in this file: the tests replace names here, and the last three each read too many of the
+turn's values to hand over cleanly.
+
 Gotchas:
 - The whole thing is wrapped in one try/except. Anything unexpected inside still returns a
   normal-shaped reply — a plain "something went wrong" message plus its own Show details record

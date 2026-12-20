@@ -17,10 +17,10 @@ button drives `download_voice_model()` and `install_whisper_cli()`.
 Solves: Whisper reads a fixed window of audio per pass, so a running game
 slows down when the plugin asks for many passes, and stitching many short
 overlapping reads together repeats or drops words at the seams (found on the
-Deck on 2026-10-10: base.en took about 4.2 s per pass with a game running and
+Deck: base.en took about 4.2 s per pass with a game running and
 fell behind, tiny.en repeated phrases). Here the live words are only a
 preview that is replaced as a whole on every pass, and the text you keep is the
-one pass over the whole recording at Stop (plan 88). This file also copes with
+one pass over the whole recording at Stop. This file also copes with
 a Deck whose CPU does not support every instruction the built whisper binary
 assumes, and with a background plugin process that cannot simply "open the
 microphone" the way a normal desktop app can.
@@ -30,14 +30,6 @@ are out of scope today. When the always-on background engine from
 voice_whisper_daemon is available, this file prefers it over spawning its
 own whisper-cli process for every decode pass; see that file for how that
 shared engine is started and stopped.
-
-Split (2026-09-24): finding and opening the microphone moved to
-voice_audio_capture_service.py, downloading the speech model moved to
-voice_model_download_service.py, turning one whisper decode pass into
-text moved to voice_transcript_decode_service.py, and compiling whisper.cpp
-from source inside its podman container moved to voice_engine_build_service.py.
-Every name any of them took is still imported back in here, so nothing outside
-this file had to change.
 
 How it works:
 
@@ -89,10 +81,6 @@ Gotchas:
    test file before the binary is ever trusted, and
    `_voice_bin_mark_cpu_safe()` remembers a pass so that check is not
    repeated on every single recording.
- - `status()` carries a comment recording a real bug: a past edit left its
-   body unreachable behind another method's return, and every voice request
-   failed with a missing-attribute error until it was restored. Worth
-   reading if this method is ever touched again.
  - `stop()` returns only when the final text is ready, and its wait for the
    worker thread is long on purpose: the engine is released right after it,
    and releasing it under a pass still running made the next press unreliable.
@@ -192,21 +180,21 @@ from backend.voice.voice_whisper_daemon import get_whisper_engine
 BYTES_PER_SECOND = SAMPLE_RATE * CHANNELS * SAMPLE_WIDTH
 # The shortest rest between two live passes. A fast pass must not run ten times a second.
 TRANSCRIBE_INTERVAL_S = 0.4
-# How many times as long as the last pass took the rest must be, with a game running (plan 88). A pass
-# on the Deck with a game running took about 4.2 s (base.en, 2026-10-10) and the old loop started the
-# next one at once, so the engine worked nearly all the time and the game fell from 60 to 35 frames a
+# How many times as long as the last pass took the rest must be, with a game running. A pass
+# on the Deck with a game running took about 4.2 s (base.en) and passes started
+# at once, so the engine worked nearly all the time and the game fell from 60 to 35 frames a
 # second. Resting as long as the pass took keeps the engine busy about half the time at most.
 LIVE_REST_FACTOR_GAME = 1.0
 # With no game running there is nothing to protect, so the rest is only the floor above and passes run
-# back to back, as before plan 88. Plan 88's rest of one pass length made a base.en pass (about 2.5 s
-# on the Deck, 2026-10-11) change the words only every 4.4 to 5.5 s: the first words came about 4.4 s
+# back to back: resting one pass length made a base.en pass (about 2.5 s
+# on the Deck) change the words only every 4.4 to 5.5 s: the first words came about 4.4 s
 # after the press, and a 9-second phrase showed no live words before Stop at all.
 LIVE_REST_FACTOR_NO_GAME = 0.0
 # A live block reads the recording from where the block began. Whisper reads 30 s at a time, so a
 # block stops growing at 28 s: it is read once more over exactly those 28 s, frozen, and the next
 # block starts where it ended. Text from two blocks is joined, never matched on overlap.
 BLOCK_SECONDS = 28
-# A recording stops by itself here, as if Stop had been pressed (plan 88). Nobody asks a question for
+# A recording stops by itself here, as if Stop had been pressed. Nobody asks a question for
 # two minutes, the whole recording is kept in memory (about 3.8 MB), and the final pass has to read it.
 MAX_RECORDING_SECONDS = 120
 # How long stop() waits for the worker thread: a live pass already running (the engine's own deadline
@@ -429,12 +417,7 @@ class VoiceTranscriptionSession:
     def status(self) -> dict[str, Any]:
         """Snapshot of the live session state for RPC polling.
 
-        Restored 2026-08-03. ``742db60`` (Voice STT session daemon) replaced this method's
-        signature line with ``_transcribe_pcm`` and never re-added it, leaving these two body
-        lines stranded as unreachable code after that method's ``return``. ``start()``,
-        ``stop()`` and both voice RPCs all call it, so voice raised
-        ``AttributeError: 'VoiceTranscriptionSession' object has no attribute 'status'`` on
-        every attempt from then until this fix.
+        ``start()``, ``stop()`` and both voice RPCs all call it.
         """
         with self._lock:
             return dict(self._state)

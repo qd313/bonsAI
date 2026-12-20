@@ -7,8 +7,7 @@ times a second and turns it into a percent of the file's known size, so the card
 Used for: voice_model_download_service._download_model_file, around its curl run. Python's own fallback download
 reports its progress itself and does not need this.
 
-Solves: On the Deck the card read "0 of 148 MB" for the whole speech-model download (Reinstall voice engine,
-20 November 2026), because curl was the download and nothing ever told the card how much had arrived.
+Solves: On the Deck the card read "0 of 148 MB" for the whole speech-model download (Reinstall voice engine), because curl was the download and nothing ever told the card how much had arrived.
 
 Does not: Touch the file (it only reads its size), decide what a finished file must look like (size and sha256 are
 checked afterwards), or report 100 (only the finished install does that).

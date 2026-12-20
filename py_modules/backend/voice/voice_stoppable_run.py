@@ -1,8 +1,8 @@
 """Title: Running a podman step that a Cancel can stop
 
 Purpose: The voice engine is made in two long podman steps: pulling an image (up to 15 minutes) and a
-container that compiles the program (up to 30 minutes). They used to run as one blocking call each, so a
-Cancel pressed meanwhile was not heard until the step ended on its own. This runs such a step as a process
+container that compiles the program (up to 30 minutes). Run as one blocking call each, a
+Cancel pressed meanwhile would not be heard until the step ended on its own. This runs such a step as a process
 that is looked at every half second: when the cancel flag is set, or the time limit passes, the step is
 stopped and, for the build, the container it started is removed.
 
@@ -11,8 +11,8 @@ voice_engine_build_service._run_whisper_container_build (the compile). Both the 
 (through starter_voice_engine.py) and the voice install's own cancel flag reach them through
 install_whisper_cli, so there is one stop for both.
 
-Solves: A Cancel during the voice engine build used to leave the build running for up to half an hour with the
-screen still saying it was working. Now it ends within a second or two and leaves no process and no container.
+Solves: A Cancel during the voice engine build that leaves the build running for up to half an hour with the
+screen still saying it was working. A Cancel here ends it within a second or two and leaves no process and no container.
 
 Does not: Delete what a step already put on disk. A pulled image stays in podman's own storage (a later
 install reuses it), and files the build had already copied into the plugin's voice_bin folder stay there; the

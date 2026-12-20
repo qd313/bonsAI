@@ -7,7 +7,7 @@ libraries). Before the engine is run, `check_voice_engine()` reads the files aga
 Used for: voice_engine_build_service.py (writes the record after a build, reads the compiler
 lines the build script left behind), voice_whisper_runtime.py (checks before any engine program
 is run) and voice_transcription_service.py (says why the engine was refused).
-Solves: Two things the 2026-11-17 review found. The build fetches its compiler at whatever
+Solves: Two gaps. The build fetches its compiler at whatever
 version the package servers have that day, so two Decks can build different engines: the record
 now says which. And nothing noticed if a built program was changed or cut off after the build:
 now it is not run, and the person is told in plain words how to rebuild it.

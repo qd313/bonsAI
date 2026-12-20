@@ -171,7 +171,7 @@ async def install_voice_engine(self, PLUGIN_ROOT: str, model_id: str = "", reins
 
 
 async def cancel_voice_install(self):
-    """Ask the running voice install to stop (the card's Cancel, plan 106 lane F3).
+    """Ask the running voice install to stop (the card's Cancel).
 
     Sets the install's own stop flag: the engine's image pull and build end within a second or two (their
     container is removed), and the speech-model download stops its curl the same way. The install then ends with

@@ -9,10 +9,9 @@ or puts it back.
 
 Used for: voice_engine_build_service.py (both the full build and the whisper-server-only build).
 
-Solves: Two things the 2026-11-17 security review found. The build used to copy over the engine folder and
-never emptied it, so a library left by an earlier build stayed there, was loaded by the engine programs
-before anything else, and was then written into the record as approved. And a Cancel in the middle of the
-copy could leave cut-off files that an engine with no record yet would "trust once". Now the engine folder
+Solves: Two security gaps. Copying over the engine folder without emptying it would leave a library from an
+earlier build in place, loaded by the engine programs before anything else and then written into the
+record as approved. And a Cancel in the middle of the copy could leave cut-off files that an engine with no record yet would "trust once". Now the engine folder
 only changes after a good compile; a Cancel or a failed build deletes the spare folder and leaves the old
 engine exactly as it was.
 

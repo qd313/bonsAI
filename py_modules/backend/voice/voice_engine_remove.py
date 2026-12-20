@@ -1,7 +1,7 @@
 """Title: Removing the voice engine and the speech model on purpose (the first half of Reinstall)
 
-Purpose: Reinstall voice engine, pressed on an engine that is already there, used to do nothing: the install
-found the engine and the model in place and ended. Now Reinstall removes them first, so the install that follows
+Purpose: Reinstall voice engine, pressed on an engine that is already there, would do nothing if the install
+found the engine and the model in place and ended. So Reinstall removes them first, so the install that follows
 really downloads, builds and downloads again, as its notice says. This file does the removing: the engine's
 programs and libraries, then everything that vouches for them (the "CPU safe" marker, the shared server's pid
 file, the record and, last, the "was recorded" marker), then the speech model's file, then the build image that
@@ -9,8 +9,8 @@ podman keeps, so the image is fetched again too.
 
 Used for: voice_rpc.install_voice_engine, when the screen asks for a reinstall.
 
-Solves: A reinstall that was a no-op behind a notice that promised a download (plan 107, lane R1), and the
-reviewers' rules for removing an engine (security reads of lanes V1 and V2, 2026-11-19 and 2026-11-20): one lock
+Solves: A reinstall that is a no-op behind a notice that promised a download, and the
+rules for removing an engine safely: one lock
 for everything that changes the engine files, taken and let go on one thread; the record kept until every
 engine file is gone, so a folder that could not be emptied reads "changed" and never "trusted once"; links
 removed and never followed; the answer to "is it really gone?" checked, not assumed.

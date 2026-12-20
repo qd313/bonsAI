@@ -10,8 +10,8 @@ Used for: voice_transcription_service.VoiceTranscriptionSession -- `observe()` o
 chunk the capture process delivers, `window_voiced()` before every decode pass, and
 `speech_rms()` to judge a pass's text by how loud the speech itself was.
 
-Solves: Found on the Deck on 2026-10-09 and reproduced on 2026-10-10 with a recorded
-sentence played quietly: the gate used to compare the AVERAGE loudness of the last three
+Solves: Found on the Deck and reproduced with a recorded
+sentence played quietly: comparing the AVERAGE loudness of the last three
 seconds against one fixed number (120). The Deck's own microphone is quiet (speech peaks at
 about 150 to 250), so a normal speaker's average, which includes the gaps between words,
 sat just under the number. The first couple of seconds passed (the button press and the
@@ -61,7 +61,7 @@ MIN_HISTORY_SLICES = 10
 # click of the button does not start a decode.
 MIN_VOICED_SLICES = 4
 # How much quiet is kept after the last loud slice when the final read trims a recording's end
-# (plan 89). Half a second, not less: a soft last syllable can sit under the loudness gate, and a
+# Half a second, not less: a soft last syllable can sit under the loudness gate, and a
 # quiet speaker's last word must not be clipped. The start of a recording is never trimmed -- the
 # same gate would clip the quiet first word of a soft speaker, and silence there did no harm.
 TAIL_KEEP_S = 0.5
@@ -120,7 +120,7 @@ class VoiceLevelGate:
         """How loud the SPEECH in `pcm` is: the RMS of only its voiced slices, 0.0 if it has none.
 
         The whole-recording average is useless for the "is this lone 'yes' real?" check, because a
-        long recording is mostly pauses (plan 88): one second of clear speech in thirty seconds of
+        long recording is mostly pauses: one second of clear speech in thirty seconds of
         room tone averages far under the filler bar. The voiced slices alone say how loud the
         person actually spoke.
         """
@@ -131,7 +131,7 @@ class VoiceLevelGate:
         return math.sqrt(sum(level * level for level in loud) / len(loud))
 
     def trim_trailing_silence(self, pcm: bytes) -> bytes:
-        """`pcm` without the silence after the speech, for the one final read at Stop (plan 89).
+        """`pcm` without the silence after the speech, for the one final read at Stop.
 
         Whisper invents short words ("you") on silence, and a person pauses before pressing Stop,
         so the end of a recording is often silence. A read that never hears the silence cannot

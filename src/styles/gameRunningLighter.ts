@@ -31,7 +31,7 @@ const MARK = ".bonsai-scope .bonsai-main-tab-column--game-steady";
 export function buildGameRunningLighterSection(): string {
   return `
 /* ==========================================================================
-           LIGHTER WHILE A GAME RUNS (plan 70)
+           LIGHTER WHILE A GAME RUNS
            ========================================================================== */
         ${MARK} .bonsai-unified-input-host.bonsai-unified-input--asking.bonsai-glass-panel,
         ${MARK} .bonsai-unified-input-host.bonsai-unified-input--capturing.bonsai-glass-panel {

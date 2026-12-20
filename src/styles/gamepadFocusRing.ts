@@ -62,11 +62,11 @@ export function buildGamepadFocusRingStylesheet(): string {
            GAMEPAD FOCUS RINGS (.gpfocus)
            ========================================================================== */
 
-        /* Reverted 2026-08-04: a blanket \`button.gpfocus\` / \`:focus-visible\` rule was added here
+        /* No catch-all ring rule here (no blanket button.gpfocus or :focus-visible rule). One was tried
            to make unclassed buttons consistent, but it painted bonsAI's thick rounded ring onto
-           controls that SteamOS already outlines with a faint white rectangle — not the look the
-           maintainer wants. Consistency is still the goal; the way to get it is for controls to be
-           real Decky \`Focusable\`s so SteamOS styles them natively, NOT to spread this ring wider.
+           controls that SteamOS already outlines with a faint white rectangle, which is not the look
+           wanted. Consistency is still the goal; the way to get it is for controls to be
+           real Decky Focusables so SteamOS styles them natively, NOT to spread this ring wider.
            Do not re-add a catch-all ring rule here. */
 
         .bonsai-scope .bonsai-attach-menu-surface .bonsai-attach-menu-item.gpfocus,
@@ -81,11 +81,10 @@ export function buildGamepadFocusRingStylesheet(): string {
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn:focus-visible {
           ${ringInset}
         }
-        /* The character picker's tiles. Added 2026-09-05: these are Decky \`Button\`s with no class
+        /* The character picker's tiles. These are Decky Buttons with no class
            of their own, so no rule here matched them and they fell back to the browser's own hairline
-           focus ring — a different look from every other control in the plugin, and unreadable against
-           the tile's own border. The maintainer saw it on device and called it: "why is the AI
-           character screen have rings that are yellow? they should be white". Not a catch-all (see the
+           focus ring, a different look from every other control in the plugin (yellow, where every
+           other ring is white) and unreadable against the tile's own border. Not a catch-all (see the
            note above): the selector names this one grid, whose column already carries 6px of padding
            for exactly this ring (PICKER_GRID_RING_PAD_PX). */
         .bonsai-scope .bonsai-ai-char-grid-col button.gpfocus,
@@ -115,7 +114,7 @@ export function buildGamepadFocusRingStylesheet(): string {
         /* A glass button inside a popup (the two-button confirm box's Cancel, the first-run popup's Not
            now and Find LAN): the same ring the Settings tab's glass buttons wear (sections/scopeBase.ts
            has the rule for the plugin's own box; a popup is drawn outside it and carries this sheet
-           instead). Needed since 2026-10-22: with its own fill a button never shows Steam's white focus
+           instead). Needed because with its own fill a button never shows Steam's white focus
            fill, so without this rule the ring on Cancel would be invisible. */
         .bonsai-scope button.bonsai-settings-focus-btn.gpfocus,
         .bonsai-scope button.bonsai-settings-focus-btn:focus-visible {
@@ -127,8 +126,8 @@ export function buildGamepadFocusRingStylesheet(): string {
            screen, the help box, the character picker): Steam's own footer, outside the plugin's scope,
            whose plain button turns solid white with dark words under the ring. The box is found by the
            plugin's scope inside it (:has), and only the plain button changes: it keeps the plugin's
-           glass fill and wears the inset ring; Steam's blue stays on the action. The maintainer's call,
-           2026-10-22: no box shows a white block. */
+           glass fill and wears the inset ring; Steam's blue stays on the action. No box shows a
+           white block. */
         .GenericConfirmDialog:has(.bonsai-scope) .DialogFooter button.DialogButton.gpfocus:not(.Primary),
         .DialogContent:has(.bonsai-scope) .DialogFooter button.DialogButton.gpfocus:not(.Primary) {
           background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%) !important;

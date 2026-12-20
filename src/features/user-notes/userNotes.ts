@@ -24,7 +24,7 @@ const RING = `
 /** The card's, the kept line's and the notes line's rules, ready to fold into the scoped stylesheet. */
 export function buildUserNotesSection(): string {
   return `
-        /* Plan 92 lane N2: the note card under the rating row. */
+        /* The note card under the rating row. */
         .bonsai-scope .bonsai-note-card {
           box-sizing: border-box;
           width: 100%;

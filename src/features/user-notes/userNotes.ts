@@ -1,9 +1,8 @@
 /**
  * Title: The note card, the "Read N of your notes" line and the kept note's look
  *
- * Purpose: The stylesheet for src/features/user-notes (plan 90 § 2a, plan 92 lane N2), drawn on the
- * mock-up board's tab 7, round 2, option B (docs/demos/mockup-board/src/47b-notes-r2.js and the rules
- * in 48b-round2.css). The card is a small cyan-edged panel under the rating row: a lead line, the note's
+ * Purpose: The stylesheet for src/features/user-notes, following the mock-up board's drawing
+ * (docs/demos/mockup-board/src/47b-notes-r2.js and the rules in 48b-round2.css). The card is a small cyan-edged panel under the rating row: a lead line, the note's
  * words, three choices (Keep filled blue, Edit and Not now outlined) and the "For: <game> ▸" line. The
  * line above an answer is a small cyan pill with a pin and a chevron. Every letter size goes through the
  * Text size helper, like the rest of the sheet.

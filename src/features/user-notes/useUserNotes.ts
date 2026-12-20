@@ -1,7 +1,7 @@
 /**
  * Title: Asking the back end to keep, change or remove a note
  *
- * Purpose: The calls the note card and the notes sheet make (plan 92, contract C3): save a new note
+ * Purpose: The calls the note card and the notes sheet make: save a new note
  * from an offer, switch a note on or off, and remove one. The list call is the Search tab's own
  * (`listUserNotes` in search-tab/searchApi.ts), reused here so there is one place that knows its shape.
  * Every call goes through the same deadline wrapper as the rest, and a refusal comes back with the back

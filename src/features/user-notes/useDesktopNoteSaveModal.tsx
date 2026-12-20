@@ -42,9 +42,9 @@ type DesktopNoteExchange = {
  * In: this session's newest question and answer (or null), and the chat's turns as loaded from its
  * file, oldest first.
  * Out: the one question and answer the Desktop note saves, or null when the chat has no answer at
- * all (an empty chat) -- the chat row draws its save icon only when this is not null.
- * Plan 72 job E: this used to be this session's answer alone, so an older saved chat (the Deck's
- * "Hades" chat, every answer from earlier sessions) had nothing to save and showed no icon.
+ * all (an empty chat) -- the chats menu's Save to Desktop note is greyed out when this is null.
+ * It is not this session's answer alone: an older saved chat (the Deck's "Hades" chat, every answer
+ * from earlier sessions) still has an answer to save.
  */
 export function desktopNoteExchangeFor(
   lastExchange: DesktopNoteExchange | null,

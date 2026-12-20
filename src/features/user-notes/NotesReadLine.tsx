@@ -4,11 +4,11 @@
  * Purpose: When an answer was written with some of the person's notes in hand, one small line sits between
  * the question and the answer: "Read 2 of your notes ▸" (or "Read 1 of your notes ▸"); when every note for
  * that game was switched off, "Your notes are all off ▸". A on it opens the notes sheet. It reads the
- * turn's own saved record (`user_notes_attached` and `user_notes_off_count`, plan 92 contract C4), the same
+ * turn's own saved record (`user_notes_attached` and `user_notes_off_count`), the same
  * one Show details reads, so the line and the "Your notes" chip can never disagree. With nothing read and
  * nothing off, there is no line at all.
  *
- * Plan 109: A hands the sheet the ids of the notes this answer read, so it opens on just those.
+ * A hands the sheet the ids of the notes this answer read, so it opens on just those.
  *
  * Used for: MainTabChatTranscript.tsx, on the open archived turn, between the question and the answer.
  *
@@ -19,7 +19,7 @@
  * back end did, before the answer). It holds no state: which line opened the sheet is kept in
  * userNotesStore.ts, because closing the sheet rebuilds the tab and this line with it.
  *
- * Focus graph (new controls, AGENTS.md "Adding a new control"; docs/focus-graph.md, "The notes line"). The
+ * Focus graph (docs/focus-graph.md). The
  * line is one stop, registered as the "notes-line" reply stop, with Steam's own nav node so a transfer can
  * land on it. Steam calls the move handlers, so it carries all four and claims each press:
  *
@@ -61,7 +61,7 @@ const RETURN_EVERY_MS = 60;
 /** How long the line must hold the ring, undisturbed, before the claim is over. */
 const RETURN_SETTLED_MS = 1000;
 
-/** `readIds` are the notes this answer read (the sheet opens on just those, plan 109); a test may leave them out. */
+/** `readIds` are the notes this answer read (the sheet opens on just those); a test may leave them out. */
 export type NotesRead = { read: number; off: number; readIds?: readonly string[] };
 
 /** What a turn's saved record says about notes; zeros on a turn saved before notes existed. */
@@ -92,7 +92,7 @@ function upToQuestion(turnKey: string): boolean {
 
 /**
  * Down from the line: the Show reasoning line when this turn has one, else into the answer: the summed-up row drawn
- * right above it when it has one (plan 107 T1), else its first section.
+ * right above it when it has one, else its first section.
  */
 function downToAnswer(turnKey: string): boolean {
   return focusReplyShowReasoning(null) || focusIntoAnswerFromAbove(turnKey);
@@ -166,7 +166,7 @@ export function NotesReadLine({ turnKey, notes }: { turnKey: string; notes: Note
         navRef: replyStopNavRef("notes-line"),
         onMoveUp: up,
         onMoveDown: down,
-        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts, plan 105). */
+        /* A dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
         onMoveLeft: () => leftAtEdge("notes-line"),
         onMoveRight: hold,
         onButtonDown: (evt: unknown) => {

@@ -1,13 +1,12 @@
 /**
  * Title: Your notes, over the panel
  *
- * Purpose: What A on the "Read N of your notes" line opens (plan 90 § 2a, drawn on the mock-up board's
- * tab 7, round 2): every note the person kept, newest first, one row each with its words, the game it is
+ * Purpose: What A on the "Read N of your notes" line opens: every note the person kept, newest first, one row each with its words, the game it is
  * for (or "Every game"), a switch, and a Remove button beside it, under the line "Ask reads the ones that
  * are on, every time you ask about that game." A on a row's words flips its switch; A on the bin removes
  * the note; B, or the Close button, closes the sheet and the ring goes back to the line that opened it.
  *
- * Plan 109 (board 8, tab 4, card B): opened from the line over an answer, the sheet starts with only the
+ * Opened from the line over an answer, the sheet starts with only the
  * notes that answer read (the line hands in their ids), then a last row, "Show all notes", that adds the rest
  * (the read ones stay first) and puts the ring on the first note it added. Every note can still be switched
  * off or removed through that row. Opened with no ids, with none, or when none of them is still there (the
@@ -206,7 +205,7 @@ export function UserNotesSheet({ onClose, load = listUserNotes, readIds }: UserN
   const rowButton: React.CSSProperties = { ...SETTINGS_GLASS_BTN, width: "100%" };
   /*
    * Every stop claims all four directions itself, so Steam's own guess (which put Up from Close on a bin and
-   * left Left from the bin dead, plan92-P90-NOTES-SHEET.json) is never asked. A note's switch and its bin are
+   * left Left from the bin dead) is never asked. A note's switch and its bin are
    * one row (Left and Right); Up and Down go note to note in the same column, the bins keeping to the bins,
    * and Close is under the switches. All are siblings in this one popup, so a plain focus is the right move.
    */

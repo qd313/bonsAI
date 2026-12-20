@@ -8,7 +8,7 @@
  *          300px on the Deck's own screen, which is where "two models" came from while a drawing
  *          made on the monitor said five. Both were right about different screens.
  * Used for: The `.bonsai-pullmodels-shell` and `.bonsai-pullmodels-list` rules in
- *           gamepadAndPullModels.ts, and a sweep of the whole scoped stylesheet for the same
+ *           pullModelsStylesheet.ts, and a sweep of the whole scoped stylesheet for the same
  *           mistake anywhere else.
  * Does not: Render anything or measure layout — jsdom has no layout engine (design-language.md
  *           rule 6), so these read the generated CSS text, the way section-4.test.ts and

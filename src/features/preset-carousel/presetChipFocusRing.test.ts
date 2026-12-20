@@ -4,7 +4,7 @@
  *          and that the cue it shows is a soft blue fill inside itself — not Steam's white
  *          ring, which the row around the chips has been cutting off since 2026-09-01.
  * Used for: The chips' focus styling in section-4.ts and the shared white ring in
- *           gamepadAndPullModels.ts.
+ *           gamepadFocusRing.ts.
  * Solves: Two things found on the device. The fake focus ring of 2026-08-28 — a chip drew a
  *         highlight while the D-pad was on the tab strip above it, so the maintainer and the QA rig
  *         both read the wrong control. And the measurement of 2026-09-17, which showed the white

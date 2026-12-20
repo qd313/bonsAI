@@ -378,10 +378,11 @@ def metric_duplicate_lines_app():
     # the test harness), and counting those here was hiding what this number is
     # for: before 2026-09-13 it read 1847, of which only 877 was the app. Frontend
     # test duplication is real but it is a different job with a different risk, so
-    # it does not belong in the app figure.
+    # it does not belong in the app figure. A *.recorded.txt beside a test is a saved
+    # recording the test reads: data, and repetitive by nature.
     return _run_jscpd(
         [ROOT / "src", ROOT / "main.py", ROOT / "py_modules"],
-        "**/*.test.ts,**/*.test.tsx,**/test-harness/**",
+        "**/*.test.ts,**/*.test.tsx,**/test-harness/**,**/*.recorded.txt",
     )
 
 

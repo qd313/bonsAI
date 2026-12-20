@@ -3,24 +3,48 @@
 Purpose: The screen never waits for an answer. It starts a question, gets "started" back at
 once, then asks about once a second whether the answer is there yet, and can press Stop. Those
 calls are methods of the plugin class in main.py, under the same names and arguments. Each
-method there is now a one-line hand-off to the function of the same name here, and these
-functions take the plugin object as `self`, so they read and write exactly the fields the
-methods did. All of them share one record of the question in flight (`_background_state`), one
-task running it (`_background_task`) and one lock that guards both (`_background_lock`).
+method there is a short hand-off to a function here, and these functions take the plugin object
+as `self`, so they read and write exactly the fields the methods did. All of them share one
+record of the question in flight (`_background_state`), one task running it
+(`_background_task`) and one lock that guards both (`_background_lock`).
 
-Used for: _run_background_request, get_background_game_ai_status, abort_background_game_ai.
+Used for: start_background_game_ai, get_background_game_ai_status and abort_background_game_ai
+(each a method of the plugin the screen calls), and run_background_request, which is the
+plugin's `_run_background_request`: the task that start_background_game_ai creates.
 
 Solves: Keeps the bodies of the background question's calls out of main.py, so that file stays
 a front door. Nothing here decides which model answers or what the AI is told; that is the
 request itself (`game_ai_request.py`).
 
-Does not: Run the question (that is `Plugin._execute_game_ai_request`, which the task here
+Does not: Run the question (that is the plugin's `_execute_game_ai_request`, which the task here
 calls through the plugin object so that tests can swap it), or own the shape of the state record
 (`background_request_state.py`).
 
-Gotchas: A function here that is a method on the plugin must go on reading the lock and the
-state through `self`. Copying either into a local variable, or into a second object, would let
-a Stop and a finish both believe they won.
+How it works: Where `_background_lock` is held, in order of the question's life.
+
+    start_background_game_ai   checks and settings reads happen first, outside the lock. Then
+                               one lock block does everything else: refuse if one is running,
+                               answer the three local commands, pick the mode, write the pending
+                               state, save the user's turn, start the task, write the log lines.
+                               It waits for several things inside that block, on purpose: the
+                               lock is what keeps a second question out meanwhile.
+    run_background_request     the AI runs outside the lock. Then one lock block, with nothing
+                               awaited inside it, checks this is still the current question and
+                               writes its finished state. Saving the answer into the chat and the
+                               log line come after, outside the lock.
+    abort_background_game_ai   stops the connection first, outside the lock. Then one lock block
+                               cancels the task, writes "cancelled" if the question is still
+                               pending, and saves the stopped turn.
+    get_background_game_ai_status
+                               one lock block, nothing awaited inside it: notice a task that
+                               died, then return a copy of the state with the streaming text.
+
+Because the task's finish and Stop both write the end state under the lock, and each checks what
+it finds there first, whichever takes the lock second leaves the first one's write alone.
+
+Gotchas: A function here must go on reading the lock and the state through `self`. Copying
+either into a local variable, or into a second object, would let a Stop and a finish both
+believe they won.
 """
 
 import asyncio
@@ -30,9 +54,15 @@ from typing import Any, Optional
 
 import decky
 
-from backend.ask.auto_mode_join import remember_answered
+from backend.answer.transparency_service import build_sanitizer_block_snapshot
+from backend.ask.ask_payload import parse_ask_payload
+from backend.ask.auto_mode_join import remember_answered, resolve_auto_choice
+from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
 from backend.chats import chat_turn_recorder
+from backend.commands.ask_local_commands import detect_local_ask_commands
+from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
+from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address
 
 logger = decky.logger
 
@@ -272,3 +302,248 @@ async def run_background_request(
             "elapsed_seconds": result.get("elapsed_seconds", 0),
         },
     )
+
+
+async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
+    """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""
+
+    logger.info("start_background_game_ai: RPC entry (arg type=%s)", type(question).__name__)
+    (
+        parsed_question,
+        pc_ip,
+        app_id,
+        app_name,
+        attachments,
+        ask_mode,
+        spoiler_consent,
+        strategy_checklist_state,
+        reply_followup,
+    ) = parse_ask_payload(question, PcIp)
+    app_context = "active" if app_id else "none"
+    if not parsed_question:
+        return {
+            "accepted": False,
+            "status": "invalid",
+            **self._reject_ask_request("Question is required.", app_id=app_id),
+        }
+    local_kinds = detect_local_ask_commands(parsed_question)
+    has_local_command = local_kinds.any
+    if not pc_ip and not has_local_command:
+        return {
+            "accepted": False,
+            "status": "invalid",
+            **self._reject_ask_request("PC IP Address is required.", app_id=app_id),
+        }
+    if not has_local_command and is_https_ollama_address(pc_ip):
+        logger.info("start_background_game_ai: rejected (https Ollama address)")
+        return {
+            "accepted": False,
+            "status": "invalid",
+            **self._reject_ask_request(HTTPS_NOT_SUPPORTED_MESSAGE, app_id=app_id),
+        }
+
+    pre_settings: Optional[dict] = None
+    if not has_local_command:
+        pre_settings = await self.load_settings()
+        if not bool(pre_settings.get("input_sanitizer_user_disabled")):
+            pre_lane = apply_input_sanitizer_lane(parsed_question, False)
+            if pre_lane.action == "block":
+                um = str(pre_lane.user_message or "")
+                await self._persist_input_transparency(
+                    build_sanitizer_block_snapshot(
+                        raw_question=parsed_question,
+                        sanitizer_action=str(pre_lane.action),
+                        sanitizer_reason_codes=list(pre_lane.reason_codes),
+                        text_after_sanitizer=str(pre_lane.text or ""),
+                        final_response=um,
+                        app_id=app_id,
+                        app_name=app_name,
+                        pc_ip=pc_ip,
+                        elapsed_seconds=0.0,
+                    )
+                )
+                return {
+                    "accepted": False,
+                    "status": "blocked",
+                    "success": False,
+                    "response": um,
+                    "app_id": app_id,
+                    "app_context": app_context,
+                    "applied": None,
+                    "elapsed_seconds": 0.0,
+                }
+
+    # Loaded outside the lock: the accept path composes the opening thinking blurb, and a disk
+    # read while holding _background_lock would stall a concurrent Cancel.
+    if pre_settings is None:
+        pre_settings = await self.load_settings()
+    # Parsed once here (rather than only further down, on the normal path) so the local-command
+    # branches below can persist to the same active slot before they return.
+    chat_slot_id = chat_turn_recorder.parse_chat_slot_id(question)
+
+    async with self._background_lock:
+        if (
+            self._background_state.get("status") == "pending"
+            and self._background_task is not None
+            and not self._background_task.done()
+        ):
+            state = dict(self._background_state)
+            return {
+                "accepted": False,
+                "status": "busy",
+                "request_id": state.get("request_id"),
+                "app_id": state.get("app_id", ""),
+                "app_context": state.get("app_context", "none"),
+                "response": "A request is already in progress.",
+            }
+
+        lingering = self._background_task
+        if lingering is not None and not lingering.done():
+            lingering.cancel()
+        self._background_task = None
+
+        if local_kinds.sanitizer:
+            handled = await self._try_handle_sanitizer_keyword_command(parsed_question, app_id)
+            if handled is not None:
+                resp = str(handled.get("response", ""))
+                return await self._finalize_immediate_background_local_command(
+                    parsed_question=parsed_question,
+                    resp=resp,
+                    app_id=app_id,
+                    app_name=app_name,
+                    pc_ip=pc_ip,
+                    app_context=app_context,
+                    transparency_route="sanitizer_command",
+                    sanitizer_action="command",
+                    sanitizer_reason_codes=[],
+                    state_question="",
+                    meta="sanitizer_keyword",
+                    chat_slot_id=chat_slot_id,
+                )
+
+        if local_kinds.shortcut:
+            handled = await self._try_handle_shortcut_setup_command(parsed_question, app_id)
+            if handled is not None:
+                resp = str(handled.get("response", ""))
+                variant = handled.get("shortcut_setup")
+                return await self._finalize_immediate_background_local_command(
+                    parsed_question=parsed_question,
+                    resp=resp,
+                    app_id=app_id,
+                    app_name=app_name,
+                    pc_ip=pc_ip,
+                    app_context=app_context,
+                    transparency_route="shortcut_setup",
+                    sanitizer_action="pass",
+                    sanitizer_reason_codes=[],
+                    state_question=parsed_question,
+                    meta="shortcut_setup",
+                    chat_slot_id=chat_slot_id,
+                    shortcut_setup_for_state=variant,
+                    shortcut_setup_for_response=variant,
+                )
+
+        if local_kinds.note:
+            handled_n = await self._try_handle_note_command(parsed_question, app_id, app_name, chat_slot_id)
+            if handled_n is not None:
+                return await self._finalize_immediate_background_local_command(
+                    parsed_question=parsed_question, resp=str(handled_n.get("response", "")), app_id=app_id,
+                    app_name=app_name, pc_ip=pc_ip, app_context=app_context, transparency_route="note_command",
+                    sanitizer_action="pass", sanitizer_reason_codes=[], state_question=parsed_question,
+                    meta="note_command", chat_slot_id=chat_slot_id, shortcut_setup_for_state=None,
+                    note_offer=handled_n.get("note_offer"),
+                )
+
+        # Plan 110b lane AJ: "auto" becomes one of the three modes here, before anything reads it.
+        ask_mode, auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
+        self._background_request_seq += 1
+        request_id = self._background_request_seq
+        self._reset_partial_stream_snapshot(request_id)
+        opening_blurb, roleplay_meta = self._compose_opening_thinking_blurb(
+            request_id,
+            parsed_question,
+            app_name=app_name,
+            attachment_count=len(attachments or []),
+            ask_mode=ask_mode,
+            settings=pre_settings,
+        )
+        self._publish_thinking_phase(request_id, opening_blurb)
+        self._background_state = pending_background_state(
+            request_id=request_id,
+            question=parsed_question,
+            app_id=app_id,
+            app_context=app_context,
+            started_at=time.time(),
+            chat_slot_id=chat_slot_id or None,
+            app_name=app_name,
+            ask_mode=ask_mode,
+            auto_pick=auto_pick,
+        )
+        # Plan 70 helper K: the same friendly caption the saved turn header already shows
+        # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
+        # actually sends) -- read once here and handed to the background task too, so the
+        # live progress line and Show details agree with what got saved.
+        display_question_text = chat_turn_recorder.parse_chat_slot_display_question(question)
+        if chat_slot_id:
+            await chat_turn_recorder.record_user_turn(
+                self,
+                slot_id=chat_slot_id,
+                question=parsed_question,
+                request_id=request_id,
+                attachments=attachments,
+                app_id=app_id,
+                app_name=app_name,
+                display_question=display_question_text,
+            )
+            self._chat_slot_by_request[request_id] = chat_slot_id
+        self._background_task = asyncio.create_task(
+            self._run_background_request(
+                request_id,
+                parsed_question,
+                pc_ip,
+                app_id,
+                app_name,
+                attachments=attachments,
+                ask_mode=ask_mode,
+                spoiler_consent=spoiler_consent,
+                strategy_checklist_state=strategy_checklist_state,
+                reply_followup=reply_followup,
+                roleplay_meta=roleplay_meta,
+                question_for_display=display_question_text,
+            )
+        )
+        await self._maybe_app_log(
+            "ask.start",
+            "background ask pending",
+            fields={
+                "status": "pending",
+                "ask_mode": ask_mode,
+                "app_id": app_id,
+                "attachment_count": len(attachments or []),
+                "question_len": len(parsed_question or ""),
+            },
+        )
+        await self._maybe_app_log(
+            "ask.rpc",
+            "RPC start_background_game_ai",
+            level="verbose",
+            fields={
+                "ask_mode": ask_mode,
+                "app_id": app_id,
+                "attachment_count": len(attachments or []),
+                "question_len": len(parsed_question or ""),
+            },
+        )
+
+    return {
+        "accepted": True,
+        "status": "pending",
+        "request_id": request_id,
+        "app_id": app_id,
+        "app_context": app_context,
+        "response": "Thinking...",
+        # The client renders this and never composes its own. Returning it here rather than
+        # waiting for the first status poll is what lets composeThinkingBlurb.ts go away.
+        "thinking_summary": opening_blurb,
+        "ask_mode": ask_mode, "auto_pick": auto_pick,  # the mode it runs in (never "auto") and why (plan 110b)
+    }

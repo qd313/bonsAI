@@ -31,7 +31,8 @@ the voice-input buttons are in `backend/voice/voice_rpc.py`;
 screenshots, the Desktop debug/chat/app logs, clipboard and the small
 transparency/feedback/language reads are in `backend/media/media_desktop_rpc.py`;
 installing Ollama on the Deck and pulling/deleting/pricing its models are in
-`backend/ollama/ollama_local_setup_rpc.py`.
+`backend/ollama/ollama_local_setup_rpc.py`; the background question's start, poll and Stop, and the
+task that runs it, are in `backend/ask/background_ask_rpc.py`.
 
 How it works:
 
@@ -117,7 +118,6 @@ from backend.ask.background_request_state import (
     completed_local_command_state,
     new_background_state,
     new_partial_stream_snapshot,
-    pending_background_state,
 )
 from backend.settings.plugin_data_reset import reset_plugin_disk_and_defaults
 from backend.strategy.strategy_checklist_session_service import (
@@ -170,7 +170,6 @@ from backend.notes.desktop_note_service import (
 from backend.media import media_desktop_rpc
 from backend.media import screenshot_watch
 from backend.commands.input_sanitizer_service import (
-    apply_input_sanitizer_lane,
     classify_sanitizer_command,
 )
 from backend.commands.ask_local_commands import detect_local_ask_commands
@@ -187,7 +186,6 @@ from backend.core.build_info import get_build_info_cached
 from backend.ask.ollama_ask_service import run_ask_ollama
 from backend.answer.transparency_service import (
     build_immediate_command_snapshot,
-    build_sanitizer_block_snapshot,
     transparency_snapshot_for_chat_slot,
 )
 from backend.ollama.ollama_connection_test import (
@@ -1567,247 +1565,7 @@ class Plugin:
 
     async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         """Feature: Background Ask submit. Input: question payload + PcIp. Output: start ack or busy/error."""
-
-        logger.info("start_background_game_ai: RPC entry (arg type=%s)", type(question).__name__)
-        (
-            parsed_question,
-            pc_ip,
-            app_id,
-            app_name,
-            attachments,
-            ask_mode,
-            spoiler_consent,
-            strategy_checklist_state,
-            reply_followup,
-        ) = parse_ask_payload(question, PcIp)
-        app_context = "active" if app_id else "none"
-        if not parsed_question:
-            return {
-                "accepted": False,
-                "status": "invalid",
-                **Plugin._reject_ask_request("Question is required.", app_id=app_id),
-            }
-        local_kinds = detect_local_ask_commands(parsed_question)
-        has_local_command = local_kinds.any
-        if not pc_ip and not has_local_command:
-            return {
-                "accepted": False,
-                "status": "invalid",
-                **Plugin._reject_ask_request("PC IP Address is required.", app_id=app_id),
-            }
-        if not has_local_command and is_https_ollama_address(pc_ip):
-            logger.info("start_background_game_ai: rejected (https Ollama address)")
-            return {
-                "accepted": False,
-                "status": "invalid",
-                **Plugin._reject_ask_request(HTTPS_NOT_SUPPORTED_MESSAGE, app_id=app_id),
-            }
-
-        pre_settings: Optional[dict] = None
-        if not has_local_command:
-            pre_settings = await self.load_settings()
-            if not bool(pre_settings.get("input_sanitizer_user_disabled")):
-                pre_lane = apply_input_sanitizer_lane(parsed_question, False)
-                if pre_lane.action == "block":
-                    um = str(pre_lane.user_message or "")
-                    await self._persist_input_transparency(
-                        build_sanitizer_block_snapshot(
-                            raw_question=parsed_question,
-                            sanitizer_action=str(pre_lane.action),
-                            sanitizer_reason_codes=list(pre_lane.reason_codes),
-                            text_after_sanitizer=str(pre_lane.text or ""),
-                            final_response=um,
-                            app_id=app_id,
-                            app_name=app_name,
-                            pc_ip=pc_ip,
-                            elapsed_seconds=0.0,
-                        )
-                    )
-                    return {
-                        "accepted": False,
-                        "status": "blocked",
-                        "success": False,
-                        "response": um,
-                        "app_id": app_id,
-                        "app_context": app_context,
-                        "applied": None,
-                        "elapsed_seconds": 0.0,
-                    }
-
-        # Loaded outside the lock: the accept path composes the opening thinking blurb, and a disk
-        # read while holding _background_lock would stall a concurrent Cancel.
-        if pre_settings is None:
-            pre_settings = await self.load_settings()
-        # Parsed once here (rather than only further down, on the normal path) so the local-command
-        # branches below can persist to the same active slot before they return.
-        chat_slot_id = chat_turn_recorder.parse_chat_slot_id(question)
-
-        async with self._background_lock:
-            if (
-                self._background_state.get("status") == "pending"
-                and self._background_task is not None
-                and not self._background_task.done()
-            ):
-                state = dict(self._background_state)
-                return {
-                    "accepted": False,
-                    "status": "busy",
-                    "request_id": state.get("request_id"),
-                    "app_id": state.get("app_id", ""),
-                    "app_context": state.get("app_context", "none"),
-                    "response": "A request is already in progress.",
-                }
-
-            lingering = self._background_task
-            if lingering is not None and not lingering.done():
-                lingering.cancel()
-            self._background_task = None
-
-            if local_kinds.sanitizer:
-                handled = await self._try_handle_sanitizer_keyword_command(parsed_question, app_id)
-                if handled is not None:
-                    resp = str(handled.get("response", ""))
-                    return await self._finalize_immediate_background_local_command(
-                        parsed_question=parsed_question,
-                        resp=resp,
-                        app_id=app_id,
-                        app_name=app_name,
-                        pc_ip=pc_ip,
-                        app_context=app_context,
-                        transparency_route="sanitizer_command",
-                        sanitizer_action="command",
-                        sanitizer_reason_codes=[],
-                        state_question="",
-                        meta="sanitizer_keyword",
-                        chat_slot_id=chat_slot_id,
-                    )
-
-            if local_kinds.shortcut:
-                handled = await self._try_handle_shortcut_setup_command(parsed_question, app_id)
-                if handled is not None:
-                    resp = str(handled.get("response", ""))
-                    variant = handled.get("shortcut_setup")
-                    return await self._finalize_immediate_background_local_command(
-                        parsed_question=parsed_question,
-                        resp=resp,
-                        app_id=app_id,
-                        app_name=app_name,
-                        pc_ip=pc_ip,
-                        app_context=app_context,
-                        transparency_route="shortcut_setup",
-                        sanitizer_action="pass",
-                        sanitizer_reason_codes=[],
-                        state_question=parsed_question,
-                        meta="shortcut_setup",
-                        chat_slot_id=chat_slot_id,
-                        shortcut_setup_for_state=variant,
-                        shortcut_setup_for_response=variant,
-                    )
-
-            if local_kinds.note:
-                handled_n = await self._try_handle_note_command(parsed_question, app_id, app_name, chat_slot_id)
-                if handled_n is not None:
-                    return await self._finalize_immediate_background_local_command(
-                        parsed_question=parsed_question, resp=str(handled_n.get("response", "")), app_id=app_id,
-                        app_name=app_name, pc_ip=pc_ip, app_context=app_context, transparency_route="note_command",
-                        sanitizer_action="pass", sanitizer_reason_codes=[], state_question=parsed_question,
-                        meta="note_command", chat_slot_id=chat_slot_id, shortcut_setup_for_state=None,
-                        note_offer=handled_n.get("note_offer"),
-                    )
-
-            # Plan 110b lane AJ: "auto" becomes one of the three modes here, before anything reads it.
-            ask_mode, auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
-            self._background_request_seq += 1
-            request_id = self._background_request_seq
-            self._reset_partial_stream_snapshot(request_id)
-            opening_blurb, roleplay_meta = self._compose_opening_thinking_blurb(
-                request_id,
-                parsed_question,
-                app_name=app_name,
-                attachment_count=len(attachments or []),
-                ask_mode=ask_mode,
-                settings=pre_settings,
-            )
-            self._publish_thinking_phase(request_id, opening_blurb)
-            self._background_state = pending_background_state(
-                request_id=request_id,
-                question=parsed_question,
-                app_id=app_id,
-                app_context=app_context,
-                started_at=time.time(),
-                chat_slot_id=chat_slot_id or None,
-                app_name=app_name,
-                ask_mode=ask_mode,
-                auto_pick=auto_pick,
-            )
-            # Plan 70 helper K: the same friendly caption the saved turn header already shows
-            # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
-            # actually sends) -- read once here and handed to the background task too, so the
-            # live progress line and Show details agree with what got saved.
-            display_question_text = chat_turn_recorder.parse_chat_slot_display_question(question)
-            if chat_slot_id:
-                await chat_turn_recorder.record_user_turn(
-                    self,
-                    slot_id=chat_slot_id,
-                    question=parsed_question,
-                    request_id=request_id,
-                    attachments=attachments,
-                    app_id=app_id,
-                    app_name=app_name,
-                    display_question=display_question_text,
-                )
-                self._chat_slot_by_request[request_id] = chat_slot_id
-            self._background_task = asyncio.create_task(
-                self._run_background_request(
-                    request_id,
-                    parsed_question,
-                    pc_ip,
-                    app_id,
-                    app_name,
-                    attachments=attachments,
-                    ask_mode=ask_mode,
-                    spoiler_consent=spoiler_consent,
-                    strategy_checklist_state=strategy_checklist_state,
-                    reply_followup=reply_followup,
-                    roleplay_meta=roleplay_meta,
-                    question_for_display=display_question_text,
-                )
-            )
-            await self._maybe_app_log(
-                "ask.start",
-                "background ask pending",
-                fields={
-                    "status": "pending",
-                    "ask_mode": ask_mode,
-                    "app_id": app_id,
-                    "attachment_count": len(attachments or []),
-                    "question_len": len(parsed_question or ""),
-                },
-            )
-            await self._maybe_app_log(
-                "ask.rpc",
-                "RPC start_background_game_ai",
-                level="verbose",
-                fields={
-                    "ask_mode": ask_mode,
-                    "app_id": app_id,
-                    "attachment_count": len(attachments or []),
-                    "question_len": len(parsed_question or ""),
-                },
-            )
-
-        return {
-            "accepted": True,
-            "status": "pending",
-            "request_id": request_id,
-            "app_id": app_id,
-            "app_context": app_context,
-            "response": "Thinking...",
-            # The client renders this and never composes its own. Returning it here rather than
-            # waiting for the first status poll is what lets composeThinkingBlurb.ts go away.
-            "thinking_summary": opening_blurb,
-            "ask_mode": ask_mode, "auto_pick": auto_pick,  # the mode it runs in (never "auto") and why (plan 110b)
-        }
+        return await background_ask_rpc.start_background_game_ai(self, question, PcIp)
 
     async def dbg_fe_log(self, tag: str = "", data=None):
         """Frontend → plugin-log bridge for debug instrumentation.

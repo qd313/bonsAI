@@ -25,8 +25,7 @@
 const GITHUB_REPO_BASE = "https://github.com/qd313/bonsAI";
 
 /**
- * The user guide's "AI models and licences" section on GitHub. The README rewrite for 0.6.0 moved the
- * model policy table there; the README no longer has a "Model policy tiers" heading.
+ * The user guide's "AI models and licences" section on GitHub. The model policy table is there, not in the README.
  */
 export const MODEL_POLICY_README_URL = `${GITHUB_REPO_BASE}/blob/main/docs/guide.md#ai-models-and-licences`;
 

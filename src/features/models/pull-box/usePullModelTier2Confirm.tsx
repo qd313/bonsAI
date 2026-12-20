@@ -45,7 +45,7 @@ export type PullModelTier2Confirm = {
 };
 
 /**
- * Own the Tier 2 disclosure dialog and the shared nested-modal close helper. Every hook below
+ * Own the Tier 2 disclosure dialog and the shared nested-modal close helper. Every hook in it
  * must keep its position — React matches hooks by the order they run in.
  */
 export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullModelTier2Confirm {
@@ -94,9 +94,8 @@ export function usePullModelTier2Confirm(a: UsePullModelTier2ConfirmArgs): PullM
           }
           /*
            * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit changes
-           * nothing, the sister box in usePullModelSubmitSelected.tsx (this box once opened with the ring
-           * on the action, found in the code, plan 76 lane 2; then it had Not now / Enable Tier 2 and
-           * queue / Cancel). B is Cancel.
+           * nothing, the sister box in usePullModelSubmitSelected.tsx (with a third button, "Not now", the box
+           * opened with the ring on the action). B is Cancel.
            */
           actionLabel="Enable Tier 2 and queue"
           onCancel={() => completeNestedModalClose(() => handle.Close())}

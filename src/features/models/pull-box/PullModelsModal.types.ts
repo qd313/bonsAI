@@ -44,7 +44,7 @@ type VisibleTableRow = VisibleCatalogRow | VisibleOtherRow;
 
 export type TableSection = {
   title: string;
-  /** False for a catalog group: the drawn list is one list and does not head its groups (plan 105). */
+  /** False for a catalog group: the drawn list is one list and does not head its groups. */
   showTitle: boolean;
   rows: VisibleTableRow[];
 };
@@ -79,7 +79,7 @@ export type PullModelsModalProps = {
    *  false, and the press is Steam's own. */
   onMoveUpFromTop?: () => boolean;
   /** Filled by the box while it is drawn, emptied when it goes: Down from the hub's Advanced link calls it to hand
-   *  the ring to the strip's first switch (plan 93: the header's Refresh button, which sat between them, is gone). */
+   *  the ring to the strip's first switch. */
   downFromAboveRef?: { current: (() => boolean) | null };
   /** Given: the box reports its count line here for the hub to draw beside the title, and draws none itself. */
   onCountsChange?: (counts: PullModelsCounts) => void;

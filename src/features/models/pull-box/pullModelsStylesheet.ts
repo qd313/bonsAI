@@ -2,22 +2,22 @@
  * Title: The look of the AI models box and its table
  *
  * Purpose: The entire look of the Pull Models popup: the table listing every downloadable AI model, its
- * filter chips, and its buttons, plus the measures its list is laid out by (the row gap, the row padding and
+ * filter strip (through pullModelsStripStylesheet.ts), and its buttons, plus the measures its list is laid out by (the row gap, the row padding and
  * the column tracks, which a test reads back to check the list still fits). A small on-screen debug overlay's
  * rules are added at the very end.
  *
- *     ┌─ AI models box ─────────────────────────────────────────┐
- *     │ ┌ filters column ┐ ┌ pull│model     │size│modes│fit│del ┐ │
- *     │ │ 7 match  Clear │ │  ★  │llama3 FOSS│4GB │Chat │★★★│ X  │ │  <- the table
- *     │ │ LICENCE …      │ │  ☐  │…          │…   │…    │…  │    │ │
- *     │ └────────────────┘ └──────────────────────────────────────┘ │
- *     └─────────────────────────────────────────────────────────────┘
+ *     ┌─ AI models box ──────────────────────────────────────────┐
+ *     │ [filter strip: two switches, the words, the count]       │
+ *     │ Try order for [Text][Pictures]   (only with a host)      │
+ *     │ pull│model      │size│Good for│Deck fit│Try│del         │
+ *     │  ★  │llama3 FOSS│4 GB│Chat    │★★★     │1▲▼│ X          │  <- the table
+ *     └──────────────────────────────────────────────────────────┘
  *
  * Used for: the plugin's own stylesheet (styles/bonsaiScopeStylesheet.ts) and the bundle every popup carries
  * (styles/modalPortalStylesheet.ts).
  *
- * Solves: Kept the models table under a name that says what it is. It shared a file with the white focus
- * ring and the popup bundle, which now live in styles/ (plan 112).
+ * Solves: Holds the models table's styles under a name that says what they are, apart from the white focus
+ * ring and the popup bundle, which live in styles/.
  *
  * Does not: Draw the white focus ring (styles/gamepadFocusRing.ts) or gather the popup bundle.
  *
@@ -46,9 +46,8 @@ import { buildDebugOverlayStylesheet } from "../../developer/debugOverlayStylesh
 
 
 /**
- * The list under the filter strip, sized as board 5's tab 3 draws it (plan 105; the box's content is 572.9 wide, the
- * list's box 568.9, plan 92 M-A). The filters column that used to take 178 px beside it is gone, so the list is the
- * box's whole width and the Good for words and the size notes have room. pullModelsListLayout.test.ts reads the
+ * The list under the filter strip: the box's content is 572.9 wide, the list's box 568.9. The list is the
+ * box's whole width, so the Good for words and the size notes have room. pullModelsListLayout.test.ts reads the
  * tracks back and works the grid out.
  */
 export const PULL_MODELS_ROW_GAP_PX = 4;

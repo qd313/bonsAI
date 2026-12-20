@@ -6,7 +6,7 @@
  * other and run once on mount, plus `focusAfterRedraw`, which a few other pieces of the screen use to move the
  * ring onto something their own state change is about to draw.
  *
- * Used for: PullModelsModal.tsx's own mount effect (the manual Refresh button is gone, plan 93), and every other
+ * Used for: PullModelsModal.tsx's own mount effect (there is no manual Refresh button), and every other
  * hook/handler on the screen that needs to move the ring once a state change has been drawn.
  *
  * Solves: keeps the two RPCs, run one after the other, and their shared busy/error handling in one place,
@@ -43,7 +43,7 @@ export type UsePullModelCatalogRefreshArgs = {
 
 export type PullModelCatalogRefresh = {
   refreshInstalledAndMeta: () => Promise<void>;
-  /** Runs `fn` right after the redraw the caller's own state change asked for (see below). */
+  /** Runs `fn` right after the redraw the caller's own state change asked for (see `pendingFocusRef`). */
   focusAfterRedraw: (fn: () => void) => void;
 };
 
@@ -52,17 +52,17 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
   const { setInstalledTags, setSizeSource, setLiveSizeGbByTag, setLoadingMeta } = a;
 
   /**
-   * Several places here (opening/closing the custom-tag field, and once the old Filters panel)
-   * change state and then move the ring onto something that change draws. The move used to wait
-   * for the next animation frame and assume the redraw had landed by then. When the frame came
+   * Several places here (opening/closing the custom-tag field)
+   * change state and then move the ring onto something that change draws. A move that waits
+   * for the next animation frame and assumes the redraw has landed by then fails when the frame comes
    * first -- a busy machine, or a press Steam delivers outside React's own batching -- the target
-   * did not exist yet, the move found nothing, and nothing tried again: the ring landed nowhere
-   * (plan 70: the old Filters panel's tests failed about one full run in three that way).
+   * does not exist yet, the move finds nothing, and nothing tries again: the ring lands nowhere
+   * (in tests that failed about one full run in three).
    *
-   * Now the move is kept until the very commit the caller's state change produces, and runs in a
-   * layout effect right after it: the tick bump below is batched with that state change, so the
+   * So the move is kept until the very commit the caller's state change produces, and runs in a
+   * layout effect right after it: the `focusTick` bump is batched with that state change, so the
    * commit that runs the effect is the one that drew the target. An unmounted screen runs no
-   * effects, which is the guard the old frame needed a mounted flag for.
+   * effects, which is the guard a frame-based move would need a mounted flag for.
    */
   const pendingFocusRef = useRef<(() => void) | null>(null);
   const [focusTick, setFocusTick] = useState(0);
@@ -84,10 +84,9 @@ export function usePullModelCatalogRefresh(a: UsePullModelCatalogRefreshArgs): P
         const catalogTags = getCatalogTags(catalog);
 
         // Which tags are actually on this Deck has to come before the size lookup: a model
-        // installed outside the curated catalog (typed by hand, or pulled from an old overlay
-        // entry that has since been removed) still needs a real size, or the confirm-to-remove
+        // installed outside the curated catalog (typed by hand, or pulled from an entry the list no longer has) still needs a real size, or the confirm-to-remove
         // box and the header's own total both undercount it as 0 -- "< 0.1 GB" for a 17 GB model,
-        // seen on the Deck (workshop:test-evidence/plan64-ROUTING-MERGE-01-top-try2.json). Sequencing
+        // as seen on the Deck (workshop:test-evidence/plan64-ROUTING-MERGE-01-top-try2.json). Sequencing
         // these two RPCs (instead of Promise.all) is the cost of asking for the right tags.
         const connRes = await callDeckyWithTimeout<[string, number], ConnectionTestResult>(
           "test_ollama_connection",

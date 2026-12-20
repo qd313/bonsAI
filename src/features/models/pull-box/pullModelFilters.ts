@@ -21,7 +21,7 @@ import type { CatalogMetadataResponse } from "./PullModelsModal.types";
  *
  * `pull_ollama_models` (`main.py:_start_custom_ollama_pull`) already runs this exact check on the
  * back end before starting anything, but when the request mixes good and bad names it starts the
- * good ones and only logs the bad ones -- the screen used to say "Pull started" for every name
+ * good ones and only logs the bad ones -- without this check the screen would say "Pull started" for every name
  * with no sign one was dropped. Running the same live-registry lookup here first means the queued
  * "Pull selected" request can leave the bad name out and say so, instead of the person finding out
  * only when that model is never there to use. Mirrors `partition_pull_tags_by_registry`
@@ -73,8 +73,7 @@ export function resolveRowSizeGb(entry: PullModelEntry, liveSizes: Record<string
 }
 
 /**
- * The Licence filter, replacing the old standalone Policy tier buttons (plan 62, § 3d) — it is
- * the point of the change, so it filters the list exactly the way the three tiers read: Tier 1
+ * The Licence filter: it filters the list exactly the way the three tiers read: Tier 1
  * shows only FOSS tags, Tier 2 adds open-weight, Tier 3 ("Any installed model") holds nothing
  * back. Each tier is a superset of the one before it.
  */

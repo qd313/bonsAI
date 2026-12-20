@@ -3,9 +3,8 @@
  *
  * Purpose: The small checks the Pull Models screen shares: the list of tags in the built-in
  * model list, whether one tag is in that list, and whether a typed-in model name is shaped
- * like a real one, with the plain words for each way it can fail. (This file once also laid a
- * downloaded update over the built-in list; that download is gone, so the built-in list is now
- * the only list.)
+ * like a real one, with the plain words for each way it can fail. (The built-in list is the only
+ * list: nothing downloaded is laid over it.)
  *
  * Used for: the Pull Models screen's list of downloadable models, its typed-name field and the
  * code that pulls a typed-in model.

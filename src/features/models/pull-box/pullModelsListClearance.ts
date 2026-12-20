@@ -4,18 +4,18 @@
  * Purpose: The AI models list has a sticky "Pull / Model / Size ..." header row at its top. The Deck's
  * scroll-into-view treats that strip as free space and does nothing for a row that is already partly
  * inside the list, so going Up onto the first model with the list scrolled left 15 of the row's 35 px
- * behind the header (plan79-P79-M9-MODELS-BOX-AFTER.json, 2026-10-02). After a row's button takes the
+ * behind the header (workshop:test-evidence/plan79-P79-M9-MODELS-BOX-AFTER.json). After a row's button takes the
  * ring, this measures the row against the header and scrolls the list itself.
  *
  * Used for: `PullModelsModal.tsx` (`focusRowCell`), through `useListHeaderClearance`.
  *
- * The bottom edge too (plan 109 lane PB, Deck 2026-12-01): Steam scrolls the ringed button into view, not
+ * The bottom edge too: Steam scrolls the ringed button into view, not
  * its row, so the row's 5 px of padding under the button stayed cut at the list's bottom edge. A pass
  * that finds the row clear of the header scrolls the list down by whatever of the row is below the edge.
  * `showEndAfterLastRow` is the other bottom scroll: when Down leaves the last model, from any button in its row (a
  * PC's row ends on its Move down arrow, not on a star), the list goes to its end so the quiet words after it show. They are for the ring on Done: coming Up from there onto a model, the
  * list goes back until its last model is on the bottom edge, or the words would keep the room of two models for as
- * long as the ring is near the end (plan 111, the four-rows bar).
+ * long as the ring is near the end, and the list would show fewer than four rows.
  *
  * Does not: decide where the ring goes.
  *

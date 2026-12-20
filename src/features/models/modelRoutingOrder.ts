@@ -25,9 +25,8 @@
  *     someone has to remember to update both.
  *   - `isHighVramTag` only answers "is this a *known* large model" — named on a fixed list, or a
  *     listed size of 15 GB or more. It says nothing about a model that is neither: not on that
- *     list, and with no listed size. That gap used to read as "safe" everywhere, which is why the
- *     try-order picker could offer a genuinely huge, uncatalogued model with no warning at all
- *     (found while explaining the code 2026-09-15). Use `modelSizeWarning` for anything shown to a
+ *     list, and with no listed size. Reading that gap as "safe" would let the
+ *     try-order picker offer a genuinely huge, uncatalogued model with no warning at all. Use `modelSizeWarning` for anything shown to a
  *     person — it turns that gap into its own "unknown" warning rather than a silent pass, without
  *     changing what actually gets tried at Ask time.
  */
@@ -86,7 +85,7 @@ export type ModelSizeWarning = "none" | "unknown" | "large";
  *
  * "large" is the existing check (`isHighVramTag`): the name is on the known-heavy list, or the
  * listed size is at or above the threshold. "unknown" is what this adds: the model is not on that
- * list *and* has no listed size, so nothing here says it is safe either — this used to fall
+ * list *and* has no listed size, so nothing here says it is safe either — without this it would fall
  * through to "none" and look exactly like a small model. Never excludes anything; a screen using
  * this still lets the model be picked or downloaded, it just has to say the size could not be
  * checked.

@@ -5,18 +5,17 @@
  * chat, read screenshots and help in Strategy mode), the note-search model (nomic-embed-text) and the two
  * speech models the microphone reads from (tiny.en and base.en), then the voice engine that reads them, built on the
  * Deck from an image on ghcr.io. This file holds the one place that says what the starter set is, the
- * words of the box that asks before downloading it (about 80 words, the short box of plan 107), the call that starts the
+ * words of the box that asks before downloading it (about 80 words, a short box), the call that starts the
  * download, and the one-press "ask first, then start" used by the Browse models screen.
  *
  * Used for: useLocalOllamaSetupFlow (the box a first "Install Ollama" shows on a Deck with no
  * models) and PullModelsStarterSetChip (the "Install the starter set" button on Browse models).
  *
- * Solves: Both places must say the same size, ask the same way and start the same setup run (the
- * one the old "Install options..." button started), so they share this instead of each copying it.
+ * Solves: Both places must say the same size, ask the same way and start the same setup run, so they share this instead of each copying it.
  *
  * Does not: install Ollama's engine by itself (the setup run does that when the engine is missing),
  * download anything itself (the back end's setup run fetches all four kinds, see starter_set_extras.py),
- * or offer the second, bigger Gemma 4 model: that one is only reachable through Browse models now.
+ * or offer the second, bigger Gemma 4 model: that one is only reachable through Browse models.
  */
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
@@ -68,8 +67,8 @@ export function starterSetNotices(opts: { withOllama?: boolean; leftOut?: readon
 
 /**
  * The box's size sentence: the total of every piece it downloads, Ollama included when the box installs it too
- * (plan 105, § 12: the old "about 4.5 GiB in all" was the models alone), and nothing that was left out.
- * Plan 107 (board 6 tab 9): one short line, "About 5.3 GB in all:", with no list of the pieces; the site lines
+ * (a total of the models alone would be about 1.5 GB short), and nothing that was left out.
+ * One short line, "About 5.3 GB in all:", with no list of the pieces; the site lines
  * under it say what comes from where.
  */
 export function starterSetSizeLine(withOllama: boolean, leftOut: readonly StarterLeftOut[] = []): string {
@@ -85,12 +84,12 @@ export function starterSetSizeLine(withOllama: boolean, leftOut: readonly Starte
 const BRIGHT = { color: "#c5d4e3" };
 
 /**
- * The words of the short box (plan 107, board 6 tab 9: about 80 words in place of 238, nothing to scroll), in two parts around
+ * The words of the short box (about 80 words, nothing to scroll), in two parts around
  * the site lines the download notice prints (`DownloadBoxOptions.compact`). `lead` is the size; `after` is the line saying the
  * voice engine downloads with the microphone permission off, what the person left out on the first-time setup, and the one
  * line on time with what Cancel does when the box also installs Ollama. `engineAlreadyAsked` is true for the follow-up box of
  * Install Ollama; `downloadsOff` makes its Cancel sentence say nothing is installed.
- * Left out on purpose (the maintainer's pick): the models' exact names, "a model you already have is not downloaded again", "one
+ * Left out on purpose: the models' exact names, "a model you already have is not downloaded again", "one
  * failed download does not stop the others", the model folder, "plug in if you can".
  */
 export function starterSetBoxWords(engineAlreadyAsked: boolean, downloadsOff = false, leftOut: readonly StarterLeftOut[] = []) {
@@ -127,8 +126,8 @@ export function starterSetBox(engineAlreadyAsked: boolean, downloadsOff = false,
  * `onStatus` hears the run's first status line when the screen keeps one. A screen that shows the run
  * in place passes `onRefused` too: a refusal reason then goes to it (and onto the tab as a failed
  * line) instead of a toast, and the "started" toast is left out because the tab already shows the run.
- * A "downloads off" refusal while the screen shows them on sends the screen's value once and tries once more
- * (plan 104, B1); only a second refusal reads as off. `leaveOut` (the starter set only) names what the person left
+ * A "downloads off" refusal while the screen shows them on sends the screen's value once and tries once more;
+ * only a second refusal reads as off. `leaveOut` (the starter set only) names what the person left
  * out on the first-time setup; the back end keeps it for a restart after a reload (starter_left_out.py).
  * `onAnswered` (optional) is told once the start has been answered, accepted or not, or has failed, so a
  * button can show "Starting" for exactly that long.

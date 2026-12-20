@@ -55,9 +55,9 @@ export function usePullModelsSessionFilters(): [PullModelsSessionFilters, (chang
 
 /**
  * Steam's own transfer of the ring onto a part's nav node (the column or the list), the only way the
- * ring crosses from one part of the box to another (AGENTS.md, "The Steam Deck focus graph"). False
+ * ring crosses from one part of the box to another (docs/focus-graph.md). False
  * when the part is not drawn, Decky has not filled its node yet, or Steam declines; the caller then
- * leaves the press to Steam. The page's window gets its focus back first if it lost it (plan 76).
+ * leaves the press to Steam. The page's window gets its focus back first if it lost it.
  */
 export function handRingTo(part: NavRefHolder): boolean {
   const node = part.current;

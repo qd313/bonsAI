@@ -19,10 +19,10 @@
  * and removes models, can mark one as the current pick, and — when the box
  * hands it a host (tryOrderHost) — shows and changes each installed model's
  * place in the try order (see PullModelsTryOrder.tsx and useTryOrderPlaces.ts).
- * The New-badge record math lives in utils/pullModelNewBadge.ts, the
+ * The New-badge record math lives in pullModelNewBadge.ts, the
  * shared request/prop types live in PullModelsModal.types.ts, the
  * table checks live in pullModelFilters.ts and the word buttons in
- * pullModelWords.ts — the first two are re-exported below so
+ * pullModelWords.ts — the first two are re-exported from this file so
  * nothing else needs to change its imports — and the filter strip itself
  * is PullModelsFiltersStrip.tsx.
  *
@@ -30,7 +30,7 @@
  *
  *     ┌─ AI models   Installed (N) · X GB           [ Advanced › ] ┐  <- the hub's title row; the counts are
  *     │              Queue N · X GB   Offline sizes                  │     PullModelsCountLine.tsx, reported up
- *     │ [Fits (o)] [Open source (o)] [Pick a word or … ▾]  17 models │  <- the filter strip, folded (plan 111)
+ *     │ [Fits (o)] [Open source (o)] [Pick a word or … ▾]  17 models │  <- the filter strip, folded
  *     │ Try order for [Text][Pictures] [Reset]   (only with a host)  │
  *     │ Pull│Model         │Size │Good for       │Deck fit│Try│Del   │
  *     │  ★  │tag…          │4 GB │Chat · Pictures│★★★     │1▲▼│ X    │
@@ -52,7 +52,7 @@
  *    built by tableSections. The licence setting never removes a row: a model
  *    outside it is drawn dimmed (entryMatchesLicenceTier()), and an installed
  *    model is always drawn. Both switches and the words sit in the strip above
- *    the list, always on screen, the words behind a button of it (plan 111). The word and Fits this Deck last for
+ *    the list, always on screen, the words behind a button of it. The word and Fits this Deck last for
  *    the session (pullModelsBoxMemory.ts); the licence is saved on Done by the hub.
  * 3. Pressing a row's star/checkmark either queues an uninstalled model
  *    with toggleSelected() (confirming first for a large "stretch"
@@ -78,8 +78,7 @@
  *    AI models hub), reporting its own footer state up through
  *    onFooterStateChange() instead of drawing one.
  * 8. The opened strip's last pills are "Type a name", "Install the starter set" while the starter model is
- *    not installed (it asks first with the size, then starts the setup run the old Tier 1 button
- *    started), and the Suggested models. While no model is installed on this Deck the starter button stands in the
+ *    not installed (it asks first with the size, then starts the starter set's setup run), and the Suggested models. While no model is installed on this Deck the starter button stands in the
  *    try-order row instead, where it shows without opening anything.
  * 9. With a host given, a Text / Pictures switch sits above the list and every installed row
  *    gains a Try column (place number, up, down): usePullModelTryNav() draws them and the walking
@@ -92,8 +91,7 @@
  *   The first time it ever runs it has to treat every already-installed
  *   model as old rather than "just pulled," or a fresh install would badge
  *   everything New for a month — see the long comment above
- *   computeUpdatedPullRecord for exactly how that is avoided and what went
- *   wrong on the Deck before it was.
+ *   computeUpdatedPullRecord in pullModelNewBadge.ts for exactly how that is avoided.
  * - A row's delete (X) button is deliberately kept out of Steam's normal
  *   tab order (focusable={false}, tabIndex -1) and reached only by moving
  *   Right off that row's select/star button, so pressing Down through the
@@ -169,7 +167,7 @@ const BUILT_IN_CATALOG: PullModelEntry[] = [...PULL_MODEL_CATALOG];
 const LICENCE_PASSES_OVER = "Your licence setting would not use this one.";
 
 /**
- * The whole screen. See "How it works" above for the flow. Pass to
+ * The whole screen. See "How it works" in the file header for the flow. Pass to
  * `showModal()` when embedded is false or omitted — ConfirmModal supplies
  * Steam's modal chrome then. When embedded is true, render this directly
  * inside a parent's own modal body instead, and read onFooterStateChange
@@ -214,7 +212,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [pullBusy, setPullBusy] = useState(false);
   const [deleteBusyTag, setDeleteBusyTag] = useState<string | null>(null);
-  /** The first name of the saved text order, or the star pressed last; the full star itself is `askTag` below. */
+  /** The first name of the saved text order, or the star pressed last; the full star itself is `askTag`. */
   const [pinnedAskTag, setPinnedAskTag] = useState<string | null>(null);
   const [savedTextOrder, setSavedTextOrder] = useState<string[]>([]);
   const [pinBusyTag, setPinBusyTag] = useState<string | null>(null);
@@ -314,7 +312,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   /**
    * Up out of the first row: the try-order switch above the list, else the strip, else the Advanced link. The list
    * goes back to its top first: walking down leaves it scrolled, and a first model left half under the sticky
-   * column-header row was what the Deck showed on 2026-10-02 (plan79-P79-M9-MODELS-BOX-TOP.json).
+   * column-header row is what the Deck shows otherwise (workshop:test-evidence/plan79-P79-M9-MODELS-BOX-TOP.json).
    */
   const leaveListUp = useCallback((): boolean => {
     if (listRef.current) listRef.current.scrollTop = 0;
@@ -405,12 +403,12 @@ export function PullModelsModal(props: PullModelsModalProps) {
         /*
          * The last row hands Down back to Steam, which carries the ring out of this panel to the
          * dialog's own footer (Done, or Pull selected once something is queued), as in any Decky
-         * dialog. This used to look the footer up by the label "Pull selected", focus it with a
-         * plain DOM focus, and swallow the press either way. Inside the AI models hub that button
-         * reads "Done" until something is queued, so nothing was found and Down went nowhere; a
-         * plain focus() does not carry the ring into another container in any case (measured
-         * 2026-09-04). On the Deck 2026-09-23 (plan64-MODELS-HUB-RETURN-01.json) Down stopped on
-         * the last model row with Done fully on screen below it.
+         * dialog. Looking the footer up by the label "Pull selected", focusing it with a plain DOM
+         * focus and swallowing the press either way does not work: inside the AI models hub that button
+         * reads "Done" until something is queued, so nothing is found and Down goes nowhere; a
+         * plain focus() does not carry the ring into another container in any case. Measured on the
+         * Deck: Down stopped on the last model row with Done fully on screen below it
+         * (workshop:test-evidence/plan64-MODELS-HUB-RETURN-01.json).
          */
         return false;
       },
@@ -420,7 +418,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
       },
       onMoveLeft: () => {
         if (cell === "delete") return tryNav.focusPlaceDown(rowIndex) || focusRowCell(rowIndex, "select");
-        // Nothing sits to the left of a star now (the filters are above the list): the press is held.
+        // Nothing sits to the left of a star (the filters are above the list): the press is held.
         return true;
       },
     }),
@@ -438,10 +436,9 @@ export function PullModelsModal(props: PullModelsModalProps) {
    * A on any control on this screen must run that control's own action and stop there, the same
    * as its `onClick` already does for a mouse -- this screen is a confirm box with its own OK, and
    * Steam delivers A through `onOKButton`, never a DOM click, so a control with only `onClick`
-   * loses every A press straight to that OK, closing the whole screen instead of doing anything
-   * (found on the Deck 2026-09-21, workshop:test-evidence/plan62-MODELS-FILTERS-01-A-closes-screen.json).
+   * loses every A press straight to that OK, closing the whole screen instead of doing anything.
    * Every one of the affected controls wants the identical two-line wrapper, so it is written once
-   * rather than inline at each (the filters column gets it as a prop).
+   * rather than inline at each (the filter strip gets it as a prop).
    */
   const okButtonRuns = (fn: () => void) => (evt: { stopPropagation: () => void }) => {
     evt.stopPropagation();
@@ -545,7 +542,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
     const deleteDisabled = inUse || deleteBusyTag === name;
     const navSelect = rowNavHandlers(rowIndex, "select", installed);
     const navDelete = rowNavHandlers(rowIndex, "delete", installed);
-    // Outside the licence setting: still listed (and an installed one is always listed), but dimmed (plan 105).
+    // Outside the licence setting: still listed (and an installed one is always listed), but dimmed.
     const outsideLicence = !entryMatchesLicenceTier(entry, modelPolicyTier);
     const rowClass = [
       "bonsai-pullmodels-table-row",
@@ -870,7 +867,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
                   {offBigCount} bigger {offBigCount === 1 ? "model is" : "models are"} off: turn off Fits this Deck.
                 </div>
               ) : null}
-              {/* After the last model, so it takes none of the list's window (plan 109 lane PB). */}
+              {/* After the last model, so it takes none of the list's window. */}
               <div className="bonsai-pullmodels-legend">
                 Dimmed: your licence setting would not use it.{copyWhy ? ` ${copyWhy}` : ""} <i>Orange edge: slow on a Deck. Red edge: too big for this Deck.</i>
               </div>

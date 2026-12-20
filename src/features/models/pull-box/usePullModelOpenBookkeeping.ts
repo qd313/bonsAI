@@ -38,7 +38,7 @@ export function usePullModelOpenBookkeeping(a: UsePullModelOpenBookkeepingArgs):
   const { installedTags, setPinnedAskTag, setSavedTextOrder, setPullRecord } = a;
 
   // Seed "which model is Ask using" once on open, from the saved text try-order's first entry —
-  // the same field ModelRoutingOrderModal edits and merge_pulled_tags_into_routing_orders appends
+  // the same field the try-order places (useTryOrderPlaces.ts) edit and merge_pulled_tags_into_routing_orders appends
   // to. Best-effort: a failed load just leaves nothing pinned rather than blocking the picker.
   useEffect(() => {
     let cancelled = false;

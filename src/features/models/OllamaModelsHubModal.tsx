@@ -29,22 +29,17 @@
  *   PullModelsModal reports back through onFooterStateChange whether
  *   something is actually queued (hasQueuedPull), and this file only lets
  *   Done act as "Pull selected" once it is.
- * - Until 2026-09-20 this screen had a third, separate "Policy" section
- *   for the same three-tier choice the Browse screen's Licence filter
- *   makes now (plan 62, § 3d) — that section and its own chip are gone;
- *   the licence pick is one of the filters column's rows inside
- *   PullModelsModal (a column beside the list since plan 91), wired here
- *   exactly the same draft-until-Done way.
- * - The Browse/Advanced section-button row is gone too (plan 62, § 3e #3): with only two
- *   sections left, and Policy no longer one of them, a whole row of buttons cost back the same
- *   height dropping Policy alone would have saved (two buttons stretch to fill the row exactly
- *   like three did). Advanced is now a small link on the title's line instead (ModelsHubTitleTools.tsx, with
- *   the count line Browse reports up; plan 111). It sits in a
- *   Focusable of its own (plan 91) so Up from the top of Browse (the
+ * - The licence pick (the three-tier choice) is one of the filters column's rows
+ *   inside PullModelsModal (a column beside the list), wired here the
+ *   draft-until-Done way. There is no separate "Policy" section.
+ * - There is no Browse/Advanced section-button row: with only two sections, a row of buttons
+ *   costs the same height however few there are (two buttons stretch to fill the row exactly
+ *   like three would). Advanced is a small link on the title's line instead (ModelsHubTitleTools.tsx, with
+ *   the count line Browse reports up). It sits in a
+ *   Focusable of its own so Up from the top of Browse (the
  *   try-order switch, the first row) can hand the ring to it by Steam's own transfer, never a plain
  *   focus() across containers. Its one move of its own is Down, into Browse's Clear, so Down
- *   and Up mirror each other (plan 92's second round); the header line's Refresh button that used to
- *   sit between them was removed (plan 93). On the Advanced screen Down is Steam's own.
+ *   and Up mirror each other. On the Advanced screen Down is Steam's own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmModal } from "@decky/ui";
@@ -87,8 +82,8 @@ export type OllamaModelsHubModalProps = {
 };
 
 /*
- * One box at a time (plan 92's second night: the Deck showed two AI models boxes stacked, the second
- * opened from "Browse models..." under the one "AI models" opened, plan92-P92-M-MODELS-MAP.json). A box
+ * One box at a time (without this, a second AI models box, opened from "Browse models..." under the
+ * one "AI models" opened, would stack on the first). A box
  * counts itself while it is on the page, by its own mount and unmount, so every way it closes (Done,
  * Cancel, a pull, Steam taking its popups down) frees the next open. Between the open request and the
  * box's first draw the request itself holds the place, for a moment only, so a box that never draws
@@ -126,15 +121,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     tryOrderHost,
   } = props;
 
-  // "policy" used to be its own section; it is now the filters column's Licence group, inside
-  // Browse. A caller still asking for it lands on plain Browse now -- this used to also force
-  // the old Filters panel open with the ring on the first licence row (a "jump straight to the
-  // licence pick" shortcut), but measured on the Deck that left the ring one press away from
-  // changing the licence filter with nothing pressed to put it there, reproducing 3 of 3 tries
-  // through "Manage AI models..." and never through "Browse models..." even though both open the
-  // same screen (workshop:test-evidence/plan70-RING-ON-FILTER-2c1.json). Both routes now open the
-  // same way, ring on "Advanced ›". Since plan 91 there is no panel: the filters are a column
-  // that is always on screen, so nothing is left to open.
+  // Counts this box while it is on the page (see claimModelsHubOpen).
   useEffect(() => {
     hubsOnPage += 1;
     askedAt = null;
@@ -143,6 +130,13 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     };
   }, []);
 
+  // "policy" is not a section: the licence choice is the filters column's Licence group, inside Browse. A caller
+  // still asking for "policy" lands on plain Browse. It must not force the filters open with the ring on the first
+  // licence row (a "jump straight to the licence pick" shortcut): measured on the Deck, that left the ring one
+  // press away from changing the licence filter with nothing pressed to put it there, on 3 of 3 tries through
+  // "Manage AI models..." and never through "Browse models..." though both open the same screen
+  // (workshop:test-evidence/plan70-RING-ON-FILTER-2c1.json). Both routes open the same way, ring on "Advanced ›".
+  // The filters are a column that is always on screen, so nothing is left to open.
   const [section, setSection] = useState<Exclude<OllamaModelsHubSection, "policy">>(
     initialSection === "policy" ? "browse" : initialSection
   );
@@ -207,19 +201,17 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
 
   /*
    * A typed-name pull closes this screen by itself (PullModelsModal's onPullAccepted), without
-   * Done. That close used to drop the licence + Advanced draft: measured on the Deck
-   * (workshop:test-evidence/plan64-ROUTING-MERGE-01-top.json), "Allow high-VRAM models in routing"
-   * was turned on, the typed Pull closed the screen, and the switch read off again on reopening --
-   * the one pull the switch was meant for merged into the try order without it. A pending draft
-   * is now saved before that close, the same save Done makes.
+   * Done. That close would drop the licence + Advanced draft: with "Allow high-VRAM models in routing"
+   * turned on, the typed Pull closed the screen and the switch read off again on reopening --
+   * the one pull the switch was meant for merged into the try order without it. So a pending draft
+   * is saved before that close, the same save Done makes.
    */
   /*
    * Which button opened this screen, read once as it opens (the button remembers itself in
    * modalReturnFocusRegistry.ts as it is pressed). A box raised from inside this screen -- the
    * "Enable Tier 2 before pulling?" box a queued model can open -- closes through the same shell
-   * close, which uses the remembered button up. By the time Cancel or Done closed this screen
-   * nothing was left to return to and the ring went to the tab rail (Deck:
-   * t75-3-Q2-SAFE-FIRST-TIER2.json; Done only worked when no such box had opened). So the id is put
+   * close, which uses the remembered button up. Once a box has used it up, Cancel or Done would close this screen
+   * with nothing left to return to and the ring would go to the tab rail. So the id is put
    * back just before this screen's own close whenever a box has used it up.
    */
   const openerRef = useRef(peekModalReturnFocus());
@@ -240,7 +232,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
        * Cancel means "as it was when I opened this". Licence and Advanced picks are a draft until
        * Done, which Cancel drops -- but "Pull selected" saves the draft first (the pull needs it),
        * so a pull declined at its own box and then Cancel left the new licence in the saved file
-       * while the reopened screen showed the old one (plan76-P76-TIER2-MODEL-SAFE-FIRST.json). If
+       * while the reopened screen showed the old one. If
        * anything was saved during this visit, put the opening values back before closing.
        */
       if ((reason === "cancel" || reason === "browseCancel") && lastSavedDraftRef.current !== openedJsonRef.current) {

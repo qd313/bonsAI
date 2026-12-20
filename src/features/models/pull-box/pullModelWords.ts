@@ -1,7 +1,7 @@
 /**
  * Title: The words the AI models box builds for itself
  *
- * Purpose: The word buttons above the model list (board 5, tab 3, option C). Pick "chat" or "qwen" and the list keeps
+ * Purpose: The word buttons above the model list. Pick "chat" or "qwen" and the list keeps
  * only the models that word describes. The words are not written by hand: what a model can do (chat, pictures,
  * strategy, coding) and the model families (the leading letters of the names) are read from whatever is in the list,
  * so a longer list gets more words without anyone adding one.
@@ -9,7 +9,7 @@
  * Used for: usePullModelTableData.ts (which builds the words from the list the two switches leave and filters by the
  * picked one) and PullModelsFiltersStrip.tsx (which draws them).
  *
- * Solves: replaces the eleven filter rows (Licence, Good for, Show) with a few buttons that always match something.
+ * Solves: a few buttons that always match something, so the list needs no fixed set of filter rows for what a model can do or which family it is from.
  *
  * Does not: hold the picked word (pullModelsBoxMemory.ts does) or decide which rows the switches hide.
  */

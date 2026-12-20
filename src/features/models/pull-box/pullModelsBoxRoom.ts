@@ -1,7 +1,7 @@
 /**
  * Title: Where every point of the AI models box's height goes
  *
- * Purpose: The heights that decide how many model rows the box shows, in one place. The maintainer's bar (plan 111):
+ * Purpose: The heights that decide how many model rows the box shows, in one place. The aim:
  * on the Deck's own screen five model rows whole with the list at its top and four at every step of a walk, with the AI
  * on the Deck or on a PC, on every Text size. So everything above the list has a fixed height that the Text size does
  * not move, and the list gets the rest:
@@ -10,7 +10,7 @@
  *     271  -  ring room 5  -  tools 24  -  gap 4  -  try order 24  -  gap 4  =  list 210
  *     list 210  -  column names 25.7  =  184.3  =  5.3 rows of 34.7
  *
- * Used for: gamepadAndPullModels.ts (the styles), OllamaModelsHubModal.tsx (the body).
+ * Used for: pullModelsStylesheet.ts (the styles), OllamaModelsHubModal.tsx (the body).
  * PullModelsModal.listRoom.test.tsx adds the drawn styles up again and fails if a row is lost.
  *
  * A two-line cell ("Good for") has the one line height that follows the Text size: at Large its lines are 13 points
@@ -30,9 +30,9 @@ export const TITLE_WORDS_END_PX = 119;
 export const BODY_LIFT_PX = 7;
 /**
  * The tallest the body may be and still leave the dialog's own title, Done and Cancel on screen. Measured on the Deck's
- * own screen 2026-09-23 (workshop:test-evidence/plan64-MODELS-LIST-CAP-01-try2.json): the page is 534 tall, Steam's top
+ * own screen (workshop:test-evidence/plan64-MODELS-LIST-CAP-01-try2.json): the page is 534 tall, Steam's top
  * and bottom bars take 40 and 42, the dialog sits 24 below the top bar, and its own padding, title, gaps and footer take
- * 156: 262 in all. 270 leaves 8 of slack; the lift gives 7 back without making the dialog taller. An older cap, 72vh,
+ * 156: 262 in all. 270 leaves 8 of slack; the lift gives 7 back without making the dialog taller. A cap of 72vh
  * pushed Done 46 below the visible edge. Fixed points rather than vh because every part is a fixed size; 520 still caps
  * it on a tall monitor.
  */
@@ -48,7 +48,7 @@ export const TOOL_LINE_PX = 24;
 export const LINE_GAP_PX = 4;
 /** One line of the two-line note beside "Try order for", so two of them fit its 24-point line on every Text size. */
 export const NOTE_LINE_PX = 12;
-/** One line of a two-line cell at Large (board 11, tab 3, B): the air between two lines is then what Normal letters have. */
+/** One line of a two-line cell at Large: the air between two lines is then what Normal letters have. */
 const LARGE_CELL_LINE_PX = 13;
 /** How far such a cell leans into the row's padding, above and below, so two lines at Large make the row no taller. */
 export const CELL_LEAN_PX = LARGE_CELL_LINE_PX - TOOL_LINE_PX / 2;

@@ -1,14 +1,14 @@
 /**
- * Title: The 22 models added to the AI models list in plan 105
+ * Title: The 22 models added to the AI models list
  *
- * Purpose: The rows lane D5 added on 2026-11-17 to the built-in model list (pullModelCatalog.ts), kept in their own
+ * Purpose: 22 rows of the built-in model list (pullModelCatalog.ts), kept in their own
  * file so the main list stays readable. For each: its Ollama download name, how big the download is, its licence and
  * licence class, its group, what it is good for, and one plain line.
  *
  * Used for: pullModelCatalog.ts, which puts these rows after its own.
  *
  * Solves: a longer list for the AI models box, with every fact traceable. Size, licence and what each is good for
- * were read that day from the model's own Ollama page; pullModelCatalog.sources.md names the page for every row.
+ * were read on 2026-11-17 from the model's own Ollama page; pullModelCatalog.sources.md names the page for every row.
  *
  * Does not: carry a star score (nobody has measured these on a Deck; the list shows a dash), or hold the types and
  * helpers, which stay in pullModelCatalog.ts (this file imports nothing from it, so there is no import loop;

@@ -167,8 +167,7 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
             }
             /*
              * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit changes
-             * nothing (on the Deck, plan 72, this box once opened with the ring on the action; then it
-             * had Not now / Enable Tier 2 and pull / Cancel). B is Cancel.
+             * nothing (with a third button, "Not now", the box opened with the ring on the action). B is Cancel.
              */
             actionLabel="Enable Tier 2 and pull"
             onCancel={() => completeNestedModalClose(() => handle.Close())}

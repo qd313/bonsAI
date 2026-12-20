@@ -1,28 +1,27 @@
 /**
- * Title: "Type a name" in the AI models box's filters column
+ * Title: "Type a name" in the AI models box's filter strip
  *
  * Purpose: The chip that, pressed, turns into a small field for typing any model name by hand, with
- * its Pull button and a close "×". It sits after the words in the filter strip (plan 105); it
- * used to be at the foot of the filters column (plan 91 § 2a) and before that shared the old Filters row, and before that had a whole row of its own (plan 62, § 3e #4).
+ * its Pull button and a close "×". It sits after the words in the filter strip.
  *
  * Used for: PullModelsFiltersStrip.tsx, one of the strip's stops.
  *
  * Solves: Keeps the typed-name pull (its field, its busy flag, its hook) in one piece the strip can
  * place, instead of inside the box's own file, which is at its size limit.
  *
- * Does not: Decide the column's walk. The column hands in its four moves for this stop (`nav`) and is
+ * Does not: Decide the strip's walk. The strip hands in its four moves for this stop (`nav`) and is
  * told which element the ring should land on (`bindStop`): the chip while closed, the field while open
- * (`OPEN_ROW_LANDING`), so Up then Down from the field comes back to the field (plan 109 lane PB; it was
- * the "×", Deck 2026-12-01). Opening the row still puts the ring on the "×" (never greyed, so a press on it
+ * (`OPEN_ROW_LANDING`), so Up then Down from the field comes back to the field, not to
+ * the "×". Opening the row still puts the ring on the "×" (never greyed, so a press on it
  * always does something; the Pull button starts greyed), where Steam's keyboard was seen not to open.
  *
  * Focus: Open, the field, Pull and "×" are one horizontal Focusable, so Left and Right between them are
- * Steam's own: the "×" never hears Left and the field never hears Right (plan 107, Deck 2026-11-18: the
- * "×" held Left and the field could not be reached). Every stop hears the column's Up and Down; Right
- * from the "×" and Left from the field are the column's. A on the field is Steam's (its keyboard). B while typing closes just the field and returns the ring to the chip, instead of
- * falling through to the box's own Cancel and losing what was typed (found 2026-09-20). Every press
+ * Steam's own: the "×" never hears Left and the field never hears Right (otherwise the
+ * "×" holds Left and the field cannot be reached). Every stop hears the strip's Up and Down; Right
+ * from the "×" and Left from the field are the strip's. A on the field is Steam's (its keyboard). B while typing closes just the field and returns the ring to the chip, instead of
+ * falling through to the box's own Cancel and losing what was typed. Every press
  * goes through `onOKButton` as well as `onClick`: the box is a confirm box with its own OK, and Steam
- * delivers A through `onOKButton`, never a DOM click (Deck 2026-09-21).
+ * delivers A through `onOKButton`, never a DOM click.
  */
 import { useRef, useState, type ChangeEvent } from "react";
 import { Button, Focusable, TextField } from "@decky/ui";
@@ -34,8 +33,8 @@ import { focusAndReveal } from "./pullModelsBoxMemory";
 type OkRuns = (fn: () => void) => (evt: { stopPropagation: () => void }) => void;
 
 /**
- * Where the strip's Up or Down lands on the open row. "field" is the brief's pick. If the Deck shows the ring
- * on the field opening Steam's keyboard by itself, switch this one word to "pull" (the Pull button, a stop
+ * Where the strip's Up or Down lands on the open row. If the ring
+ * on the field ever opens Steam's keyboard by itself, switch this one word to "pull" (the Pull button, a stop
  * even while greyed).
  */
 const OPEN_ROW_LANDING: "field" | "pull" = "field";
@@ -46,9 +45,9 @@ export function PullModelsCustomTagEntry(props: {
   onPullAccepted: () => void;
   focusAfterRedraw: (fn: () => void) => void;
   okButtonRuns: OkRuns;
-  /** The column's moves for this stop; the open row gives each of its stops only the ones it needs. */
+  /** The strip's moves for this stop; the open row gives each of its stops only the ones it needs. */
   nav: Record<string, unknown>;
-  /** The column's note of where the ring lands on this stop, and of the area that counts as it. */
+  /** The strip's note of where the ring lands on this stop, and of the area that counts as it. */
   bindStop: (landing: HTMLElement | null, area: HTMLElement | null) => void;
 }) {
   const { pullBusy, onPullAccepted, focusAfterRedraw, okButtonRuns, nav, bindStop } = props;
@@ -94,7 +93,7 @@ export function PullModelsCustomTagEntry(props: {
   /*
    * Inside the open row Left and Right between the field, Pull and "×" are Steam's own (the row flows
    * horizontally), so the "×" must not hear Left and the field must not hear Right: the strip's move found
-   * nothing beside the row and held the press, and Left from the "×" died (Deck 2026-11-18). The row's ends
+   * nothing beside the row and held the press, and Left from the "×" died. The row's ends
    * take the strip's moves: Right from the "×", Left from the field; Up and Down leave from every stop.
    */
   const { onMoveLeft, onMoveRight, onMoveUp, onMoveDown } = nav;

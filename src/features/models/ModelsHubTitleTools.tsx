@@ -1,9 +1,8 @@
 /**
  * Title: What sits on the AI models box's title line
  *
- * Purpose: The count line and the "Advanced" link, drawn on the same line as Steam's title "AI models" (board 10,
- * tab 4). Each used to have a row of its own under the title; on the Deck's own screen those two rows cost more than
- * a model row of the list.
+ * Purpose: The count line and the "Advanced" link, drawn on the same line as Steam's title "AI models". They share the
+ * title line because, on the Deck's own screen, a row of their own under it would cost more than a model row of the list.
  *
  *     AI models   Installed on this Deck (2) · 4.3 GB   On the PC (32) · 253 GB        [ Advanced › ]
  *                 Queue 0 · < 0.1 GB   Offline sizes
@@ -13,8 +12,8 @@
  * Gotchas:
  * - It is placed over the title's line (absolutely, above the body) and NOT handed to Steam as part of the title. Steam
  *   draws the title outside the group that holds the words and the footer, and that group is what answers B (read in
- *   Steam's own dialog code, 2026-12-14): a stop inside the title would not hear B. In the words it is still the first
- *   stop, so the box opens with the ring on it as it always did.
+ *   Steam's own dialog code): a stop inside the title would not hear B. In the words it is still the first
+ *   stop, so the box opens with the ring on it.
  * - The numbers it is placed by (Steam's 28-point title line, the 10 under it, how wide "AI models" is) are in
  *   pull-box/pullModelsBoxRoom.ts with the rest of the box's heights.
  *

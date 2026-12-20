@@ -28,8 +28,8 @@
  * (`isEmbeddingOnlyTag`, `isDeckDailyPullModel`);
  * (3) `PULL_MODEL_CATALOG` itself, the flat list of entries, grouped in the
  * source file the same way the screen groups them even though the screen
- * re-sorts within each group, with the 22 rows added in plan 105 after them
- * (pullModelCatalogAdded.ts; their sources are in pullModelCatalog.sources.md); (4) two comparators the screen sorts a group
+ * re-sorts within each group, with the 22 rows of pullModelCatalogAdded.ts after them
+ * (their sources are in pullModelCatalog.sources.md); (4) two comparators the screen sorts a group
  * with — `comparePullModelEntriesNewestFirst` for every group except stretch,
  * and `comparePullModelEntriesStretchOrder` for the stretch ("Expert (large)")
  * group alone, which orders its five bake-off candidates by a fixed ranking
@@ -51,8 +51,8 @@ export interface PullModelEntry {
   params: string;
   sizeGb: number;
   /**
-   * Public model-family release month (YYYY-MM), not Ollama tag publish date. For the rows added in
-   * plan 105 it is the month the maker's own public model page was created; pullModelCatalog.sources.md
+   * Public model-family release month (YYYY-MM), not Ollama tag publish date. For the rows in
+   * pullModelCatalogAdded.ts it is the month the maker's own public model page was created; pullModelCatalog.sources.md
    * names that page for each one.
    */
   releasedYm: string;
@@ -62,7 +62,7 @@ export interface PullModelEntry {
   tags: ReadonlyArray<PullModelUseTag>;
   /**
    * Curated 1-6 star Deck-fit score. Left out on a row nobody has measured on a Deck yet (the rows
-   * added in plan 105 have none): the list shows a dash and the recommender never suggests it.
+   * in pullModelCatalogAdded.ts have none): the list shows a dash and the recommender never suggests it.
    */
   rating?: 1 | 2 | 3 | 4 | 5 | 6;
   /**
@@ -90,14 +90,12 @@ export const PULL_MODEL_GROUP_ORDER: readonly PullModelGroup[] = [
 /** Pull models table header — curated 1–6 ★ score for quality/fit on Steam Deck. */
 export const PULL_MODEL_RATING_COLUMN_LABEL = "Deck fit";
 
-/** Daily-driver picks — stretch (Expert large) models may run but are slow on Deck CPU/RAM. */
 /**
  * An installed tag that can only turn text into vectors, never answer a question.
  *
- * Used to keep the pull picker from offering **Use for Ask** on one. Found on the Deck
- * 2026-09-05 (PULL-PIN-01): `nomic-embed-text:latest` is installed to serve the knowledge base
- * and carried the same star as a chat model, so one press would have pointed Ask at something
- * that cannot reply.
+ * Keeps the pull picker from offering **Use for Ask** on one: `nomic-embed-text:latest` is
+ * installed to serve the knowledge base and carries the same star as a chat model, so one press
+ * would point Ask at something that cannot reply.
  *
  * Name-based on purpose. These models are not in the curated catalogue — that is exactly why
  * they land in the "other installed" list — so there is no `modes` field to read, and Ollama's
@@ -107,6 +105,7 @@ export function isEmbeddingOnlyTag(tag: string): boolean {
   return /embed/i.test(tag);
 }
 
+/** Daily-driver picks — stretch (Expert large) models may run but are slow on Deck CPU/RAM. */
 export function isDeckDailyPullModel(entry: PullModelEntry): boolean {
   return entry.group !== "stretch";
 }
@@ -438,8 +437,8 @@ export function comparePullModelEntriesNewestFirst(a: PullModelEntry, b: PullMod
 
 /**
  * Locked order for the Expert (large) group, strongest first: the models that beat
- * today's Gemma 4 on the September 2026 answer test, in the maintainer's own bake-off
- * ranking (workshop:planning/41-deck-model-survey.md § 9, D73).
+ * Gemma 4 on the answer test, in the maintainer's own bake-off
+ * ranking (workshop:planning/41-deck-model-survey.md § 9).
  */
 const PULL_MODEL_STRETCH_BAKEOFF_ORDER: readonly string[] = [
   "gemma4:12b-it-qat", "qwen3.5:9b", "granite4.2:8b", "gemma4:e4b-it-qat", "lfm2.5:8b",
@@ -482,7 +481,7 @@ const PLAIN_TAG: Record<PullModelUseTag, string> = {
   coding: "Coding",
 };
 
-/** The list's Good for cell, in plain words ("Chat · Pictures · Screen text · Strategy"), as board 5 draws it. */
+/** The list's Good for cell, in plain words ("Chat · Pictures · Screen text · Strategy"). */
 export function formatPullModelTagsPlain(tags: ReadonlyArray<PullModelUseTag>): string {
   return tags.map((t) => PLAIN_TAG[t] ?? t).join(" · ");
 }

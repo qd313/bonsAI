@@ -4,12 +4,12 @@
  * Purpose: How many models are installed and how much room they take, what is queued, and where the sizes come from,
  * on two short lines. With the AI on a PC the first names both places, "Installed on this Deck (2) · 4.3 GB" and
  * "On the PC (32) · 253 GB" (every model the PC has, their sizes added up); with the AI on the Deck it is "Installed
- * (2) · 4.3 GB". The words are quiet, the number and the size bright and bold (board 10, tab 4).
+ * (2) · 4.3 GB". The words are quiet, the number and the size bright and bold.
  *
  * Used for: ModelsHubTitleTools.tsx, beside the box's title; PullModelsModal.tsx when it has no hub to report to.
  *
- * Solves: The line used to take a row of its own above the list, and on the Deck's own screen every row above the list
- * is a model row less. And with the AI on a PC its "Installed 2" read as if the PC had two models.
+ * Solves: The line sits beside the title instead of taking a row of its own above the list: on the Deck's own screen
+ * every row above the list is a model row less. And with the AI on a PC its "Installed 2" read as if the PC had two models.
  *
  * Does not: count anything (usePullModelTableData.ts and useTryOrderPlaces.ts do). Until the PC has answered its half is
  * left out, not shown as 0; the words beside "Try order for" say what is going on.

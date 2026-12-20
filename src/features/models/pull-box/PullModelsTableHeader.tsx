@@ -2,7 +2,7 @@
  * Title: Browse models' column-header row
  *
  * Purpose: The sticky row of column names above the models table in the AI models box (Pull, Model,
- * Size, Good for, Deck fit, and Del; plus Try while the box shows the try order). Date went in plan 91; its facts live on as the New badge.
+ * Size, Good for, Deck fit, and Del; plus Try while the box shows the try order). There is no Date column: its facts live on as the New badge.
  *
  * Used for: PullModelsModal.tsx, drawn once at the top of the table.
  *
@@ -10,7 +10,7 @@
  * room for the try-order column without growing past its recorded limit.
  *
  * Does not: hold any state or focus stop. It is words only; the column widths come from the box's
- * stylesheet (gamepadAndPullModels.ts).
+ * stylesheet (pullModelsStylesheet.ts).
  */
 import type { Ref } from "react";
 import { PULL_MODEL_RATING_COLUMN_LABEL } from "../pullModelCatalog";

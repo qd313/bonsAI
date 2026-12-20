@@ -8,7 +8,7 @@
  * "already visible" and nothing scrolls it out.
  *
  * Used for: `PullModelsModal.tsx` (the list, the row handlers) and the table rules in
- * `src/features/models/pull-box/gamepadAndPullModels.ts`.
+ * `src/features/models/pull-box/pullModelsStylesheet.ts`.
  *
  * How it models the Deck: every row and the sticky header get the box the Deck measured (header 26 px,
  * rows 35 px, a list too short for all its rows) and follow the list's scrollTop. `scrollIntoView`

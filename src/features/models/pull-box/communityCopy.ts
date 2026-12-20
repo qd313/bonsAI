@@ -75,7 +75,7 @@ export function licenceLevelUsesName(tag: string, tier: ModelPolicyTierId): bool
 }
 
 /**
- * The line under the name box when a community copy is typed (board 6, tab 4, B). bonsAI goes by the name only: it says
+ * The line under the name box when a community copy is typed. bonsAI goes by the name only: it says
  * the name LOOKS LIKE a model it knows, never that it is one, and that it cannot check the model or its licence.
  */
 export function communityCopyBoxLine(kind: CommunityCopyKind): string {

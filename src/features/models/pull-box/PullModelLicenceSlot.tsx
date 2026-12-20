@@ -3,7 +3,7 @@
  *
  * Purpose: In the "Add models" list, each row has a small fixed-width slot after the model name
  * that holds the licence pill: a green "FOSS" for an open-source model, or an amber two-word pill
- * ("Research only", "Open weight", ...) naming why the model is not open source (plan 96 F18). The
+ * ("Research only", "Open weight", ...) naming why the model is not open source. The
  * slot keeps the same width on every row, so the names in the column do not shift. This draws that
  * one slot.
  *

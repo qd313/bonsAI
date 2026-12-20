@@ -4,11 +4,12 @@
  * Purpose: The styles of everything between the box's title and its list that belongs to the filter strip: the two
  * switches and the model count, the word buttons, and the "Type a name" field with its Pull and "×".
  *
- * Used for: gamepadAndPullModels.ts (`buildPullModelsStylesheet`), which puts them into the one sheet a popup carries.
+ * Used for: pullModelsStylesheet.ts (`buildPullModelsStylesheet`), which puts them into the models table's sheet; that sheet is
+ * bundled into the one a popup carries (src/styles/modalPortalStylesheet.ts).
  *
- * Solves: that file is at its size limit; the strip is the one part of it that stands on its own.
+ * Solves: keeps the strip, the one part of the box's styles that stands on its own, apart from pullModelsStylesheet.ts.
  *
- * Does not: style the list, the try-order line or the focus rings (gamepadAndPullModels.ts does).
+ * Does not: style the list or the try-order line (pullModelsStylesheet.ts does) or the focus rings (src/styles/gamepadFocusRing.ts does).
  */
 import { textPx } from "../../../styles/textPx";
 import { LINE_GAP_PX, TOOL_LINE_PX } from "./pullModelsBoxRoom";

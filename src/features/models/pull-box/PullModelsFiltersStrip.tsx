@@ -1,8 +1,8 @@
 /**
  * Title: The AI models box's filter strip
  *
- * Purpose: The filters above the model list (board 5, tab 3, option C, folded to one line by board 10, tab 4: on the
- * Deck's own screen the open strip left the list one model row). One line: the two switches, only as wide as their
+ * Purpose: The filters above the model list (folded to one line because, on the
+ * Deck's own screen, the open strip left the list one model row). One line: the two switches, only as wide as their
  * words, "Pick a word or type a name", and how many models the list shows. A on that row opens the rest under it and
  * puts the ring on the first word; A on it again folds it, and so does B (usePullModelWordsFold.ts). The rest: the word buttons, built from whatever is in the
  * list, "Type a name", "Install the starter set" while the starter model is missing (not while the try-order row shows
@@ -16,8 +16,8 @@
  *
  * Used for: PullModelsModal.tsx, above the list.
  *
- * Solves: eleven filter rows in three groups, several that changed nothing you could see, beside a list too narrow
- * to read. Licence is one switch (it dims a row, never hides one), "Show" is one switch (Fits this Deck), "Good for"
+ * Solves: A column of filter rows beside the list, several of them changing nothing you could see, left the list too narrow
+ * to read; this one strip replaces it. Licence is one switch (it dims a row, never hides one), "Show" is one switch (Fits this Deck), "Good for"
  * is the words, and the list shows the same count whatever is set.
  *
  * Does not: Keep whether the words are open (usePullModelWordsFold.ts does, for the time the box is open: it always

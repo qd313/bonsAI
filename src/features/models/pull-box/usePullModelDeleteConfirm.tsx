@@ -90,8 +90,7 @@ export function usePullModelDeleteConfirm(a: UsePullModelDeleteConfirmArgs): Pul
           }
           /*
            * Two buttons, the action on the left and Cancel on the right where the ring starts, so an A pressed by habit removes
-           * nothing (this box once opened with the ring on "Remove model",
-           * plan76-P76-NOMIC-REMOVE-HINT.json; then it had Not now / Remove model / Cancel). B is Cancel.
+           * nothing (with a third button, "Not now", the box opened with the ring on "Remove model"). B is Cancel.
            */
           actionLabel="Remove model"
           onCancel={() => {

@@ -14,7 +14,7 @@
  * setting that looks chosen but was never actually allowed.
  *
  * Opens it once: a request while the popup is already open, from any of its buttons, does nothing
- * (two were found stacked on the Deck, plan92-P92-M-MODELS-MAP.json).
+ * (two popups could otherwise stack).
  *
  * Does not: Draw the hub's contents — see the OllamaModelsHubModal
  * component for that. This hook only opens it and saves what it returns.

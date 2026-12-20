@@ -9,9 +9,8 @@
  * Used for: PullModelsModal.tsx (through usePullModelTryNav in PullModelsTryOrder.tsx), when the box
  * is opened with the AI-on-this-Deck choice and PC address it needs to know about.
  *
- * Solves: Replaces the two separate "Set text / vision model try order" screens, which each did a
- * connection test, a fresh read of the saved order and a save of their own. This keeps those rules in
- * one place: the answering computer's list, a note-search model never gets a place, a move starts from
+ * Solves: One place for the rules both try orders (text and picture) share, so no screen of its own repeats a
+ * connection test, a fresh read of the saved order and a save. Those rules: the answering computer's list, a note-search model never gets a place, a move starts from
  * the order on disk now (so a star pressed meanwhile is not undone), and a save also patches the
  * session snapshot Decky restores from when a popup closes.
  *
@@ -214,7 +213,7 @@ export function useTryOrderPlaces(a: {
   const savedRef = useRef(saved);
   savedRef.current = saved;
   // What a press just did on screen, kept until the last queued save has ended (see `move`). It is a guess
-  // from what the screen knew; the saved lists above are what is really on disk.
+  // from what the screen knew; `saved` is what is really on disk.
   const [guess, setGuess] = useState<Partial<Record<TryOrderKind, string[]>>>({});
   const guessRef = useRef(guess);
   const pressesOutRef = useRef(0);

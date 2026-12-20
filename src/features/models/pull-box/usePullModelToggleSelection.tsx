@@ -64,11 +64,10 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
       // Decky's Button renders a plain <button> with no `type`, which defaults to "submit", and
       // this screen always sits inside Steam's own ConfirmModal, which renders a real <form>. An
       // un-prevented click here submits that form and takes the modal's own OK/Done/Pull-selected
-      // path instead of just toggling this one row -- the same mechanism already found and fixed
-      // once in this codebase (ModelRoutingOrderModal.tsx, PICKER-REORDER-02, 2026-09-04), and the
+      // path instead of just toggling this one row -- the same mechanism found and fixed
+      // once in this codebase (in the old try-order picker), and the
       // likely cause of the very first model ticked in a fresh picker downloading immediately with
-      // no Pull selected press (one sighting 2026-09-19, workshop:test-evidence/plan61-PULL-MISSING-
-      // NAME-01.json).
+      // no Pull selected press (seen once on the Deck: workshop:test-evidence/plan61-PULL-MISSING-NAME-01.json).
       ev?.preventDefault?.();
       if (isTagInstalled(entry.tag, installedTags)) {
         toaster.toast({

@@ -74,9 +74,9 @@ export function usePullModelTableData(a: UsePullModelTableDataArgs): PullModelTa
   }, [installedTags, mergedCatalog]);
 
   /**
-   * The list the switches leave. The licence setting never takes a row out (it dims it, plan 105), and a model
-   * already on this Deck always keeps its row: the header counts it, and hiding it left no star to use it for Ask
-   * and no Remove (Deck, plan 64 flow G; plan 105 found the licence check had the same effect).
+   * The list the switches leave. The licence setting never takes a row out (it dims it), and a model
+   * already on this Deck always keeps its row: the header counts it, and hiding it would leave no star to use it for Ask
+   * and no Remove.
    */
   const pool = useMemo(
     () => mergedCatalog.filter((entry) => !fitsDeck || entry.group !== "stretch" || isTagInstalled(entry.tag, installedTags)),

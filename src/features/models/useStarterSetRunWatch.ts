@@ -3,7 +3,7 @@
  *
  * Purpose: "Install the starter set" starts a background run and returns at once. The screen decided whether
  * to keep drawing the button from facts read when it opened, so after a run finished the button stayed on the
- * open screen until it was closed and reopened (Deck, 2026-10-14, plan93-P93-B3-STARTER-DECK-D3.json). This
+ * open screen until it was closed and reopened. This
  * watches the run's status and calls back once, with the phase it ended in.
  *
  * Used for: PullModelsStarterSetChip.tsx.

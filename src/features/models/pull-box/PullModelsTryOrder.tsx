@@ -7,13 +7,13 @@
  * saved at once (with the AI on a PC also that the places are the PC's while Pull and Remove act on this Deck), or
  * why there are no places (no host, host not reachable, no installed model), both beside
  * the switch so they cost no height. How many models in the order the filters hide comes after the list's last
- * model (endNote()): it used to take a
- * line above the list, and on the Deck's own screen that line was a model row (plan 111 lane MR). A place whose model
+ * model (endNote()), not in a
+ * line above the list, because on the Deck's own screen that line would cost a model row. A place whose model
  * Ask skips because big models are switched off says "Skipped: too big". "Reset order" asks first.
  *
  * While no model that can answer is installed on this Deck (and the AI runs on it) there is nothing to order, so
- * "Install the starter set" stands in the row in place of its own buttons, with a line saying what it downloads
- * (board 11, tab 1, B): a newcomer meets it two Downs from opening the box.
+ * "Install the starter set" stands in the row in place of its own buttons, with a line saying what it downloads:
+ * a newcomer meets it two Downs from opening the box.
  *
  * With the AI on a PC the places belong to the PC's models, so they are drawn in their own "On the PC"
  * group after the Deck's rows (pcGroup()): one row per answering model the PC has, minus what the
@@ -21,18 +21,17 @@
  * rows keep their star and X and claim no place, and a PC row has neither (its Pull column reads "PC").
  *
  * Used for: PullModelsModal.tsx, through usePullModelTryNav(); drawn only when the box was opened with
- * a host (see useTryOrderPlaces.ts), so Browse models opened on its own looks as it always did.
+ * a host (see useTryOrderPlaces.ts), so Browse models opened on its own draws no places.
  *
- * Solves: The Ollama tab's two "Set text / vision model try order" screens and their own buttons are
- * gone; this puts the same job inside the box a person already uses to pick models, with the place
- * next to the model it belongs to.
+ * Solves: The try order is set inside the box a person already uses to pick models, with the place
+ * next to the model it belongs to, not on screens of its own.
  *
  * Does not: Decide the order or save it; useTryOrderPlaces() does both. It does not own the table's
  * walking rules either: Up and Down on a place button go where they go from the row's star (the
  * caller hands those handlers in), and a place button never has a handler that removes a model.
  *
- * Focus: the switch row is one horizontal Focusable under the Filters row; its buttons hand Up to the
- * Filters button and Down to the first row (the caller's two functions). In a row the chain is star,
+ * Focus: the switch row is one horizontal Focusable under the filter strip; its buttons hand Up to the
+ * strip and Down to the first row (the caller's two functions). In a row the chain is star,
  * the up button, the down button, then the X, by Right and Left; Down and Up skip all of them and go
  * row to row from the star's own handlers, so a vertical walk never lands on the X. A PC row has no
  * star: its up button is the row's stop (it fills the same ref), and the chain ends at its down button. A button at an

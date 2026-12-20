@@ -2,11 +2,10 @@
  * Title: Browse models' "Install the starter set" button
  *
  * Purpose: One button of the AI models box, after "Type a name" behind the folded words, or, while no model is
- * installed on this Deck, in the "Try order for" row where it shows by itself (board 11, tab 1, B), that asks
+ * installed on this Deck, in the "Try order for" row where it shows by itself, that asks
  * first, with the sizes, and then downloads the starter set: the answer model (it can chat, read
  * screenshots and help in Strategy mode), the note-search model and the two speech models. It is the
- * one-press way to get started on a Deck with no models, now that the Ollama tab's "Install options..."
- * button is gone.
+ * one-press way to get started on a Deck with no models.
  *
  * Used for: PullModelsFiltersStrip.tsx, and PullModelsTryOrder.tsx while no model is installed; drawn until the whole set is there: the answer model and the
  * note-search model installed in Ollama, and both speech models on disk (a piece the person left out on the

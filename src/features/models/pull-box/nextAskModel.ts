@@ -9,8 +9,8 @@
  *
  * Used for: PullModelsModal.tsx.
  *
- * Solves: the star used to show the first SAVED name, so after that model was removed no star was full while another
- * model was number 1 and answered (Deck, 2026-12-15, plan111-P111-GM-MODEL-SWITCH-01-d1fb-star-after-rm.png).
+ * Solves: the star follows the model that answers, not the first SAVED name: with the saved name, once that model was
+ * removed no star would be full while another model was number 1 and answered.
  *
  * Does not: read or save anything, or look at pictures: the star is about a text question whichever order is shown.
  */

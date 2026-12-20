@@ -43,7 +43,7 @@ export type PullModelPinForAsk = {
 /**
  * "Use for Ask" — moves this tag to the front of the saved text try-order (and the vision one
  * too, for a tag the catalog already knows is vision-capable), the same field
- * ModelRoutingOrderModal reorders and resolve_routing_order() reads first. Reuses the existing
+ * the try-order places (useTryOrderPlaces.ts) reorder and resolve_routing_order() reads first. Reuses the existing
  * `load_settings` / `save_settings` RPCs directly rather than adding a new one — `save_settings`
  * merges a partial payload into the settings already on disk (main.py:784-799), so only the
  * changed order(s) need to be sent.

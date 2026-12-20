@@ -5,11 +5,12 @@
  * Ollama tab — around fifty settings in all — is listed here exactly once,
  * with its starting value and, for anything with limits (a slider, a number
  * field), the smallest and largest value it can hold. Each setting appears
- * under two names: the name the screen code uses (camelCase, e.g.
- * `latencyWarningSeconds`) in `BonsaiSettingsSnapshotInput`, and the name the
- * saved settings file on disk uses (snake_case, e.g.
- * `latency_warning_seconds`) in `BonsaiSettings`. `settingsPayload.ts`
- * translates one into the other.
+ * under two names: the name the saved settings file on disk uses (snake_case,
+ * e.g. `latency_warning_seconds`) in `BonsaiSettings`, which is the one list
+ * written by hand, and the name the screen code uses (camelCase, e.g.
+ * `latencyWarningSeconds`) in `BonsaiSettingsSnapshotInput`, which TypeScript
+ * works out from `BonsaiSettings` by one naming rule. `settingsPayload.ts`
+ * holds that rule at run time and the table of every pair.
  *
  * Used for: every place that reads or writes a setting — the settings hook
  * that holds the current values while the plugin is open, saving and
@@ -19,8 +20,15 @@
  *
  * Solves: one list that both spellings, the default, and the legal range
  * (if any) come from, instead of each of those living in whichever file
- * happens to need it. Adding a new setting means adding one field here, and
- * nowhere else has to duplicate its default or its limits.
+ * happens to need it. Adding a new setting means adding one field to
+ * `BonsaiSettings` here: the screen's name and type, the table of names, the
+ * save message and the settings hook follow from it with no edit. A new setting
+ * still needs its starting value and rule in `bonsaiSettingsNormalizers.ts`
+ * (a row in `SIMPLE_FIELDS`, or its own function) and the same rule in the back
+ * end's `settings_service.py`, its row in `tests/contracts/settings-defaults.json`,
+ * its row in `NON_DEFAULT` in `usePluginSettings.readBack.test.ts`, and a value in
+ * every test file that builds a whole `BonsaiSettingsSnapshotInput` (the type
+ * check names them). Its control on a tab is separate work.
  *
  * Does not: check that a value it is handed is actually legal.
  * `BonsaiSettings` and `BonsaiSettingsSnapshotInput` are just shapes —
@@ -204,54 +212,22 @@ export type BonsaiSettings = {
   rag_corpus_version: string;
 };
 
-/** Fields mirrored from React state / hook before `save_settings` RPC. */
+/**
+ * The screen's name for a saved name: every underscore followed by a letter or a digit is dropped
+ * and that character is made a capital (`latency_warning_seconds` becomes `latencyWarningSeconds`).
+ * The same rule as `screenNameOf` in settingsPayload.ts, which applies it while the program runs.
+ */
+type CamelCase<S extends string> = S extends `${infer Head}_${infer Tail}`
+  ? `${Head}${Capitalize<CamelCase<Tail>>}`
+  : S;
+
+/**
+ * Fields mirrored from React state / hook before `save_settings` RPC: every field of
+ * `BonsaiSettings` under its screen name, with the type it has there. Nothing is written by hand
+ * here. A field added to `BonsaiSettings` appears in this type at once.
+ */
 export type BonsaiSettingsSnapshotInput = {
-  latencyWarningSeconds: number;
-  requestTimeoutSeconds: number;
-  latencyTimeoutsCustomEnabled: boolean;
-  unifiedInputPersistenceMode: UnifiedInputPersistenceMode;
-  chatTextSize: ChatTextSize;
-  spoilerTier: SpoilerTier;
-  screenshotAttachmentPreset: ScreenshotAttachmentPreset;
-  desktopDebugNoteAutoSave: boolean;
-  desktopAskVerboseLogging: boolean;
-  desktopAppLogLevel: DesktopAppLogLevel;
-  presetSingleChip: boolean;
-  inputSanitizerUserDisabled: boolean;
-  capabilities: BonsaiCapabilities;
-  aiCharacterEnabled: boolean;
-  aiCharacterRandom: boolean;
-  aiCharacterPresetId: string;
-  aiCharacterCustomText: string;
-  aiCharacterAccentIntensity: AiCharacterAccentIntensityId;
-  askMode: AskModeChoice;
-  ollamaKeepAlive: OllamaKeepAliveDuration;
-  replyVerbosity: ReplyVerbosityId;
-  askThinkEffort: AskThinkEffortId;
-  replyLanguage: ReplyLanguageId;
-  showDeveloperTab: boolean;
-  modelPolicyTier: ModelPolicyTierId;
-  modelPolicyNonFossUnlocked: boolean;
-  modelAllowHighVramFallbacks: boolean;
-  textModelRoutingOrder: string[];
-  visionModelRoutingOrder: string[];
-  ollamaLocalOnDeck: boolean;
-  ollamaLocalAutostart: boolean;
-  strategySpoilerMaskingEnabled: boolean;
-  strategySpoilerAutoRevealAfterConsent: boolean;
-  showOnscreenDebugHud: boolean;
-  devForceSessionRagChips: boolean;
-  devPreloadAskModel: boolean;
-  tabResumeMode: TabResumeMode;
-  sectionsOpenAsYouWalk: boolean;
-  screenshotNoticeEnabled: boolean;
-  namedOllamaHosts: NamedOllamaHost[];
-  devFrozenTestChips: string[];
-  voiceSttModel: VoiceSttModelId;
-  useLocalKnowledgeBase: boolean;
-  ragHybridRetrievalEnabled: boolean;
-  ragCorpusPath: string;
-  ragCorpusVersion: string;
+  [K in keyof BonsaiSettings as CamelCase<K & string>]: BonsaiSettings[K];
 };
 
 export type AppliedResultLike = {

@@ -24,12 +24,13 @@
  * How it works:
  * 1. Every setting (around fifty of them) lives in one React state object,
  *    `settings`, typed `BonsaiSettingsSnapshotInput`. `SETTINGS_FIELD_BACKEND_KEY`
- *    is the one place that names all fifty — camelCase key on the left, the
- *    name `settings.json` uses on the right — and TypeScript refuses to
- *    compile if a field from the type is missing from that table. Everything
- *    below (the starting values, loading, saving, and the individually named
- *    `setSomething` functions every tab already calls) is generated from that
- *    one table plus `settings` itself, rather than written out by hand again.
+ *    (from `settingsPayload.ts`, not written here) names all fifty — camelCase
+ *    key on the left, the name `settings.json` uses on the right — and is built
+ *    from the saved names `normalizeSettings({})` gives, so it cannot be
+ *    missing one. Everything below (the starting values, loading, saving, and
+ *    the individually named `setSomething` functions every tab already calls)
+ *    is generated from that one table plus `settings` itself, rather than
+ *    written out by hand again.
  * 2. A few pieces of bookkeeping alongside the settings themselves: a
  *    "settings have loaded" flag, a "saving is currently safe" flag (off
  *    at first, so a failed very first load can never overwrite a good
@@ -79,8 +80,8 @@
  *    every field into its own object by hand.
  *
  * Gotchas:
- * - `SETTINGS_FIELD_BACKEND_KEY` below is the one place a setting's name is
- *   written down in this file. Six spots need the whole list: the starting
+ * - No setting's name is written down in this file: `SETTINGS_FIELD_BACKEND_KEY`,
+ *   imported from `settingsPayload.ts`, holds them. Six spots need the whole list: the starting
  *   value for each setting, the snapshot object copied into a ref, the
  *   function that writes a freshly loaded settings object into state, the
  *   reset when a load fails, the automatic save's own list of what to watch
@@ -91,9 +92,10 @@
  *   the spoiler auto-reveal flag) were once left out of the failed-load
  *   reset, so a load that failed right after a successful one left those
  *   four showing values the plugin had just admitted it could not read,
- *   while every other setting snapped back to its default. A field missing
- *   from the table fails to compile, and `usePluginSettings.test.ts` guards
- *   the behavior at runtime.
+ *   while every other setting snapped back to its default. The table is
+ *   built from `normalizeSettings({})` and the snapshot type from
+ *   `BonsaiSettings`, so a setting is either in all six spots or in none, and
+ *   `usePluginSettings.test.ts` guards the behavior at runtime.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { callDeckyWithTimeout } from "../../shared/deckyCall";
@@ -106,7 +108,12 @@ import {
 } from "../plugin-shell/bonsaiSessionSurvival";
 import { type BonsaiSettings, type BonsaiSettingsSnapshotInput } from "./bonsaiSettingsSchema";
 import { normalizeSettings } from "./bonsaiSettingsNormalizers";
-import { diffBonsaiSettingsPayload, toBonsaiSettingsPayload } from "./settingsPayload";
+import {
+  SETTINGS_FIELD_BACKEND_KEY,
+  SETTINGS_FIELD_KEYS,
+  diffBonsaiSettingsPayload,
+  toBonsaiSettingsPayload,
+} from "./settingsPayload";
 import { saveTabResumeMode } from "../plugin-shell/pluginStorage";
 import { markSettingsLoaded } from "./settingsLoadedSignal";
 import { publishDeveloperTabShown } from "./developerTabSignal";
@@ -114,74 +121,13 @@ import { publishOpenSectionsAsYouWalk } from "./openSectionsAsYouWalkSignal";
 import { publishScreenshotNotice } from "./screenshotNoticeSignal";
 
 /**
- * THE one field list left in this file: every key of `BonsaiSettingsSnapshotInput` (the
- * camelCase shape screen code uses), paired with the key `BonsaiSettings` uses for the same
- * setting on disk (`settingsPayload.ts`'s snake_case shape). `Record<keyof
- * BonsaiSettingsSnapshotInput, keyof BonsaiSettings>` means TypeScript refuses to compile this
- * file if a field is added to the type and forgotten here. The other lists this hook needs (state,
- * ref snapshot, hydrate, failed-load reset, debounce deps, the returned object) are all generated
- * from this table plus `settings` at runtime, so there is nowhere for one setting to quietly go
- * missing from just one of them.
- */
-const SETTINGS_FIELD_BACKEND_KEY: Record<keyof BonsaiSettingsSnapshotInput, keyof BonsaiSettings> = {
-  latencyWarningSeconds: "latency_warning_seconds",
-  requestTimeoutSeconds: "request_timeout_seconds",
-  latencyTimeoutsCustomEnabled: "latency_timeouts_custom_enabled",
-  unifiedInputPersistenceMode: "unified_input_persistence_mode",
-  chatTextSize: "chat_text_size",
-  spoilerTier: "spoiler_tier",
-  screenshotAttachmentPreset: "screenshot_attachment_preset",
-  desktopDebugNoteAutoSave: "desktop_debug_note_auto_save",
-  desktopAskVerboseLogging: "desktop_ask_verbose_logging",
-  desktopAppLogLevel: "desktop_app_log_level",
-  presetSingleChip: "preset_single_chip",
-  inputSanitizerUserDisabled: "input_sanitizer_user_disabled",
-  capabilities: "capabilities",
-  aiCharacterEnabled: "ai_character_enabled",
-  aiCharacterRandom: "ai_character_random",
-  aiCharacterPresetId: "ai_character_preset_id",
-  aiCharacterCustomText: "ai_character_custom_text",
-  aiCharacterAccentIntensity: "ai_character_accent_intensity",
-  askMode: "ask_mode",
-  ollamaKeepAlive: "ollama_keep_alive",
-  replyVerbosity: "reply_verbosity",
-  askThinkEffort: "ask_think_effort",
-  replyLanguage: "reply_language",
-  showDeveloperTab: "show_developer_tab",
-  modelPolicyTier: "model_policy_tier",
-  modelPolicyNonFossUnlocked: "model_policy_non_foss_unlocked",
-  modelAllowHighVramFallbacks: "model_allow_high_vram_fallbacks",
-  textModelRoutingOrder: "text_model_routing_order",
-  visionModelRoutingOrder: "vision_model_routing_order",
-  ollamaLocalOnDeck: "ollama_local_on_deck",
-  ollamaLocalAutostart: "ollama_local_autostart",
-  strategySpoilerMaskingEnabled: "strategy_spoiler_masking_enabled",
-  strategySpoilerAutoRevealAfterConsent: "strategy_spoiler_auto_reveal_after_consent",
-  showOnscreenDebugHud: "show_onscreen_debug_hud",
-  devForceSessionRagChips: "dev_force_session_rag_chips",
-  devPreloadAskModel: "dev_preload_ask_model",
-  devFrozenTestChips: "dev_frozen_test_chips",
-  tabResumeMode: "tab_resume_mode",
-  sectionsOpenAsYouWalk: "sections_open_as_you_walk",
-  screenshotNoticeEnabled: "screenshot_notice_enabled",
-  namedOllamaHosts: "named_ollama_hosts",
-  voiceSttModel: "voice_stt_model",
-  useLocalKnowledgeBase: "use_local_knowledge_base",
-  ragHybridRetrievalEnabled: "rag_hybrid_retrieval_enabled",
-  ragCorpusPath: "rag_corpus_path",
-  ragCorpusVersion: "rag_corpus_version",
-};
-
-const SETTINGS_FIELD_KEYS = Object.keys(SETTINGS_FIELD_BACKEND_KEY) as (keyof BonsaiSettingsSnapshotInput)[];
-
-/**
  * In: a normalized settings object, in the backend's own field names
  * (`snake_case`, matching settings.json).
  * Out: the same values, renamed to the `camelCase` shape the rest of the
  * frontend — and the session-survival snapshot in particular — expects.
  * Can go wrong: nothing on its own — it walks every key
- * `SETTINGS_FIELD_BACKEND_KEY` names, and that table cannot itself be
- * missing a field without failing to compile.
+ * `SETTINGS_FIELD_BACKEND_KEY` names, and that table is built from every
+ * saved name `normalizeSettings` returns.
  */
 function snapshotFromBonsaiSettings(normalized: BonsaiSettings): BonsaiSettingsSnapshotInput {
   const out = {} as Record<string, unknown>;
@@ -266,10 +212,10 @@ function capitalize(key: string): string {
  * as it mounts.
  * Out: every setting's current value, every function that changes one,
  * and the loading/saving controls described in the file header above.
- * Can go wrong: `SETTINGS_FIELD_BACKEND_KEY` above is the one place a
- * setting's two names are written down; everything in this function reads
- * from it or from `settings` as a whole, so there is no second hand-written
- * list here left to drift from it.
+ * Can go wrong: `SETTINGS_FIELD_BACKEND_KEY` (imported above) is the one
+ * place a setting's two names are paired; everything in this function reads
+ * from it or from `settings` as a whole, so there is no hand-written list
+ * here to drift from it.
  */
 export function usePluginSettings() {
   const [settings, setSettings] = useState<BonsaiSettingsSnapshotInput>(defaultSettingsSnapshot);

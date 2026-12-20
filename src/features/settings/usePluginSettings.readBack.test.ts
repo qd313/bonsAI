@@ -7,9 +7,13 @@
  * Used for: Guarding `usePluginSettings.ts` (and `settingsPayload.ts`, which it saves through)
  * against a setting that is carried in one place and forgotten in another. Such a setting looks
  * fine until the plugin restarts, then quietly goes back to its starting value.
- * Solves: The list of settings is written out by hand in more than one place and no type catches
- * every slip. This test does not trust any of those lists: the list of settings comes from the
- * fresh-install file both languages share (`tests/contracts/settings-defaults.json`).
+ * Solves: A setting can be carried in one place and forgotten in another (its saved name, its
+ * screen name, its setter), and no type catches every slip. This test does not trust the code's
+ * own table of names (`SETTINGS_FIELD_BACKEND_KEY`, built in `settingsPayload.ts`): the list of
+ * settings comes from the fresh-install file both languages share
+ * (`tests/contracts/settings-defaults.json`), and the screen's names come from its own copy of the
+ * naming rule (`camel` below, the same rule as `screenNameOf` in `settingsPayload.ts`). If the
+ * rule in `settingsPayload.ts` is broken, this test fails and names the setting.
  * Does not: Check the back end's own rules about a value (the Python tests do), or the screens.
  *
  * How it works: `NON_DEFAULT` holds one valid value per setting, in the back end's own names. The

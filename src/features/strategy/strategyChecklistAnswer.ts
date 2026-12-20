@@ -10,9 +10,8 @@
  * drawn.
  *
  * Solves: On a fresh open the saved ticks are read from disk a moment after the last answer is
- * read. The answer used to be merged into an empty list, drawn unticked and saved over the ticked
- * copy, so a tick was lost every time the panel was closed and opened (plan 94 block 5, plan 96
- * F4). On an open, this file reads the saved copy of that game's list first and merges into it.
+ * read. Merging the answer into an empty list would draw it unticked and save it over the ticked
+ * copy, so a tick would be lost every time the panel was closed and opened. On an open, this file reads the saved copy of that game's list first and merges into it.
  *
  * Does not: Load the list when no answer is involved (see `useStrategyChecklistSession`), save on
  * a tick (see `useStrategyBranchActions`), or decide whether an answer has a checklist.
@@ -46,7 +45,7 @@ export type PaintAnswerChecklistArgs = {
 };
 
 export function paintAnswerChecklist(a: PaintAnswerChecklistArgs): void {
-  // Only the game this answer was for may have its list drawn (plan 78, finding 3).
+  // Only the game this answer was for may have its list drawn; for any other game it is only saved.
   const stillRunning = a.appId === a.runningAppId;
   const finish = (prev: StrategyChecklistState | null) => {
     const merged = mergeStrategyChecklistState(prev, a.payload, {

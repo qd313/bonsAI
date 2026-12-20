@@ -5,16 +5,16 @@
  * Solves: Deck-navigable checkbox rows wired into the live-turn focus graph. A step is a Decky
  * Button (the same stop the answer's choice buttons are) drawn with a tick box and its words; a
  * ticked step shows a tick and its words go dim and struck through. They were on/off switches,
- * which read as settings rather than a list you tick off (plan 96, F19).
- * The route look (plan 98, H): drawn from the maintainer's pick, the mock-up board's tab 5 option C
+ * which read as settings rather than a list you tick off.
+ * The route look is drawn from the maintainer's pick on the mock-up board
  * (docs/demos/mockup-board/src/45b-maps-r2.js, "route", and 48b-round2.css, .m5-route). The steps sit on one
  * vertical line: a 12 px round dot per step, a 2 px line from each dot down to the next. An open step has a
  * hollow cyan dot, a ticked one a filled dot with a check, an open last step the gold goal dot. A step further
  * on than the person has got is covered: a hatched dot, grey words, a bold "Step N", and under it "A shows
  * this step" on the first covered step or "Covered" on the later ones. A on the first covered step shows it
- * and does nothing else; A on a later covered step does nothing; A on an open step ticks it as before. Every
+ * and does nothing else; A on a later covered step does nothing; A on an open step ticks it. Every
  * step is the same Button in the same wrapper with the same nav node, redrawn in place when shown, so the
- * D-pad walk and Steam's ring are what they were. Which steps are covered: strategyChecklist.ts; the steps
+ * D-pad walk and Steam's ring do not depend on which steps are covered. Which steps are covered: strategyChecklist.ts; the steps
  * shown by hand are the checklist's own revealedIds, saved with the ticks. An open step whose own words carry
  * "Needs: ..." draws that as the small second line; no other step does.
  * Does not: Parse strategy branches from model output — see strategyChecklist utils and backend parser.
@@ -156,7 +156,7 @@ export function StrategyChecklistPanel({
          * Up from the first step and Down from the last: the same handlers the switches carried. They sit
          * on a Focusable around the button (a Decky Button does not forward them), together with the step's
          * own nav node, which is what lets the answer's Down chain and the rating row's Up chain hand Steam's
-         * ring to a step through Steam's transfer (plan 96 F4: a plain focus left the ring on the answer).
+         * ring to a step through Steam's transfer (a plain focus left the ring on the answer).
          */
         const nav =
           (isFirst && onMoveUpFromFirst) || (isLast && onMoveDownFromLast)

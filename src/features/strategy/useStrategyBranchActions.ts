@@ -12,7 +12,7 @@
  * Does not: Ask anything on its own — onStrategyBranchPick hands its composed question to the
  *           Ask hook's own onAskOllama, handed in here. Does not own the checklist's per-game
  *           disk sync — see useStrategyChecklistSession for that.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-24. It must stay at exactly this
+ * Caution: Called from useBonsaiAskOrchestration. It must stay at exactly this
  *          point in the Ask hook's own hook list, after onAskOllama is declared — React
  *          matches hooks by the order they run, not by name, and this reads onAskOllama by
  *          closure rather than through a ref, so it must run after that callback exists.
@@ -118,8 +118,8 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
         .filter((line) => line.length > 0)
         .join("\n");
       /* Not written into the question box: the Ask takes the text as its override and clears the box
-         when the request starts, so the box only ever showed the raw prompt the model is sent, for as
-         long as the start took (KB-FOLLOWUP-QUOTE-02, plan 76 Deck run). */
+         when the request starts, so writing it there would show the raw prompt the model is sent, for as
+         long as the start took. */
       void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}` });
     },
     [

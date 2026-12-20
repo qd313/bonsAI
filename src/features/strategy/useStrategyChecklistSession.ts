@@ -45,7 +45,7 @@ export function useStrategyChecklistSession(askMode: AskModeChoice) {
    * Counts every write made by anything but the disk load below. A disk load that was already in
    * flight when one of those writes landed is older than it and must not overwrite it: on a fresh
    * panel open the load starts first and can finish AFTER the checklist of an answer that finished
-   * while the panel was shut has been painted, which wiped that checklist (plan 78, finding 1).
+   * while the panel was shut has been painted, which would wipe that checklist.
    */
   const writesRef = useRef(0);
   const setStrategyChecklist = useCallback((next: SetStateAction<StrategyChecklistState | null>) => {

@@ -25,10 +25,10 @@
  *     unticked step — there is no way to tell at that point that it is meant to be the same step.
  *   - A checklist with fewer than two usable steps, or no usable title, is rejected outright
  *     (`normalizeStrategyChecklist` returns `null`) rather than shown half-built.
- *   - The route look (plan 98, H): a step further on than the person has got is drawn covered (a
+ *   - The route look: a step further on than the person has got is drawn covered (a
  *     hatched dot and "Step N") until they tick the step before it or show it with A. Which steps are covered
  *     is worked out here (`strategyRouteCoveredIds`); the steps a person uncovered by hand are the
- *     state's `revealedIds`, saved in the back end with the ticks (plan 100, R) so Clear cache takes both.
+ *     state's `revealedIds`, saved in the back end with the ticks so Clear cache takes both.
  */
 import type { StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
 

@@ -9,8 +9,8 @@
  * Used for: CharacterPropGlyph.tsx only, split out so that file stays under the file-size
  * ratchet without touching the SVG path data itself (see that file's own "DO NOT REDRAW" note).
  *
- * Solves: Extracted 2026-09-21 — plan 63 lane Z, closing a files-over-400-lines regression.
- * CharacterPropGlyph.tsx's own header still explains what a prop and tint are used for; this
+ * Solves: Keeps CharacterPropGlyph.tsx under the file-size limit.
+ * CharacterPropGlyph.tsx's own header explains what a prop and tint are used for; this
  * file only explains how they are looked up.
  *
  * Does not: Draw anything. `inkFor`/`inkForDisc` return a color string, nothing more.

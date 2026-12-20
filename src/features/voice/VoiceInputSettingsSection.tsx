@@ -5,14 +5,14 @@
  * which speech-to-text model powers the microphone button on the Ask bar (a
  * faster, less accurate one, or a slower, more accurate one), shows whether
  * the voice engine is installed and ready, and has a button to install or
- * reinstall it. While an install runs, one job card (downloads/JobCard.tsx, plan 106 lane F3) stands in for that
+ * reinstall it. While an install runs, one job card (downloads/JobCard.tsx) stands in for that
  * button, with what it is doing, how far, the sites it comes from and the install's first Cancel; the bar at the
  * bottom of the panel shows the same install whenever the card is out of sight. If the microphone
  * permission is off, this section shows a prompt to turn it on instead of
  * letting you install anything.
  *
- * Used for: SettingsTab, inside the folded "Voice input" section (plan 91 § 2b, plan 92 T1): the section
- * line is its title, the two models sit side by side on one row, and the paragraph that used to head the
+ * Used for: SettingsTab, inside the folded "Voice input" section: the section
+ * line is its title, the two models sit side by side on one row, and the paragraph that heads the
  * section rides on that row for the help strip at the bottom of the panel.
  *
  * Solves: One place to see and fix voice-engine readiness — installed or

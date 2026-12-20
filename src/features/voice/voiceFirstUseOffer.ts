@@ -1,7 +1,7 @@
 /**
  * Title: Voice input offers its own downloads the first time the microphone is pressed without them
  *
- * Purpose: The first-time setup lets a person untick the speech models and the voice engine (plan 105, lane D3),
+ * Purpose: The first-time setup lets a person untick the speech models and the voice engine,
  * and says Voice input offers them the first time it is used. This is that offer: when the microphone on the Ask
  * bar is pressed (with the Voice input permission on) and the back end answers that the voice engine or its speech
  * model is not there, the download box opens instead of a toast. It names the sites and sizes (ghcr.io for the
@@ -11,8 +11,9 @@
  *
  * Used for: useVoiceAskInput.ts (the microphone button's press).
  *
- * Solves: The press used to show "whisper-cli is not installed. Open Settings → Voice input and tap Install voice
- * engine (downloads whisper-cli + model)": a program's name and a trip to another tab, with no way to say yes there.
+ * Solves: Without this offer the press would show "whisper-cli is not installed. Open Settings → Voice input and tap
+ * Install voice engine (downloads whisper-cli + model)": a program's name and a trip to another tab, with no way to
+ * say yes there.
  *
  * Does not: Ask for the microphone permission (the press shows that message first, and the install refuses
  * without it), record anything, or follow the install's progress (the Settings tab's Voice input section picks a

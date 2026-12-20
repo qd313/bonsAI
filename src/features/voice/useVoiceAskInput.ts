@@ -56,7 +56,7 @@ export type UseVoiceAskInputArgs = {
  * an unclear state.
  *
  * 1. Pieces of state: is the mic recording, was permission just
- *    denied, and what exact words did the mic last write (used to tell
+ *    denied, and what exact words did the mic last write (it tells
  *    that the box was emptied by hand while listening).
  * 2. `setUnifiedInputFromVoice()` wraps the question box's own setter so
  *    every word written by the mic is also remembered — it
@@ -195,7 +195,7 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
    * The question box was emptied while the microphone was still listening (the X beside Ask, a
    * session clear, a hand delete-all). The listening loop writes "text before + everything heard"
    * into the box on every tick, so left running it puts the same words straight back and the clear
-   * looks like it did nothing (found on the real mic, 2026-10-02: speak, Ask, Stop, X). Emptying the
+   * looks like it did nothing (on the real mic: speak, Ask, Stop, X). Emptying the
    * box ends dictation. The stop goes straight to the back end rather than through
    * `stopVoiceTranscription`, which would write the final transcript into the box all over again.
    * `lastVoiceText` non-empty means the loop had written words, so a box that is simply still empty
@@ -225,9 +225,9 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
    * words (`lastVoiceText`) and the box's text in two separate state updates. Without batching (Steam's
    * React) there would be a render between them with the words set and the box still empty, and the
    * rule below would end dictation on the first words. This is the likely cause of the early stop seen
-   * with a real voice on tiny.en (2026-10-10), a guess from reading the code until the Deck shows it. A box
+   * with a real voice on tiny.en, a guess from reading the code until the Deck shows it. A box
    * can only have been emptied by the person if it was showing text first, so the rule waits until a
-   * render has shown the box filled. Then the X or a hand delete still ends dictation as before.
+   * render has shown the box filled. Then the X or a hand delete still ends dictation.
    */
   useEffect(() => {
     if (a.unifiedInput.trim() !== "") {

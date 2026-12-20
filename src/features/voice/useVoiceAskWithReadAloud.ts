@@ -8,8 +8,7 @@
  *
  * Used for: `index.tsx`, wherever a person presses the mic or presses Ask on dictated text.
  *
- * Solves: Nothing new — the callback `Content` used to carry inline, moved out as one feature's
- * state plus its effect.
+ * Solves: Keeps this callback, one feature's state plus its effect, out of `Content` in index.tsx.
  *
  * Does not: Decide what the question says, or record where it came from.
  */

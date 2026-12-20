@@ -17,9 +17,9 @@
  * is drawn bigger than about 32px. This is smooth vector art instead, so it
  * stays sharp at any of the sizes the plugin actually uses.
  *
- * Does not: Render at the 44px size the art was originally reviewed at —
- * decision D33 locked the picker down to 26px instead, so nothing in the
- * plugin currently shows this art at its full reviewed size.
+ * Does not: Render at the 44px size the art was designed at —
+ * the picker uses 26px, so nothing in the
+ * plugin currently shows this art at its full designed size.
  *
  * How it works:
  * 1. Resolve which prop and tint to draw: look up characterKey in
@@ -63,8 +63,8 @@ import { CHARACTER_PROPS, inkForDisc } from "./characterPropGlyphAppearance";
  * All art is inline SVG on a 32x32 viewBox; no raster assets.
  *
  * The prop/tint lookup table and the ink-contrast math live in
- * ../data/characterPropGlyphAppearance.ts, split out 2026-09-21 (plan 63 lane Z) to keep this
- * file, which is nothing but the SVG art itself, under the file-size ratchet without touching
+ * characterPropGlyphAppearance.ts, kept apart so this
+ * file, which is nothing but the SVG art itself, stays under the file-size ratchet without touching
  * any path data.
  */
 

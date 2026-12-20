@@ -127,8 +127,7 @@ export const TAB_BAR_LIT_MIN_CONTRAST = 6;
 /**
  * Lit colours the designer picked by hand where the rule's answer was not the one wanted, keyed by
  * the character's main colour in lowercase. Astarion's grey already reads at 6.7:1 so the rule
- * would leave it, but the board drew a lighter grey (10.9:1) and the maintainer chose the
- * designer's on 2026-09-17 (plan 59 § 5).
+ * would leave it, but the designer's lighter grey (10.9:1) was chosen.
  */
 export const TAB_BAR_LIT_HAND_PICKED: Readonly<Record<string, string>> = {
   "#95a5a6": "#c3d0d1",
@@ -179,7 +178,7 @@ function rgba(rgb: Rgb, a: number): string {
  * end of the accent-toning mix below. */
 const CHIP_LABEL_COLOR_HEX = "#c4d3e2";
 
-/** How much of the accent survives the tone-down; the rest is the label colour (D110, item 6). */
+/** How much of the accent survives the tone-down; the rest is the label colour. */
 const ACCENT_TONE_WEIGHT = 0.7;
 
 /**
@@ -240,7 +239,7 @@ function buildChatAiBubbleScopeVars(mainHex: string, subtleHex: string): CSSProp
  * Inline style object for the root `.bonsai-scope` when accent theming applies.
  * Tab strip / icon glow values mirror the default forest math using the accent main + dark companion.
  * Chat AI bubble vars are always set (catalog accent or forest fallback), and so are the two
- * suggestion-chip tone variables below (plan 60, board B): the default green is toned the same way
+ * suggestion-chip tone variables below: the default green is toned the same way
  * a catalog accent is, so a chip never falls back to an untoned colour.
  */
 export function buildBonsaiScopeAccentInlineStyle(accent: UiAccentPair | null): CSSProperties {

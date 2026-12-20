@@ -2,10 +2,10 @@
  * Title: The voice engine install, as a job on the card and the bar
  *
  * Purpose: Turns the voice install's status (the back end's `get_voice_install_status`) into the job card's words
- * (downloads/runningJobs.ts; board 5 tab 2, round 2 "Elsewhere", plan 105 lane D4b, built in plan 106 lane F3): the
+ * (downloads/runningJobs.ts): the
  * title "Voice engine install", what it is doing ("Fetching the build image", "Building the voice engine", "Downloading
- * the base.en speech model", "Checking the file"), how far, the sites it comes from, and how it ended. The voice
- * install had no Cancel at all; the card's Cancel calls `cancel_voice_install`. While no voice section is on screen to
+ * the base.en speech model", "Checking the file"), how far, the sites it comes from, and how it ended. The card's
+ * Cancel calls `cancel_voice_install`. While no voice section is on screen to
  * read the status (its section folded shut, another tab, a Decky box rebuilding the tab) the job reads the status
  * itself every 1.5 seconds, so the bar at the bottom of the panel follows the install and goes when it ends.
  *

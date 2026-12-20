@@ -1,7 +1,7 @@
 /**
  * Title: Settings tab -- the AI voice & personality section's rows
  *
- * Purpose: The rows inside the folded "AI voice & personality" section (plan 91 § 2b, plan 92 T1): the
+ * Purpose: The rows inside the folded "AI voice & personality" section: the
  * on/off switch, the character picker button (which opens its own popup), and the Accent intensity row
  * with its popover menu. One line each. This file also owns the one piece of local state here, whether the
  * accent menu is open, and keeps it across a rebuild of the tab (leaving Settings and coming back).
@@ -122,11 +122,11 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
   }, []);
   const closeAccentIntensityMenu = useCallback(() => setAccentIntensityMenuOpen(false), []);
   const focusAccentIntensityTrigger = useCallback((): boolean => {
-    // focus-patterns-allow: element-scoped query on the accent row's own ref, the sanctioned pattern (it moved here from SettingsTab.tsx unchanged).
+    // focus-patterns-allow: element-scoped query on the accent row's own ref, the sanctioned pattern.
     const btn = accentIntensityMenuAnchorRef.current?.querySelector<HTMLElement>("button.bonsai-accent-intensity-trigger");
     if (!btn) return false;
     // The menu's rows are removed with the ring on one of them (a pick, or B), so nothing would own
-    // the ring (plan76-S3C.json). Steam's own transfer to the control first, its own focus if that
+    // the ring. Steam's own transfer to the control first, its own focus if that
     // did not land it.
     try {
       accentTriggerNavRef.current?.TakeFocus?.(true);

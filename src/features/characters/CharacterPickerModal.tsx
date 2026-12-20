@@ -37,9 +37,8 @@
  *   through the page for a button with a matching label (findFooterButton())
  *   rather than by a ref.
  * - Every avatar size in this picker comes from one shared constant, not
- *   several separate numbers. It used to be five different numbers, which
- *   is what let the picker mix two different letter-badge treatments on
- *   screen at once.
+ *   several separate numbers. Separate numbers would let the picker mix two
+ *   different letter-badge treatments on screen at once.
  *
  * How it works:
  *
@@ -113,14 +112,13 @@ export type CharacterPickerModalProps = {
 };
 
 /*
- * Every avatar in this modal, one number (D33, locked 2026-08-27 at 26px — option C, "grow the
- * picker part-way rather than to the design's 44px").
+ * Every avatar in this modal, one number: 26px, which grows the picker part-way rather than to the
+ * design's 44px.
  *
- * It was five hardcoded numbers — 22 on the OK button preview, 24 on both character grids, 26 on
- * the Random and Custom rows — which is what let the picker straddle the design's badge line: the
- * handoff puts the letter badge inside the disc at 26 and above and beside it below, so one screen
- * would have shown both treatments. One constant is also how the maintainer changes their mind
- * cheaply, which they said they might after seeing 26 on the Deck.
+ * It is one number because the design's badge line sits at 26: the letter badge goes inside the disc
+ * at 26 and above and beside it below, so mixed sizes (say 22 on the OK button preview and 24 on the
+ * grids) would show both treatments on one screen. One constant is also how the size is changed
+ * cheaply after seeing it on the Deck.
  *
  * The main tab Ask bar is deliberately NOT on this constant: it is pinned to its own 18px slot and
  * the standing instruction is that the Ask row must not move.
@@ -128,10 +126,10 @@ export type CharacterPickerModalProps = {
 const PICKER_AVATAR_PX = 26;
 
 /**
- * Inner padding on each character grid column (roadmap: "The focus ring is clipped on grid
- * layouts"). Every entry button stretches to its column's full width with zero inset, and the
+ * Inner padding on each character grid column. Every entry button stretches to its column's full
+ * width with zero inset, and the
  * column div itself clips overflow -- so a focused button flush against the top, bottom, left or
- * right edge of its column had its D-pad ring cut off before it could render: rings paint outside
+ * right edge of its column would have its D-pad ring cut off before it could render: rings paint outside
  * the element's own border box, but `overflow: hidden` does not know that and clips at the edge
  * regardless. Padding inside that same clipping box gives the ring room to render without ever
  * reaching the clip boundary.
@@ -332,8 +330,8 @@ export function CharacterPickerModal(props: CharacterPickerModalProps) {
    * `inert` — the character grid, the suggestions, the custom field. The toggle is then the **only**
    * focusable control, and the only way to unlock the rest. If nothing claims it on open, the screen
    * reads as dead on a Deck: no visible focus ring anywhere, D-pad does nothing, and the user cannot
-   * reach the one control that would let them pick a character. That is the 2026-08-04 report
-   * ("select a character, it stays on random") — the selection never moved because it could not.
+   * reach the one control that would let them pick a character: the selection never moves because
+   * it cannot.
    *
    * Two frames: one for ConfirmModal to mount its body, one for Decky to finish its own focus pass,
    * so this claim lands last rather than being overwritten.
@@ -346,11 +344,10 @@ export function CharacterPickerModal(props: CharacterPickerModalProps) {
    * unlock the rest. Unlocked, the grid is navigable on its own and Decky picks the starting
    * control — claiming one here would only fight it.
    *
-   * Kept deliberately narrow after 2026-08-04: two earlier versions of this effect (locked-only,
-   * then unconditional) were both written on the theory that nothing was claiming focus. The real
-   * cause of "no focus ring, D-pad dead" was that this modal rendered outside `.bonsai-scope`, so
-   * none of the ring CSS could match it. `BonsaiModalScope` fixed that. Do not widen this again
-   * without evidence that a claim, rather than the styling, is what is missing.
+   * Kept deliberately narrow: widening it (to claim unconditionally) assumes nothing is claiming
+   * focus. The real cause of "no focus ring, D-pad dead" was that this modal rendered outside
+   * `.bonsai-scope`, so none of the ring CSS could match it. `BonsaiModalScope` fixes that. Do not
+   * widen this without evidence that a claim, rather than the styling, is what is missing.
    */
   useEffect(() => {
     if (!initialDraft.random) return;

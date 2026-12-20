@@ -13,9 +13,9 @@
  * Solves: keeps the specific wording about power limits and clock speed out of the file that builds
  * the message sent to save settings, so that file does not also have to know how to phrase this.
  *
- * Does not: change anything on the Deck itself. This plugin stopped changing the power limit on
- * 2026-07-30 — the "apply" feature this file describes no longer runs for new replies. The banner and
- * note are kept only because a reply saved from before that date can still carry the old information
+ * Does not: change anything on the Deck itself. This plugin no longer changes the power limit —
+ * the "apply" feature this file describes does not run for new replies. The banner and
+ * note are kept only because a reply saved from before that change can still carry the old information
  * about what was changed, and if one ever does, this is what displays it. The graphics clock number
  * was never applied by this plugin and still is not — it has only ever been a suggestion.
  */

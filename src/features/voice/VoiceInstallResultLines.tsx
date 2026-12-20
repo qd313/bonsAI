@@ -1,14 +1,14 @@
 /**
  * Title: The lines under the voice install button
  *
- * Purpose: What the Voice input section says under its install button when no install is running (board 5, tab 2,
- * round 2 "Elsewhere": `b5t2Zone2`): that the last install was cancelled, or why it failed, and, always, the sites the
+ * Purpose: What the Voice input section says under its install button when no install is running:
+ * that the last install was cancelled, or why it failed, and, always, the sites the
  * install comes from. While an install runs it is not drawn: the job card shows the run.
  *
  * Used for: VoiceInputSettingsSection.tsx, in its own row under the install button.
  *
- * Solves: The section showed the installer's error in red inside its status paragraph and never said where the install
- * comes from. It is also the job's "face" once the install is over: the bar at the bottom of the panel (which says how
+ * Solves: Says where the install comes from, and shows the installer's error apart from the status paragraph. It is
+ * also the job's "face" once the install is over: the bar at the bottom of the panel (which says how
  * an install ended while its card was out of sight, and keeps a failure) goes once a person can read the same words
  * here (downloads/JobCard.tsx, `useJobFaceInSight`).
  *

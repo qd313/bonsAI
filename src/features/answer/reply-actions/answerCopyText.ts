@@ -28,12 +28,12 @@ export type BuildAnswerCopyTextArgs = {
   spoilerMaskingEnabled?: boolean;
   askQuestion?: string;
   appId?: string | null;
-  /** Active game's display name — for a title reachable only by name (plan 54 gap 1). */
+  /** Active game's display name — for a title reachable only by name. */
   appName?: string | null;
-  /** The thing the backend worked out the question named (plan 54 gap 2). */
+  /** The thing the backend worked out the question named. */
   askedEntity?: string | null;
   spoilerConsentEffective?: boolean;
-  /** This turn's protected names (D112 #7): a cover naming one is never opened. */
+  /** This turn's protected names: a cover naming one is never opened. */
   protectedNames?: readonly string[] | null;
   /** Settings -> "How much to hide": Copy follows the screen, so a cover Hide more keeps shut is not copied open. */
   spoilerTier?: SpoilerTier | null;
@@ -80,7 +80,7 @@ export function buildAnswerCopyText(args: BuildAnswerCopyTextArgs): string {
     protectedNames,
     spoilerTier,
   };
-  /* The notes line where the screen draws it: at the foot once nothing under it is covered (plan 111). */
+  /* The notes line where the screen draws it: at the foot once nothing under it is covered. */
   text = notesLineToFootWhenUncovered(unwrapAskedEntitySpoilerFences(text, opts), text, spoilerMaskingEnabled);
 
   /*

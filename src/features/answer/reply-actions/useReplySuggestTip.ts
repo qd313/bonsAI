@@ -2,7 +2,7 @@
  * Title: What the "Suggest as a tip" button holds for the answer on screen
  *
  * Purpose: Holds where the button is for the newest answer (not pressed, saving, saved with the file name and the
- * link, or refused with words) and makes the call that writes the file (plan 100, lane J). The line under the
+ * link, or refused with words) and makes the call that writes the file. The line under the
  * button is drawn from what this returns; `suggestTipLine()` turns the state into that line.
  *
  * Used for: MainTabChatTranscript.tsx, which hands what this returns to the reply row

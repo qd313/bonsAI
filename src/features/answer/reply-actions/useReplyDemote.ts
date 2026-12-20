@@ -3,7 +3,7 @@
  *
  * Purpose: Holds where the Wrong tip / Outdated / Wrong edition rows are for the newest answer (the reasons,
  * "Which note was it?", or marked with Undo) and makes the plugin call that ranks a note lower or takes the
- * mark back (plan 98). kbDemoteRows.tsx draws the rows from what this returns.
+ * mark back. kbDemoteRows.tsx draws the rows from what this returns.
  *
  * Used for: MainTabChatTranscript.tsx, which hands what this returns to both of its reply rows.
  *

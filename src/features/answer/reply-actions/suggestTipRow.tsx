@@ -1,7 +1,7 @@
 /**
  * Title: The "Suggest as a tip" button and its line under a finished answer
  *
- * Purpose: Draws the one button that turns a good answer into a proposed library note (plan 100, lane J) and the
+ * Purpose: Draws the one button that turns a good answer into a proposed library note and the
  * one line under it: "Saved <file>. To send it in: <link>" once the file is written, or the words of a refusal
  * (with the Desktop permission off they name the Permissions tab). The Deck has no browser in the panel, so
  * the link is plain text to copy or type. The button stays after the answer is rated.
@@ -9,7 +9,7 @@
  * Used for: buildReplyActionsElement.tsx, which draws this between the note card and the Show details line and
  * wires its Up and Down; useReplySuggestTip.ts holds the state this draws.
  *
- * Solves: A good answer had nowhere to go but the clipboard. The file lands in the person's Desktop notes folder
+ * Solves: gives a good answer somewhere to go besides the clipboard. The file lands in the person's Desktop notes folder
  * and the link opens a GitHub issue with the title filled in.
  *
  * Does not: Call the plugin (useReplySuggestTip.ts does), check the permission (the back end does), or hold the
@@ -64,8 +64,7 @@ export function renderSuggestTipRow(a: SuggestTipRowArgs): React.ReactElement {
           navRef: replyStopNavRef("suggest-tip"),
           onMoveUp: up,
           onMoveDown: down,
-          /* One button, so Left has nowhere to go: two Lefts in a row hold and the third goes to Steam's menu (leftEdge.ts,
-             the maintainer's call 19; plan 106 lane F2). Right holds, so the ring never wanders off the row. */
+          /* One button, so Left has nowhere to go: two Lefts in a row hold and the third goes to Steam's menu (leftEdge.ts). Right holds, so the ring never wanders off the row. */
           onMoveLeft: (evt: unknown) => leftAtEdge("suggest-tip", evt),
           onMoveRight: () => true,
         } as Record<string, unknown>)}

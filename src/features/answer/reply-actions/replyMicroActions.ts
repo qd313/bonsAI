@@ -4,8 +4,7 @@
  * Purpose: Under a finished answer, a row of small chips lets the user ask
  * for a quick correction with one tap instead of typing it out: Bad info,
  * Wrong game or topic, Spoiled it, Too long and Too short. The chip words
- * were shortened in plan 72 (option E); the log label below keeps the old
- * longer wording. This file names the five chips, and, for each one, the
+ * are short; the log label below keeps the older, longer wording. This file names the five chips, and, for each one, the
  * label shown on the chip and the sentence quietly added in front of the
  * original question when it is re-asked.
  *

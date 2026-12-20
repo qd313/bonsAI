@@ -2,14 +2,13 @@
  * Title: Telling bonsAI a note it used was wrong (the rows under "What went wrong?")
  *
  * Purpose: When an answer used a note from the knowledge base and a person presses Not really, three more
- * reasons appear after the usual five: Wrong tip, Outdated, Wrong edition (plan 98, the maintainer's pick
- * "option C"). Picking one marks the note so it ranks lower for questions like this one, and the reasons
+ * reasons appear after the usual five: Wrong tip, Outdated, Wrong edition. Picking one marks the note so it ranks lower for questions like this one, and the reasons
  * are replaced by one line: "Marked not helpful" with an Undo beside it, and under it, in gold,
  * Noted — "<note>" will rank lower for questions like this. When the answer used two or three notes, the
  * reason first opens one more row, "Which note was it?": a column with each note's name, then "Both of
  * them" or "All of them" (the gold line then says "these notes"); B goes back to the reasons.
  *
- * Used for: buildReplyActionsElement.tsx draws these rows; useReplyFeedbackChips.ts holds what was picked
+ * Used for: buildReplyActionsElement.tsx draws these rows; useReplyDemote.ts holds what was picked
  * and makes the call through the function it is handed.
  *
  * Solves: A note that was wrong for the question came back on the next one all the same. The back end keeps
@@ -188,7 +187,7 @@ function partsFor(replyKey: string): DemoteParts {
  * Steam's transfer onto the stop's own node, then a plain focus, then the check that decides. First it asks the
  * panel's window for the browser's focus when the page lost it, as `takeNavFocus` and the checklist steps do
  * (strategyChecklistNav.ts): on the Deck the page was out of focus after Wrong tip and Undo, and a plain hop further
- * down then died (plan98-P98-DEMOTE-01-game.json). A window that refuses changes nothing.
+ * down then died. A window that refuses changes nothing.
  */
 function landOn(nav: NavHolder | undefined, el: HTMLElement | null | undefined): boolean {
   if (!el?.isConnected) return false;
@@ -361,7 +360,7 @@ export function renderDemoteRows(a: DemoteRowsArgs): React.ReactElement {
   const { replyKey, view, notes, disabled } = a;
   const parts = partsFor(replyKey);
   const hold = () => true;
-  /* A row's left end, and every pick of the one-column list: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts, plan 105). */
+  /* A row's left end, and every pick of the one-column list: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts). */
   const holdLeft = () => leftAtEdge("demote-chip");
   const state = view.state;
   const error = state.error ? (

@@ -2,8 +2,7 @@
  * Title: The rating choices under an answer, calmer
  *
  * Purpose: Styles the buttons in the row under an answer: Helpful and Not really, and the five
- * "What went wrong?" reasons. The maintainer found them loud (plan 79) and picked the look called
- * "after 2, smaller and softer" in the drawing: the fill and the outline both halved, the words 11 px
+ * "What went wrong?" reasons, calmer than the shared button: the fill and the outline both halved, the words 11 px
  * at medium weight instead of 12 px bold, the reasons 24 px tall instead of 28 and the thumbs 28 instead
  * of 32. The whole block comes out about 9 px shorter, which gives the answer that much more room.
  *
@@ -14,7 +13,7 @@
  * more, so the calmer look cannot be written on the shared rule. Every selector here starts at
  * `.bonsai-chat-reply-actions`, the block only the reply row draws.
  *
- * Does not: Touch the D-pad ring (gamepadAndPullModels.ts) or the Show details line. The ring's box-shadow is
+ * Does not: Touch the D-pad ring (src/styles/gamepadFocusRing.ts) or the Show details line. The ring's box-shadow is
  * not overridden while a button holds it: the resting highlight is dropped only on a button that does not hold the ring.
  */
 import { textPx } from "../../../styles/textPx";
@@ -22,7 +21,7 @@ import { textPx } from "../../../styles/textPx";
 /**
  * In: nothing.
  * Out: a block of CSS text.
- * Can go wrong: nothing. The values are the drawing's own (calmer-ratings.html, `.v2`).
+ * Can go wrong: nothing. The values are fixed.
  */
 export function buildReplyRatingChoicesSection(): string {
   return `        /*

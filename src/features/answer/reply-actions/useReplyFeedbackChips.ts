@@ -9,10 +9,9 @@
  * Does not: Hold Retry. Retry asks again straight away, so it stays with the code that asks.
  *           It does not own the shared note of a pending follow-up either: the submit path clears
  *           that in three places, so it stays with the Ask hook and is handed in here.
- * Caution: Lifted out of useBonsaiAskOrchestration on 2026-09-15. Two things fix where this is
- *          called from, and both were checked before the move: it must come after the request id
+ * Caution: Two things fix where this is called from: it must come after the request id
  *          it saves alongside exists, and before the Ask bar's clear button, which wipes the chip
- *          error. Nothing between the old and new position reads or writes any of this state.
+ *          error.
  *
  *          The rating and "a chip was used" are also remembered outside the hook, per reply (see
  *          rememberedFeedback below): the panel remounts every time Steam's side panel closes and
@@ -64,8 +63,8 @@ type RememberedFeedback = { rating: "up" | "down" | null; chipUsed: boolean };
  * Hook state starts over whenever the panel remounts -- Steam closes and reopens its side panel
  * for its own windows (the chat row's save icon does this), and on every QAM close and reopen --
  * while the answer itself comes back from the session-survival snapshot. Without this the
- * restored answer drew as never rated: thumbs live again and the "What went wrong?" chips gone
- * (plan 72, workshop:test-evidence/plan72-F-ROW.json). A chat switch away and back is the same
+ * restored answer drew as never rated: thumbs live again and the "What went wrong?" chips gone.
+ * A chat switch away and back is the same
  * story. Keyed by request id as well as the words, so the same words served again for a new
  * question (the answer cache) start unrated. A plugin reload still forgets; the rating is not
  * written into the chat's saved file.
@@ -91,7 +90,7 @@ function recall(key: string | null): RememberedFeedback {
 /*
  * The same reply with no request id. A chat opened from disk brings its newest answer back without
  * one (only the live poll knows it), so a reply rated when it arrived would not be found again
- * after a chat switch (plan 76 lane 4). Every rating is also written under this key, and only a
+ * after a chat switch. Every rating is also written under this key, and only a
  * reply with no request id ever reads it, so the answer-cache case above is unaffected.
  */
 function requestlessKey(key: string): string | null {

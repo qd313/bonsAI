@@ -34,8 +34,8 @@ export function initialExpandedTurnKeyFromSurvival(): AskThreadExpandedTurnKey {
 /**
  * The Ask box's game tag context, resolved once at mount rather than left to wait for the
  * first Ask's status poll. Measured (workshop:test-evidence/CHIP-ROTATION-01-carousel-sample-half-life-2.json):
- * with Half-Life 2 already running, the game tag read "No game" for a
- * full 96-second sample while the preset carousel already showed Half-Life 2's own chips — the
+ * with Half-Life 2 already running, the game line read "no active game detected" (today's tag would
+ * say "No game") for a full 96-second sample while the preset carousel already showed Half-Life 2's own chips — the
  * carousel detects the running game on mount (`Router.MainRunningApp`, same id `trackedRunningAppId`
  * tracks) but the game tag would start from the last survived snapshot (or nothing) and only
  * get corrected once an Ask's status poll ran.

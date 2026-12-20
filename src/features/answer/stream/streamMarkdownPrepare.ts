@@ -45,7 +45,7 @@ function isSpoilerInfo(info: string): boolean {
 }
 
 /**
- * Stay-open until closer for `**`, `*`, `` ` ``, and `[text](…` (discovery S1/Q5).
+ * Stay-open until closer for `**`, `*`, `` ` ``, and `[text](…`.
  */
 export function normalizeIncompleteInline(source: string): string {
   let t = source;
@@ -85,7 +85,7 @@ export function didNonSpoilerFenceJustClose(prevTarget: string, nextTarget: stri
  * ordinary code fence and draws a "Code block incoming…" chip, so the cut moves to the end of that
  * line. Never inside a ```bonsai-spoiler fence the target has already closed: the cut moves past
  * its closer, so a cover is drawn as a finished cover from the moment it shows -- the back end's
- * live cover moves that closer on every flush as the covered sentence grows (plan 70), and a cut
+ * live cover moves that closer on every flush as the covered sentence grows, and a cut
  * inside it would drop the cover back to "hidden until complete" each time. A spoiler fence still
  * open in the target, and any ordinary code fence's body, are left to their wait chips below.
  */
@@ -119,7 +119,7 @@ function flushProseBuffer(buffer: string[], closedBlocks: string[]): void {
 }
 
 /**
- * Partition revealed assistant text for R2 live markdown rendering.
+ * Partition revealed assistant text for live markdown rendering.
  */
 export function prepareStreamMarkdown(
   source: string,

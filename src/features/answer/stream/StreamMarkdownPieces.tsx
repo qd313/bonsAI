@@ -6,7 +6,7 @@
  * Used for: ScrambledAnswerText, for the live tail of a streaming answer, scramble on or off. With
  * the scramble on, its slot mark sits at the very end of the text, so it is always in the last
  * piece, and only that piece gets the scramble's slot ref.
- * Solves: The cost of each update growing with the answer. Deck, 2026-09-27, game running: each
+ * Solves: The cost of each update growing with the answer. On the Deck with a game running, each
  * answer began at about 38 frames a second and sank to 21-28 past about 1,200 letters.
  * Does not: Change the page: the pieces' blocks land in the same parent, in the same order, as the
  * one renderer's did, so the stylesheet and the D-pad stops see the same shape.

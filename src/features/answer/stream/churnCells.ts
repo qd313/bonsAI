@@ -4,12 +4,12 @@
  * Purpose: Writes the churn span of an answer still settling (ScrambledAnswerText.tsx): one cell
  * per unsettled character, kept in step with the text as letters arrive at the back and settle
  * from the front, touching only what changed. Line breaks are drawn the way the settled markdown
- * will lay them out, so the answer never shrinks when they settle (plan 97, L4).
+ * will lay them out, so the answer never shrinks when they settle.
  *
  * Used for: ScrambledAnswerText.tsx, from its last layout effect (`paint`).
  *
- * Solves: The answer shrinking by a few pixels, about seven times in one long answer, each time
- * the writing passed a line break (Deck, 2026-10-14). The span keeps its line breaks (pre-wrap) so a
+ * Solves: the answer shrinking by a few pixels, about seven times in one long answer on the Deck,
+ * each time the writing passed a line break. The span keeps its line breaks (pre-wrap) so a
  * list item starts where the markdown will put it, but the markdown lays two kinds of break out
  * differently: a paragraph break is a small margin, not an empty line, and a single line break
  * inside a paragraph is only a space.
@@ -69,9 +69,9 @@ function lineBreakDrawnAs(text: string, at: number): string {
  * settled letters leave from the front, arriving ones join at the back. Each letter stays in the
  * line as itself -- invisible, with its symbol drawn over it (answerBubble.ts) -- so the line is
  * laid out exactly as it will be once the letter is real, and a reshuffle only swaps the symbols
- * (`reshuffle`), which moves nothing. A symbol wider or narrower than its letter used to re-wrap
- * the last line on every reshuffle, and every re-wrap set the chat's size watchers measuring the
- * whole panel again (Deck profile, 2026-09-24: the page never went idle while an answer arrived).
+ * (`reshuffle`), which moves nothing. A symbol wider or narrower than its letter would re-wrap
+ * the last line on every reshuffle, and every re-wrap sets the chat's size watchers measuring the
+ * whole panel again (on the Deck the page never went idle while an answer arrived).
  */
 export function syncChurnCells(churn: HTMLSpanElement, cells: ChurnCells, text: string, from: number, reshuffle: boolean) {
   if (cells.basis === null || !text.startsWith(cells.basis) || from < cells.start) {
@@ -99,7 +99,7 @@ export function syncChurnCells(churn: HTMLSpanElement, cells: ChurnCells, text: 
       if (ch === "\n" && text[i - 1] === "\n") {
         /* The second line break of a paragraph break. Two line breaks in this span would draw a
            whole empty line, but the markdown puts only a small margin there once the text settles,
-           so the answer shrank as the break settled (plan 97, L4). A block as tall as that margin
+           so the answer would shrink as the break settled. A block as tall as that margin
            keeps the heights equal; a third line break adds nothing, as in markdown. */
         if (text[i - 2] === "\n") continue;
         node = doc.createElement("span");

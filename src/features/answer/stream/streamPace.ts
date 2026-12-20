@@ -3,8 +3,7 @@
  *
  * Purpose: The two numbers that set how a streaming answer feels -- how fast the scrambled letters
  * settle, and how fast the text grows to catch up with what the model has sent -- in two sets: the Deck's own, and a tighter one for when the AI
- * runs on a PC (the maintainer's ask, 2026-10-17: keep the decode look, faster
- * scramble, quicker growth). A PC answers faster than the Deck, so the slow
+ * runs on a PC (the same decode look, a faster scramble, quicker growth). A PC answers faster than the Deck, so the slow
  * settle made the writing lag behind what had already arrived.
  *
  * Used for: streamScrambleMath.ts (settle speed) and useSmoothStreamReveal.ts (how
@@ -34,7 +33,7 @@ export type StreamPace = {
   drainSeconds: number;
 };
 
-/** The Deck's own pace: today's numbers, which must not change. */
+/** The Deck's own pace. */
 export const DECK_STREAM_PACE: StreamPace = { settleSpeedUp: 1, drainSeconds: 0.18 };
 
 /** The pace when the AI runs on a PC: one and a half times the settle speed, a third quicker drain. */

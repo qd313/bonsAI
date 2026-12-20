@@ -7,10 +7,10 @@
  * the person closes and reopens the Quick Access Menu mid-answer. This module keeps the two facts
  * that have to outlive those rebuilds, outside React:
  *   - the live text last shown, so a rebuild mid-answer can tell "this answer, already on screen"
- *     from "a new answer" (plan 69: on reopening, what was already on screen comes back as plain
+ *     from "a new answer" (on reopening, what was already on screen comes back as plain
  *     text and only new text scrambles);
  *   - where the settle point was when the stream ended, and when that was, so whichever section
- *     of the finished answer holds it can finish settling on the same clock (plan 69: the last
+ *     of the finished answer holds it can finish settling on the same clock (the last
  *     letters keep settling and are all real within 0.6 s of the end).
  *
  * Used for: ScrambledAnswerText.tsx.

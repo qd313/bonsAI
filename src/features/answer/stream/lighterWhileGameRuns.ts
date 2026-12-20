@@ -6,12 +6,12 @@
  * those asks), the Main tab (the scramble, and a class on its column that holds the small
  * animations still).
  * Solves: The panel's frame rate while an answer arrives with a game running. Measured on the
- * Deck, 2026-09-27, Deep Rock Galactic: Survivor running: about 11 frames a second while the
+ * Deck with Deep Rock Galactic: Survivor running: about 11 frames a second while the
  * answer's text arrived and about 35 while the model only thought, against 60 and 59 with nothing
  * running; the processor sat at 96-98% the whole answer, and the scramble made no difference. The
  * gap between thinking and answering is the panel's own work for each step of new text: each is a
  * redraw of the whole plugin in React, a new layout of the growing answer, and the scroll follow
- * and size watchers measuring it. Today there are about 16 such steps a second (a status check
+ * and size watchers measuring it. Without the lighter drawing there are about 16 such steps a second (a status check
  * every 150 ms, plus 9 smoothing steps). While a game runs this cuts them to 4: a status check
  * every 250 ms, and each one's text shown as it lands, with no smoothing steps in between.
  * Nothing changes with nothing running.
@@ -38,8 +38,8 @@ import { getUiDocument } from "../../../shared/dpad/uiDocument";
 const LIGHTER_WHILE_A_GAME_RUNS = true;
 
 /**
- * Whether the scramble is skipped while a game runs. Off by the maintainer's call (2026-09-27):
- * keep the decode effect even with a game running. The Deck's switch `{ scramble: true }` still
+ * Whether the scramble is skipped while a game runs. Off: the decode effect is kept
+ * even with a game running. The Deck's switch `{ scramble: true }` still
  * skips it, to measure what it costs.
  */
 const SKIP_SCRAMBLE_WHILE_A_GAME_RUNS = false;
@@ -47,7 +47,7 @@ const SKIP_SCRAMBLE_WHILE_A_GAME_RUNS = false;
 /**
  * Milliseconds between status checks while an answer arrives with a game running: 4 a second
  * instead of about 7, and each check's text is shown as it lands, so the answer moves in about
- * 4 steps a second of a few words each. Plan 69 measured, with nothing running, that the panel's
+ * 4 steps a second of a few words each. Measured with nothing running, the panel's
  * frame rate rises as the steps get fewer: 9 a second gave 53-57 frames, 4.5 gave 59.5.
  */
 export const GAME_RUNNING_POLL_MS = 250;
@@ -78,7 +78,7 @@ type SwitchWindow = Window & { __bonsaiGameLoad?: unknown };
 /**
  * The switch from the page the code runs in, else from the page the panel draws into. Both,
  * because on the Deck the first is Steam's hidden main page and a person measuring naturally sets
- * it in the second (plan 70: set there, it changed nothing).
+ * it in the second (set there, it changes nothing).
  */
 export function readDeckSwitch(): Record<string, unknown> | null {
   try {

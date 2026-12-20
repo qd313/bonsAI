@@ -6,12 +6,12 @@
  *
  * Used for: useStreamScrollPin.ts, at every look of the follow while an answer writes, and when it ends.
  *
- * Solves: The page moving back and forth while tokens arrive (reported 2026-12-10: "the scroll jitters and
+ * Solves: The page moving back and forth while tokens arrive (reported as: "the scroll jitters and
  * flickers"). The follow keeps the newest line at the top of the question box, and the question box is the
  * last thing in the pane, so a page that follows sits at the very end of its range. A writing answer does
  * not only grow: it gets a little shorter each time text settles into its final shape (a half-written block
  * leaving its waiting chip, bold or a list or a table laid out for real, the waiting line going when the
- * first words come; on the Deck 2026-10-14 a few px about seven times in one answer, 2026-10-22 48 px and
+ * first words come; on the Deck a few px about seven times in one answer, and once 48 px and
  * back within half a second). A page at the end of its range that gets shorter is pulled back by the browser
  * at once, by exactly that much; when the text grew again the follow brought it forward. Each such pair was
  * one visible shake of everything on screen.
@@ -31,7 +31,7 @@
  * 4. `releaseFollowFloor()` takes it away when the answer ends, in the commit that ends it.
  */
 
-/** The most room the floor holds open under the text: well above any passing change measured (48.6 px, plan 97). */
+/** The most room the floor holds open under the text: well above any passing change measured (48.6 px). */
 const FOLLOW_FLOOR_MAX_GAP_PX = 120;
 
 /**

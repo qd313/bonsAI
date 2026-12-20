@@ -9,7 +9,7 @@
  * exists.
  *
  * Used for: `MainTab.tsx`, which builds the context value (the stock values,
- * or the off value while a game runs) and wraps the chat transcript in its
+ * or the off value when the lighter drawing skips the scramble) and wraps the chat transcript in its
  * provider; and the answer-bubble code that reads it from the context.
  *
  * Solves: Gives the chat transcript's answer bubble the values as one
@@ -17,10 +17,9 @@
  * Ask hook that feeds it are already at their size limit with no room for a
  * new prop.
  *
- * Does not: Read or write any saved setting. There is none: since plan 105
- * answers always scramble (the Developer tab's switch, style, colour and time
- * rows are gone), and an old settings file that still holds those keys has
- * them ignored.
+ * Does not: Read or write any saved setting. There is none: answers always
+ * scramble, and an old settings file that still holds the switch, style, colour
+ * or time keys has them ignored.
  */
 import React from "react";
 
@@ -33,7 +32,7 @@ export type StreamScrambleSettings = {
   settleMs: number;
 };
 
-/** What every answer scrambles with: on, each letter scrambles for 400 ms after it arrives (the value the Developer tab offered as its default). */
+/** What every answer scrambles with: on, each letter scrambles for 400 ms after it arrives. */
 export const STREAM_SCRAMBLE_STOCK: StreamScrambleSettings = {
   enabled: true,
   settleMs: 400,
@@ -43,9 +42,9 @@ export const STREAM_SCRAMBLE_STOCK: StreamScrambleSettings = {
 export const STREAM_SCRAMBLE_OFF: StreamScrambleSettings = { ...STREAM_SCRAMBLE_STOCK, enabled: false };
 
 /**
- * What the context carries: the four settings, plus whether the answer on screen was stopped --
- * a stopped answer's scrambled letters turn real at once instead of finishing their settle (plan
- * 69; MainTab reads it from the Ask state it already receives).
+ * What the context carries: the two settings, plus whether the answer on screen was stopped --
+ * a stopped answer's scrambled letters turn real at once instead of finishing their settle
+ * (MainTab reads it from the Ask state it already receives).
  */
 export type StreamScrambleContextValue = StreamScrambleSettings & { stopped?: boolean };
 

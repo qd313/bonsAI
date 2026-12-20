@@ -2,7 +2,7 @@
  * Title: Smooth stream reveal hook
  * Purpose: Reveal streamed assistant tokens at a capped prose rate with fence burst after close.
  * Used for: MainTab live answer bubble while background Ask polls partial_response.
- * Solves: Blocky token jumps during streaming without delaying final settle (T3 snap on done), and
+ * Solves: Blocky token jumps during streaming without delaying the final settle (it snaps to the full text on done), and
  * without costing the panel its frame rate: the text moves on the answer's beat (streamBeat.ts),
  * about 9 times a second, not on every frame -- every frame it moved was a frame the Deck had to
  * redraw while the model held the graphics chip (about 20 frames a second instead of about 55).
@@ -22,27 +22,25 @@ type UseSmoothStreamRevealArgs = {
 /** Slowest reveal, so a couple of trailing characters still animate rather than snapping. */
 const PROSE_RATE_MIN = 40;
 /**
- * Spend about one poll interval draining whatever has arrived.
- *
- * Replaces a hard 160 chars/s ceiling, which was below what a LAN GPU actually produces (~40 tok/s):
- * the reveal fell permanently behind and the remainder landed in one frame at T3. Deriving the rate
- * from the backlog instead makes it self-scaling — a fast host drains a big backlog quickly, a slow
- * one trickles — and pacing it *just over* `BACKGROUND_STREAM_POLL_MS` (150ms) keeps the reveal from
- * sprinting to the end of a partial and then idling until the next poll, which is the startup hitch
- * STREAM-REVEAL-01 saw on Deck after the first ~6-7 words. The number is 0.18 s for the AI on the Deck
- * and 0.12 s with the AI on a PC, where text arrives faster (streamPace.ts).
- */
-/**
  * Beats to keep the loop alive after catching up — about one poll interval, so a partial that
  * drains early is still being revealed when the next one lands. Bounded on purpose: an
  * unconditional reschedule never terminates, which spins forever under test fake timers.
  */
 const IDLE_COAST_BEATS = 2;
-/** After a non-spoiler fence closes, reveal backlog at this multiple (C2; may change). */
+/** After a non-spoiler fence closes, reveal backlog at this multiple. */
 const FENCE_BURST_RATE_MULTIPLIER = 3;
-/** How long that burst lasts: the 0.75 s the 45 frames it was counted in used to take. */
+/** How long that burst lasts: 0.75 s. */
 const FENCE_BURST_BEATS = Math.round(750 / STREAM_BEAT_MS);
 
+/**
+ * Spend about one poll interval draining whatever has arrived. A rate derived from the backlog scales
+ * itself (a fast host drains a big backlog quickly, a slow one trickles), where a hard chars/s ceiling
+ * falls permanently behind a fast LAN GPU (~40 tok/s) and the remainder lands in one frame at the end.
+ * Pacing it just over `BACKGROUND_STREAM_POLL_MS` (150 ms) keeps the reveal from sprinting to the end of
+ * a partial and then idling until the next poll, which is a startup hitch on the Deck after the first
+ * ~6-7 words. The number is 0.18 s for the AI on the Deck and 0.12 s with the AI on a PC, where text
+ * arrives faster (streamPace.ts).
+ */
 function proseRevealRate(backlog: number): number {
   return Math.max(PROSE_RATE_MIN, backlog / streamPace().drainSeconds);
 }
@@ -55,8 +53,8 @@ function sharedStartLength(a: string, b: string): number {
 }
 
 /**
- * Reveals streamed assistant text at a steady rate so polls feel continuous (Claude-style), one
- * step per beat. Snaps to full target when streaming ends (T3 settle). Fence body bursts at ~3×
+ * Reveals streamed assistant text at a steady rate so polls feel continuous, one
+ * step per beat. Snaps to full target when streaming ends. Fence body bursts at ~3×
  * after close.
  */
 export function useSmoothStreamReveal({
@@ -145,10 +143,10 @@ export function useSmoothStreamReveal({
      * A snapshot is not always the last one plus more letters. The back end's live spoiler cover
      * rewrites text already sent -- it wraps a sentence in a ```bonsai-spoiler fence once a
      * protected name arrives, moves that fence's closer as the sentence grows, and takes back a
-     * word that could still become a name. Appending the new snapshot from the old length then
-     * spliced the two ("When fight" + "-spoiler\nWhen fighting the Soul Master…"): the opener
-     * was eaten, the name read in plain text for up to 9 s on the Deck (plan 70,
-     * SPOILER-COVER-01), and the closer, left over, opened a "Code block incoming…" chip. So
+     * word that could still become a name. Appending the new snapshot from the old length would
+     * splice the two ("When fight" + "-spoiler\nWhen fighting the Soul Master…"): the opener
+     * would be eaten, the name read in plain text for up to 9 s on the Deck, and the closer, left
+     * over, would open a "Code block incoming…" chip. So
      * whenever the shown text is no longer the start of the new snapshot, fall back to the part
      * both agree on and reveal the rest from there.
      */

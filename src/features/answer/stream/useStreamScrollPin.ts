@@ -22,10 +22,10 @@ const SELF_SCROLL_EPSILON_PX = 1;
 
 /**
  * How often, while an answer streams, the follow looks by itself in case the size observer below has
- * stayed quiet. On the Deck 2026-11-17 (plan 105, P105-M-ANSWER-FOLLOW) the page did not move at all
+ * stayed quiet. On the Deck the page did not move at all
  * while an answer grew by 345 px with the ring on nothing in the chat; the observer is the only thing
- * that looks while streaming, so a look that never comes meant no follow for the whole answer. Since
- * 2026-12-10 the observer is the panel page's own (sizeObserverOf), and this is only the safety net: it
+ * that looks while streaming, so a look that never comes means no follow for the whole answer. The
+ * observer is the panel page's own (sizeObserverOf), and this is only the safety net: it
  * also catches the fold moving (the dock changing height), which the observer does not watch.
  */
 const FOLLOW_HEARTBEAT_MS = 400;
@@ -36,15 +36,13 @@ const DOCK_SELECTOR = ".bonsai-main-tab-dock";
 /**
  * How long after an Ask ends the hook keeps an eye on the ring and brings the answer's foot up.
  *
- * These passes used to deliver the answer's TAIL into view, because the slot reload after the
- * finish rebuilt the transcript and threw the pane back to 0 (measured 2026-08-31). Since plan 93
- * the reload keeps the live turn's own elements (useLiveTurnTwin.ts), so nothing is thrown back,
- * and the tail delivery was itself the jump the maintainer reported: on the Deck 2026-10-13
- * (plan93-M4-ANSWER-FINISH.json) the pane sat at 0 for the whole 50 s answer and then jumped
- * 1,264.7 px to the end 0.26 s after the finish. The maintainer's pick: at the finish the view does
- * not move by a page.
+ * At the finish the view does not move by a page. The slot reload after the finish keeps the live
+ * turn's own elements (useLiveTurnTwin.ts), so nothing is thrown back to 0, and delivering the answer's
+ * whole TAIL here would itself be the jump: on the Deck the pane sat at 0 for a whole 50 s answer and
+ * then jumped 1,264.7 px to the end 0.26 s after the finish
+ * (workshop:test-evidence/plan93-M4-ANSWER-FINISH.json).
  *
- * Plan 105 (Deck 2026-11-17, plan105-P105-M-ANSWER-END.json) brought back one small piece of it. The
+ * One small piece is delivered (workshop:test-evidence/plan105-P105-M-ANSWER-END.json). The
  * streaming follow keeps the newest line at the fold, and the "Was this helpful?" row, Show details
  * and the rest of the answer's foot are drawn only once the Ask ends, below where the follow left
  * the page: it stopped 96.6 px short (Hades) and 167.6 px short (Stardew), with the Helpful buttons
@@ -57,7 +55,7 @@ const DELIVERY_WINDOW_MS = 1200;
 
 /**
  * The most the foot of an answer is brought up at the finish. The rows under an answer are about
- * 120 to 170 px; the 1,264.7 px jump of plan 93 came from a page that never followed, and more than
+ * 120 to 170 px; the 1,264.7 px jump came from a page that never followed, and more than
  * this below the fold means exactly that, so the view stays where it is.
  */
 const FINISH_DELIVERY_MAX_PX = 400;
@@ -71,7 +69,7 @@ const DELIVERY_PASS_DELAYS_MS = [300, 900];
  * The Ask dock is `position: sticky; bottom: 0`, so whenever the content overflows it sits ON TOP
  * of the bottom ~245px of the pane. Measuring the fold at the pane's own bottom edge therefore
  * called the tail "in view" while it was behind the preset chips, and the follow stopped a dock's
- * height short of the end of the answer — which on device 2026-08-30 looked exactly like a long
+ * height short of the end of the answer — which on the device looked exactly like a long
  * reply being cut off mid-sentence. At the pane's maximum scroll the dock is back in normal flow
  * below the transcript, where its top is past the tail anyway, so the same expression is right in
  * both regimes and needs no special case.
@@ -92,12 +90,12 @@ const RING_SELECTOR = ".gpfocus";
  *
  * Following the tail all the way then scrolls the very control the person is on out of sight, and the D-pad's
  * own scrolls rarely take a pin, because a step near the end leaves the tail inside the slack.
- * Measured on device 2026-09-18 (plan61-QA-FREE-PLAY-01-streaming.json): six of eight stops on a
- * walk during a streaming answer were focused but off screen. The ring and not
+ * Measured on device: six of eight stops on a walk during a streaming answer were focused but off
+ * screen (workshop:test-evidence/plan61-QA-FREE-PLAY-01-streaming.json). The ring and not
  * `document.activeElement`, because the two disagree on the Deck and the ring is what a person sees.
  *
- * Anything above the transcript counts too: it scrolls away with it. On the Deck 2026-09-23 (plan
- * 64) a ring on the saved-chats row (since deleted) was carried off the top of the pane, from 14 to -183px, while the
+ * Anything above the transcript counts too: it scrolls away with it. On the Deck a ring on a row above
+ * the transcript was carried off the top of the pane, from 14 to -183px, while the
  * answer below it grew. Only the dock is excluded: it is pinned to the bottom, so a ring on Ask or
  * Stop stays visible and still lets the follow run.
  */
@@ -120,8 +118,7 @@ function whollyOutOfView(el: HTMLElement, scroll: HTMLElement): boolean {
 /**
  * Whether the user is still looking at the end of the transcript.
  *
- * Measured against the anchor rather than the panel's scroll maximum, which is what this used to
- * ask. The panel extends past the transcript — the session context strip and Save chat live below
+ * Measured against the anchor rather than the panel's scroll maximum. The panel extends past the transcript — the session context strip and Save chat live below
  * it — so "within 48px of the panel bottom" is false the moment the newest text is on screen but
  * those rows are not. With nothing following, that only cost a stale pin; with following it would
  * latch the pin one frame after the first follow and stop the whole thing dead.
@@ -133,13 +130,13 @@ function transcriptTailIsInView(anchor: HTMLElement, scroll: HTMLElement): boole
 
 /**
  * While tokens stream in, keep the newest text on screen — unless the user has scrolled up, in which
- * case hold exactly where they left off. When the Ask ends the view does not jump by a page (plan
- * 93): for a short window the hook brings back a control the ring is on that is wholly out of view,
- * or, with the ring not on the chat, brings up the answer's foot by a few hundred px at most (plan 105).
+ * case hold exactly where they left off. When the Ask ends the view does not jump by a page:
+ * for a short window the hook brings back a control the ring is on that is wholly out of view,
+ * or, with the ring not on the chat, brings up the answer's foot by a few hundred px at most.
  *
  * HOW it scrolls matters more than when: assigning `scrollTop` on Steam's TabContentsScroll is a
  * no-op on device. Steam's own scroller re-asserts its recorded position around every commit, so a
- * direct write is erased before paint — measured on device 2026-08-31, three hundred consecutive
+ * direct write is erased before paint: measured on device, three hundred consecutive
  * follow passes each wrote top+165px and each read back the value it started from, while the pane
  * crept downward only by exactly the content growth per frame. `scrollIntoView` is the one mover
  * Steam's scroller adopts (same trace: the expand-turn scrollIntoView visibly moved the pane), so
@@ -177,7 +174,7 @@ export function useStreamScrollPin(
   /*
    * Computed during render, consumed by the effects of this same commit: the commit where enabled
    * flips false is ALSO the commit where the final answer text lands, so the effects below run one
-   * more pass then (a ring pass only, since plan 93) rather than returning early.
+   * more pass then (a ring pass only) rather than returning early.
    */
   const justEnded = wasEnabledRef.current && !enabled;
 
@@ -193,7 +190,7 @@ export function useStreamScrollPin(
    */
   useLayoutEffect(() => {
     /* Not at the finish: a person who scrolled up to read keeps that pin, so the foot of the answer
-       is not brought up from under them (plan 105). The next answer clears it as it begins. */
+       is not brought up from under them. The next answer clears it as it begins. */
     if (!enabled) return;
     pinnedTopRef.current = null;
     const column = anchorRef.current;
@@ -209,14 +206,14 @@ export function useStreamScrollPin(
    * While an answer streams, one observer on the transcript does the following, for the whole
    * answer. It fires after the browser has laid the page out and only when the transcript's
    * height changed -- a new line, not every letter -- so reading the tail's position there is
-   * free. Following from the commit instead, on every step of the reveal, read positions in the
-   * middle of React's commit and forced the whole panel to be laid out early each time: profiled on
-   * the Deck 2026-09-24 with a game running (workshop:scripts/probe_deck_cpu_profile.py --callers
+   * free. Following from the commit instead, on every step of the reveal, would read positions in the
+   * middle of React's commit and force the whole panel to be laid out early each time: profiled on
+   * the Deck with a game running (workshop:scripts/probe_deck_cpu_profile.py --callers
    * getBoundingClientRect), those reads were the largest single cost while answer text appeared.
-   * It also used to be rebuilt on every commit and to defer each pass to the next frame, by which
-   * time React had changed the page again. Declared before the follow effect, so on the commit
+   * It must not be rebuilt on every commit or defer each pass to the next frame, by which
+   * time React has changed the page again. Declared before the follow effect, so on the commit
    * where streaming starts the follow already knows the observer has it. A runtime with no
-   * ResizeObserver (the test runner) keeps following from every commit, as before. The observer is
+   * ResizeObserver (the test runner) keeps following from every commit. The observer is
    * the one of the page the transcript is drawn in (sizeObserverOf): the plugin page's own never
    * reported on the Deck.
    */
@@ -256,7 +253,7 @@ export function useStreamScrollPin(
        * up" pinned the view at 0 for the whole answer, and every later pass then re-asserted 0.
        *
        * It is the normal path, not an edge case: reaching the ASK button by D-pad scrolls the pane
-       * on the way down, so the clamp is guaranteed. Measured on device 2026-08-30 - three long
+       * on the way down, so the clamp is guaranteed. Measured on device - three long
        * replies in a row settled with 872 to 1240px of scroll range and scrollTop still 0.
        */
       const shrank =
@@ -331,7 +328,7 @@ export function useStreamScrollPin(
         /*
          * After the finish. A ring stranded wholly out of view on a control in the chat is brought
          * back, "nearest", the lift taking it out from behind the dock -- never the answer's end,
-         * which on the Deck 2026-09-23 (plan 64) left a ring on "40 earlier" 656 px above the pane.
+         * which on the Deck would leave a ring on "40 earlier" 656 px above the pane.
          * A ring on a control in the chat that can be seen moves nothing either.
          */
         if (ring) {
@@ -362,10 +359,10 @@ export function useStreamScrollPin(
        * A ring on the writing answer (or anything else that scrolls with it) is followed only as far
        * as keeps the ring's top inside the pane: the newest line comes up to the fold while the
        * control the person is on stays where they can see it. Stopping the follow altogether for
-       * as long as a ring sat there (the first version) left the page at the top for the whole
-       * answer -- Deck 2026-11-17, plan105-P105-M-ANSWER-FOLLOW.json, ring on a term in the answer:
-       * scrollTop 0 throughout, the newest line 235 px below the fold. When there is no room the ring
-       * wins, as it did on 2026-09-18 and 2026-09-23.
+       * as long as a ring sat there would leave the page at the top for the whole
+       * answer (on the Deck, ring on a term in the answer: scrollTop 0 throughout, the newest line 235 px
+       * below the fold, workshop:test-evidence/plan105-P105-M-ANSWER-FOLLOW.json). When there is no room
+       * the ring wins.
        */
       const room = ring
         ? ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top

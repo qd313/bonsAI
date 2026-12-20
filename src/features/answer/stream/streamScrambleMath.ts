@@ -1,14 +1,14 @@
 /**
  * Title: Streamed-answer scramble maths
  *
- * Purpose: The pure, timing-free core of the scramble on a streaming answer (plan 69 step 3): where
+ * Purpose: The pure, timing-free core of the scramble on a streaming answer: where
  * the settle point is, how fast the last letters settle once the
  * answer has ended, which symbol each unsettled character shows, where in the settled text the
  * churning span goes, and how a finished answer finds the stretch the stream left unsettled. The
  * same shape as the decode chips' own maths file, which this reuses for its symbols and its letter
  * pace, so the answer and the chips churn alike. The reshuffle keeps the answer's beat
  * (streamBeat.ts) rather than the chips' 55 ms: on the Deck, every extra frame the answer changed
- * in was a frame the panel could not keep while the model wrote.
+ * in is a frame the panel cannot keep while the model writes.
  *
  * Used for: ScrambledAnswerText.tsx, which owns the timer and the DOM writes; this file only
  * computes numbers and strings.
@@ -18,11 +18,8 @@
  *
  * Does not: Read the clock, schedule anything, touch the DOM, or know about React.
  *
- * How letters settle (the maintainer's mockup, plan 69): every letter scrambles for the same short
- * time after it arrived, then settles. (The mockup's other two ways, the decode chips' own pace and
- * a fixed tail of scrambled letters, went in plan 105 with the settings that picked them.)
- * With the AI on a PC (streamPace.ts) the settle is one and a half times quicker. The Deck's own
- * numbers are unchanged.
+ * How letters settle: every letter scrambles for the same short time after it arrived, then settles.
+ * With the AI on a PC (streamPace.ts) the settle is one and a half times quicker.
  * Spaces and line breaks never scramble and never count as letters, so words keep their shape.
  */
 import { makeDecodeChurn, PRESET_DECODE_CHAR_MS } from "../../preset-carousel/presetChipDecodeText";

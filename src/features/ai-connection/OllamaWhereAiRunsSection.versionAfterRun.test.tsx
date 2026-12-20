@@ -13,10 +13,9 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return { ...stubs, showModal: () => ({ Close: () => {} }) };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

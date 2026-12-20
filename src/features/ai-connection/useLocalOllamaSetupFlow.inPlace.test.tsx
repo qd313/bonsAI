@@ -21,16 +21,11 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
     return hoisted.answer;
   },
 }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: () => {
-      hoisted.modals += 1;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(() => {
+    hoisted.modals += 1;
+  }),
+);
 
 import { useLocalOllamaSetupFlow } from "./useLocalOllamaSetupFlow";
 import { ollamaSetupFace } from "./ollamaSetupJob";

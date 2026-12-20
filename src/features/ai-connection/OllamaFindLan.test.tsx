@@ -13,16 +13,11 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ boxes: [] as unknown[] }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: unknown) => {
-      hoisted.boxes.push(el);
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: unknown) => {
+    hoisted.boxes.push(el);
+  }),
+);
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

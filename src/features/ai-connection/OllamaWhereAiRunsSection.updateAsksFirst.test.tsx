@@ -16,18 +16,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as Array<{ props: Record<string, unknown> }> }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return {
-    ...stubs,
-    Focusable: SteamRingFocusable,
-    showModal: (content: unknown) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (content: unknown) => {
       hoisted.modals.push(content as { props: Record<string, unknown> });
-      return { Close: () => {} };
     },
-  };
-});
+    { ring: true },
+  ),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: () => {} } }));
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";

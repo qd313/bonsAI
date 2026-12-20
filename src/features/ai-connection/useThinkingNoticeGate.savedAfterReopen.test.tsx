@@ -34,16 +34,11 @@ import { dispatchFakeRpc, getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from
 
 const hoisted = vi.hoisted(() => ({ modal: null as { props: Record<string, unknown> } | null }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modal = content as { props: Record<string, unknown> };
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modal = content as { props: Record<string, unknown> };
+  }),
+);
 
 const CONTRACT = JSON.parse(
   readFileSync(resolve(repoRoot(), "tests", "contracts", "settings-defaults.json"), "utf8"),

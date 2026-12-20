@@ -13,16 +13,11 @@ import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ box: null as ReactElement | null }));
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: ReactElement) => {
-      hoisted.box = el;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((el: ReactElement) => {
+    hoisted.box = el;
+  }),
+);
 vi.mock("../../shared/deckyCall", () => ({
   callDeckyWithTimeout: async () => ({ hosts: [] }),
   formatDeckyRpcError: String,

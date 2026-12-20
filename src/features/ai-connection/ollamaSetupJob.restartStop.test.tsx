@@ -11,11 +11,9 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 vi.mock("../../shared/deckyCall", async (orig) => ({
   ...(await orig<typeof import("../../shared/deckyCall")>()),
   callDeckyWithTimeout: vi.fn(() => new Promise(() => {})),

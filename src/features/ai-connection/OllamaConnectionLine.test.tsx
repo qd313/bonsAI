@@ -11,11 +11,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import { CONNECTION_LINE_HEIGHT_PX, OllamaConnectionLine } from "./OllamaConnectionLine";
 import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";

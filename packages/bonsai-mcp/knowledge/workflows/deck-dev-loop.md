@@ -31,7 +31,7 @@ Same-machine Deck dev: `DECK_IP=127.0.0.1`, `PC_IP=127.0.0.1`.
 | Re-deploy last build only | `./scripts/build.sh deploy --local` or `deploy` (remote) |
 | Release zip | `./scripts/build.sh release` |
 
-After deploy, if QAM does not show changes: **Decky Reload** in QAM or restart `plugin_loader` (see troubleshooting).
+After deploy, if QAM does not show changes: **Decky Reload** in QAM or restart `plugin_loader` (see troubleshooting). Never reload the plugin under a running game.
 
 **Flaky deploy:** retry once; if still failing after ~60–90s, stop and report (SSH/sudo/plugin_loader).
 
@@ -48,7 +48,7 @@ Python/RPC changes still need a full deploy (watch-deploy copies `py_modules/` +
 | Track | When | Runbook |
 |-------|------|---------|
 | **A — BPM (Desktop)** | Daily UI, Settings, Ask, Ollama RPC, D-pad focus | [testing.md](../../../../docs/testing.md) **Tier 0** (SMOKE-A, C, F) |
-| **B — Gaming Mode** | Steam Input, TDP, in-game overlay, gamescope screenshots | **Tier 1** (SMOKE-B, E, H) after Tier 0 |
+| **B — Gaming Mode** | Steam Input, in-game overlay, gamescope screenshots | **Tier 1** (SMOKE-E, then confirm D and G, then H) after Tier 0 |
 
 Track A: Steam Desktop → View → Big Picture → QAM → bonsAI.  
 Track B: Return to Gaming Mode → QAM → bonsAI.
@@ -60,11 +60,11 @@ Scenario detail and coverage: [testing.md](../../../../docs/testing.md). Automat
 When adding Settings/QAM toggles, buttons, sliders, or chip rows:
 
 1. Design the **section-level focus graph** before coding UI polish — see `bonsai://architecture/focus-graph-patterns`.
-2. For `DeckFocusSlider`: add a parent **Focusable bridge** (or Ollama-style parent refs); never rely on thumb-only props.
-3. On-Deck QA: [testing.md](../../../../docs/testing.md) **FOCUS-GRAPH-01…05** + the feature's own row.
+2. For a slider use `DeckFocusSlider`; the parent passes `onMoveUp` / `onMoveDown` and a `thumbHostRef` (Pattern B), as `OllamaTab.tsx` does.
+3. On-Deck QA: [testing-manual.md](../../../../docs/testing-manual.md) **FOCUS-GRAPH-01…05** + the feature's own row; add its coverage row to [testing.md](../../../../docs/testing.md).
 4. Policy gate: `bonsai://policy/decky-ui-focus` § **New controls & settings rows**.
 
-**Focus bugs:** main agent runs the checklist in `.cursor/rules/decky-focus-graph.mdc` (screenshots → name graph → one evidence-backed fix). Task **master-debugger** only for a real debug loop (still broken after that, or instrumentation/log proof). Only the device validates Deck focus graphs — deploy + on-Deck pass required.
+**Focus bugs:** the main agent works through [docs/focus-graph.md](../../../../docs/focus-graph.md) rule 27 (read the newest screenshots, name the section parent and its stops, match a pattern in `bonsai://architecture/focus-graph-patterns`, apply one evidence-backed fix). Use the **master-debugger** persona only for a real debug loop (still broken after that, or instrumentation/log proof). Only the device validates Deck focus graphs — deploy + on-Deck pass required.
 
 ## Automated gates (before handoff)
 
@@ -74,8 +74,11 @@ From repo root:
 pnpm exec tsc --noEmit
 pnpm test
 pnpm run test:py
+pnpm run test:focus
 pnpm run build
 ```
+
+`python scripts/verify.py --quick` is the check to run before every commit ([AGENTS.md](../../../../AGENTS.md), "Commands").
 
 Deck-facing changes: also run `./scripts/build.sh local` or remote equivalent.
 
@@ -85,7 +88,7 @@ When debugging layout, focus, or QAM (or the user says a capture is in the repo)
 
 1. Reproduce on Deck (QAM open for game-mode UI).
 2. Run `.\scripts\screenshot-deck.ps1` or `./scripts/screenshot-deck.sh` (or `-Mode game` / `--mode game`).
-3. Follow skill **decky-screenshot-ingest**: Shell-list `screenshots/` by mtime (**not** Glob — folder is gitignored), then Read newest `DeckCapture_*.png`.
+3. Follow `bonsai://workflow/screenshot-ingest`: list `screenshots/` by mtime with a shell command (**not** a file search — the folder is gitignored), then read the newest `DeckCapture_*.png`.
 
 On-Deck hotkey (optional): `-InstallDeckHelper` / `--install-deck-helper` then `bonsai-capture` on the Deck.
 
@@ -97,36 +100,30 @@ For motion/focus repros or multi-step UI flows:
 2. `.\scripts\record-deck.ps1 -Seconds 20` or `./scripts/record-deck.sh --seconds 20` (prefer `game` mode in Gaming Mode).
 3. Clips land in `recordings/DeckRecord_*.mkv` — confirm bonsAI chrome is readable in the video.
 
-See [workshop:archive/spikes/deck-screen-recording.md](../../../../../bonsAI-workshop/archive/spikes/deck-screen-recording.md). On-Deck: `bonsai-record --seconds 20` after `-InstallDeckHelper`.
+See `workshop:archive/spikes/deck-screen-recording.md`. On-Deck: `bonsai-record --seconds 20` after `-InstallDeckHelper`.
 
 ## Optional debug log tunnel
 
 If verbose/debug `fetch` targets `127.0.0.1:<port>` on the Deck:
 
-1. Copy `scripts/cursor-deck-log-capture.example.ps1`, set `DECK_HOST` / `INGEST_PORT` in `.env`.
-2. Run `scripts/reverse-tunnel-deck-ingest.ps1` or `.sh` on the PC (leave open).
+1. Set `DECK_IP`, `DECK_USER`, `DECK_PORT` and `DEBUG_INGEST_PORT` in `.env` (the tunnel scripts read them).
+2. Run `scripts/reverse-tunnel-deck-ingest.ps1` or `.sh` on the PC (leave open), with an ingest listener on the PC's loopback port.
 3. Probe from Deck SSH: `curl -sS http://127.0.0.1:<port>/`
 
 Never commit private IPs or ingest secrets — use `.env` only.
 
 ## Version bump (maintainer)
 
-Prepare-only (no git tag/push):
+Prepare-only (no commit, no tag, no push):
 
 ```bash
-pnpm run version:bump patch   # or minor | major | 0.4.0
+pnpm run version:bump patch   # or minor | major | 0.7.0
 ```
 
-Then edit `CHANGELOG.md` bullets under the new version, commit, and:
-
-```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z   # triggers CI plugin zip
-```
+Then edit the `CHANGELOG.md` bullets and commit. Tagging and pushing a release are the maintainer's call; see [docs/development.md](../../../../docs/development.md), "Release (plugin zip)".
 
 ## Related docs
 
-- [workshop:archive/spikes/cursor-deck-visibility.md](../../../../../bonsAI-workshop/archive/spikes/cursor-deck-visibility.md)
 - [docs/development.md](../../../../docs/development.md)
 - [docs/testing.md](../../../../docs/testing.md)
 - `bonsai://workflow/screenshot-ingest` (screenshot ingest workflow)

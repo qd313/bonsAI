@@ -14,6 +14,7 @@ everything you have read so far:
 
 1. Your task names exact files and line ranges. Read those and nothing else. Never read a file over 400 lines whole.
    Send long output to a file and read its end.
+   This limit comes before rule 5 of the rules page: of the reading it lists, read only what your task names, by line range.
 2. Stop and report when the job grows past what the brief described. The session reads your size from your log and stops
    you at 80,000 tokens, then passes the job to a Sonnet medium helper with your notes.
 3. A test that fails at the start only by timing out, and passes when its file is run alone, is not a red baseline. Say

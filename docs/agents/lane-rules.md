@@ -35,7 +35,7 @@ All of them are firm.
 5. **Read before you start:** `AGENTS.md`, and your own bug's roadmap entry, its testing row and the evidence file the
    entry names (fix helpers); or the plan your task names (feature and knowledge-base helpers). Read
    [docs/focus-graph.md](../focus-graph.md) **before writing any new control**, and before any fix that touches focus. Read
-   [docs/design-language.md](../design-language.md) and [docs/design-tokens.md](../design-tokens.md) if you touch any UI.
+   [docs/design-language.md](../design-language.md) and [docs/design-tokens.md](../design-tokens.md) if you touch any UI. Add the control's entry to `docs/focus-graph.md` in the same commit as the control.
 6. **Stay inside the files your task lists.** If the work needs another file, say so in your report. Another helper is
    working next to you, and that is the whole point of the list.
 7. **One change per commit, and the test comes first.** A fix commits a test that fails without it. A feature commits
@@ -106,8 +106,7 @@ this PC, or from wherever `BONSAI_WORKSHOP` in `.env` says. A path under `docs/`
 ## Rules for the feature helper
 
 1. **Read** the session plan `workshop:archive/36-feature-session.md` after `AGENTS.md`.
-2. **Add the control's entry to `docs/focus-graph.md` in the same commit as the control.**
-3. **Report at the end,** one paragraph and a short list: the commit hashes; the tests you added by name; what a person
+2. **Report at the end,** one paragraph and a short list: the commit hashes; the tests you added by name; what a person
    will now see that they did not before; the exact Deck check you expect to pass; and anything you found and did not
    fix.
 

@@ -32,20 +32,20 @@ export type ChatSlotTurn = {
   app_id?: string;
   /**
    * Display name of the game running when this turn happened, alongside `app_id` — needed for a
-   * title reachable only by name, an emulator shortcut with no Steam AppID (plan 54 gap 1).
+   * title reachable only by name, an emulator shortcut with no Steam AppID.
    * Optional for the same reason `app_id` is: a turn saved before this field existed comes back
    * without it.
    */
   app_name?: string;
   /**
    * The thing the backend worked out this question named — a card title such as "Wheatley" or
-   * "Dreadnought Twins" (plan 54 gap 2). Only ever set on the assistant turn (the fact belongs to
+   * "Dreadnought Twins". Only ever set on the assistant turn (the fact belongs to
    * the question, but the backend only knows it once the question has been run). "" or absent:
    * no entity, or a turn saved before this field existed.
    */
   asked_entity?: string;
   /**
-   * True when the person said spoilers were okay for this answer (plan 77, CONST-SPOIL-CONSENT-01).
+   * True when the person said spoilers were okay for this answer.
    * Only ever set on an assistant turn; absent on a turn saved before this field existed, which
    * reads as "no consent" and re-fences by default.
    */
@@ -57,7 +57,7 @@ export type ChatSlotTurn = {
   display_text?: string;
   created_at?: number;
   /**
-   * Whether this answer summed the chat up first (plan 68 step 2), so the screen can draw the
+   * Whether this answer summed the chat up first, so the screen can draw the
    * note or the warning line straight off the saved turn. Only ever set on an assistant turn, to
    * one of these two exact words -- absent otherwise, never "" and never a stored null, the same
    * "absent, not empty" rule the backend's `chat_slot_service.py` follows for `reasoning`.
@@ -70,27 +70,27 @@ export type ChatSlotTurn = {
    */
   outcome?: "stopped" | "failed";
   /**
-   * Auto's pick, on an answer to a question sent as Auto (plan 110b): the mode it chose and why.
+   * Auto's pick, on an answer to a question sent as Auto: the mode it chose and why.
    * Absent when the mode was picked by hand and on every turn saved before this existed. Cleaned
    * by the back end (`auto_pick_saved.py`): a known mode and reason key, the table's own words.
    */
   auto_pick?: AutoPick;
   /**
-   * The low-memory warning's four numbers (plan 111), on an answer that is that warning. Absent on every other
+   * The low-memory warning's four numbers, on an answer that is that warning. Absent on every other
    * answer and on every turn saved before this existed. Cleaned by the back end (`low_memory_saved.py`).
    */
   low_memory?: LowMemoryMarker;
-  /** Why a long answer's later part failed (plan 111), on an answer kept as "stopped" for it. Absent otherwise. */
+  /** Why a long answer's later part failed, on an answer kept as "stopped" for it. Absent otherwise. */
   rest_missing?: RestMissing;
   /**
-   * The answer's choice buttons (plan 110), saved so a chat reopened after a reload can draw them
+   * The answer's choice buttons, saved so a chat reopened after a reload can draw them
    * again. Only on an answer that had a real set; cleaned by the back end (`saved_branch_menu.py`).
    */
   strategy_guide_branches?: StrategyGuideBranchesPayload;
 };
 
 /**
- * A chat's own summary of its older turns (plan 68 step 2), written just before the chat would
+ * A chat's own summary of its older turns, written just before the chat would
  * otherwise outgrow its room. Coverage is by turn id, not a count: `covers_through_turn_id` names
  * the newest turn the summary accounts for, and if that id is no longer among the chat's turns
  * (the 200-turn cap dropped it), no remaining turn is covered. `turns_covered` and
@@ -106,14 +106,14 @@ export type ChatMemorySummary = {
   seconds: number;
   model: string;
   /**
-   * Plan 79: a fresher title for the chat that the summary call suggested, waiting for a yes or a
+   * A fresher title for the chat that the summary call suggested, waiting for a yes or a
    * no on the summary card. Absent when there is no open offer (nothing suggested, already
    * answered, or the person typed this chat's title by hand). Never applied by itself.
    */
   suggested_title?: string;
   /**
-   * Plan 108c: how likely this summary is to spoil the game, with the short codes that say why.
-   * A summary written before this build has none, so treat it as unknown, not as "low".
+   * How likely this summary is to spoil the game, with the short codes that say why.
+   * A summary saved before this field existed has none, so treat it as unknown, not as "low".
    */
   spoiler_chance?: { level: "low" | "med" | "high"; reasons: string[] };
 };
@@ -138,18 +138,18 @@ export type ChatSlot = {
   /** Display name of the game the slot was opened under. Absent on slots saved before it was kept. */
   origin_app_name?: string;
   /**
-   * This chat's own summary of its older turns (plan 68 step 2). `null` on a chat with no summary
+   * This chat's own summary of its older turns. `null` on a chat with no summary
    * yet, or one saved before this existed -- never rendered on its own; the Session tab reads it.
    * This chat's remembered follow-up subject rides the same slot on the backend but never reaches
-   * the screen, the same as it never did when it lived in the plugin-wide memory it replaces.
+   * the screen.
    */
   summary?: ChatMemorySummary | null;
   /**
-   * The back end's answer to "is there anything to sum up" (plan 68 step 4): false while the whole
+   * The back end's answer to "is there anything to sum up": false while the whole
    * chat still fits in what the AI is shown. Absent on a build before this existed.
    */
   can_sum_up?: boolean;
-  /** Plan 79: true once the person typed this chat's title; a typed title is never second-guessed. */
+  /** True once the person typed this chat's title; a typed title is never second-guessed. */
   label_by_hand?: boolean;
   turns: ChatSlotTurn[];
 };
@@ -197,14 +197,14 @@ export type SumUpStartResult = {
   accepted: boolean;
   /**
    * "pending" once started; "busy" while an answer or another summary holds the one slot; "nothing_to_do" while the
-   * chat still fits; "low_memory" when the Deck has too little free memory to load the AI (plan 104 G1).
+   * chat still fits; "low_memory" when the Deck has too little free memory to load the AI.
    */
   status: "pending" | "busy" | "invalid" | "nothing_to_do" | "low_memory";
   request_id?: number;
 };
 
 /**
- * Plan 68: the Session tab's *Sum up this chat*. Starts the back end's summary of this chat as a
+ * The Session tab's *Sum up this chat*. Starts the back end's summary of this chat as a
  * job of its own, through the same one-at-a-time slot as a question; the caller follows it with
  * the ordinary background status (`kind: "sum_up"`).
  */

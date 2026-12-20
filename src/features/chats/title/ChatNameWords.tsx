@@ -10,7 +10,7 @@
  *
  * Used for: ChatTitleView.tsx.
  *
- * Solves: Plan 84 § 2 item 5: about 20 characters fit (139 points); the full name is always in the
+ * Solves: About 20 characters fit (139 points); the full name is always in the
  * chats menu, and this lets a person read it in place too.
  *
  * Does not: Move for anyone who has asked their system for less motion: the name is cut short with

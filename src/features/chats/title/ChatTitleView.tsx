@@ -2,7 +2,7 @@
  * Title: bonsAI's own part of Decky's title bar: the chat's name, and the tab bar above it
  *
  * Purpose: What bonsAI draws in its one spot in Decky's title bar, to the right of Decky's back
- * arrow (plan 84 steps 5 and 6, the drawing's frame "Z", round eight's pick X1). On the Main tab: the
+ * arrow. On the Main tab: the
  * open chat's name, centred on the panel's centre line, with a small menu arrow after it, and under it
  * a small line "LT chat 2 of 5 RT" ("not saved yet" for a new chat nothing has been asked in), with an
  * empty space on the right as wide as the back arrow and its gap, so the two sides balance. Above it,
@@ -10,10 +10,10 @@
  * (TitleTabStrip.tsx), once Decky's bar has been reshaped for it (deckyHeaderShape.ts, which this view
  * applies on mount, follows to the tab showing, and undoes on unmount). Off the Main tab the name row
  * is not drawn and Decky's back arrow is hidden, so Decky's bar is the strip alone. When Decky's bar is
- * not the shape step 6 expects, nothing of Decky's is changed: the bar stays in bonsAI's own box as
- * before, and the other tabs show the plain "bonsAI" wordmark here.
+ * not the shape deckyHeaderShape.ts expects, nothing of Decky's is changed: the bar stays in bonsAI's
+ * own box, and the other tabs show the plain "bonsAI" wordmark here.
  *
- * Plan 87 F5: a + sits before the name (a new chat) and a delete icon after it (the Delete chat? box), each a
+ * A + sits before the name (a new chat) and a delete icon after it (the Delete chat? box), each a
  * stop of its own (ChatRowIcons.tsx); the name keeps what is left between them and a long name spills into the
  * empty space on its right, never under the delete icon.
  *
@@ -25,24 +25,23 @@
  * part of the page bonsAI's providers do not reach, so everything it shows comes from chatTitleStore.ts
  * and every rule it is drawn with comes from its own `<style>` (chatTitleStyles.ts, TitleTabStrip.tsx).
  *
- * Solves: The saved-chats row at the top of the chat took 54 points of the answer's height and the tab
- * bar 24 more; the chat's name moves into Decky's bar, and the tab bar into the strip above it.
+ * Solves: A saved-chats row at the top of the chat would take 54 points of the answer's height and the
+ * tab bar 24 more; the chat's name lives in Decky's bar instead, and the tab bar in the strip above it.
  *
  * Does not: Switch chats or draw the chats menu: switching is the Main tab's, reached through the store,
  * and the menu is drawn in bonsAI's own box (ChatsMenu.tsx); A or a tap on the name only says "open"
  * or "close" through the store. Its sizes are fixed points (see chatTitleStyles.ts).
  *
- * Focus (docs/focus-graph.md, "The chat's name and the chats menu (plan 84 step 5)" and "The tab bar in
- * Steam's strip (plan 84 step 6)"), with the bar in the strip:
+ * Focus (docs/focus-graph.md), with the bar in the strip:
  *   Up    -> the tab bar, by Steam's transfer; an open chats menu closes as the ring goes
  *   Down  -> the chat's first stop (the Main tab's own action); an open chats menu closes
- *   Left  -> the + before the name (Steam's transfer; plan 87 F5, ChatRowIcons.tsx)
+ *   Left  -> the + before the name (Steam's transfer; ChatRowIcons.tsx)
  *   Right -> the delete icon after the name (the same); Right from the delete icon holds still
  *   LB/RB -> the previous or next tab; the ring goes to the tab bar first (the name is not drawn there)
  *   A, tap -> opens the chats menu, which takes the ring onto the open chat; again closes it
  *   B     -> with the menu open, closes it; otherwise Decky's own (back to its plugin list)
  * With the bar in bonsAI's box (Decky's bar not as expected): Up is Steam's own and Down goes to the
- * tab bar, right below, as in step 5.
+ * tab bar, right below.
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
@@ -101,7 +100,7 @@ function ChatNameRow({
   chat: ChatTitleChat;
   balance: number;
   menuOpen: boolean;
-  /** The tab bar is in the strip above the name (plan 84 step 6), not in bonsAI's box below it. */
+  /** The tab bar is in the strip above the name, not in bonsAI's box below it. */
   strip: boolean;
 }) {
   /* Kept here, not on the root, so it starts over whenever the row is drawn again. */
@@ -124,17 +123,17 @@ function ChatNameRow({
         onFocus={() => setRingOn(true)}
         onBlur={() => setRingOn(false)}
         /* A on the name, or a tap (onOKButton for A, onClick for a finger; never onActivate as well,
-           which Steam fires for A too and would toggle twice: docs/focus-graph.md, "From the notes"). */
+           which Steam fires for A too and would toggle twice: docs/focus-graph.md). */
         onOKButton={toggleChatsMenu}
         onClick={toggleChatsMenu}
         {...({
           navRef,
           /* Its children are plain text, so without this Steam treats it as an empty container and
-             skips it (the old saved-chats row measured that on 2026-08-30). */
+             skips it. */
           focusable: true,
           /* The view draws its own white ring (chatTitleStyles.ts); Steam's would sit on top of it. */
           noFocusRing: true,
-          /* Left and Right reach the + and the delete icon beside the name (plan 87 F5), by Steam's transfer.
+          /* Left and Right reach the + and the delete icon beside the name, by Steam's transfer.
              Right holds when the icon cannot be reached; Left then goes Steam's own way, to Decky's arrow. */
           onMoveLeft: () => takeChatIconFocus("new"),
           onMoveRight: () => {
@@ -177,7 +176,7 @@ function ChatNameRow({
   );
 }
 
-/** The plain wordmark the other tabs show. No version beside it since plan 84: that is the About tab's. */
+/** The plain wordmark the other tabs show. No version beside it: that is the About tab's. */
 function Wordmark() {
   return <span className="bonsai-chat-title__wordmark">bonsAI</span>;
 }
@@ -189,7 +188,7 @@ function Wordmark() {
  *
  * The name row comes before the bar in the page: the bar is placed at the top by the stylesheet, and
  * Steam walks Decky's bar in page order, so Right from Decky's back arrow reaches the name, not the bar
- * (the Deck, 2026-10-08: with the bar first, Right from the arrow went to the bar).
+ * (with the bar first, Right from the arrow went to the bar).
  */
 export function ChatTitleView(): React.ReactElement {
   const s = useChatTitleState();

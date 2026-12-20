@@ -1,16 +1,15 @@
 /**
  * Title: The ring onto the chat's first stop, from above the chat
  *
- * Purpose: Where Down goes when it enters the chat from above it: from the chat's name in Decky's bar since
- * plan 84 step 6 put the tab bar above it (ChatTitleView.tsx), and from the tab bar on the Main tab when the bar
- * is still in bonsAI's box (useTopStripTabBar.ts, `tabBarExitDownFor`). The saved-chats row used
- * to sit between the two and owned this move; with the row gone (plan 84 step 5) the move lands on the
- * first stop of the chat itself, or on the question box when the chat is empty.
+ * Purpose: Where Down goes when it enters the chat from above it: from the chat's name in Decky's bar,
+ * now that the tab bar sits above it (ChatTitleView.tsx), and from the tab bar on the Main tab when the bar
+ * is still in bonsAI's box (useTopStripTabBar.ts, `tabBarExitDownFor`). Nothing sits between the two, so
+ * the move lands on the first stop of the chat itself, or on the question box when the chat is empty.
  *
  * The first stop, in order of what can be there:
- *   0. the "Back to where you were" line, while a jump from the Search tab is live (plan 90 § 3d);
+ *   0. the "Back to where you were" line, while a jump from the Search tab is live;
  *   1. the "N earlier" line, when older questions are folded behind it (always the first stop then);
- *   2. the first question's text (never its Retry, plan 79);
+ *   2. the first question's text (never its Retry);
  *   3. the open question's text, when the first question is a closed row with no text stop of its own
  *      (an older question: only the newest carries Retry and a text stop), one row lower;
  *   4. the newest question's row while it is closed (an older one open, "newest-closed-question");

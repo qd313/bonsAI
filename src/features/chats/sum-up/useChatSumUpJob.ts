@@ -3,13 +3,13 @@
  *
  * Purpose: Starts the back end's summary of the open chat when the Session tab's button is
  * pressed, follows it with the same status the Ask uses, and says when it is done, so the button
- * can show "Summing up · 12 s" and the card can appear under it (plan 68 step 5).
+ * can show "Summing up · 12 s" and the card can appear under it.
  *
  * Used for: useChatSlots.ts, which owns the open chat and hands the result on to the Session tab
  * on that chat's own row.
  *
  * Solves: The Session tab is rebuilt whenever Show details or the Quick Access menu closes, so a
- * timer kept in the tab would vanish mid-summary (plan 68 § 9). This lives above it, reads the
+ * timer kept in the tab would vanish mid-summary. This lives above it, reads the
  * back end's own clock (`summing_up_seconds`), and on mount asks once whether a summary was still
  * running when the plugin was last closed — closing the plugin does not stop one.
  *
@@ -38,7 +38,7 @@ import { REASON_ANSWER_IN_FLIGHT, TOAST_NOTHING_TO_SUM } from "./chatSumUpModel"
 /** Same pace as the Ask's own status poll while no words are streaming (useBackgroundGameAi.ts). */
 export const SUM_UP_POLL_MS = 1200;
 
-/** The back end refused because loading the AI would leave the Deck too little free memory (plan 104 G1). */
+/** The back end refused because loading the AI would leave the Deck too little free memory. */
 export const SUM_UP_LOW_MEMORY_TOAST =
   "Not enough free memory on the Deck to sum up right now. Close the game or use the AI on a PC, then try again.";
 

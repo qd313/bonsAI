@@ -1,10 +1,10 @@
 /**
  * Title: What the Session tab says about a chat's summary
  *
- * Purpose: The pure half of plan 68's screen: given a chat's saved summary, its turns, and whether
+ * Purpose: The pure half of the Session tab's sum-up screen: given a chat's saved summary, its turns, and whether
  * the back end says there is anything to sum up, work out every word the Session tab shows — the
  * button's label, the line saying why it is greyed out, the summary card's header, its lines, its
- * footer and the spoiler-chance line at the footer's top (plan 108c) — and which of the chat's turns
+ * footer and the spoiler-chance line at the footer's top — and which of the chat's turns
  * the AI still carries word for word.
  *
  * Used for: SessionSumUpSection.tsx (the button and the card) and useChatSlots.ts (which turns come
@@ -25,7 +25,7 @@ import type { ChatMemorySummary, ChatSlotSummary, ChatSlotTurn } from "../slots/
 /**
  * Everything the Session tab needs about the open chat's summary, carried from useChatSlots to the
  * tab on the open chat's own row of the chat list (the one value already handed to the Main tab —
- * plan 68 Appendix A: no new prop may be added there).
+ * no new prop may be added there).
  */
 export type ChatSumUpState = {
   /** The chat's own summary, or null before the first one is written. */
@@ -140,10 +140,10 @@ export function summaryCardFooter(summary: ChatMemorySummary, questionsKept: num
 const SPOILER_CHANCE_LEVELS = ["low", "med", "high"] as const;
 
 /**
- * Plan 108c: the one sentence each reason code shows, in the order the back end keeps the codes
- * (chat_summary_spoiler_chance.KNOWN_REASONS), word for word from board 7, tab 8. These four, and the
- * level's words, are the only things a rating can put on screen, so a saved rating can never show a
- * name. "hidden_notes" has none: under call c1 (a) it is never counted.
+ * The one sentence each reason code shows, in the order the back end keeps the codes
+ * (chat_summary_spoiler_chance.KNOWN_REASONS). These four, and the level's words, are the only things
+ * a rating can put on screen, so a saved rating can never show a name. "hidden_notes" has none:
+ * it is never counted.
  */
 const SPOILER_CHANCE_REASONS: ReadonlyArray<readonly [code: string, sentence: string]> = [
   ["ending_in_the_open", "An ending was answered in the open."],
@@ -154,11 +154,11 @@ const SPOILER_CHANCE_REASONS: ReadonlyArray<readonly [code: string, sentence: st
 
 /**
  * In: the summary, whose `spoiler_chance` is read as untrusted (it comes from a saved file).
- * Out: the foot's first line as board 7, tab 8, look A draws it: the saved `level` (for the colour),
+ * Out: the foot's first line: the saved `level` (for the colour),
  * its `words` ("Summary's spoiler chance: medium"), and at medium and high the `reason` sentence of
  * the first known code in the fixed order, else null. Null when there is no valid rating (none, a
- * level outside the three, reasons not a list): the card is then exactly as it was before plan 108c.
- * The words name the summary (the maintainer's wording, 2026-12-01) because the newest answer's own
+ * level outside the three, reasons not a list): the card then shows no such line.
+ * The words name the summary because the newest answer's own
  * "Spoilers: low" chip sits in the row just above the card and the line must not read as that
  * answer's rating. Matched by equality against fixed lists, never looked up by key, so a code such
  * as "constructor" or a boss's name shows nothing.
@@ -175,8 +175,8 @@ export function summaryCardSpoilerChance(summary: ChatMemorySummary | null | und
 }
 
 /**
- * The title offer's question line, or null when the summary holds no open offer. Quiet by design
- * (plan 79, D122 item 6): one line on the summary card, the suggestion in quotes, the two choices
+ * The title offer's question line, or null when the summary holds no open offer. Quiet by design:
+ * one line on the summary card, the suggestion in quotes, the two choices
  * beside it. The choice labels are `TITLE_OFFER_YES` and `TITLE_OFFER_KEEP`.
  */
 export function titleOfferQuestion(summary: ChatMemorySummary | null | undefined): string | null {
@@ -190,7 +190,7 @@ export type SumUpButtonView = {
   label: string;
   /** True while a summary is being written; the label then carries the spinner's words. */
   busy: boolean;
-  /** Greyed out: still a D-pad stop (measured 2026-09-16), but A does nothing. */
+  /** Greyed out: still a D-pad stop, but A does nothing. */
   disabled: boolean;
   /** The one line under a greyed button saying why, or null. */
   reason: string | null;
@@ -210,7 +210,7 @@ export const TOAST_NOTHING_TO_SUM = "There's nothing new to sum up yet. Ask more
 export const REASON_ALREADY_SUMMED = "This chat is already summed up. Ask more, then you can sum up again.";
 
 /**
- * The button, in the order the plan's § 6 lists its states: working beats everything; an answer
+ * The button's states, in this order: working beats everything; an answer
  * being written greys it out; so does a chat that still fits, or one already summed up with
  * nothing new since (each with its own reason line); otherwise it reads "Sum up this
  * chat", or "Sum up again" once a summary exists.

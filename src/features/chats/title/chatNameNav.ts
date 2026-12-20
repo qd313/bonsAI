@@ -4,22 +4,23 @@
  * Purpose: The chat's name sits in Decky's title bar, outside bonsAI's own box, so moving Steam's ring
  * onto it from inside bonsAI (closing the chats menu, a box closing) crosses from one container into
  * another. That needs Steam's own transfer onto the name's nav node, never a plain `focus()`
- * (AGENTS.md, "The Steam Deck focus graph"). The name registers its nav node through here while it is
+ * (docs/focus-graph.md). The name registers its nav node through here while it is
  * drawn (under the shared registry's "chat-name" id), and `takeChatNameFocus` is the one way in.
  *
  * Used for: ChatTitleView.tsx (registers), ChatsMenu.tsx (returns the ring to the name, and names it
  * as the place a box opened from the menu gives the ring back to).
  *
  * Solves: The name's nav node lives in the shared registry (navFocusRegistry.ts), so the chat's own
- * helpers can hand the ring to it by id without importing this file. And the box return (`returnRingToChatName`): measured on the Deck 2026-10-08,
+ * helpers can hand the ring to it by id without importing this file. And the box return
+ * (`returnRingToChatName`) is Steam's transfer onto the name, with a short window after it in which a
+ * landing on the arrow is taken back: a plain `focus()` onto the name does not move Steam's ring, and
  * Rename chat then B in the rename box left the ring on Decky's back arrow beside the name, where one A
- * closes bonsAI. The box return used a plain `focus()` onto the name, which does not move Steam's ring;
- * it is Steam's transfer now, and for a short while after it a landing on the arrow is taken back.
+ * closes bonsAI.
  *
  * Does not: Decide when the ring goes to the name; callers do. Does not watch the arrow outside the
  * short window after a box return, so a person who walks Left onto it on purpose is left there.
  *
- * Plan 87 F5: the same catch serves the + and the delete icon beside the name (chatRowIconNav.ts), which a box
+ * The same catch serves the + and the delete icon beside the name (chatRowIconNav.ts), which a box
  * can also return the ring to; `catchArrowLandingAfterReturn(id)` takes the ring back to whichever stop the
  * return was for.
  */

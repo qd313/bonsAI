@@ -1,8 +1,7 @@
 /**
  * Title: The + and the delete icon at the two ends of the chat's name row
  *
- * Purpose: Two quick actions on the row in Decky's title bar (plan 87 F5, the maintainer's call 2 of
- * 2026-10-09): a + before the chat's name that starts a new chat, and a delete icon after it that opens the
+ * Purpose: Two quick actions on the row in Decky's title bar: a + before the chat's name that starts a new chat, and a delete icon after it that opens the
  * usual "Delete chat?" box for the open chat. Icons only, no words; each has a spoken name ("New chat",
  * "Delete chat"). The chats menu keeps both of its own actions.
  *
@@ -80,7 +79,7 @@ export function ChatRowIcon({ kind, off, strip }: { kind: ChatIconKind; off: boo
       onFocus={() => setRingOn(true)}
       onBlur={() => setRingOn(false)}
       /* A, or a tap: onOKButton for A and onClick for a finger, never onActivate as well (Steam fires it
-         for A too, and the action would run twice: docs/focus-graph.md, "From the notes"). */
+         for A too, and the action would run twice: docs/focus-graph.md). */
       onOKButton={act}
       onClick={act}
       {...({

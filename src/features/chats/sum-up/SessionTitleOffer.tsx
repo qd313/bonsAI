@@ -2,8 +2,8 @@
  * Title: The summary card's offer of a fresher chat title
  *
  * Purpose: When the summary the AI wrote also suggested a better title for the chat, one quiet row
- * under the card's lines asks "Rename this chat to "..."?" with two choices, Rename and Keep
- * (plan 79, D122 item 6). Nothing pops up and nothing is renamed without a yes.
+ * under the card's lines asks "Rename this chat to "..."?" with two choices, Rename and Keep.
+ * Nothing pops up and nothing is renamed without a yes.
  *
  * Used for: SessionSumUpSection.tsx, directly under the summary card.
  *
@@ -14,7 +14,7 @@
  * the ordinary rename call). Does not decide whether an offer exists -- the caller only mounts this
  * when the summary holds a suggestion, and the back end never stores one for a title typed by hand.
  *
- * Focus graph (new controls, AGENTS.md "Adding a new control"; Steam calls the move handlers):
+ * Focus graph (docs/focus-graph.md; Steam calls the move handlers):
  *
  *   What the AI remembers card          <- Down from the card lands on Rename
  *      | Down            ^ Up

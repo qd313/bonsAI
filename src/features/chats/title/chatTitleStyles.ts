@@ -11,20 +11,19 @@
  * Used for: ChatTitleView.tsx.
  *
  * Solves: Without its own rules the name drew in Decky's title type (22 points, heavy) and looked
- * like a heading, not the drawing's 13-point name over an 8-point line.
+ * like a heading, not a 13-point name over an 8-point line.
  *
  * Does not: Scale its boxes. They are fixed points, and Decky's bar itself (its 28-point row and 40 by 28
  * back arrow) does not scale either; only the letters follow the Text size setting.
  * Every number below is the drawing's own, in points, at the size the Deck shows.
  *
- * The numbers come from the drawing docs/planning/assets/84-vertical-room.html, frame "Z", round eight's
- * pick X1 (`.d-cpill`, `.d-cname`, `.nm2`, `.sub2`, `.d-key`, `.d-mirror`, `.deck.dimkeys`, `.ring-chat`).
+ * The numbers come from the drawing docs/planning/assets/84-vertical-room.html (`.d-cpill`, `.d-cname`, `.nm2`, `.sub2`, `.d-key`, `.d-mirror`, `.deck.dimkeys`, `.ring-chat`).
  */
 
 import { BONSAI_FOREST_GREEN } from "../../../shared/constants";
 import { textPx } from "../../../styles/textPx";
 
-/** Decky's own back arrow, measured on the Deck 2026-10-08: the empty space on the right mirrors it. */
+/** Decky's own back arrow, measured on the Deck: the empty space on the right mirrors it. */
 export const DECKY_BACK_ARROW_W_PX = 40;
 /** Decky's title row height, the same measurement. */
 const DECKY_TITLE_ROW_H_PX = 28;
@@ -41,7 +40,7 @@ export const KEY_DIM_OPACITY = 0.32;
 const LIT_FALLBACK = "#52d88a";
 
 /**
- * The + and the delete icon at the two ends of the name row (plan 87 F5): each stop is this wide, with a
+ * The + and the delete icon at the two ends of the name row: each stop is this wide, with a
  * 2-point gap on its inner side, so each takes ICON_SLOT_PX of the row. The name keeps what is left.
  */
 const ICON_W_PX = 24;

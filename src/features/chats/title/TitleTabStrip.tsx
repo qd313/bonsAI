@@ -1,9 +1,8 @@
 /**
  * Title: bonsAI's tab bar, drawn in Steam's strip at the very top of the panel
  *
- * Purpose: Plan 84 step 6 (the drawing's frame "Z"). While Decky's bar is reshaped (deckyHeaderShape.ts),
- * bonsAI's title view draws the tab bar here: the same bar as before (TabIndicatorBar.tsx, step 4's T3,
- * unchanged in look), placed against the top of Decky's title bar, across the panel's whole width, in the
+ * Purpose: While Decky's bar is reshaped (deckyHeaderShape.ts), bonsAI's title view draws the tab bar
+ * here: the same bar as in bonsAI's box (TabIndicatorBar.tsx), placed against the top of Decky's title bar, across the panel's whole width, in the
  * 20 points that were Steam's empty strip and the top of Decky's padding. Its routes at the top:
  *
  *     the tab bar (this)    Left/Right, LB/RB: switch tabs (claimed)   Up: holds (nothing above)
@@ -12,7 +11,7 @@
  *
  * Used for: ChatTitleView.tsx, while Decky's bar is reshaped for it (deckyHeaderShape.ts).
  *
- * Solves: The bar sat in bonsAI's own box under Decky's bar and took 24 points of the answer's height.
+ * Solves: In bonsAI's own box under Decky's bar the tab bar takes 24 points of the answer's height.
  * The view is drawn outside bonsAI's box, so the bar's rules come with it (`buildTabBarRules` under the
  * view's own root); the bar's sizes are fixed points here, like Decky's bar and the
  * chat's name, because the strip it fills is a fixed 20 points.

@@ -8,13 +8,13 @@
  * its place among the saved chats, whether it is a new chat not saved yet, the unread and
  * still-writing marks, whether an answer is being written, and the actions: previous chat, next
  * chat, the ring onto the chat's first stop), the plugin root writes which tab is showing, the
- * character's lit accent colour and what the tab bar needs (plan 84 step 6 draws the bar in Decky's
+ * character's lit accent colour and what the tab bar needs (the bar is drawn in Decky's
  * bar too: the tabs, the switch, and Down into a tab), and the name row reads all of it. Whether the
  * chats menu is open lives here too, because both sides need it: the name opens it, the Main tab
  * draws it.
  *
  * Used for: the chat's name in Decky's bar (it reads), the Main tab (it writes the chat) and the
- * plugin root (it writes the tab and the lit colour), plan 84 step 5.
+ * plugin root (it writes the tab and the lit colour).
  *
  * Solves: Either side can mount first, and either can go away on its own. A name row that mounts
  * before the Main tab shows the plain wordmark until the chat arrives; a Main tab that goes away
@@ -24,7 +24,7 @@
  * own, handed in; this file only keeps them where the name row can reach them. Does not move
  * Steam's ring either. Does not read the saved chats: the chat list hook hands in its own re-read
  * (`registerChatListRefresh`) and opening the chats menu calls it, so the menu and the counter are
- * right after a chat was added or removed behind the plugin's back (plan 109).
+ * right after a chat was added or removed behind the plugin's back.
  *
  * Gotchas:
  * - A publish carries an owner (any object, one per Main tab copy). Clearing only clears when the
@@ -73,7 +73,7 @@ export type ChatTitleChat = {
 
 /** What the name row and the plugin root can ask the Main tab to do. */
 export type ChatTitleActions = {
-  /** LT: the chat before this one in the old row's order (towards the newest, then the new-chat spot). */
+  /** LT: the chat before this one (towards the newest, then the new-chat spot). */
   previous: () => void | Promise<void>;
   /** RT: the chat after this one (towards the oldest). */
   next: () => void | Promise<void>;
@@ -81,7 +81,7 @@ export type ChatTitleActions = {
   takeFirstStop: () => boolean;
 };
 
-/** What the tab bar needs, from the plugin root, to be drawn in Decky's bar (plan 84 step 6). */
+/** What the tab bar needs, from the plugin root, to be drawn in Decky's bar. */
 export type ChatTitleTabBar = {
   /** The mounted tabs in the bar's order. */
   tabIds: readonly BonsaiTabId[];
@@ -187,7 +187,7 @@ export function setChatTitleLitColor(litColor: string | null): void {
 
 /**
  * The plugin root: the Text size step, so the chat's name and the tab bar here, which Decky draws outside
- * bonsAI's box, follow the setting like every other word (plan 89).
+ * bonsAI's box, follow the setting like every other word.
  */
 export function setChatTitleTextScale(textScale: string | null): void {
   if (textScale === state.textScale) return;
@@ -233,7 +233,7 @@ export function clearTabBar(who: object): void {
 
 /**
  * The chat list hook: its re-read of the saved chats, so the menu can ask for a fresh list each time it
- * opens (plan 109 CH1). The list is otherwise only re-read after the screen's own create, rename, delete
+ * opens. The list is otherwise only re-read after the screen's own create, rename, delete
  * or answer, so a chat added or removed behind the plugin's back (a script, a restore) was missed until a
  * reload. `who` names the hook copy; only that copy's own clean-up (the returned function) clears it.
  */

@@ -1,11 +1,11 @@
 /**
  * Title: Reshaping Decky's bar so bonsAI's tab bar sits in Steam's empty strip
  *
- * Purpose: Plan 84 step 6. While bonsAI is open, this moves Decky's own Quick Access page up into the
+ * Purpose: While bonsAI is open, this moves Decky's own Quick Access page up into the
  * 14-point strip Steam leaves empty at the top, grows Decky's title padding by the same 14 so the chat's
  * name stays exactly where it was, shrinks Decky's 16-point gap under its bar to bonsAI's 4, and gives the
  * page the 14 points back at its bottom (its height grows by 14), so the panel still reaches the bottom of
- * the screen (plan 84 test C measured it 14 short without this). bonsAI's
+ * the screen (without this it falls 14 short). bonsAI's
  * title view then draws the tab bar in that padding, at the very top (TitleTabStrip.tsx). Off the Main
  * tab, Decky's back arrow is hidden as well, and the title view draws no name, so Decky's bar is the strip
  * alone. The numbers are deckyHeaderLayout.ts's.
@@ -16,9 +16,9 @@
  * (useQamPanelHeightGuard.ts, which measures to Decky's page while it is moved), the body offset, the stop
  * above the chat.
  *
- * Solves: Four rules from the Deck tests (plan 84 § 4):
+ * Solves: Four rules learned on the Deck:
  *   - Steam's shared 14-point padding belongs to every Quick Access page, and bonsAI stays loaded when the
- *     menu switches page: zeroing it moved Steam's own Performance page up 14 (test B, v1). Only Decky's
+ *     menu switches page: zeroing it moves Steam's own Performance page up 14. Only Decky's
  *     own page is moved; Steam's container is never written to.
  *   - Every reach outside bonsAI's box checks what it finds first (deckyHeaderParts, and Decky's own two
  *     paddings) and changes nothing when the shape is not the expected one. The fallback is today's
@@ -26,7 +26,7 @@
  *   - Everything is undone exactly: each inline value written is the one saved before, put back when
  *     bonsAI's view goes away (bonsAI closes, or another plugin replaces it).
  *   - A hidden back arrow stays in Steam's D-pad path: on the Deck the ring landed on the invisible arrow
- *     every time it came in from Steam's column of tab icons (test C). bonsAI's own moves never lead there
+ *     every time it came in from Steam's column of tab icons. bonsAI's own moves never lead there
  *     (the tab bar claims Left, Right and Up), and while the arrow is hidden a landing on it is caught and
  *     handed to the tab bar, the way the hidden-header trap catches Steam's hidden tab buttons.
  *

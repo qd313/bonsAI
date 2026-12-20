@@ -9,13 +9,13 @@
  * Used for: the chats menu's Delete chat (ChatsMenu.tsx), and the "Chats are full" picker's second step
  * (useStartNewChat.tsx), which asks for the new chat to be made right after the delete.
  *
- * Solves: The open-and-close wiring the old saved-chats row had, taken out of it unchanged when its jobs
- * moved to the chats menu (plan 84 step 5).
+ * Solves: The open-and-close wiring for the delete box lives here once, so the chats menu and the picker
+ * open it the same way.
  *
  * Does not: Delete anything until Delete is pressed. Never makes a chat unless a caller asked for one
  * through `replaceWith`, and then only after the delete succeeded. Never closes the box before the delete
  * (and that new chat) is done. Says so in a toast when the delete did not happen. Does not move the ring itself; the box-return
- * registry (modalReturnFocusRegistry.ts) does, under the "chat-slot-rename" id the row always used.
+ * registry (modalReturnFocusRegistry.ts) does, under the "chat-slot-rename" id that the rename box shares.
  */
 import { useCallback } from "react";
 import { showModal } from "@decky/ui";
@@ -65,8 +65,7 @@ export function useChatSlotDeleteConfirm({
       if (returnFocusEl) registerModalReturnFocusOwner("chat-slot-rename", returnFocusEl, returnTransfer);
       /*
         Two buttons, Delete on the left and Cancel on the right: the box starts the ring on Cancel, so an A pressed
-        by habit keeps the chat, and B keeps it too (maintainer's call, 2026-10-06; it was three
-        buttons since plan 79). See ChatSlotDeleteModal.
+        by habit keeps the chat, and B keeps it too. See ChatSlotDeleteModal.
       */
       const finish = () => {
         onCompleteNestedDeckyModalClose?.(() => {

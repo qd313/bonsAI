@@ -11,9 +11,9 @@
  * step) through a ref. Every way to ask goes through it: the Ask button, the keyboard's Enter, voice, a
  * retry, a suggestion chip, and the low-memory warning's "Ask anyway".
  *
- * Solves: Plan 87 F2b filed the question in the newest chat with a notice ("Ten chats are saved") because
- * the Ask path could not stop to ask. It can now: the gate runs before the question box is cleared and
- * before the spinner starts.
+ * Solves: Filing the question in the newest chat with a notice ("Ten chats are saved") is only the safety
+ * net, because the Ask path cannot stop to ask once it is under way. This gate runs before the question
+ * box is cleared and before the spinner starts, so it can.
  *
  * Does not: Delete or make anything by itself, or reach the back end. The list and the boxes are
  * useStartNewChat's own, so the + button and this gate cannot drift apart. The question is carried by

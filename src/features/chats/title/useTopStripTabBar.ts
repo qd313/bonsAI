@@ -1,7 +1,7 @@
 /**
  * Title: The plugin root's side of the tab bar in Steam's strip
  *
- * Purpose: Plan 84 step 6 draws the tab bar in bonsAI's title view in Decky's bar, which the plugin root
+ * Purpose: The tab bar is drawn by bonsAI's title view in Decky's bar, which the plugin root
  * cannot hand props to. This hook hands it over through the chat title store instead: the tab showing,
  * the mounted tabs, the tab switch and Down into a tab. It also gives Decky's bar its second chance to be
  * reshaped (bonsAI's box mounting after bonsAI's title view did), and says whether the bar is in the

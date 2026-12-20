@@ -1,9 +1,8 @@
 /**
  * Title: Sum up this chat, and what the AI remembers
  *
- * Purpose: The top of the Session view, the Session chip's box under Show details (plan 68, as drawn;
- * a tab until plan 105): the *Sum up this chat* button in Clear's
- * old look, the one line saying why it is greyed out when it is, and the card showing the summary
+ * Purpose: The top of the Session view, the Session chip's box under Show details: the
+ * *Sum up this chat* button in Clear's old look, the one line saying why it is greyed out when it is, and the card showing the summary
  * the AI now carries in place of the chat's older turns.
  *
  * Used for: SessionContextTabBody in components/SessionContextStrip.tsx, above the turn rows.
@@ -15,28 +14,27 @@
  * or the Quick Access menu closes, so both come from the back end through `ChatSumUpState`
  * (useChatSumUpJob.ts). Does not decide whether there is anything to sum up — `canSumUp` does.
  *
- * Focus graph (plan 68 § 6; measured on the Deck 2026-09-25, plan68-3D-SESSION-LAYOUT):
+ * Focus graph:
  *
- *   [Session · N]                     (the dashed Session chip, last of the Show details chips, plan 105)
+ *   [Session · N]                     (the dashed Session chip, last of the Show details chips)
  *      | Down, Right or A       ^ Up
  *   [ Sum up this chat ]              <- stop; A starts it, the ring stays; greyed = still a stop, A does nothing
  *      | Down                   ^ Up
  *   What the AI remembers card        <- stop only when a summary exists; A does nothing. Down and Up
  *      | Down                   ^ Up      scroll its text first; at the text's end (Down) or top (Up)
  *   [ Rename ] [ Keep ]               <- they leave. Rename/Keep: only while the summary holds a title
- *      | Down                   ^ Up      offer (plan 79); A runs it; Left/Right swap (SessionTitleOffer.tsx)
+ *      | Down                   ^ Up      offer; A runs it; Left/Right swap (SessionTitleOffer.tsx)
  *   the turn rows, then the active row's chips (unchanged)
  *
  * The card has a fixed height that fits between the pane's top and the dock on both screens (its
  * rules in section-6.ts give the arithmetic), and its text scrolls inside it, with a "More below"
  * line while more is below. It is a stop so that text can be read: with the ring on it, Down and Up
- * move the text a step and the ring stays. Before plan 104 it had no height limit: on a long chat it
- * was 669 points in a 610-point band, its last lines behind the dock, and the next Down left it for
- * Rename (workshop:test-evidence/plan104-P104-M-SESSION-CARD.json). The foot's first line may carry
- * the summary's spoiler chance (plan 108c, board 7 tab 8, look A): words inside the scrolling text,
+ * move the text a step and the ring stays. The height limit is needed: without one, a long chat's card
+ * is 669 points in a 610-point band, its last lines behind the dock, and the next Down leaves it for
+ * Rename. The foot's first line may carry the summary's spoiler chance: words inside the scrolling text,
  * not a stop, so the graph above is unchanged and a long summary's line is read at the text's end.
  * Down from the last thing here does whatever `onMoveDownPastSection` says: the first turn row when
- * there is one, else (plan 72) the way out of the whole panel that the chip ladder's last Down uses;
+ * there is one, else the way out of the whole panel that the chip ladder's last Down uses;
  * the caller decides when to consume it.
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -97,7 +95,7 @@ function onSettle(pass: () => void): void {
  * The Sum up button of the Session view on screen: where Down, Right and A on the Session chip land, and Up from the
  * card or the first turn row. It shows whole once the ring is on it. Up from the card shown at the
  * pane's top left it 15.5 points above the pane on the Deck's own screen, and only Steam's glide
- * brought it back (P104-M11). Landed by the plugin's own hop, its top comes back at once. With the
+ * brought it back. Landed by the plugin's own hop, its top comes back at once. With the
  * panel's page out of the browser's focus the hop is declined and Steam's own move carries the ring
  * here, with no focus event to hear, so the same check runs on the settle schedule while the ring
  * sits on the button. Scrolls only.
@@ -124,7 +122,7 @@ export function focusLastSumUpStop(): boolean {
 }
 
 /**
- * Job E's hand-off: Steam's ring from the Sum up button to the card that just appeared, through the
+ * The hand-off: Steam's ring from the Sum up button to the card that just appeared, through the
  * card's registered nav node. Tries now, then a frame later and on the 150/300/900 ms settle
  * schedule (the node is filled once Steam registers the new card), and gives up for good the
  * moment Steam's ring is no longer on the button -- the player moved it, or the move landed.
@@ -134,8 +132,8 @@ function handRingToNewCard(): () => void {
   let done = false;
   const attempt = () => {
     if (done) return;
-    /* Landed: judged by Steam's ring itself. TakeFocus can answer before it has moved anything
-       (plan72-F7-SUMUP.json: the second build trusted that answer, stopped, and the ring stayed). */
+    /* Landed: judged by Steam's ring itself. TakeFocus can answer before it has moved anything,
+       so trusting that answer would stop the retries with the ring still on the button. */
     if (summaryCardEl && elementHasGamepadFocus(summaryCardEl)) {
       done = true;
       return;
@@ -189,8 +187,8 @@ function useCardText() {
     read();
     box.addEventListener("scroll", read);
     /*
-     * A new Text size makes the text taller or shorter and fires no scroll, so the line read last went
-     * stale (P104-M12). The box itself stays 190 tall once the text passes that, so its contents are
+     * A new Text size makes the text taller or shorter and fires no scroll, so the line read last would
+     * go stale. The box itself stays 190 tall once the text passes that, so its contents are
      * watched too: their size is what changes.
      */
     const watch = typeof ResizeObserver === "function" ? new ResizeObserver(() => read()) : null;
@@ -212,7 +210,7 @@ function useCardText() {
 
 /**
  * The card holding the ring shows whole. It always fits between the pane's top and the dock now, so a
- * top above the pane's (Up from Rename can leave it there: D0 read the old card 66 points above) is
+ * top above the pane's (Up from Rename can leave it there) is
  * brought back under it at once, and the reveal brings the bottom clear of the dock. Scrolls only.
  */
 function showWholeCard(card: HTMLElement): void {
@@ -222,7 +220,7 @@ function showWholeCard(card: HTMLElement): void {
 
 /**
  * The line that opened the details panel this section sits in ("Show details", reading "Hide details"),
- * found as the panel's own reveal finds it (plan 104 F1, buildDetailsPanelElement.tsx): the one reply
+ * found as the panel's own reveal finds it (buildDetailsPanelElement.tsx): the one reply
  * stop of that name, still on the page, and before `el` (the panel is drawn under its line).
  */
 function openerLine(el: HTMLElement): HTMLElement | null {
@@ -235,8 +233,7 @@ function openerLine(el: HTMLElement): HTMLElement | null {
  * What a scroll on appearing must keep on screen: the ring's control when it reads as one in the chat
  * above the dock; otherwise (it reads as nothing, as the page, as the pane, or as the dock, which never
  * scrolls) the line that opened the panel, so B then A with the Session tab showing cannot carry
- * "Hide details" off the top (-22 and -39 against a pane top of 52, plan103-P103-DETAILS-STRIP-01.json
- * and -try2.json); the ring as read when no line is found. The ring comes first here, unlike the
+ * "Hide details" off the top; the ring as read when no line is found. The ring comes first here, unlike the
  * panel's reveal: this scroll also runs while the ring is truly elsewhere (on Sum up when a summary
  * arrives, on the note under an answer), and holding back by the line there would scroll less than
  * that control needs, or let the note holding the ring leave the top.
@@ -264,7 +261,7 @@ function revealOnAppear(el: HTMLElement | null): void {
 export function SessionSumUpSection(props: {
   state: ChatSumUpState | null | undefined;
   answerInFlight: boolean;
-  /** Up off the button: the Session chip above (the tabs row until plan 105). */
+  /** Up off the button: the Session chip above. */
   onMoveUpFromButton: () => boolean;
   /** Down past this section: the first turn row, else the way out of the panel. Its result is
    *  returned as is, so false leaves the press to Steam's own navigation. */
@@ -284,16 +281,15 @@ export function SessionSumUpSection(props: {
   const downFromCardOrToOffer = () => (offerQuestion ? focusTitleOffer() : false) || downFromCard();
 
   /*
-   * Job E (plan 72, the maintainer's call): when Sum up finishes while Steam's ring still sits on
-   * the button, the ring moves onto the new card, so the card's own reveal can bring it clear.
-   * Measured before (plan72-F-SUMUP.json): with the ring kept on the button, a 475 px card had only
-   * the 471 px between the button and the dock, and its last line hid behind the question box.
+   * When Sum up finishes while Steam's ring still sits on the button, the ring moves onto the new
+   * card, so the card's own reveal can bring it clear. With the ring kept on the button, a 475 px
+   * card had only the 471 px between the button and the dock, and its last line hid behind the
+   * question box.
    * Only on that finish: a card already there when the tab opens (from the note under an answer)
    * is left alone, and so is a ring the player moved elsewhere during the wait.
    *
-   * Through Steam's own transfer (the card's nav node), not a plain focus(): the first build did
-   * focus() and on the Deck the ring stayed on the button twice, 46 s each (plan72-F6-SUMUP.json).
-   * A focus() made outside a Steam move event moves only the browser's focus. Steam fills the new
+   * Through Steam's own transfer (the card's nav node), not a plain focus(): on the Deck a plain
+   * focus() left the ring on the button. A focus() made outside a Steam move event moves only the browser's focus. Steam fills the new
    * card's node a moment after it mounts, so the transfer is retried on the settle schedule.
    */
   const cardNavRef = useRef<NavRefHolder["current"]>(null);
@@ -306,7 +302,7 @@ export function SessionSumUpSection(props: {
   const hasSummary = summary != null;
   const wasBusy = useRef(view.busy);
   /* When the job ended, if it has not handed over yet: the job's end and its summary can reach
-     this section in two separate updates (plan72-F7-SUMUP.json), so the hand-off waits for the
+     this section in two separate updates, so the hand-off waits for the
      card rather than deciding at the job's end. Kept for a few seconds only, so a summary that
      turns up later for another reason never pulls the ring. */
   const jobEndedAt = useRef<number | null>(null);
@@ -354,7 +350,7 @@ export function SessionSumUpSection(props: {
         aria-disabled={view.disabled}
         onOKButton={press}
         onClick={press}
-        /* The dock lift clears the button only; keep its reason line clear too (plan 72). */
+        /* The dock lift clears the button only; keep its reason line clear too. */
         onFocus={() => sumUpReasonEl && revealBelowKeepingAsItSettles(sumUpReasonEl, () => sumUpButtonEl)}
         {...(directionHandlers(() => sumUpButtonEl, onMoveUpFromButton, downFromButton) as Record<string, unknown>)}
       >
@@ -377,15 +373,15 @@ export function SessionSumUpSection(props: {
           className={`bonsai-sumup-card${offerQuestion ? " bonsai-sumup-card--offered" : ""}`}
           ref={(el: HTMLElement | null) => {
             summaryCardEl = el;
-            /* Appears behind the dock otherwise, after Sum up or from the note (plan 72). */
+            /* Appears behind the dock otherwise, after Sum up or from the note. */
             revealOnAppear(el);
           }}
           aria-label="What the AI remembers"
           {...({ navRef: cardNavRef } as Record<string, unknown>)}
           /*
-           * Holding the ring, show whole above the dock. The reveal on mount was held back by the ring
-           * above it, and Down from Sum up again put the ring on the card a third behind the question
-           * box (plan 72, plan72-Z-FREEPLAY.json finding 2). Scrolls only.
+           * Holding the ring, show whole above the dock. The reveal on mount is held back by the ring
+           * above it, so without this, Down from Sum up again would put the ring on the card a third
+           * behind the question box. Scrolls only.
            */
           onFocus={() => {
             cardText.read();
@@ -405,7 +401,7 @@ export function SessionSumUpSection(props: {
               ))}
             </ul>
             <div className="bonsai-sumup-card-foot">
-              {/* Plan 108c, look A: the rating is the foot's first line, so on a long summary it is read last. */}
+              {/* The rating is the foot's first line, so on a long summary it is read last. */}
               {chance ? (
                 <div className="bonsai-sumup-card-chance">
                   <b className={`bonsai-sumup-card-chance-level bonsai-sumup-card-chance-level--${chance.level}`}>

@@ -2,26 +2,26 @@
  * Title: The chats menu
  *
  * Purpose: The menu that drops down over the answer when A (or a tap) lands on the chat's name in
- * Decky's bar (plan 84 step 5, the drawing's `chatSheet` and frame "R4"). It covers the answer and
+ * Decky's bar. It covers the answer and
  * stops at the dock's top edge, so the question box stays in view. It lists every saved chat, newest
  * first: the open one with a lit left edge, a green dot on any with a reply waiting, a hollow cyan ring
  * on one still being written, and when each last changed. Under them, five actions: New chat, Rename
- * chat, Sum up this chat, Save to Desktop note and Delete chat (in red). It does everything the
- * saved-chats row at the top of the chat did, and adds Sum up as a second way in to the Session tab's
- * own button. A press on its greyed Sum up entry pops up why (the grid has no room for a line).
+ * chat, Sum up this chat, Save to Desktop note and Delete chat (in red). Sum up here is a second way
+ * in to the Session tab's own button. A press on its greyed Sum up entry pops up why (the grid has no room for a line).
  *
  * Used for: MainTab.tsx draws it inside the dock while the chat title store says it is open. It is drawn
  * in bonsAI's own box, so it gets bonsAI's styling and focus graph; only the name that opens it sits in
  * Decky's bar.
  *
- * Solves: The saved-chats row took 54 points at the top of every chat; its jobs move here.
+ * Solves: No saved-chats row is needed at the top of the chat (it would take 54 points of every
+ * chat): switching, New chat, Rename, Delete, Save and Sum up are all here.
  *
- * Does not: Load, switch, rename or delete a chat itself: each action calls exactly what the row called
- * (the Main tab's `onChatSlot*` callbacks, the save window, the Sum up job). Does not decide whether Sum
- * up or Save are allowed: the Session tab's own rules (`sumUpButtonView`) and the row's rules (there is an
- * answer to save; without the permission the window asks for it) do.
+ * Does not: Load, switch, rename or delete a chat itself: each action calls the Main tab's `onChatSlot*`
+ * callbacks, the save window or the Sum up job. Does not decide whether Sum up or Save are allowed:
+ * the Session tab's own rules (`sumUpButtonView`) and the save rules (there is an answer to save;
+ * without the permission the window asks for it) do.
  *
- * Focus (docs/focus-graph.md, "The chat's name and the chats menu (plan 84 step 5)"):
+ * Focus (docs/focus-graph.md):
  *   - In: Steam's transfer from the name onto the open chat's row (each stop has its own nav node),
  *     retried until it lands, because Steam fills a new node a moment after it mounts.
  *   - Inside: every stop is a sibling in one container, so a move is a plain focus(); the moves
@@ -67,7 +67,7 @@ export type ChatsMenuProps = {
   onDeleteSlot?: (slotId: string) => Promise<boolean>;
   onBeforeNestedDeckyModal?: () => void;
   onCompleteNestedDeckyModalClose?: (close: () => void) => void;
-  /** The chat has an answer to save (the row's own rule). */
+  /** The chat has an answer to save. */
   canSaveChat: boolean;
   /** Saving is allowed; when not, Save is greyed and its window asks for the permission. */
   saveChatEnabled: boolean;
@@ -94,7 +94,7 @@ function leaveToName(): void {
  * 2. Hand the ring in, onto the open chat's row (the first chat at the new-chat spot, New chat with no
  *    chats), retrying until Steam has the stop's node.
  * 3. Walk the stops with chatsMenuModel.ts's moves; B, or Up from the first chat, leaves for the name.
- * 4. A on a chat opens it; A on an action does what the old row did; either way the ring goes back to
+ * 4. A on a chat opens it; A on an action runs that action; either way the ring goes back to
  *    the name and the menu closes.
  */
 export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
@@ -242,7 +242,7 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
       onMoveLeft: () => move(i, "left"),
       onMoveRight: () => move(i, "right"),
       /* B goes back to the chat; only onCancelButton really keeps Steam from backing out too
-         (ContextChipLadder.tsx, measured 2026-08-28). */
+         (ContextChipLadder.tsx). */
       onCancelButton: (e: unknown) => {
         leaveToName();
         (e as { preventDefault?: () => void })?.preventDefault?.();

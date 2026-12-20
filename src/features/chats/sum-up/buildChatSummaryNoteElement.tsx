@@ -1,8 +1,8 @@
 /**
  * Title: The note above an answer that came right after summing up, and the warning when it failed
  *
- * Purpose: Plan 68's two lines in the chat itself. Right above the answer that came right after the chat
- * summed itself up (plan 107 T1; it was drawn under the answer, where "before this answer" pointed the wrong
+ * Purpose: The two lines the chat itself shows about summing up. Right above the answer that came right
+ * after the chat summed itself up (not under it, where "before this answer" would point the wrong
  * way): "The chat summed itself up before this answer. Press to read what it kept." —
  * on the newest answer a D-pad stop that opens Show details on the Session tab; on an older answer
  * the plain "The chat summed itself up here.". And, when summing up failed or ran out of time,
@@ -12,14 +12,14 @@
  * Used for: MainTabChatTranscript.tsx, on an open archived turn; both read the saved answer's own
  * `chatSummary`, so they stay with that answer after a reload or a restart.
  *
- * Solves: Summing up happens without asking first (D118), so the chat has to say afterwards that
+ * Solves: Summing up happens without asking first, so the chat has to say afterwards that
  * it happened and where to read what it kept — and, when it could not, that this answer only knew
  * the newest turns.
  *
  * Does not: Open the panel itself (the transcript owns Show details' state and hands `onOpen` in),
  * or draw the waiting line while the summary is written — that line comes from the back end.
  *
- * Focus graph (plan 107 T1, board 6 tab 1 choice A), on the newest answer only:
+ * Focus graph, on the newest answer only:
  *
  *   the question (Retry on its left, reached by Left only)
  *   "Read N of your notes" / Show reasoning, when the turn has them
@@ -28,14 +28,14 @@
  *      | Down                            ^ Up (by name, focusSummaryRowAboveAnswer: the first section, a first cover)
  *   the answer's first section
  *
- * Nothing under the answer leads back up to it any more: Down from the last section, Down from Copy, Up from
+ * Nothing under the answer leads back up to it: Down from the last section, Down from Copy, Up from
  * Helpful, the choices and the checklist all go on as if it were not there.
  *
  * A opens Show details on the Session tab and moves the ring to *Sum up this chat*. `onOKButton` and
  * `onClick`, never `onActivate` too: Steam fires `onActivate` for A as well, so wiring both would
  * run the opener twice (docs/focus-graph.md).
  *
- * The stop carries its own Steam nav node (`replyStopNavRef("summary-note")`, plan 104 F1), so every way
+ * The stop carries its own Steam nav node (`replyStopNavRef("summary-note")`), so every way
  * onto it (`focusRegisteredReplyStop`) is Steam's transfer first. Without one only a plain focus() reached
  * it, and with the panel's page out of the browser's focus that moved the page's focus and not Steam's
  * ring: Down from the answer, Up from Helpful and Up from the first choice claimed a press that moved nothing.
@@ -56,7 +56,7 @@ const NOTE_OLDER = "The chat summed itself up here.";
 const WARNING_AFTER = "so this answer only knows the newest turns. It will try again on your next question.";
 const WARNING_FAILED = `Couldn't sum up the chat this time, ${WARNING_AFTER}`;
 /**
- * How the warning starts for each way summing up can end (plan 103 lane B2). The saved mark is
+ * How the warning starts for each way summing up can end. The saved mark is
  * "failed:<reason>", the reason being the code `chat_summary_failure.py` gives. A reason with no
  * sentence here (an older chat, or a newer build's) gets the plain line above.
  */
@@ -137,7 +137,7 @@ export function buildChatSummaryNoteElement(args: {
       onOKButton={onOpen}
       onClick={onOpen}
       {...({
-        /* Its own Steam nav node, "Show details"'s way, so every way onto the note is Steam's transfer (plan 104 F1). */
+        /* Its own Steam nav node, "Show details"'s way, so every way onto the note is Steam's transfer. */
         navRef: replyStopNavRef("summary-note"),
         onMoveUp: up,
         onMoveDown: down,

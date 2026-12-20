@@ -7,11 +7,11 @@
  * open one; Cancel and B, in the picker or the box, change nothing. Nothing is ever deleted without the
  * box.
  *
- * Used for: the chats menu's New chat (ChatsMenu.tsx). The + beside the chat's name (plan 87 F5) calls
+ * Used for: the chats menu's New chat (ChatsMenu.tsx). The + beside the chat's name calls
  * the same function, so it follows the same rule and no copy of it can drift.
  *
- * Solves: The back end refuses to make an eleventh chat (chat_slot_service.py, `ChatLimitReached`), where
- * it used to delete the oldest one silently. This is the screen's half: it asks the person first.
+ * Solves: The back end refuses to make an eleventh chat (chat_slot_service.py, `ChatLimitReached`), instead of
+ * deleting the oldest one silently. This is the screen's half: it asks the person first.
  *
  * Does not: Count on the number it checks. The list it is given may be a moment stale, so the back end
  * is the real guard: a create it refuses makes nothing and the picker is not skipped for it.

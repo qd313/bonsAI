@@ -1,8 +1,7 @@
 /**
  * Title: How the chats menu looks
  *
- * Purpose: The stylesheet for the chats menu that drops over the answer from the chat's name (plan 84
- * step 5, the drawing's `.d-sheet`, `.d-crow`, `.d-cacts`, `.d-cact`, frame "R4"): the "Your chats"
+ * Purpose: The stylesheet for the chats menu that drops over the answer from the chat's name: the "Your chats"
  * heading, one row per chat with the current one's lit left edge, the unread dot and the still-writing
  * ring, the two-column grid of actions with Delete in red, the hint line at the foot, and the white inset
  * ring that marks the stop Steam's ring is on (design-tokens.md, "Focus rings": the inset ring is the
@@ -11,8 +10,8 @@
  *
  * Used for: ChatsMenu.tsx.
  *
- * Solves: Keeps the menu's look with the menu (src/features/chat-title/) rather than in a shared section
- * file, so the whole of plan 84 step 5 lives in one folder.
+ * Solves: Keeps the menu's look with the menu (src/features/chats/title/) rather than in a shared section
+ * file, so the whole menu lives in one folder.
  *
  * Does not: Place the menu on the screen; ChatsMenu.tsx does (over the answer, its foot on the dock's
  * top edge, its height measured from the room above the dock).

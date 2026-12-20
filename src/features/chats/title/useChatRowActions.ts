@@ -3,7 +3,7 @@
  *
  * Purpose: Builds the two calls the icons make (chatRowActions.ts) from what the Main tab already holds, and
  * keeps them registered while the Main tab is drawn.
- *   - New chat (the +): exactly what the chats menu's New chat does: F2's shared rule (`useStartNewChat`, in
+ *   - New chat (the +): exactly what the chats menu's New chat does: the shared rule (`useStartNewChat`, in
  *     chat-slots), so below ten chats it makes a chat at once and at ten it opens the same picker ("which chat
  *     to drop"). It also closes the chats menu if it is open. The picker's boxes give the ring back to the
  *     chat's name, as the menu's New chat does.
@@ -68,7 +68,7 @@ export function useChatRowActions(src: ChatRowActionsSource): void {
   const openDeleteRef = useRef(openDeleteConfirm);
   openDeleteRef.current = openDeleteConfirm;
 
-  /* New chat: at once below ten chats; at ten the picker asks which chat to drop (F2's useStartNewChat). */
+  /* New chat: at once below ten chats; at ten the picker asks which chat to drop (useStartNewChat). */
   const chats = useChatTitleValue((s) => s.chat?.chats ?? NO_CHATS);
   const startNewChat = useStartNewChat({
     chats,

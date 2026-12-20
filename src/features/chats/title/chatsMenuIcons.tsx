@@ -1,9 +1,7 @@
 /**
  * Title: The chats menu's five action icons
  * Purpose: The small line icons beside New chat, Rename chat, Sum up this chat and Save to Desktop note,
- *          copied from the drawing (docs/planning/assets/84-vertical-room.html, `ICON.plus`, `.pencil`,
- *          `.sum`, `.save`), and for Delete chat the bin with two slots the maintainer picked for the old
- *          chat row's Delete (2026-10-02, TrashBinSlotsIcon). Stroked in the text colour;
+ *          and for Delete chat the bin with two slots (TrashBinSlotsIcon). Stroked in the text colour;
  *          chatsMenuStyles.ts sizes them.
  * Used for: ChatsMenu.tsx.
  * Solves: Keeps the drawings out of the menu's own file.

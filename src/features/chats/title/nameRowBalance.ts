@@ -9,12 +9,11 @@
  *
  * Used for: ChatTitleView.tsx (the empty space's width), and its tests (the name's centre and room).
  *
- * Solves: The drawing balances a 40-point arrow with a 40-point empty space and 6 points either side,
+ * Solves: The design balances a 40-point arrow with a 40-point empty space and 6 points either side,
  * but Decky lays its bar out itself, and the gap after its arrow is Decky's, not ours (about 10
- * points on the 2026-10-08 photo, `84-today-deck.png`). CSS cannot read where Decky put this view,
- * so this measures it once the bar is laid out, and again whenever the bar changes size (step 6
- * reshapes it). With no back arrow (a pinned Quick Tab, plan 66) the left and right match already and
- * the empty space comes out as nothing, which is what plan 84 asks for there.
+ * points on the Deck). CSS cannot read where Decky put this view, so this measures it once the bar is
+ * laid out, and again whenever the bar changes size (the strip layout reshapes it). With no back
+ * arrow (a pinned Quick Tab) the left and right match already and the empty space comes out as nothing.
  *
  * Does not: Measure the name's words. Whether a long name fits is the stylesheet's doing (an
  * ellipsis at rest, a slide while the ring is on it).
@@ -65,7 +64,7 @@ function edgesOf(el: Element): Edges {
 /**
  * The empty space's width for the view whose root is `rootRef`: the drawing's 40 until Decky's bar is
  * laid out, then the measured balance. Its parent element is Decky's bar (the view is its last child,
- * Decky Loader's TitleView.tsx, read 2026-10-08), found by structure, never by Decky's class names.
+ * Decky Loader's TitleView.tsx), found by structure, never by Decky's class names.
  */
 export function useNameRowBalance(rootRef: RefObject<HTMLElement | null>, active: boolean): number {
   const [width, setWidth] = useState(DECKY_BACK_ARROW_W_PX);

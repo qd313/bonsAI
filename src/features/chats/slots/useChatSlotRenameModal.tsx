@@ -4,7 +4,7 @@
  * Purpose: Opens the small popup a person types a new name into, and
  * remembers where the ring goes once it closes.
  *
- * Used for: Rename chat in the chats menu (plan 84 step 5); the ring goes
+ * Used for: Rename chat in the chats menu; the ring goes
  * back to the chat's name in Decky's bar.
  *
  * Solves: Nothing else here — this hook only opens the popup and wires up
@@ -63,8 +63,8 @@ export function useChatSlotRenameModal({
             onCompleteNestedDeckyModalClose?.(() => handle.Close());
           }}
           onConfirm={async (label) => {
-            // The box closes in every case: a rename that threw used to leave it open for ever, and one the
-            // back end refused (false) closed it with nothing said, the chat still under its old name.
+            // The box closes in every case: a rename that throws must not leave it open for ever, and one
+            // the back end refuses (false) must not close it with nothing said, the chat still under its old name.
             try {
               if (label && !(await onRename(slotId, label))) toastChatChangeFailed("rename");
             } catch {

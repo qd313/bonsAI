@@ -1,8 +1,7 @@
 /**
  * Title: The chats menu's stops, moves and words
  *
- * Purpose: The pure half of the chats menu (plan 84 step 5, the drawing's `chatSheet` and frame "R4"):
- * which stops it has and in what order, where each D-pad press goes from each of them, and the short
+ * Purpose: The pure half of the chats menu: which stops it has and in what order, where each D-pad press goes from each of them, and the short
  * "when" written beside each chat. The menu lists every saved chat, newest first, then five actions in
  * a two-column grid, as drawn:
  *
@@ -79,7 +78,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /**
- * The "when" beside a chat, as drawn: "now", "5 min", "2 h", "yesterday", a weekday within the week,
+ * The "when" beside a chat: "now", "5 min", "2 h", "yesterday", a weekday within the week,
  * else the date ("Sep 30"). In: when the chat last changed, in seconds since 1970 (the back end's
  * `updated_at`), and now in milliseconds. Out: the words, or "" for a chat with no time.
  */

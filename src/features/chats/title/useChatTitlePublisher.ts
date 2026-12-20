@@ -13,7 +13,7 @@
  *
  * Does not: Switch, create or rename a chat. The actions it publishes are handed in by the caller.
  *
- * The order of chats is the saved-chats row's own: the list as the back end sends it, newest first,
+ * The order of chats is the list as the back end sends it, newest first,
  * with the new-chat spot before the newest (place 0). "Chat 2 of 5" counts chats with a question in
  * them only; an empty chat is never counted and reads "not saved yet".
  */
@@ -44,7 +44,7 @@ export type ChatTitleSource = {
 const NEW_CHAT_LABEL = "New chat";
 
 /**
- * Where the open chat sits in the old row's order: 0 for the new-chat spot (or no chat open), 1 to n
+ * Where the open chat sits in the chat list's order: 0 for the new-chat spot (or no chat open), 1 to n
  * for the saved chats newest first; null while the open chat is not in the list yet.
  */
 export function chatPlace(
@@ -77,7 +77,7 @@ function isEmptyChat(row: ChatListRow, src: ChatTitleSource): boolean {
  * the list yet (the list loads a moment after the panel opens; the wordmark shows until then rather
  * than a wrong "New chat").
  *
- * An empty chat is never counted (plan 109, board 8 tab 3, card A): `count` and `savedPlace` skip every
+ * An empty chat is never counted: `count` and `savedPlace` skip every
  * chat with no question in it, and the open chat reads "not saved yet" when it is one, whatever it is
  * called (a chat named after the game, or one someone renamed). `place` stays the chat's spot in the
  * whole menu list, which the delete icon, the menu and the switching read.
@@ -100,7 +100,7 @@ export function buildChatTitleChat(src: ChatTitleSource): ChatTitleChat | null {
     chats: summaries.map((row) => ({
       id: row.id,
       label: row.label,
-      /* Still writing wins over unread, as on the old row's dots: one chat cannot be both. */
+      /* Still writing wins over unread, as in the menu's marks: one chat cannot be both. */
       writing: row.id === generating,
       unread: row.id !== generating && src.unreadSlotIds?.has(row.id) === true,
       updatedAt: row.updated_at,

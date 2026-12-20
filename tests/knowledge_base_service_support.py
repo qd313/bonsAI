@@ -1,8 +1,8 @@
 """Title: The seed library and the shared base class for the knowledge-base service tests
 
-Purpose: Build the small seed library once (skipping cleanly when it cannot be built), hand every test in the knowledge-base service files the same set-up and tear-down, and offer a copy of the library in the shape an older version wrote.
+Purpose: Build the small seed library once per test run (skipping cleanly when it cannot be built), hand every test in the knowledge-base service files the same set-up and tear-down, and offer a copy of the library in the shape an older version wrote.
 Used for: tests/test_knowledge_base_*.py files that search the seed library, and tests/test_kb_game_tip_meaning.py, tests/test_kb_own_game_tip_label.py and tests/test_knowledge_base_remembers_question.py, which read SEED_DB and REPO_ROOT from here.
-Solves: Seven test files need the same seed set-up; one copy here replaces seven.
+Solves: Seven test files need the same seed set-up; one copy here replaces seven, and the library is built once, not once per file.
 Does not: Hold a test itself. Not discovered as a test file (no test_ prefix).
 """
 
@@ -22,9 +22,26 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SEED_DB = REPO_ROOT / "build" / "knowledge-base-test" / "corpus.db"
 
 
+# The build takes about 20 seconds and the library is only read, never written, by the files
+# that use it. So it is built once per Python process and every test class after the first
+# reuses it. A skip or a failure is remembered too, so a machine with no embedding model does
+# not retry the build once per class. A test that needs to change the library must work on its
+# own copy (see _old_library_without_app_id_column), never on SEED_DB itself.
+_seed_build_outcome: BaseException | None = None
+_seed_build_done = False
+
+
 def _ensure_seed_db() -> None:
-    SEED_DB.parent.mkdir(parents=True, exist_ok=True)
-    run_seed_build_or_skip(REPO_ROOT, SEED_DB.parent)
+    global _seed_build_done, _seed_build_outcome
+    if not _seed_build_done:
+        try:
+            SEED_DB.parent.mkdir(parents=True, exist_ok=True)
+            run_seed_build_or_skip(REPO_ROOT, SEED_DB.parent)
+        except BaseException as error:
+            _seed_build_outcome = error
+        _seed_build_done = True
+    if _seed_build_outcome is not None:
+        raise _seed_build_outcome
 
 
 class SeedLibraryTestCase(unittest.TestCase):

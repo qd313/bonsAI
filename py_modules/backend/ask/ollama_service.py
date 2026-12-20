@@ -530,26 +530,24 @@ def post_ollama_chat(
     strategy_guide_branches = None
     strategy_checklist = None
     if mode == "strategy" or terse_branch_menu:
-        """
-        Parse the branch fence from the text that still HAS one.
-
-        `stitched_visible` is display text: `_visible_from_raw` runs it through
-        `hide_incomplete_strategy_branch_fence`, which deletes everything from the fence onward so
-        raw JSON never scrolls past the user mid-stream. That helper's own docstring defers the
-        picker to "the final extract" -- but the final extract used to read `stitched_visible` too,
-        i.e. the one string guaranteed not to contain the thing it was looking for. So a
-        perfectly-formed fence logged `branch_marker=False branch_parsed=False branch_options=0`
-        and the buttons could never appear.
-
-        Measured on device 2026-08-27, DRG Survivor running (`appid=2321470`), question "how do i
-        deal with the exploders": the trace's raw API output carried a valid two-option
-        ```bonsai-strategy-branches block and the log line said the model had emitted nothing. That
-        contradiction is what named this line rather than the model or the frontend, after the
-        report had sat open since 2026-08-23 saying "though the model produces it".
-
-        The status tags and soft-continue cue still come off -- they are noise in every path. Only
-        the fence hiding is skipped, and only here.
-        """
+        # Parse the branch fence from the text that still HAS one.
+        #
+        # `stitched_visible` is display text: `_visible_from_raw` runs it through
+        # `hide_incomplete_strategy_branch_fence`, which deletes everything from the fence onward so
+        # raw JSON never scrolls past the user mid-stream. That helper's own docstring defers the
+        # picker to "the final extract", so the final extract reads `ended_visible` (the text before
+        # the hiding) and not `stitched_visible`, which is the one string guaranteed not to contain
+        # the thing it is looking for. Reading it would log
+        # `branch_marker=False branch_parsed=False branch_options=0` for a perfectly-formed fence, and
+        # the buttons could never appear.
+        #
+        # Seen on the Deck with DRG Survivor running (`appid=2321470`), question "how do i deal with
+        # the exploders": the trace's raw API output carried a valid two-option
+        # ```bonsai-strategy-branches block and the log line said the model had emitted nothing. That
+        # contradiction is what pointed at this line rather than the model or the frontend.
+        #
+        # The status tags and soft-continue cue still come off -- they are noise in every path. Only
+        # the fence hiding is skipped, and only here.
         raw_visible = ended_visible
         strategy_source = strip_soft_continue_cue(raw_visible or "").strip() or text
 

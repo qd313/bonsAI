@@ -923,6 +923,77 @@ class EvalArmsTests(unittest.TestCase):
         self.assertIn("156", header)
 
 
+class RecallReadsRunVectorsTests(unittest.TestCase):
+    """The recall pass must compare the question with this run's note vectors, not baked ones."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = _load_eval_module()
+
+    @classmethod
+    def tearDownClass(cls):
+        sys.modules.pop("eval_kb_embed_models", None)
+
+    def test_loader_returns_the_run_vectors_for_requested_ids_only(self):
+        mod = self.mod
+        run = {1: [1.0, 0.0], 2: [0.0, 1.0]}
+        with mod._recall_reads_run_vectors(run):
+            got = mod.kb_service._load_section_vectors(None, [1, 2, 3])
+        self.assertEqual(got, {1: [1.0, 0.0], 2: [0.0, 1.0]})
+        self.assertNotIn(3, got)
+
+    def test_stock_loader_is_back_after_the_block(self):
+        mod = self.mod
+        stock = mod.kb_service._load_section_vectors
+        with mod._recall_reads_run_vectors({1: [1.0, 0.0]}):
+            self.assertIsNot(mod.kb_service._load_section_vectors, stock)
+        self.assertIs(mod.kb_service._load_section_vectors, stock)
+
+    def test_stock_loader_is_back_after_the_block_raises(self):
+        mod = self.mod
+        stock = mod.kb_service._load_section_vectors
+        with self.assertRaises(RuntimeError):
+            with mod._recall_reads_run_vectors({1: [1.0, 0.0]}):
+                raise RuntimeError("boom")
+        self.assertIs(mod.kb_service._load_section_vectors, stock)
+
+    def test_hybrid_retrieve_recall_pass_sees_the_run_vectors(self):
+        mod = self.mod
+        case = mod.QueryCase(
+            case_id="c1",
+            query="how do I beat the boss",
+            ask_mode="chat",
+            domain="strategy",
+            app_id="123",
+            shortcut="Some Game",
+            expect_topic="t",
+            expect_section="s",
+            suite="s",
+        )
+        seen = {}
+
+        def fake_recall(conn, **kwargs):
+            seen["loaded"] = mod.kb_service._load_section_vectors(conn, [7])
+            return [], {}
+
+        with (
+            mock.patch.object(mod, "_vector_recall_sections", fake_recall),
+            mock.patch.object(mod, "_resolve_game_id", return_value=(1, "note")),
+            mock.patch.object(mod, "_search_sections", return_value=[]),
+            mock.patch.object(mod, "_fuse_cards_by_rrf", return_value=[]),
+        ):
+            mod._hybrid_retrieve(
+                None,
+                case,
+                query_vector=[1.0, 0.0],
+                vectors_by_id=mod.DomainVectors(compat={}, strategy={7: [0.5, 0.5]}),
+                fts_k=5,
+                top_k=3,
+                with_recall=True,
+            )
+        self.assertEqual(seen["loaded"], {7: [0.5, 0.5]})
+
+
 class BakeoffReportFlagTests(unittest.TestCase):
     """--no-write-report must leave the research folder untouched, the JSON file included."""
 

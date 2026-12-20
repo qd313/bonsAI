@@ -29,6 +29,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import random
 import sqlite3
@@ -40,7 +41,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Iterator, Literal
 
 # Nearest folder above this file that holds main.py: no count of folders to break when the script moves.
 REPO_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "main.py").is_file())
@@ -541,6 +542,27 @@ def _keyword_retrieve(
     return _search_sections(conn, game_id=game_id, query=expanded, top_k=min(fts_k, top_k))
 
 
+@contextlib.contextmanager
+def _recall_reads_run_vectors(run_vectors: dict[int, list[float]]) -> Iterator[None]:
+    """For the length of the block, the recall pass loads note vectors from ``run_vectors``.
+
+    Production's recall function reads the vectors baked into the corpus through the module's
+    ``_load_section_vectors``. Those are the baseline model's, whatever model a sweep is testing,
+    so the name is pointed at this run's own vectors and put back afterwards, the same
+    write-through-the-module way the weight sweep sets ``RRF_W_FTS``.
+    """
+
+    def _from_run(_conn: sqlite3.Connection, section_ids: list[int]) -> dict[int, list[float]]:
+        return {sid: run_vectors[sid] for sid in section_ids if run_vectors.get(sid)}
+
+    stock = kb_service._load_section_vectors
+    kb_service._load_section_vectors = _from_run
+    try:
+        yield
+    finally:
+        kb_service._load_section_vectors = stock
+
+
 def _hybrid_retrieve(
     conn: sqlite3.Connection,
     case: QueryCase,
@@ -557,12 +579,14 @@ def _hybrid_retrieve(
     candidates only, and nothing at all when FTS came up empty. It is kept as an arm because a
     measurement that cannot show what the recall pass bought cannot show when it stops paying.
 
-    **The recall pass reads the vectors baked into the corpus**, not the ``vectors_by_id`` the
-    caller embedded for this run. Those agree only because the arms run always uses
-    BASELINE_MODEL with production's document prefix -- the same model and prefix the corpus
-    was baked with, and embeddings are deterministic. Run the arms at another model and this
-    arm silently mixes two vector spaces; that is why ``_run_retrieval_arms`` is not given a
-    model parameter to vary.
+    **The recall pass reads this run's vectors**, the ``vectors_by_id`` the caller embedded, not
+    the ones baked into the corpus. Production's recall function loads the baked ones (always
+    BASELINE_MODEL's), so until 2026-12-06 a model sweep compared every other model's question
+    vector with nomic's note vectors: two unrelated spaces, and a re-rank by noise. That made
+    EmbeddingGemma 2 score 71.7% in the first three where a like-for-like run gives 93.6%, and
+    made a model of another dimension fail outright. ``_recall_reads_run_vectors`` swaps the
+    loader for the length of the call. At BASELINE_MODEL the two sets are the same numbers, so
+    the shipping measurement does not move.
     """
     expanded = _expand_query(case.query, "")
     recall_cards: list[KnowledgeCard] = []
@@ -580,14 +604,15 @@ def _hybrid_retrieve(
         )
         cards = _search_sections(conn, game_id=game_id, query=expanded, top_k=fts_k)
         if with_recall and game_id is not None:
-            recall_cards, vectors = _vector_recall_sections(
-                conn,
-                game_id=game_id,
-                query_vector=query_vector,
-                top_k=VECTOR_RECALL_K,
-                min_similarity=VECTOR_RECALL_FLOOR,
-                exclude_ids={c.section_id for c in cards},
-            )
+            with _recall_reads_run_vectors(vectors):
+                recall_cards, vectors = _vector_recall_sections(
+                    conn,
+                    game_id=game_id,
+                    query_vector=query_vector,
+                    top_k=VECTOR_RECALL_K,
+                    min_similarity=VECTOR_RECALL_FLOOR,
+                    exclude_ids={c.section_id for c in cards},
+                )
     if not cards and not recall_cards:
         return []
     return _fuse_cards_by_rrf(

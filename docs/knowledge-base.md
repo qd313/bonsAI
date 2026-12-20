@@ -32,6 +32,7 @@ Maintainer architecture for the **on-Deck offline strategy + compat knowledge ba
   - [Related (not Phase 2–8 code by default)](#related-not-phase-28-code-by-default)
 - [Vector recall pass (2026-08-18)](#vector-recall-pass-2026-08-18)
   - [Why the route gate carries the precision, not the floor](#why-the-route-gate-carries-the-precision-not-the-floor)
+  - [Comparing search models fairly (2026-12-06)](#comparing-search-models-fairly-2026-12-06)
 - [Time budget for a game question (2026-09-07)](#time-budget-for-a-game-question-2026-09-07)
 - [Related docs](#related-docs)
 <!-- /toc -->
@@ -611,6 +612,36 @@ hits.
 top-3 **95.9% → 100.0%**, top-1 unchanged, **zero** regressions. Full measurement:
 [audit/rag-vector-recall-floor-2026-08-18.md](../../bonsAI-workshop/archive/rag-vector-recall-floor-2026-08-18.md).
 On-Deck QA owed: **KB-RECALL-01**.
+
+### Comparing search models fairly (2026-12-06)
+
+A search model turns the question and every note into numbers, and two sets of numbers can only be
+compared when the same model made both. From 2026-08-18 to 2026-12-06 the comparison script
+(`scripts/kb/eval_kb_embed_models.py`) broke that rule for game questions: the recall pass read the
+numbers stored in the library, which are always `nomic-embed-text`'s, whatever model was being
+tested. Every other model was ranked by noise. The script now gives the recall pass the run's own
+numbers, and `RecallReadsRunVectorsTests` fails if that is undone.
+
+**Measured 2026-12-06** with the repaired script, on 1,537 questions (932 notes, 185 tips), with each
+model's own question and note wording:
+
+| Model | Right note in the first three | Right note first | First three, before the repair |
+|---|---|---|---|
+| `embeddinggemma-2:270m` | 93.6% | 79.4% | 71.7% |
+| `nomic-embed-text` (ships today) | 92.3% | 76.8% | 92.3% |
+| `embeddinggemma` | 91.1% | 78.1% | 69.1% |
+| `qwen3-embedding:0.6b` | 89.9% | 75.7% | 8.5% (most questions failed outright) |
+
+The `embeddinggemma` row comes from a one-off script that made the same correction the same day; the
+other three were run again with the repaired script and gave the same figures.
+
+- **`nomic-embed-text` stays.** The best rival leads by 1.3 points, and a switch needs 5. A switch
+  would also mean rebuilding the library and a new model download for every player.
+- **The shipped search never had this fault,** and no figure for `nomic-embed-text` moves.
+- **Do not quote the rival models' figures in the 2026-09-05 report**
+  (`workshop:archive/research/kb-embed-bakeoff-2026-09-05.md`), nor where the workshop's plan 41
+  repeats them. It is the only saved report that compared rivals while the fault was there. The
+  2026-07-31 report is older than the fault and stands.
 
 ## Time budget for a game question (2026-09-07)
 

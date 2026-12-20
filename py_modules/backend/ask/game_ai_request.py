@@ -111,12 +111,11 @@ from backend.prompts.ollama_prompts import (
     kb_card_names,
     kb_text_covers_asked_entity,
     user_consents_strategy_spoilers,
-    user_wants_power_or_performance_topic,
 )
-from backend.ask.ollama_service import user_asks_ollama_bonsai_host_or_latency
 from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
 from backend.ask.ask_game_logs import collect_game_logs
+from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.answer.response_verify import (
@@ -172,10 +171,8 @@ from backend.power.tdp_service import (
     GPU_CLK_MIN_MHZ,
     TDP_MAX_W,
     TDP_MIN_W,
-    read_current_tdp_watts,
 )
 from backend.power.tdp_intent import (
-    is_current_tdp_read_intent,
     parse_tdp_recommendation,
     strip_tdp_recommendation_block,
 )
@@ -529,28 +526,9 @@ async def run_game_ai_request(
                                         kb_attached_notes=kb_attached_notes)
         early_context_combined = notes_for_ai.context
 
-        read_tdp = is_current_tdp_read_intent(question_for_model)
-        wants_grounding = user_wants_power_or_performance_topic(question_for_model)
-        ollama_host_topic = user_asks_ollama_bonsai_host_or_latency(question_for_model)
-        tdp_grounding_requested = (read_tdp or wants_grounding) and not ollama_host_topic
-        pre_cap: Optional[int] = None
-        if tdp_grounding_requested:
-            if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):
-                plugin._publish_thinking_phase_key(
-                    active_rid,
-                    "tdp_read",
-                    app_name=app_name,
-                    ask_mode=ask_mode,
-                    question=question_for_model,
-                    character_enabled=bool(settings.get("ai_character_enabled")),
-                    character_preset_id=rp_meta.resolved_preset_id,
-                )
-            _loop = asyncio.get_running_loop()
-
-            def _read_cap():
-                return read_current_tdp_watts(logger)
-
-            pre_cap = await _loop.run_in_executor(None, _read_cap)
+        read_tdp, tdp_grounding_requested, pre_cap = await power_facts_of_this_turn(
+            plugin, settings, question_for_model, app_name, ask_mode, active_rid, rp_meta, logger
+        )
 
         strategy_spoiler_consent_effective = False
         strategy_spoiler_game_genres = lookup_game_genres(settings, app_id)

@@ -2684,5 +2684,5 @@ Moved out of [roadmap.md](../roadmap.md) on 2026-12-19 by plan 112 step 2 to giv
 
 Word for word, with its links put right for this folder. It stood under Features while the plan ran.
 
-- ★★★★ `[repo]` **Clean-up round four: guides that are true, comments that say what the code does now, big files in named parts** — **RUNNING since 2026-12-19, [Plan 112](../planning/112-clean-up-round-four.md).**
+- ★★★★ `[repo]` **Clean-up round four: guides that are true, comments that say what the code does now, big files in named parts** — **RUNNING since 2026-12-19, [Plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md).**
   Nothing a player sees or presses changes. Guides shrink to about half and say what is true today, finished plans and boards move to the workshop, code comments lose plan numbers and keep their reasons, the biggest files get named parts, tests are tidied. The maintainer's twelve answers are [D151](../audit/maintainer-decisions-locked.md); the run log is the plan's § 10. Nothing is pushed; no other chat commits while it runs.

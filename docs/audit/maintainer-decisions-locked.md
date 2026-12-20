@@ -3402,7 +3402,7 @@ Asked by the planning chat for [plan 111](../planning/111-bugs-and-verify-toward
 
 ### D151 — LOCKED 2026-12-14 (raised 2026-12-14; go given 2026-12-19) — Plan 112, clean-up round four: the maintainer's twelve answers
 
-Asked one at a time by the planning chat (Fable 5.2) for [plan 112](../planning/112-clean-up-round-four.md) and answered by the maintainer on 2026-12-14. Plan 112's own § 3 holds the same text, and the § marks below point into that plan. At go on 2026-12-19, about 22:15, the maintainer said: "Go, keep the 65 percent line". So call 4a stands as written below: the five-hour line is 65 percent as in D149, with D149's two exceptions. Every answer is the recommendation as written, except call 4c, which carries one condition. None of these changes what a player sees.
+Asked one at a time by the planning chat (Fable 5.2) for [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md) and answered by the maintainer on 2026-12-14. Plan 112's own § 3 holds the same text, and the § marks below point into that plan. At go on 2026-12-19, about 22:15, the maintainer said: "Go, keep the 65 percent line". So call 4a stands as written below: the five-hour line is 65 percent as in D149, with D149's two exceptions. Every answer is the recommendation as written, except call 4c, which carries one condition. None of these changes what a player sees.
 
 **All twelve were answered on 2026-12-14,** one at a time, in the planning chat. Every answer is the
 recommendation as it was written, except call 4c, which carries one condition. The bold "Answer" under each call
@@ -3441,7 +3441,7 @@ is what the session follows. None of these changes what a player sees, so none n
    the report says which work was audited by which model.
 5. **The comment rule.** Take plan numbers, dates, test-row names and "this used to" out of code comments;
    keep every reason, in plain words. Add the rule to `docs/code-clarity.md` so it does not grow back. Examples
-   11 to 16 on the [wording page](../planning/assets/112-wording-examples.md) show it.
+   11 to 16 on the [wording page](../../../bonsAI-workshop/planning/assets/112-wording-examples.md) show it.
    **Answer: yes, everywhere.** This does not undo the October call that the explanations stay; it makes them
    about the code as it is now.
 6. **Tests: merge the small files by topic?** One screen part has 57 test files. Merging takes the screen

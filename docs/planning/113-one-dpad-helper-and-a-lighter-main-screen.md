@@ -1,6 +1,6 @@
 # Plan 113 — One D-pad helper, and a main screen that hands down less
 
-**Status: DRAFT, written 2026-12-20 at the end of [plan 112](112-clean-up-round-four.md). Nothing starts before the maintainer's go.**
+**Status: DRAFT, written 2026-12-20 at the end of [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md). Nothing starts before the maintainer's go.**
 Plan 112 left two knots alone on purpose (its call 1): the many places that remember D-pad stops, and the main screen that
 hands everything down. Both touch every D-pad route, so every step needs a measurement on the Deck before and after it.
 The rest of the question function is added here as a third job, which plan 112 did not decide (section 5, call 3).

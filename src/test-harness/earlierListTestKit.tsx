@@ -25,7 +25,7 @@ import type { MainTabChatTranscriptProps } from "../features/answer/transcript/M
 import type { AskThreadCollapsedTurn } from "../types/bonsaiUi";
 import type { TransparencySnapshot } from "../types/inputTransparency";
 
-export { taken, type Dir, type NavEl, type NavHandlers } from "./earlierListNavStub";
+export { taken, type Dir, type NavEl } from "./earlierListNavStub";
 import type { Dir, NavEl } from "./earlierListNavStub";
 
 const ANSWER = ["First paragraph of the answer.", "Second paragraph of the answer."].join("\n\n");

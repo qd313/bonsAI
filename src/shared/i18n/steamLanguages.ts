@@ -20,14 +20,8 @@
  * in `replyLanguage.ts` — add or change a language there, never here.
  */
 export {
-  REPLY_LANGUAGE_ALWAYS_ENGLISH,
   REPLY_LANGUAGE_FOLLOW_SYSTEM,
-  STEAM_LANGUAGE_CODES,
-  STEAM_LANGUAGE_LABELS,
   buildReplyLanguageDropdownOptions,
-  effectiveLangCatalogKey,
   replyLanguageLabel,
-  type ReplyLanguageDropdownOption,
   type ReplyLanguageId,
-  type SteamLanguageCode,
 } from "./replyLanguage";

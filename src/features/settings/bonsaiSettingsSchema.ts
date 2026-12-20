@@ -40,8 +40,6 @@ import { DEFAULT_OLLAMA_KEEP_ALIVE, type OllamaKeepAliveDuration } from "../ai-c
 import { DEFAULT_REPLY_VERBOSITY, type ReplyVerbosityId } from "./replyVerbosity";
 import { type AskThinkEffortId } from "./askThinkEffort";
 import { type ReplyLanguageId } from "../../shared/i18n/replyLanguage";
-
-export { type ReplyLanguageId } from "../../shared/i18n/replyLanguage";
 import {
   DEFAULT_MODEL_POLICY_TIER,
   type ModelPolicyTierId,
@@ -49,9 +47,7 @@ import {
 
 export type { AskModeChoice, AskModeId };
 export type { OllamaKeepAliveDuration };
-export type { ReplyVerbosityId };
 export type { AskThinkEffortId };
-export type { ModelPolicyTierId };
 export { DEFAULT_OLLAMA_KEEP_ALIVE };
 export { DEFAULT_REPLY_VERBOSITY };
 export { DEFAULT_MODEL_POLICY_TIER };

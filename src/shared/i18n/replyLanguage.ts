@@ -25,13 +25,13 @@
  * in.
  */
 export const REPLY_LANGUAGE_FOLLOW_SYSTEM = "follow_system" as const;
-export const REPLY_LANGUAGE_ALWAYS_ENGLISH = "en" as const;
-export const DEFAULT_REPLY_LANGUAGE = REPLY_LANGUAGE_FOLLOW_SYSTEM;
+const REPLY_LANGUAGE_ALWAYS_ENGLISH = "en" as const;
+const DEFAULT_REPLY_LANGUAGE = REPLY_LANGUAGE_FOLLOW_SYSTEM;
 
 type ReplyLanguageSpecialId = typeof REPLY_LANGUAGE_FOLLOW_SYSTEM | typeof REPLY_LANGUAGE_ALWAYS_ENGLISH;
 
 /** Steam client ``config.vdf`` language codes (canonical lowercase). */
-export const STEAM_LANGUAGE_CODES = [
+const STEAM_LANGUAGE_CODES = [
   "english",
   "french",
   "german",
@@ -64,14 +64,14 @@ export const STEAM_LANGUAGE_CODES = [
   "indonesian",
 ] as const;
 
-export type SteamLanguageCode = (typeof STEAM_LANGUAGE_CODES)[number];
+type SteamLanguageCode = (typeof STEAM_LANGUAGE_CODES)[number];
 
 export type ReplyLanguageId = ReplyLanguageSpecialId | SteamLanguageCode;
 
 const steamSet = new Set<string>(STEAM_LANGUAGE_CODES);
 
 /** English UI labels for Steam languages (dropdown + debug). */
-export const STEAM_LANGUAGE_LABELS: Record<SteamLanguageCode, string> = {
+const STEAM_LANGUAGE_LABELS: Record<SteamLanguageCode, string> = {
   english: "English",
   french: "French",
   german: "German",
@@ -128,7 +128,7 @@ export function replyLanguageLabel(id: ReplyLanguageId): string {
   return STEAM_LANGUAGE_LABELS[id];
 }
 
-export type ReplyLanguageDropdownOption = {
+type ReplyLanguageDropdownOption = {
   label: string;
   data: ReplyLanguageId;
 };

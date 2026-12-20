@@ -25,7 +25,7 @@ import { advanceLeftEdgeClockForTests } from "../shared/dpad/leftEdge";
 /** Steam's button numbers (`@decky/ui`, `GamepadButton`). */
 export const DIR_LEFT = 11;
 export const DIR_RIGHT = 12;
-export const DIR_DOWN = 10;
+const DIR_DOWN = 10;
 
 type NavEl = HTMLElement & { __nav?: Record<string, ((e?: unknown) => unknown) | undefined> };
 

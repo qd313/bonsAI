@@ -15,7 +15,7 @@
  * "wrap": the ring lands on a Focusable wrapper around a button, not on the button (the voice model rows and
  * Reinstall voice engine; their selectors end in `div.Panel.Focusable` in runs/plan87-M4-settings.json).
  */
-export type StopShape = "wrap";
+type StopShape = "wrap";
 type TabStopData = [top: number, height: number, name: string, shape?: StopShape];
 interface TabGeometry {
   contentHeight: number;

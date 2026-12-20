@@ -12,11 +12,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../../test-harness/steamRing");
-  return { ...stubs, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 vi.mock("../../settings/settingsPayload", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../settings/settingsPayload")>()),
   toBonsaiSettingsPayload: () => ({}),

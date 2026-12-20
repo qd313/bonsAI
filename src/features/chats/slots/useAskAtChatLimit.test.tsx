@@ -15,20 +15,14 @@ import { act, cleanup, fireEvent, render, renderHook } from "@testing-library/re
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[], closed: 0 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       hoisted.modals.push(el);
-      return {
-        Close: () => {
-          hoisted.closed += 1;
-        },
-      };
     },
-  };
-});
+    { onClose: () => { hoisted.closed += 1; } },
+  ),
+);
 
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "../../ask/flow/useBonsaiAskOrchestration";
 import { askAnyway } from "../../answer/transcript/lowMemoryNotice";

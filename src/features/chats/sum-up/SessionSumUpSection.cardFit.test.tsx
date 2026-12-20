@@ -23,11 +23,9 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@decky/ui", async () => {
-  const fake = await import("../../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../../test-harness/steamRing");
-  return { ...fake, Focusable: SteamRingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiWithSteamRing(),
+);
 
 import { SessionSumUpSection } from "./SessionSumUpSection";
 import type { ChatSumUpState } from "./chatSumUpModel";

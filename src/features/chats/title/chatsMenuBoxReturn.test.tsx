@@ -18,18 +18,14 @@ import { act, cleanup, render } from "@testing-library/react";
 
 const hoisted = vi.hoisted(() => ({ modals: [] as React.ReactElement[] }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable } = await import("../../../test-harness/steamRing");
-  return {
-    ...stubs,
-    Focusable: SteamRingFocusable,
-    showModal: (el: React.ReactElement) => {
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox(
+    (el: React.ReactElement) => {
       hoisted.modals.push(el);
-      return { Close: () => undefined };
     },
-  };
-});
+    { ring: true },
+  ),
+);
 
 import { ChatTitleView } from "./ChatTitleView";
 import { resetChatTitleStore, setChatTitleTab } from "./chatTitleStore";

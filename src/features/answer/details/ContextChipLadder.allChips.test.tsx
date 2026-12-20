@@ -14,7 +14,6 @@
  *           Deck: jsdom has no line breaking, so "the rows do not re-wrap" is checked as "no chip's
  *           size changes and none comes or goes".
  */
-import React from "react";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ContextChipLadder } from "./ContextChipLadder";
@@ -24,17 +23,11 @@ const hoisted = vi.hoisted(() => ({
   focusableProps: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealFocusable = stubs.Focusable;
-  const CapturingFocusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(
-    function CapturingFocusable(props, ref) {
-      hoisted.focusableProps.push(props);
-      return <RealFocusable {...props} ref={ref} />;
-    }
-  );
-  return { ...stubs, Focusable: CapturingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiRecordingFocusableProps((props) => {
+    hoisted.focusableProps.push(props);
+  }),
+);
 
 const OPEN_CHIP = "bonsai-chip-ladder-chip bonsai-chip-ladder-chip--active";
 

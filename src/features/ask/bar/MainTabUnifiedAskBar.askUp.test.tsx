@@ -14,7 +14,6 @@
  *
  * Does not: prove the ring lands on the device; that is the Deck row's job (P84-ASK-02).
  */
-import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 
@@ -22,17 +21,11 @@ import * as navFocusRegistry from "../../../shared/dpad/navFocusRegistry";
 
 const hoisted = vi.hoisted(() => ({ focusableProps: [] as Array<Record<string, unknown>> }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealFocusable = stubs.Focusable;
-  const CapturingFocusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(
-    function CapturingFocusable(props, ref) {
-      hoisted.focusableProps.push(props);
-      return <RealFocusable {...props} ref={ref} />;
-    }
-  );
-  return { ...stubs, Focusable: CapturingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiRecordingFocusableProps((props) => {
+    hoisted.focusableProps.push(props);
+  }),
+);
 
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
 

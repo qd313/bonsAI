@@ -13,7 +13,6 @@
  *         wired to those transfers, and that Up through the ladder is unchanged.
  * Does not: Prove it on the Deck.
  */
-import React from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,17 +25,11 @@ const hoisted = vi.hoisted(() => ({
   focusableProps: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealFocusable = stubs.Focusable;
-  const CapturingFocusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(
-    function CapturingFocusable(props, ref) {
-      hoisted.focusableProps.push(props);
-      return <RealFocusable {...props} ref={ref} />;
-    }
-  );
-  return { ...stubs, Focusable: CapturingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiRecordingFocusableProps((props) => {
+    hoisted.focusableProps.push(props);
+  }),
+);
 
 function chip(id: string, label: string): ContextChip {
   return {

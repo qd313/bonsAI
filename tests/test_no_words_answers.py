@@ -7,7 +7,7 @@ answer bubble for. Also that the AI is never told those words as if it had said 
 Used for: backend/answer/no_words_answers.py and the places that read it.
 Solves: plan 111, rows P111-NW-UNREAD-CHOICES and P111-NW-LIST-ALONE: "No response text." when the AI had
 written something.
-Does not: Draw the answer (MainTabChatTranscript.noWordsAnswer and .checklistAlone.test.tsx do, from the same strings in
+Does not: Draw the answer (MainTabChatTranscript.answerHints and .checklistAndDetails.test.tsx do, from the same strings in
 tests/contracts/no-words-answers.json) or test sentences around a broken block
 (tests/test_answer_keeps_prose_around_menu_block.py).
 """

@@ -8,7 +8,7 @@
  *          none; a wrong marker is dropped.
  * Used for: lowMemoryRoomBar.tsx.
  * Solves: The numbers are worked out by hand once here, so a rounding or share change shows up as a failed line.
- * Does not: Draw the transcript (MainTabChatTranscript.lowMemoryRoomBar.test.tsx does, live and reopened).
+ * Does not: Draw the transcript (MainTabChatTranscript.lowMemory.test.tsx does, live and reopened).
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

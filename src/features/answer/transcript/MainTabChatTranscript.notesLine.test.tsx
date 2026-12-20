@@ -192,7 +192,7 @@ const panel = transcriptPanelEachTest();
 // Used for: notesLineAboveCover.ts (`notesLineToFootWhenUncovered`), through buildAnswerBubbleElement.tsx and
 //          answerCopyText.ts. The strings are the back end's own (tests/contracts/ending-cover-answers.json).
 // Solves: The line stood first, above plain text, on the five no-story games.
-// Does not: Draw the line above a shut cover in detail (MainTabChatTranscript.notesLineAboveCover.test.tsx).
+// Does not: Draw the line above a shut cover in detail (MainTabChatTranscript.notesLine.test.tsx).
 {
   const { notes_lines: LINES } = JSON.parse(
     readFileSync(resolve(repoRoot(), "tests", "contracts", "ending-cover-answers.json"), "utf-8"),

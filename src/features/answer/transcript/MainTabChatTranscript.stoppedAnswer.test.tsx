@@ -341,7 +341,7 @@ const panel = transcriptPanelEachTest();
 // Solves: the check the Deck makes: one press per part, the ring always whole on screen, then out of the top. After
 //         every press the ring moved, the ringed stop is whole in view (the rig's "visible"), and no stop came twice.
 // Does not: Prove why Steam rings the whole answer when the tab comes back; that is Steam's own choice. A checklist
-//           that IS the whole answer draws no answer bubble (MainTabChatTranscript.checklistAlone.test.tsx), so this
+//           that IS the whole answer draws no answer bubble (MainTabChatTranscript.checklistAndDetails.test.tsx), so this
 //           start does not exist there. Without the page's focus Steam can only be sent to a part, never to a
 //           word or "tap to hide" in it, so there an opened cover is one stop of the walk, not several.
 {

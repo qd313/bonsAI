@@ -8,7 +8,7 @@ Used for: backend/spoilers/ending_question_cover.py through the two places that 
 poll (ollama_ask_service.run_ask_ollama) and the finished answer (game_ai_request.run_game_ai_request).
 Solves: the maintainer's call, 2026-11-17: allow the ending question, but make sure the whole response
 is spoilered.
-Does not: draw anything (src/features/answer/transcript/MainTabChatTranscript.endingCover.test.tsx
+Does not: draw anything (src/features/answer/transcript/MainTabChatTranscript.spoilerCover.test.tsx
 draws the same strings, read from tests/contracts/ending-cover-answers.json) or load a model.
 """
 

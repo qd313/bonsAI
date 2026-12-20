@@ -366,7 +366,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierLis
 // runs past the dock as a long section does, read by scrolling.
 //
 // Does not: model the answer growing between presses; the finish keeping the ring is
-// MainTabChatTranscript.streamFinishKeepsRing.test.tsx's.
+// MainTabChatTranscript.streamFinish.test.tsx's.
 {
   const SENTENCE = "Dash through the arc rather than away from it, and keep moving between her attacks. ";
   const ANSWER = Array.from({ length: 7 }, (_, i) => `Part ${i + 1}. ${SENTENCE.repeat(4)}`.trim()).join("\n\n");

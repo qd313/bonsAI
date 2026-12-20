@@ -233,7 +233,7 @@ import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiM
 // Solves: On the Deck (workshop:test-evidence/plan70-QA-FREE-PLAY-01.json, 3 of 4 tries) no element
 //         held the ring after the finish, and within about 3 s the view slid to the end of the
 //         answer, leaving the Retry icon 196-356 px above the pane. The answer-section restore
-//         beside it (streamFinishKeepsRing.test.tsx) only ever covered the answer's own sections.
+//         beside it (MainTabChatTranscript.streamFinish.test.tsx) only ever covered the answer's own sections.
 // The reload keeps the live turn's own elements (useLiveTurnTwin.ts), so the ring
 //          is never destroyed in the first place; these tests now pin that the very element keeps it.
 // Does not: Prove the fix on the Deck. The check this owes: put the ring on the live question's

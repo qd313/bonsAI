@@ -368,7 +368,7 @@ ${LONG("Then two at once in the second phase.")}`;
 //         twice; A on the note, reached by a press, opens Show details with its Session chip open; B on it is
 //         left to Steam, as on every line of the answer. The page sends no focus events while it lacks focus, as on the
 //         Deck (transcriptPanelWalk.tsx). The walk with Steam's scroll modelled is
-//         MainTabChatTranscript.summaryNoteAbove.test.tsx.
+//         MainTabChatTranscript.summaryNote.test.tsx.
 // Does not: Scroll (the pane holds the whole turn; nothing here depends on where the pane is). The block D0 Deck run
 //           could not put a summed-up note on screen (workshop:test-evidence/plan104-P104-M-SUMMARY-NOTE.json), so no
 //           Deck reading backs these numbers yet.

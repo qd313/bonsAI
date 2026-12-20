@@ -9,8 +9,8 @@
  *          page's focus on the same stop after every press. Also a stand-in for the dock's suggestion chips, the
  *          question box and the chat's name, Steam's glide after every press on a taller pane (`glideEveryPress`), and
  *          the props of a stopped answer as it looks after leaving its chat and coming back (plan 107 FL).
- * Used for: MainTabChatTranscript.checklistCopyWalk.test.tsx, MainTabChatTranscript.detailsStripLostFocus.test.tsx,
- *           MainTabChatTranscript.summaryNoteAbove.test.tsx, MainTabChatTranscript.stoppedAnswerDown.test.tsx.
+ * Used for: MainTabChatTranscript.checklistAndDetails.test.tsx, MainTabChatTranscript.checklistAndDetails.test.tsx,
+ *           MainTabChatTranscript.summaryNote.test.tsx, MainTabChatTranscript.stoppedAnswer.test.tsx.
  * Solves: One copy of the scaffolding these walks need, so each walk test does not carry its own.
  * Does not: Model Steam's scroll-into-view unless a test asks (`glideEveryPress`): by default the pane holds the
  *           whole turn. The checklist's walk with Steam's scroll modelled is liveTurnFocusGraph.checklistWalk.test.ts.

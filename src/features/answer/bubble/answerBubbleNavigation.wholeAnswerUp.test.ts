@@ -14,7 +14,7 @@
  *
  * Used for: answerBubbleUpFromWhole.ts, its caller in answerBubbleNavigation.ts, and `landGoingUpInPlace`.
  *
- * Does not: draw the real screen; MainTabChatTranscript.wholeAnswerUp.test.tsx does, up to the chat's name.
+ * Does not: draw the real screen; MainTabChatTranscript.stoppedAnswer.test.tsx does, up to the chat's name.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

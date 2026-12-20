@@ -55,7 +55,7 @@ const panel = transcriptPanelEachTest();
 //          back end's own mark (tests/contracts/no-words-answers.json).
 // Solves: "No response text." stood over a checklist that was fine.
 // Does not: Decide which answer is a checklist alone (tests/test_no_words_answers.py), or walk a checklist that
-//          has an answer over it (MainTabChatTranscript.checklistCopyWalk.test.tsx).
+//          has an answer over it (MainTabChatTranscript.checklistAndDetails.test.tsx).
 {
   const MARK = (JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "no-words-answers.json"), "utf-8")) as { checklist_alone: string })
     .checklist_alone;
@@ -251,7 +251,7 @@ const panel = transcriptPanelEachTest();
 // Does not: Scroll (the pane holds the whole turn; liveTurnFocusGraph.checklistWalk.test.ts walks with Steam's
 //           scroll modelled). Draws the summed-up note only in the last block (a chat that summed itself up; the
 //           note sits above the answer, and its own walk is
-//           MainTabChatTranscript.summaryNoteAbove.test.tsx).
+//           MainTabChatTranscript.summaryNote.test.tsx).
 {
   const QUESTION = "how do I get from Dirtmouth down to the City of Tears";
   const PARAGRAPH = (lead: string) => `${lead} ` + "The route runs on past the next few rooms and a bench. ".repeat(12);

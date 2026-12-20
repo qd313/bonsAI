@@ -8,7 +8,7 @@
  * back Up with Steam's glide after every press: bounded, no stop twice, every landing on screen, the button right
  * after the message's words both ways.
  *
- * Used for: MainTabChatTranscript.answerFootButton.test.tsx and MainTabChatTranscript.lowMemoryRoomBar.test.tsx.
+ * Used for: MainTabChatTranscript.askAnyway.test.tsx and MainTabChatTranscript.lowMemory.test.tsx.
  *
  * Solves: One copy of this screen and this walk, so the two tests cannot drift apart (they were copies).
  *

@@ -3,7 +3,7 @@
  * Purpose: Pin roadmap Bug "With no AI installed, a question is answered with a message that blames
  *          the Model policy tier and has no button to the Ollama tab" (P96-F1) at the level the Deck
  *          check looks at: the answer on screen carries the button (inside its own bubble since plan 107
- *          L1, MainTabChatTranscript.answerFootButton.test.tsx walks it), the button jumps to the Ollama
+ *          L1, MainTabChatTranscript.askAnyway.test.tsx walks it), the button jumps to the Ollama
  *          tab, and it is a stop the question box's Up reaches.
  * Used for: MainTabChatTranscript.tsx, ChatTranscriptHintRows.tsx and noAiSetUpNotice.ts, the real
  *           rendered transcript. Steam's own node is modelled the one way it matters here: a

@@ -6,7 +6,7 @@ answer the screen is handed, the one-word reason its line is drawn from, and the
 Used for: plan 111, row P111-LATE-FAILURE-KEEPS-TEXT (mock-up board 11, tab 8, pick A).
 Solves: The failed piece's error alone used to come back, so the finished pieces vanished and the technical
 error took their place, and after a time-out the next model started the answer over.
-Does not: Draw the line (MainTabChatTranscript.stoppedNotice.test.tsx does).
+Does not: Draw the line (MainTabChatTranscript.replyBlock.test.tsx does).
 
 How it works: the background Ask runs whole (the harness of test_auto_mode_join.py), with only the HTTP reply
 faked and two models installed, so a second model being asked would show in the list of requests.

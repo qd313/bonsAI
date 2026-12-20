@@ -11,7 +11,7 @@
  *         landed on "Back to Main" instead of the armed toggle. `focusOwnerById` is now
  *         `takeNavFocus` on the row's own registered nav id, tested here through the real
  *         `navFocusRegistry` — a fake nav node standing in for what Steam would populate, the same
- *         style `useMainTabAskBarFocus.test.ts` and `MainTabChatTranscript.permissionHintFocus.test.ts`
+ *         style `useMainTabAskBarFocus.test.ts` and `MainTabChatTranscript.navClaims.test.ts`
  *         use — never a DOM `.focus()`.
  * Does not: Cover PermissionToggleHost's own registration lifecycle — see
  *           PermissionsTab.permissionRowNavRegistration.test.tsx for mount/unmount.

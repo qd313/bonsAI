@@ -5,7 +5,7 @@ builds a marker of the four numbers; these tests pin that it now reaches the liv
 saved answer, that a marker on disk is checked on the way in, and that an ordinary answer carries none.
 The first group checks the cleaner on its own; the second drives the real background Ask (the same
 harness as ``test_auto_mode_join.py``) through a refusal and reads the saved chat back the way a reopen does.
-The screen half is in ``MainTabChatTranscript.lowMemoryRoomBar.test.tsx``.
+The screen half is in ``MainTabChatTranscript.lowMemory.test.tsx``.
 """
 
 from __future__ import annotations

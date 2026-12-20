@@ -192,7 +192,7 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
 //         defensive tabindex stamp corrupted the wrapping Focusable besides. The redo registers each
 //         row's own Focusable as a Steam nav node (`navRef` + `registerNavFocus`) instead — this
 //         file is the coverage that the registration itself happens at the right lifecycle moments;
-//         MainTabChatTranscript.permissionHintFocus.test.ts covers what `focusChatPermissionHintRow`
+//         MainTabChatTranscript.navClaims.test.ts covers what `focusChatPermissionHintRow`
 //         does with a registered node once one exists.
 // Does not: Prove Steam actually populates the ref on device — that is what the row being a real
 //           Focusable buys, and the Deck check (PERM-JUMP-01) is what confirms it.

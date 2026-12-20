@@ -14,7 +14,7 @@
  * Does not: Draw the real reply row or the transcript (the line above is a stand-in control), or model the page
  *           without the browser's focus: the lift runs on the focus event, which such a page never gets, for every
  *           control alike. The line stays words, never a stop: that is checked here, and walked in
- *           MainTabChatTranscript.detailsStripLostFocus.test.tsx ("a covered answer's caption is no stop").
+ *           MainTabChatTranscript.checklistAndDetails.test.tsx ("a covered answer's caption is no stop").
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";

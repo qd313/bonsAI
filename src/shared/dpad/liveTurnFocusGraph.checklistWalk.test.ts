@@ -8,7 +8,7 @@
  *          by; and the walk Up through the answer and back Down must end on step 1 again, no stop twice each way.
  * Used for: liveTurnFocusGraph.ts (`focusDownFromAnswerCorner`, `focusUpFromStrategyChecklist`,
  *           `focusDownFromLiveAnswerBubble`) and strategyChecklistNav.ts (the steps' own nav nodes).
- * Does not: Draw the transcript or the choice buttons (MainTabChatTranscript.checklistCopyWalk.test.tsx walks the real
+ * Does not: Draw the transcript or the choice buttons (MainTabChatTranscript.checklistAndDetails.test.tsx walks the real
  *           screen, with the page's focus and without it). Each step's nav node here lands the ring the way Steam's
  *           transfer does, followed by Steam's glide.
  */

@@ -8,7 +8,7 @@ Used for: backend/knowledge/kb_notes_footers.py and kb_not_in_notes_notice.put_n
 through the real ask path with the model stood in for.
 Solves: Deck, 2026-11-20, a made-up boss ("Grimthak"): the line sat under the cover and the AI's honest
 "I have no specific notes" was hidden, so nothing said so first (board 10, tab 5, card A; plan 111).
-Does not: draw the answer (MainTabChatTranscript.notesLineAboveCover.test.tsx draws the same strings,
+Does not: draw the answer (MainTabChatTranscript.notesLine.test.tsx draws the same strings,
 read from tests/contracts/ending-cover-answers.json) or decide which line a turn earns.
 """
 

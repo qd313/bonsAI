@@ -10,7 +10,7 @@
  * Solves: A jsdom test cannot prove Steam's own gamepad ring moves (AGENTS.md, "The Steam Deck focus graph") -- what
  *         it CAN prove, and what this file proves, is that the exact onMoveUp/onMoveDown/onMoveLeft/onMoveRight/
  *         onOKButton/onCancelButton props Steam invokes on device are wired to the right targets. The same walk with
- *         the panel's page out of focus is MainTabChatTranscript.detailsStripLostFocus.test.tsx; with Steam's scroll
+ *         the panel's page out of focus is MainTabChatTranscript.checklistAndDetails.test.tsx; with Steam's scroll
  *         modelled, ContextChipLadder.sessionWalk.test.tsx.
  * Does not: Prove any of it on the device (row P105-DETAILS-CHIPS-01).
  */

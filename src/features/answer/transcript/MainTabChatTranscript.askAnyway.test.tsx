@@ -63,7 +63,7 @@ const panel = transcriptPanelEachTest();
 //           buildAnswerBubbleElement.tsx (the foot slot and Down from the last section onto it).
 // Solves: Before the move the button was drawn in a row under the whole turn, after Helpful and Show details: the
 //         place test and the landing-order tests below fail on that code.
-// Does not: Prove the question box's own Up order (MainTabChatTranscript.answerRowOrder.test.tsx draws the real box),
+// Does not: Prove the question box's own Up order (MainTabChatTranscript.askAnyway.test.tsx draws the real box),
 //           or real pixels and colours (the Deck picture does).
 {
   const WARNING =

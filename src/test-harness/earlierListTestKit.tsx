@@ -7,7 +7,7 @@
  * words, the transcript rendered with the props it needs, the selectors for the lines and rows, and a D-pad
  * press that follows Steam's order (the focused element's handler, then each container's, then Steam's own step).
  *
- * Used for: the two test files above, MainTabChatTranscript.olderTurnDownToNewer.test.tsx and
+ * Used for: the two test files above, MainTabChatTranscript.chatListWalks.test.tsx and
  * MainTabChatTranscript.earlierByGame.test.tsx. `steamScroll` (Steam's scroll-into-view in three rules) moved here
  * from the first so the others walk the same model. An open day's game buttons (plan 105) are stops too, named
  * `game:<name>`, and a row of them shares one band in the scroll model; a row's small tag reads `row:<question>

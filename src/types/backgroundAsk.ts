@@ -39,7 +39,7 @@ import type { KbAttachedNote, TransparencySnapshot } from "./inputTransparency";
 type ShortcutSetupKind = "deck" | "stadia";
 
 /**
- * The offer to keep a question as a note (plan 92, contract C5): the words, and the game they are for
+ * The offer to keep a question as a note: the words, and the game they are for
  * (an id and a name, both empty for every game). Worked out from the question's own text before the AI
  * answers, so it arrives with a failed answer too; never saved into the chat file.
  */
@@ -51,7 +51,7 @@ export type BackgroundStartResponse = {
   request_id?: number | null;
   response?: string;
   app_id?: string;
-  /** The running game's display name, for a title reachable only by name (plan 54 gap 1). */
+  /** The running game's display name, for a title reachable only by name. */
   app_name?: string;
   app_context?: string;
   success?: boolean;
@@ -60,7 +60,7 @@ export type BackgroundStartResponse = {
   /**
    * Opening thinking blurb, composed by the backend at accept time. The client renders it and
    * never composes its own — two composers on two request-id spaces rewrote the line for no
-   * reason within the first poll. See workshop:archive/06-thinking-blurbs-review.md § 2.1.
+   * reason within the first poll.
    */
   thinking_summary?: string | null;
   /** When set, this start finished without Ollama (e.g. sanitizer keyword command). */
@@ -71,9 +71,9 @@ export type BackgroundStartResponse = {
   thinking_unsupported?: boolean;
   /** Model that answered, used to warn about unsupported thinking once per model. */
   model?: string | null;
-  /** The "Keep this as a note?" offer a typed `remember ...` command answers with (plan 92). */
+  /** The "Keep this as a note?" offer a typed `remember ...` command answers with. */
   note_offer?: NoteOffer | null;
-  /** The mode the question runs in, never "auto": Auto has already picked (plan 110b). */
+  /** The mode the question runs in, never "auto": Auto has already picked. */
   ask_mode?: string;
   /** Auto's pick, when the question was sent as Auto; null when the mode was picked by hand. */
   auto_pick?: AutoPick | null;
@@ -84,7 +84,7 @@ export type BackgroundRequestStatus = {
   request_id: number | null;
   question: string;
   app_id: string;
-  /** The running game's display name, for a title reachable only by name (plan 54 gap 1). */
+  /** The running game's display name, for a title reachable only by name. */
   app_name?: string;
   app_context: "active" | "none";
   success: boolean | null;
@@ -103,12 +103,12 @@ export type BackgroundRequestStatus = {
    * existed, and "" on a keyword command that never asked the model.
    */
   ask_mode?: string | null;
-  /** Auto's pick that chose `ask_mode`, pending and finished; null when picked by hand (plan 110b). */
+  /** Auto's pick that chose `ask_mode`, pending and finished; null when picked by hand. */
   auto_pick?: AutoPick | null;
-  /** A low-memory refusal's four numbers (plan 111); null for every other answer. Checked where it comes in. */
+  /** A low-memory refusal's four numbers; null for every other answer. Checked where it comes in. */
   low_memory?: unknown;
   /**
-   * Why a later part of a long answer failed (plan 111): the status is then "cancelled", `response` the part that
+   * Why a later part of a long answer failed: the status is then "cancelled", `response` the part that
    * arrived and `error` the technical reason. Null for every other answer. Checked where it comes in.
    */
   rest_missing?: unknown;
@@ -117,7 +117,7 @@ export type BackgroundRequestStatus = {
   strategy_spoiler_consent_effective?: boolean;
   /**
    * The thing the backend worked out this question named — a card title such as "Wheatley" or
-   * "Dreadnought Twins" (plan 54 gap 2). The screen's own guess only reads two phrasings; the
+   * "Dreadnought Twins". The screen's own guess only reads two phrasings; the
    * backend recognises many more, so this wins when present.
    */
   strategy_spoiler_asked_entity?: string;
@@ -171,7 +171,7 @@ export type BackgroundRequestStatus = {
    */
   chat_slot_id?: string | null;
   /**
-   * Plan 58 phase 1: the "From the notes" block's own material, published before the model call
+   * The "From the notes" block's own material, published before the model call
    * so the live streaming bubble can show it from the first word (game_ai_request.py's
    * `_publish_kb_attached_notes_live`, carried into a poll by `_merge_partial_into_
    * background_status`). Empty on a turn with nothing attached; absent on a build before this
@@ -179,14 +179,14 @@ export type BackgroundRequestStatus = {
    */
   kb_attached_notes?: KbAttachedNote[];
   /**
-   * Whether the answer that just finished summed the chat up first (plan 68 step 2), so the
+   * Whether the answer that just finished summed the chat up first, so the
    * screen can paint the note or the warning line before it reloads the chat. `null` on a
    * stopped request and on any answer that did not need to sum up; absent on a build before this
    * existed.
    */
   chat_summary?: ChatSummaryMark | null;
   /**
-   * What the one-at-a-time job is (plan 68 step 4): an ordinary question, or the *Sum up this
+   * What the one-at-a-time job is: an ordinary question, or the *Sum up this
    * chat* button's own job, which saves no turn and has no answer to paint. Absent on a build
    * before this existed, which only ever ran questions.
    */
@@ -197,7 +197,7 @@ export type BackgroundRequestStatus = {
    * own "Summing up · N s", so the count survives the tab being rebuilt.
    */
   summing_up_seconds?: number;
-  /** The offer to keep the question as a note, or null/absent when it said nothing worth keeping (plan 92). */
+  /** The offer to keep the question as a note, or null/absent when it said nothing worth keeping. */
   note_offer?: NoteOffer | null;
 };
 
@@ -221,9 +221,9 @@ export type LastExchangeSnapshot = {
   attachments?: AskAttachmentSnapshot[];
   spoilerConsentEffective?: boolean;
   askMode?: import("../features/ask/bar/askMode").AskModeId;
-  /** The game this exchange was asked against, for a title reachable only by name (plan 54 gap 1). */
+  /** The game this exchange was asked against, for a title reachable only by name. */
   appName?: string;
-  /** The thing the backend worked out this question named (plan 54 gap 2). */
+  /** The thing the backend worked out this question named. */
   askedEntity?: string;
   /**
    * What the model thought before writing this answer, when it thought at all. Carried here so the
@@ -232,7 +232,7 @@ export type LastExchangeSnapshot = {
    */
   reasoning?: TurnReasoning;
   /**
-   * Only on an exchange read back from a saved chat (plan 110): the answer's saved choice buttons, which
+   * Only on an exchange read back from a saved chat: the answer's saved choice buttons, which
    * the restore puts back on screen. A live exchange never carries them; its buttons come with the status.
    */
   strategyGuideBranches?: StrategyGuideBranchesPayload;
@@ -256,11 +256,10 @@ export type LiveReasoningSnapshot = {
  *
  * Three facts about the same still-streaming turn: the stock waiting phrase the computer side
  * composes, and — on a model that thinks, once its first thought arrives — the model's own
- * words, and (plan 58 phase 1) which knowledge-base notes are attached so far, read off the same
- * background poll. `kbAttachedNotes` used to travel as its own separate prop
- * (`liveKbAttachedNotes`); it was folded in here because it is the same kind of fact from the
- * same poll as the other two, and because the main screen's job is measured by how many separate
- * things it passes to a tab (scripts/shell_seam.mjs): related facts about one piece of screen
+ * words, and which knowledge-base notes are attached so far, read off the same
+ * background poll. `kbAttachedNotes` is folded in here, not passed as its own prop, because it is
+ * the same kind of fact from the same poll as the other two, and because the main screen's job is
+ * measured by how many separate things it passes to a tab (scripts/shell_seam.mjs): related facts about one piece of screen
  * belong in one parcel, not three.
  */
 export type LiveThinkingSnapshot = {

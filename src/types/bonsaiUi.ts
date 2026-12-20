@@ -18,7 +18,7 @@
 import type { ChatSlotTurnTransparency, TransparencySnapshot } from "./inputTransparency";
 
 /**
- * What a saved answer says about summing the chat up before it (plan 68, plan 103 lane B2): "written",
+ * What a saved answer says about summing the chat up before it: "written",
  * or "failed" -- with the way it failed after a colon when the back end knew ("failed:timed_out").
  */
 export type ChatSummaryMark = "written" | "failed" | `failed:${string}`;
@@ -64,9 +64,9 @@ export type OllamaContextUi =
        * that streams in first.
        */
       spoiler_consent?: boolean;
-      /** The low-memory warning's four numbers, from the finished status (plan 111); absent for any other answer. */
+      /** The low-memory warning's four numbers, from the finished status; absent for any other answer. */
       low_memory?: LowMemoryMarker;
-      /** Why the rest of the answer on screen did not arrive, from the finished status (plan 111); absent otherwise. */
+      /** Why the rest of the answer on screen did not arrive, from the finished status; absent otherwise. */
       rest_missing?: RestMissing;
     }
   | null;
@@ -106,21 +106,21 @@ export type TurnReasoning = {
 };
 
 /**
- * Auto's pick for a question sent as Auto (plan 110b): the answer mode it chose, the key of the
+ * Auto's pick for a question sent as Auto: the answer mode it chose, the key of the
  * reason, and the reason's words from the back end's fixed table (never words of the question).
  * Absent or null when the mode was picked by hand. Never "auto" as a mode.
  */
 export type AutoPick = { mode: "speed" | "strategy" | "expert"; reason_key: string; reason: string };
 
 /**
- * The low-memory warning's four numbers in MB, as the back end's marker sends them (plan 111): free, what the AI needs,
+ * The low-memory warning's four numbers in MB, as the back end's marker sends them: free, what the AI needs,
  * what would be left (below 0 when the AI needs more than is free) and what bonsAI keeps back. They are the Deck's
  * ordinary memory's or its graphics memory's, whichever is further under what is kept back. Checked by
  * `normalizeLowMemory` wherever it comes in.
  */
 export type LowMemoryMarker = { available_mb: number; needed_mb: number; left_mb: number; limit_mb: number };
 
-/** Why the rest of a long answer did not arrive (plan 111). Checked by `normalizeRestMissing` wherever it comes in. */
+/** Why the rest of a long answer did not arrive. Checked by `normalizeRestMissing` wherever it comes in. */
 export type RestMissing = "too_slow" | "lost" | "error";
 
 /**
@@ -152,20 +152,20 @@ export type AskThreadCollapsedTurn = {
   appId?: string;
   /**
    * The game's display name for the same turn, alongside `appId` — needed for a title reachable
-   * only by name, an emulator shortcut with no Steam AppID (plan 54 gap 1). Optional for the same
+   * only by name, an emulator shortcut with no Steam AppID. Optional for the same
    * reason `appId` is: older session-survival snapshots and turns saved before this field existed
    * still parse.
    */
   appName?: string;
   /**
    * The thing the backend worked out this question named — a card title such as "Wheatley" or
-   * "Dreadnought Twins" (plan 54 gap 2). Unlike `spoilerConsentEffective`, this is persisted: it
+   * "Dreadnought Twins". Unlike `spoilerConsentEffective`, this is persisted: it
    * is a fact about the question, not a live decision, so a reopened chat needs it too.
    */
   askedEntity?: string;
   /**
    * True when the user consented to spoilers for this turn (unwrap all fences in history). Saved
-   * with the answer since plan 77, so a chat reloaded when the reply lands keeps it.
+   * with the answer, so a chat reloaded when the reply lands keeps it.
    */
   spoilerConsentEffective?: boolean;
   /**
@@ -176,38 +176,38 @@ export type AskThreadCollapsedTurn = {
    */
   reasoning?: TurnReasoning;
   /**
-   * Whether this answer summed the chat up first (plan 68 step 2), read straight off the saved
+   * Whether this answer summed the chat up first, read straight off the saved
    * assistant turn's own `chat_summary`. Absent on every turn saved before this existed and on
    * every turn where summing up did not happen -- "missing" is the ordinary case, the same as
    * `reasoning` above.
    */
   chatSummary?: ChatSummaryMark;
   /**
-   * When the question was asked, in seconds since 1970, straight off the saved turn (plan 79). It is
+   * When the question was asked, in seconds since 1970, straight off the saved turn. It is
    * what the "N earlier" list groups by day with. Absent on a turn minted this session before its
    * chat reloaded from disk (the grouping reads the time from its `turn-<ms>-` id instead) and on
    * any turn restored without a date; the grouping puts those under "Earlier".
    */
   createdAt?: number;
   /**
-   * Auto's pick for this answer (plan 110b): the mode it chose and why, straight off the saved
+   * Auto's pick for this answer: the mode it chose and why, straight off the saved
    * answer's `auto_pick`. Absent when the mode was picked by hand and on older turns.
    */
   autoPick?: AutoPick;
   /**
-   * The low-memory warning's four numbers (plan 111), straight off the saved answer's `low_memory`, so the room bar is
+   * The low-memory warning's four numbers, straight off the saved answer's `low_memory`, so the room bar is
    * drawn from them after a reopen. Absent on every other answer and on a warning saved before they were kept.
    */
   lowMemory?: LowMemoryMarker;
-  /** Why the rest of this answer did not arrive (plan 111), off the saved answer's `rest_missing`, for the line under it. */
+  /** Why the rest of this answer did not arrive, off the saved answer's `rest_missing`, for the line under it. */
   restMissing?: RestMissing;
   /**
-   * How the saved answer ended when it was not a finished one (plan 111), straight off the saved answer's `outcome`:
+   * How the saved answer ended when it was not a finished one, straight off the saved answer's `outcome`:
    * "stopped" is what lets a reopened chat say so under the newest one. Absent on a finished answer.
    */
   outcome?: "stopped" | "failed";
   /**
-   * The answer's choice buttons (plan 110), straight off the saved answer's `strategy_guide_branches`,
+   * The answer's choice buttons, straight off the saved answer's `strategy_guide_branches`,
    * so a chat reopened after a reload can draw them under its newest answer. Absent when it had none.
    */
   strategyGuideBranches?: StrategyGuideBranchesPayload;

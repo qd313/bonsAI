@@ -25,7 +25,7 @@
 import type { ModelPolicyDisclosurePayload } from "../features/models/modelPolicy";
 
 /**
- * One note the search actually attached to a turn, in its own words (plan 58 phase 1's "From the
+ * One note the search actually attached to a turn, in its own words (the "From the
  * notes" block). Filled in purely from what retrieval found — `card` is never the model's own
  * text. `source_host` is the raw credited host exactly as read (e.g. "hollowknight.wiki",
  * "www.pikminwiki.com" with its "www." kept) so the screen side's own host-to-name map can look
@@ -42,19 +42,19 @@ export type KbAttachedNote = {
   domain: string;
   game_title: string;
   /**
-   * Plan 98 lane C: the knowledge library's own id of this note (or, when `kind` is "tip", of
+   * The knowledge library's own id of this note (or, when `kind` is "tip", of
    * this shared tip). 0 when the back end could not tell. A note's id and a tip's id are two
    * separate number lines that overlap, so an id means nothing without `kind === "tip"`.
    * Always sent by this back end; optional only so a build or a saved chat from before it reads.
    */
   section_id?: number;
   /**
-   * Plan 98 lane C: true when the person has ranked this note or tip lower (the demote store
+   * True when the person has ranked this note or tip lower (the demote store
    * holds one or more thumbs-down for it). Absent on a build before this field existed.
    */
   demoted?: boolean;
   /**
-   * D112 #7 (plan 70): a boss or enemy note this turn's question never named, on a turn whose
+   * A boss or enemy note this turn's question never named, on a turn whose
    * spoilers are covered. The notes block shows a neutral title for it until opened. Absent
    * (never false) on every other note.
    */
@@ -86,8 +86,8 @@ export type ContextChip = {
   /** The chip's full wording ("Thinking: Balanced · 16 s · ~445 tokens"): drawn under the open box's title. */
   label: string;
   /**
-   * Plan 105: the words on the chip itself, only the fact ("Thought 16 s"; chip_short_labels.py). Empty when the
-   * label is short already; absent on a chip saved before plan 105. Either way the chip shows `label`.
+   * The words on the chip itself, only the fact ("Thought 16 s"; chip_short_labels.py). Empty when the
+   * label is short already; absent on a chip saved before this field existed. Either way the chip shows `label`.
    */
   short_label?: string;
   attached: boolean;
@@ -160,12 +160,12 @@ export type TransparencySnapshot = {
     kb_entity_match?: boolean;
     kb_section_types?: string[];
   };
-  /** Plan 58 phase 1: the notes behind the "From the notes" block. Empty on every turn with
+  /** The notes behind the "From the notes" block. Empty on every turn with
    *  nothing attached, absent only on a snapshot built before this field existed. */
   kb_attached_notes?: KbAttachedNote[];
-  /** Plan 92: the person's own notes that went into this answer (always present on a newer record). */
+  /** The person's own notes that went into this answer (always present on a newer record). */
   user_notes_attached?: { id: string; text: string; game_title: string }[];
-  /** Plan 92: how many notes matched this turn's game but were switched off. */
+  /** How many notes matched this turn's game but were switched off. */
   user_notes_off_count?: number;
 };
 

@@ -50,7 +50,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 
 const panel = transcriptPanelEachTest();
 
-// Title: "Ask anyway" and "Open the Ollama tab" sit inside the warning's own bubble (plan 107 L1)
+// Title: "Ask anyway" and "Open the Ollama tab" sit inside the warning's own bubble
 // Purpose: Pin the maintainer's pick (board 6, tab 8, Look E) at the level the Deck check looks at: the button is drawn
 //          inside the answer bubble that holds the warning, at its foot, under the warning's words, and the D-pad meets
 //          it right after the warning's last section on the way down and goes on down from it (never back up into the
@@ -316,8 +316,8 @@ const panel = transcriptPanelEachTest();
 }
 
 // Title: The question box's Up reaches the button under a refusal first: "Ask anyway" under the low-memory warning
-//        (row P104-M5-WARNING-FOCUS) and "Open the Ollama tab" under "The AI is not set up"
-// Purpose: Pin what the Deck showed on 2026-11-15 (workshop:test-evidence/plan104-P104-MEMORY-01.json): with the
+//        and "Open the Ollama tab" under "The AI is not set up"
+// Purpose: Pin what the Deck showed (workshop:test-evidence/plan104-P104-MEMORY-01.json): with the
 //          low-memory warning on screen, the ring sat on the question box and "Ask anyway" took two Up presses,
 //          through a suggestion chip. Here the real transcript draws the warning and its row, a stand-in question
 //          box carries the real ask box's move handlers (useMainTabAskBarFocus), and the chips' stand-in carries the

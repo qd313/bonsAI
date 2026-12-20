@@ -18,7 +18,7 @@ import { type TransparencySnapshot } from "../../../types/inputTransparency";
 
 // Title: "N earlier" collapsed-history pill tests
 // Purpose: Pin which archived turns the pill stands in for, and that expanding it reveals them.
-// Used for: Regression coverage for redesign plan 28 item 13 (board 8e -> A, decision D-G).
+// Used for: Regression coverage for redesign item 13 (board 8e -> A, decision D-G).
 // Solves: "Earlier" must never swallow the newest visible turn — on the ordinary path that turn
 //         is archived, not live, so a naive "collapse all archived turns" hides the newest answer.
 // Does not: Cover expanding the pill or the focus hand-off that follows. The pill activates through
@@ -94,7 +94,7 @@ import { type TransparencySnapshot } from "../../../types/inputTransparency";
 
 // Title: [+] create-position screen tests
 // Purpose: Pin what the create position shows and, as importantly, what it hides.
-// Used for: Regression coverage for the "two new chat screens" report, 2026-08-31.
+// Used for: Regression coverage for the "two new chat screens" report.
 // Solves: Cycling onto [+] leaves the active slot alone by design, so anything slot-specific that
 //         keeps rendering there — the session context strip, Save chat — describes a slot the
 //         screen claims not to be. On device that made [+] and a real empty slot look like
@@ -284,7 +284,7 @@ import { type TransparencySnapshot } from "../../../types/inputTransparency";
 // Solves: While a turn is open and offers Retry (D77), activation sits on the INNER
 //         `.bonsai-chat-turn-row-body` stop. Collapsing drops Retry, which changes the header
 //         from two child stops to one and unmounts whichever stop held the ring — Steam had
-//         nothing left to fall back to (seen 2026-09-06 while checking the corner icons;
+//         nothing left to fall back to (seen while checking the corner icons;
 //         workshop:test-evidence/press-question-not-retry.json: press routed, focus moved the
 //         question -> "nothing"). The header's OUTER element keeps the same key across that
 //         change, so this hands the ring back to it once the turn collapses.

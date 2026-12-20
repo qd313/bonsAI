@@ -40,7 +40,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 const panel = transcriptPanelEachTest();
 
 // Title: The plugin's own notes line is drawn above a shut ending cover, readable before it is opened
-// Purpose: Pin board 10 tab 5's pick (card A, plan 111) at the level the Deck check looks at: what is on screen and
+// Purpose: Pin board 10 tab 5's pick (card A) at the level the Deck check looks at: what is on screen and
 //          where the ring goes. An ending question's whole answer sits behind one cover; the plugin's fixed line
 //          ("No close match in my notes, ...") stands above it, in italics with no dash, and nothing is under it.
 //          No word the AI wrote is outside the cover while the answer streams, at the finish, after the chat reloads
@@ -183,7 +183,7 @@ const panel = transcriptPanelEachTest();
 }
 
 // Title: The plugin's notes line goes to the foot of the answer when its cover opens by itself
-// Purpose: Pin board 11 tab 7's pick (card A, plan 111) at the level the Deck check looks at: on a no-story game an
+// Purpose: Pin board 11 tab 7's pick (card A) at the level the Deck check looks at: on a no-story game an
 //          ending question's cover opens by itself, and the line ("No close match in my notes, ...") is then the
 //          last thing in the answer, after a dash, exactly as an answer with no cover draws it. Live, saved and
 //          copied alike, with nothing written back to the chat's file. With "Hide more" in Settings, on a story

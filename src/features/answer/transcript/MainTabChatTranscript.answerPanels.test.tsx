@@ -33,8 +33,8 @@ import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 // Purpose: Pin the merged Show details / Show diagnostics surface — one entry point, diagnostics
 //          reachable only via the Developer details chip, same verbose-logging gate as before.
 // Used for: Regression coverage for roadmap "Fold Show diagnostics into Show details".
-// Solves: The two-button shape (Show details next to Show diagnostics) cost a QA cycle on
-//         2026-08-17 because neither name said which was which.
+// Solves: The two-button shape (Show details next to Show diagnostics) cost a QA cycle
+//         because neither name said which was which.
 // Does not: Cover the D-pad focus graph change — see liveTurnFocusGraph.test.ts.
 {
 
@@ -371,11 +371,11 @@ import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 // Title: The "No close match" line is never taken off the screen
 // Purpose: Pin that an answer the back end saved with its "No close match in my notes" line shows
 //          that line, even when the answer's words echo an attached note and the gold notes block
-//          shows under it (plan 98, consult 1). The screen used to delete the line in that case
-//          (plan 87 K1), which hid the warning exactly when the AI had built an answer on a wrong
+//          shows under it. The screen used to delete the line in that case
+//         , which hid the warning exactly when the AI had built an answer on a wrong
 //          note (the made-up "Bone Hydra" in Hades). The back end now adds the line only when the
-//          question names a thing no attached note mentions (plan 98 lane L), and a block and the
-//          line on the same reply is allowed (the maintainer's call, 2026-09-07). Every case is a
+//          question names a thing no attached note mentions, and a block and the
+//          line on the same reply is allowed (the maintainer's call). Every case is a
 //          real saved turn from the fixtures file the notes-block rule is tested on (question,
 //          answer and attached notes word for word), so the shape is the one the back end emits.
 // Used for: MainTabChatTranscript.tsx.
@@ -526,7 +526,7 @@ import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 // Title: Room under the "From the notes" card
 // Purpose: Pin that the bronze note card keeps a gap under it, so on the newest answer (the card is
 //          the last thing in the chat) it does not touch the suggestion chip row below
-//          (P79-M10-CARD-CHIP-GAP: Deck measured 0 px).
+//          (Deck measured 0 px).
 // Used for: buildKbNotesBlockElement.tsx via MainTabChatTranscript.tsx.
 // Does not: Prove the pixels on the Deck, and does not test the chip row itself.
 {

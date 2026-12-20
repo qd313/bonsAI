@@ -44,7 +44,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 const panel = transcriptPanelEachTest();
 
 // Title: A checklist alone stands alone: no answer bubble, and the D-pad walks straight onto its steps
-// Purpose: Pin board 11 tab 6's second pick (card f2-B, plan 111) at the level the Deck check looks at: what is
+// Purpose: Pin board 11 tab 6's second pick (card f2-B) at the level the Deck check looks at: what is
 //          drawn and where the ring goes. When the AI wrote only a checklist there is no answer bubble and so no
 //          Copy; the steps, the rating row and Show details are there. Down from the question lands on step 1, Up
 //          from step 1 goes back to it, no press is dead, no stop comes twice; with the lines that can stand
@@ -236,8 +236,8 @@ const panel = transcriptPanelEachTest();
   });
 }
 
-// Title: The Copy icon and a Strategy checklist, walked with the D-pad (plan 103 F1, part 1)
-// Purpose: Pin row P103-CHECKLIST-COPY-01 at the level the Deck check looks at, where Steam's ring is. On the Deck
+// Title: The Copy icon and a Strategy checklist, walked with the D-pad
+// Purpose: Pin the row at the level the Deck check looks at, where Steam's ring is. On the Deck
 //          (workshop:test-evidence/plan103-P103-M-CHECKLIST.json, 3 of 3) Up from a checklist's step 1 landed on the
 //          Copy icon, and Down from the Copy icon skipped every step and landed on "Mark reply helpful". The real
 //          transcript (an answer with Copy in its corner, a checklist, the reply row) is drawn in the panel's page and
@@ -250,7 +250,7 @@ const panel = transcriptPanelEachTest();
 //         the panel's page holding the browser's focus and without it.
 // Does not: Scroll (the pane holds the whole turn; liveTurnFocusGraph.checklistWalk.test.ts walks with Steam's
 //           scroll modelled). Draws the summed-up note only in the last block (a chat that summed itself up; the
-//           note sits above the answer since plan 107 T1, and its own walk is
+//           note sits above the answer, and its own walk is
 //           MainTabChatTranscript.summaryNoteAbove.test.tsx).
 {
   const QUESTION = "how do I get from Dirtmouth down to the City of Tears";
@@ -416,11 +416,11 @@ const panel = transcriptPanelEachTest();
 }
 
 // Title: The Show details chips and the Session chip, walked with the D-pad while the panel's page may lack focus
-// Purpose: Pin rows P103-DETAILS-STRIP-01 and P105-DETAILS-CHIPS-01 at the level the Deck check looks at, where Steam's
-//          ring is. Plan 103 F1 gave the details panel's ways in their own Steam stops: with the panel's page out of the
+// Purpose: Pin the two rows at the level the Deck check looks at, where Steam's
+//          ring is. The details panel's ways in have their own Steam stops: with the panel's page out of the
 //          browser's focus a plain focus() does not carry Steam's ring, so a hop onto the panel said "did not land" and
-//          the chain under the answer went on to the suggestion chips past the open panel. Plan 105 took the "This
-//          answer / Session" strip away: Down from "Hide details" (or from the notes line) lands on the open chip, and
+//          the chain under the answer went on to the suggestion chips past the open panel. The "This
+//          answer / Session" strip is gone: Down from "Hide details" (or from the notes line) lands on the open chip, and
 //          Session is the grid's last chip, dashed, its box the chat's Session view with Sum up this chat on top.
 // Used for: ContextChipLadder.tsx (the grid's root hands Steam's transfer to the open chip's own node, the Session chip
 //           included), buildDetailsPanelElement.tsx (the Session chip's way into its box and back), focusPerTurnRow.ts

@@ -226,7 +226,7 @@ import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiM
 }
 
 // Title: The ring stays on the question's Retry or text when an answer finishes
-// Purpose: Pin the fix for QA-FREE-PLAY-01's plan 70 failure: the ring parked on the live turn's
+// Purpose: Pin the fix for this failure: the ring parked on the live turn's
 //          question row (its Retry icon or its text) while the answer is written is destroyed with
 //          the whole "live" turn when the slot reload archives it, and nothing puts it back.
 // Used for: useLiveTurnHeaderRingRestore (src/hooks) as MainTabChatTranscript calls it.
@@ -234,7 +234,7 @@ import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiM
 //         held the ring after the finish, and within about 3 s the view slid to the end of the
 //         answer, leaving the Retry icon 196-356 px above the pane. The answer-section restore
 //         beside it (streamFinishKeepsRing.test.tsx) only ever covered the answer's own sections.
-// Since plan 93 the reload keeps the live turn's own elements (useLiveTurnTwin.ts), so the ring
+// The reload keeps the live turn's own elements (useLiveTurnTwin.ts), so the ring
 //          is never destroyed in the first place; these tests now pin that the very element keeps it.
 // Does not: Prove the fix on the Deck. The check this owes: put the ring on the live question's
 //           Retry while an answer is written, let it finish, and see the ring still on Retry,
@@ -369,8 +369,8 @@ import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiM
 }
 
 // Title: A live answer honours "spoilers are okay" from its first streamed word
-// Purpose: Pin roadmap "spoilers are okay still covers the live answer" (CONST-SPOIL-CONSENT-01,
-//          live half, plan 81 helper S). On the Deck, a question that said "spoilers are okay"
+// Purpose: Pin roadmap "spoilers are okay still covers the live answer" (
+//          live half). On the Deck, a question that said "spoilers are okay"
 //          showed a "Spoiler hidden until complete" chip for 2.25 s and then a tap-to-show cover
 //          for 1.35 s while the answer was still arriving; only the finished answer was plain.
 // Used for: MainTabChatTranscript.tsx (the live facts handed to the answer bubble) reading the

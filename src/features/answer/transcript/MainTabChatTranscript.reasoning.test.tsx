@@ -17,7 +17,7 @@ import { type AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { buildReasoningFoldRow } from "../reasoning/buildReasoningFoldElement";
 
 // Title: The Show reasoning line, and the block it opens
-// Purpose: Pin the second and third of the three states in plan 57 — the line that appears above
+// Purpose: Pin the second and third of the three states — the line that appears above
 //          the answer once a thinking model starts writing, its seconds, and the block a press
 //          opens and a press closes.
 // Used for: MainTabChatTranscript.tsx (the live turn and whichever older turn is open), and
@@ -293,10 +293,10 @@ import { buildReasoningFoldRow } from "../reasoning/buildReasoningFoldElement";
 // Title: The model's own thinking, live under the question
 // Purpose: Pin what fills the space under your question while a thinking model works — the stock
 //          waiting phrase before its first thought, then the titles of the model's thinking steps
-//          only (the maintainer's option B, 2026-09-27) — and prove the block gets out of the way
+//          only (the maintainer's option B) — and prove the block gets out of the way
 //          the moment the answer starts.
-// Used for: MainTabChatTranscript.tsx's live turn (plan 57 step 3, the first of the three states).
-// Solves: The "the phrase steps aside" rule and the maintainer's 2026-09-24 call ("let it display
+// Used for: MainTabChatTranscript.tsx's live turn (the first of the three states).
+// Solves: The "the phrase steps aside" rule and the maintainer's call ("let it display
 //         the thinking normally" -- it had been three cut-off one-line sentences) are drawing
 //         decisions nothing else would notice breaking.
 // Does not: Prove the block's real height, or that the newest lines stay in view — the stylesheet

@@ -32,16 +32,16 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 
 const panel = transcriptPanelEachTest();
 
-// Title: "Ask anyway" under the low-memory warning (plan 104 G1)
-// Purpose: Pin roadmap row P104-MEMORY-01 at the level the Deck check looks at: the warning the back end gives
-//          instead of an answer carries an "Ask anyway" button (inside its own bubble since plan 107 L1); pressing it arms the back end's one-shot and then
+// Title: "Ask anyway" under the low-memory warning
+// Purpose: Pin the roadmap row at the level the Deck check looks at: the warning the back end gives
+//          instead of an answer carries an "Ask anyway" button (inside its own bubble); pressing it arms the back end's one-shot and then
 //          sends the same question again, in that order; and the row is a D-pad stop that Steam's ring reaches and
 //          leaves, with the panel's page holding the browser's focus and without it, hearing A and B.
 // Used for: MainTabChatTranscript.tsx, ChatTranscriptHintRows.tsx and lowMemoryNotice.ts, the real transcript drawn
 //           into the panel's page (transcriptPanelWalk.tsx) and pressed the way Steam calls it.
 // Solves: Without the row the button text is missing and nothing arms the one-shot -- every check below fails on the
 //         old code. The row borrows the "Open the Ollama tab" row's Steam node, so its chain is the same one.
-// Does not: Prove the real Deck sends the second question through the ordinary path (the Deck check: P104-MEMORY-01
+// Does not: Prove the real Deck sends the second question through the ordinary path (the Deck check:
 //           presses nothing; "Ask anyway" itself is pressed once with a light game and the limit raised).
 {
   const QUESTION = "What is the first boss in God of War";
@@ -236,12 +236,12 @@ const panel = transcriptPanelEachTest();
   });
 }
 
-// Title: The room bar inside the low-memory warning, in the real transcript (plan 110c, lane MC)
-// Purpose: Pin the Deck check P110C-WARN-01 at its own level: the warning's bubble, just answered or reopened from a
+// Title: The room bar inside the low-memory warning, in the real transcript
+// Purpose: Pin the Deck check at its own level: the warning's bubble, just answered or reopened from a
 //          saved chat, carries the room bar under its words and above "Ask anyway", with the Deck's own numbers
 //          (6,601 free, 5,872 needed, 2,000 kept): an outline 78.4 percent of the line, a red stretch of 21.6 percent,
 //          and "Too big by 1.2 GB: needs 5.7, room for 4.5." A warning without numbers draws no bar. The four numbers
-//          the back end sends with the warning (plan 111, lane RN) draw the same bar whatever the words say: a reworded or
+//          the back end sends with the warning draw the same bar whatever the words say: a reworded or
 //          translated sentence still has its bar, a wrong marker is dropped, and a chat saved before the numbers were
 //          kept still draws its bar from the sentence. The bar adds no
 //          stop: the shared walk (warningBubbleScreen.tsx) runs Steam's glide after every press, is bounded, visits no

@@ -33,7 +33,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 
 const panel = transcriptPanelEachTest();
 
-// Title: The "summed itself up" row sits above the answer it speaks of, and the D-pad meets it on the way down (plan 107 T1)
+// Title: The "summed itself up" row sits above the answer it speaks of, and the D-pad meets it on the way down
 // Purpose: Pin the maintainer's pick (board 6, tab 1, choice A) at the level the Deck check looks at: on screen the row
 //          ("The chat summed itself up before this answer. Press to read what it kept.") is drawn after the question
 //          and right above the answer bubble, touching it, and the D-pad lands on it between the question and the
@@ -348,8 +348,8 @@ ${LONG("Then two at once in the second phase.")}`;
   });
 }
 
-// Title: The summed-up note, walked with the D-pad while the panel's page may lack focus (plan 104 F1, part 3)
-// Purpose: Pin row P104-SUMMARY-NOTE-STOP-01 at the level the Deck check looks at, where Steam's ring is. The note
+// Title: The summed-up note, walked with the D-pad while the panel's page may lack focus
+// Purpose: Pin the row at the level the Deck check looks at, where Steam's ring is. The note
 //          under an answer that came right after the chat summed itself up ("The chat summed itself up before this
 //          answer. Press to read what it kept.") was a stop the plugin knew only by its element, so only a plain
 //          focus() reached it: with the panel's page out of the browser's focus that moves the page's focus and not
@@ -357,15 +357,15 @@ ${LONG("Then two at once in the second phase.")}`;
 //          choice each claimed a press that moved nothing. Wave six's paths (Down from Copy, Up from a checklist's
 //          first step) passed over the note in that state instead. The note now has its own Steam nav node, the way
 //          "Show details" does, so every way onto it is Steam's transfer in both states.
-// Used for: buildChatSummaryNoteElement.tsx (the note's nav node), and the chains that reach it since plan 107 T1:
+// Used for: buildChatSummaryNoteElement.tsx (the note's nav node), and the chains that reach it now that the note sits above the answer:
 //           buildTurnHeaderElement.tsx and liveTurnFocusGraph.ts (`focusIntoAnswerFromAbove`, Down from the
 //           question); those it left: buildAnswerBubbleElement.tsx, buildReplyActionsElement.tsx,
 //           MainTabChatTranscript.tsx (the choices' Up) and liveTurnFocusGraph.ts (Down from Copy, Up from step 1).
-// Solves: Since plan 107 T1 the note sits right above the answer (its ways in are the question's Down and the first
+// Solves: The note sits right above the answer (its ways in are the question's Down and the first
 //         section's Up). With the page's focus and without it: Down from the question and Up from the first section
 //         land on the note with Steam's ring and the page's focus together; Down from the last section, Down from Copy,
 //         Up from Helpful and Up from choice A no longer lead to it; the walk through it is bounded and visits no stop
-//         twice; A on the note, reached by a press, opens Show details with its Session chip open (plan 105); B on it is
+//         twice; A on the note, reached by a press, opens Show details with its Session chip open; B on it is
 //         left to Steam, as on every line of the answer. The page sends no focus events while it lacks focus, as on the
 //         Deck (transcriptPanelWalk.tsx). The walk with Steam's scroll modelled is
 //         MainTabChatTranscript.summaryNoteAbove.test.tsx.

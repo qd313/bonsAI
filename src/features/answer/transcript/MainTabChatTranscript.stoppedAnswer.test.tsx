@@ -39,8 +39,8 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcript
 
 const panel = transcriptPanelEachTest();
 
-// Title: Down from a stopped answer with nothing drawn under it goes on down, never back up to Retry (plan 107 FL);
-//        Up from the chips comes into it, never straight to Retry (plan 109 FA)
+// Title: Down from a stopped answer with nothing drawn under it goes on down, never back up to Retry;
+//        Up from the chips comes into it, never straight to Retry
 // Purpose: Pin the come-back loop at the level the Deck check looks at. Stop an answer, leave that chat and come back:
 //          the kept part was saved with no details, and leaving cleared the last exchange, the "stopped" mark and the
 //          live details copy, so nothing is drawn under the answer (no Helpful row, no Show details). Down from the
@@ -50,13 +50,13 @@ const panel = transcriptPanelEachTest();
 //          "summed itself up" row, which lane T1 moved above the answer so it no longer catches the press.
 //          The real transcript is drawn into the panel's page with the chat's name above it and the dock's chips and
 //          question box under it; Steam's glide runs after every press (three rules), with and without the page's
-//          focus; every walk is bounded and visits no stop twice. Plan 109 FA adds the way up: on the Deck Up from a
+//          focus; every walk is bounded and visits no stop twice. The way up is covered as well: on the Deck Up from a
 //          chip went to Retry at the turn's top and skipped the answer (workshop:test-evidence/plan109-M-GAPS.json).
 // Used for: buildAnswerBubbleElement.tsx (the answer's Down past its last stop), liveTurnFocusGraph.ts
 //           (`focusDownFromLiveAnswerBubble`, `focusBottomOfNewestReply`), MainTabChatTranscript.tsx (what is
 //           drawn under a turn).
 // Solves: Before the fix Down from the last section landed on Retry and the walk from the chat's name looped; before
-//         plan 109 FA's fix Up from the chips landed on Retry.
+//         its fix Up from the chips landed on Retry.
 // Does not: Model Decky's real bar (the chat's name is a stand-in stop above the pane) or the dock's Show details
 //           copy (the chips stand for the dock's slot, whichever face it shows).
 {
@@ -328,8 +328,8 @@ const panel = transcriptPanelEachTest();
   });
 }
 
-// Title: Up from the whole of a tall answer reaches the question and the chat's name (P111-LONG-ANSWER-UP)
-// Purpose: The Deck, 16 December: LB then RB on a chat whose newest answer is 22 parts and 6,257 points tall left
+// Title: Up from the whole of a tall answer reaches the question and the chat's name
+// Purpose: On the Deck: LB then RB on a chat whose newest answer is 22 parts and 6,257 points tall left
 //          Steam's ring round the WHOLE answer, its end on screen. Each Up then only moved the page 80 points with
 //          the ring left there, so the top was some 73 presses away, and eighteen presses looked like a ring that was
 //          stuck (workshop:test-evidence/plan111-P111-Z-LONG-ANSWER-UP.json). This draws the real transcript in the

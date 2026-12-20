@@ -26,7 +26,7 @@ import { repoRoot } from "../../../test-harness/repoPaths";
 import { kbNotesUsedByAnswer } from "../../knowledge-library/kbNoteUsedByAnswer";
 import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
 
-// Title: The transcript hands each finished answer its "Suggest as a tip" button (plan 100, lane J)
+// Title: The transcript hands each finished answer its "Suggest as a tip" button
 // Purpose: Pin the wiring the reply-row tests cannot see: in the real transcript the button is drawn under the
 //          newest finished answer, on a saved turn and on the answer that just finished, and under no older turn;
 //          A on it makes the real plugin call with the question, the answer and the game the transcript knows
@@ -186,9 +186,9 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
 // Title: Permission-hint row nav registration tests
 // Purpose: Pin that the troubleshooting Ask hint row registers a Steam nav holder when mounted
 //          and clears it when unmounted.
-// Used for: MainTabChatTranscript.tsx — the mount/unmount half of PERM-JUMP-01's redo.
+// Used for: MainTabChatTranscript.tsx — the mount/unmount half of the redo.
 // Solves: The first fix (a registered button handle plus `focusDeckOwner`) measured wrong on device
-//         2026-09-04 (build 49241e7): the DOM focus moved but Steam's ring did not follow, and the
+//         (build 49241e7): the DOM focus moved but Steam's ring did not follow, and the
 //         defensive tabindex stamp corrupted the wrapping Focusable besides. The redo registers each
 //         row's own Focusable as a Steam nav node (`navRef` + `registerNavFocus`) instead — this
 //         file is the coverage that the registration itself happens at the right lifecycle moments;
@@ -254,7 +254,7 @@ import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
 }
 
 // Title: The plugin's own sentence for an answer the AI wrote no sentences in, as drawn
-// Purpose: Pin board 11 tab 6's first pick (card f1-A, plan 111) at the level the Deck check looks at: the answer
+// Purpose: Pin board 11 tab 6's first pick (card f1-A) at the level the Deck check looks at: the answer
 //          says what happened and which button helps, in plain view, on the live turn and after the chat reloads it,
 //          with the round arrow it speaks of beside the question.
 // Used for: MainTabChatTranscript.tsx and noWordsAnswer.ts. The sentence is the back end's own

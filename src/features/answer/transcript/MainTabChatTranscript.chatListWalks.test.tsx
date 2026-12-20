@@ -42,8 +42,8 @@ import { steamGlide } from "../../../test-harness/deckAnswerWalk";
 
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierListNavStub")).deckyUiWithNavNodes());
 
-// Title: Left out to Steam's menu from the chat's dead ends (plan 105, lane C5)
-// Purpose: Pin what row P105-LEFT-TO-MENU-01 reads on Main, on the real transcript: where bonsAI holds Left (an
+// Title: Left out to Steam's menu from the chat's dead ends
+// Purpose: Pin what the row reads on Main, on the real transcript: where bonsAI holds Left (an
 //          answer's sections, the "N earlier" line, a day line, the game buttons' All), the first and second Left in a
 //          row leave the ring where it was and the third puts it on Steam's menu. On "N earlier" with two or more
 //          games, the first and second Left flip the list (so it ends as it was) and the third goes out; Right still
@@ -233,7 +233,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierLis
 
 // Title: Down from an opened older answer reaches the newer turns below it, as Up does
 //
-// Purpose: Pin plan 93's Deck finding (workshop:test-evidence/plan93-P93-O4-MIRROR.json): with an older turn
+// Purpose: Pin the Deck finding (workshop:test-evidence/plan93-P93-O4-MIRROR.json): with an older turn
 // opened from the "N earlier" list and newer turns drawn below it, Down from the answer's "Show details"
 // line jumped straight to the chip slot above the question box, past the "Today" day line and the newer
 // question; Up from the slot stopped on both. Down now visits what is drawn below the turn first.
@@ -347,7 +347,7 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierLis
 
 // Title: While an answer writes, its sections are D-pad stops, Up from below and Down from above
 //
-// Purpose: Pin plan 93's Deck finding (workshop:test-evidence/plan93-P93-M4-ANSWER-FINISH-after-try2.json,
+// Purpose: Pin the Deck finding (workshop:test-evidence/plan93-P93-M4-ANSWER-FINISH-after-try2.json,
 // run C): with an answer still writing, Up from the question box went chip row, the "From the notes"
 // block, then the turn's Retry, never into the answer's sections, though they are already cut and
 // drawn as the finished answer's sections (the picked design: they are stops while it writes).

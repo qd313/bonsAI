@@ -26,7 +26,7 @@ import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 beforeEach(() => resetSpoilerFenceOpenCountForTests());
 
 // Title: A on the section around a hidden cover opens the cover, through the cover's own handle
-// Purpose: Pin plan 76 lane 3, bug 2's second half. A section's own A did nothing, so a ring that
+// Purpose: Pin bug 2's second half. A section's own A did nothing, so a ring that
 //          landed on the section instead of the cover inside it (workshop:test-evidence/
 //          plan76-P76-M-COVER-ONLY.json) could not open the cover. The cover now hands the
 //          registry the same "open me" its own A calls, and A on the section uses it.
@@ -105,8 +105,8 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 }
 
 // Title: A spoiler cover cut off by Clear never shows the word "undefined"
-// Purpose: Pin plan 79 helper A (roadmap Bugs: "A spoiler cover cut off by Clear shows the word
-//          'undefined' when opened"). Clear pressed while an answer arrives keeps the part that
+// Purpose: Pin roadmap Bugs: "A spoiler cover cut off by Clear shows the word
+//          'undefined' when opened". Clear pressed while an answer arrives keeps the part that
 //          arrived; when that part ends inside a hidden block, the saved text holds an opening
 //          mark with nothing after it, or half a sentence, and no closing mark.
 // Used for: MainTabBonsaiAiMarkdownChunk.tsx (the cover and its body) as the transcript draws it.
@@ -202,7 +202,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 }
 
 // Title: An ending question's answer shows only a cover until it is opened
-// Purpose: Pin plan 106 lane H2, on what the screen draws. "How does Hollow Knight end?" came back with
+// Purpose: Pin what the screen draws. "How does Hollow Knight end?" came back with
 //          its first sentence (the final boss and the outcome) in plain view. The back end now puts the
 //          whole answer inside one hidden block (spoilers/ending_question_cover.py); these strings are
 //          what it writes, read from tests/contracts/ending-cover-answers.json, and the page must draw
@@ -328,7 +328,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 }
 
 // Title: An opened spoiler cover stays open while the question box changes
-// Purpose: Pin plan 76 lane 3, bug 3 (roadmap "An opened spoiler cover closed again by itself";
+// Purpose: Pin bug 3 (roadmap "An opened spoiler cover closed again by itself";
 //          workshop:test-evidence/plan76-P76-M-COVER-RECLOSE.json). On the Deck an opened cover went
 //          back to hidden within about two seconds of a question being put in the question box,
 //          and never with the D-pad moves or with time alone.
@@ -447,7 +447,7 @@ beforeEach(() => resetSpoilerFenceOpenCountForTests());
 }
 
 // Title: "How much to hide" reaches the drawn answer
-// Purpose: Pin plan 100 lane V. With Settings -> "How much to hide" on Hide more, a cover the AI
+// Purpose: With Settings -> "How much to hide" on Hide more, a cover the AI
 //          draws on a game with no story (Mario Kart 64) stays a cover on screen; on Default it
 //          opens by itself, as it always did. Before this, the screen never read the setting.
 // Used for: MainTabChatTranscript.tsx (the `spoilerTier` prop), buildAnswerBubbleElement.tsx and

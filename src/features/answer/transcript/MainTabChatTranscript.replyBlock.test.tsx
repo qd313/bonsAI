@@ -20,7 +20,7 @@ import { buildSection6Section } from "../../../styles/sections/section-6";
 
 // Title: Reply block end-to-end render tests
 // Purpose: Render a whole finished reply and pin what is on screen and in what order.
-// Used for: The three 2026-09-06 changes — fewer D-pad stops (D78), the Show details line (D76),
+// Used for: The three changes — fewer D-pad stops (D78), the Show details line (D76),
 //   and Copy and Retry as corner icons (D77) — checked together rather than one builder at a time.
 // Solves: Each builder's own suite proves its piece; nothing proved the pieces still add up to one
 //   reply, in the right order, with the button row actually gone.
@@ -225,8 +225,8 @@ import { buildSection6Section } from "../../../styles/sections/section-6";
 }
 
 // Title: Stopped-turn notice and reply actions tests
-// Purpose: Pin the fix for roadmap "Stopping a reply leaves no 'Stopped' notice" (two-star, reply,
-//          found 2026-09-04) — a stopped Ask is archived like any completed one (the backend
+// Purpose: Pin the fix for roadmap "Stopping a reply leaves no 'Stopped' notice" (two-star, reply)
+//          — a stopped Ask is archived like any completed one (the backend
 //          records the assistant turn on both cancel paths), so `expandedTurnKey` moves off "live"
 //          onto the turn's own id and the old live-only notice/button gating had nowhere to draw.
 // Used for: MainTabChatTranscript archived-turn rendering when `askStopped` is true.

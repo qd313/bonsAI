@@ -28,7 +28,7 @@ import { registerNavFocus, resetNavFocusRegistry, unregisterNavFocus } from "../
 // Solves: Confirmed twice on device (workshop:test-evidence/round35-BUG-left-from-earlier-pill-
 //         leaves-plugin.json and the retry file next to it): with the ring on the pill, Left
 //         handed it to Steam's Quick Access rail because nothing on the row consumed the press.
-//         Same shape as the Ollama sliders fixed 2026-09-04 (DeckFocusSlider.tsx) — claim the
+//         Same shape as the Ollama sliders fixed (DeckFocusSlider.tsx) — claim the
 //         move on `onMoveLeft` itself, the handler Steam actually invokes for a D-pad press.
 // Does not: Prove the fix on-device. The Deck check this owes: with the ring on the "N earlier"
 //           row, press Left and confirm the ring stays on the row rather than leaving the panel.
@@ -65,16 +65,16 @@ import { registerNavFocus, resetNavFocusRegistry, unregisterNavFocus } from "../
 // Purpose: Pin the fix for roadmap "Up skips the answer sections and the chat slot row" (the
 //          archived-header half) — Up from the first archived header must hand the ring to the
 //          stop above the chat through the registry, the same shape the preset chips' `exitUp` uses.
-//          That stop was the chat slot row; plan 84 step 5 removed the row, and it is the tab bar now.
+//          That stop was the chat slot row; the row is gone, and it is the tab bar now.
 // Used for: MainTabChatTranscript.tsx's firstArchivedHeaderMoveUp(turnIndex), wired onto
 //           buildTurnHeaderElement's new onMoveUp prop for the archived-turn header.
 // Solves: With the archive expanded, Up from the first archived header ran 18 presses to the tab
 //         bar and Decky's back button without the chat slot row ever taking the ring, though two
-//         Downs reach it normally (measured 2026-09-04). `turnIndex` (renderIndex plus the pill's
+//         Downs reach it normally (measured). `turnIndex` (renderIndex plus the pill's
 //         offset) is 0 only for the header that genuinely has nothing rendered above it.
 // Does not: Prove the fix on-device. The Deck check this owes: with the archive expanded, put the
 //           ring on the first archived question and press Up — it should land on the tab bar (the
-//           chat slot row before plan 84 step 5), not walk out of the plugin.
+//           chat slot row before it was removed), not walk out of the plugin.
 {
 
   /** Stands in for whatever Steam populates a `navRef.current` with once a Focusable mounts. */
@@ -116,10 +116,10 @@ import { registerNavFocus, resetNavFocusRegistry, unregisterNavFocus } from "../
 //          hint row and the session context strip.
 // Used for: MainTabChatTranscript.tsx focus-graph regression coverage.
 // Solves: Neither permission-hint row was in the Down chain before the first fix — Down from Retry
-//         or Copy jumped straight to the session context strip and skipped both (filed 2026-09-03,
+//         or Copy jumped straight to the session context strip and skipped both (
 //         roadmap: "The Open Permissions button under a blocked reply is not a D-pad stop";
 //         runs/PERM-JUMP-01-a-find-open-permissions.json). That first fix (a registered button
-//         handle plus `focusDeckOwner`) measured wrong on device 2026-09-04 (build 49241e7,
+//         handle plus `focusDeckOwner`) measured wrong on device (build 49241e7,
 //         PERM-JUMP-01): the DOM focus moved but Steam's ring did not follow across the container
 //         boundary, and separately the defensive `tabindex` stamp corrupted the wrapping Focusable
 //         (Steam's real Focusables carry no `tabindex` attribute on device, so "stamp only when

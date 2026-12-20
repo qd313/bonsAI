@@ -316,7 +316,7 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
           return true;
         }
         /*
-         * Dismiss via B or any D-pad direction (roadmap requirement). B is fully consumed — the
+         * Dismiss via B or any D-pad direction. B is fully consumed — the
          * ring stays on the term, idle. A direction only closes the popup and then falls through
          * (`return false`) so the press still does its normal job of moving focus on, the same
          * "let non-A propagate" shape the spoiler fence uses for the same reason.

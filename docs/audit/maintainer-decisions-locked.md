@@ -2425,7 +2425,7 @@ Asked by the planning chat for [plan 97](../../../bonsAI-workshop/planning/97-bu
 
 ### D135 — LOCKED 2026-10-22 (raised 2026-10-22) — Plan 98, the knowledge-base feature wave with a Deck test wave: the fourteen calls
 
-Asked by the planning chat for [plan 98](../planning/98-kb-feature-wave-and-deck-test-wave.md) (its section 2), answered the same day. Number 135 was reserved by the planning chat; D136 (plan 99) was written after it.
+Asked by the planning chat for [plan 98](../../../bonsAI-workshop/planning/98-kb-feature-wave-and-deck-test-wave.md) (its section 2), answered the same day. Number 135 was reserved by the planning chat; D136 (plan 99) was written after it.
 
 1. **Scope.** As listed in the plan: the glossary words for every game, the spoiler tiers setting, the thumbs-down demote in the drawn option, the route look for the strategy checklist, the screenshot scoring set (step 1 only), the four owed measurements, the wrong-subject-notes family with a second opinion first, and every owed knowledge-base Deck row the rig can reach. "Suggest as a tip", new notes for the four thin games, the online and versus content, the catalog phase, the screenshot improvements (step 2) and the card style pass stay out.
 2. **Order.** Settled by events: 0.6.0 was merged to main and released on 2026-10-24, before this wave started. The maintainer said go the same day ("Let's implement plan 98", on `experimental`).
@@ -2462,7 +2462,7 @@ Asked by the planning chat for [plan 99](../planning/99-merge-to-main-and-the-0-
 
 ### D137 — LOCKED 2026-10-25 (raised 2026-10-25) — Plan 100, the knowledge-base phases, bugs and 'Suggest as a tip': the fourteen calls
 
-Asked by the planning chat for [plan 100](../planning/100-kb-finish-the-partial-phases.md) (its section 2), answered the same day: the maintainer took the defaults on all fourteen ("plan the plan as listed"). Usage read when the calls were answered (2026-10-25): 53 percent of the five-hour window (which resets within the hour) and 53 percent of the week (which resets Wednesday morning). Number 137 because D136 (plan 99) was the last entry. The plan's section 2, word for word:
+Asked by the planning chat for [plan 100](../../../bonsAI-workshop/planning/100-kb-finish-the-partial-phases.md) (its section 2), answered the same day: the maintainer took the defaults on all fourteen ("plan the plan as listed"). Usage read when the calls were answered (2026-10-25): 53 percent of the five-hour window (which resets within the hour) and 53 percent of the week (which resets Wednesday morning). Number 137 because D136 (plan 99) was the last entry. The plan's section 2, word for word:
 
 The questions as they were put, each with the recommendation and the default in brackets. The maintainer took every default ("plan the plan as listed"), so the default is the call. Call 12 was settled the same evening: pushes were allowed for the planning chat, and the plan files were pushed to `experimental`. D136 was the last decision; the session re-checks the tail of the decisions file at go.
 
@@ -2483,7 +2483,7 @@ The questions as they were put, each with the recommendation and the default in 
 
 ### D139 — LOCKED 2026-11-02 (raised 2026-11-02) — Plan 102, the knowledge-base wave five: the fourteen calls
 
-Asked by the planning chat for [plan 102](../planning/102-kb-wave-five.md) (its section 2), answered on 2026-11-02 with "Go": the maintainer took the default on all fourteen. Usage read when the plan was written: 4 percent of the five-hour window and 3 percent of the week; read at go: 12 percent of the five-hour window and 8 percent of the week. Number 139 because D138 is reserved by plan 101's asset file (D137 was the last entry written). The plan's section 2, word for word:
+Asked by the planning chat for [plan 102](../../../bonsAI-workshop/planning/102-kb-wave-five.md) (its section 2), answered on 2026-11-02 with "Go": the maintainer took the default on all fourteen. Usage read when the plan was written: 4 percent of the five-hour window and 3 percent of the week; read at go: 12 percent of the five-hour window and 8 percent of the week. Number 139 because D138 is reserved by plan 101's asset file (D137 was the last entry written). The plan's section 2, word for word:
 
 Each with the recommendation and the default in brackets. The answers become decision **D139** (D138 is reserved by plan 101's asset file), written by the bookkeeper in its pre-go audit. The maintainer took every default ("Go"), so the default is the call.
 
@@ -2504,7 +2504,7 @@ Each with the recommendation and the default in brackets. The answers become dec
 
 ### D140 — LOCKED 2026-11-09 (raised 2026-11-09) — Plan 103, the knowledge-base wave six: the twenty-one calls
 
-Asked by the planning chat for [plan 103](../planning/103-kb-wave-six-finish-the-half-done-phases.md) (its section 2). Calls 1 to 8 were answered in the chat on 2026-11-09; the maintainer then said "go" (about 19:30 EST) and took the default on calls 9 to 21. Usage read when planning ended (about 19:15 EST): 28 percent of the five-hour window, 9 percent of the week, 16 percent on Fable's own weekly counter. **Usage at go (read 2026-11-09, 19:32 EST):** 33 percent of the five-hour window (it resets at 20:00 EST), 10 percent of the week (it resets Wednesday 11 November at 08:00 EST), and 18 percent on Fable's own weekly counter. Number 140 because D138 is reserved by plan 101's asset file (D139 was the last entry written). The plan's section 2, word for word:
+Asked by the planning chat for [plan 103](../../../bonsAI-workshop/planning/103-kb-wave-six-finish-the-half-done-phases.md) (its section 2). Calls 1 to 8 were answered in the chat on 2026-11-09; the maintainer then said "go" (about 19:30 EST) and took the default on calls 9 to 21. Usage read when planning ended (about 19:15 EST): 28 percent of the five-hour window, 9 percent of the week, 16 percent on Fable's own weekly counter. **Usage at go (read 2026-11-09, 19:32 EST):** 33 percent of the five-hour window (it resets at 20:00 EST), 10 percent of the week (it resets Wednesday 11 November at 08:00 EST), and 18 percent on Fable's own weekly counter. Number 140 because D138 is reserved by plan 101's asset file (D139 was the last entry written). The plan's section 2, word for word:
 
 **Answered in the chat on 2026-11-09 (they become decision D140; D139 was the last, D138 is reserved by plan 101):**
 
@@ -2612,7 +2612,7 @@ Asked by the planning chat for [plan 103](../planning/103-kb-wave-six-finish-the
 
 ### D141 — LOCKED 2026-11-14 (raised 2026-11-14) — Plan 104, the knowledge-base wave seven: the thirty-one calls
 
-Asked by the planning chat for [plan 104](../planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md) (its section 2). Calls 1 to 10 were answered in the chat on 2026-11-14; the maintainer then said "go" in the planning chat on the evening of 2026-11-14 and took the default on calls 11 to 31. Usage when planning ended is in call 26. **Usage at go (read by the session 2026-11-14, 18:47 EST):** 7 percent of the five-hour window (it resets at 20:40 EST), 18 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 24 percent on Fable's own weekly counter. Number 141 because D140 was the last entry written, D138 is reserved by plan 101's asset file and D142 by plan 105. The plan's section 2, word for word:
+Asked by the planning chat for [plan 104](../../../bonsAI-workshop/planning/104-kb-wave-seven-honest-answers-and-the-leftovers.md) (its section 2). Calls 1 to 10 were answered in the chat on 2026-11-14; the maintainer then said "go" in the planning chat on the evening of 2026-11-14 and took the default on calls 11 to 31. Usage when planning ended is in call 26. **Usage at go (read by the session 2026-11-14, 18:47 EST):** 7 percent of the five-hour window (it resets at 20:40 EST), 18 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 24 percent on Fable's own weekly counter. Number 141 because D140 was the last entry written, D138 is reserved by plan 101's asset file and D142 by plan 105. The plan's section 2, word for word:
 
 **Answered in the chat on 2026-11-14 (they become decision D141; D140 was the last, D138 is reserved by plan 101, D142
 belongs to plan 105):**
@@ -2713,7 +2713,7 @@ belongs to plan 105):**
 
 ### D142 — LOCKED 2026-11-16 (raised 2026-11-14) — Plan 105, the main roadmap wave (bugs, Verify and features): the thirty-one calls
 
-Asked by the planning chat for [plan 105](../planning/105-main-roadmap-wave-bugs-verify-and-features.md) (its section 2). Calls 1 to 14 were answered in the chat on 2026-11-14 (call 14 changed on 2026-11-15 and was settled on 2026-11-16, after the drawings); calls 29 to 31 were added by the maintainer on 2026-11-16, after the picks. The maintainer then said "Implement plan 105" in the chat on 2026-11-16 at about 23:45 EST. That is "go": every default in calls 15 to 28 is taken, and the eight small questions in the plan's section 12 take their defaults, except question 7 (the checklist: a plain list or boxes you can untick), which the maintainer's pick answered: boxes you can untick, round 4's B. Calls 29 to 31 are as written below. **Usage at go (read by the session 2026-11-16, 23:51 EST):** 12 percent of the five-hour window, 52 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 41 percent on Fable's own weekly counter. Number 142 because D141 was plan 104's and D140 the one before it; D138 stays reserved by plan 101's asset file. The plan's section 2, word for word:
+Asked by the planning chat for [plan 105](../../../bonsAI-workshop/planning/105-main-roadmap-wave-bugs-verify-and-features.md) (its section 2). Calls 1 to 14 were answered in the chat on 2026-11-14 (call 14 changed on 2026-11-15 and was settled on 2026-11-16, after the drawings); calls 29 to 31 were added by the maintainer on 2026-11-16, after the picks. The maintainer then said "Implement plan 105" in the chat on 2026-11-16 at about 23:45 EST. That is "go": every default in calls 15 to 28 is taken, and the eight small questions in the plan's section 12 take their defaults, except question 7 (the checklist: a plain list or boxes you can untick), which the maintainer's pick answered: boxes you can untick, round 4's B. Calls 29 to 31 are as written below. **Usage at go (read by the session 2026-11-16, 23:51 EST):** 12 percent of the five-hour window, 52 percent of the week (it resets Wednesday 18 November at 08:00 EST), and 41 percent on Fable's own weekly counter. Number 142 because D141 was plan 104's and D140 the one before it; D138 stays reserved by plan 101's asset file. The plan's section 2, word for word:
 
 **Answered in the chat on 2026-11-14 (they become decision D142; D141 is plan 104's):**
 
@@ -2808,7 +2808,7 @@ Asked by the planning chat for [plan 105](../planning/105-main-roadmap-wave-bugs
 
 ### D143 — LOCKED 2026-11-17 (raised 2026-11-17) — Plan 106, plan 105's wrap-up: the eight calls
 
-Asked by the chat that ran plan 105, for [plan 106](../planning/106-plan-105-wrap-up.md) (its section 2). Calls 1 to 4 were answered in the chat on 2026-11-17. Calls 5 to 8 took the default shown in square brackets when the maintainer said "run plan 106" on the evening of 2026-11-17, before the week reset. **Usage at go:** 81 percent of the week (it resets Wednesday 18 November at 08:00 EST) and 5 percent of the five-hour window. The maintainer chose to start before the reset, knowing the week would likely pass 90 percent. Number 143 because D142 was plan 105's and D141 plan 104's. The plan's section 2, word for word:
+Asked by the chat that ran plan 105, for [plan 106](../../../bonsAI-workshop/planning/106-plan-105-wrap-up.md) (its section 2). Calls 1 to 4 were answered in the chat on 2026-11-17. Calls 5 to 8 took the default shown in square brackets when the maintainer said "run plan 106" on the evening of 2026-11-17, before the week reset. **Usage at go:** 81 percent of the week (it resets Wednesday 18 November at 08:00 EST) and 5 percent of the five-hour window. The maintainer chose to start before the reset, knowing the week would likely pass 90 percent. Number 143 because D142 was plan 105's and D141 plan 104's. The plan's section 2, word for word:
 
 **Answered in the chat on 2026-11-17 (they become decision D143; D142 is plan 105's):**
 
@@ -2841,7 +2841,7 @@ Asked by the chat that ran plan 105, for [plan 106](../planning/106-plan-105-wra
 
 ### D144 — LOCKED 2026-11-19 (raised 2026-11-19) — Plan 107, the third sweep of bugs and owed checks: the maintainer's answers and picks
 
-Asked by the planning chat (Fable 5.2) for [plan 107](../planning/107-bugs-and-verify-toward-zero-third-sweep.md) (its sections 3 and 4). The eight answers were given in the chat on 2026-11-19. The picks were read from mock-up board 6 on the evening of 2026-11-19, in three rounds; each call the maintainer sent back with a note was drawn again until it was picked. Number 144 because D143 was plan 106's; D145 belongs to plan 108. The plan's text, word for word:
+Asked by the planning chat (Fable 5.2) for [plan 107](../../../bonsAI-workshop/planning/107-bugs-and-verify-toward-zero-third-sweep.md) (its sections 3 and 4). The eight answers were given in the chat on 2026-11-19. The picks were read from mock-up board 6 on the evening of 2026-11-19, in three rounds; each call the maintainer sent back with a note was drawn again until it was picked. Number 144 because D143 was plan 106's; D145 belongs to plan 108. The plan's text, word for word:
 
 **Section 3, your answers (2026-11-19, in the chat):**
 

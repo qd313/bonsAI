@@ -1066,7 +1066,7 @@ Written by the plan 103 bookkeeper sweep K3, after the third landing chain (the 
 
 **Counts checked by sweep K3 (2026-11-10, counted from the files):** 33 notes files under `data/kb/notes/` hold 477 notes for 32 games; the seed holds 414; together 891 (583 before this session, so 308 are new this session). The 477 is the size of the notes files (it includes 169 notes from plans 100 and 102), not the number new this session; the 308 new this session are 293 for the twenty games plus the 15 versus notes. Sweep K2's roadmap lines (477 in the notes files, 293 for the twenty games) are right; its details line that says "14 or 15 each, 308 notes" counts the versus notes too. Questions: 622 rows in 21 files under `tests/fixtures/kb_eval/` (586 for the 20 games, 36 for the mod tips).
 
-**The Deck, as of the morning of 2026-11-10:** asleep since about 01:10 EST; nothing deployed; blocks D1, D2, D3 and DR have not run. Their runbooks are `docs/planning/assets/103-runbook-block-D1.md`, `-D2.md` and `-D3-DR.md`. Combine OverWiki was still read-only at 06:04 EST on 2026-11-10 (third try), so Half-Life 2 and Black Mesa stay without notes.
+**The Deck, as of the morning of 2026-11-10:** asleep since about 01:10 EST; nothing deployed; blocks D1, D2, D3 and DR have not run. Their runbooks are `workshop:planning/assets/103-runbook-block-D1.md`, `-D2.md` and `-D3-DR.md`. Combine OverWiki was still read-only at 06:04 EST on 2026-11-10 (third try), so Half-Life 2 and Black Mesa stay without notes.
 
 ## Plan 103 end audit K9 notes moved from the knowledge base roadmap (2026-11-10)
 

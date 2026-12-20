@@ -563,3 +563,26 @@ chats, spoilers and notes screens and of nine smaller back-end packages.
 
 **Held back by the session:** the split of the knowledge-base test file passed its audit, but it builds its sample library seven times where the
 old file built it once, one to two minutes more in every full run. It lands when it builds it once.
+
+**Group 3 and the end of the first evening, 01:00 to 01:23.** The comments of the chats, spoilers and notes screens and of nine smaller
+back-end packages landed. The thousand-line question function is split: 980 lines to 573, thirteen named steps, and a recording of 29
+questions made on the old code first. It waits for the auditor and the second opinion. The plan for merging small test files is ready: in
+the five biggest families 160 files become 90, not the 49 this plan guessed, because many of them set up their stand-ins differently and
+a merged one could pass while checking something else. Tried on a copy: the same 2,599 test names, and 18 shuffled runs passed.
+
+**01:23 to 04:11, waiting.** 65 percent was reached at 00:32. The timer woke the session at 04:11 at 79 percent with 58 minutes to the
+reset, so the second exception applied.
+
+**04:11 to 04:16.** Started: the three menus on the Deck again (block 0c, second run), the auditor's small fixes, an audit of four branches
+and two unread landings, the sample library built once, and the second opinion on the question function (consult 3). The small fixes came
+back in two and a half minutes. The session checked three of their claims: the two scripts that were put back are named by the development
+guide and the lessons on the working branch (the helper's older copy did not show it), one row of the development guide still names a
+script that is leaving (taken out at landing), and the measurement a comment points at is in the block above it.
+
+**Deck block 0c, second run (04:12 to 04:17), a clean "before".** The panel had indeed lost the window's focus: the page said so, and after
+Quick Access was closed and opened it had it back. All three menus then do the same: A opens with the ring on the first row, Down walks to
+the last and stays, Left and Right do nothing, Up on the first row closes it with the ring back on its button, B closes it. **Found:** in the
+accent intensity menu the last row, "Wild", lies under the bottom bar, so the ring goes where nobody can see it.
+
+**04:17, the sample library is built once.** The twelve test files that share it went from 2 minutes 35 seconds to 16 seconds, with the
+same 229 tests. The split of the knowledge-base test file can land after the auditor has read this last change.

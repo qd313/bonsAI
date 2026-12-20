@@ -48,7 +48,7 @@ export function buildAboutTabSection(): string {
           text-transform: none;
           color: #c8c8c8;
         }
-        /* "What bonsAI is": the paragraph, always drawn, as before plan 92 (not a stop). */
+        /* "What bonsAI is": the paragraph, always drawn (not a stop). */
         .bonsai-scope .bonsai-about-blurb {
           font-size: ${textPx(12)};
           line-height: 1.2;
@@ -67,7 +67,7 @@ export function buildAboutTabSection(): string {
           margin-top: 4px;
           color: #9ce7ff;
         }
-        /* The beta notice: the old wording, always drawn, in the plugin's forest green. */
+        /* The beta notice: always drawn, in the plugin's forest green. */
         .bonsai-scope .bonsai-about-beta {
           font-size: ${textPx(12)};
           line-height: 1.2;
@@ -86,14 +86,14 @@ export function buildAboutTabSection(): string {
           width: 100%;
           min-width: 0;
         }
-        /* Reply language, ringed (plan 111, board 10 card k1-A, "Dark, like the controls around it"): Steam
-           paints its own dropdown button white with dark words while the ring is on it (Deck 2026-12-14,
-           plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json), among dark link buttons. This keeps the button's unringed
+        /* Reply language, ringed: Steam
+           paints its own dropdown button white with dark words while the ring is on it (seen on the Deck),
+           among dark link buttons. This keeps the button's unringed
            look (a 15% white fill, light words) and gives it the link buttons' white ring, drawn outside the
-           edge as theirs is (the Deck picture shows room for it). The rule hangs on
+           edge as theirs is. The rule hangs on
            the plugin's own host attribute and Steam's own ring markers (gpfocus, aria-expanded), never on its
            scrambled class names (docs/design-language.md). It sits on a Steam control, so a Steam update that
-           changes how the button is drawn can undo it; the Deck picture pair (ring on, ring off) is the proof.
+           changes how the button is drawn can undo it; a Deck picture pair (ring on, ring off) is the proof.
            The same dark look holds while the list is open (aria-expanded) and for the arrow inside. */
         .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button.gpfocus,
         .bonsai-scope .bonsai-about-lang[data-bonsai-about-language-dropdown] button:focus-visible,
@@ -137,8 +137,8 @@ export function buildAboutTabSection(): string {
           width: 100% !important;
           min-width: 0 !important;
           /* A minimum, not a fixed height: "Bugs & Feature Requests" needs 172 px of one line in a 158 px
-             column (plan 94, P94-TABS-WALK; plan 86 step 4 look check), so a long label wraps to two lines
-             instead of being cut with an ellipsis (plan 96 F16). */
+             column, so a long label wraps to two lines
+             instead of being cut with an ellipsis. */
           height: auto !important;
           min-height: ${ABOUT_LINK_HEIGHT_PX}px !important;
           box-sizing: border-box !important;
@@ -161,7 +161,7 @@ export function buildAboutTabSection(): string {
           flex: none;
           width: 100px;
         }
-        /* The icons take the label's colour (currentColor in the drawing's paths). */
+        /* The icons take the label's colour (the icons' paths use currentColor). */
         .bonsai-scope .bonsai-about-link-icon {
           flex: none;
           color: inherit;

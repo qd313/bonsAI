@@ -100,9 +100,8 @@ documented where it happens. A new setting a person can see touches:
 
 - its control on its tab;
 - `bonsaiSettingsSchema.ts` and `bonsaiSettingsNormalizers.ts` in `src/features/settings/` (the default,
-  the limits, the clean-up of a saved file: one row in `SIMPLE_FIELDS` for an ordinary rule);
-- `usePluginSettings.ts`, where `SETTINGS_FIELD_BACKEND_KEY` names every setting once and will not
-  compile with one missing;
+  the limits, the clean-up of a saved file: one row in `SIMPLE_FIELDS` for an ordinary rule).
+  `settingsPayload.ts` works out the screen's name from the saved name, so no table needs a row;
 - `py_modules/backend/settings/settings_service.py`: one row in `_SIMPLE_FIELDS` for an ordinary rule.
   The two row counts differ on purpose. A custom rule stays a function with a note on why;
 - `settings-defaults.json` and `settings-hostile-inputs.json` in `tests/contracts/`, which both

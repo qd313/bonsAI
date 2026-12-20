@@ -37,9 +37,8 @@ const CONTRACT = JSON.parse(
 
 /**
  * One valid, non-starting value for every setting. Some pairs must agree to survive the back end's
- * own rules: the fade flag follows the chip animation, the "non-open" model tier needs its
- * acknowledgement, the screen-size settings only stick with the Developer tab on, and the warning
- * time stays under the timeout.
+ * own rules: the "non-open" model tier needs its acknowledgement, and the warning time stays under
+ * the timeout.
  */
 const NON_DEFAULT: Record<string, unknown> = {
   ai_character_accent_intensity: "heavy",

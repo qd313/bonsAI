@@ -22,8 +22,8 @@ import { buildGameRunningLighterSection } from "./gameRunningLighter";
 import { buildFoldedTabsSection } from "../features/folded-tabs/foldedTabs";
 import { buildJobLookSection } from "../features/downloads/jobLook";
 import { buildUserNotesSection } from "../features/user-notes/userNotes";
+import { buildGamepadFocusRingStylesheet } from "./gamepadFocusRing";
 import {
-  buildGamepadFocusRingStylesheet,
   buildPullModelsStylesheet,
   buildModalPortalStylesheet,
 } from "../features/models/pull-box/gamepadAndPullModels";

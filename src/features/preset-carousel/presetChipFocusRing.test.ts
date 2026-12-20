@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { buildGamepadFocusRingStylesheet } from "../models/pull-box/gamepadAndPullModels";
+import { buildGamepadFocusRingStylesheet } from "../../styles/gamepadFocusRing";
 import { buildSection4Section } from "../../styles/sections/section-4";
 
 /** Every individual selector in a stylesheet, comments and declarations stripped. */

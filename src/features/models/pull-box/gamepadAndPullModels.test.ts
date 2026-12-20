@@ -23,7 +23,8 @@
  * on the other.
  */
 import { describe, expect, it } from "vitest";
-import { buildGamepadFocusRingStylesheet, buildPullModelsStylesheet } from "./gamepadAndPullModels";
+import { buildGamepadFocusRingStylesheet } from "../../../styles/gamepadFocusRing";
+import { buildPullModelsStylesheet } from "./gamepadAndPullModels";
 import { buildBonsaiScopeStylesheet } from "../../../styles/bonsaiScopeStylesheet";
 
 /** Drop CSS comments, so a rule that explains the old mistake is not read as still making it. */

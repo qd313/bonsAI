@@ -1,5 +1,5 @@
 {
-  "about": "Answers to an ending question as the back end writes them: the finished cover and what streams (tests/test_ending_question_cover.py). The screen test (MainTabChatTranscript.endingCover.test.tsx) draws these same strings.",
+  "about": "Answers to an ending question as the back end writes them: the finished cover and what streams (tests/test_ending_question_cover.py). The screen test (MainTabChatTranscript.spoilerCover.test.tsx) draws these same strings.",
   "cases": [
     {
       "name": "a plain answer",
@@ -42,7 +42,7 @@
       ]
     }
   ],
-  "about_notes_lines": "The same covered answer on a turn that earns one of the plugin's three fixed notes lines: the line, in italics, then the cover, and nothing under it (tests/test_notes_line_above_ending_cover.py; the screen side is MainTabChatTranscript.notesLineAboveCover.test.tsx).",
+  "about_notes_lines": "The same covered answer on a turn that earns one of the plugin's three fixed notes lines: the line, in italics, then the cover, and nothing under it (tests/test_notes_line_above_ending_cover.py; the screen side is MainTabChatTranscript.notesLine.test.tsx).",
   "notes_lines": [
     {
       "name": "no close match",

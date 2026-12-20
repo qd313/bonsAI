@@ -11,8 +11,8 @@ cross-runtime plumbing: neither test shells out to the other toolchain.
 | `settings-defaults.json` | `tests/test_settings_contract.py` | `src/features/settings/bonsaiSettingsContract.test.ts` |
 | `settings-hostile-inputs.json` | `tests/test_settings_hostile_contract.py` | `src/features/settings/bonsaiSettingsHostileContract.test.ts` |
 | `spoiler-title-profiles.json` | `tests/test_spoiler_title_profiles_contract.py` | `src/features/spoilers/spoilerTitleProfilesContract.test.ts` |
-| `ending-cover-answers.json` | `tests/test_ending_question_cover.py` | `src/features/answer/transcript/MainTabChatTranscript.endingCover.test.tsx` |
-| `no-words-answers.json` | `tests/test_no_words_answers.py` | `src/features/answer/transcript/MainTabChatTranscript.noWordsAnswer.test.tsx` |
+| `ending-cover-answers.json` | `tests/test_ending_question_cover.py` | `src/features/answer/transcript/MainTabChatTranscript.spoilerCover.test.tsx` |
+| `no-words-answers.json` | `tests/test_no_words_answers.py` | `src/features/answer/transcript/MainTabChatTranscript.answerHints.test.tsx` |
 | `pull-tag-shape.json` | `tests/test_pull_tag_shape_contract.py` | `src/features/models/pull-box/pullTagShapeContract.test.ts` |
 | `community-copy-levels.json` | `tests/test_community_copy_levels_contract.py` | `src/features/models/pull-box/communityCopyLevelsContract.test.ts` |
 

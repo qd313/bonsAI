@@ -432,7 +432,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `onButtonDown` would flip it back (rule 12). The choice is remembered while the plugin runs and is not saved. Owner:
   `earlierTurnsByDay.ts`, `EarlierListLine.tsx`, `chatTranscriptNavHelpers.ts`, `useEarlierTurnsPill.ts`. Pinned by
   `MainTabChatTranscript.earlierByGame.test.tsx` (the buttons, the flip, bounded walks), `earlierTurnsByGame.test.ts` and
-  `earlierListNav.test.ts`. The Left-to-the-menu count on the "N earlier" line is in `MainTabChatTranscript.leftToMenu.test.tsx`.
+  `earlierListNav.test.ts`. The Left-to-the-menu count on the "N earlier" line is in `MainTabChatTranscript.chatListWalks.test.tsx`.
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
   question reaches Retry and Right comes back. Up and Down never land on Retry.** Down from the text enters the answer, or
   the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
@@ -455,15 +455,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`focusSummaryRowAboveAnswer`, named, not Steam's guess: on the old layout Steam's own Up from the first section went to
   Retry). A opens Show details on the Session chip, and B is Steam's. Nothing under the answer leads back up to it.
   `focusIntoAnswerFromAbove` is the one way into an answer from above. Owner: `liveTurnFocusGraph.ts`,
-  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNoteWalk.test.tsx` and
-  `MainTabChatTranscript.summaryNoteAbove.test.tsx`.
+  `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx` and
+  `MainTabChatTranscript.summaryNote.test.tsx`.
 - **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. **Down from the end of an answer never
   goes up.** It tries only stops drawn below the answer (the choices, the checklist, Helpful, the "What went wrong?"
   choices, the note card or "Suggest as a tip", Show details), and says no when there are none, so the walk goes on to the
   dock. It must not try Retry or Copy, because Retry sits on the question above the answer, so Down would loop Retry, the
   question, the answer, Retry for ever. Owner: `answerBubbleNavigation.ts`, `focusDownFromLiveAnswerBubble` in
   `liveTurnFocusGraph.ts`. Pinned by `MainTabChatTranscript.upWalk.test.tsx` (Up visits every row Down visits) and
-  `MainTabChatTranscript.stoppedAnswerDown.test.tsx` (the Down from a stopped answer's end).
+  `MainTabChatTranscript.stoppedAnswer.test.tsx` (the Down from a stopped answer's end).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it
   is the first thing in its section with no underlined word or shut cover before it and no more than a screenful down
   (`hideLineAtHeadOf`, `answerBubbleHideLineUp.ts`). Otherwise the box is the stop. A on a shut cover puts the ring on the
@@ -478,13 +478,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   bubble is no stop, so one press leaves it. Down puts the ring on the uppermost section showing. Up puts it on the topmost
   section that is whole on screen, or with none whole, on the one showing the most (`stepIntoPartFromWhole`,
   `answerBubbleUpFromWhole.ts`). With the answer's top on screen, Up leaves the answer at once. Pinned by
-  `answerBubbleNavigation.wholeAnswerUp.test.ts` and `MainTabChatTranscript.wholeAnswerUp.test.tsx`.
+  `answerBubbleNavigation.wholeAnswerUp.test.ts` and `MainTabChatTranscript.stoppedAnswer.test.tsx`.
 - **The Copy icon** (its own stop and its own navigation container, in the answer bubble's lower-right corner, by Right
   from the last section). Left and Up go to the last section, Down goes to the first choice, else the checklist's step 1,
   else Helpful, else the first "What went wrong?" choice, else Show details. Every move between the answer and Copy is a
   transfer onto the slot's nav node, never a bare `focus()`. Copy is off the up-and-down walk on a checklist answer
   and is reached by Right, as everywhere else. Owner: `ReplyCopyButton.tsx`, `focusDownFromAnswerCorner` and
-  `focusUpFromStrategyChecklist` in `liveTurnFocusGraph.ts`. Pinned by `MainTabChatTranscript.checklistCopyWalk.test.tsx`
+  `focusUpFromStrategyChecklist` in `liveTurnFocusGraph.ts`. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`
   (Down from Copy and Up from step 1) and `MainTabChatTranscript.ratingRowWalk.test.tsx` (Down from the corner icons to the
   first choice).
 - **A Strategy checklist** (one stop per step, under the answer's last section). Down from the last section goes to step 1,
@@ -492,8 +492,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the reply row. With no answer bubble at all (the AI wrote only a checklist), Down from the question, the notes line, the
   reasoning line or the summed-up row goes to step 1 (`focusIntoAnswerBody`), and Up from step 1 goes to the nearest line
   above, then the question's text, never Retry (`focusAboveMissingAnswer`). The list is drawn only for the running game and
-  Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAlone.test.tsx` and
-  `MainTabChatTranscript.checklistCopyWalk.test.tsx`.
+  Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx` and
+  `MainTabChatTranscript.checklistAndDetails.test.tsx`.
 - **The rating row and its choices** (Helpful, Not really, then the "What went wrong?" choices when rated down, then the
   three "note was wrong" reasons when a note was used). Down from the thumbs goes to the choices, else the note card, else
   "Suggest as a tip", else Show details. Up from the first choice goes to the thumb above. After A on Helpful both thumbs
@@ -539,7 +539,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Owner: `troubleshootHintRowNavHandlers` in `chatTranscriptNavHelpers.ts`, `ChatTranscriptHintRows.tsx`,
   `MainTabMicPermissionHintRow.tsx`. Pinned by `permHintRowNav.test.ts` (the troubleshooting row)
   and `MainTabMicPermissionHintRow.test.tsx` (the microphone row), and the chain by
-  `MainTabChatTranscript.permissionHintFocus.test.ts`. *Why each new row must be added to every neighbour's Up and Down
+  `MainTabChatTranscript.navClaims.test.ts`. *Why each new row must be added to every neighbour's Up and Down
   chain, lowest first:* a row of two buttons that relied on `flow-children` alone was hopped over by the stops around it.
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
@@ -547,7 +547,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   section uses and never back up, Right goes to Copy, Left follows the answer's dead-end rule (two hold, the third goes to
   Steam's menu). The plugin never moves the ring onto "Ask anyway" by itself (rule 23). Owner: `AnswerFootButton` in
   `ChatTranscriptHintRows.tsx`, `buildAnswerBubbleElement.tsx`. Pinned by
-  `MainTabChatTranscript.answerFootButton.test.tsx`.
+  `MainTabChatTranscript.askAnyway.test.tsx`.
 - **The dock's slot above the question box** (one stop, `DetailsSlot.tsx`: the suggestion chips, or a copy of the Show
   details line while an answer is read with its own line out of sight). The walk remembers which face it met (the line or
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again
@@ -806,7 +806,7 @@ a dead end (bonsAI holds Left, nothing moves)
   `onButtonDown` twins never count. Steam's step from the mode button or the question box while an answer is written lands on
   the greyed paperclip, which passes Left straight on.
 - **Pinned by** `leftEdge.test.ts` (the count and what starts it again), `MainTabUnifiedAskBar.lostFocus.test.tsx`,
-  `MainTabChatTranscript.leftToMenu.test.tsx` (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`,
+  `MainTabChatTranscript.chatListWalks.test.tsx` (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`,
   `presetRow.lostFocus.test.tsx`, the folded walks of the Ollama, Settings and Developer tabs, and `SearchTab.walk.test.tsx`.
   **Not pinned:** the Deck's reading that "Right from the menu comes back into the same control, 9 times of 10".
 

@@ -1,5 +1,5 @@
 {
-  "about": "The plugin's own words in an answer the AI wrote no sentences in (board 11, tab 6). tests/test_no_words_answers.py proves the back end writes them; MainTabChatTranscript.noWordsAnswer.test.tsx draws them.",
+  "about": "The plugin's own words in an answer the AI wrote no sentences in (board 11, tab 6). tests/test_no_words_answers.py proves the back end writes them; MainTabChatTranscript.answerHints.test.tsx draws them.",
   "unread_choices": "The AI wrote only a list of choices, and bonsAI could not read it. Press the round arrow on your question to ask again.",
   "checklist_alone": "(The answer is a checklist, with no other words.)"
 }

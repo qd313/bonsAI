@@ -133,7 +133,7 @@ This is worth knowing before you spend an afternoon on one: the header checker w
 
 ## Files that do not need a full header
 
-Pure data dumps (`characterPlaceholderEmoticonGrids.ts`), anything under `dist/`, ambient
+Pure data dumps (a file that is only a table of values), anything under `dist/`, ambient
 `types.d.ts`, the stylesheet section dumps under `styles/sections/`, tiny re-exports, empty
 `__init__.py`, one-line stand-ins.
 

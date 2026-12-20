@@ -10,7 +10,7 @@
  * Used for: SettingsTab, inside the folded "Story spoilers (Strategy mode)" section, under the "Hide spoilers until
  * I tap" switch. The words that explain the three ride on the row for the help strip at the bottom of the panel.
  *
- * Solves: Plan 98, the spoiler tiers setting (D50): one spoiler rule did not fit everyone, and a person who wanted
+ * Solves: One spoiler rule did not fit everyone, and a person who wanted
  * nothing covered, or the bosses covered too, had no choice.
  *
  * Does not: Decide what the AI hides. The saved value reaches the prompt in the back end

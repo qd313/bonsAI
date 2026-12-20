@@ -5,7 +5,7 @@
  * the AI does before it writes a reply: Off, Brief, Balanced, or Deep. More
  * thinking can give a better answer to a hard question, but Deep is
  * noticeably slower on a Deck. Above Off, the reasoning itself shows on
- * screen live as it happens (plan 57), behind a one-time notice the first
+ * screen live as it happens, behind a one-time notice the first
  * time the row is moved off Off -- see `useThinkingNoticeGate.tsx`. This
  * file holds the four choices, their labels, and the one-line description
  * shown under each.
@@ -21,8 +21,7 @@
  * first" instruction, but each reserves a bigger separate allowance of extra
  * room for that thinking on top of the normal reply length — that reserved
  * room, not a different instruction, is what actually makes Deep slower.
- * That is a deliberate choice, recorded as decision D21, not a gap in this
- * file.
+ * That is a deliberate choice, not a gap in this file.
  */
 export type AskThinkEffortId = "off" | "low" | "medium" | "high";
 

@@ -7,8 +7,9 @@
  * default, no particular instruction either way), and Detailed (more
  * explanation, examples, and steps). This file holds the four stops, their
  * labels, and the math that turns a slider position into one of the four
- * (and back). Terse used to be its own switch (`terse_mode`); it is the
- * slider's first stop since plan 93.
+ * (and back). Terse is the slider's first stop; a saved file from before that
+ * may still hold a separate `terse_mode` switch, which the settings clean-up
+ * file reads as this stop.
  *
  * Used for: the verbosity slider in the Ollama tab, and the settings
  * clean-up file that reads a saved choice back.

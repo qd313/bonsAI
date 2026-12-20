@@ -8,7 +8,7 @@
  * clearing cached data or wiping everything back to a fresh install.
  * Nothing about talking to Ollama lives here — that is the whole Ollama tab.
  *
- * Folded (plan 91 § 2b, plan 92 T1): each of the nine sections is one line (FoldedSection) showing a summary
+ * Folded: each of the eight sections is one line (FoldedSection) showing a summary
  * of its values; A opens or closes it, several can be open at once. Inside, one line per setting; a row's
  * longer text shows in the help strip at the bottom of the panel while the ring is on it; the floating
  * Open all button opens or closes every section.
@@ -31,7 +31,8 @@
  *     │                           its own file, see           │
  *     │                           SettingsTabScreenshotNotice-│
  *     │                           Row                         │
- *     │ Text size              <- Small / Normal / Large,     │
+ *     │ Text size              <- Tiny / Small / Normal /     │
+ *     │                           Large,                      │
  *     │                           its own file, see           │
  *     │                           SettingsTabChatTextSizeRow  │
  *     │ Remember what I typed  <- one on/off switch           │
@@ -48,7 +49,7 @@
  *     │                           SettingsTabDataSection      │
  *     └───────────────────────────────────────────────────────┘
  *
- * 1. The sections and their words live in features/folded-tabs/settingsTabFolds.ts; the chain the D-pad
+ * 1. The sections and their words live in settingsTabFolds.ts; the chain the D-pad
  *    follows between them in useSettingsTabFocus.ts. This file wraps each section's rows in a
  *    FoldedSection inside one FoldedColumn and hands each section's first control Up (to its line) and its
  *    last control Down (to the next line).
@@ -98,10 +99,10 @@ export type SettingsTabProps = {
   unifiedInputPersistenceMode: UnifiedInputPersistenceMode;
   setUnifiedInputPersistenceMode: (v: UnifiedInputPersistenceMode) => void;
 
-  /** How big the words are, everywhere in the plugin: small, normal or large (plan 87 call 3, plan 89). */
+  /** How big the words are, everywhere in the plugin: tiny, small, normal or large. */
   chatTextSizeSetting: ChatTextSizeSetting;
 
-  /** How much a Strategy answer hides: Hide more, Default or Hide less (plan 98, D50). */
+  /** How much a Strategy answer hides: Hide more, Default or Hide less. */
   spoilerTierSetting: SpoilerTierSetting;
 
   aiCharacterEnabled: boolean;
@@ -118,7 +119,7 @@ export type SettingsTabProps = {
   strategySpoilerMaskingEnabled: boolean;
   setStrategySpoilerMaskingEnabled: (v: boolean) => void;
 
-  /** One suggestion chip with the whole column instead of two side by side. Off by default (D43). */
+  /** One suggestion chip with the whole column instead of two side by side. Off by default. */
   presetSingleChip: boolean;
   setPresetSingleChip: (v: boolean) => void;
 
@@ -230,7 +231,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onPick={setScreenshotAttachmentPreset}
               nav={{ onMoveUp: up("screenshot") }}
             />
-            {/* Board 9, call d2: the screenshot notice's switch right under the buttons. Down from the buttons to it is Steam's own step. */}
+            {/* The screenshot notice's switch sits right under the buttons. Down from the buttons to it is Steam's own step. */}
             <SettingsTabScreenshotNoticeRow nav={{ onMoveDown: down("screenshot") }} onJumpToPermission={onJumpToPermission} />
           </PanelSection>,
         )}

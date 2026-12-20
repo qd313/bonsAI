@@ -41,8 +41,8 @@ const ACCENT_MENU_ROW_GAP_PX = 0;
 export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIntensityMenuPopoverProps) {
   const { open, firstMenuItemRef, selectedId, onSelect, onRequestClose, onFocusTrigger } = props;
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-  // A pick or B removes the rows with the ring on one of them; nothing owned the ring afterwards and
-  // the first LB was swallowed (plan76-S3C.json). Once the menu is gone with the ring in it, the
+  // A pick or B removes the rows with the ring on one of them. If nothing owns the ring afterwards, the
+  // next LB press is swallowed. Once the menu is gone with the ring in it, the
   // ring goes to the accent control (onFocusTrigger: Steam's own transfer, then a focus fallback).
   const floaterRef = useHandRingOnGone(() => {
     onFocusTrigger();

@@ -1,13 +1,13 @@
 /**
  * Title: Settings tab -- the Data section's rows
  *
- * Purpose: The rows inside the folded "Data" section (plan 91 § 2b, plan 92 T1): the Show Developer tab
+ * Purpose: The rows inside the folded "Data" section: the Show Developer tab
  * switch, and the two buttons side by side, Clear cache... and Clear all data..., each of which opens a
  * Steam confirm box before doing anything.
  *
  * Used for: SettingsTab, inside the "data" FoldedSection.
  *
- * Solves: Moving the two Clear buttons out of SettingsTab.tsx unchanged in behaviour. Both remember which
+ * Solves: Keeps the two Clear buttons out of SettingsTab.tsx. Both remember which
  * button to return the ring to once the box closes (modalReturnFocusRegistry) and both tell the plugin
  * shell which tab to come back to (`onBeforeDeckyModal`). The confirm boxes are the shared two-button box
  * (TwoButtonConfirmModal): the clearing on the left and Cancel on the right, where the ring starts, so an A
@@ -148,9 +148,9 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
             onClick={() => {
               rememberModalReturnFocus("settings-clear-all-data");
               /*
-                Tells the plugin shell which tab to come back to. Without it the shell came back to its
-                default, Main, so B on this box (or Cancel) took the panel from Settings
-                to Main with the ring on "Main tab". Clear cache... above has always done this.
+                Tells the plugin shell which tab to come back to. Without it the shell comes back to its
+                default, Main, so B on this box (or Cancel) would take the panel from Settings
+                to Main with the ring on "Main tab". Clear cache... above does the same.
               */
               onBeforeDeckyModal();
               const handle = showModal(

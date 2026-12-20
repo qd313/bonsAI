@@ -11,9 +11,9 @@
  *
  * Solves: Both actions touch a lot of state that lives in `Content` — the Ask thread, the
  * active chat slot, the modal-survival snapshot, the unified input box, several local-storage
- * caches — and each step exists because an earlier version of one of these buttons was
- * measured on device to leave something behind. Keeping the two together, in one file, keeps
- * that history in one place instead of split across two.
+ * caches — and each step exists because, without it, one of these buttons was
+ * measured on device to leave something behind. The two sit together in one file so those
+ * reasons stay in one place instead of split across two.
  *
  * Does not: Decide when either button is pressed, or draw the confirmation modal — the
  * Settings tab does both. Does not touch settings.json, Ollama, or image files on disk itself
@@ -80,9 +80,9 @@ export type SessionResetActions = {
  * In: every piece of state and every setter either action needs to touch, all owned by
  * `Content` or one of its other hooks.
  * Out: the two clear actions, ready to hand to the Settings tab.
- * What can go wrong: each action's own comment records a bug it was written to fix (D32,
- * D34, D35) and the device evidence behind it. Reordering the steps inside either one risks
- * bringing one of those bugs back; see each comment before touching the order.
+ * What can go wrong: each step's own comment says what comes back or stays behind without it,
+ * and the device evidence behind that. Reordering the steps inside either action risks
+ * bringing one of those problems back; see each comment before touching the order.
  */
 export function useSessionResetActions({
   chatSlots,
@@ -106,22 +106,20 @@ export function useSessionResetActions({
   /*
    * Every step of a session clear, with no notice. *Clear session* adds its own notice below;
    * *Clear all plugin data* runs this and shows its own, so a person sees one notice, not two
-   * a moment apart (Steam showed only the first, "Session cleared", plan 110e BG2). This is a
+   * a moment apart (Steam shows only the first, "Session cleared"). This is a
    * separate function, not an argument of `resetPluginSession`, because that one is handed to
    * a button and would receive the press event as its argument.
    */
   const clearSessionState = useCallback(() => {
     /*
-     * Tell Python to forget the last answer *first* (D35, option 1, locked 2026-08-27) — and stop a
-     * generation still in flight, which is the maintainer's call on D35's open sub-question.
+     * Tell Python to forget the last answer *first*, and stop a generation still in flight.
      *
-     * This is the route the maintainer was actually hitting. D32 (chat slot) and D34 (modal
-     * snapshot) were both real and are both fixed, and the cleared thread still came back: the
-     * restored turn was tagged `live`, so it came from neither. It came from the backend — the
-     * finished answer lives on in `_background_state` so that a reply survives the user tabbing
-     * away mid-generation, and `useBonsaiAskOrchestration.ts` calls `get_background_game_ai_status`
-     * on *every* mount to repaint it. Clearing never told Python, so switching tabs was enough to
-     * bring it back.
+     * Without this the cleared thread still comes back after the chat slot and the modal snapshot
+     * (both handled below) are dealt with: the restored turn is tagged `live`, so it comes from neither
+     * of them. It comes from the backend — the finished answer lives on in `_background_state` so
+     * that a reply survives the user tabbing away mid-generation, and
+     * `useBonsaiAskOrchestration.ts` calls `get_background_game_ai_status` on *every* mount to
+     * repaint it. If Python is never told, switching tabs is enough to bring the thread back.
      *
      * Dispatched before anything else in this function, and not awaited. The remount that follows
      * the confirmation modal closing sends its own `get_background_game_ai_status`; both travel the
@@ -143,35 +141,34 @@ export function useSessionResetActions({
      * `resetAskSessionSlice` clears React state and stops there, leaving `activeSlotIdRef` pointing
      * at the slot on disk. `reloadActiveSlotTranscript` runs after every completed Ask (via
      * `onSlotTurnsChanged` above), reads that pointer, and calls `setAskThreadCollapsed` with the
-     * slot's turns — so the next Ask brought the whole cleared thread back, which is what the
-     * maintainer reported as "I can't tell if it did anything" (D32).
+     * slot's turns — so the next Ask would bring the whole cleared thread back, and a person
+     * could not tell that the clear did anything.
      *
-     * Detach rather than delete, which D32 leaves to the implementer: it keeps the modal's own
-     * promise true — *"Does not change settings.json, Ollama, or image files on disk"* would become
-     * false the moment we removed the slot file. Clearing the pointer is enough to satisfy the
-     * other half of D32 ("and it must stay clean"), because `reloadActiveSlotTranscript` blanks the
-     * thread rather than restoring anything when the pointer is null, and the session-survival
-     * snapshot stores `chatSlots.activeSlotId` — now null — so a QAM reopen has nothing to restore.
+     * Detach rather than delete: it keeps the modal's own promise true — *"Does not change
+     * settings.json, Ollama, or image files on disk"* would become false the moment the slot file
+     * was removed. Clearing the pointer is enough to keep the cleared thread clean, because
+     * `reloadActiveSlotTranscript` blanks the thread rather than restoring anything when the pointer
+     * is null, and the session-survival snapshot stores `chatSlots.activeSlotId` — now null — so a
+     * QAM reopen has nothing to restore.
      *
      * `ensureActiveSlotForAsk` mints a fresh slot on the next Ask. That is intended: a cleared
-     * session is a new session. The slots left behind accumulate; that is NOT settled by D32 and is
-     * tracked as its own follow-up on the roadmap entry.
+     * session is a new session. The slots left behind accumulate; this clear does not remove them,
+     * and that is a known open item.
      */
     chatSlots.setActiveSlot(null);
     /*
-     * Then throw away the modal survival snapshot, or the confirmation box undoes the clear (D34,
-     * option 1, locked 2026-08-27).
+     * Then throw away the modal survival snapshot, or the confirmation box undoes the clear.
      *
-     * Measured on device: detaching the pointer alone did nothing, because *Clear cache* is a
+     * Measured on device: detaching the pointer alone does nothing, because *Clear cache* is a
      * `ConfirmModal` and opening any Decky modal remounts the plugin. `onBeforeDeckyModal` snapshots
      * the whole live session — thread and `activeSlotId` — *before* the user presses Clear
      * (SettingsTab.tsx, `captureSessionBeforeModal` in useBonsaiPluginShell.ts). The modal then
      * closes, the plugin remounts, and `finalizeSessionRestoreAfterRemount` restores that pre-clear
      * snapshot over everything this function just cleared. Pressing Clear and asking nothing at all
-     * still brought the thread straight back.
+     * still brings the thread straight back.
      *
-     * Discarding the snapshot wholesale is D34's chosen option, and the accepted cost is that the
-     * remount no longer restores `currentTab` either — so clearing from the Settings tab lands the
+     * Discarding the snapshot wholesale has one accepted cost: the
+     * remount no longer restores `currentTab` either, so clearing from the Settings tab lands the
      * user back on the default tab. `clear_plugin_data` already does exactly this via
      * `markPluginDataCleared`, so this is the established shape rather than a new mechanism.
      *

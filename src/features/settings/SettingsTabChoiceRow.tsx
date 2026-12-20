@@ -1,10 +1,10 @@
 /**
  * Title: Settings tab -- a row of choice buttons, one line
  *
- * Purpose: The row Screenshot quality and Text size share (plan 91 § 2b, plan 92 T1): the
+ * Purpose: The row Screenshot quality and Text size share: the
  * choices drawn as buttons side by side, the saved one lighter and marked `aria-pressed`, and nothing
- * else. The words that used to sit above the buttons ride on the row for the help strip at the bottom of
- * the panel (DenseRow), so the row is one line tall.
+ * else. The row's longer words ride on the row for the help strip at the bottom of
+ * the panel (DenseRow), not above the buttons, so the row is one line tall.
  *
  * Used for: SettingsTab (Screenshot quality), SettingsTabChatTextSizeRow (Text size).
  *
@@ -40,7 +40,7 @@ type SettingsChoiceOption<T extends string> = {
 export type SettingsTabChoiceRowProps<T extends string> = {
   /** The setting's name, shown in bold at the start of the strip. */
   label: string;
-  /** The longer text for the strip, word for word as the row used to print it. */
+  /** The longer text for the strip. */
   help?: string;
   options: readonly SettingsChoiceOption<T>[];
   value: T;

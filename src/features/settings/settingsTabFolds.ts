@@ -1,20 +1,20 @@
 /**
  * Title: The Settings tab's folded sections: their names, their summaries, and the rows' longer text
  *
- * Purpose: What the folded Settings tab (plan 91 § 2b, § 3c; plan 92 T1) says about itself: the eight
- * sections in order (Screenshot quality, which also holds the screenshot notice's switch since plan 110d,
+ * Purpose: What the folded Settings tab says about itself: the eight
+ * sections in order (Screenshot quality, which also holds the screenshot notice's switch,
  * Text size, Remember what I typed, Story spoilers,
  * Suggestion chips, Voice input, AI voice & personality, Data), each one's summary line
- * from the current settings, and the longer text of each row that the help strip shows, word for word
- * as the tab used to print it under or above the row.
+ * from the current settings, and the longer text of each row that the help strip shows (the strip at the
+ * bottom of the panel, not a line under or above the row).
  *
  * Used for: SettingsTab.tsx (the sections and summaries), the Settings section files (their rows' text),
  * and useSettingsTabFocus.ts (the chain of sections).
  *
  * Solves: Keeping the words in one place the strip, the tab and the tests all read, so a row's text
- * cannot drift between the tab and the checklist (the density board's data file,
- * docs/demos/mockup-board-2/src/42-tabs-data.js). Where the code's own words have moved on since that
- * file was written (the Text size row, plan 89), the code's words are the ones kept here.
+ * cannot drift between the tab and the checklist (the density mock-up's data file,
+ * docs/demos/mockup-board-2/src/42-tabs-data.js). Where the code's own words differ from that
+ * file (the Text size row), the code's words are the ones kept here.
  *
  * Does not: Draw anything or wire the D-pad (SettingsTab.tsx and useSettingsTabFocus.ts do).
  */
@@ -64,14 +64,14 @@ export const CHAT_TEXT_SIZE_LABEL: Record<ChatTextSize, string> = {
   large: "Large",
 };
 
-/** The spoiler tier row's three buttons (plan 98): the pick that hides the most first. */
+/** The spoiler tier row's three buttons: the pick that hides the most first. */
 export const SPOILER_TIER_LABEL: Record<SpoilerTier, string> = {
   strict: "Hide more",
   default: "Default",
   open: "Hide less",
 };
 
-/** The speech-to-text models' short names, as the drawing has them, and their full words (the buttons' labels for a screen reader). */
+/** The speech-to-text models' short names and their full words (the buttons' labels for a screen reader). */
 export const VOICE_STT_MODEL_SHORT_LABEL: Record<VoiceSttModelId, string> = {
   "tiny.en": "tiny.en · faster",
   "base.en": "base.en · better",
@@ -82,19 +82,17 @@ export const VOICE_STT_MODEL_FULL_LABEL: Record<VoiceSttModelId, string> = {
 };
 
 /**
- * The switch under the Screenshot quality buttons (plan 110d, lane NC) and the line under it while "Read game &
- * screenshot context" is off: board 9, tab 6, call d2 (B9T6_SW and B9T6_SW_GREY in
- * docs/demos/mockup-board-9/src/76-shot-notice.js), word for word.
+ * The switch under the Screenshot quality buttons and the line under it while "Read game &
+ * screenshot context" is off.
  */
 export const SCREENSHOT_NOTICE_LABEL = "Offer to ask about new screenshots";
 export const SCREENSHOT_NOTICE_GREYED = "Turn on 'Read game & screenshot context' first.";
-/** The line under the greyed switch while Steam's Kids lock is on: board 10, tab 6, card k4-A (plan 111), word for word. */
+/** The line under the greyed switch while Steam's Kids lock is on. */
 export const SCREENSHOT_NOTICE_LOCKED = "Parental controls keep screenshot notices off.";
 
-/** The rows' longer text, as the tab printed it before it folded. */
+/** The rows' longer text, which the help strip shows while the ring is on the row. */
 export const SETTINGS_ROW_HELP = {
   screenshot: "For vision questions — lower quality uses less memory.",
-  /* Board 9, tab 6, call d2 (B9T6_SW_HELP in docs/demos/mockup-board-9/src/76-shot-notice.js), word for word. */
   screenshotNotice: "A notice after each Steam screenshot. Needs 'Read game & screenshot context'.",
   textSize:
     "How big the words are, everywhere in bonsAI: the tabs, the chat, the chips, the question box and Settings. Rows keep their height, so a long chat name is cut off sooner on Large.",
@@ -118,7 +116,7 @@ export function accentIntensityHelp(id: AiCharacterAccentIntensityId): string {
 
 export interface SettingsFoldValues {
   screenshotAttachmentPreset: ScreenshotAttachmentPreset;
-  /** The "Offer to ask about new screenshots" switch, in the same section as the quality buttons (board 9, d2). */
+  /** The "Offer to ask about new screenshots" switch, in the same section as the quality buttons. */
   screenshotNotice: boolean;
   chatTextSize: ChatTextSize;
   rememberTyped: boolean;

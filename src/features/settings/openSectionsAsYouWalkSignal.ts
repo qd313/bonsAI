@@ -2,7 +2,7 @@
  * Title: The "Open sections as you walk" switch, read and changed without a new prop
  *
  * Purpose: The Developer switch that makes a folded tab's sections open and close as the D-pad walks through them
- * (plan 105, lane C2) is read in two places several files below usePluginSettings: the folded tabs' landing rule
+ * is read in two places several files below usePluginSettings: the folded tabs' landing rule
  * (folded-tabs/autoFold.ts), at every landing, and the switch's own row on the Developer tab, which also changes
  * it. Both read it from here, and the row changes it through the function published with the value.
  *

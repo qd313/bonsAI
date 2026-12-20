@@ -1,16 +1,15 @@
 /**
  * Title: Settings tab -- the "Offer to ask about new screenshots" switch
  *
- * Purpose: The switch that turns on bonsAI's notice after each Steam screenshot (plan 110d, lane NC). It sits right
- * under the three Screenshot quality buttons, in the same section, and starts off (pick d2-off: nobody gets the
- * notice until they turn it on). Its longer line rides on the row for the help strip at the bottom of the panel.
+ * Purpose: The switch that turns on bonsAI's notice after each Steam screenshot. It sits right
+ * under the three Screenshot quality buttons, in the same section, and starts off, so nobody gets the
+ * notice until they turn it on. Its longer line rides on the row for the help strip at the bottom of the panel.
  * While "Read game & screenshot context" is off the switch is greyed, with one line under it saying what to turn on
  * first, and A on it opens that permission instead of changing anything. While Steam's Kids lock is on it is greyed
- * and shows off, with "Parental controls keep screenshot notices off." under it, and A on it does nothing at all
- * (board 10, tab 6, card k4-A, plan 111); the saved value comes back when the lock ends.
+ * and shows off, with "Parental controls keep screenshot notices off." under it, and A on it does nothing at all;
+ * the saved value comes back when the lock ends.
  *
- * Used for: SettingsTab, inside the folded "Screenshot quality" section. The words and the place are board 9's,
- * tab 6, call d2 (docs/demos/mockup-board-9/src/76-shot-notice.js); the words live in settingsTabFolds.ts.
+ * Used for: SettingsTab, inside the folded "Screenshot quality" section. The words live in settingsTabFolds.ts.
  *
  * Solves: The notice after a screenshot needs a person's yes before it shows, and that yes needs a place to be
  * given and taken back. The value, the permission and the setter come from screenshotNoticeSignal.ts, so nothing
@@ -42,7 +41,7 @@ export type SettingsTabScreenshotNoticeRowProps = {
   onJumpToPermission?: (capability: BonsaiCapabilityKey) => void;
 };
 
-/** Greyed rows are 45% opacity and stay stops (docs/design-tokens.md); the line under it is the drawing's 11-point blue-grey. */
+/** Greyed rows are 45% opacity and stay stops (docs/design-tokens.md); the line under it is 11-point blue-grey. */
 const GREYED_OPACITY = 0.45;
 
 export const SettingsTabScreenshotNoticeRow: React.FC<SettingsTabScreenshotNoticeRowProps> = ({ nav, onJumpToPermission }) => {

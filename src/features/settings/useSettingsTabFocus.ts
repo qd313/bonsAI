@@ -3,7 +3,7 @@
  *
  * Purpose: Lists the Settings tab's sections in order with where the ring enters each one from above
  * (its first control) and from below (its last), which the section lines use for Down into an open
- * section and Up into the open section above (plan 91 § 6; FoldedSection.tsx). Also hands each section
+ * section and Up into the open section above (FoldedSection.tsx). Also hands each section
  * body a ref, so those two entries find their control inside that body and nowhere else. Each entry also
  * carries finders for the same two controls (`firstStop`, `lastStop`), which find without moving: "Open
  * sections as you walk" (autoFold.ts) reads them to know a section's first and last setting.
@@ -36,7 +36,7 @@ const STOP_SELECTOR = "[tabindex], button, input";
 
 /**
  * Sections that are one row of buttons: the ring enters on the first button from above and from below. Screenshot
- * quality left this set in plan 110d: its last control is the screenshot notice's switch, entered from below.
+ * quality is not in this set: its last control is the screenshot notice's switch, entered from below.
  */
 const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsize"]);
 
@@ -44,7 +44,7 @@ const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsiz
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
  * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
  * entry button's own marker, read inside the section body only. Data, the last section, is entered from below by Up
- * from the Open all button, and enters on Clear cache..., the button Down leaves from (plan 106 F1).
+ * from the Open all button, and enters on Clear cache..., the button Down leaves from.
  */
 const ENTRY_BUTTON_OF_LAST_ROW: Readonly<Partial<Record<SettingsSectionId, string>>> = {
   spoilers: '[data-bonsai-spoiler-tier-row="true"] [data-bonsai-choice-entry="true"]',

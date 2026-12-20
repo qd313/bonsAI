@@ -1,8 +1,8 @@
 /**
  * Title: The "Offer to ask about new screenshots" switch, read and changed without a new prop
  *
- * Purpose: The Settings switch that turns on bonsAI's notice after each Steam screenshot (plan 110d, lane NC;
- * the setting `screenshot_notice_enabled`, off until a person turns it on, pick d2-off). Its row sits several
+ * Purpose: The Settings switch that turns on bonsAI's notice after each Steam screenshot (the
+ * setting `screenshot_notice_enabled`, off until a person turns it on). Its row sits several
  * files below usePluginSettings, and it also needs to know whether "Read game & screenshot context" is on,
  * because the switch is greyed while that permission is off. Both values, and the way to change the switch,
  * are read from here.
@@ -31,7 +31,7 @@ export type ScreenshotNoticeState = {
   on: boolean;
   /** "Read game & screenshot context" (the back end's media_library_access); the switch is greyed without it. */
   permission: boolean;
-  /** Steam's Kids lock is on: the switch is greyed and off, and a press changes nothing (plan 111, card k4-A). */
+  /** Steam's Kids lock is on: the switch is greyed and off, and a press changes nothing. */
   locked: boolean;
 };
 

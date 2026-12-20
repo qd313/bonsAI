@@ -4,19 +4,19 @@
  * Purpose: The "Text size" choice in Settings: Tiny, Small, Normal or Large, drawn as four buttons side
  * by side, the same shape as Screenshot quality. It sets how big the words are
  * everywhere in bonsAI: the tab bar, the chat's name, the chat itself, the chips, the question box and
- * every other tab (plan 89). Steam's own controls, whose size Steam sets, may not follow.
+ * every other tab. Steam's own controls, whose size Steam sets, may not follow.
  *
- * Used for: SettingsTab, inside the folded "Text size" section (plan 91 § 2b, plan 92 T1). The words that
- * used to sit above the buttons ride on the row for the help strip at the bottom of the panel.
+ * Used for: SettingsTab, inside the folded "Text size" section. The row's longer words ride on the row for
+ * the help strip at the bottom of the panel, not above the buttons.
  *
- * Solves: Plan 87 call 3, widened by plan 89. A person who finds the words too small (or too big) on the
- * Deck's panel gets one plain row to fix it.
+ * Solves: A person who finds the words too small (or too big) on the Deck's panel gets one plain row to
+ * fix it.
  *
  * Does not: Scale anything. The size is written to `--bonsai-text-scale` on the plugin's root
  * (src/shared/text-size/chatTextSize.ts) and every font size in the plugin reads it (src/styles/textPx.ts).
  *
  * Focus: one `Focusable` with `flow-children="horizontal"` holding four buttons (SettingsTabChoiceRow).
- * Left and Right are Steam's own and move the ring along the four, scrolling the page not at all (plan 89).
+ * Left and Right are Steam's own and move the ring along the four, and the page does not scroll.
  * The row carries only Up and Down, handed in by the tab (`nav`) to go to its section's line and the next
  * line (see docs/focus-graph.md, "The Text size row").
  */

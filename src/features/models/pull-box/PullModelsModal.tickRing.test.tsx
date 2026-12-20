@@ -20,7 +20,7 @@ configure({ asyncUtilTimeout: 10000 });
 
 import { OllamaModelsHubModal } from "../OllamaModelsHubModal";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
-import { buildModalPortalStylesheet } from "./gamepadAndPullModels";
+import { buildModalPortalStylesheet } from "../../../styles/modalPortalStylesheet";
 import { setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
 import { openModelWords } from "../../../test-harness/openModelWords";

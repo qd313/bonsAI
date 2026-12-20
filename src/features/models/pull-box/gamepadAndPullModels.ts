@@ -1,17 +1,10 @@
 /**
- * Title: Focus rings, popup style bundle, and the Pull Models table
+ * Title: The look of the AI models box and its table
  *
- * Purpose: A grab-bag file holding three things that each needed a home
- * and did not fit anywhere else:
- *   1. The white ring drawn around a button when the D-pad lands on it,
- *      shared by many separate buttons across the plugin (the AI
- *      character picker, the Ask bar, the models hub, and more).
- *   2. One small function that bundles every stylesheet a Steam popup
- *      needs into a single string, since a popup renders outside the
- *      plugin's normal styling and has to carry its own.
- *   3. The entire look of the Pull Models popup — the table listing every
- *      downloadable AI model, its filter chips, and its buttons — plus a
- *      small on-screen debug overlay tacked onto the very end of the file.
+ * Purpose: The entire look of the Pull Models popup: the table listing every downloadable AI model, its
+ * filter chips, and its buttons, plus the measures its list is laid out by (the row gap, the row padding and
+ * the column tracks, which a test reads back to check the list still fits). A small on-screen debug overlay's
+ * rules are added at the very end.
  *
  *     ┌─ AI models box ─────────────────────────────────────────┐
  *     │ ┌ filters column ┐ ┌ pull│model     │size│modes│fit│del ┐ │
@@ -20,36 +13,20 @@
  *     │ └────────────────┘ └──────────────────────────────────────┘ │
  *     └─────────────────────────────────────────────────────────────┘
  *
- * Used for: The main plugin stylesheet (the focus rings), and separately
- * every popup opened with Decky's showModal (the bundle and the table).
+ * Used for: the plugin's own stylesheet (styles/bonsaiScopeStylesheet.ts) and the bundle every popup carries
+ * (styles/modalPortalStylesheet.ts).
  *
- * Does not: Style the tab strip's own colored ring, which keeps the AI
- * character's accent color on purpose instead of turning white — see
- * section-1.ts.
+ * Solves: Kept the models table under a name that says what it is. It shared a file with the white focus
+ * ring and the popup bundle, which now live in styles/ (plan 112).
  *
- * How it works: in file order —
- * 1. `buildGamepadFocusRingStylesheet()` — the shared white ring, grouped
- *    by which controls get it: menu items get a thinner ring drawn
- *    inside their own edge, and most buttons get the fuller outer ring.
- *    The suggestion chips are the one group that does not take it: since
- *    2026-09-17 they show a lit bar along their own bottom edge instead,
- *    drawn inside the chip where the row around them cannot cut it off
- *    (plan 60). That bar lives in section-4.ts.
- * 2. `buildModalPortalStylesheet()` — joins the ring rules, the Pull
- *    Models table, and the rename-a-chat popup styling into one string
- *    for a Steam popup to carry with it.
- * 3. `buildPullModelsStylesheet()` — color variables, the popup's outer
- *    shell and header, the filters column beside the list and its chips
- *    (plan 91; its width and the list's columns are the constants below,
- *    which a test reads back to check the list still fits), the model table itself (its
- *    header row and each model's row of columns), the pull/install/
- *    delete buttons, and, appended at the very end and unrelated to
- *    everything above it, the on-screen debug overlay's rules (they live in
- *    developer/debugOverlayStylesheet.ts).
+ * Does not: Draw the white focus ring (styles/gamepadFocusRing.ts) or gather the popup bundle.
+ *
+ * How it works: `buildPullModelsStylesheet()` returns, in file order, the colour variables, the popup's outer
+ * shell and header, the filter strip (pullModelsStripStylesheet.ts), the model table itself (its header row
+ * and each model's row of columns), the pull/install/delete buttons, and the debug overlay's rules (they
+ * live in developer/debugOverlayStylesheet.ts).
  */
-import { buildChatSlotModalStylesheet } from "../../chats/slots/chatSlotModal";
-import { buildGamepadFocusRingStylesheet } from "../../../styles/gamepadFocusRing";
-import { TEXT_SCALE_ROOT_CSS, textPx } from "../../../styles/textPx";
+import { textPx } from "../../../styles/textPx";
 import { TEXT_SCALE_VAR } from "../../../shared/text-size/chatTextSize";
 import {
   BODY_LIFT_PX,
@@ -66,21 +43,6 @@ import {
 } from "./pullModelsBoxRoom";
 import { buildPullModelsStripStylesheet } from "./pullModelsStripStylesheet";
 import { buildDebugOverlayStylesheet } from "../../developer/debugOverlayStylesheet";
-
-/**
- * In: nothing.
- * Out: one combined CSS string — the focus rings, the Pull Models table,
- * and the rename-a-chat popup styling, joined together.
- * Can go wrong: nothing — always returns the same fixed string.
- *
- * Every popup opened with Decky's showModal renders outside the plugin's
- * normal box on screen, so none of the plugin's usual stylesheet reaches
- * it. This is the one function that gathers everything a popup might
- * need into a single string it can carry with it.
- */
-export function buildModalPortalStylesheet(): string {
-  return `${TEXT_SCALE_ROOT_CSS}${buildGamepadFocusRingStylesheet()}${buildPullModelsStylesheet()}${buildChatSlotModalStylesheet()}`;
-}
 
 
 /**

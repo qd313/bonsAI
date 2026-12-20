@@ -23,10 +23,8 @@ import { buildFoldedTabsSection } from "../features/folded-tabs/foldedTabs";
 import { buildJobLookSection } from "../features/downloads/jobLook";
 import { buildUserNotesSection } from "../features/user-notes/userNotes";
 import { buildGamepadFocusRingStylesheet } from "./gamepadFocusRing";
-import {
-  buildPullModelsStylesheet,
-  buildModalPortalStylesheet,
-} from "../features/models/pull-box/gamepadAndPullModels";
+import { buildPullModelsStylesheet } from "../features/models/pull-box/gamepadAndPullModels";
+import { buildModalPortalStylesheet } from "./modalPortalStylesheet";
 
 /** Scoped Deck/QAM CSS injected once under `.bonsai-scope`. */
 export function buildBonsaiScopeStylesheet(): string {

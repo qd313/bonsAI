@@ -12,7 +12,6 @@
  *           MainTabChatTranscript.detailsTabs.test.tsx for that. Does not exercise Steam's own
  *           gamepad ring -- jsdom has none; "focused" here means the element's own focus().
  */
-import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 
@@ -25,17 +24,11 @@ const hoisted = vi.hoisted(() => ({
   focusableProps: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../../test-harness/fakeDeckyUi");
-  const RealFocusable = stubs.Focusable;
-  const CapturingFocusable = React.forwardRef<HTMLDivElement, Record<string, unknown>>(
-    function CapturingFocusable(props, ref) {
-      hoisted.focusableProps.push(props);
-      return <RealFocusable {...props} ref={ref} />;
-    }
-  );
-  return { ...stubs, Focusable: CapturingFocusable };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../../test-harness/deckyUiOverrides")).deckyUiRecordingFocusableProps((props) => {
+    hoisted.focusableProps.push(props);
+  }),
+);
 
 const CHIP_SNAPSHOT: ChatSlotTurnTransparency = {
   route: "game_context",

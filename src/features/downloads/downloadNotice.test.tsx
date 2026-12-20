@@ -23,16 +23,11 @@ const hoisted = vi.hoisted(() => ({
   hold: null as Promise<void> | null,
 }));
 
-vi.mock("@decky/ui", async () => {
-  const stubs = await import("../../test-harness/fakeDeckyUi");
-  return {
-    ...stubs,
-    showModal: (content: unknown) => {
-      hoisted.modal = content;
-      return { Close: () => {} };
-    },
-  };
-});
+vi.mock("@decky/ui", async () =>
+  (await import("../../test-harness/deckyUiOverrides")).deckyUiHandingOverBox((content: unknown) => {
+    hoisted.modal = content;
+  }),
+);
 vi.mock("@decky/api", () => ({ toaster: { toast: (t: unknown) => hoisted.toasts.push(t) } }));
 vi.mock("../../shared/deckyCall", () => ({
   DECKY_RPC_TIMEOUT_MS: 1000,

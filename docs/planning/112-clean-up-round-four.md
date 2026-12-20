@@ -680,3 +680,48 @@ settings stay written by hand. The screen's names come from one naming rule, wit
 **The Deck, block 1a:** 26 records against last night's. In 24 nothing differs but words that move by themselves: suggestion chips, a "10 h" label, live download
 sizes. Two are looked at again in block 1b: the empty chat (the question box had typing focus this time) and where the highlight lands on
 Permissions at Large text.
+
+**10:10, the window reset.** Started at once: the Deck's block 1b, the first settings step, the switch of the test files to the shared
+stand-ins, and the auditor on the style notes and the tool server's pages. Then the roadmap entries, the later settings steps and
+Deck block 1c. Usage 23 percent at 10:32.
+
+**The auditor on the style notes and the tool server's pages:** nothing a player sees changed, shown with the auditor's own script and a real style
+parser (3,043 rows). Seven small wordings put right.
+
+**The first settings step:** the screen's names are worked out from the saved names by one rule, and three hand-written lists of 46 rows are gone. All 46
+names and 350 of 350 saved messages are the same as from the old code.
+
+**94 test files** take their copied lines from one shared place: the same 979 tests, 345 lines fewer.
+
+**The Deck, block 1b:** the three menus answer every press as last night. One question in each mode, a follow-up, two Stops and a question after a
+Stop all work, and the log is clean. Two lines of the instructions were wrong and the plugin right: a stopped answer keeps its half, and B in the
+Session box closes the whole panel. Two finds, both older than the clean-up, went on the roadmap: the word "thermal" in a game
+question brings advice about Deck power, and a Stop pressed just after the answer has ended starts the microphone.
+
+**Three mistakes of the session's own,** none with a consequence: a full check started without naming its branch (refused at once); a comparison over the
+whole clean-up started beside a running full check (stopped after two minutes); and at 10:12 a proof that read output saved before the change
+it was meant to prove (made again, and the same).
+
+**Plan 113 is drafted,** seven lessons joined the lessons file, and the instructions for the last Deck round, the settings, are written.
+
+**10:36, group 10 landed:** the notes inside the style code and the tool server's pages. Full check green on the first run.
+
+**The auditor on the first settings step: LAND,** nothing to put right: 21,674 comparisons without a difference. It also found that the proof for
+comment commits does not see a change that touches only types. The session checked all 76 comment commits again, types included: one
+difference, two empty comment brackets. A helper closes the gap in the tool.
+
+**The auditor on the 94 test files: LAND.** On the new documents it asked for fifteen small corrections, all made.
+
+**The workshop** holds this session's files in a commit of its own (337 files, by name). Thousands of files there belong to other sessions and were
+left alone.
+
+**10:48, group 11 landed:** the first settings step and the last 100 switched test files. Full check green on the first run: 5,670 back-end tests and
+8,251 screen tests.
+
+**Settings, steps two and three, are built:** the 17 plain switches are named once, in `scripts/settings_list.json`. A script writes the two files both
+halves read and the switches' lines in the defaults file, and the quick check fails when they differ. A new switch is written in four places, not the three
+that were hoped for: its line in the settings type stays, because the note beside it would be lost. It was nine. Old against new: 4,088
+answers on the back end's side and 3,888 on the screen's, all the same.
+
+**Room in the full documents:** the testing guide from 98 to 78 percent of its limit, the roadmap from 91 to 79, the knowledge roadmap from 95 to 80. The
+list of parked work stays at 92: less would cut the reasons why something is parked. Nothing was reworded; 3,716 old lines were found again.

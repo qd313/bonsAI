@@ -106,7 +106,6 @@ if PLUGIN_ROOT not in sys.path:
 from backend.ask.ollama_service import (
     append_deck_tdp_sysfs_grounding,
     build_system_prompt,
-    close_stopped_chat_connection,
     preload_ask_model_sync,
     spawn_ollama_stop_thread,
 )
@@ -1940,64 +1939,9 @@ class Plugin:
 
     async def abort_background_game_ai(self):
         """Frontend Stop: unblock in-flight urllib read(s); Ollama may stop once the TCP session closes."""
-        evt = getattr(self, "_abort_current_ollama_chat", None)
-        if isinstance(evt, threading.Event):
-            evt.set()
-            logger.info(
-                "abort_background_game_ai: stop requested — closing HTTP read; watching the AI worker (model stays loaded)"
-            )
-
-        # Closing the connection is the stop; the model stays loaded (2026-09-26). One still being
-        # opened is closed on a small thread, never by waiting here (this is the event loop). The
-        # watch only unloads a local worker still busy long after Stop, and must not mistake a
-        # newer question's work for it: every model call starts with a fresh ready-event.
-        stopped_evt = getattr(self, "_chat_resp_ready_evt", None)
-        close_stopped_chat_connection(self, stopped_evt, logger)
-        spawn_ollama_stop_thread(
-            str(getattr(self, "_active_ollama_chat_pc_ip", None) or "").strip(),
-            getattr(self, "_active_ollama_chat_model", None),
-            logger,
-            newer_request_started=lambda: getattr(self, "_chat_resp_ready_evt", None) is not stopped_evt,
-        )
-        with self._partial_response_lock:
-            snap = self._partial_stream_snapshot
-            if snap.get("request_id") == self._background_state.get("request_id"):
-                snap["streaming"] = False
-        async with self._background_lock:
-            task = self._background_task
-            if task is not None and not task.done():
-                task.cancel()
-            self._background_task = None
-
-            rid = self._background_state.get("request_id")
-            if rid is not None and self._background_state.get("status") == "pending":
-                cancel_response = self._cancelled_response_text(rid, "Request cancelled.")
-                self._background_state = {
-                    **self._background_state,
-                    "status": "cancelled",
-                    "success": False,
-                    "response": cancel_response,
-                    "cancelled": True,
-                    "completed_at": time.time(),
-                    "partial_response": None,
-                    "streaming": False,
-                }
-                if isinstance(rid, int):
-                    slot_id = self._chat_slot_by_request.pop(rid, None)
-                    if slot_id is not None:
-                        await chat_turn_recorder.record_assistant_turn(
-                            self,
-                            slot_id=slot_id,
-                            response_text=cancel_response,
-                            # The game the cancelled ask was about, off the state dict this
-                            # method just rewrote (it spreads the pending state, so `app_id`
-                            # from `pending_background_state` survives the cancel).
-                            app_id=str(self._background_state.get("app_id") or ""),
-                            app_name="",
-                            outcome="stopped", auto_pick=self._background_state.get("auto_pick"),
-                        )
-        await self._maybe_app_log("ask.abort", "background ask abort requested")
-        return {"ok": True}
+        # Looked up here, at call time, and handed in: a test that swaps `spawn_ollama_stop_thread`
+        # on this module must still reach the call that stops the AI.
+        return await background_ask_rpc.abort_background_game_ai(self, spawn_ollama_stop_thread)
 
     async def _forget_game_ai_carried_context(self):
         """Settings' *Clear session*, first step. Input: none.

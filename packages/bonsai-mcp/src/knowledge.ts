@@ -202,17 +202,17 @@ export function readFileBody(entry: KnowledgeEntry): string {
 /** When to fetch full policy body (slim bootstrap — avoid dumping full ALWAYS/NEVER every session). */
 const POLICY_FETCH_WHEN: Record<string, string> = {
   "decky-ui-focus": "editing Settings/QAM/D-pad or fixing focus bugs",
-  "decky-plugin-studio": "DPS bugs, preview/deploy MCP, or Init Pack changes",
-  "git-branch": "branching, push, or Bugbot Autofix questions",
+  "decky-plugin-studio": "Decky Plugin Studio bugs, its deck_*/plugin_* tools, or Init Pack changes",
+  "git-branch": "branching, push rules, or the push hook",
   "permissions-safety": "permissions, privileged RPCs, or consent UX",
   "plan-accountability": "drafting plans or triaging subagent reports",
   "runtime-ownership": "empty/truncated AI replies or multi-writer runtime bugs",
-  "scripts-automation": "build/deploy, watch-deploy, or debug ingest tunnels",
+  "scripts-automation": "build/deploy, flaky-deploy retries, or the debug ingest tunnel",
 };
 
 /**
  * Slim session bootstrap: policy ids + one-liners. Full bodies via `bonsai.policy.get`.
- * Shared by MCP tool and Cursor sessionStart hook.
+ * Used by the `bonsai.session.bootstrap` tool. No hook runs it at session start.
  */
 export function formatSessionBootstrap(opts?: { autoInjected?: boolean }): string {
   const policies = getPolicies({ alwaysApply: true });
@@ -222,7 +222,7 @@ export function formatSessionBootstrap(opts?: { autoInjected?: boolean }): strin
     return `- \`${p.id}\` — ${desc}. Fetch when ${when} (\`bonsai.policy.get\` id=\`${p.id}\`).`;
   });
   const title = opts?.autoInjected
-    ? "# bonsAI session bootstrap (auto-injected at sessionStart)"
+    ? "# bonsAI session bootstrap (auto-injected)"
     : "# bonsAI session bootstrap";
   return [
     title,
@@ -231,7 +231,7 @@ export function formatSessionBootstrap(opts?: { autoInjected?: boolean }): strin
     "",
     "Index: `bonsai://index`",
     "",
-    "Deck operations: **decky-plugin-studio** (`plugin.build`, `deck.deploy`, `preview.*`).",
+    "Deck operations: **decky-plugin-studio** (`plugin_build`, `deck_deploy`, `deck_*`).",
     "",
     "Always-on policies (ids only — do **not** re-fetch full bodies unless the task needs them):",
     "",

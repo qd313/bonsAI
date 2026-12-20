@@ -16,39 +16,35 @@ import { buildArchitectureMaps, mapMissingMessage } from "./architectureMaps.js"
 import { knowledgeDir, resolveRepoRoot, subagentReportsPath } from "./paths.js";
 
 const DECKY_STUDIO_TOOLS = [
-  "deck.configure",
-  "deck.startTunnel",
-  "deck.stopTunnel",
-  "deck.probeIngest",
-  "deck.tailIngest",
-  "deck.captureScreenshot",
-  "deck.deploy",
-  "plugin.detect",
-  "plugin.build",
-  "plugin.verifyZip",
-  "preview.start",
-  "preview.stop",
-  "preview.status",
-  "preview.injectFocusEvent",
-  "preview.setHardware",
-  "preview.runSequence",
-  "preview.callRpc",
-  "preview.readLog",
-  "preview.snapshotDom",
-  "preview.captureScreenshot",
+  "deck_configure",
+  "deck_status",
+  "deck_startTunnel",
+  "deck_stopTunnel",
+  "deck_probeIngest",
+  "deck_tailIngest",
+  "deck_captureScreenshot",
+  "deck_deploy",
+  "deck_openPlugin",
+  "deck_pressButton",
+  "deck_walkTo",
+  "deck_sweep",
+  "deck_runSequence",
+  "plugin_detect",
+  "plugin_build",
+  "plugin_verifyZip",
 ];
 
 const TRIAGE_PROMPTS: Record<string, string> = {
   "bonsai/triage/focus-bug": `# Focus bug triage (bonsAI)
 
-1. **Screenshots first** if the user mentions a capture / "see screenshot" / files in \`screenshots/\`: follow skill **decky-screenshot-ingest** (Shell list by mtime — \`screenshots/\` is gitignored; Glob misses it). Do not ask the user to paste images.
+1. **Screenshots first** if the user mentions a capture / "see screenshot" / files in \`screenshots/\`: follow \`bonsai://workflow/screenshot-ingest\` (list by mtime with a shell command — \`screenshots/\` is gitignored; a file search misses it). Do not ask the user to paste images.
 2. Classify: focus-graph vs layout vs backend.
 3. Name the **section parent** focus stops; match Pattern A/B/C/D in \`bonsai://architecture/focus-graph-patterns\` before editing leaves.
 4. Verify Decky callbacks fire (\`onMoveLeft\`, \`onMoveRight\`, \`onOKButton\`) before DOM \`keydown\`.
 5. Never gate on \`modal.contains(activeElement)\` alone — traverse Shadow DOM hosts. Never \`querySelector\` / aria for sibling hops — use mount-time refs/registry; return \`true\` from \`onMove*\` when registered.
 6. Measure geometry before CSS changes; no ref-set inline styles on React nodes.
 7. One evidence-backed fix as the **main agent**. If still wrong after that, or user asks to instrument/prove root cause → Task / \`@master-debugger\` (\`bonsai/persona/master-debugger\`).
-8. Deploy with \`plugin.build\` or \`./scripts/build.ps1\` / \`./scripts/build.sh\`. Preview does **not** validate Deck focus graphs.
+8. Deploy with \`plugin_build\` or \`./scripts/build.ps1\` / \`./scripts/build.sh\`. Only the Deck validates focus graphs; there is no preview.
 9. Log via \`dbg_fe_log\` RPC when remote Deck cannot reach PC ingest.
 `,
   "bonsai/triage/empty-ai-reply": `# Empty AI reply triage (bonsAI)

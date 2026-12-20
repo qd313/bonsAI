@@ -94,10 +94,7 @@ from typing import Any, Optional
 import decky
 
 from backend.core.capabilities import capability_enabled
-from backend.characters.ai_character_service import (
-    build_roleplay_system_suffix_meta,
-    spy_lying_mode_active,
-)
+from backend.characters.ai_character_service import spy_lying_mode_active
 from backend.answer.destructive_advice_guard import (
     append_destructive_advice_notice,
     check_destructive_advice,
@@ -111,7 +108,6 @@ from backend.ollama import ollama_game_unload, ollama_keep_alive_rule
 from backend.knowledge.kb_notes_footers import append_kb_notes_footers
 from backend.knowledge.kb_notes_turn_flags import notes_for_the_ai, prompt_turn_flags
 from backend.prompts.ollama_prompts import (
-    build_reply_followup_context_block,
     extract_strategy_asked_entity,
     kb_card_names,
     kb_text_covers_asked_entity,
@@ -123,7 +119,7 @@ from backend.ask.ollama_service import (
     user_asks_ollama_bonsai_host_or_latency,
 )
 from backend.ask.ask_early_returns import refuse_or_answer_early
-from backend.ask.ask_turn_facts import chat_and_game_of_this_turn
+from backend.ask.ask_turn_facts import chat_and_game_of_this_turn, follow_up_and_character_of_this_turn
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -277,26 +273,9 @@ async def run_game_ai_request(
         )
         app_context = "active" if app_id else "none"
 
-        if reply_followup:
-            followup_block = build_reply_followup_context_block(
-                str(reply_followup.get("chip_id") or ""),
-                str(reply_followup.get("parent_question") or ""),
-                str(reply_followup.get("parent_answer") or ""),
-            )
-            question_for_model = f"{followup_block}\n{question_for_model}"
-
-        preferred_model = (
-            str(reply_followup.get("preferred_model") or "").strip() or None
-            if isinstance(reply_followup, dict)
-            else None
+        question_for_model, preferred_model, chat_id, rp_meta = follow_up_and_character_of_this_turn(
+            question_for_model, reply_followup, request_chat, settings, ask_mode, roleplay_meta
         )
-
-        chat_id = str(request_chat.get("id") or "")
-        kb_followup_memory.seed(chat_id, request_chat.get("subject"))
-        # The opening blurb is composed by start_background_game_ai and published before this task
-        # runs, so there is no second opener here -- a duplicate compose is what made the line
-        # rewrite itself from one generic opener to another within the first poll.
-        rp_meta = roleplay_meta or build_roleplay_system_suffix_meta(settings, ask_mode)
 
         proton_attachment_text = ""
         proton_sources: list = []

@@ -1,12 +1,14 @@
-"""Title: The facts of one Ask turn: which chat and which game it is about
+"""Title: The facts of one Ask turn: which chat, which game, and the follow-up wording
 
-Purpose: Before an Ask question can be searched or answered, it has to be settled which saved chat
-it belongs to and which game it is about. Usually that is the game Steam says is running. A question
-that names a story game while a different game runs is answered about the named one, for that one
-turn. This file settles both and hands them back as one record.
+Purpose: Before an Ask question can be searched or answered, a few plain facts about it have to be
+settled. Which saved chat it belongs to and which game it is about (usually the game Steam says is
+running; a question that names a story game while a different game runs is answered about the named
+one, for that one turn). What the question looks like once a "refine my last answer" button's earlier
+question and answer are put in front of it. And which character voice speaks, picked exactly once.
+This file settles them, one named step each, and hands each answer back as one record.
 
-Used for: Called once per question by ``run_game_ai_request`` in game_ai_request.py, right after the
-early exits.
+Used for: Called once per question, in order, by ``run_game_ai_request`` in game_ai_request.py, right
+after the early exits.
 
 Solves: These facts were the first stretch of a thousand-line function and every later step reads
 them. A named step, with what it needs and what it hands back, makes the order they run in easy to see.
@@ -19,6 +21,9 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple, Optional
 
+from backend.characters.ai_character_service import build_roleplay_system_suffix_meta
+from backend.knowledge import kb_followup_memory
+from backend.prompts.ollama_prompts import build_reply_followup_context_block
 from backend.spoilers.spoiler_title_profiles import (
     questions_the_answer_above_answered,
     set_aside_running_game_for_named_story_game,
@@ -77,3 +82,50 @@ def chat_and_game_of_this_turn(
         ),
     )
     return ChatAndGame(active_rid, request_chat, app_id, app_name, named_story_game, title_text)
+
+
+class FollowUpFacts(NamedTuple):
+    """The question as the AI will read it, the chat's id, the model a button asked for, the voice."""
+
+    question_for_model: str
+    preferred_model: Optional[str]
+    chat_id: str
+    rp_meta: Any
+
+
+def follow_up_and_character_of_this_turn(
+    question_for_model: str,
+    reply_followup: Optional[dict],
+    request_chat: dict,
+    settings: dict,
+    ask_mode: str,
+    roleplay_meta: Any,
+) -> FollowUpFacts:
+    """The question with a refine button's earlier question and answer in front of it, the model
+    that button asked for, the chat's id (its remembered subject is loaded back into memory here),
+    and the character voice.
+
+    Needs the chat found by ``chat_and_game_of_this_turn``. The voice is the one the caller already
+    picked (``roleplay_meta``) or, when none was handed in, it is picked here, once.
+    """
+    if reply_followup:
+        followup_block = build_reply_followup_context_block(
+            str(reply_followup.get("chip_id") or ""),
+            str(reply_followup.get("parent_question") or ""),
+            str(reply_followup.get("parent_answer") or ""),
+        )
+        question_for_model = f"{followup_block}\n{question_for_model}"
+
+    preferred_model = (
+        str(reply_followup.get("preferred_model") or "").strip() or None
+        if isinstance(reply_followup, dict)
+        else None
+    )
+
+    chat_id = str(request_chat.get("id") or "")
+    kb_followup_memory.seed(chat_id, request_chat.get("subject"))
+    # The opening blurb is composed by start_background_game_ai and published before this task
+    # runs, so there is no second opener here -- a duplicate compose is what made the line
+    # rewrite itself from one generic opener to another within the first poll.
+    rp_meta = roleplay_meta or build_roleplay_system_suffix_meta(settings, ask_mode)
+    return FollowUpFacts(question_for_model, preferred_model, chat_id, rp_meta)

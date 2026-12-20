@@ -171,8 +171,8 @@ def extract_question_snippet_for_prompt(question: str, max_len: int = 56) -> str
     """Short user-topic snippet for status-line instructions (avoid circular import with stream tags).
 
     Built from the person's own words only: the "FOLLOW-UP CONTEXT" reminder that
-    ``ask_turn_facts.py`` and ``game_ai_request.py`` add to a follow-up (in front of a typed one,
-    behind a choice button's) is cut out first, or the example status line would quote the
+    ``game_ai_request.py`` adds to a follow-up (in front of a typed one, behind a choice button's)
+    is cut out first, or the example status line would quote the
     reminder's opening words as the question's topic and the model could copy that shape into
     the line the person reads.
     """

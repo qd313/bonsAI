@@ -340,8 +340,8 @@ async def run_game_ai_request(
 
     ``question_for_display``: the friendly caption the caller already worked out for this turn,
     when it differs from ``question`` itself -- e.g. a branch pick sends
-    ``"[Strategy follow-up] I'm at: …"`` but the caller (main.py's background accept step) already
-    has ``"I'm at: …"`` on hand, the same text the saved turn header shows. Preferred over the
+    ``"[Strategy follow-up] I'm at: …"`` but the caller (``start_background_game_ai`` in
+    background_ask_rpc.py) already has ``"I'm at: …"`` on hand, the same text the saved turn header shows. Preferred over the
     plain sanitized text (``question_for_retrieval``) everywhere a person-facing quote is built --
     the live progress line and the saved "text_after_sanitizer" field -- so neither shows internal
     plumbing such as the "[Strategy follow-up]" marker. Blank when the caller has nothing better
@@ -579,8 +579,9 @@ async def run_game_ai_request(
         # known now, so the AI is told too (kb_notes_turn_flags.py); ``append_kb_notes_footers`` (called after the answer comes back) still writes the line.
         # Behind a switch the notes of such a turn are then kept from the AI, and the screen
         # and the log say so (notes_for_the_ai). It reads the stacked turn's facts, so it comes after the stacking.
-        # A bare follow-up after a held-back turn is treated like
-        # it. Judged after the search, so a follow-up that names a found note's thing is not carried.
+        # Off unless HELD_BACK_CARRY_ON (kb_followup_memory.py) is turned on: a bare follow-up after a
+        # held-back turn is treated like it. Judged after the search, so a follow-up that names a found
+        # note's thing is not carried.
         carried_hold_back = kb_memory_eligible and kb_domain == "strategy" and kb_followup_memory.held_back_carries_on(
             question_for_retrieval, app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
             chat_id=chat_id, names_a_thing=bool(extract_strategy_asked_entity(

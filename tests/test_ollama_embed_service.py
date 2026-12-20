@@ -112,6 +112,24 @@ class OllamaEmbedServiceTests(unittest.TestCase):
         self.assertEqual(format_embed_query("", model=DEFAULT_EMBEDDING_MODEL), "")
         self.assertEqual(format_embed_document("   ", model=DEFAULT_EMBEDDING_MODEL), "   ")
 
+    def test_embeddinggemma_prefixes_for_every_tag(self):
+        for model in ("embeddinggemma", "embeddinggemma-2:270m"):
+            with self.subTest(model=model):
+                self.assertEqual(
+                    format_embed_query("boss fight", model=model),
+                    "task: search result | query: boss fight",
+                )
+                self.assertEqual(
+                    format_embed_document("card text", model=model),
+                    "title: none | text: card text",
+                )
+
+    def test_embeddinggemma_leaves_empty_input_alone(self):
+        for model in ("embeddinggemma", "embeddinggemma-2:270m"):
+            with self.subTest(model=model):
+                self.assertEqual(format_embed_query("", model=model), "")
+                self.assertEqual(format_embed_document("", model=model), "")
+
     def test_eval_and_runtime_apply_the_same_prefixes(self):
         """The eval must not re-implement prefixing — that divergence is the bug being fixed.
 

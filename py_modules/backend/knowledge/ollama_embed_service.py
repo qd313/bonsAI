@@ -57,6 +57,9 @@ def format_embed_query(query: str, *, model: str = DEFAULT_EMBEDDING_MODEL) -> s
         )
     if "arctic" in m or "snowflake" in m:
         return f"query: {text}"
+    if "embeddinggemma" in m:
+        # Google's model cards (EmbeddingGemma and EmbeddingGemma 2) give the same search form.
+        return f"task: search result | query: {text}"
     return text
 
 
@@ -70,6 +73,9 @@ def format_embed_document(text: str, *, model: str = DEFAULT_EMBEDDING_MODEL) ->
         return f"search_document: {body}"
     if "arctic" in m or "snowflake" in m:
         return f"passage: {body}"
+    if "embeddinggemma" in m:
+        # "title: none" is the card's own form for a text with no separate title.
+        return f"title: none | text: {body}"
     return body
 
 

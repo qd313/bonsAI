@@ -169,7 +169,7 @@ shown as a mock-up of each choice before it is asked (AGENTS.md, "Writing to the
   until Down. Facts: `src/shared/TwoButtonConfirmModal.tsx:18,122`, `src/features/downloads/downloadNotice.tsx:313-317`,
   `src/features/models/localOllamaStarterSet.tsx:58,98`. Options (pressable scroll): Today · A: that paragraph
   first.
-- **Worked example:** `docs/demos/mockup-headline-first` (a plain side-by-side page) and board 5 `74-firstrun.js`
+- **Worked example:** `workshop:demos/mockup-headline-first` (a plain side-by-side page) and board 5 `74-firstrun.js`
   (a box drawn at the Deck's size; read only the part that draws the box).
 
 ## Changed on 2026-11-19, after the maintainer's picks

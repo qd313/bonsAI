@@ -21,7 +21,7 @@ Run from repo root. Skip with **N/A** in the PR when a step does not apply (e.g.
 | Deck deploy build | `.\scripts\build.ps1` or `./scripts/build.sh` | Any `src/`, `main.py`, `plugin.json`, or Deck-facing asset change |
 | Plugin zip CI | **Build plugin zip** in Actions (or `bash scripts/verify-decky-plugin-zip.sh` on `out/*.zip`) | Workflow / zip script changes |
 
-The **Tests** workflow in Actions runs the type check, `pnpm test`, `pnpm test:py` and `pnpm test:focus` on every push.
+The **Tests** workflow in Actions runs the type check, `pnpm test`, `pnpm test:py` and `pnpm test:focus` on every push and pull request that changes code.
 
 ---
 

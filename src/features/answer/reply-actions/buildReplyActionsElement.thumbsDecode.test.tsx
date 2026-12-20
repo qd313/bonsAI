@@ -16,8 +16,6 @@ import { buildReplyActionsElement } from "./buildReplyActionsElement";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 import { stubReducedMotion } from "../../../test-harness/reducedMotion";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 function Row(props: { replyKey: string; onRate?: (r: "up" | "down") => void }) {
   const [rating, setRating] = useState<"up" | "down" | null>(null);
   return buildReplyActionsElement({

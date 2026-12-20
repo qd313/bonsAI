@@ -9,16 +9,13 @@
  * Does not: Cover the Ask-from-[+] flow (create first, then submit) — that lives in MainTab and
  *           is proven on-Deck (CHAT-SLOTS-V3-15).
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const TURNS: AskThreadCollapsedTurn[] = [
   { id: "t1", question: "old question", answer: "old answer" },

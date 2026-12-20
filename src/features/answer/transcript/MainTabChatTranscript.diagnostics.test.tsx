@@ -7,19 +7,13 @@
  *         2026-08-17 because neither name said which was which.
  * Does not: Cover the D-pad focus graph change — see liveTurnFocusGraph.test.ts.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { LastExchangeSnapshot } from "../../../types/backgroundAsk";
 import type { AskDiagnosticsSnapshot, ContextChip, TransparencySnapshot } from "../../../types/inputTransparency";
-
-/*
- * Same reasoning as MainTabChatTranscript.strategyPanels.test.tsx: `Focusable`/`Button` have to
- * render as real DOM nodes or this suite passes for the wrong reason.
- */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const DEVELOPER_CHIP: ContextChip = {
   id: "developer",

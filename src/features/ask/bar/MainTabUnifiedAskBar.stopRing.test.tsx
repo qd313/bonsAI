@@ -17,8 +17,6 @@ import { fireEvent, render } from "@testing-library/react";
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
 import * as navFocusRegistry from "../../../shared/dpad/navFocusRegistry";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 function buildProps(overrides: Partial<MainTabUnifiedAskBarProps> = {}): MainTabUnifiedAskBarProps {
   return {
     fullBleedRowStyle: {},

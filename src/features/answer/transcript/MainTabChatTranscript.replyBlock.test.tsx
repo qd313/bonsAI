@@ -9,7 +9,7 @@
  *   the Deck tool's preview does not validate focus graphs — that is the device rows' job.
  */
 import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
@@ -17,8 +17,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { splitResponseIntoChunks } from "../markdown/splitResponseIntoChunks";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const QUESTION = "how do i handle the exploders";
 const SHORT_ANSWER = "Keep your distance.\n\nThen strafe around them.";

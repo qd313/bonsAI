@@ -1,10 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-/* Button must be a real DOM node with `focusable` visible as an attribute, or the "is a D-pad
-   stop" assertion below passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
-
 import { PermissionDenyAction } from "./PermissionDenyAction";
 
 describe("PermissionDenyAction", () => {

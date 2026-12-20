@@ -15,7 +15,7 @@
  *           on the page.
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { findSrcFile } from "../../../test-harness/repoPaths";
@@ -23,8 +23,6 @@ import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 type Case = { why: string; question: string; answer: string; notes: Partial<KbAttachedNote>[] };
 

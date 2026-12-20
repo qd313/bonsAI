@@ -14,10 +14,8 @@
  *         drawn answer and draw a fresh one, cover state and all -- the cover came back hidden.
  * Does not: prove the ring stays put on the device; that is the Deck check.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";

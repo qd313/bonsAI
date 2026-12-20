@@ -17,8 +17,6 @@ import type { ScreenshotItem } from "../../types/bonsaiUi";
 import * as registry from "../../shared/dpad/navFocusRegistry";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
-
 /* The clipboard read is the slow step (it can take seconds on the Deck): each test says when it answers. */
 let clipboardAnswer: (text: string) => void = () => {};
 let clipboardRead: Promise<string> = Promise.resolve("");

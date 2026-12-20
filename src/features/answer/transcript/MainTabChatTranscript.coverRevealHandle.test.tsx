@@ -9,10 +9,8 @@
  * Does not: press A on the device; the section's onActivate is Steam's call, and the geometry half
  *           of openHiddenCoverIn is covered in answerBubbleNavigation.walkKeepsRing.test.ts.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { act, render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";

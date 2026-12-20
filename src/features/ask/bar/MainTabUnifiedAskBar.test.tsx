@@ -14,9 +14,6 @@ import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 
-/* Focusable/Button have to be real DOM nodes or this suite would pass for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
 import { registerNavFocus, resetNavFocusRegistry } from "../../../shared/dpad/navFocusRegistry";
 

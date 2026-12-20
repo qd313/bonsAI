@@ -9,10 +9,8 @@
  *         opened every one of them anyway (unwrapAskedEntitySpoilerFences.ts, the no-story rule).
  * Does not: prove the AI draws a cover at all, or what the Deck shows; that is the Deck check.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";

@@ -16,8 +16,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";

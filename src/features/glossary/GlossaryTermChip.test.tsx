@@ -16,7 +16,6 @@ import { composeDrgGlossaryExplainFurtherQuestion } from "./glossaryAsk";
  * ordinary fireEvent calls; only the real Steam A/B/D-pad path (onActivate/onButtonDown, stripped by
  * the stub) needs the device, per the roadmap's D-pad QA rows.
  */
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const kitingTerm = TEST_GLOSSARY_TERMS.find((t) => t.id === "kiting")!;
 

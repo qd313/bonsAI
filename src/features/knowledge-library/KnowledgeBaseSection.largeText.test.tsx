@@ -13,9 +13,7 @@
  *           Large, the section open).
  */
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("@decky/ui", async () => await import("../../test-harness/fakeDeckyUi"));
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { KnowledgeBaseSection, resetKbDownloadInFlightForTests } from "./KnowledgeBaseSection";
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";

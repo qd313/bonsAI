@@ -16,8 +16,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTurnHeaderElement } from "./buildTurnHeaderElement";
 import { buildQuestionBubbleSection } from "./questionBubble";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /* The Deck's three-line question, and its lines as measured on the Deck before balancing. */
 const QUESTION =
   "Explain in detail how the Steam Deck performance overlay levels differ and what each number means";

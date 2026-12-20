@@ -22,8 +22,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const QUESTION = "in terraria how do I prepare for the eye of cthulhu";
 const ANSWER = `Build an arena. ${"word ".repeat(60)}`.trim();
 

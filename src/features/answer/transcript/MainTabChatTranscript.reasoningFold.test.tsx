@@ -13,16 +13,13 @@
  *           on the line with the ring visible above the dock, A opens the block, A closes it, B
  *           closes it, and Down from the line enters the answer.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { buildReasoningFoldRow } from "../reasoning/buildReasoningFoldElement";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 function baseProps(overrides: Partial<MainTabChatTranscriptProps> = {}): MainTabChatTranscriptProps {
   return {

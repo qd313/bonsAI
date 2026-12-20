@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
@@ -8,12 +8,6 @@ import type {
   StrategyChecklistState,
   StrategyGuideBranchesPayload,
 } from "../../../types/bonsaiUi";
-
-/*
- * Same reasoning as SessionContextStrip.test.tsx: `Focusable` has to render as a real DOM node or
- * this suite passes for the wrong reason — the assertions below count elements by class name.
- */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const BRANCHES: StrategyGuideBranchesPayload = {
   question: "Which exploder problem are you hitting?",

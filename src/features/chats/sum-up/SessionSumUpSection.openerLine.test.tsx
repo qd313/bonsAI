@@ -25,8 +25,6 @@ import type { ChatSumUpState } from "./chatSumUpModel";
 import { registerReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /** What Steam's ring reads as in a test; undefined leaves the real lookup in place. */
 const ringRead: { current: HTMLElement | null | undefined } = { current: undefined };
 vi.mock("../../../shared/dpad/uiDocument", async (importOriginal) => {

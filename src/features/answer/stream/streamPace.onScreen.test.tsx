@@ -13,8 +13,6 @@ import { useSmoothStreamReveal } from "./useSmoothStreamReveal";
 import { STREAM_BEAT_MS } from "./streamBeat";
 import { useOllamaConnectionState } from "../../ai-connection/useOllamaConnectionState";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 type SwitchWindow = Window & { __bonsaiStreamPace?: unknown };
 
 const SETTLE: StreamScrambleContextValue = { enabled: true, settleMs: 400 };

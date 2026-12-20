@@ -6,14 +6,12 @@
  * Used for: buildKbNotesBlockElement.tsx via MainTabChatTranscript.tsx.
  * Does not: Prove the pixels on the Deck, and does not test the chip row itself.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 describe("the note card on the newest answer", () => {
   it("has 8 px above and an empty 8 px non-focus spacer below, so the chip row below does not touch it", () => {

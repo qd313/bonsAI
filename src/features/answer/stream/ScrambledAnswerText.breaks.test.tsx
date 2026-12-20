@@ -26,8 +26,6 @@ import { SCRAMBLE_CHURN_MS } from "./streamScrambleMath";
 import { buildAnswerBubbleSection } from "../bubble/answerBubble";
 import { buildAnswerMarkdownFormattingSection } from "../markdown/answerMarkdownFormatting";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const ON: StreamScrambleContextValue = { enabled: true, settleMs: 400 };
 
 function view(raw: string) {

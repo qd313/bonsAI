@@ -12,15 +12,12 @@
  *           fade cue for a cut CLOSED question — that is a separate Features entry (D60 Q3), not
  *           built here.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const LONG_QUESTION =
   "What is the single best strategy for dealing with a swarm of exploders " +

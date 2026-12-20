@@ -4,8 +4,6 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { DrgGlossaryTermChip } from "./GlossaryTermChip";
 import { TEST_GLOSSARY_TERMS } from "../../test-harness/glossaryTestTerms";
 
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
-
 /*
  * The Deck check for this fix: with a game running, at every underlined-word stop the tooltip's box
  * and the word's box do not overlap, and the tooltip sits inside the window above the dock. jsdom

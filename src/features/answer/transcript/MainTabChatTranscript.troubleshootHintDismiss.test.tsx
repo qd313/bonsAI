@@ -8,14 +8,12 @@
  *         (workshop:test-evidence/plan70-L6-AFTER-DISMISS.json), and shared by every chat.
  * Does not: Prove the ring's hand-off after Dismiss (handRingOnWhenGone.test.ts does).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import { resetTroubleshootHintDismissalsForTests } from "./troubleshootHintDismissals";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const HINT = /Troubleshooting Ask detected/;
 

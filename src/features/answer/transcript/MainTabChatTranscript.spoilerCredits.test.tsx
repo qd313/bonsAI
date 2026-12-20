@@ -27,7 +27,6 @@ vi.mock("../../knowledge-library/kbNoteUsedByAnswer", async (importOriginal) => 
       usedRule.countEveryNote ? args[0] : real.kbNotesUsedByAnswer(...args),
   };
 });
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";

@@ -24,8 +24,6 @@ import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
 import type { AskModeChoice, AskModeId } from "../bar/askMode";
 import type { AskThreadCollapsedTurn, StrategyChecklistState, StrategyGuideBranchesPayload } from "../../../types/bonsaiUi";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const CHECKLIST = {
   title: "Dealing with Exploders",
   items: [

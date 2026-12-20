@@ -24,8 +24,6 @@ import {
   UNIFIED_INPUT_ICON_STRIP_PX,
 } from "../../../shared/constants";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /** The corner icons are 20 px square (their own min-width/min-height, section-8.ts). */
 const ICON_PX = 20;
 /** Today's icon row, before plan 72: 24 tall, the icons at its bottom with 4 px spare above. */

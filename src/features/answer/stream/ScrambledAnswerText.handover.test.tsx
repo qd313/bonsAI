@@ -23,8 +23,6 @@ import { ScrambledAnswerText } from "./ScrambledAnswerText";
 import { StreamScrambleContext, type StreamScrambleContextValue } from "./streamScrambleContext";
 import { resetLiveScrambleMemoForTests } from "./liveScrambleMemo";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const SETTLE: StreamScrambleContextValue = { enabled: true, settleMs: 400 };
 
 const RAW =

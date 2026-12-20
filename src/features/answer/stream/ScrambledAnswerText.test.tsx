@@ -5,9 +5,6 @@ import { StreamScrambleContext, type StreamScrambleContextValue } from "./stream
 import { resetLiveScrambleMemoForTests } from "./liveScrambleMemo";
 import { SCRAMBLE_CHURN_MS } from "./streamScrambleMath";
 
-/* The markdown renderer's spoiler fences use Decky's Focusable; a real DOM stand-in keeps refs working. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const ON: StreamScrambleContextValue = { enabled: true, settleMs: 400 };
 
 function view(raw: string, streaming: boolean, value: StreamScrambleContextValue = ON) {

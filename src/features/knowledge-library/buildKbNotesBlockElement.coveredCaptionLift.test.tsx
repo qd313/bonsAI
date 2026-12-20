@@ -17,13 +17,11 @@
  *           MainTabChatTranscript.detailsStripLostFocus.test.tsx ("a covered answer's caption is no stop").
  */
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { WALK_RULES, deckAnswer, resetDeckAnswerWalk, type Box } from "../../test-harness/deckAnswerWalk";
 import { registerReplyStop } from "../../shared/dpad/replyStopRegistry";
 import { buildKbNotesBlockElement } from "./buildKbNotesBlockElement";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 beforeEach(resetDeckAnswerWalk);
 afterEach(() => {

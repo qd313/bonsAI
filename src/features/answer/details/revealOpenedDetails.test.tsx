@@ -24,8 +24,6 @@ import { registerReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { mountPanelPage, type PanelPage } from "../../../test-harness/lostFocusPanel";
 import { buildDetailsPanelElement } from "./buildDetailsPanelElement";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /** What Steam's ring reads as in a test; undefined leaves the real lookup in place (the ring marker on the page). */
 const ringRead: { current: HTMLElement | null | undefined } = { current: undefined };
 vi.mock("../../../shared/dpad/uiDocument", async (importOriginal) => {

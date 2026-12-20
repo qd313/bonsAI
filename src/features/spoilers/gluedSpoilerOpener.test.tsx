@@ -7,7 +7,7 @@
  * arrived the whole block was drawn as visible inline code, and while it streamed in its words
  * showed as plain text. Copy already hid it (the older backtick pairing); the screen did not.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import { buildAnswerBubbleElement } from "../answer/bubble/buildAnswerBubbleElement";
@@ -15,8 +15,6 @@ import { expandOneLineSpoilerFences } from "./expandOneLineSpoilerFences";
 import { resetAnswerStopRegistry } from "../../shared/dpad/answerStopRegistry";
 import { buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const F = "`".repeat(3);
 const SECRET = "Soul Master teleports.";

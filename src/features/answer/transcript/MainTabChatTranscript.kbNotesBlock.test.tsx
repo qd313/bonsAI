@@ -51,8 +51,6 @@ import { resetSpoilerFenceOpenCountForTests } from "../markdown/MainTabBonsaiAiM
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 function note(overrides: Partial<KbAttachedNote> = {}): KbAttachedNote {
   return {
     name: "Starting out in Pikmin 2",

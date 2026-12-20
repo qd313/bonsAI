@@ -22,8 +22,6 @@ import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 import { cutAnswerSections } from "../markdown/splitResponseIntoChunks";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /* Every time the markdown renderer draws a piece of text: what a person sees being drawn again. */
 const draws: string[] = [];
 vi.mock("../markdown/MainTabBonsaiAiMarkdownChunk", async (importOriginal) => {

@@ -12,10 +12,8 @@
  * Does not: Prove the look or the timing on the Deck; that is the Deck check (scenario
  *           spoiler-live, 250 ms reads: 0 chip, 0 cover).
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";

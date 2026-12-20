@@ -21,8 +21,6 @@ import {
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
-
 function fakeNavHolder() {
   return { current: { TakeFocus: vi.fn(() => true) } };
 }

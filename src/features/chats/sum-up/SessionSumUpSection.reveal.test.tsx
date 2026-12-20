@@ -18,8 +18,6 @@ import { SessionSumUpSection } from "./SessionSumUpSection";
 import type { ChatSumUpState } from "./chatSumUpModel";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 /*
  * Steam's transfer, stood in for: jsdom has no nav nodes, so `takeNavFocus` is replaced by a spy
  * each test scripts (what Steam would do when the card's node takes the ring). Every other export

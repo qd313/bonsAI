@@ -8,7 +8,7 @@
  * Used for: MainTabChatTranscript.tsx, useReplyDemote.ts, buildReplyActionsElement.tsx, kbDemoteRows.tsx.
  * Does not: Walk the D-pad (buildReplyActionsElement.demote.test.tsx does) or check the back end's ids.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
@@ -16,8 +16,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 import { resetRememberedReplyDemoteForTests } from "../reply-actions/useReplyDemote";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const QUESTION = "how do i beat the glyphid dreadnought";
 const ANSWER = "Aim for the glowing abdomen plates during its burrowing phase, then dodge the acid spray.";

@@ -15,16 +15,13 @@
  *           stop on an inner section, let the answer finish, and confirm the highlight stays on
  *           that same section of the finished (now archived) reply instead of vanishing.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 /*
  * Three paragraphs, each past splitResponseIntoChunks' 900-char merge threshold on its own, so each

@@ -22,9 +22,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { buildSection6Section } from "../../../styles/sections/section-6";
 
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 function baseProps(overrides: Partial<MainTabChatTranscriptProps>): MainTabChatTranscriptProps {
   return {
     fullBleedRowStyle: {},

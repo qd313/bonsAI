@@ -11,15 +11,12 @@
  *         ...125707_game.png). jsdom does not compute real layout, so scrollHeight/clientHeight
  *         are stubbed on HTMLElement.prototype to stand in for "wraps past the cap" vs "fits".
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const QUESTION = "what about its second phase";
 

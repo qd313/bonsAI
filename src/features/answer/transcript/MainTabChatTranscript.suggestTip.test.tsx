@@ -9,7 +9,7 @@
  * Does not: Walk the D-pad (buildReplyActionsElement.suggestTipWalk.test.tsx does) or reach the back end (the
  *           plugin call is the harness's stand-in).
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
@@ -17,8 +17,6 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { getRpcCallLog } from "../../../test-harness/fakeDeckyRpc";
 import { resetRememberedReplySuggestTipForTests } from "../reply-actions/useReplySuggestTip";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const QUESTION = "how do i beat the mantis lords";
 const ANSWER = "Stay near the middle and dash through the first lunge, then heal after the second wave.";

@@ -14,8 +14,6 @@ import { StreamScrambleContext } from "./streamScrambleContext";
 import { resetLiveScrambleMemoForTests } from "./liveScrambleMemo";
 import { TEST_GLOSSARY_APP_ID, clearGlossary, primeGlossary } from "../../../test-harness/glossaryTestTerms";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const parsed: string[] = [];
 vi.mock("react-markdown", async (importOriginal) => {
   const mod = (await importOriginal()) as { default: (p: { children?: string }) => unknown };

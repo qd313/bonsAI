@@ -13,8 +13,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTurnHeaderElement } from "./buildTurnHeaderElement";
 import { buildQuestionBubbleSection } from "./questionBubble";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const LONG = "How do I beat the Wallmaster ambush in Ravenholm without wasting all my shotgun shells";
 
 /* Stands in for layout: how wide the text is, and how much room the one-line title has. */

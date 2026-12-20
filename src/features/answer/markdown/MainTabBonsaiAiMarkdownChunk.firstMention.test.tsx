@@ -8,7 +8,7 @@
  * chips a person would see.
  * Does not: Check the D-pad walk over the chips (answerBubbleNavigation tests do).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import { MainTabBonsaiAiMarkdownChunk } from "./MainTabBonsaiAiMarkdownChunk";
@@ -18,8 +18,6 @@ import { resetAnswerStopRegistry } from "../../../shared/dpad/answerStopRegistry
 import { registerAnswerBubbleEl } from "../../../shared/dpad/answerBubbleElRegistry";
 import { clearGlossary } from "../../../test-harness/glossaryTestTerms";
 import { HK_ANSWER, HK_APP_ID, HK_FIRST_MENTIONS, primeHollowKnight } from "../../../test-harness/hollowKnightGlossary";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 const CHIP = ".bonsai-drg-glossary-term";
 const chipTexts = (root: ParentNode): string[] =>

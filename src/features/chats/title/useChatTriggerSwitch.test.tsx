@@ -12,7 +12,6 @@ import { act, cleanup, render } from "@testing-library/react";
 
 const hoisted = vi.hoisted(() => ({ takes: [] as string[] }));
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 vi.mock("../../../shared/dpad/navFocusRegistry", async (orig) => {
   const real = await orig<typeof import("../../../shared/dpad/navFocusRegistry")>();
   return {

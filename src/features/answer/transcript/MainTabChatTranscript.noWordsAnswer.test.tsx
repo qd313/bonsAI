@@ -11,15 +11,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { chatProps, renderChat } from "../../../test-harness/earlierListTestKit";
 import { repoRoot } from "../../../test-harness/repoPaths";
 import { kbNotesUsedByAnswer } from "../../knowledge-library/kbNoteUsedByAnswer";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 import { UNREAD_CHOICES_TEXT } from "./noWordsAnswer";
-
-vi.mock("@decky/ui", async () => await import("../../../test-harness/fakeDeckyUi"));
 
 const CONTRACT = JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "no-words-answers.json"), "utf-8")) as {
   unread_choices: string;

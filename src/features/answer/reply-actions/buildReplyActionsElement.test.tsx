@@ -22,8 +22,6 @@ import {
 import { registerReplyStop, setReplyStopUnavailable } from "../../../shared/dpad/replyStopRegistry";
 import { resetUiDocument } from "../../../shared/dpad/uiDocument";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 afterEach(() => {
   cleanup();
 });

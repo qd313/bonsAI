@@ -10,7 +10,7 @@
  *           column is the Deck check; the answer wraps anywhere, so a long word breaks and never spills.
  *           The words written inline (chips, Settings labels) are in textSizeInline.test.tsx.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "../../features/answer/transcript/MainTabChatTranscript";
@@ -24,8 +24,6 @@ import { ChatTitleView } from "../../features/chats/title/ChatTitleView";
 import { publishChatTitle, resetChatTitleStore, setChatTitleTab, setChatTitleTextScale } from "../../features/chats/title/chatTitleStore";
 import { makeFontSizeReader } from "../../test-harness/settledFontSize";
 import type { ChatTextSize } from "../../features/settings/bonsaiSettingsSchema";
-
-vi.mock("@decky/ui", async () => import("../../test-harness/fakeDeckyUi"));
 
 const QUESTION = "how do i dodge the exploders";
 const ANSWER = "Keep your distance and strafe.\n\nThen shoot them from range.";

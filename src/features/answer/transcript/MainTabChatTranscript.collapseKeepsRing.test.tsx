@@ -22,9 +22,6 @@ import { render } from "@testing-library/react";
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 function baseProps(): MainTabChatTranscriptProps {
   return {
     fullBleedRowStyle: {},

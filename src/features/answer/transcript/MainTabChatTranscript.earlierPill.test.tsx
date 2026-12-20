@@ -9,15 +9,12 @@
  *           test harness strips those props on purpose (src/test-harness/fakeDeckyUi.tsx) — so
  *           expansion is on-Deck row CHAT-SLOTS-V3-07, not a click here.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
-
-/* Focusable/Button must be real DOM nodes or this suite passes for the wrong reason. */
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 function turn(n: number): AskThreadCollapsedTurn {
   return { id: `t${n}`, question: `question number ${n}`, answer: `answer number ${n}` };

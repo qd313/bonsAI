@@ -8,10 +8,8 @@
  * Used for: useChatTitlePublisher.ts, MainTab.tsx, ChatTitleView.tsx.
  * Does not: Switch chats (useChatTriggerSwitch.test.tsx and the menu's tests do).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { MainTab } from "../../main-tab/MainTab";
 import { ChatTitleView, chatCountLine } from "./ChatTitleView";

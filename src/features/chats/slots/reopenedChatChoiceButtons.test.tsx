@@ -25,8 +25,6 @@ import { useChatSlots } from "./useChatSlots";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import type { AskModeChoice } from "../../ask/bar/askMode";
 
-vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
-
 const SLOT_ID = "a3c1d2e4-reopen";
 const CHOICES = {
   question: "Where are you in the fight?",

@@ -270,7 +270,7 @@ async def run_game_ai_request(
     start = time.time()
     app_context = "active" if app_id else "none"
     ollama_keep_alive_rule.note_game_running(bool(app_id))  # a game runs iff the screen sent its id; before it may be set aside
-    pcls = type(plugin)
+    plugin_class = type(plugin)
     note_offer = None  # worked out before the AI answers (plan 92), so a failed answer still carries it
     try:
         logger.info(
@@ -284,10 +284,10 @@ async def run_game_ai_request(
         settings = await plugin.load_settings()
         if settings.get("latency_timeouts_custom_enabled") is True:
             request_timeout_seconds = int(
-                settings.get("request_timeout_seconds", pcls.DEFAULT_REQUEST_TIMEOUT_SECONDS)
+                settings.get("request_timeout_seconds", plugin_class.DEFAULT_REQUEST_TIMEOUT_SECONDS)
             )
         else:
-            request_timeout_seconds = pcls.DEFAULT_REQUEST_TIMEOUT_SECONDS
+            request_timeout_seconds = plugin_class.DEFAULT_REQUEST_TIMEOUT_SECONDS
 
         keyword_result = await plugin._try_handle_sanitizer_keyword_command(question, app_id)
         if keyword_result is not None:

@@ -29,7 +29,7 @@ import { DenseRow } from "../folded-tabs/DenseRow";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
-export type SettingsChoiceOption<T extends string> = {
+type SettingsChoiceOption<T extends string> = {
   id: T;
   /** The words on the button. */
   label: string;

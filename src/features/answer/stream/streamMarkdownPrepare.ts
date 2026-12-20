@@ -62,7 +62,7 @@ export function normalizeIncompleteInline(source: string): string {
 }
 
 /** Whether every fence marker is closed by the end of the text. */
-export function hasBalancedFences(s: string): boolean {
+function hasBalancedFences(s: string): boolean {
   return hasBalancedFenceMarkers(s);
 }
 

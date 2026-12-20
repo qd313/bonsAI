@@ -15,7 +15,7 @@
  */
 
 /** One question the person typed in a saved chat (contract C6). `created_at` is in seconds. */
-export type SearchChatQuestion = {
+type SearchChatQuestion = {
   turn_id: string;
   text: string;
   created_at: number;

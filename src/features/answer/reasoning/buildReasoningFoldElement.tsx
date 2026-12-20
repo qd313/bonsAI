@@ -63,7 +63,7 @@ import {
 } from "./reasoningBlockReading";
 
 /** The line's and the open block's elements and the block's Steam node, filled by their refs on mount. */
-export type ReasoningFoldHandles = {
+type ReasoningFoldHandles = {
   line: { current: HTMLElement | null };
   block: { current: HTMLElement | null };
   blockNav: ReasoningNavHolder;

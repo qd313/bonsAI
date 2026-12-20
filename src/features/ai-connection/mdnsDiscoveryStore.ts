@@ -22,7 +22,7 @@ const SEARCH_MAX_AGE_MS = 25_000;
 /** A finished result older than this is not shown again on a later rebuild. */
 const RESULT_MAX_AGE_MS = 10 * 60 * 1000;
 
-export type MdnsDiscoveryState = {
+type MdnsDiscoveryState = {
   discovering: boolean;
   hosts: MdnsOllamaHost[];
   message: string | null;

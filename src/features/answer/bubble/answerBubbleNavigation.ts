@@ -445,7 +445,7 @@ export function focusAnswerChunkAtIndex(answerKey: string, index: number): boole
   return focusPanelEl(el);
 }
 
-export function resolveAnswerBubbleEl(
+function resolveAnswerBubbleEl(
   answerKey?: string,
   hint?: HTMLElement | null
 ): HTMLElement | null {

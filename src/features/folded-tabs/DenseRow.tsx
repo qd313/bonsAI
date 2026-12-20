@@ -24,7 +24,7 @@ import { Focusable, ToggleField } from "@decky/ui";
 import { scaledSteamWords } from "../../shared/text-size/scaledSteamWords";
 import { helpAttributes } from "./useHelpStrip";
 
-export type DenseRowKind = "switch" | "choice" | "slider" | "button";
+type DenseRowKind = "switch" | "choice" | "slider" | "button";
 
 export type DenseRowProps = {
   kind: DenseRowKind;

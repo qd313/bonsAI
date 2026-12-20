@@ -15,7 +15,7 @@
  * opening (the back end does).
  */
 
-export const NO_AI_SET_UP_MESSAGE_START = "The AI is not set up on this Deck yet.";
+const NO_AI_SET_UP_MESSAGE_START = "The AI is not set up on this Deck yet.";
 
 /* In: the newest answer text. Out: true when it is the "AI is not set up" answer. */
 export function isNoAiSetUpAnswer(text: string | null | undefined): boolean {

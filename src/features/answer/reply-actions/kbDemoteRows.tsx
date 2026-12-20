@@ -79,7 +79,7 @@ const DEMOTE_REASONS: ReadonlyArray<{ id: DemoteReasonId; label: string }> = [
 ];
 
 /** What the back end answers: whether it was kept, the note's count now, and whether it is now left out. */
-export type DemoteNoteResult = { ok?: boolean; downs?: number; excluded?: boolean };
+type DemoteNoteResult = { ok?: boolean; downs?: number; excluded?: boolean };
 /** The plugin call (demoteNoteApi.ts), handed in so a test can stand in for it. */
 export type DemoteNoteFn = (
   sectionId: number,

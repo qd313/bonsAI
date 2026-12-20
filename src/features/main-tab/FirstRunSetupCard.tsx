@@ -92,7 +92,7 @@ const BUTTON_STYLE: Record<"stop" | "again", CSSProperties> = {
 };
 
 /** The card. In: nothing (it reads the first-time setup's store and the run's status). Out: the card, or nothing. */
-export function FirstRunSetupCard(): React.ReactElement | null {
+function FirstRunSetupCard(): React.ReactElement | null {
   const setup = useFirstRunSetup();
   const [polled, setPolled] = useState<LocalOllamaSetupStatus | null>(null);
   const navRef = useRef<NavRefHolder["current"]>(null);

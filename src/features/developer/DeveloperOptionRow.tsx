@@ -36,7 +36,7 @@ import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import type { EdgeNav } from "./developerRows";
 
-export type DeveloperOptionRowOption<T extends string | number> = {
+type DeveloperOptionRowOption<T extends string | number> = {
   value: T;
   label: string;
   /** Falls back to `label` when the button needs no fuller spoken description. */

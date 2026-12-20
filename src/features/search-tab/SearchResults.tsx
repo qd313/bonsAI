@@ -21,7 +21,7 @@ import { highlightParts, matchCountLine } from "./searchModel";
 import { SearchStop } from "./SearchStop";
 import type { SearchNav } from "./useSearchNav";
 
-export type ResultRow = {
+type ResultRow = {
   key: string;
   /** The name of the row this match is a stop in (useSearchNav). */
   rowName: string;
@@ -36,7 +36,7 @@ export type ResultRow = {
   press: () => void;
 };
 
-export type ResultGroupId = "chats" | "notes" | "bonsai" | "settings" | "game";
+type ResultGroupId = "chats" | "notes" | "bonsai" | "settings" | "game";
 export type ResultGroup = { id: ResultGroupId; label: string; rows: ResultRow[] };
 
 const GROUP_ICON: Record<ResultGroupId, React.ReactElement> = {

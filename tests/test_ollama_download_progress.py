@@ -20,6 +20,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from src_paths import find_src_file
 from test_ollama_binary_install import OLD_FILES, InstallWorld, _snapshot  # noqa: E402
 
 from backend.ollama import ollama_binary_install as binary  # noqa: E402
@@ -132,7 +133,7 @@ class AStopIsHeardThroughTheSizeReading(unittest.TestCase):
 
 class TheEstimateIsTheDownloadBoxsOwn(unittest.TestCase):
     def test_the_back_ends_1510_is_the_one_the_download_sizes_file_names(self):
-        sizes = (Path(__file__).resolve().parent.parent / "src" / "features" / "downloads" / "downloadSizes.ts").read_text(encoding="utf-8")
+        sizes = find_src_file("downloadSizes.ts").read_text(encoding="utf-8")
         found = re.search(r"OLLAMA_DOWNLOAD_SIZE: DownloadSize = \{ mb: (\d+),", sizes)
         self.assertIsNotNone(found, "downloadSizes.ts no longer names OLLAMA_DOWNLOAD_SIZE in this shape")
         self.assertEqual(int(found.group(1)), binary.ESTIMATED_DOWNLOAD_MB)

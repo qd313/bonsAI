@@ -20,6 +20,7 @@ from typing import Any, Optional
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs
+from src_paths import find_src_file
 
 install_fcntl_and_decky_stubs()
 
@@ -658,8 +659,7 @@ class WarningWordsTests(unittest.TestCase):
     def test_the_screen_knows_this_sentence_and_the_opening_older_chats_saved(self) -> None:
         """The "Ask anyway" button finds the warning by its words; the two sides must not drift, and a chat saved
         before plan 111 still holds the longer warning, which began differently."""
-        ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
-              / "lowMemoryNotice.ts").read_text(encoding="utf-8")
+        ts = find_src_file("lowMemoryNotice.ts").read_text(encoding="utf-8")
         self.assertIn(f'const LOW_MEMORY_MESSAGE = "{guard.LOW_MEMORY_MESSAGE}";', ts)
         self.assertIn('const OLD_WARNING_START = "Not enough free memory to start the AI.";', ts)
 

@@ -23,6 +23,7 @@ from pathlib import Path
 from unittest import mock
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
+from src_paths import find_src_file
 
 install_fcntl_and_decky_stubs()
 install_pwd_stub()
@@ -182,7 +183,7 @@ class ThePullRequest(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
 
 class TheSitesTheNoticeNames(unittest.TestCase):
     def test_every_site_a_name_may_point_at_is_a_site_the_download_notice_names(self):
-        src = (Path(__file__).resolve().parent.parent / "src" / "features" / "downloads" / "downloadSites.ts").read_text(encoding="utf-8")
+        src = find_src_file("downloadSites.ts").read_text(encoding="utf-8")
         named = set(re.findall(r'_SITE = "https://([^"]+)"', src))
         for host in catalog.ALLOWED_PULL_HOSTS:
             self.assertIn(host, named)

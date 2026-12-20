@@ -214,10 +214,9 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
     def test_the_screens_prefix_matches_the_message_the_back_end_sends(self) -> None:
         """The "Open the Ollama tab" row finds the answer by this opening; the two must not drift."""
         import re
-        from pathlib import Path
         from backend.ollama.ollama_routing import AI_NOT_SET_UP_MESSAGE_START
-        ts = (Path(__file__).resolve().parent.parent / "src" / "features" / "answer" / "transcript"
-              / "noAiSetUpNotice.ts").read_text(encoding="utf-8")
+        from src_paths import find_src_file
+        ts = find_src_file("noAiSetUpNotice.ts").read_text(encoding="utf-8")
         found = re.search(r'NO_AI_SET_UP_MESSAGE_START\s*=\s*"([^"]+)"', ts)
         self.assertIsNotNone(found)
         self.assertEqual(found.group(1), AI_NOT_SET_UP_MESSAGE_START)

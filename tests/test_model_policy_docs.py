@@ -12,6 +12,7 @@ from pathlib import Path
 
 from backend.ollama.ollama_routing import no_installed_routing_models_message
 from backend.ollama.model_policy import classify_ollama_model_name
+from src_paths import find_src_file
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -49,7 +50,7 @@ class ModelPolicyDocsTests(unittest.TestCase):
 
         The README rewrite for 0.6.0 moved the model policy table from the README to the user guide.
         """
-        self.assertIn("docs/guide.md#ai-models-and-licences", _read("src/features/models/modelPolicy.ts"))
+        self.assertIn("docs/guide.md#ai-models-and-licences", find_src_file("modelPolicy.ts").read_text(encoding="utf-8"))
         self.assertIn("\n## AI models and licences\n", _read("docs/guide.md"))
 
     def test_guide_names_the_qwen_3b_licence(self):

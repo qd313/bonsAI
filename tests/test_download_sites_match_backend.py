@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
+from src_paths import find_src_file
 
 install_fcntl_and_decky_stubs()
 install_pwd_stub()
@@ -27,8 +28,8 @@ from backend.ollama import ollama_catalog_service as catalog  # noqa: E402
 from backend.voice import voice_engine_build_service as voice_build  # noqa: E402
 from backend.voice import voice_model_download_service as voice_models  # noqa: E402
 
-SITES_TS = Path(__file__).resolve().parent.parent / "src" / "features" / "downloads" / "downloadSites.ts"
-SIZES_TS = SITES_TS.with_name("downloadSizes.ts")
+SITES_TS = find_src_file("downloadSites.ts")
+SIZES_TS = find_src_file("downloadSizes.ts")
 
 
 def _notice_sites() -> set[str]:

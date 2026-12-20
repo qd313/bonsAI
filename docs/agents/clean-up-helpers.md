@@ -67,7 +67,7 @@ whole repo.
 
 You get one area's reader records and the script facts. Check a sample of the records against the code, then write
 your area's part of each list step 2 asks for, into the file your task names under
-`docs/audit/clean-up-round-three/`:
+`workshop:audit/clean-up-round-three/`:
 
 - for each removal in your area: every file and line it deletes or changes;
 - the glossary move, if your area holds it;

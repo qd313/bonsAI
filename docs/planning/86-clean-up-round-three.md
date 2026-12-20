@@ -492,7 +492,7 @@ From its [postmortem](../../../bonsAI-workshop/audit/refactor-round-two/postmort
     first; the shared packages folder counted the same before and after. Their branches are kept for step 8's archive.
   - The library notes were already in its source data, so step 3's rebuild carries nothing extra from these copies.
 - **2026-10-16, step 0 item 4, the starting point:** saved on `dd481869` in
-  [audit/clean-up-round-three](../audit/clean-up-round-three/README.md): 4,836 screen tests and 2,885 back-end tests,
+  [audit/clean-up-round-three](../../../bonsAI-workshop/audit/clean-up-round-three/README.md): 4,836 screen tests and 2,885 back-end tests,
   all passing; coverage 90.85 % of screen lines and 80.91 % of back-end statements; the built plugin 3,378,277 bytes;
   68 back-end methods. The screen tests' coverage tool was added for it (`dd481869`).
 - **2026-10-16, step 0 items 5 to 8, four helpers (Sonnet 5.5 high), each in its own copy:**
@@ -550,7 +550,7 @@ From its [postmortem](../../../bonsAI-workshop/audit/refactor-round-two/postmort
   `python .claude/hooks/spawn-line.py --calibrate <percent>` late in a five-hour window.
 - **2026-10-16, step 2, read every file** (one Opus 5.5 chat, extra-high, on `b5ce2768`; the maintainer confirmed both
   pushes and the freeze first). Nothing in the plugin changed. The lists are in
-  [audit/clean-up-round-three](../audit/clean-up-round-three/README.md#step-2-every-file-read-and-the-lists-the-next-steps-work-from):
+  [audit/clean-up-round-three](../../../bonsAI-workshop/audit/clean-up-round-three/README.md#step-2-every-file-read-and-the-lists-the-next-steps-work-from):
   five cut lists, the glossary move, five folder maps (`.md` plus a `.tsv` the move tools read), the scripts and tools
   verdicts, and the untangling targets.
   - **How:** a script with no AI wrote the facts for all 1,498 code files; 93 Haiku 5.5 high readers (92 batches of 1 to
@@ -633,7 +633,7 @@ From its [postmortem](../../../bonsAI-workshop/audit/refactor-round-two/postmort
   - **Also done:** rows in the step 4 folder map for the nine files the glossary move added (`74dd3067`); the list of
     test names that went and came for step 5 (`788c901e`); the paperwork (`697d1e82` and the round after it).
   - **The summaries** the maintainer asks for are in
-    [audit/clean-up-round-three/step-3-summary.md](../audit/clean-up-round-three/step-3-summary.md): what changed in plain
+    [audit/clean-up-round-three/step-3-summary.md](../../../bonsAI-workshop/audit/clean-up-round-three/step-3-summary.md): what changed in plain
     words, what the maintainer needs to do (publish the rebuilt library, post the Deck-tool issue, push both repos),
     and the technical summary.
   - **Budget:** the five-hour window was at 91 % at go and reset at 22:20; the new window ended at 31 %. The week went
@@ -677,5 +677,5 @@ From its [postmortem](../../../bonsAI-workshop/audit/refactor-round-two/postmort
     tool-server map check.
   - **The Deck check:** Deck check at `a1b00906` on the live screen (the monitor, 855 x 766; evidence `workshop:test-evidence/plan86-S4-*.json`): PASS. The back-end log has no error after the move. All seven tabs open and draw every section and row (Ollama 5 sections, Settings 8, Permissions 4 switches, Developer 5, About its version and links; the Developer tab switched on and off). One question was answered in 26 s, with Show details naming gemma4:e2b-it-qat and the note "Charms and notches". The free-play sweeps on all seven tabs had no dead press, no loop and nothing behind the dock; the partly hidden stops are the known ones (section lines at 92 %, the chat name row at 83 %, the About link text). UNCLEAR, and not caused by the move: the saved plan 94 walks could not be replayed like for like (different chat and switch states); on Main one chip read 67 % visible and one answer stop had no label.
   - **Budget:** not read.
-  - **Summary** for the maintainer: [audit/clean-up-round-three/step-4-summary.md](../audit/clean-up-round-three/step-4-summary.md).
+  - **Summary** for the maintainer: [audit/clean-up-round-three/step-4-summary.md](../../../bonsAI-workshop/audit/clean-up-round-three/step-4-summary.md).
     Nothing pushed. **Next: step 5** (merge the tests), its own session.

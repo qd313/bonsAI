@@ -11,7 +11,7 @@ Used for: plan 112 (clean-up round four), where about 700 small screen test file
     about 450 and three giant Python test files are split. Each helper lists its own few files
     before it starts and again when it is done, then runs `compare`. The session runs the whole-repo
     list once before and once after the round.
-Solves: October's lists were made by hand from a recipe (docs/audit/clean-up-round-three/README.md,
+Solves: October's lists were made by hand from a recipe (workshop:audit/clean-up-round-three/README.md,
     "How it was measured"); no script wrote them, so each round re-invented the recipe.
 Does not: run any test body. Screen tests are listed by vitest's own `list` command, back-end tests
     by unittest's loader, which imports each test module but runs nothing. Does not list skipped,

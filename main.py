@@ -198,6 +198,7 @@ from backend.ollama.ollama_connection_test import (
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
 from backend.ask.auto_mode_join import forget_mode, remember_answered, resolve_auto_choice
+from backend.ask import background_ask_rpc
 from backend.ask.ask_payload import (
     coerce_payload_bool,
     parse_ask_payload,
@@ -234,11 +235,6 @@ from backend.ollama.ollama_urls import (
 )
 
 logger = decky.logger
-
-# User-visible when a background asyncio task dies unexpectedly; never embed ``str(exc)`` (paths/internals).
-_BACKGROUND_TASK_FAILED_USER_MESSAGE = (
-    "Backend error: something went wrong while processing your request. Details were logged on the device."
-)
 
 # Sentinel: sanitizer immediate-complete path omits ``shortcut_setup`` from state/response.
 # Imported from background_request_state so the state builder and this file agree on one object identity.
@@ -1940,28 +1936,7 @@ class Plugin:
 
     async def get_background_game_ai_status(self):
         """Feature: Background Ask poll. Input: none. Output: pending/completed status for UI bridge."""
-        async with self._background_lock:
-            if self._background_task and self._background_task.done():
-                try:
-                    self._background_task.result()
-                except asyncio.CancelledError:
-                    pass
-                except Exception as exc:
-                    logger.exception("get_background_game_ai_status: background task failed: %s", exc)
-                    self._background_state = {
-                        **self._background_state,
-                        "status": "failed",
-                        "success": False,
-                        "response": _BACKGROUND_TASK_FAILED_USER_MESSAGE,
-                        "error": _BACKGROUND_TASK_FAILED_USER_MESSAGE,
-                        "completed_at": time.time(),
-                        "strategy_guide_branches": None,
-                        "model_policy_disclosure": None,
-                        "preset_carousel_inject": None,
-                        "partial_response": None,
-                        "streaming": False,
-                    }
-            return self._merge_partial_into_background_status(dict(self._background_state))
+        return await background_ask_rpc.get_background_game_ai_status(self)
 
     async def abort_background_game_ai(self):
         """Frontend Stop: unblock in-flight urllib read(s); Ollama may stop once the TCP session closes."""

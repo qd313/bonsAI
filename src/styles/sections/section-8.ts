@@ -36,11 +36,10 @@ import { textPx } from "../textPx";
  * In: nothing.
  * Out: a block of CSS text.
  * Can go wrong: nothing — this always returns the same fixed string, but
- * the comments inside it explain two Deck-only quirks worth knowing before
- * touching it: the CSS engine here predates support for the `:has()`
- * selector, so a menu's open/closed state is toggled by a plain class
- * instead; and stacking order (`z-index`) has to be set by hand in a
- * couple of spots so an open dropdown paints above the Ask row rather than
+ * the comments inside it explain two things worth knowing before
+ * touching it: while a menu is open, useAskBarMenuToggles.ts puts a plain
+ * class on the plugin's root, and the rules hang on that class; and
+ * stacking order (`z-index`) has to be set by hand in a couple of spots so an open dropdown paints above the Ask row rather than
  * being hidden behind it.
  */
 export function buildSection8Section(): string {
@@ -76,8 +75,7 @@ export function buildSection8Section(): string {
         }
         /*
           Tab scroll clips absolutely positioned menus that extend outside the input host.
-          NOTE: Deck CEF predates :has() support, so a :has(...) selector here silently never
-          applied on-device; the class is toggled from MainTab instead.
+          useAskBarMenuToggles.ts puts this class on the plugin's root while a menu is open.
         */
         .bonsai-scope.bonsai-ask-menu-open-scope [class*="TabContentsScroll"] {
           overflow: visible !important;

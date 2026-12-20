@@ -26,7 +26,7 @@
  * of the dock: the edge-to-edge resets for the chip row and the question
  * box; the spacing under the chip row (the dock's one row gap; the
  * box has none under it, it is the last row); each chip's own size and
- * label; the carousel's sliding track; the chip's focus bar and its
+ * label; the carousel's sliding track; the chip's focus fill and its
  * out-of-chips flash.
  *
  * Why three rules in the stylesheet text only make sense together:
@@ -54,8 +54,8 @@
  *    it off. Only the "ran out of chips" flash draws a lit bar along the
  *    bottom edge.
  *
- * Both bar rules repeat the chip's resting hairline and drop shadow in
- * their own list on purpose: box-shadow replaces the whole list rather
+ * The focus rule and the flash rule both repeat the chip's resting hairline
+ * and drop shadow in their own list on purpose: box-shadow replaces the whole list rather
  * than adding to it, so an effect left out is erased while that state
  * lasts — the "two effects on the same edge can cancel each other"
  * lesson in docs/lessons-learned.md.

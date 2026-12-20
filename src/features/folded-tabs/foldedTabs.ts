@@ -101,7 +101,7 @@ export function buildFoldedTabsSection(): string {
   ).join(",\n        ");
   return `
 /* ==========================================================================
-           FOLDED TABS (plan 91 § 2b): section lines, one-line rows, the strip, Open all
+           FOLDED TABS: section lines, one-line rows, the strip, Open all
            ========================================================================== */
         /*
          * The block (the drawing's .b5t1-sec): 5 down from the one above, ${FOLD_BLOCK_SIDE_PX} in from each side, a 4 point radius, a
@@ -140,7 +140,7 @@ export function buildFoldedTabsSection(): string {
           border-radius: ${FOLD_BLOCK_RADIUS_PX}px ${FOLD_BLOCK_RADIUS_PX}px 0 0;
         }
         .bonsai-scope .bonsai-fold-line__name {
-          /* Whole, never an ellipsis: a name too long for the line wraps, so the arrow never moves (the drawing's .k-ft). */
+          /* Whole, never an ellipsis: a name too long for the line wraps, so the arrow never moves. */
           flex: 0 1 auto;
           font-size: ${textPx(13)};
           font-weight: 800;
@@ -228,7 +228,7 @@ export function buildFoldedTabsSection(): string {
          * The dock: drawn in bonsAI's tabs box beside Steam's pane, over the pane's bottom (TabHelpStrip.tsx).
          * Its top is a band of the panel's colour across the whole width, a gap above the button down to the
          * strip: a row that reaches the bottom of the pane goes under the band, never under the button alone,
-         * so the button never sits over a row's words or arrow (plan 93). 44 px with the strip hidden, inside
+         * so the button never sits over a row's words or arrow. 44 px with the strip hidden, inside
          * the 80 px Steam keeps clear at the pane's bottom, so the ringed row is never under it; it takes the
          * presses on it, so a tap there never reaches a row hidden underneath.
          */

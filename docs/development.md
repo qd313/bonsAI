@@ -165,7 +165,7 @@ ollama run gemma4:e2b-it-qat "Hello from bonsAI"
 | `power/` | The wording for what a power-limit tuning suggestion says. The plugin suggests. It does not change the limit itself. |
 | `preset-carousel/` | The suggestion chips by the question box. |
 | `search-tab/` | The Search tab: settings, chats, and game notes. |
-| `settings/` | The Settings tab, and the one table that declares every setting (`bonsaiSettingsSchema.ts`, loaded and saved by `usePluginSettings.ts`). |
+| `settings/` | The Settings tab. `usePluginSettings.ts` lists every setting's name once, in the table `SETTINGS_FIELD_BACKEND_KEY`. `bonsaiSettingsSchema.ts` holds their types and limits. |
 | `spoilers/` | The screen-side helpers that cover spoiler text. |
 | `strategy/` | The Strategy Guide's checklist and branch picks. |
 | `user-notes/` | The notes a person asks bonsAI to remember, and saving a chat to a Desktop note. |
@@ -409,7 +409,7 @@ Which tests cover which area, and which Deck rows to run after a change: [testin
 - **Nothing a player sees or presses changes in a clean-up.** No label, setting, default, D-pad route or timing.
 - **Back-end method names stay as they are.** Renaming one is a breaking change across two languages with no compiler to catch it. A call to a method that does not exist only fails on the device.
 - **Do not edit generated files.** `src/types/rpcMethods.ts` and the build stamp are rewritten on every commit. The architecture maps and `docs/code-map.md` are built when needed and never saved. Change the generator instead.
-- **A setting is declared in both languages.** The screen side keeps one table (`usePluginSettings.ts`) and the back end keeps `settings_service.py`. **Python wins where they disagree**, because the save method decides what reaches disk. The files in `tests/contracts/` (the defaults from empty input, a set of hostile inputs, and a few shared lists) are asserted by one test per language, so an incomplete edit fails a test. [AGENTS.md](../AGENTS.md) lists the places a new setting touches.
+- **A setting is declared in both languages.** The screen side lists every setting's name once, in the table `SETTINGS_FIELD_BACKEND_KEY` in `usePluginSettings.ts`, and keeps their types and limits in `bonsaiSettingsSchema.ts`. The back end keeps `settings_service.py`. **Python wins where they disagree**, because the save method decides what reaches disk. The files in `tests/contracts/` (the defaults from empty input, a set of hostile inputs, and a few shared lists) are asserted by one test per language, so an incomplete edit fails a test. [AGENTS.md](../AGENTS.md) lists the places a new setting touches.
 - **D-pad work follows [focus-graph.md](focus-graph.md).** Never hop between controls by searching the page, because plugin code's `document` is not the panel's. A DOM `focus()` does not move Steam's ring between containers. Design a new focus owner as an explicit graph, and check it on the device.
 - **Screen layout follows [design-language.md](design-language.md).** The panel column is 300 pixels, so use all of it. Never target Steam or Decky by class name, because those names change at build time. Values live in [design-tokens.md](design-tokens.md).
 - **Every file opens with a header.** [code-clarity.md](code-clarity.md) has the shape. A comment says what the code does now and why, with no plan numbers, dates or row names.
@@ -421,7 +421,7 @@ Which tests cover which area, and which Deck rows to run after a change: [testin
 
 ## Moving and removing code
 
-Do not move files by hand. Three tools do it, and a fourth proves the commit changed nothing else.
+Do not move files by hand. Two tools do it, and two more prove the commit changed nothing else.
 
 | Tool | Use |
 | ---- | ---- |
@@ -459,7 +459,7 @@ At session start, agents call the tool **`bonsai.session.bootstrap`**.
 
 ## Toolchain
 
-- Node.js: CI uses 24. Install packages with `pnpm`. CI pins one pnpm version, and `package.json` has no `packageManager` field.
+- Node.js: the test run uses Node 24, the zip build uses 20. Install packages with `pnpm`. CI pins one pnpm version, and `package.json` has no `packageManager` field.
 - Python 3.12 for the tests (CI). On the Deck the plugin runs on Decky's own Python.
 - SSH and SCP, for a remote deploy only.
 

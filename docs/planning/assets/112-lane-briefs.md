@@ -273,7 +273,7 @@ sorting keys, because a plain comparison in Python does not see key order. Then 
 **Yours:** `scripts/`, and the documents' lines that name a moved script go in your report, not in your commits.
 The maintainer's rule (call 9): keep everything `verify.py` runs; move one-off scripts that nothing calls to
 `workshop:scripts/`; delete nothing. The starting list is October's "Moves to the workshop" table and its "nobody runs it"
-rows ([scripts-and-tools.md](../../audit/clean-up-round-three/scripts-and-tools.md), 1.2 and 1.3), checked again today: a script
+rows (`workshop:audit/clean-up-round-three/scripts-and-tools.md`, 1.2 and 1.3), checked again today: a script
 moves only if no code, hook, workflow, test, package script or other script names it and no guide tells a person to run
 it. **These stay whatever the count says:** `comment_only_check.py`, `strip_ts_comments.mjs`, `check_move_commit.py`,
 `move_*`, `land_lane.sh`, `keep_awake.py`, `worktree.py`, `code_line_count.py`, everything named by `.claude/agents/` or

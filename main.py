@@ -19,8 +19,8 @@ Does not: Talk to the AI itself, or build the words sent to it -- that is the
 Ollama and game-request services. It does not store your settings either; it
 reads and writes them through the settings service.
 
-Where the RPC bodies moved to (plan 65 split; the class still keeps every
-method, just as a one-line hand-off): the settings-search-pack buttons are in
+Where the RPC bodies live (the class still keeps every
+method, as a one-line hand-off): the settings-search-pack buttons are in
 `backend/search/intent_pack_rpc.py`; the Strategy checklist's read/save/
 clear are in `backend/strategy/strategy_checklist_rpc.py`; the saved-chat
 list/open/create/delete/rename buttons are in
@@ -76,8 +76,8 @@ The path a question takes:
 Gotchas:
  - The names of the public methods on this class ARE the promise this file
    makes to the screen. The front end calls them as strings, so renaming one
-   used to break the plugin silently, with nothing failing until someone
-   pressed the button. That is why the method names are now generated into a
+   breaks the plugin silently, with nothing failing until someone
+   presses the button. That is why the method names are generated into a
    type the front end has to match: a typo fails the build instead of failing
    on the Deck.
  - The commands that finish inside the handler (step 3) never start a background
@@ -465,10 +465,10 @@ class Plugin:
             # A Stop inside a hidden block leaves its bare opening marker at the end (the live
             # cover holds the block's words back); saved as it is, the chat reopens with an empty
             # code box. All three stopped-answer saves read this, so the tidy-up lives here.
-            # A bold mark cut in half at the end goes too (plan 111, bug U); the words never change.
+            # A bold mark cut in half at the end goes too; the words never change.
             tidy = drop_cut_mark_at_end(end_cut_answer_cleanly(partial.strip()))
             if partial_stream_has_content(tidy):
-                return with_safety_notice(tidy)  # a finished answer's risky-advice warning (plan 111, bug Q)
+                return with_safety_notice(tidy)  # a finished answer's risky-advice warning
         return fallback
 
     def _update_partial_response(
@@ -484,7 +484,7 @@ class Plugin:
     ) -> None:
         """Thread-safe partial assistant text for background status polling (executor thread).
 
-        ``reasoning_partial`` / ``reasoning_seconds`` (plan 57) default to a sentinel meaning "the
+        ``reasoning_partial`` / ``reasoning_seconds`` default to a sentinel meaning "the
         caller has nothing to say about this" -- the composed-phrase phase updates
         (``_publish_thinking_phase``) never pass them, and must not blank out real thinking text a
         streaming delta already published. The streaming path (``_on_delta`` in
@@ -505,7 +505,7 @@ class Plugin:
                     snap["thinking_summary_monotonic"] = now
             # Written before the ``update_partial`` / empty-text early-outs below: a thinking
             # chunk must reach the poll even on a turn whose visible answer text is still empty
-            # (plan 54 lesson -- a field that only lands at completion is useless live).
+            # (a field that only lands at completion is useless live).
             if reasoning_partial is not _UNSET_REASONING_FIELD:
                 snap["reasoning_partial"] = reasoning_partial
             if reasoning_seconds is not _UNSET_REASONING_FIELD:
@@ -648,7 +648,7 @@ class Plugin:
                 character_preset_id=character_preset_id,
             ),
         )
-        # Plan 68 step 4: remembered beside the line so the status poll can tell "summing_up"
+        # Remembered beside the line so the status poll can tell "summing_up"
         # apart from every other phase without re-deriving it from the text. Stashed on every
         # phase key publish, not only "summing_up" -- the next real phase (e.g. "connecting_model"
         # once the summary is done) must overwrite this too, or the poll would keep reading the
@@ -664,8 +664,8 @@ class Plugin:
         Only touches a state that is still ``"pending"`` for the same request id the snapshot
         belongs to -- everything else (a terminal state, or a snapshot for a request that has
         already moved on) is left with the partial-only fields cleared. The waiting-line text
-        itself has three sources, tried in this order: the chat-summing timer (plan 68 step 4,
-        never escalated), the model's own live status line (escalated once it has gone stale),
+        itself has three sources, tried in this order: the chat-summing timer (never
+        escalated), the model's own live status line (escalated once it has gone stale),
         and a deterministic fallback once no live line has arrived yet at all.
         """
         from backend.answer.bonsai_stream_tags import (
@@ -681,16 +681,16 @@ class Plugin:
         if out.get("status") == "pending" and rid is not None and snap.get("request_id") == rid:
             out["partial_response"] = snap.get("partial_response")
             out["streaming"] = bool(snap.get("streaming"))
-            # Plan 57: the model's own thinking, live -- null on a turn with no thinking (thinking
+            # The model's own thinking, live -- null on a turn with no thinking (thinking
             # Off, or a model that cannot think), the same as the snapshot's own default.
             out["reasoning_partial"] = snap.get("reasoning_partial")
             out["reasoning_seconds"] = snap.get("reasoning_seconds")
             if snap.get("asked_entity"):
                 out["strategy_spoiler_asked_entity"] = snap["asked_entity"]
             out["strategy_spoiler_consent_effective"] = snap.get("spoiler_consent") is True
-            # Plan 58 phase 1: the "From the notes" block's own material, published into the live
+            # The "From the notes" block's own material, published into the live
             # snapshot before the model call by game_ai_request.py's
-            # `_publish_kb_attached_notes_live` -- this is the one line that was missing to carry
+            # `_publish_kb_attached_notes_live`; this line carries
             # it from there into a poll response. Copied unconditionally, like `partial_response`
             # above rather than guarded like `asked_entity`: a fresh turn's snapshot starts at
             # `[]` (new_partial_stream_snapshot) and should read as "nothing attached yet", not
@@ -701,7 +701,7 @@ class Plugin:
                 set_at = float(snap.get("thinking_summary_monotonic") or 0.0)
                 static_for = max(0.0, time.monotonic() - set_at) if set_at else 0.0
                 if snap.get("thinking_phase_key") == "summing_up":
-                    # Plan 68 step 4: this phase counts up instead of escalating -- the person is
+                    # This phase counts up instead of escalating -- the person is
                     # watching a real timer, not a stale line the model went quiet on, so it is
                     # never handed to escalate_static_thinking_line no matter how long it sits.
                     out["thinking_summary"] = summing_up_line(static_for)
@@ -872,10 +872,10 @@ class Plugin:
     async def _reset_voice_install_after_clear(self) -> None:
         """Cancel any in-flight voice-engine install and reset its state to the default.
 
-        The reset is **unconditional**, matching the background-Ask and local-Ollama teardowns
-        above it. Until 2026-08-04 these three lines sat inside the "task still running" guard, so
-        a voice install that had already *finished* survived Clear-all-plugin-data and
-        ``get_voice_install_status`` kept serving that stale result after the files it described
+        The reset is **unconditional**, matching the background-Ask and local-Ollama resets
+        ``clear_plugin_data`` does just before calling this. Kept outside the "task still running" guard: inside it,
+        a voice install that had already *finished* would survive Clear-all-plugin-data and
+        ``get_voice_install_status`` would keep serving that stale result after the files it described
         were deleted.
         """
         vit = getattr(self, "_voice_install_task", None)
@@ -1594,23 +1594,21 @@ class Plugin:
         """Settings' *Clear session*, first step. Input: none.
         Output: {"ok", "forgot"} — forgets what the plugin carries into the next question.
 
-        Internal since plan 68 (2026-09-25): the Session tab's own Clear button, which used to call
-        this straight from the screen, was replaced by *Sum up this chat*, which keeps a chat's
-        memory instead of throwing it away. The only caller left is ``forget_background_game_ai``
-        below, so this is no longer a method the screen can call (the leading underscore is what
+        Internal: the Session tab's own Clear button no longer calls this from the screen; *Sum up
+        this chat* took its place and keeps a chat's memory instead of throwing it away. The only caller is ``forget_background_game_ai``,
+        so this is no longer a method the screen can call (the leading underscore is what
         says so — see AGENTS.md, "How the two sides talk").
 
         It forgets only what the model is fed on the *next* Strategy/Expert question, not the
         visible session — the chat, the Session tab's own rows, and the stored background answer
-        are all left alone; ``forget_background_game_ai`` owns those. D105, locked 2026-09-15: the
+        are all left alone; ``forget_background_game_ai`` owns those. This is the
         lighter of two meanings for Clear — only what is carried forward.
 
-        Reading ``py_modules/backend/ask/game_ai_request.py`` end to end (done before writing
-        this) turned up exactly two things a question carries into the next one without being
-        re-sent by the screen every time:
+        A question carries exactly two things into the next one without the screen re-sending them every
+        time (found by reading ``py_modules/backend/ask/game_ai_request.py`` end to end):
 
-        1. **The remembered follow-up subject** — ``kb_followup_memory``, one record per chat
-           since plan 68 step 2, keyed by game *within* whichever chat asked. Forgotten for the
+        1. **The remembered follow-up subject** — ``kb_followup_memory``, one record per chat,
+           keyed by game *within* whichever chat asked. Forgotten for the
            *active* chat only — the one the last question in this process belongs to — with its
            own ``forget(chat_id=...)``, and the chat's own file is updated to match so a restart
            does not bring the forgotten subject back. Every other chat's remembered subject is
@@ -1638,7 +1636,7 @@ class Plugin:
 
         active_chat_id = str(self._background_state.get("chat_slot_id") or "").strip()
         kb_followup_memory.forget(chat_id=active_chat_id)
-        forget_mode(active_chat_id)  # plan 110b: and the mode a follow-up under Auto would carry on
+        forget_mode(active_chat_id)  # and the mode a follow-up under Auto would carry on
         if active_chat_id:
             await chat_turn_recorder.save_chat_subject(self, active_chat_id, None)
         forgot.append("followup_subject")
@@ -1667,25 +1665,24 @@ class Plugin:
     async def forget_background_game_ai(self):
         """Feature: Clear session cache. Input: none. Output: {"ok", "stopped"} — drop the stored answer.
 
-        *Clear cache* used to empty the screen only. The finished answer stayed here, and
+        *Clear cache* must drop the stored answer too, not only empty the screen: the finished answer stays here, and
         ``get_background_game_ai_status`` runs on every frontend mount to rebuild a reply the user
         tabbed away from — so switching tabs after a clear painted the cleared thread straight back.
-        Measured on the maintainer's Deck 2026-08-27; locked as **D35 option 1**.
+        Measured on the maintainer's Deck.
 
         Three jobs, in this order:
 
         1. **Forget what carries forward** — ``_forget_game_ai_carried_context()``, called first and
            deliberately ahead of the state reset just below: that method reads the running game's
            AppID off ``self._background_state``, so calling it after that state is replaced with a
-           fresh one would always see no game at all. D105: Clear cache gets the same forget as the
+           fresh one would always see no game at all. Clear cache gets the same forget as the
            Session context strip's own Clear button, on one code path.
         2. **Forget the stored answer**, under ``_background_lock`` and before any real suspension
            point. The lock's uncontended fast path does not yield, so a ``get_background_game_ai_status``
            sent right behind this one (the remount that follows the confirmation modal closing)
            either finds the state already idle or blocks on the lock until it is. That ordering is
            what makes a fire-and-forget call from the frontend safe.
-        3. **Stop**, if a generation was still running — the maintainer's call on D35's open
-           sub-question. Cancelling the asyncio task is not enough on its own: the model call is a
+        3. **Stop**, if a generation was still running (the maintainer's choice). Cancelling the asyncio task is not enough on its own: the model call is a
            blocking urllib read on a worker thread, and only ``abort_background_game_ai`` owns that
            teardown (abort event -> close the HTTP response -> ask Ollama to stop). Its own state
            write is a no-op by the time it runs here, which is the wanted outcome: a cleared session
@@ -1846,7 +1843,7 @@ class Plugin:
 
     def chat_for_request(self, request_id: Any) -> dict:
         """The chat this request belongs to: its id, every turn already in it, its own summary
-        and remembered follow-up subject (plan 68 step 2), and which game it was opened under.
+        and remembered follow-up subject, and which game it was opened under.
 
         ``{}`` when the Ask did not come from a saved chat, or when the chat cannot be read. A
         chat that cannot be read is a chat with no memory, which is exactly how every Ask behaved

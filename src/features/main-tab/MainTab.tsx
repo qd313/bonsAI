@@ -450,7 +450,7 @@ export function MainTab(props: MainTabProps) {
             <div style={{ color: "#81c784", fontSize: textPx(13) }}>{props.navigationMessage}</div>
           </PanelSectionRow>
         )}
-        {/* The "Context: …" line that sat here is the game tag in the question box's strip, not a line here. */}
+        {/* The game in context is the game tag in the question box's strip, not a line here. */}
         </div>
         </div>
       </PanelSection>

@@ -1095,14 +1095,15 @@ const Content: React.FC = () => {
     <BonsaiPluginShell scopeRef={bonsaiScopeRef} scopeStyle={bonsaiScopeStyle}>
       <BonsaiDebugOverlay enabled={showOnscreenDebugHud} />
       {/*
-        data-bonsai-active-tab drives the persistent active-tab marker in section-1.ts.
-        Measured on device 2026-08-04: SteamOS does not put `.Active` on these tab buttons, it
-        uses a build-hashed class, so the marker cannot be keyed on Steam's own classes. This
+        data-bonsai-active-tab names the tab showing. The folded tabs' dock uses it to show only its own
+        tab's strip (foldedTabs.ts), and the download bar reads it when it is not told the tab (JobBar.tsx).
+        Measured on device: SteamOS does not put `.Active` on these tab buttons, it
+        uses a build-hashed class, so nothing can be keyed on Steam's own classes. This
         attribute is the only thing that changes on a tab switch — DECKY_TAB_TITLES stays
         referentially identical, so the strip itself does not re-render.
       */}
       {/*
-        The tab bar (plan 30) and the tabs root share one fragment, and the bar comes before the
+        The tab bar and the tabs root share one fragment, and the bar comes before the
         root so the scope's flex column puts it on top; Steam's own header inside the root is hidden
         by section-1.ts.
       */}
@@ -1128,7 +1129,7 @@ const Content: React.FC = () => {
               onCancelFromTabHeader,
             } as Record<string, unknown>)}
           />
-          {/* A download's bar while its card is out of sight, on every tab (plan 105 D4): last in the column, under the pane. */}
+          {/* A download's bar while its card is out of sight, on every tab: last in the column, under the pane. */}
           <JobBar activeTab={currentTab} />
         </div>
       </React.Fragment>

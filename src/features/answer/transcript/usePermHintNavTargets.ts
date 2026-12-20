@@ -3,15 +3,15 @@
  * Purpose: Register the troubleshooting Ask hint's own wrapping Focusable as a Steam nav
  * target, for the lifetime of the transcript component.
  * Used for: MainTabChatTranscript.tsx — see `focusChatPermissionHintRow`'s own comment
- * (chatTranscriptNavHelpers.ts) for why this replaced a registered button handle and
- * `focusDeckOwner`.
+ * (chatTranscriptNavHelpers.ts) for why the row registers its wrapping Focusable and not a button
+ * handle.
  * Solves: Registered for the lifetime of the component rather than only while a row is actually
  * rendered: `takeNavFocus` already treats an unpopulated or stale holder as "not available"
  * (navFocusRegistry.ts), which is exactly the state a conditionally-unmounted row leaves behind,
  * so there is nothing to additionally guard here.
  * Does not: Draw the row, or decide when it is shown — the transcript still does both.
- * Caution: Lifted out of MainTabChatTranscript on 2026-09-24, called from the exact spot the block
- * occupied — see tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
+ * Caution: Call it from the same spot in MainTabChatTranscript on every render: React matches hooks by
+ * the order they run in, and tests/test_ask_hook_order.py's `hook_sequence` pins that position.
  */
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";

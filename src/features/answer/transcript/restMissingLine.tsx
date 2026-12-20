@@ -2,7 +2,7 @@
  * Title: The line under an answer whose rest did not arrive
  *
  * Purpose: When a later part of a long answer fails, the part that arrived stays, and one quiet line under it says
- * what happened and which button helps (plan 111, mock-up board 11, tab 8, card A). This file holds the three
+ * what happened and which button helps. This file holds the three
  * sentences, the check on the reason the back end sends, and the line itself.
  *
  * Used for: MainTabChatTranscript.tsx (the live answer and the saved ones), useBonsaiAskOrchestration.ts and

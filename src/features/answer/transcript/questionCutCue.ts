@@ -1,11 +1,10 @@
 /**
  * Title: Is a closed question cut short? (the ring's fade)
  *
- * Purpose: A closed question shows one line, ending in three dots when it does not fit. Plan 105 (lane A5,
- * the maintainer's pick of 2026-09-05, option A) lets the controller ring on such a question swap those dots
- * for a soft fade at the right-hand edge, so the player sees "there is more, A opens it" and a finger sees
- * nothing. CSS alone cannot tell a cut question from one that fits (a fade on a short question would read as
- * more to read, the bug an earlier fix removed), so the title is measured here, once, when the ring lands, and
+ * Purpose: A closed question shows one line, ending in three dots when it does not fit. The controller ring
+ * on such a question swaps those dots for a soft fade at the right-hand edge, so the player sees "there is
+ * more, A opens it" and a finger sees nothing. CSS alone cannot tell a cut question from one that fits (a
+ * fade on a short question would wrongly suggest more to read), so the title is measured here, once, when the ring lands, and
  * the answer is left on the title as a data attribute the stylesheet keys on.
  *
  * Used for: buildTurnHeaderElement.tsx (the focus handlers of a closed header) and the one rule that reads

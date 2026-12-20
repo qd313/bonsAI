@@ -6,8 +6,8 @@
  *
  * Used for: MainTabChatTranscript.tsx, which shows an "Open the Ollama tab" row under that answer.
  *
- * Solves: A question on a Deck with no Ollama used to be answered with a message about the Model
- * policy tier and no way to the Ollama tab (P96-F1). The answer travels as plain text, so the
+ * Solves: A question on a Deck with no Ollama must not end in a message about the Model policy tier
+ * with no way to the Ollama tab, so the screen adds that row. The answer travels as plain text, so the
  * screen finds it by its opening; tests/test_ollama_ask_service.py reads this file to prove the
  * words match backend/ollama/ollama_routing.py (AI_NOT_SET_UP_MESSAGE_START).
  *

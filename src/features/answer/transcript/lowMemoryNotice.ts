@@ -11,7 +11,7 @@
  *
  * Solves: The warning travels as plain text, like the "AI is not set up" answer, so the screen finds it
  * by its words; tests/test_ollama_memory_guard.py reads this file to prove they match
- * backend/ollama/ollama_memory_guard.py (LOW_MEMORY_MESSAGE). A chat saved before plan 111 holds the longer
+ * backend/ollama/ollama_memory_guard.py (LOW_MEMORY_MESSAGE). A chat saved by an older version holds the longer
  * warning, which began differently, so that opening is still known here.
  *
  * Does not: Draw the button, decide what the warning says, or add an argument to the Ask:
@@ -21,7 +21,7 @@ import { useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
 
 const LOW_MEMORY_MESSAGE = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
-/** How the warning began until plan 111 (its numbers and tips followed). Saved chats still hold it. */
+/** How the warning began in older versions (its numbers and tips followed). Saved chats still hold it. */
 const OLD_WARNING_START = "Not enough free memory to start the AI.";
 
 /* In: an answer's text. Out: true when it is the low-memory warning, today's or one an older chat saved. */
@@ -43,8 +43,8 @@ function setAskAnywayInFlight(v: boolean): void {
 }
 
 /*
- * Whether "Ask anyway" was pressed and the question has not gone out yet (plan 107 A1), redrawing the caller when
- * that changes. The button reads it to say "Asking…" beside its turning ring (plan 107 L1).
+ * Whether "Ask anyway" was pressed and the question has not gone out yet, redrawing the caller when
+ * that changes. The button reads it to say "Asking…" beside its turning ring.
  */
 export function useAskAnywayPressed(): boolean {
   return useSyncExternalStore(

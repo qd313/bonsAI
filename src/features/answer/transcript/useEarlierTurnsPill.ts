@@ -1,29 +1,29 @@
 /**
  * Title: The "N earlier" line's own open/close state, and which days are open under it
  * Purpose: Own whether the older, finished turns are folded behind the "N earlier" line, and which
- * of the day lines under it are open (plan 79: opening the line shows one line per day, not one row
+ * of the day lines under it are open (opening the line shows one line per day, not one row
  * per question).
  * Used for: MainTabChatTranscript, the collapsed-history line at the top of the transcript.
  * Solves: The line and the day lines are real D-pad stops that stay on screen while open, so nothing
- * unmounts under the ring and no focus hand-off is needed any more (the old pill vanished when
- * opened and handed the ring to the first revealed row).
+ * unmounts under the ring and no focus hand-off is needed (a pill that vanished when opened
+ * would have to hand the ring to the first revealed row).
  * It also counts the "Show N more" presses of each open day (a day shows six questions, then six more
  * per press), forgets them whenever the day or the whole list closes, and hands Steam's ring to the
  * first newly shown question once a press has drawn it. It keeps which game button is lit in each open
- * day that mixes games (plan 105; none kept: All), forgotten the same way, and a pick starts the day over
- * at six. And it decides, in this one place, how the list is grouped (plan 105): by day, or flipped by game,
+ * day that mixes games (none kept: All), forgotten the same way, and a pick starts the day over
+ * at six. And it decides, in this one place, how the list is grouped: by day, or flipped by game,
  * which is offered only when the older questions are about two or more games. The drawing (buildEarlierList.tsx)
- * and the Search jump below both read that one answer, so a jump never opens a line that is not drawn. The
+ * and the Search jump in this hook both read that one answer, so a jump never opens a line that is not drawn. The
  * person's choice is remembered for as long as the plugin runs, across chats and a redrawn Main tab; it is
  * not saved to disk.
- * A jump from the Search tab (plan 90 § 3d) asks this hook, through searchJumpStore.ts, to put the chat on
+ * A jump from the Search tab asks this hook, through searchJumpStore.ts, to put the chat on
  * one question: once the chat is loaded it opens "N earlier", opens the day that holds the question,
  * presses "Show N more" as often as needed, and hands the ring to the question's row. It also redraws the
  * transcript when the jump starts or ends, because the "Back to where you were" line follows the store.
  * Does not: Decide how many turns count as "earlier", group them, or draw a line -- the transcript
  * and earlierTurnsByDay.ts do that, using the state this hook hands back.
- * Caution: Lifted out of MainTabChatTranscript on 2026-09-24, called from the exact spot the block
- * occupied — see tests/test_ask_hook_order.py's `hook_sequence` for why that position matters.
+ * Caution: Call it from the same spot in MainTabChatTranscript on every render: React matches hooks by
+ * the order they run in, and tests/test_ask_hook_order.py's `hook_sequence` pins that position.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
@@ -218,7 +218,7 @@ export function useEarlierTurnsPill(a: UseEarlierTurnsPillArgs): EarlierTurnsPil
     take();
     if (!forJump) return;
     /* The tab has only just been drawn, and Steam's transfer can reach a row before the row can take it: the
-       Deck left the ring on the day line above the question (P90-SEARCH-JUMP-BACK). Look again as it settles,
+       Deck left the ring on the day line above the question. Look again as it settles,
        until the person presses something. */
     jumpRing.current = null;
     settleRing({ take, onTarget: () => ringOnTurnRow(id), alive: () => alive.current });

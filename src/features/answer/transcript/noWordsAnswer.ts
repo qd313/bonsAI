@@ -7,7 +7,7 @@
  * Used for: buildAnswerBubbleElement.tsx and toastAnswerPreview.ts (a checklist alone has no answer bubble while
  * its list is drawn, and no words for the notification), answerCopyText.ts, and kbNoteUsedByAnswer.ts, which looks for a note's words in what the AI wrote.
  *
- * Solves: "No response text." stood over a good checklist (board 11 tab 6, card f2-B, plan 111). And the sentence
+ * Solves: without it, "No response text." would stand over a good checklist. And the sentence
  * about choices speaks of a round arrow, so a note about an arrow could have counted as used.
  *
  * Does not: Draw the sentence about choices (it is drawn as any answer is) or decide when it is used (the back end does:

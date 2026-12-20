@@ -2,13 +2,13 @@
  * Title: Earlier questions, grouped by the day they were asked or by the game they were about
  * Purpose: Turn a long chat's older questions into a short list of lines, each of which opens on its own to
  * show its questions: one line per day ("Today · 12", "Yesterday · 30", "Mon 28 Sep · 46"), or, flipped
- * (plan 105, the drawing's option Wild), one line per game across every day ("Hades · 21", "No game · 23").
- * A day that mixes games opens with a row of game buttons (All, each game, No game; the drawing's option C):
+ * one line per game across every day ("Hades · 21", "No game · 23").
+ * A day that mixes games opens with a row of game buttons (All, each game, No game):
  * this file says which buttons that day has and which questions the picked one shows.
  * Used for: MainTabChatTranscript.tsx (through buildEarlierList.tsx), once the "N earlier" line has been
  * opened, and useEarlierTurnsPill.ts, which finds where a question from a Search jump sits.
- * Solves: Opening "N earlier" used to bring back every older question as its own row (42 or 88 in
- * one chat), filling the screen and pushing the newest answer far below.
+ * Solves: Opening "N earlier" would otherwise bring back every older question as its own row (42 or 88 in
+ * one chat), filling the screen and pushing the newest answer far out of sight.
  * Does not: Draw anything or move the ring -- the transcript does both. It only says which line each
  * question belongs to, which questions are on screen (an open line shows six, and six more per press of
  * its "Show N more" line), which lines and "Show N more" lines sit among them, which game buttons an open

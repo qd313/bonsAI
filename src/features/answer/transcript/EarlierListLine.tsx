@@ -2,12 +2,12 @@
  * Title: One line of the "N earlier" list, and the game buttons of an open day
  * Purpose: Draw the "N earlier" line itself, the day (or game) lines under it ("Today · 12"), the "Show N more"
  * line at the end of an open line, and the row of game buttons an open day carries when it mixes games
- * (plan 105: All, each game, No game). Each line is one D-pad stop: A opens or closes it (on "Show N more":
+ * (All, each game, No game). Each line is one D-pad stop: A opens or closes it (on "Show N more":
  * brings in the next questions), and B closes it while it is open ("Show N more" never claims B). Each game
  * button is one stop: A lights it (the questions under the row become that game's), B closes the day. When the
  * list can be flipped between days and games, the "N earlier" line ends in "‹ ›" (Left or Right flips it).
  * Used for: MainTabChatTranscript.tsx (through buildEarlierList.tsx), in front of the older questions of a long chat.
- * Solves: Opening "N earlier" used to bring back every older question as its own row. The lines
+ * Solves: Opening "N earlier" would otherwise bring back every older question as its own row. The lines
  * keep that to a handful of stops, and each opens on its own (earlierTurnsByDay.ts says which).
  * Does not: Decide what the line stands for or where the ring goes on a Down or Up. The caller hands
  * in the move handlers (chatTranscriptNavHelpers.ts), so the ring's graph is written in one place.
@@ -38,7 +38,7 @@ export type EarlierListLineProps = {
   onClose?: () => void;
   /** The Left / Down / Up handlers from chatTranscriptNavHelpers.ts. */
   nav: Record<string, unknown>;
-  /** The "N earlier" line only: Left and Right flip the list's grouping, shown by "‹ ›" at its right end (plan 105). */
+  /** The "N earlier" line only: Left and Right flip the list's grouping, shown by "‹ ›" at its right end. */
   flips?: boolean;
 };
 
@@ -100,8 +100,8 @@ export type EarlierGameRowProps = {
 };
 
 /**
- * The row of game buttons right under an open day's line (the drawing's `.e2-chips`: right-aligned,
- * wrapping when the names do not fit). One container, flowing sideways, holding one stop per button, each
+ * The row of game buttons right under an open day's line (right-aligned, wrapping when the names do not
+ * fit). One container, flowing sideways, holding one stop per button, each
  * with its own nav node and all four moves claimed (chatTranscriptNavHelpers.ts's `gameButtonNavHandlers`).
  * A on the lit button does nothing; the ring stays on the button whichever is pressed.
  */

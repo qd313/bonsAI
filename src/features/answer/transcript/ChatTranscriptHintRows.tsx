@@ -4,20 +4,19 @@
  * Purpose: The rows that can sit under the chat's turns: "No game detected" and the
  * troubleshooting hint that points at the game-reading permission (with Open Permissions and
  * Dismiss). Also the one button a refusal carries: "Open the Ollama tab" in the "AI is not set up"
- * answer and "Ask anyway" in the low-memory warning (plan 104 G1, one button, two kinds). Moved out of
- * MainTabChatTranscript.tsx so that file has room under its size limit (plan 93, lane O3).
+ * answer and "Ask anyway" in the low-memory warning (one button, two kinds). Kept out of
+ * MainTabChatTranscript.tsx so that file has room under its size limit.
  *
  * Used for: MainTabChatTranscript.tsx draws the rows in the place they always sat and tells them which
  * message the newest turn carries; buildAnswerBubbleElement.tsx draws AnswerFootButton at the foot of
  * every bubble, where it shows only in the message's own bubble.
  *
- * Solves: The button used to be a row under the whole turn, after Helpful and Show details, borrowing
- * the troubleshooting row's Steam node. The maintainer picked it inside the warning's own bubble
- * (plan 107 L1; board 6, tab 8, Look E), under a thin line in the bubble's edge colour, in the chat's
- * small-button look with a lighter fill. It now has its own Steam nav node, registered as
- * "answer-row-button" while it shows, so the question box's Up still reaches it before the suggestion
- * chips (plan 104, row P104-M5-WARNING-FOCUS: on the Deck "Ask anyway" took two Up presses, through a
- * chip, workshop:test-evidence/plan104-P104-MEMORY-01.json), and Down from the warning's words lands on
+ * Solves: The button sits inside the warning's own bubble, under a thin line in the bubble's edge colour,
+ * in the chat's small-button look with a lighter fill. It is not a row under the whole turn (after
+ * Helpful and Show details), and it does not borrow the troubleshooting row's Steam node. It has its own
+ * Steam nav node, registered as "answer-row-button" while it shows, so the question box's Up reaches it
+ * before the suggestion chips (without its own node, "Ask anyway" took two Up presses on the Deck, through
+ * a chip: workshop:test-evidence/plan104-P104-MEMORY-01.json), and Down from the warning's words lands on
  * it. The troubleshooting row keeps its own wiring; its node is still made by usePermHintNavTargets in
  * the transcript, whose hook order is recorded (tests/test_ask_hook_order.py).
  *
@@ -65,14 +64,15 @@ export type ChatTranscriptHintRowsProps = {
  * In: the transcript's flags for each row and the nav node the transcript made for the
  * troubleshooting row.
  * Out: zero to two rows, in the order they always sat.
- * What can go wrong: nothing new; the rows and their D-pad wiring are unchanged from the transcript.
+ * What can go wrong: nothing of its own; the troubleshooting row's D-pad wiring comes from the nav node the
+ * transcript made.
  */
 export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
   const { fullBleedRowStyle, isAsking, unifiedInput, onNavigateToPermissions, navTargets } = props;
   const { troubleshootHintNavRef, troubleshootHintButtonEls, troubleshootHintButtonRefs } = navTargets;
   // Pressed and not yet asking: the words change, the button stays mounted, enabled and a D-pad stop (a greyed or
   // unmounted Decky button loses the ring). A second press is ignored by askAnyway itself.
-  // The button now sits inside the message's own bubble (AnswerFootButton below, plan 107 L1): this only says which
+  // The button sits inside the message's own bubble (AnswerFootButton, in this file): this only says which
   // kind shows and what the press does. Before paint, so the bubble never draws a frame without it.
   const footKind: AnswerFootKind | null = isAsking
     ? null
@@ -117,9 +117,8 @@ questionLooksLikeTroubleshootingAsk(unifiedInput) ? (
      * Steam's default fallback (proven in the transcript to skip nearby rows and jump straight
      * to the session strip) cannot be trusted to land here. `flow-children="horizontal"` keeps
      * Left/Right between Open Permissions and Dismiss. `navRef` registers this row as a Steam nav
-     * node (`focusChatPermissionHintRow` in chatTranscriptNavHelpers, `takeNavFocus` only) — the button-ref + plain-focus
-     * approach this replaced moved `activeElement` but not the gamepad ring, measured on device
-     * 2026-09-04 (build 49241e7).
+     * node (`focusChatPermissionHintRow` in chatTranscriptNavHelpers, `takeNavFocus` only). A button ref plus
+     * a plain focus() would move `activeElement` but not the gamepad ring (measured on the Deck).
      */}
     <Focusable
       className="bonsai-chat-troubleshoot-perm-hint-row"
@@ -173,7 +172,7 @@ questionLooksLikeTroubleshootingAsk(unifiedInput) ? (
   );
 }
 
-/* ---------- The button inside the message's own bubble (plan 107 L1, board 6 tab 8, Look E) ---------- */
+/* ---------- The button inside the message's own bubble ---------- */
 
 /** Which message carries a button: the low-memory warning ("Ask anyway") or "The AI is not set up" ("Open the Ollama tab"). */
 export type AnswerFootKind = "low-memory" | "no-ai";

@@ -3,7 +3,7 @@
  *
  * Purpose: Take the marker the back end sends with the low-memory warning (free, needed, left and kept-back memory,
  * whole numbers in MB) and hand back the four numbers only when they are a real reading, so the room bar can be drawn
- * from them and not from the warning's own sentence (plan 111, lane RN).
+ * from them and not from the warning's own sentence.
  *
  * Used for: lowMemoryRoomBar.tsx (every marker is checked again where it is drawn), useBonsaiAskOrchestration.ts
  * (the finished status's marker) and chatSlotTurns.ts (a saved answer's marker).

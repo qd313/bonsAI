@@ -1,16 +1,16 @@
 /**
  * Title: What the "N earlier" part of a long chat puts on screen
  * Purpose: Decide, for the transcript, the "N earlier" line, the day lines under it once it is open,
- * the game buttons of an open day that mixes games (plan 105), which older questions are drawn as rows
- * and the small tag each wears, and what A and B do on each line and button. Grouped by game (plan 105,
- * Left or Right on "N earlier"), the lines under it are one per game and the same code draws them.
+ * the game buttons of an open day that mixes games, which older questions are drawn as rows
+ * and the small tag each wears, and what A and B do on each line and button. Grouped by game (Left or
+ * Right on "N earlier"), the lines under it are one per game and the same code draws them.
  * Used for: MainTabChatTranscript.tsx, in front of and between the turn rows.
  * Solves: The transcript file is far past its size limit. This keeps the whole earlier-list decision
  * in one place, so the transcript only draws what it is handed.
  * Does not: Draw a turn row, group questions by day (earlierTurnsByDay.ts does), or decide where the
  * ring goes on a press (chatTranscriptNavHelpers.ts does; this only passes the next turn's id in).
  * It also draws the "Back to where you were" line above "N earlier" while a jump from the Search tab is live
- * (searchJumpStore.ts; plan 90 § 3d), and wires the stops around it: Down from it to "N earlier", Up from
+ * (searchJumpStore.ts), and wires the stops around it: Down from it to "N earlier", Up from
  * "N earlier" to it.
  * Caution: Closing a day, or the whole list, while the open question is inside it hides that
  * question. The newest answer then opens again (`onTurnActivate` toggles to it) instead of leaving
@@ -65,7 +65,7 @@ export type BuildEarlierListArgs = {
   /** A question row's own nav node, for Down from a game button when the question has no text stop of its own. */
   headerNavOf?: (turnId: string) => NavRefHolder;
   /**
-   * How the open list is grouped, as useEarlierTurnsPill.ts decided it (plan 105): one line per day, or one line
+   * How the open list is grouped, as useEarlierTurnsPill.ts decided it: one line per day, or one line
    * per game. Never decided here, so the drawing and the Search jump cannot disagree. Left out: by day.
    */
   grouping?: EarlierGrouping;
@@ -103,7 +103,7 @@ export type EarlierList = {
   lineFollows: (turn: AskThreadCollapsedTurn, nextTurn: AskThreadCollapsedTurn | undefined) => boolean;
   /**
    * Up from the row for `turnId` when what is right above it needs a transfer: the lit game button when the row
-   * is the first question under a day's game buttons (plan 105), or the Back line in a short chat with no
+   * is the first question under a day's game buttons, or the Back line in a short chat with no
    * "N earlier" line; else undefined.
    */
   firstRowMoveUp: (turnId: string) => (() => boolean) | undefined;
@@ -112,8 +112,8 @@ export type EarlierList = {
    * "Show N more" line, else the first day line before the next row (or after the last row), else the next
    * question (its text when it has Retry, so the ring skips Retry, else its row through `headerNavOf`), else the
    * live one. False when nothing is (the newest turn), so the press goes on to the dock.
-   * Plan 93 (plan93-P93-O4-MIRROR.json): an opened older answer's Down went straight to the dock past the
-   * "Today" line and the newer question that Up stopped on.
+   * Without these stops, an opened older answer's Down would go straight to the dock past the "Today" line
+   * and the newer question that Up stops on.
    */
   downBelowRow: (
     turn: AskThreadCollapsedTurn,
@@ -158,7 +158,7 @@ export function buildEarlierList(a: BuildEarlierListArgs): EarlierList {
     return lit ? gameButtonNav(dayKey, lit.key) : null;
   };
   /* `nextTurnId` is the turn drawn right under the line when the next stop down is a turn; with game
-     buttons under an open day's line, Down goes to the lit button instead (plan 105). */
+     buttons under an open day's line, Down goes to the lit button instead. */
   const dayLine = (day: EarlierDay, nextTurnId: string | null) => {
     const lit = litNav(day.key);
     return (
@@ -238,7 +238,7 @@ export function buildEarlierList(a: BuildEarlierListArgs): EarlierList {
     reopenNewestIfHidden(turns.slice(0, earlierCount));
     setEarlierExpanded(false);
   };
-  /* Left or Right on "N earlier" (plan 105): every line under it closes, so an open older answer among them
+  /* Left or Right on "N earlier": every line under it closes, so an open older answer among them
      hands the open answer back to the newest, as closing the list does. The ring stays on the line. */
   const flip = a.flipOffered && a.flipGrouping
     ? () => {

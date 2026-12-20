@@ -1,7 +1,7 @@
 /**
  * Title: The room bar inside the low-memory warning
  *
- * Purpose: Board 9, tab 9, card e2-A as picked (2026-12-12, "Today's warning plus the room bar"): under the warning's
+ * Purpose: Under the warning's
  * words, one outlined bar that is the room beside the game, the AI's bar inside it running out through its right end,
  * the stretch outside the outline in red, and one line: "Too big by 1.2 GB: needs 5.7, room for 4.5." The look is the
  * drawing's (docs/demos/mockup-board-9/src/79-tap-and-room.js, b9t9RoomBar, and 69-tap-and-room.css); the colours are
@@ -20,7 +20,7 @@
  *     Too big by 1.2 GB: needs 5.7, room for 4.5.
  *
  * 1. The numbers come from the back end's `low_memory` marker (ollama_memory_guard.py: free, needed, left, kept back),
- *    which travels with the live answer and with the saved one. The warning's sentence holds no numbers since plan 111.
+ *    which travels with the live answer and with the saved one. The warning's sentence holds no numbers.
  *    A chat saved before the marker was kept has only its words, and those longer words do hold the four numbers, so
  *    they are read out of them.
  * 2. Checked on the way in: "left" must equal free minus needed (or the words must say "more than is free" when it is
@@ -45,7 +45,7 @@ import { isLowMemoryAnswer } from "./lowMemoryNotice";
 import { MAX_MB, normalizeLowMemory } from "./lowMemoryMarker";
 import type { LowMemoryMarker } from "../../../types/bonsaiUi";
 
-/** The longer warning that chats saved before plan 111 hold, with its four numbers. Never sent any more. */
+/** The longer warning that chats saved by an older version hold, with its four numbers. The back end no longer sends it. */
 const WARNING_NUMBERS =
   /The Deck has about ([\d,]+) MB free and the AI needs about ([\d,]+) MB, so (?:loading it would use more than is free|loading it would leave only about ([\d,]+) MB) \(bonsAI keeps at least ([\d,]+) MB back\)/;
 

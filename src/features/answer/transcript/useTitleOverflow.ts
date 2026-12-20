@@ -2,20 +2,19 @@
  * Title: Does an open question's title overflow its cap?
  *
  * Purpose: Tells the chat transcript whether an OPEN question's title really runs past its
- * five-line cap (roadmap: "A short question fades out at its right edge as if there were more to
- * read"). CSS alone cannot tell a short question from a cut one, so the title span's own ref
+ * five-line cap, so a short question does not fade out at its right edge as if there were more to
+ * read. CSS alone cannot tell a short question from a cut one, so the title span's own ref
  * (passed to buildTurnHeaderElement, one instance per open turn) measures scrollHeight against the
- * clientHeight the max-height cap enforces -- the same shape of check the deleted saved-chats row
- * used for its own title overflow. Keyed by turn id ("live" for the live turn) so switching which turn is open
+ * clientHeight the max-height cap enforces. Keyed by turn id ("live" for the live turn) so switching which turn is open
  * never reads a stale measurement left by the one before it.
  *
- * Used for: MainTabChatTranscript.tsx, called from the spot this block used to occupy there.
+ * Used for: MainTabChatTranscript.tsx, called from the same spot on every render.
  *
  * Solves: Two things. It keeps the measuring and its state in one small place outside the
  * transcript, which is at its size limit. And it stops the measuring from costing the panel its
  * frame rate: the ref builder hands React a new function on every render, so React calls it on
  * every render, and reading scrollHeight makes the browser lay the whole panel out again right
- * there. Profiled on the Deck 2026-09-24 with a game running (workshop:scripts/probe_deck_cpu_profile.py),
+ * there. Profiled on the Deck with a game running (workshop:scripts/probe_deck_cpu_profile.py),
  * that one function was 9.9 s of the page's 28.5 s of script time while an answer streamed --
  * the largest single cost in the panel, for a title that had not changed. So a title is measured
  * again only when its element or its text changed, or when a second has passed since the last

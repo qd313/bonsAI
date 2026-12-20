@@ -3,9 +3,9 @@
  * Purpose: Remember a press of Dismiss on the "Troubleshooting Ask detected" hint per chat, so it
  *          survives the panel being rebuilt and does not carry over to a different chat.
  * Used for: MainTabChatTranscript.tsx's troubleshooting hint.
- * Solves: The dismissal was component state: every Quick Access close and reopen rebuilds the
- *         panel and brought the hint back (workshop:test-evidence/plan70-L6-AFTER-DISMISS.json), and
- *         one press hid it in every chat.
+ * Solves: Kept as component state, a dismissal would be lost at every Quick Access close and reopen
+ *         (each rebuilds the panel and brings the hint back), and one press would hide the hint in
+ *         every chat.
  * Does not: Write anything to disk or into a chat's saved file, so older saved chats load exactly
  *           as before. Module scope outlives a panel rebuild, like KnowledgeBaseSection's
  *           in-flight markers; a plugin reload or a Steam restart forgets it, which is fine for a

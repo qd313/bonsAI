@@ -20,12 +20,15 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
+from backend.ask.ask_turn_facts import GameOfTurn
 from backend.knowledge.knowledge_base_service import lookup_game_genres
 from backend.prompts.ollama_prompts import (
     extract_strategy_asked_entity,
     kb_card_names,
     kb_text_covers_asked_entity,
 )
+from backend.spoilers.strategy_spoiler_policy import resolve_turn_spoiler_protected_names
+from backend.spoilers.spoiler_title_profiles import apply_spoiler_tier, resolve_turn_title_spoiler_profile
 
 
 class NamedThing(NamedTuple):
@@ -81,3 +84,59 @@ def what_the_question_names(
     return NamedThing(
         strategy_spoiler_asked_entity, strategy_spoiler_kb_entity_match, strategy_spoiler_game_genres
     )
+
+
+class SpoilerRules(NamedTuple):
+    """``title_profile``: how strictly this turn's game is fenced. ``protected_names``: the names to
+    cover wherever the AI writes them."""
+
+    title_profile: str
+    protected_names: Any
+
+
+def spoiler_rules_for_turn(
+    settings: dict,
+    ask_mode: str,
+    question: str,
+    question_for_retrieval: str,
+    kb_text: str,
+    game: GameOfTurn,
+    strategy_spoiler_consent_effective: bool,
+    strategy_domain_guidance: bool,
+) -> SpoilerRules:
+    """The game's spoiler profile for this turn, and the names to protect in the answer.
+
+    Needs the person's spoiler setting, the notes text and whether this turn carries spoiler guidance
+    and consent. Decided once, before the AI is asked, so the prompt, the cover check and the chip
+    all follow the same profile.
+    """
+    # D19 locks this: a title recognised from the question gets that title's spoiler
+    # profile, so asking about Ocarina of Time by name is fenced like Ocarina of Time
+    # even with nothing running. `app_name` stays empty everywhere else on purpose --
+    # the reply must not start claiming a game is running when none is. Computed once and
+    # reused for the prompt below (plan 54 gap 3) so the chip and the prompt can never
+    # disagree about which game this is.
+    # Plan 77 helper J: a story game the question names outranks a running no-story game's
+    # profile -- see resolve_turn_title_spoiler_profile.
+    # Plan 78 helper A: when the named story game picked the notes (see named_story_game
+    # above) it is the game this turn is about even if the library has no title for it, so it
+    # is judged as itself -- "unknown" there would be a weaker fence than a story game gets.
+    # The spoiler tiers setting (plan 98): Hide more and Hide less replace this profile for
+    # the turn, so the prompt, the cover check and the chip below all follow the person's pick.
+    strategy_title_profile = apply_spoiler_tier(
+        resolve_turn_title_spoiler_profile(
+            game.app_id, game.app_name or game.text_resolved_title or game.named_story_game, question_for_retrieval
+        ),
+        settings.get("spoiler_tier"),
+    )
+    # D112 #7: this turn's protected names, decided once, here, before the model is called --
+    # the attached notes are marked with them before they are published live, so the "From
+    # the notes" block never names a protected note in plain text (plan 70). Reused below for
+    # the finished answer, its thinking and the branch menu. See
+    # resolve_turn_spoiler_protected_names's own doc for what it decides and why.
+    spoiler_protected_names_for_turn = resolve_turn_spoiler_protected_names(
+        question, kb_text, spoiler_consent_effective=strategy_spoiler_consent_effective,
+        strategy_domain_guidance=strategy_domain_guidance, ask_mode=ask_mode, app_id=game.app_id,
+        app_name=game.app_name, title_profile=strategy_title_profile,
+    )
+    return SpoilerRules(strategy_title_profile, spoiler_protected_names_for_turn)

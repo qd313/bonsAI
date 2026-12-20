@@ -32,6 +32,17 @@ from backend.spoilers.spoiler_title_profiles import (
 )
 
 
+class GameOfTurn(NamedTuple):
+    """The facts that say which game a turn is about: the running game's id and name, the title the
+    question or the chat names when nothing runs (``text_resolved_title``), and a story game the
+    question named while another game ran (``named_story_game``). Built once the title is known."""
+
+    app_id: str
+    app_name: str
+    text_resolved_title: str
+    named_story_game: str
+
+
 class ChatAndGame(NamedTuple):
     """Which saved chat and which game one Ask turn is about."""
 

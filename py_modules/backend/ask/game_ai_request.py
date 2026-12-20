@@ -110,6 +110,7 @@ from backend.prompts.ollama_prompts import (
 from backend.ask.ask_early_returns import refuse_or_answer_early
 from backend.ask.ask_turn_facts import (
     chat_and_game_of_this_turn,
+    GameOfTurn,
     follow_up_and_character_of_this_turn,
     shortcut_name_from_pictures,
 )
@@ -119,7 +120,7 @@ from backend.ask.ask_answer_cleanup import (
     take_out_power_suggestion_and_cover_ending,
 )
 from backend.ask.ask_power_facts import power_facts_of_this_turn
-from backend.ask.ask_spoiler_rules import what_the_question_names
+from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_question_names
 from backend.ask.ask_turn_result import error_result
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -130,10 +131,7 @@ from backend.answer.response_verify import (
 )
 from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.strategy.strategy_guide_parse import is_strategy_followup_question
-from backend.spoilers.strategy_spoiler_policy import (
-    neutralize_protected_names_in_branch_menu,
-    resolve_turn_spoiler_protected_names,
-)
+from backend.spoilers.strategy_spoiler_policy import neutralize_protected_names_in_branch_menu
 from backend.knowledge.knowledge_base_service import (
     kb_coverage_to_transparency,
     resolve_title_from_question,
@@ -156,10 +154,6 @@ from backend.knowledge.kb_attached_notes import (
     mark_spoiler_protected_notes,
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
-from backend.spoilers.spoiler_title_profiles import (
-    apply_spoiler_tier,
-    resolve_turn_title_spoiler_profile,
-)
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.answer.transparency_service import (
     build_knowledge_base_transparency,
@@ -551,34 +545,10 @@ async def run_game_ai_request(
                 question_for_model
             )
 
-        # D19 locks this: a title recognised from the question gets that title's spoiler
-        # profile, so asking about Ocarina of Time by name is fenced like Ocarina of Time
-        # even with nothing running. `app_name` stays empty everywhere else on purpose --
-        # the reply must not start claiming a game is running when none is. Computed once and
-        # reused for the prompt below (plan 54 gap 3) so the chip and the prompt can never
-        # disagree about which game this is.
-        # Plan 77 helper J: a story game the question names outranks a running no-story game's
-        # profile -- see resolve_turn_title_spoiler_profile.
-        # Plan 78 helper A: when the named story game picked the notes (see named_story_game
-        # above) it is the game this turn is about even if the library has no title for it, so it
-        # is judged as itself -- "unknown" there would be a weaker fence than a story game gets.
-        # The spoiler tiers setting (plan 98): Hide more and Hide less replace this profile for
-        # the turn, so the prompt, the cover check and the chip below all follow the person's pick.
-        strategy_title_profile = apply_spoiler_tier(
-            resolve_turn_title_spoiler_profile(
-                app_id, app_name or text_resolved_title or named_story_game, question_for_retrieval
-            ),
-            settings.get("spoiler_tier"),
-        )
-        # D112 #7: this turn's protected names, decided once, here, before the model is called --
-        # the attached notes are marked with them before they are published live, so the "From
-        # the notes" block never names a protected note in plain text (plan 70). Reused below for
-        # the finished answer, its thinking and the branch menu. See
-        # resolve_turn_spoiler_protected_names's own doc for what it decides and why.
-        spoiler_protected_names_for_turn = resolve_turn_spoiler_protected_names(
-            question, kb_text, spoiler_consent_effective=strategy_spoiler_consent_effective,
-            strategy_domain_guidance=strategy_domain_guidance, ask_mode=ask_mode, app_id=app_id,
-            app_name=app_name, title_profile=strategy_title_profile,
+        strategy_title_profile, spoiler_protected_names_for_turn = spoiler_rules_for_turn(
+            settings, ask_mode, question, question_for_retrieval, kb_text,
+            GameOfTurn(app_id, app_name, text_resolved_title, named_story_game),
+            strategy_spoiler_consent_effective, strategy_domain_guidance,
         )
         mark_spoiler_protected_notes(kb_attached_notes, spoiler_protected_names_for_turn)
         _publish_kb_attached_notes_live(plugin, active_rid, notes_for_ai.attached_notes)

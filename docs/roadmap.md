@@ -173,6 +173,8 @@ replace it with a specific issue when one exists.
   Not in scope: writing or changing controller layouts.
 - ★★★★ `[QA]` `[platform]` **Finish the controller test rig** — **PRIORITY 1 (maintainer, 2026-09-24). PARTIAL: built and driving every Deck session; the rest planned 2026-11-19, [Plan 108e](planning/108e-finish-the-controller-test-rig.md).**
   Left: a second evening of the night run (the first passed 2026-11-23; row **OVERNIGHT-RUN-01** stays open), the maintainer's cold read of the morning page and the safety-stop check by hand, posting the drafted asks, the heavier night steps (each with a backup and a checked put-back), and the scheduled start after ten good nights. The ring read from a picture is parked ([shelved](roadmap-shelved.md)). [Plan 19](planning/19-controller-macro-test-rig.md) · [Program](../../bonsAI-workshop/planning/21-ai-owned-testing-program.md) · [Long notes](roadmap-details-2.md#finish-the-controller-test-rig).
+- ★★★ `[repo]` `[focus]` **One D-pad helper, and a main screen that hands down less** — **OPEN, draft of 2026-12-20; waits for the maintainer's go.**
+  A player notices nothing. Many files remember D-pad stops in their own way, and the main screen hands 201 things to its tabs. First come tests for eleven D-pad behaviours that nothing holds today. [Plan 113](planning/113-one-dpad-helper-and-a-lighter-main-screen.md).
 - ★★★★ `[reply]` **A note pinned in space** — **OPEN, filed 2026-09-08; needs the floating panel first.**
   In a headset, park the answer on a wall or table so it stays there while you play. The pretend headset can show it fixed in the room; a real headset judges whether it reads. No headset is being bought for now ([D97](audit/maintainer-decisions-locked.md#d97--locked-2026-09-12-raised-2026-09-11--the-frame-features-four-calls-the-tips-go-the-voice-shape-and-the-anti-cheat-rule) call 3); this waits for the Frame. [Plan](../../bonsAI-workshop/planning/49-steam-frame-features.md).
 - ★★★★ `[reply]` **A wrist panel** — **OPEN, filed 2026-09-08; needs the floating panel first.**
@@ -216,6 +218,8 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 [Done](#done-after-v060), the full entry into the matching archive file, drop it from here.
 
 ### Bugs that need verification
+- ★ `[QA]` `[ui]` **Every tab once on the Deck's own screen, after the clean-up** — **VERIFY, by eye, for the maintainer; raised 2026-12-20 (plan 112).**
+  Plan 112 compared old and new on the outside monitor only. With the cable out, open each tab once and look for cut text, overlaps and a highlight nobody can see. There is no measurement from before on that screen, so this is a look and not a comparison.
 - ★ `[ask]` **If only the screen side reloads, the last answer's note offer can show again** — **VERIFY, fixed 2026-10-14 (plan 93).**
   If only the screen side of the plugin reloads, the last answer's offer to keep a note could come back. Fixed and proven by tests; owes row **P93-B6-NOTE-OFFER** on the Deck. [Long notes](roadmap-details-2.md#if-only-the-screen-side-reloads-the-last-answers-note-offer-can-show-again).
 - ★ `[focus]` `[ollama]` **On Search, Permissions and About, the D-pad could not reach the download bar's Cancel** — **VERIFY, passed in part on the Deck 2026-12-15 (plan 107 lane X2; put back from Done in sweep K6 on the auditor's reading, A5).**

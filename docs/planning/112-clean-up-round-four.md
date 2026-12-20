@@ -70,9 +70,9 @@ Estimates. The "today" column is measured; phase 7 measures the "after" column w
 | — the lessons file | 946 | about 340 | one row per lesson; stories to the workshop | 735. **Missed** |
 | — troubleshooting | 813 | about 520 | 20 wrong lines fixed; builder material moved out | 682. **Missed** |
 | — the knowledge-base guide | 720 | about 300 | phase history out | 496. **Missed** |
-| — `AGENTS.md` | 396 (at its limit) | about 300 | history tags out; one place per rule | 342 |
+| — `AGENTS.md` | 396 (at its limit) | about 300 | history tags out; one place per rule | 342. **Missed** |
 | — the tool-server guide (`mcp-setup.md`) | 62 KB | about 12 KB | its findings log to the workshop | 12.5 KB |
-| Living documents within 7 % of their size limit | 7 of 7 | 0 (each under 80 %) | closed rows archived; long notes moved word for word | 0. Between 71 and 91 %, the list of parked work highest |
+| Living documents within 7 % of their size limit | 7 of 7 | 0 (each under 80 %) | closed rows archived; long notes moved word for word | 0 within 7 %, but not each under 80: the parked list is at 91, the main guide at 89, three more at 80 to 82. **Missed in part** |
 | Plans and their briefs | 139 files, 41,900 lines | about 66 files, 20,000 lines | finished plans to the workshop | 89 files, 26,300 lines, 82 once this plan has left. **Missed** |
 | Mock-up boards | 226 files | 78 to 169 | settled boards to the workshop | 196 files. **Missed:** the rest still hold open picks or are read by tests |
 | Helper files | 19 files, 982 lines | about 12 files, 365 lines | one rules page per family | 21 files, 995 lines (24 and 1,453, counted the same way). **Missed** |
@@ -83,12 +83,12 @@ Estimates. The "today" column is measured; phase 7 measures the "after" column w
 | Biggest back-end function | about 1,000 lines | named steps, none over about 150 | call 10 | 574 lines, 13 named steps taken out. **Half done** |
 | Biggest screen functions | about 1,350 and 1,015 lines | unchanged | need Deck measurements: plan 113 | unchanged |
 | Unused exports and types | 20 and 28 | 0, or kept with a reason | deleted after a search | 2, on the roadmap |
-| Copy-pasted lines, app code | 695 | 560 to 600 | three shared pieces | 706, eleven more. **Missed** |
+| Copy-pasted lines, app code | 695 | 560 to 600 | three shared pieces | 706, eleven more, counted without saved test recordings both times. All three shared pieces landed. **Missed** |
 | **Screen tests** | 699 files, 127,700 lines | 440 to 490 files, 121,000 to 123,500 lines | merged by topic (call 6) | 635 files, 127,850 lines. All 8,245 tests are still there by name, and 24 are new. **Missed:** five families were reviewed and merged |
 | Back-end tests | 379 files, 86,800 lines | about 396 files, 86,000 to 86,500 | three giant files split by topic | 409 files, 90,150 lines. All 5,544 tests are still there by name, and 183 are new, nearly all for the repo's own tools. **Missed on lines** |
 | Scripts | 118 files, 40,700 lines | 95 to 105 files, 33,000 to 36,000 | one-offs to the workshop | 115 files, 41,870 lines. **Missed:** seven out, four new, and the guides use most of the rest |
 | Places a simple new setting is written | 9 to 12 | 3 or 4 | phase 5 (call 1: yes, once everything before it is green) | 4, and three test files the type check points to |
-| Things the main screen hands to its tabs | 201 | 201 | not this session: plan 113 | not touched |
+| Things the main screen hands to its tabs | 201 | 201 | not this session: plan 113 | 201 |
 | Files keeping their own memory of D-pad stops | 13 and about 30 loose ones | the same | not this session: plan 113 | not touched |
 
 **Said plainly:** the code itself gets only 1 to 2 % smaller. Explanations stay, and almost every feature's
@@ -757,40 +757,72 @@ released.
 
 ### 11.1 For the maintainer
 
-**What changed for a player: nothing that the checks could find.** On the Deck, 26 screens were measured before and after, part by part. The menus were compared
-press by press, all seven tabs were swept, a game ran beside the plugin, and every mode, a follow-up and two Stops were tried. The outside
-monitor was used for all of it. **The Deck's own screen was not checked.**
+**What changed for a player: nothing that the checks could find.** What was checked on the Deck, all on the outside monitor:
+- 16 screens, ten of them also at Large text, measured part by part before and after. Three menus, press by press. All seven tabs swept, with and without a game. A
+  question in every mode, a follow-up and two Stops.
+- Two of seven saved walks could be compared, and both matched. Five are older than wanted changes and prove nothing any more.
+- Every setting, on the final build: 35 of 46 were read on screen against the file, and 16 were changed, read back after a reopen and put back. The other 11 have no
+  control on the screens that were opened.
+
+**What was not checked**
+- **The Deck's own screen.** Most players use that one. It is on the roadmap as a look by eye for you.
+- The screens, menus and sweeps ran on the build of 09:17. Three later changes (the notes inside the style code, the settings' names, the settings list) were
+  proven on the PC and by the settings round. They were not measured again on the Deck.
+- What B does inside the Session box had no record from before. It does what the D-pad guide says.
 
 **What got better**
 - The guides say what is true today. About 60 wrong statements are gone.
 - The comments say what the code does now and why. 2,588 comment lines named a plan, a date or a test. 84 do now, most of them to show where a number comes
   from.
 - The longest function of the back end is cut into named steps: 980 lines became 574.
-- A simple new switch is written in 4 places and not 9, and a check fails when one is forgotten.
+- A new on/off switch is written in 4 places and not 9, plus three test files that the type check points to. This holds for the 17 plain switches. The other 29 settings
+  are written by hand as before.
 - The roadmap and the testing guide have room again.
 - No test was lost: all 13,789 from the start are still there by name, and 207 are new.
 
 **What did not work out as planned**
 - **Most of the size goals were missed,** and § 2 says by how much. The guides are about a tenth shorter, not a third: the auditor found reasons in them that nothing
   else holds. Small test files went from 699 to 635, not below 490: five families were reviewed, and the others were not.
-- The code did not get smaller. What went out came back as named parts with headers.
+- All documents together are about a quarter shorter, not half.
+- The code did not get smaller. What went out came back as named parts with headers. Copied lines went up by eleven, where the aim was about a hundred fewer.
+- The settings work was built smaller than planned, on the second opinion's advice: one shared list for everything would have changed how some settings are read.
+- Test files still carry about 2,100 comment lines with plan numbers or dates. Only the merged and split ones were tidied. Tests that only pin the wording of code were
+  not listed.
 - The question function is half done. Its middle is still long.
 
 **Found on the way, all older than this plan, all on the roadmap**
-- The last choice of the accent menu, "Wild", lies under the bottom bar. A drawing comes first.
+- The last choice of the accent menu, "Wild", lies under the bottom bar.
+- At Large text the chats menu cuts "Save to Desktop note" short.
 - The word "thermal" in a game question brings advice about Deck power.
 - Stop, pressed just after the answer has ended, starts the microphone. Seen once, by the test rig.
 - The Random character switch is read in two ways when the settings file is damaged.
-- Two messages name something that no longer exists.
-- Some tests can fail for reasons of their own, and eleven D-pad behaviours have no test.
+- A message about a picture that is too big names a choice that no longer exists, and on the Developer tab a player can read the name of a test.
+- Some tests can fail for reasons of their own. Eleven D-pad behaviours have no test (they are in plan 113).
+
+None of these was fixed here, so no bug fix needed a check of its own.
 
 **What waits for you**
-1. Push, when you want to (§ 11.4).
-2. Plan 113 is a draft: one helper for the D-pad, a main screen that hands down less, the rest of the question function. The recommendation: the missing tests in any
+1. **Read one line in the README before you push.** It now asks for about 8 GB free on the Deck, where it said 5. The downloads are about 6.9 GB and unpack to more.
+2. Push, when you want to (§ 11.4).
+3. Look at the tabs on the Deck's own screen once, when the cable is out.
+4. Plan 113 is a draft: one helper for the D-pad, a main screen that hands down less, the rest of the question function. The recommendation: the missing tests in any
    case, the rest before the next big change to the D-pad.
-3. The "Wild" row and the notice for a broken-off answer need a pick from a drawing. Neither is drawn yet.
+5. Three things need a pick from a drawing, and none is drawn yet: the "Wild" row together with the chats menu, and the notice for an answer that broke off while the
+   panel was closed (an older wish, from plan 111).
 
 ### 11.2 Technical summary
+
+**Size of it:** 312 commits, 1,250 files changed, about 58,000 lines in and 82,000 out.
+
+**Who checked what:** the auditor was Fable 5.2 at high effort for every helper's work, 23 batches. Its week never ran out, so Opus audited nothing. The session put the
+auditor's wording corrections right itself, and those were proven by script but not read a second time. After 72 percent of the window it also wrote the last roadmap
+lines by hand, which the plan gives to the bookkeeper. Five second opinions were asked, of about eight.
+
+**Scripts that left** (nothing called them): `deck-ollama-gpu-probe.sh`, `deck/deck-restart-ollama-gpu.sh`, `docs_archive.py`, `docs_inventory.py`, `docs_split_check.py`,
+`lib/deck-ui-capture-remote.sh`, `seam_contract.mjs`. **New:** `land_queue.py`, `test_names.py`, `settings_list.py` and its list. October's five clean-up helper files retired
+too. All are in the workshop.
+
+**The growth limits** now hold the new, better numbers, so what was cleaned cannot grow back without a check failing.
 
 **Set aside:** nothing that was found broken by this plan. Left undone on purpose: the two knots (plan 113), the other small test files, two unused exports in
 `focusNavigation.ts`.
@@ -800,7 +832,8 @@ monitor was used for all of it. **The Deck's own screen was not checked.**
 - A saved recording matched on Windows and not on Linux, because it counted inner steps.
 - A merged test file hid a filter left on by the block before it. Every test passed.
 - The settings were less alike on the two sides than the design assumed: 17 plain ones, not about 32.
-- The check for comment commits did not see types. All 76 comment commits were checked again, and none had changed any.
+- The check for comment commits did not see types. All 76 comment commits were checked
+  again with the mended tool: all 76 pass.
 - Two notes in the style code said opposite things about the Deck's browser, and nobody had asked the Deck.
 
 **What would have made it easier**
@@ -819,4 +852,8 @@ left.
 **A new on/off setting** starts in `scripts/settings_list.json`. The README in `tests/contracts/` and [AGENTS.md](../../AGENTS.md) name the other three places.
 
 ### 11.4 The push
-In PowerShell, in the bonsAI folder: `$env:BONSAI_ALLOW_PUSH=1`, then `git push origin experimental`.
+In PowerShell, in the bonsAI folder: `$env:BONSAI_ALLOW_PUSH=1`, then `git push origin experimental`. The remote branch had not moved when this was written.
+
+**The first run on GitHub may show red without the plugin being broken.** That machine runs Linux. The full check ran on Windows only, and about six tests are known to
+fail by chance on a busy machine (they are on the roadmap). Run a red job once more before you believe it. The one test that did differ on Linux was
+found and mended, and it ran green on the Deck.

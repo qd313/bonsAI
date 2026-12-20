@@ -5,10 +5,12 @@ Purpose: Write the plain on/off settings once. `scripts/settings_list.json` name
     whether it starts on or off for a fresh install, and gives one sentence of why. This script
     turns that list into the two small files the two sides read: the back end's
     `py_modules/backend/settings/plain_switches.py` and the screen's
-    `src/features/settings/plainSwitches.ts`.
+    `src/features/settings/plainSwitches.ts`. It also writes each switch's line in
+    `tests/contracts/settings-defaults.json`, the fresh-install file both sides are tested against.
 Used for: `python scripts/settings_list.py write` after a change to the list; `--check` to fail
-    (exit 1) when a written file is not what the list makes, or the list itself breaks a rule,
-    without changing a file; `--json` with `--check` for one machine-readable object.
+    (exit 1) when a written file or a switch's line in the defaults file is not what the list
+    makes, or the list itself breaks a rule, without changing a file; `--json` with `--check` for
+    one machine-readable object. `scripts/verify.py --quick` runs the check.
 Solves: A switch written by hand in both languages can be changed in one and forgotten in the
     other, and the two sides then read the same saved file differently. Here the name and the
     starting value are written once, and a check fails when a written file has drifted.
@@ -16,7 +18,8 @@ Does not: Hold any rule about a value. The rule for a plain on/off setting ("off
     exactly true", "on unless saved as exactly false") is in `settings_service.py` and
     `bonsaiSettingsNormalizers.ts`, which build one table row per name in the written files. A
     setting that is a choice, a number, a piece of text, or has a rule of its own is not on the
-    list and stays written by hand on both sides.
+    list and stays written by hand on both sides. Never touches a line of the defaults file that
+    is not a switch on the list, and never adds a key that is not a switch on the list.
 
 How it works:
     1. `read_list()` reads `scripts/settings_list.json` and `list_problems()` finds what is wrong
@@ -30,12 +33,19 @@ How it works:
        endings. `--check` compares the bytes on disk with what the list makes. A file that matches
        except for Windows line endings gets its own sentence, because that is a wrong checkout and
        not a hand edit, and the cure is different.
+    4. `render_defaults()` takes the defaults file as it is, sets the line of each switch on the list
+       to its starting value, and writes the whole file in the form it already has (two-space
+       indent, keys in order). The 29 settings that are not plain switches keep the lines they
+       have, so a first run on an unchanged file changes nothing.
 
 Gotchas:
   - The written files import nothing. The file that takes a table in imports the written file, so any
     import the other way round would make two files import each other and the back end fail to load.
   - `.gitattributes` pins the list and both written files to Unix line endings. Without that, a
     Windows checkout would turn them into CRLF and `--check` would fail on a file nobody touched.
+  - The defaults file is not pinned: git already stores it with Unix line endings, a checkout on
+    Windows makes it CRLF, and the tests read it as JSON either way. So the check ignores its line
+    endings, and `write` leaves it with the ones it has.
 """
 
 from __future__ import annotations
@@ -53,6 +63,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIST_REL = "scripts/settings_list.json"
 PYTHON_OUT_REL = "py_modules/backend/settings/plain_switches.py"
 TYPESCRIPT_OUT_REL = "src/features/settings/plainSwitches.ts"
+DEFAULTS_REL = "tests/contracts/settings-defaults.json"
 PYTHON_RULES_REL = "py_modules/backend/settings/settings_service.py"
 TYPESCRIPT_RULES_REL = "src/features/settings/bonsaiSettingsNormalizers.ts"
 
@@ -254,32 +265,90 @@ def written_file_problems(root: Path, rel: str, expected: str, wanted_values: di
     return [" ".join(sentences)]
 
 
+def read_defaults(root: Path) -> tuple[bytes, dict | None, list[str]]:
+    """The defaults file as bytes and as an object, and the sentences if it cannot be read."""
+    path = root / DEFAULTS_REL
+    if not path.exists():
+        return b"", None, [f"{DEFAULTS_REL} is missing. It is the settings a fresh install gets."]
+    raw = path.read_bytes()
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return raw, None, [f"{DEFAULTS_REL} is not valid JSON: {exc}."]
+    if not isinstance(data, dict):
+        return raw, None, [f"{DEFAULTS_REL} must be one object with a line for each setting."]
+    return raw, data, []
+
+
+def render_defaults(data: dict, rows: list[Row]) -> str:
+    """The defaults file with each switch on the list set to its starting value, and nothing else changed."""
+    merged = dict(data)
+    for name, on, _why in rows:
+        merged[name] = on
+    return json.dumps(merged, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def defaults_problems(raw: bytes, data: dict, rows: list[Row]) -> list[str]:
+    """What is wrong with the switches' lines in the defaults file. Line endings are not compared."""
+    sentences = []
+    for name, on, _why in rows:
+        start = "on" if on else "off"
+        if name not in data:
+            sentences.append(f'It has no line for "{name}", which starts {start}.')
+        elif data[name] is not on:
+            sentences.append(f'It has "{name}" as {json.dumps(data[name])}, but the list says it starts {start}.')
+    if not sentences and raw.replace(b"\r\n", b"\n") != render_defaults(data, rows).encode("utf-8"):
+        sentences.append("It is not in the form the script writes: two-space indent, keys in order.")
+    if not sentences:
+        return []
+    return [f"{DEFAULTS_REL} does not agree with the list. {' '.join(sentences)} Run `{WRITE_COMMAND}` to write the lines again."]
+
+
 def check(root: Path) -> list[str]:
-    """Every problem, in plain sentences. An empty list means the list and both files agree."""
+    """Every problem, in plain sentences. An empty list means the list, both files and the defaults agree."""
     rows, problems = list_problems(root)
     if problems:
         return problems
     values = {name: "on" if on else "off" for name, on, _why in rows}
     problems += written_file_problems(root, PYTHON_OUT_REL, render_python(rows), values)
     problems += written_file_problems(root, TYPESCRIPT_OUT_REL, render_typescript(rows), values)
+    raw, data, defaults_unreadable = read_defaults(root)
+    problems += defaults_unreadable
+    if data is not None:
+        problems += defaults_problems(raw, data, rows)
     return problems
 
 
 def write(root: Path) -> list[str]:
-    """Write both files from the list. Returns the problems instead if the list is not fit to write."""
+    """Write the two files and the switches' lines in the defaults file. Returns the problems and
+    writes nothing if the list or the defaults file is not fit to work from."""
     rows, problems = list_problems(root)
+    raw, data, defaults_unreadable = read_defaults(root)
+    problems += defaults_unreadable
     if problems:
         return problems
-    for rel, text in ((PYTHON_OUT_REL, render_python(rows)), (TYPESCRIPT_OUT_REL, render_typescript(rows))):
-        (root / rel).write_bytes(text.encode("utf-8"))
+    assert data is not None
+    # The defaults file keeps the line endings it has: git converts them, and the tests read JSON.
+    newline = b"\r\n" if b"\r\n" in raw else b"\n"
+    outputs = [
+        (PYTHON_OUT_REL, render_python(rows).encode("utf-8")),
+        (TYPESCRIPT_OUT_REL, render_typescript(rows).encode("utf-8")),
+        (DEFAULTS_REL, render_defaults(data, rows).encode("utf-8").replace(b"\n", newline)),
+    ]
+    for rel, content in outputs:
+        path = root / rel
+        if path.exists() and path.read_bytes() == content:
+            print(f"unchanged {rel}")
+            continue
+        path.write_bytes(content)
         print(f"wrote {rel}")
     return []
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Write or check the files made from the list of plain on/off settings.")
+    parser = argparse.ArgumentParser(description="Write or check the files and lines made from the list of plain on/off settings.")
     parser.add_argument("command", nargs="?", choices=["write"], help="write the files from the list")
-    parser.add_argument("--check", action="store_true", help="fail if the list or a written file is wrong; change nothing")
+    parser.add_argument("--check", action="store_true", help="fail if the list, a written file or a defaults line is wrong; change nothing")
     parser.add_argument("--json", action="store_true", help="with --check, print one JSON object")
     args = parser.parse_args(argv)
     if bool(args.command) == args.check:

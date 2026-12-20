@@ -35,7 +35,10 @@ How it works:
        size at all); the closed-rows check, which fails when the change closes a Deck test row
        in one document but leaves it open in testing.md or testing-manual.md; the contents-list
        check, which fails when a major document's linked contents list no longer matches its
-       headings (`python scripts/docs_toc.py` refreshes them).
+       headings (`python scripts/docs_toc.py` refreshes them); the plain-switches check, which
+       fails when the list of plain on/off settings, the two files written from it, or those
+       settings' lines in the fresh-install defaults file have drifted apart
+       (`python scripts/settings_list.py write` rewrites them).
     3. Full mode runs all of the above, then the whole JS test suite, the whole Python suite
        again (matching the documented `npm run test:py`), the production build, and the
        architecture-snapshot check.
@@ -359,6 +362,10 @@ def run(mode: str) -> tuple[list[StepResult], float]:
     # heading leaves a dead link there, so the list must be refreshed in the same change. See
     # scripts/docs_toc.py.
     steps.append(step_optional_script("scripts/docs_toc.py", ["--check", "--json"], "docs_toc"))
+    # The plain on/off settings are named once, in scripts/settings_list.json. The two files written
+    # from it and those settings' lines in tests/contracts/settings-defaults.json must be what the list
+    # makes. See scripts/settings_list.py.
+    steps.append(step_optional_script("scripts/settings_list.py", ["--check", "--json"], "settings_list"))
 
     if mode == "full":
         steps.append(step_npm("test", "npm_test", kind="tests"))

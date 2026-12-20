@@ -25,6 +25,8 @@ TWO_SWITCHES = [
 ]
 BACK_END_RULES = 'RULES = {"some_choice": 1}\n'
 SCREEN_RULES = "const RULES = {\n  some_choice: 1,\n};\n"
+# The fresh-install file as the script writes it: other settings (one nested) and the two switches.
+DEFAULTS = {"some_choice": "x", "switch_a": False, "switch_b": True, "nested": {"k": [], "a": 1}, "other_switch": True}
 
 
 class SettingsListTests(unittest.TestCase):
@@ -33,12 +35,13 @@ class SettingsListTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
 
-    def build(self, rows=None, back_end_rules=BACK_END_RULES, screen_rules=SCREEN_RULES) -> None:
-        """A small stand-in repo: the list and the two source files the check reads."""
+    def build(self, rows=None, back_end_rules=BACK_END_RULES, screen_rules=SCREEN_RULES, defaults=DEFAULTS) -> None:
+        """A small stand-in repo: the list, the two source files the check reads, and the defaults file."""
         for rel, text in (
             (settings_list.LIST_REL, json.dumps(TWO_SWITCHES if rows is None else rows)),
             (settings_list.PYTHON_RULES_REL, back_end_rules),
             (settings_list.TYPESCRIPT_RULES_REL, screen_rules),
+            (settings_list.DEFAULTS_REL, defaults if isinstance(defaults, str) else json.dumps(defaults, indent=2, sort_keys=True) + "\n"),
         ):
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +164,60 @@ class SettingsListTests(unittest.TestCase):
         path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
         self.write_files()
         self.assertEqual(settings_list.check(self.root), [])
+
+    def defaults_bytes(self) -> bytes:
+        return (self.root / settings_list.DEFAULTS_REL).read_bytes()
+
+    def test_a_first_write_leaves_a_defaults_file_that_already_agrees_exactly_as_it_was(self) -> None:
+        self.build()
+        before = self.defaults_bytes()
+        self.write_files()
+        self.assertEqual(self.defaults_bytes(), before)
+
+    def test_write_changes_only_the_switches_lines_and_adds_no_other_key(self) -> None:
+        wrong = {**DEFAULTS, "switch_a": True}
+        del wrong["switch_b"]
+        self.build(defaults=wrong)
+        self.write_files()
+        after = json.loads(self.defaults_bytes())
+        self.assertEqual(after, DEFAULTS)
+        self.assertEqual(set(after) - set(wrong), {"switch_b"})
+
+    def test_a_switch_turned_round_by_hand_in_the_defaults_file_is_named(self) -> None:
+        self.build(defaults={**DEFAULTS, "switch_b": False})
+        message = self.problems()
+        self.assertIn("settings-defaults.json does not agree with the list.", message)
+        self.assertIn('It has "switch_b" as false, but the list says it starts on.', message)
+
+    def test_a_switch_with_no_line_in_the_defaults_file_is_named(self) -> None:
+        without = {k: v for k, v in DEFAULTS.items() if k != "switch_a"}
+        self.build(defaults=without)
+        self.assertIn('It has no line for "switch_a", which starts off.', self.problems())
+
+    def test_a_defaults_file_not_in_the_form_the_script_writes_fails(self) -> None:
+        self.build(defaults=json.dumps(DEFAULTS))
+        self.assertIn("It is not in the form the script writes: two-space indent, keys in order.", self.problems())
+
+    def test_the_defaults_file_may_have_windows_line_endings_and_keeps_them(self) -> None:
+        self.build()
+        path = self.root / settings_list.DEFAULTS_REL
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        crlf = path.read_bytes()
+        self.assertEqual([p for p in settings_list.check(self.root) if "defaults" in p], [])
+        self.write_files()
+        self.assertEqual(path.read_bytes(), crlf)
+
+    def test_a_missing_or_broken_defaults_file_fails_and_nothing_is_written(self) -> None:
+        self.build()
+        path = self.root / settings_list.DEFAULTS_REL
+        path.write_text("{", encoding="utf-8")
+        self.assertIn("settings-defaults.json is not valid JSON", self.problems())
+        refused = settings_list.write(self.root)
+        self.assertEqual(len(refused), 1)
+        self.assertIn("settings-defaults.json is not valid JSON", refused[0])
+        self.assertFalse((self.root / settings_list.PYTHON_OUT_REL).exists())
+        path.unlink()
+        self.assertIn("settings-defaults.json is missing.", self.problems())
 
     def test_the_command_line_needs_exactly_one_of_write_and_check(self) -> None:
         for argv in ([], ["write", "--check"]):

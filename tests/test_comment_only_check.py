@@ -102,6 +102,101 @@ class TypeScriptCases(unittest.TestCase):
         self.fails(BEFORE.replace("rows[0]", "rows[1]"))
 
 
+SPACES = """export const a = <p><b>a</b> <i>b</i> Total: {n} {n} left, a  b</p>;
+"""
+BREAKS = """export function f(x: number) {
+  return x;
+}
+export function g(a: number, b: number) {
+  a
+  ++b;
+  return a + b;
+}
+"""
+TWO_LINE_COMMENT = """export function f(x: number) {
+  return /* a comment
+  over two lines */ x;
+}
+"""
+DIRECTIVES = """// @ts-expect-error because
+const a: number = "s";
+"""
+
+
+@unittest.skipUnless(shutil.which("node") and (Path(TOOL.REPO_ROOT) / "node_modules" / "typescript").exists(), "needs node and typescript")
+class WhiteSpaceAndDirectiveCases(unittest.TestCase):
+    def verdict(self, before: str, after: str, name: str = "s.tsx") -> tuple[int, str]:
+        return check_pair(before, after, name)
+
+    def must_fail(self, before: str, after: str, text: str = "code differs once comments are removed", name: str = "s.tsx") -> None:
+        code, out = self.verdict(before, after, name)
+        self.assertEqual(code, 1, out)
+        self.assertIn(text, out)
+
+    def must_pass(self, before: str, after: str, name: str = "s.tsx") -> None:
+        code, out = self.verdict(before, after, name)
+        self.assertEqual(code, 0, out)
+
+    def test_a_space_between_jsx_words_on_one_line_fails(self):
+        self.must_fail(SPACES, SPACES.replace("</b> <i>", "</b><i>"))
+        self.must_fail(SPACES, SPACES.replace("Total: {n}", "Total:{n}"))
+        self.must_fail(SPACES, SPACES.replace("{n} left", "{n}left"))
+        self.must_fail(SPACES, SPACES.replace("a  b", "a b"))
+
+    def test_a_line_break_that_changes_the_code_fails(self):
+        self.must_fail(BREAKS, BREAKS.replace("return x;", "return\n  x;"))
+        self.must_fail(BREAKS, BREAKS.replace("a\n  ++b;", "a++\n  b;"))
+
+    def test_a_comment_edit_that_removes_a_line_break_in_the_code_fails(self):
+        self.must_fail(TWO_LINE_COMMENT, TWO_LINE_COMMENT.replace("/* a comment\n  over two lines */ ", ""))
+
+    def test_a_changed_shebang_fails(self):
+        before = "#!/usr/bin/env node\nexport const a = 1;\n"
+        self.must_fail(before, before.replace("node", "bun"), name="s.ts")
+
+    def test_a_shebang_kept_with_a_comment_added_under_it_passes(self):
+        before = "#!/usr/bin/env node\nexport const a = 1;\n"
+        self.must_pass(before, before.replace("export", "// says what a is\nexport"), name="s.ts")
+
+    def test_a_directive_added_removed_or_changed_fails_and_says_so(self):
+        steer = "a comment that steers a tool"
+        self.must_fail("const a = 1;\n", "// @ts-ignore\nconst a = 1;\n", steer, "s.ts")
+        self.must_fail(DIRECTIVES, DIRECTIVES.replace("// @ts-expect-error because\n", ""), steer, "s.ts")
+        self.must_fail(DIRECTIVES, DIRECTIVES.replace("@ts-expect-error", "@ts-ignore"), steer, "s.ts")
+        for text in ("// @ts-nocheck", "// eslint-disable-next-line no-x", "/* eslint-disable */", "/* @vite-ignore */",
+                     "/*#__PURE__*/", "/// <reference types=\"vite/client\" />", "/** @jsx h */",
+                     "// @vitest-environment jsdom", "/* v8 ignore next */"):
+            with self.subTest(text=text):
+                self.must_fail("const a = 1;\n", f"{text}\nconst a = 1;\n", steer, "s.ts")
+
+    def test_a_directive_moved_unchanged_with_its_line_passes(self):
+        before = "// @ts-expect-error because\nconst a: number = \"s\";\nconst b = 2;\n"
+        after = "// a new note\n// @ts-expect-error because\nconst a: number = \"s\";\nconst b = 2;\n"
+        self.must_pass(before, after, "s.ts")
+        self.must_pass(before, "// @ts-expect-error  because\nconst a: number = \"s\";\n\nconst b = 2;\n", "s.ts")
+
+    def test_a_directive_moved_to_another_line_fails(self):
+        before = "// @ts-ignore\nconst a = 1;\nconst b = 2;\n"
+        self.must_fail(before, "const a = 1;\n// @ts-ignore\nconst b = 2;\n", "a comment that steers a tool", "s.ts")
+
+    def test_comments_in_awkward_places_pass(self):
+        before = """/** Docs. */
+export const f = (p: { /* c */ a: number }): /* c */ number => p.a;
+export const t = `x ${/* c */ f({ a: 1 })} y`;
+export const e = (
+  <div /* c */ id="x" /* d */>
+    {/* between */}
+    <span>a</span>
+    {/* between */}
+    <b>b</b>
+  </div>
+);
+"""
+        after = before.replace("/* c */", "/* a longer reason */").replace("/* d */", "").replace("{/* between */}", "{/* one */}", 1)
+        self.must_pass(before, after)
+        self.must_pass(before, before.replace("    {/* between */}\n", ""))
+
+
 class PythonCases(unittest.TestCase):
     def test_docstring_change_passes_and_code_change_fails(self):
         before = 'def f():\n    """Old."""\n    return 1\n'

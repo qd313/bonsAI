@@ -30,6 +30,9 @@ How it works:
     cannot parse. It lists the words of the parsed file with comments left
     out. Types, casts, generic arguments, `readonly` and `?` stay in the list,
     so a change that touches only a type fails like any other code change.
+    The compiled text is compared as well, because it sees white space in JSX
+    words and line breaks that change the code. A comment that steers a tool
+    (`@ts-ignore`, `eslint-disable`, a pragma) counts as code, and is named so.
  4. Anything else -- a script, a document, a settings file -- is reported as
     unchecked rather than quietly passed. In this phase there should not be any.
  5. A file whose two fingerprints match changed only its comments. A file whose
@@ -40,22 +43,13 @@ Gotchas:
    is reported as a failure. That is deliberate: phase 5 adds no files.
  - A Python file that does not parse is a failure too, not a skip. A worker that
    breaks the syntax of a docstring has broken the file.
- - **A comment that does something cannot be seen by this check.** Comments are
-   removed from both sides before the comparison, so deleting one that changes
-   how a tool behaves -- `// eslint-disable-next-line`, `// @ts-ignore`, a
-   `# type:` hint -- looks exactly like deleting an ordinary sentence. This is a
-   real hole, not a theoretical one, and it is left open because closing it here
-   would mean teaching this script every tool's comment syntax. It is covered
-   from the other side instead:
-     * type-suppressing comments would be caught by the typecheck in
-       scripts/verify.py, which runs before every commit. As of 2026-09-15 there
-       are none in app code anyway;
-     * the seven `eslint-disable` lines in app code are the only other kind, and
-       a phase that only rewrites file headers should not go near them. Count
-       them before and after a sweep if you want certainty:
-       `grep -rn "eslint-disable" --include=*.ts --include=*.tsx src/`
-   Worth knowing before trusting a pass on a job that edits comments deeper in a
-   file than the header.
+ - **A comment that does something is seen in TypeScript, not in Python.** In .ts and .tsx
+   files a comment that steers a tool (`@ts-ignore`, `@ts-expect-error`, `eslint-disable`,
+   `@vite-ignore`, `@__PURE__`, `/// <reference>`, `@jsx`, `@vitest-environment`, `v8 ignore`)
+   counts as code: adding, removing or changing one fails by name. Moving one unchanged
+   with its line passes. A Python `# type:` or `# noqa` hint is still invisible here, because
+   comments never reach the syntax tree; teaching this script every tool's Python comment
+   syntax was left out. Check those by hand: `grep -rnE "noqa|type:" --include=*.py`.
  - Nothing here can tell a true sentence from a false one. A header rewritten to
    say something confidently wrong passes this check cleanly, and that is the
    likelier way this phase does damage. Only a person reading it catches that.
@@ -174,6 +168,22 @@ def ts_fingerprint(source: str, path: str, tmp_dir: str, tag: str) -> str:
     return result.stdout
 
 
+def ts_difference(before: str, after: str):
+    """None when the two fingerprints match, else the reason in words.
+
+    A fingerprint has three parts: the words, the comments that steer a tool, and the compiled
+    text. All three must match. The directive part is looked at first, so a changed `@ts-ignore`
+    or `eslint-disable` is named as what it is and not as plain code.
+    """
+    if before == after:
+        return None
+    words_a, _, rest_a = before.partition("\n@@DIRECTIVES\n")
+    words_b, _, rest_b = after.partition("\n@@DIRECTIVES\n")
+    if rest_a.partition("\n@@COMPILED\n")[0] != rest_b.partition("\n@@COMPILED\n")[0]:
+        return "a comment that steers a tool (@ts-ignore, eslint-disable, @vite-ignore, a pragma) was added, removed or changed; it counts as code"
+    return "code differs once comments are removed"
+
+
 def main(argv) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("base", help="the commit the work started from")
@@ -194,14 +204,17 @@ def main(argv) -> int:
                 code_changed.append({"file": path, "why": f"file was {status}, not modified"})
                 continue
             try:
+                why = None
                 before = file_at(args.base, path)
                 after = file_at(args.head, path)
                 if path.endswith(PY_SUFFIXES):
                     same = python_fingerprint(before, path) == python_fingerprint(after, path)
                 elif path.endswith(TS_SUFFIXES):
-                    same = ts_fingerprint(before, path, tmp_dir, "before") == ts_fingerprint(
-                        after, path, tmp_dir, "after"
+                    why = ts_difference(
+                        ts_fingerprint(before, path, tmp_dir, "before"),
+                        ts_fingerprint(after, path, tmp_dir, "after"),
                     )
+                    same = why is None
                 else:
                     unchecked.append(path)
                     continue
@@ -209,7 +222,7 @@ def main(argv) -> int:
                 errors.append({"file": path, "error": str(exc)[:300]})
                 continue
             (comment_only if same else code_changed).append(
-                path if same else {"file": path, "why": "code differs once comments are removed"}
+                path if same else {"file": path, "why": why or "code differs once comments are removed"}
             )
 
     ok = not code_changed and not errors and not unchecked

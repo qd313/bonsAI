@@ -2,8 +2,8 @@
 /**
  * Title: TypeScript comment stripper
  *
- * Purpose: Prints one TypeScript or TSX file as the list of its words (tokens), with every
- * comment removed. Types, casts, generic arguments, `readonly` and `?` marks are kept in the list,
+ * Purpose: Prints one TypeScript or TSX file as three parts: the list of its words (tokens) with every
+ * comment removed, the comments that steer a tool, and the compiled text with comments removed. Types, casts, generic arguments, `readonly` and `?` marks are kept in the list,
  * so a change to any of them makes two versions differ. It exists to answer one
  * question for `scripts/comment_only_check.py`: if you take the comments out of
  * two versions of the same file, is what remains exactly the same? When it is,
@@ -38,26 +38,71 @@ const source = readFileSync(file, "utf8");
 const kind = file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
 const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
 const tokens = [];
+const directives = [];
 
 /*
- * Walk the tree down to its leaves. Comments are trivia, not nodes, so they never show up; the
- * JSDoc nodes the parser attaches to declarations are skipped by hand. Line breaks and spacing are
- * not tokens either, so a re-wrapped line is not a difference. JSX text is the one leaf whose
- * spacing is its content, so runs of white space in it are folded to one space.
+ * A comment that steers a tool (a type-check switch, a lint switch, a coverage switch, a bundler
+ * hint, a file pragma). It changes what a tool does, so a change to one is a change to the code.
  */
-function visit(node) {
+const DIRECTIVE =
+  /@ts-|eslint-|@vite-ignore|__PURE__|^\/\/\/\s*<|@jsx|@vitest|v8 ignore|c8 ignore|istanbul|prettier-ignore|@preserve|@license|sourceMappingURL|webpack[A-Z]/;
+
+/* The directive comments that sit in front of a leaf, each with the number of the word it stands in front of. */
+function noteDirectives(leaf) {
+  const ranges = ts.getLeadingCommentRanges(source, leaf.pos) ?? [];
+  for (const r of ranges) {
+    const text = source.slice(r.pos, r.end).replace(/\s+/g, " ").trim();
+    if (DIRECTIVE.test(text)) directives.push(`${tokens.length}:${text}`);
+  }
+}
+
+/*
+ * Walk the tree down to its leaves. Comments are trivia, not nodes, so they never show up in the
+ * words; the JSDoc nodes the parser attaches to declarations are skipped by hand. JSX text is the
+ * one leaf whose spacing is its content, so runs of white space in it are folded to one space.
+ * The words alone cannot see a line break that changes the code (`return` then `x`), so the
+ * compiled text printed below is compared as well.
+ */
+function visit(node, keep = true) {
   if (ts.isJSDoc(node)) return;
-  if (ts.isJsxExpression(node) && !node.expression && !node.dotDotDotToken) return;
+  if (ts.isJsxExpression(node) && !node.expression && !node.dotDotDotToken) keep = false;
   const children = node.getChildren(sf);
   if (children.length) {
-    children.forEach(visit);
+    children.forEach((c) => visit(c, keep));
     return;
   }
-  if (node.kind === ts.SyntaxKind.EndOfFileToken) return;
+  noteDirectives(node);
+  if (!keep || node.kind === ts.SyntaxKind.EndOfFileToken) return;
   let text = node.getText(sf);
   if (node.kind === ts.SyntaxKind.JsxText) text = text.replace(/\s+/g, " ").trim();
   if (text) tokens.push(text);
 }
 visit(sf);
 
-process.stdout.write(tokens.map((t) => JSON.stringify(t)).join("\n"));
+/*
+ * The compiled text: removeComments does the work, and the other settings pin the output down so
+ * two runs over the same code cannot differ for reasons that have nothing to do with comments.
+ * Blank lines left where comments used to be are not a code change.
+ */
+const compiled = ts
+  .transpileModule(source, {
+    fileName: file,
+    reportDiagnostics: false,
+    compilerOptions: {
+      removeComments: true,
+      target: ts.ScriptTarget.ESNext,
+      module: ts.ModuleKind.ESNext,
+      jsx: ts.JsxEmit.Preserve,
+      newLine: ts.NewLineKind.LineFeed,
+      isolatedModules: true,
+    },
+  })
+  .outputText.split("\n")
+  .map((line) => line.trimEnd())
+  .filter((line) => line !== "")
+  .join("\n");
+
+/* Three parts, in this order; comment_only_check.py splits them on the two marker lines. */
+process.stdout.write(
+  [tokens.map((t) => JSON.stringify(t)).join("\n"), "@@DIRECTIVES", directives.map((t) => JSON.stringify(t)).join("\n"), "@@COMPILED", compiled].join("\n")
+);

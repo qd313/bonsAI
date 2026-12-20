@@ -571,6 +571,8 @@ A Cancel flag is only looked at between steps, so a stalled read or a request wa
 
 **`deck_walkTo` with a save name writes a file into the repo's `runs/` folder.** It happened again in plan 108c block C (the driver moved the file out). An earlier case is in the keep-awake lesson above. Pass no save name in a session's runs.
 
+**When the plugin will not open after a Steam update, compare Steam's and Decky Loader's versions first; reloading the plugin does not help.** On 2026-12-19 Steam updated itself (client 1797451042, SteamOS 3.9.8) and Decky Loader 3.3.1 stopped working in it: no Decky tab in the Quick Access rail and no bonsAI panel, while the plugin loader's own log said it had loaded the plugin and the frontend and then nothing. Four opens and two plugin reloads changed nothing (`workshop:test-evidence/plan111-O-OPEN-PLUGIN-O.json`). Decky Loader 4.0.0, installed with its official installer, fixed it with no change to bonsAI's code. Read the Steam client and the Decky version before blaming the plugin.
+
 ## 4. Briefing helpers
 
 **Tell the helper what is allowed to stay.** Hand over a list of things a tool flagged without

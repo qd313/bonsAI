@@ -3360,6 +3360,8 @@ Your words on the way, each also in the table above, kept here by themselves:
 3. **Calls 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17** hold as written. They steer the lanes and the report; none closes a roadmap entry by itself.
 4. **Where a pick was "Today":** tab 1's note half and tab 6's underlined-word walk. Tab 1's note stays a stop (the entry's other half, the long list, is built by lane SD); the underlined word stays a stop, and lane CV builds only what the Deck still shows is not so. Tab 4's models in view and the PC's models are not "Today" (n1-D and i1-C). A "Today" closes an entry only when nothing else on it is owed.
 
+**Added 2026-12-19 (sweep K9), the maintainer's words, copied as given.** Call 7 (the outside screen), 19:19: "external monitor plugged in". And at 20:12, to updating Decky Loader on their Deck to 4.0.0 after Steam's update broke the plugin's opening: "Yes go ahead". (The session's notes, `.scratch/p111/results-2.md`, block O.)
+
 ### D149 — LOCKED 2026-12-14 (raised 2026-12-14) — No new helper past 65 percent of the five-hour window, in every session
 
 The maintainer, in the plan 111 chat at about 23:20: "Make the 'no new helpers if 5 [hour] window is at 75%' go to 65%

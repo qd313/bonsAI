@@ -68,8 +68,8 @@ export function buildSection3Section(): string {
            ========================================================================== */
         /*
           WARNING: every [class*="PanelSection"] / [class*="PanelSectionRow"] selector in this file
-          matches NOTHING on the shipping Deck build. Measured on the Deck with a probe: 0 matches
-          inside the QAM, because Steam hashes those
+          matches NOTHING on the shipping Deck build. Measured on the Deck with
+          workshop:scripts/probe_deck_ask_row_width.py: 0 matches inside the QAM, because Steam hashes those
           class names (the PanelSection wrapping Main's rows is "_3gY0aBuNR8_NPTpXIYfkby").
           "_TabContentsScroll" survives as a literal, which is why only that reset actually applies.
 

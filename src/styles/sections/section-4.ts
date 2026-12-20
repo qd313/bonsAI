@@ -128,7 +128,7 @@ export function buildSection4Section(): string {
         /*
           Reach the PanelSection by structure, because its name cannot be matched on this build.
 
-          Measured on the device with a probe: inside the QAM, [class*="PanelSection"] matches 0
+          Measured on the device (workshop:scripts/probe_deck_ask_row_width.py): inside the QAM, [class*="PanelSection"] matches 0
           elements and .decky-qam-scope does not exist.
           Steam ships hashed class names here (the PanelSection wrapping our rows is
           _3gY0aBuNR8_NPTpXIYfkby), so every section-3 rule keyed on those names is inert. Only
@@ -267,7 +267,7 @@ export function buildSection4Section(): string {
           identical on screen to a stall. usePresetRowNav (MainTabPresetAnimatedChips.tsx) flags the
           one chip that claimed a blocked press with this class for
           PRESET_CHIP_BLOCKED_EDGE_FLASH_MS, then clears it. Same cyan family as the other
-          focus-adjacent glows here and in gamepadFocusRing.ts, so it is not a new colour.
+          focus-adjacent glows here and in pullModelsStylesheet.ts, so it is not a new colour.
 
           The cue is a lit bar along the chip's bottom edge: the bar flares brighter with a soft
           cyan glow under it, then settles back. All four effects are repeated in one list because

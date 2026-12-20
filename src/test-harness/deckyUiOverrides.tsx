@@ -6,6 +6,10 @@
  *            - `deckyUiWithSteamRing()`: `Focusable` is Steam's ring (steamRing.tsx): the move handlers are kept on the
  *              element and a `navRef` gets Steam's `TakeFocus`. With `{ toggleField: true }` the switch row is also a
  *              stop of its own that keeps the move handlers it is given, as Decky's `ToggleField` does.
+ *              It differs from the older `deckyUiWithRing` (ringDeckyUi.tsx, the screenshot offer's own) in that
+ *              it models where the ring is (the `gpfocus` mark moves only on Steam's own transfer, never on a plain
+ *              `focus()`) but does not count or refuse transfers: take this one to check where the ring ends up,
+ *              and `deckyUiWithRing` when a test must count the transfers or make Steam refuse some.
  *            - `deckyUiHandingOverBox(onOpen)`: `showModal` hands the opened box to the test, and returns the handle
  *              Decky returns (`Close`, `Update`), so the test can press the box's own buttons. `{ ring: true }` adds
  *              Steam's ring as above; `{ onClose }` runs when the code closes the box.

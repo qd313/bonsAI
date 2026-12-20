@@ -602,3 +602,52 @@ landing queue. Five back-end tests failed, twice: the queue's own tests of the l
 through two settings, the tests inherited them, and their practice landings did nothing. Nothing in the plugin was wrong, and every other
 test, the build, the D-pad check and the quick check were green. The session mended it itself, because no helper could start at 95 percent
 usage: two lines, with a test that fails without them. The corrected main guide went in with the repeat of the full check.
+
+**04:58, group 6, green:** the group that was red at 04:44, with the landing script mended and the corrected main guide; 5,658 back-end tests,
+every screen test, the build, the D-pad check and the quick check.
+
+**04:58 to 05:10, the last minutes of the window, without helpers.** The session ran the question function's recording on the Deck's Linux, in a
+temporary folder with no network: 17 of the 29 questions differed. One was the crash log the second opinion had named. The other 16 differed
+only in a list of inner steps, which counts a step again each time it wakes from waiting, so it changes with speed. What the player gets, what
+is saved, what the AI is told and the log were the same.
+
+**Trial landings, new tonight.** A group now lands first in a copy of its own, with the same checks as the real landing. When it is green and
+the auditor says yes, the shared branch moves ahead to those exact commits. Nothing red has reached the shared branch since, and the checks run
+while the auditor reads. The first trial caught two links to a test file that had been split.
+
+**05:10, the window reset.** Eight helpers started within four minutes and four more as places came free: 23 percent used after thirteen
+minutes, 29 after seventeen.
+
+**The question function's test** was put right, and is green five times in a row on the Deck's Linux. Its recording went from 519 to 324 KB.
+
+**The auditor, batch 11:** the shared screen code, the connection, library and search screens, and the chip row with the smaller screens: seven
+wordings put right. The split library tests, the roadmap entries and the session's own two small changes: LAND.
+**05:22, group 7 landed** by moving straight ahead to the trial's commits.
+
+**The first merge of small test files:** 29 files are 11, with the same 1,085 tests and names.
+
+**05:22 to 05:46.** All thirteen comment passes are written and, but for the last, read by the auditor: about thirty wordings put right, among them a
+note that described a behaviour which is switched off, and one that named four lines holding something else by now. The first merge of small test
+files passed; its four lessons went into the task for the other four families, which started at 05:31. The last finished paperwork is copied
+out: 44 files, 21,385 lines. The session checked plan 109's fourteen open questions one by one before it left: all are carried.
+
+**The split question function** passed the auditor: the new test, laid over the old unsplit code, is green, and 10 of 13 deliberate breaks
+were noticed. One hole was one word, the other two are closed by a helper.
+
+**Two full checks side by side, 05:32 to 05:39.** The stack with the first test merge was meant to get light checks, but one of its test commits also
+touches a guide, so the script rightly gave it the full set. Under that load one stopwatch test failed (3.0 seconds where 2.5 are allowed). The
+session stopped the earlier check, because the later one runs the same steps on the same code and more. Since then: one full check at a time.
+
+**Git's own housekeeping** ran for three minutes in the middle of a landing step and looked like a hang. It was left alone.
+
+**05:53, group 8 landed** by moving straight ahead to the trial's commits: the split question function with its recording, the shared test
+stand-ins, the comments of the transcript, the back end's Ollama, answer, voice, ask and prompt packages, the ask area and the Main tab, and
+the first merged test files. Full check green, the back-end tests on the second run: the first tripped over a test that sets up its pretend voice engine twice and
+expects the same second on both. The earlier copy's run had tripped over a stopwatch test. Both are on the found list; neither has to do with
+tonight's changes. The recording is green in the shared folder too.
+
+**The four families of small test files:** the knowledge library 23 to 15 files, where the AI runs 22 to 17, the AI models box 24 to 15, with the same
+399 tests; the transcript's, the biggest, is still being merged.
+
+**05:46: 66 percent of the window.** No new helper, not even the auditor, until 09:11. The merged families wait for the auditor; the full
+check on the next stack needs no helper and runs.

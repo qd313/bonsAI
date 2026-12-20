@@ -460,8 +460,15 @@ off on this Deck) and the AI models box (drawn on another Steam page); block 0b 
 1. At Text size Large the chats menu cuts "Save to Desktop note" to "Save to Desktop no". Seen on the outside monitor, picture
    `workshop:test-evidence/plan112-B0-LARGE-chats-menu.png`. Older than this plan. What to do about it changes what a person sees, so it
    is drawn before it is asked.
-2. `KnowledgeBaseSection.update.test.tsx` is not plain UTF-8 (one stray byte). Harmless to the tests; a script that reads every file
-   trips on it.
+2. `KnowledgeBaseSection.update.test.tsx` is not plain UTF-8 (one stray byte). **Worse than it looked** (the auditor, 22:57): the byte sits
+   inside a check that a text is NOT on screen, so that check looks for words that can never be there and passes whatever happens.
+   Whoever mends it makes the check fail once on purpose.
+3. The message "The picture was too big for the AI to read. Try the Low screenshot quality" names a choice that no longer exists. The
+   setting's lowest choice is called "Save memory" (`ollama_chat_stream.py`).
+4. `py_modules/backend/services/` holds only an empty start file that nothing imports.
+5. Ten D-pad behaviours have no test that holds them (the D-pad guide keeps their full description; the list is in the report of the
+   helper who rewrote it, and goes into plan 113): among them the Permissions tab's order, the title bar's + and delete icons, and Y while
+   Steam's keyboard is open.
 
 **Second opinion, consult 1** (before the first helpers; Fable at max, 15 minutes). Question: are the first briefs safe to send?
 Answer: not as they stand. Nineteen exact changes, all taken. The ones that mattered: one brief said a return was written four
@@ -482,3 +489,17 @@ coverage switched on, two very long D-pad walk tests ran past their 20 seconds; 
 
 **Settled while reading:** the README's "38 games" is right. The library on the Deck holds 38 games, each with at least one note; the repo's
 notes folder holds files for 35 because the other three come from the older starter file.
+
+**22:56 to 23:02, first landings and first audit.** Landed with the document checks: the roadmap entry and decision D151; the helper files
+(seven copies of one text are now one rules page and three short files; the four Opus versions are gone; nothing outside finished plans
+names them). **The auditor's first batch:** one LAND, two FIX FIRST. It found that the test-name tool would have called a newly skipped test
+"the same" (52 back-end tests carry skip marks), and one rule lost in the helper files. Both are being or have been put right by the helper
+that wrote them.
+
+**Finished and waiting for the auditor:** the development guide, the knowledge-base guide (494 lines, not 300: every deciding number keeps its
+source), the D-pad guide (848 lines, not 500: what no test holds keeps its description), troubleshooting (682 lines, about 25 wrong statements
+put right), the player guide, the tool-server guide (62 KB to 12.6), the index and the README (players need about 7 GB, not 5), the back
+end's early returns, and the landing queue.
+
+**Usage.** 65 percent of the five-hour window at 22:52, 76 at 22:58: no new helper since 22:51. The window resets at 00:10, so the second
+exception (under an hour to go, under 90 percent used) applies from 23:10.

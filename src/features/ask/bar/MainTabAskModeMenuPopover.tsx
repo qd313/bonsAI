@@ -34,6 +34,7 @@ import { Button } from "@decky/ui";
 import { ASK_LABEL_COLOR, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG, DECK_MENU_PANEL_MIN_WIDTH_PX, DECK_MENU_ROW_PAD_X_PX, DECK_MENU_ROW_PAD_Y_PX, DECK_MENU_ROW_SELECTED_BG } from "../../../shared/constants";
 import { ASK_MODE_LABELS, ASK_MODE_MENU_IDS, type AskModeChoice } from "./askMode";
 import { textPx } from "../../../styles/textPx";
+import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
 
 export type MainTabAskModeMenuPopoverProps = {
   open: boolean;
@@ -71,6 +72,12 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
+
+  /** Up from the first row and B both close the menu and give the ring back to the mode chip. */
+  const handRingBack = () => {
+    onRequestClose();
+    onFocusModeChip();
+  };
 
   useLayoutEffect(() => {
     if (!open) {
@@ -187,22 +194,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                   if (i === 0) firstMenuItemRef.current = el;
                 }}
                 {...({
-                  onMoveUp: () => {
-                    if (i === 0) {
-                      onRequestClose();
-                      onFocusModeChip();
-                      return true;
-                    }
-                    itemRefs.current[i - 1]?.focus();
-                    return true;
-                  },
-                  onMoveDown: () => {
-                    if (i === ASK_MODE_MENU_IDS.length - 1) return true;
-                    itemRefs.current[i + 1]?.focus();
-                    return true;
-                  },
-                  onMoveLeft: () => true,
-                  onMoveRight: () => true,
+                  ...menuRowMoves(i, ASK_MODE_MENU_IDS.length, itemRefs, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
                     onSelect(id);
@@ -210,8 +202,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                     onFocusModeChip();
                   },
                   onCancelButton: () => {
-                    onRequestClose();
-                    onFocusModeChip();
+                    handRingBack();
                     return true;
                   },
                 } as Record<string, unknown>)}

@@ -21,6 +21,7 @@ import {
   type AiCharacterAccentIntensityId,
 } from "./aiCharacterAccentIntensity";
 import { textPx } from "../../styles/textPx";
+import { menuRowMoves } from "../../shared/dpad/menuRowMoves";
 
 export type SettingsTabAccentIntensityMenuPopoverProps = {
   open: boolean;
@@ -133,22 +134,10 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
                   if (i === 0) firstMenuItemRef.current = el;
                 }}
                 {...({
-                  onMoveUp: () => {
-                    if (i === 0) {
-                      onRequestClose();
-                      onFocusTrigger();
-                      return true;
-                    }
-                    itemRefs.current[i - 1]?.focus();
-                    return true;
-                  },
-                  onMoveDown: () => {
-                    if (i === AI_CHARACTER_ACCENT_INTENSITY_OPTIONS.length - 1) return true;
-                    itemRefs.current[i + 1]?.focus();
-                    return true;
-                  },
-                  onMoveLeft: () => true,
-                  onMoveRight: () => true,
+                  ...menuRowMoves(i, AI_CHARACTER_ACCENT_INTENSITY_OPTIONS.length, itemRefs, () => {
+                    onRequestClose();
+                    onFocusTrigger();
+                  }),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
                     onSelect(opt.id);

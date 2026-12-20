@@ -33,6 +33,7 @@ import {
   DECK_MENU_ROW_PAD_Y_PX,
 } from "../../../shared/constants";
 import { textPx } from "../../../styles/textPx";
+import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
 
 export type AttachMenuActionId = "take_screenshot" | "browse_recent";
 
@@ -81,6 +82,12 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
+
+  /** Up from the first row and B both close the menu and give the ring back to the paperclip. */
+  const handRingBack = () => {
+    onRequestClose();
+    onFocusPaperclip();
+  };
 
   const isItemDisabled = (id: AttachMenuActionId) =>
     id === "take_screenshot" ? takeScreenshotDisabled : browseDisabled;
@@ -189,22 +196,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                   if (i === 0) firstMenuItemRef.current = el;
                 }}
                 {...({
-                  onMoveUp: () => {
-                    if (i === 0) {
-                      onRequestClose();
-                      onFocusPaperclip();
-                      return true;
-                    }
-                    itemRefs.current[i - 1]?.focus();
-                    return true;
-                  },
-                  onMoveDown: () => {
-                    if (i === ATTACH_MENU_ITEMS.length - 1) return true;
-                    itemRefs.current[i + 1]?.focus();
-                    return true;
-                  },
-                  onMoveLeft: () => true,
-                  onMoveRight: () => true,
+                  ...menuRowMoves(i, ATTACH_MENU_ITEMS.length, itemRefs, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     if (disabled) return;
                     evt.stopPropagation();
@@ -212,8 +204,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                     onRequestClose();
                   },
                   onCancelButton: () => {
-                    onRequestClose();
-                    onFocusPaperclip();
+                    handRingBack();
                     return true;
                   },
                 } as Record<string, unknown>)}

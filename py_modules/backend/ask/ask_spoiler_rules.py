@@ -69,9 +69,9 @@ def what_the_question_names(
         # note -- see extract_strategy_asked_entity's ``game_name`` doc.
         game_name=app_name or text_resolved_title,
     )
-    # Plan 54 gap 2, streaming: hand the named thing to the live poll before ask_ollama runs,
-    # the same guard shape _publish_thinking_phase_key already uses, so the screen can open a
-    # spoiler box on the first streamed word instead of waiting for completion.
+    # Hand the named thing to the live poll before ask_ollama runs (guarded the same way as
+    # _publish_thinking_phase_key), so the screen can open a spoiler box on the first
+    # streamed word instead of waiting for completion.
     if (
         strategy_spoiler_asked_entity
         and isinstance(active_rid, int)
@@ -110,31 +110,30 @@ def spoiler_rules_for_turn(
     and consent. Decided once, before the AI is asked, so the prompt, the cover check and the chip
     all follow the same profile.
     """
-    # D19 locks this: a title recognised from the question gets that title's spoiler
-    # profile, so asking about Ocarina of Time by name is fenced like Ocarina of Time
-    # even with nothing running. `app_name` stays empty everywhere else on purpose --
-    # the reply must not start claiming a game is running when none is. Computed once and
-    # reused for the prompt (plan 54 gap 3) so the chip and the prompt can never
-    # disagree about which game this is.
-    # Plan 77 helper J: a story game the question names outranks a running no-story game's
-    # profile -- see resolve_turn_title_spoiler_profile.
-    # Plan 78 helper A: when the named story game picked the notes (``named_story_game`` in
-    # ``ChatAndGame``, ask_turn_facts.py) it is the game this turn is about even if the library
-    # has no title for it, so it is judged as itself -- "unknown" there would be a weaker fence
-    # than a story game gets.
-    # The spoiler tiers setting (plan 98): Hide more and Hide less replace this profile for
-    # the turn, so the prompt, the cover check and the chip all follow the person's pick.
+    # A title recognised from the question gets that title's spoiler profile, so asking about
+    # Ocarina of Time by name is fenced like Ocarina of Time even with nothing running.
+    # `app_name` stays empty everywhere else on purpose -- the reply must not start claiming
+    # a game is running when none is. Computed once and reused for the prompt, so the chip and
+    # the prompt can never disagree about which game this is.
+    # A story game the question names outranks a running no-story game's profile -- see
+    # resolve_turn_title_spoiler_profile.
+    # When the named story game picked the notes (``named_story_game`` in ``ChatAndGame``,
+    # ask_turn_facts.py) it is the game this turn is about even if the library has no title
+    # for it, so it is judged as itself -- "unknown" there would be a weaker fence than a
+    # story game gets.
+    # The spoiler tiers setting: Hide more and Hide less replace this profile for the turn,
+    # so the prompt, the cover check and the chip all follow the person's pick.
     strategy_title_profile = apply_spoiler_tier(
         resolve_turn_title_spoiler_profile(
             game.app_id, game.app_name or game.text_resolved_title or game.named_story_game, question_for_retrieval
         ),
         settings.get("spoiler_tier"),
     )
-    # D112 #7: this turn's protected names, decided once, here, before the model is called --
-    # the attached notes are marked with them before they are published live, so the "From
-    # the notes" block never names a protected note in plain text (plan 70). Reused later, by
-    # the main function, for the finished answer, its thinking and the branch menu. See
-    # resolve_turn_spoiler_protected_names's own doc for what it decides and why.
+    # This turn's protected names, decided once, here, before the model is called -- the
+    # attached notes are marked with them before they are published live, so the "From
+    # the notes" block never names a protected note in plain text. Reused later, by
+    # run_game_ai_request in game_ai_request.py, for the finished answer, its thinking and the
+    # branch menu. See resolve_turn_spoiler_protected_names's own doc for what it decides and why.
     spoiler_protected_names_for_turn = resolve_turn_spoiler_protected_names(
         question, kb_text, spoiler_consent_effective=strategy_spoiler_consent_effective,
         strategy_domain_guidance=strategy_domain_guidance, ask_mode=ask_mode, app_id=game.app_id,

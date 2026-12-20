@@ -3,8 +3,8 @@
 Purpose: Cleans the marker (free, needed, left and kept-back memory, whole numbers in MB) that the
 low-memory warning carries, so the room bar under the warning can be drawn from the numbers
 themselves, live and after the chat is reopened, and not from the warning's own sentence.
-Used for: `chat_slot_service._normalize_turn`, for every turn written to or read from a chat file
-(plan 111, lane RN). The marker itself is built in `ollama_memory_guard.low_memory_marker`.
+Used for: `chat_slot_service._normalize_turn`, for every turn written to or read from a chat file.
+The marker itself is built in `ollama_memory_guard.low_memory_marker`.
 Solves: A chat file is plain text on the Deck and can hold anything. Only four real, whole, sensible
 numbers that add up come back, so nothing else written there can reach the screen.
 Does not: Build the marker, read the Deck's memory, or write anything.

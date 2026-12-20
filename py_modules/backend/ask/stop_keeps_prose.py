@@ -9,12 +9,13 @@ Purpose: While an answer is being written, a broken status mark (an opener that 
 Used for: backend.ask.ollama_ask_service (its live callback, once per flush) and Plugin's
     `_cancelled_response_text` in main.py, which prefers it over the hidden-from-the-mark text and
     puts the warning under it.
-Solves: Plan 111 bug G: a Stop pressed after a broken mark near the start of an answer left only the
-    words that had been on screen, so every sentence after the mark was lost from the screen and the saved chat.
-Plan 111 bug Q: a stopped answer, or one whose later part failed, never went through the check for
-    advice that deletes saves or wipes a prefix, so such advice stood there with no warning.
-Plan 111 bug U: the kept words of a broken-off answer could end with a bold mark cut in half (a line
-    "**"); `drop_cut_mark_at_end` takes such a mark off the end.
+Solves: Three things. A Stop pressed after a broken mark near the start of an answer would leave only
+    the words that had been on screen, so every sentence after the mark would be lost from the screen
+    and the saved chat.
+    A stopped answer, or one whose later part failed, would never go through the check for advice that
+    deletes saves or wipes a prefix, so such advice would stand there with no warning.
+    The kept words of a broken-off answer could end with a bold mark cut in half (a line "**");
+    `drop_cut_mark_at_end` takes such a mark off the end.
 Does not: Decide what is a spoiler (the caller covers the text the same way it covers the live
     answer), tidy a hidden block cut at the end (`end_cut_answer_cleanly` does that on Stop), or add
     any waiting: it is a string pass inside a flush that already happens.

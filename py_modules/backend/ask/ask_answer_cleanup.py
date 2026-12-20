@@ -86,15 +86,15 @@ async def take_out_power_suggestion_and_cover_ending(
     else:
         logger.info("ask_game_ai: no TDP recommendation found in response")
 
-    # The block above is how the power suggestion is read out of the reply -- it must
-    # run first. This removes that same raw JSON from the text a person actually reads,
-    # since parsing it never removed it (the traced cause of a reply ending in a raw
-    # {"tdp_watts": ...} line). A fenced code sample is left alone.
+    # The suggestion is read from the AI's own text first (the parse above). Only then is that
+    # same raw JSON removed from the text a person reads, because parsing alone leaves it in the
+    # reply, which would end in a raw {"tdp_watts": ...} line. A fenced code sample is left alone.
     response_text = strip_tdp_recommendation_block(response_text)
 
-    # Plan 106 H2: an ending question's WHOLE answer goes inside one cover (the live half is in
-    # ollama_ask_service.py, from the same inputs). Before the notices and footers below, so
-    # they stay outside it. See spoilers/ending_question_cover.py.
+    # An ending question's WHOLE answer goes inside one cover (the live half is in
+    # ollama_ask_service.py, from the same inputs). The cover goes on before the safety notice
+    # and the notes footer are added (check_the_finished_answer, and the caller), so they stay
+    # outside it. See spoilers/ending_question_cover.py.
     if ending_covered := ending_cover_applies(
         effective_display_question, consent=ending_cover_consent, title_profile=strategy_title_profile
     ):
@@ -123,12 +123,9 @@ def check_the_finished_answer(
     # flaggable sentence from itself, but the notice lands on response_text -- the copy
     # that reaches the user and transparency.
     destructive_advice_check = check_destructive_advice(base_response_text)
-    # Logged whether or not it fires. Only the firing case used to say anything, which
-    # meant a reply that reached the user with no notice was indistinguishable from a
-    # guard that never ran -- and the ask trace records the final text, not whether the
-    # matcher executed. DESTRUCT-ADVICE-01 sat on exactly that ambiguity: the roadmap
-    # entry could not say whether it was a wiring failure or a wording gap without a
-    # code change first. It was the wording; this line is so the next one is cheaper.
+    # Logged whether or not it fires. If only the firing case were logged, a reply that reached
+    # the user with no notice could not be told apart from a guard that never ran, because the
+    # ask trace records the final text, not whether the matcher executed.
     logger.info(
         "run_game_ai_request: destructive advice guard ran flagged=%s signals=%d backup_mention=%s",
         bool(destructive_advice_check.get("flagged")),
@@ -144,14 +141,12 @@ def check_the_finished_answer(
             response_text, destructive_advice_check
         )
 
-    # The rule-based answer checker (response_verify.py) has existed since before this
-    # session but was never actually called from anywhere -- it ran zero times. It looks for
-    # a short list of patterns a hallucinated reply tends to show (an invented AppID when no
-    # game was attached, a promised power-tuning block that never showed up, an
-    # over-confident claim with no game context) and returns which of them fired. Log only,
-    # on purpose: nothing here changes the reply or shows on screen. This is a quiet trial
-    # run so the plugin log can say how often the rules would have fired before anyone
-    # decides whether a screen-visible version is worth building.
+    # The rule-based answer checker (response_verify.py) looks for a short list of patterns a
+    # hallucinated reply tends to show (an invented AppID when no game was attached, a promised
+    # power-tuning block that never showed up, an over-confident claim with no game context) and
+    # returns which of them fired. Log only, on purpose: nothing here changes the reply or shows
+    # on screen. It is a quiet trial run so the plugin log can say how often the rules would have
+    # fired before anyone decides whether a screen-visible version is worth building.
     verify_result = verify_ollama_response(
         response_text=base_response_text,
         app_id=app_id,

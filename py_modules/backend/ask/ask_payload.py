@@ -16,8 +16,7 @@ for itself, and doing it in one place keeps the two paths reading the message th
 way.
 Does not: Decide anything about the question itself, or talk to the AI.
 
-Moved out of the plugin's front-door file on 2026-09-14, with the rules unchanged. It also
-holds the one definition of the three question styles, because two other files used to
+It also holds the one definition of the three question styles, so that no other file has to
 reach back into the plugin's own class just to read that list.
 """
 
@@ -31,14 +30,14 @@ from backend.settings.settings_service import sanitize_ask_mode
 from backend.strategy.strategy_checklist_session_service import normalize_ask_checklist_state
 
 # The three ways of asking. Kept here rather than on the plugin class because services
-# need it and a service reaching back into the entry point is the thing this refactor is
-# removing. main.py re-exports it, so Plugin.VALID_ASK_MODES still works.
+# need it, and a service should not reach back into the entry point for it.
+# main.py re-exports it, so Plugin.VALID_ASK_MODES still works.
 VALID_ASK_MODES = {"speed", "strategy", "expert"}
 DEFAULT_ASK_MODE = "speed"
 # "auto" is a choice the person can save for the panel's mode, not a fourth way of answering:
 # VALID_ASK_MODES stays the three, so nothing past the start of a question ever sees it.
-# The settings file may hold it; until the lane that teaches the question path about Auto
-# lands, a question sent as "auto" is read as a Speed question (parse_ask_payload below).
+# The settings file may hold it. A question sent as "auto" is read as a Speed question
+# by parse_ask_payload in this file; what Auto itself does is worked out in auto_mode_join.py.
 AUTO_ASK_MODE = "auto"
 SAVED_ASK_MODES = VALID_ASK_MODES | {AUTO_ASK_MODE}
 

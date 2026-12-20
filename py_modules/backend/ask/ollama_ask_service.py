@@ -18,15 +18,15 @@ room or write its summary -- that is chat_summary_service.py, which this file on
 How it works:
 1. Load settings and work out the roleplay character voice, if any, with one call to
    `build_roleplay_system_suffix_meta()`. This only happens once per question on purpose: the
-   "surprise me" random character rolls a dice, and calling it twice used to pick two different
+   "surprise me" random character rolls a dice, and calling it twice would pick two different
    characters for the same reply — one for an early status message, one for the real answer.
 2. Prepare any attached screenshots and build the system prompt (the instructions sent to the
    model along with the question), then, if a character voice was chosen, append it with
    `apply_roleplay_to_system_content()`.
 3. Work out the list of models to try, in order, with `resolve_ask_model_routing()`: the
    person's saved order, a policy/tier filter on top, then a cross-check against what Ollama
-   actually has installed right now. This runs BEFORE the chat's memory is planned (plan 68
-   step 3) -- the memory step needs to know which model will answer and how much room it was
+   actually has installed right now. This runs BEFORE the chat's memory is planned (step 4) --
+   the memory step needs to know which model will answer and how much room it was
    loaded with before it can decide anything, and routing needs none of that in return.
 4. With one call to `add_chat_memory_to_prompt()`: if the chat has outgrown the room its memory
    is given, sum it up first; then append what the chat has already covered -- the summary, if
@@ -99,8 +99,8 @@ from backend.ollama.ollama_urls import normalize_ollama_base
 
 logger = decky.logger
 
-# Plan 96 F2: how long a model call may stay silent before the line says the AI is loading. After
-# a fresh install the model loads cold and the first word took 95 to 120 s (Deck, plan 94).
+# How long a model call may stay silent before the line says the AI is loading. After a fresh
+# install the model loads cold and the first word can take 95 to 120 s (measured on the Deck).
 LOADING_LINE_AFTER_SECONDS = 10.0
 
 
@@ -136,26 +136,25 @@ async def run_ask_ollama(
 ) -> dict[str, Any]:
     """Orchestrate attachment prep, prompt assembly, and model fallback request execution.
 
-    ``chat`` (plan 68) is the whole chat this question belongs to -- its turns, its own summary
+    ``chat`` is the whole chat this question belongs to -- its turns, its own summary
     and its id -- read once by the caller (``game_ai_request.py``) via ``Plugin.chat_for_request``.
     ``chat_turns`` alone still works for a caller with no chat id to give (``scripts/kb/eval_kb_answers.py``);
     when both are given, ``chat`` wins.
 
-    ``courtesy_turn`` (plan 100 lane M2): the caller judged the question a thank-you, a greeting or
+    ``courtesy_turn``: the caller judged the question a thank-you, a greeting or
     an off-topic one. The prompt then asks for one short friendly sentence (see
     ``build_system_prompt``). The caller also sends no ``chat``, so no earlier turn reaches the AI.
 
-    ``turn_flags`` (plan 103 lane R2): named facts the caller worked out about this turn before asking
+    ``turn_flags``: named facts the caller worked out about this turn before asking
     (see ``kb_notes_turn_flags.prompt_turn_flags``); passed straight to the prompt builder.
 
-    ``question_for_display`` (plan 70 helper K): the person's own words, exactly as the sanitizer
-    passed them along, before the caller may have added a reply_followup chip header or a bare
-    follow-up's own reminder text onto ``question`` for the model's benefit. Falls back to
-    ``question`` itself when a caller does not pass it, so nothing breaks for a test or script
-    that predates this. Every progress line and live safety check below that quotes "the
-    question" for a person to read uses this, never ``question`` -- caught on the Deck
-    (workshop:test-evidence/plan70-QA-FREE-PLAY-01.json) reading the reminder's own opening words back
-    on the "Model's warming up for…" line from the third question in a chat onward.
+    ``question_for_display``: the person's own words, exactly as the sanitizer passed them along,
+    before the caller may have added a reply_followup chip header or a bare follow-up's own
+    reminder text onto ``question`` for the model's benefit. Falls back to ``question`` itself
+    when a caller does not pass it, so a test or script that does not know about it still works.
+    Every progress line and live safety check in this function that quotes "the question" for a
+    person to read uses this, never ``question``: otherwise the reminder's own opening words are
+    read back on the "Model's warming up for…" line.
     """
     display_question = question_for_display.strip() or question
     plugin_inst = plugin
@@ -165,7 +164,7 @@ async def run_ask_ollama(
     settings = await plugin_inst.load_settings()
     # Resolved once, before anything reads it. ai_character_random defaults *on* and calls
     # random.choice, so a second call here would roll a different character -- and this function
-    # used to make two, one for the screenshot_prep blurb and one for the reply's actual voice.
+    # would make two, one for the screenshot_prep blurb and one for the reply's actual voice.
     rp_meta = build_roleplay_system_suffix_meta(settings, ask_mode)
     # Refuses pictures here too when the permission is off: see screen_ask_attachments().
     normalized_attachments, attachment_paths, refused = screen_ask_attachments(settings, attachments)
@@ -247,25 +246,25 @@ async def run_ask_ollama(
     if roleplay:
         system_content = apply_roleplay_to_system_content(system_content, roleplay, terse=terse)
 
-    # D112 #7, the spoiler safety net -- the live half (belt and braces alongside the finished-
-    # reply cover in game_ai_request.py). The whole policy lookup lives behind this call now.
+    # The spoiler safety net -- the live half (belt and braces alongside the finished-reply
+    # cover in game_ai_request.py). The whole policy lookup lives behind this call.
     # question=display_question, not question: a reply_followup chip header or a bare follow-up's
     # own reminder text must never count as the person having named a protected thing themselves
-    # (plan 70 helper K) -- the same reasoning the finished-reply cover already applies.
+    # -- the same reasoning the finished-reply cover already applies.
     cover_live_spoilers = build_live_spoiler_cover(
         consent=strategy_spoiler_consent, app_id=app_id, app_name=app_name,
         strategy_domain=strategy_domain_guidance or ask_mode == "strategy",
         title_profile=strategy_title_profile, question=display_question, system_content=system_content,
     )
 
-    # Plan 106 H2: an ending question ("How does Hollow Knight end?") gets its WHOLE answer inside one
+    # An ending question ("How does Hollow Knight end?") gets its WHOLE answer inside one
     # cover, every mode; game_ai_request.py does the same to the finished answer, from the same inputs.
     cover_ending = ending_cover_applies(
         display_question, consent=strategy_spoiler_consent, title_profile=strategy_title_profile
     )
 
-    # The model choice moves above the memory step here (plan 68 step 3): it only reads
-    # settings, installed models, a pin and whether images are attached, and the memory step
+    # The model choice comes before the memory step: it only reads settings, installed models,
+    # a pin and whether images are attached, and the memory step
     # right after needs to know which model will answer and how much room it was loaded with
     # before it can plan anything against a real number instead of a guess.
     requires_vision = len(prepared_images) > 0
@@ -291,9 +290,10 @@ async def run_ask_ollama(
         prepared_image_count=len(prepared_images),
     )
     # Built once here, on the pre-memory prompt -- everything it carries except the prompt text
-    # itself is already final. Its "system_prompt" field is refreshed once the memory step below
-    # has run; the two dead-end returns right here and a Stop mid-summary further down never
-    # reach that point, so they report the prompt as it stood before memory was even planned.
+    # itself is already final. Its "system_prompt" field is refreshed once ``add_chat_memory_to_prompt``
+    # has run; the dead-end returns for "no Ollama", "no model to try" and "low memory" and the Stop
+    # during the summary never reach that point, so they report the prompt as it stood before
+    # memory was even planned.
     ollama_extras = build_ollama_request_extras(
         system_content=system_content,
         question=question,
@@ -311,8 +311,8 @@ async def run_ask_ollama(
     if not installed_tags:
         # Ollama is not installed or cannot be reached: whatever the try order or the policy tier
         # says, there is no model to try. Say the AI is not set up (the screen offers a button to
-        # the Ollama tab on this opening); the tier message belonged to a case that cannot occur
-        # here, since models installed on the host are always tried (P96-F1).
+        # the Ollama tab on this opening); a tier message would describe a case that cannot occur
+        # here, since models installed on the host are always tried.
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return {
             "success": False,
@@ -328,14 +328,14 @@ async def run_ask_ollama(
             "model_policy_disclosure": None,
             **ollama_extras,
         }
-    # Plan 104 G1: on this Deck, read free memory before the model loads; short means warn and load nothing.
+    # On this Deck, read free memory before the model loads; short means warn and load nothing.
     short = await ask_memory_warning(ollama_base, models_to_try[0], ask_diagnostics, ollama_extras)
     if short is not None:
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return short
     ask_diagnostics["models_after_installed_filter"] = list(models_to_try)
     # The chat's own summary, when it has outgrown its room, then what the chat has already
-    # covered, appended at the END of what the AI is told (plan 68 step 3) -- one call, so this file
+    # covered, appended at the END of what the AI is told -- one call, so this file
     # only acts on what comes back. See add_chat_memory_to_prompt() for the order of events.
     system_content, chat_summary_mark, summary_stopped = await add_chat_memory_to_prompt(
         plugin_inst, chat=chat, chat_turns=chat_turns, system_content=system_content,
@@ -346,7 +346,7 @@ async def run_ask_ollama(
         character_preset_id=rp_meta.resolved_preset_id, attached_chars=len(proton_log_attachment or ""),
     )
     if summary_stopped:
-        # Same shape a Stop mid-answer returns (see result.get("cancelled") below): no answer
+        # Same shape a Stop mid-answer returns (see result.get("cancelled") in this function): no answer
         # call is made, and nothing is saved -- the chat is left exactly as it was.
         return {"success": False, "response": "Request stopped (connection closed).",
                 "model_policy_disclosure": None, "cancelled": True, **ollama_extras}
@@ -372,7 +372,7 @@ async def run_ask_ollama(
     first_signal = threading.Event()
     on_delta_cb = None
     if isinstance(token_stream_request_id, int):
-        # Plan 81 helper S: the screen learns the turn's consent only from the finished result
+        # The screen learns the turn's consent only from the finished result
         # unless it is published here, and covers every hidden block that streams in before then.
         plugin_inst._publish_spoiler_consent(token_stream_request_id, ollama_extras["strategy_spoiler_consent_effective"])
         on_delta_cb = make_delta_publisher(
@@ -477,10 +477,9 @@ async def run_ask_ollama(
                 if preset_carousel_inject is not None:
                     out["preset_carousel_inject"] = preset_carousel_inject
                 if normalized_attachments:
-                    # D104: the attachment counts used to be appended to the reply itself
-                    # (`[AttachDebug: ...]`, removed in format_ai_response). They still reach
-                    # the verbose app log, same gating as the "ollama model attempt failed"
-                    # line above -- nothing shows on screen unless verbose logging is on.
+                    # The attachment counts go to the verbose app log only (same gating as the
+                    # "ollama model attempt failed" line in this loop) -- never into the reply
+                    # itself, so nothing shows on screen unless verbose logging is on.
                     await plugin_inst._maybe_app_log(
                         "ask.attach",
                         "attachment debug counts",

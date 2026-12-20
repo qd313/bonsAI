@@ -70,19 +70,19 @@ def chat_and_game_of_this_turn(
     running game instead of the named one.
     """
     active_rid = plugin._active_request_id() if hasattr(plugin, "_active_request_id") else None
-    # Plan 68 step 2: the chat this request belongs to, loaded once here -- {} when the Ask
-    # did not come from a saved chat. It goes on to ``follow_up_and_character_of_this_turn``
-    # for this chat's own remembered follow-up subject, and to the main function for the
+    # The chat this request belongs to, loaded once here -- {} when the Ask did not come from
+    # a saved chat. It goes on to ``follow_up_and_character_of_this_turn`` for this chat's own
+    # remembered follow-up subject, and to run_game_ai_request (game_ai_request.py) for the
     # chat's-own-game fallback when nothing is running and the question names nothing.
     request_chat = (
         plugin.chat_for_request(active_rid) if hasattr(plugin, "chat_for_request") else {}
     )
-    # Plan 78 helper A, the maintainer's call D121 item 1 (an exception to D19): a no-story
-    # game is running and the question names a protected story game, so for this one turn the
-    # named game picks the notes, covers and menu, as if nothing were running. Plan 79 helper
-    # AE (D122 item 9): a button or chip pressed under that answer names no game but keeps
-    # the answer's game; a typed question that names none still goes to the running game. The
-    # rules and the log line live in spoiler_title_profiles.py.
+    # A no-story game is running and the question names a protected story game, so for this one
+    # turn the named game picks the notes, covers and menu, as if nothing were running (the
+    # maintainer's deliberate exception to "the running game decides"). A button or chip pressed
+    # under that answer names no game but keeps the answer's game; a typed question that names
+    # none still goes to the running game. The rules and the log line live in
+    # spoiler_title_profiles.py.
     app_id, app_name, named_story_game, title_text = set_aside_running_game_for_named_story_game(
         app_id,
         app_name,

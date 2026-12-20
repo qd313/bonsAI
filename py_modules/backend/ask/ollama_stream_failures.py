@@ -14,7 +14,7 @@ streaming file long enough to hide the actual streaming steps.
 
 It also names, in one word, why a streamed call broke off (too slow, connection lost, the AI's own error)
 and keeps what had arrived with the reply, so that a failure in a later part of a long answer can leave the
-finished parts on screen with one line saying what happened (plan 111, `post_ollama_chat`).
+finished parts on screen with one line saying what happened (see `post_ollama_chat`).
 
 Does not: Decide when a failure happened, log anything, or retry. It only shapes the reply. Every
 function returns a fresh dict each time, so a caller can add keys to it without touching another.

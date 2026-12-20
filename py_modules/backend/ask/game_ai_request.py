@@ -21,8 +21,8 @@ Does not: Decide what a question the screen can ask is named, or manage the back
 that keeps an Ask alive after the person switches tabs — both live in main.py and the background-job
 file.
 
-Plan 65: the attached-notes parsing, log fields and live publish now live in
-kb_attached_notes.py, imported back in here so every name still reads as part of this module.
+The attached-notes parsing, log fields and live publish live in kb_attached_notes.py,
+imported back in here so every name still reads as part of this module.
 
 How it works:
 
@@ -72,8 +72,8 @@ How it works:
    what the person reads (the suggestion is never applied automatically — Ask only ever
    suggests); the finished reply is run through the safety check for dangerous advice; and up to
    one of two short footers may be appended noting that the notes had nothing, or nothing close,
-   for this question (the two are mutually exclusive by construction — see D88 in the comments
-   where they are appended for exactly why).
+   for this question (the two are mutually exclusive by construction — see the comment where
+   they are appended in this file for exactly why).
 7. A Show details record is built for this turn and saved, and the final answer is handed back.
 
 Where each step lives (each file's own header says what it needs and hands back): the three early
@@ -150,8 +150,8 @@ from backend.knowledge.knowledge_base_service import (
     summarize_kb_coverage,
 )
 # Parsing the attached-notes text block back into per-card records, the app-activity log
-# fields for a knowledge-base search, and the live-snapshot publish -- moved to their own file
-# (plan 65). Imported here, not just called qualified, so every name below stays reachable at
+# fields for a knowledge-base search, and the live-snapshot publish -- live in their own file.
+# Imported here, not just called qualified, so every name below stays reachable at
 # `game_ai_request.<name>` for the tests and callers that already reach it that way.
 from backend.knowledge.kb_attached_notes import (
     _KB_NOTE_HEADER_RE,
@@ -211,12 +211,12 @@ async def _follow_up_memory_before_the_search(
     # none of the previous turn into the search on its own -- there is no argument that
     # could. Strategy and Expert only; a troubleshooting question neither stores a subject
     # nor picks one up, and turning the library off clears whatever was remembered. This
-    # only ever changes the words handed to the search below -- question_for_model, and so
+    # only ever changes the words handed to the search -- question_for_model, and so
     # what the person and the model see, is untouched.
     kb_ask_mode = (ask_mode or "speed").strip().lower()
     kb_memory_eligible = kb_ask_mode in ("strategy", "expert") and not question_is_courtesy_or_junk
     question_for_kb_search = question_for_retrieval
-    # D98: the model still answered about a different, better-matching note even once the
+    # The model still answered about a different, better-matching note even once the
     # right one was ranked first, so the exact turn this augments the search words on is
     # also the only turn the built prompt gets told which thing the question is carrying on
     # from -- see ollama_prompts.build_system_prompt's `followup_subject`. Blank everywhere
@@ -224,25 +224,25 @@ async def _follow_up_memory_before_the_search(
     async def _forget_this_chats_subject() -> None:
         """The library is off, or this question is troubleshooting -- either way this chat
         keeps no remembered subject going forward. Only saves to the chat's own file when
-        there was actually something to clear (plan 68 step 2)."""
+        there was actually something to clear."""
         had_one = bool(chat_id) and kb_followup_memory.snapshot(chat_id) is not None
         kb_followup_memory.forget(chat_id=chat_id)
         if had_one:
             await chat_turn_recorder.save_chat_subject(plugin, chat_id, None)
 
     followup_subject_for_prompt = ""
-    # Plan 70 helper K, finish 3: set below when send_prev_qa_enabled() has something to send,
-    # but not spliced into question_for_model until right before the ask_ollama call further
-    # down -- after strategy_spoiler_asked_entity, spoiler_risk_signals and the person's own
-    # spoiler consent are all read off question_for_model. Splicing it in here, where an
-    # earlier commit did, let the previous turn's own boss name (a system reminder, not
-    # anything the person typed) get picked up by extract_strategy_asked_entity as if the
-    # person had named it themselves on *this* turn -- unfencing spoilers nobody asked to
-    # unfence, and reproduced by
-    # FollowupMemoryPromptSubjectWiringTests.test_the_remembered_subject_never_reaches_the_spoiler_consent_kwargs
-    # once this switch defaulted on. build_previous_turn_context_block's own template already
-    # says "a system reminder, not something the user typed"; the code has to actually keep it
-    # out of the person's-own-words checks too, not just say so in the prompt.
+    # Set below when send_prev_qa_enabled() has something to send, but not spliced into
+    # question_for_model until right before the ask_ollama call (the step in run_game_ai_request
+    # that adds ``finish3_prev_turn_block``) -- after strategy_spoiler_asked_entity,
+    # spoiler_risk_signals and the person's own spoiler consent are all read off
+    # question_for_model. Splicing it in here would let the previous turn's own boss name (a
+    # system reminder, not anything the person typed) be picked up by
+    # extract_strategy_asked_entity as if the person had named it themselves on *this* turn --
+    # unfencing spoilers nobody asked to unfence. Guarded by
+    # FollowupMemoryPromptSubjectWiringTests.test_the_remembered_subject_never_reaches_the_spoiler_consent_kwargs.
+    # build_previous_turn_context_block's own template already says "a system reminder, not
+    # something the user typed"; the code has to actually keep it out of the person's-own-words
+    # checks too, not just say so in the prompt.
     finish3_prev_turn_block = ""
     if settings.get("use_local_knowledge_base") is not True:
         await _forget_this_chats_subject()
@@ -260,11 +260,10 @@ async def _follow_up_memory_before_the_search(
                 question_for_retrieval, remembered_subject=remembered_subject
             )
             followup_subject_for_prompt = remembered_subject
-            # Plan 70 helper K, finish 3 (the maintainer's pick, on unless
-            # send_prev_qa_enabled() is turned off): hand the model the previous turn's own
-            # question and a trimmed copy of its answer, on the same bare-follow-up turn the
+            # On unless send_prev_qa_enabled() is turned off: hand the model the previous turn's
+            # own question and a trimmed copy of its answer, on the same bare-follow-up turn the
             # subject note above is carried on. Computed here, spliced into question_for_model
-            # later -- see finish3_prev_turn_block's own comment above for why.
+            # later -- see the comment on finish3_prev_turn_block above for why.
             if kb_followup_memory.send_prev_qa_enabled():
                 prev_question, prev_answer = kb_followup_memory.recall_previous_turn(
                     app_id=app_id,
@@ -301,11 +300,11 @@ async def _remember_what_this_turn_was_about(
     # Follow-up memory, step one: remember this question's named thing (or, failing that,
     # the top attached note's own name) for the *next* Strategy/Expert question about this
     # game -- never during a troubleshooting question or Speed, gated the same way the
-    # search-words augmentation above is. Plan 109 lane KF1: a Speed game question stores no
+    # search-words augmentation in ``_follow_up_memory_before_the_search`` is. A Speed game question stores no
     # subject but does clear the held-back mark, and a held-back or carried turn sets it;
     # record_turn says when the chat's saved record changed, so every clear is saved too.
     if kb_domain == "strategy" and not question_is_courtesy_or_junk:
-        # Plan 107 lane KC: a held-back note never reached the AI, so its name is not what the turn was about.
+        # A held-back note never reached the AI, so its name is not what the turn was about.
         followup_subject = (strategy_spoiler_asked_entity or (
             "" if held_or_carried else next(iter(kb_card_names(kb_text)), "")
         )) if kb_memory_eligible else ""
@@ -339,16 +338,14 @@ async def run_game_ai_request(
 ) -> dict:
     """Run one full ask lifecycle, including Ollama call timing and optional TDP application.
 
-    ``question_for_display`` (plan 70 helper K): the friendly caption the caller already worked
-    out for this turn, when it differs from ``question`` itself -- e.g. a branch pick sends
+    ``question_for_display``: the friendly caption the caller already worked out for this turn,
+    when it differs from ``question`` itself -- e.g. a branch pick sends
     ``"[Strategy follow-up] I'm at: …"`` but the caller (main.py's background accept step) already
     has ``"I'm at: …"`` on hand, the same text the saved turn header shows. Preferred over the
     plain sanitized text (``question_for_retrieval``) everywhere a person-facing quote is built --
     the live progress line and the saved "text_after_sanitizer" field -- so neither shows internal
-    plumbing a bare follow-up's own reminder wasn't the only way to trigger (caught on the Deck,
-    workshop:test-evidence/plan70-L5-FLOW3-DRG.json, right after picking a branch from the suggestion
-    menu). Blank when the caller has nothing better than the sanitized text, which is the same as
-    not passing it at all.
+    plumbing such as the "[Strategy follow-up]" marker. Blank when the caller has nothing better
+    than the sanitized text, which is the same as not passing it at all.
 
     ``roleplay_meta`` is a pre-resolved ``build_roleplay_system_suffix_meta`` result. The
     background Ask path resolves it at accept time so the opening thinking blurb can be composed
@@ -360,7 +357,7 @@ async def run_game_ai_request(
     app_context = "active" if app_id else "none"
     ollama_keep_alive_rule.note_game_running(bool(app_id))  # a game runs iff the screen sent its id; before it may be set aside
     plugin_class = type(plugin)
-    note_offer = None  # worked out before the AI answers (plan 92), so a failed answer still carries it
+    note_offer = None  # worked out before the AI answers, so a failed answer still carries it
     try:
         logger.info(
             "run_game_ai_request: host=%s game=%r appid=%s question_len=%d",
@@ -385,16 +382,17 @@ async def run_game_ai_request(
         if early_result is not None:
             return early_result
         question_for_model = lane.text
-        # Retrieval searches the user's actual words. question_for_model grows a follow-up
-        # header below, and _fts_match_query keeps only a bounded number of tokens, so a
-        # follow-up Ask used to be searched as "REPLY FOLLOW UP CONTEXT The user is refining
-        # their previous Ask ..." — boilerplate identical on every follow-up, and nothing of
-        # what was asked. The model still receives the header; the index does not.
+        # Retrieval searches the user's actual words. question_for_model gets a follow-up
+        # header (added by follow_up_and_character_of_this_turn in ask_turn_facts.py), and
+        # _fts_match_query keeps only a bounded number of tokens, so searching it would search
+        # "REPLY FOLLOW UP CONTEXT The user is refining their previous Ask ..." — boilerplate
+        # identical on every follow-up, and nothing of what was asked. The model still receives
+        # the header; the index does not.
         question_for_retrieval = lane.text
-        # Plan 70 helper K: prefer the caller's own friendly caption (a branch pick's "I'm at:
+        # Prefer the caller's own friendly caption (a branch pick's "I'm at:
         # …", the same text the saved turn header shows) over the plain sanitized text for
-        # anything a person reads back as "the question" -- see question_for_display's own
-        # parameter doc above for why.
+        # anything a person reads back as "the question" -- see the ``question_for_display``
+        # entry in this function's docstring for why.
         effective_display_question = question_for_display.strip() or question_for_retrieval
 
         active_rid, request_chat, app_id, app_name, named_story_game, title_text = chat_and_game_of_this_turn(
@@ -412,17 +410,17 @@ async def run_game_ai_request(
 
         shortcut_name = shortcut_name_from_pictures(atts)
 
-        # D19: with nothing running, a title the question names is the only way into the
+        # With nothing running, a title the question names is the only way into the
         # strategy corpus. Resolved only when Steam gives us neither an AppID nor a name, so a
         # running game always wins -- a question mentioning Portal 2 while Hades is open is
-        # still an Ask about Hades. Resolved before the coverage summary below (not after, as
-        # it used to be): a question-named game has to reach that check too, or the honesty
+        # still an Ask about Hades. Resolved before the coverage summary that follows (not after
+        # it): a question-named game has to reach that check too, or the honesty
         # lines can never fire for the one case where a person is most likely leaning on the
         # model's own memory instead of a real note -- see summarize_kb_coverage's own comment
         # on why "nothing running" and "a game only named in the question" are different facts.
         text_resolved_title = ""
         if not str(app_id or "").strip() and not str(app_name or "").strip():
-            # The title the question names, else (plan 68 step 2) the chat's own game; the rule
+            # The title the question names, else the chat's own game; the rule
             # and its log lines live in chat_own_game_title.py. Still loses to a running game.
             text_resolved_title = text_resolved_title_for_turn(
                 settings, title_text, request_chat, resolve_title_from_question, logger
@@ -438,7 +436,7 @@ async def run_game_ai_request(
             )
         )
 
-        # Plan 92: the person's own notes for this game, picked before the knowledge-base search.
+        # The person's own notes for this game, picked before the knowledge-base search.
         user_notes = await notes_for_ask(plugin, app_id, app_name or text_resolved_title)
         note_offer = note_offer_for_question(
             question_for_retrieval, app_id=app_id, app_name=app_name, resolved_title=text_resolved_title
@@ -464,7 +462,7 @@ async def run_game_ai_request(
             app_name=app_name,
             text_resolved_title=text_resolved_title,
         )
-        # Plan 100 lane F: a thank-you or an off-topic question ("thank you very much", "what
+        # A thank-you or an off-topic question ("thank you very much", "what
         # time is it") is not about the game. It searches no notes, carries no remembered subject
         # and no previous answer, and leaves the remembered subject exactly as it was, so the
         # next real follow-up still means the boss asked about before.
@@ -478,7 +476,7 @@ async def run_game_ai_request(
             )
         )
 
-        # Plan 103 lane P2: with the switch on, a Strategy picture turn asks the picture model what it sees first; its words join the search words only (picture_guess.py).
+        # With the switch on, a Strategy picture turn asks the picture model what it sees first; its words join the search words only (picture_guess.py).
         question_for_kb_search, picture_guess_stopped = await picture_guess.add_picture_guess_words(plugin, settings, atts, pc_ip, preferred_model, ask_mode, question_for_kb_search, should_kb, kb_domain)
         if should_kb and not picture_guess_stopped:
             if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):
@@ -507,14 +505,14 @@ async def run_game_ai_request(
 
             _loop_kb = asyncio.get_running_loop()
             kb_result = await _loop_kb.run_in_executor(None, _retrieve_kb)
-            # The per-game tip check (plan 70) can send a turn locked to "strategy" to the tip
+            # The per-game tip check can send a turn locked to "strategy" to the tip
             # sheet; from here on it is a troubleshooting turn -- no follow-up subject, tips parsed
             # as tips, the "no close match" line judged as tips.
             if kb_result.notes == "compat_tips":
                 kb_domain = "compat"
             if kb_result.attached:
                 kb_text = kb_result.text_block
-                # Plan 70 helper K, finish 2 (off unless drop_runnerup_notes_enabled()): on the
+                # Off unless drop_runnerup_notes_enabled(): on the
                 # same bare-follow-up turn the subject note is carried on, keep only the
                 # subject's own card and drop any sibling notes so the model has nothing else to
                 # write about instead. A no-op when the subject does not name any attached card.
@@ -525,8 +523,8 @@ async def run_game_ai_request(
 
         # Everything from here to the ask_ollama call is context assembly: stacking the blocks
         # against the budget, genre lookup, spoiler-risk signals, TDP grounding. None of it
-        # published anything before, so on an Ask with no Proton logs and no KB hit this was the
-        # first stretch where the line simply sat there.
+        # publishes anything of its own, so on an Ask with no Proton logs and no KB hit the line
+        # would simply sit there through this stretch.
         if isinstance(active_rid, int) and hasattr(plugin, "_publish_thinking_phase_key"):
             plugin._publish_thinking_phase_key(
                 active_rid,
@@ -546,11 +544,11 @@ async def run_game_ai_request(
         early_context_combined = stacked.text
 
         # Recorded after stacking, deliberately (kb_turn_transparency.py says why: a note the budget
-        # cut must not be reported as attached). Moved out of this file in plan 104, lane H1.
+        # cut must not be reported as attached).
         kb_transparency, kb_survived = await record_kb_turn_facts(
             plugin, kb_result, stacked, kb_transparency=kb_transparency, kb_domain=kb_domain, app_name=app_name
         )
-        # Always on, unlike the app-activity line recorded above: which notes or tips this question chose (plan 74).
+        # Always on, unlike the app-activity line recorded above: which notes or tips this question chose.
         kb_starved = bool(kb_result and kb_result.attached) and not stacked.knowledge_attached
         logger.info(
             "%s",
@@ -559,11 +557,12 @@ async def run_game_ai_request(
             ),
         )
 
-        # Plan 58 phase 1: the "From the notes" block's own material -- the notes that actually
+        # The "From the notes" block's own material -- the notes that actually
         # reached the model, in their own words, from what retrieval attached and nowhere else.
         # Empty whenever nothing survived the budget (`kb_survived` false), the same gate
         # `kb_transparency` above uses, so the block and the honesty lines never both fire off a
-        # card that got dropped. Published to the live snapshot further down, once its spoiler
+        # card that got dropped. Published to the live snapshot (``_publish_kb_attached_notes_live``,
+        # called after the spoiler rules are worked out), once its spoiler
         # marks are in, still before ask_ollama is called, so a caller reading it can open the
         # block before the model's first word, as `strategy_spoiler_asked_entity` already does.
         kb_attached_notes: list[dict[str, Any]] = (
@@ -576,11 +575,11 @@ async def run_game_ai_request(
             if kb_result is not None and kb_survived
             else []
         )
-        # Plan 103 lane R2: whether the reply will end with a "Not in my notes" or "No close match" line is
-        # known now, so the AI is told too (kb_notes_turn_flags.py); the footer step below still writes the line.
-        # Plan 104 lane H1: behind a switch the notes of such a turn are then kept from the AI, and the screen
+        # Whether the reply will end with a "Not in my notes" or "No close match" line is
+        # known now, so the AI is told too (kb_notes_turn_flags.py); ``append_kb_notes_footers`` (called after the answer comes back) still writes the line.
+        # Behind a switch the notes of such a turn are then kept from the AI, and the screen
         # and the log say so (notes_for_the_ai). It reads the stacked turn's facts, so it comes after the stacking.
-        # Plan 109 lane KF1 (off unless HELD_BACK_CARRY_ON): a bare follow-up after a held-back turn is treated like
+        # A bare follow-up after a held-back turn is treated like
         # it. Judged after the search, so a follow-up that names a found note's thing is not carried.
         carried_hold_back = kb_memory_eligible and kb_domain == "strategy" and kb_followup_memory.held_back_carries_on(
             question_for_retrieval, app_id=app_id, app_name=app_name, text_resolved_title=text_resolved_title,
@@ -638,22 +637,23 @@ async def run_game_ai_request(
             kb_domain=kb_domain,
         )
 
-        # Plan 70 helper K, finish 3: spliced in only now, after every spoiler-safety read of
+        # The previous turn's text is spliced in only now, after every spoiler-safety read of
         # question_for_model above (asked-entity extraction, the person's own consent phrasing,
-        # the risk signals) -- see finish3_prev_turn_block's own comment near where it is set.
+        # the risk signals), so none of those reads sees it -- see the comment on
+        # finish3_prev_turn_block in ``_follow_up_memory_before_the_search`` for why.
         if finish3_prev_turn_block:
             if is_strategy_followup_question(question_for_model):
                 # A choice button's question must still START with its "[Strategy follow-up]"
                 # marker: the prompt builder tells a button press (coach + checklist, no menu)
                 # from a first turn (write a menu) by that first word, and a reminder in front hid
-                # it, so the model was asked for a fresh menu again (plan 81, 2026-10-03). Behind
+                # it, so the model would be asked for a fresh menu again. Behind
                 # the question it also keeps the person's words as the model's status-line topic.
                 question_for_model = f"{question_for_model}\n{finish3_prev_turn_block}"
             else:
                 question_for_model = f"{finish3_prev_turn_block}\n{question_for_model}"
 
         # `request_chat`, loaded once near the top, goes to the model call too: its turns, its own
-        # summary and its id (plan 68). The question being asked now IS its newest turn -- it is
+        # summary and its id. The question being asked now IS its newest turn -- it is
         # written to the chat when the Ask is accepted, before this runs -- and the memory builder
         # drops that trailing turn itself. How much of the chat actually reaches the AI, and
         # whether it needs summing up first, is decided inside ask_ollama, not here.
@@ -663,15 +663,15 @@ async def run_game_ai_request(
             pc_ip,
             app_id,
             app_name,
-            # Plan 100 lane M2: a thank-you or off-topic turn is sent no earlier turns, so the AI has
+            # A thank-you or off-topic turn is sent no earlier turns, so the AI has
             # no boss advice to repeat; the saved chat is untouched.
             chat={} if question_is_courtesy_or_junk else request_chat,
             request_timeout_seconds=request_timeout_seconds,
             attachments=atts,
             ask_mode=ask_mode,
-            # Plan 70 helper K: the person's own words -- the caller's own friendly caption when
+            # The person's own words -- the caller's own friendly caption when
             # it gave one, else the plain sanitized text, but never a reply_followup chip header
-            # or finish 3's own reminder text spliced in above. For every status line and safety
+            # or the previous turn's reminder text spliced in above. For every status line and safety
             # check downstream that quotes "the question" rather than sending it to the model.
             # See question_for_display's own doc in ollama_ask_service.py.
             question_for_display=effective_display_question,
@@ -682,7 +682,7 @@ async def run_game_ai_request(
             proton_log_transparency=proton_log_transparency,
             followup_subject=followup_subject_for_prompt,
             # The Ask's own consent flag also reaches the ending-question cover on a turn that is not
-            # Strategy (plan 106 H2); every other reader of this value is Strategy-only.
+            # Strategy; every other reader of this value is Strategy-only.
             strategy_spoiler_consent=ending_cover_consent,
             strategy_spoiler_asked_entity=strategy_spoiler_asked_entity,
             strategy_spoiler_kb_entity_match=strategy_spoiler_kb_entity_match,
@@ -725,9 +725,9 @@ async def run_game_ai_request(
             )
 
         # Attribution notes: footers saying the reply did not get help from the notes.
-        # Appended after the safety notice above so a reply that trips more than one shows the
-        # safety warning first. Which footer fires, and why, is decided in kb_notes_footers.py
-        # (moved out of this file, plan 78, growth-limit fix).
+        # Appended after the safety notice (check_the_finished_answer, just above) so a reply that
+        # trips more than one shows the safety warning first. Which footer fires, and why, is
+        # decided in kb_notes_footers.py.
         if ollama_result.get("success"):
             response_text = append_kb_notes_footers(
                 response_text, ask_mode=ask_mode, kb_transparency=kb_transparency,
@@ -737,7 +737,7 @@ async def run_game_ai_request(
                 carried_hold_back=carried_hold_back, whole_answer_covered=ending_covered,
             )
 
-            # D112 #7, the spoiler safety net. Run last, after the honesty footers above, so a
+            # The spoiler safety net. Run last, after the honesty footers above, so a
             # footer line is covered the same way ordinary prose is on the rare turn one happens
             # to name a protected thing; run before `ollama_route_snapshot` below so the
             # saved/"Show details" copy and the copy the person reads never disagree about what
@@ -747,12 +747,11 @@ async def run_game_ai_request(
                     response_text, spoiler_protected_names_for_turn
                 )
 
-            # Plan 70 helper K, finish 3: now that this turn's own answer is finished -- and
-            # covered, just above, so what is remembered is what the person saw -- remember it
-            # (trimmed) alongside whatever subject is already stored for this chat's game, so
-            # the *next* bare follow-up can send it back. See
-            # remember_previous_turn_if_eligible's own doc (moved out of this file, plan 70,
-            # growth-limit fix) for the three-way eligibility guard.
+            # Now that this turn's own answer is finished -- and covered, just above, so what is
+            # remembered is what the person saw -- remember it (trimmed) alongside whatever
+            # subject is already stored for this chat's game, so the *next* bare follow-up can
+            # send it back. See remember_previous_turn_if_eligible's own doc for the three-way
+            # eligibility guard.
             kb_followup_memory.remember_previous_turn_if_eligible(
                 kb_memory_eligible=kb_memory_eligible,
                 kb_domain=kb_domain,
@@ -768,10 +767,11 @@ async def run_game_ai_request(
         if not ollama_result.get("success"):
             err_tail = base_response_text[:8000]
 
-        # D112 #7, the spoiler safety net in the model's own thinking, not just its answer:
-        # measured on the Deck (THINKING-SPOILER-01), a protected name showed in plain words in
-        # the live thinking line and in the saved reasoning shown in the fold afterwards, in 4 of
-        # 6 tries. One covered copy, reused below for the "Show details" transparency snapshot
+        # The spoiler safety net in the model's own thinking, not just its answer: measured on
+        # the Deck, a protected name showed in plain words in the live thinking line and in the
+        # saved reasoning shown in the fold afterwards, in 4 of 6 tries
+        # (workshop:test-evidence/plan70-THINKING-SPOILER-01.json). One covered copy, reused
+        # below for the "Show details" transparency snapshot
         # and for the finished result's own `reasoning_text` -- both the saved chat turn
         # (chat_turn_recorder.reasoning_payload_for_chat_slot) and the live poll's merged status
         # read that same finished-result field, via main.py's `result`.
@@ -786,9 +786,8 @@ async def run_game_ai_request(
             # The friendly caption when the caller has one (a branch pick's "I'm at: …"), else the
             # sanitizer's own output -- never question_for_model: that field name is "the question
             # after the sanitizer", read back on Show details, the saved turn header and
-            # desktop_note_service -- never the text a reply_followup chip header or finish 3's
-            # own reminder later added on top for the model's benefit (plan 70 helper K; caught on
-            # the Deck, workshop:test-evidence/plan70-QA-FREE-PLAY-01.json and -L5-FLOW3-DRG.json).
+            # desktop_note_service -- never the text a reply_followup chip header or the previous
+            # turn's own reminder later added on top for the model's benefit.
             text_after_sanitizer=effective_display_question,
             ollama_result={
                 **ollama_result,
@@ -814,20 +813,20 @@ async def run_game_ai_request(
             verify_result=verify_result,
             reply_followup=reply_followup,
         )
-        # Plan 58 phase 1: `build_ollama_route_snapshot` and `_persist_input_transparency` are
-        # both untouched by this -- the snapshot is stored and served back to Show details
+        # `build_ollama_route_snapshot` and `_persist_input_transparency` need no change for
+        # the key added here -- the snapshot is stored and served back to Show details
         # (`get_input_transparency`) exactly as given, with no field allowlist on that path, so
         # adding a key here is enough for the finished turn's own "Show details" reopen to carry
         # it without editing transparency_service.py.
         ollama_route_snapshot = {**ollama_route_snapshot, "kb_attached_notes": notes_for_ai.attached_notes}
         await plugin._persist_input_transparency(ollama_route_snapshot)
 
-        # D112 #7, the spoiler safety net's third leak: the branch menu's own question and
+        # The spoiler safety net's third leak: the branch menu's own question and
         # option labels are buttons the screen draws, never spoiler-fenced (fencing would break
         # them), and cover_named_spoilers deliberately never looks inside this menu at all. A
         # protected name still reached one in plain view -- "Are you currently struggling with
-        # the Soul Master's movement..." on a question that never named him (Deck,
-        # NO-CLOSE-MATCH-HK-02) -- so it needs its own, non-fencing cover: a neutral phrase in
+        # the Soul Master's movement..." on a question that never named him, seen on the Deck
+        # -- so it needs its own, non-fencing cover: a neutral phrase in
         # place of the name. This is the only place `strategy_guide_branches` is ever set (there
         # is no earlier, partial version of it -- extract_strategy_guide_branches runs once, on
         # the finished reply), so fixing it here covers the live poll and the saved turn alike.
@@ -858,8 +857,8 @@ async def run_game_ai_request(
             "preset_carousel_inject": ollama_result.get("preset_carousel_inject"),
             "spy_lying_active": spy_lying_active,
             "spy_lies": spy_lies,
-            # `transparency_snapshot_for_chat_slot` (transparency_service.py, read-only for this
-            # lane) trims to a fixed field list that predates this block, so the notes are merged
+            # `transparency_snapshot_for_chat_slot` (transparency_service.py) trims to a fixed
+            # field list that does not include the notes, so they are merged
             # onto its result rather than asked of that function -- chat_slot_service.py's own
             # turn sanitizer is the file that actually decides whether a saved turn keeps this key
             # (see `_normalize_turn_transparency` there), and it does.
@@ -872,7 +871,7 @@ async def run_game_ai_request(
             "reasoning_text": covered_reasoning_text,
             "reasoning_seconds": ollama_result.get("reasoning_seconds"),
             "reasoning_tokens": int(ollama_result.get("reasoning_tokens") or 0),
-            # Plan 68 step 3: whether this answer summed the chat up first -- "written",
+            # Whether this answer summed the chat up first -- "written",
             # "failed", or "" when the chat had not outgrown its room. Carried through exactly
             # as ollama_ask_service.run_ask_ollama reports it.
             "chat_summary": str(ollama_result.get("chat_summary") or ""),
@@ -882,8 +881,8 @@ async def run_game_ai_request(
             # this back out of a *poll* still needs in main.py.
             "kb_attached_notes": notes_for_ai.attached_notes,
             "note_offer": note_offer,
-            "low_memory": ollama_result.get("low_memory"),  # plan 111: only a low-memory refusal carries it
-            "rest_missing": ollama_result.get("rest_missing"),  # plan 111: why a long answer's later part failed
+            "low_memory": ollama_result.get("low_memory"),  # only a low-memory refusal carries it
+            "rest_missing": ollama_result.get("rest_missing"),  # why a long answer's later part failed
         }
     except Exception as exc:
         elapsed = round(time.time() - start, 1)

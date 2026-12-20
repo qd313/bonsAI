@@ -48,7 +48,7 @@ from typing import Any
 # asking for reasoning headroom, not for their answer to disappear.
 THINKING_SHARE_CEILING = 0.25
 
-# Measured on the Deck 2026-09-20. Reading the question is the slow part: 188 tokens took 0.8
+# Measured on the Deck. Reading the question is the slow part: 188 tokens took 0.8
 # seconds, 2,848 took 7.9, 7,048 took 12.3 and 14,048 took 24.4. That is about 1.75 seconds for
 # every 1,000 tokens once the small fixed cost is set aside.
 PROMPT_SECONDS_PER_1000_TOKENS = 1.75
@@ -62,7 +62,7 @@ PROMPT_SECONDS_PER_1000_TOKENS = 1.75
 # and memory in front of it came back in 1.1 and 0.8 seconds where the first took 15.3.
 TARGET_PROMPT_SECONDS = 8
 
-# Floors. Each is the least a part may have if it is present at all -- below this, a part is not
+# Floors. Each is the least a part may have if it is present at all -- under this, a part is not
 # worth including and is left out and said so, rather than reduced to a fragment that misleads.
 ANSWER_FLOOR_TOKENS = 600
 CARDS_FLOOR_TOKENS = 300

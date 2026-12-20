@@ -2,10 +2,10 @@
 
 Purpose: When someone presses Stop mid-answer, this is the chain that makes the AI really
 stop, not just the UI -- while leaving the model loaded, so the next question starts warm (the
-maintainer's call, 2026-09-26). Closing the live network connection is the stop: Ollama cancels a
+maintainer's call). Closing the live network connection is the stop: Ollama cancels a
 request once its client goes away. Nothing is unloaded on a normal Stop once words are flowing.
 
-One exception, on purpose (2026-11-19, the Cancel and Stop kill-switch rule): a Stop pressed before the
+One exception, on purpose (the Cancel and Stop kill-switch rule): a Stop pressed before the
 first word, while the model is still loading or reading the question, shuts the connection's socket at
 once, and Ollama then cancels the load itself ("client connection closed before llama-server finished
 loading, aborting load", measured on the Deck, Ollama 0.40.16). The model is therefore NOT loaded
@@ -21,10 +21,10 @@ no reply yet, and for one not connected yet it closes it on a small thread, neve
 end's one event loop. `record_chat_socket()` is how the ask keeps that
 socket where Stop can find it.
 
-Solves: Until 2026-09-26 every Stop also unloaded the model (network unload, then `ollama stop`,
-then ending the AI worker processes), because a network unload could report success while work
-already running kept going. That cost a cold load on the next question, every time. The unload
-chain is now a safety net only: on the Deck's own Ollama, the worker's processor use is watched
+Solves: Unloading the model on every Stop (network unload, then `ollama stop`, then ending the
+AI worker processes) was tried because a network unload could report success while work
+already running kept going. It cost a cold load on the next question, every time. The unload
+chain is a safety net only: on the Deck's own Ollama, the worker's processor use is watched
 after Stop, and the chain fires only if the worker stays busy for the whole watch
 (`RUNNER_BUSY_WATCH_SECONDS`) with no newer question started. A worker that goes quiet once --
 the normal case, within a second or two of the connection closing -- ends the watch and the
@@ -516,7 +516,7 @@ def sample_linux_ollama_runner_cpu_cores(
 
 
 def _unload_stuck_local_model(base: str, model_name: str, logger: Any) -> None:
-    """The pre-2026-09-26 Stop chain, now the safety net only: network unload, then ``ollama
+    """The old every-Stop chain, now the safety net only: network unload, then ``ollama
     stop`` (an HTTP unload can return 200 while processor work keeps running), then ending any
     worker process still left."""
     request_ollama_stop_model_via_api(base, model_name, logger)

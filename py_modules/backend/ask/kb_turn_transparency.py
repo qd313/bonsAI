@@ -7,9 +7,8 @@ budget, and one line for the optional app-activity log. Nothing here searches or
 Used for: Called once per turn by game_ai_request.py's run_game_ai_request, right after
 ``stack_context_blocks`` and before the attached-notes list is built from the notes text.
 
-Solves: The block was the longest self-contained stretch of game_ai_request.py, which had reached
-its size limit (plan 104, lane H1, which needed room there). Moved here as it was; no behaviour
-changed.
+Solves: The block was the longest self-contained stretch of game_ai_request.py, which is held to a
+size limit, so it lives in its own file.
 
 Does not: Search the notes, stack the context, decide any footer, or write the always-on plugin-log
 line that names the chosen notes (that stays in game_ai_request.py, where tests watch its logger).
@@ -42,7 +41,7 @@ async def record_kb_turn_facts(
     """
     if kb_result is None:
         return kb_transparency, False
-    # A turn whose only attachment is a mod's load-order block (plan 104, lane L2) attached no note: the
+    # A turn whose only attachment is a mod's load-order block attached no note: the
     # block still goes to the AI, but the facts below, which the honesty lines and turn flags read, stay
     # what they were with nothing attached.
     notes_attached = kb_result.attached and not getattr(kb_result, "mod_block_only", False)

@@ -5,9 +5,9 @@ Purpose: Arm the one-shot timer that puts "Loading the AI. The first time takes 
     phase is published with, so the Ask path keeps one line for each instead of a nested lambda.
 Used for: backend.ask.ollama_ask_service, once per model attempt (armed before the call, cancelled in
     its finally).
-Solves: After a fresh install the model loads cold and the first word took 95 to 120 s with only
-    "Still going..." lines (Deck, plan 94 block 4). Plan 96 F2 added the line; moving its timer here
-    keeps the Ask service under the code-size guard it had just crossed (plan 96 landing).
+Solves: After a fresh install the model loads cold and the first word can take 95 to 120 s with
+    only "Still going..." lines to show for it. This line says what is happening. Its timer lives
+    here so the Ask service stays under its code-size limit.
 Does not: Decide the wording (backend.answer.bonsai_stream_tags does) or when the first word
     arrived (the Ask path sets the event it is given).
 """

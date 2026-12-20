@@ -107,7 +107,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
             "abort_background_game_ai: stop requested — closing HTTP read; watching the AI worker (model stays loaded)"
         )
 
-    # Closing the connection is the stop; the model stays loaded (2026-09-26). One still being
+    # Closing the connection is the stop; the model stays loaded. One still being
     # opened is closed on a small thread, never by waiting here (this is the event loop). The
     # watch only unloads a local worker still busy long after Stop, and must not mistake a
     # newer question's work for it: every model call starts with a fresh ready-event.
@@ -203,7 +203,7 @@ async def run_background_request(
         if self._background_state.get("status") != "pending":
             return
         cancelled_rq = bool(result.get("cancelled"))
-        rest_missing = result.get("rest_missing")  # plan 111: a later part failed; kept like a stopped answer, with why
+        rest_missing = result.get("rest_missing")  # a later part failed; kept like a stopped answer, with why
         success = bool(result.get("success", False)) and not cancelled_rq
         response_text = str(result.get("response", "") or "No response text.")
         if cancelled_rq:
@@ -240,23 +240,23 @@ async def run_background_request(
             "model": result.get("model"),
             "partial_response": None,
             "streaming": False,
-            # Plan 57: the whole reasoning (capped, end kept), the whole seconds from the
+            # The whole reasoning (capped, end kept), the whole seconds from the
             # first thinking chunk to the first answer chunk, and a token estimate -- "" / null
             # / 0 on a turn with no thinking, the same shape ``new_background_state`` defaults.
             "reasoning_text": str(result.get("reasoning_text") or ""),
             "reasoning_seconds": result.get("reasoning_seconds"),
             "reasoning_tokens": int(result.get("reasoning_tokens") or 0),
-            # Plan 68 step 2: whether this answer summed the chat up first, so the screen can
+            # Whether this answer summed the chat up first, so the screen can
             # paint the note or the warning line from the state before it reloads the chat.
             # None on a stopped request, the same as ``reasoning`` above is dropped for one --
             # a stopped answer gets no mark.
             "chat_summary": None if cancelled_rq else result.get("chat_summary"),
-            # Plan 92 lane N2: the offer to keep a note, worked out from the question before the AI answered.
+            # The offer to keep a note, worked out from the question before the AI answered.
             "note_offer": result.get("note_offer"),
-            "low_memory": result.get("low_memory"),  # plan 111: a refusal's four numbers, else None
+            "low_memory": result.get("low_memory"),  # a refusal's four numbers, else None
             "rest_missing": rest_missing,
         }
-        remember_answered(self._background_state, success)  # plan 110b: only an answer moves the chat's last mode
+        remember_answered(self._background_state, success)  # only an answer moves the chat's last mode
         self._clear_partial_stream_snapshot()
     slot_id = self._chat_slot_by_request.pop(request_id, None)
     if slot_id is None:
@@ -285,7 +285,7 @@ async def run_background_request(
             auto_pick=self._background_state.get("auto_pick"),
             low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
             rest_missing=rest_missing,
-            # Plan 110: the choice buttons go into the chat file with the answer, so a chat reopened
+            # The choice buttons go into the chat file with the answer, so a chat reopened
             # after a reload still has them. Only for a finished answer, like the reasoning above.
             strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
         )
@@ -377,8 +377,8 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
     # read while holding _background_lock would stall a concurrent Cancel.
     if pre_settings is None:
         pre_settings = await self.load_settings()
-    # Parsed once here (rather than only further down, on the normal path) so the local-command
-    # branches below can persist to the same active slot before they return.
+    # Parsed once here (rather than only later on the normal path) so the local-command
+    # branches can persist to the same active slot before they return.
     chat_slot_id = chat_turn_recorder.parse_chat_slot_id(question)
 
     async with self._background_lock:
@@ -454,7 +454,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
                     note_offer=handled_n.get("note_offer"),
                 )
 
-        # Plan 110b lane AJ: "auto" becomes one of the three modes here, before anything reads it.
+        # "auto" becomes one of the three modes here, before anything reads it.
         ask_mode, auto_pick = resolve_auto_choice(question, parsed_question, ask_mode, game_in_context=bool(app_id or app_name))
         self._background_request_seq += 1
         request_id = self._background_request_seq
@@ -479,7 +479,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
             ask_mode=ask_mode,
             auto_pick=auto_pick,
         )
-        # Plan 70 helper K: the same friendly caption the saved turn header already shows
+        # The same friendly caption the saved turn header already shows
         # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
         # actually sends) -- read once here and handed to the background task too, so the
         # live progress line and Show details agree with what got saved.
@@ -545,5 +545,5 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         # The client renders this and never composes its own. Returning it here rather than
         # waiting for the first status poll is what lets composeThinkingBlurb.ts go away.
         "thinking_summary": opening_blurb,
-        "ask_mode": ask_mode, "auto_pick": auto_pick,  # the mode it runs in (never "auto") and why (plan 110b)
+        "ask_mode": ask_mode, "auto_pick": auto_pick,  # the mode it runs in (never "auto") and why
     }

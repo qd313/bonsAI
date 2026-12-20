@@ -85,16 +85,17 @@ from backend.ask.ollama_window_fit import (
 # The most one read takes from the stream. The loop reads with ``read1``, which hands back whatever
 # the model has already sent, up to this cap, instead of ``read``, which waits for the whole cap to
 # fill. One streamed piece is about 135 bytes, so ``read(4096)`` held about 30 pieces back before
-# passing any on: measured on the Deck 2026-09-24 (plan 69), text reached the panel in lumps of about
+# passing any on: measured on the Deck, text reached the panel in lumps of about
 # 115 letters every 1.5 to 2 seconds with a game running, although the model wrote a piece every
 # 50 ms. Stop is re-checked after every read, so short reads also make Stop answer sooner.
 OLLAMA_CHAT_READ_CHUNK = 4096
 
 # Minimum gap between partial-text parses while a stream is running.
 #
-# Every content delta used to re-join the whole answer and re-run two regex passes over it, so the
-# per-token cost grew with the answer — and it was paid whether or not token streaming was enabled,
-# because the same hook also carries model-emitted ``<bonsai-status>`` thinking blurbs.
+# Parsing on every content delta would re-join the whole answer and re-run two regex passes over
+# it, so the per-token cost would grow with the answer — and it would be paid whether or not token
+# streaming was enabled, because the same hook also carries model-emitted ``<bonsai-status>``
+# thinking blurbs.
 #
 # 0.1s composes with the two cadences downstream: the snapshot store throttles at
 # ``Plugin.PARTIAL_RESPONSE_FLUSH_INTERVAL_S`` (0.12s) and the frontend polls at 150ms, so parsing
@@ -102,7 +103,7 @@ OLLAMA_CHAT_READ_CHUNK = 4096
 # never throttled — the final answer must not depend on timing.
 OLLAMA_DELTA_PARSE_INTERVAL_S = 0.1
 
-# Plan 57: the back end now keeps what a thinking model thinks instead of throwing it away.
+# The back end keeps what a thinking model thinks instead of throwing it away.
 # REASONING_LIVE_CHARS is how much of the thinking the live status line carries while the answer
 # is still pending (newest text only, so a long think does not balloon every poll).
 REASONING_LIVE_CHARS = 600
@@ -154,7 +155,7 @@ def _stream_ollama_chat_once(
     away from the stitch boundary.
 
     ``reasoning_prefix`` / ``reasoning_first_ts`` / ``reasoning_frozen_seconds`` are the same idea
-    for the model's *thinking* text (plan 57): a soft continue keeps one thinking buffer and one
+    for the model's *thinking* text: a soft continue keeps one thinking buffer and one
     "first thinking chunk" clock across both requests, so the caller hands back in what it got out
     last time. ``reasoning_first_ts`` is ``None`` until the first thinking chunk of the whole
     exchange arrives. ``reasoning_frozen_seconds`` is ``None`` until the first answer chunk of the
@@ -178,10 +179,10 @@ def _stream_ollama_chat_once(
 
     num_predict = int(budgets.get("num_predict") or 800)
     think_wire = budgets.get("think", False)
-    # The window is no longer assumed (2026-09-20). Ollama's default of 4,096 is not a property
-    # of the model or of the machine -- the Deck's own model advertises 131,072 -- so a server
-    # that has been given a bigger window was being treated as if it had not, and replies were
-    # trimmed to fit room that was never the real limit.
+    # The window is not assumed. Ollama's default of 4,096 is not a property of the model or of
+    # the machine -- the Deck's own model advertises 131,072 -- so assuming it would treat a
+    # server that has been given a bigger window as if it had not, and replies would be trimmed
+    # to fit room that was never the real limit.
     #
     # Asking costs a round trip, so it is not done on the ordinary path. What is known already
     # is used first; the server is only asked when that would mean shortening someone's reply.
@@ -197,7 +198,7 @@ def _stream_ollama_chat_once(
         window_tokens = known_window_tokens(ollama_base, model_name)
         if estimate_prompt_tokens(messages, model_name) + num_predict > window_tokens:
             window_tokens = resolve_window_tokens(ollama_base, model_name, logger=logger)
-    # D46 follow-up: shrink the visible half of num_predict, never the thinking half, so a
+    # Shrink the visible half of num_predict, never the thinking half, so a
     # prompt that would otherwise overflow the window sends a shorter reply instead of losing
     # its own start on the wire. A prompt that already fits gets num_predict back unchanged.
     clamped_num_predict = clamp_num_predict_to_window(
@@ -226,8 +227,9 @@ def _stream_ollama_chat_once(
         # stream:true returns HTTP headers + HTTPResponse promptly; stream:false buffers the full completion first.
         "stream": True,
         "keep_alive": keep_alive,
-        # Bug v1 default: think false so the whole num_predict budget goes to visible output.
-        # C1 reserves a separate thinking budget; effort control (Phase 1) enables think later.
+        # A boolean from the budgets: false (thinking off) keeps the whole num_predict budget for
+        # visible output; when the person turned thinking on, a separate thinking budget is added
+        # to num_predict (see ollama_ask_budgets.py).
         "think": think_wire,
         "options": {
             "num_predict": num_predict,
@@ -467,7 +469,7 @@ def _stream_ollama_chat_once(
                 # A soft continue: the model re-opens the hidden block it was cut inside (keep one
                 # opener) and often writes again text it already wrote (keep it once).
                 assistant_raw = join_continued_piece(raw_prefix, assistant_raw)
-                # Rule 7 (plan 57): the model spent its whole budget thinking and the stream ended
+                # The model spent its whole budget thinking and the stream ended
                 # with no answer at all. There is no first-answer-chunk to freeze the clock at, so
                 # it freezes here instead, at the end of the stream. A soft continue never reaches
                 # this branch with reasoning already frozen from an earlier segment and no content
@@ -482,9 +484,9 @@ def _stream_ollama_chat_once(
                 reasoning_buffer_out = reasoning_prefix + "".join(thinking_deltas)
                 thinking_summary, visible_full = extract_bonsai_status(raw_prefix + assistant_raw)
                 visible_full = hide_incomplete_strategy_branch_fence(visible_full or "")
-                # Permanent completion telemetry: done_reason=length with raw_len=0 means the
-                # model spent the whole num_predict budget on hidden thinking (the bug behind
-                # "no response" on gemma4) — keep this line so that failure mode stays visible.
+                # Completion telemetry, always on: done_reason=length with raw_len=0 means the
+                # model spent the whole num_predict budget on hidden thinking (the cause of
+                # "no response" on gemma4) — this line keeps that failure mode visible.
                 logger.info(
                     "ask_ollama: stream done model=%s done_reason=%s eval_count=%s prompt_eval=%s "
                     "raw_len=%d visible_len=%d num_predict=%d think=%s",
@@ -512,7 +514,7 @@ def _stream_ollama_chat_once(
                     "done_reason": done_meta.get("done_reason"),
                     "eval_count": done_meta.get("eval_count"),
                     "prompt_eval_count": done_meta.get("prompt_eval_count"),
-                    # Plan 57: this segment's thinking, handed back so a soft continue can carry it
+                    # This segment's thinking, handed back so a soft continue can carry it
                     # (and the "first thinking chunk" clock) into the next request.
                     "reasoning_buffer": reasoning_buffer_out,
                     "reasoning_first_ts": local_first_thinking_ts,

@@ -2,8 +2,8 @@
 
 Purpose: Cleans the Auto pick (the mode, its reason key and the reason's words) that a saved chat
 answer carries, so Show details can say why that mode was chosen after the chat is reopened.
-Used for: `chat_slot_service._normalize_turn`, for every turn written to or read from a chat file
-(plan 110b, lane AJ). The pick itself is made in `auto_mode_join.py`.
+Used for: `chat_slot_service._normalize_turn`, for every turn written to or read from a chat file.
+The pick itself is made in `auto_mode_join.py`.
 Solves: A chat file is plain text on the Deck and can hold anything. Only a pick with a known mode
 and one of Auto's own reason keys comes back, and its words are re-read from the fixed table.
 Does not: Make a pick, read the question, or write anything.

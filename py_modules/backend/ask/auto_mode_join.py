@@ -4,15 +4,15 @@ Purpose: Turns a question sent as "auto" into one of the three real answer modes
 Expert) at the very start of the question, before anything reads its mode, and hands back the pick
 (the mode, its reason key and the reason's fixed words) so the status, the accept reply and the
 saved chat can say why that mode was chosen.
-Used for: Auto mode (plan 110b, lane AJ). `main.py` calls `resolve_auto_choice()` once per question,
+Used for: Auto mode. `main.py` calls `resolve_auto_choice()` once per question,
 in both the background Ask and the foreground one. The saved answer's copy of the pick is cleaned
 by `auto_pick_saved.py`.
 Solves: The rest of the question's path (prompt, budget, notes, spoiler, routing, the low-memory
 check) only knows the three modes. With the pick made here, none of it ever sees "auto", so none of
 it had to change. A short follow-up ("And its second phase?") carries on in the mode the chat's last
-question ran in (pick b11-B), because this file remembers that one word per chat.
+question ran in, because this file remembers that one word per chat.
 Does not: Choose the mode itself (the rules are `auto_mode_rules.pick_ask_mode`), write the saved
-mode, read memory or swap models (the small-model half of Auto was dropped on 2026-12-10), write
+mode, read memory or swap models, write
 anything to disk, or put any word of the question into a log line, a status field or a saved field.
 
 How it works: `resolve_auto_choice()` reads the mode the screen sent from the raw payload, because

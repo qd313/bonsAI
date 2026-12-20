@@ -2,7 +2,7 @@
 
 Purpose: Before the notes are searched for a Strategy question that carries a picture, ask the
 picture model one short question about the picture (the game, the place, any boss or enemy) and
-turn its three lines into a few plain search words, dropping every "not sure". Plan 103 lane P2.
+turn its three lines into a few plain search words, dropping every "not sure".
 Used for: game_ai_request.run_game_ai_request, once per picture turn, between the "should we search"
 check and the search itself; scripts/kb/eval_screenshot_reading.py, which measures the extra call.
 Solves: "How do I beat this" with a boss on screen searched the notes for "how do I beat this" and
@@ -39,8 +39,8 @@ from backend.ollama.token_accounting_service import choose_window_tokens, known_
 
 logger = decky.logger
 
-# The switch. Off: no extra call is ever made and every turn is exactly what it was. Plan 103 call 10
-# turns it on only for Strategy with a picture and the library on, and only if the right note is found at
+# The switch. Off: no extra call is ever made and every turn is exactly what it was. It is meant to be
+# turned on only for Strategy with a picture and the library on, and only if the right note is found at
 # least twice as often and the extra call adds under ten seconds on the PC; the labelled set had too few
 # pictures with a note (four, none a boss) to say so, so it ships off.
 PICTURE_GUESS_ON = False
@@ -48,7 +48,7 @@ PICTURE_GUESS_ON = False
 # The model the guess asks first, when it is installed and the route would allow it for a picture. The
 # starter model (gemma4:e2b-it-qat) named the right game on 1 of 6 pictures; qwen3.5:4b named it on 3 or 4
 # of 6. With a light game running the starter took about 13 seconds to finish and qwen3.5:4b about 26.
-# The maintainer's call, 2026-11-10: "I would choose the slower one that is right more than half the time."
+# The maintainer's call: "I would choose the slower one that is right more than half the time."
 # Only the guess uses it: the answer's own model choice is not touched.
 PICTURE_GUESS_PREFERRED_MODEL = "qwen3.5:4b"
 

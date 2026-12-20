@@ -11,9 +11,9 @@ filter, a cross-check against what Ollama actually has installed, and the diagno
 about all of that which run_ask_ollama() goes on to mutate as the attempt runs.
 Used for: Called once per Ask question each, right after the system prompt and any roleplay
 voice are finalized, by run_ask_ollama() in ollama_ask_service.py.
-Solves: Both used to be built inline inside run_ask_ollama(), which is already one long
-orchestration function. Pulling out these two "shape a value from already-known inputs" steps
-made room for that file to fit the file-size ratchet without cutting any of its own explanation.
+Solves: run_ask_ollama() is already one long orchestration function. These two "shape a value
+from already-known inputs" steps live here so that file stays under its file-size limit
+without cutting any of its own explanation.
 
 Does not: Decide any of the values it shapes, call Ollama, or build the Show details snapshot
 (transparency_service.py) a finished answer is remembered as -- what this file returns is what a

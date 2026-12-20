@@ -4,8 +4,8 @@ Purpose: Two small helpers for the Ask's walk down its list of models: one drops
 from an attempt's result before it is handed back, and one says whether a failed attempt's body reads
 like the graphics chip or memory running out, which is the one failure worth trying a smaller model for
 when a picture is attached.
-Used for: ollama_ask_service.run_ask_ollama, after every model attempt. Moved out of that file unchanged
-(plan 104, lane G1) so it has room under its size limit.
+Used for: ollama_ask_service.run_ask_ollama, after every model attempt. It lives in its own file so
+that one has room under its size limit.
 Solves: Keeps the wording of "what counts as out of memory" in one place that can be tested without a
 model call.
 Does not: Decide whether to try the next model (run_ask_ollama does), call Ollama, or look at anything

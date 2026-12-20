@@ -31,7 +31,7 @@ def new_background_state() -> dict[str, Any]:
         "question": "",
         "app_id": "",
         # Display name of the running game, alongside "app_id" — needed for a title reachable
-        # only by name (an emulator shortcut with no Steam AppID, plan 54 gap 1).
+        # only by name (an emulator shortcut with no Steam AppID).
         "app_name": "",
         "app_context": "none",
         "success": None,
@@ -49,7 +49,7 @@ def new_background_state() -> dict[str, Any]:
         "thinking_summary": None,
         "thinking_unsupported": False,
         "model": None,
-        # Plan 57: the model's own thinking. `reasoning_partial`/`reasoning_seconds` are read
+        # The model's own thinking. `reasoning_partial`/`reasoning_seconds` are read
         # while an answer is pending (live, newest 600 characters); `reasoning_text` (capped at
         # 6,000 characters) and `reasoning_tokens` (an estimate) join `reasoning_seconds` once the
         # answer is done. All stay at their "nothing to show" default on a turn with no thinking
@@ -63,12 +63,12 @@ def new_background_state() -> dict[str, Any]:
         # It rides the state dict rather than being looked up per poll, because
         # `_chat_slot_by_request` is popped at terminal — before the frontend polls it.
         "chat_slot_id": None,
-        # Plan 58 phase 1: the notes the search actually attached to this turn, in each note's
+        # The notes the search actually attached to this turn, in each note's
         # own words -- filled in by game_ai_request.py from what retrieval found, never from
         # anything the model wrote. Empty on every turn with nothing attached. Defaulted here so
         # a poll response always carries the key, matching the live snapshot's own field below.
         "kb_attached_notes": [],
-        # Plan 68 step 4: which kind of background request this is -- an ordinary Ask, or the
+        # Which kind of background request this is -- an ordinary Ask, or the
         # Session tab's own *Sum up this chat* button running as a job of its own through the
         # same one-at-a-time slot. "ask" by default so every existing pending and terminal state
         # keeps saying so without every one of their call sites having to name it. The button's
@@ -81,20 +81,20 @@ def new_background_state() -> dict[str, Any]:
         # nothing on the screen remembers which mode it pressed Ask in. "" when no mode applies
         # (a keyword command answered without asking the model).
         "ask_mode": "",
-        # Plan 110b lane AJ: when the question was sent as Auto, the pick that chose ``ask_mode``:
+        # When the question was sent as Auto, the pick that chose ``ask_mode``:
         # ``{"mode", "reason_key", "reason"}``, the reason's words from Auto's fixed table (no word
         # of the question). None for a mode picked by hand. Set at admission, carried onto the
         # finished state, and saved with the answer so Show details can say why after a reopen.
         "auto_pick": None,
-        # Plan 111 lane RN: the four numbers of a low-memory refusal, ``{"available_mb", "needed_mb",
+        # The four numbers of a low-memory refusal, ``{"available_mb", "needed_mb",
         # "left_mb", "limit_mb"}``, or None for every other answer. Set on the finished state and saved
         # with the answer, so the warning's room bar is drawn from numbers, not read out of the sentence.
         "low_memory": None,
-        # Plan 111: why the rest of a long answer did not arrive ("too_slow", "lost" or "error"), or None.
+        # Why the rest of a long answer did not arrive ("too_slow", "lost" or "error"), or None.
         # The state is then "cancelled", like a Stop: ``response`` is the part that arrived, and ``error``
         # the technical reason. Saved with the answer, so the line under it is there after a reopen.
         "rest_missing": None,
-        # Plan 92 lane N2: the offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
+        # The offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.
         "note_offer": None,
@@ -115,7 +115,7 @@ def pending_background_state(
     ask_mode: str = "",
     auto_pick: Optional[dict[str, str]] = None,
 ) -> dict[str, Any]:
-    """State published when an Ask -- or, since plan 68 step 4, the *Sum up this chat* button
+    """State published when an Ask -- or the *Sum up this chat* button
     running as a job of its own -- is admitted and a background task is about to run."""
     state = new_background_state()
     state.update(
@@ -189,13 +189,13 @@ def new_partial_stream_snapshot(request_id: Optional[int]) -> dict[str, Any]:
     return {
         "request_id": request_id,
         "partial_response": None,
-        # Plan 111 bug G: the answer cleaned as a finished one is, set only while a broken status mark hides
+        # The answer cleaned the way a finished one is, set only while a broken status mark hides
         # words from `partial_response`; Stop keeps this one (see backend.ask.stop_keeps_prose).
         "stopped_text": None,
-        # Plan 54 gap 2: the named thing, published before the model call so the streaming
+        # The named thing, published before the model call so the streaming
         # bubble can open its spoiler box from the first word instead of waiting for completion.
         "asked_entity": "",
-        # Plan 81 helper S: whether this Ask has spoiler consent, published once it is decided
+        # Whether this Ask has spoiler consent, published once it is decided
         # (before the model call) so the streaming bubble can show every hidden block as plain
         # text from the first word. The finished status carries the same fact at completion.
         "spoiler_consent": False,
@@ -209,19 +209,19 @@ def new_partial_stream_snapshot(request_id: Optional[int]) -> dict[str, Any]:
         "thinking_tone": "witty",
         "streaming": False,
         "last_flush_monotonic": 0.0,
-        # Plan 57: the model's own thinking, live. `reasoning_partial` is the newest 600
+        # The model's own thinking, live. `reasoning_partial` is the newest 600
         # characters of it so far (null before the first thinking chunk); `reasoning_seconds` is
         # whole seconds since that first chunk, frozen the moment the first answer chunk arrives
         # so it stops changing once the fold appears. Both stay null on a turn with no thinking.
         "reasoning_partial": None,
         "reasoning_seconds": None,
-        # Plan 58 phase 1: same idea as `asked_entity` above -- published before the model call
+        # Same idea as `asked_entity` above -- published before the model call
         # runs so the "From the notes" block can render on the live streaming bubble from the
         # first word, not only once the reply finishes. See game_ai_request.py's note on why the
         # write happens directly on this snapshot rather than through a named Plugin method, and
         # on the one line still needed in main.py's own merge step to carry this into a poll.
         "kb_attached_notes": [],
-        # Plan 68 step 4: which phase key last published `thinking_summary`, stashed alongside it
+        # Which phase key last published `thinking_summary`, stashed alongside it
         # so the status poll can single out "summing_up" (which counts up on its own and is never
         # escalated) without re-parsing the line's own text. `None` until the first phase key
         # publish; any later phase key publish overwrites it, which is what makes today's lines

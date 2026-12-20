@@ -11,9 +11,9 @@ helpers around it (`estimate_prompt_tokens`, `prompt_window_warning`, `ollama_ba
 are the pieces that decision is built from, and are exported on their own so each can be tested
 without a network.
 
-Solves: A prompt that overflows the window used to fail silently -- a confident answer with
-nothing behind it. Shrinking the visible reply share by a known amount is a worse-but-honest
-outcome instead.
+Solves: A prompt that overflows the window fails silently -- a confident answer with nothing
+behind it. Shrinking the visible reply share by a known amount is a worse-but-honest outcome
+instead.
 
 Does not: Decide the actual window size for a model on a real server -- that is
 `resolve_window_tokens` / `known_window_tokens` in token_accounting_service. This file only
@@ -28,18 +28,18 @@ from backend.ollama.token_accounting_service import (
     tokens_that_survive_overflow,
 )
 
-# Decision D46 (2026-09-01). Measured on the Deck: Ollama loads gemma4:e2b-it-qat with
-# context_length 4096 and nothing here sets num_ctx. A prompt that does not fit is not rejected;
-# Ollama keeps the *end* and drops the *start*, which is the identity block, the rules and the
-# cards, and the user sees a confident answer with nothing behind it.
+# Measured on the Deck: Ollama loads gemma4:e2b-it-qat with context_length 4096 and nothing
+# here sets num_ctx. A prompt that does not fit is not rejected; Ollama keeps the *end* and
+# drops the *start*, which is the identity block, the rules and the cards, and the user sees a
+# confident answer with nothing behind it.
 #
-# Re-measured on the Deck 2026-09-20 on Ollama 0.34.1, and both halves are now worse than this
-# comment said. The 4,096 is only this server's default -- the model itself advertises 131,072,
-# and loading it with 16,384 cost 0.59 GB of memory and NOTHING in speed, with a game running.
-# And overflow is a cliff, not a slope: 4,220 tokens into a 4,096-token window delivered 2,051,
-# and so did 19,620. One token too many costs about half of everything sent.
+# Measured again on the Deck on Ollama 0.34.1: the 4,096 is only this server's default -- the
+# model itself advertises 131,072, and loading it with 16,384 cost 0.59 GB of memory and
+# NOTHING in speed, with a game running. And overflow is a cliff, not a slope: 4,220 tokens
+# into a 4,096-token window delivered 2,051, and so did 19,620. One token too many costs about
+# half of everything sent.
 #
-# So the window is no longer assumed here. ``resolve_window_tokens`` asks the server what the
+# So the window is not assumed here. ``resolve_window_tokens`` asks the server what the
 # model is really loaded with; this name is kept only as the fallback for a server that cannot
 # be asked. See backend/ollama/token_accounting_service.py.
 ASSUMED_CONTEXT_WINDOW_TOKENS = FALLBACK_WINDOW_TOKENS
@@ -63,10 +63,10 @@ def estimate_prompt_tokens(messages: list, model_name: str = "") -> int:
     """Rough token count for the text of a chat request; images are not counted.
 
     The characters-per-token figure is learned from the real counts Ollama returns after every
-    reply (``note_real_counts``), because the fixed 3.5 this used to divide by made the plugin's
-    own prompts look about a quarter bigger than they are -- measured 4.30 to 4.48 characters
-    per token across the three Ask modes on the Deck, 2026-09-20. Over-counting is not free:
-    it is taken straight out of the visible reply by ``clamp_num_predict_to_window`` below.
+    reply (``note_real_counts``). A fixed 3.5 would make the plugin's own prompts look about a
+    quarter bigger than they are: measured on the Deck, the real figure is 4.30 to 4.48
+    characters per token across the three Ask modes. Over-counting is not free: it is taken
+    straight out of the visible reply by ``clamp_num_predict_to_window`` (in this file).
     """
     chars = 0
     for m in messages or []:
@@ -96,9 +96,9 @@ def prompt_window_warning(
     )
 
 
-# D46 follow-up (2026-09-06): the warning above told the log the truth and left the Ask
-# unchanged, so the prompt still lost its start on the wire. Once the prompt itself is slimmed
-# and the knowledge-base block moved late, most overflow left is exactly the visible reply
+# The warning from ``prompt_window_warning`` only tells the log; it leaves the Ask unchanged, so the prompt would still
+# lose its start on the wire. Once the prompt itself is slimmed and the knowledge-base block
+# moved late, most overflow left is exactly the visible reply
 # budget stacked on top of a thinking budget (Strategy + thinking medium runs ~2,800 prompt
 # tokens against a 2,112 reply budget in a 4,096 window). Shrinking the visible half instead of
 # sending the request unchanged means the reply is short rather than the prompt losing its

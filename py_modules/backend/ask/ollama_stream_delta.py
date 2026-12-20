@@ -51,10 +51,10 @@ def make_delta_publisher(
         if not announced_generating and not done and not thinking_summary and (text or "").strip():
             announced_generating = True
             plugin._publish_thinking_phase_key(stream_rid, "generating", **phase_args)
-        # D112 #7, the spoiler safety net -- the live half, both the answer and the thinking.
+        # The spoiler safety net -- the live half, both the answer and the thinking.
         display_text = cover_live_spoilers.answer(cover_whole_answer(text, done=done) if cover_ending else text, done)
         covered_reasoning = cover_live_spoilers.thinking(reasoning_partial, done)
-        # Plan 57: the model's own thinking, kept in the same poll snapshot the screen already
+        # The model's own thinking, kept in the same poll snapshot the screen already
         # reads every second — so the live lines can move before any answer text exists.
         plugin._update_partial_response(
             stream_rid,
@@ -64,7 +64,7 @@ def make_delta_publisher(
             reasoning_partial=covered_reasoning,
             reasoning_seconds=reasoning_seconds,
         )
-        # Plan 111 bug G: what Stop keeps when a broken status mark hid the words after it (covered like the live answer).
+        # What Stop keeps when a broken status mark hid the words after it (covered like the live answer).
         keep_text_for_stop(plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped)
 
     return _on_delta

@@ -4,7 +4,7 @@ Purpose: Reads one question's words and says which of the three answer styles it
 (Speed, Strategy or Expert) and why, in one short plain sentence. `pick_ask_mode()` is the
 only entry point; it is pure (no AI, no network, no files, no settings) and returns an
 `AutoPick` of the mode, a reason key and the reason's words.
-Used for: Auto mode (plan 110b). The one running the question reads the pick once, at the
+Used for: Auto mode. The one running the question reads the pick once, at the
 start of a question, and hands the three-mode answer path an ordinary mode. Nothing past
 that point ever sees "auto".
 Solves: A player who does not want to choose a style per question still gets a short fact
@@ -77,7 +77,7 @@ def _pick(mode: str, reason_key: str) -> AutoPick:
 
 # Trouble words that are not verb families, plus the odd phrase. The families that carry most of the
 # weight (crash, freeze, hang, "will not launch", quit/close/kick, game logs) are read word by word
-# in `_has_trouble_words()` below, because a phrase list kept missing the next way of saying it.
+# in `_has_trouble_words()` (in this file), because a phrase list kept missing the next way of saying it.
 _TROUBLE_PATTERN = re.compile(
     r"\bollama\b|\blag(?:s|gy|ging)?\b|\bproton\b|\b(?:black|white) screen\b|\bstutter(?:s|ing)?\b|\bknown issues\b"
     # compatibility questions: the tool, the Proton version, Deck Verified

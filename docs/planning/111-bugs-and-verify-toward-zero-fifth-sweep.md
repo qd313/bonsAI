@@ -722,7 +722,7 @@ Written 16 December 2026. The session ran from 14 December, 22:25, to 16 Decembe
    pressed twice, and the graphics crash of 10 December.
 5. **The README clips.** Nine are filmed, six of them whole. I would not use them yet. All show a test chat with an ugly name,
    one shows your Steam picture and profile name, and one shows suggestions made from your own questions. The old ones stay.
-6. **The outside screen.** Plug it in and tell the chat. About nine entries wait for it.
+6. **The outside screen.** Done on 19 December (18.8).
 7. **A newer knowledge library waits for you,** as before this plan: you read two samples of ten, then it can be published.
    Only then do players get the fix for a misspelled creature's name.
 8. **Two drawings are owed** before anything is built: what the notice says when an answer broke off while the panel was closed
@@ -806,7 +806,7 @@ until the end.
 - **A rule for short follow-ups went in switched off.** It kept 47 of 48 good notes and still let most loose ones through.
 - **Not made:** the film of a page turn with Reduce Motion on (your call 3), a clip of a spoiler cover (the AI drew none),
   the first popup in a second language, a slow first answer (it came in 10 seconds).
-- **Not run:** the outside screen.
+- **Not run by then:** the outside screen. It ran on 19 December (18.8).
 
 ### 18.6 What is left for the next session
 
@@ -817,3 +817,29 @@ outside screen, and whatever you decide on the list. The refactor (plan 112) can
 
 In [assets/111-developer-guide.md](assets/111-developer-guide.md): which files changed and why, what surprised us, what
 would have made it easier, and a plain guide for whoever works here next.
+
+### 18.8 Afterwards: the outside screen and the new Steam (19 December)
+
+You plugged the outside screen in at 19:19. At the same minute Steam updated itself on your Deck, and Decky 3.3.1 stopped working
+in it. The plug icon was gone, and bonsAI with it. On your yes, Decky 4.0.0 went on at 20:13 with Decky's own installer. bonsAI
+opened at once. Copies of the old Decky and of your bonsAI data are on this PC.
+
+**On the new Steam,** every tab, menu and box opens and works. Pictures of Main, Settings, Permissions, About and Developer from
+before and after the update look the same. Nothing was found that the new Steam broke.
+
+**On the outside screen,** everything that waited for it passed: 12 models in view in the AI models box, the question "Turn on
+internet downloads?", the memory bar, the sweeps and looks of every tab, the mode menu, the low-memory warning, the spoiler line
+on the summary card, the screenshot offer, and bonsAI beside Deep Rock Galactic: Survivor.
+
+**One fault was found, older than the update, and fixed.** In the middle of a long answer the paperclip's menu opened below the
+edge of the screen. It now opens upward, like the mode menu beside it. Seen on your Deck near the top, in the
+middle and at the end of your longest answer, at Large text and in an empty chat.
+
+**What needs you:**
+
+1. **Your players.** Whoever has the December update of Steam needs Decky 4.0.0 or newer. Without it they cannot open bonsAI, and
+   nothing tells them why. The README needs two sentences, and they wait for your yes.
+2. **The released version 0.6.0 has not been tried on the new Steam.** What ran here is the newer build on your Deck.
+
+**Still open from tonight:** with the highlight in the bottom row, each Left or Right moves the answer behind it by about four
+lines, so you lose your place in a long answer. It is on the bug list. Whether the old Steam did it too is not known.

@@ -2,8 +2,8 @@
  * Title: Tab area frame, and stopping the tab-switch flicker
  *
  * Purpose: Styles the box that holds the whole tab area — everything
- * below the top of the plugin's window: the strip that used to show
- * Steam's own tab icons (now hidden; the plugin draws its own bar
+ * below the top of the plugin's window: Steam's own strip of
+ * tab icons (hidden; the plugin draws its own bar
  * instead, see tabIndicatorBarStyles.ts) and the scrollable body underneath it.
  * Also fixes a flicker seen when switching tabs with the shoulder
  * buttons, where the tab strip visibly dragged sideways for a moment.

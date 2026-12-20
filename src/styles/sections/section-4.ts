@@ -3,7 +3,7 @@
  *
  * Purpose: Styles two things that both need to span edge to edge, with no
  * side gutter: the Ask bar (the typing box, whose own bottom strip holds the
- * small Ask button since plan 84), and the sideways-scrolling row of
+ * small Ask button), and the sideways-scrolling row of
  * suggested-prompt chips above it. It also draws each chip itself — its
  * size, its text, and the small sliding animation that reveals the next
  * batch of suggestions.
@@ -24,23 +24,21 @@
  *
  * How it works: one function returns the CSS text, roughly top to bottom
  * of the dock: the edge-to-edge resets for the chip row and the question
- * box; the spacing under the chip row (the dock's one row gap, plan 72; the
- * box has none under it since plan 84, it is the last row); each chip's own size and
+ * box; the spacing under the chip row (the dock's one row gap; the
+ * box has none under it, it is the last row); each chip's own size and
  * label; the carousel's sliding track; the chip's focus bar and its
- * out-of-chips flash. (The settings-results card that was drawn here moved to the Search tab, plan 92.) (The big Ask
- * row's own width rules went with the row, plan 84.)
+ * out-of-chips flash.
  *
- * What changed on 2026-09-17 (plan 60), and why, since three rules below
- * only make sense together:
+ * Why three rules in the stylesheet text only make sense together:
  *
  * A measurement on the Deck (workshop:test-evidence/plan60-measure-before.json)
- * found two things nobody had realised.
+ * found two things.
  *
  * 1. The chips had no room under them at all — the bottom of a chip and
  *    the top of the question box were the same line — in every animation
  *    mode but fade. The design boards had assumed a gap everywhere. So
  *    the chips looked crammed, and the soft shadow the chip gained in the
- *    same plan could not be seen, because the row hides anything drawn
+ *    same time could not be seen, because the row hides anything drawn
  *    outside itself. The row now keeps 8px under the chips (5 for the
  *    shadow, 3 clear); fade mode's own gap drops from 12 to 4 so its
  *    total is unchanged; the sideways carousel takes 5px and gives the
@@ -48,14 +46,14 @@
  *
  * 2. Steam's white focus ring had never once been visible on a chip. It
  *    is drawn 2 to 5px outside the button, the chip fills the row
- *    exactly, and the row hides everything outside itself — so since
- *    2026-09-01 a focused chip had shown only a thin blue line, which was
+ *    exactly, and the row hides everything outside itself — so a focused
+ *    chip showed only a thin blue line, which was
  *    meant as a position marker, not a focus cue. The chips therefore
- *    stopped taking that ring (gamepadAndPullModels.ts) and show a lit
+ *    do not take that ring (gamepadFocusRing.ts) and show a lit
  *    bar along their own bottom edge instead, drawn inside the chip where
- *    nothing can cut it off. The "ran out of chips" flash moved onto the
- *    same bar. Since 2026-10-02 the resting cue is a pale blue fill, not a
- *    bar, and only the flash still draws one.
+ *    nothing can cut it off. The "ran out of chips" flash is drawn on the
+ *    same bar. The resting cue is a pale blue fill, not a
+ *    bar, and only the flash draws one.
  *
  * Both bar rules repeat the chip's resting hairline and drop shadow in
  * their own list on purpose: box-shadow replaces the whole list rather
@@ -63,12 +61,12 @@
  * lasts — the "two effects on the same edge can cancel each other"
  * lesson in docs/lessons-learned.md.
  *
- * 3. Moving the flash onto the bar put the two rules in competition for
- *    the first time, and the flash lost. The chip that flashes is always
+ * 3. Drawing the flash on the bar puts the two rules in competition, and
+ *    the flash can lose. The chip that flashes is always
  *    the chip the D-pad is on, so the focus rule is styling it at the
- *    same moment; both now set the same thing and insist on it, and a
- *    longer selector wins. While the flash was a border colour and the
- *    focus cue was a shadow, they never met. The flash rule therefore
+ *    same moment; both set the same thing and insist on it, and a
+ *    longer selector wins. (A flash drawn as a border colour against a
+ *    focus cue drawn as a shadow would never meet.) The flash rule therefore
  *    names the whole path down to the chip — every chip sits in a slot
  *    inside the focus root, so that reaches all of them — and keeps the
  *    short form as a safety net. It must also stay below the focus rules

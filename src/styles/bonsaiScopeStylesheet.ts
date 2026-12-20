@@ -2,7 +2,8 @@
  * Title: Scoped stylesheet builder
  * Purpose: Concatenate all bonsAI scope CSS sections into one injectable string for `.bonsai-scope`.
  * Used for: index.tsx / BonsaiPluginShell — single style tag for QAM plugin chrome.
- * Solves: Central entry for section-1…9, scope base, gamepad rings, and modal portal CSS.
+ * Solves: Central entry for section-1…9, scope base and gamepad rings. It also re-exports the modal portal
+ * builder (modalPortalStylesheet.ts), which popups use but this sheet does not include.
  * Does not: Define per-section tokens — see `styles/sections/*` (intentionally light-touch).
  */
 import { buildScopebaseSection } from "./sections/scopeBase";
@@ -47,7 +48,7 @@ export function buildBonsaiScopeStylesheet(): string {
     buildFoldedTabsSection() +
     buildJobLookSection() +
     buildUserNotesSection() +
-    /* Last: its rules hold still animations defined above (plan 70). */
+    /* Last: its rules hold still animations defined before it. */
     buildGameRunningLighterSection()
   );
 }

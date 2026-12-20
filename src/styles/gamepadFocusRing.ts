@@ -10,40 +10,39 @@
  * Used for: styles/bonsaiScopeStylesheet.ts (the plugin's own box) and styles/modalPortalStylesheet.ts (the
  * bundle every popup carries, since a popup is drawn outside the plugin's box).
  *
- * Solves: Gave the ring a home of its own. It used to sit in the middle of the models box's style file with
- * two unrelated things (plan 112).
+ * Solves: Keeps the ring in one shared file, apart from the models table's styles
+ * (features/models/pull-box/pullModelsStylesheet.ts).
  *
- * Does not: Style the tab strip's own coloured ring, which keeps the AI character's accent colour on
- * purpose instead of turning white (sections/section-1.ts), or the suggestion chips' lit bar (section-4.ts).
+ * Does not: Style the tab bar's own ring (features/plugin-shell/tabIndicatorBarStyles.ts), or the suggestion
+ * chips' lit bar (sections/section-4.ts).
  */
 
 /**
  * In: nothing.
  * Out: the CSS text for every white focus ring in the plugin.
  * Can go wrong: nothing — always returns the same fixed string. The
- * gotcha here is a past attempt, not a live bug: see the comment on the
- * "Reverted" rule just below, which explains why a catch-all ring rule
+ * gotcha here is a past attempt, not a live bug: see the "Reverted" comment
+ * inside the returned stylesheet text, which explains why a catch-all ring rule
  * must not be re-added.
  */
 export function buildGamepadFocusRingStylesheet(): string {
   /*
-   * White, not the character accent — the maintainer's ask is "white focus rings everywhere, make
-   * them all consistent" (docs/roadmap.md).
+   * White, not the character accent: every focus ring in the plugin is white and the same
+   * (docs/design-tokens.md).
    *
-   * These three values used to read `var(--bonsai-ui-tab-focus-1/-2, <white>)`. Those variables are
-   * the *tab strip's* accent pair, set from the active AI character in characterUiAccent.ts, so the
-   * gamepad ring silently followed the character: gold for Ali G / the TF2 Announcer, purple for
-   * Shadowheart, and so on. The white fallbacks written here show the ring was meant to be white all
-   * along — it only looked that way while no character accent was applied. Once character selection
-   * started sticking (c9ad633) the ring turned yellow on device. Measured 2026-08-04: a focused
-   * `.bonsai-preset-glass` chip computed `outline: rgba(241, 196, 15, 0.92) solid 2px`.
+   * These three values must not read `var(--bonsai-ui-tab-focus-1/-2, <white>)`. Those variables are
+   * the tab strip's accent pair, set from the active AI character in characterUiAccent.ts, so the
+   * gamepad ring would silently follow the character: gold for Ali G / the TF2 Announcer, purple for
+   * Shadowheart, and so on. It only looks white while no character accent is applied. Measured on
+   * the Deck: a focused `.bonsai-preset-glass` chip computed `outline: rgba(241, 196, 15, 0.92) solid 2px`
+   * once a character was picked.
    *
-   * The suggestion chips stopped taking this ring on 2026-09-17 (plan 60): the row around them has
-   * hidden anything drawn outside itself since 2026-09-01, and the ring is drawn 2 to 5px outside
-   * the chip, so nobody had actually seen it on a chip for over two weeks — a lit bar along the
-   * bottom edge of the chip, drawn inside it and so never cut off, took its place.
+   * The suggestion chips do not take this ring: the row around them hides anything drawn outside itself,
+   * and the ring is drawn 2 to 5px outside the chip, so it would never be seen on a chip. A lit bar along
+   * the bottom edge of the chip, drawn inside it and so never cut off, takes its place.
    *
-   * The tab strip keeps its accent tint — see section-1.ts, where the same variables are correct.
+   * Nothing in the stylesheets reads those two variables now: the tab bar's ring is white too
+   * (tabIndicatorBarStyles.ts).
    */
   const ring = `
           outline: 2px solid rgba(255, 255, 255, 0.9) !important;

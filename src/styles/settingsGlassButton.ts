@@ -31,9 +31,8 @@ import { textPx } from "./textPx";
  * buttons by changing their fill through its `gpfocus` class, and an inline
  * style always wins over a class rule, so a button that sets its own fill
  * never shows Steam's cue at all: the ring goes invisible (measured on the
- * Deck 2026-10-02, plan79-P79-M2-OLLAMA-INVISIBLE.json). It is opt-in on
- * purpose: a catch-all ring for every button was tried and reverted on
- * 2026-08-04 because it doubled up on controls Steam already outlines.
+ * Deck, workshop:test-evidence/plan79-P79-M2-OLLAMA-INVISIBLE.json). It is opt-in on
+ * purpose: a catch-all ring for every button doubles up on controls Steam already outlines.
  * src/styles/buttonFocusRing.test.ts fails when a new button repeats this.
  */
 export const FOCUS_RING_BTN_CLASS = "bonsai-settings-focus-btn";
@@ -43,7 +42,7 @@ export const FOCUS_RING_BTN_CLASS = "bonsai-settings-focus-btn";
  * voice model rows). Put it next to FOCUS_RING_BTN_CLASS on the button, and FOCUS_RING_WRAP_CLASS on
  * the wrapper. Steam marks focus on the wrapper or on the button inside it, and the wrapper can clip
  * a ring drawn outside the button, so both draw the same white ring INSIDE their edge. Measured on
- * the Deck 2026-10-02 (plan79-P79-RING-WALK-TABS.json): these four showed only a thin grey frame.
+ * the Deck (workshop:test-evidence/plan79-P79-RING-WALK-TABS.json): these four showed only a thin grey frame.
  */
 export const FOCUS_RING_INSET_CLASS = "bonsai-settings-focus-inset";
 export const FOCUS_RING_WRAP_CLASS = "bonsai-settings-focus-wrap";
@@ -57,7 +56,7 @@ export const FOCUS_RING_ITEM_HOST_CLASS = "bonsai-settings-item-ring-host";
 
 /**
  * The glass button's three colours, named once so every button that wears the look reads the same value:
- * the floating Open all button (SETTINGS_GLASS_BTN, below) and the About tab's link buttons (styles/sections/
+ * the floating Open all button (SETTINGS_GLASS_BTN, below) and the About tab's link buttons (features/about/
  * aboutTabStyles.ts, as CSS). Over the panel's dark ground the fill comes out as Steam's own button grey.
  */
 export const SETTINGS_GLASS_BTN_BACKGROUND =

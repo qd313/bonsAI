@@ -8,8 +8,8 @@
  * Used for: shared/BonsaiModalScope.tsx, which puts the string into a style tag inside each popup. It is
  * reached through styles/bonsaiScopeStylesheet.ts, which re-exports it.
  *
- * Solves: Gave the bundle a home with the shared styles. It used to sit in the middle of the models box's
- * style file (plan 112).
+ * Solves: Keeps the bundle with the shared styles, apart from the models table's own file
+ * (features/models/pull-box/pullModelsStylesheet.ts).
  *
  * Does not: Build any rule itself. Each part comes from the file that owns it.
  */

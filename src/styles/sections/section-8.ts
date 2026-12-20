@@ -3,7 +3,7 @@
  *
  * Purpose: Styles the strip of icons along the bottom of the question box
  * (attach, the game tag, Ask mode, the mic, the X and the small Ask button
- * at its right end since plan 84), the two dropdown menus that open from
+ * at its right end), the two dropdown menus that open from
  * that strip (choosing an Ask mode, and choosing what to attach), and the
  * small Ask button itself — including the brighter look it gets once there
  * is something to send, and the dimmed one while an answer is being written.

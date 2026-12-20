@@ -1,12 +1,10 @@
 /**
- * Title: Chat bubbles, the bottom dock, and the saved-chats strip
+ * Title: Chat bubbles and the bottom dock
  *
- * Purpose: This file started as one thing — the frosted-glass look shared
- * by panels across the plugin — and grew into the largest single piece of
- * styling in the plugin as the conversation screen grew around it. It now
- * covers most of what a person actually looks at while reading a
- * conversation: the question and answer bubbles, the row of saved chats
- * above them, and the Ask bar pinned to the bottom of the screen.
+ * Purpose: Holds the frosted-glass look shared by panels across the plugin,
+ * and is the largest single piece of
+ * styling in the plugin. It covers most of what a person actually looks at while reading a
+ * conversation: the question and answer bubbles and the Ask bar pinned to the bottom of the screen.
  *
  *     ┌─ tab strip ──────────────────────────────┐
  *     ├───────────────────────────────────────────┤
@@ -24,15 +22,6 @@
  * Does not: Style the tab strip above the chat (section-1.ts)
  * or the plugin's own tab bar (tabIndicatorBarStyles.ts).
  *
- * Split note (plan 65): answer text formatting (paragraphs, lists, code
- * blocks) now lives in answerMarkdownFormatting.ts, the question bubble
- * (with its Retry icon) lives in questionBubble.ts, the answer bubble
- * (streaming look, Copy icon, D-pad stops) lives in answerBubble.ts,
- * all called from here. (The saved-chats row's styles were deleted in
- * plan 84: chats are now picked from the menu under the chat's name.) The rating choices under an answer
- * (Helpful, Not really and the five reasons) are in replyRatingChoices.ts
- * (plan 79), also called from here.
- *
  * How it works: roughly top to bottom of the file —
  * 1. The shared frosted-glass look (blurred, semi-transparent background)
  *    used by several panels, plus the Ask box's pulsing border while
@@ -47,11 +36,9 @@
  *    details" divider line.
  * 5. The bottom dock: the suggestion chips and Ask bar, pinned to the
  *    bottom of the screen no matter how long the conversation above them
- *    grows, with a soft fade hinting that more text is scrollable above.
- * 6. The row of saved chats above the conversation: its bumper pills, the
- *    current chat's name, faint "ghost" previews of the chats on either
- *    side, and the small dots marking every chat plus the one that
- *    creates a new one.
+ *    grows, with a soft fade hinting that more text is scrollable above it.
+ *
+ * Several of these parts are built by files of their own and called from here (see the imports).
  */
 import { BONSAI_CHAT_INPUT_TO_TRANSCRIPT_GAP_PX, BONSAI_CHAT_TRANSCRIPT_TO_SAVE_GAP_PX, UNIFIED_TEXT_FONT_PX } from "../../shared/constants";
 import { buildAnswerMarkdownFormattingSection } from "../../features/answer/markdown/answerMarkdownFormatting";
@@ -98,11 +85,6 @@ import { textPx } from "../textPx";
  *    spacing fixes noted inline.
  * 9. The "N earlier" pill that stands in for archived older turns, and
  *    the empty-conversation placeholder shown on a brand new chat.
- * 10. The row of saved chats above the conversation: the bumper pills,
- *     the current chat's name (including the marquee scroll for a name
- *     too long to fit), faint "ghost" previews of neighboring chats, the
- *     delete button, and the small dots marking every chat's position
- *     plus which ones are mid-answer or hold an unread reply.
  */
 export function buildSection6Section(): string {
   return `

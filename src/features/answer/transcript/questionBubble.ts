@@ -32,8 +32,8 @@ export function buildQuestionBubbleSection(): string {
           /* Same cap as the answer bubble below it, so the two are mirrored rather than merely
              both indented. At 88% a long question stopped 35px short of the left edge while the
              answer stopped 23px short of the right, and the mismatch is what read as lopsided
-             (measured on the Deck 2026-09-05, reported by the maintainer). 92% of the 290px row
-             is 267px, which is exactly the answer bubble's width. */
+             (measured on the Deck). 92% of the 290px row is 267px, which is exactly the answer
+             bubble's width. */
           max-width: min(92%, 280px) !important;
           min-width: 0 !important;
           margin-left: auto !important;
@@ -54,20 +54,18 @@ export function buildQuestionBubbleSection(): string {
           color: #8fa8c4 !important;
         }
         /*
-         * The newest question's bubble carries a Retry icon at its bottom-left corner (D77).
+         * The newest question's bubble carries a Retry icon at its bottom-left corner.
          *
          * Out of the flow, not a flex child. As a child it reserved a 26px column down the WHOLE
-         * height of the bubble — on a four-line question that is a tall empty strip, and the
-         * maintainer flagged it from a screenshot on 2026-09-06. Positioned against the bubble it
-         * costs no width at all, so the question text gets those pixels back and usually drops a
-         * line.
+         * height of the bubble, which on a four-line question is a tall empty strip. Positioned
+         * against the bubble it costs no width at all, so the question text gets those pixels
+         * back and usually drops a line.
          *
          * Inside the bubble's bottom-left corner: 6px in from the left border, 3px up from the
-         * bottom one. The first cut straddled the border — half in, half out — and the maintainer
-         * called it from a screenshot on 2026-09-06. All relative to the bubble itself, so no
-         * measurement is involved: the earlier worry about this bubble's floating left edge was
-         * about pinning to the COLUMN, not to the bubble. How the text keeps clear of it is the
-         * pair of title rules below.
+         * bottom one. Straddling the border, half in and half out, was tried and rejected. All
+         * relative to the bubble itself, so no measurement is involved: the concern about this
+         * bubble's floating left edge applies to pinning to the COLUMN, not to the bubble. How
+         * the text keeps clear of it is the pair of title rules below.
          */
         .bonsai-scope .bonsai-chat-turn-row-header--with-retry {
           position: relative !important;
@@ -80,9 +78,9 @@ export function buildQuestionBubbleSection(): string {
         /*
          * Four classes plus the element on purpose. .bonsai-scope .Panel.Focusable > div further
          * up this sheet forces position: relative !important on every direct div child of a Decky
-         * Focusable, and it beat a two-class rule: measured on the Deck 2026-09-06, the icon stayed
-         * in the flow, sat at the TOP of the bubble pushed 245px to the left, and added 23px of
-         * empty space above the question text — the opposite of the fix.
+         * Focusable, and it beat a two-class rule: measured on the Deck, the icon stayed in the
+         * flow, sat at the TOP of the bubble pushed 245px to the left, and added 23px of empty
+         * space above the question text, the opposite of the fix.
          */
         .bonsai-scope
           .bonsai-chat-turn-row-header.bonsai-chat-turn-row-header--with-retry
@@ -95,8 +93,7 @@ export function buildQuestionBubbleSection(): string {
           margin: 0 !important;
           /* Above the question text's box, which follows it in the DOM and is itself positioned:
              without this a hit-test at the icon returned the title span, so a TAP on the icon
-             would have opened the question rather than retried (sweep on the Deck 2026-09-06,
-             "Retry same prompt COVERED by the title"). */
+             would have opened the question rather than retried (found by a sweep on the Deck). */
           z-index: 2 !important;
           display: inline-flex !important;
           align-items: center !important;
@@ -106,10 +103,10 @@ export function buildQuestionBubbleSection(): string {
         /*
          * The question text keeps clear of the icon without reserving a column beside every line.
          *
-         * Only the OPEN newest question carries the icon — a collapsed one is rebuilt without it,
-         * since the transcript hands over the Retry handler only while the turn is expanded — so
-         * only the open shape matters. There, only the LAST line can meet the icon —
-         * the text is right-aligned — so a left float generated after the text sits on that line
+         * Only the OPEN newest question carries the icon (a collapsed one is rebuilt without it,
+         * since the transcript hands over the Retry handler only while the turn is expanded), so
+         * only the open shape matters. There, only the LAST line can meet the icon:
+         * the text is right-aligned, so a left float generated after the text sits on that line
          * and pushes its words to the right. When the last line is already full the float drops
          * to a line of its own underneath, the one case that adds height (a single line), and the
          * only way to promise the icon never sits on a word. A question longer than the five-line
@@ -118,11 +115,10 @@ export function buildQuestionBubbleSection(): string {
          * does not touch it.
          *
          * A float rather than padding for the open case on purpose: padding reserved 26px beside
-         * every line of a four-line question, and the maintainer flagged the empty strip from a
-         * screenshot on 2026-09-06. Widths: the icon starts at 6 and is 20 wide, so it ends at 26;
-         * the header's 10px side padding plus this 19 puts the first word at 29, a 3px gap (option
-         * D, plan 72; was 22 and 6px). questionBubbleFit.ts reads this float's width, and adds it
-         * to every line when it shrinks the bubble, so the widest line keeps the same 3px.
+         * every line of a four-line question, an empty strip. Widths: the icon starts at 6 and is
+         * 20 wide, so it ends at 26; the header's 10px side padding plus this 19 puts the first
+         * word at 29, a 3px gap. questionBubbleFit.ts reads this float's width, and adds it to
+         * every line when it shrinks the bubble, so the widest line keeps the same 3px.
          */
         .bonsai-scope
           .bonsai-chat-turn-row-header--with-retry.bonsai-chat-turn-row-header--expanded
@@ -188,7 +184,7 @@ export function buildQuestionBubbleSection(): string {
           text-overflow: ellipsis !important;
         }
         /*
-         * D60: an OPEN turn shows the whole question, wrapped, capped at five lines — instead of
+         * An OPEN turn shows the whole question, wrapped, capped at five lines, instead of
          * the single-line ellipsis rule above. Scoped off the header's own --expanded modifier
          * (set by buildTurnHeaderElement.tsx) rather than a class on the title span itself, so
          * the two files stay decoupled.
@@ -199,7 +195,7 @@ export function buildQuestionBubbleSection(): string {
           overflow-wrap: anywhere !important;
           text-overflow: clip !important;
           max-height: 6.5em !important;
-          /* Option D (plan 72): lines of about equal length. After white-space, which can reset it.
+          /* Lines of about equal length. After white-space, which can reset it.
              Steam's browser ignored it on the Deck (the Retry float, most likely), so
              questionBubbleFit.ts evens the lines itself; this stays for a Steam that honours it. */
           text-wrap: balance !important;
@@ -209,17 +205,15 @@ export function buildQuestionBubbleSection(): string {
         /*
          * The last-line fade only belongs on a question that is actually cut short by the
          * five-line cap above. CSS alone cannot tell a short question from a cut one, so
-         * MainTabChatTranscript.tsx measures the title's real height against that cap (the same
-         * shape of check the deleted saved-chats row ran for its own title overflow) and adds this modifier
-         * class only when the text truly overflows. Roadmap: "A short question fades out at its
-         * right edge as if there were more to read" — before this it fired on every open
-         * question, one-liners included, because the mask below used to run unconditionally.
+         * MainTabChatTranscript.tsx measures the title's real height against that cap and adds
+         * this modifier class only when the text truly overflows. Without that, the fade would
+         * show on every open question, one-liners included.
          *
-         * The fade is a plain overflow cue, not the focus-driven cut-question cue from the same
-         * decision (that one is the right-edge rule for a CLOSED question, below). It fades a fixed
-         * one-line-tall band at the bottom via calc(100% - 1.3em) rather than a fixed percentage,
-         * so the fade always covers the LAST line actually shown — 1 through 5 — rather than a
-         * fraction of a box whose height changes with how much text there is.
+         * The fade is a plain overflow cue, not the focus-driven cut-question cue (that one is
+         * the right-edge rule for a CLOSED question, below). It fades a fixed one-line-tall band
+         * at the bottom via calc(100% - 1.3em) rather than a fixed percentage, so the fade
+         * always covers the LAST line actually shown, 1 through 5, rather than a fraction of a
+         * box whose height changes with how much text there is.
          */
         .bonsai-scope
           .bonsai-chat-turn-row-header--expanded
@@ -238,17 +232,17 @@ export function buildQuestionBubbleSection(): string {
           ) !important;
         }
         /*
-         * Plan 105 (A5), the maintainer's pick of 2026-09-05 (option A, docs/demos/question-bubble-cue-mockups.html):
-         * a CLOSED question that is cut short ends in three dots at rest, and while the controller ring is on it
-         * the dots give way to a fade at the right-hand edge. Nothing for a finger: only Steam's gpfocus ring
-         * marker turns it on, never :focus or :hover, so a tap that leaves the bubble focused draws nothing.
-         * questionCutCue.ts puts the attribute on the title only when the text really runs past its box (or was
-         * cut at 60 letters), so a short question never fades as if there were more to read.
+         * A CLOSED question that is cut short ends in three dots at rest, and while the controller
+         * ring is on it the dots give way to a fade at the right-hand edge. Nothing for a finger:
+         * only Steam's gpfocus ring marker turns it on, never :focus or :hover, so a tap that
+         * leaves the bubble focused draws nothing. questionCutCue.ts puts the attribute on the
+         * title only when the text really runs past its box (or was cut at 60 letters), so a
+         * short question never fades as if there were more to read.
          *
-         * Two effects on one edge can erase each other (the maintainer caught that in the drawing: a fade
-         * rubs out dots drawn in the same pixels), so the dots go first: text-overflow: clip, then the fade
-         * alone. The mask sits on the title text and not on the bubble, so the ring round the bubble is not
-         * faded with it. The open question has its own bottom fade above; the two selectors can never match
+         * Two effects on one edge can erase each other (a fade rubs out dots drawn in the same
+         * pixels), so the dots go first: text-overflow: clip, then the fade alone. The mask sits
+         * on the title text and not on the bubble, so the ring round the bubble is not faded with
+         * it. The open question has its own bottom fade above; the two selectors can never match
          * the same element (collapsed against expanded), so they never stack.
          */
         .bonsai-scope

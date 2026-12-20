@@ -48,7 +48,7 @@ export function buildReplyRatingChoicesSection(): string {
         .bonsai-scope .bonsai-chat-reply-actions button.bonsai-chat-secondary-btn.DialogButton:not(.gpfocus):not(:focus-visible) {
           box-shadow: none !important;
         }
-        /* The "What went wrong?" reasons run tighter still: 24 tall, 5 apart (plan 72 option E, then plan 79). */
+        /* The "What went wrong?" reasons run tighter still: 24 tall, 5 apart. */
         .bonsai-scope .bonsai-chat-reply-actions-row--chips {
           flex-wrap: wrap;
           gap: 5px !important;
@@ -59,12 +59,12 @@ export function buildReplyRatingChoicesSection(): string {
           padding: 2px 8px !important;
         }
         /* The two rows sit 5 apart as well: the reply block's own gap is 8, so the second row
-           pulls up by the difference (Deck re-check, plan 72: the rows measured the block's 8). */
+           pulls up by the difference (Deck re-check: the rows measured the block's 8). */
         .bonsai-scope .bonsai-chat-reply-actions-row--chips + .bonsai-chat-reply-actions-row--chips {
           margin-top: calc(5px - 8px) !important;
         }
         /*
-         * Plan 98: Wrong tip, Outdated, Wrong edition and Undo. Each is a Steam stop of its own (a Focusable,
+         * Wrong tip, Outdated, Wrong edition and Undo. Each is a Steam stop of its own (a Focusable,
          * not a button: kbDemoteRows.tsx says why), drawn to match the reasons beside it, ring included.
          */
         .bonsai-scope .bonsai-chat-reply-actions .bonsai-kb-demote-chip {
@@ -101,7 +101,7 @@ export function buildReplyRatingChoicesSection(): string {
         .bonsai-scope .bonsai-chat-reply-actions .bonsai-kb-demote-pick--all {
           color: #9fb7d5;
         }
-        /* "Marked not helpful" on the left, Undo on the right (the drawing's frame 3). */
+        /* "Marked not helpful" on the left, Undo on the right. */
         .bonsai-scope .bonsai-chat-reply-actions .bonsai-kb-demote-done {
           display: flex;
           align-items: center;

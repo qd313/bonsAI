@@ -64,9 +64,8 @@ export function buildAnswerBubbleSection(): string {
         }
         /*
          * Copy, drawn inside the answer's bottom-right corner while staying a sibling of the
-         * bubble in the DOM (why in flow and not a child: runs/reply-block-copy-trap.json,
-         * 2026-09-06). The first cut sat astride the bubble's bottom edge, half in and half out,
-         * and the maintainer called it from a screenshot the same day.
+         * bubble in the DOM (why in flow and not a child: runs/reply-block-copy-trap.json).
+         * Straddling the bubble's bottom edge, half in and half out, was tried and rejected.
          */
         .bonsai-scope .bonsai-reply-copy-corner-slot {
           display: flex !important;
@@ -78,8 +77,8 @@ export function buildAnswerBubbleSection(): string {
           max-width: min(92%, 100%) !important;
           align-self: flex-start !important;
           /* Pulled up until the icon's bottom sits 4px above the bubble's bottom edge: the bubble's
-             own margin (8) plus the turn slot's gap (6) plus the icon (20) plus those 4 — measured
-             on the Deck 2026-09-06, where -24 left the icon at 1155–1175 against a bubble ending at
+             own margin (8) plus the turn slot's gap (6) plus the icon (20) plus those 4. Measured
+             on the Deck, where -24 left the icon at 1155–1175 against a bubble ending at
              1165. The margin below puts the reply block back where it sat before the icon existed,
              so the reply loses no height to it. */
           margin-top: -38px !important;
@@ -91,8 +90,8 @@ export function buildAnswerBubbleSection(): string {
           outline: none !important;
           /* The slot spans the bubble's width so the icon lands on the bubble's right edge, and it
              overlaps the last section's bottom strip; only the icon should take a tap. Without
-             this the strip hit-tested as the slot (sweep on the Deck 2026-09-06, "last section
-             67% visible, covered by the copy slot"). */
+             this the strip hit-tested as the slot (found by a sweep on the Deck: the last section
+             read 67% visible, covered by the copy slot). */
           pointer-events: none !important;
         }
         .bonsai-scope .bonsai-reply-copy-corner-slot > button.bonsai-reply-copy-corner {
@@ -138,13 +137,12 @@ export function buildAnswerBubbleSection(): string {
          * not help it the way it helps ordinary text: that spacer reserves room at the end of the
          * last LINE, but a code box has its own edge, not a line the icon can share. When the fence
          * is the answer's last block, the icon's usual pull-up (margin-top: -38px on the copy slot,
-         * above) lands on the box's own painted corner instead of the bubble's flat one — measured
-         * on the Deck 2026-09-12 (screenshots/DeckCapture_20260912_183855_game.png): the icon
-         * overlapped the box's bottom-right corner by 16px across and 9 down, about two fifths of
-         * it on the box. Fix: give the box itself extra room below — the icon's height (20) plus a
-         * few pixels — so the icon sits below the box instead of on it. Scoped to a fenced block
-         * that is the LAST child of the last section, so an answer ending in ordinary text (any
-         * other shape) keeps today's layout exactly.
+         * above) lands on the box's own painted corner instead of the bubble's flat one. Measured
+         * on the Deck: the icon overlapped the box's bottom-right corner by 16px across and 9
+         * down, about two fifths of it on the box. Fix: give the box itself extra room below (the
+         * icon's height (20) plus a few pixels) so the icon sits below the box instead of on it.
+         * Scoped to a fenced block that is the LAST child of the last section, so an answer ending
+         * in ordinary text (any other shape) keeps its layout exactly.
          */
         .bonsai-scope .bonsai-chat-ai-bubble--with-copy .bonsai-answer-stop:last-child > .bonsai-md-fenced-pre:last-child {
           margin-bottom: 28px !important;
@@ -212,10 +210,10 @@ export function buildAnswerBubbleSection(): string {
         /* The thin frame around the section holding the ring, drawn by the section because Steam's own
            ring is off on it (noFocusRing in buildAnswerSections.tsx). Steam drew this frame on a layer
            above the whole panel, so on a section taller than the chat it ran down over "Show details"
-           and the question box (plan 109, block A3, workshop:test-evidence/plan109-M-NAMES-2.json).
-           Drawn here, the chat's scroll box clips it and the sticky bottom bar covers it, like the
-           text. Same look as Steam's, measured from that picture: 2 px of white at half strength,
-           2 px outside the section. Steam's ring only, never the page's focus, as Steam's was. */
+           and the question box. Drawn here, the chat's scroll box clips it and the sticky bottom bar
+           covers it, like the text. Same look as Steam's, measured from a capture of it: 2 px of white
+           at half strength, 2 px outside the section. Steam's ring only, never the page's focus, as
+           Steam's was. */
         .bonsai-scope .bonsai-chat-ai-bubble .bonsai-answer-stop.gpfocus {
           outline: 2px solid rgba(255, 255, 255, 0.5) !important;
           outline-offset: 2px !important;
@@ -259,10 +257,10 @@ export function buildAnswerBubbleSection(): string {
           mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%) !important;
         }
         /* Streaming keeps the accent border: it reads as the cyan glow plus the caret, not as a
-           border swap (item 12). The fence-wait sub-state drops its swap for the same reason.
-           A steady glow, not the pulse it was: measured on the Deck, 2026-09-25, this pulse and
-           the question box's breathing cost the panel about 5 frames a second while an answer
-           streamed in (about 44 with them, 49 without) -- a pulse redraws the bubble every frame. */
+           border swap. The fence-wait sub-state drops its swap for the same reason.
+           A steady glow rather than a pulse: measured on the Deck, a pulse and the question box's
+           breathing together cost the panel about 5 frames a second while an answer streamed in
+           (about 44 with them, 49 without) -- a pulse redraws the bubble every frame. */
         .bonsai-scope .bonsai-chat-ai-bubble--stream-preview.bonsai-glass-panel {
           box-shadow: 0 0 8px 1px rgba(56, 189, 248, 0.2);
         }
@@ -317,7 +315,7 @@ export function buildAnswerBubbleSection(): string {
             opacity: 0.15;
           }
         }
-        /* Plan 69's scramble (ScrambledAnswerText.tsx): no end cursor while letters churn -- the
+        /* The scramble effect (ScrambledAnswerText.tsx): no end cursor while letters churn -- the
            churn marks the edge -- and line breaks inside the unsettled stretch stay line breaks,
            so a new line or list item starts where the markdown will put it once it settles. The
            two cursor selectors cover the preview mark on the section itself and on a parent. */
@@ -330,7 +328,7 @@ export function buildAnswerBubbleSection(): string {
         }
         /* A paragraph break inside the unsettled stretch: as tall as the margin the markdown puts
            between two paragraphs (.bonsai-md-p, answerMarkdownFormatting.ts), not a whole empty
-           line, so the answer does not shrink when the break settles (plan 97, L4). */
+           line, so the answer does not shrink when the break settles. */
         .bonsai-scope .bonsai-stream-scramble-gap {
           display: block;
           height: 0.5em;
@@ -365,7 +363,7 @@ export function buildAnswerBubbleSection(): string {
           -webkit-text-fill-color: currentColor;
           pointer-events: none;
         }
-        /* The Copy corner waits for the last letters to settle (plan 69, up to 0.6 s after the
+        /* The Copy corner waits for the last letters to settle (up to 0.6 s after the
            end): the slot exists only while any are unsettled. Hidden rather than removed, so the
            D-pad's stops and the page's layout stay exactly as they are when it appears. */
         .bonsai-scope .bonsai-chat-ai-bubble:has(.bonsai-stream-scramble) + .bonsai-reply-copy-corner-slot {

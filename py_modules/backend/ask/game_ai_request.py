@@ -123,6 +123,7 @@ from backend.ask.ollama_service import (
     user_asks_ollama_bonsai_host_or_latency,
 )
 from backend.ask.ask_early_returns import refuse_or_answer_early
+from backend.ask.ask_turn_facts import chat_and_game_of_this_turn
 from backend.ask.proton_troubleshooting_logs import collect_proton_troubleshooting_logs
 from backend.ask import picture_guess
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
@@ -165,9 +166,7 @@ from backend.spoilers.ending_question_cover import cover_whole_answer, ending_co
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.spoilers.spoiler_title_profiles import (
     apply_spoiler_tier,
-    questions_the_answer_above_answered,
     resolve_turn_title_spoiler_profile,
-    set_aside_running_game_for_named_story_game,
 )
 from backend.answer.auto_mode_chip import auto_pick_for_request
 from backend.answer.transparency_service import (
@@ -273,30 +272,8 @@ async def run_game_ai_request(
         # parameter doc above for why.
         effective_display_question = question_for_display.strip() or question_for_retrieval
 
-        active_rid = plugin._active_request_id() if hasattr(plugin, "_active_request_id") else None
-        # Plan 68 step 2: the chat this request belongs to, loaded once here -- {} when the Ask
-        # did not come from a saved chat. Used below for this chat's own remembered follow-up
-        # subject, and (task 3) for the chat's-own-game fallback when nothing is running and the
-        # question names nothing. A restart loses every in-memory subject, so the chat's own
-        # saved one is seeded back in here, once, before anything below might read it -- never
-        # overwriting a subject this process already worked out by asking (see seed()'s guard).
-        request_chat = (
-            plugin.chat_for_request(active_rid) if hasattr(plugin, "chat_for_request") else {}
-        )
-        # Plan 78 helper A, the maintainer's call D121 item 1 (an exception to D19): a no-story
-        # game is running and the question names a protected story game, so for this one turn the
-        # named game picks the notes, covers and menu, as if nothing were running. Plan 79 helper
-        # AE (D122 item 9): a button or chip pressed under that answer names no game but keeps
-        # the answer's game; a typed question that names none still goes to the running game. The
-        # rules and the log line live in spoiler_title_profiles.py.
-        app_id, app_name, named_story_game, title_text = set_aside_running_game_for_named_story_game(
-            app_id,
-            app_name,
-            question_for_retrieval,
-            logger,
-            questions_the_answer_above_answered(
-                question_for_retrieval, reply_followup, request_chat.get("turns")
-            ),
+        active_rid, request_chat, app_id, app_name, named_story_game, title_text = chat_and_game_of_this_turn(
+            plugin, question_for_retrieval, reply_followup, app_id, app_name, logger
         )
         app_context = "active" if app_id else "none"
 

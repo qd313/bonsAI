@@ -10,7 +10,7 @@ waits here. Everything in it is already in plan 101 §§ 3 and 5; this is the re
 
 ### D138 — PARTLY LOCKED 2026-10-27 (raised 2026-10-27) — Plan 101, Deep mod AI hints: the direction and what a player sees locked; the lanes open
 
-Made by the maintainer on 2026-10-27 in chat, answering [plan 101](../planning/101-deep-mod-ai-hints.md) §§ 3 and 5
+Made by the maintainer on 2026-10-27 in chat, answering [plan 101](../101-deep-mod-ai-hints.md) §§ 3 and 5
 as drafted by a cloud planning chat (Fable 5.1) after the August feasibility study (workshop plan 12) was checked
 against the code at `efc221b`. The maintainer also shared their own Cyberpunk 2077 mod setup (the CyberFixed
 folder); what it showed is plan 101 § 4. Round 3 (the lanes, plan 101 § 7) is still open: the maintainer stepped

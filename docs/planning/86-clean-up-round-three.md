@@ -221,7 +221,7 @@ changes what a player sees ends with a Deck block. Moving code and changing code
      cannot lose them.
    - **The two loose files** (a one-off script and a research note) go to the workshop with step 1.
    - **Then delete the copies** the junction-safe way in
-     [lessons learned § 1](../lessons-learned.md#1-working-in-a-checkout-other-people-are-also-using), counting the shared
+     [lessons learned § 1](../lessons-learned.md#1-before-you-start), counting the shared
      packages folder before and after. The copy helper's own prune command will not offer them, because it only
      recognises work merged under its original commit.
    - The bookkeeper closes the roadmap entry, naming the commits that landed and the ones dropped.

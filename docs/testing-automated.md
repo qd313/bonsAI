@@ -35,7 +35,7 @@ Extend gates when these paths change; prefer the narrowest tests first.
 | `main.py` background Ask / abort / settings save locks | `tests/test_background_abort_busy.py`, `tests/test_settings_save_lock.py` | Tier 1 SMOKE-H |
 | `intent_pack_service.py` | `tests/test_intent_pack_service.py` | Spot-check the Search tab's intent packs |
 | `voice_transcription_service.py` | `tests/test_voice_transcription_service.py` | Tier 2 voice |
-| `py_modules/backend/ask/ollama_service.py`, `py_modules/backend/ollama/ollama_routing.py` | `tests/test_ollama_service.py`, `tests/test_backend_helpers.py` | Tier 1 one Ask per changed mode |
+| `py_modules/backend/ask/ollama_service.py`, `py_modules/backend/ollama/ollama_routing.py` | `tests/test_ollama_service_*.py`, `tests/test_backend_helpers.py` | Tier 1 one Ask per changed mode |
 | `desktop_note_service.py` | `tests/test_desktop_note_service.py` | Tier 2 desktop notes |
 | `ai_character_service.py`, character UI | `tests/test_ai_character_service.py`, the Pyro tests in `tests/` and the tests under `src/features/characters/` | Tier 2 character |
 | `capabilities.py`, Permissions UI | `tests/test_capabilities.py` | Tier 0 SMOKE-C |

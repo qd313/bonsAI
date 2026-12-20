@@ -196,13 +196,13 @@ Absorbed into the tiered setting: see [Spoiler coverage should be a setting with
   - **Source policy:** WikiTeam / archive.org dumps only; hybrid attribution (short chip + snapshot in `ATTRIBUTIONS.md`).
 - ★★★★ **RAG Deck query — corpus expansion (Phase 5)**
   - **Goal:** Corpus maturity after Phase 4 sample paths; session chip vector ranking.
-  - **Status:** Seed deepening largely in remediation PR2; remainder depends Phase 4. [knowledge-base.md](knowledge-base.md) § Phase 5.
+  - **Status:** Seed deepening largely in remediation PR2; remainder depends Phase 4. `workshop:archive/knowledge-base-history-2026-12.md` § Phase 5.
 
 ## RAG Phase 7, Community tip contribution, RAG Phase 8
 
 - ★★★★ **RAG Deck query — retrieval infra (Phase 7)**
   - **Goal:** Optional sqlite-vss/ANN, auto-pull nomic, RRF extensions, vision→KB, demote, packs, intent retrieval.
-  - **Status:** FTS+vector shipped in remediation; the locked **meaning-fallback** track (vector list into RRF when FTS is empty/weak) shipped 2026-08-18 as the per-game recall pass — sqlite-vss/ANN is now an optimisation of a path that exists, not a prerequisite. Remainder docs only. [knowledge-base.md](knowledge-base.md) § Phase 7.
+  - **Status:** FTS+vector shipped in remediation; the locked **meaning-fallback** track (vector list into RRF when FTS is empty/weak) shipped 2026-08-18 as the per-game recall pass — sqlite-vss/ANN is now an optimisation of a path that exists, not a prerequisite. Remainder docs only. `workshop:archive/knowledge-base-history-2026-12.md` § Phase 7.
 - ★★★★★ **Community tip contribution** (corpus inbound path)
   - **GitHub:** [bonsAI Issues](https://github.com/qd313/bonsAI/issues) — issue TBD.
   - **Goal:** Reply → **Suggest as a tip** writes schema-valid card to Desktop + GitHub attach URL.
@@ -211,7 +211,7 @@ Absorbed into the tiered setting: see [Spoiler coverage should be a setting with
 - ★★★★★★ **RAG Deck query — catalog corpus (Phase 8)**
   - **GitHub:** [bonsAI Issues](https://github.com/qd313/bonsAI/issues) — issue TBD.
   - **Goal:** Large offline catalog after Phase 6 publish (~top 1000 Steam, ~100 Deck, emulated slice).
-  - **Status:** Locked intent only. [knowledge-base.md](knowledge-base.md) § Phase 8.
+  - **Status:** Locked intent only. `workshop:archive/knowledge-base-history-2026-12.md` § Phase 8.
   - **Depends on:** Phase 6 (shipped 2026-08-16) + likely Phase 7 infra.
 
 **The thumbs-down piece drawn 2026-09-26 (plan 70, helper T):** three options at the Deck's true
@@ -259,7 +259,7 @@ cannot be launched.
 - ★★★★★★ `[KB]` **RAG Phase 8: catalog corpus** — **OPEN, intent only.** The change that makes most people's games get
   notes instead of the model's memory: about the top 1000 Steam titles, the top 100 on Deck, and an emulated slice. Months:
   it cannot be hand-written (161 cards took six weeks), so it needs an ingestion pipeline from wiki dumps, per-source
-  licensing, a size budget, packs and the index. [knowledge-base.md](knowledge-base.md) § Phase 8. The first step is
+  licensing, a size budget, packs and the index. `workshop:archive/knowledge-base-history-2026-12.md` § Phase 8. The first step is
   planned as [58 phase 1](../../bonsAI-workshop/archive/58-phase-1-notes-shown-and-wiki-extracts.md): a reader that takes a wiki's own
   sentences without rewriting them, ten games from sources already cleared, and a study of which sources cover many
   games under one licence. That [source study](../../bonsAI-workshop/archive/research/kb-catalog-sources-2026-09.md) landed 2026-09-17
@@ -280,7 +280,7 @@ The prompt asks it to look at the game world rather than the Steam overlay, and 
 Steam's own screenshot file sometimes adds a game name. The note search never sees the picture: it runs on
 the typed words and the running game only. So a screenshot of a boss, with *"how do I beat this?"*, searches
 the notes for "how do I beat this" — the right boss note can only be found by luck. The plan to feed the
-picture's guess into the search (*vision to entity*) was sketched in knowledge-base.md § Phase 7 and never
+picture's guess into the search (*vision to entity*) was sketched in `workshop:archive/knowledge-base-history-2026-12.md` § Phase 7 and never
 built or measured.
 
 **Step 1 — a scored screenshot set (the measurement).**

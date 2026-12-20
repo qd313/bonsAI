@@ -431,7 +431,7 @@ carrying the same stars they carry here.
 ## Sources
 
 - [roadmap-kb.md](../roadmap-kb.md) — the live knowledge-base list (bugs, Deck checks owed, plans); [roadmap.md](../roadmap.md) — the rest of the roadmap, including Done entries tagged `[KB]`
-- [knowledge-base.md](../knowledge-base.md) — architecture, phase locks, the recall pass
+- [knowledge-base.md](../knowledge-base.md) — architecture, the recall pass; the old phase locks are in `workshop:archive/knowledge-base-history-2026-12.md`
 - [30-kb-answer-quality-plan.md](30-kb-answer-quality-plan.md) — the answer-quality plan and its checklist
 - [28-phase5-corpus-depth.md](28-phase5-corpus-depth.md), [18-phase4-track3-per-game-compat-tips.md](18-phase4-track3-per-game-compat-tips.md), [17-kb-online-versus-strategy-content.md](17-kb-online-versus-strategy-content.md)
 - [maintainer-decisions-locked.md](../audit/maintainer-decisions-locked.md) — D27, D38, D40b, D41, D45–D54, D65–D69

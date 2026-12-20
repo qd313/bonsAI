@@ -46,30 +46,44 @@ The shoulder buttons switch tabs, as they do elsewhere in Steam. **B** steps bac
 
 | Tab | What's on it |
 |---|---|
+| **Search** | One find box for your chats, your own notes, bonsAI's settings, Steam's settings and the game notes. It sits to the left of Main |
 | **Main** | Your chats, suggestion chips, answers and the question box |
-| **Ollama** | Where the AI runs, the knowledge library, how answers are written, and the AI models |
-| **Settings** | Screenshots, spoilers, suggestion chips, voice, characters, and clearing data |
+| **Ollama** | Where the AI runs, the knowledge library, how answers are written, connection settings, and the AI models |
+| **Settings** | Screenshots, text size, spoilers, suggestion chips, voice, characters, and clearing data |
 | **Permissions** | The switches that let bonsAI reach outside the chat. All off to start |
+| **Developer** | Logs, exports and advanced tuning. It stays hidden until you switch on **Settings → Data → Show Developer tab**. You can ignore it |
 | **About** | What bonsAI is, the language answers are written in, and links |
+
+**Ollama, Settings and Developer are folded into sections.** Each section is one line with a short
+summary of its values. Press **A** on a line to open it, and again to close it. The **Open all**
+button in the bottom corner opens every section, and then reads **Close all**. A strip at the bottom
+explains the setting you are on.
 
 ## Asking questions
 
-Type in the question box on **Main**, or pick a suggestion chip, then press **ask**.
+Type in the question box on **Main**, or pick a suggestion chip, then press **Ask**.
 
 **Which game:** while a game runs, bonsAI knows which one and includes it in your question. With no
 game running, name the game in your question.
 
-**How it answers** — the mode chip on the question box:
+**How it answers** — the mode chip on the question box. Press it to pick:
 
 | Mode | Use it for |
 |---|---|
+| **Auto** | Lets bonsAI pick Speed, Strategy or Expert for each question. It goes by your words, not by asking the AI. A boss, a puzzle or "I'm stuck" gets Strategy. A crash, a game log or "every detail" gets Expert. Anything else gets Speed. **Show details** says which mode it picked and why |
 | **Speed** | A short answer, fast. The default |
 | **Strategy** | Help getting past something. Can ask where you are in the game, then gives a checklist of steps you can tick off (saved for each game). Hides spoilers, and ends with an optional "If you want to cheat…" section for single-player games |
 | **Expert** | A longer, more detailed answer. Slower |
 
+Picking Speed, Strategy or Expert by hand turns Auto off again. Auto is never the starting mode.
+
 **Suggestion chips** sit above the question box. Pick one to start a question. A game that has notes
 in the knowledge library gets chips of its own. **Settings → Suggestion chips** can show one chip
 instead of two. **Settings → Remember what I typed** keeps an unsent question when you close the menu.
+
+**Text size:** **Settings → Text size** has four buttons: **Tiny**, **Small**, **Normal** (the
+starting size) and **Large**. It changes the size of the words everywhere in bonsAI. Rows keep their
+height, so a long line is cut off sooner on Large. Steam's own controls may not follow it.
 
 <img src="../assets/readme/attach-menu.png" alt="The paperclip menu: Close menu and take screenshot, or Attach recent screenshot" width="300">
 
@@ -78,13 +92,26 @@ or **Attach recent screenshot**, and ask about it. This needs the **Read game & 
 permission and a model that can see pictures (the starter model can). **Settings → Screenshot
 quality** trades memory for detail: **Save memory** (the default), **Balanced** or **Best detail**.
 
+**New screenshots:** under those buttons, **Offer to ask about new screenshots** is off to start.
+Switch it on and each Steam screenshot brings a small notice for five seconds that reads **Ask about
+this screenshot**. Tap it and open bonsAI from the list, and the picture is already attached. This
+switch needs **Read game & screenshot context**. While that is off, the switch is greyed and says
+so. Steam's parental controls keep it off too.
+
+Even without that switch, bonsAI offers the picture you just took. For two minutes after a Steam
+screenshot, a chip that reads **Attach the screenshot you just took** takes the place of the
+suggestion chips. Press **A** on it to attach the picture. It also needs **Read game & screenshot
+context**.
+
 **Performance and battery:** ask about frame rate or battery life and the answer gives numbers you
 can set yourself in the Deck's Performance menu — a power limit in watts, a frame cap, a refresh
 rate. bonsAI never changes these for you.
 
 **Search:** the **Search** tab, to the left of Main, has one find box for your chats, the game notes,
-your own notes and Steam's own settings. Type a few words, like "brightness", and pick a Steam setting
-to jump straight there. No AI is needed for this.
+your own notes, bonsAI's own settings and Steam's own settings. Type a few words, like "brightness",
+and pick a setting to jump straight to it. The game row at the top narrows everything to one game.
+Before you pick a word, the tab lists the notes you kept, each with an on and off switch. No AI is
+needed for this.
 
 **While it answers:** the words appear as they're written. You can stop an answer partway. If you
 close the menu, the answer keeps going, and a **Reply ready** popup shows its first lines when it's
@@ -92,15 +119,39 @@ done.
 
 **Under each answer:**
 
-- **Helpful** / **Not really** — saved in a small file on your Deck and never sent anywhere. It
-  doesn't change your answers.
+- **Helpful** / **Not really** — saved in a small file on your Deck and never sent anywhere.
+  **Not really** also asks **What went wrong?** with five choices: **Bad info**, **Wrong game or
+  topic**, **Spoiled it**, **Too long** and **Too short**. Pick one and bonsAI asks again with that
+  fix. If the answer used a library note, three more choices follow: **Wrong tip**, **Outdated**
+  and **Wrong edition**. They make that note rank lower for similar questions later. **Undo** takes
+  it back.
+- **Suggest as a tip** — turns a good answer into a proposed library note. It saves a small file in
+  the `bonsAI_logs` folder on your Desktop and shows a link for sending it in. It needs the **Save
+  files to Desktop** permission. Nothing is sent from the Deck.
 - **Copy** (in the answer's bottom-right corner), and **retry** on your question to ask it again.
 - **Show details** — which model answered, which notes it used and where they came from, and the
   rest of the chat's history.
 
-**Ollama → Reply style** sets how long answers are: **Caveman**, **Balanced** or **Detailed**.
-**Thinking** (off by default) lets the model think step by step first. It's slower, but can help
-with hard questions. You can watch its steps while it thinks.
+**Underlined words:** some games have words the game never explains, such as "kiting". In an
+answer, the first time one of them shows up, it is underlined. Press **A** on it for what it means.
+Press **A** again and bonsAI sends a new question asking the AI to explain it further. **B** closes
+it. On a touch screen, a tap shows a short meaning and a second tap shows the full one. The words
+come from the knowledge library, so you need it installed, and a game it covers.
+
+**Your own notes:** say something like "no spoilers for later biomes", or start with "remember",
+and a card under the answer asks **Keep this as a note?** with **Keep**, **Edit** and **Not now**.
+The **For** line under it switches the note between this game and every game. Later answers that
+used your notes say **Read 1 of your notes**. Press that line to see them and to switch one off or
+remove it.
+
+**Ollama → Reply style** sets how long answers are. The slider has four stops: **Terse**,
+**Caveman**, **Balanced** (the starting one) and **Detailed**. Terse gives about 40 words and a short
+menu of choices to dig deeper, in every mode. It shortens what you see. It does not make the AI think
+less.
+
+**Thinking** is under it and starts **Off**. **Brief**, **Balanced** and **Deep** let the model think
+step by step before it answers. That is slower, and **Deep** is noticeably slow on a Deck, but it can
+help with hard questions. You can watch its steps while it thinks.
 
 **About → reply language** sets the language answers are written in. It follows Steam's language
 unless you change it.
@@ -122,14 +173,23 @@ and then to get new games.
 After it installs, bonsAI offers a second, optional download (about 270 MB) that helps it find the
 right note when your question uses different words from the note.
 
-**Speed** uses one note at most and finds it by matching words only. **Strategy** and **Expert** use
-more notes and also search by meaning, which is what the optional download helps with.
+**Speed** uses one note at most and finds it by matching words only. **Strategy** uses up to three
+notes and **Expert** up to five. Both also search by meaning, which is what the optional download
+helps with.
 
 ## Spoilers
 
-**Settings → Hide spoilers until I tap** is on to start. In Strategy answers, anything that would
-give the story away — a boss's name, a twist, an ending — is covered. Press **A** on a cover to open
-it.
+In Strategy answers, anything that would give the story away — a boss's name, a twist, an ending —
+is covered. Press **A** on a cover to open it. The settings are in **Settings → Story spoilers
+(Strategy mode)**:
+
+- **Hide spoilers until I tap** is on to start. Off, nothing is covered.
+- **How much to hide** has three buttons. **Hide more** also covers bosses, endings and chapters, in
+  every game. **Default** covers story twists and endings. **Hide less** covers nothing. Naming a
+  boss in your question always shows that one.
+
+At **Default**, a few games with almost no story to give away, such as Deep Rock Galactic or Left 4
+Dead 2, open their covers by themselves. **Hide more** covers them too.
 
 Covers stay closed in **Show details**, in the thinking steps, and in the "where are you at?" choices.
 Copying an answer leaves covered parts out.
@@ -202,9 +262,20 @@ models**.
 
 **On a PC:** see the next section.
 
-**Connection tuning** on the Ollama tab sets how long bonsAI waits before warning you that an answer
-is slow (60 seconds to start) and before giving up (3 minutes), and **Keep models loaded** sets how
-long a model stays ready after an answer.
+**Connection tuning** on the Ollama tab holds two things. **Custom timeouts** lets you change how
+long bonsAI waits before warning you that an answer is slow and before giving up. Off, it warns
+after 60 seconds and gives up after 3 minutes.
+
+**Keep models loaded** sets how long the AI stays in memory after an answer. It starts at 5 minutes.
+Longer means the next answer starts sooner. While a game runs, the Deck's own AI is let go about a
+minute after each answer, and at once when a game starts.
+
+**The memory bar:** with the AI on the Deck, a bar under that slider shows what the AI is holding,
+such as **AI in memory: 5.9 GB**, or **Nothing loaded**. It also shows the Deck's whole memory in three
+parts: bonsAI's AI, everything else, and free. Press **A** on the bar to let the AI go and free the
+memory. The next answer then starts about 8 seconds slower. While an answer is being written, **A**
+lets nothing go, and the AI is let go when the answer finishes. With the AI on a PC, the bar is not
+drawn.
 
 ## Running the AI on a PC
 
@@ -230,13 +301,16 @@ the same network and point it at the PC that streams your Frame games.
 
 ![The AI models window: filters, license labels, sizes and how well each model fits the Deck](../assets/readme/ai-models.png)
 
-**Ollama → AI & models → AI models** shows models you can download. Filter by what they're good at, whether
-they can see pictures, or what's already installed. Models too big for the Deck are marked. **Install
+**Ollama → AI & models → AI models** shows models you can download. **Fits this Deck** (on to start)
+leaves out models that are slow or too big for a Deck. **Open source only** dims models whose licence
+is not open source, and never hides one. **Pick a word or type a name** narrows the list by a word
+such as "chat" or "pictures". **Install
 the starter set** gets the recommended set in one press: the answer model gemma4:e2b-it-qat, the note-search model nomic-embed-text and the speech models tiny.en and base.en.
 You can also type a model's name by hand, including one from hf.co (Hugging Face), such as `hf.co/someone/model:Q4_K_M`.
 bonsAI shows where the model comes from and asks first.
 
-The same **AI models** button decides which of your installed models bonsAI may use, and in which order.
+The same box has **Try order for** Text and Pictures. It sets which installed model bonsAI tries
+first, and **Reset order** puts it back to automatic.
 
 The model policy decides which licenses are allowed:
 
@@ -260,7 +334,8 @@ The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two
 <img src="../assets/readme/permissions.png" alt="The Permissions tab, top half" width="300"> <img src="../assets/readme/permissions-2.png" alt="The Permissions tab, bottom half" width="300">
 
 Everything that reaches outside the chat is off until you switch it on here. If a question needs a
-permission that's off, bonsAI says so and offers a button that jumps here.
+permission that's off, bonsAI says so and offers a button that jumps here. Questions to an AI on a
+PC on your home network are not blocked by these switches.
 
 | Permission | What it allows |
 |---|---|
@@ -283,6 +358,8 @@ Be clear about what that doesn't do:
 
 ## Starting fresh
 
+Both of these are in **Settings → Data**, next to the **Show Developer tab** switch.
+
 **Settings → Clear cache...** clears what's on screen right now — the question box, the current
 answer and the open chat — so your next question starts fresh. It doesn't touch your settings,
 models or files.
@@ -300,7 +377,7 @@ about what you have already seen, such as the first-run popups. To start complet
 - Rarely, the D-pad may stop moving in the panel. Close and reopen the Quick Access Menu. If that does
   not help, reload the plugin from Decky's settings. Restarting the Deck always clears it.
 - On the Settings tab, after opening several sections and walking with the D-pad, the ring can skip a
-  control (for example Terse mode). Closing and reopening the menu puts it right.
+  control. Closing and reopening the menu puts it right.
 - Rarely, after you touch the screen, a faded second copy of the tab bar shows over the suggestion
   chips for a moment. The plugin hides it again by itself.
 - The kids lock (Steam's parental controls turning bonsAI's high-impact permissions off) has not yet

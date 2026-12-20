@@ -1,9 +1,9 @@
 # Clean-up helpers (plan 86)
 
 Tool-neutral instructions for the helpers of [plan 86](../planning/86-clean-up-round-three.md), clean-up round
-three. Any tool can use this document directly; Claude Code has a short wrapper per role under `.claude/agents/`
-(`cleanup-reader`, `cleanup-area-reviewer`, `cleanup-mover`, `cleanup-removal-lane`, `cleanup-first-look`). Written
-2026-10-16 in plan 86 step 0. When the plan is finished, this file and the wrappers retire with it (step 7).
+three. Any tool can use this document directly. Claude Code's own five files for these roles retired on 2026-12-20 with
+plan 112, the next clean-up, and are in `workshop:archive/agents/`. The rules for every helper below still hold for a
+clean-up, and plan 112's helpers worked by them.
 
 The one running the session (Opus 5.5, extra-high) writes every brief, reads every change before it lands, lands,
 and decides anything unclear. The helpers below do the rest. The plan's § 7 says why each model was picked.
@@ -14,9 +14,9 @@ and decides anything unclear. The helpers below do the rest. The plan's § 7 say
 |---|---|---|---|---|
 | `cleanup-reader` | Haiku 5.5, high | 2 | Reads 10 to 20 named files and writes down facts about each | Edits code or documents; guesses |
 | `cleanup-area-reviewer` | Sonnet 5.5, high | 2 | Turns one area's reader answers into the lists step 2 asks for | Edits code; deletes or moves anything |
-| `cleanup-mover` | Haiku 5.5 high (on trial) or Sonnet 5.5 medium | 4, 5 | Applies a given move list with the move tools, one area per commit | Changes code beyond what the tools change |
+| `cleanup-mover` | Haiku 5.5 high or Sonnet 5.5 medium | 4, 5 | Applies a given move list with the move tools, one area per commit | Changes code beyond what the tools change |
 | `cleanup-removal-lane` | Sonnet 5.5, high | 3 | Removes one feature from an exact list | Removes anything not on its list without saying so |
-| `cleanup-first-look` | Haiku 5.5, high (on trial) | landings | Reports what a helper's branch changed and whether its checks passed | Decides whether it lands |
+| `cleanup-first-look` | Haiku 5.5, high | landings | Reports what a helper's branch changed and whether its checks passed | Decides whether it lands |
 
 Bookkeeping stays with the `bookkeeper` (Sonnet 5.5 medium) and Deck checks with the `deck-driver`.
 

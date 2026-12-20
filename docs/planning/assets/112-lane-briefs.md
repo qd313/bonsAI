@@ -302,8 +302,28 @@ its name, its arguments and its docstring,** because the screen calls it by name
 long, does not change: write down each `async with self._background_lock` block before and after. Tests that reach into the
 plugin object by name keep working unchanged; if one cannot, stop and report it.
 
-### C-K. The thousand-line question function (Sonnet 5.5, high; the last code job, after C-D; its own second opinion)
-Its brief is written when the rest has landed.
+### C-K. The thousand-line question function (Sonnet 5.5, high; the last code job, after C-D and C-E; its own second opinion)
+**Yours:** `py_modules/backend/ask/game_ai_request.py`, new files beside it, new tests.
+`run_game_ai_request` runs one question from start to finish in about 950 lines. It becomes a short function that calls named
+steps in today's order, none over about 150 lines. **What decides where a step may live:** 32 test files replace names at this
+file's address, and only five: `retrieve_knowledge_context` (54 times), `should_retrieve_knowledge` (28), `logger` (7),
+`summarize_kb_coverage` and `resolve_title_from_question` (a few each). A name that moves away while a test still replaces it here leaves
+a test that passes and checks nothing. So: **the note search (game title, coverage, follow-up memory, retrieval) and the main
+thread stay in this file;** the others may go to files beside it. The file is at 796 code lines and may not pass 800, so a step
+that leaves must leave before anything is added.
+The steps, as the code has them today: refuse or answer before asking (the four early returns, done by C-D); the facts of this
+turn (a named story game, the chat, the follow-up block); Steam's game logs; the note search; what is handed to the AI;
+power facts; the spoiler rules for this turn; the question to the AI; what is done to the answer (power suggestion taken out, the
+ending cover, the risky-advice notice, the checker, the notes lines, protected names covered), in exactly that order; the record
+for "Show details" and the result.
+**How:** one step per commit. First a `Tests:` commit on the old code that runs at least twelve varied questions through the whole
+function with a stand-in AI (each mode, with and without a game, notes found and not found, a picture, a follow-up, a cover, risky
+advice, a failed answer, an error in the middle) and saves the result, the saved record, the text handed to the AI and the log
+lines, in order. Every later commit must give the same four. Values that travel between steps go in one small named record per
+group, not in a bag that holds everything. Two things must keep their place and their reason in words: the previous turn's text is
+added to the question only after the spoiler checks have read it; and the set-aside game is worked out before anything reads the
+game's id.
+**Stop** if a step needs more than about eight values handed in and four handed out: leave it in the main function and say so.
 
 ---
 

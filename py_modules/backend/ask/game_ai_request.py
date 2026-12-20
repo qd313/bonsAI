@@ -271,6 +271,48 @@ async def _follow_up_memory_before_the_search(
     )
 
 
+async def _remember_what_this_turn_was_about(
+    plugin: Any,
+    game: GameOfTurn,
+    chat_id: str,
+    kb_domain: str,
+    question_is_courtesy_or_junk: bool,
+    kb_memory_eligible: bool,
+    strategy_spoiler_asked_entity: str,
+    kb_text: str,
+    held_or_carried: bool,
+) -> None:
+    """Store the subject of this turn for the chat's next follow-up, and save the chat when that changed.
+
+    Needs the thing the question names (or the top note's name when it names none) and whether the
+    notes were held back from the AI this turn or on a turn it carries on from. A thank-you or an
+    off-topic question changes nothing; neither does a turn that is not a Strategy search.
+    """
+    app_id, app_name, text_resolved_title = game.app_id, game.app_name, game.text_resolved_title
+    # Follow-up memory, step one: remember this question's named thing (or, failing that,
+    # the top attached note's own name) for the *next* Strategy/Expert question about this
+    # game -- never during a troubleshooting question or Speed, gated the same way the
+    # search-words augmentation above is. Plan 109 lane KF1: a Speed game question stores no
+    # subject but does clear the held-back mark, and a held-back or carried turn sets it;
+    # record_turn says when the chat's saved record changed, so every clear is saved too.
+    if kb_domain == "strategy" and not question_is_courtesy_or_junk:
+        # Plan 107 lane KC: a held-back note never reached the AI, so its name is not what the turn was about.
+        followup_subject = (strategy_spoiler_asked_entity or (
+            "" if held_or_carried else next(iter(kb_card_names(kb_text)), "")
+        )) if kb_memory_eligible else ""
+        if kb_followup_memory.record_turn(
+            app_id=app_id,
+            app_name=app_name,
+            text_resolved_title=text_resolved_title,
+            subject=followup_subject,
+            chat_id=chat_id,
+            held_back=kb_memory_eligible and held_or_carried,
+        ) and chat_id:
+            await chat_turn_recorder.save_chat_subject(
+                plugin, chat_id, kb_followup_memory.snapshot(chat_id)
+            )
+
+
 async def run_game_ai_request(
     plugin: Any,
     question: str,
@@ -553,29 +595,11 @@ async def run_game_ai_request(
                 plugin, settings, question_for_model, kb_text, app_id, app_name, text_resolved_title, active_rid
             )
         )
-        # Follow-up memory, step one: remember this question's named thing (or, failing that,
-        # the top attached note's own name) for the *next* Strategy/Expert question about this
-        # game -- never during a troubleshooting question or Speed, gated the same way the
-        # search-words augmentation above is. Plan 109 lane KF1: a Speed game question stores no
-        # subject but does clear the held-back mark, and a held-back or carried turn sets it;
-        # record_turn says when the chat's saved record changed, so every clear is saved too.
-        if kb_domain == "strategy" and not question_is_courtesy_or_junk:
-            held_or_carried = notes_for_ai.held_back or carried_hold_back
-            # Plan 107 lane KC: a held-back note never reached the AI, so its name is not what the turn was about.
-            followup_subject = (strategy_spoiler_asked_entity or (
-                "" if held_or_carried else next(iter(kb_card_names(kb_text)), "")
-            )) if kb_memory_eligible else ""
-            if kb_followup_memory.record_turn(
-                app_id=app_id,
-                app_name=app_name,
-                text_resolved_title=text_resolved_title,
-                subject=followup_subject,
-                chat_id=chat_id,
-                held_back=kb_memory_eligible and held_or_carried,
-            ) and chat_id:
-                await chat_turn_recorder.save_chat_subject(
-                    plugin, chat_id, kb_followup_memory.snapshot(chat_id)
-                )
+        await _remember_what_this_turn_was_about(
+            plugin, GameOfTurn(app_id, app_name, text_resolved_title, named_story_game), chat_id, kb_domain,
+            question_is_courtesy_or_junk, kb_memory_eligible, strategy_spoiler_asked_entity, kb_text,
+            notes_for_ai.held_back or carried_hold_back,
+        )
         kb_survived = kb_result is not None and kb_result.attached and stacked.knowledge_attached
         strategy_domain_guidance = ask_mode == "strategy" or (
             kb_domain == "strategy" and kb_survived

@@ -91,14 +91,14 @@ const ACCENT = "var(--bonsai-ui-tab-lit, #52d88a)";
 export function buildTabIndicatorBarSection(): string {
   return `
 /* ==========================================================================
-           10. THE TAB BAR (plan 30; plan 84 step 4, design "T3"). Sits above .bonsai-decky-tabs-root
+           10. THE TAB BAR. Sits above .bonsai-decky-tabs-root
            in the scope's column; Steam's own header underneath is display:none (section 1). 20px
            tall, always: nothing opens from it and nothing inside it is drawn outside it.
            ========================================================================== */
         /* The 4px gap under the bar as a stylesheet value, not only the inline one the hook writes:
-           a remount of the tabs root (a UI-scale Apply did it, before that setting was removed) loses its
-           inline --bonsai-tab-strip-reserve, and with no pointer moving (a controller) the hook never re-wrote it —
-           measured 2026-09-02, the body started flush under the bar after Apply (TAB-BAR-10). Declared where the bar is
+           a remount of the tabs root loses its
+           inline --bonsai-tab-strip-reserve, and with no pointer moving (a controller) the hook never re-wrote it,
+           so the body started flush under the bar (measured on the Deck after such a remount). Declared where the bar is
            mounted, so a scope without the bar keeps the measuring path's value. */
         .bonsai-scope:has(.bonsai-tab-bar) .bonsai-decky-tabs-root {
           --bonsai-tab-strip-reserve: ${TAB_STRIP_BODY_GAP_PX}px;
@@ -117,7 +117,7 @@ ${buildTabBarRules(".bonsai-scope")}${buildTabGlideRules()}`;
 function buildTabGlideRules(): string {
   const root = ".bonsai-scope .bonsai-decky-tabs-root .bonsai-tab-body-root";
   return `
-        /* The page gliding in (plan 97 G1). */
+        /* The page gliding in. */
         @keyframes bonsai-tab-glide-from-right {
           from { transform: translateX(${TAB_GLIDE_SHIFT_PX}px); opacity: 0; }
           to { transform: translateX(0); opacity: 1; }
@@ -150,17 +150,17 @@ export function buildTabBarRules(root: string): string {
   const halfColumnGap = TAB_BAR_COLUMN_GAP_PX / 2;
   return `
         /* The bar's height in its own (0,4,0) !important rule: section-3.ts sets every
-           .Panel.Focusable to height: auto !important, and the bar is one. Measured 2026-09-02: the
+           .Panel.Focusable to height: auto !important, and the bar is one. Measured: the
            bar read 11px (its tallest child) until this rule. */
         ${root} .bonsai-tab-bar.Panel.Focusable {
           height: ${TAB_BAR_HEIGHT_PX}px !important;
           min-height: ${TAB_BAR_HEIGHT_PX}px !important;
           max-height: ${TAB_BAR_HEIGHT_PX}px !important;
         }
-        /* Three columns (plan 87 F4): LB, the tabs (minmax(0, 1fr), so it takes whatever LB and RB
-           leave) and RB, with the bar's 16-point edge padding (the drawing's .edge16). Items stretch
+        /* Three columns: LB, the tabs (minmax(0, 1fr), so it takes whatever LB and RB
+           leave) and RB, with the bar's 16-point edge padding. Items stretch
            to the full 20 points so every tap target is the bar's height.
-           overflow: hidden is the guarantee behind TAB-BAR-GHOST-01 staying fixed: whatever is ever
+           overflow: hidden is the guarantee that whatever is ever
            put inside the bar, none of it can be painted over the chip row below. */
         ${root} .bonsai-tab-bar {
           position: relative;
@@ -211,10 +211,10 @@ export function buildTabBarRules(root: string): string {
           padding-left: ${halfColumnGap}px;
           margin-left: ${-halfColumnGap}px;
         }
-        /* The tabs, in the strip's own order, spread from one end to the other (plan 87 F4): the first
+        /* The tabs, in the strip's own order, spread from one end to the other: the first
            one flush after LB, the last flush before RB, the spare room shared out between them. Nothing
            wraps and nothing shrinks: with the longest name at six tabs the row is still narrower than
-           the room between LB and RB (measured on the Deck, 2026-10-09), and if it ever were not, the
+           the room between LB and RB (measured on the Deck), and if it ever were not, the
            bar's overflow: hidden clips the end rather than crushing an icon. */
         ${root} .bonsai-tab-bar__tabs {
           display: flex;
@@ -267,7 +267,7 @@ export function buildTabBarRules(root: string): string {
           white-space: nowrap;
           color: ${ACCENT};
         }
-        /* The Main tab's name is "bonsAI", drawn in small caps (plan 87 F1): the rule above upper-cases
+        /* The Main tab's name is "bonsAI", drawn in small caps: the rule above upper-cases
            every name, so this one turns that off for Main alone and asks for small caps, which draws the
            lowercase letters small and "AI" at full size. It sits after the rule above so it wins there. */
         ${root} .bonsai-tab-bar[data-bonsai-tab-bar-tab="main"] .bonsai-tab-bar__name {
@@ -275,14 +275,14 @@ export function buildTabBarRules(root: string): string {
           font-variant-caps: small-caps;
         }
         /* Plain browser focus draws nothing (design-tokens.md: no catch-all ring rule — this one is
-           scoped to the bar); a fake ring is worse than none (plan 78 measured the bar holding
+           scoped to the bar); a fake ring is worse than none (the bar was measured holding
            browser focus with no Steam ring anywhere). */
         ${root} .bonsai-tab-bar:focus,
         ${root} .bonsai-tab-bar:focus-visible {
           outline: none !important;
           box-shadow: none !important;
         }
-        /* The ring on the bar (plan 84, drawing "Z", .deck.ring-tabs): the whole bar wears the white
+        /* The ring on the bar: the whole bar wears the white
            inset ring and a faint fill, keyed on Steam's own markers only. Inset, so the bar's own
            overflow: hidden never cuts it off. After the focus rule above, so it wins in any cascade. */
         ${root} .bonsai-tab-bar.gpfocus,
@@ -292,13 +292,13 @@ export function buildTabBarRules(root: string): string {
           background: rgba(255, 255, 255, 0.06);
           border-radius: 3px;
         }
-        /* The line under the current tab (plan 97 G1): 2 points, inside the bar's own 20, placed and
+        /* The line under the current tab: 2 points, inside the bar's own 20, placed and
            moved by transform alone (useTabMarker sets the transform and the glide time). It glides by
            this transition, so no state waits for it; the time is 0 on the first drawing and under
            reduced motion, where the second rule turns the transition off altogether. Its width here is
            a base the hook scales from (about the width of a long name, so the scale stays near 1): a
            1-point line scaled 80 times was drawn a fifth short on the Deck, where the screen rounds the
-           1 point to one whole pixel before scaling it (measured 2026-10-22). */
+           1 point to one whole pixel before scaling it (measured on the Deck). */
         ${root} .bonsai-tab-bar__marker {
           position: absolute;
           left: 0;
@@ -316,8 +316,8 @@ export function buildTabBarRules(root: string): string {
             transition: none;
           }
         }
-        /* LB and RB light up only while the ring is on the bar (the drawing's .deck.dimkeys.ring-tabs;
-           D126: a row's hints dim unless the ring is on that row). No fade: a state change, so
+        /* LB and RB light up only while the ring is on the bar (a row's hints dim unless the ring is on
+           that row). No fade: a state change, so
            nothing can be left half lit. */
         ${root} .bonsai-tab-bar.gpfocus .bonsai-tab-bar__shoulder,
         ${root} .bonsai-tab-bar.gpfocuswithin .bonsai-tab-bar__shoulder {

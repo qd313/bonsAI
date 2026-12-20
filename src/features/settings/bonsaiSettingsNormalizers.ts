@@ -229,14 +229,14 @@ function boolDefaultTrue(value: unknown): boolean {
 
 /**
  * One table row for each plain on/off switch in plainSwitches.ts: a switch that starts on stays on unless
- * saved as exactly `false`, and one that starts off stays off unless saved as exactly `true`. The name
- * must be a setting that `BonsaiSettings` has, or this does not type-check.
+ * saved as exactly `false`, and one that starts off stays off unless saved as exactly `true`. A name that
+ * `BonsaiSettings` does not have is a type error on that name (its type here is `never`).
  */
-function plainSwitchRows<K extends keyof BonsaiSettings>(
-  switches: Record<K, boolean>,
-): { [P in K]: (value: unknown) => boolean } {
-  const rows = {} as { [P in K]: (value: unknown) => boolean };
-  for (const name of Object.keys(switches) as K[]) {
+function plainSwitchRows<S extends Record<string, boolean>>(
+  switches: S & { [N in Exclude<keyof S, keyof BonsaiSettings>]: never },
+): { [N in keyof S]: (value: unknown) => boolean } {
+  const rows = {} as { [N in keyof S]: (value: unknown) => boolean };
+  for (const name of Object.keys(switches) as (keyof S)[]) {
     rows[name] = switches[name] ? boolDefaultTrue : boolDefaultFalse;
   }
   return rows;

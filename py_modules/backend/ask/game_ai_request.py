@@ -201,6 +201,38 @@ def _chat_own_game_title(settings: dict, chat: dict) -> str:
     return chat_own_game_title(settings, chat, resolve_title_from_question)
 
 
+def _refusal_result(
+    response: str,
+    app_id: str,
+    app_name: str,
+    app_context: str,
+    elapsed_seconds: float,
+    snapshot: dict,
+) -> dict:
+    """The result when a question is refused before the AI is asked (screenshot permission off, or
+    the input cleaner blocked it): not a success, no answer fields, and the saved snapshot's chat copy.
+
+    The final error return in run_game_ai_request has the same fields plus ``note_offer``; it keeps
+    its own dict so that one extra field stays visible where it is returned.
+    """
+    return {
+        "success": False,
+        "response": response,
+        "app_id": app_id,
+        "app_name": app_name,
+        "app_context": app_context,
+        "applied": None,
+        "elapsed_seconds": elapsed_seconds,
+        "strategy_guide_branches": None,
+        "strategy_checklist": None,
+        "model_policy_disclosure": None,
+        "strategy_spoiler_consent_effective": False,
+        "strategy_spoiler_asked_entity": "",
+        "kb_attached_notes": [],
+        "transparency": transparency_snapshot_for_chat_slot(snapshot),
+    }
+
+
 async def run_game_ai_request(
     plugin: Any,
     question: str,
@@ -300,22 +332,9 @@ async def run_game_ai_request(
                 elapsed_seconds=elapsed,
             )
             await plugin._persist_input_transparency(capability_denied_snapshot)
-            return {
-                "success": False,
-                "response": msg,
-                "app_id": app_id,
-                "app_name": app_name,
-                "app_context": app_context,
-                "applied": None,
-                "elapsed_seconds": elapsed,
-                "strategy_guide_branches": None,
-                "strategy_checklist": None,
-                "model_policy_disclosure": None,
-                "strategy_spoiler_consent_effective": False,
-                "strategy_spoiler_asked_entity": "",
-                "kb_attached_notes": [],
-                "transparency": transparency_snapshot_for_chat_slot(capability_denied_snapshot),
-            }
+            return _refusal_result(
+                msg, app_id, app_name, app_context, elapsed, capability_denied_snapshot
+            )
 
         user_sanitizer_disabled = bool(settings.get("input_sanitizer_user_disabled"))
         lane = apply_input_sanitizer_lane(question, user_sanitizer_disabled)
@@ -335,22 +354,9 @@ async def run_game_ai_request(
                 elapsed_seconds=elapsed,
             )
             await plugin._persist_input_transparency(sanitizer_block_snapshot)
-            return {
-                "success": False,
-                "response": um,
-                "app_id": app_id,
-                "app_name": app_name,
-                "app_context": app_context,
-                "applied": None,
-                "elapsed_seconds": elapsed,
-                "strategy_guide_branches": None,
-                "strategy_checklist": None,
-                "model_policy_disclosure": None,
-                "strategy_spoiler_consent_effective": False,
-                "strategy_spoiler_asked_entity": "",
-                "kb_attached_notes": [],
-                "transparency": transparency_snapshot_for_chat_slot(sanitizer_block_snapshot),
-            }
+            return _refusal_result(
+                um, app_id, app_name, app_context, elapsed, sanitizer_block_snapshot
+            )
         question_for_model = lane.text
         # Retrieval searches the user's actual words. question_for_model grows a follow-up
         # header below, and _fts_match_query keeps only a bounded number of tokens, so a

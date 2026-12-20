@@ -165,7 +165,7 @@ ollama run gemma4:e2b-it-qat "Hello from bonsAI"
 | `power/` | The wording for what a power-limit tuning suggestion says. The plugin suggests. It does not change the limit itself. |
 | `preset-carousel/` | The suggestion chips by the question box. |
 | `search-tab/` | The Search tab: settings, chats, and game notes. |
-| `settings/` | The Settings tab. `bonsaiSettingsSchema.ts` lists every setting once, by its saved name, with its type and limits. `settingsPayload.ts` works out the screen's names from those. |
+| `settings/` | The Settings tab. `bonsaiSettingsSchema.ts` lists every setting once, by its saved name, with its type and limits. `settingsPayload.ts` works out the screen's names from those. `plainSwitches.ts` is written by a script (see [Check your change](#check-your-change)). |
 | `spoilers/` | The screen-side helpers that cover spoiler text. |
 | `strategy/` | The Strategy Guide's checklist and branch picks. |
 | `user-notes/` | The notes a person asks bonsAI to remember, and saving a chat to a Desktop note. |
@@ -373,7 +373,7 @@ More deploy edge cases: [troubleshooting.md](troubleshooting.md).
 python scripts/verify.py --quick
 ```
 
-It runs the type check, the screen tests for the screen files you changed, the whole Python suite when any `.py` file changed, the header check, the ratchet, the growth limit, the closed-rows check and the contents-list check. It prints one line when all is well and only the failures otherwise. `python scripts/verify.py --full` adds the whole screen suite, the production build and the generated-map check. Run it before a merge.
+It runs the type check, the screen tests for the screen files you changed, the whole Python suite when any `.py` file changed, the header check, the ratchet, the growth limit, the closed-rows check, the contents-list check and the plain-switches check. It prints one line when all is well and only the failures otherwise. `python scripts/verify.py --full` adds the whole screen suite, the production build and the generated-map check. Run it before a merge.
 
 The pieces, when you want one alone:
 
@@ -387,6 +387,7 @@ python scripts/check_headers.py --level full
 python scripts/ratchet.py check
 python scripts/growth_limit.py
 python scripts/docs_toc.py --check        # contents lists in the major documents
+python scripts/settings_list.py --check   # the plain on/off settings and the files written from them
 pnpm run mcp:validate                     # fails if src/types/rpcMethods.ts is stale
 ```
 
@@ -397,6 +398,7 @@ What each one guards:
 - **The header check** fails on a file with no header, a large file with no "How it works", or a header naming something that is not there.
 - **`check-focus-patterns.mjs`** reads the real code (not a text search) and fails on a new case of hopping by page search, a move handler on a control that ignores it, or a `tabindex` of `-1` on a focusable control. Old cases are listed in a baseline file; update it with `--update` only after a deliberate, reviewed fix.
 - **The contents lists** in the major documents are written by `python scripts/docs_toc.py`. After adding, renaming or removing a heading in one of them, run it. Never edit a list by hand.
+- **The plain-switches check** (`scripts/settings_list.py`) fails when the list of plain on/off settings, `scripts/settings_list.json`, no longer matches the two files a script writes from it (`plain_switches.py` and `plainSwitches.ts`) or those settings' lines in `tests/contracts/settings-defaults.json`. After changing the list, run `python scripts/settings_list.py write`. Never edit those by hand.
 
 Which tests cover which area, and which Deck rows to run after a change: [testing.md](testing.md), [testing-automated.md](testing-automated.md) and [testing-manual.md](testing-manual.md).
 
@@ -409,7 +411,7 @@ Which tests cover which area, and which Deck rows to run after a change: [testin
 - **Nothing a player sees or presses changes in a clean-up.** No label, setting, default, D-pad route or timing.
 - **Back-end method names stay as they are.** Renaming one is a breaking change across two languages with no compiler to catch it. A call to a method that does not exist only fails on the device.
 - **Do not edit generated files.** `src/types/rpcMethods.ts` and the build stamp are rewritten on every commit. The architecture maps and `docs/code-map.md` are built when needed and never saved. Change the generator instead.
-- **A setting is declared in both languages.** The screen side lists every setting once, by its saved name, in `bonsaiSettingsSchema.ts`, with its type and limits. `settingsPayload.ts` works out the screen's names from those. The back end keeps `settings_service.py`. **Python wins where they disagree**, because the save method decides what reaches disk. The files in `tests/contracts/` (the defaults from empty input, a set of hostile inputs, and a few shared lists) are asserted by one test per language, so an incomplete edit fails a test. [AGENTS.md](../AGENTS.md) lists the places a new setting touches.
+- **A setting is declared in both languages.** The screen side lists every setting once, by its saved name, in `bonsaiSettingsSchema.ts`, with its type and limits. `settingsPayload.ts` works out the screen's names from those. The back end keeps `settings_service.py`. The plain on/off switches are the exception: they are named once, in `scripts/settings_list.json`, and a script writes the file each side builds its rows from. **Python wins where they disagree**, because the save method decides what reaches disk. The files in `tests/contracts/` (the defaults from empty input, a set of hostile inputs, and a few shared lists) are asserted by one test per language, so an incomplete edit fails a test. [AGENTS.md](../AGENTS.md) lists the places a new setting touches.
 - **D-pad work follows [focus-graph.md](focus-graph.md).** Never hop between controls by searching the page, because plugin code's `document` is not the panel's. A DOM `focus()` does not move Steam's ring between containers. Design a new focus owner as an explicit graph, and check it on the device.
 - **Screen layout follows [design-language.md](design-language.md).** The panel column is 300 pixels, so use all of it. Never target Steam or Decky by class name, because those names change at build time. Values live in [design-tokens.md](design-tokens.md).
 - **Every file opens with a header.** [code-clarity.md](code-clarity.md) has the shape. A comment says what the code does now and why, with no plan numbers, dates or row names.

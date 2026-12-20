@@ -25,16 +25,24 @@ user saves anything. Python's `sanitize_settings({})` and TypeScript's
 Verified equal on 2026-08-03 (40 keys, zero differences) before the fixture was written, so
 it records real behavior rather than an aspiration.
 
+The lines of the plain on/off switches are not written by hand. `scripts/settings_list.py`
+sets them from `scripts/settings_list.json`, the same list both sides build their rows from, and
+`python scripts/settings_list.py --check` (part of the quick check) fails when one of those lines
+disagrees with the list. Every other line is written by hand.
+
 ### When a test here fails
 
-**You added or changed a setting.** That is the point. Update the fixture *and* confirm both
-sides produce the new value — a failure on one side only means the two languages disagree,
-which is the bug this exists to catch. Do not update the fixture to match whichever side you
-happened to edit; work out which one is right first.
+**You added or changed a setting.** That is the point.
 
-Adding a setting still touches both languages ([the round-one refactor plan](../../../bonsAI-workshop/archive/refactor-plan-round-one.md)
-§3.1 exists to reduce that). This fixture does not reduce the cost — it makes an incomplete
-edit fail loudly instead of shipping a frontend and backend that disagree about a default.
+- **A plain on/off switch** (off unless saved as `true`, or on unless saved as `false`): do not edit
+  this file. Add or change the switch's row in `scripts/settings_list.json` and run
+  `python scripts/settings_list.py write`. That writes both sides' rows and this file's line for it.
+- **Any other setting:** update the fixture *and* confirm both sides produce the new value. A failure
+  on one side only means the two languages disagree, which is the bug this exists to catch. Do not
+  update the fixture to match whichever side you happened to edit; work out which one is right first.
+  Adding such a setting still touches both languages. This fixture does not reduce that cost. It
+  makes an incomplete edit fail loudly instead of shipping a frontend and backend that disagree
+  about a default.
 
 ## `settings-hostile-inputs.json`
 
@@ -51,6 +59,11 @@ migrations and clamps most likely to drift next.
 **Python is authoritative** where the two disagree, because `save_settings` decides what
 reaches disk: a frontend that reads a value the backend will not store is the broken
 combination.
+
+**A new case is asked for** only when a setting that is not a plain on/off switch is added from now
+on. A plain switch gets none: both sides read its name and starting value from one list, and its
+rule is one of two that both sides share ("off unless exactly true", "on unless exactly false").
+Older settings without a case are not asked for one.
 
 **Removed settings are not read.** The chip animation and answer scramble settings went in plan 105
 (chips always decode, answers always scramble). `settings-old-animation-keys.json` is a saved file that

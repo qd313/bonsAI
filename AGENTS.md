@@ -99,18 +99,27 @@ languages disagree**, because the save method decides what reaches disk. One del
 documented where it happens. A new setting a person can see touches:
 
 - its control on its tab;
-- `bonsaiSettingsSchema.ts` and `bonsaiSettingsNormalizers.ts` in `src/features/settings/` (the default,
-  the limits, the clean-up of a saved file: one row in `SIMPLE_FIELDS` for an ordinary rule).
-  `settingsPayload.ts` works out the screen's name from the saved name, so no table needs a row;
-- `py_modules/backend/settings/settings_service.py`: one row in `_SIMPLE_FIELDS` for an ordinary rule.
-  The two row counts differ on purpose. A custom rule stays a function with a note on why;
-- `settings-defaults.json` and `settings-hostile-inputs.json` in `tests/contracts/`, which both
-  languages test;
+- `bonsaiSettingsSchema.ts` in `src/features/settings/`: its line in the `BonsaiSettings` type (and, for
+  anything but a plain switch, its default and limits). `settingsPayload.ts` works out the screen's name
+  from the saved name, so no table needs a row;
 - a row in `usePluginSettings.readBack.test.ts`, which saves every setting and loads it again.
 
+**A plain on/off switch** (off unless saved as `true`, or on unless saved as `false`) also needs one
+row in `scripts/settings_list.json`, then `python scripts/settings_list.py write`. That writes both
+sides' rows and the switch's line in `settings-defaults.json`. Do not edit those by hand: the quick
+check fails when one drifts.
+
+**Any other kind** (a choice, a number, a piece of text, a rule of its own) also touches:
+
+- `bonsaiSettingsNormalizers.ts`: the clean-up of a saved file. One row in `SIMPLE_FIELDS` for an
+  ordinary rule;
+- `py_modules/backend/settings/settings_service.py`: one row in `_SIMPLE_FIELDS` for an ordinary rule.
+  The two row counts differ on purpose. A custom rule stays a function with a note on why;
+- `settings-defaults.json` in `tests/contracts/`, and, for a setting added from now on, a case in
+  `settings-hostile-inputs.json`. Both languages test them.
+
 Nothing fails when these are forgotten, so check them by hand: the plugin root (`src/index.tsx`) and
-each tab's payload hook (`src/features/plugin-shell/tabs/`) repeat a setting when another tab reads it,
-and a hostile-input case is optional per setting.
+each tab's payload hook (`src/features/plugin-shell/tabs/`) repeat a setting when another tab reads it.
 
 ## The Steam Deck focus graph
 

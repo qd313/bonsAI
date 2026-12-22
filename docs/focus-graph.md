@@ -311,13 +311,16 @@ the tab bar. That was normal Steam behaviour, but it cost a person two wasted pr
   leaves a person alone who walks Up to the bar on purpose, and does nothing while a box is open.
 - **A reopen that comes back without the page's focus** asks the panel's own window for it, up to three times, 150 ms
   apart (`refocusPanelWindowIfLost`). A reopen with focus does nothing at all.
-- **The one time it still does not hold:** the very first open right after a fresh deploy's loader restart, when Decky's
-  navigation node for the field is not ready inside the one-second attempt. A test step that opens the plugin right after
-  a deploy and asks where focus is may read *unowned*. Reproduce a report of "the first press does nothing" from an
+- **The first open right after a fresh deploy** was once the one time it did not hold: Decky's navigation node for the
+  field was not ready inside the one-second attempt. The ten-second watch now runs on every fresh build, and in tests it
+  claims a node that is ready only after a second and a half. Not read on the Deck since, so a test step that opens the
+  plugin right after a deploy may still read *unowned*. Reproduce a report of "the first press does nothing" from an
   ordinary fresh open before you treat it as a regression.
 - **Pinned by** `useAskBarInitialRingClaim.test.ts` (the reopen asks), `useAskBarInitialRingClaim.freshOpen.test.ts`,
-  `useAskBarInitialRingClaim.tabReturn.test.ts` and `askBarRingWatch.titleView.test.ts` (the chat's name counts as the
-  plugin's own, the tab bar's rule). No test pins the one-second attempt's count or the deploy exception.
+  `useAskBarInitialRingClaim.claimTries.test.ts` (20 tries 50 ms apart, none after anything holds the ring or the bar is
+  gone, and a late node on a fresh build), `useAskBarInitialRingClaim.tabReturn.test.ts` and
+  `askBarRingWatch.titleView.test.ts` (the chat's name counts as the plugin's own, the tab bar's rule). **Not pinned:**
+  when Decky fills the node on the Deck.
 
 ## 4. Every control, one line each
 
@@ -340,9 +343,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   in a button-down handler is dead on the Deck). Off Main the arrow is hidden but still in Steam's path (plan 84 test C:
   Right from Steam's column of tab icons landed on it every time), so while it is hidden a landing on it is caught and
   handed to the tab bar (`deckyHeaderShape.ts`, a watch on its ring marker). On Main it is left alone, and a person who
-  walks Left onto it stays there. Pinned by `topStrip.test.tsx` for the hidden arrow and the Main exception. **Not
-  pinned:** Right from the arrow reaches the name. That rests on one reading (2026-10-08, P84-RING-01), and holds only
-  because the name is drawn before the bar in the page.
+  walks Left onto it stays there. Pinned by `topStrip.test.tsx` for the hidden arrow and the Main exception.
+  Right from the arrow is Steam's own and follows the page's order: the +, the name, the delete icon, then the tab bar.
+  That order is pinned by `nameRowWayIn.test.tsx`. **Not pinned:** where Steam's Right lands. The one reading
+  (2026-10-08, P84-RING-01) was the name, from before the + was drawn ahead of it.
 - **The chat's name, the + and the delete icon** (three stops in Decky's title bar, left to right: +, name, delete). Left
   from the name takes the +, Right takes the delete icon (both by transfer), and Right from delete holds. Left from the +
   is Steam's own, onto Decky's back arrow. Up takes the tab bar and Down takes the chat's first stop from all three, and
@@ -351,7 +355,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   name closes an open menu and is claimed only then, and B on either icon returns the ring to the name. The delete icon is
   greyed at the new-chat spot but stays a stop. After the Delete chat? box, Cancel or B puts the ring on the delete icon,
   and Delete puts it on the name. Owner: `ChatTitleView.tsx`, `ChatRowIcons.tsx`, `chatRowMoves.ts`,
-  `chatRowIconNav.ts`, `useChatRowActions.ts`. **Not pinned:** Up, Down, LB and RB from the + and the delete icon (they share `chatRowMoves.ts` with the name, whose own Up, Down, LB and RB are pinned). Pinned by `ChatTitleView.test.tsx` (the name's moves, LT and RT dimming),
+  `chatRowIconNav.ts`, `useChatRowActions.ts`. Pinned by `ChatTitleView.test.tsx` (the name's moves, LT and RT
+  dimming), `nameRowWayIn.test.tsx` (Up, Down, LB and RB from all three, with the tab bar at the top or in bonsAI's box),
   `nameRowIcons.test.tsx` (both icons, each stop once, A and B on each, the ring after the box closes, the row's width) and
   `topStrip.test.tsx` (the strip, the name, Up and Down). *Why:* Decky draws the title bar in a React tree of its own, so
   the name reads the open chat from `chatTitleStore.ts` and moves the ring only by transfer. The name is a stop, not a
@@ -361,8 +366,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   text when the first question is a closed older row, the newest question's row while it is closed, the question box. An
   empty chat or the new-chat spot goes straight to the box. *Why never left to Steam:* Steam's own Down from above the chat
   lands on its hidden tab buttons, and the hidden-header trap throws the ring back, so the press does nothing. Up from the
-  chat's top is the mirror (`takeAboveTheChat`). Pinned by `MainTab.tabBarDownEarlier.test.tsx` (the first three stops)
-  and `topStrip.test.tsx` (a bounded walk from the strip to the chat and back). **Not pinned:** the fourth and fifth stops (no test I opened names them).
+  chat's top is the mirror (`takeAboveTheChat`). Pinned by `MainTab.tabBarDownEarlier.test.tsx` (the first three stops),
+  `MainTab.tabBarDownRetry.test.tsx` (the fourth), `nameRowWayIn.test.tsx` (the fourth with Up retracing, the fifth, and
+  the question box as the last resort) and `topStrip.test.tsx` (a bounded walk from the strip to the chat and back).
 - **The chats menu** (stops in one container, under the heading "Your chats": chat 1 to chat n, then New chat, Rename chat, Sum up this chat,
   Save to Desktop note, Delete chat). A or a tap on the name opens it and hands the ring to the open chat's row by
   transfer, retried for 0.6 seconds. Up and Down walk the chats, Left and Right cross a row of actions and hold at its
@@ -436,8 +442,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
   question reaches Retry and Right comes back. Up and Down never land on Retry.** Down from the text enters the answer, or
   the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
-  `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx` and
-  `MainTabChatTranscript.retryNotAStop.test.tsx`. *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
+  `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx`,
+  `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row
+  replaced: the ring goes to the same stop on the saved question, and only if nothing else holds it). *Why:* Retry rides on the question above the answer, so an Up or Down that tried it first looped.
 - **The "Read N of your notes" line** (one stop, `notes-line`, between the question and the answer, drawn only when the
   saved turn says notes were read or were all off). A opens the notes sheet. Left and Right hold. Down goes to the Show
   reasoning line, else the answer's first section. Up goes to the question's text. Owner: `NotesReadLine.tsx`,
@@ -600,8 +607,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Left and Right do nothing. Pinned by `MainTabAskModeMenuPopover.test.tsx`.
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
   it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by
-  `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, and its keys). **Not pinned:** that the ring opens
-  on the first row that can be used, rather than the first row.
+  `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, its keys, and the row it asks for: the first
+  that can be used, or the first when both are greyed). **Not pinned:** that Steam's ring follows to that row.
 
 ### 4.4 The other tabs
 
@@ -616,8 +623,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Every hop is a transfer (`takeHolderFocus`), and a plain `focus()` is only the fallback. Owner: `SearchTab.tsx`,
   `searchNav.ts`, `useSearchNav.ts`, `SearchStop.tsx`, `searchTabStore.ts`, `searchJumpStore.ts`. Pinned by
   `SearchTab.walk.test.tsx` (the real tab walked Down and Up under three scroll rules, every stop carrying and claiming all
-  four moves, the Deck's own walk of build 649daecc) and `searchNav.test.ts`. **Not pinned, and a known hazard:** the typed
-  path. A on a plain Steam text field opens Steam's keyboard, and after it closes the field can leave the D-pad dead until
+  four moves, the Deck's own walk of build 649daecc), `SearchTab.typing.test.tsx` (every control on screen reached Down
+  and Up with a word in the box, and typing, another word button or late game notes never leave the ring nowhere) and
+  `searchNav.test.ts`. **Not pinned, and a known hazard:** Steam's keyboard on the typed path. A on a plain Steam text field opens Steam's keyboard, and after it closes the field can leave the D-pad dead until
   the panel is closed and reopened (deck-driver rule 1). The word buttons are the first path for that reason, and the
   question box's two-layer field (an invisible native field under a drawn copy) was not reused.
 - **A folded tab** (the Ollama, Settings and Developer tabs: one line per section, the rows of an open section, the floating
@@ -653,10 +661,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and its result in one, a stop in every state, so the chain through it never changes (before, Test connection was greyed during
   a run, so Down skipped it and Up from the next line landed on it). **AI models** (`OllamaModelsButton.tsx`) is the one way
   into the AI models box, return-focus id `ollama-models-hub`, which lives in a registry module so it outlives the tab
-  being rebuilt. Pinned by `OllamaWhereAiRunsSection.walk.test.tsx` and `OllamaWhereAiRunsSection.jobCard.test.tsx` (the ring
-  on Cancel at the press, the half second, the ring on Update at the end). **Not pinned:** the box's "yes puts the ring on
-  Cancel" through a real tab rebuild (the shell hands the ring back to whichever owns `ollama-local-setup`, armed only
-  because a box really opens: under the parental lock none does, and a message says why).
+  being rebuilt. Pinned by `OllamaWhereAiRunsSection.walk.test.tsx`, `OllamaWhereAiRunsSection.jobCard.test.tsx` (the ring
+  on Cancel at the press, the half second, the ring on Update at the end) and
+  `OllamaWhereAiRunsSection.updateBoxRebuild.test.tsx` (yes on "Update Ollama?" with the tab rebuilt behind the box ends on
+  Cancel; under the parental lock no box opens, a message says why, and the ring stays on Update). The shell hands the ring
+  back to whichever owns `ollama-local-setup`. **Not pinned:** whether Steam's real ring follows as the box closes.
 - **The knowledge library's download card** (while it downloads, one job card stands in for the Download or Update and Remove
   row, with its Cancel top right). Down from the switch lands on Cancel by transfer and Up from the next section lands on
   it, Down from it is Steam's own, Right holds, Left is Steam's own (out to its menu on the first press). A on Update puts
@@ -717,10 +726,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   scroll, and it fails on build 5d67f9d9 the way the Deck did) and `AboutLinks.test.tsx`.
 - **The Permissions tab** (a "Back to <tab>" button only when a jump from another tab brought you here, a banner when
   Steam's parental controls lock the switches, then one switch per permission, the last being Internet downloads). Plain
-  switches in Steam's own column. **Not pinned:** the stops and their order. `PermissionsTab.test.tsx` checks the kids lock
-  and the wording, and the tab's pane-turning is walked only on a geometry model (`TAB_GEOMETRY` in
-  `src/test-harness/tabBodyDeckGeometry.ts`, driven by `TabBodyFocusRoot.walk.test.tsx`), not the real component. The one
-  hand-wired move is Down from the last switch to the download bar's Cancel, pinned by `PermissionsTab.jobBar.test.tsx`, even
+  switches in Steam's own column. Pinned by `PermissionsTab.stops.test.tsx` (the real tab walked Down and Up, with and
+  without Back and the banner, under three scroll rules: Back, then each switch once, the banner not a stop, every press
+  left to Steam). `PermissionsTab.test.tsx` checks the kids lock and the wording, and the page turns are walked on a
+  geometry model (`TAB_GEOMETRY` in `src/test-harness/tabBodyDeckGeometry.ts`, driven by
+  `TabBodyFocusRoot.walk.test.tsx`). The one hand-wired move is Down from the last switch to the download bar's Cancel, pinned by `PermissionsTab.jobBar.test.tsx`, even
   with every switch greyed (a greyed switch still takes the ring, rule 7).
 - **Page turns on the six plain tabs are drawn.** On Search, Ollama, Settings, Permissions, Developer and About, a D-pad
   press that turns the page is drawn as a short hop and then a 180 ms slide (`tabTurnMotion.ts`, called by
@@ -805,7 +815,9 @@ a dead end (bonsAI holds Left, nothing moves)
   the greyed paperclip, which passes Left straight on.
 - **Pinned by** `leftEdge.test.ts` (the count and what starts it again), `MainTabUnifiedAskBar.lostFocus.test.tsx`,
   `MainTabChatTranscript.chatListWalks.test.tsx` (a bounded Up walk, Steam's scroll three ways), `DetailsSlot.deck.test.tsx`,
-  `presetRow.lostFocus.test.tsx`, the folded walks of the Ollama, Settings and Developer tabs, and `SearchTab.walk.test.tsx`.
+  `presetRow.lostFocus.test.tsx`, the folded walks of the Ollama, Settings and Developer tabs, `SearchTab.walk.test.tsx`
+  and `leftEdge.handOff.test.tsx` (the third Left moves nothing and changes nothing on screen, at the paperclip, the
+  question box while writing, "N earlier" and an answer section).
   **Not pinned:** the Deck's reading that "Right from the menu comes back into the same control, 9 times of 10".
 
 ### 4.7 Controls that moved

@@ -17,7 +17,7 @@ look, and a change to one tab no longer passes through the main screen.
 | Things the main screen hands to its tabs | 201 at plan 112's start (Main 105, Ollama 31, Settings 28, Developer 26, About 6, Permissions 5), not counted again since | to be set after step 2 |
 | Longest screen files | the transcript 1,708 lines, the ask flow 1,209, the main screen 1,167 | none of the three grows |
 | The back end's question function | 573 lines (980 before plan 112) | named steps of about 150 lines at most |
-| D-pad behaviours no test holds | 11 (section 2) | 0 |
+| D-pad behaviours no test holds | 11 (section 2). **Since 2026-12-22:** our half of 10 is held by tests; number 6 is Steam's keyboard, which only the Deck can answer | 0 |
 
 ## 2. First: tests for what nothing holds
 
@@ -85,3 +85,15 @@ Steps 3 and 4 never run at the same time: both touch the same files.
 and `main.py` on the Deck are the same as the branch's. The live screen is the outside monitor. Usage at the start: five-hour window 0 percent,
 week 60 percent, Fable's week 53 percent. The helpers' model moved to Sonnet 5.6 the same night, so this is the first plan they work on.
 Started: five test helpers (step 2).
+
+**2026-12-22, 01:35. Step 2 is on the branch.** Five helpers, 18 commits, stacked in one copy and run through every step of the full
+check there first: 8,345 screen tests in 642 files, the back-end tests, the types, the build and the light checks, all green. The only
+change to the plugin's own code is a reset that tests alone call (`useLocalOllamaSetupFlow.tsx`).
+
+- **What the tests hold** is written beside each control in [the D-pad guide](../focus-graph.md), with what is still Steam's own half.
+- **Two of the guide's lines were probably out of date** and are rewritten: where Right from Decky's back arrow lands (the + now, by the
+  page's order), and the first open after a deploy (the ten-second watch covers it in tests). Both wait on a Deck reading.
+- **The older tests that leaned on a neighbour** are put right: the three where-the-AI-runs tests, the note-was-wrong test, the big-model
+  size test, the screenshot offer's timing test and the covered-ending walks. The Python half of that roadmap entry is still open.
+- **Faults found on the way, none fixed here:** they are on the roadmap.
+- **Caught at landing:** in the big-model test a stand-in reply was filed under the word OUTSIDE instead of the model's name.

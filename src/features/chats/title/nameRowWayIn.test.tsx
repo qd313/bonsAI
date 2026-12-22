@@ -2,11 +2,12 @@
  * Title: The way from Decky's title bar into the chat (plan 113, missing tests)
  * Purpose: Pin what is ours of the routes at the top of the Main tab: the order of the stops in Decky's title
  *          bar, which is the order Steam walks them in (Right from Decky's back arrow), and the later stops
- *          Down from the chat's name can land on in the chat. Decky's real-shaped
+ *          Down from the chat's name can land on in the chat, and Up, Down, LB and RB from the + and the delete
+ *          icon, which answer as the name does. Decky's real-shaped
  *          Quick Access page is drawn with bonsAI's real title view in Decky's bar and the real Main tab in
  *          bonsAI's box, as two parts of one page, and Steam's ring moves only by Steam's own transfer
  *          (test-harness/steamRing.tsx).
- * Used for: ChatTitleView.tsx, ChatRowIcons.tsx, TitleTabStrip.tsx, takeFirstChatStop.ts.
+ * Used for: ChatTitleView.tsx, ChatRowIcons.tsx, chatRowMoves.ts, TitleTabStrip.tsx, takeFirstChatStop.ts.
  * Does not: Prove where Steam's own Right from the arrow lands; Steam makes that move, so it is a Deck check.
  *           The strip's layout and the name's own moves are topStrip.test.tsx; the first three stops of
  *           Down into the chat are MainTab.tabBarDownEarlier.test.tsx.
@@ -23,7 +24,7 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { ChatTitleView } from "./ChatTitleView";
-import { getChatTitleState, resetChatTitleStore } from "./chatTitleStore";
+import { getChatTitleState, resetChatTitleStore, setChatsMenuOpen } from "./chatTitleStore";
 import { resetChatNameNav } from "./chatNameNav";
 import { resetChatRowIconNav } from "./chatRowIconNav";
 import { resetDeckyTitleParts } from "./deckyTitleParts";
@@ -62,9 +63,9 @@ function BonsaiRoot({ chat }: { chat: Partial<MainTabProps> }) {
 }
 
 /** bonsAI open on Main in Decky's page: its title view in Decky's bar, its box in Decky's gap. */
-function mount(chat: Partial<MainTabProps> = {}) {
+function mount(chat: Partial<MainTabProps> = {}, pageId?: string) {
   return render(
-    <DeckyQuickAccessPage title={<ChatTitleView />}>
+    <DeckyQuickAccessPage title={<ChatTitleView />} pageId={pageId}>
       <BonsaiRoot chat={chat} />
     </DeckyQuickAccessPage>,
   );
@@ -204,5 +205,83 @@ describe("Down into the chat: what takes the ring when the first question cannot
     mount(chatOf([turn("t1", "stopped at once", STOPPED_WITH_NOTHING)], "t1"));
     downFromTheName();
     expect(ring()).toBe("the question box");
+  });
+});
+
+/** LB or RB where the ring is (Steam's button numbers 5 and 6). False when nothing of ours claimed it. */
+function shoulder(button: 5 | 6): boolean {
+  let claimed = false;
+  act(() => {
+    claimed = (steamRingHolder() as SteamEl).__nav?.onButtonDown?.({ detail: { button } }) === true;
+  });
+  return claimed;
+}
+
+const ROW = [
+  ["the chat's name", ".bonsai-chat-title__name"],
+  ["+", ".bonsai-chat-title__icon--new"],
+  ["delete", ".bonsai-chat-title__icon--delete"],
+] as const;
+const ONE = chatOf([turn("t1", "one question")], "t1");
+
+describe.each(ROW)("Up, Down, LB and RB from %s on the name row", (label, selector) => {
+  function ringOnIt(): void {
+    act(() => putSteamRingOn(q(selector)));
+    expect(ring()).toBe(label);
+  }
+
+  it("Up goes to the tab bar and Down to the chat's first stop, and either closes an open chats menu", () => {
+    mount(ONE);
+    ringOnIt();
+    act(() => setChatsMenuOpen(true));
+    expect(press("onMoveUp")).toBe(true);
+    expect(ring()).toBe("the tab bar");
+    expect(getChatTitleState().menuOpen).toBe(false);
+
+    ringOnIt();
+    act(() => setChatsMenuOpen(true));
+    expect(press("onMoveDown")).toBe(true);
+    expect(ring()).toBe('the text of "one question"');
+    expect(getChatTitleState().menuOpen).toBe(false);
+  });
+
+  it.each([
+    ["LB", 5, "about"],
+    ["RB", 6, "ollama"],
+  ] as const)("%s switches tabs, wrapping, closes an open menu and leaves the ring on the tab bar", (_b, button, tab) => {
+    mount(ONE);
+    ringOnIt();
+    act(() => setChatsMenuOpen(true));
+    expect(shoulder(button)).toBe(true);
+    expect(getChatTitleState().tab).toBe(tab);
+    expect(ring()).toBe("the tab bar");
+    expect(getChatTitleState().menuOpen).toBe(false);
+  });
+
+  it("with the bar left in bonsAI's box, Down is the bar and Up is Steam's own", () => {
+    mount(ONE, "some_other_page");
+    expect(topStripActive()).toBe(false);
+    ringOnIt();
+    expect(press("onMoveUp")).toBe(false);
+    expect(press("onMoveDown")).toBe(true);
+    expect(ring()).toBe("the tab bar");
+  });
+});
+
+describe("a greyed delete icon (the new-chat spot) still has every way out", () => {
+  it("Up, Down and RB answer as they do when it is lit", () => {
+    mount({ activeChatSlotId: null });
+    const bin = () => q(".bonsai-chat-title__icon--delete")!;
+    expect(bin().getAttribute("data-off")).toBe("true");
+    act(() => putSteamRingOn(bin()));
+    expect(press("onMoveUp")).toBe(true);
+    expect(ring()).toBe("the tab bar");
+    act(() => putSteamRingOn(bin()));
+    expect(press("onMoveDown")).toBe(true);
+    expect(ring()).toBe("the question box");
+    act(() => putSteamRingOn(bin()));
+    expect(shoulder(6)).toBe(true);
+    expect(getChatTitleState().tab).toBe("ollama");
+    expect(ring()).toBe("the tab bar");
   });
 });

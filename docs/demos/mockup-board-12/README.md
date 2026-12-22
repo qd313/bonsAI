@@ -1,7 +1,7 @@
 # bonsAI board 12: ideas to explore
 
 Eighteen ideas from a brainstorm on 2026-12-22, each a card with a small working panel (two are pictures, because a
-player never sees them). None is built, planned or on the roadmap yet. **Like** means "worth a closer look", not "build
+player never sees them). None is built. **Like** means "worth a closer look", not "build
 this". Most cards flip to the plugin as it is today.
 
 **Live page (private to the maintainer):** https://claude.ai/artifact/3RST4uaCLyitpZaFYAeqQh
@@ -24,6 +24,14 @@ work on the live page).
 
 `*` marked "start here" on the page. `70-pieces.js` and `61-ideas.css` hold what the ideas share; `78-marks.js` counts the
 ideas with no answer (Like and Not this both count).
+
+## Picked 2026-12-22
+
+- **Liked, on the roadmap:** `which-one`, `headings`, `wait-steps`, `one-control`, `ask-in-place`, `one-list` (with the
+  note "Could be good, might settle for a middle ground between today and this idea"), `did-it-work`, `achievements`.
+- **Maybe:** `learn-game` (a comment, no Like), on the knowledge-base roadmap.
+- **Not this, do not pitch again:** `note-first`, `marks`, `used-before`, `questions-on-back`, `yes-no-check`, `press-x`,
+  `pins`, `catch-up`, `practice-cards`.
 
 ## Read before building one
 

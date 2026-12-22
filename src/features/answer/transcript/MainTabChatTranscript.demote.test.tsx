@@ -8,7 +8,7 @@
  * Used for: MainTabChatTranscript.tsx, useReplyDemote.ts, buildReplyActionsElement.tsx, kbDemoteRows.tsx.
  * Does not: Walk the D-pad (buildReplyActionsElement.demote.test.tsx does) or check the back end's ids.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
 
 import { MainTabChatTranscript } from "./MainTabChatTranscript";
@@ -85,6 +85,23 @@ function liveAnswer(notes: KbAttachedNote[]) {
   ).container;
 }
 
+/** One animation frame, inside act: the scroll a render or a press asked for runs now, while the page is there. */
+const nextFrame = () => act(() => new Promise<void>((r) => window.requestAnimationFrame(() => r())));
+
+/*
+ * The transcript scrolls in the next frame, and jsdom has no scrollIntoView: opening the notes block threw from that
+ * frame whenever the test lasted long enough for it to run. So the call has a stand-in, and every test waits for its
+ * last frame before the page is taken down (this hook runs ahead of the shared one that does that).
+ */
+const realScrollIntoView = Element.prototype.scrollIntoView;
+beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
+afterEach(async () => {
+  await nextFrame();
+  Element.prototype.scrollIntoView = realScrollIntoView;
+});
+
 const reasons = (c: HTMLElement) => [...c.querySelectorAll(".bonsai-kb-demote-chip")].map((e) => e.textContent);
 
 describe("the transcript offers the three reasons for the notes the answer used", () => {
@@ -114,6 +131,7 @@ describe("the open notes block's tag follows a mark made on this answer (plan 10
   it("Wrong tip tags the note at once; Undo on the same answer takes the tag away", async () => {
     const c = savedAnswer([note()]);
     await act(async () => fireEvent.click(c.querySelector<HTMLElement>(".bonsai-kb-notes-block")!));
+    await nextFrame();
     expect(tags(c)).toBe(0);
     await act(async () => fireEvent.click(byText(c, "Wrong tip")!));
     expect(tags(c)).toBe(1);

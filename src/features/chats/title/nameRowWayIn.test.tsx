@@ -1,11 +1,11 @@
 /**
- * Title: The way from Decky's title bar into the chat (plan 113, missing tests)
+ * Title: The way from Decky's title bar into the chat
  * Purpose: Pin what is ours of the routes at the top of the Main tab: the order of the stops in Decky's title
- *          bar, which is the order Steam walks them in (Right from Decky's back arrow), and the later stops
- *          Down from the chat's name can land on in the chat, and Up, Down, LB and RB from the + and the delete
- *          icon, which answer as the name does. Decky's real-shaped
- *          Quick Access page is drawn with bonsAI's real title view in Decky's bar and the real Main tab in
- *          bonsAI's box, as two parts of one page, and Steam's ring moves only by Steam's own transfer
+ *          bar, which is the order Steam walks them in (Right from Decky's back arrow), the later stops Down
+ *          from the chat's name can land on in the chat, and Up, Down, LB and RB from the + and the delete
+ *          icon, which answer as the name does. Decky's real-shaped Quick Access page is drawn with bonsAI's
+ *          real title view in Decky's bar and the real Main tab in bonsAI's box, as two parts of one page, and
+ *          Steam's ring moves only by Steam's own transfer
  *          (test-harness/steamRing.tsx).
  * Used for: ChatTitleView.tsx, ChatRowIcons.tsx, chatRowMoves.ts, TitleTabStrip.tsx, takeFirstChatStop.ts.
  * Does not: Prove where Steam's own Right from the arrow lands; Steam makes that move, so it is a Deck check.

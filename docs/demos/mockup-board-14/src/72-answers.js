@@ -57,7 +57,7 @@ function aMiss(kind) {
   };
 }
 const A_DEVTABS = [...BD_TABS.slice(0, 5), ["Developer", "bug2"], BD_TABS[5]];
-const aTuneRows = () => [{ c: "Answer style", o: ["Auto", "Speed", "Strategy", "Expert"], v: 0, help: "Overrides the control in the question box." }, { c: "Length", o: ["Terse", "Balanced", "Detailed"], v: 1 }, { c: "Thinking", o: ["Off", "Brief", "Balanced", "Deep"], v: 0 }];
+const aTuneRows = () => [{ c: "Answer style", o: ["Auto", "Speed", "Strategy", "Expert"], v: 0, help: "Overrides the control in the question box." }, { c: "Length", o: ["Auto", "Terse", "Balanced", "Detailed"], v: 0, help: "Auto follows the control in the question box." }, { c: "Thinking", o: ["Auto", "Off", "Brief", "Balanced", "Deep"], v: 0, help: "Auto follows the control in the question box." }];
 const aDev = () => sfPage({ tabs: A_DEVTABS, cur: 5, secs: [{ t: "Answer tuning", isNew: "new", open: true, start: true, rows: aTuneRows() }, ...["Knowledge base", "Diagnostics", "Navigation", "Logging & exports"].map((t) => ({ t, rows: [{ p: "As it is today." }] }))] });
 const aInAi = () => sfPage({ tabs: BD_TABS, cur: 2, secs: [...sfNow.ollama().filter((s) => s.t !== "Reply style"), { t: "Answer tuning", isNew: "new", open: true, start: true, rows: aTuneRows() }] });
 const aGone = () => sfPage({ tabs: BD_TABS, cur: 2, secs: sfNow.ollama().filter((s) => s.t !== "Reply style") });
@@ -82,7 +82,7 @@ TABS.push({
     { id: "a2-B", group: "a2", label: "B", title: "“Give me steps” as a suggestion chip", desc: "It takes the first chip's place until your next question.",
       build: bdIdea({ states: [["", aMiss("B")]], facts: [["The catch", "Takes no room, but is easier to miss. It does not work if you turn chips off."]] }) },
 
-    { id: "a3-A", group: "a3", groupTitle: "3. Where do the old controls go?", label: "A", title: "Into the hidden Developer tab", desc: "Most people never see them. If you like fine control, they are still there.",
+    { id: "a3-A", group: "a3", groupTitle: "3. Where do the old controls go?", label: "A", title: "Into the hidden Developer tab", desc: "Most people never see them. If you like fine control, they are still there. Corrected after your pick: each row now starts on Auto, or it would fight the control in the question box.",
       build: bdIdea({ sug: "the app gets simpler for everyone, and you keep your tools.", states: [["", aDev]], facts: [["Caveman", "Becomes one of the characters, because it is a way of talking."], ["The catch", "Fans of these controls must find the Developer switch."]] }) },
     { id: "a3-B", group: "a3", label: "B", title: "One folded line in the Ollama tab", desc: "Out of the way, but in plain sight for anyone who looks.",
       build: bdIdea({ states: [["", aInAi]], facts: [["Caveman", "Becomes one of the characters."], ["The catch", "Two places can now disagree about how an answer is written."]] }) },

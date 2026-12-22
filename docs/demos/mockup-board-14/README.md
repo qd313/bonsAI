@@ -17,7 +17,8 @@ Live page (private): https://claude.ai/artifact/9WLFMWHUNrw2Ca1EDrD3ZJ
 | 7. The names | Today, A plain names everywhere | A | **A** |
 
 Where two ways were liked (questions 2, 3 and 4), the roadmap goes with A, the suggested one, unless the maintainer says
-otherwise. Building order: the permission card can go first, then the one answer control, then the tabs and names.
+otherwise. The building plan is
+[plan 115](../../planning/115-the-simpler-app.md). The Developer tab drawing was corrected after the picks: each row starts on Auto.
 
 The words and rows on the "Today" cards are the plugin's own, read from the code that day. The answers in the chats are
 examples. In question 2, the three questions were run through the plugin's real Auto rules on 2026-12-22.

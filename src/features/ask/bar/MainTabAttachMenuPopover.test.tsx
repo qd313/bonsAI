@@ -1,21 +1,23 @@
 /**
  * Title: The paperclip's menu opens where a person can see it
- * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, and that its
- *          keys did not change.
+ * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, that its
+ *          keys did not change, and that it opens on its first row that can be used, not simply its first row.
  * Used for: MainTabAttachMenuPopover.tsx.
  * Solves: Measured on the Deck 2026-12-19 (row P111-PAPERCLIP-MENU-HIDDEN). The menu opened below the paperclip, and the Ask
  *         row is the last thing in the panel: with a long answer scrolled to its middle its two lines stood at 765 to 836 on
  *         a page 766 high, with the ring on a line nobody could see. At the end of an answer Steam pushed the page up to
  *         make room, so it looked fine there.
- * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours).
+ * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours), or that Steam's
+ *           ring follows the row's plain focus() out of the paperclip's container: only Steam decides that.
  */
 import React from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { DECK_MENU_GAP_PX } from "../../../shared/constants";
+import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
 import { MainTabAttachMenuPopover, type MainTabAttachMenuPopoverProps } from "./MainTabAttachMenuPopover";
 
 const MENU_HEIGHT = 71;
@@ -101,6 +103,25 @@ describe("the paperclip's menu", () => {
     );
     expect(container.querySelector<HTMLElement>(".bonsai-attach-menu-floater")!.style.visibility).toBe("hidden");
   });
+
+  /* A greyed Decky button still takes the ring on the Deck, and the stand-in's takes focus too, so a menu that
+     opened on a greyed row would be seen doing it. */
+  for (const opens of [
+    { when: "neither row is greyed", greyed: {}, rows: [false, false], on: 0 },
+    { when: "the first row is greyed", greyed: { takeScreenshotDisabled: true }, rows: [true, false], on: 1 },
+    { when: "both rows are greyed", greyed: { takeScreenshotDisabled: true, browseDisabled: true }, rows: [true, true], on: 0 },
+  ]) {
+    it(`opens with the ring on the ${opens.on === 0 ? "first" : "second"} row when ${opens.when}`, async () => {
+      const paperclip = document.body.appendChild(document.createElement("button"));
+      paperclip.focus();
+      const { container } = render(<MainTabAttachMenuPopover {...buildProps(opens.greyed)} />);
+      const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+      expect(lines.map(isGreyedDeckyButton)).toEqual(opens.rows);
+
+      await waitFor(() => expect(lines).toContain(document.activeElement));
+      expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(opens.on);
+    });
+  }
 
   it("keeps its keys: Up from the first line and B go back to the paperclip, Down on the last line holds", () => {
     const onRequestClose = vi.fn();

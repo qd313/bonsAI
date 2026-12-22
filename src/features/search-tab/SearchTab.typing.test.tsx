@@ -4,7 +4,7 @@
  *          going Up (Left and Right along each row on the way), and a change of the words never leaves the ring
  *          nowhere: the person keeps typing with the ring on the find box, presses another word button while
  *          matches show, or is on a match when the game notes arrive under it.
- * Used for: SearchTab.tsx, useSearchNav.ts, searchNav.ts (plan 113, item 7).
+ * Used for: SearchTab.tsx, useSearchNav.ts, searchNav.ts.
  * Does not: Cover Steam's keyboard, which takes the controller while it is open and can leave the D-pad dead
  *           after it closes (Steam's own, a Deck check). Nor show what Steam does with a match row's nav node
  *           when the row moves up the list: the stand-in fills it again on every redraw. Nor press the word that is

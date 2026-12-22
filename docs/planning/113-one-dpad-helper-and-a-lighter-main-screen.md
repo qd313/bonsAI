@@ -97,3 +97,15 @@ change to the plugin's own code is a reset that tests alone call (`useLocalOllam
   size test, the screenshot offer's timing test and the covered-ending walks. The Python half of that roadmap entry is still open.
 - **Faults found on the way, none fixed here:** they are on the roadmap.
 - **Caught at landing:** in the big-model test a stand-in reply was filed under the word OUTSIDE instead of the model's name.
+
+**2026-12-22, 02:35. Step 1 is done: the "before" walks.** Every tab, the title bar, the AI models box and the menus were walked on the Deck's
+outside monitor, on the build from before this plan. The saved walks are `workshop:checks/P113-*-before.json`, and the script that made them is
+`workshop:scripts/plan113-walk/`: an "after" walk must use the same one.
+
+- **Up meets every stop Down meets on every tab.** On Main, Up also meets the older question that Down skips (the maintainer's call on the roadmap).
+- **One real fault:** the first Up out of a freshly drawn answer lands on Retry. Reproduced and on the roadmap, with its cause.
+- **Two rows were the session's reading, not the driver's.** Left to Steam's menu first read 0 of 10, because the runbook said "slowly" and the
+  plugin forgets the count after two seconds. At a person's pace it is 6 of 6. The Search walk with 41 matches ran out of its 120 presses going down,
+  so its way back up was read apart from the saved walk.
+- **What differs from the guide:** nothing else. Left goes out at once from "Sum up this chat" and the voice model buttons, plain buttons where Steam
+  already let Left out.

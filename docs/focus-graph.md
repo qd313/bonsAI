@@ -345,8 +345,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   handed to the tab bar (`deckyHeaderShape.ts`, a watch on its ring marker). On Main it is left alone, and a person who
   walks Left onto it stays there. Pinned by `topStrip.test.tsx` for the hidden arrow and the Main exception.
   Right from the arrow is Steam's own and follows the page's order: the +, the name, the delete icon, then the tab bar.
-  That order is pinned by `nameRowWayIn.test.tsx`. **Not pinned:** where Steam's Right lands. The one reading
-  (2026-10-08, P84-RING-01) was the name, from before the + was drawn ahead of it.
+  That order is pinned by `nameRowWayIn.test.tsx`, and the Deck read the + 5 times of 5 (2026-12-22, P113-ARROW-RIGHT-ORDER).
+  **Not pinned:** that Steam's Right follows it.
 - **The chat's name, the + and the delete icon** (three stops in Decky's title bar, left to right: +, name, delete). Left
   from the name takes the +, Right takes the delete icon (both by transfer), and Right from delete holds. Left from the +
   is Steam's own, onto Decky's back arrow. Up takes the tab bar and Down takes the chat's first stop from all three, and
@@ -440,7 +440,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `MainTabChatTranscript.earlierByGame.test.tsx` (the buttons, the flip, bounded walks), `earlierTurnsByGame.test.ts` and
   `earlierListNav.test.ts`. The Left-to-the-menu count on the "N earlier" line is in `MainTabChatTranscript.chatListWalks.test.tsx`.
 - **The question's text and Retry** (a Retry icon on the question's left, only on the newest question). **Left from the
-  question reaches Retry and Right comes back. Up and Down never land on Retry.** Down from the text enters the answer, or
+  question reaches Retry and Right comes back. Up and Down never land on Retry,** with one known fault: the first Up out of
+  a freshly drawn answer does (roadmap, 2026-12-22). Down from the text enters the answer, or
   the notes line or the Show reasoning line when the turn has one. Left is greyed during an answer. Owner:
   `buildTurnHeaderElement.tsx`. Pinned by `buildTurnHeaderElement.test.tsx`,
   `MainTabChatTranscript.retryNotAStop.test.tsx` and `MainTabChatTranscript.headerRingRestore.test.tsx` (the live row

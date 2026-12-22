@@ -89,6 +89,8 @@ const OLDER: AskThreadCollapsedTurn[] = [
 const panel = transcriptPanelEachTest();
 const page = () => panel.page();
 beforeEach(() => resetSpoilerFenceOpenCountForTests());
+/* Every test starts with no tap-to-define words held, so none leans on what an earlier one left. */
+beforeEach(() => clearGlossary());
 
 function names(el: HTMLElement): string | null {
   if (el.classList.contains("bonsai-drg-glossary-term")) return `word:${el.querySelector(".bonsai-drg-glossary-term-text")?.textContent?.trim().toLowerCase()}`;
@@ -119,8 +121,13 @@ function props(turn: AskThreadCollapsedTurn): MainTabChatTranscriptProps {
   );
 }
 
-function drawScreen(turn: AskThreadCollapsedTurn): TranscriptWalk {
+/**
+ * The screen, drawn, with its tap-to-define words already answered. They are asked for at the first drawing, and their
+ * arrival draws the answer's text afresh, an opened cover shut again; on the Deck they land before anyone can press.
+ */
+async function drawScreen(turn: AskThreadCollapsedTurn): Promise<TranscriptWalk> {
   const s = panel.draw(<MainTabChatTranscript {...props(turn)} />, STAMP, names);
+  await act(async () => {});
   drawChatNameAbove(page());
   drawDockUnder(page(), s, chipRowExitUp);
   return s;
@@ -190,8 +197,8 @@ async function upOutOfTheAnswer(s: TranscriptWalk, scrolled: () => number, trail
 }
 
 describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
-  it("draws no follow-up choice while the cover is shut: none of its words, no stop", () => {
-    const s = drawScreen(endingTurn(c));
+  it("draws no follow-up choice while the cover is shut: none of its words, no stop", async () => {
+    const s = await drawScreen(endingTurn(c));
     const text = page().host.textContent ?? "";
     expect(choiceOnScreen()).toBe(0);
     expect(text).not.toContain(BRANCHES.question);
@@ -201,14 +208,14 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
     expect(stopNames).not.toContain(B);
   });
 
-  it("still waits behind the cover when the back end's footer follows it", () => {
-    const s = drawScreen(endingTurn(c, `${c.finished}\n\n*Sources: the game's own wiki.*`));
+  it("still waits behind the cover when the back end's footer follows it", async () => {
+    const s = await drawScreen(endingTurn(c, `${c.finished}\n\n*Sources: the game's own wiki.*`));
     expect(choiceOnScreen()).toBe(0);
     expect(s.stops().map(s.nameOf)).toContain(COVER);
   });
 
   it.each(RULES)("%s glide: shut, Down from the chat's name meets the cover and never A or B; Up is the mirror", async (rule) => {
-    const s = drawScreen(endingTurn(c));
+    const s = await drawScreen(endingTurn(c));
     const { onScreen, scrolled } = glideEveryPress(page(), rule);
     s.put(CHAT_NAME);
     const down = await walkOnScreen(page(), s, "onMoveDown", QUESTION_BOX, onScreen);
@@ -227,7 +234,7 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
   });
 
   it.each(RULES)("%s glide: A on the cover puts the ring on tap to hide, then the choice appears and Down reaches A and B", async (rule) => {
-    const s = drawScreen(endingTurn(c));
+    const s = await drawScreen(endingTurn(c));
     const { onScreen } = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
@@ -256,7 +263,7 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
    * the same both ways.
    */
   it.each(RULES)("%s glide: cover open, Up from A lands on tap to hide, the mirror of Down, and Up goes on out", async (rule) => {
-    const s = drawScreen(endingTurn(c));
+    const s = await drawScreen(endingTurn(c));
     const { onScreen, scrolled } = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
@@ -275,7 +282,7 @@ describe.each(CASES)("an ending answer under its cover ($name)", (c) => {
   });
 
   it("B on tap to hide closes the cover: the ring goes back on the cover and the choice goes with it", async () => {
-    const s = drawScreen(endingTurn(c));
+    const s = await drawScreen(endingTurn(c));
     s.put(COVER);
     await pressA();
     expect(choiceOnScreen()).toBe(1);
@@ -308,7 +315,7 @@ describe("an ending answer with an underlined word under its cover", () => {
   afterEach(() => clearGlossary());
   it.each(RULES)("%s glide: cover open, Down tap to hide > word > A > B, Up B > A > word > tap to hide > out", async (rule) => {
     primeGlossary(HK_APP, [BENCH]);
-    const s = drawScreen({ ...endingTurn(CASES[0]!, BENCH_ANSWER), appId: HK_APP });
+    const s = await drawScreen({ ...endingTurn(CASES[0]!, BENCH_ANSWER), appId: HK_APP });
     const { onScreen, scrolled } = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
@@ -351,7 +358,7 @@ describe.each(WAYS)("into an ending answer whose cover is already open, from abo
   const QUESTION = `question:${CASES[0]!.question.slice(0, 16)}`;
 
   async function opened(rule: SteamScrollRule) {
-    const s = drawScreen({ ...endingTurn(CASES[0]!, answer), appId: HK_APP });
+    const s = await drawScreen({ ...endingTurn(CASES[0]!, answer), appId: HK_APP });
     const glide = glideEveryPress(page(), rule);
     s.put(COVER);
     await pressA(rule);
@@ -432,13 +439,13 @@ describe("the same on the live turn, before the chat reload makes it a saved one
 });
 
 describe("an answer that does not open with a cover keeps its choice in view", () => {
-  it("draws the choice under an answer whose cover sits after a plain first sentence", () => {
+  it("draws the choice under an answer whose cover sits after a plain first sentence", async () => {
     const turn: AskThreadCollapsedTurn = {
       id: "t-boss",
       question: "how do I get past the Watcher Knights",
       answer: "Fight them one at a time.\n\n```bonsai-spoiler\nA second one joins at half health.\n```",
     };
-    drawScreen(turn);
+    await drawScreen(turn);
     expect(choiceOnScreen()).toBe(1);
   });
 

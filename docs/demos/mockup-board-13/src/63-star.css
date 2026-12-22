@@ -1,0 +1,13 @@
+<style>
+/* Board 13, tab 3: a star with the AI on a PC. The box is board 11's; these are the added marks and Steam's pop-up
+   (300 by 40 points, one line each for title and words, measured in plan111-P111-W22-WIPE-01-film.mkv). Also tab 6's pop-up. */
+.bx-modal .bx-slot.m3-off { border: 0; background: none; color: #c5d4e3; }
+.m3 .bx-row.m3-dim .bx-slot { opacity: .35; }
+.m3-under { display: block; font-size: calc(9px * var(--bxs)); line-height: 11px; color: #9fb7d5; font-weight: 400; }
+.m3 .bx-tag { line-height: 13px; }
+.pop { width: 300px; height: 40px; box-sizing: border-box; padding: 5px 12px; background: #1b222b; box-shadow: 0 4px 14px rgba(0,0,0,.6); font-family: var(--q-font); text-align: left; }
+.pop b, .pop span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop b { font-size: 11px; line-height: 14px; font-weight: 500; color: #fff; }
+.pop span { font-size: 12px; line-height: 16px; color: #a5abb3; }
+.m3 .pop { position: absolute; right: 0; bottom: 0; z-index: 8; border: 1px solid #323a45; }
+</style>

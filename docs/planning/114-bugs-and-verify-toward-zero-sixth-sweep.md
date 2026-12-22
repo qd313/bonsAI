@@ -1,0 +1,374 @@
+# 114 — Bugs and owed checks toward zero: the sixth sweep (both roadmaps)
+
+Written 2026-12-22 by the planning chat (Opus 5.6), from [roadmap.md](../roadmap.md) and [roadmap-kb.md](../roadmap-kb.md) at
+commit `1274f328b` (the bug count again at `241ca4952`), three read-only lookups of the code and the evidence, GitHub's own test runs, and the maintainer's answers in
+the chat. Plain language on purpose: this file is for the maintainer first.
+
+**Status: PLANNED. It starts only after plan 113 (the refactor) has reported, when the maintainer opens a new chat and says "Run plan
+114".** The number after D152 in the decisions file, mock-up board 13 and the row prefix `P114-` are meant for this plan. Check all
+three at go, because other chats take numbers too.
+
+**Its working files**
+
+- Every open bug checked against the code: [assets/114-bug-facts.md](assets/114-bug-facts.md). Plan 113 moves code after that
+  page was written, so every file and line is checked again before a helper gets it.
+- Every owed check, sorted by what it needs: [assets/114-owed-checks.md](assets/114-owed-checks.md). Older steps are in
+  [assets/111-owed-checks.md](assets/111-owed-checks.md).
+- What the drawings were made from: [assets/114-mockup-briefs.md](assets/114-mockup-briefs.md).
+- The standing way to run a wave: [the runbook](../agents/bug-wave-runbook.md), the helpers' rules
+  ([lane-rules.md](../agents/lane-rules.md)) and the Deck driver's rules (`.claude/agents/deck-driver.md`). This plan only says what is
+  different. Where they disagree, this plan wins for this session.
+
+**Read first:** [lessons-learned.md](../lessons-learned.md) § 1, § 3 and § 4, plan 113's log and report, and
+[plan 111's report](111-bugs-and-verify-toward-zero-fifth-sweep.md#18-report).
+
+---
+
+## 1. One sentence
+
+Fix every open bug that can be fixed, give every check nobody could make one more try with a new setup, keep the Deck busy the whole
+time, and end with both lists as short as honesty allows.
+
+## 2. Where the lists stand, and an honest forecast
+
+| List | Today | What this session can do | What is likely left |
+|---|---|---|---|
+| Main roadmap, Bugs | 25, and 29 once the four found while planning are filed (section 13). Six of the 25 were found by plan 113 on the same night | 1 closes on your word, 5 wait for your picks on board 13, 1 is drawn first, the rest get a fix or a measurement | **3 to 8.** The Developer tab's small settle (you left it open), the README clips until your yes, the call that is drawn first, and any fix that misses its bar |
+| Knowledge base, Bugs | 3, and 4 with the measuring script (section 13) | 3 get a fix. The fourth gets one more try at a better rule, which stays switched off | **1** |
+| Everything owed a check or an answer, both roadmaps | 73 entries | 5 by the rig, 2 by paperwork, up to 25 through the 26 checks you answered (section 6) | **About 41.** 33 of them wait only on you, about 2 hours 40 minutes in all, a third of it reading (section 10) |
+
+**Plan 113 is still running and still finding things,** so the session counts again at go and writes the new numbers in the log. These are
+forecasts, not promises. Three rules keep them honest:
+
+- **Fixing a bug does not close it.** It moves to Verify, and its check on the Deck moves it to Done. A bug in a test, a script or a
+  document has nothing to see on the Deck. It closes when its test has been seen to fail without the fix and the auditor has read it.
+- **A check that could not make its case is written "could not run",** never "passed".
+- **The 26 checks close under their own words.** What the new try shows for real is "passed". What still cannot be made is "closed on
+  your word, never seen on the Deck". The two are never mixed, and the report counts them apart.
+
+## 3. Your answers (2026-12-22, in the chat)
+
+1. **When: the refactor first.** This session starts when plan 113 is completely done.
+2. **Usage: run to the very end.** The 65 percent five-hour line and the 90 percent weekly line are off for this session. Helpers keep
+   starting until the limit itself cuts them off, and the session wakes itself after each reset.
+3. **The 26 checks nobody could make: "One more try, but use opus 5.6 Max".** Read as: Opus 5.6 max thinks of a new setup for each, each
+   gets one more try, and what still cannot be made is closed on your word (section 6).
+4. **The Deck, by itself, while you are away: yes to all four.** Downloads. A full wipe, backed up first and put back after. A heavy
+   game beside the AI, which can freeze Steam, so Steam may be restarted. Removing the notes library, put back after. Models pulled for a
+   test are removed again.
+5. **The outside monitor stays plugged in.** Every check that needs the Deck's own screen stays owed and says so.
+6. **Small calls you ticked.** A press meant for Stop that starts the microphone: close it. The Deep Rock class names: write Gunner,
+   Scout, Engineer and Driller into the note.
+7. **Small calls you left unticked, so they stay open.** The Developer tab's settle, and switching on the follow-up rule after "I have
+   no notes".
+8. **Start: you start it yourself,** in a new chat, once the refactor has reported.
+
+## 4. Your picks on board 13
+
+**Board 13:** <https://claude.ai/artifact/7t8ftqaDJRbPWGhFZkfTzY>. Open it in a web browser signed in to claude.ai, or your picks are not saved. A phone
+is fine, it works by tap.
+
+One tab per call, "Today" first on each. **The session builds only what is picked. With no pick, nothing is built and the entry stays
+open.** It reads the page again at go and at every check-in of yours, and builds from the page, not from this table.
+
+| Tab | Today | The choices | What a pick starts |
+|---|---|---|---|
+| 1. Accent menu cut off | The last choice, "Wild", lies under the bottom bar | **A: it always opens upward** (suggested, as the two menus in the question bar do). B: it opens to the side with room | Lane MN |
+| 2. "Save to Desktop no" | At Large text the button's last letters are cut off | A: the words go onto a second line. B: a row of its own. **C: shorter words, "Save to Desktop"** (suggested) | Lane MN |
+| 3. A star that does nothing | The AI is on a PC, and you star a model that only the Deck has | **A: a short pop-up says why** (suggested). B: the star is dimmed, with the reason under the name | Lane ST |
+| 4. "Picture too big" | The advice names a choice that is gone, and most people already have the smallest size | **A: the advice fits your setting** (suggested). B: one message for both | Lane WD |
+| 5. Test talk on a tab | The Developer tab explains two rows in a tester's words | **A: the same in everyday words** (suggested) | Lane WD |
+| 6. "Ask failed" | An answer breaks off while bonsAI is closed, and the pop-up starts a technical sentence that Steam cuts off | A: what happened to your answer. **B: the same, with the reason** (suggested) | Lane AW |
+
+**Worth knowing before you pick.** New words on tabs 3 to 6 are proposals, so change any of them in a comment. What the drawers found
+for whoever builds a pick is in [the board's notes](../demos/mockup-board-13/README.md):
+
+- **Tab 1.** Opening upward needs Steam to slide the page when the button is high up. It does that for this menu today. The upward case is
+  worked out, not seen, and it is tightest on the Deck's own screen, which waits for the cable.
+- **Tab 3.** Today the press is saved without a word, and the model goes to the front of the list. The case was never seen on the Deck.
+- **Tab 4.** That closing the game helps with a picture is worked out, not tried. If you pick A or B, Deck block 1 tries it first.
+- **Tab 6.** The part that arrived is kept only when a later part of a long answer failed. If the first part breaks off, its words are lost
+  today.
+
+## 5. Who does what
+
+| Who | Model | Does |
+|---|---|---|
+| The one running the session | **Opus 5.6, extra-high** | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the log. Writes no code and never edits the roadmap by hand |
+| Fix helpers | **Sonnet 5.6, high** | Every fix in section 7 that does not say otherwise |
+| Harder fixes | **Opus 5.6, medium** | D-pad, layout, spoiler covers, and the fixes named below |
+| The bookkeeper and the Deck drivers | Sonnet 5.6, medium | They follow written steps, as their own files say. Never a smaller model on the Deck |
+| **The auditor** | **Fable 5.2, high** | Reads every change before it lands and every Deck result before it is called a pass (section 8) |
+| **The second opinion** | **Opus 5.6, max** | The hard, the recurring, and anything about to be dropped (section 8) |
+
+**Every start names its model and effort by hand.** A helper that gets none takes the session's own, which is the expensive one. At most
+ten helpers run at once, started two minutes apart.
+
+**Bugs that should go higher than your default, and why**
+
+- **The dock that moves the answer (lane DK): Opus medium, and Opus max reads it before it lands.** The likely cause is the empty space the
+  page keeps at its bottom, which every tab rests on. A wrong fix hides the ringed row under the bar everywhere. If the first fix misses
+  on the Deck, the second round is Opus high.
+- **Words after a broken status mark (lane SM): Opus medium, and Opus max reads it before it lands.** Showing words sooner is easy. Showing
+  a half-written mark, or a spoiler whose cover has not arrived yet, is the risk.
+- **"Thermal" and the other single words (lane TH): Opus medium.** Each word needs its own decision, and a real question about heat or
+  battery must still get its power notes.
+- **The two menus (lane MN) and the slider ring (lane KS): Opus medium,** as every layout fix is.
+- **Nothing needs more than that at the start.** No open bug is known to crash the Deck or lose data. The one old spoiler failure (Hades,
+  lane HS) is measured again first.
+
+## 6. The 26 checks, one more try each
+
+These are the two lists of 13 on [your checks page](https://claude.ai/code/artifact/3e5ec678-b219-439d-b952-139d75ff2db4) (items 18 and 19), in their order there. **The ideas below are mine, and nobody has
+tried them.** Before Deck block 2, the second opinion (Opus max) reads all 26, betters the idea or replaces it, and says what the result
+would prove. Then each gets one try, or two when it depends on what the AI writes.
+
+**A stand-in AI may make seven of them possible.** It is a small script that answers like Ollama but sends exactly the words we choose, stops
+where we choose, or stalls. Lane SA builds it from two pieces the tests already have (`tests/fake_ollama_stream.py`,
+`tests/silent_ollama_server.py`). It runs on the Deck itself, so no firewall on this PC is touched. Its first job is to show that the plugin
+accepts it as the AI's address. The address is put back after every use. Evidence made with it says "stand-in AI".
+
+| # | The check (row) | The new try |
+|---|---|---|
+| 1 | Down from Hide details, panel not active (P103-DETAILS-STRIP-01) | Make another of Steam's own pages the active one. If that fails again, tell the page it has no focus and say so in the evidence |
+| 2 | Down after Undo, the same situation (P102-UNDO-FOCUS-01) | With number 1, in the same setup |
+| 3 | Cancel in the first second of a download (CANCEL1118-PULL-EARLY) | Stand-in AI: accepts the download, then sends nothing for 30 seconds |
+| 4 | A looping answer is cut short (P111-LP-LOOP-STOP-01) | Stand-in AI sends the saved looping text |
+| 5 | Only choices bonsAI cannot read (P111-NW-UNREAD-CHOICES) | Stand-in AI sends such an answer |
+| 6 | Only a checklist (P111-NW-LIST-ALONE) | Stand-in AI, and a picture for your eye |
+| 7 | A broken hidden mark (P111-NR-NO-RESPONSE-TEXT-01, P111-SM-STOP-KEEPS-WORDS) | Stand-in AI, each broken form the tests know |
+| 8 | A note offer after the screen part restarts (P93-B6-NOTE-OFFER) | Reload only the plugin's screen part through the debug page |
+| 9 | The honest "I have no notes" opening (P109-KH1-HONEST-OPENING-01) | Six made-up bosses on the Deck, counted. It is what the AI writes, so expect "about half" again |
+| 10 | "Load order" gets the right tips | A test build with that switch on, the question asked, the normal build put back |
+| 11 | A made-up model name is not called open source | The rig types a made-up name into the box |
+| 12 | Two models show the right month | Read both rows in the list |
+| 13 | Our tool for placing test chats loses none | Place and remove chats twenty times, count each time |
+| 14 | Two downloads at once, the pause on Cancel (P107-TWO-JOBS-CHIP-01) | Stand-in AI holds one download open, then two presses inside a third of a second |
+| 15 | Where "Asking…" stands (P107-A1-ASKING-01) | Film the press at full speed and read it picture by picture |
+| 16 | The row of game buttons on Search (P109-G2-SEARCH-FADE-01) | Teach our look check that a sideways row is cut on purpose (lane LC), then run it |
+| 17 | The long Session list (P111-SD-SESSION-LIST-01) | Count the presses once more in a chat that summed itself up. The memory card stays a stop |
+| 18 | The first popup in a second language (P105-FIRST-RUN-STEPS-01) | In the wipe block, with Steam set to Japanese for that one popup |
+| 19 | Sections that open as you walk (P105-SECTIONS-AUTO-01) | One recorded walk of the tab's end |
+| 20 | Down after a stopped answer (P107-FL-STOPPED-DOWN-01) | The monitor is taller, so the part that was too tall may fit |
+| 21 | A stray star on half an answer (P111-PARTIAL-STRAY-MARK) | Stand-in AI stops inside a bold word |
+| 22 | The notice on a model bonsAI passes over (P111-BX-STAR-DIMMED) | The memory test file makes an installed model "too big" |
+| 23 | A spoiler box on a game with no number (STRAT-SPOIL-NAME-01) | The second opinion decides what counts, then one saved turn with an empty number |
+| 24 | A heavy game and the memory (P107-ASK-ANYWAY-HEAVY-01) | Once more beside God of War, last of all, with a second model |
+| 25 | "Removing…" and the buttons (P107-D2-LIBRARY-REMOVE-01) | Fill the library folder with thousands of small files, so removing it takes seconds |
+| 26 | "Are you sure?" and a fast second press (P111-CONFIRM-GAP) | A script presses A, Left, A inside half a second |
+
+**If a try shows a fault, it is a bug like any other** and gets a fix round. It is not closed on your word.
+
+## 7. The fix lanes
+
+Facts for each are in [assets/114-bug-facts.md](assets/114-bug-facts.md). "Pass" is the sentence the Deck check or the test must show.
+Wave 1 starts at go, all of it, because no lane there waits for the Deck. Lanes on the same line share files and go to one helper.
+
+**Wave 1, at go**
+
+| Lane | The bugs | Model | Pass |
+|---|---|---|---|
+| GH | GitHub's test run is red (section 13, and part 3 of the facts page), and the four back-end tests that fail by chance | Sonnet high | The whole back-end set passes three times in a row here, and GitHub's run is green after the next push |
+| TH | "Thermal" and other single words, in all four places. The suggestion buttons that match pieces of words ("Temple" counts as "temp") | Opus medium | The Portal 2 beam question gets no power notes, no power buttons and no wattage. "My Deck runs hot in Portal 2" still gets them |
+| YS | "Yoshi's Story" gets no notes at all, because of the apostrophe | Sonnet high | A game started under that name uses a Yoshi note, and no other game's match changes unless it is on the lane's list |
+| GS | The four Deep Rock class names go into the note | Sonnet high | "Gunner or scout" shows the note without the "No close match" line, with the session's test library |
+| MQ | Two new test questions that share no word with their notes. The PC measuring script that searches every game when it cannot place one. Lands after GS | Sonnet high | 30 of 30 marked questions, and the script does what the plugin does |
+| FR | One more try at the follow-up rule after "I have no notes", on this PC only | Opus medium | It keeps at least 47 of 48 good notes and holds back at least 40 of 55 loose ones. If not, nothing lands. **It stays switched off either way** |
+| HK | Three small ones: "Random" read two ways, the stray byte in a test file, the empty services folder | Sonnet high | Each test is seen to fail once. The plugin opens and answers after the next deploy |
+| DC | The D-pad check cannot see buttons that get their settings from a helper | Sonnet high | A wrong setting put there on purpose turns the check red |
+| UC | Code nothing uses | Sonnet high | The Deck's walk of Main and the Ollama tab is the same as before |
+| SM | Words after a broken status mark show only at the end | Opus medium, Opus max reads | With the stand-in AI, the words show while the answer is written, with no mark and no uncovered spoiler on any frame |
+| SA | The stand-in AI (section 6) | Sonnet high | The plugin asks it a question and shows its words |
+| CS | An opened spoiler cover can shut itself when the list of underlined words arrives just after the press | Opus medium | The cover stays open and the highlight stays on it, with the list made to arrive late |
+| FN | Three highlight bugs plan 113 found: pressing the lit word button on Search, "From the notes" not scrolling into place, and the four maybes. A maybe is made to happen first, and closed as "not so" if it cannot | Opus medium | The highlight stays where it was after the second press. "From the notes" is in view when opened |
+| RD | A download refused twice leaves no reason on screen | Sonnet high | The reason stays until the next press |
+| LC | The look check learns that a sideways row is cut on purpose | Sonnet high | No finding on the game buttons, and a button cut by mistake is still found |
+
+**Wave 2, each after its Deck measurement in block 1**
+
+| Lane | The bug | Model | Pass |
+|---|---|---|---|
+| DK | Left or Right in the dock moves the answer about 70 points | Opus medium, Opus max reads | Ten presses from the middle of a long answer leave the page where it was |
+| KS | The "Keep models loaded" slider's ring sits 3.5 points too high | Opus medium, if it is still so | The ring's middle is within 1 point of the dot's |
+| HS | On Hades, story detail while an answer is written (failed 18 September) | Opus medium, only if it fails again | The cover shows while the answer is being written |
+
+**Wave 3, on your picks on board 13**
+
+| Lane | The bugs | Model | Pass |
+|---|---|---|---|
+| MN | The Accent menu hides "Wild". The chats menu cuts "Save to Desktop note" at Large | Opus medium | Every row of both menus is whole and above the bottom bar, at Normal and at Large |
+| ST | No notice for a star on a model the PC lacks | Sonnet high | The press shows the picked words. A PC that cannot be reached is not called "missing" |
+| WD | The "picture too big" words, and the test name on the Developer tab | Sonnet high | The picked words, everywhere they appear |
+| AW | The pop-up for an answer that broke off while the panel was closed | Sonnet high | The picked pop-up shows once, and only then |
+
+**No lane, only Deck work or paperwork**
+
+- **Five old saved walks:** three are dropped because newer walks cover them, the fourth because its card was removed on purpose. The
+  route walk is saved again after a Strategy answer with a route.
+- **Decky 4.0.0:** your answer of 20 December stands, no README note. What is left is one try of the released 0.6.0 on the new Steam, in
+  the wipe block.
+- **Down from the chat's name skips a question in two small cases** (found by plan 113, your call): it is not on board 13. The session has it
+  drawn in its first hours and asks you at a check-in. Nothing is built before your pick.
+- **The Developer tab's settle:** stays open. The film with Reduce Motion on is made for your checks page.
+- **The README clips:** the missing ones are filmed near the end. The old ones are replaced only on your yes.
+
+**Who waits for whom.** All of wave 1 builds at once, and GH lands first. GS before MQ. UC before DK, because they share a
+style file. Two lanes that share a file never land back to back: the second is cut from the new tip.
+
+**Landing** is one at a time through one queue ([lane-rules.md](../agents/lane-rules.md), `scripts/land_queue.py`), the full checks once per
+landing, **and only after the auditor has read the change.** Helpers run their own tests only, never the full set.
+
+## 8. The auditor and the second opinion
+
+**The auditor (Fable 5.2, high) reads, and nothing lands or passes without it:**
+
+- **Before go:** this plan's lanes against the code plan 113 left behind, and against your answers and picks.
+- **Every change before it lands.** Does a test fail without the fix, at the level the Deck check looks at? Does the change do only what its
+  lane says? The answer is "land", "land after these changes" or "send back".
+- **After every Deck block:** each pass against the evidence file's own words. A pass the evidence does not carry is written "unclear".
+- **Before the wipe and before the heavy game:** the backup, the put-back and the stop steps.
+- **Every bookkeeper sweep, by sample,** and the report at the end.
+
+**The second opinion (Opus 5.6, max), each question logged in section 15:**
+
+- **S1:** the 26 new tries (section 6), before Deck block 2.
+- **S2:** lane DK, the measurement and the fix. **S3:** lane SM, the fix.
+- **S4:** any fix that fails its Deck check twice, and any check that could not run twice in this session.
+- **S5:** anything the session is about to park, leave out or call impossible. **Nothing hard is dropped without this read.**
+- **S6:** each of the 26 that is about to be closed on your word: is it true that nothing more can be tried?
+
+## 9. The Deck, in blocks
+
+**The Deck does not wait for the helpers.** Block 1 starts at go, and blocks run back to back. One driver at a time, a fresh one per block
+with the last one's handover note. A block is at most 4 heavy checks or 12 light ones. Every check says what must be true before it
+starts, the exact presses, and what a pass is in numbers. Evidence goes to the workshop repo, one file per check, a picture for every look.
+Every file says "outside monitor".
+
+| Block | What | Notes |
+|---|---|---|
+| 0. Setup | Nobody else holds the Deck. Build equals the tip. Keep-awake hold taken and read back. Settings, chats, notes and library backed up to this PC and checked. Installed models and versions written down. A test chat made | Backups never go into a repo |
+| 1. Measurements the fixes wait for | The dock, one press at a time, with who asked for each scroll. The slider ring. Hades while an answer is written. Every tab's look check on the build plan 113 left. Any of plan 113's own checks still owed | Feeds wave 2 and gives the "before" for lanes UC and MN |
+| 2. The 26, no download and no game, two drivers | Numbers 8 to 13, 15, 17, 19, 20, 22, 23 and 26 | After S1. Number 16 once lane LC has landed |
+| 3. The stand-in AI | Numbers 3 to 7, 14 and 21. Lane SM's check | After lane SA |
+| 4. Downloads | Cancel on the download bar with a note open and after reopening (V3). The boxes that name the storage site (V13). A community copy pulled, then removed (part of V12) | V3 needs a download over 1 GB |
+| 5. A light game | Numbers 1 and 2. The "Headline first" pictures (P1). The made-up-boss half of the borrowed advice (K2). Free play on Main | |
+| 6. The notes library | Slow removal (V4, number 25). The test library in: "gunner or scout", Yoshi's Story. Your library put back, files and version setting both checked | A put-back has two halves |
+| 7. After each batch of landings | One deploy, never under a running game. One check per fix. Free play on Main with and without a game. The look check on each tab a fix touched | A second failure goes to S4 |
+| 8. The wipe | The auditor reads the steps first. The log after a wipe (V14), the PC address box's name (V22), number 18, setup without the note-search model (part of F11), the released 0.6.0 tried once. Then everything put back and compared with block 0 | One wipe serves all of it |
+| 9. The films | The missing README clips, and the Developer tab with Reduce Motion on | New wording for every take |
+| 10. The heavy game | Number 24, last of the unattended blocks | If the Deck stops answering and a Steam restart does not bring it back, Deck work stops and the session says so |
+| End | Smoke test on the final build. Test chats, chips and models removed, the AI's address and every setting as in block 0, the game closed, the holds released, then the night command | |
+
+**When a gap opens,** the driver takes from this list, in order: the untried rows at the bottom of
+[the owed-checks page](assets/114-owed-checks.md) that the rig can reach, the saved walks replayed at Tiny and at Large text, and a free-play
+sweep of a tab nobody touched. What it finds is filed like any new bug.
+
+**The Deck's own screen (you pull the cable, one minute).** Then the rig runs V20, V32 and the small own-screen pieces by itself, and you
+look over each tab once (V1).
+
+## 10. What stays yours, shortest first
+
+33 entries, about 2 hours 40 minutes. The session puts each on [your checks page](https://claude.ai/code/artifact/3e5ec678-b219-439d-b952-139d75ff2db4), in a "Plan 114" round, with its
+pictures, so the first group needs only a phone. The letters are those of the owed-checks page.
+
+| When | What | Minutes |
+|---|---|---|
+| From your phone | Ten yes-or-no questions with pictures: V15, V26, V35, V37, F2, F7, Q3, Q4, Q7, Q9 | 15 |
+| Cable out | One look at every tab, then the rig carries on | 5 |
+| At the Deck, by hand | Steam's keyboard, a finger, typing a model name, how smooth it feels: V5, V12, V27, V36, F3, F5, F9, F15, P1 | 24 |
+| On the child account | V6, V18, F4, F6, F13 | 25 |
+| In an evening of play | The memory bar, keep-alive, Auto mode: F10, F12, F14 | 15 |
+| Reading | The ten replies, plan 100's wording, two samples of ten, ten old notes: Q1, Q2, Q5, Q10 | 55 |
+| Any time | Install from the README's address (F1). The night report and the safety stop (P3) | 18 |
+
+Two more things only you can do: publish the new notes library, and say yes to the README clips.
+
+## 11. Paperwork, new bugs, and staying awake
+
+**Both roadmaps are brought up to date after every landing and every Deck block,** by the bookkeeper, from result lists copied out of the
+evidence files. The session checks each of its commits and the auditor samples them. Nothing is called verified that was not.
+
+**The bookkeeper's first sweep, before any lane:** your answers and picks as a decision, word for word. The five bugs of section 13
+that are not on a list yet. The Stop press closed on your word. The Decky entry corrected. The Yoshi entry's cause corrected. V9 and V19 closed with
+their evidence named. The eight stale lines at the bottom of the owed-checks page made true. A testing row for every lane. Whatever plan 113
+already fixed.
+
+**A new bug found on the way** goes on the roadmap the same hour and gets a real try in this session: one round, audited like any other, and a
+second with the second opinion if the first misses. **A new owed check** runs in the next block if the rig can reach it. Both go in the report.
+
+**Staying awake**
+
+- **This PC:** `python scripts/keep_awake.py --hours 14` in the background from the first minute, started again before it runs out, and the
+  app's own keep-awake asked for.
+- **The Deck:** the rig's keep-awake hold, taken at the start of every block and read back. In any gap one harmless press every five minutes.
+  The battery is read at every block's start, and under 20 percent the session says so and stops pressing.
+- **The usage windows:** the session does not stop or wait for one. If the limit itself cuts everything off, a background timer set for the
+  reset and a check every twenty minutes wake it, and each helper goes on from its own copy. The weekly limit works the same way. Paid extra
+  usage is off in your account, so nothing costs more.
+- **Your check-ins:** the log (section 15) gets a few lines after every landing and every block and is committed. A question for you goes on a
+  list with the safest choice taken meanwhile. The phone rings only when something is truly stuck.
+
+**Never:** call a bug fixed that was not seen fixed, or write "passed" for a check that was closed on your word. Merge to main. Push outside
+section 12, call 1. Switch branches in the shared folder, stage everything, or stash. Type a PIN, a password or a real key. Ask a test question
+in one of your chats. Print the settings file's values. Publish a library. Reload the plugin under a running game. Delete anything of yours
+that is not in a backup made that hour. Leave a test model, the stand-in's address or a network rule on the Deck. Raise a file's size limit.
+
+## 12. Calls in words: what holds if you say nothing
+
+| # | The question | Holds if you say nothing |
+|---|---|---|
+| 1 | Pushing | Two pushes to `experimental` if the push switch is on (section 14): one after lane GH, to see GitHub turn green, and one at the end. With the switch off you get the one command instead |
+| 2 | Words after a broken status mark show while the answer is written, not at its end | Built. It is rare, and nothing new is drawn |
+| 3 | Which single words still mean "the Deck's power" | A word counts alone only when it has no other meaning in games ("TDP", "wattage"). The rest need a second word beside them or the Deck named. The list goes in the report |
+| 4 | The released 0.6.0 is installed for one try in the wipe block | Yes, then today's build is put back |
+| 5 | If Fable's own weekly limit runs out | Opus 5.6 max audits until it is back. The log says which changes |
+| 6 | The new notes library | Not published. It holds your class names and the fixes of plans 104 to 111, and waits on your two reads of ten |
+| 7 | The follow-up rule after "I have no notes" | Stays off, even if lane FR finds a better one. You see the numbers |
+| 8 | The Developer tab's settle | Stays open. If the film shows nothing, the report says so and asks once |
+
+## 13. Found while planning, for your attention
+
+- **GitHub's own test run has been red since 16 November, on ten pushes in a row,** and neither roadmap says so. The latest run has 15
+  back-end tests failing. Our own full checks run on this PC, on Windows, and were green. GitHub runs Linux. **All 15
+  look like mistakes in the tests, not in the plugin.** Twelve are proven: their folders lie outside the home folder on GitHub, which the plugin
+  rightly refuses, and moving the home folder on this PC makes the same twelve fail (all 23 tests in those four files pass otherwise). One needs a
+  helper package GitHub does not have. The last two are read from the code only: a test that gives a folder a name the plugin still reads, and one
+  that expects two threads never to share a number. Until then a real break would not stand out there.
+- **The suggestion buttons match pieces of words.** "Temple" counts as "temp", so a temple question gets heat buttons. Read in the code, not
+  tried.
+- **Two old failures sit only in the hand-testing pages:** Hades story detail while an answer is written (18 September) and the slider ring
+  (26 September). Both get a new measurement in block 1.
+- **The Yoshi's Story entry has the wrong cause.** It is not about typing "ys". A game started under the name "Yoshi's Story" gets no notes,
+  because of the apostrophe. Four other games with a comma, colon or apostrophe in their names are helped by the same fix.
+- **Two entries were already answered:** the Decky README note (you said no on 20 December) and the Stop press (it has had a guard of 0.6 seconds
+  all along, and the rig pressed seconds later).
+- **The PC measuring script searches every game when it cannot place one,** while the plugin attaches nothing. So some of our measured scores
+  may not match what a player gets. Lane MQ.
+- **"Save memory" is the default screenshot size,** so a message that says "try Save memory" helps almost nobody. Board 13 has other words.
+- **Plan 113 has already fixed most of the tests that fail by chance.** Four are left for lane GH. It also found six new bugs in one evening, all
+  small, by writing tests for the D-pad. They are on the roadmap and in section 7.
+
+## 14. Before you say go
+
+1. **Plan 113 has reported,** and no other chat is landing or using the Deck. The session checks this itself.
+2. **Your picks on board 13** (section 4). Without a pick that bug stays open.
+3. **Section 12:** write back only where you disagree.
+4. **Best moment:** after Wednesday 23 December, 08:00, when the week's usage starts again. At 01:13 on 22 December the week stood at 62 percent,
+   and Fable's own week at 53. The last sweep of this size ran from the evening of 14 December into 16 December.
+5. **The Deck:** official charger in, monitor in, no game running, and Steam's own auto-sleep off while plugged in.
+6. **This PC:** plugged in, Windows updates paused, phone notifications on in the Claude app.
+7. **The push switch,** if the session should push by itself: `BONSAI_ALLOW_PUSH=1` set before the app starts.
+8. **Open a new chat in the bonsAI folder, pick Opus 5.6 at extra-high effort, choose a permission mode that does not stop to ask,** and say
+   "Run plan 114".
+
+---
+
+## 15. The log
+
+Empty until go.
+
+## 16. The report
+
+Empty until the end. It leads with what needs you, then what was fixed and seen working, what landed with its check still owed, what failed or
+stayed unclear and why, what was found, the 26 checks in two lists ("passed" and "closed on your word"), and what is left. With it, as
+[AGENTS.md](../../AGENTS.md) asks: the summary of the code work and a plain guide to how the plan landed in the code.

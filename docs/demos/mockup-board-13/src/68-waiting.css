@@ -1,0 +1,30 @@
+<style>
+/* ============================================================
+   Board 13, copied from board 11: show which tabs and which calls still wait for a pick (the maintainer's ask, 2026-12-14:
+   "for tabs that are waiting my input, can you make that obvious on the tab"). The marks are added by
+   78-waiting.js after the kit has drawn the page; the kit itself (board 2's) is not changed.
+   Amber means "waiting for you"; the kit's own green (--leaf) already means "picked".
+   ============================================================ */
+:root { --wt-amber: #f5b942; --wt-amber-ink: #2a1c00; }
+
+/* the tab button */
+.tabbtn .tab-wait { justify-self: start; margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.25; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.tabbtn[data-wait="yes"] { border-color: var(--wt-amber); box-shadow: inset 0 3px 0 var(--wt-amber); }
+.tabbtn[data-wait="yes"][aria-selected="true"] { border-color: var(--wt-amber); box-shadow: inset 0 3px 0 var(--wt-amber), inset 0 -2px 0 var(--leaf); }
+.tabbtn[data-wait="yes"] .tab-wait { background: var(--wt-amber); color: var(--wt-amber-ink); }
+.tabbtn[data-wait="no"] .tab-wait { padding-left: 0; color: var(--leaf); }
+.tabbtn[data-wait="no"]:not([aria-selected="true"]) .tab-name { color: var(--ink-2); }
+
+/* the line above the tab strip: what is left, with a button per waiting tab */
+#wait-line { margin: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 14.5px; color: var(--ink); }
+#wait-line[hidden] { display: none; }
+#wait-line .wt-lead { font-weight: 700; color: var(--wt-amber); }
+#wait-line[data-wait="no"] .wt-lead { color: var(--leaf); }
+#wait-line button { font: inherit; font-size: 13.5px; font-weight: 700; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--wt-amber); background: color-mix(in srgb, var(--wt-amber) 14%, transparent); color: var(--wt-amber); cursor: pointer; }
+#wait-line button:hover, #wait-line button:focus-visible { background: var(--wt-amber); color: var(--wt-amber-ink); }
+
+/* the heading of each call inside a tab */
+.group-title .call-state { display: inline-block; vertical-align: middle; margin-left: 10px; font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0; line-height: 1.3; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.group-title .call-state[data-wait="yes"] { background: var(--wt-amber); color: var(--wt-amber-ink); }
+.group-title .call-state[data-wait="no"] { color: var(--leaf); border: 1px solid color-mix(in srgb, var(--leaf) 45%, transparent); }
+</style>

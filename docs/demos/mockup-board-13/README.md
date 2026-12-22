@@ -24,12 +24,15 @@ only work on the live page).
 
 | Tab | Title | Store id | Options | Suggested | Picked | Files |
 |---|---|---|---|---|---|---|
-| 1 | Accent menu cut off | `b13-t1` | `a1-today`, `a1-A`, `a1-B` | `a1-A` | waiting | `61-accent.css`, `71-accent.js` |
-| 2 | "Save to Desktop no" | `b13-t2` | `b1-today`, `b1-A`, `b1-B`, `b1-C` | `b1-C` | waiting | `62-chats.css`, `72-chats.js` |
-| 3 | A star that does nothing | `b13-t3` | `c1-today`, `c1-A`, `c1-B` | `c1-A` | waiting | `63-star.css`, `73-star.js` |
-| 4 | "Picture too big" | `b13-t4` | `d1-today`, `d1-A`, `d1-B` | `d1-A` | waiting | `74-picture.js` |
-| 5 | Test talk on a tab | `b13-t5` | `e1-today`, `e1-A` | `e1-A` | waiting | `75-developer.js` |
-| 6 | "Ask failed" | `b13-t6` | `f1-today`, `f1-A`, `f1-B` | `f1-B` | waiting | `66-popup.css`, `76-popup.js` |
+| 1 | Accent menu cut off | `b13-t1` | `a1-today`, `a1-A`, `a1-B` | `a1-A` | **`a1-A`** | `61-accent.css`, `71-accent.js` |
+| 2 | "Save to Desktop no" | `b13-t2` | `b1-today`, `b1-A`, `b1-B`, `b1-C` | `b1-C` | **`b1-C`** | `62-chats.css`, `72-chats.js` |
+| 3 | A star that does nothing | `b13-t3` | `c1-today`, `c1-A`, `c1-B` | `c1-A` | **`c1-B`** | `63-star.css`, `73-star.js` |
+| 4 | "Picture too big" | `b13-t4` | `d1-today`, `d1-A`, `d1-B` | `d1-A` | **`d1-B`** | `74-picture.js` |
+| 5 | Test talk on a tab | `b13-t5` | `e1-today`, `e1-A` | `e1-A` | **`e1-A`** | `75-developer.js` |
+| 6 | "Ask failed" | `b13-t6` | `f1-today`, `f1-A`, `f1-B` | `f1-B` | **`f1-A`** | `66-popup.css`, `76-popup.js` |
+
+All six were picked on 2026-12-22, with no comments. The picked words are copied into
+[plan 114, section 4](../../planning/114-bugs-and-verify-toward-zero-sixth-sweep.md).
 
 `53-page.css` and `53-page.js` hold the folded tab that tabs 1 and 5 share. `63-star.css` also holds the pop-up that
 tab 6 uses, so `ONLY=6` draws tab 6 without it. `68-waiting.css` and `78-waiting.js` mark the tabs that still wait for a

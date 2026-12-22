@@ -6,7 +6,7 @@ the chat. Plain language on purpose: this file is for the maintainer first.
 
 **Status: PLANNED, and nothing is in its way any more. Plan 113 reported on 2026-12-22 and is closed after its second step. This plan
 starts when the maintainer opens a new chat and says "Run plan 114".** The number after D152 in the decisions file, mock-up board 13 and the row prefix `P114-` are meant for this plan. Check all
-three at go, because other chats take numbers too.
+three at go, because other chats take numbers too. **Your six picks on board 13 are in (section 4).**
 
 **Its working files**
 
@@ -34,7 +34,7 @@ time, and end with both lists as short as honesty allows.
 
 | List | Today | What this session can do | What is likely left |
 |---|---|---|---|
-| Main roadmap, Bugs | 26, and 30 once the four found while planning are filed (section 13). Seven of the 26 were found by plan 113 on the same night | 1 closes on your word, 5 wait for your picks on board 13, 1 is drawn first, the rest get a fix or a measurement | **3 to 8.** The Developer tab's small settle (you left it open), the README clips until your yes, the call that is drawn first, and any fix that misses its bar |
+| Main roadmap, Bugs | 26, and 30 once the four found while planning are filed (section 13). Seven of the 26 were found by plan 113 on the same night | 1 closes on your word, 5 are built from your picks on board 13, 1 is drawn first, the rest get a fix or a measurement | **3 to 8.** The Developer tab's small settle (you left it open), the README clips until your yes, the call that is drawn first, and any fix that misses its bar |
 | Knowledge base, Bugs | 3, and 4 with the measuring script (section 13) | 3 get a fix. The fourth gets one more try at a better rule, which stays switched off | **1** |
 | Plan 113's own Deck checks | 9 rows | All 9 by the rig. One piece of one row needs the child account | **0,** but for that piece |
 | Everything owed a check or an answer, both roadmaps | 73 entries | 5 by the rig, 2 by paperwork, up to 25 through the 26 checks you answered (section 6) | **About 41.** 33 of them wait only on you, about 2 hours 40 minutes in all, a third of it reading (section 10) |
@@ -70,30 +70,44 @@ forecasts, not promises. Three rules keep them honest:
 
 ## 4. Your picks on board 13
 
-**Board 13:** <https://claude.ai/artifact/7t8ftqaDJRbPWGhFZkfTzY>. Open it in a web browser signed in to claude.ai, or your picks are not saved. A phone
-is fine, it works by tap.
+**All six are picked** (22 December, 08:26 to 08:31, read from the page at 08:33). You wrote no comments. The board:
+<https://claude.ai/artifact/7t8ftqaDJRbPWGhFZkfTzY>. **The session builds exactly these.** Three differ from what was suggested, so do not build
+from an older copy of this table. It reads the page once more at go, and if you changed a pick there, the page wins.
 
-One tab per call, "Today" first on each. **The session builds only what is picked. With no pick, nothing is built and the entry stays
-open.** It reads the page again at go and at every check-in of yours, and builds from the page, not from this table.
-
-| Tab | Today | The choices | What a pick starts |
+| Tab | Today | Your pick | Lane |
 |---|---|---|---|
-| 1. Accent menu cut off | The last choice, "Wild", lies under the bottom bar | **A: it always opens upward** (suggested, as the two menus in the question bar do). B: it opens to the side with room | Lane MN |
-| 2. "Save to Desktop no" | At Large text the button's last letters are cut off | A: the words go onto a second line. B: a row of its own. **C: shorter words, "Save to Desktop"** (suggested) | Lane MN |
-| 3. A star that does nothing | The AI is on a PC, and you star a model that only the Deck has | **A: a short pop-up says why** (suggested). B: the star is dimmed, with the reason under the name | Lane ST |
-| 4. "Picture too big" | The advice names a choice that is gone, and most people already have the smallest size | **A: the advice fits your setting** (suggested). B: one message for both | Lane WD |
-| 5. Test talk on a tab | The Developer tab explains two rows in a tester's words | **A: the same in everyday words** (suggested) | Lane WD |
-| 6. "Ask failed" | An answer breaks off while bonsAI is closed, and the pop-up starts a technical sentence that Steam cuts off | A: what happened to your answer. **B: the same, with the reason** (suggested) | Lane AW |
+| 1. Accent menu cut off | The last choice, "Wild", lies under the bottom bar | **A: it always opens upward,** as the two menus in the question bar do | MN |
+| 2. "Save to Desktop no" | At Large text the button's last letters are cut off | **C: shorter words, "Save to Desktop"** | MN |
+| 3. A star that does nothing | The AI is on a PC, and you star a model that only the Deck has | **B: the star is dimmed, with the reason under the name** (suggested was A) | ST |
+| 4. "Picture too big" | The advice names a choice that is gone, and most people already have the smallest size | **B: one message for both settings** (suggested was A) | WD |
+| 5. Test talk on a tab | The Developer tab explains two rows in a tester's words | **A: the same in everyday words** | WD |
+| 6. "Ask failed" | An answer breaks off while bonsAI is closed, and the pop-up starts a technical sentence that Steam cuts off | **A: what happened to your answer, without the reason** (suggested was B) | AW |
 
-**Worth knowing before you pick.** New words on tabs 3 to 6 are proposals, so change any of them in a comment. What the drawers found
-for whoever builds a pick is in [the board's notes](../demos/mockup-board-13/README.md):
+**The picked words, copied from the board.** They are built letter for letter.
+
+- **Tab 3, under the model's name:** "Not on the PC". With the PC off: "PC did not answer". While the box still asks: "Checking the PC…". The
+  ring can land on the dimmed star and A does nothing. **Nothing is saved by that press.** Today it is, without a word. While the PC is off,
+  every star is dimmed.
+- **Tab 4:** "The picture was too big for the AI to read. Close your game, or set Screenshot quality to Save memory in Settings. Then ask
+  again."
+- **Tab 5:** the three texts under `A` in `docs/demos/mockup-board-13/src/75-developer.js`. The rows' names stay.
+- **Tab 6, some of it arrived:** "The answer stopped early", then "The part that arrived is kept in the chat." **Nothing arrived:** "The answer did
+  not come through", then "Open bonsAI to ask again." **Not known:** "bonsAI lost track of your answer", then "It may still arrive. Open bonsAI to
+  look."
+
+**Worth knowing for whoever builds.** More is in [the board's notes](../demos/mockup-board-13/README.md):
 
 - **Tab 1.** Opening upward needs Steam to slide the page when the button is high up. It does that for this menu today. The upward case is
   worked out, not seen, and it is tightest on the Deck's own screen, which waits for the cable.
-- **Tab 3.** Today the press is saved without a word, and the model goes to the front of the list. The case was never seen on the Deck.
-- **Tab 4.** That closing the game helps with a picture is worked out, not tried. If you pick A or B, Deck block 1 tries it first.
-- **Tab 6.** The part that arrived is kept only when a later part of a long answer failed. If the first part breaks off, its words are lost
-  today.
+- **Tab 3.** The case was never seen on the Deck. The second line makes the row taller, so this is a layout change and lane ST is Opus medium.
+  "Missing" is also what the code says today for a PC that is off or still loading, so the row needs the box's own list state.
+- **Tab 4.** That closing the game helps with a picture is worked out, not tried. It needs a game heavy enough to make a picture fail, so Deck
+  block 10 tries it. The words are built before that, as you picked them. If closing the game does not help, the report says so and asks you again.
+- **Tab 6.** "Kept" is true only when a later part of a long answer failed. If the first part breaks off, its words are lost today, and that counts as
+  "nothing arrived".
+
+**Board 14 is not part of this plan.** You picked the simpler app there the same morning (one answer control, asking for permissions in the
+chat, four tabs with plainer names). Another chat plans it. This session fixes the tabs and names as they are now, and takes nothing from it.
 
 ## 5. Who does what
 
@@ -118,7 +132,7 @@ ten helpers run at once, started two minutes apart.
   a half-written mark, or a spoiler whose cover has not arrived yet, is the risk.
 - **"Thermal" and the other single words (lane TH): Opus medium.** Each word needs its own decision, and a real question about heat or
   battery must still get its power notes.
-- **The two menus (lane MN) and the slider ring (lane KS): Opus medium,** as every layout fix is.
+- **The two menus (lane MN), the dimmed star (lane ST) and the slider ring (lane KS): Opus medium,** as every layout fix is.
 - **Nothing needs more than that at the start.** No open bug is known to crash the Deck or lose data. The one old spoiler failure (Hades,
   lane HS) is measured again first.
 
@@ -198,13 +212,14 @@ Wave 1 starts at go, all of it, because no lane there waits for the Deck. Lanes 
 | KS | The "Keep models loaded" slider's ring sits 3.5 points too high | Opus medium, if it is still so | The ring's middle is within 1 point of the dot's |
 | HS | On Hades, story detail while an answer is written (failed 18 September) | Opus medium, only if it fails again | The cover shows while the answer is being written |
 
-**Wave 3, on your picks on board 13**
+**Wave 3, from your picks on board 13 (section 4).** The picks are in, so ST, WD and AW start with wave 1. MN waits only for its "before" in
+Deck block 1.
 
 | Lane | The bugs | Model | Pass |
 |---|---|---|---|
-| MN | The Accent menu hides "Wild". The chats menu cuts "Save to Desktop note" at Large | Opus medium | Every row of both menus is whole and above the bottom bar, at Normal and at Large |
-| ST | No notice for a star on a model the PC lacks | Sonnet high | The press shows the picked words. A PC that cannot be reached is not called "missing" |
-| WD | The "picture too big" words, and the test name on the Developer tab | Sonnet high | The picked words, everywhere they appear |
+| MN | The Accent menu hides "Wild". The chats menu cuts "Save to Desktop note" at Large | Opus medium | The Accent menu opens upward and all four choices are whole, at Normal and at Large. The chats menu says "Save to Desktop", whole at every size, and still saves the note |
+| ST | No notice for a star on a model the PC lacks | Opus medium | The star is dimmed and the right one of the three reasons stands under the name. A does nothing and saves nothing. A PC that cannot be reached is not called "missing". With the PC on, a model it has can still be starred |
+| WD | The "picture too big" words, and the test name on the Developer tab | Sonnet high | The picked words, everywhere they appear, the troubleshooting guide too |
 | AW | The pop-up for an answer that broke off while the panel was closed | Sonnet high | The picked pop-up shows once, and only then |
 
 **No lane, only Deck work or paperwork**
@@ -262,7 +277,7 @@ Every file says "outside monitor".
 | 7. After each batch of landings | One deploy, never under a running game. The first open after it is read once (group G2). One check per fix. Free play on Main with and without a game. The look check on each tab a fix touched | A second failure goes to S4 |
 | 8. The wipe | The auditor reads the steps first. The log after a wipe (V14), the PC address box's name (V22), number 18, setup without the note-search model (part of F11), the released 0.6.0 tried once. Then everything put back and compared with block 0 | One wipe serves all of it |
 | 9. The films | The missing README clips, and the Developer tab with Reduce Motion on | New wording for every take |
-| 10. The heavy game | Number 24, last of the unattended blocks | If the Deck stops answering and a Steam restart does not bring it back, Deck work stops and the session says so |
+| 10. The heavy game | Number 24, last of the unattended blocks. Then the claim in pick 4: a question with a picture that fails beside the game, asked again with the game closed. If no picture fails, it is written "could not run" | If the Deck stops answering and a Steam restart does not bring it back, Deck work stops and the session says so |
 | End | Smoke test on the final build. Test chats, chips and models removed, the AI's address and every setting as in block 0, the game closed, the holds released, then the night command | |
 
 **What plan 113's night on the Deck taught, for whoever writes the blocks**
@@ -365,10 +380,11 @@ that is not in a backup made that hour. Leave a test model, the stand-in's addre
 
 ## 14. Before you say go
 
-1. **Plan 113 has reported** (22 December). No other chat is landing or using the Deck. The session checks this itself.
-2. **Your picks on board 13** (section 4). Without a pick that bug stays open.
+1. **Plan 113 has reported** (22 December). No other chat is landing or using the Deck. The session checks this itself. At 08:33 on 22 December the
+   brainstorming chat was writing a plan for the simpler app (board 14). That one waits: it changes the same tabs, so it is not built while this session runs.
+2. **Your picks on board 13: done,** all six (section 4).
 3. **Section 12:** write back only where you disagree.
-4. **Best moment:** after Wednesday 23 December, 08:00, when the week's usage starts again. At 01:13 on 22 December the week stood at 62 percent,
+4. **Best moment:** after Wednesday 23 December, 08:00, when the week's usage starts again. At 08:33 on 22 December the week stood at 62 percent,
    and Fable's own week at 53. The last sweep of this size ran from the evening of 14 December into 16 December.
 5. **The Deck:** official charger in, monitor in, no game running, and Steam's own auto-sleep off while plugged in.
 6. **This PC:** plugged in, Windows updates paused, phone notifications on in the Claude app.

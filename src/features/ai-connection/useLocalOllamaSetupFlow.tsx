@@ -62,6 +62,11 @@ import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
  */
 let heldDownloadsOffLine = false;
 
+/** Test-only: forgets that line, so one test's refused press does not open the next test's tab on it. */
+export function resetHeldDownloadsOffLineForTests(): void {
+  heldDownloadsOffLine = false;
+}
+
 /**
  * True from the moment a tab saw a real setup or update running until its finish has been told. A box rebuilds the tab
  * (and the tab's refs with it), so the finish notice cannot live in a ref: a run that ended while a box had closed Quick

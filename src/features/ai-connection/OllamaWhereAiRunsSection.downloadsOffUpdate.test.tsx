@@ -24,6 +24,7 @@ vi.mock("@decky/ui", async () =>
 );
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
+import { resetHeldDownloadsOffLineForTests } from "./useLocalOllamaSetupFlow";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import {
@@ -83,6 +84,7 @@ beforeEach(() => {
   resetFakeDeckyRpc();
   resetSettingsLoadedSignalForTests();
   resetModalReturnFocusRegistry();
+  resetHeldDownloadsOffLineForTests();
   setDownloadPermissionBridge(null);
   hoisted.modals = [];
   setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.40.2", models: ["a:1"] }));

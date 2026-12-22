@@ -417,6 +417,16 @@ verdict does not change.
 
 **Update 2026-10-18 (plan 96 docs sweep, after Deck blocks D and E):** the "Owed" cells in the lane rows above were written before the Deck blocks ran. First Deck result per lane, from the testing rows (P96-*): passed first time in block D were lanes F3 (once the notice opens), F14 (greyed in a new chat, block E), F15, F18 (one Qwen row not listed), F19, F20, F23, F26, N2 and N3 (help chip UNCLEAR there), and the picker half of F5 and F16; F1 (no button drawn), F4 (steps unreachable), F6, F11 and the Ask pill failed in block D and passed after the second round in block E; F2 passed for its loading line (the warm-up half is owed); F22 passed for size and its pace is the maintainer's eye; F8's first try failed before its fix and the second try is owed; F9, F10 and F13 could not run (they need a Deck without the voice engine or Ollama); N1 passed in block E.
 
+**Plan 113 helper runs (2026-12-22, tests for what nothing held).** One row per lane, in the columns above. All landed with no code follow-up from the helper, all five together, with the full check green.
+
+| Date | Task | Label | Model and effort | Checks green first time? | Review problems | Rounds to land | New tests fail without the fix? | Deck first time? | Tokens in / out / cache read | Turns | Tool calls | Minutes | $ at list |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | Plan 113 lane A: tests for the title bar and Down into the chat (3 commits) | lane A | Sonnet 5.6 high | Full check green on the landing | The session edited the opening note (plan number taken out) | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
+| 2026-12-22 | Plan 113 lane B: paperclip menu and Search typing tests (2 commits) | lane B | Sonnet 5.6 high | Full check green on the landing | The session edited the opening note (plan number taken out) | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
+| 2026-12-22 | Plan 113 lane C: Permissions walk and update box tests (2 commits) | lane C | Sonnet 5.6 high | Full check green on the landing | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
+| 2026-12-22 | Plan 113 lane D: where the highlight starts, the third Left, the ring after an answer (3 commits) | lane D | Sonnet 5.6 high | Full check green on the landing | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
+| 2026-12-22 | Plan 113 lane E: five older tests put right (5 commits) | lane E | Sonnet 5.6 high | Full check green on the landing | The session fixed one wrong key in a stand-in reply and one note (`26ca338fb`) | not recorded | not recorded | not recorded | 285,171 total (split not recorded) | not recorded | 71 | 32 | not recorded |
+
 ### 4c. The Sonnet 5.5 trial (2026-09-28, the maintainer's idea)
 
 Five settings (Sonnet 5.5 low, medium, high; Opus 5.5 low, medium) each did the same five jobs, reviewed blind:

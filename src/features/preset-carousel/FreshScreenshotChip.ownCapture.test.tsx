@@ -91,6 +91,7 @@ describe("the one exception: the reopening right after bonsAI's own capture (pla
     setRpcHandler("take_steam_screenshot", () => ({ success: true, item: freshItem() }));
   });
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -193,11 +194,19 @@ describe("the one exception: the reopening right after bonsAI's own capture (pla
     const arrive = await ownCaptureThenReopen();
     steam.offerDeclines = 1;
     const chipUnderRing = ring();
-    await arrive();
+    /* The test's own clock: on the real one a busy PC ran the second try before the press was made. */
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    let delivered = false;
+    const arrived = arrive().then(() => (delivered = true));
+    /* The picture's delivery only, a millisecond at a time: the next try is 50 ms after the first. */
+    for (let ms = 0; !delivered && ms < 40; ms += 1) await vi.advanceTimersByTimeAsync(1);
+    expect(delivered, "the picture never arrived").toBe(true);
+    await arrived;
+    expect(steam.offerDeclines, "the first try has not been made").toBe(0);
     /* One step: the screen is only redrawn at its end, so the next try comes before the redraw. */
-    await act(async () => {
+    act(() => {
       chipUnderRing!.dispatchEvent(new CustomEvent("vgp_onbuttondown", { detail: { button: 12 }, bubbles: true }));
-      await new Promise((r) => setTimeout(r, 120));
+      vi.advanceTimersByTime(120);
     });
     expect(steam.transfers).toEqual([]);
     expect(ring()).toBe(chipUnderRing);

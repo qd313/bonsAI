@@ -598,7 +598,7 @@ beforeEach(() => {
       }));
       setRpcHandler("fetch_ollama_catalog_metadata", () => ({
         source: "live",
-        tags: { OUTSIDE: { exists: true, size_bytes: 17_179_869_184 } },
+        tags: { [OUTSIDE]: { exists: true, size_bytes: 17_179_869_184 } },
       }));
 
       renderModal();

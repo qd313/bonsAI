@@ -123,7 +123,8 @@ function props(turn: AskThreadCollapsedTurn): MainTabChatTranscriptProps {
 
 /**
  * The screen, drawn, with its tap-to-define words already answered. They are asked for at the first drawing, and their
- * arrival draws the answer's text afresh, an opened cover shut again; on the Deck they land before anyone can press.
+ * arrival draws the answer's text afresh, an opened cover shut again. On the Deck they normally land before
+ * anyone can press.
  */
 async function drawScreen(turn: AskThreadCollapsedTurn): Promise<TranscriptWalk> {
   const s = panel.draw(<MainTabChatTranscript {...props(turn)} />, STAMP, names);

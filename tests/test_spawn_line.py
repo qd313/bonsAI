@@ -121,6 +121,8 @@ class Weights(unittest.TestCase):
         self.assertAlmostEqual(sl.message_cost("claude-opus-5-5", usage), 8.0)
 
     def test_longest_key_wins(self):
+        self.assertEqual(sl.prices_for("claude-opus-5-6"), sl.PRICES["opus-5-6"])
+        self.assertEqual(sl.prices_for("claude-sonnet-5-6"), sl.PRICES["sonnet-5-6"])
         self.assertEqual(sl.prices_for("claude-opus-5-5"), sl.PRICES["opus-5-5"])
         self.assertEqual(sl.prices_for("claude-opus-5"), sl.PRICES["opus-5"])
 

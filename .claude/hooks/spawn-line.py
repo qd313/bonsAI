@@ -36,7 +36,8 @@ UNIT_SHORT = "$"
 # Prices in US dollars per million tokens: (input, output, cache write 5 min, cache read).
 # Source: the claude-api skill's model table, cached 2026-10-06, read 2026-10-16. Cache writes are
 # 1.25 times input, except where noted a 1-hour write is billed at 2 times input (handled in code).
-# Cache reads: the skill lists them for Opus 5.5 ($0.20), Sonnet 5.5 ($0.20) and Fable 5.1 ($0.25);
+# The 5.6 rows were read on 2026-12-22 (table cached 2026-12-10).
+# Cache reads: the skill lists them for Opus 5.6 and 5.5 ($0.20), Sonnet 5.6 ($0.10) and 5.5 ($0.20) and Fable 5.1 ($0.25);
 # the other rows use 0.1 times input, the usual rate, because the skill does not list them.
 # Haiku 5.5 is listed at $0.50 / $2.50 for prompts over 100K tokens; that tier is not modelled.
 # Keys are matched as substrings of the transcript's model id, longest key first, so
@@ -46,9 +47,11 @@ FALLBACK_PRICES = (5.00, 25.00, 6.25, 0.50)
 PRICES = {
     "fable-5": (10.00, 50.00, 12.50, 0.25),
     "mythos-5": (10.00, 50.00, 12.50, 0.25),
+    "opus-5-6": (4.00, 20.00, 5.00, 0.20),
     "opus-5-5": (4.00, 20.00, 5.00, 0.20),
     "opus-5": (5.00, 25.00, 6.25, 0.50),
     "opus-4": (5.00, 25.00, 6.25, 0.50),
+    "sonnet-5-6": (2.00, 10.00, 2.50, 0.10),
     "sonnet-5-5": (2.00, 10.00, 2.50, 0.20),
     "sonnet-5": (2.00, 10.00, 2.50, 0.20),
     "sonnet-4": (3.00, 15.00, 3.75, 0.30),

@@ -1,7 +1,9 @@
 # Plan 33: which model and effort to use for what
 
 **Status: POLICY since 2026-09-05 (D59, all five calls locked; Haiku is on a measured trial, § 4a). Helpers moved from
-Sonnet 5 high to Opus 5.5 medium/low on 2026-09-26, the maintainer's call after two blind trials (§ 4b).** The short form lives in
+Sonnet 5 high to Opus 5.5 medium/low on 2026-09-26, the maintainer's call after two blind trials (§ 4b).** On 2026-12-22 the maintainer moved Opus 5.5 and Sonnet 5.5
+to Opus 5.6 and Sonnet 5.6, same efforts and same list prices. No trial here has measured the 5.6 models: every result below
+was measured on the model it names. The short form lives in
 [AGENTS.md, 'Which model does which work'](../../AGENTS.md); this file is the evidence and the long form. A prompt-time hook hands every
 implementation kickoff the short table and asks for a gentle heads-up when the session is outside it; it never blocks.
 
@@ -60,16 +62,16 @@ means: write the code and tests. "Land" means: review each diff, cherry-pick, ke
 
 | Work | Plan | Implement | Land and review | Deck |
 |---|---|---|---|---|
-| ★★★★★ and ★★★★★★ feature | Fable 5.1 max, decisions and briefs only, not a 9,000-word document | Sonnet 5.5 high lanes | Opus xhigh | Opus xhigh or the orchestrator |
-| ★★★ and ★★★★ feature or bug | Opus xhigh | Sonnet 5.5 high lanes when the cause is known; Opus xhigh itself when it is not | Opus xhigh | same |
-| ★ and ★★ feature or bug | none, or Opus xhigh in the same session | Sonnet 5.5 high; Sonnet 5.5 medium when the fix is mechanical; Haiku 5.5 high for a mechanical ★ fix, on trial since 2026-10-08 (§ 4d) | Opus xhigh if it touches focus or settings plumbing, else none | same |
+| ★★★★★ and ★★★★★★ feature | Fable 5.1 max, decisions and briefs only, not a 9,000-word document | Sonnet 5.6 high lanes | Opus xhigh | Opus xhigh or the orchestrator |
+| ★★★ and ★★★★ feature or bug | Opus xhigh | Sonnet 5.6 high lanes when the cause is known; Opus xhigh itself when it is not | Opus xhigh | same |
+| ★ and ★★ feature or bug | none, or Opus xhigh in the same session | Sonnet 5.6 high; Sonnet 5.6 medium when the fix is mechanical; Haiku 5.5 high for a mechanical ★ fix, on trial since 2026-10-08 (§ 4d) | Opus xhigh if it touches focus or settings plumbing, else none | same |
 | Focus and layout (`[focus]`, `[layout]`, `[ui]`) | Opus xhigh, **after** a device measurement | Opus xhigh with the measurement in hand; Sonnet only for a fix whose cause the measurement already named | Opus xhigh | required; no fix is done until the row passes |
 | Pixel polish (dots, rings, fonts) | do not use Fable; the tools cannot see pixels | Opus xhigh with a measurement, else a human | | human eyes |
-| Backend and retrieval (`[KB]`, `[ollama]`) | Opus xhigh | Sonnet 5.5 high | Opus xhigh | the eval harness, not the Deck |
-| Refactor | Opus xhigh (§ 3) | Sonnet 5.5 medium lanes for moves; Opus xhigh for behavior-touching steps | Opus xhigh | after each landing batch |
-| Docs, roadmap bookkeeping, plain explanations | | the `bookkeeper` helper (Sonnet 5.5 medium); every status it changes names its evidence | | |
-| Read-only lookups with a checkable answer | | Haiku 4.5 on trial (§ 4a) or Sonnet 5.5 low | the caller greps to confirm | |
-| Deck QA driving | Opus xhigh writes the rows and expect strings | the `deck-driver` helper (Sonnet 5.5 medium) runs rows already written | Opus xhigh reads the failures | |
+| Backend and retrieval (`[KB]`, `[ollama]`) | Opus xhigh | Sonnet 5.6 high | Opus xhigh | the eval harness, not the Deck |
+| Refactor | Opus xhigh (§ 3) | Sonnet 5.6 medium lanes for moves; Opus xhigh for behavior-touching steps | Opus xhigh | after each landing batch |
+| Docs, roadmap bookkeeping, plain explanations | | the `bookkeeper` helper (Sonnet 5.6 medium); every status it changes names its evidence | | |
+| Read-only lookups with a checkable answer | | Haiku 4.5 on trial (§ 4a) or Sonnet 5.6 low | the caller greps to confirm | |
+| Deck QA driving | Opus xhigh writes the rows and expect strings | the `deck-driver` helper (Sonnet 5.6 medium) runs rows already written | Opus xhigh reads the failures | |
 
 Escalation rule: go up one tier only after the tier below has failed **on the device** twice with a
 measurement in hand. Going up because a fix "feels hard" is what the history says does not help.

@@ -2,7 +2,7 @@
 Title: bookkeeper-guard
 Purpose: PreToolUse hook on Edit / Write / MultiEdit / NotebookEdit. When the main chat is running on
          Fable and the target is one of the bookkeeping docs or a test file, it refuses the edit and
-         tells the session to hand the job to the `bookkeeper` helper (Sonnet 5.5 medium) instead.
+         tells the session to hand the job to the `bookkeeper` helper (Sonnet 5.6 medium) instead.
 Used for: keeping the expensive model on decisions and the cheap one on typing, without relying on the
           session remembering a rule late in a long transcript.
 Solves: instructions drift; a refused tool call does not. Plan 33 measured the model tier as the cost
@@ -103,7 +103,7 @@ def main():
         return
     deny(
         f"This chat is running on Fable, and {rel} is {what}. That typing belongs to the bookkeeper "
-        "helper (Sonnet 5.5 medium), not to the expensive model. Spawn the `bookkeeper` agent with the "
+        "helper (Sonnet 5.6 medium), not to the expensive model. Spawn the `bookkeeper` agent with the "
         "absolute checkout path and a brief that says, for each change, what a person will notice and "
         "what each row should read; it edits, runs the gates and reports back. Batch every edit from "
         "this landing into that one brief. If this is a one-off the maintainer has asked you to make "

@@ -10,11 +10,11 @@ The person running the session sets up the copies, the briefs, the baseline and 
 
 | Helper | Model and effort | Use for |
 |---|---|---|
-| `bugfix-lane` | Sonnet 5.5, high | A bug fix that needs a judgment |
-| `bugfix-lane-sonnet-medium` | Sonnet 5.5, medium | A mechanical fix: known cause, one obvious way |
+| `bugfix-lane` | Sonnet 5.6, high | A bug fix that needs a judgment |
+| `bugfix-lane-sonnet-medium` | Sonnet 5.6, medium | A mechanical fix: known cause, one obvious way |
 | `bugfix-lane-haiku-high` | Haiku 5.5, high | A mechanical one-star fix, with exact line ranges. Its own extra limits are in its file |
-| `feature-lane` | Sonnet 5.5, high | One feature of a feature session, built from the session's plan |
-| `kb-lane` | Sonnet 5.5, high | One piece of a knowledge-base session, from the plan the task names |
+| `feature-lane` | Sonnet 5.6, high | One feature of a feature session, built from the session's plan |
+| `kb-lane` | Sonnet 5.6, high | One piece of a knowledge-base session, from the plan the task names |
 
 The routing table that says which model does which work is in [AGENTS.md](../../AGENTS.md), "Which model does which
 work".
@@ -68,7 +68,7 @@ All of them are firm.
     its own commit rather than raising the limit.
 12. **Commit messages** say what changed and why, in plain language, and begin with what a person using the plugin would
     notice before any term of art. End each one with a `Co-Authored-By:` line naming the model you are actually running
-    on, for example `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+    on, for example `Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>`.
 13. **Git.** Stage files by name, never `git add -A`. Never `git push`, never `git rebase -i`. **Never `git stash`:** the
     stash list is one list shared by every copy, and two helpers stashing at the same moment once swapped each other's
     uncommitted work. To see your test fail without your change, save it with `git diff -- <files> >

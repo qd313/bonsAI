@@ -282,7 +282,7 @@ The model tier is the expensive lever, not the effort setting. Opus to Fable cos
 three times more per turn, and eight of ten times the usage limit stopped a session, it was a Fable session
 at max. Focus and layout fixes failed at every tier until someone measured on the device.
 
-**Every helper runs on Sonnet 5.5 since 2026-09-28** (the maintainer's call after a blind trial, plan
+**Every helper runs on Sonnet 5.6 since 2026-12-22** (before that 5.5, after a blind trial, plan
 75): high for features, knowledge-base work and fixes that need a judgment, medium for mechanical work.
 **One exception, since 2026-10-08** (plan 83): a mechanical one-star fix goes to Haiku 5.5 high
 (`bugfix-lane-haiku-high`), which won that job blind at a quarter of Sonnet's cost.
@@ -296,7 +296,7 @@ at max. Focus and layout fixes failed at every tier until someone measured on th
 | Pixel polish | a measurement or a person: the tools cannot see pixels | Opus extra-high | human eyes |
 | Knowledge base and back end | Opus extra-high | Sonnet high helpers | Opus. The answer-quality harness is the gate |
 | Documents and bookkeeping | | The `bookkeeper` helper, Sonnet medium. Every status it changes names its evidence | |
-| Read-only lookups with a checkable answer | | Haiku 5.5 or Sonnet 5.5 low. Whoever asked confirms with a search | |
+| Read-only lookups with a checkable answer | | Haiku 5.5 or Sonnet 5.6 low. Whoever asked confirms with a search | |
 | Deck testing | Opus writes the rows and the expected results | The `deck-driver` helper (Sonnet medium) runs rows already written. Never Haiku | Opus reads the failures |
 | A second opinion for whoever runs a big session | | The `advisor` helper, Fable 5.2 high, read-only: one question, one recommendation, each logged ([persona](docs/agents/advisor.md)) | |
 

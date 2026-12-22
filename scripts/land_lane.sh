@@ -34,12 +34,12 @@
 #                     step's full output is kept in land-<branch>-steps/ beside it, and a failing step
 #                     prints "FULL LOG KEPT: <path>"
 #   [working-branch]  defaults to experimental
-# Set LAND_COAUTHOR to the model running the session, e.g. "Claude Opus 5.5 <noreply@anthropic.com>".
+# Set LAND_COAUTHOR to the model running the session, e.g. "Claude Opus 5.6 <noreply@anthropic.com>".
 # Exit codes: 1 a precondition failed, 2 a real conflict (cherry-pick left open), 3 a gate failed.
 set -u
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BR="${1:?branch}"; BASE="${2:?base commit}"; LOGDIR="${3:?log dir}"; WORK="${4:-experimental}"
-COAUTHOR="${LAND_COAUTHOR:-Claude Opus 5.5 <noreply@anthropic.com>}"
+COAUTHOR="${LAND_COAUTHOR:-Claude Opus 5.6 <noreply@anthropic.com>}"
 STAGE="${LAND_STAGE:-all}"
 case "$STAGE" in all|pick|regen|gates) ;; *) echo "LAND_STAGE must be all, pick, regen or gates (got $STAGE)" >&2; exit 1 ;; esac
 LOG="$LOGDIR/land-${LAND_LOG_NAME:-$(echo "$BR" | tr '/' '-')}.log"

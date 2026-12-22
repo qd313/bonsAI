@@ -448,7 +448,7 @@ by side). Story: “the drawing is the design”.
 
 **Draw every open call that changes what a person sees or presses, before you ask.** Each choice at true size,
 from the real code, side by side on a board under `docs/demos`, with the link in the question. A written list of
-options was sent back. Opus 5.5 at medium or high draws, and Fable draws the complex ones or any the maintainer
+options was sent back. Opus 5.6 at medium or high draws, and Fable draws the complex ones or any the maintainer
 asks for. Words alone are for calls nothing on screen shows. Project rule since 2026-11-19 (AGENTS.md, "Writing
 to the maintainer"). Only a reminder: `.claude/hooks/model-routing-check.py` repeats the rule on every prompt.
 Story: “see it, not read it”.

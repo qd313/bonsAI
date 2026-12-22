@@ -3477,3 +3477,10 @@ is what the session follows. None of these changes what a player sees, so none n
     read and plan.
 12. **Pushing.** **Answer: as before, the session pushes nothing** and hands the maintainer the command at the
     end.
+
+### D152 — LOCKED 2026-12-22 (raised 2026-12-22) — Opus 5.6 and Sonnet 5.6 replace 5.5, and plan 113 is started
+
+The maintainer, 2026-12-22: "Launch plan 113. Let me know anything that should be brought to my attention. Also update the model routing to replace Opus 5.5 and Sonnet 5.5 with their new 5.6 versions".
+
+1. **Models.** Every place that named Opus 5.5 or Sonnet 5.5 as the model to use now names 5.6, at the same efforts. Haiku 5.5 and Fable 5.2 stay. Results and decisions from before keep the model they were made with. No trial here has compared 5.6 with 5.5.
+2. **Plan 113** runs. No call in its section 5 was answered one by one, so [the plan](../planning/113-one-dpad-helper-and-a-lighter-main-screen.md) says how the go was read.

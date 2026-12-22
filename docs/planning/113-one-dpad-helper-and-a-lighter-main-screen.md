@@ -1,6 +1,6 @@
 # Plan 113 — One D-pad helper, and a main screen that hands down less
 
-**Status: DRAFT, written 2026-12-20 at the end of [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md). Nothing starts before the maintainer's go.**
+**Status: RUNNING. Go given 2026-12-22 ("Launch plan 113"). Written 2026-12-20 at the end of [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md). The log is section 6, the helpers' instructions are [here](assets/113-lane-briefs.md).**
 Plan 112 left two knots alone on purpose (its call 1): the many places that remember D-pad stops, and the main screen that
 hands everything down. Both touch every D-pad route, so every step needs a measurement on the Deck before and after it.
 The rest of the question function is added here as a third job, which plan 112 did not decide (section 5, call 3).
@@ -71,3 +71,17 @@ Steps 3 and 4 never run at the same time: both touch the same files.
 2. **Which screen for the records:** the outside monitor, as in plan 112, or the Deck's own.
 3. **Include the question function here?** A recommendation: yes, as the last step. It shares nothing with the D-pad work, and the
    recording that protects it is fresh.
+
+**How the go was read, 2026-12-22:** the maintainer said "Launch plan 113" and gave no answers call by call.
+
+1. **All five steps,** in the plan's order. Steps 1 and 2 come first in any case. The recommendation above, to leave steps 3 and 4 until
+   the next big D-pad change, is said again in the chat, so the maintainer can still stop the plan after step 2.
+2. **The outside monitor.** It is the live screen today, and plan 112's records were taken on it.
+3. **The question function is included,** last.
+
+## 6. The log
+
+**2026-12-22, 00:40 to 00:55.** The Deck answers, its controller board answers, no game runs, and no other chat is working. The screen file
+and `main.py` on the Deck are the same as the branch's. The live screen is the outside monitor. Usage at the start: five-hour window 0 percent,
+week 60 percent, Fable's week 53 percent. The helpers' model moved to Sonnet 5.6 the same night, so this is the first plan they work on.
+Started: five test helpers (step 2).

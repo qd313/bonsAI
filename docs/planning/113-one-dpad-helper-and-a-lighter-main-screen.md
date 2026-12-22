@@ -1,6 +1,6 @@
 # Plan 113 — One D-pad helper, and a main screen that hands down less
 
-**Status: RUNNING. Go given 2026-12-22 ("Launch plan 113"). Written 2026-12-20 at the end of [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md). The log is section 6, the helpers' instructions are [here](assets/113-lane-briefs.md).**
+**Status: CLOSED 2026-12-22 after steps 1 and 2. Steps 3 to 5 were not started and stay on the roadmap. The report is section 7. Go given 2026-12-22 ("Launch plan 113"). Written 2026-12-20 at the end of [plan 112](../../../bonsAI-workshop/planning/112-clean-up-round-four.md). The log is section 6, the helpers' instructions are [here](assets/113-lane-briefs.md).**
 Plan 112 left two knots alone on purpose (its call 1): the many places that remember D-pad stops, and the main screen that
 hands everything down. Both touch every D-pad route, so every step needs a measurement on the Deck before and after it.
 The rest of the question function is added here as a third job, which plan 112 did not decide (section 5, call 3).
@@ -109,3 +109,57 @@ outside monitor, on the build from before this plan. The saved walks are `worksh
   so its way back up was read apart from the saved walk.
 - **What differs from the guide:** nothing else. Left goes out at once from "Sum up this chat" and the voice model buttons, plain buttons where Steam
   already let Left out.
+
+**2026-12-22, morning. Closed.** The maintainer: "put those bugs and verification items on plan 114 and wrap this up".
+
+## 7. The report
+
+**In one sentence:** the D-pad behaviours nothing tested are tested now, every tab was walked on the Deck, and one real bug came out of it. The D-pad
+rebuild itself was not started.
+
+**What a player notices: nothing yet.** The bugs found are fixed in [plan 114](114-bugs-and-verify-toward-zero-sixth-sweep.md).
+
+| Step | How it ended |
+|---|---|
+| 1. Measure | Done. 15 saved walks on the outside monitor |
+| 2. The eleven tests | Done. Ten are held by tests as far as our own code goes. Number 6, Steam's keyboard, was seen on the Deck |
+| 3. One D-pad helper | **Not started** |
+| 4. The main screen hands down less | **Not started** |
+| 5. The rest of the question function | **Not started** |
+
+**Where the rest went**
+
+- **Seven bugs and maybes** found on the way: plan 114, lanes UR, CS, FN and RD, and one call that is drawn first.
+- **Nine Deck checks:** plan 114, group G of its [owed-checks page](assets/114-owed-checks.md#g-left-over-from-plan-113-9-rows).
+- **Steps 3 to 5:** the roadmap entry stays open. The advice stands: do them just before the next big D-pad change. Plan 114 changes D-pad code, so
+  whoever starts step 3 walks the Deck again first. The walks of 22 December will be old by then.
+
+**The code work**
+
+- **Plugin code:** one function, `resetHeldDownloadsOffLineForTests()` in `src/features/ai-connection/useLocalOllamaSetupFlow.tsx`. Only tests call it. It
+  clears the "downloads are off" line that one test used to leave for the next.
+- **New tests:** `nameRowWayIn`, `SearchTab.typing`, `PermissionsTab.stops`, `OllamaWhereAiRunsSection.updateBoxRebuild`,
+  `useAskBarInitialRingClaim.claimTries`, `leftEdge.handOff` and `MainTabChatTranscript.headerRingRestore`, with `searchTabWalkKit.tsx` shared by the
+  Search tests. Several older test files got new cases or stopped leaning on a neighbour.
+- **Checks:** 8,345 screen tests and 5,727 back-end tests, the types, the build and every light check, all green on the stacked copy before it
+  landed.
+
+**How it was put together, for whoever goes on**
+
+1. Five helpers each had their own copy and their own files, and wrote tests only. Every new test was broken on purpose once and seen to go red.
+2. The five branches were stacked in one trial copy, the full check ran there, and the shared branch was moved forward to it.
+3. Each tested behaviour is named beside its control in [the D-pad guide](../focus-graph.md), on the lines that start with "Pinned by".
+4. **What a test cannot hold:** which control Steam itself picks when it enters a row. The Retry bug lives exactly there, and only the Deck showed it.
+   A new D-pad test should therefore play Steam's part too: enter a row on its first control unless it was visited before.
+5. The full check takes about nine minutes, nearly all of it the back-end tests. Splitting that set into groups that run side by side would bring it
+   down.
+
+**Unexpected, and what was done**
+
+- The count of Left to Steam's menu first read 0 of 10. The written steps said "slowly", and the plugin forgets the count after two seconds. At a
+  person's pace it is 6 of 6.
+- An old note from 15 November stopped the test rig's readiness check. It was checked, found stale and stepped over. It is still there.
+- A stand-in reply in one test was filed under the wrong name. It was caught before the landing and put right.
+
+**What could have gone better from the maintainer's side:** a word at the start on how far to go. The plan itself advised stopping after step 2, so
+"tests only" or "all five" would have saved a pause.

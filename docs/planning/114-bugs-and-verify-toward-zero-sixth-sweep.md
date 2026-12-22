@@ -4,15 +4,16 @@ Written 2026-12-22 by the planning chat (Opus 5.6), from [roadmap.md](../roadmap
 commit `1274f328b` (the bug count again at `241ca4952`), three read-only lookups of the code and the evidence, GitHub's own test runs, and the maintainer's answers in
 the chat. Plain language on purpose: this file is for the maintainer first.
 
-**Status: PLANNED. It starts only after plan 113 (the refactor) has reported, when the maintainer opens a new chat and says "Run plan
-114".** The number after D152 in the decisions file, mock-up board 13 and the row prefix `P114-` are meant for this plan. Check all
+**Status: PLANNED, and nothing is in its way any more. Plan 113 reported on 2026-12-22 and is closed after its second step. This plan
+starts when the maintainer opens a new chat and says "Run plan 114".** The number after D152 in the decisions file, mock-up board 13 and the row prefix `P114-` are meant for this plan. Check all
 three at go, because other chats take numbers too.
 
 **Its working files**
 
-- Every open bug checked against the code: [assets/114-bug-facts.md](assets/114-bug-facts.md). Plan 113 moves code after that
-  page was written, so every file and line is checked again before a helper gets it.
-- Every owed check, sorted by what it needs: [assets/114-owed-checks.md](assets/114-owed-checks.md). Older steps are in
+- Every open bug checked against the code: [assets/114-bug-facts.md](assets/114-bug-facts.md). Plan 113 moved none of the plugin's
+  code in the end. It added tests, and one reset that only tests call. Every file and line is still checked again before a helper gets it.
+- Every owed check, sorted by what it needs, with the nine left over from plan 113 in its group G:
+  [assets/114-owed-checks.md](assets/114-owed-checks.md). Older steps are in
   [assets/111-owed-checks.md](assets/111-owed-checks.md).
 - What the drawings were made from: [assets/114-mockup-briefs.md](assets/114-mockup-briefs.md).
 - The standing way to run a wave: [the runbook](../agents/bug-wave-runbook.md), the helpers' rules
@@ -33,11 +34,12 @@ time, and end with both lists as short as honesty allows.
 
 | List | Today | What this session can do | What is likely left |
 |---|---|---|---|
-| Main roadmap, Bugs | 25, and 29 once the four found while planning are filed (section 13). Six of the 25 were found by plan 113 on the same night | 1 closes on your word, 5 wait for your picks on board 13, 1 is drawn first, the rest get a fix or a measurement | **3 to 8.** The Developer tab's small settle (you left it open), the README clips until your yes, the call that is drawn first, and any fix that misses its bar |
+| Main roadmap, Bugs | 26, and 30 once the four found while planning are filed (section 13). Seven of the 26 were found by plan 113 on the same night | 1 closes on your word, 5 wait for your picks on board 13, 1 is drawn first, the rest get a fix or a measurement | **3 to 8.** The Developer tab's small settle (you left it open), the README clips until your yes, the call that is drawn first, and any fix that misses its bar |
 | Knowledge base, Bugs | 3, and 4 with the measuring script (section 13) | 3 get a fix. The fourth gets one more try at a better rule, which stays switched off | **1** |
+| Plan 113's own Deck checks | 9 rows | All 9 by the rig. One piece of one row needs the child account | **0,** but for that piece |
 | Everything owed a check or an answer, both roadmaps | 73 entries | 5 by the rig, 2 by paperwork, up to 25 through the 26 checks you answered (section 6) | **About 41.** 33 of them wait only on you, about 2 hours 40 minutes in all, a third of it reading (section 10) |
 
-**Plan 113 is still running and still finding things,** so the session counts again at go and writes the new numbers in the log. These are
+**Plan 113 is closed, but other chats still edit the roadmap,** so the session counts again at go and writes the new numbers in the log. These are
 forecasts, not promises. Three rules keep them honest:
 
 - **Fixing a bug does not close it.** It moves to Verify, and its check on the Deck moves it to Done. A bug in a test, a script or a
@@ -62,6 +64,9 @@ forecasts, not promises. Three rules keep them honest:
 7. **Small calls you left unticked, so they stay open.** The Developer tab's settle, and switching on the follow-up rule after "I have
    no notes".
 8. **Start: you start it yourself,** in a new chat, once the refactor has reported.
+9. **Later the same day, in plan 113's chat: "put those bugs and verification items on plan 114 and wrap this up".** Read as: plan 113 ends
+   after its second step, its open bugs and its unfinished Deck checks are done here, and the D-pad rebuild (its steps 3 to 5) is not part
+   of this plan.
 
 ## 4. Your picks on board 13
 
@@ -180,7 +185,8 @@ Wave 1 starts at go, all of it, because no lane there waits for the Deck. Lanes 
 | SM | Words after a broken status mark show only at the end | Opus medium, Opus max reads | With the stand-in AI, the words show while the answer is written, with no mark and no uncovered spoiler on any frame |
 | SA | The stand-in AI (section 6) | Sonnet high | The plugin asks it a question and shows its words |
 | CS | An opened spoiler cover can shut itself when the list of underlined words arrives just after the press | Opus medium | The cover stays open and the highlight stays on it, with the list made to arrive late |
-| FN | Three highlight bugs plan 113 found: pressing the lit word button on Search, "From the notes" not scrolling into place, and the four maybes. A maybe is made to happen first, and closed as "not so" if it cannot | Opus medium | The highlight stays where it was after the second press. "From the notes" is in view when opened |
+| UR | The first Up from the top of a freshly drawn answer lands on Retry, where an A asks the question again (plan 113, seen on the Deck 2 times of 2). With it, maybe (d), a replaced answer that puts the highlight on Retry | Opus medium | Up lands on the question's text 5 times of 5 after changing chat and back, and 3 of 3 after an answer finishes. Left from the question still reaches Retry |
+| FN | Three highlight bugs plan 113 found: pressing the lit word button on Search, "From the notes" not scrolling into place, and maybes (a), (b) and (c). A maybe is made to happen first, and closed as "not so" if it cannot | Opus medium | The highlight stays where it was after the second press. "From the notes" is in view when opened |
 | RD | A download refused twice leaves no reason on screen | Sonnet high | The reason stays until the next press |
 | LC | The look check learns that a sideways row is cut on purpose | Sonnet high | No finding on the game buttons, and a button cut by mistake is still found |
 
@@ -247,17 +253,26 @@ Every file says "outside monitor".
 | Block | What | Notes |
 |---|---|---|
 | 0. Setup | Nobody else holds the Deck. Build equals the tip. Keep-awake hold taken and read back. Settings, chats, notes and library backed up to this PC and checked. Installed models and versions written down. A test chat made | Backups never go into a repo |
-| 1. Measurements the fixes wait for | The dock, one press at a time, with who asked for each scroll. The slider ring. Hades while an answer is written. Every tab's look check on the build plan 113 left. Any of plan 113's own checks still owed | Feeds wave 2 and gives the "before" for lanes UC and MN |
+| 1. Measurements the fixes wait for | The dock, one press at a time, with who asked for each scroll. The slider ring. Hades while an answer is written. Every tab's look check on the build plan 113 left. Plan 113's group G1 | Feeds wave 2 and gives the "before" for lanes UC, UR and MN |
 | 2. The 26, no download and no game, two drivers | Numbers 8 to 13, 15, 17, 19, 20, 22, 23 and 26 | After S1. Number 16 once lane LC has landed |
 | 3. The stand-in AI | Numbers 3 to 7, 14 and 21. Lane SM's check | After lane SA |
-| 4. Downloads | Cancel on the download bar with a note open and after reopening (V3). The boxes that name the storage site (V13). A community copy pulled, then removed (part of V12) | V3 needs a download over 1 GB |
+| 4. Downloads | Cancel on the download bar with a note open and after reopening (V3). The boxes that name the storage site (V13). A community copy pulled, then removed (part of V12). Plan 113's Update box (group G3) | V3 needs a download over 1 GB. The Update box needs about 1.5 GB, and only shows when Ollama has an update |
 | 5. A light game | Numbers 1 and 2. The "Headline first" pictures (P1). The made-up-boss half of the borrowed advice (K2). Free play on Main | |
 | 6. The notes library | Slow removal (V4, number 25). The test library in: "gunner or scout", Yoshi's Story. Your library put back, files and version setting both checked | A put-back has two halves |
-| 7. After each batch of landings | One deploy, never under a running game. One check per fix. Free play on Main with and without a game. The look check on each tab a fix touched | A second failure goes to S4 |
+| 7. After each batch of landings | One deploy, never under a running game. The first open after it is read once (group G2). One check per fix. Free play on Main with and without a game. The look check on each tab a fix touched | A second failure goes to S4 |
 | 8. The wipe | The auditor reads the steps first. The log after a wipe (V14), the PC address box's name (V22), number 18, setup without the note-search model (part of F11), the released 0.6.0 tried once. Then everything put back and compared with block 0 | One wipe serves all of it |
 | 9. The films | The missing README clips, and the Developer tab with Reduce Motion on | New wording for every take |
 | 10. The heavy game | Number 24, last of the unattended blocks | If the Deck stops answering and a Steam restart does not bring it back, Deck work stops and the session says so |
 | End | Smoke test on the final build. Test chats, chips and models removed, the AI's address and every setting as in block 0, the game closed, the holds released, then the night command | |
+
+**What plan 113's night on the Deck taught, for whoever writes the blocks**
+
+- **The rig's readiness check may stop at a tunnel note from 15 November.** The note is old and its program is gone. Check that nothing
+  answers there, write it in the log and go on. Nothing is deleted without the maintainer's yes.
+- **Never write "slowly" for the three Lefts.** The plugin starts its count again when two of them are over two seconds apart.
+- **The "before" walks are saved** as `workshop:checks/P113-*-before.json`, made on the outside monitor by `workshop:scripts/plan113-walk/`.
+  An "after" walk uses the same script. The Search walk with 41 matches needs more than 120 presses each way.
+- **The test chat about Portal 2's excursion funnel is still on the Deck** for those walks. It goes at the end with the other test chats.
 
 **When a gap opens,** the driver takes from this list, in order: the untried rows at the bottom of
 [the owed-checks page](assets/114-owed-checks.md) that the rig can reach, the saved walks replayed at Tiny and at Large text, and a free-play
@@ -276,7 +291,7 @@ pictures, so the first group needs only a phone. The letters are those of the ow
 | From your phone | Ten yes-or-no questions with pictures: V15, V26, V35, V37, F2, F7, Q3, Q4, Q7, Q9 | 15 |
 | Cable out | One look at every tab, then the rig carries on | 5 |
 | At the Deck, by hand | Steam's keyboard, a finger, typing a model name, how smooth it feels: V5, V12, V27, V36, F3, F5, F9, F15, P1 | 24 |
-| On the child account | V6, V18, F4, F6, F13 | 25 |
+| On the child account | V6, V18, F4, F6, F13, and one walk of the Permissions tab under the lock (P113-PERMISSIONS-WALK) | 28 |
 | In an evening of play | The memory bar, keep-alive, Auto mode: F10, F12, F14 | 15 |
 | Reading | The ten replies, plan 100's wording, two samples of ten, ten old notes: Q1, Q2, Q5, Q10 | 55 |
 | Any time | Install from the README's address (F1). The night report and the safety stop (P3) | 18 |
@@ -345,12 +360,12 @@ that is not in a backup made that hour. Leave a test model, the stand-in's addre
 - **The PC measuring script searches every game when it cannot place one,** while the plugin attaches nothing. So some of our measured scores
   may not match what a player gets. Lane MQ.
 - **"Save memory" is the default screenshot size,** so a message that says "try Save memory" helps almost nobody. Board 13 has other words.
-- **Plan 113 has already fixed most of the tests that fail by chance.** Four are left for lane GH. It also found six new bugs in one evening, all
-  small, by writing tests for the D-pad. They are on the roadmap and in section 7.
+- **Plan 113 has already fixed most of the tests that fail by chance.** Four are left for lane GH. It also found seven new bugs in one
+  night, six by writing tests for the D-pad and one on the Deck (Up lands on Retry). They are on the roadmap and in section 7.
 
 ## 14. Before you say go
 
-1. **Plan 113 has reported,** and no other chat is landing or using the Deck. The session checks this itself.
+1. **Plan 113 has reported** (22 December). No other chat is landing or using the Deck. The session checks this itself.
 2. **Your picks on board 13** (section 4). Without a pick that bug stays open.
 3. **Section 12:** write back only where you disagree.
 4. **Best moment:** after Wednesday 23 December, 08:00, when the week's usage starts again. At 01:13 on 22 December the week stood at 62 percent,

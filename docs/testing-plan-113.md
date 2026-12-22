@@ -2,6 +2,8 @@
 
 Written 2026-12-22 by the bookkeeper for [plan 113](planning/113-one-dpad-helper-and-a-lighter-main-screen.md). Rows without a result are owed.
 
+**Plan 113 closed on 2026-12-22. The nine rows still owed or partial are run by [plan 114](planning/114-bugs-and-verify-toward-zero-sixth-sweep.md)** (its [group G](planning/assets/114-owed-checks.md#g-left-over-from-plan-113-9-rows)). Results are written here.
+
 Deck block 1 (2026-12-22, outside monitor, build `09f81fb38ab9`, before any of plan 113's code) answered some of them. The session read that evidence itself.
 
 | Row | What to do | Passes when | Status |

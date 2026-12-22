@@ -22,7 +22,7 @@ D is large mostly because many entries need only one short yes, look or touch.
 - V = bugs to verify (37). F = features to verify (15). K = knowledge-base Deck checks (8). Q = calls waiting (10). P = partly built features (3).
 - Evidence files are in `workshop:test-evidence/`. "p111-" below is short for `plan111-`.
 - **Screen warning.** On 20 December the monitor cable was still in (`plan112-B1c-STEP5-OWN-SCREEN.json`). Anything marked "own screen" needs the maintainer to pull the cable (1 minute).
-- Plan 113 is running and using the Deck, so book around it.
+- Plan 113 is closed since 22 December and has let go of the Deck. Its nine unfinished rows are group G below, on top of the 73.
 - "My idea" means a setup nobody has tried. I have not shown that it works.
 
 ## A. The rig can run it now (8)
@@ -164,6 +164,25 @@ The child-account items (V6, V18, F4, F6, F13) fit one sitting. F10, F12 and F14
 | Q8 Left 4 Dead 2 words | A published library |
 | P2 more room for the answer | Reading mode (step 9) is not planned yet; the finger tap is also owed |
 | P3 finish the test rig | Ten good nights before the schedule. Also the maintainer's report read (5 min) and safety-stop check (3 min) |
+
+## G. Left over from plan 113 (9 rows)
+
+Added 22 December, when plan 113 closed. The rows, with what each must show, are in [testing-plan-113.md](../../testing-plan-113.md). Results go
+there too. All on the outside monitor.
+
+| Part | Row | What is left | Needs |
+|---|---|---|---|
+| G1, block 1 | P113-SEARCH-TYPED | Type "man" on Search, then walk every row | |
+| G1, block 1 | P113-SEARCH-ROWS-MOVE | One word, then another that shares a match, walked both ways | More than 120 presses each way |
+| G1, block 1 | P113-SEARCH-WORD-TWICE | The lit word again, then a note's switch. A jump is expected before lane FN | One kept note. Again after FN lands |
+| G1, block 1 | P113-PERMISSIONS-WALK | The walk with Back showing. The parental lock part is the maintainer's | |
+| G1, block 1 | P113-PAPERCLIP-FIRST-ROW | Both rows greyed, and the first row greyed during a capture | Screenshot permission off for the first, then put back |
+| G1, block 1 | P113-LEFT-RIGHT-MENU | Three tries from "N earlier", and two more from an answer paragraph | A chat long enough to show "N earlier". Lefts at a person's pace |
+| G1, block 1 | P113-RETRY-AFTER-FINISH | The highlight waits on the question's text while an answer finishes | Again after lane UR lands |
+| G2, every deploy | P113-FIRST-OPEN-DEPLOY | The first open after a deploy puts the highlight on the question box | A deploy, no game running |
+| G3, block 4 | P113-UPDATE-BOX-YES | Yes on "Update Ollama?", read at 0.5 and 3 seconds, then Cancel | About 1.5 GB, and an update on offer. Ollama's version is read before and after |
+
+A block holds at most 12 light checks, so block 1 is run as two if G1 does not fit.
 
 ## Closing lists
 

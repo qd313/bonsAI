@@ -5,6 +5,10 @@ copied as they came. **Plan 113 moves code after this date, so the one running t
 helper gets it.** What the lookups call "today" is that commit. Answers the maintainer gave later the same night are in the plan's
 section 3 and win over anything said here.
 
+**Added later on 22 December:** plan 113 is closed and moved none of the plugin's code. It changed one plugin file,
+`src/features/ai-connection/useLocalOllamaSetupFlow.tsx` (a reset only tests call), and many test files. So "collides with plan 113" below
+no longer holds anyone up. Its own finds are in part 4.
+
 ## Part 1: the plugin
 
 Checked against the code at commit 1274f328b. I changed nothing and ran no tests.
@@ -261,3 +265,22 @@ USERPROFILE="$F" HOME="$F" PYTHONPATH="$P" python -m unittest \
 ```
 
 It gives 8 failures and 4 errors. Without the pretend home folder, all 23 tests pass.
+
+## Part 4: what plan 113 found
+
+Each has its own roadmap entry. Written 22 December from plan 113's tests and its Deck night.
+
+| The bug | Where | How sure | Lane |
+|---|---|---|---|
+| The first Up from the top of a freshly drawn answer lands on Retry | `handleAnswerBubbleMoveUp` in `src/features/answer/bubble/answerBubbleNavigation.ts` returns false with the answer's top on screen. Steam then enters the question's row on its first control, Retry, unless the row was visited before | Seen on the Deck, 2 of 2 (`workshop:test-evidence/plan113-B1-UP-RETRY.json`). Right 6 of 6 once visited | UR |
+| An opened spoiler cover can shut itself | `glossaryStore.ts` | Seen in tests only | CS |
+| The lit word button on Search makes the highlight jump later | `pickWord` in `src/features/search-tab/SearchTab.tsx` | Read in the code | FN |
+| "From the notes" may not scroll into place | `useKbNotesFold.ts` | Seen in a throwaway test | FN |
+| Four maybes: (a) the Update button, (b) a Search row that moves, (c) the paperclip's menu, (d) a replaced answer | [The long notes](../../roadmap-details-3.md#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113) | None seen | FN, and (d) with UR |
+| A download refused twice leaves no reason on screen | The roadmap entry | Read, and seen in a test | RD |
+| Down from the chat's name skips a question in two small cases | The roadmap entry | Seen, and maybe not a fault | The maintainer's call, drawn first |
+
+**A likely fix for Retry:** name the question's text with `focusOpenQuestionText(turnKey)` (`buildTurnHeaderElement.tsx`), as Up from the Show
+reasoning line already does in `MainTabChatTranscript.tsx`. The test must have Steam enter the row on its first control, or it stays green
+without the fix. Three things must stay as they are: Left from the question reaches Retry, Up inside a long answer still scrolls first, and Up with
+no question on screen still leaves the answer.

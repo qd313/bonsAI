@@ -36,8 +36,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
 - [Plan 108 notes moved from the roadmap (2026-11-23)](#plan-108-notes-moved-from-the-roadmap-2026-11-23)
 - [Roadmap entry notes moved out 2026-12-20 (plan 112 step 2, third pass)](#roadmap-entry-notes-moved-out-2026-12-20-plan-112-step-2-third-pass)
   - [After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box (plan 112, third pass)](#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box-plan-112-third-pass)
-  - [Some tests leave state behind that breaks the next test, and two others no longer test what their name says (plan 112, third pass)](#some-tests-leave-state-behind-that-breaks-the-next-test-and-two-others-no-longer-test-what-their-name-says-plan-112-third-pass)
-  - [Some tests failed once for reasons that are not bugs in the plugin, and one fails only in some shuffled orders (plan 112, third pass)](#some-tests-failed-once-for-reasons-that-are-not-bugs-in-the-plugin-and-one-fails-only-in-some-shuffled-orders-plan-112-third-pass)
+  - [Some back-end tests failed once for reasons that are not bugs in the plugin (plan 112, third pass)](#some-back-end-tests-failed-once-for-reasons-that-are-not-bugs-in-the-plugin-plan-112-third-pass)
   - [A notice after a Steam screenshot: "Ask about this screenshot" (plan 112, third pass)](#a-notice-after-a-steam-screenshot-ask-about-this-screenshot-plan-112-third-pass)
   - [Auto mode: bonsAI picks the mode and the model for you (plan 112, third pass)](#auto-mode-bonsai-picks-the-mode-and-the-model-for-you-plan-112-third-pass)
   - [On the About tab, the "Follow system" dropdown is drawn white among dark controls (plan 112, third pass)](#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls-plan-112-third-pass)
@@ -67,6 +66,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [The characters document does not cover the small character pictures (plan 112, third pass)](#the-characters-document-does-not-cover-the-small-character-pictures-plan-112-third-pass)
   - [Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed (plan 112, third pass)](#search-packs-imported-in-versions-046-to-049-can-no-longer-be-removed-plan-112-third-pass)
   - [Web permission (plan 112, third pass)](#web-permission-plan-112-third-pass)
+  - [Possible faults the new D-pad tests point at, none seen (plan 113)](#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -319,15 +319,11 @@ Down from a stopped answer now goes on to the chips and the question box, never 
 
 [Dated notes](roadmap-details-3.md#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box). **Deck 2026-12-16 (block V1, build `ca27b38b6218`): round 3 once more, no loop, UNCLEAR:** Down reached the question box in 7 presses, never on Retry, and the "Stopped - partial answer kept." line sat above the answer. "Answer part 1" is 375 points, taller than the pane, so it showed 67 and 79 percent on two landings and took two presses; a clean reading cannot be had for a part taller than the pane, and the file leaves it to the owner (`workshop:test-evidence/plan111-P107-FL-STOPPED-DOWN-01-v1.json`). **Still owed:** a clean round 3 reading. The session's list counts six passes, the files count five passes and one unclear. On the checks page for your yes or no (2026-12-16). **Deck 2026-12-01 (plan 109 block A2): UNCLEAR overall** (five of six rounds passed; [long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)).
 
-### Some tests leave state behind that breaks the next test, and two others no longer test what their name says (plan 112, third pass)
+### Some back-end tests failed once for reasons that are not bugs in the plugin (plan 112, third pass)
 
-Entry: **Some tests leave state behind that breaks the next test, and two others no longer test what their name says**
+Entry: **Some back-end tests failed once for reasons that are not bugs in the plugin**
 
-(1) Three tests of the where-the-AI-runs screen (`OllamaWhereAiRunsSection.downloadsOffUpdate`, `.installWords` and `.saveFails`) fail in some shuffled orders: `useLocalOllamaSetupFlow.tsx` keeps the line "Failed (check the Internet downloads permission?)" at module level (`heldDownloadsOffLine`, line 63) and nothing clears it between tests, so the next test starts with a failed line on screen. Keeping it looks meant (the line survives a closed panel): give the tests a way to clear it, and first check whether a person can meet an old line after the permission is on again. (2) `MainTabChatTranscript.demote.test.tsx` leaves an animation callback that calls `scrollIntoView` after the page is gone: alone it runs clean, merged with its neighbours the run ended with an uncaught error while every test showed as passed. It stays a file of its own until the callback is cancelled or the test waits for it. (3) `PullModelsModal.test.tsx`, "an installed tag outside the curated catalog" (line 579), uses `gemma3:27b`, which has since been added to the catalog (`pullModelCatalogAdded.ts`, line 229), so taking out the line that asks for sizes of models outside the catalog turns nothing red: give it a tag that really is outside. (4) Nothing guards two conditions in `useLiveTurnHeaderRingRestore.ts` (lines 95 and 99, the ring going back to an answer's header line when the answer finishes): with both flipped, every test of an answer finishing stays green (auditor). It joins the list of D-pad behaviours without a test that plan 113 takes; Plan 113, section 2, names it.
-
-### Some tests failed once for reasons that are not bugs in the plugin, and one fails only in some shuffled orders (plan 112, third pass)
-
-Entry: **Some tests failed once for reasons that are not bugs in the plugin, and one fails only in some shuffled orders**
+**2026-12-22:** (1) is fixed (`d30d46f83`) and so is (4) (`6bbdfc8da`). Still open: (2), (3), (5) and (6).
 
 (1) In `FreshScreenshotChip.ownCapture.test.tsx` ("a press between two tries stops the move") the test really waits 120 ms (line 200) and failed once on a busy PC: use the test's own clock. (2) A settings-file test (the retired Steam key in `test_settings_service`, and `test_delete_model_cleans_routing_orders`, which runs through `tests/plugin_settings_file_harness.py`) failed once on Windows with "Access is denied" while `settings.json.tmp` was renamed under load (`settings_service.py`, lines 551 to 556 and 599 to 604). (3) `test_ollama_ask_service.py` and `test_ollama_memory_guard.py`, run as a pair, give two errors about a missing Decky setting; each passes alone and the whole set passes. (4) `MainTabChatTranscript.coveredEndingChoice.test.tsx` fails in some shuffled orders. (5) `test_ollama_deaf_steps_cancel.py`, "a stop during the systemd wake up ends the run as cancelled": wants the run to end within 2.5 seconds of real time (line 125) and took 3.0 on a busy PC, with two full checks running side by side (2026-12-20 05:36). Fix: a stand-in clock, or compare with the wait it must cut short. (6) `test_voice_engine_hardening.py`, "a real folder this user owns is put back as before": `old_engine()` runs twice in the one test (once for `before`, once inside `crash_with_the_old_engine_aside`), and each run writes the time to the second into the engine's record. When the clock ticks over in between, the two differ (05:42:56 against 05:42:57). Fix: take `before` from the one engine that is really set aside, or hold the clock still.
 
@@ -526,3 +522,14 @@ Only someone who imported a settings-search pack in those versions is touched (0
 Entry: **Web permission**
 
 An opt-in so Ask can fetch live answers about patches and news. Nothing was built; the finished plan is kept: [plan 110a](planning/110a-web-permission.md). It needs the person's own search key or their own search server. [Discovery](planning/web-permission-discovery.md) · [Detail](roadmap-details.md#permissions--safety-items-as-filed).
+
+### Possible faults the new D-pad tests point at, none seen (plan 113)
+
+Entry: **Possible faults the new D-pad tests point at, none seen**
+
+Noted 2026-12-22 by plan 113's test helpers. None has been seen, and none is fixed.
+
+- (a) After yes on "Update Ollama?" the rebuilt tab may show Update for up to about 1.5 seconds, and an A then would open the box again.
+- (b) A Search row that moves up the list could give a dead press if Steam fills a navigation node only once.
+- (c) A screenshot finishing while the paperclip's menu is open may pull the highlight to the first row.
+- (d) An answer replaced while the panel has lost focus could put the highlight on Retry instead of the question's text.

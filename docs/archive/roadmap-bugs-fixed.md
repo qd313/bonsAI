@@ -8,6 +8,24 @@ Strikeout titles match the original roadmap bug list. Items awaiting on-Deck QA 
 
 ---
 
+## Moved from the roadmap 2026-12-22
+
+### Some tests leave state behind that breaks the next test, and two others no longer test what their name says (closed 2026-12-22)
+
+- ★ `[QA]` **Some tests leave state behind that breaks the next test, and two others no longer test what their name says** — **OPEN, found 2026-12-20 (plan 112 test merges and auditor).**
+  (1) Three tests of the where-the-AI-runs screen (`OllamaWhereAiRunsSection.downloadsOffUpdate`, `.installWords` and `.saveFails`) fail in some shuffled orders: `useLocalOllamaSetupFlow.tsx` keeps the line "Failed (check the Internet downloads permission?)" at module level (`heldDownloadsOffLine`, line 63) and nothing clears it between tests, so the next test starts with a failed line on screen. Long notes: below.
+
+Long notes, moved from the third long-notes file:
+
+(1) Three tests of the where-the-AI-runs screen (`OllamaWhereAiRunsSection.downloadsOffUpdate`, `.installWords` and `.saveFails`) fail in some shuffled orders: `useLocalOllamaSetupFlow.tsx` keeps the line "Failed (check the Internet downloads permission?)" at module level (`heldDownloadsOffLine`, line 63) and nothing clears it between tests, so the next test starts with a failed line on screen. Keeping it looks meant (the line survives a closed panel): give the tests a way to clear it, and first check whether a person can meet an old line after the permission is on again. (2) `MainTabChatTranscript.demote.test.tsx` leaves an animation callback that calls `scrollIntoView` after the page is gone: alone it runs clean, merged with its neighbours the run ended with an uncaught error while every test showed as passed. It stays a file of its own until the callback is cancelled or the test waits for it. (3) `PullModelsModal.test.tsx`, "an installed tag outside the curated catalog" (line 579), uses `gemma3:27b`, which has since been added to the catalog (`pullModelCatalogAdded.ts`, line 229), so taking out the line that asks for sizes of models outside the catalog turns nothing red: give it a tag that really is outside. (4) Nothing guards two conditions in `useLiveTurnHeaderRingRestore.ts` (lines 95 and 99, the ring going back to an answer's header line when the answer finishes): with both flipped, every test of an answer finishing stays green (auditor). It joins the list of D-pad behaviours without a test that plan 113 takes; Plan 113, section 2, names it.
+
+Closed 2026-12-22 (plan 113). A player notices nothing.
+
+- (1) The three where-the-AI-runs tests: fixed (`1aae062c7`). They failed only when merged into one file, not as separate files.
+- (2) The note-was-wrong test (`MainTabChatTranscript.demote`): fixed (`a0004e99e`).
+- (3) The big-model size test: fixed (`4bb1afbb7`).
+- (4) The ring going back to the answer's header line: now tested (`44fd3e0cc`).
+
 ## Moved from the roadmap 2026-10-17
 
 ### The guide said to type "brightness" into the question box (closed 2026-10-17)

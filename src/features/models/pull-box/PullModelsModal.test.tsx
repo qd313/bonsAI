@@ -29,7 +29,8 @@ import {
   isRecentPullModelTag,
   type PullModelPullRecord,
 } from "./PullModelsModal";
-import { isEmbeddingOnlyTag } from "../pullModelCatalog";
+import { isEmbeddingOnlyTag, PULL_MODEL_CATALOG } from "../pullModelCatalog";
+import { isCatalogModelTagInList } from "./mergePullModelCatalog";
 import { getRpcCallLog, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { defaultSettingsFixture } from "../../../test-harness/rpcFixtures";
 import { resetPullModelsBoxMemory } from "./pullModelsBoxMemory";
@@ -563,7 +564,7 @@ beforeEach(() => {
 //
 // Covers: docs/roadmap.md "The remove box and the models list undercount a big model's size".
 // Removing a 17 GB model
-// (gemma3:27b, not in the bundled/overlay catalog) showed "< 0.1 GB" in the confirm box, and the
+// (gemma3:27b, which the catalog did not carry then) showed "< 0.1 GB" in the confirm box, and the
 // header's own "Installed N · X GB" total did not count it either.
 //
 // Root cause: the screen only ever asked `fetch_ollama_catalog_metadata` for tags already in the
@@ -576,7 +577,14 @@ beforeEach(() => {
     );
   }
 
+  /* Not in the catalog. The catalog has since gained gemma3:27b, and with it these passed without the fix. */
+  const OUTSIDE = "dolphin-mixtral:8x7b";
+
   describe("an installed tag outside the curated catalog", () => {
+    it("is really outside it, or the two below prove nothing", () => {
+      expect(isCatalogModelTagInList(PULL_MODEL_CATALOG, OUTSIDE)).toBe(false);
+    });
+
     beforeEach(() => resetPullModelsBoxMemory());
     afterEach(() => {
       document.body.innerHTML = "";
@@ -586,11 +594,11 @@ beforeEach(() => {
       setRpcHandler("test_ollama_connection", () => ({
         reachable: true,
         version: "0.5.0",
-        models: ["gemma3:27b"],
+        models: [OUTSIDE],
       }));
       setRpcHandler("fetch_ollama_catalog_metadata", () => ({
         source: "live",
-        tags: { "gemma3:27b": { exists: true, size_bytes: 17_179_869_184 } },
+        tags: { OUTSIDE: { exists: true, size_bytes: 17_179_869_184 } },
       }));
 
       renderModal();
@@ -598,7 +606,7 @@ beforeEach(() => {
       await waitFor(() => {
         const call = getRpcCallLog().find((c) => c.method === "fetch_ollama_catalog_metadata");
         expect(call).toBeTruthy();
-        expect(call?.args[0]).toContain("gemma3:27b");
+        expect(call?.args[0]).toContain(OUTSIDE);
       });
     });
 
@@ -606,7 +614,7 @@ beforeEach(() => {
       setRpcHandler("test_ollama_connection", () => ({
         reachable: true,
         version: "0.5.0",
-        models: ["gemma3:27b"],
+        models: [OUTSIDE],
       }));
       // The real backend only ever reports metadata for the tags it was actually asked about
       // (ollama_catalog_service.fetch_catalog_metadata loops over the request's own tag list) --
@@ -615,8 +623,8 @@ beforeEach(() => {
       setRpcHandler("fetch_ollama_catalog_metadata", (...args: unknown[]) => {
         const requested = Array.isArray(args[0]) ? (args[0] as string[]) : [];
         const tags: Record<string, unknown> = {};
-        if (requested.includes("gemma3:27b")) {
-          tags["gemma3:27b"] = { exists: true, size_bytes: 17_179_869_184 };
+        if (requested.includes(OUTSIDE)) {
+          tags[OUTSIDE] = { exists: true, size_bytes: 17_179_869_184 };
         }
         return { source: "live", tags };
       });

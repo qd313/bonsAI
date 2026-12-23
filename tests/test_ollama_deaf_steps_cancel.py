@@ -103,26 +103,37 @@ class TheKeysWarmUpHearsACancel(unittest.TestCase):
 
 class ASetupRunStopsInTheServiceStep(unittest.TestCase):
     def test_a_stop_during_the_systemd_wake_up_ends_the_run_as_cancelled(self):
-        """The Ollama tab's card: Stop while Ollama is being woken, and the run ends as cancelled within a second or two."""
+        """The Ollama tab's card: Stop while Ollama is being woken, and the run ends as cancelled without sitting the
+        wake-up out."""
         cancel = asyncio.Event()
         ai = FakeAI(up=False)
         pulled: list[str] = []
 
-        def slow_wake(_log, cancelled=lambda: False):  # a systemctl call that takes 5 s unless it is told about the Cancel
-            end = time.monotonic() + 5
+        wake_seconds = 30
+        heard: list[bool] = []
+        pressed_at: list[float] = []
+
+        def press_stop():
+            pressed_at.append(time.monotonic())
+            cancel.set()
+
+        def slow_wake(_log, cancelled=lambda: False):  # a systemctl call that takes 30 s unless told about the Cancel
+            threading.Timer(0.3, press_stop).start()  # from in here, so Stop can only land during the wake-up
+            end = time.monotonic() + wake_seconds
             while time.monotonic() < end and not cancelled():
                 threading.Event().wait(0.05)
+            heard.append(cancelled())
 
         async def wait_for_run(task):
             await task
 
-        threading.Timer(0.3, cancel.set).start()
         extra = {f"{setup.__name__}.try_restart_ollama_user_service": {"side_effect": slow_wake}}
-        started = time.monotonic()
         state = run_custom_setup(ai, lambda *a: pulled.append("x") or (True, ""), cancel, extra=extra, drive=wait_for_run)
-        taken = time.monotonic() - started
+        self.assertEqual(heard, [True], "the systemd step was never told about Stop")
+        # Compared with the wait Stop must cut short, not with a stopwatch: a busy PC can add seconds of its own.
+        taken = time.monotonic() - pressed_at[0]
+        self.assertLess(taken, wake_seconds / 2, "the run kept waiting in the systemd step after Stop")
         self.assertEqual(state["phase"], "cancelled")
-        self.assertLess(taken, 2.5, "the run kept waiting in the systemd step after Stop")
         self.assertEqual(pulled, [], "the run went on to download after Stop")
         self.assertEqual(ai.started, 0, "the run started an engine after Stop")
 

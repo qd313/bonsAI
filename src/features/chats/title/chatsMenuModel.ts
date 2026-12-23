@@ -10,7 +10,7 @@
  *     [ chat 2 (current, lit edge)  2 h ]
  *     ...
  *     [ New chat        ] [ Rename chat          ]
- *     [ Sum up this chat ] [ Save to Desktop note ]
+ *     [ Sum up this chat ] [ Save to Desktop      ]
  *     [ Delete chat     ]
  *
  * Used for: ChatsMenu.tsx.
@@ -30,7 +30,7 @@ export const CHATS_MENU_ACTIONS: ReadonlyArray<{ id: ChatsMenuAction; label: str
   { id: "new", label: "New chat", row: 0, col: 0 },
   { id: "rename", label: "Rename chat", row: 0, col: 1 },
   { id: "sumup", label: "Sum up this chat", row: 1, col: 0 },
-  { id: "save", label: "Save to Desktop note", row: 1, col: 1 },
+  { id: "save", label: "Save to Desktop", row: 1, col: 1 },
   { id: "delete", label: "Delete chat", row: 2, col: 0 },
 ];
 

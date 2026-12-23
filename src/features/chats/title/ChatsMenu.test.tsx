@@ -237,7 +237,7 @@ describe("what the menu lists", () => {
       "New chat",
       "Rename chat",
       "Sum up this chat",
-      "Save to Desktop note",
+      "Save to Desktop",
       "Delete chat",
     ]);
     expect(actions[4]!.classList.contains("bonsai-chats-menu__action--danger")).toBe(true);
@@ -323,7 +323,7 @@ describe("every action does what the saved-chats row did", () => {
     expect(calls.deleted).toEqual(["b"]);
   });
 
-  it("Save to Desktop note opens the save window when the chat has an answer", async () => {
+  it("Save to Desktop opens the save window when the chat has an answer", async () => {
     const onOpenDesktopNoteSave = vi.fn();
     const { title, main } = mount({ canSaveDesktopNote: true, onOpenDesktopNoteSave });
     await openMenu(title);

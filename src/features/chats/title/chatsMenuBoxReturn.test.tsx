@@ -7,7 +7,7 @@
  *          path, and Steam's ring modelled so that only Steam's own transfer moves it
  *          (test-harness/steamRing.tsx). When the box closes, Steam puts the ring on the back arrow, as
  *          the Deck measured; the question is where it is once the shell's return has run. Covers Rename,
- *          Delete and Save to Desktop note, and a landing on the arrow that comes after the return.
+ *          Delete and Save to Desktop, and a landing on the arrow that comes after the return.
  * Used for: ChatsMenu.tsx, chatNameNav.ts, modalReturnFocusRegistry.ts, useBonsaiPluginShell.ts.
  * Does not: Prove when Steam itself lands the ring as the box closes; only the Deck shows that, so both
  *           orders (before the return, and after it) are tested.
@@ -144,7 +144,7 @@ describe("the ring after a box opened from the chats menu closes", () => {
     expect(where(name, arrow)).toBe("the chat's name");
   });
 
-  it("Save to Desktop note, then the save window closes: the ring is on the chat's name", async () => {
+  it("Save to Desktop, then the save window closes: the ring is on the chat's name", async () => {
     const { name, arrow, main } = mount(() => undefined);
     await runAction(name, main, "save");
     putSteamRingOn(null);

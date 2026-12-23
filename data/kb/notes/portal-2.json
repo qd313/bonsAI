@@ -150,6 +150,7 @@
       "game_id": 12,
       "section_type": "item",
       "name": "Frankenturret",
+      "comes_late": true,
       "card": "Summary: A hybrid of a Sentry Turret and a Weighted Storage Cube, with legs. It does not speak; it makes odd chirping sounds.\nUses: It cannot hurt you and you can use it like any cube; when it is not sitting on a button it just hops about with no purpose.\nTips: When you pick one up, its legs fold into the cube. Knocked onto its side or upside down, it waves its legs about trying to right itself.",
       "source_url": "https://theportalwiki.com/wiki/Turrets",
       "source_license": "CC-BY-4.0",

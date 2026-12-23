@@ -137,6 +137,23 @@ class StoryGameButtonTests(StoryGameButtonBase):
                 self.assertEqual(self._naming(got, game), [])
                 self.assertEqual(len(got), SHORTER_ROWS.get(game[1], 10))
 
+    async def test_what_opens_after_the_ending_of_hades_waits_until_it_is_named(self) -> None:
+        heat = "What should I know about Heat and the Pact of Punishment?"
+        self.assertNotIn(heat, await self._buttons(HADES))
+        self._asked(("user", "how does heat and the pact of punishment work"))
+        self.assertIn(heat, await self._buttons(HADES))
+
+    async def test_a_mark_sits_only_on_a_note_that_would_have_a_button_without_it(self) -> None:
+        marked = self._sql(
+            "SELECT g.app_id, g.canonical_title, s.section_type, s.name FROM late_names l "
+            "JOIN sections s ON s.section_id = l.section_id JOIN games g ON g.game_id = s.game_id"
+        )
+        self.assertTrue(marked)
+        for app_id, title, kind, name in marked:
+            with self.subTest(note=name):
+                self.assertNotIn(kind, NAMING_KINDS)
+                self.assertEqual(resolve_title_spoiler_profile(app_id or "", title), "protect_progression")
+
     async def test_covers_off_or_hide_less_changes_nothing(self) -> None:
         for settings in ({"strategy_spoiler_masking_enabled": False}, {"spoiler_tier": "open"}):
             with self.subTest(settings=settings):

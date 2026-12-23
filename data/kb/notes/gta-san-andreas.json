@@ -56,6 +56,7 @@
       "game_id": 9,
       "section_type": "item",
       "name": "Jetpack",
+      "comes_late": true,
       "card": "Summary: A one-person jetpack that lies on the ground like a weapon pickup and switches on the moment you walk into it; it is dropped when you press the vehicle exit button.\nUses: It makes you invulnerable to falling, crashing into walls or moving vehicles, and landing on a moving helicopter. Only one-handed weapons work while you fly it: Pistol, Tec-9, Micro SMG and Sawn-off Shotgun.\nTips: After the mission Green Goo it waits at Verdant Meadows Airfield beside the asset collectible, and it is a great choice for collecting horseshoes around Las Venturas. It has a much lower altitude limit than aircraft and is not ideal for scaling taller buildings.",
       "source_url": "https://gta.fandom.com/wiki/Jetpack",
       "source_license": "CC-BY-SA-3.0",

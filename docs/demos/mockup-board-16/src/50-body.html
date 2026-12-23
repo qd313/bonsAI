@@ -1,0 +1,28 @@
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <h1><span class="sprout">bonsAI</span> board 16 · Down from the chat's name</h1>
+      <p>Two small questions, one per tab. The highlight is on the chat's name at the top, and you press Down. In two cases it goes past a question. Should it stop there first? The first card in each tab is the plugin today. A green mark shows the card Claude suggests, and why. Press <b>Like</b> on the one you want, or <b>Not this</b>. You can also leave a comment. No pick means it stays as it is today.</p>
+    </div>
+    <div class="tools">
+      <div class="zoom" role="group" aria-label="Panel size">
+        <span>Panel size</span>
+        <button type="button" data-z="1" aria-pressed="true">1×</button>
+        <button type="button" data-z="1.5" aria-pressed="false">1.5×</button>
+        <button type="button" data-z="2" aria-pressed="false">2×</button>
+      </div>
+      <div id="save-state" data-state="starting" role="status" aria-live="polite">Connecting…</div>
+    </div>
+    <ul class="keys" aria-label="How to drive a panel">
+      <li>Press a green “Show me” button to watch</li>
+      <li>Or tap a panel, then use the pad at the bottom of the page</li>
+      <li>With a keyboard: <kbd>↑</kbd><kbd>↓</kbd> D-pad</li>
+      <li>1× is the Deck's real size in its own pixels</li>
+    </ul>
+  </header>
+  <div id="local-warn" role="alert" hidden><b>Your picks are not reaching Claude from here.</b> This view can only keep them in this window, and they are lost when the page reloads. Open the page in your web browser instead, signed in to claude.ai, using the link Claude gave you in chat.</div>
+  <nav class="tabbar" aria-label="Mock-ups">
+    <div role="tablist" id="tablist"></div>
+  </nav>
+  <main id="panels"></main>
+</div>

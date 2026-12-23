@@ -26,6 +26,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@decky/ui";
 import {
   ASK_LABEL_COLOR,
+  ASK_LABEL_COLOR_50,
   DECK_MENU_FONT_PX,
   DECK_MENU_GAP_PX,
   DECK_MENU_PANEL_BG,
@@ -200,9 +201,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
             return (
               <Button
                 key={item.id}
-                className={
-                  "bonsai-attach-menu-item-btn bonsai-attach-menu-item" + (disabled ? " bonsai-attach-menu-item--disabled" : "")
-                }
+                className="bonsai-attach-menu-item-btn bonsai-attach-menu-item"
                 disabled={disabled}
                 ref={(el) => {
                   itemRefs.current[i] = el;
@@ -240,7 +239,8 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                   borderRadius: 0,
                   border: "none",
                   backgroundColor: DECK_MENU_PANEL_BG,
-                  color: ASK_LABEL_COLOR,
+                  /* A row that cannot be used fades its words only: fading the row would fade its highlight too. */
+                  color: disabled ? ASK_LABEL_COLOR_50 : ASK_LABEL_COLOR,
                   cursor: disabled ? "default" : "pointer",
                   boxSizing: "border-box",
                   textAlign: "left",

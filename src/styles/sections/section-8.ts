@@ -117,11 +117,6 @@ export function buildSection8Section(): string {
           outline: 2px solid rgba(255, 255, 255, 0.38) !important;
           outline-offset: -2px !important;
         }
-        /* A row that cannot be used: the fade the paperclip and the chats menu use. It has to outweigh, and come
-           after, every rule that forces full opacity on the rows (here and in section 7). */
-        .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater button.bonsai-attach-menu-item-btn.bonsai-attach-menu-item.bonsai-attach-menu-item--disabled {
-          opacity: 0.45 !important;
-        }
 
         /* Ask mode menu: solid stack (Decky sometimes composites menus semi-transparent over glass). */
         .bonsai-scope .bonsai-ask-mode-menu-floater {

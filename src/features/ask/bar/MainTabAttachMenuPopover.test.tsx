@@ -2,7 +2,7 @@
  * Title: The paperclip's menu opens where a person can see it
  * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, that its
  *          keys did not change, that it opens on its first row that can be used, not simply its first row, that the
- *          ring then stays put when a greyed row can be used again, and that a greyed row is drawn faded.
+ *          ring then stays put when a greyed row can be used again, and that a greyed row's words are faded while its highlight is not.
  * Used for: MainTabAttachMenuPopover.tsx.
  * Solves: Measured on the Deck 2026-12-19 (row P111-PAPERCLIP-MENU-HIDDEN). The menu opened below the paperclip, and the Ask
  *         row is the last thing in the panel: with a long answer scrolled to its middle its two lines stood at 765 to 836 on
@@ -10,7 +10,7 @@
  *         make room, so it looked fine there.
  * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours), that Steam's
  *           ring follows the row's plain focus() out of the paperclip's container (only Steam decides that), or what
- *           the faded row looks like to the eye (jsdom paints nothing).
+ *           the faded words look like to the eye (jsdom paints nothing).
  */
 import React from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
@@ -137,36 +137,31 @@ describe("the paperclip's menu", () => {
     expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
   });
 
-  /* jsdom runs the CSS cascade, so this is the row as drawn: the plugin's real stylesheet on the real rows, with the class
-     Steam gives its own buttons. An inline fade on the row once lost to that stylesheet (Deck, 2026-12-23). */
-  it("draws a row that cannot be used faded, and still rings it, and draws a usable row in full", () => {
+  /* jsdom runs the CSS cascade, so this is the row as drawn: the plugin's real stylesheet on the real rows, with the classes
+     Steam puts on its own buttons. Fading the whole row would fade its highlight with it, so only the words fade. */
+  it("draws a row that cannot be used with faded words, and its highlight at full strength", () => {
     const sheet = document.head.appendChild(document.createElement("style"));
     sheet.textContent = buildBonsaiScopeStylesheet();
-    const tree = (props: MainTabAttachMenuPopoverProps) => (
+    const { container } = render(
       <div className="bonsai-scope">
         <div className="bonsai-unified-input-host">
-          <MainTabAttachMenuPopover {...props} />
+          <MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />
         </div>
-      </div>
+      </div>,
     );
-    const { container, rerender } = render(tree(buildProps({ takeScreenshotDisabled: true })));
     const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
-    lines.forEach((line) => line.classList.add("DialogButton"));
-    /* A browser lets the sheet's "important" rule beat an inline value; jsdom does not, so the inline fade is taken off
-       before reading, or the row would read faded here and be drawn in full on the Deck. */
-    const drawn = () =>
-      lines.map((line) => {
-        line.style.removeProperty("opacity");
-        return getComputedStyle(line).opacity;
-      });
+    lines.forEach((line) => line.classList.add("DialogButton", "gpfocus"));
+    const [greyed, usable] = lines.map((line) => getComputedStyle(line));
 
-    expect(drawn(), "greyed, then usable").toEqual(["0.45", "1"]);
-    lines[0]!.classList.add("gpfocus");
-    expect(getComputedStyle(lines[0]!).outline, "the highlight on the greyed row").toContain("solid");
-
-    rerender(tree(buildProps({ browseDisabled: true })));
-    lines.forEach((line) => line.classList.add("DialogButton"));
-    expect(drawn(), "usable, then greyed").toEqual(["1", "0.45"]);
+    expect(greyed!.outline, "the highlight is drawn").toContain("solid");
+    expect([greyed!.outline, greyed!.boxShadow, greyed!.opacity]).toEqual([usable!.outline, usable!.boxShadow, usable!.opacity]);
+    expect(greyed!.color, "the words are faded").not.toBe(usable!.color);
+    /* The colour is set on the row itself. jsdom lets that win even over an "important" rule and a browser does not, so
+       there must be none. */
+    const forced = Array.from(sheet.sheet!.cssRules as unknown as CSSStyleRule[]).filter(
+      (rule) => rule.style?.getPropertyPriority("color") === "important" && lines[0]!.matches(rule.selectorText),
+    );
+    expect(forced.map((rule) => rule.selectorText)).toEqual([]);
     sheet.remove();
   });
 

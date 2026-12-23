@@ -14,9 +14,9 @@
  * with the chip, the matcher and the "Explain further" question.
  *
  * Solves: Keeps the call out of the renderer. The first time a game's words arrive a paragraph
- * changes from a `p` to a `div` and the drawn pieces are rebuilt, and a rebuild closes an opened
- * spoiler cover (workshop:test-evidence/plan76-P76-M-COVER-RECLOSE.json); so the words are asked
- * for when the question appears and the renderer only reads. One call per game: a good answer is
+ * changes from a `p` to a `div`, so the words are asked for when the question appears and the
+ * renderer only reads. Words that still arrive late are safe: the renderer keeps its drawing rules,
+ * so an opened spoiler cover stays open, and no words means nothing is drawn again. One call per game: a good answer is
  * kept even when it is empty (a game with no words, or no library), a failure is not kept and is
  * asked again next time. A library installed, updated or removed makes the store ask again for every
  * game it holds; when nothing was on screen to hear it, the kept words are marked old and asked for
@@ -162,7 +162,9 @@ export function ensureGlossaryLoaded(appId?: string | null): void {
       // A failed answer is not kept: the next ensure asks again.
       if (!res || res.ok !== true) return;
       maybeOld.delete(key);
-      const fresh = toTerms(res);
+      // No words is always the one shared empty list, so an empty answer redraws nothing.
+      const found = toTerms(res);
+      const fresh = found.length > 0 ? found : NO_TERMS;
       const kept = termsByApp.get(key);
       if (kept && sameTerms(kept, fresh)) return;
       termsByApp.set(key, fresh);

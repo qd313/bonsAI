@@ -21,6 +21,9 @@
     {"question": "What kills the battery robot fast?", "power": false, "game": "A Game", "button_topic": "game"},
     {"question": "My flashlight battery runs out fast, where are more?", "power": false, "game": "Alan Wake", "button_topic": "game"},
     {"question": "What happens when the battery runs out in the office?", "power": false, "game": "Five Nights at Freddy's", "button_topic": "game"},
+    {"question": "my battery is empty", "power": false, "game": "A Game", "button_topic": "game"},
+    {"question": "My battery is dead after one match", "power": false, "game": "A Game", "button_topic": "game"},
+    {"question": "How is my performance, should I play tank?", "power": false, "game": "A Game", "button_topic": "game"},
     {"question": "My Deck runs hot in Portal 2", "power": true, "button_topic": "general", "told_power": false, "number_advice": false, "deck_tips": false},
     {"question": "How do I save battery life?", "power": true, "button_topic": "battery", "told_power": true, "number_advice": true, "deck_tips": false},
     {"question": "game stutters on my Deck", "power": true, "button_topic": "troubleshooting", "told_power": false, "number_advice": false, "deck_tips": true},
@@ -43,7 +46,7 @@
     {"question": "this game kills my battery", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false},
     {"question": "Elden Ring eats through my battery", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false},
     {"question": "battery runs out fast", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false},
-    {"question": "My battery is dead after one match", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false},
+    {"question": "My battery runs out after one match", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false},
     {"question": "Why does the battery go down so quickly?", "power": true, "button_topic": "battery", "told_power": true, "number_advice": false, "deck_tips": false}
   ]
 }

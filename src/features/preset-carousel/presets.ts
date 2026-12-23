@@ -272,13 +272,13 @@ const GAME_SENSES =
  */
 const COMPLAINT =
   "(?:awful|horrible|horrendous|terrible|atrocious|slow|slower|sluggish|laggy|choppy|janky|jittery|unstable|" +
-  "unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)?|suck(?:s|ed)?|suffers?)";
+  "unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)|suck(?:s|ed)?|suffers?)";
 const PERFORMANCE_COMPLAINT = new RegExp(
   `\\bperformance[\\s,]+(?:[\\w']+[\\s,]+){0,6}${COMPLAINT}\\b|\\b${COMPLAINT} performance\\b|` +
     `\\bfix(?:es|ing)? (?:[\\w']+ ){0,2}performance\\b|\\b(?:laggy|choppy)\\b`,
 );
 const BATTERY_COMPLAINT =
-  /\b(?:kill|eat|drain|burn|chew|destroy|murder|hog|suck|wreck|ruin)(?:s|es|ed|ing)? (?:through |up |down )?(?:all )?(?:of )?(?:my )?battery\b|\bbattery (?:[\w']+ ){0,2}(?:runs?|running|ran|go|goes|going|went) (?:out|down|flat) (?:(?:so|too|very|really|super) )?(?:fast|faster|quick|quickly|early|soon)\b|\bmy battery (?:[\w']+ ){0,2}(?:runs? out|dead|low|empty|flat)\b|\bbattery (?:is|gets|seems) (?:[\w']+ )?(?:awful|horrible|terrible|bad|poor|garbage|trash)\b|\bbattery sucks\b/;
+  /\b(?:kill|eat|drain|burn|chew|destroy|murder|hog|suck|wreck|ruin)(?:s|es|ed|ing)? (?:through |up |down )?(?:all )?(?:of )?(?:my )?battery\b|\bbattery (?:[\w']+ ){0,2}(?:runs?|running|ran|go|goes|going|went) (?:out|down|flat) (?:(?:so|too|very|really|super) )?(?:fast|faster|quick|quickly|early|soon)\b|\bmy battery (?:[\w']+ ){0,2}runs? out\b|\bbattery (?:is|gets|seems) (?:[\w']+ )?(?:awful|horrible|terrible|bad|poor|garbage|trash)\b|\bbattery sucks\b/;
 
 type PowerRule = {
   category: "battery" | "performance" | "thermal";

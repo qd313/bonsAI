@@ -115,7 +115,7 @@ _POWER_ALONE = (
 # performance of the play" and "the boss fight is slow" are not complaints about the Deck.
 _COMPLAINT = (
     r"(?:awful|horrible|horrendous|terrible|atrocious|slow|slower|sluggish|laggy|choppy|janky|jittery|unstable|"
-    r"unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)?|suck(?:s|ed)?|suffers?)"
+    r"unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)|suck(?:s|ed)?|suffers?)"
 )
 _PERFORMANCE_COMPLAINT = (
     rf"\bperformance[\s,]+(?:[\w']+[\s,]+){{0,6}}{_COMPLAINT}\b|\b{_COMPLAINT}\s+performance\b|"
@@ -125,7 +125,7 @@ _BATTERY_COMPLAINT = (
     r"\b(?:kill|eat|drain|burn|chew|destroy|murder|hog|suck|wreck|ruin)(?:s|es|ed|ing)?\s+(?:through\s+|up\s+|down\s+)?(?:all\s+)?(?:of\s+)?(?:my\s+)?battery\b|"
     r"\bbattery\s+(?:[\w']+\s+){0,2}(?:runs?|running|ran|go|goes|going|went)\s+(?:out|down|flat)\s+"
     r"(?:(?:so|too|very|really|super)\s+)?(?:fast|faster|quick|quickly|early|soon)\b|"
-    r"\bmy\s+battery\s+(?:[\w']+\s+){0,2}(?:runs?\s+out|dead|low|empty|flat)\b|"
+    r"\bmy\s+battery\s+(?:[\w']+\s+){0,2}runs?\s+out\b|"
     r"\bbattery\s+(?:is|gets|seems)\s+(?:[\w']+\s+)?(?:awful|horrible|terrible|bad|poor|garbage|trash)\b|\bbattery\s+sucks\b"
 )
 

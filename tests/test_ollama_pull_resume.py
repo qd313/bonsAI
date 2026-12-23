@@ -9,8 +9,8 @@ Used for: ollama_pull_resume_service.py, ollama_local_setup_rpc.py's two downloa
 their cancel, and main.py's load and unload.
 Solves: A plugin reload mid-download killed the pull at 16% (plan 64, flow H); the person had to
 ask again.
-Does not: Run ollama or touch the network. The setup run, the registry check and the permission
-gates are faked; the note is a real file in a throwaway folder.
+Does not: Run ollama or touch the network. The setup run, the warm-up after it, the registry check
+and the permission gates are faked; the note is a real file in a throwaway folder.
 """
 
 import asyncio
@@ -45,6 +45,11 @@ class PullResumeTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase)
         )
         reg.start()
         self.addCleanup(reg.stop)
+        # A finished download warms the model on a thread of its own. Left real, that thread asked this PC's
+        # own Ollama (and could load a model there) and was still running while later tests ran.
+        warm = patch.object(RPC, "warm_after_setup")
+        warm.start()
+        self.addCleanup(warm.stop)
         self.release = asyncio.Event()
 
     def _setup_run(self, phase: str = "done"):

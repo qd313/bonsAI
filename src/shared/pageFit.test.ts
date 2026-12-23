@@ -22,10 +22,18 @@ describe("the page-bottom limit", () => {
     expect(css).toMatch(/max-height: calc\(var\(--bonsai-tab-body-fit, var\(--bonsai-tab-body-height, 100%\)\) - \d+px\)/);
   });
 
+  it("takes the download bar out of the way on the Deck's own screen while the keyboard is open", () => {
+    const css = buildBonsaiScopeStylesheet();
+    const room = css.slice(css.indexOf("@media (min-height: 100px)"));
+    expect(room).toMatch(/\.bonsai-decky-tabs-root > \.bonsai-job-bar \{\s*display: none !important;/);
+    /* After the rule that takes the bar's height off the pane, or that one would win. */
+    expect(css.indexOf("@media (min-height: 100px)")).toBeGreaterThan(css.lastIndexOf("max-height: calc(var(--bonsai-tab-body-fit"));
+  });
+
   it("holds the dock to the pane on the Deck's own screen, only while the keyboard is open", () => {
     const css = buildBonsaiScopeStylesheet();
     expect(css).toMatch(
-      /@media \(min-height: 100px\) and \(max-height: 320px\) \{\s*\.bonsai-scope \.bonsai-main-tab-dock \{\s*max-height: var\(--bonsai-tab-body-fit, none\);\s*justify-content: flex-end;/,
+      /@media \(min-height: 100px\) and \(max-height: 430px\) \{\s*\.bonsai-scope \.bonsai-main-tab-dock \{\s*max-height: var\(--bonsai-tab-body-fit, none\);\s*justify-content: flex-end;/,
     );
   });
 });

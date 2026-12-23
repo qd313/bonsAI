@@ -185,6 +185,23 @@ function undo(): void {
   for (const el of saved.bare) if (el.getAttribute("style") === "") el.removeAttribute("style");
 }
 
+/**
+ * The page's window is taller than the page as pinned: bonsAI was first drawn with Steam's keyboard open, or
+ * the picture went from the Deck's own screen to a monitor. Let the page take its own height for one reading,
+ * and pin that. The keyboard closing never gets here: the pinned height was the full one.
+ */
+export function regrowDeckyPage(): void {
+  if (!applied) return;
+  const { parts, saved } = applied;
+  const { page } = parts;
+  forgetPageFit(page);
+  page.style.height = saved.pageHeight;
+  page.style.minHeight = saved.pageMinHeight;
+  page.style.maxHeight = saved.pageMaxHeight;
+  const rect = page.getBoundingClientRect();
+  pinHeightInPage(page, Math.round(rect.height) + STEAM_STRIP_PX, rect.top);
+}
+
 /** The hidden arrow holds Steam's ring: hand it to the tab bar. */
 function catchRingOnHiddenArrow(arrow: HTMLElement): void {
   if (!arrow.classList.contains("gpfocus")) return;

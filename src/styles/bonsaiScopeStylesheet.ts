@@ -42,13 +42,14 @@ export function buildBonsaiScopeStylesheet(): string {
     buildSection7Section() +
     buildSection8Section() +
     buildSection9Section() +
-    buildKeyboardRoomSection() +
     buildTabIndicatorBarSection() +
     buildAboutTabSection() +
     buildGamepadFocusRingStylesheet() +
     buildPullModelsStylesheet() +
     buildFoldedTabsSection() +
     buildJobLookSection() +
+    /* After the job look: it takes back the room the download bar took. */
+    buildKeyboardRoomSection() +
     buildUserNotesSection() +
     /* Last: its rules hold still animations defined before it. */
     buildGameRunningLighterSection()

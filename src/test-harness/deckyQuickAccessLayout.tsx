@@ -15,9 +15,18 @@
  */
 import React from "react";
 
-/** The Deck's own screen, in points (plan 84 § 1). */
+/**
+ * The Deck's own screen, in points (plan 84 § 1). The page is as high as its window, as Steam's is, and the
+ * window starts at this height: a test opens Steam's keyboard, or plugs in a monitor, with `setQuickAccessHeight`.
+ */
 const SCREEN_W = 300;
 const SCREEN_H = 454;
+
+/** Gives the page's window another height and tells it so, as the browser does. */
+export function setQuickAccessHeight(px: number): void {
+  Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: px });
+  window.dispatchEvent(new Event("resize"));
+}
 /** Decky's own rules, as Decky's class names give them (measured 2026-10-08); a test can change the title's. */
 function deckyStyles(titlePadTop = 6): string {
   return `
@@ -36,7 +45,7 @@ const px = (value: string | undefined | null): number | null => {
 
 /**
  * The page-bottom limit the plugin writes (src/shared/pageFit.ts), worked out for the window's height now, as
- * the browser does on every layout. A test opens Steam's keyboard by making `window.innerHeight` smaller.
+ * the browser does on every layout.
  */
 function fit(el: HTMLElement | null, prop: string): number {
   const css = el?.style.getPropertyValue(prop);
@@ -71,7 +80,8 @@ function layout(el: Element): Rect | null {
   const steamPad = px(computed(steam, "padding-top")) ?? 0;
   const pageShift = computed(page, "position") === "relative" ? (px(page.style.top) ?? 0) : 0;
   const pageTop = steamPad + pageShift;
-  const pageH = Math.min(px(page.style.height) ?? SCREEN_H - steamPad, fit(page, "--bonsai-page-fit"));
+  const screenH = doc.defaultView!.innerHeight;
+  const pageH = Math.min(px(page.style.height) ?? Math.max(0, screenH - steamPad), fit(page, "--bonsai-page-fit"));
   const titlePad = px(computed(title, "padding-top")) ?? 0;
   const arrow = title.firstElementChild?.tagName === "BUTTON" ? (title.firstElementChild as HTMLElement) : null;
   const rowShown =
@@ -85,7 +95,7 @@ function layout(el: Element): Rect | null {
   const scopeH = Math.min(lock ?? pageTop + pageH - scopeTop, fit(scope, "--bonsai-qam-lock-fit"));
   const full = (top: number, height: number): Rect => ({ top, height, left: 0, width: SCREEN_W });
 
-  if (el === steam) return full(0, SCREEN_H);
+  if (el === steam) return full(0, screenH);
   if (el === page) return full(pageTop, pageH);
   if (el === page.firstElementChild || el === title.parentElement) return full(pageTop, Math.min(px((el as HTMLElement).style.height) ?? pageH, fit(el as HTMLElement, "--bonsai-page-fit")));
   if (el === title) return full(pageTop, titleH);
@@ -118,6 +128,8 @@ export function bodyTop(doc: Document = document): number {
 
 /** Lays the page out until the returned function is called. */
 export function installQuickAccessLayout(): () => void {
+  const windowHeight = window.innerHeight;
+  setQuickAccessHeight(SCREEN_H);
   const proto = HTMLElement.prototype;
   const originalRect = proto.getBoundingClientRect;
   const originalClient = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight");
@@ -144,6 +156,7 @@ export function installQuickAccessLayout(): () => void {
     },
   });
   return () => {
+    setQuickAccessHeight(windowHeight);
     proto.getBoundingClientRect = originalRect;
     delete (proto as unknown as Record<string, unknown>).clientHeight;
     if (originalClient) Object.defineProperty(Element.prototype, "clientHeight", originalClient);

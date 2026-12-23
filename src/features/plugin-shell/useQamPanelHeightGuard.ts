@@ -11,11 +11,13 @@
  *         panel ended 14 points short on the Deck, and did not notice a tab switch. While Steam's keyboard
  *         is open the whole chain ends at the page's shorter bottom (pageFit.ts), and what is measured
  *         here is still the full height, so nothing short is left over when it closes.
+ *         The one change it listens for is the page growing past the pinned height (a monitor plugged in, or
+ *         bonsAI first drawn under the keyboard), where a limit cannot help and it measures again.
  * Does not: Measure tab strip reserve — see useTabStripBodyOffset and tabBodyViewport.
  */
 import { useLayoutEffect, useRef } from "react";
-import { cutByKeyboard, pinHeightInPage, upToPageBottom } from "../../shared/pageFit";
-import { deckyPageWhileReshaped, subscribeDeckyHeader } from "../chats/title/deckyHeaderShape";
+import { cutByKeyboard, pageGrewPast, pinHeightInPage, upToPageBottom } from "../../shared/pageFit";
+import { deckyPageWhileReshaped, regrowDeckyPage, subscribeDeckyHeader } from "../chats/title/deckyHeaderShape";
 import { syncTabBodyViewportHeight } from "./tabBodyViewport";
 
 const QAM_HOST_MIN_PX = 320;
@@ -258,6 +260,15 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
     };
     scope.addEventListener("pointerenter", onPointer);
     scope.addEventListener("pointermove", onPointer, { passive: true });
+    const view = scope.ownerDocument.defaultView;
+    const onPageResize = () => {
+      /* Nothing pinned yet (0) counts as grown: under the keyboard the Deck's page is below the lock's floor. */
+      const pinned = fittedHeightRef.current;
+      if (pinned && !pageGrewPast(scope, scope.getBoundingClientRect().top + pinned)) return;
+      regrowDeckyPage();
+      applyLock();
+    };
+    view?.addEventListener("resize", onPageResize);
     /* Decky's bar changed shape: measure again now, and once more after it settles. */
     const stopHeader = subscribeDeckyHeader(() => {
       applyLock();
@@ -267,6 +278,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
 
     return () => {
       stopHeader();
+      view?.removeEventListener("resize", onPageResize);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(settleRaf);
       cancelAnimationFrame(syncRaf);

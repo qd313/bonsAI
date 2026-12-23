@@ -47,6 +47,11 @@ export function forgetPageFit(el: HTMLElement): void {
   el.style.removeProperty(PAGE_FIT_VAR);
 }
 
+/** True when the page now goes on below this place, by more than rounding. */
+export function pageGrewPast(el: HTMLElement, bottom: number): boolean {
+  return (el.ownerDocument.defaultView?.innerHeight ?? 0) > bottom + ROUNDING_PX;
+}
+
 /** True while the page ends above the place where an element of this top and full height would. */
 export function cutByKeyboard(el: HTMLElement, top: number, fullPx: number): boolean {
   const pageH = el.ownerDocument.defaultView?.innerHeight ?? 0;

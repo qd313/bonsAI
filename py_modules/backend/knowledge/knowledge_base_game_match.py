@@ -22,8 +22,9 @@ without stripping the game's own name back out, a game repeating its own
 name in every one of its cards inflated its own meaning-search score in a
 way that had nothing to do with whether the note actually answered the
 question. And a game added to Steam from a file is often named with the file's
-own tags ("Doom 64 (Europe) (v1.1)"), which match no title: the name is tried as
-it stands first, then without the tags at its end.
+own tags ("Doom 64 (Europe) (v1.1)"), or with the article moved back ("Sims 4,
+The"), which match no title: the name is tried as it stands first, then in the
+plainer forms.
 
 Does not: Decide whether to search at all, or run the search itself --
 knowledge_base_service.py's should-retrieve check and retrieval entry point
@@ -36,7 +37,7 @@ import re
 import sqlite3
 from typing import Optional
 
-from backend.knowledge.game_file_names import without_file_tags
+from backend.knowledge.game_file_names import with_article_first, without_file_tags
 from backend.knowledge.kb_not_in_notes_notice import _content_words
 from backend.knowledge.knowledge_base_cards import _get_connection
 from backend.knowledge.knowledge_base_schema import normalize_alias, resolve_corpus_db_path
@@ -130,10 +131,11 @@ def _resolve_game_id(
             return int(row["game_id"]), f"app_id:{aid}"
 
     # Both running names as they stand come first, so a title that really ends in brackets keeps
-    # its own match; only then are they tried without the file's tags.
+    # its own match; then without the file's tags; then also with a moved article back in front.
     running = [str(app_name or ""), str(shortcut_name or "")]
     candidates = [normalize_alias(name) for name in running]
     candidates += [normalize_alias(without_file_tags(name)) for name in running]
+    candidates += [normalize_alias(with_article_first(without_file_tags(name))) for name in running]
     text_candidate = normalize_alias(text_resolved_title) if text_resolved_title else ""
     if text_candidate:
         # A typed title is tried against the titles before any nickname.

@@ -90,6 +90,50 @@ class RunningGameFileTagTests(_CorpusCase):
                 self.assertIsNone(self.found_id(name))
 
 
+# A file list sorts by the first real word, so the article follows the first part of the name.
+ARTICLE_LAST_NAMES = {
+    "Legend of Zelda, The - Ocarina of Time (USA)": "The Legend of Zelda: Ocarina of Time",
+    "Legend of Zelda, The - Ocarina of Time": "The Legend of Zelda: Ocarina of Time",
+    "Sims 4, The": "The Sims 4",
+    "Elder Scrolls V, The - Skyrim Special Edition (Europe) (v1.1)": "The Elder Scrolls V: Skyrim Special Edition",
+}
+
+
+class ArticleLastTests(_CorpusCase):
+    with_notes_folder = True
+
+    title_found = punctuation.RunningGamePunctuationTests.title_found
+    seed_names = punctuation.RunningGamePunctuationTests.seed_names
+
+    def found_id(self, name: str):
+        return _resolve_game_id(self.conn, app_id=SHORTCUT_APP_ID, app_name=name, shortcut_name="")[0]
+
+    def test_a_name_with_the_article_moved_back_is_recognised(self):
+        for name, title in ARTICLE_LAST_NAMES.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.title_found(app_name=name), title)
+                self.assertEqual(self.title_found(shortcut_name=name), title)
+
+    def test_no_library_name_in_that_form_finds_another_game(self):
+        for name, own_id in self.seed_names():
+            words = name.split(" ", 1)
+            moved = len(words) == 2 and words[0].lower() in ("the", "a", "an")
+            body = words[1] if moved else name
+            article = words[0] if moved else "The"
+            head, colon, tail = body.partition(":")
+            for typed in (f"{body}, {article}", f"{head}, {article}{' -' if colon else ''}{tail} (USA)"):
+                with self.subTest(typed=typed):
+                    if moved:
+                        self.assertEqual(self.found_id(typed), own_id)
+                    else:
+                        self.assertIn(self.found_id(typed), (own_id, None))
+
+    def test_a_game_the_library_does_not_hold_stays_unrecognised(self):
+        for name in ("Legend of Zelda, The - Majora's Mask (USA)", "Legend of Zelda, The (USA)"):
+            with self.subTest(name=name):
+                self.assertIsNone(self.found_id(name))
+
+
 class FullNameFirstTests(unittest.TestCase):
     """A made-up library holding two games told apart only by what is in the brackets."""
 
@@ -101,7 +145,8 @@ class FullNameFirstTests(unittest.TestCase):
         self.conn.execute("CREATE TABLE aliases (alias_normalized TEXT, game_id INTEGER)")
         self.conn.executemany(
             "INSERT INTO games VALUES (?, NULL, ?)",
-            [(1, "Resident Evil 4"), (2, "Resident Evil 4 (2005)"), (3, "Sonic (Europe)"), (4, "Sonic")],
+            [(1, "Resident Evil 4"), (2, "Resident Evil 4 (2005)"), (3, "Sonic (Europe)"), (4, "Sonic"),
+             (5, "Thing, The"), (6, "The Thing")],
         )
 
     def found_id(self, app_name: str, shortcut_name: str = ""):
@@ -115,6 +160,10 @@ class FullNameFirstTests(unittest.TestCase):
 
     def test_a_title_that_really_ends_in_a_tag_keeps_its_own_match(self):
         self.assertEqual(self.found_id("Sonic (Europe)"), 3)
+
+    def test_the_name_as_it_stands_beats_the_article_moved_to_the_front(self):
+        self.assertEqual(self.found_id("Thing, The"), 5)
+        self.assertEqual(self.found_id("Thing, The (USA)"), 5)
 
     def test_the_shortcuts_full_name_beats_the_running_name_with_its_tags_cut(self):
         self.assertEqual(self.found_id("Sonic (USA)", shortcut_name="Sonic (Europe)"), 3)

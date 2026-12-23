@@ -1,7 +1,8 @@
 """Title: Reading a game's name when it came from the game's file
 
 Purpose: A game added to Steam from a file is often named after the file, tags and all
-("Doom 64 (Europe) (v1.1)"). This file takes those tags off, so the name can be compared with a
+("Doom 64 (Europe) (v1.1)") and sorted by its first real word ("Legend of Zelda, The - ...").
+This file takes the tags off and moves the article back, so the name can be compared with a
 title as a person would write it.
 Used for: knowledge_base_game_match.py (which game is running) and strategy_entity_extraction.py
 (the game's own name is not the name of a boss).
@@ -38,3 +39,13 @@ def without_file_tags(name: str) -> str:
         if cut == name:
             return name
         name = cut
+
+
+# "Legend of Zelda, The - Ocarina of Time": the article sits after the first part of the name,
+# which ends the name or is followed by the subtitle.
+_ARTICLE_AFTER = re.compile(r"^(.+?),\s*(the|an|a)(?=\s*(?:[-:~(\[]|$))", re.IGNORECASE)
+
+
+def with_article_first(name: str) -> str:
+    """``name`` with a moved article back at the front: "Sims 4, The" reads "The Sims 4"."""
+    return _ARTICLE_AFTER.sub(r"\2 \1", name)

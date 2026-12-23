@@ -197,7 +197,7 @@ Outside `features/`: `src/shared/` is used by several features (see [Shared help
 | `strategy/` | Reading choice menus and checklists out of an answer, and remembering ticked boxes. |
 | `voice/` | The microphone, the speech engine build, the speech model download, and turning speech into text. |
 
-Two folders beside them are not packages. `backend/scripts/` holds two shell scripts for the host clipboard. `backend/services/` holds only an `__init__.py` and nothing imports it.
+One folder beside them is not a package: `backend/scripts/` holds two shell scripts for the host clipboard.
 
 ### Shared helpers by name
 

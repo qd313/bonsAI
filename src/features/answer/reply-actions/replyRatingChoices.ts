@@ -43,6 +43,15 @@ export function buildReplyRatingChoicesSection(): string {
           ) !important;
           color: #b4c6dc !important;
         }
+        /*
+         * Greyed Helpful and Not really: only the words and the icon (it takes their colour) fade, since fading the button
+         * would fade its ring too. The mark is ours: Steam greys a button with a class of its own and sets no disabled
+         * attribute, so a :disabled rule never matches on the Deck.
+         */
+        .bonsai-scope .bonsai-chat-reply-actions button.bonsai-chat-secondary-btn[data-bonsai-greyed] {
+          color: rgba(180, 198, 220, 0.45) !important;
+          cursor: default !important;
+        }
         /* The resting highlight goes; a button holding the ring keeps the ring's own shadow. */
         .bonsai-scope .bonsai-chat-reply-actions button.bonsai-chat-secondary-btn:not(.gpfocus):not(:focus-visible),
         .bonsai-scope .bonsai-chat-reply-actions button.bonsai-chat-secondary-btn.DialogButton:not(.gpfocus):not(:focus-visible) {

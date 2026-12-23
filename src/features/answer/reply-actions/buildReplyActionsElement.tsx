@@ -395,6 +395,8 @@ export function buildReplyActionsElement(
   const thumbsLocked = rating !== null;
   /* Same condition as the `disabled` prop below, on both thumbs — greyed for either reason. */
   const thumbsDisabled = askInFlight || thumbsLocked;
+  /* What fades their words (replyRatingChoices.ts). Not a class: a changed class rewrites the one the ring is drawn by. */
+  const greyedThumb = { "data-bonsai-greyed": thumbsDisabled || undefined };
   /*
    * A greyed-out button still takes the highlight, from above and below, not only
    * sideways. `swallowThumbsSideways` below already stops Left/Right landing on a greyed thumb;
@@ -709,6 +711,7 @@ export function buildReplyActionsElement(
                 <Focusable {...({ navRef: replyStopNavRef("helpful") } as Record<string, unknown>)}>
                   <BonsaiChatSecondaryButton
                     disabled={thumbsDisabled}
+                    {...greyedThumb}
                     onClick={() => rateKeepingRing("up")}
                     aria-label="Mark reply helpful"
                     replyStop="helpful"
@@ -719,6 +722,7 @@ export function buildReplyActionsElement(
                 </Focusable>
                 <BonsaiChatSecondaryButton
                   disabled={thumbsDisabled}
+                  {...greyedThumb}
                   onClick={() => rateKeepingRing("down")}
                   aria-label="Mark reply not helpful"
                   replyStop="not-really"

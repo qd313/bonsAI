@@ -52,6 +52,52 @@ describe("presets", () => {
     expect(detectPromptCategory("How do I ask about a game that isn't running?")).toBe("general");
   });
 
+  // The same twenty questions as tests/test_power_words_need_company.py. A power button is a
+  // suggestion from one of these three topics.
+  const POWER_TOPICS = ["battery", "performance", "thermal"];
+  it.each([
+    "In Portal 2 what is the thermal discouragement beam",
+    "How do I raise the water in the water temple?",
+    "How do I get past the giant fan in this level?",
+    "Where does the battery go in the battery puzzle?",
+    "How do I get a speed boost in this race?",
+    "Why does my plasma rifle overheat so fast?",
+    "Which overclock is best for the Gunner?",
+    "How do I earn Watts at the dens?",
+    "How do I get a better performance rank on this mission?",
+    "How do I beat the loud summon in Final Fantasy?",
+    "Where is the Temple Knight?",
+    "What are the best fps games on sale?",
+  ])("a game question brings no power button: %s", (question) => {
+    for (let i = 0; i < 25; i += 1) {
+      const shown = getContextualPresets(detectPromptCategory(question), 3);
+      expect(shown.filter((p) => POWER_TOPICS.includes(p.category)).map((p) => p.text)).toEqual([]);
+    }
+  });
+
+  it("a piece of a longer word is not a power word", () => {
+    expect(detectPromptCategory("Is Final Fantasy a long story?")).toBe("general");
+    expect(detectPromptCategory("Where is the village with the red flag?")).toBe("general");
+  });
+
+  // The topic each one had before the words needed company.
+  it.each([
+    ["My Deck runs hot in Portal 2", "general"],
+    ["How do I save battery life?", "battery"],
+    ["game stutters on my Deck", "troubleshooting"],
+    ["Is my Deck thermal throttling in Elden Ring?", "thermal"],
+    ["What TDP should I use for this game?", "battery"],
+    ["My battery drains too fast, what can I change?", "battery"],
+    ["How can I improve performance in Cyberpunk 2077?", "performance"],
+    ["Why does the fps drop in the city?", "performance"],
+    ["Why is my Deck's fan so loud?", "thermal"],
+    ["My Deck overheats when I play Baldur's Gate 3", "thermal"],
+  ])("a Deck question keeps its power buttons: %s", (question, topic) => {
+    expect(detectPromptCategory(question)).toBe(topic);
+    const shown = getContextualPresets(topic, 3);
+    expect(shown.some((p) => POWER_TOPICS.includes(p.category))).toBe(true);
+  });
+
   it("returns contextual presets with requested length", () => {
     const presets = getContextualPresets("performance", 3);
     expect(presets.length).toBe(3);

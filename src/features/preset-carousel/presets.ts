@@ -253,11 +253,91 @@ const FOLLOW_UP_CATEGORIES: Record<string, string[]> = {
   /** After Ollama/latency chips, prefer model policy and connection-adjacent prompts over TDP/FPS. */
   ollama: ["general", "general", "troubleshooting"],
   general: ["general", "performance", "battery"],
+  /** A power word that turned out to be a thing in the game (a thermal beam): no power buttons. */
+  game: ["general", "strategy", "troubleshooting"],
   strategy: ["strategy", "general", "troubleshooting"],
 };
 
+/** "The deck of the ship" and a bare "deck" (cards) are not the Steam Deck. */
+const DECK_NAMED = /\bsteam\s*deck\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)/;
+
+/** Things in games that are spelled like power words, cut out before the power rules look. */
+const GAME_SENSES =
+  /(?<!\d\s)\bfps (?:games?|genre|shooters?|titles?|campaigns?)\b|\b(?:flashlight|torch|camera|camcorder|lantern|car|suit|power cell)(?:'?s)? batter(?:y|ies)\b|\bperformance (?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b/g;
+
+type PowerRule = {
+  category: "battery" | "performance" | "thermal";
+  /** Enough by itself: none of these words means anything else in a game. */
+  alone?: RegExp;
+  /** [word, second words]. The word counts only beside a second word, or when the Deck is named. */
+  pairs: [RegExp, RegExp][];
+};
+
+/**
+ * The three topics that bring power buttons. Same idea as the back end's rules (tdp_intent.py):
+ * "thermal", "battery", "speed" and "fan" are all things inside games, so one alone is not enough.
+ */
+const POWER_RULES: PowerRule[] = [
+  {
+    category: "battery",
+    alone: /\b(?:tdp|wattage|power (?:limit|cap|draw|sav(?:ing|er)|usage|consumption|profile|settings?))\b/,
+    pairs: [
+      [
+        /\bbatter(?:y|ies)\b/,
+        /\bbattery (?:\w+ )?(?:life|drain\w*|sav(?:ing|er)|lasts?|dies|dying|usage|use|percent\w*|optimi\w*|limit|tips)\b|\b(?:sav(?:e|ing)|extend|conserve|stretch|improve|optimi[sz]e) (?:\w+ ){0,2}battery\b|\bhow much battery\b|\bon battery\b|\b(?:hours?|performance|efficiency)\b/,
+      ],
+      [/\bwatts?\b/, /\b(?:limit|cap|set|draw|lower)\b|\b\d+ ?watts?\b|\bhow many watts (?:should|can)\b/],
+      [/\bpower\b/, /\b(?:battery|watts?)\b/],
+      [/\bcharg(?:e|es|ed|er|ing)\b/, /\b(?:usb|dock|docked|power bank)\b/],
+      [/\bidle\b/, /\b(?:battery|watts?)\b/],
+    ],
+  },
+  {
+    category: "performance",
+    alone: /\d ?fps\b|\b(?:fps|frame ?rates?|fsr)\b/,
+    pairs: [
+      [
+        /\bperformance\b/,
+        /\b(?:improve|better|best|boost|increase|maximi[sz]e|optimi\w*|balance|bad|poor|terrible|low|worse|settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|runs?|running)\b/,
+      ],
+      [/\bspeeds?\b/, /\b(?:download|clocks?|gpu|cpu)\b/],
+      [/\bresolutions?\b/, /\b(?:screen|display|monitor|tv|docked|graphics|settings?|720p|800p|1080p|1440p|4k)\b/],
+    ],
+  },
+  {
+    category: "thermal",
+    pairs: [
+      [/\bthermals?\b/, /\b(?:throttl\w*|limits?|paste|temperatures?|gpu|cpu)\b/],
+      [/\bfans?\b/, /\b(?:nois[ey]|loud\w*|quiet\w*|curve|profile)\b/],
+      [/\btemp(?:s|eratures?)?\b/, /\b(?:gpu|cpu|apu|throttl\w*)\b/],
+      [/\b(?:over)?heat(?:s|ed|ing)?\b/, /\b(?:gpu|cpu|apu|throttl\w*|when i play|while playing)\b/],
+      [/\bcool(?:s|ed|er|ing)?\b/, /\b(?:gpu|cpu|apu)\b/],
+      [/\bnois[ey]\b/, /\bfans?\b/],
+      [/\b(?:over|under)clock(?:s|ed|ing)?\b/, /\b(?:gpu|cpu|apu|ram)\b/],
+      [/\blong sessions?\b/, /\bbattery\b/],
+    ],
+  },
+];
+
+/** The power topic, "game" when a power word is there but means a thing in the game, or null. */
+function powerCategory(question: string): string | null {
+  const text = question.replace(GAME_SENSES, " ");
+  const deckNamed = DECK_NAMED.test(text);
+  const hit = POWER_RULES.find(
+    ({ alone, pairs }) =>
+      alone?.test(text) || pairs.some(([word, second]) => word.test(text) && (deckNamed || second.test(text))),
+  );
+  if (hit) return hit.category;
+  const wordAlone = text !== question || POWER_RULES.some(({ pairs }) => pairs.some(([word]) => word.test(text)));
+  return wordAlone ? "game" : null;
+}
+
+/** Whole words, with the usual endings, so "temple" is not "temp" and "flag" is not "lag". */
+function hasKeyword(text: string, keyword: string): boolean {
+  return new RegExp(`(?<![a-z0-9])${keyword}(?:s|es|ed|ing)?(?![a-z0-9])`).test(text);
+}
+
 const CATEGORY_KEYWORDS: [string, string[]][] = [
-  ["battery", ["battery", "power", "tdp", "watt", "charge", "idle"]],
   [
     "ollama",
     [
@@ -278,16 +358,15 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
       "pull model",
     ],
   ],
-  ["performance", ["fps", "performance", "speed", "framerate", "frame rate", "fsr", "resolution"]],
-  ["thermal", ["fan", "thermal", "temp", "heat", "cool", "noise", "long session"]],
   ["controls", ["controller", "layout", "input", "button", "joystick", "trackpad", "steam input", "chord", "quick-launch"]],
-  ["troubleshooting", ["crash", "stutter", "fix", "error", "bug", "issue", "problem", "lag", "proton", "launch", "won't"]],
+  ["troubleshooting", ["crash", "stutter", "fix", "error", "bug", "buggy", "issue", "problem", "lag", "laggy", "lagging", "proton", "launch", "won't"]],
   ["general", ["compatibility", "verified", "run on deck", "voice input", "expert mode", "token streaming", "stream in"]],
   [
     "strategy",
     [
       "stuck",
       "beat",
+      "beaten",
       "boss",
       "puzzle",
       "level",
@@ -295,6 +374,7 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
       "how do i",
       "can't get",
       "progress",
+      "progression",
       "temple",
       "dungeon",
     ],
@@ -424,8 +504,12 @@ export function detectPromptCategory(question: string): string {
   const exact = PRESET_PROMPTS.find((p) => p.text.toLowerCase() === lower);
   if (exact) return exact.category;
 
-  for (const [category, keywords] of CATEGORY_KEYWORDS) {
-    if (keywords.some((kw) => lower.includes(kw))) return category;
-  }
-  return "general";
+  const asked = question.toLowerCase();
+  const power = powerCategory(asked);
+  // Ollama comes between battery and the other two, as it always has ("Ollama speed" is Ollama's).
+  if (power === "battery") return power;
+  const known = CATEGORY_KEYWORDS.find(([, keywords]) => keywords.some((kw) => hasKeyword(lower, kw)))?.[0];
+  if (known === "ollama") return known;
+  if (power && power !== "game") return power;
+  return known ?? power ?? "general";
 }

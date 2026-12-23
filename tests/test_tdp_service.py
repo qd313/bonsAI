@@ -1,4 +1,4 @@
-"""TDP reads and the preview sandbox hwmon path (the sysfs write path and its write log were removed 2026-08-02)."""
+"""TDP cap reads from the amdgpu hwmon folder."""
 
 import os
 import tempfile
@@ -6,29 +6,6 @@ import unittest
 from unittest.mock import MagicMock
 
 from py_modules.backend.power import tdp_service
-
-
-class TdpSandboxTests(unittest.TestCase):
-    def setUp(self):
-        self._tmpdir = tempfile.TemporaryDirectory()
-        self._prev = os.environ.get("DECKY_SANDBOX_ROOT")
-        os.environ["DECKY_SANDBOX_ROOT"] = self._tmpdir.name
-
-    def tearDown(self):
-        if self._prev is None:
-            os.environ.pop("DECKY_SANDBOX_ROOT", None)
-        else:
-            os.environ["DECKY_SANDBOX_ROOT"] = self._prev
-        self._tmpdir.cleanup()
-
-    def test_find_amdgpu_hwmon_in_sandbox_preview(self):
-        self.assertEqual(
-            tdp_service.find_amdgpu_hwmon(),
-            "/sys/class/hwmon/hwmon-amdgpu-preview",
-        )
-
-    def test_sandbox_root_reads_from_env(self):
-        self.assertEqual(tdp_service.sandbox_sysfs_root(), self._tmpdir.name)
 
 
 class TdpReadTests(unittest.TestCase):

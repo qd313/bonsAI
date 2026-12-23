@@ -1,7 +1,7 @@
 """Title: Deck TDP service
 
 Purpose: Read current Steam Deck TDP and supply the clamp bounds Ask recommendations use.
-Used for: TDP Ask recommendations and the preview sandbox hwmon path.
+Used for: TDP Ask recommendations.
 Solves: Clamped watt/MHz bounds, clean subprocess env, and current-cap reads from amdgpu hwmon.
 Does not: Write to sysfs. TDP is suggestion-only: the plugin reads the cap and never sets it.
 """
@@ -17,20 +17,8 @@ GPU_CLK_MIN_MHZ = 200
 GPU_CLK_MAX_MHZ = 1600
 
 
-def sandbox_sysfs_root() -> Optional[str]:
-    """The sandbox root named by ``DECKY_SANDBOX_ROOT``, or ``None``. When set,
-    ``find_amdgpu_hwmon`` returns a fixed stand-in path instead of reading the real sysfs."""
-    raw = (os.environ.get("DECKY_SANDBOX_ROOT") or "").strip()
-    return raw or None
-
-
-_PREVIEW_AMGPU_HWMON = "/sys/class/hwmon/hwmon-amdgpu-preview"
-
-
 def find_amdgpu_hwmon() -> Optional[str]:
     """Locate the amdgpu hwmon directory holding the Steam Deck power limit."""
-    if sandbox_sysfs_root():
-        return _PREVIEW_AMGPU_HWMON
     for name_path in sorted(glob.glob("/sys/class/hwmon/hwmon*/name")):
         try:
             with open(name_path) as f:

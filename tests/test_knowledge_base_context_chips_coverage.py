@@ -339,6 +339,7 @@ class ContextChipsAndCoverageTests(SeedLibraryTestCase):
     settings = {
       "use_local_knowledge_base": True,
       "rag_corpus_path": str(SEED_DB.parent),
+      "spoiler_tier": "open",
     }
     result = suggest_chip_candidates(
       settings,
@@ -350,7 +351,8 @@ class ContextChipsAndCoverageTests(SeedLibraryTestCase):
     # At six chips this was exactly two; at ten the count depends on the kinds, so the row now
     # protects the thing that mattered: bosses never take half the pool.
     self.assertLess(sum(1 for t in strategy if t.startswith("How do I beat ")), len(strategy) / 2)
-    # One of each other kind the title has, before any kind gets a second turn.
+    # One of each other kind the title has, before any kind gets a second turn. This is a story game, so
+    # its enemies and places get their chip only with Hide less (test_chip_names_story_games.py).
     self.assertIn("How do I deal with ReDead and Gibdo?", strategy)
     self.assertIn("How do I use Bottles?", strategy)
     self.assertIn("How do I get through Shadow Temple invisible floors?", strategy)

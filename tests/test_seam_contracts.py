@@ -55,7 +55,9 @@ FROZEN: dict[str, dict[str, str | None]] = {
         "session_rag_chip_candidates_to_rpc": "(result: 'SessionRagChipCandidatesResult') -> 'dict[str, Any]'",
         "should_retrieve_knowledge": "(*, use_local_knowledge_base: 'bool', ask_mode: 'str', question: 'str', app_id: 'str', app_name: 'str', text_resolved_title: 'str' = '') -> 'tuple[bool, str]'",
         "stack_context_blocks": "(*, proton_text: 'str', knowledge_text: 'str', max_total_bytes: 'int' = 102400) -> 'StackedContext'",
-        "suggest_chip_candidates": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '') -> 'SessionRagChipCandidatesResult'",
+        # Plan 114 lane PN (2026-12-23): added ``player_words``, optional and last, so every existing
+        # caller is unchanged. What the player said in the chat, for the buttons that wait to be named.
+        "suggest_chip_candidates": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '', player_words: 'str' = '') -> 'SessionRagChipCandidatesResult'",
         "summarize_kb_coverage": "(settings: 'dict', *, app_id: 'str', app_name: 'str', shortcut_name: 'str' = '', text_resolved_title: 'str' = '') -> 'KbCoverageSummary'",
     },
     # prompt building

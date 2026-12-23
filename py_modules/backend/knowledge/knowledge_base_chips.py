@@ -12,7 +12,9 @@ stacked together under one byte budget.
 Used for: `suggest_chip_candidates()` is called once per running game to
 build the RAG chip row. Given the last question's words and meaning vector
 (`LastQuestion`), it puts the game's notes closest to that question first and
-leaves today's order behind them; without one the order is unchanged. `summarize_kb_coverage()` backs the "not in my
+leaves today's order behind them; without one the order is unchanged. In a game with a
+story to protect, a boss, an enemy or a place gets a chip only once the player has named it
+(chip_name_rule.py). `summarize_kb_coverage()` backs the "not in my
 notes" honesty line in kb_not_in_notes_notice.py.
 `session_rag_chip_candidates_to_rpc()` is the RPC-facing serializer for the
 first.
@@ -38,10 +40,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
+from backend.knowledge.chip_name_rule import ChipNameRule, chip_name_rule_for
 from backend.knowledge.knowledge_base_cards import _get_connection, close_connection
 from backend.knowledge.knowledge_base_game_match import _resolve_game_id
 from backend.knowledge.knowledge_base_schema import resolve_corpus_db_path, unpack_embedding_vector
-from backend.spoilers.strategy_spoiler_policy import name_appears_in_text
 
 _CHIP_TEXT_MAX_LEN = 80
 
@@ -86,16 +88,6 @@ _CLOSEST_MIN = 2
 # normalised vectors, the same measure the search uses (see knowledge_base_search._dot_similarity).
 _CLOSE_OVER_AVERAGE = 0.07
 _CLOSE_ABSOLUTE = 0.55
-
-# Kinds the spoiler rules hold back: the Ask fences boss and enemy names the player did not say
-# (strategy_spoiler_policy._BOSS_LIKE_KINDS) and calls the rest of these high-risk
-# (spoiler_risk_service._HIGH_SPOILER_SECTION_TYPES). A chip's words show before the player asks
-# anything, so a note of these kinds that today's ten chips do not already offer may come forward only
-# when the question itself named it. A test keeps this list equal to those two.
-_HELD_BACK_KINDS = frozenset(
-    {"boss", "enemy", "dungeon", "quest", "area", "ending", "story", "puzzle", "secret"}
-)
-
 
 @dataclass(frozen=True)
 class LastQuestion:
@@ -313,6 +305,7 @@ def _list_game_sections_for_chips(
     game_id: int,
     *,
     limit: int = _GAME_CHIP_POOL_SIZE,
+    rule: ChipNameRule = ChipNameRule(),
 ) -> list[tuple[str, str]]:
     """One card per kind, then a second from each, until ``limit`` — not the first N by kind.
 
@@ -324,6 +317,9 @@ def _list_game_sections_for_chips(
     Round-robin costs nothing where kinds are already lopsided: Left 4 Dead 2 keeps its
     seventeen `mechanic` cards feeding the pool once the other kinds run dry, so it fills the
     pool the same way, reordered.
+
+    A card ``rule`` holds back is left out before the round-robin, so the game's other cards take
+    its place as far as they reach. A few games then offer fewer than ``limit``, on purpose.
     """
     order_cases = " ".join(
         f"WHEN lower(section_type) = '{st}' THEN {i}"
@@ -337,8 +333,9 @@ def _list_game_sections_for_chips(
     )
     by_kind: dict[str, list[tuple[str, str]]] = {}
     for row in conn.execute(sql, (game_id,)).fetchall():
-        section_type = str(row["section_type"] or "")
-        by_kind.setdefault(section_type, []).append((section_type, str(row["name"] or "")))
+        section_type, name = str(row["section_type"] or ""), str(row["name"] or "")
+        if rule.may_show(section_type, name):
+            by_kind.setdefault(section_type, []).append((section_type, name))
 
     out: list[tuple[str, str]] = []
     queues = list(by_kind.values())
@@ -359,13 +356,17 @@ def _closest_first(
     question: LastQuestion,
     *,
     limit: int,
+    rule: ChipNameRule = ChipNameRule(),
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """``todays`` with the notes closest to ``question`` moved to the front, and which notes those are.
 
     Returns ``(order, closest)``: ``closest`` is empty exactly when ``order`` is ``todays`` unchanged.
 
     Unchanged whenever there is nothing sound to go on: a library without vectors, notes without a
-    vector, a vector of another length, or no note clearly nearer than the rest. Never a new call to a
+    vector, a vector of another length, or no note clearly nearer than the rest.
+
+    A note that names a boss, an enemy or a place and is not among ``todays`` comes forward only when the
+    player named it: in the question where names are not covered, anywhere in the chat where they are. Never a new call to a
     model -- the vector is the one the search already made for this question.
     """
     if not question.vector:
@@ -403,11 +404,7 @@ def _closest_first(
             break  # below the bar only to make a lone close note a pair (nothing close: no pair)
         if kind.lower() == "starting_out":
             continue  # "how do I get started" is for a new player, not for someone mid-question
-        if (
-            kind.lower() in _HELD_BACK_KINDS
-            and (kind, name) not in offered
-            and not name_appears_in_text(question.text, name)
-        ):
+        if not rule.may_come_forward(kind, name, offered=(kind, name) in offered, question=question.text):
             continue
         closest.append((kind, name))
     if not closest:
@@ -456,15 +453,18 @@ def suggest_chip_candidates(
     app_id: str,
     app_name: str,
     shortcut_name: str = "",
+    player_words: str = "",
 ) -> SessionRagChipCandidatesResult:
     """Return curtailed preset-chip prompts from the offline KB for the running game.
 
     The game's own chips are ordered by the question ``remember_last_question`` kept for this game, if
     one is still fresh (see ``_chip_candidates_for``); without one, the order is what it always was.
-    The call shape is frozen (tests/test_seam_contracts.py), so the question never comes in here.
+    ``player_words`` is what the player said in this chat, one question a line: a boss, an enemy or a
+    place named there may have its button. The call shape is frozen (tests/test_seam_contracts.py), so
+    the question's meaning vector never comes in here.
     """
     return _chip_candidates_for(
-        settings, app_id=app_id, app_name=app_name, shortcut_name=shortcut_name
+        settings, app_id=app_id, app_name=app_name, shortcut_name=shortcut_name, player_words=player_words
     )
 
 
@@ -475,6 +475,7 @@ def _chip_candidates_for(
     app_name: str,
     shortcut_name: str = "",
     last_question: Optional[LastQuestion] = None,
+    player_words: str = "",
 ) -> SessionRagChipCandidatesResult:
     """``suggest_chip_candidates`` with the question given directly (tests and measurements).
 
@@ -510,11 +511,15 @@ def _chip_candidates_for(
                 "SELECT canonical_title FROM games WHERE game_id = ?", (game_id,)
             ).fetchone()
             game_title = str(game_row["canonical_title"] or "") if game_row else ""
-            todays = _list_game_sections_for_chips(conn, game_id)
             question = last_question if last_question is not None else _take_last_question(game_id)
+            said = f"{player_words}\n{question.text}" if question is not None else player_words
+            rule = chip_name_rule_for(settings, (app_id, app_name, game_title), player_words=said)
+            todays = _list_game_sections_for_chips(conn, game_id, rule=rule)
             closest: list[tuple[str, str]] = []
             if question is not None:
-                todays, closest = _closest_first(conn, game_id, todays, question, limit=_GAME_CHIP_POOL_SIZE)
+                todays, closest = _closest_first(
+                    conn, game_id, todays, question, limit=_GAME_CHIP_POOL_SIZE, rule=rule
+                )
             for section_type, name in todays:
                 text = _curtail_section_to_chip(section_type, name, game_title=game_title)
                 if not text or text in seen:

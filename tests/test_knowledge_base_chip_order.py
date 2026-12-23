@@ -28,6 +28,9 @@ from backend.knowledge.knowledge_base_schema import pack_embedding_vector  # noq
 
 TOWARD = [1.0, 0.0, 0.0]  # what the question points at
 AWAY = [0.0, 1.0, 0.0]
+# A game with no story to protect, so its bosses and enemies keep their buttons. What a story game does is in
+# tests/test_chip_names_story_games.py.
+_NO_STORY_GAME = "Brotato"
 
 
 def _build_db(path: str, cards: list[tuple[str, str, list[float] | None]], *, with_vectors: bool = True) -> None:
@@ -98,12 +101,12 @@ class ChipOrderTests(unittest.TestCase):
                 result = chips._chip_candidates_for(
                     {"use_local_knowledge_base": True},
                     app_id="1",
-                    app_name="Test Game",
+                    app_name=_NO_STORY_GAME,
                     last_question=chips.LastQuestion(*question),
                 )
             else:
                 result = chips.suggest_chip_candidates(
-                    {"use_local_knowledge_base": True}, app_id="1", app_name="Test Game"
+                    {"use_local_knowledge_base": True}, app_id="1", app_name=_NO_STORY_GAME
                 )
         self.assertTrue(result.ok)
         self._last_result = result
@@ -250,7 +253,7 @@ class ChipOrderTests(unittest.TestCase):
 
         self.assertEqual(
             list(inspect.signature(chips.suggest_chip_candidates).parameters),
-            ["settings", "app_id", "app_name", "shortcut_name"],
+            ["settings", "app_id", "app_name", "shortcut_name", "player_words"],
         )
         cards = _a_big_game()
         cards[14] = ("item", "Item4", TOWARD)
@@ -284,10 +287,11 @@ class ChipOrderTests(unittest.TestCase):
         self.assertEqual(got[0], "How do I use Item1?")
 
     def test_the_held_back_kinds_match_the_spoiler_rules_so_they_cannot_drift(self):
+        from backend.knowledge.chip_name_rule import HELD_BACK_KINDS
         from backend.spoilers import spoiler_risk_service, strategy_spoiler_policy
 
         self.assertEqual(
-            chips._HELD_BACK_KINDS,
+            HELD_BACK_KINDS,
             frozenset(spoiler_risk_service._HIGH_SPOILER_SECTION_TYPES)
             | frozenset(strategy_spoiler_policy._BOSS_LIKE_KINDS),
         )

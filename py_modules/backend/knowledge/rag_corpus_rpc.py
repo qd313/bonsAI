@@ -27,6 +27,7 @@ import os
 import re
 from typing import Any
 
+from backend.chats.chat_slot_service import player_words_in_chat
 from backend.core.async_background_job import new_asyncio_cancel_event
 from backend.core.capabilities import capability_enabled, downloads_off_refusal
 from backend.knowledge.knowledge_base_schema import (
@@ -309,9 +310,21 @@ async def get_session_rag_chip_candidates(
     app_name: str = "",
     shortcut_name: str = "",
 ):
-    """Preset-chip prompts drawn from the offline KB for the running game."""
+    """Preset-chip prompts drawn from the offline KB for the running game.
+
+    What the player said in the chat last asked in goes along: a boss, an enemy or a place gets its
+    button in a story game only once the player has named it. Before the first question since the
+    plugin started there is no such chat, and nothing counts as named.
+    """
     settings = await self.load_settings()
     try:
+        asked = getattr(self, "_background_state", None) or {}
+        player_words = await asyncio.to_thread(
+            player_words_in_chat,
+            self._chat_slots_settings_dir(),
+            str(asked.get("chat_slot_id") or "").strip(),
+            str(asked.get("question") or ""),
+        )
         result = await asyncio.to_thread(
             read_in_own_thread,
             suggest_chip_candidates,
@@ -319,6 +332,7 @@ async def get_session_rag_chip_candidates(
             app_id=str(app_id or "").strip(),
             app_name=str(app_name or "").strip(),
             shortcut_name=str(shortcut_name or "").strip(),
+            player_words=player_words,
         )
     except Exception:
         logger.exception("get_session_rag_chip_candidates failed")

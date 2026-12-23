@@ -41,7 +41,7 @@ class ChipPoolSizeTests(unittest.TestCase):
             chips, "_resolve_game_id", return_value=(1, "exact")
         ):
             result = chips.suggest_chip_candidates(
-                {"use_local_knowledge_base": True}, app_id="1", app_name="Test Game"
+                {"use_local_knowledge_base": True}, app_id="1", app_name="Brotato"  # no story to protect: every kind gets a chip
             )
         self.assertTrue(result.ok)
         return [c.text for c in result.candidates if c.domain == "strategy"]

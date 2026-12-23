@@ -610,6 +610,14 @@ def load_slot(settings_dir: str, slot_id: str, logger: Any = None) -> dict[str, 
         return None
 
 
+def player_words_in_chat(settings_dir: str, slot_id: str, asked_last: str = "") -> str:
+    """Every question of a saved chat, one a line, never an answer. ``asked_last`` is the last question
+    asked, for one asked outside a saved chat; with neither, an empty text."""
+    slot = load_slot(settings_dir, slot_id) if slot_id else None
+    asked = [str(turn["text"]) for turn in (slot or {}).get("turns", []) if turn.get("role") == "user"]
+    return "\n".join([*asked, asked_last]).strip()
+
+
 def save_slot(settings_dir: str, slot: dict[str, Any], logger: Any = None) -> dict[str, Any]:
     sanitized = sanitize_slot(slot)
     if sanitized is None:

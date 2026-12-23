@@ -10,6 +10,13 @@ Strikeout titles match the original roadmap bug list. Items awaiting on-Deck QA 
 
 ## Moved from the roadmap 2026-12-23
 
+### The PC measuring script searches every game (closed 2026-12-23)
+
+- ★ `[KB]` **The PC measuring script searches every game when it cannot place one, the plugin attaches nothing** — **OPEN, found 2026-12-22 (plan 114); lane MQ.**
+  So some measured scores may not match what a player gets (`scripts/kb/eval_kb_embed_models.py`, against `knowledge_base_service.py`). Nothing to see on the Deck.
+
+**Closed 2026-12-23 (plan 114 lane MQ):** `5d9b952fc` and `e185ff1a0`. No Deck check, its test is the proof (row P114-MQ in [testing-plan-114.md](../testing-plan-114.md)).
+
 ### The "Keep models loaded" slider's ring (closed 2026-12-23, not a bug)
 
 - ★ `[ui]` **The "Keep models loaded" slider's ring sits 3.5 points above its dot** — **OPEN, found on the Deck 2026-09-26; lane KS.**

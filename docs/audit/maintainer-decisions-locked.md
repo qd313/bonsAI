@@ -3507,3 +3507,5 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 
 **Board 16, Down from the chat's name, 2026-12-23:** both picks are "It stays as it is", no comment. With the older question open, Down goes on to the newer question, as today. From a question stopped before any words, Down goes on to the question box, as today. Nothing is built.
 
+**Board 17, three small looks, 2026-12-23:** tab 1 option B, tab 2 option A, tab 3 option A, no comments. Lanes PA and PB build them.
+

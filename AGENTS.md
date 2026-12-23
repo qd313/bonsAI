@@ -297,7 +297,7 @@ at max. Focus and layout fixes failed at every tier until someone measured on th
 | Knowledge base and back end | Opus extra-high | Sonnet high helpers | Opus. The answer-quality harness is the gate |
 | Documents and bookkeeping | | The `bookkeeper` helper, Sonnet medium. Every status it changes names its evidence | |
 | Read-only lookups with a checkable answer | | Haiku 5.5 or Sonnet 5.6 low. Whoever asked confirms with a search | |
-| Deck testing | Opus writes the rows and the expected results | The `deck-driver` helper (Sonnet medium) runs rows already written. Never Haiku | Opus reads the failures |
+| Deck testing | Opus writes the rows and the expected results | `deck-driver`: Sonnet 5.6 medium for written rows, Opus 5.6 medium for checks nobody has made. Never Haiku | Opus reads the failures |
 | A second opinion for whoever runs a big session | | The `advisor` helper, Fable 5.2 high, read-only: one question, one recommendation, each logged ([persona](docs/agents/advisor.md)) | |
 
 Rules that go with it:

@@ -3503,3 +3503,7 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 
 **The go, 2026-12-23:** the maintainer answered "Go" to a message that named the full wipe of bonsAI on the Deck, removing the notes library, the downloads, and Steam restarts. **Pushing is off in this session.** The calls in the plan's section 12 hold as written there, except that nothing is pushed.
 
+**The Deck driver split, 2026-12-23:** "Yes on that split for today and moving forward". Sonnet 5.6 medium for written lists, Opus 5.6 medium for the checks nobody has managed to make.
+
+**Board 16, Down from the chat's name, 2026-12-23:** both picks are "It stays as it is", no comment. With the older question open, Down goes on to the newer question, as today. From a question stopped before any words, Down goes on to the question box, as today. Nothing is built.
+

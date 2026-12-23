@@ -116,7 +116,8 @@ chat, four tabs with plainer names). Another chat plans it. This session fixes t
 | The one running the session | **Opus 5.6, extra-high** | Writes the task texts and the Deck checks, reads every change, lands, reads every Deck failure, keeps the log. Writes no code and never edits the roadmap by hand |
 | Fix helpers | **Sonnet 5.6, high** | Every fix in section 7 that does not say otherwise |
 | Harder fixes | **Opus 5.6, medium** | D-pad, layout, spoiler covers, and the fixes named below |
-| The bookkeeper and the Deck drivers | Sonnet 5.6, medium | They follow written steps, as their own files say. Never a smaller model on the Deck |
+| The bookkeeper | Sonnet 5.6, medium | It follows written steps, as its own file says |
+| The Deck drivers (split 2026-12-23) | Sonnet 5.6 medium for written lists. **Opus 5.6 medium** for the checks nobody has managed to make (section 6) | Never a smaller model on the Deck |
 | **The auditor** | **Fable 5.2, high** | Reads every change before it lands and every Deck result before it is called a pass (section 8) |
 | **The second opinion** | **Opus 5.6, max** | The hard, the recurring, and anything about to be dropped (section 8) |
 
@@ -209,7 +210,7 @@ Wave 1 starts at go, all of it, because no lane there waits for the Deck. Lanes 
 | Lane | The bug | Model | Pass |
 |---|---|---|---|
 | DK | Left or Right in the dock moves the answer about 70 points | Opus medium, Opus max reads | Ten presses from the middle of a long answer leave the page where it was |
-| KS | The "Keep models loaded" slider's ring sits 3.5 points too high | Opus medium, if it is still so | The ring's middle is within 1 point of the dot's |
+| KS | Dropped 2026-12-23: not a bug, the drawn ring is centred on the dot (`workshop:test-evidence/plan114-B1-SLIDER-PIXELS.json`) | None | Not needed |
 | HS | On Hades, story detail while an answer is written (failed 18 September) | Opus medium, only if it fails again | The cover shows while the answer is being written |
 
 **Wave 3, from your picks on board 13 (section 4).** The picks are in, so ST, WD and AW start with wave 1. MN waits only for its "before" in

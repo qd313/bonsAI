@@ -427,6 +427,22 @@ verdict does not change.
 | 2026-12-22 | Plan 113 lane D: where the highlight starts, the third Left, the ring after an answer (3 commits) | lane D | Sonnet 5.6 high | Full check green on the landing | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded | not recorded |
 | 2026-12-22 | Plan 113 lane E: five older tests put right (5 commits) | lane E | Sonnet 5.6 high | Full check green on the landing | The session fixed one wrong key in a stand-in reply and one note (`26ca338fb`) | not recorded | not recorded | not recorded | 285,171 total (split not recorded) | not recorded | 71 | 32 | not recorded |
 
+**Plan 114 helper runs (2026-12-23).** One row per helper or group. Cost and time were not recorded.
+
+| Lanes | Model and effort | What is known |
+|---|---|---|
+| GH, YS, SA, CS, RD, LC, WD, AW, HK, GS+MQ, UC | Sonnet 5.6 high | First change cleared by the auditor |
+| FN | Sonnet 5.6 high | Auditor asked one change, on the paperclip menu |
+| UR | Sonnet 5.6 high | Auditor asked one follow-up |
+| TH | Opus 5.6 medium | Auditor asked four changes: real complaints lost their help |
+| SM | Opus 5.6 medium | Waits for its second reader |
+| ST, MN | Opus 5.6 medium | First change cleared by the auditor |
+| DK, the drawing | Opus 5.6 medium | No auditor reading recorded here |
+| FR | Opus 5.6 medium | Landed nothing on purpose: it kept 48 of 48 good notes but would have cost 41 of 183 ordinary questions their note |
+| KS (slider ring) | none | Not needed |
+| Bookkeeping | Sonnet 5.6 medium | n/a (documents) |
+| Second opinions | Opus 5.6 max | n/a |
+
 ### 4c. The Sonnet 5.5 trial (2026-09-28, the maintainer's idea)
 
 Five settings (Sonnet 5.5 low, medium, high; Opus 5.5 low, medium) each did the same five jobs, reviewed blind:

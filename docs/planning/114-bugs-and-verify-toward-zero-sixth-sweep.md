@@ -452,6 +452,23 @@ Times are local.
 - **09:35, the landing queue stopped, and the usage limit was reached.** One test file could only be loaded beside a neighbour. Not a fault of the lane being
   checked. 18 sets were in by then, last green tip `5ee40333d`. The Deck was put back.
 - **12:12, on again.** Your pick on board 18 (11:49): no names until you say one. Lane PN builds it.
+- **12:20 to 14:25, the screen tests went red four times, never by a fix.** The maintainer played on this PC, all 20 cores were full. Tests ran into their time
+  limits, and one long walk held up the test program itself. Lane HV repaired the tests. My first version of that repair was too wide and turned the full run
+  red. While the PC is in use the checks now run with fewer workers and longer limits. After a red run only the files that failed run again, alone.
+- **12:47, block 3 done:** numbers 20, 5, 6, 4, 13 and 3 pass. Two new faults for lanes NL (long numbered lists start again at 1) and SN (a stopped answer
+  lost its details, and right after Stop showed the ones of the question before).
+- **12:52, Hades could not start:** Steam says the account plays on another computer. The driver pressed Cancel. No Steam game on the Deck until the maintainer
+  has stopped playing.
+- **13:08, block 5:** number 23 and the download bar's Cancel pass. **13:53, block 4 and the first half of 6:** number 25 passes on the second try, the
+  library went twice and is back. The starter-set boxes, community copies, the Chats menu and the notes switches pass.
+- **13:59, a test build with every waiting fix goes on the Deck** (copy `p114-all`), so that the checks do not wait for the landings. It showed one clash
+  between two lanes hours before the queue would have met it.
+- **14:03, the wipe's steps are written and read by the auditor:** go, after seven changes. The AI program and its models are moved aside first.
+- **14:12, board 19 is live:** four calls about wrong or missing words. "Installed (0)" was found through a red test that had read too early. The fault itself
+  was read in the code and is still to be seen on the Deck.
+- **15:25, block 7A on the test build:** 15 of 17 rows pass. The question box stays above Steam's keyboard, and the answer moved by 0 on 50 presses in the
+  bottom row. Two rows failed only with the page focus lost. Lane LP repaired both within the hour. Number 21 passes. Lane RW has four small finds.
+- **15:28, landed so far, each with every check green:** YS2, DK, HV, KY, PA. Last green tip `dd84c4535`. Not pushed: the command is with the maintainer.
 
 ## 16. The report
 

@@ -85,7 +85,7 @@ import { Button, Focusable, PanelSection, PanelSectionRow, showModal } from "@de
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
 import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { elementHasGamepadFocus, getUiDocument } from "../../shared/dpad/uiDocument";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
 import { JobCard } from "../downloads/JobCard";
@@ -375,6 +375,10 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   const primaryRowRef = useHandRingOnGone(() => void takeCancel());
   /* The download ends and the card goes: a ring on Cancel goes back to Download / Update. */
   const cancelRowRef = useHandRingOnGone(takePrimaryBtn);
+  /* The library goes and Remove with it: a ring on Remove goes to the button left in its row. A closed panel is left alone. */
+  const removeHostRef = useHandRingOnGone(() => {
+    if (getUiDocument().visibilityState !== "hidden") takePrimaryBtn();
+  });
 
   /**
    * Down from the toggle: while a download runs the job card stands in for the buttons, so its Cancel is the only
@@ -1016,6 +1020,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           {/* Second slot: Remove once something is installed, else nothing. (While a download runs the card above stands in for this whole row.) */}
           {installed ? (
             <div
+              ref={removeHostRef}
               className="bonsai-settings-focus-btn-host"
               style={{ flex: "0.9 1 0", minWidth: 72, display: "flex", alignItems: "stretch" }}
             >

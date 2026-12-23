@@ -4,9 +4,9 @@ Written 2026-12-22 by the planning chat (Opus 5.6), from [roadmap.md](../roadmap
 commit `1274f328b` (the bug count again at `241ca4952`), three read-only lookups of the code and the evidence, GitHub's own test runs, and the maintainer's answers in
 the chat. Plain language on purpose: this file is for the maintainer first.
 
-**Status: PLANNED, and nothing is in its way any more. Plan 113 reported on 2026-12-22 and is closed after its second step. This plan
-starts when the maintainer opens a new chat and says "Run plan 114".** The number after D152 in the decisions file, mock-up board 13 and the row prefix `P114-` are meant for this plan. Check all
-three at go, because other chats take numbers too. **Your six picks on board 13 are in (section 4).**
+**Status: STARTED 2026-12-23, 07:17.** The maintainer's answers, the picks on board 13 and the go are decision
+[D153](../audit/maintainer-decisions-locked.md). Pushing is off in this session. Mock-up board 13 and the row prefix `P114-` are this plan's.
+Its rows are in [testing-plan-114.md](../testing-plan-114.md).
 
 **Its working files**
 

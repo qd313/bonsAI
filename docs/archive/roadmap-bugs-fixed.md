@@ -8,6 +8,26 @@ Strikeout titles match the original roadmap bug list. Items awaiting on-Deck QA 
 
 ---
 
+## Moved from the roadmap 2026-12-23
+
+### A press meant for Stop, made just after the answer has ended, starts the microphone (closed 2026-12-23)
+
+- ★ `[ask]` `[voice]` **A press meant for Stop, made just after the answer has ended, starts the microphone** — **OPEN, seen once on the Deck 2026-12-20 (plan 112 block 1b, build `83ede10a464b`); older than the plan.**
+  While an answer is written the ring stands on the Stop button. When the answer ends, the button turns back, and with an empty question box it is the microphone, so an A meant for Stop starts a recording. Seen once, by the test rig, whose press came seconds late (`workshop:test-evidence/plan112-B1b-STOP-WRITING.json`, first try); not seen with a person's hands, so how often a person meets it is open. Any change is felt by a player, so it is the maintainer's call first.
+Closed on your word 2026-12-23, not passed: the maintainer's answer 6 of 22 December ([D153](../audit/maintainer-decisions-locked.md)). There is already a guard of 0.6 seconds (`src/features/ask/bar/useAskBarPressHandlers.ts`), and the rig's press came seconds later. No Deck check was made.
+
+### Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words (closed 2026-12-23)
+
+- ★ `[ui]` **Maintainer's ask: sweep every tab for buttons that are lopsided, pressed against an edge or too small for their words** — **VERIFY, fixed 2026-10-18 (plan 96).**
+  The buttons found pressed against an edge or too small for their words were fixed. Owes the look check **QA-LOOK-01** on the new build, on every tab and both screens. [Long notes](../roadmap-details-2.md#maintainers-ask-sweep-every-tab-for-buttons-that-are-lopsided-pressed-against-an-edge-or-too-small-for-their-words).
+Closed 2026-12-23 on evidence already on file: `workshop:test-evidence/plan111-QA-LOOK-01.json` (the Deck's own screen, six tabs clean), `plan111-QA-LOOK-01-about-O.json` and the other `-O` files (the outside monitor). Search's two game-chip findings are filed separately. These builds are older than the clean-up.
+
+### On the About tab, the "Follow system" dropdown is drawn white among dark controls (closed 2026-12-23)
+
+- ★ `[ui]` **On the About tab, the "Follow system" dropdown is drawn white among dark controls** — **VERIFY, built 2026-12-14 (plan 111 lane LK, `761ddecb7`, `bfdb48eae`); was OPEN, seen 2026-12-01 on the Deck (plan 109 block B1, the look check).**
+  Measured on the Deck 2026-12-14: the white fill is Steam's own look for a button with the ring on it, not bonsAI's code (`workshop:test-evidence/plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json`). Your pick (board 10, tab 6, A): dark like the controls around it, with the ring drawn outside the edge like the link buttons'. **Owed:** two Deck pictures, ring on and off, row **P111-LK-DROPDOWN-01**, and the look check **QA-LOOK-01** in [testing-manual.md](../testing-manual.md). [Long notes](../roadmap-details-3.md#on-the-about-tab-the-follow-system-dropdown-is-drawn-white-among-dark-controls-plan-112-third-pass)
+Closed 2026-12-23 on evidence already on file: `workshop:test-evidence/plan111-P111-LK-DROPDOWN-01.json`, with the pictures `screenshots/plan111-P111-LK-DROPDOWN-01-ring-off.png` and `-ring-on.png`. The ring-on half passed and both states read dark. The list-open and Back readings were unclear, and the entry did not ask for them.
+
 ## Moved from the roadmap 2026-12-22
 
 ### Some tests leave state behind that breaks the next test, and two others no longer test what their name says (closed 2026-12-22)

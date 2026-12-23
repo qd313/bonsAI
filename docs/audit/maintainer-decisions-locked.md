@@ -3484,3 +3484,22 @@ The maintainer, 2026-12-22: "Launch plan 113. Let me know anything that should b
 
 1. **Models.** Every place that named Opus 5.5 or Sonnet 5.5 as the model to use now names 5.6, at the same efforts. Haiku 5.5 and Fable 5.2 stay. Results and decisions from before keep the model they were made with. No trial here has compared 5.6 with 5.5.
 2. **Plan 113** runs. No call in its section 5 was answered one by one, so [the plan](../planning/113-one-dpad-helper-and-a-lighter-main-screen.md) says how the go was read.
+
+### D153 — LOCKED 2026-12-23 (raised 2026-12-22) — Plan 114, the sixth sweep of bugs and owed checks: the maintainer's answers, the six picks on board 13, and the go
+
+The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-zero-sixth-sweep.md), given in chat on 2026-12-22:
+
+1. **When: the refactor first.** This session starts when plan 113 is completely done.
+2. **Usage: run to the very end.** The 65 percent five-hour line and the 90 percent weekly line are off for this session. Helpers keep starting until the limit itself cuts them off, and the session wakes itself after each reset.
+3. **The 26 checks nobody could make: "One more try, but use opus 5.6 Max".** Read as: Opus 5.6 max thinks of a new setup for each, each gets one more try, and what still cannot be made is closed on the maintainer's word.
+4. **The Deck, by itself, while they are away: yes to all four.** Downloads. A full wipe, backed up first and put back after. A heavy game beside the AI, which can freeze Steam, so Steam may be restarted. Removing the notes library, put back after. Models pulled for a test are removed again.
+5. **The outside monitor stays plugged in.** Every check that needs the Deck's own screen stays owed and says so.
+6. **Small calls ticked.** A press meant for Stop that starts the microphone: close it. The Deep Rock class names: write Gunner, Scout, Engineer and Driller into the note.
+7. **Small calls left unticked, so they stay open.** The Developer tab's settle, and switching on the follow-up rule after "I have no notes".
+8. **Start: they start it themselves,** in a new chat, once the refactor has reported.
+9. **Later the same day, in plan 113's chat: "put those bugs and verification items on plan 114 and wrap this up".** Read as: plan 113 ends after its second step, its open bugs and its unfinished Deck checks are done here, and the D-pad rebuild (its steps 3 to 5) is not part of this plan.
+
+**The six picks on board 13** (22 December, no comments written; the board: <https://claude.ai/artifact/7t8ftqaDJRbPWGhFZkfTzY>): Accent menu **A**, it always opens upward. Chats menu **C**, "Save to Desktop". A star on a model the PC lacks **B**, dimmed with the reason under the name ("Not on the PC"; "PC did not answer"; "Checking the PC…"; A does nothing and nothing is saved). "Picture too big" **B**, one message for both settings ("The picture was too big for the AI to read. Close your game, or set Screenshot quality to Save memory in Settings. Then ask again."). Test talk on the Developer tab **A**, everyday words. "Ask failed" pop-up **A**, what happened to the answer without the reason. The exact words are in the plan's section 4; they are built letter for letter.
+
+**The go, 2026-12-23:** the maintainer answered "Go" to a message that named the full wipe of bonsAI on the Deck, removing the notes library, the downloads, and Steam restarts. **Pushing is off in this session.** The calls in the plan's section 12 hold as written there, except that nothing is pushed.
+

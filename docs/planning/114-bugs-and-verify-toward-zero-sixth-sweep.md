@@ -435,6 +435,23 @@ Times are local.
 - **08:03, DK is built** and waits for the second opinion (S2) and for a Deck test of the rule itself. **UC and DC** are cleared after one good
   catch: a check that guards an old lesson had gone with the unused code, and is back.
 - **Being drawn:** board 17, three small looks (power buttons under a story question, a stopped question, the note on a dimmed star).
+- **08:18, Deck block 1B is done.** Hades kept its story covered in 2 of 2 questions, three more before it closes. New faults: Right back from Steam's
+  menu rings the whole answer, the highlighted question slides under the title, greyed menu rows look usable, suggested questions name late bosses.
+- **08:18 to 09:14, Deck block 2 (Opus): ten numbers of the 26 ran.** 2, 8, 9, 11, 15, 17, 19, 22 and 26 passed, and the idle half of 13. Number 1 failed, a real
+  fault. The auditor read all but 1 and 2. **12, 14 and 18 are closed without the Deck,** the second opinion and the auditor agree why.
+- **08:22, your picks on board 17:** the suggested way on all three tabs. Lanes PA and PB build them.
+- **08:32, S2 on DK: sent back.** The Deck tried the first rule in the live page: 53 points a press instead of 72. The second way (no padding while the focus is in
+  the dock) moved nothing. Second read: land.
+- **08:36, a serious old fault found by DK's test:** Steam's keyboard covers the whole question box. Our own pinned panel height since 8 October. Lane KY. Second
+  opinion: land after harder tests, together with DK. The try with a script failed through the script. The real build is tried after landing.
+- **08:55, the first ten landings are done,** tip `6c6731737`.
+- **09:04, the lost page focus can be made at will:** highlight on the question box, A, close Quick Access with the keyboard up, open it. Cured by one more
+  close and open. It cannot be ended or prevented from the page (measured, block 3). Lane LO repairs what a person meets in it.
+- **S3 on SM, four reads:** two faults, then three, then two. All cured but one, kept on purpose: words after a cut list of the Spy's lies count as lies. Found on the
+  way: at the two heaviest accents nearly every Spy answer showed his list of lies since 15 December.
+- **09:35, the landing queue stopped, and the usage limit was reached.** One test file could only be loaded beside a neighbour. Not a fault of the lane being
+  checked. 18 sets were in by then, last green tip `5ee40333d`. The Deck was put back.
+- **12:12, on again.** Your pick on board 18 (11:49): no names until you say one. Lane PN builds it.
 
 ## 16. The report
 

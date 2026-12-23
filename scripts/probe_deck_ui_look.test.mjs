@@ -31,8 +31,11 @@ function rectFor(el) {
       return at(165, 103, 129, 20);
     case "words": // the scrolling words, wider than the window and past the panel edge until they scroll
       return at(165, 103, 258, 20);
-    default:
-      return at(0, 0, 0, 0);
+    default: {
+      // "left top width height", for the cases that need a box of their own.
+      const n = (el.dataset.rect || "").split(" ").map(Number);
+      return n.length === 4 ? at(...n) : at(0, 0, 0, 0);
+    }
   }
 }
 
@@ -134,4 +137,57 @@ test("a chip whose scroller window itself sticks out of the chip is still a find
   );
   assert.equal(result.findings.length, 1);
   assert.equal(result.findings[0].rule, "text-does-not-fit");
+});
+
+// plan 114 lane LC: a row that scrolls sideways cuts its last button at the edge on purpose (the game buttons on
+// Search, Deck 2026-12-02: a 645 px row in a 288 px window). The row below ends 6 px from the panel's right edge.
+const ROW = "display: flex; overflow-x: auto";
+const rowOf = (buttons, style = ROW, size = 'data-scroll-width="645" data-client-width="288"') =>
+  `<div class="bonsai-scope" data-rect="panel"><div data-rect="6 100 288 24" style="${style}" ${size}>` +
+  `${buttons}</div></div>`;
+const rules = (result) => result.findings.map((f) => `${f.rule}: ${f.control}`);
+const DOOM = `<button data-rect="260 101 118 22">Doom</button>`; // past the row's right side and the panel's
+
+test("buttons cut at the side of a row that scrolls sideways, or wholly past it, are not findings", () => {
+  const result = runLook(
+    rowOf(
+      `<button data-rect="10 101 60 22">All</button>` +
+        DOOM +
+        `<button data-rect="382 101 71 22">God of War</button>` +
+        `<button data-rect="-80 101 100 22">Scrolled off</button>`,
+    ),
+  );
+  assert.deepEqual(result.findings, []);
+  // a lone wide one (over 60 % of the panel) is not called lopsided either
+  assert.deepEqual(runLook(rowOf(`<button data-rect="100 101 220 22">A wide one</button>`)).findings, []);
+});
+
+test("a button cut inside a row that cannot scroll is still a finding", () => {
+  // hidden: the row cuts it for good; auto with nothing to scroll: there is no way to bring it into view
+  const hidden = runLook(rowOf(DOOM, "display: flex; overflow-x: hidden"));
+  assert.deepEqual(rules(hidden), ["touches-panel-edge: Doom"]);
+  const still = runLook(rowOf(DOOM, ROW, 'data-scroll-width="288" data-client-width="288"'));
+  assert.deepEqual(rules(still), ["touches-panel-edge: Doom"]);
+});
+
+test("a button cut by a box that cannot scroll, inside a row that does, is still a finding", () => {
+  const box = `<div data-rect="200 101 94 22" style="overflow-x: hidden">${DOOM}</div>`;
+  assert.deepEqual(rules(runLook(rowOf(box))), ["touches-panel-edge: Doom"]);
+});
+
+test("a list that scrolls up and down does not excuse a button that sticks out of its side", () => {
+  // the page gives any up-and-down list a sideways scroll too, so scrolling alone does not make it a sideways row
+  for (const style of ["overflow-x: auto", "display: flex; flex-direction: column; overflow-x: auto"]) {
+    assert.deepEqual(rules(runLook(rowOf(DOOM, style))), ["touches-panel-edge: Doom"]);
+  }
+});
+
+test("words cut inside a whole button are still a finding in a row that scrolls sideways", () => {
+  const result = runLook(
+    rowOf(
+      `<button data-rect="10 101 60 22" data-scroll-width="90" data-client-width="60">` +
+        `<span data-rect="10 101 90 20">Hollow Knight</span></button>`,
+    ),
+  );
+  assert.deepEqual(rules(result), ["text-does-not-fit: Hollow Knight"]);
 });

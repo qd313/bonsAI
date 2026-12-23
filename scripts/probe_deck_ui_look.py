@@ -13,10 +13,12 @@ Used for: row QA-LOOK-01 in docs/testing-manual.md: run on every tab, on both sc
 Solves: Plan 95 (2026-10-17): the maintainer found white host buttons, "Test connection" and an
     About link pressed against the right edge, overflowing link text and a still spinner, all on
     screens sessions had walked and screenshotted many times. A focus walk checks where the ring
-    goes, not how the page looks; this checks how it looks.
+    goes, not how the page looks; this checks how it looks. Plan 114: a button cut at the side of a row
+    that scrolls sideways is meant to be, and is not reported.
 Does not: Press anything or change the page (it only reads the page over the same debugging port
     deck_send_ask.py uses). It does not judge colors or spacing beyond the rules below, so a clean
-    run is not a design review: a person still looks at one screenshot per tab.
+    run is not a design review: a person still looks at one screenshot per tab. It cannot see a button cut
+    from above or below.
 """
 import base64
 import json
@@ -117,6 +119,20 @@ LOOK_JS = r"""JSON.stringify((() => {
   // Steam's own language dropdown (plan 97 L8, the maintainer's call on 2026-10-22): the control is Steam's, not ours to
   // restyle, so no rule judges a control or a spinner inside its row. The row is AboutReplyLanguageSection.tsx's wrapper.
   const steamOwned = (el) => Boolean(el.closest('[data-bonsai-about-language-dropdown]'));
+  // A row that scrolls sideways cuts its last button at the side on purpose (Search's game buttons). Read from the
+  // page: the first box around the button that cuts its side must be a one-line row that can scroll sideways. A box
+  // that cannot scroll does not count, nor does an up-and-down list (the page lets those scroll sideways too).
+  const cutByScrollingRow = (el, r) => {
+    for (let n = el.parentElement; n && n !== scope; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (!cs.overflowX || cs.overflowX === 'visible') continue;
+      const q = n.getBoundingClientRect();
+      if (r.left >= q.left - 1 && r.right <= q.right + 1) continue;
+      return /auto|scroll/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1
+        && /flex/.test(cs.display) && !/^column/.test(cs.flexDirection) && !/^wrap/.test(cs.flexWrap);
+    }
+    return false;
+  };
   const buttons = [...scope.querySelectorAll('button, [role=button], a, .DialogButton')]
     .filter((b) => shown(b.getBoundingClientRect()) && !b.closest('[aria-hidden=true]') && !steamOwned(b));
   const gaps = [];
@@ -152,14 +168,15 @@ LOOK_JS = r"""JSON.stringify((() => {
     // 4 px from the panel's edge and keep a corner clear for the Copy and Retry icons by design (docs/lessons-learned.md,
     // the corner-icon paragraph), so neither the edge rule nor the lopsided rule judges them (plan 96 F25).
     const inChat = Boolean(b.closest('.bonsai-chat-transcript'));
-    if (r.width < P.width - 4 && (L < 6 || R < 6) && !b.closest('.bonsai-full-bleed-row') && !inChat)
+    const scrolledPast = cutByScrollingRow(b, r);
+    if (r.width < P.width - 4 && (L < 6 || R < 6) && !b.closest('.bonsai-full-bleed-row') && !inChat && !scrolledPast)
       out.push({rule: 'touches-panel-edge', control: name(b), left: L, right: R});
-    if (r.width < P.width - 4 && !inChat) gaps.push({b, L, R, r});
+    if (r.width < P.width - 4 && !inChat) gaps.push({b, L, R, r, scrolledPast});
   }
   // 4. lopsided: a lone button in its row, wide (over 60 % of the panel), with left and right gaps over 6 px apart
   for (const g of gaps) {
     const sameRow = gaps.filter((o) => o !== g && Math.abs(o.r.top - g.r.top) < 4);
-    if (!sameRow.length && g.r.width > P.width * 0.6 && Math.abs(g.L - g.R) > 6)
+    if (!sameRow.length && !g.scrolledPast && g.r.width > P.width * 0.6 && Math.abs(g.L - g.R) > 6)
       out.push({rule: 'lopsided', control: name(g.b), left: g.L, right: g.R});
   }
   // 5. a spinner drawn but not turning

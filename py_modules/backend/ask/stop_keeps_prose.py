@@ -7,8 +7,9 @@ Purpose: While an answer is being written, a broken status mark (an opener that 
     same cleaning a finished answer gets, and keeps it in the live snapshot for Stop to read.
     It also gives the kept words the risky-advice warning a finished answer gets (`with_safety_notice`).
 Used for: backend.ask.ollama_ask_service (its live callback, once per flush) and Plugin's
-    `_cancelled_response_text` in main.py, which prefers it over the hidden-from-the-mark text and
-    puts the warning under it.
+    `_cancelled_response_text` in main.py, which first has the pieces still waiting put into the
+    snapshot (`catch_up_live_text`), prefers this text over the hidden-from-the-mark one and puts the
+    warning under it.
 Solves: Three things. A Stop pressed after a broken mark near the start of an answer would leave only
     the words that had been on screen, so every sentence after the mark would be lost from the screen
     and the saved chat.
@@ -35,6 +36,8 @@ from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branc
 
 # The snapshot key `_cancelled_response_text` reads; written by `keep_text_for_stop`.
 STOPPED_TEXT_KEY = "stopped_text"
+# The snapshot key holding the running stream's "hand on everything now" call.
+CATCH_UP_KEY = "catch_up"
 
 # A line that is only a mark cut off before its words came: bold, italic, code, heading, bullet, number, quote.
 _LONE_MARK_LINE = re.compile(r"(\*\*|\*|__|_|`|#{1,6}|-|>)")
@@ -169,6 +172,33 @@ def text_kept_after_stop(
     return hide_bare_branch_menu(kept) if hide_bare_menu else kept
 
 
+def _set_in_snapshot(plugin, request_id: int, key: str, value) -> None:
+    """Write one value into the live snapshot, unless it belongs to another request."""
+    with plugin._partial_response_lock:
+        snap = plugin._partial_stream_snapshot
+        if snap.get("request_id") == request_id:
+            snap[key] = value
+
+
+def hold_catch_up(plugin, request_id: int, catch_up) -> None:
+    """Keep the running stream's call where Stop finds it; None once that stream is over."""
+    _set_in_snapshot(plugin, request_id, CATCH_UP_KEY, catch_up)
+
+
+def store_next_at_once(plugin, request_id: int) -> None:
+    """The next live text is stored however soon after the last one it comes."""
+    _set_in_snapshot(plugin, request_id, "last_flush_monotonic", 0.0)
+
+
+def catch_up_live_text(plugin, request_id) -> None:
+    """Before Stop reads the snapshot: put into it every piece that has arrived and is still waiting."""
+    with plugin._partial_response_lock:
+        snap = plugin._partial_stream_snapshot
+        catch_up = snap.get(CATCH_UP_KEY) if snap.get("request_id") == request_id else None
+    if catch_up:  # outside the lock: it takes the lock itself
+        catch_up()
+
+
 def keep_text_for_stop(
     plugin, request_id: int, raw_text: Optional[str], done: bool, live_cover, ending_cover: bool, hide_bare_menu: bool,
     stopped: bool = False,
@@ -187,7 +217,4 @@ def keep_text_for_stop(
     kept = None if done else text_kept_after_stop(raw_text, hide_bare_menu=hide_bare_menu, always=stopped)
     if kept is not None:
         kept = live_cover.answer(cover_whole_answer(kept, done=False) if ending_cover else kept, False)
-    with plugin._partial_response_lock:
-        snap = plugin._partial_stream_snapshot
-        if snap.get("request_id") == request_id:
-            snap[STOPPED_TEXT_KEY] = kept
+    _set_in_snapshot(plugin, request_id, STOPPED_TEXT_KEY, kept)

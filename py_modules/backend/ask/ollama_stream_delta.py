@@ -12,9 +12,10 @@ Does not: Decide what is protected (the cover it is given does) or call the mode
 from __future__ import annotations
 
 import threading
+from functools import partial
 from typing import Any, Callable, Optional
 
-from backend.ask.stop_keeps_prose import keep_text_for_stop
+from backend.ask.stop_keeps_prose import hold_catch_up, keep_text_for_stop, store_next_at_once
 from backend.spoilers.ending_question_cover import cover_whole_answer
 
 
@@ -67,4 +68,8 @@ def make_delta_publisher(
         # What Stop keeps when a broken status mark hid the words after it (covered like the live answer).
         keep_text_for_stop(plugin, stream_rid, raw_text, done, cover_live_spoilers, cover_ending, hide_bare_menu, stopped)
 
+    # For the stream's feed (backend.ask.live_answer_feed): hand Stop its catch-up call, and let a text
+    # that must not be lost past the store's limit on how often it takes a new one.
+    _on_delta.hold_for_stop = partial(hold_catch_up, plugin, stream_rid)
+    _on_delta.store_at_once = partial(store_next_at_once, plugin, stream_rid)
     return _on_delta

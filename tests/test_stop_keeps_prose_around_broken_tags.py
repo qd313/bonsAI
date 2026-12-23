@@ -55,16 +55,8 @@ def _reply(text: str, bits: int):
 
 class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
-        self.start_plugin_with_settings_file()
-        self._write_settings({})
-        self.slot_id = chat_slot_service.create_slot(self.settings_dir, first_question="q")["id"]
-        self.plugin._background_state = {
-            "status": "pending", "request_id": RID, "response": "Thinking...", "started_at": time.time(),
-        }
-        self.plugin._chat_slot_by_request[RID] = self.slot_id
-        self.plugin._reset_partial_stream_snapshot(RID)
+        self.start_waiting_question(RID)
         for p in (
-            patch.object(type(self.plugin), "_chat_slots_settings_dir", return_value=self.settings_dir),
             patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0),
             patch.object(type(self.plugin), "PARTIAL_RESPONSE_FLUSH_INTERVAL_S", 0),
         ):

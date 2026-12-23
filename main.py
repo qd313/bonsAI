@@ -443,8 +443,9 @@ class Plugin:
         from backend.answer.bonsai_stream_tags import partial_stream_has_content
         from backend.answer.soft_continue_spoiler_join import end_cut_answer_cleanly
         from backend.ask.ollama_ask_budgets import strip_soft_continue_cue
-        from backend.ask.stop_keeps_prose import drop_cut_mark_at_end, with_safety_notice
+        from backend.ask.stop_keeps_prose import catch_up_live_text, drop_cut_mark_at_end, with_safety_notice
 
+        catch_up_live_text(self, request_id)  # the last pieces may still be waiting for a next one
         with self._partial_response_lock:
             snap = self._partial_stream_snapshot
             if snap.get("request_id") != request_id:

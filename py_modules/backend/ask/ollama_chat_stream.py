@@ -25,9 +25,9 @@ How it works: `_stream_ollama_chat_once()` runs in this order.
   2. It opens the connection (handing the socket to the caller the moment it connects, so a Stop
      before the first word can end it) and reads the reply in small chunks, cutting each chunk into
      complete lines. Each line is one small JSON piece of the answer or of the model's thinking.
-  3. Every piece is added to a running buffer. At most every tenth of a second the answer so
-     far is handed to the live-typing hook, and the seconds spent thinking are frozen at the
-     first answer piece.
+  3. Every piece is added to a running buffer. The answer so far is handed to the live-typing
+     hook at most every tenth of a second, again when the AI falls silent, and at Stop
+     (live_answer_feed.py). The seconds spent thinking are frozen at the first answer piece.
   4. Between chunks it checks whether the person pressed Stop, and whether the reply has grown
      past the safety limits (`ollama_reply_limits.py`); either one closes the connection early.
      It also checks whether the answer so far has fallen into a loop (one line written again and
@@ -59,6 +59,7 @@ from backend.ollama.ollama_reply_limits import (
 from backend.answer.answer_loop_stop import trim_looping_tail
 from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
+from backend.ask.live_answer_feed import LiveAnswerFeed
 from backend.ask.ollama_stream_failures import (
     REST_ERROR,
     REST_LOST,
@@ -299,9 +300,6 @@ def _stream_ollama_chat_once(
                 streamed_chars = 0
                 cut_off: Optional[tuple[str, int, str]] = None
                 loop_seen, loop_check_at = False, 0  # a looping answer ends the stream; when to look next
-                # 0.0 so the first delta always parses: it is what flips the snapshot's ``streaming``
-                # flag, which is the frontend's only cue to switch to the fast poll.
-                last_delta_parse = 0.0
 
                 def _publish_partial(joined: str) -> None:
                     if not on_delta:
@@ -325,8 +323,14 @@ def _stream_ollama_chat_once(
                         raw_text=raw_prefix + joined,
                     )
 
+                # When the screen is handed the answer: as pieces arrive, in a silence, and at Stop.
+                feed = LiveAnswerFeed(
+                    lambda: _publish_partial("".join(deltas)), OLLAMA_DELTA_PARSE_INTERVAL_S, on_delta,
+                    bool(raw_prefix), logger, model_name,
+                )
+
                 def _apply_stream_obj(jo: dict) -> None:
-                    nonlocal stream_err_txt, done_flag, last_delta_parse, local_first_thinking_ts, local_frozen_seconds
+                    nonlocal stream_err_txt, done_flag, local_first_thinking_ts, local_frozen_seconds
                     nonlocal streamed_chars, cut_off, loop_seen, loop_check_at
                     err_any = jo.get("error")
                     if err_any is not None:
@@ -365,16 +369,8 @@ def _stream_ollama_chat_once(
                         # Looked at again after a tenth more text, so the cost stays in step with the answer.
                         loop_check_at = streamed_chars + streamed_chars // 10 + 200
                         loop_seen = trim_looping_tail("".join([raw_prefix, *deltas])) is not None
-                    if (got_content or got_thinking) and on_delta:
-                        _now = time.monotonic()
-                        if (_now - last_delta_parse) >= OLLAMA_DELTA_PARSE_INTERVAL_S:
-                            last_delta_parse = _now
-                            try:
-                                _publish_partial("".join(deltas))
-                            except Exception:
-                                logger.exception(
-                                    "ask_ollama: on_delta hook failed model=%s", model_name
-                                )
+                    if got_content or got_thinking:
+                        feed.piece()
                     if jo.get("done"):
                         done_flag = True
                         for _k in ("done_reason", "eval_count", "prompt_eval_count"):
@@ -527,6 +523,9 @@ def _stream_ollama_chat_once(
                     "reasoning_frozen_seconds": local_frozen_seconds,
                 }
             finally:
+                # The rest goes to the screen first where a Stop may still need it: a Stop, or a part cut at the
+                # length limit (the next one says nothing for a while).
+                feed.close(publish_last=_should_cancel() or done_meta.get("done_reason") == "length")
                 if on_http_response_done:
                     try:
                         on_http_response_done()

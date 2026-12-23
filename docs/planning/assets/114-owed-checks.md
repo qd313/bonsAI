@@ -218,7 +218,7 @@ One is the other way round. K2's roadmap says the typo half passed on 15 Decembe
 | THINKING-OPENER-01 | Settled; keep as regression |
 | KB-CANCEL-01 | Cancel during library download |
 | KB-FORMAT-REFUSE-01 | Old plugin refuses new library |
-| OLLAMA-KEEPALIVE-FOCUS-01 | Slider ring position, last failed |
+| OLLAMA-KEEPALIVE-FOCUS-01 | Slider ring position. Closed 2026-12-23, not a bug |
 | ROUTING-FOCUS-01 | Try-order box looks right |
 | PRESET-ONE-LINE-04 | Chip scrolling calm and cheap |
 | QAMP-DECK-01 to 05 | Withdrawn; feature was removed |

@@ -10,6 +10,20 @@ Strikeout titles match the original roadmap bug list. Items awaiting on-Deck QA 
 
 ## Moved from the roadmap 2026-12-23
 
+### The "Keep models loaded" slider's ring (closed 2026-12-23, not a bug)
+
+- ★ `[ui]` **The "Keep models loaded" slider's ring sits 3.5 points above its dot** — **OPEN, found on the Deck 2026-09-26; lane KS.**
+  Measured 3.5 points off, where a pass needs under 1; the ring also reaches about 17 points past the card's right edge. It was only in the hand-testing pages. Row **OLLAMA-KEEPALIVE-FOCUS-01** in [testing-manual.md](../testing-manual.md); `workshop:test-evidence/plan70-OLLAMA-KEEPALIVE-FOCUS-01.json`.
+
+**Closed 2026-12-23 (plan 114):** the ring a person sees is centred on the dot to the pixel at all three places (`workshop:test-evidence/plan114-B1-SLIDER-PIXELS.json`). The 3.5 points were the invisible control's box. The older note that the ring reaches past the card's right edge was not looked at again.
+
+### Down from the chat's name (closed 2026-12-23, stays as it is)
+
+- ★★ `[focus]` **Down from the chat's name skips past a question in two small cases** — **OPEN, maintainer's call: not a fault until they say so, and it is drawn before it is asked (found 2026-12-22, plan 113).**
+  With two questions and the older one open, it skips that question and its answer. In a one-question chat stopped before any words, it skips the question. Today's code does this on purpose (`src/features/chats/title/takeFirstChatStop.ts`).
+
+**Closed 2026-12-23:** the maintainer picked "It stays as it is" on both tabs of board 16 ([D153](../audit/maintainer-decisions-locked.md)). Nothing was built.
+
 ### A press meant for Stop, made just after the answer has ended, starts the microphone (closed 2026-12-23)
 
 - ★ `[ask]` `[voice]` **A press meant for Stop, made just after the answer has ended, starts the microphone** — **OPEN, seen once on the Deck 2026-12-20 (plan 112 block 1b, build `83ede10a464b`); older than the plan.**

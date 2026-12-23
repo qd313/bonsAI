@@ -14,7 +14,8 @@
  * A third shape: the opening marker glued onto the end of a sentence, the block's text on
  * the lines below ("The```bonsai-spoiler"). Markdown reads a marker that is not at the start of a
  * line as the start of inline code, so the words below were drawn in plain view, and while the
- * answer streamed they showed as text. The marker gets its own line, so the block is a block.
+ * answer streamed they showed as text. The marker gets its own line, so the block is a block. A longer
+ * marker (four backticks or more) glued on the same way keeps all its backticks.
  *
  * A fourth shape: the label between two sets of backticks with nothing between them
  * ("```bonsai-spoiler```"), used by a small model as both the opening and the closing mark. The page
@@ -38,9 +39,8 @@ const ONE_LINE_BLOCK_RE = /```bonsai-spoiler[ \t]+([^\n`][^\n]*?)```/g;
  * has not arrived yet (mid-stream). */
 const OPENER_WITH_TEXT_RE = /```bonsai-spoiler[ \t]+(?=[^\s`])/g;
 
-/** Every opening marker, with the text before it on its line. (A marker with another backtick
- *  right before it is the tail of a longer fence mark, not a glued one: left alone.) */
-const OPENER_ANYWHERE_RE = /^(.*?)```bonsai-spoiler/gm;
+/** Every opening marker with all its backticks (three or more), and the text before it on its line. */
+const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
 
 /** What may stand before an opening marker on its own line: indent, quote marks, list markers. */
 const LINE_START_ONLY_RE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+[ \t>]*)*$/;
@@ -124,7 +124,7 @@ export function expandOneLineSpoilerFences(text: string): string {
   return repairEmptyLabelMarks(closed)
     .replace(ONE_LINE_BLOCK_RE, (_m, body: string) => `\n\`\`\`bonsai-spoiler\n${body}\n\`\`\`\n`)
     .replace(OPENER_WITH_TEXT_RE, "\n```bonsai-spoiler\n")
-    .replace(OPENER_ANYWHERE_RE, (whole, before: string) =>
-      LINE_START_ONLY_RE.test(before) || before.endsWith("`") ? whole : `${before}\n\`\`\`bonsai-spoiler`
+    .replace(OPENER_ANYWHERE_RE, (whole, before: string, marks: string) =>
+      LINE_START_ONLY_RE.test(before) ? whole : `${before}\n${marks}bonsai-spoiler`
     );
 }

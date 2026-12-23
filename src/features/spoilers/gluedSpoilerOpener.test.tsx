@@ -17,6 +17,7 @@ import { buildAnswerCopyText } from "../answer/reply-actions/answerCopyText";
 import { resetSpoilerFenceOpenCountForTests } from "../answer/markdown/MainTabBonsaiAiMarkdownChunk";
 
 const F = "`".repeat(3);
+const F5 = "`".repeat(5);
 const SECRET = "Soul Master teleports.";
 
 /** Shapes with the opening mark glued onto a sentence. All of them hide the secret. */
@@ -26,6 +27,9 @@ const SHAPES: Record<string, string> = {
   "glued, blank line inside": `The${F}bonsai-spoiler\n${SECRET}\n\nMore words.\n${F}\nGood luck.`,
   "glued to a bullet's text": `- tip:${F}bonsai-spoiler\n${SECRET}\n${F}\nGood luck.`,
   "glued, closing mark glued too": `The${F}bonsai-spoiler\n${SECRET}${F}\nGood luck.`,
+  "five backticks glued to a word": `The${F5}bonsai-spoiler\n${SECRET}\n${F5}\nGood luck.`,
+  "five backticks glued to a <": `<${F5}bonsai-spoiler\n${SECRET}\n${F5}\nGood luck.`,
+  "five backticks after a space, three to close": `Tough. ${F5}bonsai-spoiler\n${SECRET}\n${F}\nGood luck.`,
 };
 
 function renderAnswer(body: string, streaming = false) {
@@ -88,6 +92,9 @@ describe("a hidden block whose opening mark is glued onto a sentence", () => {
     expect(expandOneLineSpoilerFences(`The${F}bonsai-spoiler\nx\n${F}`)).toBe(
       `The\n${F}bonsai-spoiler\nx\n${F}`
     );
+    expect(expandOneLineSpoilerFences(`The${F5}bonsai-spoiler\nx\n${F5}`)).toBe(
+      `The\n${F5}bonsai-spoiler\nx\n${F5}`
+    );
     // Marks already at the start of a line, in a bullet, in a quote or indented, stay as written.
     for (const ok of [
       `${F}bonsai-spoiler\nx\n${F}`,
@@ -95,7 +102,7 @@ describe("a hidden block whose opening mark is glued onto a sentence", () => {
       `> ${F}bonsai-spoiler\n> x\n> ${F}`,
       `  ${F}bonsai-spoiler\n  x\n  ${F}`,
       `1. ${F}bonsai-spoiler\n   x\n   ${F}`,
-      // A longer fence mark holds the three backticks too: it is not a glued marker.
+      // A longer fence mark at the start of its line is not glued to anything.
       `${F}\`bonsai-spoiler\nx\n${F}\``,
     ]) {
       expect(expandOneLineSpoilerFences(ok)).toBe(ok);

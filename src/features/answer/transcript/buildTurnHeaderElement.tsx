@@ -10,7 +10,7 @@
  *   the one way onto it, and Right is the way back. Something above that wants to enter this row
  *   goes to the question text through `takeOpenQuestionText`, never by letting Steam pick the row's
  *   first control. Up from the text is claimed too (`onMoveUpOut`): left to Steam it picks Retry, the
- *   nearest stop in the row.
+ *   nearest stop in the row. After A on Retry the highlight is on the question box, as after an Ask from the box.
  */
 import React from "react";
 import { Focusable } from "@decky/ui";
@@ -36,7 +36,7 @@ import {
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
-import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+import { takeNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 
 /** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
 const retryNav: NavRefHolder = { current: null };
@@ -351,6 +351,13 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     return focusRegisteredReplyStop("retry");
   };
 
+  /* The send drops the page's focus and greys Retry, so nothing held the highlight afterwards. It goes to the question
+     box, as after an Ask from the box (useAskBarPressHandlers): another container, so only Steam's transfer. */
+  const retryPress = () => {
+    onRetry();
+    takeNavFocus("unified-input");
+  };
+
   return (
     <Focusable
       key={`turn-header-${turnId}`}
@@ -372,7 +379,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         <BonsaiChatSecondaryButton
           className="bonsai-turn-retry-corner"
           disabled={retryDisabled}
-          onClick={onRetry}
+          onClick={retryPress}
           aria-label="Retry same prompt"
           replyStop="retry"
         >

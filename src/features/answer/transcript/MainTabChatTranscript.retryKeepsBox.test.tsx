@@ -1,12 +1,15 @@
-// Title: The round arrow beside a question leaves what is typed in the question box alone
+// Title: The round arrow beside a question leaves what is typed in the question box alone, and keeps a highlight
 // Purpose: Pin it at the level the Deck check looks at. Words typed in the box vanished when the arrow beside a
 //          question was pressed, and Stop did not bring them back (workshop:test-evidence/plan114-B7-STOP-ARROW.json).
 //          The real Ask hook and the real transcript are drawn together, the box is real state, and the arrow is
 //          pressed: the arrow's question is what goes to the back end, and the box reads the same during the answer,
 //          after it and after a Stop. An Ask from the box itself still empties it.
+//          A on the arrow also left nothing highlighted (the arrow greys and the send drops the page's focus); the
+//          highlight goes to the question box, as it does after an Ask from the box.
 // Used for: useBonsaiAskOrchestration.ts (onAskOllama, onCancelAsk, onRetryLastResponse) and
-//           MainTabChatTranscript.tsx (what each arrow sends).
-// Does not: Draw the question box itself; the box here is the state the real one shows.
+//           MainTabChatTranscript.tsx (what each arrow sends), buildTurnHeaderElement.tsx (where the highlight goes).
+// Does not: Draw the question box itself; the box here is the state the real one shows, and Steam's way onto it is a
+//           stand-in registered under its name.
 import { useState } from "react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +22,7 @@ import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
+import { registerNavFocus, unregisterNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 
 const FIRST = "how do I pass the turret hall";
@@ -229,3 +233,66 @@ describe("the arrow beside a question and the words in the box", () => {
   });
 });
 
+describe("the highlight after A on the arrow", () => {
+  /* The question box, as Steam knows it: the one thing its transfer under "unified-input" can reach. */
+  let field: HTMLTextAreaElement;
+  const holder = {
+    current: {
+      TakeFocus: () => {
+        field.focus();
+        return true;
+      },
+    },
+  };
+
+  beforeEach(() => {
+    field = document.body.appendChild(document.createElement("textarea"));
+    registerNavFocus("unified-input", holder);
+  });
+  afterEach(() => {
+    unregisterNavFocus("unified-input", holder);
+    field.remove();
+  });
+
+  async function pressArrowWithTheHighlightOnIt() {
+    act(() => arrow().focus());
+    expect(document.activeElement).toBe(arrow());
+    await pressArrow();
+  }
+
+  it("is on the question box, during the answer and after it", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+
+    await pressArrowWithTheHighlightOnIt();
+    await started(2);
+    expect(document.activeElement).toBe(field);
+    server.finish();
+    await answered();
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("is on the question box from the arrow of a stopped question", async () => {
+    backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    await stop();
+
+    await pressArrowWithTheHighlightOnIt();
+    await started(2);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("is on the question box from the arrow of a saved question", async () => {
+    backEnd();
+    render(<Screen saved={SAVED} />);
+    await pressArrowWithTheHighlightOnIt();
+    await started(1);
+    expect(document.activeElement).toBe(field);
+  });
+});

@@ -668,5 +668,86 @@
     "expected": {
       "unified_input_persistence_mode": "no_persist"
     }
+  },
+  {
+    "name": "Random character saved as plain false stays off",
+    "input": {
+      "ai_character_random": false
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word false reads as off",
+    "input": {
+      "ai_character_random": "false"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character off-words are read whatever their case and spaces",
+    "input": {
+      "ai_character_random": " OFF "
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word 0 reads as off",
+    "input": {
+      "ai_character_random": "0"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word no reads as off",
+    "input": {
+      "ai_character_random": "no"
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as empty text reads as off",
+    "input": {
+      "ai_character_random": ""
+    },
+    "expected": {
+      "ai_character_random": false
+    }
+  },
+  {
+    "name": "Random character saved as the word true stays on",
+    "input": {
+      "ai_character_random": "true"
+    },
+    "expected": {
+      "ai_character_random": true
+    }
+  },
+  {
+    "name": "Random character saved as a word nobody knows stays on",
+    "input": {
+      "ai_character_random": "maybe"
+    },
+    "expected": {
+      "ai_character_random": true
+    }
+  },
+  {
+    "name": "Random character saved as the number 0 stays on, only false or an off-word turns it off",
+    "input": {
+      "ai_character_random": 0
+    },
+    "expected": {
+      "ai_character_random": true
+    }
   }
 ]

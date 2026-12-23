@@ -364,6 +364,12 @@ function normalizeReplyVerbosity(value: unknown): ReplyVerbosityId {
   return DEFAULT_REPLY_VERBOSITY;
 }
 
+/** Mirrors Python's `sanitize_ai_character_random`: on unless `false` or a word that means off. */
+function normalizeAiCharacterRandom(value: unknown): boolean {
+  if (value === false) return false;
+  return typeof value !== "string" || !["false", "0", "no", "off", ""].includes(value.trim().toLowerCase());
+}
+
 export function normalizeAiCharacterPresetId(value: unknown): string {
   if (typeof value !== "string") return DEFAULT_AI_CHARACTER_PRESET_ID;
   const t = value.trim();
@@ -454,7 +460,7 @@ const SIMPLE_FIELDS = {
   ollama_keep_alive: normalizeOllamaKeepAlive,
   // Character.
   ai_character_enabled: boolDefaultFalse,
-  ai_character_random: boolDefaultTrue,
+  ai_character_random: normalizeAiCharacterRandom,
   ai_character_preset_id: normalizeAiCharacterPresetId,
   ai_character_custom_text: normalizeAiCharacterCustomText,
   ai_character_accent_intensity: enumOf<AiCharacterAccentIntensityId>(

@@ -54,7 +54,7 @@ import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { ASK_MODE_IDS } from "../bar/askMode";
 import type { AskModeId } from "../../settings/bonsaiSettingsSchema";
 import { buildResponseText } from "../../power/appliedTuningText";
-import { detectPromptCategory } from "../../preset-carousel/presets";
+import { detectPromptCategory, NO_TOPIC } from "../../preset-carousel/presets";
 import { normalizeStrategyGuideBranches } from "../../strategy/strategyGuideBranches";
 import { paintAnswerChecklist } from "../../strategy/strategyChecklistAnswer";
 import { normalizeStrategyChecklist } from "../../strategy/strategyChecklist";
@@ -487,7 +487,7 @@ export function applyBackgroundStatus(
         }
       }
       if (q) {
-        const category = detectPromptCategory(q);
+        const category = detectPromptCategory(q, NO_TOPIC);
         /*
          * Re-seed suggested prompts at most once per completed request: the same terminal
          * status can be applied more than once (restore + poll), and getContextualPresets

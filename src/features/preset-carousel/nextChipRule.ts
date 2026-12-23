@@ -8,7 +8,8 @@
  * that stays when two are showing. So with one chip at least every second chip is the game's, with
  * two chips one of the pair is always the game's, and the game's share overall is about 55 in 100.
  * Right after an answer the chips closest to the question that are not yet shown go first, whatever
- * the anchor is (closestPending); once they are all shown the rule above runs.
+ * the anchor is (closestPending); once they are all shown the rule above runs. The set after a story
+ * question is the exception: its own order holds until its third chip has had its turn.
  *
  * Used for: presetSlotRotation (fade, static, decode) and the carousel's auto-advance tick.
  *
@@ -116,6 +117,14 @@ function chooseByRule(args: NextChipArgs): NextChipPick {
     }
     return result(args.drawGeneral(new Set([...staying, ...args.avoid, ...(leavingText ? [leavingText] : [])])), queue);
   };
+
+  // While a chip that must come third is still waiting (after a story question), the opening chips are
+  // dealt in their own order: notes still waiting come after it.
+  if (queue.some((p) => p.comesThird)) {
+    const head = queue[0]!;
+    const later = args.closestPending?.filter((text) => text !== head.text);
+    return { ...result(head, queue.slice(1)), closestPending: later };
+  }
 
   // The game has no chips at all: everything behaves as before this rule existed.
   if (knownGameTexts.size === 0) {

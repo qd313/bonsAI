@@ -89,6 +89,9 @@ export function composeSessionPresets({
   if (ragCandidates.length === 0) {
     return [...staticSeeds];
   }
+  if (staticSeeds.some((p) => p.comesThird)) {
+    return composeAfterStoryQuestion(staticSeeds, orderCandidates(ragCandidates));
+  }
 
   const usedTexts = new Set<string>();
   const ragPool = orderCandidates(ragCandidates);
@@ -162,6 +165,20 @@ export function composeSessionPresets({
   }
 
   return leadWithClosest(out, ragPool);
+}
+
+/**
+ * The set that follows a story question (see getContextualPresets): nothing is rolled. Up to two of
+ * the notes closest to the question take the first places (with none close, one of the game's notes,
+ * so the row still shows the game has some), ready game buttons fill what is left of the two, and the
+ * run question stays third.
+ */
+function composeAfterStoryQuestion(seeds: PresetPrompt[], ragPool: SessionRagChipCandidate[]): PresetPrompt[] {
+  const games = ragPool.filter(isGameCandidate);
+  const closest = games.filter((c) => c.closest === true);
+  const notes = (closest.length > 0 ? closest.slice(0, PRESET_VISIBLE_SLOTS) : games.slice(0, 1)).map(toPresetPrompt);
+  const ready = seeds.filter((p) => !p.comesThird).slice(0, PRESET_VISIBLE_SLOTS - notes.length);
+  return [...notes, ...ready, ...seeds.filter((p) => p.comesThird)];
 }
 
 /**

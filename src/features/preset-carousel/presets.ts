@@ -37,7 +37,9 @@
  *   3. Otherwise, show real suggestions: either random questions from the
  *      full list, or, when the previous question's topic is known, more
  *      questions from a handful of related topics first, topped up with
- *      random ones if that is not enough to fill the row.
+ *      random ones if that is not enough to fill the row. With a game running and a
+ *      question that names no topic, the three are two buttons about playing the game and then how
+ *      well it runs on the Deck.
  *
  * Gotchas:
  *   - Freezing the row (steps 1 or 2) also stops it from mixing in a
@@ -69,6 +71,11 @@ export type PresetPrompt = {
    * what the plugin would have chosen.
    */
   testChip?: boolean;
+  /**
+   * The run question of the set that follows a story question (see getContextualPresets): it is the
+   * third button onto the row, ahead of any note still waiting.
+   */
+  comesThird?: true;
 };
 
 /**
@@ -485,14 +492,35 @@ export function getRandomPresetExcluding(
   return pool[Math.floor(Math.random() * pool.length)]!;
 }
 
+/** The topic of a question whose words name none and do not name the Deck ("Who is Wheatley?"). */
+export const NO_TOPIC = "none";
+
+/**
+ * After a story question, with a game running: two buttons about playing it, then how well it runs.
+ * The row goes on as usual from there. With notes on, the composer puts theirs in the first places.
+ */
+function gameFollowUp(pool: PresetPrompt[]): PresetPrompt[] {
+  // "How do I use strategy mode?" is about the plugin, not the game.
+  const playing = pool.filter((p) => p.category === "strategy" && p.text !== "How do I use strategy mode?");
+  const first = playing.splice(Math.floor(Math.random() * playing.length), 1)[0]!;
+  const second = playing[Math.floor(Math.random() * playing.length)]!;
+  const runs = pool.find((p) => p.text === "How well does this game run on Deck?")!;
+  return [first, second, { ...runs, comesThird: true }];
+}
+
 export function getContextualPresets(
   lastCategory: string,
   count: number,
-  options?: PresetSamplerOptions,
+  options?: PresetSamplerOptions & { gameRunning?: boolean },
 ): PresetPrompt[] {
   /** Prioritize follow-up prompts related to the previous category, then backfill from remaining prompts. */
   const pool = samplerPool(options);
-  const related = FOLLOW_UP_CATEGORIES[lastCategory] ?? Object.keys(FOLLOW_UP_CATEGORIES);
+  // "game" is a power word that meant a thing in the game: a question about the game all the same.
+  if (options?.gameRunning && count === 3 && (lastCategory === NO_TOPIC || lastCategory === "game")) {
+    return applyTempFrozenCarousel(gameFollowUp(pool), count);
+  }
+  const topic = lastCategory === NO_TOPIC ? "general" : lastCategory;
+  const related = FOLLOW_UP_CATEGORIES[topic] ?? Object.keys(FOLLOW_UP_CATEGORIES);
   const picked: PresetPrompt[] = [];
   const used = new Set<string>();
 
@@ -516,8 +544,11 @@ export function getContextualPresets(
   return count === 3 ? applyTempFrozenCarousel(picked, count) : picked;
 }
 
-export function detectPromptCategory(question: string): string {
-  /** Detect question category by exact preset match first, then keyword heuristics with default fallback. */
+export function detectPromptCategory(question: string, whenNone = "general"): string {
+  /**
+   * Detect question category by exact preset match first, then keyword heuristics. A question that
+   * names no topic is "general", or `whenNone` when it does not name the Deck either.
+   */
   const lower = question.toLowerCase().replace(/\s+for\s+\S.*$/, "");
   const exact = PRESET_PROMPTS.find((p) => p.text.toLowerCase() === lower);
   if (exact) return exact.category;
@@ -529,5 +560,5 @@ export function detectPromptCategory(question: string): string {
   const known = CATEGORY_KEYWORDS.find(([, keywords]) => keywords.some((kw) => hasKeyword(lower, kw)))?.[0];
   if (known === "ollama") return known;
   if (power && power !== "game") return power;
-  return known ?? power ?? "general";
+  return known ?? power ?? (DECK_NAMED.test(asked) ? "general" : whenNone);
 }

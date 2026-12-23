@@ -162,7 +162,7 @@ export function useSuggestedPromptChips(
       const samplerOptions = { useLocalKnowledgeBase: a.useLocalKnowledgeBase };
       const staticSeeds =
         mode === "contextual" && category
-          ? getContextualPresets(category, 3, samplerOptions)
+          ? getContextualPresets(category, 3, { ...samplerOptions, gameRunning: appId !== "" })
           : getRandomPresets(3, samplerOptions);
       if (!a.useLocalKnowledgeBase) {
         setSuggestedPrompts(staticSeeds);

@@ -50,6 +50,8 @@ def _next_piece_goes_on_with_the_mark(text: str, piece: str) -> bool:
         return False
     if piece[len(letters) : len(letters) + 1] == ">":
         return True
+    if letters in ("a", "ai"):
+        return False  # a word of its own: "<bonsai-st" and then "a boss waits."
     return bool(letters) and (whole in _MARK_NAMES or fits and len(whole) >= len("bonsai-st"))
 
 

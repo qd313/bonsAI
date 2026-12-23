@@ -581,6 +581,20 @@ class SpyLyingWiringTests(unittest.TestCase):
                         spy = next(chip for chip in chips if chip["id"] == "spy")
                         self.assertEqual(spy["body"]["bullets"], ["The Spy was on", *lies])
 
+    def test_a_list_of_lies_cut_between_two_parts_is_still_all_lies(self):
+        # The Spy writes his list last, so what follows a cut inside it is the rest of the list, never the answer.
+        lies = ["Said 4 watts always helps", "Said the boss fears fire", "Said to skip the shop"]
+        block = "\n".join([SPY_LIES_TAG_OPEN, *lies, SPY_LIES_TAG_CLOSE])
+        for cut in range(1, len(block)):
+            with self.subTest(first=block[:cut], second=block[cut:]):
+                plugin = _FakePlugin(self._spy_settings("heavy"))
+                parts = (f"Then use fire.\n\n{block[:cut]}", block[cut:])
+                plugin._ollama_result = {**ask_with_fake_pieces(*parts), "model": "test-model"}
+                result = _run(plugin, question="What should I do next in this game?")
+                self.assertEqual(result.get("response"), "Then use fire.")
+                spy = next(c for c in plugin.persisted_snapshots[-1]["context_chips"] if c["id"] == "spy")
+                self.assertEqual(spy["body"]["bullets"], ["The Spy was on", *lies])
+
     def test_tag_is_left_alone_below_a_lying_level(self):
         plugin = _FakePlugin(self._spy_settings("balanced"))
         text_with_tag_shaped_text = (

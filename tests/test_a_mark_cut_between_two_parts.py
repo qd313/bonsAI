@@ -64,7 +64,7 @@ class AMarkCutBetweenTwoParts(unittest.TestCase):
                         self.assertNotIn("father", strip_fenced_blocks(finished)[0])
 
     def test_a_new_part_that_starts_a_sentence_is_never_taken_for_the_rest_of_a_mark(self) -> None:
-        for first in ("<bons", "<bonsai-stat", "<bons asking"):
+        for first in ("<bons", "<bonsai-st", "<bonsai-stat", "<bons asking"):
             for sentence in ("A boss waits there.", "Use the door on the left.", "a boss waits there.", "Spend it all."):
                 with self.subTest(first=first, sentence=sentence):
                     self.assertEqual(_ask_in_parts(first, sentence + "\nThen heal.")[0], sentence + "\nThen heal.")

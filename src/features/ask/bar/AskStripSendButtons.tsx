@@ -42,7 +42,7 @@ import { Button, Focusable } from "@decky/ui";
 
 import { ClearIcon } from "../../../shared/icons/icons";
 import { takeJobBar } from "../../downloads/JobBar";
-import { plainHop, transferHop } from "../../../shared/dpad/lostFocusHop";
+import { plainDockHop, transferHop } from "../../../shared/dpad/lostFocusHop";
 import {
   registerNavFocus,
   unregisterNavFocus,
@@ -67,7 +67,7 @@ export function focusOwnRef(ref: ElementRef): boolean {
   if (!el) return false;
   const id = stripNavIds.get(ref);
   if (id && transferHop(id, "strip-own-ref", () => ref.current)) return true;
-  return plainHop(el, "strip-own-ref");
+  return plainDockHop(el, "strip-own-ref");
 }
 
 /** A nav node registered under `id` while the caller is drawn: the holder Steam fills through `navRef`. */

@@ -32,6 +32,7 @@
  *    follow it puts the page's own focus back where it was and DECLINES the press (returns false), so the
  *    caller's handler returns false and Steam makes the move itself, which keeps the ring and the page's
  *    focus together. A caller with a fallback chain must not swallow that false (`|| true`).
+ *    `plainDockHop` is the same hop for a control of the bottom dock: it moves nothing behind the dock.
  * 4. `noteLostFocusHop(hop, via, el)` writes the same line for a hop made another way, so a log read after
  *    a freeze shows every hop the plugin made while the page lacked focus.
  */
@@ -120,4 +121,14 @@ export function plainHop(el: HTMLElement, hop: string, focus: () => void = () =>
     }
   }
   return false;
+}
+
+/**
+ * `plainHop` between controls of the bottom dock, without the page's own scroll. A bare `focus()` centres a
+ * control the pane counts as out of view; the dock is stuck to the pane's bottom, so that only moved the
+ * answer behind it (321 points on every arrival at the mic, measured on the Deck).
+ * In and Out: as `plainHop`. Only for a target inside the dock: elsewhere the scroll is what shows the control.
+ */
+export function plainDockHop(el: HTMLElement, hop: string): boolean {
+  return plainHop(el, hop, () => el.focus({ preventScroll: true }));
 }

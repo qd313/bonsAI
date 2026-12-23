@@ -41,7 +41,7 @@ import { takeDetailsSlotLineFocus } from "../../answer/details/detailsSlotStore"
 import { takeInjectChipFocus } from "../../preset-carousel/injectChipNav";
 import { takeFreshShotChipFocus } from "../../preset-carousel/freshShotChipNav";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
-import { panelLacksFocus, plainHop, transferHop } from "../../../shared/dpad/lostFocusHop";
+import { panelLacksFocus, plainDockHop, transferHop } from "../../../shared/dpad/lostFocusHop";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 
 export type MainTabAskBarFocusRefs = {
@@ -78,7 +78,7 @@ export type MainTabAskBarFocusRefs = {
  *    own nav node ("ask-primary", AskStripSendButtons.tsx), else through its own
  *    element (askBarHostRef holds the button); never while it rests.
  *
- * Every plain focus() here goes through lostFocusHop.ts's plainHop: while the
+ * Every plain focus() here goes through lostFocusHop.ts's plainDockHop: while the
  * panel's page has lost the browser's focus a plain focus() does not move Steam's
  * ring (workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so
  * the hop reports false and the press is declined, and Steam moves the ring
@@ -137,7 +137,7 @@ export function useMainTabAskBarFocus(
     if (!btn) return false;
     /* Steam's transfer onto its own node first (StripNavStop): the box's Left crosses containers. */
     if (transferHop("ask-paperclip", "to-paperclip", () => btn)) return true;
-    return plainHop(btn, "to-paperclip");
+    return plainDockHop(btn, "to-paperclip");
   }, [refs.attachActionHostRef]);
 
   const focusAiCharacterAvatar = useCallback((): boolean => {
@@ -215,7 +215,7 @@ export function useMainTabAskBarFocus(
         : null;
     if (!btn) return false;
     if (transferHop("ask-primary", "to-ask", () => btn)) return true;
-    return plainHop(btn, "to-ask");
+    return plainDockHop(btn, "to-ask");
   }, [refs.askBarHostRef, isAskInFlight]);
 
   const focusMicOrStop = useCallback((): boolean => {
@@ -227,7 +227,7 @@ export function useMainTabAskBarFocus(
         : null;
     const btn = host?.querySelector<HTMLElement>("button.bonsai-unified-input-corner-right");
     if (!btn) return false;
-    return plainHop(btn, "to-mic-or-stop");
+    return plainDockHop(btn, "to-mic-or-stop");
   }, [refs.attachActionHostRef]);
 
   const focusAskModeButton = useCallback((): boolean => {
@@ -240,7 +240,7 @@ export function useMainTabAskBarFocus(
     const btn = host?.querySelector<HTMLElement>("button.bonsai-ask-mode-trigger");
     if (!btn) return false;
     if (transferHop("ask-mode", "to-mode", () => btn)) return true;
-    return plainHop(btn, "to-mode");
+    return plainDockHop(btn, "to-mode");
   }, [refs.attachActionHostRef]);
 
   const unifiedInputDeckNavHandlers = useMemo(

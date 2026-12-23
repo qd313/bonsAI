@@ -3,7 +3,8 @@
  * Purpose: Pin what the Deck check reads: the pane's scrollTop after each press in the dock. On the Deck, with the
  *          ring on the question box's strip, every Left or Right moved the answer 72 points and every arrival on
  *          the mic 393 (workshop:test-evidence/plan114-B1-DOCK.json).
- * Used for: the pane's bottom scroll padding while the focus is in the dock (section-6.ts).
+ * Used for: the pane's bottom scroll padding while the focus is in the dock (section-6.ts), and the strip's own
+ *           hops (AskStripSendButtons.tsx, useMainTabAskBarFocus.ts, plainDockHop in lostFocusHop.ts).
  * Solves: jsdom has no layout, so the page's two scrolls are worked out here from the Deck's measured numbers:
  *         Steam's scrollIntoView (nearest) after every landing, and the browser's own centring on a focus()
  *         without preventScroll. The padding and margin are not assumed: they are read from the real stylesheet,
@@ -215,6 +216,31 @@ describe("the answer behind the bottom dock keeps its place", () => {
     /* The margin alone: 53.1 and 52.3 read. */
     expect(nearestScroll(STRIP_BUTTON, 80, -80)).toBeCloseTo(53.2);
     expect(nearestScroll(ASK_BUTTON, 80, -80)).toBeCloseTo(52.2);
+  });
+});
+
+describe("the strip's own plain hops", () => {
+  /** With no nav node registered every hop is the plain one: the frames before Steam fills the nodes. */
+  function focusCallsOf(from: string | null, key: MoveKey, to: string): unknown[][] {
+    act(() => page.steamMove(from ? strip(from) : box()));
+    resetNavFocusRegistry();
+    const focus = vi.spyOn(strip(to), "focus");
+    act(() => void page.press(key));
+    expect(page.ring()).toBe(strip(to));
+    return focus.mock.calls;
+  }
+  const NO_SCROLL = [[{ preventScroll: true }]];
+
+  it.each([
+    ["box, Down", null, "onMoveDown", "Ask"],
+    ["box, Left", null, "onMoveLeft", CLIP],
+    ["box, Right", null, "onMoveRight", MODE],
+    ["mode, Right", MODE, "onMoveRight", "Voice input"],
+    ["mic, Right, with words", "Voice input", "onMoveRight", "Clear"],
+    ["Clear, Left", "Clear", "onMoveLeft", "Voice input"],
+  ] as const)("ask the page for no scroll: %s", (_name, from, key, to) => {
+    mount({ unifiedInput: "how do I parry", showSearchClearButton: true });
+    expect(focusCallsOf(from, key, to)).toEqual(NO_SCROLL);
   });
 });
 

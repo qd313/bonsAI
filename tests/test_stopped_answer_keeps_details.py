@@ -145,3 +145,22 @@ class AStoppedAnswerKeepsItsDetails(_RealAskHarness):
         await self.plugin.abort_background_game_ai()
         self.assertEqual(self.plugin._background_state["status"], "cancelled")
         self.assertEqual(await self._screen_reads(), before)
+
+    async def test_a_record_that_cannot_be_built_never_keeps_stop_from_finishing(self) -> None:
+        await self._run(_reply("It carries you along.", "stop"), question=FIRST_QUESTION)
+        with patch("backend.ask.stopped_answer_details.build_ollama_route_snapshot", side_effect=RuntimeError("boom")):
+            done = await self._run(self._stopped(WORDS), press_after="turret over", question=QUESTION)
+        self.assertEqual((done["status"], done["response"]), ("cancelled", WORDS))
+        saved = self.saved_answer(self.chat)
+        self.assertEqual((saved["text"], saved["outcome"], saved["transparency"]), (WORDS, "stopped", None))
+        self.assertEqual(await self._screen_reads(), {"available": False})  # not the earlier question's
+
+    async def test_keeping_a_fact_that_fails_costs_neither_the_answer_nor_the_stop(self) -> None:
+        # Before the AI is asked, and again as Stop is pressed (before the AI is told to stop).
+        with patch("backend.ask.stopped_answer_details.sanitize_reply_verbosity", side_effect=RuntimeError("boom")):
+            done = await self._run(_reply("It carries you along.", "stop"), question=FIRST_QUESTION)
+        self.assertEqual(done["status"], "completed")
+        with patch("backend.ask.stopped_answer_details._write", side_effect=RuntimeError("boom")):
+            done = await self._run(self._stopped(WORDS), press_after="turret over", question=QUESTION)
+        self.assertEqual((done["status"], done["response"]), ("cancelled", WORDS))
+        self.assertIsNone(self.saved_answer(self.chat)["transparency"])

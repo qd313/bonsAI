@@ -6,12 +6,9 @@
  *          the button is on screen, not 15.5 points above the pane where the card's top-of-pane place leaves it.
  *          Steam's glide is left out on purpose: the button used to rely on it alone. With the panel's page focused,
  *          the plugin's own hop lands and the button brings its own top back at once. Without the focus (plan 97's
- *          state, lostFocusPanel.tsx) the hop is declined and Steam's own move carries the ring, with no focus event
- *          on the Deck; the button's settle passes, run while the ring sits on it, bring it back then.
+ *          state, lostFocusPanel.tsx) the hop is Steam's own transfer onto the button's nav node, and it shows whole too.
  * Used for: SessionSumUpSection.tsx (focusSumUpButton, topBackUnderPane).
- * Does not: model Steam's glide (SessionSumUpSection.cardFit.test.tsx walks the same Up under every glide rule) or
- *           Steam's spatial step: the declined press is handed the button, the stop above the card. jsdom still
- *           fires focus events while the page lacks focus, which the Deck does not; the fix does not listen for them.
+ * Does not: model Steam's glide (SessionSumUpSection.cardFit.test.tsx walks the same Up under every glide rule).
  *           Boxes follow the pane's scroll from the card's measured place (plan104-P104-M-SESSION-CARD.json: top at
  *           content 783) and plan 81's measured gaps above it; the card is the 246.5-point fitted card.
  */
@@ -119,10 +116,11 @@ describe("Up from the summary card onto Sum up again, on the Deck's own screen, 
     expect(box(button).bottom).toBeLessThanOrEqual(DOCK_TOP);
   });
 
-  it("with the page out of the browser's focus: Steam's own move carries the ring, and the button still shows whole", () => {
-    const { button, card, box } = cardAtTheTop();
+  it("with the page out of the browser's focus: Steam's transfer carries the ring, and the button still shows whole", () => {
+    const { button, box } = cardAtTheTop();
     page.setFocused(false);
-    act(() => void expect(page.press("onMoveUp", (from) => (from === card ? button : null))).toBe("declined"));
+    act(() => void expect(page.press("onMoveUp")).toBe("claimed"));
+    expect(page.transfers).toEqual([button]);
     act(() => void vi.runAllTimers());
     expect(page.ring()).toBe(button);
     expect(page.active()).toBe(button);

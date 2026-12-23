@@ -50,7 +50,8 @@ import {
   scrollElementTopToPaneTop,
 } from "../../../shared/dpad/chatPanelScroll";
 import { isDownDeckButtonEvent, isUpDeckButtonEvent } from "../../../shared/dpad/focusNavigation";
-import { focusRowElement } from "../../../shared/dpad/focusPerTurnRow";
+import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
+import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import {
   registerNavFocus,
@@ -78,6 +79,8 @@ import { directionHandlers } from "./sumUpDirectionHandlers";
 let sumUpButtonEl: HTMLElement | null = null;
 let summaryCardEl: HTMLElement | null = null;
 let sumUpReasonEl: HTMLElement | null = null;
+/** The button's own Steam nav node: the way onto it while the panel's page lacks the browser's focus. */
+const sumUpButtonNav: NavRefHolder = { current: null };
 
 /** Bring `el`'s top back 8 points under the pane's top when it sits above it. Scrolls only. */
 function topBackUnderPane(el: HTMLElement): void {
@@ -96,14 +99,14 @@ function onSettle(pass: () => void): void {
  * card or the first turn row. It shows whole once the ring is on it. Up from the card shown at the
  * pane's top left it 15.5 points above the pane on the Deck's own screen, and only Steam's glide
  * brought it back. Landed by the plugin's own hop, its top comes back at once. With the
- * panel's page out of the browser's focus the hop is declined and Steam's own move carries the ring
- * here, with no focus event to hear, so the same check runs on the settle schedule while the ring
- * sits on the button. Scrolls only.
+ * panel's page out of the browser's focus the hop is Steam's own transfer (focusStopHonestly). When
+ * that is declined, Steam's own move carries the ring here with no focus event to hear, so the same
+ * check runs on the settle schedule while the ring sits on the button. Scrolls only.
  */
 export function focusSumUpButton(): boolean {
   const button = sumUpButtonEl;
   if (!button) return false;
-  const landed = focusRowElement(button);
+  const landed = focusStopHonestly(button, "sum-up");
   if (landed) topBackUnderPane(button);
   onSettle(() => {
     if (button.isConnected && elementHasGamepadFocus(button)) topBackUnderPane(button);
@@ -111,9 +114,14 @@ export function focusSumUpButton(): boolean {
   return landed;
 }
 
-/** The summary card, when one is showing. */
+/**
+ * The summary card, when one is showing. While the panel's page lacks the browser's focus no focus event
+ * reaches the card's own onFocus, so its reveal runs from here.
+ */
 function focusSummaryCard(): boolean {
-  return summaryCardEl ? focusRowElement(summaryCardEl) : false;
+  if (!summaryCardEl || !focusStopHonestly(summaryCardEl, "summary-card")) return false;
+  if (panelLacksFocus()) showWholeCard(summaryCardEl);
+  return true;
 }
 
 /** The lowest stop of this section: the title offer when it shows, else the card, else the button. */
@@ -345,7 +353,9 @@ export function SessionSumUpSection(props: {
         className={`bonsai-sumup-btn${view.disabled && !view.busy ? " bonsai-sumup-btn--off" : ""}`}
         ref={(el: HTMLElement | null) => {
           sumUpButtonEl = el;
+          registerRowNav(el, sumUpButtonNav);
         }}
+        {...({ navRef: sumUpButtonNav } as Record<string, unknown>)}
         aria-label={view.label}
         aria-disabled={view.disabled}
         onOKButton={press}
@@ -373,11 +383,14 @@ export function SessionSumUpSection(props: {
           className={`bonsai-sumup-card${offerQuestion ? " bonsai-sumup-card--offered" : ""}`}
           ref={(el: HTMLElement | null) => {
             summaryCardEl = el;
+            registerRowNav(el, cardNavRef);
             /* Appears behind the dock otherwise, after Sum up or from the note. */
             revealOnAppear(el);
           }}
           aria-label="What the AI remembers"
-          {...({ navRef: cardNavRef } as Record<string, unknown>)}
+          /* A does nothing on the card: without `focusable` Steam's transfer takes it for an empty container and
+             refuses it. Every move onto it is a handler of its neighbours, so Steam gains no way of its own here. */
+          {...({ navRef: cardNavRef, focusable: true } as Record<string, unknown>)}
           /*
            * Holding the ring, show whole above the dock. The reveal on mount is held back by the ring
            * above it, so without this, Down from Sum up again would put the ring on the card a third

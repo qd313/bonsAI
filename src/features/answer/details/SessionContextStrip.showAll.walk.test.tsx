@@ -128,9 +128,6 @@ describe.each([
   ["with the page's focus", true],
   ["with the page's focus gone", false],
 ])("the Session box's list, %s", (_label, focused) => {
-  /* Sum up has no Steam nav node of its own (SessionSumUpSection.tsx), so with the page's focus gone Up from the
-     list's first question passes it and lands on the Session chip, as it did before this list was cut to five. */
-  const metGoingUp = (name: string) => focused || name !== SUM_UP;
   describe.each(WALK_RULES.map((rule) => [String(rule), rule] as const))("under Steam's %s glide", (_rule, rule) => {
     it("25 questions: seven Downs from the Session chip to Show all 25, then the box's chips and out; Up is the mirror", async () => {
       const s = await onSessionChip(25, focused);
@@ -139,9 +136,7 @@ describe.each([
       expect(down).toEqual(["Session · 25", SUM_UP, ...questions(21, 25), "Show all 25", `box: ${chipOf(25)}`, DOCK]);
       expect(down.indexOf("Show all 25")).toBe(7);
       expect(scrolled(), "the walk never scrolled, so the glide was not tested").toBeGreaterThan(0);
-      expect(await walkOnScreen(page(), s, "onMoveUp", "Session · 25", onScreen)).toEqual(
-        [...down].reverse().filter(metGoingUp),
-      );
+      expect(await walkOnScreen(page(), s, "onMoveUp", "Session · 25", onScreen)).toEqual([...down].reverse());
     });
 
     it("A on Show all 25 lists every question with the ring on the first one that was hidden, whole on screen", async () => {
@@ -159,7 +154,7 @@ describe.each([
       const down = await walkOnScreen(page(), s, "onMoveDown", DOCK, onScreen);
       expect(down).toEqual([...questions(1, 25), `box: ${chipOf(25)}`, DOCK]);
       const up = await walkOnScreen(page(), s, "onMoveUp", "Session · 25", onScreen);
-      expect(up).toEqual([...down].reverse().concat([SUM_UP, "Session · 25"].filter(metGoingUp)));
+      expect(up).toEqual([...down].reverse().concat([SUM_UP, "Session · 25"]));
     });
   });
 

@@ -61,10 +61,16 @@ import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
  * other refusal still lives in the hook, as before.
  */
 let heldDownloadsOffLine = false;
+/**
+ * True while the screen has shown downloads on ever since that line was set (a second refusal in a row): "on" is then
+ * no news, and the line stays until downloads have read off and then on again, or until the next press.
+ */
+let shownOnSinceRefusal = false;
 
 /** Test-only: forgets that line, so one test's refused press does not open the next test's tab on it. */
 export function resetHeldDownloadsOffLineForTests(): void {
   heldDownloadsOffLine = false;
+  shownOnSinceRefusal = false;
 }
 
 /**
@@ -116,6 +122,7 @@ export function useLocalOllamaSetupFlow({
   const setRefusal = (reason: string) => {
     refusalRef.current = reason;
     heldDownloadsOffLine = reason === DOWNLOADS_OFF_FAILED_LINE;
+    shownOnSinceRefusal = internetDownloadsAreOn();
   };
   /*
    * True from the press until the back end has answered the start. The tab shows the run at once (a running status
@@ -205,9 +212,14 @@ export function useLocalOllamaSetupFlow({
         .then((st) => {
           if (st.phase === "running") startingUntilRef.current = 0;
           else if (Date.now() < startingUntilRef.current) return;
+          // A second refusal can answer after a box's close has rebuilt the tab: the held line is this tab's to show too.
+          if (heldDownloadsOffLine) refusalRef.current = DOWNLOADS_OFF_FAILED_LINE;
           if (st.phase !== "idle") setRefusal("");
-          // Downloads were turned on elsewhere (the Permissions tab): the old reason no longer applies.
-          else if (refusalRef.current === DOWNLOADS_OFF_FAILED_LINE && internetDownloadsAreOn()) setRefusal("");
+          else if (heldDownloadsOffLine) {
+            // Downloads were turned on elsewhere (the Permissions tab): the old reason no longer applies.
+            if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
+            else if (!shownOnSinceRefusal) setRefusal("");
+          }
           setLocalSetupStatus(
             st.phase === "idle" && refusalRef.current
               ? { ...st, phase: "failed", error: refusalRef.current, done: true }

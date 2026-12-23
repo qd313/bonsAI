@@ -1,7 +1,8 @@
 /**
  * Title: The paperclip's menu opens where a person can see it
  * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, that its
- *          keys did not change, and that it opens on its first row that can be used, not simply its first row.
+ *          keys did not change, that it opens on its first row that can be used, not simply its first row, and that
+ *          the ring then stays put when a greyed row can be used again.
  * Used for: MainTabAttachMenuPopover.tsx.
  * Solves: Measured on the Deck 2026-12-19 (row P111-PAPERCLIP-MENU-HIDDEN). The menu opened below the paperclip, and the Ask
  *         row is the last thing in the panel: with a long answer scrolled to its middle its two lines stood at 765 to 836 on
@@ -122,6 +123,26 @@ describe("the paperclip's menu", () => {
       expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(opens.on);
     });
   }
+
+  it("leaves the ring where the person put it when a screenshot finishes while the menu is open", async () => {
+    const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />);
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    await waitFor(() => expect(document.activeElement).toBe(lines[1]));
+
+    rerender(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: false })} />);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    expect(lines.map(isGreyedDeckyButton), "the first row can be used now").toEqual([false, false]);
+    expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
+  });
+
+  it("opens on its first usable row again the next time", async () => {
+    const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />);
+    const lines = () => Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    await waitFor(() => expect(document.activeElement).toBe(lines()[1]));
+    rerender(<MainTabAttachMenuPopover {...buildProps({ open: false })} />);
+    rerender(<MainTabAttachMenuPopover {...buildProps({})} />);
+    await waitFor(() => expect(document.activeElement).toBe(lines()[0]));
+  });
 
   it("keeps its keys: Up from the first line and B go back to the paperclip, Down on the last line holds", () => {
     const onRequestClose = vi.fn();

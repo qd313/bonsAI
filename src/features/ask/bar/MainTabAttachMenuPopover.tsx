@@ -81,6 +81,8 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
 
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
+  /** True once this opening has put the ring on a row. */
+  const ringPlacedRef = useRef(false);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
 
   /** Up from the first row and B both close the menu and give the ring back to the paperclip. */
@@ -94,6 +96,7 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
 
   useLayoutEffect(() => {
     if (!open) {
+      ringPlacedRef.current = false;
       setMenuPos(null);
       return;
     }
@@ -117,6 +120,9 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
     measure();
     const id = requestAnimationFrame(() => {
       measure();
+      /* This runs again when a row is greyed or ungreyed (a screenshot finishing). The person may be on another row by then. */
+      if (ringPlacedRef.current) return;
+      ringPlacedRef.current = true;
       const firstEnabled = ATTACH_MENU_ITEMS.findIndex((item) => !isItemDisabled(item.id));
       const idx = firstEnabled >= 0 ? firstEnabled : 0;
       itemRefs.current[idx]?.focus();

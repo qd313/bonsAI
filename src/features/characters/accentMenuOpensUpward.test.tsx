@@ -48,11 +48,16 @@ function floaterTop(floater: HTMLElement, rowHeight: number): number {
 const ITEM = ".bonsai-accent-intensity-menu-item";
 const FLOATER = ".bonsai-accent-intensity-menu-floater";
 
-/** Draws the section in a scrolling pane, the accent row at `rowTop` in the page and the page scrolled by `scrollTop`. */
-function openMenu(size: Size, rowTop: number, scrollTop: number) {
+/**
+ * Draws the section in a scrolling pane, the accent row at `rowTop` in the page and the page scrolled by `scrollTop`.
+ * The menu's height reads 0 the first `emptyMeasures` times it is asked for.
+ */
+function openMenu(size: Size, rowTop: number, scrollTop: number, emptyMeasures = 0) {
   const rowHeight = size.rowBottom - size.rowTop;
+  let toSkip = emptyMeasures;
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
-    return this.className.includes("menu-surface") ? Math.round(size.rows.reduce((a, b) => a + b, 2 * BORDER_PX)) : 0;
+    if (!this.className.includes("menu-surface") || toSkip-- > 0) return 0;
+    return Math.round(size.rows.reduce((a, b) => a + b, 2 * BORDER_PX));
   });
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     if (this.hasAttribute("data-pane")) return box(0, PANE_PX);
@@ -116,6 +121,21 @@ describe.each(Object.entries(SIZES))("the Accent intensity menu at Text size %s"
     expect(outOfSight(items)).toEqual([]);
     expect(items[3]!.getBoundingClientRect().bottom).toBeLessThan(size.rowTop);
     expect(floater.style.visibility).toBe("visible");
+    expect(document.activeElement).toBe(items[0]);
+  });
+
+  it.each([1, 3])("its height reads 0 the first %i times: it is placed later, and the highlight still ends on Light", async (times) => {
+    /* A browser ignores focus() on anything under visibility: hidden; jsdom does not, so the rule is added here. */
+    const focus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      if (getComputedStyle(this).visibility !== "hidden") focus.call(this, options);
+    });
+    const { items, floater } = openMenu(size, size.rowTop, 0, times);
+    expect(floater.style.visibility).toBe("hidden");
+    /* act() draws a new state only as it ends, so the frames are given one at a time: one a measure, one for the focus. */
+    for (let frame = 0; frame <= times + 1; frame++) await nextFrame();
+    expect(floater.style.visibility).toBe("visible");
+    expect(outOfSight(items)).toEqual([]);
     expect(document.activeElement).toBe(items[0]);
   });
 

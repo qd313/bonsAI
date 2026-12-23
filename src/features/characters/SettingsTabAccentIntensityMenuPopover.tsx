@@ -61,18 +61,30 @@ export function SettingsTabAccentIntensityMenuPopover(props: SettingsTabAccentIn
       setMenuTop(null);
       return;
     }
-    const measure = () => {
+    const measure = (): boolean => {
       const menuH = surfaceRef.current?.offsetHeight ?? 0;
-      /* Stay hidden until there is a height (the next frame asks again), or one frame would paint in the wrong place. */
       if (menuH > 0) setMenuTop(-menuH - DECK_MENU_GAP_PX);
+      return menuH > 0;
+    };
+    /* Stay hidden until there is a height, or one frame would paint in the wrong place. Ask again every frame till then. */
+    let id = 0;
+    const measureNextFrame = () => {
+      id = requestAnimationFrame(() => {
+        if (!measure()) measureNextFrame();
+      });
     };
     measure();
-    const id = requestAnimationFrame(() => {
-      measure();
-      itemRefs.current[0]?.focus();
-    });
+    measureNextFrame();
     return () => cancelAnimationFrame(id);
   }, [open]);
+
+  /* The ring goes to the first row only once the menu is placed: a browser ignores focus() on a hidden row. */
+  const placed = open && menuTop !== null;
+  useLayoutEffect(() => {
+    if (!placed) return;
+    const id = requestAnimationFrame(() => itemRefs.current[0]?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [placed]);
 
   useLayoutEffect(() => {
     if (!open) return;

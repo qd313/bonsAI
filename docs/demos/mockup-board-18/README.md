@@ -1,6 +1,6 @@
 # Mock-up board 18: suggestion buttons that give the story away
 
-Made on 2026-12-23 for plan 114. Nothing here is built, and there is no pick yet. Not published when this was written.
+Made on 2026-12-23 for plan 114. Nothing here is built, and there is no pick yet. The page: https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ
 
 | Question | Ways drawn | Suggested | Pick |
 |---|---|---|---|
@@ -29,5 +29,4 @@ ending question. Boss names not in the evidence are left out and said in words. 
 
 `sh build.sh` joins the parts into `bonsai-board-18.html` (git-ignored). It reads the kit from board 2, the D-pad from board 6, the
 waiting marks and one helper from board 11, the idea pieces from board 12, the chat from board 16 and the suggestion buttons from
-board 17, so those folders must stay. The four font ids in `build.sh` are board 17's. Give the page its own copies when it is
-published, then build again.
+board 17, so those folders must stay. The four font ids in `build.sh` are this page's own copies.

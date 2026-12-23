@@ -16,10 +16,10 @@ B12=../mockup-board-12/src
 B16=../mockup-board-16/src
 B17=../mockup-board-17/src
 OUT="${1:-bonsai-board-18.html}"
-FONT_400=4e7ea812662e80d16e5bbe57acc24cff
-FONT_500=6de91c10aa547d794753f30904def91e
-FONT_700=a3a18043786fb02edd3337fb2911eb42
-FONT_900=e35e781a75c45ba4a73c3324f75bf1d1
+FONT_400=ff9694612a85c600bf581c425523f1fa
+FONT_500=3aa72dc26fef2e75b87e3249cdbf61bd
+FONT_700=852d881280db5be5c6f2336e0d121a73
+FONT_900=3ac9c349bb9d20d3ebb4f89e61e62b11
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 18: suggestion buttons that give the story away</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin. One question: the suggestion buttons above the question box can name a late boss or a late area of the game you are playing. Three ways side by side: as it is today, no such names until you type one, and a button that hides the name until you press it. Shown with Hades and with Baldurs Gate 3, with spoiler covers on and off. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

@@ -3,26 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-import sys
 import threading
-import types
 import unittest
 from contextlib import ExitStack
 from typing import Any
 from unittest.mock import patch
 
-if "decky" not in sys.modules:
-    _decky = types.ModuleType("decky")
-    _decky.logger = types.SimpleNamespace(
-        info=lambda *a, **k: None,
-        warning=lambda *a, **k: None,
-        error=lambda *a, **k: None,
-        exception=lambda *a, **k: None,
-    )
-    sys.modules["decky"] = _decky
+from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
 
-from backend_module_stubs import install_pwd_stub
-
+install_fcntl_and_decky_stubs()  # the shared stand-in: other test files in the same run read its settings folder
 install_pwd_stub()
 
 from backend.characters.ai_character_service import build_roleplay_system_suffix_meta  # noqa: E402

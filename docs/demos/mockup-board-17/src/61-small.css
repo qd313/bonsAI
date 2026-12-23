@@ -1,0 +1,50 @@
+<style>
+/* Board 17. Every name starts with t7. The chat and its bubbles are board 16's (.dn). */
+.t7-top { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; }
+.brief .t7-top p { margin: 0; max-width: none; }
+.brief .dn-odd { max-width: 75ch; }
+/* the round arrow in the question's bottom-left corner (questionBubble.ts: 6 in, 3 up, 20 square) */
+.dn-q.t7-has { position: relative; padding-left: 29px; }
+.t7-redo { position: absolute; left: 6px; bottom: 3px; width: 20px; height: 20px; padding: 4px; border: 0; border-radius: 4px; background: none; color: rgba(168,182,198,.8); }
+.t7-redo svg { width: 12px; height: 12px; display: block; }
+.qam .t7-redo[data-stop].ring, .qam .dn-q[data-stop].ring { outline: 2px solid #fff; outline-offset: 0; box-shadow: none; }
+.qam p.t7-stopped { margin: 2px 0 4px; font-size: 12px; line-height: 1.35; color: #9fb7d5; }
+.dn-a.t7-short { width: fit-content; max-width: 92%; }
+
+/* suggestion buttons at the size in use (presetRowLayout.ts: 26 tall, 6 apart, 11-point words, centred; long words slide) */
+.t7 .k2-chips { height: 28px; }
+.t7 .k2-chip { flex: 1 1 0; min-width: 0; height: 26px; font-size: 11px; display: flex; align-items: center; justify-content: center; text-overflow: clip; }
+.t7 .k2-chip i { flex: none; width: 7px; height: 7px; margin-right: 6px; border-radius: 2px; background: rgba(46,135,83,.8); }
+.t7-w { flex: 0 1 auto; min-width: 0; overflow: hidden; line-height: 18px; }
+.t7-w span { display: inline-block; white-space: nowrap; }
+.t7-w.long span { animation: t7-slide 9s linear infinite; }
+@keyframes t7-slide { 0%, 14% { transform: none; } 72%, 94% { transform: translateX(var(--go)); } 100% { transform: none; } }
+.t7 .k2-chip.new { animation: t7-in 1.2s ease-out; }
+@keyframes t7-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .t7-w.long span, .t7 .k2-chip.new { animation: none; } .t7-w.long span { display: block; overflow: hidden; text-overflow: ellipsis; } }
+
+/* under the panel: the buttons' words in full, with what each is about */
+.t7-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--card-line); border-radius: 10px; overflow: hidden; font-size: 14.5px; line-height: 1.35; }
+.t7-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 12px; color: var(--ink); }
+.t7-list li + li { border-top: 1px solid var(--card-line); }
+.t7-list small { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-3); }
+.t7-tag { font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--ink-3); }
+.t7-tag.game { color: var(--leaf); } .t7-tag.power { color: #f5b942; }
+.t7-list li.power { background: color-mix(in srgb, #f5b942 14%, transparent); }
+.t7-list li.rest small { display: block; }
+.t7-list li.rest { display: block; color: var(--ink-2); }
+
+/* cards side by side: the panels start at one height, whatever words stand above them */
+.t7-even { display: none; }
+@media (min-width: 1180px) {
+  [id^="tab-b17-"] .opts:not(.wide) .opt-desc { min-height: 3.1em; }
+  .t7-even { display: block; margin: 0; }
+  [id^="tab-b17-"] .opts:not(.wide) .bd-sug, .t7-even { min-height: 2.9em; font-size: 15px; line-height: 1.45; }
+}
+
+/* tab 3: a cut-out of the row, magnified */
+.t7-cut { width: 215px; }
+.t7-cut .bx-row { grid-template-columns: 26px 176.6px; }
+.m3 .bx-tag { white-space: nowrap; }
+.m3-under { overflow: hidden; text-overflow: ellipsis; }
+</style>

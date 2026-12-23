@@ -10627,6 +10627,38 @@
       "meaning_only": true
     },
     {
+      "id": "V2-P114-MEAN-01",
+      "split": "holdout",
+      "domain": "strategy",
+      "app_id": "620",
+      "shortcut": "",
+      "query": "what are those springboards that fling me across the room",
+      "intent": "What the launching floor plates do",
+      "topic_hint": "",
+      "withheld_card_terms": [],
+      "skill_level": "intermediate",
+      "input_style": "natural",
+      "note": "Written 2026-12-23 to measure the meaning search alone: no content word of the note's name or card",
+      "expect_section": "Aerial Faith Plate",
+      "meaning_only": true
+    },
+    {
+      "id": "V2-P114-MEAN-02",
+      "split": "holdout",
+      "domain": "strategy",
+      "app_id": "367520",
+      "shortcut": "",
+      "query": "I am stumbling around blind in a gloomy cavern, what fixes that",
+      "intent": "Getting light in the dark areas",
+      "topic_hint": "",
+      "withheld_card_terms": [],
+      "skill_level": "intermediate",
+      "input_style": "natural",
+      "note": "Written 2026-12-23 to measure the meaning search alone: no content word of the note's name or card",
+      "expect_section": "Lumafly Lantern",
+      "meaning_only": true
+    },
+    {
       "id": "V2-P102-GTAV-01",
       "split": "holdout",
       "domain": "strategy",

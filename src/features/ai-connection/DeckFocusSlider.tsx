@@ -18,9 +18,10 @@
  * so a new slider row does not have to reinvent any of it.
  *
  * Does not: Join the vertical focus graph on its own. Whatever screen uses
- * this slider still has to wire a Focusable bridge above it — see the
- * repo's decky-ui-focus policy — or D-pad Up/Down here will not lead
- * anywhere.
+ * this slider still has to pass `onMoveUp` / `onMoveDown` (and a
+ * `thumbHostRef`, so the stops above and below can hop onto the knob) — see
+ * the repo's decky-ui-focus policy — or D-pad Up/Down here will not lead
+ * where the screen means it to.
  *
  * How it works:
  * 1. `DeckFocusSlider()` draws the track shell, the rail, the fill bar, and
@@ -254,9 +255,6 @@ export type DeckFocusSliderProps = {
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
   editToggle?: boolean;
-  /** When a parent focus bridge owns D-pad, keep thumb visuals in sync. */
-  thumbFocusedExternal?: boolean;
-  thumbEditingExternal?: boolean;
   getThumbDotStyle: (state: DeckSliderThumbVisualState) => React.CSSProperties;
   belowTrack?: React.ReactNode;
   description?: React.ReactNode;
@@ -307,8 +305,6 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
     onMoveUp,
     onMoveDown,
     editToggle = false,
-    thumbFocusedExternal = false,
-    thumbEditingExternal = false,
     getThumbDotStyle,
     belowTrack,
     description,
@@ -327,8 +323,6 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
   const [editing, setEditing] = useState(false);
-  const thumbFocused = focused || thumbFocusedExternal;
-  const thumbEditing = editing || thumbEditingExternal;
 
   const onTrackPointerDown = useCallback(
     (ev: React.PointerEvent<HTMLDivElement>) => {
@@ -452,8 +446,8 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
           />
           <DeckFocusSliderThumb
             pct={thumbPct}
-            focused={thumbFocused}
-            editing={thumbEditing}
+            focused={focused}
+            editing={editing}
             onFocus={() => setFocused(true)}
             onBlur={onThumbBlur}
             onActivate={

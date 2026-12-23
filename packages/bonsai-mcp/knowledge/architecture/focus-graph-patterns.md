@@ -37,7 +37,7 @@ Use `DeckFocusSlider` (`src/features/ai-connection/DeckFocusSlider.tsx`). Its th
 2. Left and Right come from `buildDeckThumbNavHandlers`: claim them in `onMoveLeft` / `onMoveRight`, never step the value from `onButtonDown` (Steam then carries the same press out to the Quick Access rail).
 3. The thumb draws its own white ring and Steam's is switched off, because Steam places its ring once and the knob moves after it.
 
-A document-flow `Focusable` bridge in the parent (with `thumbFocusedExternal` / `thumbEditingExternal` on the slider) was the older shape; no slider uses one now. Use a bridge only for a control that is not a document-flow focus peer and is not a `DeckFocusSlider`.
+A document-flow `Focusable` bridge in the parent was the older shape; no slider uses one now, and `DeckFocusSlider` no longer takes the two props it needed. Use a bridge only for a control that is not a document-flow focus peer and is not a `DeckFocusSlider`.
 
 ## Pattern C — Horizontal button groups
 

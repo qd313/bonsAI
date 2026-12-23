@@ -94,8 +94,9 @@ ${TEXT_SCALE_ROOT_CSS}
         /* Durable QAM height lock (inline height on scope is wiped by React/Decky re-renders). */
         .bonsai-scope.bonsai-qam-height-locked {
           height: var(--bonsai-qam-lock-height) !important;
-          min-height: var(--bonsai-qam-lock-height) !important;
-          max-height: var(--bonsai-qam-lock-height) !important;
+          /* The same height, but never past the page's bottom, which Steam's keyboard raises (pageFit.ts). */
+          min-height: var(--bonsai-qam-lock-fit, var(--bonsai-qam-lock-height)) !important;
+          max-height: var(--bonsai-qam-lock-fit, var(--bonsai-qam-lock-height)) !important;
           display: flex !important;
           flex-direction: column !important;
           overflow: hidden !important;

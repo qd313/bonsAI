@@ -93,7 +93,8 @@ export function buildSection3Section(): string {
            (Deck screenshots: SETTINGS body looked right-shifted vs panel edge). */
         .bonsai-scope.bonsai-qam-height-locked .bonsai-decky-tabs-root [class*="TabContentsScroll"] {
           height: var(--bonsai-tab-body-height, auto) !important;
-          max-height: var(--bonsai-tab-body-height, 100%) !important;
+          /* Never past the page's bottom, which Steam's keyboard raises (pageFit.ts). */
+          max-height: var(--bonsai-tab-body-fit, var(--bonsai-tab-body-height, 100%)) !important;
           flex: 0 0 auto !important;
           overflow-y: auto !important;
         }

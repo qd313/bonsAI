@@ -34,6 +34,20 @@ const px = (value: string | undefined | null): number | null => {
   return m ? Number(m[1]) : null;
 };
 
+/**
+ * The page-bottom limit the plugin writes (src/shared/pageFit.ts), worked out for the window's height now, as
+ * the browser does on every layout. A test opens Steam's keyboard by making `window.innerHeight` smaller.
+ */
+function fit(el: HTMLElement | null, prop: string): number {
+  const css = el?.style.getPropertyValue(prop);
+  if (!css) return Infinity;
+  const js = css
+    .replace(/100vh/g, String(el!.ownerDocument.defaultView!.innerHeight))
+    .replace(/px/g, "")
+    .replace(/\b(min|max)\(/g, "Math.$1(");
+  return Math.max(0, Number(new Function(`return ${js}`)()));
+}
+
 function computed(el: Element, prop: string): string {
   return el.ownerDocument.defaultView!.getComputedStyle(el).getPropertyValue(prop);
 }
@@ -57,7 +71,7 @@ function layout(el: Element): Rect | null {
   const steamPad = px(computed(steam, "padding-top")) ?? 0;
   const pageShift = computed(page, "position") === "relative" ? (px(page.style.top) ?? 0) : 0;
   const pageTop = steamPad + pageShift;
-  const pageH = px(page.style.height) ?? SCREEN_H - steamPad;
+  const pageH = Math.min(px(page.style.height) ?? SCREEN_H - steamPad, fit(page, "--bonsai-page-fit"));
   const titlePad = px(computed(title, "padding-top")) ?? 0;
   const arrow = title.firstElementChild?.tagName === "BUTTON" ? (title.firstElementChild as HTMLElement) : null;
   const rowShown =
@@ -68,12 +82,12 @@ function layout(el: Element): Rect | null {
   const scopeTop = gapTop + (px(computed(gap, "padding-top")) ?? 0);
   const scope = gap.firstElementChild as HTMLElement | null;
   const lock = px(scope?.style.getPropertyValue("--bonsai-qam-lock-height"));
-  const scopeH = lock ?? pageTop + pageH - scopeTop;
+  const scopeH = Math.min(lock ?? pageTop + pageH - scopeTop, fit(scope, "--bonsai-qam-lock-fit"));
   const full = (top: number, height: number): Rect => ({ top, height, left: 0, width: SCREEN_W });
 
   if (el === steam) return full(0, SCREEN_H);
   if (el === page) return full(pageTop, pageH);
-  if (el === page.firstElementChild || el === title.parentElement) return full(pageTop, px((el as HTMLElement).style.height) ?? pageH);
+  if (el === page.firstElementChild || el === title.parentElement) return full(pageTop, Math.min(px((el as HTMLElement).style.height) ?? pageH, fit(el as HTMLElement, "--bonsai-page-fit")));
   if (el === title) return full(pageTop, titleH);
   if (el === arrow) return shown(arrow) ? { top: rowTop, height: 28, left: 16, width: 40 } : { top: 0, height: 0, left: 0, width: 0 };
   if (el === gap) return full(gapTop, pageTop + pageH - gapTop);

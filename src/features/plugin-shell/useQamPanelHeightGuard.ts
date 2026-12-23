@@ -8,10 +8,13 @@
  *         strip, the header changes height with the tab (and when it is applied or undone), so the
  *         lock re-measures on every such change, against Decky's own page, whose bottom is the
  *         screen's (deckyHeaderShape.ts gives it back the 14 points it moved up). Without this the
- *         panel ended 14 points short on the Deck, and did not notice a tab switch.
+ *         panel ended 14 points short on the Deck, and did not notice a tab switch. While Steam's keyboard
+ *         is open the whole chain ends at the page's shorter bottom (pageFit.ts), and what is measured
+ *         here is still the full height, so nothing short is left over when it closes.
  * Does not: Measure tab strip reserve — see useTabStripBodyOffset and tabBodyViewport.
  */
 import { useLayoutEffect, useRef } from "react";
+import { cutByKeyboard, pinHeightInPage, upToPageBottom } from "../../shared/pageFit";
 import { deckyPageWhileReshaped, subscribeDeckyHeader } from "../chats/title/deckyHeaderShape";
 import { syncTabBodyViewportHeight } from "./tabBodyViewport";
 
@@ -45,16 +48,14 @@ export function findQamTabHost(scope: HTMLElement): HTMLElement | null {
   return panelFallback;
 }
 
-function pinElementHeight(el: HTMLElement, px: string): void {
-  el.style.height = px;
-  el.style.minHeight = px;
-  el.style.maxHeight = px;
+function pinElementHeight(el: HTMLElement, px: number, top: number): void {
+  pinHeightInPage(el, px, top);
   el.style.overflow = "hidden";
   el.style.boxSizing = "border-box";
 }
 
-function pinFlexColumn(el: HTMLElement, px: string): void {
-  pinElementHeight(el, px);
+function pinFlexColumn(el: HTMLElement, px: number, top: number): void {
+  pinElementHeight(el, px, top);
   el.style.display = "flex";
   el.style.flexDirection = "column";
 }
@@ -80,10 +81,20 @@ export function fitHeightToHostBottom(elTop: number, hostBottom: number, fallbac
   return fitted;
 }
 
+/**
+ * The host's height with no keyboard open. While Steam's keyboard cuts the page short, that is the height
+ * already pinned on it, or the last one locked when the host is Steam's own.
+ */
+function hostFullHeight(host: HTMLElement, lockedPx: number): number {
+  const full = parseFloat(host.style.height) || lockedPx;
+  return cutByKeyboard(host, host.getBoundingClientRect().top, full) ? full : host.clientHeight;
+}
+
 /** Pins the chain and returns the height actually applied to the scope. */
-function pinScopeChain(scope: HTMLElement, host: HTMLElement | null, lockPx: number): number {
+function pinScopeChain(scope: HTMLElement, host: HTMLElement, lockPx: number): number {
   const scopeTop = scope.getBoundingClientRect().top;
-  const hostBottom = host ? host.getBoundingClientRect().bottom : scopeTop + lockPx;
+  const hostRect = host.getBoundingClientRect();
+  const hostBottom = cutByKeyboard(host, hostRect.top, lockPx) ? hostRect.top + lockPx : hostRect.bottom;
 
   const ancestors: HTMLElement[] = [];
   const qamHost = scope.parentElement;
@@ -100,14 +111,15 @@ function pinScopeChain(scope: HTMLElement, host: HTMLElement | null, lockPx: num
 
   const scopePx = fitHeightToHostBottom(scopeTop, hostBottom, lockPx);
   scope.style.setProperty("--bonsai-qam-lock-height", `${scopePx}px`);
+  scope.style.setProperty("--bonsai-qam-lock-fit", upToPageBottom(scopePx, scopeTop));
   scope.classList.add("bonsai-qam-height-locked");
 
   ancestors.forEach((el, i) => {
-    const px = `${fitHeightToHostBottom(tops[i], hostBottom, lockPx)}px`;
+    const px = fitHeightToHostBottom(tops[i], hostBottom, lockPx);
     if (el.classList.contains("decky-qam-scope") || el.classList.contains("Panel")) {
-      pinFlexColumn(el, px);
+      pinFlexColumn(el, px, tops[i]);
     } else {
-      pinElementHeight(el, px);
+      pinElementHeight(el, px, tops[i]);
     }
   });
 
@@ -137,7 +149,7 @@ export function useQamPanelHeightGuard(scopeRef: React.RefObject<HTMLDivElement 
          guessed, and its bottom is the screen's. */
       const reshapedPage = deckyPageWhileReshaped();
       const host = reshapedPage ?? findQamTabHost(scope);
-      const hostH = host?.clientHeight ?? 0;
+      const hostH = host ? hostFullHeight(host, lockedHeightRef.current) : 0;
       const hostIsTab = reshapedPage ? true : host ? isTabPaneHost(host) : false;
 
       if (hostH >= QAM_HOST_MIN_PX && hostH <= QAM_HOST_MAX_PX && hostIsTab) {

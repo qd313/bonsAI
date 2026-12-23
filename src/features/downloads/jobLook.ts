@@ -197,7 +197,7 @@ export function buildJobLookSection(): string {
         /* While the panel's height is pinned, the pane's pinned height gives the bar its room. */
         .bonsai-scope.bonsai-qam-height-locked .bonsai-decky-tabs-root:has(> .bonsai-job-bar) [class*="TabContentsScroll"] {
           height: calc(var(--bonsai-tab-body-height, 100%) - ${JOB_BAR_HEIGHT_PX}px) !important;
-          max-height: calc(var(--bonsai-tab-body-height, 100%) - ${JOB_BAR_HEIGHT_PX}px) !important;
+          max-height: calc(var(--bonsai-tab-body-fit, var(--bonsai-tab-body-height, 100%)) - ${JOB_BAR_HEIGHT_PX}px) !important;
         }
         .bonsai-scope .bonsai-job-bar__row {
           display: flex;

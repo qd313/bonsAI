@@ -5,6 +5,7 @@
  * Solves: A style write on every resize check, a possible feed for "ResizeObserver loop" errors.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { upToPageBottom } from "../../shared/pageFit";
 import { syncTabBodyViewportHeight } from "./tabBodyViewport";
 
 function rect(top: number, height: number): DOMRect {
@@ -53,7 +54,7 @@ describe("syncTabBodyViewportHeight", () => {
     const setProperty = vi.spyOn(scope.style, "setProperty");
     dims.scopeH = 640;
     expect(syncTabBodyViewportHeight(scope)).toBe(true);
-    expect(setProperty).toHaveBeenCalledTimes(1);
+    expect(setProperty.mock.calls.map(([name]) => name)).toEqual(["--bonsai-tab-body-height", "--bonsai-tab-body-fit"]);
     expect(scope.style.getPropertyValue("--bonsai-tab-body-height")).toBe("570px");
   });
 
@@ -61,5 +62,22 @@ describe("syncTabBodyViewportHeight", () => {
     const { scope } = buildScope(100, 20);
     expect(syncTabBodyViewportHeight(scope)).toBe(false);
     expect(scope.style.getPropertyValue("--bonsai-tab-body-height")).toBe("");
+  });
+
+  it("sizes the pane from the locked height while Steam's keyboard cuts the panel short", () => {
+    const { scope, dims } = buildScope(600, 70);
+    scope.style.setProperty("--bonsai-qam-lock-height", "600px");
+    syncTabBodyViewportHeight(scope);
+    const before = scope.getAttribute("style");
+    const pageHeight = window.innerHeight;
+    try {
+      Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: 400 });
+      dims.scopeH = 401;
+      expect(syncTabBodyViewportHeight(scope)).toBe(true);
+      expect(scope.getAttribute("style")).toBe(before);
+      expect(scope.style.getPropertyValue("--bonsai-tab-body-fit")).toBe(upToPageBottom(530, 70));
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, writable: true, value: pageHeight });
+    }
   });
 });

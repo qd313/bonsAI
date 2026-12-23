@@ -37,6 +37,7 @@ import { useSyncExternalStore } from "react";
 
 import { bonsaiDebugLog } from "../../developer/bonsaiDebugIngest";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { forgetPageFit, pinHeightInPage } from "../../../shared/pageFit";
 
 import { deckyHeaderParts, type DeckyHeaderParts } from "./deckyTitleParts";
 import {
@@ -148,7 +149,8 @@ function apply(parts: DeckyHeaderParts): void {
     bare: [title, gap, page, arrow].filter((el): el is HTMLElement => !!el && !el.hasAttribute("style")),
   };
   /* Read before anything is written. */
-  const pageHeight = Math.round(page.getBoundingClientRect().height);
+  const pageRect = page.getBoundingClientRect();
+  const pageHeight = Math.round(pageRect.height);
   const titleStatic = positionOf(win, title) === "static";
   const pageStatic = positionOf(win, page) === "static";
 
@@ -159,11 +161,9 @@ function apply(parts: DeckyHeaderParts): void {
   if (pageStatic) page.style.position = "relative";
   /* Up by the whole of Steam's strip: Decky's own page only (deckyHeaderLayout.ts). */
   page.style.top = px(-STEAM_STRIP_PX);
-  /* The 14 points the move leaves empty at the bottom, given back: pinned, so a flex parent cannot shrink it. */
-  const height = px(pageHeight + STEAM_STRIP_PX);
-  page.style.height = height;
-  page.style.minHeight = height;
-  page.style.maxHeight = height;
+  /* The 14 points the move leaves empty at the bottom, given back: pinned, so a flex parent cannot shrink it.
+     Steam's keyboard still can: it shortens the whole page, and this stays inside that. */
+  pinHeightInPage(page, pageHeight + STEAM_STRIP_PX, pageRect.top - STEAM_STRIP_PX);
   applied = { parts, saved, arrowHidden: false, arrowTrap: null };
 }
 
@@ -177,6 +177,7 @@ function undo(): void {
   parts.gap.style.paddingTop = saved.gapPaddingTop;
   parts.page.style.position = saved.pagePosition;
   parts.page.style.top = saved.pageTop;
+  forgetPageFit(parts.page);
   parts.page.style.height = saved.pageHeight;
   parts.page.style.minHeight = saved.pageMinHeight;
   parts.page.style.maxHeight = saved.pageMaxHeight;

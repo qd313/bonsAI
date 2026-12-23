@@ -42,6 +42,10 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+/**
+ * Draws the box and waits for its list. The line beside the title is drawn by the hub, which gets the counts one step
+ * after the list is done, so each case waits for the count it expects before it reads anything else.
+ */
 async function firstLine(host: TryOrderHost): Promise<() => Array<[string | null, string | undefined]>> {
   const { container } = render(
     <OllamaModelsHubModal
@@ -68,8 +72,10 @@ describe("the count beside the title", () => {
   it("with the AI on a PC names both places, the number in brackets and its size standing out", async () => {
     pcAnswers(ANSWERS);
     const line = await firstLine(PC);
-    await waitFor(() => expect(line()).toHaveLength(2));
-    expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\) · [\d.]+ GB$/);
+    await waitFor(() => {
+      expect(line()).toHaveLength(2);
+      expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\) · [\d.]+ GB$/);
+    });
     expect(line()[0][1]).toMatch(/^\(2\) · [\d.]+ GB$/);
     expect(line()[1]).toEqual(["On the PC (32) · 253 GB", "(32) · 253 GB"]);
   });
@@ -77,21 +83,28 @@ describe("the count beside the title", () => {
   it("with the AI on the Deck keeps one place, with no PC in it", async () => {
     pcAnswers(ANSWERS);
     const line = await firstLine({ ...PC, ollamaLocalOnDeck: true });
+    await waitFor(() => expect(line()[0][0]).toMatch(/^Installed \(2\) · [\d.]+ GB$/));
     expect(line()).toHaveLength(1);
-    expect(line()[0][0]).toMatch(/^Installed \(2\) · [\d.]+ GB$/);
   });
 
   it("with the PC not answering says nothing about it here rather than 0 models", async () => {
     pcAnswers({ reachable: false, error: "No answer." });
     const line = await firstLine(PC);
+    /* Both answers are in: the Deck's count beside the title, and the box's words for a PC that gave none. */
+    await waitFor(() => {
+      expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\)/);
+      expect(document.body.textContent).toContain("Could not list models. No answer.");
+    });
     expect(line()).toHaveLength(1);
-    expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\)/);
   });
 
   it("with a PC that tells no sizes gives the number alone", async () => {
     pcAnswers({ reachable: true, models: MODELS });
     const line = await firstLine(PC);
-    await waitFor(() => expect(line()).toHaveLength(2));
+    await waitFor(() => {
+      expect(line()[0][0]).toMatch(/^Installed on this Deck \(2\)/);
+      expect(line()).toHaveLength(2);
+    });
     expect(line()[1][0]).toBe("On the PC (32)");
   });
 });

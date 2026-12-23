@@ -24,17 +24,17 @@
  *
  * Gotchas:
  *   - Two separate families of direction check exist here, and they are not interchangeable.
- *     `isDownNavigationEvent` / `isUpNavigationEvent` and their Left/Right counterparts read a
- *     keyboard-style `key` and `code`. `isDeckDirectionDownEvent` and its counterparts instead read a
- *     Steam `onButtonDown` event, whose `detail.button` is a plain number with no key name attached at
- *     all — turning that whole event into a string produces the literal text "[object CustomEvent]",
- *     which matches nothing in the first family. Wiring a direction using the wrong family for how a
- *     control is actually listening caused a real bug: a masked spoiler fence's own handler checked
- *     for a direction using the key/code family while being driven by `onButtonDown`, always got "no,
- *     not a direction," and fell through to treat *every* button — including Down — as "reveal me
- *     now" instead of "let this press walk past me" (found on the Deck). Use the key/code
- *     family where `onButtonDown` is not also wired up for the same direction on the same control; use
- *     the `isDeckDirection*` family where it is — never both for the same press, or a control can end
+ *     `isLeftNavigationEvent` / `isRightNavigationEvent` read a keyboard-style `key` and `code`.
+ *     `isDeckDirectionDownEvent` and its counterparts instead read a Steam `onButtonDown` event,
+ *     whose `detail.button` is a plain number with no key name attached at all — turning that whole
+ *     event into a string produces the literal text "[object CustomEvent]", which matches nothing
+ *     in the first family. Wiring a direction using the wrong family for how a control is actually
+ *     listening caused a real bug: a masked spoiler fence's own handler checked for a direction
+ *     using the key/code family while being driven by `onButtonDown`, always got "no, not a
+ *     direction," and fell through to treat *every* button — including Down — as "reveal me now"
+ *     instead of "let this press walk past me" (found on the Deck). Use the key/code family where
+ *     `onButtonDown` is not also wired up for the same direction on the same control; use the
+ *     `isDeckDirection*` family where it is — never both for the same press, or a control can end
  *     up reacting to itself twice.
  *   - The Deck's own button-id numbers (`DECK_BUTTON_OK`, `DECK_BUTTON_DIR_UP`, and so on) are written
  *     out by hand here instead of imported from the UI library's own copy of them. That is deliberate:
@@ -76,18 +76,6 @@ function isDownNavigationKey(key: string): boolean {
 
 function isUpNavigationKey(key: string): boolean {
   return key === "ArrowUp" || key === "Up" || key === "DPadUp" || key === "GamepadDPadUp";
-}
-
-export function isDownNavigationEvent(ev: Pick<KeyboardEvent, "key" | "code">): boolean {
-  if (isDownNavigationKey(ev.key)) return true;
-  const c = ev.code;
-  return c === "ArrowDown" || c === "Numpad2";
-}
-
-export function isUpNavigationEvent(ev: Pick<KeyboardEvent, "key" | "code">): boolean {
-  if (isUpNavigationKey(ev.key)) return true;
-  const c = ev.code;
-  return c === "ArrowUp" || c === "Numpad8";
 }
 
 function isDownDeckButton(key: string): boolean {

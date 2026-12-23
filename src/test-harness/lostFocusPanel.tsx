@@ -123,11 +123,18 @@ export function mountPanelPage(): PanelPage {
   return page;
 }
 
-/** Where Steam's transfer onto `el` lands: `el` when it is a stop of its own, else its first stop inside. */
-function transferTarget(el: HTMLElement, stop: boolean): HTMLElement {
-  if (stop) return el;
+/**
+ * Where Steam's transfer onto `el` lands: `el` when it is marked as a stop of its own, else its first stop inside, else
+ * `el` when A does something on it. A node with none of these is an empty container, and Steam refuses it (null): on the
+ * Deck that kept the Show details chips out of reach (plan114-B2-P103-DETAILS-STRIP-01.json).
+ */
+function transferTarget(el: HTMLElement, props: Record<string, unknown>): HTMLElement | null {
+  if (props.focusable === true) return el;
   // focus-patterns-allow: the test stand-in for Steam's own transfer, which picks the stop inside a node.
-  return el.querySelector<HTMLElement>("button, textarea, input, [tabindex]") ?? el;
+  const inside = el.querySelector<HTMLElement>("button, textarea, input, [tabindex]");
+  if (inside) return inside;
+  const isControl = ["BUTTON", "TEXTAREA", "INPUT"].includes(el.tagName) || el.dataset.deckyUi === "TextField";
+  return props.onOKButton || props.onActivate || isControl ? el : null;
 }
 
 /**
@@ -147,7 +154,8 @@ export function withPanelNav(Base: React.ElementType) {
             TakeFocus: () => {
               const page = current;
               if (!page) return false;
-              const target = transferTarget(el, props.focusable === true);
+              const target = transferTarget(el, props);
+              if (!target) return false;
               page.steamMove(target);
               page.transfers.push(target);
               return true;

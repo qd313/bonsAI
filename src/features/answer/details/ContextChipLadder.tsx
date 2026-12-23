@@ -492,7 +492,9 @@ export function ContextChipLadder({
                 if (session?.open) session.onOpenChange(false);
               }}
               {...deckNav(chipMoves(idx))}
-              {...({ onCancelButton, navRef: chipNav(idx) } as Record<string, unknown>)}
+              /* A chip holds only words and A does nothing on it: without `focusable` Steam's transfer takes it for an
+                 empty container and refuses it (Deck, with the page out of focus: the whole row was jumped over). */
+              {...({ onCancelButton, navRef: chipNav(idx), focusable: true } as Record<string, unknown>)}
               className={
                 isActive
                   ? "bonsai-chip-ladder-chip bonsai-chip-ladder-chip--active"

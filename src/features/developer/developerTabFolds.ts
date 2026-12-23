@@ -104,11 +104,11 @@ export const DEVELOPER_ROW_HELP = {
   autoSave: "Append Q+A to Desktop/bonsAI_logs/bonsai-chat-YYYY-MM-DD.md (UTC). Needs Save files to Desktop.",
   verbose: "Full Ollama trace to bonsai-ask-trace-*.md under Desktop/bonsAI_logs. Can be large/sensitive.",
   forceChips:
-    "Always fill preset carousel slots from the knowledge base instead of a 30% chance each, and reseed the chips immediately. For verifying SESSION-RAG-CHIPS-01 without waiting on the roll. Needs Use local knowledge base on and a covered game running.",
+    "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use local knowledge base on, and a running game that has notes.",
   frozenNone:
-    "None pinned — the carousel is sampling normally. A pinned batch replaces the carousel with exact questions in order and stops it reseeding, so a QA row is one press per case instead of typing the sentence. Set the list from the host while preparing a run.",
+    "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
   frozenPinned: (count: number) =>
-    `${count} pinned. The carousel is showing these and will not reseed. Session RAG chips are suppressed while a batch is active, so corpus-chip checks cannot pass until you clear it.`,
+    `${count} pinned. The chips show these questions, in order, and stay put. No chips come from the game's notes until you clear the list.`,
 } as const;
 
 /** The strip's words for "Tab to open on": the picked mode's line, then when it takes effect. */

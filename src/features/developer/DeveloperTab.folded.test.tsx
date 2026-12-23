@@ -3,7 +3,8 @@
  * Purpose: Pin plan 91 § 2b / plan 92 lane T2 at the level a screen test reaches: the Developer tab opens as a
  *          column of one-line sections (the knowledge-base one only when a seed install was passed in), every
  *          section closed on a first visit once the test says so; open, each section has one line per setting
- *          with its longer words on the row for the strip (word for word against the density board's data file);
+ *          with its longer words on the row for the strip (word for word against the density board's data file,
+ *          except the two test rows, whose words are the ones picked on mock-up board 13);
  *          the strip's words follow the pick on an option row; the captured errors stay inside Diagnostics; the
  *          buttons that run something still run it; and nothing in the tab scrolls the pane or moves the ring
  *          when it appears (the Deck showed the tab opening scrolled 1,800 px down on 2026-10-12); and every open
@@ -124,7 +125,7 @@ describe("the folded Developer tab, every section closed", () => {
 describe("the folded Developer tab, every section open: one line per setting, the longer words on the row", () => {
   beforeEach(() => setAllSections(DEVELOPER_FOLD_TAB, SECTION_IDS, true));
 
-  it("every row's words are the board's, word for word", () => {
+  it("every row's words are the board's, word for word, apart from the Force switch's", () => {
     const { container } = render(<DeveloperTab {...props()} />);
     const file = path.join(repoRoot(), "docs", "demos", "mockup-board-2", "src", "42-tabs-data.js");
     const data = new Function(`${fs.readFileSync(file, "utf8")}; return TAB_DATA;`)() as Record<
@@ -141,7 +142,8 @@ describe("the folded Developer tab, every section open: one line per setting, th
       if (!words) continue;
       /* The board's "Jump to Steam Input" row is a button with the label of its words. */
       const label = item.label?.replace(/ \(D\d+\)/, ""); /* the drawing's decision number is not drawn on screen */
-      expect(helpOf(container, label), label).toBe(stripTags(words));
+      /* The Force switch's words were replaced by board 13's pick; its own test below types them out. */
+      if (label !== DEVELOPER_ROW_LABELS.forceChips) expect(helpOf(container, label), label).toBe(stripTags(words));
       checked += 1;
     }
     expect(checked).toBe(10);
@@ -166,6 +168,20 @@ describe("the folded Developer tab, every section open: one line per setting, th
     expect(helpOf(container, DEVELOPER_ROW_LABELS.forceChips)).toBe(DEVELOPER_ROW_HELP.forceChips);
     expect(helpOf(container, DEVELOPER_ROW_LABELS.frozenChips)).toBe(DEVELOPER_ROW_HELP.frozenNone);
     expect(screen.getByText("None pinned")).toBeTruthy();
+  });
+
+  it("the two test rows say what the maintainer picked, in everyday words (board 13, tab 5)", () => {
+    const { container, rerender } = render(<DeveloperTab {...props()} />);
+    expect(helpOf(container, "Force session RAG chips")).toBe(
+      "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use local knowledge base on, and a running game that has notes.",
+    );
+    expect(helpOf(container, "Frozen test chips")).toBe(
+      "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
+    );
+    rerender(<DeveloperTab {...props({ devFrozenTestChips: ["q one", "q two", "q three", "q four"] })} />);
+    expect(helpOf(container, "Frozen test chips")).toBe(
+      "4 pinned. The chips show these questions, in order, and stay put. No chips come from the game's notes until you clear the list.",
+    );
   });
 
   it("no row prints its longer words any more: they are only on the row for the strip", () => {

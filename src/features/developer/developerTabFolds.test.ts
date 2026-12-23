@@ -5,6 +5,8 @@
  *          retrieval on, the tab reopening on the tab you left, app logging off), and
  *          check every Developer row's longer text word for word against the board's own data file, so a
  *          row the code has and the checklist lacks (or the other way round) fails here.
+ *          Two rows, Force session RAG chips and Frozen test chips, were reworded later: their words are
+ *          the ones picked on mock-up board 13, tab 5 (docs/demos/mockup-board-13/src/75-developer.js).
  *          The drawing still shows an Animations section; plan 105 removed it (chips always decode and
  *          answers always scramble), so the drawing's last section is left out of every comparison below.
  * Used for: developerTabFolds.ts.
@@ -50,6 +52,18 @@ function boardDeveloperItems(): BoardItem[] {
   /* Board 2 draws a fifth section, Animations, last. It is gone from the tab (plan 105). */
   const animations = items.findIndex((i) => i.t === "sec" && i.label === "Animations");
   return animations === -1 ? items : items.slice(0, animations);
+}
+
+/**
+ * Board 13's picked words for the two test rows, read from that board's own file: the Force switch,
+ * no list pinned, and the line for three pinned. They replace board 2's older words for these rows.
+ */
+function pickedTestRowWords(): { force: string; none: string; threePinned: string } {
+  const file = path.join(repoRoot(), "docs", "demos", "mockup-board-13", "src", "75-developer.js");
+  const src = fs.readFileSync(file, "utf8");
+  const table = /const M5 = \{[\s\S]*?\r?\n\};/.exec(src)![0];
+  const [force, none, threePinned] = (new Function(`${table}; return M5.A;`)() as string[]);
+  return { force: force!, none: none!, threePinned: threePinned! };
 }
 
 /** The drawing's own tag-stripping (44-tabs.js, `stripTags`): line breaks become spaces, tags go. */
@@ -125,16 +139,16 @@ describe("every Developer row's longer text, word for word against the board's d
       const words = item.descs ? item.descs[item.sel ?? 0] : item.desc;
       if (!words) continue;
       expect(mine[item.label], `no help for the board row "${item.label}"`).toBeDefined();
-      expect(mine[item.label], item.label).toBe(stripTags(words));
+      const drawn = item.label === DEVELOPER_ROW_LABELS.forceChips ? pickedTestRowWords().force : stripTags(words);
+      expect(mine[item.label], item.label).toBe(drawn);
       covered.add(item.label);
     }
     /* And no row of this tab claims words the board does not have. */
     expect([...covered].sort()).toEqual(Object.keys(mine).sort());
   });
 
-  it("the Force switch's block on the board is the frozen-chips row's words, split off", () => {
-    const force = boardDeveloperItems().find((i) => i.label === DEVELOPER_ROW_LABELS.forceChips)!;
-    expect(stripTags(force.post!)).toBe(`${DEVELOPER_ROW_LABELS.frozenChips} ${DEVELOPER_ROW_HELP.frozenNone}`);
+  it("the frozen-chips row's words with no list pinned are the ones picked on board 13", () => {
+    expect(DEVELOPER_ROW_HELP.frozenNone).toBe(pickedTestRowWords().none);
   });
 
   it("the other two tab-to-open-on lines and the logging levels follow the pick", () => {
@@ -156,6 +170,7 @@ describe("every Developer row's longer text, word for word against the board's d
   });
 
   it("the pinned-chips line counts what is pinned", () => {
-    expect(DEVELOPER_ROW_HELP.frozenPinned(3)).toMatch(/^3 pinned\. The carousel is showing these and will not reseed\./);
+    expect(DEVELOPER_ROW_HELP.frozenPinned(3)).toBe(pickedTestRowWords().threePinned);
+    expect(DEVELOPER_ROW_HELP.frozenPinned(7)).toBe(pickedTestRowWords().threePinned.replace(/^3 /, "7 "));
   });
 });

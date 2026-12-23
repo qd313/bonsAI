@@ -202,11 +202,6 @@ type Props = {
   loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** Up from the switch: in the folded Ollama tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;
-  /**
-   * Not used: it rode on the action row's Decky Buttons, which never pass move
-   * handlers on, so Steam's own Down does this hop. Kept so the tab that hands it in still compiles.
-   */
-  onMoveDownFromRemove?: () => boolean;
 };
 
 const KB_UNAVAILABLE_SESSION_KEY = "bonsai_kb_unavailable_warned";

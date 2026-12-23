@@ -6,8 +6,7 @@
  * made there (which tier of model is allowed, and whether bigger models
  * are allowed on lower-memory hardware).
  *
- * Used for: The Ollama tab's models hub button, and a one-tap shortcut
- * elsewhere on that tab that turns on picture-capable models directly.
+ * Used for: The Ollama tab's models hub button.
  *
  * Solves: Refuses to save "any installed model" as a choice unless its
  * separate unlock switch is already on, so a person cannot end up with a
@@ -63,16 +62,13 @@ export type UseOllamaModelsHubModalArgs = {
 
 export type OllamaModelsHubController = {
   openOllamaModelsHub: (opts?: { initialSection?: OllamaModelsHubSection }) => void;
-  /** Also passed to the Ollama tab, which offers this as a one-tap fix. */
-  onApplyTier2MultimodalPolicy: () => Promise<void>;
 };
 
 /**
  * In: the current model policy settings, the setters and save plumbing
  * for them, and the tab-restore functions every popup uses.
- * Out: `openOllamaModelsHub()` to open the popup, and
- * `onApplyTier2MultimodalPolicy()`, a shortcut that turns on picture-aware
- * models without opening the popup at all.
+ * Out: `openOllamaModelsHub()` to open the popup. The popup is also handed a
+ * shortcut that turns on picture-aware models, for its Browse list.
  * Can go wrong: choosing "any installed model" without its own unlock
  * switch on is refused with a toast and a jump to the Ollama tab, rather
  * than being saved in a half-allowed state.
@@ -189,5 +185,5 @@ export function useOllamaModelsHubModal({
     ]
   );
 
-  return { openOllamaModelsHub, onApplyTier2MultimodalPolicy };
+  return { openOllamaModelsHub };
 }

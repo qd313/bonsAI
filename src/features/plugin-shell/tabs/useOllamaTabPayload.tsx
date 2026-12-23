@@ -66,7 +66,6 @@ export function useOllamaTabPayload({
   askThinkEffort,
   setAskThinkEffort,
   modelPolicyTier,
-  onApplyTier2MultimodalPolicy,
   useLocalKnowledgeBase,
   setUseLocalKnowledgeBase,
   ragCorpusVersion,
@@ -104,7 +103,6 @@ export function useOllamaTabPayload({
         askThinkEffort={askThinkEffort}
         setAskThinkEffort={setAskThinkEffort}
         modelPolicyTier={modelPolicyTier}
-        onApplyTier2MultimodalPolicy={onApplyTier2MultimodalPolicy}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         setUseLocalKnowledgeBase={setUseLocalKnowledgeBase}
         ragCorpusVersion={ragCorpusVersion}
@@ -124,7 +122,6 @@ export function useOllamaTabPayload({
       replyVerbosity,
       askThinkEffort,
       modelPolicyTier,
-      onApplyTier2MultimodalPolicy,
       useLocalKnowledgeBase,
       ragCorpusVersion,
       onBeforeDeckyModal,

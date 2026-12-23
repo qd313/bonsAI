@@ -771,7 +771,7 @@ const Content: React.FC = () => {
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],
   );
-  const { openOllamaModelsHub, onApplyTier2MultimodalPolicy } = useOllamaModelsHubModal({
+  const { openOllamaModelsHub } = useOllamaModelsHubModal({
     modelPolicyTier,
     modelPolicyNonFossUnlocked,
     modelAllowHighVramFallbacks,
@@ -981,7 +981,6 @@ const Content: React.FC = () => {
     askThinkEffort,
     setAskThinkEffort,
     modelPolicyTier,
-    onApplyTier2MultimodalPolicy,
     useLocalKnowledgeBase,
     setUseLocalKnowledgeBase,
     ragCorpusVersion,

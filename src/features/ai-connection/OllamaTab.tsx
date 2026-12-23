@@ -100,7 +100,6 @@ export type OllamaTabProps = {
   setOllamaKeepAlive: (v: OllamaKeepAliveDuration) => void;
 
   modelPolicyTier: ModelPolicyTierId;
-  onApplyTier2MultimodalPolicy?: () => void | Promise<void>;
 
   useLocalKnowledgeBase: boolean;
   setUseLocalKnowledgeBase: (v: boolean) => void;
@@ -167,7 +166,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
   ollamaKeepAlive,
   setOllamaKeepAlive,
   modelPolicyTier,
-  onApplyTier2MultimodalPolicy,
   useLocalKnowledgeBase,
   setUseLocalKnowledgeBase,
   ragCorpusVersion,
@@ -249,7 +247,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               onBeforeDeckyModal={onBeforeDeckyModal}
               onCompleteDeckyModalClose={onCompleteDeckyModalClose}
               onOpenOllamaModelsHub={onOpenOllamaModelsHub}
-              onApplyTier2MultimodalPolicy={onApplyTier2MultimodalPolicy}
               onMoveUpFromFirst={() => takeFoldLine(OLLAMA_FOLD_TAB, "where")}
               onMoveDownFromConnectionRow={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "where")}
               connectionTestBtnRef={connectionTestBtnRef}
@@ -275,7 +272,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
             cancelBtnRef={kbCancelBtnRef}
             loweredClearBtnRef={kbLoweredClearBtnRef}
             onMoveUpToConnection={() => takeFoldLine(OLLAMA_FOLD_TAB, "kb")}
-            onMoveDownFromRemove={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "kb")}
           />,
         )}
 

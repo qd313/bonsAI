@@ -190,6 +190,17 @@ _FENCE_RUN_RE = re.compile(r"`{3}|~{3}")
 # Put between the soft-continue pieces of one answer before it goes to extract_final_bonsai_status, so a
 # mark cut by the length limit ends its line where the next piece starts. Never part of the text returned.
 PIECE_BREAK = "\x00"
+# A mark, or the first letters of one, that the end of a piece cuts off. A mark whose closing tag is there is whole.
+_CUT_MARK_RE = re.compile(r"<(?:b(?:o(?:n(?:s(?:(?!</bonsai-status>)[^\n])*)?)?)?)?\Z", re.IGNORECASE)
+
+
+def pieces_for_live_view(parts: list[str]) -> str:
+    """The finished pieces of an answer joined for the live view, ``PIECE_BREAK`` before a mark that a piece ends in.
+
+    Such a mark's line ends where its piece does, but the words of the next piece follow it on the same line. The
+    finished answer keeps those words, so the live view waits at the mark rather than show only the lines below them.
+    """
+    return "".join(_CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), part) for part in parts)
 
 
 def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
@@ -274,7 +285,9 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
     It stops at the first mark it is not sure of, and the caller hides everything from there on: a correct
     ``<bonsai-status>`` (its closing tag may come lines later and take the words between with it), a mark that
     may be something else (``_RULED_OUT_OPEN_RE``), a line holding another ``<`` or a hint of a cover, a mark
-    inside a block still open, and a line too long to be a status (at the end its words are kept).
+    inside a block still open, a line too long to be a status (at the end its words are kept), and a mark the
+    length limit cut off (``pieces_for_live_view``). What stands before the first mark is on the screen already
+    and is handed back untouched.
     """
     out: list[str] = []
     pos = 0
@@ -285,6 +298,8 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
         eol = raw.find("\n", m.end())
         if eol < 0 or m.group(0).lower() == _BONSAI_STATUS_OPEN or not _RULED_OUT_OPEN_RE.match(raw, start):
             break
+        if raw[start - 1 : start] == PIECE_BREAK:
+            break
         if eol - start > _STATUS_CAP_CHARS or "<" in raw[start + 1 : eol]:
             break
         if _COVER_HINT_RE.search(raw, raw.rfind("\n", 0, start) + 1, eol) or len(_FENCE_RUN_RE.findall(raw[:start])) % 2:
@@ -293,12 +308,12 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
         pos = eol
     if not out:
         return raw
-    text = "".join(out) + raw[pos:]
+    before, text = out[0], "".join(out[1:]) + raw[pos:]
     # The status may have run on to a later line, so its closing tag can still come: whole, it goes as it does
     # at the end; half-written or misspelled, it hides what follows.
     text = _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", text))
-    broken_close = text.lower().find("</bons")
-    return _CLOSE_ARRIVING_RE.sub("", text if broken_close < 0 else text[:broken_close])
+    broken_close = re.search("</bons", text, re.IGNORECASE)
+    return before + _CLOSE_ARRIVING_RE.sub("", text[: broken_close.start()] if broken_close else text)
 
 
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
@@ -401,7 +416,7 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
                 break
             stripped = _BROKEN_PAIR_RE.sub("", stripped, count=1)
             continue
-        candidate = sanitize_thinking_summary((match.group(1) or "").strip())
+        candidate = sanitize_thinking_summary((match.group(1) or "").replace(PIECE_BREAK, "").strip())
         if candidate:
             summary = candidate[:240]
         stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()
@@ -410,7 +425,7 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
         stripped, cases = _remove_broken_status_marks(stripped)
         stripped = stripped.replace(PIECE_BREAK, "")
     else:
-        stripped = _let_words_after_ruled_out_marks_through(stripped)
+        stripped = _let_words_after_ruled_out_marks_through(stripped).replace(PIECE_BREAK, "")
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
     return summary, stripped, cases

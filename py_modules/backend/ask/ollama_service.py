@@ -114,6 +114,7 @@ from backend.answer.bonsai_stream_tags import (
     PIECE_BREAK,
     extract_bonsai_status,
     extract_final_bonsai_status,
+    pieces_for_live_view,
     partial_stream_has_content,
     status_marks_for_log,
 )
@@ -368,6 +369,7 @@ def post_ollama_chat(
             on_http_response_done,
             on_delta,
             raw_prefix=raw_prefix,
+            live_prefix=pieces_for_live_view(stitched_raw_parts),
             emit_done_delta=False,
             requested_window_tokens=requested_window_tokens,
             reasoning_prefix=reasoning_buffer_raw,
@@ -455,7 +457,7 @@ def post_ollama_chat(
             stitched_raw_parts = [prefix_before_open_fence + part_raw]
         else:
             stitched_raw_parts.append(part_raw)
-        thinking_now, stitched_visible = _visible_from_raw("".join(stitched_raw_parts))
+        thinking_now, stitched_visible = _visible_from_raw(pieces_for_live_view(stitched_raw_parts))
         if thinking_now:
             last_thinking = thinking_now
 

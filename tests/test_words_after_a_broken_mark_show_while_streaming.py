@@ -84,6 +84,9 @@ CORRECT = (
 )
 
 
+MISSPELLED_CLOSER_FIRST = "Checking the lords</bonsai-stat>\nHit the head.\n<bons you're asking\nThen heal."
+
+
 def _frames(answer: str) -> list[str]:
     return [extract_bonsai_status(answer[:end])[1] for end in range(1, len(answer) + 1)]
 
@@ -106,6 +109,11 @@ def _problems(shown: str) -> list[str]:
     if "father" in outside or "blind" in outside:
         found.append("a hidden word without its cover")
     return found
+
+
+def _words(text: str) -> list[str]:
+    """The words of ``text``, marks left out; a mark's own letters are not words."""
+    return re.findall(r"\w+", re.sub(r"</?\w[\w-]*>?", " ", text))
 
 
 def _screen(*pieces: str) -> list[str]:
@@ -163,6 +171,51 @@ class WordsAfterARuledOutMarkShowWhileStreaming(unittest.TestCase):
         frames = _frames(start + PROSE)
         self.assertEqual(frames[: len(start)], [""] * len(start))
         self.assertEqual(frames[len(start) :], _frames(PROSE))
+
+    def test_words_before_the_mark_stay_when_an_earlier_closing_mark_is_misspelled(self) -> None:
+        answer = MISSPELLED_CLOSER_FIRST
+        for end in range(answer.index("<bons "), len(answer) + 1):
+            self.assertIn("Hit the head.", extract_bonsai_status(answer[:end])[1], answer[:end])
+        self.assertTrue(_frames(answer)[-1].endswith("Then heal."), _frames(answer)[-1])
+
+    def test_a_letter_that_grows_when_lowered_does_not_uncover_a_closing_mark(self) -> None:
+        # Python writes a capital dotted I as two characters in small letters.
+        for shown in _frames(f"<bons you're asking\n{chr(0x130) * 6}</bonsai-stat>\n{PROSE}"):
+            self.assertNotIn("</", shown)
+
+    def test_a_mark_cut_off_by_the_end_of_a_part_waits_so_no_sentence_jumps_in_above(self) -> None:
+        tail = ("The lords are fast.\nDodge left.", "And one more part.\nThen heal.")
+        for first in ("<bons asking about", "Hi.\n<bonsai-stat asking", "<bonsai-status>Checking</bonsai-status> <bons asking",
+                      "<bonsai-status>Checking</bonsai-status>\nHi.\n<bons asking about"):
+            with self.subTest(first):
+                for shown in _screen(first, *tail):
+                    self.assertIn(shown.replace("Continuing\u2026", "").strip(), ("", "H", "Hi", "Hi."))
+
+    def test_a_correct_mark_or_a_whole_line_at_the_end_of_a_part_changes_nothing(self) -> None:
+        # A correct mark cut in two by the end of a part, and a broken one that begins with the next part.
+        for first, second in (
+            ("<bonsai-status>Che", "cking</bonsai-status>\nThe lords are fast.\nDodge left."),
+            ("<bonsai-st", "atus>Checking</bonsai-status>\nThe lords are fast.\nDodge left."),
+            ("<bonsai-status>Checking</bonsai-status>", "<bons asking\nThe lords are fast.\nDodge left."),
+            ("<bons asking\n", "The lords are fast.\nDodge left."),
+        ):
+            with self.subTest(first=first, second=second):
+                self.assertEqual(_screen(first, second)[-1], "The lords are fast.\nDodge left.")
+
+    def test_every_word_shown_is_in_the_finished_answer_and_never_leaves(self) -> None:
+        # The last word of a frame may still be growing, so it is only compared by its first letters.
+        odd_closers = (MISSPELLED_CLOSER_FIRST, f"One.</status>\n<bons asking\nTwo.</bonsai-statu>\n<bons asking\n{PROSE}")
+        samples = (*RELEASED, *HELD, *CORRECT, *odd_closers)
+        for answer in samples:
+            finished = _words(extract_final_bonsai_status(answer)[1])
+            before: list[str] = []
+            for shown in _frames(answer):
+                now = _words(shown)
+                self.assertEqual(now[: max(0, len(before) - 1)], before[:-1], (answer, shown))
+                self.assertTrue(not before or now[len(before) - 1 :][:1] and now[len(before) - 1].startswith(before[-1]),
+                                (answer, before, shown))
+                self.assertEqual(now[:-1], finished[: max(0, len(now) - 1)], (answer, shown))
+                before = now
 
     def test_a_later_mark_hides_again_until_it_is_settled(self) -> None:
         answer = f"<bons asking\nOne.\n<bonsai-stat Checking\nTwo.\n<bonsai-status>Checking</bonsai-status>\nThree.\n<bonsai-status>Che"

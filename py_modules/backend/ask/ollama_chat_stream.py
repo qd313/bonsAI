@@ -140,6 +140,7 @@ def _stream_ollama_chat_once(
     on_delta: Optional[Callable[..., None]],
     *,
     raw_prefix: str = "",
+    live_prefix: str = "",
     emit_done_delta: bool = True,
     requested_window_tokens: int = 0,
     reasoning_prefix: str = "",
@@ -150,6 +151,7 @@ def _stream_ollama_chat_once(
 ) -> dict:
     """One streamed ``/api/chat`` POST. Returns raw/visible text; does not format the final reply.
 
+    ``live_prefix`` is ``raw_prefix`` as ``pieces_for_live_view`` joins it, read for what the screen shows.
     ``raw_prefix`` is prior soft-continue assistant raw. Partial parses extract status/fence
     over ``raw_prefix + this segment`` so leading spaces on a continue chunk are not stripped
     away from the stitch boundary.
@@ -301,7 +303,7 @@ def _stream_ollama_chat_once(
                     if not on_delta:
                         return
                     joined = join_continued_piece(raw_prefix, joined, final=False)
-                    _thinking, _visible = extract_bonsai_status(raw_prefix + joined)
+                    _thinking, _visible = extract_bonsai_status((live_prefix or raw_prefix) + joined)
                     _visible = hide_incomplete_strategy_branch_fence(_visible)
                     _reasoning_buf = reasoning_prefix + "".join(thinking_deltas)
                     _reasoning_partial = _reasoning_buf[-REASONING_LIVE_CHARS:] if _reasoning_buf else None
@@ -482,7 +484,7 @@ def _stream_ollama_chat_once(
                 ):
                     local_frozen_seconds = max(1, math.ceil(time.monotonic() - local_first_thinking_ts))
                 reasoning_buffer_out = reasoning_prefix + "".join(thinking_deltas)
-                thinking_summary, visible_full = extract_bonsai_status(raw_prefix + assistant_raw)
+                thinking_summary, visible_full = extract_bonsai_status((live_prefix or raw_prefix) + assistant_raw)
                 visible_full = hide_incomplete_strategy_branch_fence(visible_full or "")
                 # Completion telemetry, always on: done_reason=length with raw_len=0 means the
                 # model spent the whole num_predict budget on hidden thinking (the cause of

@@ -150,8 +150,12 @@ type MdArgs = {
   spoilerMaskingEnabled: boolean;
   spoilerDefaultExpanded: boolean;
   depth: number;
-  /** The game's glossary words; empty means no glossary markup at all. */
-  glossaryTerms: readonly DrgGlossaryTerm[];
+  /**
+   * Reads the game's glossary words at the moment of drawing (none means no glossary markup). A reader and
+   * not the list itself, so a list that arrives or changes never makes a new set of rules: see
+   * MainTabBonsaiAiMarkdownChunk for what a new set would do to an opened cover.
+   */
+  glossaryTerms: () => readonly DrgGlossaryTerm[];
   onDrgGlossaryExplainFurther?: (term: DrgGlossaryTerm) => void;
   scrambleSlotRef?: (el: HTMLSpanElement | null) => void;
 };
@@ -219,7 +223,7 @@ function fenceBodyText(children: ReactNode): string {
  * how deep inside a nested spoiler this call is (a spoiler's own revealed
  * text can itself contain markdown, rendered through a second, nested
  * ReactMarkdown — depth stops that from masking a spoiler inside a spoiler),
- * the game's glossary words (none means no glossary markup), and the callback a
+ * a reader for the game's glossary words (none means no glossary markup), and the callback a
  * glossary chip uses to ask a follow-up question.
  * Out: a react-markdown Components table — one rendering function per
  * markdown tag this file cares about; every tag it does not mention falls
@@ -238,19 +242,29 @@ function buildMdComponents(args: MdArgs): Components {
     onDrgGlossaryExplainFurther,
     scrambleSlotRef,
   } = args;
-  const drgGlossaryEnabled = glossaryTerms.length > 0;
+  /* The rules for a spoiler block's own text, made once: a new set on each draw would throw away the
+     opened text, and with it a word that holds the highlight. */
+  let innerRules: Components | undefined;
+  const rulesInsideSpoiler = () =>
+    (innerRules ??= buildMdComponents({
+      spoilerMaskingEnabled,
+      spoilerDefaultExpanded,
+      depth: depth + 1,
+      glossaryTerms,
+      onDrgGlossaryExplainFurther,
+    }));
 
   const base: Components = {
     /*
      * A glossary term chip is a Decky `Focusable`, which renders a `<div>` (@decky/ui's own type:
      * `RefAttributes<HTMLDivElement>`) — invalid inside `<p>`, whose content model is phrasing
      * content only. `<li>` has no such restriction (flow content), so only `p` needs this; when
-     * glossary markup is off (`drgGlossaryEnabled` false, i.e. a game the library has no words for) this
+     * glossary markup is off (a game the library has no words for, or whose words are not here yet) this
      * renders a real `<p>`. `.bonsai-md-p` is a class-only selector
      * (answerMarkdownFormatting.ts) so the swap changes nothing visually.
      */
     p: ({ children }) => {
-      const Tag = drgGlossaryEnabled ? "div" : "p";
+      const Tag = glossaryTerms().length > 0 ? "div" : "p";
       return <Tag className="bonsai-md-p">{children}</Tag>;
     },
     /*
@@ -309,14 +323,8 @@ function buildMdComponents(args: MdArgs): Components {
         if (!raw.trim()) return null;
         return (
           <ReactMarkdown
-            rehypePlugins={[rehypeGlossaryFirstUse(glossaryTerms, NOTHING_USED)]}
-            components={buildMdComponents({
-              spoilerMaskingEnabled: false,
-              spoilerDefaultExpanded: true,
-              depth: 1,
-              glossaryTerms,
-              onDrgGlossaryExplainFurther,
-            })}
+            rehypePlugins={[rehypeGlossaryFirstUse(glossaryTerms(), NOTHING_USED)]}
+            components={rulesInsideSpoiler()}
           >
             {raw}
           </ReactMarkdown>
@@ -329,14 +337,8 @@ function buildMdComponents(args: MdArgs): Components {
           <BonsaiSpoilerFence
             body={raw}
             defaultExpanded={spoilerDefaultExpanded}
-            innerPlugins={[rehypeGlossaryFirstUse(glossaryTerms, NOTHING_USED)]}
-            innerComponents={buildMdComponents({
-              spoilerMaskingEnabled,
-              spoilerDefaultExpanded,
-              depth: depth + 1,
-              glossaryTerms,
-              onDrgGlossaryExplainFurther,
-            })}
+            innerPlugins={[rehypeGlossaryFirstUse(glossaryTerms(), NOTHING_USED)]}
+            innerComponents={rulesInsideSpoiler()}
           />
         );
       }
@@ -369,28 +371,26 @@ function buildMdComponents(args: MdArgs): Components {
   /* The first-mention step (glossaryFirstUse.ts) leaves a span per underlined word; draw it as the chip.
      Markdown never makes a span of its own here (raw HTML is off), so the only other span is the
      scramble's slot, which renders empty and the scramble fills (see scrambleSlotRef). */
-  const termsById = new Map(glossaryTerms.map((t) => [t.id, t]));
-  if (scrambleSlotRef || drgGlossaryEnabled) {
-    base.span = (props) => {
-      const { className, children } = props;
-      const hitId = (props as { "data-glossary-id"?: string })["data-glossary-id"];
-      const term = typeof className === "string" && className.includes(GLOSSARY_HIT_CLASS) && hitId ? termsById.get(hitId) : undefined;
-      if (term) {
-        return (
-          <DrgGlossaryTermChip
-            term={term}
-            matchedText={typeof children === "string" ? children : String(children ?? "")}
-            onExplainFurther={onDrgGlossaryExplainFurther}
-          />
-        );
-      }
-      return scrambleSlotRef && typeof className === "string" && className.includes(SCRAMBLE_SLOT_CLASS) ? (
-        <span className="bonsai-stream-scramble" ref={scrambleSlotRef} />
-      ) : (
-        <span className={className}>{children}</span>
+  base.span = (props) => {
+    const { className, children } = props;
+    const hitId = (props as { "data-glossary-id"?: string })["data-glossary-id"];
+    const isHit = typeof className === "string" && className.includes(GLOSSARY_HIT_CLASS) && hitId;
+    const term = isHit ? glossaryTerms().find((t) => t.id === hitId) : undefined;
+    if (term) {
+      return (
+        <DrgGlossaryTermChip
+          term={term}
+          matchedText={typeof children === "string" ? children : String(children ?? "")}
+          onExplainFurther={onDrgGlossaryExplainFurther}
+        />
       );
-    };
-  }
+    }
+    return scrambleSlotRef && typeof className === "string" && className.includes(SCRAMBLE_SLOT_CLASS) ? (
+      <span className="bonsai-stream-scramble" ref={scrambleSlotRef} />
+    ) : (
+      <span className={className}>{children}</span>
+    );
+  };
 
   return base;
 }
@@ -643,6 +643,11 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
    * every keystroke in the question box, so an opened cover would close itself about two seconds
    * after a question was typed (workshop:test-evidence/plan76-P76-M-COVER-RECLOSE.json). Only whether a
    * callback exists can change what is drawn, so only that is a dependency.
+   *
+   * The glossary words are read the same way, for the same reason: the list can arrive just after A on a
+   * cover, and new rules would shut that cover and leave the highlight on nothing, even for a game with no
+   * words. The new list still reaches the page: it redraws this component, and the parse step below marks
+   * the words in the kept answer.
    */
   const explainFurtherRef = useRef(props.onDrgGlossaryExplainFurther);
   explainFurtherRef.current = props.onDrgGlossaryExplainFurther;
@@ -651,19 +656,21 @@ export const MainTabBonsaiAiMarkdownChunk = memo(function MainTabBonsaiAiMarkdow
     (term: DrgGlossaryTerm) => explainFurtherRef.current?.(term),
     []
   );
+  const glossaryTermsRef = useRef(glossaryTerms);
+  glossaryTermsRef.current = glossaryTerms;
   const components = useMemo(
     () =>
       buildMdComponents({
         spoilerMaskingEnabled: masking,
         spoilerDefaultExpanded: defaultEx,
         depth: 0,
-        glossaryTerms,
+        glossaryTerms: () => glossaryTermsRef.current,
         onDrgGlossaryExplainFurther: hasExplainFurther ? onDrgGlossaryExplainFurther : undefined,
         scrambleSlotRef,
       }),
     // `scrambleSlotRef` is kept stable by the scramble for its whole life; the callback is stable
     // by construction above.
-    [masking, defaultEx, glossaryTerms, hasExplainFurther, onDrgGlossaryExplainFurther, scrambleSlotRef]
+    [masking, defaultEx, hasExplainFurther, onDrgGlossaryExplainFurther, scrambleSlotRef]
   );
 
   /*

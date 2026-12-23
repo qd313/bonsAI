@@ -46,13 +46,15 @@ export function useKbNotesFold(): KbNotesFold {
    * scroll back up to read the very first note the press was meant to reveal.
    */
   const kbNotesHeaderElRefs = useRef<Record<string, HTMLElement | null>>({});
-  /** Set only on a closed-to-open toggle, read once by the effect below, then cleared — the
-   *  smallest signal that says "this one just opened, scroll its header into view." */
+  /** The block that was just opened and has not been scrolled to yet. Closing it again takes the wish back. */
   const justOpenedKbNotesTurnRef = useRef<string | null>(null);
+  /** The frame the scroll is waiting for, or null. */
+  const scrollFrameRef = useRef<number | null>(null);
   const toggleKbNotesOpen = (turnKey: string) =>
     setKbNotesOpenByTurn((prev) => {
       const wasOpen = prev[turnKey] ?? KB_NOTES_BLOCK_OPEN_BY_DEFAULT;
       if (!wasOpen) justOpenedKbNotesTurnRef.current = turnKey;
+      else if (justOpenedKbNotesTurnRef.current === turnKey) justOpenedKbNotesTurnRef.current = null;
       return { ...prev, [turnKey]: !wasOpen };
     });
   /*
@@ -60,21 +62,29 @@ export function useKbNotesFold(): KbNotesFold {
    * so it always sees the DOM the just-committed open state produced. `requestAnimationFrame`
    * lets that paint settle first, the same reason `isStreamSettling` elsewhere in this file
    * waits a frame — scrolling before layout has caught up would measure the block's old,
-   * still-closed height.
+   * still-closed height. A redraw before that frame leaves it booked: cancelling it there dropped
+   * the scroll for good, and booking a new one each time could put it off for as long as an answer
+   * is being written. The header is looked up in the frame, because the redraw may have replaced it.
    */
   useEffect(() => {
-    const turnKey = justOpenedKbNotesTurnRef.current;
-    if (!turnKey) return;
-    justOpenedKbNotesTurnRef.current = null;
-    const header = kbNotesHeaderElRefs.current[turnKey];
-    if (!header) return;
-    const raf = requestAnimationFrame(() => {
+    if (!justOpenedKbNotesTurnRef.current || scrollFrameRef.current !== null) return;
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      scrollFrameRef.current = null;
+      const turnKey = justOpenedKbNotesTurnRef.current;
+      justOpenedKbNotesTurnRef.current = null;
+      const header = turnKey ? kbNotesHeaderElRefs.current[turnKey] : null;
       // Not scrollIntoView: that honours the pane's 116 px scroll-padding-top and left the header
       // where it already was (see scrollElementTopToPaneTop).
-      scrollElementTopToPaneTop(header);
+      if (header) scrollElementTopToPaneTop(header);
     });
-    return () => cancelAnimationFrame(raf);
   });
+  useEffect(
+    () => () => {
+      if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+      scrollFrameRef.current = null;
+    },
+    [],
+  );
 
   return { isKbNotesOpen, toggleKbNotesOpen, kbNotesHeaderElRefs };
 }

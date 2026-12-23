@@ -372,6 +372,21 @@ describe("the bar comes and goes while the ring may be anywhere", () => {
     expect(ringName()).toBe(CANCEL);
   });
 
+  it("a bar that is not drawn (keyboardRoom.ts on a short page) never takes the ring, and does again once drawn", () => {
+    mount();
+    startDownload();
+    const bar = page.doc.querySelector<HTMLElement>(".bonsai-job-bar")!;
+    act(() => page.steamMove(byLabel(ASK)));
+    page.transfers.length = 0;
+    bar.style.display = "none";
+    press("onMoveDown");
+    expect(ringName()).toBe(ASK);
+    expect(page.transfers).toEqual([]);
+    bar.style.display = "";
+    press("onMoveDown");
+    expect(ringName()).toBe(CANCEL);
+  });
+
   it("the download ends with the ring on Cancel: the ring goes back to the stop it came from, never nowhere", async () => {
     mount();
     startDownload();

@@ -52,16 +52,18 @@ let wayBack: (() => boolean) | null = null;
 let cameFromTab = "";
 /** The active tab, read off the tabs box the bar sits in, for the way back when the stop it came from is gone. */
 let activeTabOf: () => string = () => "";
+/** The bar is there and not drawn: on a very short page it steps aside for the question box (keyboardRoom.ts). */
+let barHidden: () => boolean = () => false;
 
 /**
- * Down onto the bar from `from`: true when the bar is there and took the ring. `from` is a registered stop (a folded
+ * Down onto the bar from `from`: true when the bar is drawn and took the ring. `from` is a registered stop (a folded
  * tab's Open all button, a stop of the question box's strip on Main), or for a stop with no registered node of its
  * own (the last stop of Search, Permissions or About) Steam's transfer back onto it, true when it landed. `stillLive`
  * is asked on the way back to a registered stop: false sends the ring on to the tab's first stop, as for a stop that
  * has gone. The way back holds only on the tab the press was made on.
  */
 export function takeJobBar(from: NavFocusId | (() => boolean), stillLive: () => boolean = () => true): boolean {
-  if (!takeNavFocus("job-bar")) return false;
+  if (barHidden() || !takeNavFocus("job-bar")) return false;
   wayBack = typeof from === "function" ? from : () => stillLive() && takeNavFocus(from);
   cameFromTab = activeTabOf();
   return true;
@@ -166,6 +168,10 @@ export function JobBar({ activeTab }: { activeTab?: string } = {}): React.ReactE
   /* The tab index.tsx says first: it still holds after the bar has gone (its Cancel's hand-over runs then). */
   activeTabOf = () =>
     activeTab ?? elRef.current?.closest(".bonsai-decky-tabs-root")?.getAttribute("data-bonsai-active-tab") ?? "";
+  barHidden = () => {
+    const el = elRef.current;
+    return !!el && el.ownerDocument.defaultView?.getComputedStyle(el).display === "none";
+  };
   if (!view.job && !view.result) return null;
   const tone = view.result?.tone ?? "run";
   return (

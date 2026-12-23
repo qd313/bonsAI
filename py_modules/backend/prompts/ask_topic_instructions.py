@@ -24,7 +24,13 @@ different job even though they also gate what build_system_prompt adds.
 import re
 from typing import Optional
 
-from backend.power.tdp_intent import is_current_tdp_read_intent
+from backend.power.tdp_intent import (
+    is_current_tdp_read_intent,
+    question_asks_about_watts,
+    question_asks_power_sweet_spot,
+    question_is_about_power_or_performance,
+    without_game_senses,
+)
 from backend.core.constants import (
     DEFAULT_OLLAMA_BASE_URL,
     OLLAMA_TAB_WHERE_AI_RUNS,
@@ -33,29 +39,16 @@ from backend.core.constants import (
 
 def user_wants_power_or_performance_topic(question: str) -> bool:
     """True when the user message plausibly asks for Deck power/performance tuning."""
-    q = (question or "").lower()
-    return bool(
-        re.search(
-            r"\b("
-            r"tdp|watts?|fps|frame\s*rate|frametime|frame\s*pacing|performance|"
-            r"gpu\s*clock|\bmhz\b|\bgpu\b|thermal|overclock|underclock|\bapu\b|"
-            r"battery(\s+life|\s+drain|\s+saving)?|"
-            r"power\s*(limit|cap|saving|profile|draw)|"
-            r"stutter|stuttering|boost\s*mode|"
-            r"efficiency|sweet\s*spot"
-            r")\b",
-            q,
-            flags=re.IGNORECASE,
-        )
-    )
+    return question_is_about_power_or_performance(question)
 
 
 # A question about the Deck's own battery or power draw. Narrower than user_wants_power_or_performance_topic
 # on purpose: plain "performance", "stutter" or "gpu" talk is not a request for watts and frame caps, and a
 # bare "battery" or "drain" is often a game item or mechanic ("the battery in this puzzle", "mana drain").
+# "watts" and "sweet spot" need a second word too; those two rules are in tdp_intent.py.
 _POWER_TUNING_ASK_RE = re.compile(
     r"\b("
-    r"tdp|watts?|wattage|"
+    r"tdp|"
     r"battery\s+(life|lives|drain\w*|saving|saver|usage|use|last\w*|percent\w*)|"
     r"(save|saving|extend|preserve|conserve)\s+(my\s+|the\s+|some\s+)?battery|on\s+battery|"
     r"power\s+drain|drain(s|ing)?\s+(my|the)\s+battery|"
@@ -77,9 +70,9 @@ def _user_asks_sweet_spot_tuning(question: str) -> bool:
     s = (question or "").lower()
     if not s.strip() or is_current_tdp_read_intent(s) or user_asks_ollama_bonsai_host_or_latency(s):
         return False
-    if "sweet spot" in s or ("efficiency" in s and "spot" in s):
+    if question_asks_power_sweet_spot(s) or question_asks_about_watts(s):
         return True
-    return bool(_POWER_TUNING_ASK_RE.search(s))
+    return bool(_POWER_TUNING_ASK_RE.search(without_game_senses(s)))
 
 
 SWEET_SPOT_QAM_LINE = (

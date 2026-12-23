@@ -8,7 +8,8 @@ instead of waiting on the AI model to reply. It also reads a proposed new power
 cap and clock speed back out of the model's own reply, and can remove that
 proposal from the words a person actually sees. A proposal is only read when the
 words around it are about power too: a boss answer that carries a copy of the
-prompt's example block gives no suggestion.
+prompt's example block gives no suggestion. Last, it holds the word rules that say
+whether a question or an answer is about the Deck's power and performance at all.
 Used for: deciding, before a question reaches the model, whether it is a
 "what is it right now" question the plugin can answer itself; reading a
 proposed new power cap out of the model's reply and keeping it inside the
@@ -19,6 +20,9 @@ Solves: a plain "what's my TDP" question would otherwise wait on a full model re
 just to report a number the plugin already had. And without the last part, the
 model's raw suggestion -- a line that looks like `{"tdp_watts": 12, ...}` --
 could show up in the middle of a reply meant for a person to read.
+The word rules exist because one word is not enough: "thermal", "battery", "watts" and
+"performance" are all things inside games too. Such a word counts only beside a second power
+word, or when the Deck is named.
 Does not: change the power cap itself or talk to the hardware -- see
 tdp_service for that. Recognizing a "what is it now" question is done by
 matching the wording, not by asking the model, so an unusually worded question
@@ -78,15 +82,113 @@ def is_current_tdp_read_intent(question: str) -> bool:
     return "what's" in t and "tdp" in t
 
 
+# Things in games that are spelled like power words. They are cut out before any rule below looks:
+# a "stutter step" is a fighting move, an "fps game" is a shooter, a flashlight has its own battery.
+_GAME_SENSES_RE = re.compile(
+    r"\bstutter[\s-]*step\w*|"
+    r"(?<!\d\s)\bfps\s+(?:games?|genre|shooters?|titles?|campaigns?)\b|"
+    r"\b(?:flashlight|torch|camera|camcorder|lantern|car|suit|power\s+cell)(?:'?s)?\s+batter(?:y|ies)\b|"
+    r"\bperformance\s+(?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b",
+    re.IGNORECASE,
+)
+
+
+def without_game_senses(text: str) -> str:
+    """``text`` with the game things that only look like power words taken out."""
+    return _GAME_SENSES_RE.sub(" ", str(text or ""))
+
+
+# "the deck of the ship" and a bare "deck" (cards) are not the Steam Deck. Its own menu names it too.
+_DECK_NAMED_RE = re.compile(
+    r"\bsteam\s*deck\b|\bsteamos\b|\bqam\b|\bquick\s+access\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)",
+    re.IGNORECASE,
+)
+
+# One of these alone is enough: none of them means anything else in a game.
+_POWER_ALONE = (
+    r"\b(?:tdp|wattage|gpu|fps|frame\s*rate|frame\s*limit|frametime|frame\s*pacing|"
+    r"battery\s+(?:life|drain|saving|saver)|power\s*(?:limit|cap|saving|profile|draw))\b"
+)
+
+_WATTS_PAIR = (
+    r"\bwatts?\b",
+    r"\b(?:limit|cap|set|draw|lower|battery|performance)\b|\b\d+\s*watts?\b|"
+    r"\bhow\s+many\s+watts\s+(?:should|can|does\s+(?:this|the|my)\s+game)\b",
+)
+_THERMAL_PAIR = (
+    r"\bthermals?\b",
+    r"\b(?:throttl\w*|limits?|paste|temperatures?|overheat\w*|battery|performance|cpu)\b",
+)
+
+# (word, second words). The word counts only when a second word is there too, or the Deck is named.
+_QUESTION_PAIRS = (
+    _WATTS_PAIR,
+    _THERMAL_PAIR,
+    (
+        r"\bbatter(?:y|ies)\b",
+        r"\bbatter(?:y|ies)\s+(?:\w+\s+)?(?:lasts?|lasting|drain\w*|dies|dying|usage|use|percent\w*|optimi\w*|limit|tips)\b|\bhow\s+much\s+battery\b|"
+        r"\b(?:sav(?:e|ing)|extend|preserve|conserve|stretch|improve|optimi[sz]e)\s+(?:\w+\s+){0,2}battery\b|"
+        r"\bon\s+battery\b|\b(?:hours?|performance|efficiency)\b",
+    ),
+    (
+        r"\bperformance\b",
+        r"\b(?:improve|better|best|boost|increase|maximi[sz]e|optimi\w*|balance|bad|poor|terrible|low|worse|"
+        r"settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|battery|efficiency|sweet\s*spot|runs?|running)\b",
+    ),
+    (r"\befficiency\b", r"\b(?:sweet\s*spot|battery|performance|cpu)\b"),
+    (r"\bsweet\s*spot\b", r"\b(?:efficiency|battery|performance|graphics|settings?)\b"),
+    (r"\bboost\s*mode\b", r"\b(?:battery|performance|cpu)\b"),
+    (r"\b(?:over|under)clock\b", r"\b(?:cpu|apu|mhz|ram)\b"),
+    (r"\bapu\b", r"\b(?:clocks?|cpu|mhz|temperatures?|usage)\b"),
+    (r"\bmhz\b", r"\b(?:clocks?|cpu|apu|ram)\b"),
+)
+
+
+def _has_power_words(text: str, alone: str, pairs: tuple[tuple[str, str], ...]) -> bool:
+    """True for one word that is enough alone, or a weaker one with company (a second word, the Deck)."""
+    if re.search(alone, text, re.IGNORECASE):
+        return True
+    deck_named = _DECK_NAMED_RE.search(text) is not None
+    return any(
+        re.search(word, text, re.IGNORECASE) and (deck_named or re.search(second, text, re.IGNORECASE))
+        for word, second in pairs
+    )
+
+
+# "stutter" is a performance complaint and nothing else once "stutter step" is cut out. The answer
+# reader below does not take it: advice about stutter alone is no reason to show a power button.
+_QUESTION_ALONE = _POWER_ALONE + r"|\bstutter(?:ing)?\b"
+
+
+def question_is_about_power_or_performance(question: str) -> bool:
+    """True when the question is about the Deck's own power or performance, not a thing in a game."""
+    return _has_power_words(without_game_senses(question), _QUESTION_ALONE, _QUESTION_PAIRS)
+
+
+def question_asks_about_watts(question: str) -> bool:
+    """True for "wattage", or "watts" with company. Watts alone can be money (Pokemon Sword)."""
+    return _has_power_words(str(question or ""), r"\bwattage\b", (_WATTS_PAIR,))
+
+
+def question_asks_power_sweet_spot(question: str) -> bool:
+    """True for the best balance of battery and speed. A "sweet spot" alone can be on a boss."""
+    q = str(question or "")
+    return re.search(r"\bsweet\s*spot\b", q, re.IGNORECASE) is not None and question_is_about_power_or_performance(q)
+
+
 # The prompt for Speed and Expert teaches the model the power block's shape on every question, and
 # a small model sometimes copies it onto the end of an answer that has nothing to do with power
 # (seen on a Hollow Knight boss answer). A block only counts when the words around it
-# are about power too. Words that mean something else in a game ("power", "heat") are left out.
-_POWER_WORDS_RE = re.compile(
-    r"\b(?:tdp|watts?|wattage|battery|batteries|gpu|mhz|fps|frame\s*rate|frame\s*limit|thermal|"
-    r"power\s*(?:limit|cap|draw|saving|saver|profile|usage|consumption|budget)|"
-    r"clock\s*speeds?|temperatures?|fan|fans|overheat\w*|throttl\w*)\b|\d\s*w\b",
-    re.IGNORECASE,
+# are about power too. A real power answer names the Deck or uses two of these words; an answer
+# about a thermal beam, a giant fan or a battery puzzle has one, and gets no power button.
+_ANSWER_ALONE = (
+    _POWER_ALONE + r"|\bpower\s*(?:saver|usage|consumption|budget)\b|\bclock\s*speeds?\b|\b\d+\s*w\b"
+)
+_ANSWER_PAIRS = _QUESTION_PAIRS + (
+    (r"\bfans?\b", r"\b(?:nois[ey]|loud\w*|quiet\w*|curve|throttl\w*|cpu)\b"),
+    (r"\btemperatures?\b", r"\b(?:throttl\w*|cpu|apu|chip)\b"),
+    (r"\boverheat\w*\b", r"\b(?:throttl\w*|cpu|apu|chip|vents?)\b"),
+    (r"\bthrottl\w*\b", r"\b(?:cpu|apu|chip|thermals?)\b"),
 )
 
 # A line or two of lead-in ("Sure thing.", "Here you go:") says nothing either way, so a block
@@ -99,7 +201,7 @@ def _is_about_power(prose: str) -> bool:
     stripped = " ".join(str(prose or "").split())
     if len(stripped) <= _LEAD_IN_CHARS:
         return True
-    return bool(_POWER_WORDS_RE.search(stripped))
+    return _has_power_words(without_game_senses(stripped), _ANSWER_ALONE, _ANSWER_PAIRS)
 
 
 def parse_tdp_recommendation(

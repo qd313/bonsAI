@@ -62,6 +62,8 @@ from __future__ import annotations
 
 import re
 
+from backend.power.tdp_intent import without_game_senses
+
 # Sentences that say the GAME closes, quits or will not open. Unlike the bare word "crash" (a car
 # crashes, a boss crashes into you) these cannot be a strategy question, so they route to the crash
 # tips even when a game is in context. The chat's own game counts as one: without this, "my game
@@ -408,13 +410,31 @@ _TOPIC_RULES: dict[str, tuple[tuple[str, ...], ...]] = {
         ("tdp",),
         ("battery", "hour"),
         ("battery", "drain"),
-        ("fan", "loud"),
-        ("fan", "scream"),
-        ("overheat",),
-        ("thermal",),
+        # The space after "fan" makes it a whole word; without it "Fantasy" is a fan.
+        ("fan ", "loud"),
+        ("fans ", "loud"),
+        ("fan ", "scream"),
+        ("fans ", "scream"),
+        # A gun overheats and a beam can be thermal, so both need a word about the machine.
+        ("overheat", "deck"),
+        ("overheat", "handheld"),
+        ("overheat", "cpu"),
+        ("overheat", "gpu"),
+        ("overheat", "throttl"),
+        ("overheat", "battery"),
+        ("overheat", "fan "),
+        ("overheat", "when i play"),
+        ("overheat", "while playing"),
+        ("thermal", "deck"),
+        ("thermal", "throttl"),
+        ("thermal", "limit"),
+        ("thermal", "paste"),
+        ("thermal", "temperature"),
+        ("thermal", "cpu"),
+        ("thermal", "gpu"),
         # "stutter" is the plain word for what "frame rate drop" means in enthusiast terms.
         # Kept single-term: it names a game-performance symptom and nothing else in an
-        # ordinary gaming sentence.
+        # ordinary gaming sentence ("stutter step", a fighting move, is cut out before the match).
         ("stutter",),
         # "slows down" needs "game" alongside it -- a fight or a level "slowing down" is
         # ordinary strategy language, not a performance complaint.
@@ -510,7 +530,7 @@ def match_compat_corpus_topics(question: str) -> list[str]:
     FTS already searches the whole tip sheet -- so this is about *whether* to search, not
     *what* to search.
     """
-    haystack = _normalize(question)
+    haystack = _normalize(without_game_senses(question))
     if not haystack.strip():
         return []
     strong: list[str] = []

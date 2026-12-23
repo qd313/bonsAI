@@ -58,7 +58,9 @@
  *    with toggleSelected() (confirming first for a large "stretch"
  *    download, and for switching to Tier 2 if it is open-weight), or, for
  *    an already-installed model, calls pinModelForAsk() to move it to the
- *    front of the Ask try-order.
+ *    front of the Ask try-order. With the AI on a PC that lacks the model, is off
+ *    or is still being asked, the star is dimmed, the reason stands under the
+ *    name (whyStarIsOff()), and a press does nothing.
  * 4. Its own X button calls confirmDelete(), which refuses to remove
  *    whichever tag is actively answering Ask right now.
  * 5. onPullSelected() sends every queued tag in one request, after the
@@ -118,7 +120,8 @@ import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } fro
 import { usePullModelsCountLine } from "./PullModelsCountLine";
 import { FOLD, PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
-import { nextAskModel, whyAskPassesOver } from "./nextAskModel";
+import { nextAskModel, whyAskPassesOver, whyStarIsOff } from "./nextAskModel";
+import { PullModelNameCell } from "./PullModelNameCell";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
 import { SKIPPED_MARK, usePullModelTryNav } from "./PullModelsTryOrder";
 import { isDeprioritizedOllamaTag } from "../deprioritizedModels";
@@ -272,6 +275,12 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const whyPassedOver = (tag: string) => {
     const why = whyAskPassesOver(tag, askSettings);
     return why && { licence: LICENCE_PASSES_OVER, big: SKIPPED_MARK, missing: "" }[why];
+  };
+  /** The words under a dimmed star's name, null for a star that works. */
+  const starOff = (name: string) => whyStarIsOff(name, tryNav.pcList, tryNav.answering);
+  /** A press on an installed model's star. A dimmed one saves nothing. */
+  const pressStar = (entry: PullModelEntry | null, name: string) => {
+    if (starOff(name) === null) void pinModelForAsk(entry, name);
   };
   // While an installed community copy is in the list, the words under it say it is not checked and which levels use it
   // (one note for each kind of copy shown).
@@ -556,6 +565,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
       .join(" ");
 
     const pinned = askTag === name;
+    const starWhy = installed ? starOff(name) : null;
     const isNew = installed && isRecentPullModelTag(pullRecord, name, Date.now());
 
     return (
@@ -573,15 +583,16 @@ export function PullModelsModal(props: PullModelsModalProps) {
               focusable
               className={`bonsai-pullmodels-slot bonsai-pullmodels-slot--installed${pinned ? " bonsai-pullmodels-slot--pinned" : ""}`}
               disabled={pinBusyTag === name}
+              aria-disabled={starWhy !== null || pinBusyTag === name}
               aria-label={pinned ? `${entry.tag} is used for Ask` : `Use ${entry.tag} for Ask`}
               onClick={(ev) => {
                 ev.stopPropagation();
                 ev.preventDefault();
-                void pinModelForAsk(entry, name);
+                pressStar(entry, name);
               }}
               {...({
                 ...navSelect,
-                onOKButton: okButtonRuns(() => void pinModelForAsk(entry, name)),
+                onOKButton: okButtonRuns(() => pressStar(entry, name)),
               } as unknown as Record<string, unknown>)}
             >
               {pinned ? "★" : "☆"}
@@ -604,13 +615,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
         </div>
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--model" role="cell">
           <span className="bonsai-pullmodels-model-line">
-            <span className="bonsai-pullmodels-tag-name">
-              <span className="bonsai-pullmodels-tag-name-text">
-                {entry.tag}
-                {isDeprioritizedOllamaTag(entry.tag) ? " !" : ""}
-              </span>
-              {isNew ? <span className="bonsai-pullmodels-new-badge">New</span> : null}
-            </span>
+            <PullModelNameCell name={`${entry.tag}${isDeprioritizedOllamaTag(entry.tag) ? " !" : ""}`} isNew={isNew} starWhy={starWhy} />
             <PullModelLicenceSlot entry={entry} />
           </span>
         </div>
@@ -672,6 +677,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
        stays present and focusable rather than being dropped: removing it would change the row's
        D-pad path, and a focus regression is a worse trade than a button that explains itself. */
     const embeddingOnly = isEmbeddingOnlyTag(tag);
+    const starWhy = embeddingOnly ? null : starOff(tag);
     // A community copy carries the "Community copy" tag and is dimmed where the licence setting passes it over.
     const copyKind = communityCopyKind(tag);
     const copyPassedOver = copyKind !== null && communityCopyPassedOver(copyKind, modelPolicyTier);
@@ -690,6 +696,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
             focusable
             className={`bonsai-pullmodels-slot bonsai-pullmodels-slot--installed${pinned ? " bonsai-pullmodels-slot--pinned" : ""}`}
             disabled={pinBusyTag === tag}
+            aria-disabled={starWhy !== null || pinBusyTag === tag}
             aria-label={
               embeddingOnly
                 ? `${tag} cannot answer questions, so it cannot be used for Ask`
@@ -701,13 +708,13 @@ export function PullModelsModal(props: PullModelsModalProps) {
               ev.stopPropagation();
               ev.preventDefault();
               if (embeddingOnly) return;
-              void pinModelForAsk(null, tag);
+              pressStar(null, tag);
             }}
             {...({
               ...rowNavHandlers(rowIndex, "select", true),
               onOKButton: okButtonRuns(() => {
                 if (embeddingOnly) return;
-                void pinModelForAsk(null, tag);
+                pressStar(null, tag);
               }),
             } as unknown as Record<string, unknown>)}
           >
@@ -716,10 +723,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
         </div>
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--model" role="cell">
           <span className="bonsai-pullmodels-model-line">
-            <span className="bonsai-pullmodels-tag-name">
-              <span className="bonsai-pullmodels-tag-name-text">{tag}</span>
-              {isNew ? <span className="bonsai-pullmodels-new-badge">New</span> : null}
-            </span>
+            <PullModelNameCell name={tag} isNew={isNew} starWhy={starWhy} />
             {copyKind ? <PullModelCommunityCopySlot /> : <span className="bonsai-pullmodels-foss-slot" aria-hidden={true} />}
           </span>
         </div>

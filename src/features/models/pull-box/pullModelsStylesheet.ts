@@ -507,6 +507,29 @@ ${buildPullModelsStripStylesheet()}
           background: var(--bonsai-pullmodels-accent);
           white-space: nowrap;
         }
+        /* A dimmed star's reason under the name: 13 + 11 is the row's 24-point buttons on every Text size, so the row
+           is no taller and the ringed one scrolls into view whole. */
+        .bonsai-scope .bonsai-pullmodels-name-two {
+          display: block;
+          min-width: 0;
+          overflow: hidden;
+        }
+        .bonsai-scope .bonsai-pullmodels-name-two .bonsai-pullmodels-tag-name-text {
+          line-height: 13px;
+        }
+        .bonsai-scope .bonsai-pullmodels-name-two .bonsai-pullmodels-new-badge {
+          line-height: 11px;
+        }
+        .bonsai-scope .bonsai-pullmodels-star-why {
+          display: block;
+          font-size: ${textPx(9)};
+          line-height: 11px;
+          font-weight: 400;
+          color: #9fb7d5;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
         .bonsai-scope .bonsai-pullmodels-foss-slot {
           width: 48px;
           min-width: 48px;
@@ -637,6 +660,12 @@ ${buildPullModelsStripStylesheet()}
         .bonsai-scope .bonsai-pullmodels-slot--installed.bonsai-pullmodels-slot--pinned,
         .bonsai-scope .bonsai-pullmodels-slot--installed.bonsai-pullmodels-slot--pinned.DialogButton {
           color: #fcd34d !important;
+        }
+        /* A star the PC cannot use (whyStarIsOff in nextAskModel.ts). Its colour is see-through, not the button: opacity
+           would fade the white ring with it. */
+        .bonsai-scope .bonsai-pullmodels-slot--installed[aria-disabled="true"]:not([disabled]),
+        .bonsai-scope .bonsai-pullmodels-slot--installed.DialogButton[aria-disabled="true"]:not([disabled]) {
+          color: rgba(197, 212, 227, 0.35) !important;
         }
         .bonsai-scope .bonsai-pullmodels-slot--installed[disabled] {
           opacity: 0.5 !important;

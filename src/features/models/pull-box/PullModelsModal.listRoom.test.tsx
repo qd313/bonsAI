@@ -124,6 +124,9 @@ function heights(c: HTMLElement, scale: number) {
     const tryCell = skipped.closest(".bonsai-pullmodels-col--try")!;
     tallest.push(22 + linePx(skipped, scale) + px(tryCell, "margin-top") + px(tryCell, "margin-bottom"));
   }
+  for (const under of Array.from(c.querySelectorAll(".bonsai-pullmodels-star-why"))) {
+    tallest.push(linePx(under.parentElement!.querySelector(".bonsai-pullmodels-tag-name-text")!, scale) + linePx(under, scale));
+  }
   const title = c.querySelector(".bonsai-pullmodels-group-title"); // none when every model drawn is under the first heading
   return {
     names: linePx(head.children[1], scale) + frame(head),
@@ -305,6 +308,32 @@ describe("the AI models box on the Deck's own screen", () => {
     expect(up.length).toBe(box.rows.length + 3); // every row, the try-order button, a switch, Advanced
     expect(up[box.rows.length].getAttribute("aria-label")).toBe("Try order for text questions");
     expect(list.scrollTop).toBe(0);
+  });
+
+  it.each(Object.entries(TEXT_SCALE))("%s text, AI on a PC: rows with a reason under the name are no taller, and each is whole when ringed, Down and Up", async (_size, scale) => {
+    const onDeck = ["gemma4:e2b-it-qat", "qwen3.5:0.8b", "qwen2.5:1.5b", "llava-phi3:latest", "my-own-model:7b"];
+    setRpcHandler("test_ollama_connection", (target) => ({ reachable: true, models: String(target).startsWith(PC.ollamaIp) ? ["gemma4:e2b-it-qat"] : onDeck }));
+    const c = await openBox(PC);
+    await waitFor(() => expect(c.querySelectorAll(".bonsai-pullmodels-star-why")).toHaveLength(4));
+    const list = q(c, ".bonsai-pullmodels-list");
+    const h = heights(c, scale);
+    // The name and the reason together are no taller than the row's 24-point buttons.
+    for (const two of Array.from(c.querySelectorAll(".bonsai-pullmodels-name-two"))) {
+      expect(linePx(q(two, ".bonsai-pullmodels-tag-name-text"), scale) + linePx(q(two, ".bonsai-pullmodels-star-why"), scale)).toBeLessThanOrEqual(24);
+    }
+    const box = layOut(list, listWindow(c, scale), h);
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (list.contains(this)) box.steamNearest(this as HTMLElement);
+    };
+    const stop = (row: HTMLElement) => row.querySelector<HTMLElement>("button")!;
+    putSteamRingOn(stop(box.rows[0]));
+    for (const [dir, rows] of [["Down", box.rows], ["Up", [...box.rows].reverse()]] as const) {
+      rows.forEach((row, i) => {
+        if (i) press(dir);
+        expect(steamRingHolder(), `${dir} to ${row.textContent}`).toBe(stop(row));
+        expect(box.isWhole(row), `${dir}: ${row.textContent} is cut`).toBe(true);
+      });
+    }
   });
 
   it.each(Object.entries(TEXT_SCALE))("%s text: how far apart the two lines of a model's Good for stand, with the row as tall as ever", async (size, scale) => {

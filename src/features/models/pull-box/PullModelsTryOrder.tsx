@@ -103,7 +103,7 @@ function hiddenLine(hidden: number): string {
  * listing, the starred model (so a star re-reads the places), the table's rows (to know which models
  * are shown), and the screen's reveal function (focus + scroll into view). It runs useTryOrderPlaces().
  * Out: `enabled`; `starterInRow` (the row shows "Install the starter set", so the strip does not); focus helpers the screen's walking rules use (`focusSwitch`, `focusPlaceUp`,
- * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; `endNote()` for the quiet words after the last model; `textOrder`, `answering` and `readFor` for the star; and `onPc` with `pcModels` for the count line.
+ * `focusPlaceDown`, and `switchChip` with `enterSwitch` for Down from the strip); `cell()` for a row's Try column; `bar()` for the switch row and its quiet words; `endNote()` for the quiet words after the last model; `textOrder`, `answering`, `readFor` and `pcList` for the star; and `onPc` with `pcModels` for the count line.
  */
 export function usePullModelTryNav(a: {
   host: TryOrderHost | undefined;
@@ -372,5 +372,5 @@ export function usePullModelTryNav(a: {
     return hidden > 0 ? <div className="bonsai-pullmodels-tryorder-end">{hiddenLine(hidden)}</div> : null;
   };
 
-  return { enabled, starterInRow: places.noModelOnDeck, textOrder: places.textOrder, answering: places.answering, readFor: places.readFor, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
+  return { enabled, starterInRow: places.noModelOnDeck, textOrder: places.textOrder, answering: places.answering, readFor: places.readFor, pcList: places.pcList, onPc: places.onPc, pcModels: places.pcModels, pcCount: pcTags.length, focusSwitch, switchChip, enterSwitch, focusPlaceUp, focusPlaceDown, cell, pcGroup, bar, endNote };
 }

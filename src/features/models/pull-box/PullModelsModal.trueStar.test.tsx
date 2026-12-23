@@ -118,17 +118,17 @@ describe("the full star", () => {
   it.each([
     ["the licence setting skips", "gemma3:4b", DECK, { title: "gemma3:4b", body: "Your licence setting would not use this one." }],
     ["is too big", "qwen2.5:32b", DECK, { title: "qwen2.5:32b", body: "Skipped: too big" }],
-    ["the PC does not have", "qwen3:4b", PC, null],
+    ["the PC has and Ask will use", "qwen3:4b", PC, { title: "Now used for Ask", body: "qwen3:4b" }],
     ["Ask will use", "qwen3:4b", DECK, { title: "Now used for Ask", body: "qwen3:4b" }],
   ] as const)("pressing the star of a model %s: the notice says what is true", async (_what, tag, host, notice) => {
     onDeck = ["gemma3:4b", "qwen2.5:32b", "qwen3:4b", "qwen3.5:4b"];
-    onPc = ["qwen3.5:4b"];
+    onPc = ["qwen3.5:4b", "qwen3:4b"];
     const c = await open(host, ["qwen3.5:4b"], tag === "qwen2.5:32b" ? "open_weight" : "open_source_only");
     fireEvent.click(btn(c, `Use ${tag} for Ask`));
     await waitFor(() => expect(disk.text[0]).toBe(tag));
     await act(() => new Promise<void>((r) => setTimeout(r, 30)));
     const said = vi.mocked(toaster.toast).mock.calls.map(([t]) => ({ title: t.title, body: t.body }));
-    expect(said).toEqual(notice ? [notice] : []);
+    expect(said).toEqual([notice]);
   });
 
   it("follows a place moved with the arrows, and a star pressed stays where it was put", async () => {

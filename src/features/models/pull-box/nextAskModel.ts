@@ -7,6 +7,8 @@
  * passes over; the first one left. With no saved order the automatic one is used. When nothing in a saved order can be
  * used, the other installed models come next, the ones bonsAI tries last at the end.
  *
+ * Also why a model's star cannot be used with the AI on a PC (`whyStarIsOff`): the words under its name.
+ *
  * Used for: PullModelsModal.tsx.
  *
  * Solves: the star follows the model that answers, not the first SAVED name: with the saved name, once that model was
@@ -34,6 +36,17 @@ const licenceUses = (a: NextAskSettings, tag: string): boolean => {
   const entry = a.catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
   return entry ? entryMatchesLicenceTier(entry, a.tier) : licenceLevelUsesName(tag, a.tier);
 };
+
+/**
+ * Why the star of an installed Deck model cannot be used, in the words that stand under its name, or null when it can.
+ * Only a PC that sent its list can lack a model: one that is off or still being asked is never said to lack it.
+ * In: Ollama's own name for the model, how far the PC's list is (null with the AI on this Deck) and the models on that
+ * list that can answer.
+ */
+export function whyStarIsOff(tag: string, pcList: "loading" | "ready" | "refused" | null, onPc: readonly string[]): string | null {
+  if (pcList === null || onPc.includes(tag)) return null;
+  return { loading: "Checking the PC…", refused: "PC did not answer", ready: "Not on the PC" }[pcList];
+}
 
 /** Why Ask would not use `tag` though it is first in the order ("missing": not on the computer the AI runs on), or null when it would. */
 export function whyAskPassesOver(tag: string, a: NextAskSettings): "missing" | "licence" | "big" | null {

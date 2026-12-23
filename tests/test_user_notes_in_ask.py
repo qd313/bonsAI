@@ -138,11 +138,17 @@ class PickRuleTests(unittest.TestCase):
                     self.assertEqual(_texts(picked), ["mine"])
                 self.assertEqual(notes[0]["game_title"], kept)
 
-    def test_a_note_under_the_exact_title_wins_over_one_that_matches_without_the_tags(self):
-        notes = [_note(1, "exact", title="Yoshi's Story (USA)"), _note(2, "loose", title="Yoshi's Story"),
-                 _note(3, "everyone")]
+    def test_an_exact_title_note_comes_before_one_that_matches_without_the_tags(self):
+        notes = [_note(1, "exact, older", title="Yoshi's Story (USA)"), _note(2, "loose, newer", title="Yoshi's Story"),
+                 _note(3, "exact, newer", title="Yoshi's Story (USA)"), _note(4, "loose, newest", title="Yoshi's Story")]
         picked = pick_notes_for_turn(notes, app_id="", game_title="Yoshi's Story (USA)")
-        self.assertEqual(_texts(picked), ["everyone", "exact"])
+        self.assertEqual(_texts(picked), ["exact, newer", "exact, older", "loose, newest", "loose, newer"])
+
+    def test_at_the_note_limit_the_exact_title_note_is_the_one_that_stays(self):
+        notes = [_note(1, "exact", title="Yoshi's Story (USA)")]
+        notes += [_note(n, f"loose {n}", title="Yoshi's Story") for n in range(2, 10)]
+        picked = pick_notes_for_turn(notes, app_id="", game_title="Yoshi's Story (USA)")
+        self.assertEqual(_texts(picked), ["exact"] + [f"loose {n}" for n in range(9, 2, -1)])
 
     def test_an_exact_note_that_is_switched_off_does_not_hide_the_one_that_is_on(self):
         notes = [_note(1, "exact", title="Yoshi's Story (USA)", on=False), _note(2, "loose", title="Yoshi's Story")]

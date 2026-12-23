@@ -3,11 +3,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from backend_module_stubs import ride_out_held_files
 from backend.settings.settings_service import (
     load_settings,
     sanitize_settings,
     save_settings,
 )
+
+
+def setUpModule() -> None:
+    ride_out_held_files(unittest.addModuleCleanup)
 
 
 class _Logger:

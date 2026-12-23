@@ -8,6 +8,9 @@ of these needs it faked out first, or the import itself fails before the test ca
 use_pretend_home() is for a test that installs a knowledge library into a temporary folder: the plugin
 refuses a folder outside the home folder, and the system's temporary folder is outside it on Linux
 (GitHub's runner uses /tmp), though inside it on Windows.
+ride_out_held_files() is for a test that saves a real settings file: on Windows another program (a virus
+scanner, the search indexer) can hold a just-written file for a moment, and the rename over it is then
+refused with "Access is denied". The Deck's Linux allows that rename, so the plugin does not retry.
 Used for: Called at module level, before importing main or a backend service, by every test
 file that needs one or more of these stubbed with the plain, no-op version. Both
 install_fcntl_and_decky_stubs() and install_pwd_stub() are idempotent (they check sys.modules
@@ -28,6 +31,7 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
+import time
 import types
 import unittest
 from unittest.mock import patch
@@ -67,6 +71,29 @@ def use_pretend_home(case: unittest.TestCase) -> str:
     env.start()
     case.addCleanup(env.stop)
     return home.name
+
+
+def ride_out_held_files(add_cleanup, seconds: float = 2.0) -> None:
+    """Until the clean-up `add_cleanup` runs, try `os.replace` again for up to `seconds` when it is refused.
+
+    Pass `self.addCleanup`, or `unittest.addModuleCleanup` from `setUpModule`. A refusal that lasts longer
+    than that still raises.
+    """
+    real_replace = os.replace
+
+    def replace(src, dst, *args, **kwargs):
+        deadline = time.monotonic() + seconds
+        while True:
+            try:
+                return real_replace(src, dst, *args, **kwargs)
+            except PermissionError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+
+    patcher = patch("os.replace", replace)
+    patcher.start()
+    add_cleanup(patcher.stop)
 
 
 def install_pwd_stub() -> None:

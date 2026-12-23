@@ -14,7 +14,7 @@ import os
 import tempfile
 from unittest.mock import patch
 
-from backend_module_stubs import install_fcntl_and_decky_stubs
+from backend_module_stubs import install_fcntl_and_decky_stubs, ride_out_held_files
 
 install_fcntl_and_decky_stubs()
 
@@ -27,6 +27,7 @@ class PluginSettingsFileMixin:
     def start_plugin_with_settings_file(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        ride_out_held_files(self.addCleanup)
         self.settings_dir = tmp.name
         self.settings_path = os.path.join(self.settings_dir, "settings.json")
         os.makedirs(self.settings_dir, exist_ok=True)

@@ -206,6 +206,15 @@ describe("Down into the chat: what takes the ring when the first question cannot
     downFromTheName();
     expect(ring()).toBe("the question box");
   });
+
+  it("the newest of two stopped with nothing kept: its text, with its round arrow back, and Up retraces", () => {
+    mount(chatOf([turn("t1", "the older one"), turn("t2", "stopped at once", STOPPED_WITH_NOTHING)], "t2"));
+    downFromTheName();
+    expect(ring()).toBe('the text of "stopped at once"');
+    expect(q('[aria-label="Retry same prompt"]')).not.toBeNull();
+    expect(press("onMoveUp")).toBe(true);
+    expect(ring()).toBe('the closed row "the older one"');
+  });
 });
 
 /** LB or RB where the ring is (Steam's button numbers 5 and 6). False when nothing of ours claimed it. */

@@ -13,6 +13,7 @@ import { focusRowElement } from "./focusPerTurnRow";
 import { noteLostFocusHop, panelLacksFocus, plainHop } from "./lostFocusHop";
 import { getRegisteredAnswerBubble } from "./answerBubbleElRegistry";
 import { focusFirstAnswerChunk, focusLastAnswerChunk } from "../../features/answer/bubble/answerBubbleNavigation";
+import { focusOpenQuestionText } from "../../features/answer/transcript/questionTextStop";
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -321,6 +322,7 @@ export function focusOwnBonsaiRow(el: HTMLElement | null | undefined): boolean {
  * the Sum up button (the last stop, not the top) — and only then the chips themselves, whose
  * stop lands on the open chip. Then the notes block, then the Show details line, then an answer still
  * writing (its last section), then a finished answer with nothing under it (`focusUpIntoNewestAnswer`),
+ * then the question's own text when it was stopped before any words came (`focusQuestionOverNoAnswer`),
  * then the reply's utility row. Each one reports false
  * when it is not mounted, so a closed panel, a reply with no notes and an empty chat all fall
  * through cleanly.
@@ -343,7 +345,21 @@ export function focusBottomOfNewestReply(): boolean {
   if (focusReplyShowDetails(slot)) return true;
   if (focusLiveAnswerFromBelow(slot)) return true;
   if (focusUpIntoNewestAnswer(slot)) return true;
+  if (focusQuestionOverNoAnswer(slot)) return true;
   return focusReplyUtilityRow(slot);
+}
+
+/**
+ * Up from the dock onto a question with no answer under it and a round arrow that can be pressed (it was stopped before
+ * any words came): the question's text. The utility row's first try is that arrow, and Up must never land on it, where
+ * an A asks the question again. While an answer is awaited the arrow is greyed and this says false.
+ */
+function focusQuestionOverNoAnswer(slot: HTMLElement): boolean {
+  const retry = getReplyStop("retry");
+  if (!retry || !slot.contains(retry) || (retry as HTMLButtonElement).disabled || turnDrawsAnAnswer(slot)) return false;
+  // focus-patterns-allow: reads which turn this is (its id), inside the turn's own slot; the landing is the registry's.
+  const turnId = slot.querySelector("[data-bonsai-turn-id]")?.getAttribute("data-bonsai-turn-id");
+  return Boolean(turnId) && focusOpenQuestionText(turnId!);
 }
 
 /**

@@ -104,9 +104,15 @@ export type BuildTurnHeaderElementArgs = {
    * answer under it, so Down would be Steam's: it walks into the next turn's row and, when that
    * row carries Retry, stops on Retry before the question. The caller hands this only for a turn
    * whose next turn may carry Retry; it returns whether the ring was placed (see
-   * `takeOpenQuestionText`). Ignored on an open question, where Down goes into the answer.
+   * `takeOpenQuestionText`). Ignored on an open question, where Down goes into the answer, unless
+   * `nothingUnderIt`.
    */
   onMoveDownPast?: () => boolean;
+  /**
+   * An open question with no stop under it: it was stopped before any words came, so only the line
+   * "Stopped." is drawn. Down then goes past the turn by `onMoveDownPast`, never by Steam's own guess.
+   */
+  nothingUnderIt?: boolean;
   /**
    * Where Up goes from the open question's text: whatever is above the question's row --
    * the previous turn's header, the "N earlier" pill or the tab bar -- never Retry. Left
@@ -163,6 +169,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
     headerNavRef,
     bodyRef,
     onMoveDownPast,
+    nothingUnderIt = false,
     onMoveUpOut,
   } = args;
 
@@ -201,7 +208,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * in the transcript's own header (docs/focus-graph.md).
    */
   const focusAnswer = () => {
-    if (!expanded) return false;
+    if (!expanded || nothingUnderIt) return false;
     /* "Read N of your notes" sits right under the question, above the Show reasoning line. */
     if (focusReplyNotesLine(null)) return true;
     const lost = panelLacksFocus();
@@ -226,7 +233,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * documented in focusNavigation.ts.
    */
   /* A closed question has no answer to enter: it may hand the ring past itself instead. */
-  const moveDown = () => focusAnswer() || (!expanded && onMoveDownPast ? onMoveDownPast() : false);
+  const moveDown = () => focusAnswer() || ((!expanded || nothingUnderIt) && onMoveDownPast ? onMoveDownPast() : false);
   const headerNavHandlers: Record<string, unknown> = {
     onMoveDown: () => moveDown(),
     onButtonDown: (button: unknown) => {

@@ -175,6 +175,7 @@ import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildThinkingBlurbTextElement } from "../reasoning/buildThinkingBlurbTextElement";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
+import { buildStoppedLine, stoppedBeforeAnyWords } from "./stoppedLine";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -580,6 +581,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const showLiveResponse =
     Boolean(liveResponseBody.trim()) &&
     !(isAsking && !isStreamingPreview && isPendingPlaceholderResponse(liveResponseBody));
+  /* The live question stopped before any words came, until the chat is read again: drawn as its saved twin is. */
+  const liveStoppedNoWords = expandedTurnKey === "live" && askStopped && !isAsking && !showLiveResponse && !liveRestMissing;
   // The newest answer a person is reading. A failed turn is saved and reloaded like any other, so by the time it is
   // read it is the newest archived turn, not the live one (on the Deck the row never drew when only the live turn was read).
   const newestArchivedTurn = askThreadCollapsed[askThreadCollapsed.length - 1];
@@ -939,8 +942,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
        * Never while streaming: the bubble has no settled bottom to pin the icon to, and the text
        * would change under the press.
        */
-      /* Nor on the back end's own stop placeholder ("Request cancelled."): nothing readable was kept,
-         so there is nothing to copy. */
+      /* Nor on the back end's own stop words, should an answer that failed carry them: nothing to copy. */
       getAnswerCopyText:
         !streaming && body.trim() && !isStopNoticeResponse(body)
           ? () =>
@@ -1099,6 +1101,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   const renderInlineLadder =
     expandedTurnKey === "live" &&
     !isAsking &&
+    !liveStoppedNoWords &&
     showTransparencyUi &&
     transparencyDetailsOpen;
   /*
@@ -1197,9 +1200,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
            * archives it exactly like a completed Ask — expandedTurnKey moves off "live" onto this
            * turn's own id. `askStopped` survives that reload (only cleared by the next Ask or by
            * Clear cache), so it is still readable here. `isStopNoticeResponse` tells a real kept draft apart from
-           * the backend's own placeholder text ("Request cancelled.") for the no-draft case — the
-           * deliberate "an empty stop shows nothing" behaviour from useBonsaiAskOrchestration.ts
-           * stays preserved here rather than re-decided.
+           * the backend's own placeholder text ("Request cancelled.") for the no-draft case, which draws
+           * the line "Stopped." and nothing else (`stoppedNoWords` below).
            */
           const isNewestStoppedArchivedTurn =
             isNewestArchivedTurn && askStopped && !isStopNoticeResponse(turn.answer);
@@ -1207,6 +1209,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
              Not while the next question is answered (the live mark clears at the next Ask too). */
           const isSavedStoppedNewest =
             isNewestArchivedTurn && !isAsking && turn.outcome === "stopped" && !isStopNoticeResponse(turn.answer);
+          /* Stopped before any words came: the line "Stopped." is all that is drawn under this question, on an older one
+             too. No answer means no Copy, no rating, no details and no notes. */
+          const stoppedNoWords = stoppedBeforeAnyWords(turn);
           /* The turn after this one, unless a day line sits between: Down then is Steam's own move. */
           const nextTurn = archivedTurnsToRender[renderIndex + 1];
           return [
@@ -1235,7 +1240,12 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               },
               /* Only a turn with no "N earlier" line above it has nothing for Up to climb to. */
               onMoveUp: earlier.firstRowMoveUp(turn.id) ?? firstArchivedHeaderMoveUp(hasEarlierLine ? -1 : turnIndex),
-              onMoveDownPast: earlier.lineFollows(turn, nextTurn)
+              nothingUnderIt: stoppedNoWords && expandedTurnKey === turn.id,
+              onMoveDownPast: stoppedNoWords && expandedTurnKey === turn.id
+                ? () =>
+                    earlier.downBelowRow(turn, nextTurn, (id) => headerRingProps(id).headerNavRef) ||
+                    focusDownFromReplyUtilityRowOrPermHint(queryTurnSlot(turn.id))
+                : earlier.lineFollows(turn, nextTurn)
                 ? undefined
                 : closedQuestionMoveDown(nextTurn?.id ?? (showLiveTurn ? "live" : null)),
               /* What is drawn right over this row, for the question text's Up: a day
@@ -1260,13 +1270,13 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                * Passing the question as an override also makes onAskOllama clear any pending
                * reply follow-up itself, which is the clearing onRetryLastResponse does by hand.
                *
-               * The stop-notice check keeps the one case that must show no Retry: a stop
-               * with nothing readable kept, where the answer is the backend's own placeholder.
+               * A question stopped before any words came has it too: asking it again is the only thing left
+               * to do with it. A blank answer that nobody stopped has none.
                */
               onRetry:
                 isNewestArchivedTurn &&
                 expandedTurnKey === turn.id &&
-                !isStopNoticeResponse(turn.answer)
+                (stoppedNoWords || !isStopNoticeResponse(turn.answer))
                   ? () => {
                       void onAskOllama?.(turn.question, {
                         threadQuestionDisplay: turn.questionDisplay || turn.question,
@@ -1275,22 +1285,11 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   : undefined,
               retryDisabled: isAsking,
             })),
-            ...(expandedTurnKey === turn.id ? [
+            ...(expandedTurnKey !== turn.id ? [] : stoppedNoWords ? [turnPiece("stopped", buildStoppedLine(false))] : [
                 turnPiece("stopped", (isNewestStoppedArchivedTurn || isSavedStoppedNewest) && !turn.restMissing ? (
                   /* Same status, same placement as the live-turn Stopped notice below — a
                      stopped turn just does not stay "live" long enough to reach it. */
-                  <div
-                    className="bonsai-chat-status-line bonsai-chat-stopped-line"
-                    role="status"
-                    style={{
-                      color: "#9fb7d5",
-                      fontSize: textPx(12),
-                      lineHeight: 1.35,
-                      marginBottom: 8,
-                    }}
-                  >
-                    Stopped — partial answer kept.
-                  </div>
+                  buildStoppedLine(true)
                 ) : null),
                 turnPiece("summary-warning", buildChatSummaryWarningElement(turn.chatSummary)),
                 turnPiece("notes-read", buildNotesReadLine(turn.id, archivedTransparencyFor(turn, turnIndex))),
@@ -1449,7 +1448,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     })}
                   </div>
                 ) : null),
-            ] : []),
+            ]),
             ]}
           </Focusable>,
           ...(earlier.moreLinesAfter(turn.id) ?? []),
@@ -1481,6 +1480,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       ? earlierPillNav
                       : null)
               ),
+              nothingUnderIt: liveStoppedNoWords,
+              onMoveDownPast: liveStoppedNoWords
+                ? () => focusDownFromReplyUtilityRowOrPermHint(queryLiveTurnSlot())
+                : undefined,
               onRetry: expandedTurnKey === "live" ? onRetryLastResponse : undefined,
               retryDisabled: isAsking,
             })),
@@ -1527,18 +1530,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                * A status, not an answer. The drafted text stays in the bubble below — replacing it
                * with a cancel literal would throw the draft away.
                */
-              <div
-                className="bonsai-chat-status-line bonsai-chat-stopped-line"
-                role="status"
-                style={{
-                  color: "#9fb7d5",
-                  fontSize: textPx(12),
-                  lineHeight: 1.35,
-                  marginBottom: 8,
-                }}
-              >
-                {showLiveResponse ? "Stopped — partial answer kept." : "Stopped."}
-              </div>
+              buildStoppedLine(showLiveResponse)
             ) : null),
             turnPiece("fold", expandedTurnKey === "live" && showLiveResponse
               ? renderReasoningFold("live", liveTurnReasoning)
@@ -1559,6 +1551,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
             turnPiece("checklist", expandedTurnKey === "live" ? renderStrategyChecklist("live") : null),
             turnPiece("actions", expandedTurnKey === "live" &&
             !isAsking &&
+            !liveStoppedNoWords &&
             (lastExchange?.answer?.trim() || onRetryLastResponse)
               ? buildReplyActionsElement({
                   replyKey: "live",
@@ -1584,7 +1577,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     focusDownFromReplyUtilityRowOrPermHint(queryLiveTurnSlot()),
                 })
               : null),
-            turnPiece("kb-notes", expandedTurnKey === "live"
+            turnPiece("kb-notes", expandedTurnKey === "live" && !liveStoppedNoWords
               ? (() => {
                   /*
                    * Unlike the row above, not gated on `!isAsking`: the whole point of publishing

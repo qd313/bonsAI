@@ -456,11 +456,10 @@ import { buildSection6Section } from "../../../styles/sections/section-6";
         expect(placeOf(live.container)).toEqual(savedPlace);
       });
 
-      it("says nothing for an answer that broke off (it has its own line), one that failed, an empty stop, or a finished one", () => {
+      it("says nothing for an answer that broke off (it has its own line), one that failed, or a finished one", () => {
         const cases: AskThreadCollapsedTurn[] = [
           { ...stoppedTurn, outcome: "stopped", restMissing: "lost" },
           { ...stoppedTurn, outcome: "failed" },
-          { ...stoppedTurn, outcome: "stopped", answer: "Request cancelled." },
           stoppedTurn,
         ];
         for (const turn of cases) {
@@ -506,7 +505,7 @@ import { buildSection6Section } from "../../../styles/sections/section-6";
       expect(lineIn(container)).toBeNull();
     });
 
-    it("shows nothing extra for an empty stop (no readable draft kept)", () => {
+    it("says only \"Stopped.\" for an empty stop (no readable draft kept), with Retry and no rating", () => {
       const emptyStopTurn: AskThreadCollapsedTurn = {
         id: "stopped-2",
         question: "how do i beat the final boss",
@@ -524,8 +523,8 @@ import { buildSection6Section } from "../../../styles/sections/section-6";
         />
       );
       expect(container.textContent).not.toContain("Stopped — partial answer kept.");
-      expect(container.textContent).not.toContain("Stopped.");
-      expect(queryByLabelText("Retry same prompt")).toBeNull();
+      expect(container.querySelector(".bonsai-chat-stopped-line")?.textContent).toBe("Stopped.");
+      expect(queryByLabelText("Retry same prompt")).not.toBeNull();
       expect(queryByLabelText("Mark reply helpful")).toBeNull();
     });
 

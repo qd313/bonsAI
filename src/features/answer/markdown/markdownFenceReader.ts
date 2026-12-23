@@ -32,6 +32,9 @@ export type MdNode = {
   value?: string;
   lang?: string | null;
   alt?: string | null;
+  /** A list's: whether it is numbered, and the number it starts at. */
+  ordered?: boolean | null;
+  start?: number | null;
   children?: MdNode[];
   position?: { start: { offset?: number }; end: { offset?: number } };
 };

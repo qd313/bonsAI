@@ -27,6 +27,7 @@ import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { prepareStreamMarkdown } from "../stream/streamMarkdownPrepare";
 import { withoutUndecidedFenceOpener } from "../stream/undecidedFenceOpener";
 import { cutAnswerSections } from "../markdown/splitResponseIntoChunks";
+import { continueListNumbers } from "../markdown/continueListNumbers";
 
 const STOP_CLASS = "bonsai-ai-response-chunk bonsai-ai-response-chunk--in-bubble bonsai-answer-stop";
 
@@ -152,7 +153,9 @@ export function answerSectionBodies(
   /* A fence opener still being written is left off until it says what it is: the back end hides
      the Strategy choice menu only once its opener names it, and the box drawn for it before then
      makes the answer jump 48.6 px taller near the end (undecidedFenceOpener.ts). */
-  const sections = cutAnswerSections(streaming ? withoutUndecidedFenceOpener(text) : text, !streaming);
+  const shown = streaming ? withoutUndecidedFenceOpener(text) : text;
+  /* Each section is drawn on its own, so a "1." list that crosses a cut is counted on. */
+  const sections = continueListNumbers(shown, cutAnswerSections(shown, !streaming));
   const bodies: SectionBody[] = sections.map((s) => ({ kind: "text", text: s, live: false }));
   if (!streaming || sections.length === 0) return bodies;
   /* The last section is still filling: a half-written block waits behind its chip, and open bold or

@@ -277,7 +277,8 @@ function buildMdComponents(args: MdArgs): Components {
       return <span className="bonsai-md-img-alt">{label ? `[image: ${label}]` : "[image]"}</span>;
     },
     ul: ({ children }) => <ul className="bonsai-md-ul">{children}</ul>,
-    ol: ({ children }) => <ol className="bonsai-md-ol">{children}</ol>,
+    /* A part of a long answer can begin at "4.": without `start` it would draw as 1. */
+    ol: ({ children, start }) => <ol className="bonsai-md-ol" start={start}>{children}</ol>,
     li: ({ children }) => <li className="bonsai-md-li">{children}</li>,
     pre: ({ children }) => {
       /*

@@ -8,7 +8,8 @@
  * refusal shows that line, and a save that does not go through says the setting could not be saved. The
  * real section is drawn and Update AI & models pressed, and the back end's answers are stood in.
  * After a second refusal the line stays on screen (plan 114): past the tab's own re-reads, on a tab built
- * again while the answer was still out, until the next press or until downloads are switched off and on.
+ * again while the answer was still out, until the next press or until downloads are switched off and on. It
+ * also stays over the end of an earlier run, which the back end goes on reporting after a refused start.
  *
  * Does not: prove the Deck. On a healthy back end the Deck's first-start row never showed the fault, so
  * this test (the back end made to refuse once) is what proves the fix.
@@ -173,5 +174,28 @@ describe("the failed line after a second refusal", () => {
     screenShows(true);
     await pastARead();
     expect(screen.queryByText(OFF_LINE)).toBeNull();
+  }, 10000);
+
+  /* The back end keeps the last run's end until another run starts, and a refused start changes nothing there. */
+  const EARLIER = "Updated to Ollama 0.40.2 and restarted it.";
+  const ended = (result_line: string) => ({ phase: "done", stage: "", profile: "update_installed", done: true, result_line });
+
+  it("is not replaced by the result of an earlier run", async () => {
+    setRpcHandler("get_local_ollama_setup_status", () => ended(EARLIER));
+    await pressUpdate(2);
+    await pastARead();
+    expect(screen.getByText(OFF_LINE)).toBeTruthy();
+    expect(screen.queryByText(EARLIER)).toBeNull();
+  }, 10000);
+
+  it("goes when a newer run than that has ended", async () => {
+    let last = ended(EARLIER);
+    setRpcHandler("get_local_ollama_setup_status", () => last);
+    await pressUpdate(2);
+    await pastARead();
+    last = ended("Installed Ollama 0.40.16.");
+    await pastARead();
+    expect(screen.queryByText(OFF_LINE)).toBeNull();
+    expect(screen.getByText("Installed Ollama 0.40.16.")).toBeTruthy();
   }, 10000);
 });

@@ -66,11 +66,14 @@ let heldDownloadsOffLine = false;
  * no news, and the line stays until downloads have read off and then on again, or until the next press.
  */
 let shownOnSinceRefusal = false;
+/** What the back end said when the reason was first read back over it (null: not read since the refusal). */
+let runUnderRefusal: string | null = null;
 
 /** Test-only: forgets that line, so one test's refused press does not open the next test's tab on it. */
 export function resetHeldDownloadsOffLineForTests(): void {
   heldDownloadsOffLine = false;
   shownOnSinceRefusal = false;
+  runUnderRefusal = null;
 }
 
 /**
@@ -114,7 +117,7 @@ export function useLocalOllamaSetupFlow({
    * line under the button shows the run (OllamaSetupStatusLine.tsx), read from the back end's status.
    * A refused start (downloads off, kids lock, a run already going) leaves the back end's status idle,
    * so the reason is kept here and shown as a failed line until a run starts; the poll would
-   * otherwise wipe it 1.5 seconds later.
+   * otherwise wipe it 1.5 seconds later. After an earlier run the back end says that run's end instead of idle.
    */
   /* The poll below reads several times a second from a Cancel until the run ends (stoppingPace.ts). */
   const readMs = useReadPaceMs(useRunningJob(OLLAMA_SETUP_JOB)?.stoppingAt);
@@ -123,6 +126,7 @@ export function useLocalOllamaSetupFlow({
     refusalRef.current = reason;
     heldDownloadsOffLine = reason === DOWNLOADS_OFF_FAILED_LINE;
     shownOnSinceRefusal = internetDownloadsAreOn();
+    runUnderRefusal = null;
   };
   /*
    * True from the press until the back end has answered the start. The tab shows the run at once (a running status
@@ -214,15 +218,22 @@ export function useLocalOllamaSetupFlow({
           else if (Date.now() < startingUntilRef.current) return;
           // A second refusal can answer after a box's close has rebuilt the tab: the held line is this tab's to show too.
           if (heldDownloadsOffLine) refusalRef.current = DOWNLOADS_OFF_FAILED_LINE;
-          if (st.phase !== "idle") setRefusal("");
-          else if (heldDownloadsOffLine) {
-            // Downloads were turned on elsewhere (the Permissions tab): the old reason no longer applies.
-            if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
-            else if (!shownOnSinceRefusal) setRefusal("");
+          if (st.phase === "running") setRefusal("");
+          else if (refusalRef.current) {
+            // A refused start leaves the back end saying what it said before: idle, or the end of an earlier run.
+            // A different end than the first one read since the refusal is a newer run's.
+            const said = JSON.stringify([st.phase, st.profile, st.error, st.result_line, st.pull_tags]);
+            runUnderRefusal ??= said;
+            if (said !== runUnderRefusal) setRefusal("");
+            else if (heldDownloadsOffLine) {
+              // Downloads were turned on elsewhere (the Permissions tab): the old reason no longer applies.
+              if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
+              else if (!shownOnSinceRefusal) setRefusal("");
+            }
           }
           setLocalSetupStatus(
-            st.phase === "idle" && refusalRef.current
-              ? { ...st, phase: "failed", error: refusalRef.current, done: true }
+            refusalRef.current
+              ? { phase: "failed", stage: "", profile: "", error: refusalRef.current, done: true }
               : st
           );
         })

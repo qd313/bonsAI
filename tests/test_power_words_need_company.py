@@ -2,12 +2,14 @@
 
 Seen on the Deck 2026-12-20: "In Portal 2 what is the thermal discouragement beam" got five
 performance notes and a 15 W suggestion, because "thermal" alone counted as a power word. These
-tests ask ten game questions and ten Deck questions and read what each one really gets: which notes
-are searched, whether the AI is told about power, and whether a power suggestion reaches the screen.
-The suggestion buttons are held to the same twenty questions in presets.test.ts.
+tests ask game questions and Deck questions and read what each one really gets: which notes are
+searched, whether the AI is told about power, and whether a power suggestion reaches the screen.
+The questions are in contracts/power-questions.json; presets.test.ts reads the same file.
 """
 
+import json
 import unittest
+from pathlib import Path
 
 from backend.knowledge.knowledge_base_service import should_retrieve_knowledge
 from backend.power.tdp_intent import parse_tdp_recommendation
@@ -20,32 +22,13 @@ from test_tdp_suggestion_needs_power_talk import _ask
 
 BEAM_QUESTION = "In Portal 2 what is the thermal discouragement beam"
 
-GAME_QUESTIONS = [
-    (BEAM_QUESTION, "Portal 2"),
-    ("How do I raise the water in the water temple?", "Ocarina of Time"),
-    ("How do I get past the giant fan in this level?", "Portal 2"),
-    ("Where does the battery go in the battery puzzle?", "Half-Life 2"),
-    ("How do I get a speed boost in this race?", "Mario Kart 8"),
-    ("Why does my plasma rifle overheat so fast?", "Halo Infinite"),
-    ("Which overclock is best for the Gunner?", "Deep Rock Galactic"),
-    ("How do I earn Watts at the dens?", "Pokemon Sword"),
-    ("How do I get a better performance rank on this mission?", "Devil May Cry 5"),
-    ("How do I beat the loud summon in Final Fantasy?", "FINAL FANTASY X"),
-]
-
-# (question, told about power, told to give numbers, gets the Deck tips): what each one got before
-# the words needed company, so this change takes nothing away.
+# One list for both languages: presets.test.ts holds the suggestion buttons to the same file.
+_CASES = json.loads(
+    (Path(__file__).resolve().parent / "contracts" / "power-questions.json").read_text(encoding="utf-8")
+)["cases"]
+GAME_QUESTIONS = [(c["question"], c["game"]) for c in _CASES if not c["power"]]
 DECK_QUESTIONS = [
-    ("My Deck runs hot in Portal 2", False, False, False),
-    ("How do I save battery life?", True, True, False),
-    ("game stutters on my Deck", False, False, True),
-    ("Is my Deck thermal throttling in Elden Ring?", True, False, True),
-    ("What TDP should I use for this game?", True, True, True),
-    ("My battery drains too fast, what can I change?", True, True, True),
-    ("How can I improve performance in Cyberpunk 2077?", True, False, False),
-    ("Why does the fps drop in the city?", True, False, True),
-    ("Why is my Deck's fan so loud?", False, False, True),
-    ("My Deck overheats when I play Baldur's Gate 3", False, False, True),
+    (c["question"], c["told_power"], c["number_advice"], c["deck_tips"]) for c in _CASES if c["power"]
 ]
 
 BLOCK = '\n\n```json\n{"tdp_watts": 15, "gpu_clock_mhz": null}\n```'
@@ -113,7 +96,7 @@ class GameQuestions(unittest.TestCase):
 
 
 class DeckQuestions(unittest.TestCase):
-    def test_they_get_what_they_got_before(self):
+    def test_they_still_get_their_help(self):
         for question, power, numbers, tips in DECK_QUESTIONS:
             with self.subTest(question=question):
                 self.assertEqual(user_wants_power_or_performance_topic(question), power)

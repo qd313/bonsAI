@@ -259,11 +259,26 @@ const FOLLOW_UP_CATEGORIES: Record<string, string[]> = {
 };
 
 /** "The deck of the ship" and a bare "deck" (cards) are not the Steam Deck. */
-const DECK_NAMED = /\bsteam\s*deck\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)/;
+const DECK_NAMED = /\bsteam\s*deck\b|\bsteamos\b|\bqam\b|\bquick\s+access\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)/;
 
 /** Things in games that are spelled like power words, cut out before the power rules look. */
 const GAME_SENSES =
-  /(?<!\d\s)\bfps (?:games?|genre|shooters?|titles?|campaigns?)\b|\b(?:flashlight|torch|camera|camcorder|lantern|car|suit|power cell)(?:'?s)? batter(?:y|ies)\b|\bperformance (?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b/g;
+  /(?<!\d\s)\bfps (?:games?|genre|shooters?|titles?|campaigns?)\b|\b(?:flashlight|torch|camera|camcorder|lantern|car|suit|power cell)(?:'?s)? batter(?:y|ies)\b|\bperformance (?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b|\bperformance of (?:the|a|an|this|that) (?:play|show|band|opera|song|concert|actor|singer|dancer)s?\b/g;
+
+/**
+ * Ways to say something runs badly. In order beside the word, not anywhere in the sentence: "slow the
+ * performance of the play" is not a complaint about the Deck. The back end's rules are the same, and
+ * tests/contracts/power-questions.json holds the two together.
+ */
+const COMPLAINT =
+  "(?:awful|horrible|horrendous|terrible|atrocious|slow|slower|sluggish|laggy|choppy|janky|jittery|unstable|" +
+  "unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)?|suck(?:s|ed)?|suffers?)";
+const PERFORMANCE_COMPLAINT = new RegExp(
+  `\\bperformance[\\s,]+(?:[\\w']+[\\s,]+){0,6}${COMPLAINT}\\b|\\b${COMPLAINT} performance\\b|` +
+    `\\bfix(?:es|ing)? (?:[\\w']+ ){0,2}performance\\b|\\b(?:laggy|choppy)\\b`,
+);
+const BATTERY_COMPLAINT =
+  /\b(?:kill|eat|drain|burn|chew|destroy|murder|hog|suck|wreck|ruin)(?:s|es|ed|ing)? (?:through |up |down )?(?:all )?(?:of )?(?:my )?battery\b|\bbattery (?:[\w']+ ){0,2}(?:runs?|running|ran|go|goes|going|went) (?:out|down|flat) (?:(?:so|too|very|really|super) )?(?:fast|faster|quick|quickly|early|soon)\b|\bmy battery (?:[\w']+ ){0,2}(?:runs? out|dead|low|empty|flat)\b|\bbattery (?:is|gets|seems) (?:[\w']+ )?(?:awful|horrible|terrible|bad|poor|garbage|trash)\b|\bbattery sucks\b/;
 
 type PowerRule = {
   category: "battery" | "performance" | "thermal";
@@ -284,9 +299,10 @@ const POWER_RULES: PowerRule[] = [
     pairs: [
       [
         /\bbatter(?:y|ies)\b/,
-        /\bbattery (?:\w+ )?(?:life|drain\w*|sav(?:ing|er)|lasts?|dies|dying|usage|use|percent\w*|optimi\w*|limit|tips)\b|\b(?:sav(?:e|ing)|extend|conserve|stretch|improve|optimi[sz]e) (?:\w+ ){0,2}battery\b|\bhow much battery\b|\bon battery\b|\b(?:hours?|performance|efficiency)\b/,
+        /\bbattery (?:\w+ )?(?:life|drain\w*|sav(?:ing|er)|lasts?|lasting|dies|dying|usage|use|percent\w*|optimi\w*|limit|tips)\b|\b(?:sav(?:e|ing)|extend|preserve|conserve|stretch|improve|optimi[sz]e) (?:\w+ ){0,2}battery\b|\bhow much battery\b|\bon battery\b|\b(?:hours?|performance|efficiency)\b/,
       ],
-      [/\bwatts?\b/, /\b(?:limit|cap|set|draw|lower)\b|\b\d+ ?watts?\b|\bhow many watts (?:should|can)\b/],
+      [/\bbattery\b/, BATTERY_COMPLAINT],
+      [/\bwatts?\b/, /\b(?:limit|cap|set|draw|lower|battery|performance)\b|\b\d+ ?watts?\b|\bhow many watts (?:should|can)\b/],
       [/\bpower\b/, /\b(?:battery|watts?)\b/],
       [/\bcharg(?:e|es|ed|er|ing)\b/, /\b(?:usb|dock|docked|power bank)\b/],
       [/\bidle\b/, /\b(?:battery|watts?)\b/],
@@ -298,8 +314,9 @@ const POWER_RULES: PowerRule[] = [
     pairs: [
       [
         /\bperformance\b/,
-        /\b(?:improve|better|best|boost|increase|maximi[sz]e|optimi\w*|balance|bad|poor|terrible|low|worse|settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|runs?|running)\b/,
+        /\b(?:improve|better|best|boost|increase|maximi[sz]e|optimi\w*|balance|bad|poor|terrible|low|worse|settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|battery|efficiency|sweet ?spot|runs?|running)\b/,
       ],
+      [/\bperformance\b/, PERFORMANCE_COMPLAINT],
       [/\bspeeds?\b/, /\b(?:download|clocks?|gpu|cpu)\b/],
       [/\bresolutions?\b/, /\b(?:screen|display|monitor|tv|docked|graphics|settings?|720p|800p|1080p|1440p|4k)\b/],
     ],
@@ -307,9 +324,10 @@ const POWER_RULES: PowerRule[] = [
   {
     category: "thermal",
     pairs: [
-      [/\bthermals?\b/, /\b(?:throttl\w*|limits?|paste|temperatures?|gpu|cpu)\b/],
-      [/\bfans?\b/, /\b(?:nois[ey]|loud\w*|quiet\w*|curve|profile)\b/],
+      [/\bthermals?\b/, /\b(?:throttl\w*|limits?|paste|temperatures?|overheat\w*|battery|performance|gpu|cpu|deck)\b/],
+      [/\bfans?\b/, /\b(?:nois[ey]|loud\w*|scream\w*|quiet\w*|curve|profile)\b/],
       [/\btemp(?:s|eratures?)?\b/, /\b(?:gpu|cpu|apu|throttl\w*)\b/],
+      [/\boverheat\w*/, /\b(?:deck|handheld|battery|fans?)\b/],
       [/\b(?:over)?heat(?:s|ed|ing)?\b/, /\b(?:gpu|cpu|apu|throttl\w*|when i play|while playing)\b/],
       [/\bcool(?:s|ed|er|ing)?\b/, /\b(?:gpu|cpu|apu)\b/],
       [/\bnois[ey]\b/, /\bfans?\b/],

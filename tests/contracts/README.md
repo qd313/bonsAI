@@ -15,6 +15,7 @@ cross-runtime plumbing: neither test shells out to the other toolchain.
 | `no-words-answers.json` | `tests/test_no_words_answers.py` | `src/features/answer/transcript/MainTabChatTranscript.answerHints.test.tsx` |
 | `pull-tag-shape.json` | `tests/test_pull_tag_shape_contract.py` | `src/features/models/pull-box/pullTagShapeContract.test.ts` |
 | `community-copy-levels.json` | `tests/test_community_copy_levels_contract.py` | `src/features/models/pull-box/communityCopyLevelsContract.test.ts` |
+| `power-questions.json` | `tests/test_power_words_need_company.py` | `src/features/preset-carousel/presets.test.ts` |
 
 ## `settings-defaults.json`
 
@@ -103,6 +104,13 @@ Which licence levels use a community copy (a name with a part before the slash):
 list tags a copy and dims it when its level passes it over, using its own copy of the two lists
 (`communityCopy.ts`); each side checks the lists and every case. Add a family to the back end and to this file
 first; the screen's test then fails until it has the family too.
+
+## `power-questions.json`
+
+Questions about the Deck's power, heat or performance, and game questions that only sound like one ("thermal
+discouragement beam"), each marked with which it is. The word rules live twice, in `tdp_intent.py` (what the AI is told)
+and `presets.ts` (the suggestion buttons). **Why it exists:** a word added on one side only gives a person the notes
+without the buttons, or the other way round. Add a missed question here first, then change both sides.
 
 ## `ending-cover-answers.json`
 

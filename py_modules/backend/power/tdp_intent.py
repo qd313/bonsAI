@@ -88,7 +88,8 @@ _GAME_SENSES_RE = re.compile(
     r"\bstutter[\s-]*step\w*|"
     r"(?<!\d\s)\bfps\s+(?:games?|genre|shooters?|titles?|campaigns?)\b|"
     r"\b(?:flashlight|torch|camera|camcorder|lantern|car|suit|power\s+cell)(?:'?s)?\s+batter(?:y|ies)\b|"
-    r"\bperformance\s+(?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b",
+    r"\bperformance\s+(?:rank\w*|rating|review|score|grade|bonus|evaluation|report)\b|"
+    r"\bperformance of (?:the|a|an|this|that) (?:play|show|band|opera|song|concert|actor|singer|dancer)s?\b",
     re.IGNORECASE,
 )
 
@@ -110,6 +111,24 @@ _POWER_ALONE = (
     r"battery\s+(?:life|drain|saving|saver)|power\s*(?:limit|cap|saving|profile|draw))\b"
 )
 
+# Ways to say something runs badly. In order beside the word, not anywhere in the sentence: "slow the
+# performance of the play" and "the boss fight is slow" are not complaints about the Deck.
+_COMPLAINT = (
+    r"(?:awful|horrible|horrendous|terrible|atrocious|slow|slower|sluggish|laggy|choppy|janky|jittery|unstable|"
+    r"unplayable|garbage|trash|crap|drop(?:s|ped|ping)?|dips?|tank(?:s|ed|ing)?|suck(?:s|ed)?|suffers?)"
+)
+_PERFORMANCE_COMPLAINT = (
+    rf"\bperformance[\s,]+(?:[\w']+[\s,]+){{0,6}}{_COMPLAINT}\b|\b{_COMPLAINT}\s+performance\b|"
+    r"\bfix(?:es|ing)?\s+(?:[\w']+\s+){0,2}performance\b|\b(?:laggy|choppy)\b"
+)
+_BATTERY_COMPLAINT = (
+    r"\b(?:kill|eat|drain|burn|chew|destroy|murder|hog|suck|wreck|ruin)(?:s|es|ed|ing)?\s+(?:through\s+|up\s+|down\s+)?(?:all\s+)?(?:of\s+)?(?:my\s+)?battery\b|"
+    r"\bbattery\s+(?:[\w']+\s+){0,2}(?:runs?|running|ran|go|goes|going|went)\s+(?:out|down|flat)\s+"
+    r"(?:(?:so|too|very|really|super)\s+)?(?:fast|faster|quick|quickly|early|soon)\b|"
+    r"\bmy\s+battery\s+(?:[\w']+\s+){0,2}(?:runs?\s+out|dead|low|empty|flat)\b|"
+    r"\bbattery\s+(?:is|gets|seems)\s+(?:[\w']+\s+)?(?:awful|horrible|terrible|bad|poor|garbage|trash)\b|\bbattery\s+sucks\b"
+)
+
 _WATTS_PAIR = (
     r"\bwatts?\b",
     r"\b(?:limit|cap|set|draw|lower|battery|performance)\b|\b\d+\s*watts?\b|"
@@ -117,7 +136,7 @@ _WATTS_PAIR = (
 )
 _THERMAL_PAIR = (
     r"\bthermals?\b",
-    r"\b(?:throttl\w*|limits?|paste|temperatures?|overheat\w*|battery|performance|cpu)\b",
+    r"\b(?:throttl\w*|limits?|paste|temperatures?|overheat\w*|battery|performance|cpu|deck)\b",
 )
 
 # (word, second words). The word counts only when a second word is there too, or the Deck is named.
@@ -128,12 +147,13 @@ _QUESTION_PAIRS = (
         r"\bbatter(?:y|ies)\b",
         r"\bbatter(?:y|ies)\s+(?:\w+\s+)?(?:lasts?|lasting|drain\w*|dies|dying|usage|use|percent\w*|optimi\w*|limit|tips)\b|\bhow\s+much\s+battery\b|"
         r"\b(?:sav(?:e|ing)|extend|preserve|conserve|stretch|improve|optimi[sz]e)\s+(?:\w+\s+){0,2}battery\b|"
-        r"\bon\s+battery\b|\b(?:hours?|performance|efficiency)\b",
+        r"\bon\s+battery\b|\b(?:hours?|performance|efficiency)\b|" + _BATTERY_COMPLAINT,
     ),
     (
         r"\bperformance\b",
         r"\b(?:improve|better|best|boost|increase|maximi[sz]e|optimi\w*|balance|bad|poor|terrible|low|worse|"
-        r"settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|battery|efficiency|sweet\s*spot|runs?|running)\b",
+        r"settings?|tweaks?|tips|mode|issues?|problems?|graphics|overlay|battery|efficiency|sweet\s*spot|runs?|running)\b|"
+        + _PERFORMANCE_COMPLAINT,
     ),
     (r"\befficiency\b", r"\b(?:sweet\s*spot|battery|performance|cpu)\b"),
     (r"\bsweet\s*spot\b", r"\b(?:efficiency|battery|performance|graphics|settings?)\b"),

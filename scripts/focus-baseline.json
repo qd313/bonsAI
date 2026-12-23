@@ -109,7 +109,7 @@
       "move-props-on-button": "Found when the check began following helpers kept inside one file (plan 114). Nothing is known to be wrong, and the table's walk is built on these handlers; the owner of this file decides whether they move onto a Focusable."
     },
     "src/features/models/pull-box/PullModelsTryOrder.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
+      "move-props-on-button": "Three spreads. The table cell's Left/Right one was found by the spread check of plan 93 lane B10 (2026-10-14). The two on the try-order bar (Up/Down, through a helper kept in the file) were found when the check began following such helpers (plan 114). Nothing is known to be wrong; the owner of this file decides whether they move onto a Focusable."
     },
     "src/shared/dpad/focusNavigation.ts": {
       "keydown-dpad": "The two lines of the one list of direction spellings. The string-only onButtonDown checks compare a name against it, deliberately, beside onMoveUp/onMoveDown (see the file). Nothing here listens for a key press, and a Deck press does not arrive under these names."

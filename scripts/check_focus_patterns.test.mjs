@@ -111,10 +111,108 @@ test("a function that returns something else, spread onto a Button, is fine", ()
   assert.equal(r.code, 0, r.text);
 });
 
-test("a move-handler helper kept inside one file is not followed (the baseline was taken without it)", () => {
+// Helpers kept inside one file, in the shapes the pull box writes them.
+
+test("a move-handler helper kept inside one file, spread onto a Decky Button, is caught", () => {
   const r = run(
     `const nav = () => ({ onMoveUp: () => true });
      export const A = () => <Button {...nav()}>x</Button>;`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /nav\(\) spread on <Button>/);
+});
+
+test("a local helper spread into an object, with a cast, inside a component is caught", () => {
+  const r = run(
+    `export function Strip() {
+       const nav = (key: string): Record<string, unknown> => ({ onMoveUp: () => go(key), onMoveDown: () => go(key) });
+       const sw = (key: string) => (
+         <Button {...({ ...nav(key), onOKButton: () => {} } as unknown as Record<string, unknown>)}>x</Button>
+       );
+       return sw("a");
+     }`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /nav\(\) spread on <Button>/);
+});
+
+test("a local helper that casts its object and takes the other settings as a parameter is caught", () => {
+  const r = run(
+    `export const bar = (b: { up: () => boolean }) => {
+       const nav = (extra: Record<string, unknown>) =>
+         ({ onMoveUp: b.up, ...extra }) as unknown as Record<string, unknown>;
+       return <Button {...nav({ onOKButton: () => {} })}>x</Button>;
+     };`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /nav\(\) spread on <Button>/);
+});
+
+test("a local helper written with the function word and a return, and one kept in a name first, are caught", () => {
+  const r = run(
+    `function moves() { return { onMoveRight: () => true }; }
+     export const A = () => <DialogButton {...moves()}>x</DialogButton>;
+     export const B = () => {
+       const kept = moves();
+       return <ButtonItem {...kept}>x</ButtonItem>;
+     };`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /moves\(\) spread on <DialogButton>/);
+  assert.match(r.text, /moves\(\) spread on <ButtonItem>/);
+});
+
+test("a local helper wrapped in useCallback, kept in a name and spread into a Button, is caught", () => {
+  const r = run(
+    `export function Table() {
+       const rowMoves = useCallback((row: number) => ({ onMoveUp: () => up(row) }), [up]);
+       const cell = rowMoves(1);
+       return <Button {...({ ...cell, onOKButton: () => {} } as unknown as Record<string, unknown>)}>x</Button>;
+     }`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /rowMoves\(\) spread on <Button>/);
+});
+
+test("handlers kept with useMemo and spread onto a Button are caught", () => {
+  const r = run(
+    `export function Row() {
+       const moves = React.useMemo(() => ({ onMoveDown: () => true }), []);
+       return <Button {...moves}>x</Button>;
+     }`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /moves spread on <Button>/);
+});
+
+test("a local helper spread onto a Focusable is fine", () => {
+  const r = run(
+    `const nav = () => ({ onMoveUp: () => true });
+     export const A = () => <Focusable {...nav()}><Button>x</Button></Focusable>;`,
+  );
+  assert.equal(r.code, 0, r.text);
+});
+
+test("settings handed in from outside the file are not guessed at, even when a helper elsewhere shares the name", () => {
+  const r = run(
+    `export const Own = () => {
+       const nav = () => ({ onMoveUp: () => true });
+       return <Focusable {...nav()}>x</Focusable>;
+     };
+     export const Given = (nav: () => Record<string, unknown>) => <Button {...nav()}>x</Button>;
+     export const Unpacked = ({ nav }: { nav: () => Record<string, unknown> }) => <Button {...nav()}>x</Button>;
+     export const FromProps = (props: { nav: Record<string, unknown> }) => {
+       const { nav } = props;
+       return <Button {...nav}>x</Button>;
+     };`,
+  );
+  assert.equal(r.code, 0, r.text);
+});
+
+test("a local helper with no move handler in it, spread onto a Button, is fine", () => {
+  const r = run(
+    `const look = () => ({ "data-x": "1", onOKButton: () => {} });
+     export const A = () => <Button {...look()}>x</Button>;`,
   );
   assert.equal(r.code, 0, r.text);
 });

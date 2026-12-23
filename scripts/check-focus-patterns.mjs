@@ -195,12 +195,96 @@ function returnsMoveHandlers(fn) {
   return found;
 }
 
+/** True when a parameter or a `const` pattern introduces `name`. */
+function bindsName(pattern, name) {
+  if (ts.isIdentifier(pattern)) return pattern.text === name;
+  return pattern.elements.some((e) => !ts.isOmittedExpression(e) && bindsName(e.name, name));
+}
+
+/**
+ * What `name` stands for where `from` uses it, looking only inside this file: a `function` declaration, or the value a
+ * `const` was given. Null when it comes from outside (a parameter, a value unpacked from one, an import, a global),
+ * so a button handed its settings by a caller is never judged by a helper that merely shares the name.
+ */
+function localMeaning(name, from) {
+  for (let scope = from.parent; scope; scope = scope.parent) {
+    if (ts.isFunctionLike(scope) && scope.parameters.some((p) => bindsName(p.name, name))) return null;
+    if (!(ts.isSourceFile(scope) || ts.isBlock(scope) || ts.isModuleBlock(scope) || ts.isCaseOrDefaultClause(scope))) continue;
+    for (const statement of scope.statements) {
+      if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) return statement;
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const decl of statement.declarationList.declarations) {
+        if (bindsName(decl.name, name)) return ts.isIdentifier(decl.name) ? (decl.initializer ?? null) : null;
+      }
+    }
+  }
+  return null;
+}
+
+/** Every expression `fn` can hand back; a return inside a nested function belongs to that function. */
+function returnedExpressions(fn) {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found = [];
+  const visit = (n) => {
+    if (ts.isFunctionLike(n)) return;
+    if (ts.isReturnStatement(n) && n.expression) found.push(n.expression);
+    else ts.forEachChild(n, visit);
+  };
+  ts.forEachChild(fn.body, visit);
+  return found;
+}
+
+/** `useCallback` or `useMemo` when `expr` is a call to one of them, however React was imported; else "". */
+function memoHook(expr) {
+  if (!expr || !ts.isCallExpression(expr)) return "";
+  const callee = expr.expression;
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : "";
+  return (name === "useCallback" || name === "useMemo") && expr.arguments.length > 0 ? name : "";
+}
+
+/**
+ * The names of the helpers kept in this file whose move handlers reach a spread of `expr`: a call to the helper spread
+ * straight onto the button, spread into an object, on either side of a choice, or kept in a `const` first. Only
+ * places whose value ends up in the spread are followed, so a helper called inside a handler's body is not. One name
+ * per helper that hands out an onMove key, written `name()`.
+ */
+function localHelpersIn(expr, seen = new Set()) {
+  const e = unwrapExpression(expr);
+  if (!e) return [];
+  const follow = (inner) => localHelpersIn(inner, seen);
+  if (ts.isConditionalExpression(e)) return [...follow(e.whenTrue), ...follow(e.whenFalse)];
+  if (ts.isBinaryExpression(e)) return [...follow(e.left), ...follow(e.right)];
+  if (ts.isObjectLiteralExpression(e)) {
+    return e.properties.flatMap((p) => (ts.isSpreadAssignment(p) ? follow(p.expression) : []));
+  }
+  if (ts.isIdentifier(e)) {
+    const value = localMeaning(e.text, e);
+    if (!value || seen.has(value) || !ts.isExpression(value)) return [];
+    seen.add(value);
+    const kept = unwrapExpression(value);
+    if (memoHook(kept) !== "useMemo") return follow(value);
+    const make = kept.arguments[0];
+    if (!ts.isFunctionLike(make)) return [];
+    const own = returnsMoveHandlers(make) ? [e.text] : [];
+    return [...own, ...returnedExpressions(make).flatMap(follow)];
+  }
+  if (!ts.isCallExpression(e) || !ts.isIdentifier(e.expression)) return [];
+  const meaning = localMeaning(e.expression.text, e);
+  let helper = meaning && !ts.isFunctionDeclaration(meaning) ? unwrapExpression(meaning) : meaning;
+  if (memoHook(helper) === "useCallback") helper = unwrapExpression(helper.arguments[0]);
+  if (!helper || !ts.isFunctionLike(helper) || seen.has(helper)) return [];
+  seen.add(helper);
+  const found = returnsMoveHandlers(helper) ? [`${e.expression.text}()`] : [];
+  return [...found, ...returnedExpressions(helper).flatMap(follow)];
+}
+
 /**
  * The names of the functions in src/ that return an object with onMoveUp, onMoveDown, onMoveLeft or onMoveRight in it
- * (menuRowMoves is one) and that other files can import. A helper kept inside one file is left out on purpose: the
- * baseline was taken without it, and seven spreads of such local helpers would show up as new. Spreading a call to one of them onto a Decky Button hands the Button move handlers that the
- * letter-by-letter check cannot see, so `moveKeysIn` counts such a call the way it counts a written-out key. Found by
- * bare name, so two functions with one name share a verdict.
+ * (menuRowMoves is one) and that other files can import. Spreading a call to one of them onto a Decky Button hands the
+ * Button move handlers that the letter-by-letter check cannot see, so `moveKeysIn` counts such a call the way it counts
+ * a written-out key. Found by bare name, so two functions with one name share a verdict. A helper kept inside one file
+ * is followed where it is used instead (`localHelpersIn`).
  */
 function collectMoveHandlerFunctions(paths) {
   const names = new Set();
@@ -328,7 +412,7 @@ function checkFile(absPath) {
           // A spread carries them too: {...({ onMoveDown: ... } as Record<string, unknown>)}, or a
           // same-file object the spread names. The named-attribute check above never saw these.
           if (ts.isJsxSpreadAttribute(prop)) {
-            for (const name of moveKeysIn(prop.expression, sf)) {
+            for (const name of [...moveKeysIn(prop.expression, sf), ...localHelpersIn(prop.expression)]) {
               add("move-props-on-button", lineOf(prop, sf), `${name} spread on <${tag}>`);
             }
           }

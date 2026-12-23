@@ -2352,7 +2352,7 @@
       "game_id": 2,
       "section_type": "mechanic",
       "name": "Classes",
-      "card": "Each dwarf class comes with its own weapon pool and its own movement kit, and that combination decides how you play far more than any single upgrade. Try one class over several runs rather than switching each time: the upgrades that matter are the ones that stack with what the class already does.",
+      "card": "The classes are Gunner, Scout, Engineer and Driller. Each dwarf class comes with its own weapon pool and its own movement kit, and that combination decides how you play far more than any single upgrade. Try one class over several runs rather than switching each time: the upgrades that matter are the ones that stack with what the class already does.",
       "source_url": "",
       "source_license": "bonsAI-maintainer",
       "source_version": null

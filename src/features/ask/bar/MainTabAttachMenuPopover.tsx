@@ -200,7 +200,9 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
             return (
               <Button
                 key={item.id}
-                className="bonsai-attach-menu-item-btn bonsai-attach-menu-item"
+                className={
+                  "bonsai-attach-menu-item-btn bonsai-attach-menu-item" + (disabled ? " bonsai-attach-menu-item--disabled" : "")
+                }
                 disabled={disabled}
                 ref={(el) => {
                   itemRefs.current[i] = el;
@@ -242,7 +244,6 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
                   cursor: disabled ? "default" : "pointer",
                   boxSizing: "border-box",
                   textAlign: "left",
-                  opacity: disabled ? 0.45 : 1,
                 }}
               >
                 {item.label}

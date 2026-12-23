@@ -1,15 +1,16 @@
 /**
  * Title: The paperclip's menu opens where a person can see it
  * Purpose: Pin that the menu stands wholly above the paperclip, on the Deck's own screen and on an outside one, that its
- *          keys did not change, that it opens on its first row that can be used, not simply its first row, and that
- *          the ring then stays put when a greyed row can be used again.
+ *          keys did not change, that it opens on its first row that can be used, not simply its first row, that the
+ *          ring then stays put when a greyed row can be used again, and that a greyed row is drawn faded.
  * Used for: MainTabAttachMenuPopover.tsx.
  * Solves: Measured on the Deck 2026-12-19 (row P111-PAPERCLIP-MENU-HIDDEN). The menu opened below the paperclip, and the Ask
  *         row is the last thing in the panel: with a long answer scrolled to its middle its two lines stood at 765 to 836 on
  *         a page 766 high, with the ring on a line nobody could see. At the end of an answer Steam pushed the page up to
  *         make room, so it looked fine there.
- * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours), or that Steam's
- *           ring follows the row's plain focus() out of the paperclip's container: only Steam decides that.
+ * Does not: Test what the two lines do (useScreenshotBrowser.captureNotice.test.ts and its neighbours), that Steam's
+ *           ring follows the row's plain focus() out of the paperclip's container (only Steam decides that), or what
+ *           the faded row looks like to the eye (jsdom paints nothing).
  */
 import React from "react";
 import { cleanup, render, waitFor } from "@testing-library/react";
@@ -18,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@decky/ui", async () => import("../../../test-harness/fakeDeckyUi"));
 
 import { DECK_MENU_GAP_PX } from "../../../shared/constants";
+import { buildBonsaiScopeStylesheet } from "../../../styles/bonsaiScopeStylesheet";
 import { isGreyedDeckyButton } from "../../../test-harness/fakeDeckyUi";
 import { MainTabAttachMenuPopover, type MainTabAttachMenuPopoverProps } from "./MainTabAttachMenuPopover";
 
@@ -133,6 +135,39 @@ describe("the paperclip's menu", () => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     expect(lines.map(isGreyedDeckyButton), "the first row can be used now").toEqual([false, false]);
     expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
+  });
+
+  /* jsdom runs the CSS cascade, so this is the row as drawn: the plugin's real stylesheet on the real rows, with the class
+     Steam gives its own buttons. An inline fade on the row once lost to that stylesheet (Deck, 2026-12-23). */
+  it("draws a row that cannot be used faded, and still rings it, and draws a usable row in full", () => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    sheet.textContent = buildBonsaiScopeStylesheet();
+    const tree = (props: MainTabAttachMenuPopoverProps) => (
+      <div className="bonsai-scope">
+        <div className="bonsai-unified-input-host">
+          <MainTabAttachMenuPopover {...props} />
+        </div>
+      </div>
+    );
+    const { container, rerender } = render(tree(buildProps({ takeScreenshotDisabled: true })));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    lines.forEach((line) => line.classList.add("DialogButton"));
+    /* A browser lets the sheet's "important" rule beat an inline value; jsdom does not, so the inline fade is taken off
+       before reading, or the row would read faded here and be drawn in full on the Deck. */
+    const drawn = () =>
+      lines.map((line) => {
+        line.style.removeProperty("opacity");
+        return getComputedStyle(line).opacity;
+      });
+
+    expect(drawn(), "greyed, then usable").toEqual(["0.45", "1"]);
+    lines[0]!.classList.add("gpfocus");
+    expect(getComputedStyle(lines[0]!).outline, "the highlight on the greyed row").toContain("solid");
+
+    rerender(tree(buildProps({ browseDisabled: true })));
+    lines.forEach((line) => line.classList.add("DialogButton"));
+    expect(drawn(), "usable, then greyed").toEqual(["1", "0.45"]);
+    sheet.remove();
   });
 
   it("moves the ring to the first usable row when the row it is on turns grey", async () => {

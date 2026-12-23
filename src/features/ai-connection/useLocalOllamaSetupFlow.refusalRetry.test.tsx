@@ -9,7 +9,8 @@
  * real section is drawn and Update AI & models pressed, and the back end's answers are stood in.
  * After a second refusal the line stays on screen (plan 114): past the tab's own re-reads, on a tab built
  * again while the answer was still out, until the next press or until downloads are switched off and on,
- * from this tab's sight or from another tab. A panel merely built again is not a switch. It
+ * from this tab's sight or from another tab. A panel merely built again is not a switch. The "could not be
+ * saved" line stays on a tab built again the same way. The refused line
  * also stays over the end of an earlier run, which the back end goes on reporting after a refused start.
  *
  * Does not: prove the Deck. On a healthy back end the Deck's first-start row never showed the fault, so
@@ -210,6 +211,18 @@ describe("the failed line after a second refusal", () => {
     draw();
     await pastARead();
     expect(screen.getByText(OFF_LINE)).toBeTruthy();
+  }, 10000);
+
+  it("keeps the could-not-be-saved line on a tab built again, until the next press", async () => {
+    const tab = await pressUpdate(1, false);
+    tab.unmount();
+    draw();
+    await pastARead();
+    expect(screen.getByText(/could not be saved/i)).toBeTruthy();
+    await press();
+    await pastARead();
+    expect(calls("start_local_ollama_setup")).toHaveLength(2);
+    expect(screen.queryByText(/could not be saved/i)).toBeNull();
   }, 10000);
 
   /* The back end keeps the last run's end until another run starts, and a refused start changes nothing there. */

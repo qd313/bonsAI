@@ -46,6 +46,7 @@ import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBox
 import type { ModalReturnFocusId } from "../../shared/dpad/modalReturnFocusRegistry";
 import {
   confirmDownload,
+  DOWNLOADS_NOT_SAVED_LINE,
   DOWNLOADS_OFF_FAILED_LINE,
   internetDownloadsAreOff,
   internetDownloadsAreOn,
@@ -57,11 +58,11 @@ import { useReadPaceMs } from "../downloads/stoppingPace";
 import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 
 /**
- * The "check the Internet downloads permission" failed line outlives the tab: the box it opens
- * rebuilds the tab on close, and a hook ref would be lost with it. Only this one line is kept; every
- * other refusal still lives in the hook, as before.
+ * The two failed lines about the Internet downloads permission ("check it", and "it could not be saved") outlive
+ * the tab: the box a press opens rebuilds the tab on close, and a hook ref would be lost with it. Only these are
+ * kept; every other refusal still lives in the hook, as before.
  */
-let heldDownloadsOffLine = false;
+let heldLine = "";
 /**
  * True while the screen has shown downloads on ever since that line was set (a second refusal in a row): "on" is then
  * no news, and the line stays until downloads have been off and then on again, or until the next press. This tab
@@ -74,7 +75,7 @@ let runUnderRefusal: string | null = null;
 
 /** Test-only: forgets that line, so one test's refused press does not open the next test's tab on it. */
 export function resetHeldDownloadsOffLineForTests(): void {
-  heldDownloadsOffLine = false;
+  heldLine = "";
   shownOnSinceRefusal = false;
   runUnderRefusal = null;
 }
@@ -124,10 +125,10 @@ export function useLocalOllamaSetupFlow({
    */
   /* The poll below reads several times a second from a Cancel until the run ends (stoppingPace.ts). */
   const readMs = useReadPaceMs(useRunningJob(OLLAMA_SETUP_JOB)?.stoppingAt);
-  const refusalRef = useRef(heldDownloadsOffLine ? DOWNLOADS_OFF_FAILED_LINE : "");
+  const refusalRef = useRef(heldLine);
   const setRefusal = (reason: string) => {
     refusalRef.current = reason;
-    heldDownloadsOffLine = reason === DOWNLOADS_OFF_FAILED_LINE;
+    heldLine = reason === DOWNLOADS_OFF_FAILED_LINE || reason === DOWNLOADS_NOT_SAVED_LINE ? reason : "";
     shownOnSinceRefusal = internetDownloadsAreOn();
     switchedOffAtRefusal = timesDownloadsSwitchedOff();
     runUnderRefusal = null;
@@ -221,7 +222,7 @@ export function useLocalOllamaSetupFlow({
           if (st.phase === "running") startingUntilRef.current = 0;
           else if (Date.now() < startingUntilRef.current) return;
           // A second refusal can answer after a box's close has rebuilt the tab: the held line is this tab's to show too.
-          if (heldDownloadsOffLine) refusalRef.current = DOWNLOADS_OFF_FAILED_LINE;
+          if (heldLine) refusalRef.current = heldLine;
           if (st.phase === "running") setRefusal("");
           else if (refusalRef.current) {
             // A refused start leaves the back end saying what it said before: idle, or the end of an earlier run.
@@ -229,7 +230,7 @@ export function useLocalOllamaSetupFlow({
             const said = JSON.stringify([st.phase, st.profile, st.error, st.result_line, st.pull_tags]);
             runUnderRefusal ??= said;
             if (said !== runUnderRefusal) setRefusal("");
-            else if (heldDownloadsOffLine) {
+            else if (heldLine) {
               // Downloads were allowed again, here or elsewhere (the Permissions tab): the old reason no longer applies.
               if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
               else if (!shownOnSinceRefusal || timesDownloadsSwitchedOff() !== switchedOffAtRefusal) setRefusal("");

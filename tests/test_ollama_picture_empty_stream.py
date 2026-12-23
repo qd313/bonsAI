@@ -13,6 +13,11 @@ from backend.ask.ollama_service import post_ollama_chat
 from fake_ollama_stream import ndjson_response
 
 PICTURE_WORDS = "The picture was too big for the AI to read."
+# Picked on mock-up board 13, tab 4: one message for every screenshot quality, letter for letter.
+PICTURE_MESSAGE = (
+    "The picture was too big for the AI to read. Close your game, or set Screenshot quality to "
+    "Save memory in Settings. Then ask again."
+)
 OLD_WORDS = "incomplete stream"
 
 
@@ -45,10 +50,7 @@ class EmptyStreamWithAPictureTests(unittest.TestCase):
         )
         self.assertFalse(out.get("success"))
         text = out.get("response", "")
-        self.assertIn(PICTURE_WORDS, text)
-        self.assertIn("Low screenshot quality in Settings", text)
-        self.assertIn("a smaller screenshot", text)
-        self.assertNotIn(OLD_WORDS, text)
+        self.assertEqual(text, PICTURE_MESSAGE)
 
     def test_a_text_only_question_keeps_the_old_wording(self) -> None:
         out = _ask_and_get_empty_stream([{"role": "user", "content": "what is this?"}])

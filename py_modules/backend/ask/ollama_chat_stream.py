@@ -455,8 +455,8 @@ def _stream_ollama_chat_once(
                         # A picture in the request and nothing back: the AI's picture reader
                         # gave up (the Deck's graphics chip ran out of memory). Say what to try.
                         msg = (
-                            "The picture was too big for the AI to read. Try the Low screenshot "
-                            "quality in Settings, or a smaller screenshot."
+                            "The picture was too big for the AI to read. Close your game, or set "
+                            "Screenshot quality to Save memory in Settings. Then ask again."
                         )
                     else:
                         msg = (

@@ -407,7 +407,7 @@ Audio is handled in memory only. Nothing is uploaded or saved.
 **The question box does not offer the screenshot I just took:** A screenshot taken in the last two minutes is offered by the question box, and only while **Read game & screenshot context** is on. With the permission off, or under a parental lock, bonsAI does not look for one. Up, then A, attaches the offer.
 
 ### Common failures
-- **"The picture was too big for the AI to read":** the AI ended its answer with nothing while reading your picture. The message says to try the "Low" quality. That setting is now called **Save memory**. Set it, or attach a smaller screenshot.
+- **"The picture was too big for the AI to read":** the AI ended its answer with nothing while reading your picture. The message says: "The picture was too big for the AI to read. Close your game, or set Screenshot quality to Save memory in Settings. Then ask again." **Save memory** is the default. If you are already on it, close your game and ask again.
 - **"This picture is too big to send and could not be made smaller.":** neither Pillow nor `ffmpeg` could shrink it. Attach a smaller screenshot. A file over 40 MB is refused before anything else.
 - **The model refuses pictures:** switch to a model that can read them.
 

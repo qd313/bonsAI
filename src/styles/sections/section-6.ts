@@ -48,6 +48,23 @@ import { buildChatDetailsTextSection } from "../../features/answer/details/chatD
 import { buildReplyRatingChoicesSection } from "../../features/answer/reply-actions/replyRatingChoices";
 import { textPx } from "../textPx";
 
+/*
+ * The dock's scroll padding: Steam's own 80px scroll-padding-bottom on the Quick Access pane is switched off
+ * while the focus is in the Main tab's bottom dock. Steam calls scrollIntoView (nearest) on whatever takes the
+ * ring, so a strip button 7.8px above the pane's bottom edge (measured on the Deck) counted as 72.2px too low.
+ * The dock is stuck to that edge and never comes nearer, so every press scrolled the answer behind it on by
+ * another 72. The moment the focus leaves the dock the 80 is back, before the scroll onto an answer line is
+ * worked out: a scroll into view reads the style anew.
+ *
+ * - `:focus-within`, not `:focus`: `:focus` stops matching while the page has lost the browser's focus. Not
+ *   Steam's ring class: Steam moves it late, and the next answer line would be placed with the padding still off.
+ * - Not a negative scroll margin on the buttons: the Deck's browser never shrinks a control below about one
+ *   point, so that took the slide from 72 to 53 and no further (measured).
+ * - The screenshot picker's pictures get the 80 back as a margin of their own. The picker is taller than the
+ *   pane, so its scroll is a real one, and a picture flush with the edge would lose the ring drawn around it.
+ *   Theirs alone: the chip that offers a new screenshot starts with a picture too, but sits in the stuck row.
+ */
+
 /**
  * In: nothing — every value here is a fixed string or read from a CSS
  * variable that some other part of the plugin sets.
@@ -587,6 +604,12 @@ ${buildReplyRatingChoicesSection()}
         */
         .bonsai-scope .bonsai-decky-tabs-root [class*="TabContentsScroll"]:has(.bonsai-main-tab-dock) {
           padding-bottom: 0 !important;
+        }
+        .bonsai-scope .bonsai-decky-tabs-root [class*="TabContentsScroll"]:has(.bonsai-main-tab-dock:focus-within) {
+          scroll-padding-bottom: 0 !important; /* why: "The dock's scroll padding", at the top of this file */
+        }
+        .bonsai-scope .bonsai-main-tab-dock .bonsai-shot-picker-picture {
+          scroll-margin-bottom: 80px;
         }
         /*
           Decky's PanelSection reserves 24px under itself. On a slot whose content overflows this

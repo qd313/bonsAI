@@ -270,6 +270,7 @@ export function MainTabScreenshotBrowser({
           {recentScreenshots.map((item) => (
             <Button
               key={item.path}
+              className="bonsai-shot-picker-picture"
               onClick={(e: MouseEvent) =>
                 // The picker closes with the picture chosen, taking the pressed button with it: hand the ring on.
                 pressThenHandRingOn(e.currentTarget as HTMLElement | null, () => onSelectRecentScreenshot(item), () => {

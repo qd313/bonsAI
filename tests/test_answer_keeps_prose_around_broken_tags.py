@@ -136,11 +136,12 @@ class BrokenOpenerWithItsCloserIsHiddenWhileStreaming(unittest.TestCase):
         self.assertEqual(extract_bonsai_status("<bons you're asking")[1], "")
         self.assertEqual(extract_bonsai_status("Hi\n<bons you're asking")[1], "Hi")
 
-    def test_with_two_broken_marks_it_hides_from_the_first(self) -> None:
-        self.assertEqual(extract_bonsai_status("Hi\n<bons a\nmiddle line\n<bons b")[1], "Hi")
+    def test_with_two_broken_marks_neither_shows_and_the_line_between_does(self) -> None:
+        self.assertEqual(extract_bonsai_status("Hi\n<bons a\nmiddle line\n<bons b")[1], "Hi\n\nmiddle line")
 
     def test_a_broken_mark_before_a_full_unclosed_opener_is_hidden_too(self) -> None:
-        self.assertEqual(extract_bonsai_status("Hi\n<bons a\nmiddle line\n<bonsai-status>Checking")[1], "Hi")
+        self.assertEqual(extract_bonsai_status("Hi\n<bons a\nmiddle line\n<bonsai-status>Checking")[1],
+                         "Hi\n\nmiddle line")
 
     def test_no_streamed_piece_the_screen_gets_shows_the_broken_opener(self) -> None:
         seen: list[str] = []

@@ -1,0 +1,199 @@
+"""Title: Words after a broken status mark show while the answer is still being written
+
+Purpose: Replay answers with a broken status mark in them one character at a time, the way they
+stream in, and check every single step: the words after a mark that can no longer become a real one
+are shown at once, and no step ever shows part of a mark or a hidden word without its cover.
+Used for: plan 114, lane SM (the bubble stayed blank until the whole answer had been written).
+Solves: Letting words out sooner is only safe if it is safe on every frame, not only on the last one.
+Does not: Test the finished answer (tests/test_answer_keeps_prose_around_broken_tags.py does) or Stop
+(tests/test_stop_keeps_prose_around_broken_tags.py).
+
+How it works: `RELEASED` holds the forms whose words are let through, `HELD` the ones that still wait for
+the end, `CORRECT` answers with well-formed marks only. "As before" means the same code with the new step
+switched off (`_as_before`), so a held form or a correct mark is compared with the old behaviour on every
+frame. `_screen()` runs the real answer call with a fake stream, one letter per flush.
+"""
+
+import re
+import unittest
+from unittest.mock import patch
+
+from backend.answer.bonsai_stream_tags import extract_bonsai_status, extract_final_bonsai_status
+from backend.answer.response_verify import cover_named_spoilers
+from backend.chats.chat_memory_service import strip_fenced_blocks
+from fake_ollama_stream import ask_with_fake_pieces
+
+PROSE = "Hit the weak point on the head twice.\nThen back off < 5 steps and heal."
+B, T = "`" * 3, "~" * 3
+_STEP = "backend.answer.bonsai_stream_tags._let_words_after_ruled_out_marks_through"
+
+# (the broken mark's own line, without its line break)
+RULED_OUT_LINES = (
+    "<bons you're asking about the mantis lords",
+    "<bons you're asking about the mantis lords>",
+    "<bonsai-stat Checking the mantis lords",
+    "<bonsai-stat>Checking the mantis lords",
+    "<bonsai-st>",
+    "<bonsai-statu Checking> the mantis lords",
+    "<BONSAI-STATUS Checking the mantis lords",
+)
+# What may follow such a line. "father" and "blind" are the hidden words.
+AFTER = (
+    PROSE,
+    f"{B}bonsai-spoiler\nThe boss is your father.\n{B}\n{PROSE}",
+    f"{T}bonsai-spoiler\nThe boss is your father.\n{T}\n{PROSE}",
+    f"Careful now. {B}bonsai-spoiler\nThe boss is your father\nand he is blind.\n{B}\n{PROSE}",
+    f'{PROSE}\n{B}bonsai-strategy-branches\n{{"question": "Where are you?"}}\n{B}',
+)
+RELEASED = [f"{lead}{line}\n{after}" for lead in ("", "Hi there.\n") for line in RULED_OUT_LINES for after in AFTER]
+
+HELD = (
+    # A correct opener: its closing tag may still come, lines later, and take the words with it.
+    "<bonsai-status>Checking the mantis lords\n" + PROSE,
+    "<bonsai-status>Checking the mantis lords</status>\n" + PROSE,
+    "<bonsai-status>Checking\nthe ending where he is your father</bonsai-status>\n" + PROSE,
+    # The name breaks off at the end of its line, so the rest of the mark may be on the next one.
+    "<bons\nai-status>Checking</bonsai-status>\n" + PROSE,
+    "<bonsai-stat\nus>Checking</bonsai-status>\n" + PROSE,
+    "<bonsai-status\n>Checking</bonsai-status>\n" + PROSE,
+    # Marks that are not a status at all, or may not be one.
+    PROSE + "\n<bonsai-spy-lies>\nHe is your father\n</bonsai-spy-lies>",
+    "<bonsai-spoiler>\nThe boss is your father\n</bonsai-spoiler>\n" + PROSE,
+    "<bonsai-s>\nThe boss is your father\n</bonsai-s>\n" + PROSE,
+    "<bons spoiler\nThe boss is your father\n" + PROSE,
+    # A second mark on the line.
+    "<bons asking <bonsai-spy-lies>\nHe is your father\n</bonsai-spy-lies>",
+    "<bons asking</status>\n" + PROSE,
+    # A cover or a choice block on the mark's line, or a block still open around it.
+    f"<bons asking {B}bonsai-spoiler\nThe boss is your father\n{B}\n{PROSE}",
+    f"<bons asking {T}bonsai-spoiler the boss -> your father\nand he is blind\n{T}\n{PROSE}",
+    f"<bonsai-stat Checking {B}bonsai-spoiler the boss is your father{B}\n{PROSE}",
+    f"{B}<bons asking bonsai-spoiler\nThe boss is your father\n{B}\n{PROSE}",
+    f"<bons asking ``\n`bonsai-spoiler\nThe boss is your father\n{B}\n{PROSE}",
+    f"{B}bonsai-spoiler\nThe boss\n<bons asking about\nis your father\n{B}\n{PROSE}",
+    # Longer than a status can be: at the end only the mark goes and these words stay.
+    "<bons " + "hit the weak point and back off " * 9 + "\n" + PROSE,
+)
+
+CORRECT = (
+    "<bonsai-status>Checking the mantis lords</bonsai-status>\n" + PROSE,
+    "<bonsai-status>Checking\nthe mantis lords</bonsai-status>" + PROSE,
+    "Hi\n<bonsai-status>One</bonsai-status>\n\nBody\n<bonsai-status>Two\nlines</bonsai-status>\n" + PROSE,
+    f"<bonsai-status>Checking</bonsai-status>\n{B}bonsai-spoiler\nThe boss is your father.\n{B}\n{PROSE}",
+    "No mark at all, </b> and </status> in it.\n" + PROSE,
+)
+
+
+def _frames(answer: str) -> list[str]:
+    return [extract_bonsai_status(answer[:end])[1] for end in range(1, len(answer) + 1)]
+
+
+def _as_before(answer: str) -> list[tuple]:
+    with patch(_STEP, side_effect=lambda raw: raw):
+        return [extract_bonsai_status(answer[:end]) for end in range(1, len(answer) + 1)]
+
+
+def _problems(shown: str) -> list[str]:
+    """What no frame may show: any part of a status mark, or a hidden word outside its cover."""
+    found = []
+    shown = shown.removesuffix("back off <")  # PROSE's own "<", a real character once a space follows it
+    if re.search(r"</?bons|</?status|</s?\Z|<\Z", shown, re.IGNORECASE) or "ai-stat" in shown.replace(" ", ""):
+        found.append("part of a mark")
+    for word in ("Checking", "asking", "mantis"):
+        if word in shown:
+            found.append("the words of the status")
+    outside = strip_fenced_blocks(shown)[0]
+    if "father" in outside or "blind" in outside:
+        found.append("a hidden word without its cover")
+    return found
+
+
+def _screen(*pieces: str) -> list[str]:
+    """Every text the screen is handed while the answer streams, one letter per flush, the last one left out."""
+    seen: list[str] = []
+    with patch("backend.ask.ollama_chat_stream.OLLAMA_DELTA_PARSE_INTERVAL_S", 0):
+        ask_with_fake_pieces(
+            *pieces, chunk=1, on_delta=lambda text, done, *_a, **_k: None if done else seen.append(text)
+        )
+    return [cover_named_spoilers(text, ["Hollow Knight"], hold_back_incomplete_trailing=True) for text in seen]
+
+
+class WordsAfterARuledOutMarkShowWhileStreaming(unittest.TestCase):
+    def test_the_screen_gets_the_words_long_before_the_answer_ends(self) -> None:
+        for line in RULED_OUT_LINES:
+            with self.subTest(line):
+                seen = _screen(f"{line}\n{PROSE}")
+                first = next((i for i, text in enumerate(seen) if text), len(seen))
+                self.assertLessEqual(first, len(line) + 2)
+                self.assertIn(PROSE.split("\n")[0], seen[len(line) + 1 + len(PROSE.split("\n")[0])])
+
+    def test_no_text_the_screen_gets_holds_part_of_a_mark_or_an_uncovered_word(self) -> None:
+        for answer in (*RELEASED, *HELD):
+            for shown in _screen(answer):
+                self.assertEqual(_problems(shown), [], (answer, shown))
+
+    def test_every_frame_after_the_mark_is_the_frame_of_the_same_answer_without_it(self) -> None:
+        # So everything after the mark, covers included, is treated exactly as in an ordinary answer.
+        for line in RULED_OUT_LINES:
+            for after in AFTER:
+                with self.subTest(line=line, after=after):
+                    self.assertEqual(_frames(f"{line}\n{after}")[: len(line)], [""] * len(line))
+                    self.assertEqual(_frames(f"{line}\n{after}")[len(line) + 1 :], _frames(after))
+
+    def test_the_text_only_grows_and_ends_as_the_finished_answer(self) -> None:
+        for answer in RELEASED:
+            frames = _frames(answer)
+            for before, now in zip(frames, frames[1:]):
+                self.assertTrue(now.startswith(before.removesuffix("<").rstrip()), (before, now))
+            self.assertEqual(frames[-1], extract_final_bonsai_status(answer)[1])
+
+    def test_a_closing_tag_on_a_later_line_never_shows(self) -> None:
+        for close in ("</bonsai-status>", "</status>"):
+            answer = f"<bons you're asking\nabout the lords{close}\n{PROSE}"
+            for shown in _frames(answer):
+                self.assertEqual(_problems(shown), [], shown)
+            self.assertEqual(_frames(answer)[-1], f"about the lords\n{PROSE}")
+        # A misspelled closing tag still hides what follows it until the end.
+        for shown in _frames(f"<bonsai-stat>Checking\nthe lords</bonsai-stat>\n{PROSE}"):
+            self.assertEqual(_problems(shown), [], shown)
+            self.assertNotIn("Hit", shown)
+
+    def test_a_correct_mark_begun_on_the_broken_marks_line_is_waited_for(self) -> None:
+        start = "<bons asking <bonsai-status>Checking\nthe ending where he is your father</bonsai-status> more\n"
+        frames = _frames(start + PROSE)
+        self.assertEqual(frames[: len(start)], [""] * len(start))
+        self.assertEqual(frames[len(start) :], _frames(PROSE))
+
+    def test_a_later_mark_hides_again_until_it_is_settled(self) -> None:
+        answer = f"<bons asking\nOne.\n<bonsai-stat Checking\nTwo.\n<bonsai-status>Checking</bonsai-status>\nThree.\n<bonsai-status>Che"
+        for shown in _frames(answer):
+            self.assertEqual(_problems(shown), [], shown)
+        self.assertEqual(re.sub(r"\n+", " ", _frames(answer)[-1]), "One. Two. Three.")
+
+    def test_a_mark_at_a_joining_point_of_two_pieces(self) -> None:
+        opened = f"Hi.\n{B}bonsai-spoiler\nThe boss is"
+        for first, second in (
+            ("Hi.\n<bons asking about", f"{B}bonsai-spoiler\nThe boss is your father\n{B}\n{PROSE}"),
+            (opened, f"<bons asking about\n{B}bonsai-spoiler\nyour father\n{B}\n{PROSE}"),
+            (f"Hi.\n{B}bons", f"<bons asking about\n{B}bonsai-spoiler\nyour father\n{B}\n{PROSE}"),
+            ("Hi.\n<bonsai-sta", f"tus>Checking</bonsai-status>\n{PROSE}"),
+        ):
+            for shown in _screen(first, second):
+                self.assertEqual(_problems(shown.replace("```bons\n", "")), [], (first, second, shown))
+
+
+class WhatIsNotCertainStaysAsItWas(unittest.TestCase):
+    def test_a_form_that_is_not_certain_is_hidden_on_every_frame_as_before(self) -> None:
+        for answer in HELD:
+            with self.subTest(answer):
+                self.assertEqual([(None, f) for f in _frames(answer)], [(None, f) for _s, f in _as_before(answer)])
+
+    def test_a_correct_mark_does_not_change_by_one_frame(self) -> None:
+        for answer in CORRECT:
+            with self.subTest(answer):
+                now = [extract_bonsai_status(answer[:end]) for end in range(1, len(answer) + 1)]
+                self.assertEqual(now, _as_before(answer))
+
+
+if __name__ == "__main__":
+    unittest.main()

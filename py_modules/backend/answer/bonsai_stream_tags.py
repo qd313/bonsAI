@@ -32,7 +32,8 @@ that supports it can wrap a short status inside a
 *complete* tag seen -- not the first, so the line keeps moving instead of
 freezing the moment the earliest tag closes -- and a tag still being typed
 out is hidden by `_strip_incomplete_bonsai_status_open()` rather than shown
-half-written.
+half-written. A misspelled opening tag stops hiding the answer once its line has
+ended (`_let_words_after_ruled_out_marks_through()`); in any doubt the words wait.
 
 Building the plugin's own line, when the model has not said anything yet:
  1. `format_thinking_phase()` is the entry point, given a known phase name
@@ -252,6 +253,54 @@ def status_marks_for_log(raw: str) -> str:
     )
 
 
+# A misspelled or cut-short status opener that cannot be the start of any other mark: "<bons" and then words,
+# or at least "<bonsai-st" and then ">" or words. Anything else that starts "<bons" keeps hiding what follows:
+# "<bonsai-spy-lies>" and "<bonsai-spoiler>" stand before words nobody may read yet, a shorter "<bonsai-s" could
+# be either of them, and a name that breaks off at the end of its line may go on in the next one.
+_RULED_OUT_OPEN_RE = re.compile(r"<(?:bons[ \t]+[^\s>]|bonsai-st(?:a(?:t(?:us?)?)?)?(?:>|[ \t]+[^\s>]))", re.IGNORECASE)
+# On a broken mark's line, any of these may belong to a cover or a choice block.
+_COVER_HINT_RE = re.compile(r"[`~]|spoiler", re.IGNORECASE)
+# A closing tag still arriving at the very end of the text.
+_CLOSE_ARRIVING_RE = re.compile(r"</(?:b(?:on?)?|s(?:t(?:a(?:tu?)?)?)?)?\Z", re.IGNORECASE)
+
+
+def _let_words_after_ruled_out_marks_through(raw: str) -> str:
+    """Take out the broken status marks that can no longer become real ones, while the answer still streams.
+
+    ``raw`` has no complete status tag left in it. A misspelled opener counts as closed only by a closing tag on
+    its own line, so once that line has ended it is a slip, and the words on the next lines are the answer. The
+    mark goes with its line, exactly as in ``_remove_broken_status_marks`` when the answer has ended.
+
+    It stops at the first mark it is not sure of, and the caller hides everything from there on: a correct
+    ``<bonsai-status>`` (its closing tag may come lines later and take the words between with it), a mark that
+    may be something else (``_RULED_OUT_OPEN_RE``), a line holding another ``<`` or a hint of a cover, a mark
+    inside a block still open, and a line too long to be a status (at the end its words are kept).
+    """
+    out: list[str] = []
+    pos = 0
+    for m in _BROKEN_OPEN_RE.finditer(raw):
+        start = m.start()
+        if start < pos:
+            continue
+        eol = raw.find("\n", m.end())
+        if eol < 0 or m.group(0).lower() == _BONSAI_STATUS_OPEN or not _RULED_OUT_OPEN_RE.match(raw, start):
+            break
+        if eol - start > _STATUS_CAP_CHARS or "<" in raw[start + 1 : eol]:
+            break
+        if _COVER_HINT_RE.search(raw, raw.rfind("\n", 0, start) + 1, eol) or len(_FENCE_RUN_RE.findall(raw[:start])) % 2:
+            break
+        out.append(raw[pos:start].rstrip(" \t"))
+        pos = eol
+    if not out:
+        return raw
+    text = "".join(out) + raw[pos:]
+    # The status may have run on to a later line, so its closing tag can still come: whole, it goes as it does
+    # at the end; half-written or misspelled, it hides what follows.
+    text = _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", text))
+    broken_close = text.lower().find("</bons")
+    return _CLOSE_ARRIVING_RE.sub("", text if broken_close < 0 else text[:broken_close])
+
+
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
     """Hide a still-streaming status tag (full open, partial `<bons…`, or broken `<bons you're…`)."""
     lower = raw.lower()
@@ -316,7 +365,7 @@ def extract_bonsai_status(text: str) -> Tuple[Optional[str], str]:
 def extract_final_bonsai_status(text: str) -> Tuple[Optional[str], str, list[str]]:
     """The same for an answer whose stream has ended: (summary, text, which broken marks were removed).
 
-    While an answer streams, a tag that has not closed yet is hidden, together with everything
+    While an answer streams, a tag that may still close is hidden, together with everything
     after it, because the next piece may close it. Once the stream has ended nothing more is
     coming, so a tag that never closed, or whose opener or closing tag is broken, is a slip of the
     model's, and the sentences written after it are the answer. Only the broken marks come out.
@@ -360,6 +409,8 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
     if final:
         stripped, cases = _remove_broken_status_marks(stripped)
         stripped = stripped.replace(PIECE_BREAK, "")
+    else:
+        stripped = _let_words_after_ruled_out_marks_through(stripped)
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
     return summary, stripped, cases

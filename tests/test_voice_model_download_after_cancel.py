@@ -147,11 +147,12 @@ class StarterSetSpeechDownloadTests(unittest.IsolatedAsyncioTestCase):
 class RunInOwnThreadTests(unittest.IsolatedAsyncioTestCase):
     async def test_each_call_gets_a_thread_of_its_own_that_is_not_the_pools(self) -> None:
         names = [await run_in_own_thread(lambda: threading.current_thread().name, "my-job") for _ in range(2)]
-        ids = [await run_in_own_thread(threading.get_ident, "my-job") for _ in range(2)]
+        # Compare the threads themselves, not their numbers: Linux gives a finished thread's number to the next one.
+        threads = [await run_in_own_thread(threading.current_thread, "my-job") for _ in range(2)]
         self.assertEqual(names, ["my-job", "my-job"])
-        self.assertNotEqual(ids[0], ids[1])
-        pooled = await asyncio.to_thread(threading.get_ident)
-        self.assertNotIn(pooled, ids)
+        self.assertIsNot(threads[0], threads[1])
+        pooled = await asyncio.to_thread(threading.current_thread)
+        self.assertNotIn(pooled, threads)
 
     async def test_the_answer_and_a_raised_error_both_reach_the_waiter(self) -> None:
         self.assertEqual(await run_in_own_thread(lambda: 41 + 1, "my-job"), 42)

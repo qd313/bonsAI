@@ -1484,8 +1484,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               onMoveDownPast: liveStoppedNoWords
                 ? () => focusDownFromReplyUtilityRowOrPermHint(queryLiveTurnSlot())
                 : undefined,
-              /* Stopped with no words: this question itself. onRetryLastResponse would ask what is in the question box. */
-              onRetry: liveStoppedNoWords && liveQuestion
+              /* Stopped: this question itself. onRetryLastResponse would ask what is in the question box. */
+              onRetry: expandedTurnKey === "live" && askStopped && !isAsking && liveQuestion
                 ? () => void onAskOllama?.(liveQuestion, { threadQuestionDisplay: liveQuestion })
                 : expandedTurnKey === "live" ? onRetryLastResponse : undefined,
               retryDisabled: isAsking,

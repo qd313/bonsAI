@@ -8,7 +8,8 @@
  * Used for: stoppedLine.tsx, MainTabChatTranscript.tsx, buildTurnHeaderElement.tsx, liveTurnFocusGraph.ts.
  *
  * Does not: Walk down from the chat's name on such a chat; that goes to the question box (nameRowWayIn.test.tsx). An
- * answer stopped after some words is in MainTabChatTranscript.replyBlock.test.tsx and .stoppedAnswer.test.tsx.
+ * answer stopped after some words is in MainTabChatTranscript.replyBlock.test.tsx and .stoppedAnswer.test.tsx; only its
+ * live round arrow is here.
  */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
@@ -94,6 +95,17 @@ describe("a question stopped before any words came", () => {
     const onRetryLastResponse = vi.fn();
     const over = { ...RIGHT_AFTER, askThreadDisplayQuestion: QUESTION, unifiedInput: "something else typed since", onAskOllama, onRetryLastResponse };
     fireEvent.click(draw(over, [], "live").querySelector(`[aria-label="${RETRY}"]`)!);
+    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
+    expect(onRetryLastResponse, "this one asks what is in the box").not.toHaveBeenCalled();
+  });
+
+  it("stopped after some words, before the chat is read again: the arrow asks that question, not the box", () => {
+    const onAskOllama = vi.fn();
+    const onRetryLastResponse = vi.fn();
+    const over = { ...RIGHT_AFTER, askThreadDisplayQuestion: QUESTION, ollamaResponse: "Take Shaman Stone.", unifiedInput: "something else typed since", onAskOllama, onRetryLastResponse };
+    const root = draw(over, [], "live");
+    expect(under(root)).toContain("Take Shaman Stone.");
+    fireEvent.click(root.querySelector(`[aria-label="${RETRY}"]`)!);
     expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
     expect(onRetryLastResponse, "this one asks what is in the box").not.toHaveBeenCalled();
   });

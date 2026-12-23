@@ -46,6 +46,19 @@ export const SHEET_REMOVED = "Removed. Ask won't read it again.";
 export const SHEET_REMOVING = "Removing…";
 export const SHEET_SHOW_ALL = "Show all notes";
 
+/*
+ * The list scrolls, so it cuts off whatever sticks out of it, and the highlight is drawn 4 points outside a row. The
+ * list keeps this much room inside every edge and gives it back with a margin as wide, so no line of the box moves.
+ * Content-box keeps the height cap measuring the notes alone, so a list that fitted does not start to scroll.
+ */
+const RING_ROOM_PX = 5;
+const LIST_RING_ROOM: React.CSSProperties = {
+  padding: RING_ROOM_PX,
+  margin: -RING_ROOM_PX,
+  scrollPadding: RING_ROOM_PX,
+  boxSizing: "content-box",
+};
+
 const SWITCH_W = 34;
 const SWITCH_H = 18;
 
@@ -266,7 +279,7 @@ export function UserNotesSheet({ onClose, load = listUserNotes, readIds }: UserN
             Your notes
           </div>
           <div style={{ fontSize: textPx(11), color: "#8fa8c4", marginBottom: 8 }}>{SHEET_SAY}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "46vh", overflowY: "auto" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: "46vh", overflowY: "auto", ...LIST_RING_ROOM }}>
             {notes === null ? <div style={{ color: "#8fa8c4" }}>Loading your notes…</div> : null}
             {notes !== null && notes.length === 0 ? <div style={{ color: "#8fa8c4" }}>{SHEET_EMPTY}</div> : null}
             {shown.map((note) => (

@@ -20,8 +20,9 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from backend.chats.chat_slot_service import MAX_CHAT_SLOTS, _upsert_index_row, load_index, sanitize_slot
+from backend.chats.chat_slot_service import MAX_CHAT_SLOTS, _upsert_index_row, load_index, sanitize_slot, save_index
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("deck_place_chat", ROOT / "scripts" / "deck_place_chat.py")
@@ -59,7 +60,7 @@ class FakeDeck:
         if command.startswith(f"test ! -e {D}/"):
             return (1 if command[len(f"test ! -e {D}/"):] in self.files else 0), b""
         if command.startswith(f"mkdir -p {D} && cat > {D}/"):
-            name = command.split(f"cat > {D}/")[1].split(".tmp")[0]
+            name = command.rsplit(f"{D}/", 1)[1]  # where the written file ends up
             self.assert_command(command, placer.cmd_write(name))
             if name == self.fail_write:
                 return 1, b""
@@ -83,6 +84,23 @@ class WithFolder(unittest.TestCase):
 
     def chat(self, recipe="two-covers", token="aaaa1111"):
         return placer.chat_from_recipe(recipe, NOW, token)
+
+
+class TemporaryNameTests(WithFolder):
+    def test_the_tool_and_the_plugin_never_write_through_the_same_temporary_file(self):
+        moved_from = []
+        real_replace = os.replace
+
+        def note(src, dst):
+            moved_from.append(os.path.basename(src))
+            real_replace(src, dst)
+
+        with patch("backend.chats.chat_slot_service.os.replace", side_effect=note):
+            save_index(self.dir, {"slots": []})
+        theirs = moved_from[0]
+        ours = placer.cmd_write("index.json").split(" && mv ")[1].split()[0].rsplit("/", 1)[1]
+        self.assertNotEqual(ours, theirs)
+        self.assertTrue(ours.endswith(".tmp"), ours)
 
 
 class RecipeShapeTests(WithFolder):
@@ -217,7 +235,7 @@ class PlaceTests(WithFolder):
     def test_the_command_texts_are_the_documented_ones(self):
         cid = "placed-x-1"
         self.assertEqual(placer.cmd_read_index(), f"if [ -f {D}/index.json ]; then cat {D}/index.json; else echo @@NOINDEX; fi")
-        self.assertEqual(placer.cmd_write(f"{cid}.json"), f"mkdir -p {D} && cat > {D}/{cid}.json.tmp && mv {D}/{cid}.json.tmp {D}/{cid}.json")
+        self.assertEqual(placer.cmd_write(f"{cid}.json"), f"mkdir -p {D} && cat > {D}/{cid}.json.placer.tmp && mv {D}/{cid}.json.placer.tmp {D}/{cid}.json")
         self.assertEqual(placer.cmd_remove_chat(cid), f"rm -f -- {D}/{cid}.json")
         self.assertEqual(placer.cmd_remove_index(), f"rm -f -- {D}/index.json")
         self.assertEqual(len(placer.show_commands()), 6)
@@ -313,6 +331,27 @@ class RaceTests(WithFolder):
         self.assertEqual(os.listdir(self.dir), [])
 
 
+class ASavingDeck(FakeDeck):
+    """A Deck whose plugin saves the chat list (one more turn counted) right after the script reads it."""
+
+    def __init__(self, deck, saves):
+        super().__init__(deck.files)
+        self.saves = saves
+
+    def __call__(self, command, data=None):
+        result = super().__call__(command, data)
+        if command == placer.cmd_read_index() and self.saves:
+            self.saves -= 1
+            rows = json.loads(self.files["index.json"])
+            next(r for r in rows["slots"] if r["id"] == "c0")["turn_count"] += 1
+            self.files["index.json"] = placer.dump_json(rows)
+        return result
+
+
+def _counts(deck):
+    return {r["id"]: r["turn_count"] for r in json.loads(deck.files["index.json"])["slots"]}
+
+
 class TakeBackTests(WithFolder):
     def placed(self, files):
         deck = FakeDeck(files)
@@ -353,6 +392,24 @@ class TakeBackTests(WithFolder):
         written = [c for c, _ in deck.sent[sent_before:] if c.startswith("mkdir")]
         self.assertEqual(written, [])
         self.assertEqual(deck.files, {"index.json": original})
+
+    def test_a_list_the_plugin_saves_between_the_look_and_the_write_is_not_written_over(self):
+        deck, cid = self.placed({"index.json": an_index(2)})
+        busy = ASavingDeck(deck, saves=1)
+        said = placer.take_back(HOST, cid, busy, self.dir)
+        self.assertEqual(_counts(busy), {"c0": 3, "c1": 2})  # the turn saved meanwhile is still counted
+        self.assertIn("not byte for byte", said[0])
+        self.assertNotIn(f"{cid}.json", busy.files)
+
+    def test_a_list_that_keeps_being_saved_stops_the_take_back_with_nothing_changed(self):
+        deck, cid = self.placed({"index.json": an_index(2)})
+        busy = ASavingDeck(deck, saves=2)
+        with self.assertRaisesRegex(placer.Refusal, "chat list changed"):
+            placer.take_back(HOST, cid, busy, self.dir)
+        self.assertEqual([c for c, d in busy.sent if d is not None or c.startswith("rm ")], [])
+        self.assertIn(f"{cid}.json", busy.files)
+        placer.take_back(HOST, cid, busy, self.dir)  # the record is kept: running it again works
+        self.assertEqual(_counts(busy), {"c0": 4, "c1": 2})
 
     def test_it_never_touches_a_chat_it_did_not_place(self):
         original = an_index(2)

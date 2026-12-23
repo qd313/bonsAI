@@ -25,12 +25,15 @@ Does not: Run shell text built from anything but a placed chat's own id, which i
     Lose a chat made on the Deck while it runs: it reads the chat list again right before writing it back, checks
     that copy's checksum is unchanged, starts once from the fresh copy if it moved, then stops with a plain message
     (the chat file it wrote is removed; the chat list was not touched).
+    Taking back looks again in the same way, so an answer saved while it runs keeps its count in the list: it
+    starts once from the fresh copy, then stops with nothing changed (run it again).
+    Its temporary files end in .placer.tmp, never the plugin's own .tmp name, so neither can move the other's.
     The commands it sends over SSH, in the one form `ssh <host> '<command>'`, and no others (D is the Deck's
     chat folder, ~/homebrew/settings/bonsAI/chat_slots):
         if [ -f D/index.json ]; then cat D/index.json; else echo @@NOINDEX; fi
         test ! -e D/<id>.json
-        mkdir -p D && cat > D/<id>.json.tmp && mv D/<id>.json.tmp D/<id>.json   (the chat on standard input)
-        mkdir -p D && cat > D/index.json.tmp && mv D/index.json.tmp D/index.json (the list on standard input)
+        mkdir -p D && cat > D/<id>.json.placer.tmp && mv D/<id>.json.placer.tmp D/<id>.json   (the chat on standard input)
+        mkdir -p D && cat > D/index.json.placer.tmp && mv D/index.json.placer.tmp D/index.json (the list on standard input)
         rm -f -- D/<id>.json            (--remove, or a placing that failed half way)
         rm -f -- D/index.json           (--remove, when the Deck had no chat list before the placing)
 """
@@ -54,6 +57,7 @@ NO_INDEX = "@@NOINDEX"
 # \Z, not $: "$" also matches just before a trailing newline, which a shell would run as a second command.
 HOST_RE = re.compile(r"\Adeck@\d{1,3}(\.\d{1,3}){3}\Z")
 ID_RE = re.compile(r"\Aplaced-[a-z0-9]+(-[a-z0-9]+)*\Z")
+TMP_SUFFIX = ".placer.tmp"  # not the plugin's ".tmp": two writers of one temporary name move each other's file
 FENCE = "`" * 3
 LABEL_PREFIX = "Placed: "
 
@@ -90,7 +94,7 @@ def cmd_write(name):
     if name != "index.json" and not (name.endswith(".json") and ID_RE.match(name[: -len(".json")])):
         raise Refusal(f"refusing to write {name!r}: not a chat this script places, and not the chat list")
     path = f"{DECK_DIR}/{name}"
-    return f"mkdir -p {DECK_DIR} && cat > {path}.tmp && mv {path}.tmp {path}"
+    return f"mkdir -p {DECK_DIR} && cat > {path}{TMP_SUFFIX} && mv {path}{TMP_SUFFIX} {path}"
 
 
 def cmd_remove_chat(chat_id):
@@ -406,6 +410,20 @@ def place(host, chat, run, record_dir, now=None):
     return record
 
 
+def list_change_to_take_back(record, chat_id, current):
+    """What taking the placed chat out of the list `current` needs: (command or None, its input, what to say)."""
+    if sha(current) == record.get("original_index_sha256"):
+        return None, None, "the chat list was already as it was before the chat was placed; left alone"
+    if sha(current) == record.get("new_index_sha256"):
+        original = record.get("original_index_b64")
+        if original is None:
+            return cmd_remove_index(), None, "the Deck had no chat list before; the one this script made is removed"
+        return cmd_write("index.json"), base64.b64decode(original), "the chat list is back as it was, byte for byte"
+    rows = index_without_row(parse_index(current), chat_id)
+    return (cmd_write("index.json"), dump_json(rows),
+            "the chat list had changed since the placing, so only this chat's row was taken out of it (not byte for byte)")
+
+
 def take_back(host, chat_id, run, record_dir):
     """Remove one placed chat and its row. The chat list goes back byte for byte when it is as this script left it.
 
@@ -423,20 +441,20 @@ def take_back(host, chat_id, run, record_dir):
         raise Refusal(f"the record was made for host {record.get('host')!r} and chat {record.get('id')!r}: they must match")
     said = []
     current = read_index(run)
-    if sha(current) == record.get("original_index_sha256"):
-        said.append("the chat list was already as it was before the chat was placed; left alone")
-    elif sha(current) == record.get("new_index_sha256"):
-        original = record.get("original_index_b64")
-        if original is None:
-            must(run, cmd_remove_index())
-            said.append("the Deck had no chat list before; the one this script made is removed")
-        else:
-            must(run, cmd_write("index.json"), base64.b64decode(original))
-            said.append("the chat list is back as it was, byte for byte")
-    else:
-        rows = index_without_row(parse_index(current), chat_id)
-        must(run, cmd_write("index.json"), dump_json(rows))
-        said.append("the chat list had changed since the placing, so only this chat's row was taken out of it (not byte for byte)")
+    # The plugin may save an answer while this runs, and writing what was worked out from the older list
+    # would lose that. Look again right before the write, as placing does: once more, then stop.
+    for attempt in (1, 2):
+        command, data, sentence = list_change_to_take_back(record, chat_id, current)
+        if command is None:
+            break
+        fresh = read_index(run)
+        if sha(fresh) == sha(current):
+            must(run, command, data)
+            break
+        if attempt == 2:
+            raise Refusal("the Deck's chat list changed twice while the chat was being removed; nothing was changed. Run it again.")
+        current = fresh
+    said.append(sentence)
     must(run, cmd_remove_chat(chat_id))
     os.remove(path)
     said.append(f"the chat file {chat_id}.json is removed")

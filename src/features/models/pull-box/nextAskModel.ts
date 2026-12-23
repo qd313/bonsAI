@@ -39,13 +39,14 @@ const licenceUses = (a: NextAskSettings, tag: string): boolean => {
 
 /**
  * Why the star of an installed Deck model cannot be used, in the words that stand under its name, or null when it can.
- * Only a PC that sent its list can lack a model: one that is off or still being asked is never said to lack it.
+ * Only a PC that sent its list can lack a model: one that is off or still being asked is never said to lack it, and with
+ * no address typed in no PC was asked at all.
  * In: Ollama's own name for the model, how far the PC's list is (null with the AI on this Deck) and the models on that
  * list that can answer.
  */
-export function whyStarIsOff(tag: string, pcList: "loading" | "ready" | "refused" | null, onPc: readonly string[]): string | null {
+export function whyStarIsOff(tag: string, pcList: "loading" | "ready" | "refused" | "noAddress" | null, onPc: readonly string[]): string | null {
   if (pcList === null || onPc.includes(tag)) return null;
-  return { loading: "Checking the PC…", refused: "PC did not answer", ready: "Not on the PC" }[pcList];
+  return { loading: "Checking the PC…", refused: "PC did not answer", noAddress: "No PC address", ready: "Not on the PC" }[pcList];
 }
 
 /** Why Ask would not use `tag` though it is first in the order ("missing": not on the computer the AI runs on), or null when it would. */

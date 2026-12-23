@@ -58,8 +58,8 @@
  *    with toggleSelected() (confirming first for a large "stretch"
  *    download, and for switching to Tier 2 if it is open-weight), or, for
  *    an already-installed model, calls pinModelForAsk() to move it to the
- *    front of the Ask try-order. With the AI on a PC that lacks the model, is off
- *    or is still being asked, the star is dimmed, the reason stands under the
+ *    front of the Ask try-order. With the AI on a PC that lacks the model, is off,
+ *    is still being asked or has no address, the star is dimmed, the reason stands under the
  *    name (whyStarIsOff()), and a press does nothing.
  * 4. Its own X button calls confirmDelete(), which refuses to remove
  *    whichever tag is actively answering Ask right now.

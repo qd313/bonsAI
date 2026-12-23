@@ -82,8 +82,11 @@ export type TryOrderPlaces = {
   reset: () => Promise<void>;
   /** True when the AI runs on a PC, so the list belongs to that computer. */
   onPc: boolean;
-  /** With the AI on a PC: how far its answer to "which models do you have" is ("refused": none came). Null with the AI on this Deck. */
-  pcList: PcList["state"] | null;
+  /**
+   * With the AI on a PC: how far its answer to "which models do you have" is ("refused": none came; "noAddress": none was
+   * asked, because no address is typed in). Null with the AI on this Deck.
+   */
+  pcList: PcList["state"] | "noAddress" | null;
   /** With the AI on a PC: each of its models' size in GB, as that PC reports it (empty otherwise or when unknown). */
   pcSizeGbByTag: Record<string, number>;
   /** With the AI on a PC that answered: how many models it has (note-search ones too) and their sizes added up. */
@@ -378,7 +381,7 @@ export function useTryOrderPlaces(a: {
     isAutomatic: shown[kind].length === 0,
     reset,
     onPc,
-    pcList: onPc ? pc.state : null,
+    pcList: !onPc ? null : pcAddress ? pc.state : "noAddress",
     pcSizeGbByTag,
     pcModels:
       onPc && pc.state === "ready"

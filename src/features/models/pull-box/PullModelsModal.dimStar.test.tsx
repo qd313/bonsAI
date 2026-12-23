@@ -3,7 +3,8 @@
  *
  * Purpose: Pins board 13, tab 3, pick B. With the AI on a PC, a model that only this Deck has cannot answer. Its star is
  * dimmed with "Not on the PC" under the name; with the PC off every star says "PC did not answer"; while the box still
- * asks, "Checking the PC…". Steam's ring lands on such a star, and A there neither saves anything nor closes the box.
+ * asks, "Checking the PC…". With no PC address typed in, no PC was asked, so every star says "No PC address" (board 17,
+ * tab 3, pick A). Steam's ring lands on such a star, and A there neither saves anything nor closes the box.
  * Before it the press was saved without a word and the star stayed empty.
  *
  * Does not: measure the row (PullModelsModal.listRoom.test.tsx does).
@@ -113,6 +114,24 @@ describe("a star with the AI on a PC", () => {
       await settle();
       expect(star(c, tag).textContent).toBe("\u2606");
     }
+    expect(saves()).toHaveLength(0);
+    expect(toaster.toast).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["nothing typed", ""],
+    ["only spaces", "   "],
+  ])("no PC address (%s): every star says so, no PC is asked, and A saves nothing", async (_what, ollamaIp) => {
+    const c = await open({ ...PC, ollamaIp });
+    for (const tag of [BOTH, DECK_ONLY, DECK_ONLY_OTHER]) {
+      expect([isDim(c, tag), why(c, tag)], tag).toEqual([true, "No PC address"]);
+      expect(pressA(star(c, tag))).toBe(true);
+      fireEvent.click(star(c, tag));
+      await settle();
+    }
+    expect(c.textContent).not.toContain("did not answer");
+    expect(c.textContent).toContain("Enter a PC address on the Ollama tab first"); // the line beside "Try order for"
+    expect(getRpcCallLog().filter((r) => r.method === "test_ollama_connection" && String(r.args[0]).startsWith(PC.ollamaIp))).toHaveLength(0);
     expect(saves()).toHaveLength(0);
     expect(toaster.toast).not.toHaveBeenCalled();
   });

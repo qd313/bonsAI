@@ -42,6 +42,7 @@
  *     asking `activeElement` which reply stop has focus (see uiDocument's `elementHasGamepadFocus`),
  *     one file further up the chain.
  */
+import { forgetAnswerPartLeft } from "./answerPartLeft";
 import { rememberUiDocument, uiGamepadFocusElement } from "./uiDocument";
 
 const bubbleByKey = new Map<string, HTMLElement>();
@@ -70,6 +71,7 @@ export function registerAnswerBubbleNav(answerKey: string, holder: BubbleNavHold
  * — that verification, not this call, is what reports success.
  */
 export function takeAnswerBubbleNavFocus(answerKey: string): void {
+  forgetAnswerPartLeft();
   try {
     bubbleNavByKey.get(answerKey)?.current?.TakeFocus?.(true);
   } catch {

@@ -25,7 +25,7 @@ export type PanelNavEl = HTMLElement & { __nav?: Handlers };
 export type MoveKey = "onMoveUp" | "onMoveDown" | "onMoveLeft" | "onMoveRight";
 
 /** The handlers Steam itself calls on a Focusable, kept on the element for `press`. */
-const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onCancelButton"];
+const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onCancelButton", "onGamepadFocus"];
 
 export interface PanelPage {
   doc: Document;

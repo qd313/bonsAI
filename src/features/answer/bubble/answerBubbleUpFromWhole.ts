@@ -36,7 +36,7 @@ import { stepUpIntoSection } from "./answerBubbleCoverUp";
 import { landGoingUpInPlace, landGoingUpInto } from "./answerBubbleWordsUp";
 
 /** The topmost part whole on screen, else the one showing the most (the lower on a tie), else undefined. */
-function partToRing(parts: HTMLElement[], scroll: HTMLElement): HTMLElement | undefined {
+export function partToRing(parts: HTMLElement[], scroll: HTMLElement): HTMLElement | undefined {
   const whole = parts.find((el) => elementIsWhollyInBandOf(el, scroll));
   if (whole) return whole;
   const paneTop = scroll.getBoundingClientRect().top;

@@ -135,8 +135,7 @@ import {
   resolveFocusedAnswerBubble,
   takeAnswerBubbleNavFocus,
 } from "../../../shared/dpad/answerBubbleElRegistry";
-import { elementHasFocus, getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
-import { refocusPanelWindowIfLost } from "../../../shared/dpad/navFocusRegistry";
+import { getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 
 import {
   CUT_TOLERANCE_PX, SECTION_TOP_PAD_PX, bandHeightOf, elementIsWithinViewportOf,
@@ -165,6 +164,7 @@ import { focusedAnswerStopIndex, orderedAnswerStops } from "../../../shared/dpad
 import { focusQuestionTextRightAbove } from "../transcript/questionTextStop";
 import { handRingToBox, landOnBox, noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
+import { ringLeftWhole, stepDownFromWhole } from "./answerBubbleDownFromWhole";
 import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
 import { stepIntoPartFromWhole } from "./answerBubbleUpFromWhole";
 import { forgetUpWalk, landGoingUpInto, settleBoxGoingUp, wordStepUp } from "./answerBubbleWordsUp";
@@ -601,26 +601,12 @@ export function handleAnswerBubbleMoveDown(
   answerKey?: string
 ): boolean {
   noteWhereRingLanded();
+  const step = () => moveDownInAnswer(bubbleEl, focusedChunkRef, chunkTotal, answerKey);
   const bubble = resolveAnswerBubbleEl(answerKey, bubbleEl);
-  if (!bubble || uiGamepadFocusElement() !== bubble) {
-    return moveDownInAnswer(bubbleEl, focusedChunkRef, chunkTotal, answerKey);
-  }
-  /*
-   * Steam's ring is on the whole bubble, not on one of its sections (one tall ring the width of the
-   * answer: without the steps below, Down is dead until Steam restarts). The step below hops into a
-   * section with a plain focus(), and while the panel's page is without the browser's focus (Quick
-   * Access back from another of its tabs) that hop moves the page's
-   * focus and leaves Steam's ring where it was. The press would still be reported as used, so every Down
-   * would do the same nothing. So: ask for the panel's focus first, which lets the hop take the ring; and if the
-   * hop still left the ring behind (the page's focus went in, the ring did not), decline the press, so
-   * the bubble's own Down goes on to the row under the answer by Steam's own transfer. A press that only
-   * scrolled the panel, the ring and the page's focus both still on the bubble, is a press that moved.
-   */
-  refocusPanelWindowIfLost();
-  if (!moveDownInAnswer(bubble, focusedChunkRef, chunkTotal, answerKey)) return false;
-  if (uiGamepadFocusElement() !== bubble) return true;
-  const sections = answerKey ? orderedAnswerStops(answerKey, bubble) : [];
-  return !sections.some((section) => elementHasFocus(section));
+  /* Steam's ring round the whole answer, not on one of its sections: into the first one on screen. */
+  if (bubble && uiGamepadFocusElement() === bubble) return stepDownFromWhole(bubble, answerKey, step);
+  ringLeftWhole();
+  return step();
 }
 
 /** One Down press inside the answer: the order in the drawing at the top of this file. */
@@ -681,12 +667,15 @@ function moveDownInAnswer(
   /*
    * A cover ahead is one in the ring's own section or the section right after it, never further: a cover
    * two sections on, already on screen, would take the ring past a whole short section between (Up walks
-   * through that section, so the walks would not match). With the ring on the bubble itself, any.
+   * through that section, so the walks would not match). With the ring on the bubble itself, one in the first
+   * section on screen, the one Down goes to.
    */
   const own = ringSection(bubble, answerKey);
   const sections = answerKey ? orderedAnswerStops(answerKey, bubble) : [];
   const following = own ? sections[sections.indexOf(own) + 1] : undefined;
-  const near = (el: HTMLElement) => !own || own.contains(el) || Boolean(following?.contains(el));
+  const others = own ? [] : sections.filter((section) => section !== sections.find(inView));
+  const near = (el: HTMLElement) =>
+    own ? own.contains(el) || Boolean(following?.contains(el)) : !others.some((section) => section.contains(el));
   const fence = findNextSpoilerFenceInView(bubble, (el) => inView(el) && near(el), anchor);
   /*
    * Same diversion, same reason, for a DRG Survivor glossary term chip (tap-to-define
@@ -702,12 +691,12 @@ function moveDownInAnswer(
    * this purpose is that stop (`walkAnchor`), so it and the ones before it are not offered again.
    * Only words of the ring's own section: a word in the next section comes after that section's box,
    * which Down skipped when the word was already on screen (on the Deck, Down went from the last
-   * word of section 1 to the first of section 2).
+   * word of section 1 to the first of section 2). With the ring on the bubble itself none, for the same reason.
    */
   const termChip = findNextDrgGlossaryTermChipInView(
     bubble,
     (el) =>
-      inView(el) && (!own || own.contains(el)) &&
+      inView(el) && (own ? own.contains(el) : !sections.some((section) => section.contains(el))) &&
       (!anchored || Boolean(anchor!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)),
     "down",
   );

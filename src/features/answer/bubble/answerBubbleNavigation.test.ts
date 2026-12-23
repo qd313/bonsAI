@@ -210,6 +210,7 @@ describe("walking answer sections with the D-pad", () => {
     stops[1]!.appendChild(fence);
     registerSpoilerFence("s1", fence);
     bubble.focus();
+    moveDown(bubble); // the first section comes before a cover in the second
 
     expect(moveDown(bubble)).toBe(true);
     expect(document.activeElement).toBe(fence);
@@ -249,6 +250,8 @@ describe("walking answer sections with the D-pad", () => {
     stops[1]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
     bubble.focus();
+    moveDown(bubble); // section 0
+    moveDown(bubble); // section 1, which holds the chip
 
     expect(moveDown(bubble)).toBe(true);
     expect(document.activeElement).toBe(chip);
@@ -264,6 +267,7 @@ describe("walking answer sections with the D-pad", () => {
     stops[0]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
     bubble.focus();
+    moveDown(bubble); // section 0, the chip's own
 
     moveDown(bubble);
     expect(document.activeElement).toBe(chip);
@@ -296,6 +300,7 @@ describe("walking answer sections with the D-pad", () => {
     stops[0]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
     bubble.focus();
+    moveDown(bubble); // section 0, the chip's own
 
     moveDown(bubble); // chip
     moveDown(bubble); // section 1
@@ -315,6 +320,7 @@ describe("walking answer sections with the D-pad", () => {
     stops[0]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
     bubble.focus();
+    moveDown(bubble); // section 0, the chip's own
 
     moveDown(bubble);
     expect(document.activeElement).toBe(chip);
@@ -337,11 +343,13 @@ describe("walking answer sections with the D-pad", () => {
     stops[0]!.appendChild(chip);
     registerDrgGlossaryTermChip("kiting-1", chip);
     bubble.focus();
+    moveDown(bubble); // section 0, the chip's own
 
     moveDown(bubble); // chip
     moveDown(bubble); // section 1
 
     bubble.focus(); // re-entering the reply from the header
+    moveDown(bubble); // section 0
     expect(moveDown(bubble)).toBe(true);
     expect(document.activeElement).toBe(chip);
   });

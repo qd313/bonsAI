@@ -34,6 +34,7 @@
  * before), so reading the ring straight after asking cannot prove a transfer failed. That is why the memory is kept,
  * and why landing on the next section is not refused on such a reading.
  */
+import { forgetAnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
 import { focusAnswerStop } from "../../../shared/dpad/answerStopRegistry";
 import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
 import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
@@ -51,6 +52,7 @@ const givesBox = new WeakSet<HTMLElement>();
 
 /** At the start of a press: did the last ask put the ring on the section's box, or leave it on a stop inside? */
 export function noteWhereRingLanded(): void {
+  forgetAnswerPartLeft();
   const ring = uiGamepadFocusElement();
   if (!askedFor || !ring) return;
   if (ring === askedFor) {

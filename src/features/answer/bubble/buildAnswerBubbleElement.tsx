@@ -76,6 +76,8 @@ import {
   handleUpFromSpoilerCover,
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
+import { ringLeftWhole } from "./answerBubbleDownFromWhole";
+import { leftFromPart, ringBackOnAnswer } from "./answerBubbleReturn";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
 import { LowMemoryRoomBar } from "../transcript/lowMemoryRoomBar";
@@ -88,7 +90,6 @@ import {
   queryTurnSlot,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
-import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import {
   isDeckDirectionLeftEvent,
   isDeckDirectionRightEvent,
@@ -202,7 +203,7 @@ function captureBubble(answerKey: string): HTMLElement | null {
  * handleAnswerBubbleMoveDown/handleAnswerBubbleMoveUp above), so there is nothing for either
  * direction to reach here. The last section's own Right-into-Copy hand-off overrides this default
  * where it applies — it is spread in after `stopNavProps` as the last section's `lastNav`, below.
- * Left at a section is a dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts).
+ * Left at a section is a dead end: the first and second Left in a row hold and the third goes to Steam's menu (leftEdge.ts), from where Right comes back to it (answerBubbleReturn.ts).
  */
 export function stopNavProps(
   moveDown: () => boolean,
@@ -224,7 +225,7 @@ export function stopNavProps(
     },
     onMoveDown: () => moveDown(),
     onMoveUp: () => moveUp(),
-    onMoveLeft: (evt: unknown) => leftAtEdge("answer-section", evt),
+    onMoveLeft: (evt: unknown) => leftFromPart(evt),
     onMoveRight: () => true,
     onButtonDown: (button: unknown) => {
       if (isDownDeckButtonEvent(button)) return moveDown();
@@ -368,6 +369,7 @@ export function buildAnswerBubbleElement(
   };
 
   const moveUp = () => {
+    ringLeftWhole();
     const bubble = captureBubble(answerKey);
     /*
      * Parked on a fence? Then Up steps to the section above the fence's own
@@ -423,7 +425,12 @@ export function buildAnswerBubbleElement(
   /* Same direction wiring as stopNavProps, for the same measured reason. */
   const navHandlers = {
     onFocus: () => {
-      captureBubble(answerKey);
+      ringBackOnAnswer(captureBubble(answerKey));
+    },
+    /* Steam's own word that the ring is here: it comes also while the page lacks the browser's focus. */
+    onGamepadFocus: () => {
+      ringLeftWhole(); // the ring moved, so the next Down from the whole answer is a first one
+      ringBackOnAnswer(getRegisteredAnswerBubble(answerKey));
     },
     onActivate: () => {
       captureBubble(answerKey);

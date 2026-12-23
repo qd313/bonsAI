@@ -16,10 +16,10 @@ B12=../mockup-board-12/src
 B13=../mockup-board-13/src
 B16=../mockup-board-16/src
 OUT="${1:-bonsai-board-17.html}"
-FONT_400=fee0bfb0bf6bd966f91641db8929226f
-FONT_500=c5aa533235da69129175852be5f8ae84
-FONT_700=79d5e5d978b053edb7cc93b81c8c9c26
-FONT_900=636f19637db0c17d698e3f181cc84bc7
+FONT_400=4e7ea812662e80d16e5bbe57acc24cff
+FONT_500=6de91c10aa547d794753f30904def91e
+FONT_700=a3a18043786fb02edd3337fb2911eb42
+FONT_900=e35e781a75c45ba4a73c3324f75bf1d1
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 17: three small questions</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin. Three small questions, one per tab: which suggestion buttons show after a question about the story, how a question looks when you stopped it before any words came, and the words on a dimmed star when no PC address is typed in. Each tab shows today beside two other ways, at the real size of the Deck. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

@@ -1,5 +1,7 @@
 # Mock-up board 17: three small questions
 
+Page: https://claude.ai/artifact/X9Zny48LA1pAzpHUHmrwWN
+
 Made on 2026-12-23 for plan 114. Nothing here is built, and there are no picks yet. Not published when this was written.
 
 | Question | Ways drawn | Suggested | Pick |

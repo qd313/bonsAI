@@ -1,8 +1,12 @@
 import asyncio
 import unittest
 
-from backend.ask.game_ai_request import run_game_ai_request
-from backend.power.tdp_intent import parse_tdp_recommendation
+from backend_module_stubs import install_fcntl_and_decky_stubs
+
+install_fcntl_and_decky_stubs()
+
+from backend.ask.game_ai_request import run_game_ai_request  # noqa: E402
+from backend.power.tdp_intent import parse_tdp_recommendation  # noqa: E402
 
 
 _TDP_JSON_RESPONSE = (

@@ -35,7 +35,8 @@
  *     │  — if Run-on-Deck is OFF —                            │
  *     │ Saved Ollama hosts (LAN)  <- quick-pick buttons      │
  *     │ Save current PC address as quick host                │
- *     │ PC address [______]  [Test connection] [Find LAN]    │   (Find LAN: everyone)
+ *     │ PC address [______________________________________]  │   (the row's whole width)
+ *     │ its hint             [Test connection] [Find LAN]    │   (Find LAN: everyone)
  *     │ This Deck's IP: …                                    │
  *     │ Found on LAN (mDNS)  <- Use / Save per host          │
  *     │ Connected · Ollama vX · N models  /  Unreachable     │
@@ -749,22 +750,23 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               flow-children="horizontal"
               style={{
                 display: "flex",
-                flexDirection: "row",
+                flexWrap: "wrap",
                 alignItems: "flex-end",
-                gap: 8,
+                gap: "0 8px",
                 width: "100%",
                 maxWidth: "100%",
                 minWidth: 0,
                 boxSizing: "border-box",
               }}
             >
+              {/* The box has the row's whole width: a full address with its port is too long for the room beside the buttons. */}
               <div
                 ref={(box) => {
                   // focus-patterns-allow: element-scoped query on this component's own wrapper, for the input Steam's text field draws (the Search find box does the same).
                   addressInputRef.current = box?.querySelector("input") ?? null;
                 }}
                 style={{
-                  flex: "1 1 auto",
+                  flex: "0 0 100%",
                   minWidth: 0,
                   overflow: "hidden",
                 }}
@@ -793,6 +795,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                     maxWidth: "100%",
                   }}
                 />
+              </div>
+              <div style={{ flex: "1 1 0%", minWidth: 0, overflow: "hidden" }}>
                 <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", marginTop: 4, lineHeight: 1.35 }}>
                   {OLLAMA_ROW_HELP.pcAddress}
                 </div>

@@ -539,6 +539,10 @@ def _keyword_retrieve(
         app_name="",
         shortcut_name=case.shortcut,
     )
+    # A game it cannot place gets no note, as in the plugin: searching without one would search
+    # every game's notes and score a hit no player gets.
+    if game_id is None:
+        return []
     return _search_sections(conn, game_id=game_id, query=expanded, top_k=min(fts_k, top_k))
 
 
@@ -602,7 +606,12 @@ def _hybrid_retrieve(
             app_name="",
             shortcut_name=case.shortcut,
         )
-        cards = _search_sections(conn, game_id=game_id, query=expanded, top_k=fts_k)
+        # No placed game, no search at all -- the same rule as _keyword_retrieve.
+        cards = (
+            _search_sections(conn, game_id=game_id, query=expanded, top_k=fts_k)
+            if game_id is not None
+            else []
+        )
         if with_recall and game_id is not None:
             with _recall_reads_run_vectors(vectors):
                 recall_cards, vectors = _vector_recall_sections(

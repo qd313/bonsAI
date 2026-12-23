@@ -143,4 +143,24 @@ describe("the word list changes while an opened cover is on screen", () => {
     expect(container.querySelector(HIDE)).toBe(line);
     expect(document.activeElement).toBe(word);
   });
+
+  /** Other words, all in the same answer: "waves" is outside the cover, "Dreadnought" inside it. */
+  const OTHER_WORDS = ["waves", "Dreadnought"].map((term) => ({ ...TEST_GLOSSARY_TERMS[0]!, id: term, term, altForms: [] }));
+  const underlined = (root: ParentNode) => [...root.querySelectorAll(WORD)].map((el) => el.textContent);
+
+  it.each([
+    ["different words: the old underlines go and the new ones come", OTHER_WORDS, ["waves", "Dreadnought"], ["Dreadnought"]],
+    ["no words: every underline goes", [], [], []],
+  ])("%s, and the cover stays open", async (_name, next, everywhere, insideCover) => {
+    const { container, line } = await openTheCover(finished);
+    await listArrives(TEST_GLOSSARY_TERMS);
+    expect(underlined(container)).toEqual(["kiting", "overclock"]);
+    act(() => announceKbLibraryChange({ installed: true, path: "", version: "2" }));
+    await listArrives(next);
+    expectStillOpenAndLit(container, line);
+    expect(underlined(container)).toEqual(everywhere);
+    expect(underlined(container.querySelector(".bonsai-spoiler-expanded")!)).toEqual(insideCover);
+    expect(container.textContent).toContain("Keep kiting between the waves.");
+    expect(container.textContent).toContain("Save an overclock for the Dreadnought.");
+  });
 });

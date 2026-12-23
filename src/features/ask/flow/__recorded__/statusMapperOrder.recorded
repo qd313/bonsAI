@@ -499,7 +499,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 122
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"When should I use Expert mode instead of Speed?","category":"general","preferAskMode":"expert"},{"text":"Recommended TDP for this game?","category":"performance"},{"text":"How do I balance FPS and battery?","category":"battery"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"I'm stuck — what should I try next?","category":"strategy","preferAskMode":"strategy"},{"text":"How well does this game run on Deck?","category":"general","comesThird":true}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"what the player typed","answer":"Keep your distance.","originalQuestion":"what the player typed","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "what the player typed"

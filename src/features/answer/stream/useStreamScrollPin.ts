@@ -13,6 +13,7 @@ import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { liftAboveDock } from "../../../shared/dpad/useDockClearanceOnFocus";
 import { sizeObserverOf } from "../../../shared/sizeObserverOf";
 import { keepFollowFloor, releaseFollowFloor } from "./followFloor";
+import { marginForExactStep, roomAboveQuestion } from "./questionStaysReadable";
 
 /** How far the end of the transcript may sit below the fold and still count as "being watched". */
 const FOLLOW_SLACK_PX = 48;
@@ -148,7 +149,8 @@ function transcriptTailIsInView(anchor: HTMLElement, scroll: HTMLElement): boole
  * through the answer therefore pins, and stepping to the bottom resumes the follow, without the
  * navigation code knowing this hook exists. A step that lands near the end takes no pin, though,
  * so while the gamepad ring is on the chat above the dock (ringOnScrollingContent) the follow goes
- * only as far as keeps the ring's top inside the pane.
+ * only as far as keeps the ring's top inside the pane. With the ring on the question or its Retry the
+ * whole control stays readable under the chat's title (questionStaysReadable.ts).
  */
 export function useStreamScrollPin(
   anchorRef: RefObject<HTMLElement | null>,
@@ -364,12 +366,13 @@ export function useStreamScrollPin(
        * below the fold, workshop:test-evidence/plan105-P105-M-ANSWER-FOLLOW.json). When there is no room
        * the ring wins.
        */
+      const questionRoom = ring ? roomAboveQuestion(ring, scroll) : null;
       const room = ring
-        ? ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top
+        ? questionRoom ?? ring.getBoundingClientRect().top - scroll.getBoundingClientRect().top
         : overshoot;
       const step = Math.min(overshoot, room);
       if (step < 1) return;
-      bringTailToFold(overshoot, step);
+      bringTailToFold(overshoot, step, questionRoom !== null);
     };
 
     /**
@@ -379,13 +382,17 @@ export function useStreamScrollPin(
      * to the pane's bottom edge, which the dock covers, and scroll-margin-bottom is the knob
      * that moves that target up by the covered strip. Recomputed every pass because the strip is
      * ~245px while the dock overlays and 0 once the pane is at max scroll with the dock back in
-     * normal flow.
+     * normal flow. `exact`: move by `step` and no more. The browser stops the tail 80 px higher than
+     * asked, because Steam pads the pane's end by that much; in the everyday follow the end of the page
+     * stops it, a few px past the tail, and nothing on screen minds.
      */
-    const bringTailToFold = (overshoot: number, step: number) => {
+    const bringTailToFold = (overshoot: number, step: number, exact = false) => {
       const covered = scroll.getBoundingClientRect().bottom - visibleBottom(scroll);
       /* A negative margin leaves the part of the tail the ring's room does not allow below the fold. */
       const leftBelow = Math.floor(overshoot - step);
-      anchor.style.scrollMarginBottom = `${Math.max(0, Math.ceil(covered)) - leftBelow}px`;
+      anchor.style.scrollMarginBottom = exact
+        ? marginForExactStep(scroll, covered, overshoot - step)
+        : `${Math.max(0, Math.ceil(covered)) - leftBelow}px`;
       anchor.scrollIntoView({ block: "end", behavior: "auto" });
       selfWroteTopRef.current = scroll.scrollTop;
     };

@@ -186,8 +186,9 @@ function deckPane(startHeight: number) {
 }
 
 /** Mount the follow on a writing answer and run `heights`, one per frame (the same height: nothing new that frame). */
-function writeAnswer(heights: readonly number[], startHeight: number) {
+function writeAnswer(heights: readonly number[], startHeight: number, ready?: (pane: ReturnType<typeof deckPane>) => void) {
   const pane = deckPane(startHeight);
+  ready?.(pane);
   const hook = renderHook(({ text, asking }: { text: string; asking: boolean }) => useStreamScrollPin(pane.anchorRef, text, asking), {
     initialProps: { text: "", asking: true },
   });
@@ -304,5 +305,56 @@ describe("the follow while an answer writes, frame by frame on the Deck's two pa
 
     expect(pane.anchor.style.minHeight).toBe("");
     expect(pane.anchor.getBoundingClientRect().height).toBe(pane.written);
+  });
+
+  /*
+   * plan114-B1-P113-RETRY-AFTER-FINISH.json: the highlight on a three-line question, its top 57 px under the title. The
+   * page followed the answer by 63 px, and the question's first line went under the title.
+   */
+  describe("with the highlight on the question's row", () => {
+    /** The pane's top is the title's lower edge (0 here); under it the pane fades over about this much. */
+    const FADE_PX = 20;
+    /** The highlight on a control `at` px down the chat, in the question's row or in the dock. */
+    const highlight = (where: "question" | "dock", at: number) => (pane: ReturnType<typeof deckPane>) => {
+      const page = pane.anchor.ownerDocument;
+      const row = page.createElement("div");
+      if (where === "question") row.className = "bonsai-chat-turn-row-header";
+      const control = page.createElement("div");
+      control.className = "gpfocus";
+      control.getBoundingClientRect = () => {
+        const top = at - pane.anchor.parentElement!.scrollTop;
+        return rect(top, top + 60);
+      };
+      row.appendChild(control);
+      (where === "dock" ? page.querySelector(".bonsai-main-tab-dock")! : pane.anchor.firstElementChild!).appendChild(row);
+    };
+
+    it.each([
+      ["the question's text", 57],
+      ["Retry, lower in the row", 83],
+    ])("%s stays whole and clear of the title for the whole answer", (_name, at) => {
+      const { pane } = writeAnswer(plainAnswer(10, 250), 250, highlight("question", at));
+
+      const highest = Math.min(...pane.samples.map((s) => at - s.top));
+      expect(highest, "the control's top, from the title's lower edge").toBeGreaterThanOrEqual(FADE_PX);
+      /* The page did follow, as far as there was room. */
+      expect(highest).toBeLessThan(FADE_PX + 3);
+    });
+
+    it("the newest line is still brought up while there is room for it", () => {
+      const { pane } = writeAnswer(plainAnswer(1, 280), 280, highlight("question", 200));
+      expect(pane.samples.slice(1).filter((s) => s.hidden > 0.5).length, "frames with text behind the question box").toBe(0);
+      expect(pane.samples[pane.samples.length - 1]!.top).toBeGreaterThan(0);
+    });
+
+    it("a question already higher than that is left where it is", () => {
+      const { pane } = writeAnswer(plainAnswer(3, 250), 250, highlight("question", 12));
+      expect(pane.samples.every((s) => s.top === 0)).toBe(true);
+    });
+
+    it("with the highlight in the dock the page follows to the answer's end, as before", () => {
+      const { pane } = writeAnswer(plainAnswer(10, 250), 250, highlight("dock", 0));
+      expect(pane.samples[pane.samples.length - 1]!.top).toBe(pane.written + DOCK_PX - PANE_PX);
+    });
   });
 });

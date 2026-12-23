@@ -84,6 +84,7 @@ from __future__ import annotations
 import re
 from typing import Literal, Optional, Tuple
 
+from backend.answer.answer_pieces_join import PIECE_BREAK
 from backend.prompts.ollama_prompts import (
     _user_asks_resolution_relevant_performance,
     question_matches_troubleshooting_log_context,
@@ -187,20 +188,6 @@ _WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
 _STATUS_CAP_CHARS = 240
 # Three backticks or three tildes: where a cover or a choice block opens. The words of a broken mark stop here.
 _FENCE_RUN_RE = re.compile(r"`{3}|~{3}")
-# Put between the soft-continue pieces of one answer before it goes to extract_final_bonsai_status, so a
-# mark cut by the length limit ends its line where the next piece starts. Never part of the text returned.
-PIECE_BREAK = "\x00"
-# A mark, or the first letters of one, that the end of a piece cuts off. A mark whose closing tag is there is whole.
-_CUT_MARK_RE = re.compile(r"<(?:b(?:o(?:n(?:s(?:(?!</bonsai-status>)[^\n])*)?)?)?)?\Z", re.IGNORECASE)
-
-
-def pieces_for_live_view(parts: list[str]) -> str:
-    """The finished pieces of an answer joined for the live view, ``PIECE_BREAK`` before a mark that a piece ends in.
-
-    Such a mark's line ends where its piece does, but the words of the next piece follow it on the same line. The
-    finished answer keeps those words, so the live view waits at the mark rather than show only the lines below them.
-    """
-    return "".join(_CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), part) for part in parts)
 
 
 def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
@@ -386,7 +373,7 @@ def extract_final_bonsai_status(text: str) -> Tuple[Optional[str], str, list[str
     model's, and the sentences written after it are the answer. Only the broken marks come out.
     Each broken mark goes with the status words on its line (see ``_remove_broken_status_marks``).
     The cases are short names for the log ("unclosed opener", "broken opener", "stray closer").
-    Pieces of a soft-continued answer may be joined with ``PIECE_BREAK`` so a cut mark ends where
+    Pieces of a soft-continued answer are joined by ``pieces_for_finished_answer`` so a cut mark ends where
     its piece ends.
     """
     return _extract_status(text, final=True)

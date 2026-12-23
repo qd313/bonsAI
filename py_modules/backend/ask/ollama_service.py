@@ -110,11 +110,10 @@ from urllib.parse import urlparse
 from backend.ollama.ollama_urls import normalize_ollama_base
 
 from backend.answer.answer_loop_stop import trim_looping_tail
+from backend.answer.answer_pieces_join import pieces_for_finished_answer, pieces_for_live_view
 from backend.answer.bonsai_stream_tags import (
-    PIECE_BREAK,
     extract_bonsai_status,
     extract_final_bonsai_status,
-    pieces_for_live_view,
     partial_stream_has_content,
     status_marks_for_log,
 )
@@ -326,7 +325,7 @@ def post_ollama_chat(
                 parts = [prefix_before_open_fence + piece]  # the wall cut a choice fence open; this piece is prose
             else:
                 parts.append(piece)
-        raw_all = PIECE_BREAK.join(parts)
+        raw_all = pieces_for_finished_answer(parts)
         live_text = stitched_visible
         if broke_off:
             hide_menu = terse_branch_menu and mode != "strategy"
@@ -369,7 +368,7 @@ def post_ollama_chat(
             on_http_response_done,
             on_delta,
             raw_prefix=raw_prefix,
-            live_prefix=pieces_for_live_view(stitched_raw_parts),
+            earlier_pieces=tuple(stitched_raw_parts),
             emit_done_delta=False,
             requested_window_tokens=requested_window_tokens,
             reasoning_prefix=reasoning_buffer_raw,
@@ -506,7 +505,7 @@ def post_ollama_chat(
     assistant_raw = "".join(stitched_raw_parts)
     # The stream has ended, so a status tag that never closed (or a broken opener or closing tag) is a slip of
     # the model, not a tag still arriving: its sentences are the answer, only the marks come out.
-    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(PIECE_BREAK.join(stitched_raw_parts))
+    _, ended_visible, broken_tag_cases = extract_final_bonsai_status(pieces_for_finished_answer(stitched_raw_parts))
     if broken_tag_cases:
         logger.info(
             "ask_ollama: status tag marks removed, prose kept case=%s mode=%s", ", ".join(broken_tag_cases), mode

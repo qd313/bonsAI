@@ -45,7 +45,7 @@ import socket
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Sequence
 
 from backend.core.early_socket_connection import open_reporting_socket
 from backend.ollama.ollama_reply_limits import (
@@ -57,6 +57,7 @@ from backend.ollama.ollama_reply_limits import (
 )
 
 from backend.answer.answer_loop_stop import trim_looping_tail
+from backend.answer.answer_pieces_join import pieces_for_live_view
 from backend.answer.bonsai_stream_tags import extract_bonsai_status
 from backend.ask.ollama_stream_failures import (
     REST_ERROR,
@@ -140,7 +141,7 @@ def _stream_ollama_chat_once(
     on_delta: Optional[Callable[..., None]],
     *,
     raw_prefix: str = "",
-    live_prefix: str = "",
+    earlier_pieces: Sequence[str] = (),
     emit_done_delta: bool = True,
     requested_window_tokens: int = 0,
     reasoning_prefix: str = "",
@@ -151,7 +152,7 @@ def _stream_ollama_chat_once(
 ) -> dict:
     """One streamed ``/api/chat`` POST. Returns raw/visible text; does not format the final reply.
 
-    ``live_prefix`` is ``raw_prefix`` as ``pieces_for_live_view`` joins it, read for what the screen shows.
+    ``earlier_pieces`` are the pieces ``raw_prefix`` was joined from; ``pieces_for_live_view`` joins them for the screen.
     ``raw_prefix`` is prior soft-continue assistant raw. Partial parses extract status/fence
     over ``raw_prefix + this segment`` so leading spaces on a continue chunk are not stripped
     away from the stitch boundary.
@@ -178,6 +179,9 @@ def _stream_ollama_chat_once(
 
     def _should_cancel() -> bool:
         return bool(cancel_requested and cancel_requested())
+
+    def _for_live_view(piece: str) -> str:
+        return pieces_for_live_view([*(earlier_pieces or (raw_prefix,)), piece])
 
     num_predict = int(budgets.get("num_predict") or 800)
     think_wire = budgets.get("think", False)
@@ -303,7 +307,7 @@ def _stream_ollama_chat_once(
                     if not on_delta:
                         return
                     joined = join_continued_piece(raw_prefix, joined, final=False)
-                    _thinking, _visible = extract_bonsai_status((live_prefix or raw_prefix) + joined)
+                    _thinking, _visible = extract_bonsai_status(_for_live_view(joined))
                     _visible = hide_incomplete_strategy_branch_fence(_visible)
                     _reasoning_buf = reasoning_prefix + "".join(thinking_deltas)
                     _reasoning_partial = _reasoning_buf[-REASONING_LIVE_CHARS:] if _reasoning_buf else None
@@ -484,7 +488,7 @@ def _stream_ollama_chat_once(
                 ):
                     local_frozen_seconds = max(1, math.ceil(time.monotonic() - local_first_thinking_ts))
                 reasoning_buffer_out = reasoning_prefix + "".join(thinking_deltas)
-                thinking_summary, visible_full = extract_bonsai_status((live_prefix or raw_prefix) + assistant_raw)
+                thinking_summary, visible_full = extract_bonsai_status(_for_live_view(assistant_raw))
                 visible_full = hide_incomplete_strategy_branch_fence(visible_full or "")
                 # Completion telemetry, always on: done_reason=length with raw_len=0 means the
                 # model spent the whole num_predict budget on hidden thinking (the cause of

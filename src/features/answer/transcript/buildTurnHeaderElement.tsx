@@ -326,16 +326,8 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    * question. Down into the answer stays on the outer row: a Decky Button does not forward
    * onMove*, the measured reason recorded in buildReplyActionsElement.tsx.
    */
-  const rightIntoQuestion = () => {
-    const body = bodyEl.current;
-    if (!body) return false;
-    try {
-      (body as HTMLElement).focus({ preventScroll: true });
-    } catch {
-      return false;
-    }
-    return true;
-  };
+  /* By name, not a plain focus(): with the page's focus gone that left Steam's ring on Retry (focusStopHonestly). */
+  const rightIntoQuestion = () => focusOpenQuestionText(turnId);
   const leftIntoRetry = () => (retryDisabled ? false : focusRegisteredReplyStop("retry"));
 
   return (

@@ -97,6 +97,18 @@ describe.each([
   });
 });
 
+it.each([
+  ["with the page's focus", true],
+  ["with the page's focus gone", false],
+])("Right from Retry puts the ring on the question's text, %s", async (_name, focused) => {
+  const { walk, page, steamPress, at } = drawFresh([newest(SHORT)]);
+  walk.put(RETRY);
+  page.setFocused(focused);
+  expect(await steamPress("onMoveRight")).toBe("claimed");
+  expect(at()).toBe(TEXT);
+  expect(walk.nameOf(page.active())).toBe(TEXT);
+});
+
 describe("what stays as it was", () => {
   it("Left from the question reaches Retry, Right comes back, and the next Up leaves the row without it", async () => {
     const { walk, steamPress, at } = drawFresh([OLDER, newest(SHORT)]);

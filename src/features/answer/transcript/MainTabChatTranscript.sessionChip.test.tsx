@@ -601,3 +601,41 @@ describe("the summed-up note and the warning line (plan 68)", () => {
     expect(container.textContent).not.toContain("Couldn't sum up");
   });
 });
+
+/*
+ * The count is the chat's questions that attached something, one each. After a Stop the chat is read again from disk:
+ * the stopped question is a saved row, the live question is gone, and the details fetched for it are still held. That
+ * copy was counted as one more question until the chat was left, so the chip read one less on the way back
+ * (workshop:test-evidence/plan114-B7-STOP-DETAILS.json: 65 then 64, 67 then 66).
+ */
+describe("the Session chip's count after a Stop", () => {
+  const saved = (id: string, question: string): AskThreadCollapsedTurn => ({
+    id,
+    question,
+    answer: "Keep your distance and strafe.",
+    transparency: snapshot(),
+  });
+  const TURNS = [saved("t-first", "where is the first charm"), saved("t-stopped", "how do i dodge the exploders")];
+
+  function sessionChipText(overrides: Partial<MainTabChatTranscriptProps>): string | undefined {
+    const { container, unmount } = renderTranscript({
+      askThreadCollapsed: TURNS,
+      expandedTurnKey: "t-stopped",
+      askThreadDisplayQuestion: "",
+      lastExchange: null,
+      ollamaResponse: "",
+      ...overrides,
+    });
+    clickShowDetails(container);
+    const text = container.textContent?.match(/Session · \d+/)?.[0];
+    unmount();
+    return text;
+  }
+
+  it("is the same right after the Stop and after the chat is left and opened again", () => {
+    const rightAfter = sessionChipText({ askStopped: true, transparencySnapshot: snapshot() });
+    const openedAgain = sessionChipText({ askStopped: false, transparencySnapshot: null });
+    expect(openedAgain).toBe("Session · 2");
+    expect(rightAfter).toBe("Session · 2");
+  });
+});

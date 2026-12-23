@@ -127,11 +127,13 @@ export function computeSessionContextRows(
       liveTurn!.question === newestArchivedRow!.question ||
       liveTurn!.question === newestArchivedRaw);
 
+  /* With no live question on screen, what is left is the details copy of a question already saved: after a Stop
+     the chat is read again and the question moves to the saved rows, and counting the copy too made one more. */
+  const liveStandsAlone = Boolean(liveTurn?.question) && !liveIsNewestArchived;
+
   return [
     ...archivedRows,
-    ...(liveTurn && !liveIsNewestArchived && chipsFromSnapshot(liveTurn.snapshot).length > 0
-      ? [liveTurn]
-      : []),
+    ...(liveTurn && liveStandsAlone && chipsFromSnapshot(liveTurn.snapshot).length > 0 ? [liveTurn] : []),
   ];
 }
 

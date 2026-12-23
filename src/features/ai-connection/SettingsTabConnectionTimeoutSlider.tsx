@@ -31,7 +31,7 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { LATENCY_WARNING_STEP_SECONDS, MAX_REQUEST_TIMEOUT_SECONDS, MIN_LATENCY_WARNING_SECONDS, MIN_REQUEST_TIMEOUT_SECONDS, REQUEST_TIMEOUT_STEP_SECONDS } from "../settings/bonsaiSettingsSchema";
 import { normalizeLatencyWarningSeconds, normalizeRequestTimeoutSeconds, reconcileLatencyWarningAndTimeout } from "../settings/bonsaiSettingsNormalizers";
-import { DeckFocusSliderThumb } from "./DeckFocusSlider";
+import { DeckFocusSliderThumb, TRACK_SHELL_STYLE } from "./DeckFocusSlider";
 import {
   clamp,
   clientXToPct,
@@ -272,17 +272,7 @@ export function SettingsTabConnectionTimeoutSlider(props: SettingsTabConnectionT
         <span style={{ color: "rgba(255,255,255,0.35)" }}>|</span>{" "}
         Hard timeout: <span style={{ color: "#9ce7ff", fontWeight: 700 }}>{timeoutSec}s</span>
       </div>
-      <div
-        style={{
-          width: "100%",
-          minWidth: 0,
-          borderRadius: 8,
-          border: "1px solid rgba(255,255,255,0.16)",
-          background: "rgba(255,255,255,0.04)",
-          padding: "14px 10px 10px 10px",
-          boxSizing: "border-box",
-        }}
-      >
+      <div style={TRACK_SHELL_STYLE}>
         <div
           ref={trackRef}
           onPointerDown={onTrackPointerDown}

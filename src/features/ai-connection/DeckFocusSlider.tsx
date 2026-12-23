@@ -260,13 +260,18 @@ export type DeckFocusSliderProps = {
   description?: React.ReactNode;
 };
 
-const TRACK_SHELL_STYLE: React.CSSProperties = {
+/**
+ * The card around a slider's track. The knob's middle sits on the track's end, so at the first and last
+ * place half the knob and its white ring (14 from the middle) stick out past the track. The side padding
+ * is that reach plus 2 to spare; with less, the ring was drawn across the card's border.
+ */
+export const TRACK_SHELL_STYLE: React.CSSProperties = {
   width: "100%",
   minWidth: 0,
   borderRadius: 8,
   border: "1px solid rgba(255,255,255,0.16)",
   background: "rgba(255,255,255,0.04)",
-  padding: "14px 10px 10px 10px",
+  padding: "14px 16px 10px 16px",
   boxSizing: "border-box",
 };
 

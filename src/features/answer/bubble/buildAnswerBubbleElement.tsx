@@ -76,7 +76,7 @@ import {
   handleUpFromSpoilerCover,
   openHiddenCoverIn,
 } from "./answerBubbleNavigation";
-import { ringLeftWhole } from "./answerBubbleDownFromWhole";
+import { lookIfRingLeft, ringLeftWhole } from "./answerBubbleDownFromWhole";
 import { leftFromPart, ringBackOnAnswer } from "./answerBubbleReturn";
 import { AnswerFootButton, takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
 import { CHECKLIST_ALONE_SHOWN, isChecklistAloneAnswer } from "../transcript/noWordsAnswer";
@@ -428,10 +428,8 @@ export function buildAnswerBubbleElement(
       ringBackOnAnswer(captureBubble(answerKey));
     },
     /* Steam's own word that the ring is here: it comes also while the page lacks the browser's focus. */
-    onGamepadFocus: () => {
-      ringLeftWhole(); // the ring moved, so the next Down from the whole answer is a first one
-      ringBackOnAnswer(getRegisteredAnswerBubble(answerKey));
-    },
+    onGamepadFocus: () => ringBackOnAnswer(getRegisteredAnswerBubble(answerKey)),
+    onGamepadBlur: () => lookIfRingLeft(),
     onActivate: () => {
       captureBubble(answerKey);
     },

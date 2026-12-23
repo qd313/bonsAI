@@ -42,6 +42,7 @@ import {
   peekModalReturnFocus,
   restoreModalReturnFocusWithRetry,
 } from "../../shared/dpad/modalReturnFocusRegistry";
+import { forgetAnswerPartLeft } from "../../shared/dpad/answerPartLeft";
 import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 
 /**
@@ -188,6 +189,7 @@ export function useBonsaiPluginShell({ getSessionSnapshot }: UseBonsaiPluginShel
   // unconditionally means switching back to a resuming mode works immediately.
   useEffect(() => {
     saveLastTab(currentTab);
+    forgetAnswerPartLeft(); // the ring coming back to an answer after a tab switch is not coming back from Steam's menu
   }, [currentTab]);
 
   const armPostPickerTabLock = useCallback((back: string) => {

@@ -12,12 +12,13 @@
  * Does not: Know where Steam's own Right lands. The Deck showed the answer's box, and the tests put the ring there.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 
 import { transcriptPanelEachTest, type TranscriptWalk } from "../../../test-harness/transcriptPanelWalk";
 import type { PanelNavEl } from "../../../test-harness/lostFocusPanel";
 import { DIR_LEFT, hearPress } from "../../../test-harness/steamLeftPress";
 import { takeAnswerBubbleNavFocus } from "../../../shared/dpad/answerBubbleElRegistry";
+import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { resetLeftEdgeForTests } from "../../../shared/dpad/leftEdge";
 
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
@@ -116,6 +117,12 @@ function drawChat() {
       owed = null;
       await settle();
     },
+    /** Steam brings its ring into no part of the answer; the call returned says that it is on the answer's box. */
+    ringStuck() {
+      const steamMove = page.steamMove;
+      page.steamMove = (el) => (bubble.contains(el) ? el.focus() : steamMove(el));
+      return () => act(() => void (bubble as PanelNavEl).__nav?.onGamepadFocus?.());
+    },
     /** Three Lefts half a second apart; the third goes to Steam, whose menu takes the ring. */
     async leftToMenu() {
       const said: string[] = [];
@@ -195,6 +202,27 @@ describe("what does not bring the ring back to an old part", () => {
     expect(chat.ring()).toBe("Answer, part 1");
   });
 
+  it("the tab is switched away and back: the part is forgotten", async () => {
+    const chat = drawChat();
+    const shell = renderHook(() => useBonsaiPluginShell({ getSessionSnapshot: () => ({}) as never }));
+    chat.walk.put("Answer, part 1");
+    await chat.leftToMenu();
+    act(() => shell.result.current.onTabsShowTab("settings"));
+    act(() => shell.result.current.onTabsShowTab("main"));
+    await chat.rightFromMenu();
+    expect(chat.ring()).toBe("the whole answer");
+    expect(chat.pane.scrollTop).toBe(STEAM_SLIDE);
+  });
+
+  it("the panel is closed and opened again: the part is forgotten", async () => {
+    const chat = drawChat();
+    chat.walk.put("Answer, part 1");
+    await chat.leftToMenu();
+    chat.page.doc.dispatchEvent(new Event("visibilitychange"));
+    await chat.rightFromMenu();
+    expect(chat.ring()).toBe("the whole answer");
+  });
+
   it("the plugin hands the ring into the answer itself: the old part is forgotten", async () => {
     const chat = drawChat();
     chat.walk.put("Answer, part 1");
@@ -214,5 +242,39 @@ describe("what does not bring the ring back to an old part", () => {
     expect(chat.ring()).toBe("Answer, part 2");
     await chat.rightFromMenu();
     expect(chat.ring()).toBe("the whole answer");
+  });
+});
+
+describe("Down from the whole answer, the page's focus gone and not coming back", () => {
+  it("Steam says after every press that the ring is on the answer's box: from the second Down on the page moves, and at the answer's end the press goes on to the row under it, by Steam's transfer", async () => {
+    const chat = drawChat();
+    chat.pane.scrollTop = 4800;
+    await chat.rightFromMenu(0);
+    chat.page.setFocused(false);
+    const announce = chat.ringStuck();
+    await chat.down();
+    announce();
+    let presses = 1;
+    for (; presses < 40; presses += 1) {
+      const shown = chat.pane.scrollTop;
+      await chat.down();
+      if (chat.ring() !== "the whole answer") break;
+      announce();
+      expect(chat.pane.scrollTop, `press ${presses + 1} moved nothing`).toBeGreaterThan(shown);
+    }
+    expect(presses).toBeGreaterThan(5);
+    expect(chat.ring()).toBe("Mark reply helpful");
+    expect(chat.part(PARTS).getBoundingClientRect().bottom).toBeLessThanOrEqual(PANE_BOTTOM + 4);
+  });
+
+  it("the ring did follow, late: after LB and RB the next Down steps into a part again", async () => {
+    const chat = drawChat();
+    await chat.rightFromMenu();
+    await chat.down();
+    expect(chat.ring()).toBe("Answer, part 1");
+    await chat.rightFromMenu(0);
+    expect(chat.ring()).toBe("the whole answer");
+    await chat.down();
+    expect(chat.ring()).toBe("Answer, part 1");
   });
 });

@@ -12,8 +12,11 @@
  *
  * How it works: one note, for one way out and back. It is thrown away when the ring is back in a part, at the next Up
  * or Down inside an answer (`noteWhereRingLanded`), and when the plugin itself hands the ring into an answer
- * (`takeAnswerBubbleNavFocus`), so an old note never pulls the ring away from where a later press put it.
+ * (`takeAnswerBubbleNavFocus`). It counts only for the way straight back, so it also goes when the tab changes
+ * (useBonsaiPluginShell.ts) and when the panel is closed or opened again (its page hides or shows). An old note then never pulls the ring away from where a later press put it.
  */
+import { getUiDocument } from "./uiDocument";
+
 export type AnswerPartLeft = {
   /** The answer's own box: the note counts only for a ring that comes back onto this one. */
   bubble: HTMLElement;
@@ -28,8 +31,14 @@ export type AnswerPartLeft = {
 };
 
 let left: AnswerPartLeft | null = null;
+const listening = new WeakSet<Document>();
 
 export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
+  const doc = getUiDocument();
+  if (!listening.has(doc)) {
+    listening.add(doc);
+    doc.addEventListener("visibilitychange", forgetAnswerPartLeft);
+  }
   left = note;
 }
 

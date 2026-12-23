@@ -90,13 +90,12 @@ Gotchas:
 """
 
 import asyncio
-import base64
 import json
 import os
 import sys
 import threading
 import time
-from typing import Any, Collection, Optional, Sequence, Tuple
+from typing import Any, Collection, Optional, Sequence
 
 import decky
 
@@ -123,7 +122,6 @@ from backend.settings.plugin_data_reset import reset_plugin_disk_and_defaults
 from backend.strategy.strategy_checklist_session_service import (
     clear_session_entry,
     load_session_store,
-    normalize_ask_checklist_state,
     reset_session_file,
     save_session_store,
     session_path,
@@ -149,11 +147,8 @@ from backend.notes import user_notes_rpc
 from backend.chats import chat_sum_up_job
 from backend.chats import chat_turn_recorder
 from backend.settings.settings_service import (
-    clamp_int,
     load_settings as load_settings_from_disk,
-    sanitize_ask_mode,
     sanitize_settings,
-    sanitize_unified_input_persistence_mode,
     save_settings as save_settings_to_disk,
     settings_file_missing,
     settings_first_run_answer,
@@ -196,11 +191,7 @@ from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
 from backend.ask import background_ask_rpc
-from backend.ask.ask_payload import (
-    coerce_payload_bool,
-    parse_ask_payload,
-    sanitize_attachments,
-)
+from backend.ask.ask_payload import parse_ask_payload
 from backend.power.tdp_service import clean_env
 from backend.ollama.local_ollama_setup_service import new_local_ollama_setup_state
 from backend.ollama.ollama_local_autostart_service import (

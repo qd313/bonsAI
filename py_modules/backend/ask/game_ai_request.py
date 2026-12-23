@@ -154,9 +154,6 @@ from backend.knowledge.knowledge_base_service import (
 # Imported here, not just called qualified, so every name below stays reachable at
 # `game_ai_request.<name>` for the tests and callers that already reach it that way.
 from backend.knowledge.kb_attached_notes import (
-    _KB_NOTE_HEADER_RE,
-    _KB_NOTE_OMITTED_TAIL_RE,
-    _kb_note_source_host,
     _parse_kb_attached_notes,
     _publish_kb_attached_notes_live,
     kb_choice_log_line,

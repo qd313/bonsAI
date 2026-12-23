@@ -16,9 +16,6 @@ confirmGap.ms = 0;
    draw a screen. A test that passes ends as soon as it did before. */
 configure({ asyncUtilTimeout: 5000 });
 
-/* The real one, taken before any test can put a pretend clock in its place. */
-const realSetImmediate = setImmediate;
-
 vi.mock("@decky/api", () => ({
   call: vi.fn((method: string, ...args: unknown[]) => dispatchFakeRpc(method, args)),
   definePlugin: (fn: () => unknown) => fn(),
@@ -78,8 +75,3 @@ afterEach(() => {
   resetRunningJobsForTests();
   vi.clearAllMocks();
 });
-
-/* A real turn of the event loop after every case. A file whose long walks never wait can otherwise work for over 60
-   seconds without its worker hearing from vitest, which then ends the run with "Timeout calling onTaskUpdate" although
-   every case passed. Awaiting a promise is not enough for this. One case that runs over 60 seconds alone still would. */
-afterEach(() => new Promise<void>((done) => realSetImmediate(done)));

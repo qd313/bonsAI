@@ -15,7 +15,7 @@
  * (plan 96, F20): a new Strategy question clears the ticks, pressing a choice button does not.
  */
 import { createElement } from "react";
-import { render, renderHook, act, fireEvent } from "@testing-library/react";
+import { render, renderHook, act, fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Router } from "@decky/ui";
 import {
@@ -163,7 +163,8 @@ describe("the Strategy checklist after the panel is closed and opened again (pla
 
     expect(result.current.strategyChecklist?.title).toBe(CHECKLIST.title);
     expect(result.current.strategyChecklist?.checkedIds).toEqual([]);
-    expect(file["__none__"]?.checked_ids).toEqual([]);
+    /* The save is put off 300 ms after the list is drawn, which on a full PC can end after the wait above. */
+    await waitFor(() => expect(file["__none__"]?.checked_ids).toEqual([]));
   });
 });
 

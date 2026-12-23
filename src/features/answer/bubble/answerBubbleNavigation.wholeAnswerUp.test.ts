@@ -22,6 +22,9 @@ import { registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { WALK_RULES, resetDeckAnswerWalk, shapedAnswer, steamGlide } from "../../../test-harness/deckAnswerWalk";
 import type { AnswerShape, Box, SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
 import { mountPanelPage, type PanelPage } from "../../../test-harness/lostFocusPanel";
+import { yieldAfterEachCase } from "../../../test-harness/yieldAfterEachCase";
+
+yieldAfterEachCase();
 
 /** The Deck's pane (52 to 454) and its dock, 299 points of answer between them. */
 const DECK = { paneTop: 52, paneBottom: 454, dockTop: 351 };

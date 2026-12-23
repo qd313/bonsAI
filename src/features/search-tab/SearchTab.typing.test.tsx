@@ -3,12 +3,11 @@
  * Purpose: With words in the find box and matches on screen, every stop on the tab is reached going Down and
  *          going Up (Left and Right along each row on the way), and a change of the words never leaves the ring
  *          nowhere: the person keeps typing with the ring on the find box, presses another word button while
- *          matches show, or is on a match when the game notes arrive under it.
+ *          matches show, presses the word already in the box, or is on a match when the game notes arrive under it.
  * Used for: SearchTab.tsx, useSearchNav.ts, searchNav.ts.
  * Does not: Cover Steam's keyboard, which takes the controller while it is open and can leave the D-pad dead
  *           after it closes (Steam's own, a Deck check). Nor show what Steam does with a match row's nav node
- *           when the row moves up the list: the stand-in fills it again on every redraw. Nor press the word that is
- *           already in the box.
+ *           when the row moves up the list: the stand-in fills it again on every redraw.
  */
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -151,6 +150,29 @@ describe("a change of the words under the ring", () => {
       w.relayout();
       expect(ringStop(), `${wanted}: on the first match`).toBe(w.tab().querySelector(".bonsai-search__hit"));
     }
+    w.unmount();
+  });
+
+  it("the lit word button pressed again: the ring stays on it, and turning a note's switch later does not move the ring", async () => {
+    api.saveUserNote.mockImplementation((sent: { id: string; on: boolean }) =>
+      Promise.resolve({ ok: true, note: { ...NOTES.find((n) => n.id === sent.id)!, on: sent.on } }),
+    );
+    const w = await mountWalk(MONITOR_PANE_PX, "nearest", "mantis");
+    const lit = w.tab().querySelector<HTMLElement>('.bonsai-search__word[aria-pressed="true"]')!;
+    goTo(w, lit);
+    await act(async () => {
+      pressOn(ringStop()!, "onOKButton");
+    });
+    expect(ringStop()).toBe(lit);
+
+    const noteRow = screen.getByLabelText(/^No spoilers past the City of Tears/);
+    goTo(w, noteRow);
+    const before = noteRow.getAttribute("aria-pressed");
+    await act(async () => {
+      pressOn(ringStop()!, "onOKButton");
+    });
+    expect(noteRow.getAttribute("aria-pressed"), "the switch really turned").not.toBe(before);
+    expect(ringStop(), "the ring is still on the note").toBe(noteRow);
     w.unmount();
   });
 

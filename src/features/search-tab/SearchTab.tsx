@@ -282,10 +282,12 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
 
   const pickWord = useCallback(
     (next: string) => {
+      /* The lit word (SearchFindBox lights it the same way) draws nothing new: a wish made here would wait and move the ring at the next, unrelated change. */
+      if (next === typed.trim().toLowerCase()) return;
       pending.current = "first";
       setTyped(next);
     },
-    [setTyped],
+    [setTyped, typed],
   );
   const clear = useCallback(() => {
     pending.current = "box";

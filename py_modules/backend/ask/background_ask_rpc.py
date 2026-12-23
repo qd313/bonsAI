@@ -59,6 +59,7 @@ from backend.ask.ask_payload import parse_ask_payload
 from backend.ask.auto_mode_join import remember_answered, resolve_auto_choice
 from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
+from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats import chat_turn_recorder
 from backend.commands.ask_local_commands import detect_local_ask_commands
 from backend.commands.input_sanitizer_service import apply_input_sanitizer_lane
@@ -100,6 +101,7 @@ async def get_background_game_ai_status(self):
 
 async def abort_background_game_ai(self, spawn_ollama_stop_thread):
     """Frontend Stop: unblock in-flight urllib read(s); Ollama may stop once the TCP session closes."""
+    note_model_at_stop(self)
     evt = getattr(self, "_abort_current_ollama_chat", None)
     if isinstance(evt, threading.Event):
         evt.set()
@@ -131,7 +133,10 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
 
         rid = self._background_state.get("request_id")
         if rid is not None and self._background_state.get("status") == "pending":
-            cancel_response = self._cancelled_response_text(rid, "Request cancelled.")
+            words = self._cancelled_response_text(rid, "")
+            cancel_response = words or "Request cancelled."
+            # Before the screen can read "cancelled", so its "Show details" read gets this answer's own.
+            details = details_of_a_stopped_answer(self, rid, words)
             self._background_state = {
                 **self._background_state,
                 "status": "cancelled",
@@ -149,6 +154,7 @@ async def abort_background_game_ai(self, spawn_ollama_stop_thread):
                         self,
                         slot_id=slot_id,
                         response_text=cancel_response,
+                        transparency=details,
                         # The game the cancelled ask was about, off the state dict this
                         # method just rewrote (it spreads the pending state, so `app_id`
                         # from `pending_background_state` survives the cancel).
@@ -206,12 +212,16 @@ async def run_background_request(
         rest_missing = result.get("rest_missing")  # a later part failed; kept like a stopped answer, with why
         success = bool(result.get("success", False)) and not cancelled_rq
         response_text = str(result.get("response", "") or "No response text.")
+        transparency = None if cancelled_rq else result.get("transparency")
         if cancelled_rq:
             terminal = "cancelled"
             # The executor returns a transport message ("Request stopped (connection closed).")
             # and drops the text it had already streamed. Whether the user keeps that text must
             # not depend on which of the two cancel paths won the lock.
-            response_text = self._cancelled_response_text(request_id, "Request cancelled.")
+            words = self._cancelled_response_text(request_id, "")
+            response_text = words or "Request cancelled."
+            if not rest_missing:  # a Stop, not a later part that failed
+                transparency = details_of_a_stopped_answer(self, request_id, words)
         elif success:
             terminal = "completed"
         else:
@@ -269,14 +279,13 @@ async def run_background_request(
             )
         else:
             try:
-                # A cancelled request's response_text is overwritten above with the cancel message,
-                # so the underlying ask's transparency (whatever it was mid-flight) would describe a
-                # reply that was never shown — only attach it for a real terminal answer.
+                # A stopped answer carries the record of its own stop (none when it kept no words), never the
+                # unfinished request's: that one describes a reply that was never shown.
                 kept = await chat_turn_recorder.record_assistant_turn(
                     self,
                     slot_id=slot_id,
                     response_text=response_text,
-                    transparency=None if cancelled_rq else result.get("transparency"),
+                    transparency=transparency,
                     app_id=app_id,
                     app_name=app_name,
                     asked_entity=result.get("strategy_spoiler_asked_entity") or "",

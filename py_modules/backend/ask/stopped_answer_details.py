@@ -1,0 +1,102 @@
+"""Title: What "Show details" holds for an answer that was stopped
+
+Purpose: A stopped answer keeps the words it had written, so it keeps what went into them too: the notes
+it was given, the model, the mode and the other facts already settled when the AI was asked. This file
+keeps those facts while the answer is written and, at the Stop, builds the record the screen reads right
+away and the shorter form the chat file keeps.
+Used for: game_ai_request.py (keeps the facts just before the AI is asked) and background_ask_rpc.py
+(notes the model at the Stop, then builds the record from the words that were kept).
+Solves: The full record is built only when an answer ends, so a stopped one had none: the screen read the
+previous answer's details, and after a chat change there were none at all.
+Does not: Report anything only an answer that ended can say (reading speed, token counts, time taken,
+what the Spy made up, the thinking), or give details to an answer stopped before any words.
+
+The facts are kept on the plugin beside the number of their question (``_stop_facts``), not in the live
+snapshot the screen is painted from: they are nothing the screen reads while the answer is written.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from backend.answer.transparency_service import (
+    build_ollama_route_snapshot,
+    transparency_snapshot_for_chat_slot,
+)
+from backend.ollama.model_policy import disclosure_for_model
+from backend.settings.settings_service import sanitize_reply_verbosity
+
+_FACTS_KEY = "facts"
+_MODEL_KEY = "model"
+
+
+def keep_facts_for_a_stop(
+    plugin: Any,
+    request_id: Optional[int],
+    *,
+    settings: dict,
+    attachments: list,
+    facts: dict,
+    kb_attached_notes: list,
+    **snapshot_args: Any,
+) -> None:
+    """Keep what is settled before the AI is asked. ``facts`` are the parts of the AI's result already known;
+    ``snapshot_args`` are the question, app and safety-check values ``build_ollama_route_snapshot`` takes."""
+    kept = {
+        "facts": {
+            **facts,
+            "reply_verbosity": sanitize_reply_verbosity(settings.get("reply_verbosity")),
+            "attachment_paths": [str(a.get("path")) for a in attachments if isinstance(a, dict) and a.get("path")],
+        },
+        "notes": kb_attached_notes,
+        "args": snapshot_args,
+    }
+    _write(plugin, request_id, _FACTS_KEY, kept)
+
+
+def note_model_at_stop(plugin: Any) -> None:
+    """Call as Stop is pressed, while the model being asked is still named."""
+    model = getattr(plugin, "_active_ollama_chat_model", None)
+    if model:
+        _write(plugin, plugin._background_state.get("request_id"), _MODEL_KEY, str(model))
+
+
+def details_of_a_stopped_answer(plugin: Any, request_id: Any, words: str) -> Optional[dict]:
+    """Make the screen's "Show details" this stopped answer's own, and give back what the chat file keeps.
+
+    ``words`` is what the answer kept. With none, both are empty: an earlier answer's details must not stay
+    up under this question. A stopped "Sum up" is not a question and touches nothing.
+    """
+    if plugin._background_state.get("kind") == "sum_up":
+        return None
+    stored = _stored(plugin, request_id)
+    kept, model = stored.get(_FACTS_KEY), stored.get(_MODEL_KEY)
+    if not words or kept is None:
+        plugin._last_input_transparency = None
+        return None
+    result = {**kept["facts"], "success": False}
+    if model:
+        result.update(model=model, model_policy_disclosure=disclosure_for_model(model))
+    record = build_ollama_route_snapshot(
+        ollama_result=result,
+        base_response_text=words,
+        response_text=words,
+        applied=None,
+        err_tail="",
+        elapsed_seconds=None,
+        **kept["args"],
+    )
+    plugin._last_input_transparency = {**record, "kb_attached_notes": kept["notes"]}
+    return {**transparency_snapshot_for_chat_slot(record), "kb_attached_notes": kept["notes"]}
+
+
+def _stored(plugin: Any, request_id: Any) -> dict:
+    stored = getattr(plugin, "_stop_facts", None)
+    return stored if isinstance(stored, dict) and stored.get("request_id") == request_id else {}
+
+
+def _write(plugin: Any, request_id: Any, key: str, value: Any) -> None:
+    """Keep one value for this question, dropping an earlier question's. Never awaits, so it needs no lock:
+    the event loop is the only writer and reader."""
+    if isinstance(request_id, int):
+        plugin._stop_facts = {**_stored(plugin, request_id), "request_id": request_id, key: value}

@@ -131,7 +131,7 @@ from backend.ask.ask_answer_cleanup import (
 from backend.ask.ask_power_facts import power_facts_of_this_turn
 from backend.ask.ask_spoiler_rules import spoiler_rules_for_turn, what_the_question_names
 from backend.ask.ask_turn_result import error_result
-from backend.ask import picture_guess
+from backend.ask import picture_guess, stopped_answer_details
 from backend.ask.kb_turn_transparency import record_kb_turn_facts
 from backend.answer.response_verify import (
     cover_named_spoilers,
@@ -656,6 +656,16 @@ async def run_game_ai_request(
         # drops that trailing turn itself. How much of the chat actually reaches the AI, and
         # whether it needs summing up first, is decided inside ask_ollama, not here.
         ending_cover_consent = strategy_spoiler_consent_effective or bool(spoiler_consent)
+        # A Stop ends this task before the record below is built: keep what is already known for it.
+        stopped_answer_details.keep_facts_for_a_stop(
+            plugin, active_rid, settings=settings, attachments=atts, kb_attached_notes=notes_for_ai.attached_notes,
+            facts={**(proton_log_transparency or {}), **notes_for_ai.transparency, **kb_coverage_transparency,
+                   **user_notes.record(), "ask_mode": ask_mode, "spoiler_risk_signals": spoiler_risk_signals,
+                   "tdp_cap_watts": pre_cap if tdp_grounding_requested else None},
+            raw_question=question, sanitizer_action=str(lane.action), sanitizer_reason_codes=list(lane.reason_codes),
+            text_after_sanitizer=effective_display_question, app_id=app_id, app_name=app_name, pc_ip=pc_ip,
+            reply_followup=reply_followup,
+        )
         ollama_result = picture_guess.STOPPED_RESULT if picture_guess_stopped else await plugin.ask_ollama(
             question_for_model,
             pc_ip,

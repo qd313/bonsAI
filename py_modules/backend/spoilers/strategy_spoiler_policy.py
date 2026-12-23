@@ -27,7 +27,6 @@ strategy_entity_extraction.py and spoiler_title_profiles.py respectively.
 import re
 from typing import Any, Iterable, Optional, Sequence
 
-from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.spoilers.spoiler_tier_wording import open_tier_policy_block, strict_tier_wording
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN, TIER_PROFILE_STRICT, title_profile_is_low_narrative
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
@@ -490,40 +489,6 @@ def resolve_turn_spoiler_protected_names(
     ):
         return []
     return protected_spoiler_names(question, boss_like_card_names(kb_text))
-
-
-# The model sometimes glues a fence
-# marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
-# fence-open pattern nor the screen's own line-by-line scanner (streamMarkdownPrepare.ts's
-# isFenceLine) will ever recognise as a fence-open -- both require a fence marker to start its
-# own line. Measured on the Deck: the marker itself showed as raw backtick text, and the
-# model's own later, well-formed closing ``` was misread as *opening* a fresh, unlabelled fence
-# instead of closing the intended one. The three small helpers below fix that at the text level,
-# shared by response_verify.py's live and finished-reply coverers alike.
-_ANY_FENCE_MARKER_RE = re.compile(r"```")
-
-
-def move_midline_fence_openers_to_line_start(text: str) -> str:
-    """Give every ``` a line of its own, wherever the model glued one to running prose.
-
-    Fixes three things at once: the marker stops showing as raw backtick text, a real
-    ```bonsai-spoiler``` fence the model DID try to write gets recognised (rather than the
-    caller wrapping a second, redundant cover around the same sentence), and a later closing
-    ``` stops being misread as the opener of a fresh fence neither side meant to start.
-    """
-    if "```" not in text:
-        return text
-    text = repair_empty_label_marks(text)
-    out: list[str] = []
-    pos = 0
-    for m in _ANY_FENCE_MARKER_RE.finditer(text):
-        start = m.start()
-        out.append(text[pos:start])
-        if start > 0 and text[start - 1] != "\n":
-            out.append("\n")
-        pos = start
-    out.append(text[pos:])
-    return "".join(out)
 
 
 # A line that has started with one to three backticks but has not reached its own closing

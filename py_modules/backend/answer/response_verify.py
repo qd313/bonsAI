@@ -38,9 +38,9 @@ from backend.ollama.ollama_reply_limits import read_json_capped
 from backend.strategy.branch_menu_example_guard import (  # noqa: F401
     drop_branch_menu_copying_the_worked_example,
 )
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
 from backend.spoilers.strategy_spoiler_policy import (
     boss_like_card_names,
-    move_midline_fence_openers_to_line_start,
     partial_fence_tail_match,
     protected_spoiler_names,
     spoiler_cover_required,

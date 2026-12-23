@@ -48,8 +48,8 @@ from backend.answer.response_verify import (
     _split_fenced_segments,
 )
 from backend.spoilers.spoiler_title_profiles import TIER_PROFILE_OPEN
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
 from backend.spoilers.strategy_spoiler_policy import (
-    move_midline_fence_openers_to_line_start,
     partial_fence_tail_match,
     user_consents_strategy_spoilers,
 )

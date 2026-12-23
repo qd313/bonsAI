@@ -1,0 +1,63 @@
+"""Title: Every fence mark on a line of its own
+
+Purpose: A small model glues the opening or closing backticks of a block to the end of a sentence. This moves
+each run of three or more backticks to the start of a line, so a cover it meant to write is read as one.
+Used for: response_verify.cover_named_spoilers and ending_question_cover (the live and the finished answer), and
+the two soft-continue helpers that must know whether an answer so far ends inside a cover.
+Solves: Hidden words in plain view, because a mark in the middle of a line opens nothing.
+Does not: Shorten a long mark, touch tildes, or decide what is a spoiler. The screen does the same for covers in
+src/features/spoilers/expandOneLineSpoilerFences.ts.
+"""
+from __future__ import annotations
+
+import re
+
+from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
+
+# The model sometimes glues a fence
+# marker to the end of running prose ("The```bonsai-spoiler"), which neither this checker's own
+# fence-open pattern nor the screen's own line-by-line scanner (streamMarkdownPrepare.ts's
+# isFenceLine) will ever recognise as a fence-open -- both require a fence marker to start its
+# own line. Measured on the Deck: the marker itself showed as raw backtick text, and the
+# model's own later, well-formed closing ``` was misread as *opening* a fresh, unlabelled fence
+# instead of closing the intended one. This fixes that at the text level,
+# shared by response_verify.py's live and finished-reply coverers alike.
+_ANY_FENCE_MARKER_RE = re.compile(r"`{3,}")
+
+
+def move_midline_fence_openers_to_line_start(text: str) -> str:
+    """Give every ``` a line of its own, wherever the model glued one to running prose.
+
+    Fixes three things at once: the marker stops showing as raw backtick text, a real
+    ```bonsai-spoiler``` fence the model DID try to write gets recognised (rather than the
+    caller wrapping a second, redundant cover around the same sentence), and a later closing
+    ``` stops being misread as the opener of a fresh fence neither side meant to start.
+
+    A longer mark moves whole, with all its backticks: cut into threes, six of them opened a plain
+    code block with the hidden words in view. They are not shortened to three either, since a long
+    mark is what lets a block hold a ``` line. The one run that is cut is a closer with the next
+    bonsai- block's opener stuck to it, inside a block still open.
+    """
+    if "```" not in text:
+        return text
+    text = repair_empty_label_marks(text)
+    out: list[str] = []
+    pos = 0
+    open_length = 0
+    for m in _ANY_FENCE_MARKER_RE.finditer(text):
+        start, length = m.start(), len(m.group(0))
+        out.append(text[pos:start])
+        if start > 0 and text[start - 1] != "\n":
+            out.append("\n")
+        pos = start
+        rest_of_line = text[m.end():].split("\n", 1)[0]
+        if not open_length:
+            open_length = length
+        elif length >= open_length and not rest_of_line.strip():
+            open_length = 0
+        elif length - open_length >= 3 and rest_of_line.lower().startswith("bonsai-"):
+            out.append("`" * open_length + "\n")
+            pos = start + open_length
+            open_length = length - open_length
+    out.append(text[pos:])
+    return "".join(out)

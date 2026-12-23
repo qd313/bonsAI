@@ -7,7 +7,7 @@ import unittest
 
 from backend.chats.chat_memory_service import HIDDEN_NOTE_PLACEHOLDER, strip_fenced_blocks
 from backend.answer.response_verify import cover_named_spoilers
-from backend.spoilers.strategy_spoiler_policy import move_midline_fence_openers_to_line_start
+from backend.spoilers.fence_marks_on_own_line import move_midline_fence_openers_to_line_start
 
 F = "`" * 3
 M = f"{F}bonsai-spoiler{F}"

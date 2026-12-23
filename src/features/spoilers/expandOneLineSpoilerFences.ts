@@ -15,7 +15,7 @@
  * the lines below ("The```bonsai-spoiler"). Markdown reads a marker that is not at the start of a
  * line as the start of inline code, so the words below were drawn in plain view, and while the
  * answer streamed they showed as text. The marker gets its own line, so the block is a block. A longer
- * marker (four backticks or more) glued on the same way keeps all its backticks.
+ * marker (four backticks or more) keeps all its backticks, here and in every other shape.
  *
  * A fourth shape: the label between two sets of backticks with nothing between them
  * ("```bonsai-spoiler```"), used by a small model as both the opening and the closing mark. The page
@@ -33,11 +33,11 @@
  */
 
 /** A whole one-line block: opening marker, a space, its text, closing marker, on one line. */
-const ONE_LINE_BLOCK_RE = /```bonsai-spoiler[ \t]+([^\n`][^\n]*?)```/g;
+const ONE_LINE_BLOCK_RE = /(`{3,})bonsai-spoiler[ \t]+([^\n`][^\n]*?)`{3,}/g;
 
 /** An opening marker with text after it on its own line: the closing marker is on a later line or
  * has not arrived yet (mid-stream). */
-const OPENER_WITH_TEXT_RE = /```bonsai-spoiler[ \t]+(?=[^\s`])/g;
+const OPENER_WITH_TEXT_RE = /(`{3,})bonsai-spoiler[ \t]+(?=[^\s`])/g;
 
 /** Every opening marker with all its backticks (three or more), and the text before it on its line. */
 const OPENER_ANYWHERE_RE = /^(.*?)(`{3,})bonsai-spoiler/gm;
@@ -89,7 +89,7 @@ function repairEmptyLabelMarks(text: string): string {
 }
 
 /** A whole one-line block at the very start of the text. */
-const ONE_LINE_BLOCK_AT_START_RE = /^```bonsai-spoiler[ \t]+[^\n`][^\n]*?```/;
+const ONE_LINE_BLOCK_AT_START_RE = /^`{3,}bonsai-spoiler[ \t]+[^\n`][^\n]*?`{3,}/;
 const BOLD_MARK = "**";
 const boldMarkCount = (s: string): number => s.split(BOLD_MARK).length - 1;
 
@@ -102,7 +102,7 @@ function shutBoldBefore(before: string): string {
  *  lines cannot cut the pair in two; what follows the block gets the bold back, or loses a lone
  *  closing pair. A line whose bold is balanced before the block is left alone. */
 function closeBoldBeforeBlock(line: string): string {
-  const at = line.indexOf("```bonsai-spoiler");
+  const at = line.search(/`{3,}bonsai-spoiler/);
   if (at <= 0 || boldMarkCount(line.slice(0, at)) % 2 === 0) return line;
   const before = shutBoldBefore(line.slice(0, at).trimEnd());
   const rest = line.slice(at);
@@ -122,8 +122,8 @@ export function expandOneLineSpoilerFences(text: string): string {
   if (!text.includes("```bonsai-spoiler")) return text;
   const closed = text.includes(BOLD_MARK) ? text.split("\n").map(closeBoldBeforeBlock).join("\n") : text;
   return repairEmptyLabelMarks(closed)
-    .replace(ONE_LINE_BLOCK_RE, (_m, body: string) => `\n\`\`\`bonsai-spoiler\n${body}\n\`\`\`\n`)
-    .replace(OPENER_WITH_TEXT_RE, "\n```bonsai-spoiler\n")
+    .replace(ONE_LINE_BLOCK_RE, (_m, marks: string, body: string) => `\n${marks}bonsai-spoiler\n${body}\n${marks}\n`)
+    .replace(OPENER_WITH_TEXT_RE, "\n$1bonsai-spoiler\n")
     .replace(OPENER_ANYWHERE_RE, (whole, before: string, marks: string) =>
       LINE_START_ONLY_RE.test(before) ? whole : `${before}\n${marks}bonsai-spoiler`
     );

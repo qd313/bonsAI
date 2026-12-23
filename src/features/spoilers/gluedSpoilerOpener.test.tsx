@@ -109,3 +109,40 @@ describe("a hidden block whose opening mark is glued onto a sentence", () => {
     }
   });
 });
+
+/** Three to eight backticks, in the shapes tests/test_covers_with_any_number_of_backticks.py runs through the back end. */
+describe("a hidden block written with any number of backticks", () => {
+  afterEach(() => {
+    cleanup();
+    resetAnswerStopRegistry();
+    resetSpoilerFenceOpenCountForTests();
+  });
+
+  for (let n = 3; n <= 8; n++) {
+    const M = "`".repeat(n);
+    const shapes: Record<string, string> = {
+      "at the start of the answer": `${M}bonsai-spoiler\n${SECRET}\n${M}\nGood luck.`,
+      "at the start of a line": `Go left.\n${M}bonsai-spoiler\n${SECRET}\n${M}\nGood luck.`,
+      "after a word": `Go left. ${M}bonsai-spoiler\n${SECRET}\n${M}\nGood luck.`,
+      "stuck to a word": `Go${M}bonsai-spoiler\n${SECRET}\n${M}\nGood luck.`,
+      "words on the opening line": `Go left.\n${M}bonsai-spoiler ${SECRET}\nAnd more.\n${M}\nGood luck.`,
+      "all on one line": `Go left.\n${M}bonsai-spoiler ${SECRET}${M}\nGood luck.`,
+      "all on one line, stuck to a word": `Go${M}bonsai-spoiler ${SECRET}${M}\nGood luck.`,
+      "inside bold marks": `**7. ${M}bonsai-spoiler ${SECRET}${M}**\nGood luck.`,
+    };
+    for (const [name, body] of Object.entries(shapes)) {
+      it(`hides its words on every step and at the end (${n} backticks, ${name})`, () => {
+        for (let i = 1; i <= body.length; i++) {
+          const { container, unmount } = renderAnswer(body.slice(0, i), true);
+          expect(container.textContent, body.slice(0, i)).not.toContain("Soul");
+          unmount();
+          resetAnswerStopRegistry();
+        }
+        const { container } = renderAnswer(body);
+        expect(container.textContent).not.toContain("Soul");
+        expect(container.textContent).toContain("Good luck.");
+        expect(container.querySelector(".bonsai-spoiler-reveal-target")).not.toBeNull();
+      });
+    }
+  }
+});

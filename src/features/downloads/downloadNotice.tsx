@@ -52,7 +52,7 @@
  * press fail with "check the Internet downloads permission" right after the person had
  * turned it on.
  */
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { showModal } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { CONFIRM_BOX_PINNED_STYLE, TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
@@ -106,10 +106,21 @@ export function setDownloadPermissionBridge(next: PermissionBridge | null): void
   bridge = next;
 }
 
+/** How often downloads have gone from on to off under a drawn plugin root, on whichever tab that was done. */
+let switchedOffTimes = 0;
+
+export function timesDownloadsSwitchedOff(): number {
+  return switchedOffTimes;
+}
+
 /** Called once in the plugin root with the stored permissions and the shell's box hooks. */
 export function useDownloadPermissionBridge(b: PermissionBridge): void {
   const { enabled, kidsLockActive, capabilities, setCapabilities, onBeforeDeckyModal, onCompleteDeckyModalClose } = b;
+  // Only an on-then-off under one root counts: a root built again reads off until its settings load.
+  const wasOn = useRef(false);
   useEffect(() => {
+    if (wasOn.current && !enabled) switchedOffTimes += 1;
+    wasOn.current = enabled;
     setDownloadPermissionBridge({
       enabled,
       kidsLockActive,

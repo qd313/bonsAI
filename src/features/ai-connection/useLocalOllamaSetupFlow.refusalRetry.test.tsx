@@ -8,7 +8,8 @@
  * refusal shows that line, and a save that does not go through says the setting could not be saved. The
  * real section is drawn and Update AI & models pressed, and the back end's answers are stood in.
  * After a second refusal the line stays on screen (plan 114): past the tab's own re-reads, on a tab built
- * again while the answer was still out, until the next press or until downloads are switched off and on. It
+ * again while the answer was still out, until the next press or until downloads are switched off and on,
+ * from this tab's sight or from another tab. A panel merely built again is not a switch. It
  * also stays over the end of an earlier run, which the back end goes on reporting after a refused start.
  *
  * Does not: prove the Deck. On a healthy back end the Deck's first-start row never showed the fault, so
@@ -28,7 +29,7 @@ import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetHeldDownloadsOffLineForTests } from "./useLocalOllamaSetupFlow";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
-import { setDownloadPermissionBridge } from "../downloads/downloadNotice";
+import { setDownloadPermissionBridge, useDownloadPermissionBridge } from "../downloads/downloadNotice";
 import { DEFAULT_CAPABILITIES } from "../settings/bonsaiSettingsSchema";
 
 const OFF_LINE = "Failed (check the Internet downloads permission?)";
@@ -70,6 +71,19 @@ function draw() {
       onOpenOllamaModelsHub={() => {}}
     />
   );
+}
+
+/** The plugin's root, which stays drawn whichever tab is up and tells the download code what the permission is. */
+function Root({ on }: { on: boolean }) {
+  useDownloadPermissionBridge({
+    enabled: on,
+    kidsLockActive: false,
+    capabilities: { ...ON, internet_downloads: on },
+    setCapabilities: () => {},
+    onBeforeDeckyModal: () => {},
+    onCompleteDeckyModalClose: (close) => close(),
+  });
+  return null;
 }
 
 async function press() {
@@ -174,6 +188,28 @@ describe("the failed line after a second refusal", () => {
     screenShows(true);
     await pastARead();
     expect(screen.queryByText(OFF_LINE)).toBeNull();
+  }, 10000);
+
+  it("goes when downloads were switched off and on again from another tab", async () => {
+    const root = render(<Root on />);
+    const tab = await pressUpdate(2);
+    tab.unmount();
+    root.rerender(<Root on={false} />);
+    root.rerender(<Root on />);
+    draw();
+    await pastARead();
+    expect(screen.queryByText(OFF_LINE)).toBeNull();
+  }, 10000);
+
+  it("stays when the whole panel is built again, which reads off until the settings load", async () => {
+    const root = render(<Root on />);
+    const tab = await pressUpdate(2);
+    tab.unmount();
+    root.unmount();
+    render(<Root on={false} />).rerender(<Root on />);
+    draw();
+    await pastARead();
+    expect(screen.getByText(OFF_LINE)).toBeTruthy();
   }, 10000);
 
   /* The back end keeps the last run's end until another run starts, and a refused start changes nothing there. */

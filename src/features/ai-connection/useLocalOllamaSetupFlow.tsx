@@ -49,6 +49,7 @@ import {
   DOWNLOADS_OFF_FAILED_LINE,
   internetDownloadsAreOff,
   internetDownloadsAreOn,
+  timesDownloadsSwitchedOff,
 } from "../downloads/downloadNotice";
 import { UPDATE_AI_NOTICES, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
@@ -63,9 +64,11 @@ import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 let heldDownloadsOffLine = false;
 /**
  * True while the screen has shown downloads on ever since that line was set (a second refusal in a row): "on" is then
- * no news, and the line stays until downloads have read off and then on again, or until the next press.
+ * no news, and the line stays until downloads have been off and then on again, or until the next press. This tab
+ * may see the "off" itself; one done on another tab shows in the count of switches.
  */
 let shownOnSinceRefusal = false;
+let switchedOffAtRefusal = 0;
 /** What the back end said when the reason was first read back over it (null: not read since the refusal). */
 let runUnderRefusal: string | null = null;
 
@@ -126,6 +129,7 @@ export function useLocalOllamaSetupFlow({
     refusalRef.current = reason;
     heldDownloadsOffLine = reason === DOWNLOADS_OFF_FAILED_LINE;
     shownOnSinceRefusal = internetDownloadsAreOn();
+    switchedOffAtRefusal = timesDownloadsSwitchedOff();
     runUnderRefusal = null;
   };
   /*
@@ -226,9 +230,9 @@ export function useLocalOllamaSetupFlow({
             runUnderRefusal ??= said;
             if (said !== runUnderRefusal) setRefusal("");
             else if (heldDownloadsOffLine) {
-              // Downloads were turned on elsewhere (the Permissions tab): the old reason no longer applies.
+              // Downloads were allowed again, here or elsewhere (the Permissions tab): the old reason no longer applies.
               if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
-              else if (!shownOnSinceRefusal) setRefusal("");
+              else if (!shownOnSinceRefusal || timesDownloadsSwitchedOff() !== switchedOffAtRefusal) setRefusal("");
             }
           }
           setLocalSetupStatus(

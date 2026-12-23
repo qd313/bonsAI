@@ -135,6 +135,27 @@ describe("the paperclip's menu", () => {
     expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
   });
 
+  it("moves the ring to the first usable row when the row it is on turns grey", async () => {
+    const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({})} />);
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    await waitFor(() => expect(document.activeElement).toBe(lines[0]));
+    lines[1]!.focus();
+
+    rerender(<MainTabAttachMenuPopover {...buildProps({ browseDisabled: true })} />);
+    await waitFor(() => expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(0));
+  });
+
+  it("leaves the ring where it is when every row turns grey", async () => {
+    const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({})} />);
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));
+    await waitFor(() => expect(document.activeElement).toBe(lines[0]));
+    lines[1]!.focus();
+
+    rerender(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true, browseDisabled: true })} />);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    expect(lines.indexOf(document.activeElement as HTMLElement)).toBe(1);
+  });
+
   it("opens on its first usable row again the next time", async () => {
     const { container, rerender } = render(<MainTabAttachMenuPopover {...buildProps({ takeScreenshotDisabled: true })} />);
     const lines = () => Array.from(container.querySelectorAll<HTMLElement>(".bonsai-attach-menu-item-btn"));

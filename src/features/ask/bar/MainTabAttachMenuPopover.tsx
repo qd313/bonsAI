@@ -34,6 +34,7 @@ import {
 } from "../../../shared/constants";
 import { textPx } from "../../../styles/textPx";
 import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
+import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 
 export type AttachMenuActionId = "take_screenshot" | "browse_recent";
 
@@ -120,10 +121,14 @@ export function MainTabAttachMenuPopover(props: MainTabAttachMenuPopoverProps) {
     measure();
     const id = requestAnimationFrame(() => {
       measure();
-      /* This runs again when a row is greyed or ungreyed (a screenshot finishing). The person may be on another row by then. */
-      if (ringPlacedRef.current) return;
-      ringPlacedRef.current = true;
       const firstEnabled = ATTACH_MENU_ITEMS.findIndex((item) => !isItemDisabled(item.id));
+      /* This runs again when a row is greyed or ungreyed (a screenshot finishing). The ring then moves only off a row that
+         can no longer be used, and only if another can. */
+      if (ringPlacedRef.current) {
+        const onUsableRow = ATTACH_MENU_ITEMS.some((item, i) => !isItemDisabled(item.id) && elementHasGamepadFocus(itemRefs.current[i]));
+        if (onUsableRow || firstEnabled < 0) return;
+      }
+      ringPlacedRef.current = true;
       const idx = firstEnabled >= 0 ? firstEnabled : 0;
       itemRefs.current[idx]?.focus();
     });

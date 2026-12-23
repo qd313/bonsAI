@@ -475,7 +475,7 @@ ${buildPullModelsStripStylesheet()}
         }
         .bonsai-scope .bonsai-pullmodels-model-line {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) 48px;
+          grid-template-columns: minmax(0, 1fr) auto;
           align-items: center;
           gap: 4px;
           width: 100%;
@@ -541,6 +541,13 @@ ${buildPullModelsStripStylesheet()}
           justify-content: flex-start;
           flex-shrink: 0;
         }
+        /* The amber tags' slot: 48 px too, and as wide as the tag when a long word on Large needs more. The name beside it
+           gives the difference, so no column moves. */
+        .bonsai-scope .bonsai-pullmodels-foss-slot--words {
+          width: auto;
+          max-width: none;
+          padding-right: 0;
+        }
         /* Size in the smaller type so "10.4 GB" fits its narrow track on one line. */
         .bonsai-scope .bonsai-pullmodels-col--size {
           white-space: nowrap;
@@ -588,7 +595,7 @@ ${buildPullModelsStripStylesheet()}
           margin-right: 1px;
         }
         /* Every row that is not plain open source (Research only, Open weight, Not open, Unknown):
-           the pill is amber, against the green FOSS one, on two lines so it fits the 48px slot. */
+           the pill is amber, against the green FOSS one, on two lines, and as wide as its longest word needs. */
         .bonsai-scope .bonsai-pullmodels-chip--licence-name {
           border-color: rgba(251, 191, 36, 0.55) !important;
           color: #fde68a !important;
@@ -596,9 +603,10 @@ ${buildPullModelsStripStylesheet()}
           text-align: center;
           font-size: ${textPx(8)} !important;
           line-height: 1.1 !important;
-          padding: 1px 2px !important;
+          padding: 1px !important;
           min-height: 0 !important;
-          max-width: 100%;
+          width: min-content;
+          min-width: 42px;
           box-sizing: border-box;
         }
         .bonsai-scope .bonsai-pullmodels-blurb {

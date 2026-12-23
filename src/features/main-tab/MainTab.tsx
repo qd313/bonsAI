@@ -52,7 +52,7 @@ import { useChatSwitchActions } from "../chats/title/useChatSwitchActions";
 import { useChatRowActions } from "../chats/title/useChatRowActions";
 import { useChatTriggerSwitch } from "../chats/title/useChatTriggerSwitch";
 import { takeFirstChatStop } from "../chats/title/takeFirstChatStop";
-import { stoppedBeforeAnyWords } from "../answer/transcript/stoppedLine";
+import { liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "../answer/transcript/stoppedLine";
 import { ChatsMenu } from "../chats/title/ChatsMenu";
 import { useChatTitleValue } from "../chats/title/chatTitleStore";
 import type { ChatListRow } from "../chats/sum-up/chatSumUpModel";
@@ -295,7 +295,7 @@ export function MainTab(props: MainTabProps) {
       takeFirstChatStop({
         firstTurnId: props.askThreadCollapsed?.[0]?.id ?? "live",
         openTurnId: props.expandedTurnKey,
-        firstTurnStoppedNoWords: Boolean(props.askThreadCollapsed?.[0] && stoppedBeforeAnyWords(props.askThreadCollapsed[0])),
+        firstTurnStoppedNoWords: props.askThreadCollapsed?.[0] ? stoppedBeforeAnyWords(props.askThreadCollapsed[0]) : liveStoppedBeforeAnyWords(props),
         chatEmpty: atNewChatSpot || (transcriptEmpty && !props.isAsking),
       }),
   });

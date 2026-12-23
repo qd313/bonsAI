@@ -207,6 +207,20 @@ describe("Down into the chat: what takes the ring when the first question cannot
     expect(ring()).toBe("the question box");
   });
 
+  it("the same question right after Stop, still the live one: the question box; with words kept, its text", () => {
+    const live = {
+      askThreadCollapsed: [], expandedTurnKey: "live", askThreadDisplayQuestion: "stopped at once",
+      askStopped: true, lastExchange: null, onTurnActivate: () => {}, onRetryLastResponse: () => {},
+    } as Partial<MainTabProps>;
+    const { unmount } = mount(live);
+    downFromTheName();
+    expect(ring()).toBe("the question box");
+    unmount();
+    mount({ ...live, ollamaResponse: "Half an answer." });
+    downFromTheName();
+    expect(ring()).toBe('the text of "stopped at once"');
+  });
+
   it("the newest of two stopped with nothing kept: its text, with its round arrow back, and Up retraces", () => {
     mount(chatOf([turn("t1", "the older one"), turn("t2", "stopped at once", STOPPED_WITH_NOTHING)], "t2"));
     downFromTheName();

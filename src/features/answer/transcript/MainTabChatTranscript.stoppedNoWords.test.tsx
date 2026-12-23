@@ -89,6 +89,15 @@ describe("a question stopped before any words came", () => {
     expect(root.querySelector(`[aria-label="${RETRY}"]`)).not.toBeNull();
   });
 
+  it("the live one's round arrow asks the question it stands on, not the words typed in the box since", () => {
+    const onAskOllama = vi.fn();
+    const onRetryLastResponse = vi.fn();
+    const over = { ...RIGHT_AFTER, askThreadDisplayQuestion: QUESTION, unifiedInput: "something else typed since", onAskOllama, onRetryLastResponse };
+    fireEvent.click(draw(over, [], "live").querySelector(`[aria-label="${RETRY}"]`)!);
+    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
+    expect(onRetryLastResponse, "this one asks what is in the box").not.toHaveBeenCalled();
+  });
+
   it("an older one has the line and no arrow", () => {
     const root = draw(REOPENED_STOPPED, [STOPPED, NEWER], STOPPED.id);
     expect(root.querySelector(".bonsai-chat-stopped-line")?.textContent).toBe("Stopped.");

@@ -175,7 +175,7 @@ import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildThinkingBlurbTextElement } from "../reasoning/buildThinkingBlurbTextElement";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
-import { buildStoppedLine, stoppedBeforeAnyWords } from "./stoppedLine";
+import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -582,7 +582,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     Boolean(liveResponseBody.trim()) &&
     !(isAsking && !isStreamingPreview && isPendingPlaceholderResponse(liveResponseBody));
   /* The live question stopped before any words came, until the chat is read again: drawn as its saved twin is. */
-  const liveStoppedNoWords = expandedTurnKey === "live" && askStopped && !isAsking && !showLiveResponse && !liveRestMissing;
+  const liveStoppedNoWords = liveStoppedBeforeAnyWords({ expandedTurnKey, askStopped, isAsking, ollamaResponse, ollamaContext });
   // The newest answer a person is reading. A failed turn is saved and reloaded like any other, so by the time it is
   // read it is the newest archived turn, not the live one (on the Deck the row never drew when only the live turn was read).
   const newestArchivedTurn = askThreadCollapsed[askThreadCollapsed.length - 1];
@@ -1484,7 +1484,10 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               onMoveDownPast: liveStoppedNoWords
                 ? () => focusDownFromReplyUtilityRowOrPermHint(queryLiveTurnSlot())
                 : undefined,
-              onRetry: expandedTurnKey === "live" ? onRetryLastResponse : undefined,
+              /* Stopped with no words: this question itself. onRetryLastResponse would ask what is in the question box. */
+              onRetry: liveStoppedNoWords && liveQuestion
+                ? () => void onAskOllama?.(liveQuestion, { threadQuestionDisplay: liveQuestion })
+                : expandedTurnKey === "live" ? onRetryLastResponse : undefined,
               retryDisabled: isAsking,
             })),
             turnPiece("reasoning-live", showLiveReasoningBlock && liveSteps.length > 0 ? (

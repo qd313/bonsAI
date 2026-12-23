@@ -33,8 +33,8 @@ from script_loader import load_script  # noqa: E402
 HADES = ("1145360", "Hades")
 NO_STORY = ("2321470", "Deep Rock Galactic: Survivor")
 NAMING_KINDS = ("boss", "enemy", "area", "dungeon", "quest")
-SHORTER_ROWS = {  # the games with fewer than ten notes that name nobody
-    "The Legend of Zelda: Ocarina of Time": 7,
+SHORTER_ROWS = {  # the games with fewer than ten notes that give nothing away
+    "The Legend of Zelda: Ocarina of Time": 6,
     "Half-Life 2": 8,
     "Paper Mario: The Thousand-Year Door": 8,
     "Baldur's Gate 3": 9,

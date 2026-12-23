@@ -1913,6 +1913,7 @@
       "game_id": 1,
       "section_type": "mechanic",
       "name": "Adult dungeon order",
+      "comes_late": true,
       "card": "Forest, then Fire, then Water, then Shadow, then Spirit. Each one hands you the item the next expects — the hookshot from Forest, the Megaton Hammer from Fire, the longshot from Water — so going out of order mostly means walking back later. The Spirit Temple is the only one that splits across child and adult.",
       "source_url": "",
       "source_license": "bonsAI-maintainer",

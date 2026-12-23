@@ -3,13 +3,19 @@
 Each test stands in for a fake Ollama that never stops talking, and checks two things: the reply is
 cut at the limit (reading stops, the connection is closed, the caller gets its usual error), and
 nothing below the limit changes (a long real answer still arrives whole).
+
+The stand-in for the address answers the test's own thread only, so what a pretend reply counts is
+what the code under test read from it.
 """
 
+import contextlib
 import io
 import json
+import threading
 import time
 import unittest
 import urllib.error
+import urllib.request
 from unittest.mock import MagicMock, patch
 
 from backend.ollama import ollama_reply_limits as limits
@@ -79,6 +85,27 @@ class _EndlessStream:
         pass
 
 
+@contextlib.contextmanager
+def _ollama_answers(**mock_kwargs):
+    """Stand in for `urlopen`, answering as `MagicMock(**mock_kwargs)` would, for this thread only.
+
+    `urlopen` is one function for the whole process, so patching it through any module replaces it for
+    every thread. A thread another test left running (the warm-up after a model download) was then handed
+    the same pretend reply: it read it too, doubling the count, or used up a reply meant for this test.
+    Such a thread is told nobody answers.
+    """
+    owner = threading.current_thread()
+    answers = MagicMock(**mock_kwargs)
+
+    def urlopen(*args, **kwargs):
+        if threading.current_thread() is not owner:
+            raise urllib.error.URLError("no Ollama for another test's leftover thread")
+        return answers(*args, **kwargs)
+
+    with patch.object(urllib.request, "urlopen", urlopen):
+        yield
+
+
 class CappedReadTests(unittest.TestCase):
     def test_a_reply_past_the_cap_is_cut_closed_and_reported(self) -> None:
         body = _EndlessBody()
@@ -124,7 +151,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
 
     def test_health_probe_stops_on_an_endless_version_reply(self) -> None:
         body = _EndlessBody()
-        with patch("backend.ollama.ollama_health_probe.urllib.request.urlopen", return_value=body):
+        with _ollama_answers(return_value=body):
             with self.assertRaises(OllamaReplyTooLarge):
                 ollama_health_probe.probe_ollama_health("http://x:1", time.time() + 5)
         self.assertTrue(body.closed)
@@ -139,7 +166,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
                 return io.BytesIO(b'{"models":[{"name":"a"},{"name":"b"}]}')
             return io.BytesIO(b'{"models":[]}')
 
-        with patch("backend.ollama.ollama_health_probe.urllib.request.urlopen", side_effect=fake):
+        with _ollama_answers(side_effect=fake):
             out = ollama_health_probe.probe_ollama_health("http://x:1", time.time() + 5)
         self.assertEqual(out["models"], ["a", "b"])
 
@@ -151,7 +178,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
                 return io.BytesIO(b'{"version":"1"}')
             return io.BytesIO(b'{"models":[]}')
 
-        with patch("backend.ollama.ollama_health_probe.urllib.request.urlopen", side_effect=fake):
+        with _ollama_answers(side_effect=fake):
             out = ollama_health_probe.probe_ollama_health("http://x:1", time.time() + 5)
         self.assertEqual(out["ps_loaded"], [])
 
@@ -161,15 +188,13 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
             (local_ollama_setup_service.list_installed_ollama_tag_sizes, {}),
         ):
             body = _EndlessBody()
-            with patch(
-                "backend.ollama.local_ollama_setup_service.urllib.request.urlopen", return_value=body
-            ):
+            with _ollama_answers(return_value=body):
                 self.assertEqual(fn("http://x:1"), empty)
             self.assertTrue(body.closed)
 
     def test_installed_tag_list_still_reads_a_normal_reply(self) -> None:
         raw = io.BytesIO(b'{"models":[{"name":"a:1","size":5}]}')
-        with patch("backend.ollama.local_ollama_setup_service.urllib.request.urlopen", return_value=raw):
+        with _ollama_answers(return_value=raw):
             self.assertEqual(local_ollama_setup_service.list_installed_ollama_tags("http://x:1"), ["a:1"])
 
     def test_token_accounting_reads_give_empty_on_an_endless_reply(self) -> None:
@@ -178,13 +203,13 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
             token_accounting_service._read_model_limits,
         ):
             body = _EndlessBody()
-            with patch("backend.ollama.token_accounting_service.urllib.request.urlopen", return_value=body):
+            with _ollama_answers(return_value=body):
                 self.assertEqual(fn("http://x:1"), {})
             self.assertTrue(body.closed)
 
     def test_embed_raises_its_own_error_on_an_endless_reply(self) -> None:
         body = _EndlessBody()
-        with patch("backend.knowledge.ollama_embed_service.urllib.request.urlopen", return_value=body):
+        with _ollama_answers(return_value=body):
             with self.assertRaises(ollama_embed_service.OllamaEmbedError):
                 ollama_embed_service.embed_texts("m", ["hello"], base_http="http://x:1")
         self.assertTrue(body.closed)
@@ -192,7 +217,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
     def test_embed_error_body_is_read_capped(self) -> None:
         big = io.BytesIO(b"e" * 500_000)
         err = urllib.error.HTTPError("http://x/api/embed", 500, "boom", None, big)  # type: ignore[arg-type]
-        with patch("backend.knowledge.ollama_embed_service.urllib.request.urlopen", side_effect=err):
+        with _ollama_answers(side_effect=err):
             with self.assertRaises(ollama_embed_service.OllamaEmbedError) as ctx:
                 ollama_embed_service.embed_texts("m", ["hello"], base_http="http://x:1")
         self.assertIn("HTTP 500", str(ctx.exception))
@@ -201,14 +226,14 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
     def test_embed_still_reads_a_real_batch(self) -> None:
         vecs = [[0.123456789] * 768 for _ in range(200)]
         raw = io.BytesIO(json.dumps({"embeddings": vecs}).encode("utf-8"))
-        with patch("backend.knowledge.ollama_embed_service.urllib.request.urlopen", return_value=raw):
+        with _ollama_answers(return_value=raw):
             out = ollama_embed_service.embed_texts("m", ["t"] * 200, base_http="http://x:1")
         self.assertEqual(len(out), 200)
 
     def test_preload_model_list_read_is_capped(self) -> None:
         body = _EndlessBody()
         lg = MagicMock()
-        with patch("backend.ollama.ollama_preload_service.urllib.request.urlopen", return_value=body):
+        with _ollama_answers(return_value=body):
             ollama_preload_service.preload_ask_model_sync("http://x:1", lg)
         self.assertTrue(body.closed)
         self.assertLessEqual(body.served, limits.MAX_REPLY_BODY_BYTES + 1)
@@ -216,9 +241,8 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
     def test_preload_warm_up_reply_is_capped(self) -> None:
         tags = json.dumps({"models": [{"name": "q:1b", "details": {"parameter_size": "1B"}}]}).encode("utf-8")
         gen = _EndlessBody()
-        with patch("backend.ollama.ollama_preload_service.choose_window_tokens", return_value=0), patch(
-            "backend.ollama.ollama_preload_service.urllib.request.urlopen",
-            side_effect=[io.BytesIO(tags), gen],
+        with patch("backend.ollama.ollama_preload_service.choose_window_tokens", return_value=0), _ollama_answers(
+            side_effect=[io.BytesIO(tags), gen]
         ):
             ollama_preload_service.preload_ask_model_sync("http://x:1", MagicMock())
         self.assertTrue(gen.closed)
@@ -226,7 +250,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
 
     def test_second_pass_check_passes_quietly_on_an_endless_reply(self) -> None:
         body = _EndlessBody()
-        with patch("backend.answer.response_verify.urllib.request.urlopen", return_value=body):
+        with _ollama_answers(return_value=body):
             out = response_verify.run_verifier_second_pass(
                 chat_url="http://x:1/api/chat", model_name="m", response_text="an answer", has_game=True
             )
@@ -237,7 +261,7 @@ class EveryBareReadIsCappedTests(unittest.TestCase):
     def test_unload_error_body_is_read_capped(self) -> None:
         big = io.BytesIO(b"e" * 500_000)
         err = urllib.error.HTTPError("http://x/api/generate", 500, "boom", None, big)  # type: ignore[arg-type]
-        with patch("backend.ask.ollama_stop_service.urllib.request.urlopen", side_effect=err):
+        with _ollama_answers(side_effect=err):
             ok = ollama_stop_service.request_ollama_stop_model_via_api("http://x:1", "m", MagicMock(), timeout_seconds=1.0)
         self.assertFalse(ok)
         self.assertLessEqual(big.tell(), limits.MAX_ERROR_BODY_BYTES * 4)

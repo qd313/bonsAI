@@ -265,6 +265,8 @@ export function MainTabScreenshotBrowser({
             width: "100%",
             maxWidth: "100%",
             overflow: "hidden",
+            // Room under the last row for the highlight, drawn outside a picture: without it the list's end cuts its bottom line.
+            paddingBottom: 5,
           }}
         >
           {recentScreenshots.map((item) => (

@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MainTabScreenshotBrowser, type MainTabScreenshotBrowserProps } from "./MainTabScreenshotBrowser";
 import type { ScreenshotItem } from "../../types/bonsaiUi";
 import * as registry from "../../shared/dpad/navFocusRegistry";
+import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
 import { resetUiDocument } from "../../shared/dpad/uiDocument";
 
 /* The clipboard read is the slow step (it can take seconds on the Deck): each test says when it answers. */
@@ -199,5 +200,27 @@ describe("Paste clipboard while the clipboard is being read", () => {
       await Promise.resolve();
     });
     expect(setUnifiedInput).toHaveBeenCalledTimes(1);
+  });
+});
+
+/* Steam's highlight is drawn about 3 points outside a picture (measured on the Deck 2026-12-23: the last picture ended at
+   764.6 on a pane ending 765, and the ring's bottom line was cut off). */
+const RING_POINTS = 3;
+
+describe("room for the highlight under the last pictures", () => {
+  it("leaves the ring and 2 points below the last row, and nothing more above the first", () => {
+    const sheet = document.head.appendChild(document.createElement("style"));
+    sheet.textContent = buildBonsaiScopeStylesheet();
+    render(
+      <div className="bonsai-scope">
+        <MainTabScreenshotBrowser {...propsFor()} />
+      </div>,
+    );
+    const grid = screen.getByAltText("older.jpg").closest("button")!.parentElement!;
+    const drawn = getComputedStyle(grid);
+
+    expect(parseFloat(drawn.paddingBottom || "0")).toBeGreaterThanOrEqual(RING_POINTS + 2);
+    expect(parseFloat(drawn.paddingTop || "0"), "the first row").toBe(0);
+    sheet.remove();
   });
 });

@@ -412,9 +412,29 @@ Times are local.
   ST, YS, GS with MQ, HK, RD, LC, WD, FR, the drawing, and Deck block 1A. Only MN waits, for block 1A.
 - **07:33, today's build is on the Deck.**
 - **07:36, first paperwork done:** the decision, five bugs filed, eight stale lines, the new testing page.
-- **07:40, CS and AW are back.** The auditor: both may land. CS gets one more test first. AW's rare case (words called "kept" when saving
+- **About 07:37, CS and AW are back.** The auditor: both may land. CS gets one more test first. AW's rare case (words called "kept" when saving
   failed) is filed, not fixed: a finished answer's pop-up has the same gap.
 - **LC:** the task text asked for a kind of finding the check never had. Taken out again.
+- **07:39, your word on the Deck driver:** "Yes on that split for today and moving forward". Sonnet 5.6 medium for written lists, Opus 5.6 medium
+  for the checks nobody has managed to make.
+- **07:45 to 07:52, GH lands** (8 commits, tip `6e48556ea`), every check green. One other test failed once by chance and passed on the second try. GH
+  has fixed that one too. Not pushed: the command is with you.
+- **07:47, Deck block 1A is done,** all rows measured. The dock slides for two reasons (72 points a press from Steam, 321 more on the mic from us).
+  The first Up lands on Retry 4 of 4. **The slider's ring is not a bug:** it is centred to the pixel, the old number was an invisible box. Lane KS is
+  dropped. A smaller fault was found there instead: at both ends the ring sticks out 3 pixels past its card (lane KS2).
+- **07:49, Deck block 1B starts** (Sonnet).
+- **07:51, S1:** the second opinion starts on the 26 checks. **Back at 08:06.** It replaced seven ideas and gives three no Deck time:
+  [its text](assets/114-second-opinion-26-checks.md), [the list built on it](assets/114-runbook-block-2.md).
+- **07:52, the auditor on ten lanes:** land for ST, HK, WD, SA, LC, UR, RD, GS with MQ. Changes first for FN (a row that turns grey kept the
+  highlight) and TH (real complaints lost their help). Both done, TH after a second read that closed two leaks.
+- **07:52, the landing queue starts:** one lane at a time, the full checks after each, six to seven minutes. CS landed 07:59, YS 08:05.
+- **07:53, your picks on board 16:** both stay as they are. Nothing is built.
+- **FR is finished and nothing lands.** The new rule kept 48 of 48 good notes and held back 46 of 55 loose ones, but 41 of 183 ordinary questions
+  would have lost their right note. The switch stays off. Its idea for a next try needs a fresh set of questions.
+- **TH's own checks printed a few of the held-back test questions.** They are no longer fully unseen by the one who wrote those rules.
+- **08:03, DK is built** and waits for the second opinion (S2) and for a Deck test of the rule itself. **UC and DC** are cleared after one good
+  catch: a check that guards an old lesson had gone with the unused code, and is back.
+- **Being drawn:** board 17, three small looks (power buttons under a story question, a stopped question, the note on a dimmed star).
 
 ## 16. The report
 

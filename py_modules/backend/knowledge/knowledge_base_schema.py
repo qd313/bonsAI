@@ -189,6 +189,13 @@ CREATE TABLE IF NOT EXISTS compat_pattern_vectors (
     embedding BLOB
 );
 
+-- The few notes stored as an ordinary rule or item whose name still gives the story away ("comes_late"
+-- on the note). Their suggestion button waits like a boss's does (chip_name_rule.py). Its own table, so a
+-- library built before it simply lacks it and reads as "nothing marked", and an older plugin never looks.
+CREATE TABLE IF NOT EXISTS late_names (
+    section_id INTEGER PRIMARY KEY REFERENCES sections(section_id) ON DELETE CASCADE
+);
+
 -- A game's tap-to-define words. Its own table, not a kind of note: nothing searches it, so no
 -- full-text index and no vectors, and a word never shows up as a note, a chip or a search hit.
 -- Read by game only. A library built before this table existed simply lacks it, and the reader

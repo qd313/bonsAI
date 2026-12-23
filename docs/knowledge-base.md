@@ -243,6 +243,10 @@ beside it is the writer's record of where each row came from, and the build skip
 - **Tips** (`data/kb/compat_patterns.json`) have a topic, platforms, text, and may name one game by its key. The 28
   topics are the ones the router knows. A new topic needs a routing rule in `compat_topic_router.py`.
 - **A "Starting out in X" name needs the `starting_out` kind.** The build refuses otherwise.
+- **`"comes_late": true` holds a note's suggestion button back until the player says its name**, as for a boss. It is for a
+  note stored as an ordinary rule or item whose *name* alone tells a player something they would rather find out: it
+  opens after the ending, or is a late place or power. Judge the button, not the text. In doubt, leave it out. Search and
+  answers do not read it. The rule is `chip_name_rule.py`.
 
 ### Trust tiers
 
@@ -253,7 +257,7 @@ count. Each card line in the block shows its own tier, and the tier reported for
 
 ### Note kinds (`section_type`)
 
-`section_type` is any string the build accepts. Four places in the code read it, so pick a kind from this table. "In the
+`section_type` is any string the build accepts. Five places in the code read it, so pick a kind from this table. "In the
 source" says whether `data/kb/` holds a note of that kind today.
 
 | Kind | Holds | Spoiler risk | The chip asks | In the source |
@@ -274,7 +278,7 @@ source" says whether `data/kb/` holds a note of that kind today.
 | `realism` | A realism mode | low | Realism tips for X? | yes |
 
 When the note's own name already says the mode, the chip reads "Tips for X?". The code also names `tip`, `compat`, `control`
-(low) and `story`, `ending`, `puzzle`, `secret` (high) on the spoiler lists, and no note uses them. The four places:
+(low) and `story`, `ending`, `puzzle`, `secret` (high) on the spoiler lists, and no note uses them. The five places:
 
 - **Spoiler risk** (`spoiler_risk_service.py`): a high kind raises the "Spoiler risk" chip, and a low kind lowers it when no
   high kind is attached. A kind on neither list does neither.
@@ -284,6 +288,8 @@ When the note's own name already says the mode, the chip reads "Tips for X?". Th
   Their words would pull in the first notes written, not the best.
 - **Spoiler fence** (`_BOSS_LIKE_KINDS`, `strategy_spoiler_policy.py`): only attached `boss` and `enemy` notes are fenced as
   protected names. No other kind is.
+- **Suggestion buttons** (`HELD_BACK_KINDS`, `chip_name_rule.py`): with spoiler covers on, in a story game or on Hide more, a
+  `boss`, `enemy` or high-risk note gets no chip until the player has said its name in the chat.
 
 ### Licences and sources
 

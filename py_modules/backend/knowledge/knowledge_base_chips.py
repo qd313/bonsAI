@@ -513,7 +513,7 @@ def _chip_candidates_for(
             game_title = str(game_row["canonical_title"] or "") if game_row else ""
             question = last_question if last_question is not None else _take_last_question(game_id)
             said = f"{player_words}\n{question.text}" if question is not None else player_words
-            rule = chip_name_rule_for(settings, (app_id, app_name, game_title), player_words=said)
+            rule = chip_name_rule_for(settings, conn, game_id, (app_id, app_name, game_title), player_words=said)
             todays = _list_game_sections_for_chips(conn, game_id, rule=rule)
             closest: list[tuple[str, str]] = []
             if question is not None:

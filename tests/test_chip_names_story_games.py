@@ -2,7 +2,8 @@
 
 Purpose: Pin the picked design of mock-up board 18, way A, on the buttons as the back end hands them to the
 screen: with spoiler covers on, a story game's buttons name no boss, no enemy and no place until the player
-has said the name in this chat. Items, upgrades and rules keep their buttons, and other games stay as they were.
+has said the name in this chat. Items, upgrades and rules keep their buttons, except the few notes marked
+"comes late". Other games stay as they were.
 Used for: chip_name_rule.py, knowledge_base_chips.py and the chips call in rag_corpus_rpc.py.
 Solves: In Hades, just started, the buttons named a late boss and a late area while the answer above them hid
 the same things.
@@ -40,22 +41,21 @@ SHORTER_ROWS = {  # the games with fewer than ten notes that name nobody
 }
 
 
-def _build_library(path: str) -> None:
+def _build_library(path: str, builder=None) -> None:
     """The shipped notes in a real library file, without the meaning vectors."""
     conn = sqlite3.connect(path)
-    conn.executescript(CREATE_SCHEMA_SQL)
-    load_script("build_rag_db")._seed_strategy_corpus(conn)
-    conn.commit()
-    conn.close()
+    try:
+        conn.executescript(CREATE_SCHEMA_SQL)
+        (builder or load_script("build_rag_db"))._seed_strategy_corpus(conn)
+        conn.commit()
+    finally:
+        conn.close()
 
 
-class StoryGameButtonTests(unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls._library_dir = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls._library_dir.cleanup)
-        cls.library = os.path.join(cls._library_dir.name, "corpus.db")
-        _build_library(cls.library)
+class StoryGameButtonBase(unittest.IsolatedAsyncioTestCase):
+    """The plugin's own chips call, on the library file ``self.library``."""
+
+    library = ""
 
     async def asyncSetUp(self) -> None:
         chips._LAST_QUESTIONS.clear()
@@ -108,6 +108,15 @@ class StoryGameButtonTests(unittest.IsolatedAsyncioTestCase):
             chat_slot_service.append_turn(self.home.name, slot["id"], role=role, text=text)
         last = [text for role, text in turns if role == "user"][-1]
         self.plugin._background_state.update(chat_slot_id=slot["id"], question=last)
+
+
+class StoryGameButtonTests(StoryGameButtonBase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._library_dir = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls._library_dir.cleanup)
+        cls.library = os.path.join(cls._library_dir.name, "corpus.db")
+        _build_library(cls.library)
 
     async def test_hades_just_started_names_nobody_and_still_has_ten(self) -> None:
         got = await self._buttons(HADES)
@@ -189,6 +198,55 @@ class StoryGameButtonTests(unittest.IsolatedAsyncioTestCase):
         chips.remember_last_question(self.game_id, "what about the second phase", [1.0, 0.0])
         await self._buttons(HADES)
         self.assertEqual(self.closest[0], f"How do I beat {named}?")
+
+
+class ComesLateMarkTests(StoryGameButtonBase):
+    """A note stored as an ordinary rule or item whose name still gives the story away."""
+
+    LATE, PLAIN = "Late Rule", "Plain Rule"
+
+    def _library(self, mark: object = True, *, kinds: tuple[str, str] = ("mechanic", "mechanic")) -> None:
+        """A Hades library of two notes, the first one marked (no mark at all when ``mark`` is None)."""
+        rows = [
+            {"section_id": i, "game_id": 1, "section_type": kind, "name": name, "card": "Words."}
+            for i, (kind, name) in enumerate(zip(kinds, (self.LATE, self.PLAIN)), start=1)
+        ]
+        if mark is not None:
+            rows[0]["comes_late"] = mark
+        game = {"game_id": 1, "app_id": HADES[0], "canonical_title": HADES[1]}
+        notes = {"games": [game], "aliases": [], "sections": rows, "genre_patterns": []}
+        builder = load_script("build_rag_db")
+        self.library = os.path.join(self.home.name, "corpus.db")
+        self.addCleanup(close_connection, self.library)
+        origins = {"games": ["seed"], "sections": ["seed", "seed"]}
+        with mock.patch.object(builder, "_merged_strategy_data", return_value=(notes, origins)):
+            _build_library(self.library, builder)
+
+    async def test_a_marked_note_waits_until_the_player_says_its_name(self) -> None:
+        self._library()
+        self.assertEqual(await self._buttons(HADES), [f"What should I know about {self.PLAIN}?"])
+        self._asked(("user", "what does the late rule do"))
+        self.assertIn(f"What should I know about {self.LATE}?", await self._buttons(HADES))
+
+    async def test_the_mark_does_nothing_with_covers_off(self) -> None:
+        self._library()
+        self.assertEqual(len(await self._buttons(HADES, spoiler_tier="open")), 2)
+
+    async def test_an_older_library_without_the_mark_works_as_if_nothing_were_marked(self) -> None:
+        self._library()
+        conn = sqlite3.connect(self.library)
+        conn.execute("DROP TABLE late_names")
+        conn.commit()
+        conn.close()
+        self.assertEqual(len(await self._buttons(HADES)), 2)
+
+    async def test_a_note_without_the_mark_is_not_marked(self) -> None:
+        self._library(mark=None)
+        self.assertEqual(len(await self._buttons(HADES)), 2)
+
+    async def test_the_build_refuses_a_mark_that_is_not_true(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "comes_late.*Late Rule"):
+            self._library(mark="yes")
 
 
 if __name__ == "__main__":

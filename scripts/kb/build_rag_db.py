@@ -883,6 +883,13 @@ def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
             f"typed {STARTING_OUT_KIND!r} -- re-type their section_type before this build: "
             + ", ".join(mistyped)
         )
+    bad_marks = sorted(
+        _row_name_with_file(s, o)
+        for s, o in zip(sections, origins["sections"])
+        if "comes_late" in s and s["comes_late"] is not True
+    )
+    if bad_marks:
+        raise SystemExit("strategy_seed.json: comes_late is true or left out, never anything else: " + ", ".join(bad_marks))
     conn.executemany(
         "INSERT INTO sections(section_id, game_id, section_type, name, card, source_url, "
         "source_license, source_version, crawled_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -903,6 +910,10 @@ def _seed_strategy_corpus(conn: sqlite3.Connection) -> None:
             )
             for s in sections
         ],
+    )
+    conn.executemany(
+        "INSERT INTO late_names(section_id) VALUES (?)",
+        [(int(s["section_id"]),) for s in sections if s.get("comes_late")],
     )
     genre_patterns = data.get("genre_patterns") or []
     conn.executemany(

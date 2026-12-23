@@ -28,7 +28,6 @@ import { takeChipSlotFocus } from "./detailsSlotStore";
 import {
   focusReplyShowDetails,
   focusReplyUtilityRow,
-  focusSessionContextStrip,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import { ContextChipLadder } from "./ContextChipLadder";
 import {
@@ -240,10 +239,9 @@ export function buildDetailsPanelElement(args: {
     /*
      * An older, hand-expanded turn keeps the bare ladder, no Session chip.
      *
-     * `onMoveDownFromLadder` still tries the standalone strip, `focusSessionContextStrip()`
-     * (liveTurnFocusGraph.ts), which reports false when there is no such strip to find, and Down past the
-     * last chip on an older turn falls through to Steam's own default nav, exactly as Down past
-     * anything else with nothing wired below it already does elsewhere in this file.
+     * Nothing is wired below it: Down past the last chip on an older turn falls through to Steam's
+     * own default nav, exactly as Down past anything else with nothing wired below it already does
+     * elsewhere in this file.
      */
     return (
       <ContextChipLadder
@@ -254,7 +252,6 @@ export function buildDetailsPanelElement(args: {
           revealWhenOpened(el?.parentElement ?? null, querySlot);
         }}
         onMoveUpFromLadder={upPastPanel}
-        onMoveDownFromLadder={() => focusSessionContextStrip()}
         devDiagnostics={devDiagnostics}
         creditsView={creditsView}
       />
@@ -295,10 +292,9 @@ export function buildDetailsPanelElement(args: {
       /*
        * Down off the bottom row leaves the panel by name, the Session box's way. Steam's own guess would
        * start from the one chip, nested inside the ladder, that holds the ring, not from the ladder as a
-       * whole, so it would not find the suggestion chips. `focusSessionContextStrip()` stays first for the older-turn branch's reason
-       * above: it safely reports false.
+       * whole, so it would not find the suggestion chips.
        */
-      onMoveDownFromLadder={() => focusSessionContextStrip() || downPastPanel()}
+      onMoveDownFromLadder={downPastPanel}
       devDiagnostics={devDiagnostics}
       creditsView={creditsView}
       onExpandChange={(expanded) => {

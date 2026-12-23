@@ -184,10 +184,8 @@ export type SessionContextTabBodyProps = {
  *
  * What can go wrong: only one turn is ever "the newest answer" and therefore ever mounts this body
  * at a time (the caller gates on that), so — like `focusAnyContextChipLadder` in liveTurnFocusGraph.ts
- * — a plain, unscoped query for this body's own row class to find "the last row" is safe, and so is
- * one module-level slot for its first row. `bonsai-details-session-row` is a class of this
- * component's own so `focusLastSessionContextRow` (liveTurnFocusGraph.ts, which looks for the
- * standalone strip's rows) can never match it.
+ * — a plain, unscoped query for this body's own row class (`bonsai-details-session-row`) to find
+ * "the last row" is safe, and so is one module-level slot for its first row.
  */
 export function SessionContextTabBody({
   liveTurn = null,
@@ -419,9 +417,7 @@ let sessionLadderEl: HTMLElement | null = null;
 
 /**
  * The last row inside THIS body specifically — see the component doc above for why an unscoped
- * query is safe here (at most one `SessionContextTabBody` is ever mounted at a time) and why it
- * cannot reuse `focusLastSessionContextRow` (liveTurnFocusGraph.ts), which looks for the
- * standalone strip's own, differently-named row class.
+ * query is safe here (at most one `SessionContextTabBody` is ever mounted at a time).
  */
 function focusLastSessionTabRow(): boolean {
   const rows = getUiDocument().querySelectorAll<HTMLElement>(".bonsai-details-session-row");

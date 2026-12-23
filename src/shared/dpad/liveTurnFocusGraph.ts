@@ -10,7 +10,6 @@ import { focusRegisteredReplyStop, getReplyStop, type ReplyStopId } from "./repl
 import { takeStrategyChecklistStep } from "./strategyChecklistNav";
 import { elementHasFocus, elementHasGamepadFocus, getUiDocument } from "./uiDocument";
 import { focusRowElement } from "./focusPerTurnRow";
-import { takeNavFocus } from "./navFocusRegistry";
 import { noteLostFocusHop, panelLacksFocus, plainHop } from "./lostFocusHop";
 import { getRegisteredAnswerBubble } from "./answerBubbleElRegistry";
 import { focusFirstAnswerChunk, focusLastAnswerChunk } from "../../features/answer/bubble/answerBubbleNavigation";
@@ -40,8 +39,8 @@ export function focusDeckOwner(el: HTMLElement | null | undefined): boolean {
    * Adding one to the permission-hint row's wrapping Focusable dropped that row out of Steam's navigation.
    * Side effect: a bare `.Panel.Focusable` with no focusable child inside now returns false. Every caller
    * here reads false as "try the next option".
-   * Not checked: whether `.bonsai-context-hint`, `.bonsai-chip-ladder` and a session-context row have
-   * that shape. If one starts returning false, give it a registered navRef.
+   * Not checked: whether `.bonsai-context-hint` and `.bonsai-chip-ladder` have that shape. If one
+   * starts returning false, give it a registered navRef.
    */
   if (!panel && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
   /*
@@ -313,10 +312,7 @@ export function focusOwnBonsaiRow(el: HTMLElement | null | undefined): boolean {
  * The lowest stop inside the newest reply on screen -- what Up from the dock should reach.
  *
  * Without it, Up from the suggestion chip went straight to the chat slot row on the Deck, stepping over the
- * question row, the thinking line, every answer section, Show details and the notes block. The chips'
- * own `exitUp` once aimed at a session context strip that is no longer drawn as a stop of its own (it
- * is a tab of the Show details panel). With nothing registered under that name, `takeNavFocus` correctly
- * reported false every time and the fallback to the chat slot row ran on every press.
+ * question row, the thinking line, every answer section, Show details and the notes block.
  *
  * Tried in bottom-up order, so Up lands on the nearest thing above the dock rather than the top of
  * the reply: the open details panel's own last stop first. The Session view is the box
@@ -515,72 +511,32 @@ export function focusContextHint(liveSlot: HTMLElement | null): boolean {
   return focusDeckOwner(hint);
 }
 
-/**
- * The session context strip lives outside the reply row's navigation container, so it needs Steam's
- * own transfer rather than a DOM focus — see navFocusRegistry for the measurement. The `focusDeckOwner`
- * fallback stays for the case where Decky has not populated the nav ref yet; it moves
- * `activeElement` even when it cannot move the gamepad ring, which is still better than nothing for
- * the mouse and touch paths.
- */
-export function focusSessionContextStrip(): boolean {
-  if (takeNavFocus("session-context-strip")) return true;
-  const doc = getUiDocument();
-  const strip =
-    doc.querySelector<HTMLElement>(".bonsai-session-context-strip") ??
-    doc.querySelector<HTMLElement>(".bonsai-session-context-strip button");
-  return focusDeckOwner(strip);
-}
-
-/**
- * Last turn row inside the expanded session context strip.
- *
- * The strip's own chip ladder sits below those rows, and the ladder swallows Up at its first chip.
- * Without a target here the press has nowhere to go and the ring stays in the ladder (a trap
- * seen on the Deck). Rows are ordinary siblings, so once focus is on one, Steam's own
- * navigation carries it the rest of the way up to the header.
- */
-export function focusLastSessionContextRow(): boolean {
-  const rows = getUiDocument().querySelectorAll<HTMLElement>(".bonsai-session-context-row");
-  return focusDeckOwner(rows.length ? rows[rows.length - 1] : null);
-}
-
-/** Down from utility row: inline ladder → collapsed hint → session strip. */
+/** Down from utility row: inline ladder → collapsed hint. */
 export function focusDownFromReplyUtilityRow(liveSlot: HTMLElement | null): boolean {
   if (focusContextChipLadder(liveSlot)) return true;
-  if (focusContextHint(liveSlot)) return true;
-  return focusSessionContextStrip();
+  return focusContextHint(liveSlot);
 }
 
 /**
- * Any currently-mounted inline chip ladder, regardless of which turn (live or archived) owns it.
+ * Any currently-mounted chip ladder, regardless of which turn (live or archived) owns it.
  *
- * Only one turn is ever expanded at a time, so at most one `.bonsai-chip-ladder` sits in the
- * transcript — querying without a specific slot means the caller does not need to know which turn
- * it belongs to.
- *
- * The session context strip renders a ladder of its own with the same class, so the match has to
- * exclude anything inside the strip. Taking the first DOM match instead is what trapped the ring
- * on the Deck: with *Show details* collapsed there
- * is no inline ladder at all, so the strip's own ladder was the only match, and the strip header's
- * Up handler — which routes through here — fed focus straight back down into the strip it was
- * trying to leave. Nothing above the strip was reachable until the panel was closed.
+ * Only one turn is ever expanded at a time, so the first `.bonsai-chip-ladder` in the document is
+ * that turn's own — querying without a specific slot means the caller does not need to know which
+ * turn it belongs to. (The Session chip's box draws a ladder of its own inside it, so the outer one
+ * still comes first.)
  */
-export function focusAnyContextChipLadder(): boolean {
-  const ladders = Array.from(
-    getUiDocument().querySelectorAll<HTMLElement>(".bonsai-chip-ladder"),
-  );
-  const inlineLadder = ladders.find((el) => !el.closest(".bonsai-session-context-strip"));
-  return focusDeckOwner(inlineLadder ?? null);
+function focusAnyContextChipLadder(): boolean {
+  return focusDeckOwner(getUiDocument().querySelector<HTMLElement>(".bonsai-chip-ladder"));
 }
 
 /**
- * Up from whatever sits below the ladder (the session context strip): ladder → collapsed hint →
+ * Up from whatever sits below the ladder: ladder → collapsed hint → Show details line →
  * utility row (Retry / Show details).
  *
- * This is the reverse of `focusDownFromReplyUtilityRow`. Without it, Up from the session
- * context strip would have no explicit handler and fall through to Steam's default geometry navigation,
- * which lands on Show/Hide details directly and skips the ladder — once a chip carousel
- * scrolled past its last chip and exited downward, there was no way back in.
+ * This is the reverse of `focusDownFromReplyUtilityRow`. Without it, the press falls through to
+ * Steam's default geometry navigation, which lands on Show/Hide details directly and skips the
+ * ladder — once a chip carousel scrolled past its last chip and exited downward, there was no way
+ * back in.
  */
 export function focusUpFromBelowContextChipLadder(liveSlot: HTMLElement | null): boolean {
   if (focusAnyContextChipLadder()) return true;

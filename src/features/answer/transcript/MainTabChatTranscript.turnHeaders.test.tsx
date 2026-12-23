@@ -96,7 +96,7 @@ import { type TransparencySnapshot } from "../../../types/inputTransparency";
 // Purpose: Pin what the create position shows and, as importantly, what it hides.
 // Used for: Regression coverage for the "two new chat screens" report.
 // Solves: Cycling onto [+] leaves the active slot alone by design, so anything slot-specific that
-//         keeps rendering there — the session context strip, Save chat — describes a slot the
+//         keeps rendering there — Save chat, say — describes a slot the
 //         screen claims not to be. On device that made [+] and a real empty slot look like
 //         interchangeable "new chat screens".
 // Does not: Cover the Ask-from-[+] flow (create first, then submit) — that lives in MainTab and
@@ -139,9 +139,8 @@ import { type TransparencySnapshot } from "../../../types/inputTransparency";
       expect(container.textContent).not.toContain("old question");
     });
 
-    it("hides the active slot's session context strip and Save chat", () => {
+    it("hides the active slot's Save chat", () => {
       const { container } = renderTranscript({ showEmptySlotPreview: true });
-      expect(container.querySelector(".bonsai-session-context-strip")).toBeNull();
       expect(container.querySelector(".bonsai-save-chat-desktop-row")).toBeNull();
     });
 

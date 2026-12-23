@@ -1,6 +1,6 @@
 {
   "note": "Known focus-pattern violations, per file per rule. The check fails only when a count goes UP. Regenerate with: node scripts/check-focus-patterns.mjs --update",
-  "total": 73,
+  "total": 69,
   "counts": {
     "src/features/ai-connection/SettingsTabConnectionTimeoutSlider.tsx": {
       "page-search": 1
@@ -55,7 +55,7 @@
       "tabindex-removal": 1
     },
     "src/shared/dpad/liveTurnFocusGraph.ts": {
-      "page-search": 22,
+      "page-search": 18,
       "tabindex-removal": 1
     },
     "src/shared/dpad/modalReturnFocusRegistry.ts": {

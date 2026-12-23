@@ -15,7 +15,6 @@ import { leftAtEdge, leftEdgePress } from "./leftEdge";
 import {
   focusContextChipLadder,
   focusContextHint,
-  focusSessionContextStrip,
 } from "./liveTurnFocusGraph";
 import {
   isDeckDirectionLeftEvent,
@@ -53,19 +52,18 @@ export function focusChatPermissionHintRow(): boolean {
 /**
  * Down from the reply utility row (Retry / Show details / Copy): this turn's own chip ladder or
  * collapsed hint first (closest, inside the turn's own Focusable), then whichever permission-hint
- * row is mounted just below the transcript, then the session context strip, then the slot above the
- * question box (the chips, or the Show details line standing in for them).
+ * row is mounted just below the transcript, then the slot above the question box (the chips, or the
+ * Show details line standing in for them).
  *
- * Use this, not a plain `focusDownFromReplyUtilityRow`, which only tries the ladder and hint
- * before falling to the strip — silently skipping the permission-hint rows because they are not
- * inside the live/turn slot `focusContextChipLadder`/`focusContextHint` search under. On the Deck, Down
- * from Retry or Copy then jumped straight to the session strip.
+ * Use this, not a plain `focusDownFromReplyUtilityRow`, which only tries the ladder and hint —
+ * silently skipping the permission-hint rows because they are not inside the live/turn slot
+ * `focusContextChipLadder`/`focusContextHint` search under. On the Deck, Down from Retry or Copy
+ * then jumped past them.
  */
 export function focusDownFromReplyUtilityRowOrPermHint(liveSlot: HTMLElement | null): boolean {
   if (focusContextChipLadder(liveSlot)) return true;
   if (focusContextHint(liveSlot)) return true;
   if (focusChatPermissionHintRow()) return true;
-  if (focusSessionContextStrip()) return true;
   /*
    * Then the slot above the question box, whichever face it shows: the Show details line standing in
    * for the chips, or the chips. Left unclaimed this fell to Steam's own step, which reads no CSS and

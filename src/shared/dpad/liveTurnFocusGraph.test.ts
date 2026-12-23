@@ -1,13 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  focusAnyContextChipLadder,
   focusBottomOfNewestReply,
   focusDeckOwner,
   focusOwnBonsaiRow,
   focusDownFromLiveAnswerBubble,
   focusDownFromReplyUtilityRow,
-  focusLastSessionContextRow,
   focusReplyHelpful,
   focusReplyNotReally,
   focusReplyRetry,
@@ -94,8 +92,8 @@ describe("liveTurnFocusGraph", () => {
   /* The fallback the stamp still exists for: a plain element of ours, not a Steam Focusable at all
      (no `.Panel.Focusable` anywhere in its ancestry), needs a synthetic tabindex to be focusable. */
   it("focusDeckOwner still stamps a tabindex onto a plain element that is not a Steam Focusable", () => {
-    mountLiveTurn(`<div class="bonsai-session-context-strip"></div>`);
-    const plain = document.querySelector(".bonsai-session-context-strip") as HTMLElement;
+    mountLiveTurn(`<div class="bonsai-plain-row"></div>`);
+    const plain = document.querySelector(".bonsai-plain-row") as HTMLElement;
     expect(focusDeckOwner(plain)).toBe(true);
     expect(plain.getAttribute("tabindex")).toBe("-1");
     expect(document.activeElement).toBe(plain);
@@ -184,57 +182,11 @@ describe("liveTurnFocusGraph", () => {
   });
 
   /*
-   * The focus trap recorded on device 2026-08-23 (DeckRecord_20260823_170847_game.mkv). With
-   * *Show details* collapsed there is no inline ladder, so a plain first-match query found the
-   * session context strip's own ladder and the strip header's Up handler fed the ring straight
-   * back into the strip it was trying to leave.
-   */
-  it("focusAnyContextChipLadder ignores the session context strip's own ladder", () => {
-    mountLiveTurn(`
-      <div class="bonsai-session-context-strip">
-        <div class="bonsai-chip-ladder Focusable" tabindex="-1" id="strip-ladder"></div>
-      </div>
-    `);
-    expect(focusAnyContextChipLadder()).toBe(false);
-    expect(document.activeElement?.id).not.toBe("strip-ladder");
-  });
-
-  it("focusAnyContextChipLadder still finds the transcript ladder when both are mounted", () => {
-    mountLiveTurn(`
-      <div class="bonsai-chat-turn-slot">
-        <div class="bonsai-chip-ladder Focusable" tabindex="-1" id="inline-ladder"></div>
-      </div>
-      <div class="bonsai-session-context-strip">
-        <div class="bonsai-chip-ladder Focusable" tabindex="-1" id="strip-ladder"></div>
-      </div>
-    `);
-    expect(focusAnyContextChipLadder()).toBe(true);
-    expect(document.activeElement?.id).toBe("inline-ladder");
-  });
-
-  it("focusLastSessionContextRow targets the row list above the strip's ladder", () => {
-    mountLiveTurn(`
-      <div class="bonsai-session-context-strip">
-        <div class="bonsai-session-context-row Focusable" tabindex="-1" id="row-1"></div>
-        <div class="bonsai-session-context-row Focusable" tabindex="-1" id="row-2"></div>
-        <div class="bonsai-chip-ladder Focusable" tabindex="-1" id="strip-ladder"></div>
-      </div>
-    `);
-    expect(focusLastSessionContextRow()).toBe(true);
-    expect(document.activeElement?.id).toBe("row-2");
-  });
-
-  it("focusLastSessionContextRow reports failure when the strip is collapsed", () => {
-    mountLiveTurn(`<div class="bonsai-session-context-strip"></div>`);
-    expect(focusLastSessionContextRow()).toBe(false);
-  });
-
-  /*
    * The round trip the CONTEXT-LADDER row exists for.
    *
    * Measured on device 2026-08-26 by the Decky Plugin Studio sequence runner, with
    * nobody at the Deck. Down from the utility row enters the ladder at chip 1;
-   * Right past chip 6 leaves it downward onto the session context strip; Up from
+   * Right past chip 6 leaves it downward onto what sits below; Up from
    * there comes back to the ladder at chip 6; Up again steps back down the chips
    * and escapes to Retry at chip 1. The ring is not trapped in either direction.
    *
@@ -280,8 +232,7 @@ describe("liveTurnFocusGraph", () => {
     // The one-way-carousel claim, in one assertion: leave the ladder downward,
     // press Up, and land back on the same element. Focus has to genuinely move
     // off the ladder first or this passes without testing anything, so the
-    // fixture carries the collapsed session strip the ring exits onto -- which
-    // is where it landed on device (Chip 6 -> "Session context (1 turn)").
+    // fixture carries a stop below for the ring to exit onto.
     const slot = mountTurnWithUtilityRow(INLINE_LADDER);
     expect(focusDownFromReplyUtilityRow(slot)).toBe(true);
     const left = document.activeElement?.id;
@@ -289,60 +240,27 @@ describe("liveTurnFocusGraph", () => {
 
     document.body.insertAdjacentHTML(
       "beforeend",
-      '<div class="bonsai-session-context-strip Panel Focusable" tabindex="-1" id="strip"></div>',
+      '<div class="bonsai-row-below Panel Focusable" tabindex="-1" id="below"></div>',
     );
-    expect(focusDeckOwner(document.getElementById("strip"))).toBe(true);
-    expect(document.activeElement?.id).toBe("strip");
+    expect(focusDeckOwner(document.getElementById("below"))).toBe(true);
+    expect(document.activeElement?.id).toBe("below");
 
     expect(focusUpFromBelowContextChipLadder(slot)).toBe(true);
     expect(document.activeElement?.id).toBe(left);
   });
 
-  it("Up from an expanded session strip climbs out to the Show details line, not back into the strip", () => {
-    /*
-     * The 2026-08-23 trap, and the check that fails without its fix.
-     *
-     * With *Show details* collapsed there is no inline ladder, so the strip's own
-     * `.bonsai-chip-ladder` is the only match in the document. If
-     * focusAnyContextChipLadder takes it, the strip header's Up handler feeds the
-     * ring straight back into the strip it is trying to leave, and Retry and
-     * Show details become unreachable without closing the panel.
-     *
-     * Reproduced on device 2026-08-26 in exactly this state -- details collapsed,
-     * strip expanded, one `.bonsai-chip-ladder` mounted and inside the strip --
-     * and the ring climbed out to Retry, as it does here.
-     */
+  it("Up from below with details closed climbs to the Show details line", () => {
     const slot = mountTurnWithUtilityRow();
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      `<div class="bonsai-session-context-strip">
-         <div class="bonsai-session-context-row Focusable" tabindex="-1" id="strip-row"></div>
-         <div class="bonsai-chip-ladder Panel Focusable" tabindex="-1" id="strip-ladder"></div>
-       </div>`,
-    );
     expect(focusUpFromBelowContextChipLadder(slot)).toBe(true);
-    /* The Show details line sits directly above the chips now (D76), so it is what Up lands on —
-       it used to be Retry, back when Show details was a button in the row. */
+    /* The Show details line sits directly above the chips, so it is what Up lands on. */
     expect(document.activeElement?.id).toBe("stop-show-details");
-    expect(document.activeElement?.id).not.toBe("strip-ladder");
   });
 
-  /*
-   * The standalone "Ask diagnostics" block (and its own focus stop between Show details and the
-   * session strip) was removed 2026-08-28 (roadmap: "Fold Show diagnostics into Show details") —
-   * the same JSON now lives inside the chip ladder's "Developer details" chip, reached via
-   * `focusContextChipLadder` above like any other chip content. With the ladder unmounted (details
-   * collapsed) and no collapsed hint either, Down from the utility row now has nothing left between
-   * it and the session strip.
-   */
-  it("Down from the utility row reaches the session strip directly when details are collapsed", () => {
+  /* With the ladder unmounted (details collapsed) and no collapsed hint either, the reply's own block
+     holds nothing below the utility row, so this hop says so and the caller looks further down. */
+  it("Down from the utility row reports nothing to take when details are collapsed", () => {
     const slot = mountTurnWithUtilityRow();
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<div class="bonsai-session-context-strip Panel Focusable" tabindex="-1" id="strip"></div>',
-    );
-    expect(focusDownFromReplyUtilityRow(slot)).toBe(true);
-    expect(document.activeElement?.id).toBe("strip");
+    expect(focusDownFromReplyUtilityRow(slot)).toBe(false);
   });
 
   it("focusDownFromLiveAnswerBubble goes to Show details when nothing else is mounted", () => {

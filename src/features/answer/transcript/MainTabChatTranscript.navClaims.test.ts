@@ -113,10 +113,10 @@ import { registerNavFocus, resetNavFocusRegistry, unregisterNavFocus } from "../
 
 // Title: Chat transcript permission-hint focus tests
 // Purpose: Cover the D-pad Down/Up chain between the reply utility row, the troubleshooting Ask
-//          hint row and the session context strip.
+//          hint row and the slot above the question box.
 // Used for: MainTabChatTranscript.tsx focus-graph regression coverage.
 // Solves: Neither permission-hint row was in the Down chain before the first fix — Down from Retry
-//         or Copy jumped straight to the session context strip and skipped both (
+//         or Copy jumped straight past both (
 //         roadmap: "The Open Permissions button under a blocked reply is not a D-pad stop";
 //         runs/PERM-JUMP-01-a-find-open-permissions.json). That first fix (a registered button
 //         handle plus `focusDeckOwner`) measured wrong on device (build 49241e7,
@@ -185,14 +185,13 @@ import { registerNavFocus, resetNavFocusRegistry, unregisterNavFocus } from "../
       expect(document.activeElement?.textContent).toBe("Ladder");
     });
 
-    it("falls back to the session context strip when no permission-hint row is registered either", () => {
-      mount(`
-      <div class="bonsai-chat-turn-slot"></div>
-      <div class="bonsai-session-context-strip"></div>
-    `);
+    it("falls to the slot above the question box when no permission-hint row is registered either", () => {
+      mount(`<div class="bonsai-chat-turn-slot"></div>`);
+      const chips = fakeNavHolder();
+      registerNavFocus("preset-carousel", chips);
       const slot = document.querySelector<HTMLElement>(".bonsai-chat-turn-slot");
       expect(focusDownFromReplyUtilityRowOrPermHint(slot)).toBe(true);
-      expect(document.activeElement?.classList.contains("bonsai-session-context-strip")).toBe(true);
+      expect(chips.current.TakeFocus).toHaveBeenCalledWith(true);
     });
   });
 }

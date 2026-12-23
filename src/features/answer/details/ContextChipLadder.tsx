@@ -123,11 +123,11 @@ export type ContextChipLadderProps = {
   /** When true, show compact hint only until expanded. */
   collapsedHint?: boolean;
   onExpandChange?: (expanded: boolean) => void;
-  /** D-pad Down from collapsed hint → session context strip (skips Save chat). */
+  /** D-pad Down from collapsed hint → whatever the caller puts below it. */
   onMoveDownFromHint?: () => boolean;
   /** D-pad Up from ladder (first chip) → Retry / Show details utility row. */
   onMoveUpFromLadder?: () => boolean;
-  /** D-pad Down from ladder (last chip) → session context strip. */
+  /** D-pad Down from ladder (last chip) → whatever the caller puts below it. */
   onMoveDownFromLadder?: () => boolean;
   /**
    * Full `ask_diagnostics` payload, shown inside the "Developer details" chip's body when that

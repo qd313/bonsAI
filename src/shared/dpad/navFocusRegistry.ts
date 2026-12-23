@@ -58,7 +58,7 @@
 
 import { uiWindowMissingFocus } from "./uiDocument";
 
-export type NavFocusId = "session-context-strip" | "preset-carousel" | "unified-input"
+export type NavFocusId = "preset-carousel" | "unified-input"
   | "tab-bar"
   /** The small Ask button and the X beside it, at the question box strip's right end (AskStripSendButtons.tsx).
    *  Down from the box and the strip's own hops onto them are Steam's transfer, which still moves the ring

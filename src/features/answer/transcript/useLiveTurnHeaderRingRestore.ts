@@ -28,6 +28,7 @@
  * Up can hand Steam's ring to it (`syncNewestClosedRow`).
  */
 import { useLayoutEffect, useRef, type MutableRefObject } from "react";
+import { focusStopHonestly } from "../../../shared/dpad/focusPerTurnRow";
 import { registerNavFocus, unregisterNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { elementHasFocus, getUiDocument, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
@@ -45,7 +46,10 @@ function focusHeaderStop(parts: HeaderParts | undefined, header: HTMLElement | n
   }
   const retry = getReplyStop("retry");
   if (stop === "retry" && retry && header.contains(retry) && focusRegisteredReplyStop("retry")) return true;
-  /* The question text; a header with no Retry is one stop, the header itself. */
+  /* The question's text by name: with the page's focus gone the transfer above left Steam's ring on the row's first
+     control, Retry, and a plain focus() would not carry it on to the text (focusStopHonestly does). */
+  if (parts.body?.isConnected && focusStopHonestly(parts.body, "question-text")) return true;
+  /* A header with no Retry is one stop, the header itself. */
   const target = parts.body?.isConnected ? parts.body : header;
   try {
     target.focus({ preventScroll: true });

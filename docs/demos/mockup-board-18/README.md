@@ -1,10 +1,10 @@
 # Mock-up board 18: suggestion buttons that give the story away
 
-Made on 2026-12-23 for plan 114. Nothing here is built, and there is no pick yet. The page: https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ
+Made on 2026-12-23 for plan 114. Nothing here is built, and picked on 2026-12-23: way A. Lane PN of plan 114 builds it. The page: https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ
 
 | Question | Ways drawn | Suggested | Pick |
 |---|---|---|---|
-| May a suggestion button name a boss, an enemy or a place you have not asked about? | today (every name shows), A no names until you say one, B the button hides the name until you press it | A | waiting |
+| May a suggestion button name a boss, an enemy or a place you have not asked about? | today (every name shows), A no names until you say one, B the button hides the name until you press it | A | **A** |
 
 **What was seen.** Hades, on the Deck, 2026-12-23 (`workshop:test-evidence/plan114-B1-HADES.json`). The three buttons came after
 two questions about the ending. Theseus and Asterius and the Temple of Styx are among Hades' ten everyday buttons anyway. Heat is

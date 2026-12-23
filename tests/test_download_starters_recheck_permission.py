@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import AsyncMock, patch
 
+from backend_module_stubs import use_pretend_home
 from plugin_settings_file_harness import PluginSettingsFileMixin
 
 from backend.knowledge import rag_corpus_rpc  # noqa: E402
@@ -63,7 +64,7 @@ class AStarterReChecksThePermissionBeforeItStarts(PluginSettingsFileMixin, unitt
         self.assertIsNone(self.plugin._local_ollama_setup_task)
 
     async def test_the_library_download_when_the_permission_goes_off_while_it_waits_for_the_lock(self) -> None:
-        with tempfile.TemporaryDirectory() as d, patch.object(rag_corpus_rpc, "default_corpus_dir_internal", return_value=d), patch.object(
+        with tempfile.TemporaryDirectory(dir=use_pretend_home(self)) as d, patch.object(rag_corpus_rpc, "default_corpus_dir_internal", return_value=d), patch.object(
             rag_corpus_rpc, "run_rag_corpus_download", AsyncMock()
         ) as run:
             out = await self._off_while_waiting_for(
@@ -83,7 +84,7 @@ class AStarterReChecksThePermissionBeforeItStarts(PluginSettingsFileMixin, unitt
         self.assertIsNone(self.plugin._voice_install_task)
 
     async def test_with_the_permission_still_on_the_voice_install_and_library_still_start(self) -> None:
-        with tempfile.TemporaryDirectory() as d, patch.object(rag_corpus_rpc, "default_corpus_dir_internal", return_value=d), patch.object(
+        with tempfile.TemporaryDirectory(dir=use_pretend_home(self)) as d, patch.object(rag_corpus_rpc, "default_corpus_dir_internal", return_value=d), patch.object(
             rag_corpus_rpc, "run_rag_corpus_download", AsyncMock()
         ), patch.object(voice_rpc, "install_whisper_cli"), patch.object(voice_rpc, "download_voice_model"):
             library = await self.plugin.start_rag_corpus_download({})

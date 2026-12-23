@@ -10,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from backend_module_stubs import install_fcntl_and_decky_stubs
+from backend_module_stubs import install_fcntl_and_decky_stubs, use_pretend_home
 
 install_fcntl_and_decky_stubs()
 
@@ -48,7 +48,7 @@ class _Reply:
 class ACancelledLibraryDownloadLeavesNothingBehind(unittest.TestCase):
     def test_a_stop_part_way_removes_the_part_file_too(self):
         cancel = threading.Event()
-        with tempfile.TemporaryDirectory() as d, patch.object(
+        with tempfile.TemporaryDirectory(dir=use_pretend_home(self)) as d, patch.object(
             svc, "urlopen_with_ca_fallback", lambda *_a, **_k: _Reply(cancel)
         ), patch.object(svc, "_free_bytes", return_value=0):
             with self.assertRaises(RuntimeError):

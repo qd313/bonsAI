@@ -19,7 +19,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from backend_module_stubs import install_fcntl_and_decky_stubs
+from backend_module_stubs import install_fcntl_and_decky_stubs, use_pretend_home
 
 install_fcntl_and_decky_stubs()
 
@@ -89,7 +89,8 @@ class _RunAndCancel:
         state = svc.new_rag_corpus_download_state()
         cancel = asyncio.Event()
         self.addCleanup(release)  # also when an assertion fails: never leave the stand-in server waiting
-        with tempfile.TemporaryDirectory() as d, patch.object(
+        home = use_pretend_home(self)  # the library folder must be inside the home folder
+        with tempfile.TemporaryDirectory(dir=home) as d, patch.object(
             svc, "fetch_remote_manifest", lambda **_k: _manifest_for(server_url)
         ), patch.object(svc, "_free_bytes", return_value=0):
             task = asyncio.create_task(
@@ -281,7 +282,7 @@ class TooManyAbandonedConnectionsAreRefusedTests(_RunAndCancel, unittest.Isolate
         state = svc.new_rag_corpus_download_state()
         cancel = asyncio.Event()
         before = len(self.opened)
-        with tempfile.TemporaryDirectory() as d, patch.object(
+        with tempfile.TemporaryDirectory(dir=use_pretend_home(self)) as d, patch.object(
             svc, "fetch_remote_manifest", lambda **_k: _manifest_for("http://x.invalid/lib")
         ), patch.object(svc, "_free_bytes", return_value=0), patch.object(
             svc, "urlopen_with_ca_fallback", self._never_connects

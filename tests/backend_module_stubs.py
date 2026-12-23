@@ -1,10 +1,13 @@
-"""Title: Stand-in fcntl, decky and pwd modules for backend tests
+"""Title: Stand-in fcntl, decky and pwd modules, and a pretend home folder, for backend tests
 
 Purpose: main.py and several backend services import `fcntl` (POSIX file locking, not present
 on a Windows dev box), `decky` (the Deck's own plugin-loader module, only present on a real
 Deck) and, on some import paths, `pwd` (POSIX user-database lookups, also absent on Windows)
 at module load time. Any test that imports main.py or a backend service which reaches for one
 of these needs it faked out first, or the import itself fails before the test can run.
+use_pretend_home() is for a test that installs a knowledge library into a temporary folder: the plugin
+refuses a folder outside the home folder, and the system's temporary folder is outside it on Linux
+(GitHub's runner uses /tmp), though inside it on Windows.
 Used for: Called at module level, before importing main or a backend service, by every test
 file that needs one or more of these stubbed with the plain, no-op version. Both
 install_fcntl_and_decky_stubs() and install_pwd_stub() are idempotent (they check sys.modules
@@ -22,8 +25,12 @@ database path, ...) -- each test file still sets up whatever is specific to it, 
 
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 import types
+import unittest
+from unittest.mock import patch
 
 
 def install_fcntl_and_decky_stubs() -> None:
@@ -46,6 +53,20 @@ def install_fcntl_and_decky_stubs() -> None:
             exception=lambda *a, **k: None,
         )
         sys.modules["decky"] = _decky
+
+
+def use_pretend_home(case: unittest.TestCase) -> str:
+    """Give `case` a home folder of its own until it ends, and return its path.
+
+    Make the test's library folder inside it (`tempfile.TemporaryDirectory(dir=...)`). The plugin's rule
+    about where a library may live stays as it is; only what counts as "home" changes.
+    """
+    home = tempfile.TemporaryDirectory()
+    case.addCleanup(home.cleanup)
+    env = patch.dict(os.environ, {"HOME": home.name, "USERPROFILE": home.name})
+    env.start()
+    case.addCleanup(env.stop)
+    return home.name
 
 
 def install_pwd_stub() -> None:

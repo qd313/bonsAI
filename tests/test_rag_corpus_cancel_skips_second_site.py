@@ -15,7 +15,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from backend_module_stubs import install_fcntl_and_decky_stubs
+from backend_module_stubs import install_fcntl_and_decky_stubs, use_pretend_home
 
 install_fcntl_and_decky_stubs()
 
@@ -50,14 +50,14 @@ class _Reply:
         return False
 
 
-def _run(opener, cancel):
+def _run(case, opener, cancel):
     opened: list[str] = []
 
     def spy(url, *a, **k):
         opened.append(url if isinstance(url, str) else getattr(url, "full_url", str(url)))
         return opener(url)
 
-    with tempfile.TemporaryDirectory() as d, patch.object(svc, "urlopen_with_ca_fallback", spy), patch.object(
+    with tempfile.TemporaryDirectory(dir=use_pretend_home(case)) as d, patch.object(svc, "urlopen_with_ca_fallback", spy), patch.object(
         svc, "_free_bytes", return_value=0
     ):
         error = ""
@@ -72,7 +72,7 @@ def _run(opener, cancel):
 class AStopDuringTheFirstSite(unittest.TestCase):
     def test_a_stop_mid_download_never_opens_the_second_site(self):
         cancel = threading.Event()
-        opened, error, left = _run(lambda _u: _Reply(cancel), cancel)
+        opened, error, left = _run(self, lambda _u: _Reply(cancel), cancel)
         self.assertEqual(len(opened), 1, opened)
         self.assertIn("hf.example.invalid", opened[0])
         self.assertEqual(error, "Cancelled.")
@@ -85,7 +85,7 @@ class AStopDuringTheFirstSite(unittest.TestCase):
             cancel.set()
             raise OSError("connection reset")
 
-        opened, error, left = _run(failing, cancel)
+        opened, error, left = _run(self, failing, cancel)
         self.assertEqual(len(opened), 1, opened)
         self.assertEqual(error, "Cancelled.")
         self.assertEqual(left, [])
@@ -96,7 +96,7 @@ class AStopDuringTheFirstSite(unittest.TestCase):
         def first_fails(url):
             raise OSError("first site is down")
 
-        opened, error, _left = _run(first_fails, cancel)
+        opened, error, _left = _run(self, first_fails, cancel)
         self.assertEqual(len(opened), 2, opened)
         self.assertIn("hf.example.invalid", opened[0])
         self.assertIn("gh.example.invalid", opened[1])

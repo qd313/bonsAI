@@ -40,7 +40,7 @@
  *
  * Several of these parts are built by files of their own and called from here (see the imports).
  */
-import { BONSAI_CHAT_INPUT_TO_TRANSCRIPT_GAP_PX, BONSAI_CHAT_TRANSCRIPT_TO_SAVE_GAP_PX, UNIFIED_TEXT_FONT_PX } from "../../shared/constants";
+import { BONSAI_CHAT_INPUT_TO_TRANSCRIPT_GAP_PX, UNIFIED_TEXT_FONT_PX } from "../../shared/constants";
 import { buildAnswerMarkdownFormattingSection } from "../../features/answer/markdown/answerMarkdownFormatting";
 import { buildQuestionBubbleSection } from "../../features/answer/transcript/questionBubble";
 import { buildAnswerBubbleSection } from "../../features/answer/bubble/answerBubble";
@@ -489,11 +489,6 @@ ${buildReplyRatingChoicesSection()}
           color: #9fb7d5 !important;
           white-space: pre-wrap !important;
           overflow-wrap: anywhere !important;
-        }
-        .bonsai-scope .bonsai-save-chat-desktop-row {
-          margin-top: ${BONSAI_CHAT_TRANSCRIPT_TO_SAVE_GAP_PX}px !important;
-          width: 100% !important;
-          box-sizing: border-box !important;
         }
         @keyframes bonsai-thinking-spin {
           from { transform: rotate(0deg); }

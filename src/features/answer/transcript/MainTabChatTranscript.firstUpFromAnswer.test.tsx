@@ -109,6 +109,30 @@ it.each([
   expect(walk.nameOf(page.active())).toBe(TEXT);
 });
 
+it.each([
+  ["with the page's focus", true],
+  ["with the page's focus gone", false],
+])("Left from the question's text puts the ring on Retry, and Right brings it back, three times, %s", async (_name, focused) => {
+  const { walk, page, steamPress, at } = drawFresh([newest(SHORT)]);
+  walk.put(TEXT);
+  page.setFocused(focused);
+  for (let round = 1; round <= 3; round++) {
+    expect(await steamPress("onMoveLeft"), `round ${round}`).toBe("claimed");
+    expect(at(), `round ${round}`).toBe(RETRY);
+    expect(walk.nameOf(page.active())).toBe(RETRY);
+    await steamPress("onMoveRight");
+    expect(at(), `round ${round}`).toBe(TEXT);
+  }
+});
+
+it("a greyed Retry still declines Left, with the page's focus gone too", async () => {
+  const { walk, page, steamPress, at } = drawFresh([newest(SHORT)], { isAsking: true });
+  walk.put(TEXT);
+  page.setFocused(false);
+  expect(await steamPress("onMoveLeft")).toBe("declined");
+  expect(at()).toBe(TEXT);
+});
+
 describe("what stays as it was", () => {
   it("Left from the question reaches Retry, Right comes back, and the next Up leaves the row without it", async () => {
     const { walk, steamPress, at } = drawFresh([OLDER, newest(SHORT)]);

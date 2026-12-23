@@ -36,6 +36,10 @@ import {
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
 import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+
+/** Steam's node round Retry, the way onto it while the page's focus is gone. Only the newest turn draws Retry. */
+const retryNav: NavRefHolder = { current: null };
 
 export type BuildTurnHeaderElementArgs = {
   turnId: string;
@@ -335,7 +339,17 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
    */
   /* By name, not a plain focus(): with the page's focus gone that left Steam's ring on Retry (focusStopHonestly). */
   const rightIntoQuestion = () => focusOpenQuestionText(turnId);
-  const leftIntoRetry = () => (retryDisabled ? false : focusRegisteredReplyStop("retry"));
+  /* With the page's focus gone a plain focus() onto Retry moves nothing but claims the press, so Steam's own
+     transfer goes first then, and a refused one leaves the press to Steam. */
+  const leftIntoRetry = () => {
+    if (retryDisabled) return false;
+    if (panelLacksFocus()) {
+      const node = retryNav.current;
+      if (!node?.TakeFocus || node.TakeFocus(true) === false) return false;
+      noteLostFocusHop("question-to-retry", "transfer", getReplyStop("retry"));
+    }
+    return focusRegisteredReplyStop("retry");
+  };
 
   return (
     <Focusable
@@ -349,6 +363,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
       <Focusable
         className="bonsai-turn-retry-corner-slot"
         {...({
+          navRef: retryNav,
           onMoveRight: () => rightIntoQuestion(),
           onButtonDown: (button: unknown) =>
             isDeckDirectionRightEvent(button) ? rightIntoQuestion() : false,

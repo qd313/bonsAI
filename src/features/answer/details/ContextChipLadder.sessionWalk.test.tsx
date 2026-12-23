@@ -403,3 +403,33 @@ describe.each([
     expect(nameOf(m, document.activeElement)).toBe(lost ? SESSION : SUM_UP);
   });
 });
+
+/*
+ * Down onto the chips from the line above, the pane low enough that the open chip's box ends behind the dock. The Deck
+ * with the page's focus gone (plan114-B7-DETAILS-LOST.json, 3 of 3): the first Down on KB search only moved the page,
+ * because the look on arrival waits for a focus event that page never sends. None reaches the ladder here either.
+ */
+describe.each([
+  ["with the page's focus", false],
+  ["with the page's focus gone", true],
+])("arriving from the line above, %s", (_label, lost) => {
+  const silence = (e: Event) => hoisted.lost && e.stopImmediatePropagation();
+  const TYPES = ["focus", "focusin", "blur", "focusout"];
+  beforeEach(() => TYPES.forEach((type) => document.addEventListener(type, silence, true)));
+  afterEach(() => TYPES.forEach((type) => document.removeEventListener(type, silence, true)));
+
+  it.each(["KB search", "Balanced", "Thought 16 s", "gemma4:e2b"])("%s shows its box's end at once, and one Down moves on", async (label) => {
+    const m = mount(undefined, false, { ladderDocTop: 600 }, false, { scrollTop: 88, dockLift: false });
+    arriveOn(m, label);
+    act(() => m.above.focus());
+    m.scene.pane.scrollTop = 88;
+    hoisted.lost = lost;
+    expect(m.scene.detailsBox().bottom, "the box starts behind the dock").toBeGreaterThan(m.scene.dockTop);
+    await act(async () => void focusRowElement(m.ladder));
+    act(() => void vi.runAllTimers());
+    expect(nameOf(m, document.activeElement)).toBe(label);
+    expect(m.scene.detailsBox().bottom).toBeLessThanOrEqual(m.scene.dockTop);
+    expect(await press(m, "Down")).toBe(true);
+    expect(nameOf(m, document.activeElement)).not.toBe(label);
+  });
+});

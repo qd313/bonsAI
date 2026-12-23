@@ -16,6 +16,7 @@
  */
 import { useCallback, useLayoutEffect, useRef, type FocusEvent, type RefObject } from "react";
 import { findScrollablePanel } from "../../../shared/dpad/chatPanelScroll";
+import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { placeOpenChip, revealBoxEnd } from "./chipLadderPlacement";
 
@@ -32,7 +33,8 @@ const SETTLE_PASS_DELAYS_MS = [150, 300, 900];
  * In: the ladder's own element, the open chip's details box, and a function naming the chip that is open.
  * Out: `duringStep` (wrap the ladder moving the ring itself), `holdPosition` (call last in a step),
  * `holdRef` (the ref of the empty block the ladder draws after its box), `onFocusInside` (the ladder's
- * focus handler) and `showRestOfBox` (Down on a box whose end is hidden).
+ * focus handler), `arriveByTransfer` (wrap Steam's transfer onto the open chip) and `showRestOfBox` (Down on a box
+ * whose end is hidden).
  *
  * What can go wrong: nothing throws; every pass measures first and does nothing when the ring has left the
  * ladder or a newer press has come.
@@ -196,6 +198,20 @@ export function useChipLadderReveal(
     [revealOnArrival],
   );
 
+  /**
+   * Run Steam's transfer onto the open chip. A page without the browser's focus sends no focus event, so there the
+   * arrival is told from here; with it, `onFocusInside` hears it, and this adds nothing.
+   */
+  const arriveByTransfer = useCallback(
+    (take: () => unknown): unknown => {
+      const fromOutside = !ringInLadder();
+      const took = take();
+      if (took !== false && fromOutside && panelLacksFocus()) revealOnArrival();
+      return took;
+    },
+    [ringInLadder, revealOnArrival],
+  );
+
   /*
    * The generation in which Down last showed the rest of a box. A second Down with no step in between always
    * moves on: on the Deck a Down that asked for a scroll the pane could not give would keep the ring on
@@ -218,5 +234,5 @@ export function useChipLadderReveal(
     return true;
   }, [bodyElRef]);
 
-  return { duringStep, holdPosition, holdRef, onFocusInside, showRestOfBox };
+  return { duringStep, holdPosition, holdRef, onFocusInside, arriveByTransfer, showRestOfBox };
 }

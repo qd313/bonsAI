@@ -252,11 +252,11 @@ export function ContextChipLadder({
     current: {
       TakeFocus: (gamepad?: boolean) => {
         const open = chipNavs.current.get(openIndexRef.current)?.current;
-        return typeof open?.TakeFocus === "function" ? open.TakeFocus(gamepad) : false;
+        return typeof open?.TakeFocus === "function" ? arriveByTransfer(() => open.TakeFocus?.(gamepad)) : false;
       },
     },
   });
-  const { duringStep, holdPosition, holdRef, onFocusInside, showRestOfBox } = useChipLadderReveal(ladderElRef, bodyElRef, () =>
+  const { duringStep, holdPosition, holdRef, onFocusInside, arriveByTransfer, showRestOfBox } = useChipLadderReveal(ladderElRef, bodyElRef, () =>
     chipEls.current.get(openIndexRef.current),
   );
   /* The chips in the order they are drawn, packed into rows that fit; the Session chip always last. */

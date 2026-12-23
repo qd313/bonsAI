@@ -36,6 +36,7 @@ import re
 import sqlite3
 from typing import Optional
 
+from backend.knowledge.game_file_names import without_file_tags
 from backend.knowledge.kb_not_in_notes_notice import _content_words
 from backend.knowledge.knowledge_base_cards import _get_connection
 from backend.knowledge.knowledge_base_schema import normalize_alias, resolve_corpus_db_path
@@ -91,33 +92,6 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     return best_title
 
 
-# What a game's file is often tagged with, and Steam then shows as the game's name: region,
-# language, revision, version, disc, Virtual Console and the dump marks "[!]", "[a1]", "[b1]",
-# "[f1]", "[o1]". Only kinds that never mean a different game. A year, "Remake", "Demo" or
-# "Hack" can, so anything not listed here stays in the name and the game goes unmatched: no
-# notes is better than another game's notes.
-_REGION_OR_LANGUAGE = (
-    r"(?:usa|us|u|europe|eu|e|japan|jp|j|world|w|ue|ju|jue|uk|australia|asia|brazil|canada|china"
-    r"|france|germany|italy|korea|netherlands|spain|sweden|ntsc-u|ntsc-j|ntsc|pal"
-    r"|en|fr|de|es|it|ja|nl|sv|pt|da|no|fi|ko|zh|pl|ru|m\d)"
-)
-_TAG = (
-    rf"{_REGION_OR_LANGUAGE}(?:\s*[,+]\s*{_REGION_OR_LANGUAGE})*"
-    r"|rev\s*(?:[a-z]|\d[\d.]*)|(?:v|ver\.?|version)\s*\d[\d.]*|prg\d"
-    r"|dis[ck]\s*[\da-d](?:\s*of\s*\d)?|(?:wii )?virtual console"
-)
-_TRAILING_FILE_TAG = re.compile(rf"\s*(?:\((?:{_TAG})\)|\[(?:{_TAG}|!|[abfo]\d*)\])\s*$", re.IGNORECASE)
-
-
-def _without_file_tags(name: str) -> str:
-    """``name`` with the file tags at its end removed, one after another."""
-    while True:
-        cut = _TRAILING_FILE_TAG.sub("", name)
-        if cut == name:
-            return name
-        name = cut
-
-
 def _game_id_by_title(conn: sqlite3.Connection, plain_name: str) -> Optional[int]:
     """The game whose title, without its punctuation, is ``plain_name`` (already normalised).
 
@@ -159,7 +133,7 @@ def _resolve_game_id(
     # its own match; only then are they tried without the file's tags.
     running = [str(app_name or ""), str(shortcut_name or "")]
     candidates = [normalize_alias(name) for name in running]
-    candidates += [normalize_alias(_without_file_tags(name)) for name in running]
+    candidates += [normalize_alias(without_file_tags(name)) for name in running]
     text_candidate = normalize_alias(text_resolved_title) if text_resolved_title else ""
     if text_candidate:
         # A typed title is tried against the titles before any nickname.

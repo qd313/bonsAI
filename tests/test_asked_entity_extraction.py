@@ -340,6 +340,29 @@ class KnownEntityGazetteerTests(unittest.TestCase):
         )
 
 
+class TaggedRunningNameTests(unittest.TestCase):
+    """A game added from a file runs as "Hollow Knight (USA)". The tags are not part of the name
+    anyone types, so saying "hollow knight" must still be read as naming the game, not the boss."""
+
+    QUESTION = "how should I get ready for the end of hollow knight"
+    CARDS = ("False Knight", "The Hollow Knight")
+    TAGGED = ("Hollow Knight (USA)", "Hollow Knight (Europe) (v1.1)", "Hollow Knight [!]")
+
+    def named(self, question: str, game_name: str) -> str:
+        return extract_strategy_asked_entity(question, known_entities=self.CARDS, game_name=game_name)
+
+    def test_saying_the_game_does_not_name_its_final_boss(self):
+        for running in self.TAGGED:
+            with self.subTest(running=running):
+                self.assertEqual(self.named(self.QUESTION, running), "")
+
+    def test_the_tagged_name_typed_in_full_does_not_name_it_either(self):
+        self.assertEqual(self.named("how do i start in hollow knight (usa)", "Hollow Knight (USA)"), "")
+
+    def test_a_boss_named_in_the_same_question_is_still_named(self):
+        self.assertEqual(self.named("how do i beat false knight", "Hollow Knight (USA)"), "False Knight")
+
+
 class FixtureWideInvariantTests(unittest.TestCase):
     """Run the whole eval set through it, because that is what exposed the bug."""
 

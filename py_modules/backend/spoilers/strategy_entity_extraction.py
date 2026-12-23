@@ -23,6 +23,7 @@ as an input.
 
 import re
 
+from backend.knowledge.game_file_names import without_file_tags
 from backend.strategy.strategy_guide_parse import STRATEGY_FOLLOWUP_PREFIX
 
 # A real entity name is short. Anything longer is a sentence that happened to follow a verb.
@@ -206,9 +207,12 @@ def _strip_game_name(haystack: str, game_name: str) -> str:
     shortened-tail check ("Knight"), with nothing left in the question to tell the two apart.
     """
     name = str(game_name or "").strip().lower()
-    if len(name) < 3:
-        return haystack
-    return re.sub(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", " ", haystack)
+    # A game added from a file is named with the file's tags ("Hollow Knight (USA)"), which nobody
+    # types: the name goes as it stands first, then without them.
+    for form in (name, without_file_tags(name)):
+        if len(form) >= 3:
+            haystack = re.sub(rf"(?<![a-z0-9]){re.escape(form)}(?![a-z0-9])", " ", haystack)
+    return haystack
 
 
 def _match_known_entity(question: str, known_entities, *, game_name: str = "") -> str:

@@ -59,6 +59,8 @@ EXPECTED_KEYS = {
     "low_memory",
     # Plan 111: why a long answer's later part did not arrive, or None.
     "rest_missing",
+    # Plan 114: whether the finished answer is in a saved chat.
+    "kept_in_chat",
     # Plan 92 lane N2: the offer to keep the question as a note, or None.
     "note_offer",
 }

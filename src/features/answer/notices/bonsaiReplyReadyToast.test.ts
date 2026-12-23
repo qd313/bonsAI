@@ -114,7 +114,14 @@ describe("bonsaiReplyReadyToast", () => {
   it("still tells of a failure when a long answer's later part failed (plan 111): nobody stopped it", () => {
     setReplySurfaceVisible(false);
     handleAskTerminalForToast(
-      terminalStatus({ status: "cancelled", success: false, rest_missing: "lost", response: "Half an answer", error: "Could not reach Ollama" }),
+      terminalStatus({
+        status: "cancelled",
+        success: false,
+        rest_missing: "lost",
+        kept_in_chat: true,
+        response: "Half an answer",
+        error: "Could not reach Ollama",
+      }),
     );
     expect(toaster.toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "The answer stopped early", body: "The part that arrived is kept in the chat." }),

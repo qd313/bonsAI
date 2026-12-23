@@ -40,6 +40,7 @@ const SOME_ARRIVED: Partial<BackgroundRequestStatus> = {
   response: "The first part of the answer.",
   error: TECHNICAL,
   rest_missing: "lost",
+  kept_in_chat: true,
 };
 
 /** The first part failed, or the whole call did: nothing is kept. */
@@ -78,6 +79,7 @@ function popUps(): [unknown, unknown][] {
 
 const SOME_WORDS = ["The answer stopped early", "The part that arrived is kept in the chat."];
 const NOTHING_WORDS = ["The answer did not come through", "Open bonsAI to ask again."];
+const NOT_KEPT_WORDS = ["The answer stopped early", "Open bonsAI to ask again."];
 const UNKNOWN_WORDS = ["bonsAI lost track of your answer", "It may still arrive. Open bonsAI to look."];
 
 describe("bonsaiAskCompletionWatch", () => {
@@ -143,6 +145,12 @@ describe("bonsaiAskCompletionWatch", () => {
     setRpcHandler("get_background_game_ai_status", () => ended(SOME_ARRIVED));
     await watchOnce();
     expect(popUps()).toEqual([SOME_WORDS]);
+  });
+
+  it("does not say kept when the part that arrived did not get into a chat", async () => {
+    setRpcHandler("get_background_game_ai_status", () => ended({ ...SOME_ARRIVED, kept_in_chat: false }));
+    await watchOnce();
+    expect(popUps()).toEqual([NOT_KEPT_WORDS]);
   });
 
   it("says the answer did not come through when nothing of it is kept", async () => {

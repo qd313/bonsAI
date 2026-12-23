@@ -2,7 +2,8 @@
 
 Purpose: Ask a real question with a fake model that hits the length wall once, writes half of the second
 piece, and then times out, loses the connection or reports an error. Then read what a person is left with: the
-answer the screen is handed, the one-word reason its line is drawn from, and the saved chat.
+answer the screen is handed, the one-word reason its line is drawn from, the saved chat, and whether the screen
+is told the words are in it (the pop-up says "kept" only then).
 Used for: plan 111, row P111-LATE-FAILURE-KEEPS-TEXT (mock-up board 11, tab 8, pick A).
 Solves: The failed piece's error alone used to come back, so the finished pieces vanished and the technical
 error took their place, and after a time-out the next model started the answer over.
@@ -14,9 +15,11 @@ faked and two models installed, so a second model being asked would show in the 
 
 from __future__ import annotations
 
+import asyncio
 import http.client
 import io
 import json
+import time
 import unittest
 import urllib.error
 from typing import Any, Callable
@@ -26,6 +29,7 @@ from test_auto_mode_join import MODEL, _RealAskHarness  # noqa: E402  (also inst
 
 from backend.ask import ollama_service  # noqa: E402
 from backend.ask.ollama_stream_failures import why_it_broke  # noqa: E402
+from backend.chats import chat_turn_recorder  # noqa: E402
 from backend.chats.chat_memory_service import strip_fenced_blocks  # noqa: E402
 from backend.chats.chat_slot_service import append_turn, load_slot  # noqa: E402
 
@@ -120,6 +124,7 @@ class ALaterPieceFails(_RealAskHarness):
         self.assertEqual(self.asked, [self.asked[0]] * 2, "two pieces of one model, and no second model")
         saved = self.saved_answer(self.chat)
         self.assertEqual((saved["text"], saved["outcome"], saved["rest_missing"]), (shown, "stopped", why))
+        self.assertIs(done["kept_in_chat"], True)
         return shown
 
     async def test_each_failure_in_the_second_piece_keeps_the_answer_and_says_why(self) -> None:
@@ -150,6 +155,44 @@ class ALaterPieceFails(_RealAskHarness):
                 self.chat = self.new_chat()
                 done = await self._ask(_reply(FIRST, "length"), failure)
                 self.assertEqual(self._assert_kept(done, why), FIRST)
+
+    async def test_the_words_are_not_called_kept_when_they_did_not_get_into_a_chat(self) -> None:
+        def cannot_write(*_a: Any, **_k: Any) -> None:
+            raise RuntimeError("disk full")
+
+        real_append = chat_turn_recorder.chat_append_turn
+        cases = {
+            "the save fails": cannot_write,
+            "the chat is gone": lambda *a, **k: None,
+            "no chat was made": None,
+        }
+        for name, instead in cases.items():
+            with self.subTest(name):
+                self.chat = self.new_chat() if instead else ""
+
+                def only_the_answer(*args: Any, **kwargs: Any) -> Any:
+                    return (instead if kwargs["role"] == "assistant" else real_append)(*args, **kwargs)
+
+                with patch.object(chat_turn_recorder, "chat_append_turn", only_the_answer if instead else real_append):
+                    done = await self._ask(_reply(FIRST, "length"), _reply(HALF, TimeoutError()))
+                self.assertEqual((done["status"], done["rest_missing"]), ("cancelled", "too_slow"))
+                self.assertTrue(done["response"].startswith(FIRST), "the words stay on screen")
+                self.assertIs(done["kept_in_chat"], False)
+
+    async def test_a_poll_that_arrives_while_the_answer_is_being_saved_hears_that_it_was(self) -> None:
+        # The watch behind the pop-up stops at the first finished status, so that one has to know.
+        real_append, loop, polls = chat_turn_recorder.chat_append_turn, asyncio.get_running_loop(), []
+
+        def slow_append(*args: Any, **kwargs: Any) -> Any:
+            if kwargs["role"] == "assistant":
+                polls.append(asyncio.run_coroutine_threadsafe(self.plugin.get_background_game_ai_status(), loop))
+                time.sleep(0.2)
+            return real_append(*args, **kwargs)
+
+        with patch.object(chat_turn_recorder, "chat_append_turn", slow_append):
+            await self._ask(_reply(FIRST, "length"), _reply(HALF, TimeoutError()))
+        heard = await asyncio.wrap_future(polls[0])
+        self.assertEqual((heard["rest_missing"], heard["kept_in_chat"]), ("too_slow", True))
 
     async def test_nothing_being_read_leaves_the_screen_at_the_failure(self) -> None:
         texts: list[str] = []

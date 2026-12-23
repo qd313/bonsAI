@@ -17,8 +17,8 @@
  *
  * Shows: the start of the answer (title line, then body line) instead of "Reply ready", unless the
  * answer has nothing safe to show (see toastAnswerPreview). For an answer that broke off it shows one
- * of three fixed pairs of words: part of it arrived and is kept, nothing arrived, or not known. The
- * technical reason is never shown here -- Steam gives each line one line, and the chat already says
+ * of three fixed pairs of words: part of it arrived, nothing arrived, or not known. "Kept in the chat"
+ * is said only when the part that arrived really is in a saved chat. The technical reason is never shown here -- Steam gives each line one line, and the chat already says
  * why. A stopped answer shows nothing.
  *
  * Does not: bring the player back to the reply itself, or bring the plugin's panel to the front —
@@ -33,10 +33,12 @@ import { isReplySurfaceVisible, openBonsaiReplyFromToast } from "./bonsaiReplySu
 /*
  * The words for an answer that broke off. Steam cuts each line at about 48 letters.
  * "Some arrived" is exactly when the status carries `rest_missing`: the back end takes it off again when
- * no words were kept, so "kept" is never said of an answer that is not in the chat.
+ * the failed answer left no words. Whether they also got into a chat is `kept_in_chat`: there may be
+ * no chat, or the save may have failed.
  */
 const SOME_ARRIVED = { title: "The answer stopped early", body: "The part that arrived is kept in the chat." };
 const NOTHING_ARRIVED = { title: "The answer did not come through", body: "Open bonsAI to ask again." };
+const SOME_NOT_KEPT = { title: SOME_ARRIVED.title, body: NOTHING_ARRIVED.body };
 const NOT_KNOWN = { title: "bonsAI lost track of your answer", body: "It may still arrive. Open bonsAI to look." };
 
 const toastedRequestIds = new Set<number>();
@@ -77,7 +79,8 @@ export function handleAskTerminalForToast(status: BackgroundRequestStatus): void
 
   if (status.status === "failed" || status.rest_missing || (status.status === "completed" && !status.success)) {
     /* Never judged by `response` or `error`: on a failure both hold the technical sentence. */
-    showPhaseToast({ ...(status.rest_missing ? SOME_ARRIVED : NOTHING_ARRIVED), duration: 5000 });
+    const some = status.kept_in_chat ? SOME_ARRIVED : SOME_NOT_KEPT;
+    showPhaseToast({ ...(status.rest_missing ? some : NOTHING_ARRIVED), duration: 5000 });
     markRequestToasted(requestId);
   }
 }

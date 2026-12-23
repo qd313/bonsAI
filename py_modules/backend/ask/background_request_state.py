@@ -94,6 +94,9 @@ def new_background_state() -> dict[str, Any]:
         # The state is then "cancelled", like a Stop: ``response`` is the part that arrived, and ``error``
         # the technical reason. Saved with the answer, so the line under it is there after a reopen.
         "rest_missing": None,
+        # True once the answer is in a saved chat. Set with the finished state, after the save. The
+        # pop-up for a broken-off answer says "kept" only then.
+        "kept_in_chat": False,
         # The offer to keep the question as a note, ``{"text", "app_id", "game_title"}``,
         # or None. Worked out before the AI answers and filled in on the finished state; the screen draws
         # the "Keep this as a note?" card from it. Never saved into the chat file.

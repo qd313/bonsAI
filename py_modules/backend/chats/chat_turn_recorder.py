@@ -138,15 +138,17 @@ async def record_assistant_turn(
     strategy_guide_branches: Optional[dict] = None,
     low_memory: Optional[dict] = None,
     rest_missing: Optional[str] = None,
-) -> None:
+) -> bool:
+    """Save an answer into its chat. True only when it is in the saved chat: not for an empty
+    answer, no chat, or a chat that is gone. A write that fails raises."""
     sid = str(slot_id or "").strip()
     body = str(response_text or "").strip()
     if not sid or not body:
-        return
+        return False
     settings_dir = self._chat_slots_settings_dir()
 
-    def _run() -> None:
-        chat_append_turn(
+    def _run() -> bool:
+        saved = chat_append_turn(
             settings_dir,
             sid,
             role="assistant",
@@ -165,9 +167,10 @@ async def record_assistant_turn(
             rest_missing=rest_missing,
             logger=logger,
         )
+        return saved is not None
 
     async with self._chat_slots_store_lock:
-        await asyncio.to_thread(_run)
+        return await asyncio.to_thread(_run)
 
 
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:

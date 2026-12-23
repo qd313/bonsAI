@@ -112,6 +112,8 @@ export type BackgroundRequestStatus = {
    * arrived and `error` the technical reason. Null for every other answer. Checked where it comes in.
    */
   rest_missing?: unknown;
+  /** True once the finished answer is in a saved chat. False or missing: do not call it kept. */
+  kept_in_chat?: boolean;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;
   /** True when this Ask had explicit spoiler consent (toggle and/or backend phrase match). */
   strategy_spoiler_consent_effective?: boolean;

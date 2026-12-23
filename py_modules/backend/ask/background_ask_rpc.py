@@ -258,37 +258,44 @@ async def run_background_request(
         }
         remember_answered(self._background_state, success)  # only an answer moves the chat's last mode
         self._clear_partial_stream_snapshot()
-    slot_id = self._chat_slot_by_request.pop(request_id, None)
-    if slot_id is None:
-        logger.error(
-            "chat_slots: no slot for request_id=%s — assistant turn dropped",
-            request_id,
-        )
-    else:
-        # A cancelled request's response_text is overwritten above with the cancel message,
-        # so the underlying ask's transparency (whatever it was mid-flight) would describe a
-        # reply that was never shown — only attach it for a real terminal answer.
-        await chat_turn_recorder.record_assistant_turn(
-            self,
-            slot_id=slot_id,
-            response_text=response_text,
-            transparency=None if cancelled_rq else result.get("transparency"),
-            app_id=app_id,
-            app_name=app_name,
-            asked_entity=result.get("strategy_spoiler_asked_entity") or "",
-            spoiler_consent=result.get("strategy_spoiler_consent_effective") is True,
-            reasoning=None if cancelled_rq else chat_turn_recorder.reasoning_payload_for_chat_slot(result),
-            chat_summary="" if cancelled_rq else str(result.get("chat_summary") or ""),
-            # Marked when it is not a finished answer, so a chat reopened later does not offer
-            # Helpful / Retry on half an answer or an error message.
-            outcome="stopped" if cancelled_rq else ("" if success else "failed"),
-            auto_pick=self._background_state.get("auto_pick"),
-            low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
-            rest_missing=rest_missing,
-            # The choice buttons go into the chat file with the answer, so a chat reopened
-            # after a reload still has them. Only for a finished answer, like the reasoning above.
-            strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
-        )
+        # Saved before the lock is let go, so the first status that says "finished" also says whether
+        # the answer is in a chat: the watch behind the pop-up reads that one and no other.
+        kept = False
+        slot_id = self._chat_slot_by_request.pop(request_id, None)
+        if slot_id is None:
+            logger.error(
+                "chat_slots: no slot for request_id=%s — assistant turn dropped",
+                request_id,
+            )
+        else:
+            try:
+                # A cancelled request's response_text is overwritten above with the cancel message,
+                # so the underlying ask's transparency (whatever it was mid-flight) would describe a
+                # reply that was never shown — only attach it for a real terminal answer.
+                kept = await chat_turn_recorder.record_assistant_turn(
+                    self,
+                    slot_id=slot_id,
+                    response_text=response_text,
+                    transparency=None if cancelled_rq else result.get("transparency"),
+                    app_id=app_id,
+                    app_name=app_name,
+                    asked_entity=result.get("strategy_spoiler_asked_entity") or "",
+                    spoiler_consent=result.get("strategy_spoiler_consent_effective") is True,
+                    reasoning=None if cancelled_rq else chat_turn_recorder.reasoning_payload_for_chat_slot(result),
+                    chat_summary="" if cancelled_rq else str(result.get("chat_summary") or ""),
+                    # Marked when it is not a finished answer, so a chat reopened later does not offer
+                    # Helpful / Retry on half an answer or an error message.
+                    outcome="stopped" if cancelled_rq else ("" if success else "failed"),
+                    auto_pick=self._background_state.get("auto_pick"),
+                    low_memory=None if cancelled_rq else self._background_state.get("low_memory"),
+                    rest_missing=rest_missing,
+                    # The choice buttons go into the chat file with the answer, so a chat reopened
+                    # after a reload still has them. Only for a finished answer, like the reasoning above.
+                    strategy_guide_branches=result.get("strategy_guide_branches") if success and not cancelled_rq else None,
+                )
+            except Exception:  # the answer stays on screen; it is only not called kept
+                logger.exception("chat_slots: answer for request_id=%s could not be saved", request_id)
+        self._background_state = {**self._background_state, "kept_in_chat": kept}
     await self._maybe_app_log(
         "ask.background",
         f"background ask {terminal}",

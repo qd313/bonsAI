@@ -339,6 +339,8 @@ export function useBonsaiAskOrchestration(
     useLocalKnowledgeBase: args.useLocalKnowledgeBase,
     settingsLoaded: args.settingsLoaded,
     devForceSessionRagChips: args.devForceSessionRagChips,
+    spoilerSetting: args.spoilerSetting,
+    saveSettingsNow: args.saveSettingsNow,
   });
 
   // --- Stream reveal + slow-warning timers ---

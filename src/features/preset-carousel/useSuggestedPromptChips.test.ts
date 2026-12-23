@@ -74,6 +74,47 @@ describe("useSuggestedPromptChips: no 'Enable local knowledge base' chip while i
   });
 });
 
+describe("useSuggestedPromptChips: a changed spoiler setting asks for the game's chips again", () => {
+  it("saves first, then draws the row from the new list; settings loading is not a change", async () => {
+    const boss = { text: "How do I beat Boss1?", category: "strategy", domain: "strategy" };
+    const item = { ...boss, text: "How do I use Item4?" };
+    const steps: string[] = [];
+    let covered = false;
+    vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => {
+      steps.push("fetch");
+      return [covered ? item : boss];
+    });
+    const args = {
+      ...base,
+      useLocalKnowledgeBase: true,
+      saveSettingsNow: async () => {
+        steps.push("save");
+        covered = true;
+      },
+    };
+    const { result, rerender } = renderHook((p: UseSuggestedPromptChipsArgs) => useSuggestedPromptChips(p), {
+      initialProps: { ...args, spoilerSetting: "default" },
+    });
+    const show = (spoilerSetting: string, settingsLoaded: boolean) =>
+      act(async () => rerender({ ...args, spoilerSetting, settingsLoaded }));
+    try {
+      await show("open", false);
+      expect(steps).toEqual([]);
+      await show("open", true);
+      expect(steps).toEqual(["fetch"]);
+      expect(result.current.suggestedPrompts.map((p) => p.text)).toContain(boss.text);
+      await show("default", true);
+      expect(steps).toEqual(["fetch", "save", "fetch"]);
+      const texts = result.current.suggestedPrompts.map((p) => p.text);
+      expect(texts).toContain(item.text);
+      expect(texts).not.toContain(boss.text);
+    } finally {
+      vi.mocked(fetchSessionRagChipCandidates).mockImplementation(async () => []);
+      setSessionRagCarouselCandidates([]);
+    }
+  });
+});
+
 describe("useSuggestedPromptChips: the closest notes lead only the row drawn right after an answer", () => {
   const game = (text: string, closest?: true) => ({
     text,

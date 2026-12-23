@@ -510,6 +510,8 @@ const Content: React.FC = () => {
     useLocalKnowledgeBase,
     settingsLoaded,
     devForceSessionRagChips,
+    spoilerSetting: `${spoilerTier} ${strategySpoilerMaskingEnabled}`,
+    saveSettingsNow: persistChangedSettingsNow,
     activeSlotIdRef,
     ensureActiveSlotForAsk: (question) =>
       ensureActiveSlotForAskRef.current?.(question) ?? Promise.resolve(null),

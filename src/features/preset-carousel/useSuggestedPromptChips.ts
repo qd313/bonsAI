@@ -3,7 +3,7 @@
  * Purpose: Own the three question chips above the Ask box — what they say and when they change.
  * Used for: The Ask hook calls this; the Main tab draws whatever comes out of it.
  * Solves: Choosing chips is its own job. It mixes three sampled prompts with chips drawn from
- *         what the knowledge base knows about the running game, and it re-rolls on four
+ *         what the knowledge base knows about the running game, and it re-rolls on five
  *         different triggers. None of that has anything to do with asking a question.
  * Does not: Ask anything, or know a reply has arrived.
  * Caution: Taken out of useBonsaiAskOrchestration with the order of its own
@@ -36,6 +36,10 @@ export type UseSuggestedPromptChipsArgs = {
   useLocalKnowledgeBase?: boolean;
   settingsLoaded?: boolean;
   devForceSessionRagChips?: boolean;
+  /** Everything the spoiler settings say, as one text. A new text asks for the game's chips again. */
+  spoilerSetting?: string;
+  /** Saves a changed setting right away: the back end reads it from disk when it picks the chips. */
+  saveSettingsNow?: () => Promise<void>;
 };
 
 export interface SuggestedPromptChips {
@@ -53,8 +57,8 @@ export interface SuggestedPromptChips {
 /**
  * Own the three chips and re-roll them when something makes them stale.
  *
- * Four things cause a re-roll, and they are not interchangeable: the first open once
- * settings have loaded, the running game changing, the developer override being flipped,
+ * Five things cause a re-roll, and they are not interchangeable: the first open once
+ * settings have loaded, the running game changing, a spoiler setting changing, the developer override being flipped,
  * and the Ask code asking for a contextual set after a reply. Each has its own guard,
  * because overlapping guards would keep chips drawn from the
  * knowledge base from ever appearing.
@@ -239,6 +243,20 @@ export function useSuggestedPromptChips(
     }
     void reseedSuggestedPrompts("random");
   }, [reseedSuggestedPrompts, trackedRunningAppId]);
+
+  // Turning spoiler covers on must take the bosses' names off the row at once, not after the next answer.
+  const prevSpoilerSettingRef = useRef(a.spoilerSetting);
+  const { spoilerSetting, saveSettingsNow, settingsLoaded } = a;
+  useEffect(() => {
+    if (prevSpoilerSettingRef.current === spoilerSetting) {
+      return;
+    }
+    prevSpoilerSettingRef.current = spoilerSetting;
+    if (settingsLoaded === false) {
+      return; // the settings arriving, not a change: the first open draws the row
+    }
+    void Promise.resolve(saveSettingsNow?.()).then(() => reseedSuggestedPrompts("random", undefined, true));
+  }, [spoilerSetting, saveSettingsNow, settingsLoaded, reseedSuggestedPrompts]);
 
   return {
     lastApplied,

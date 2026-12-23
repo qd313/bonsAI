@@ -50,6 +50,9 @@ export type UseBonsaiAskOrchestrationArgs = {
   settingsLoaded?: boolean;
   /** QA override (Developer tab): force every eligible carousel slot to a session RAG chip. */
   devForceSessionRagChips?: boolean;
+  /** Passed on to the suggestion chips, which are asked for again when it changes (useSuggestedPromptChips). */
+  spoilerSetting?: string;
+  saveSettingsNow?: () => Promise<void>;
   /** Active chat slot id for Ask submit — ref updated synchronously in useChatSlots. */
   activeSlotIdRef?: RefObject<string | null>;
   /**

@@ -4,7 +4,7 @@
 # board 6, the AI models box and the waiting marks from board 11, the panel pieces from board 12, the folded tab and the
 # pop-up from board 13, the chat from board 16, the suggestion buttons and the small card helpers from board 17.
 # Changed on the way: the page title, the browser storage keys, the tab ids and the list of finished calls (emptied).
-# FONT_* below are board 18's four font files. Give the page its own copies when it is published.
+# FONT_* below are this page's own copies of the four font files.
 cd "$(dirname "$0")"
 K=../mockup-board-2/src
 PAD=../mockup-board-6/src
@@ -14,10 +14,10 @@ B13=../mockup-board-13/src
 B16=../mockup-board-16/src
 B17=../mockup-board-17/src
 OUT="${1:-bonsai-board-19.html}"
-FONT_400=ff9694612a85c600bf581c425523f1fa
-FONT_500=3aa72dc26fef2e75b87e3249cdbf61bd
-FONT_700=852d881280db5be5c6f2336e0d121a73
-FONT_900=3ac9c349bb9d20d3ebb4f89e61e62b11
+FONT_400=7e07dd223a0ca103a6bd80062586f086
+FONT_500=0306a4df1443bd6b7c096583ea91d71f
+FONT_700=dc1916976c0b8823f9d5d16fd4d1e900
+FONT_900=0403567428ca4c9841b1cfbe7bc81c3e
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 19: four times the plugin says the wrong thing, or nothing</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin. Four small questions, one per tab: the AI models box that says no models are installed when the AI did not answer, summing up a chat without a word on screen, a message that hides why a community copy was not used, and a test list on the Developer tab that is too short to work. Each tab shows today beside other ways, at the real size of the Deck. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

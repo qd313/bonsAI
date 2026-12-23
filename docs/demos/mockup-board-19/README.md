@@ -1,6 +1,6 @@
 # Mock-up board 19: wrong words, or no words
 
-Made on 2026-12-23 for plan 114. Nothing here is built, published or picked yet. Four tabs, one call each.
+Made on 2026-12-23 for plan 114. Nothing here is built or picked yet. Four tabs, one call each. The page: https://claude.ai/artifact/T5tKjSKcGbhS8vSB8mHewZ
 
 | Tab | Question | Ways drawn | Suggested | Pick |
 |---|---|---|---|---|

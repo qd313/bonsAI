@@ -165,6 +165,7 @@ import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
+import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
 import { buildReplyActionsElement } from "../reply-actions/buildReplyActionsElement";
 import { useReplyDemote } from "../reply-actions/useReplyDemote";
@@ -328,7 +329,7 @@ export type MainTabChatTranscriptProps = {
    * already part of MainTabProps and reaches this component via MainTab's `{...props}` spread, so
    * this only needs declaring here to type it.
    */
-  onAskOllama?: (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => void | Promise<void>;
+  onAskOllama?: (overrideQuestion?: string, opts?: AskOllamaOpts) => void | Promise<void>;
   /**
    * The open chat's own summary and the Sum up button's job, for the Session tab. Rides
    * on the open chat's row of the chat list (useChatSlots.ts); MainTab picks it out.
@@ -1280,6 +1281,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   ? () => {
                       void onAskOllama?.(turn.question, {
                         threadQuestionDisplay: turn.questionDisplay || turn.question,
+                        keepQuestionBox: true,
                       });
                     }
                   : undefined,
@@ -1486,7 +1488,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 : undefined,
               /* Stopped: this question itself. onRetryLastResponse would ask what is in the question box. */
               onRetry: expandedTurnKey === "live" && askStopped && !isAsking && liveQuestion
-                ? () => void onAskOllama?.(liveQuestion, { threadQuestionDisplay: liveQuestion })
+                ? () => void onAskOllama?.(liveQuestion, { threadQuestionDisplay: liveQuestion, keepQuestionBox: true })
                 : expandedTurnKey === "live" ? onRetryLastResponse : undefined,
               retryDisabled: isAsking,
             })),

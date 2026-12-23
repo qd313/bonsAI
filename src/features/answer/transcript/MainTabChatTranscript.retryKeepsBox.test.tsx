@@ -1,0 +1,231 @@
+// Title: The round arrow beside a question leaves what is typed in the question box alone
+// Purpose: Pin it at the level the Deck check looks at. Words typed in the box vanished when the arrow beside a
+//          question was pressed, and Stop did not bring them back (workshop:test-evidence/plan114-B7-STOP-ARROW.json).
+//          The real Ask hook and the real transcript are drawn together, the box is real state, and the arrow is
+//          pressed: the arrow's question is what goes to the back end, and the box reads the same during the answer,
+//          after it and after a Stop. An Ask from the box itself still empties it.
+// Used for: useBonsaiAskOrchestration.ts (onAskOllama, onCancelAsk, onRetryLastResponse) and
+//           MainTabChatTranscript.tsx (what each arrow sends).
+// Does not: Draw the question box itself; the box here is the state the real one shows.
+import { useState } from "react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  useBonsaiAskOrchestration,
+  type UseBonsaiAskOrchestrationArgs,
+} from "../../ask/flow/useBonsaiAskOrchestration";
+import { MainTabChatTranscript } from "./MainTabChatTranscript";
+import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
+import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
+import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
+import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
+
+const FIRST = "how do I pass the turret hall";
+const TYPED = "is there a shorter way around the pit";
+const SAVED = turn("saved-1", "where do I find the cube");
+
+type Hook = ReturnType<typeof useBonsaiAskOrchestration>;
+const screen: { hook: Hook; box: string; type: (words: string) => void } = {
+  hook: null as unknown as Hook,
+  box: "",
+  type: () => {},
+};
+
+/** The Ask hook and the transcript it feeds. With `saved`, the chat shows that saved question instead of the live one. */
+function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
+  const [box, setBox] = useState("");
+  const [args] = useState<UseBonsaiAskOrchestrationArgs>(() => ({
+    desktopDebugNoteAutoSave: false,
+    filesystemWrite: false,
+    strategySpoilerMaskingEnabled: false,
+    askMode: "speed",
+    unifiedInput: "",
+    setUnifiedInput: setBox,
+    unifiedInputPersistenceMode: "no_persist",
+    effectiveOllamaPcIp: "127.0.0.1:11434",
+    selectedAttachment: null,
+    setSelectedAttachment: () => {},
+    syncSettingsFromDisk: async () => undefined,
+    unifiedInputFieldLayerRef: { current: null },
+    unifiedInputHostRef: { current: null },
+    setNavigationMessage: () => {},
+    saveIp: () => {},
+    useLocalKnowledgeBase: false,
+  }));
+  const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box });
+  screen.hook = hook;
+  screen.box = box;
+  screen.type = setBox;
+  return (
+    <MainTabChatTranscript
+      {...chatProps(
+        {
+          isAsking: hook.isAsking,
+          askStopped: hook.askStopped,
+          ollamaResponse: hook.ollamaResponse,
+          ollamaContext: (hook.ollamaContext ?? {}) as never,
+          askThreadDisplayQuestion: saved ? "" : hook.askThreadDisplayQuestion,
+          lastExchange: hook.lastExchange,
+          onAskOllama: hook.onAskOllama,
+          onRetryLastResponse: hook.onRetryLastResponse,
+        },
+        saved ? [saved] : hook.askThreadCollapsed,
+        saved ? saved.id : hook.expandedTurnKey,
+      )}
+    />
+  );
+}
+
+/** The next question sent stays unanswered until `finish` is called. */
+function backEnd() {
+  let done = false;
+  let id = 0;
+  let question = "";
+  setRpcHandler("start_background_game_ai", (payload) => {
+    done = false;
+    question = (payload as { question: string }).question;
+    return { accepted: true, status: "pending", request_id: ++id };
+  });
+  setRpcHandler("get_background_game_ai_status", () => ({
+    ...idleBackgroundStatusFixture(),
+    ...(id === 0
+      ? {}
+      : done
+        ? { status: "completed", success: true, response: "Stay behind the cube." }
+        : { status: "pending" }),
+    question,
+    request_id: id || null,
+  }));
+  return {
+    finish: () => {
+      done = true;
+    },
+  };
+}
+
+const asked = () =>
+  getRpcCallLog()
+    .filter((c) => c.method === "start_background_game_ai")
+    .map((c) => (c.args[0] as { question: string }).question);
+
+async function started(count: number) {
+  await act(async () => {
+    await vi.waitFor(() => expect(asked()).toHaveLength(count));
+  });
+}
+
+/** Each wait is its own act: the screen only redraws when one ends. */
+async function answered() {
+  for (let i = 0; i < 160 && screen.hook.isAsking; i += 1) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+  }
+  expect(screen.hook.isAsking).toBe(false);
+}
+
+async function stop() {
+  await act(async () => {
+    screen.hook.onCancelAsk();
+  });
+}
+
+async function askFromTheBox(words: string) {
+  act(() => screen.type(words));
+  await act(async () => {
+    void screen.hook.onAskOllama();
+  });
+}
+
+function arrow(): HTMLElement {
+  const el = document.querySelector<HTMLElement>('[aria-label="Retry same prompt"]');
+  expect(el, "no arrow beside the question").not.toBeNull();
+  return el!;
+}
+
+async function pressArrow() {
+  await act(async () => {
+    fireEvent.click(arrow());
+  });
+}
+
+beforeEach(() => resetFakeDeckyRpc());
+afterEach(() => cleanup());
+
+describe("the arrow beside a question and the words in the box", () => {
+  it("keeps them while the answer is written and after it, and asks the arrow's question", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    expect(screen.box, "an Ask from the box empties it").toBe("");
+    server.finish();
+    await answered();
+
+    act(() => screen.type(TYPED));
+    await pressArrow();
+    await started(2);
+    expect(asked()[1]).toBe(FIRST);
+    expect(screen.box).toBe(TYPED);
+    server.finish();
+    await answered();
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("keeps them when the arrow's answer is stopped before any words", async () => {
+    backEnd();
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    await stop();
+    expect(screen.box, "a stopped Ask from the box hands the question back").toBe(FIRST);
+
+    act(() => screen.type(TYPED));
+    await pressArrow();
+    await started(2);
+    expect(asked()[1]).toBe(FIRST);
+    expect(screen.box).toBe(TYPED);
+    await stop();
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("keeps them for the arrow of a saved question, through a Stop", async () => {
+    backEnd();
+    render(<Screen saved={SAVED} />);
+    act(() => screen.type(TYPED));
+    await pressArrow();
+    await started(1);
+    expect(asked()[0]).toBe(SAVED.question);
+    expect(screen.box).toBe(TYPED);
+    await stop();
+    expect(screen.box).toBe(TYPED);
+  });
+
+  it("still hands the question back after a Stop when the box was empty", async () => {
+    backEnd();
+    render(<Screen saved={SAVED} />);
+    await pressArrow();
+    await started(1);
+    await stop();
+    expect(screen.box).toBe(SAVED.question);
+  });
+
+  it("asks the question beside it, not the words in the box, after that question failed", async () => {
+    setRpcHandler("get_background_game_ai_status", () => idleBackgroundStatusFixture());
+    setRpcHandler("start_background_game_ai", () => {
+      throw new Error("no answer");
+    });
+    render(<Screen />);
+    await askFromTheBox(FIRST);
+    await started(1);
+    await answered();
+
+    backEnd();
+    act(() => screen.type(TYPED));
+    await pressArrow();
+    await started(2);
+    expect(asked()[1]).toBe(FIRST);
+  });
+});
+

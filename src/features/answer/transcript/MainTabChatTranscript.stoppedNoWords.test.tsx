@@ -80,7 +80,7 @@ describe("a question stopped before any words came", () => {
       const arrow = root.querySelector(`[aria-label="${RETRY}"]`);
       expect(arrow, "no round arrow").not.toBeNull();
       fireEvent.click(arrow!);
-      expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
+      expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
     });
   });
 
@@ -95,7 +95,7 @@ describe("a question stopped before any words came", () => {
     const onRetryLastResponse = vi.fn();
     const over = { ...RIGHT_AFTER, askThreadDisplayQuestion: QUESTION, unifiedInput: "something else typed since", onAskOllama, onRetryLastResponse };
     fireEvent.click(draw(over, [], "live").querySelector(`[aria-label="${RETRY}"]`)!);
-    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
+    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
     expect(onRetryLastResponse, "this one asks what is in the box").not.toHaveBeenCalled();
   });
 
@@ -106,7 +106,7 @@ describe("a question stopped before any words came", () => {
     const root = draw(over, [], "live");
     expect(under(root)).toContain("Take Shaman Stone.");
     fireEvent.click(root.querySelector(`[aria-label="${RETRY}"]`)!);
-    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION });
+    expect(onAskOllama).toHaveBeenCalledExactlyOnceWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
     expect(onRetryLastResponse, "this one asks what is in the box").not.toHaveBeenCalled();
   });
 

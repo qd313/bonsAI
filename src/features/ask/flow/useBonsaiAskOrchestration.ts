@@ -89,7 +89,7 @@ import { toaster } from "@decky/api";
 import { Router } from "@decky/ui";
 
 import type { AskAttachment } from "../../../types/bonsaiUi";
-import type { BonsaiAskOrchestration } from "./askOrchestration";
+import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -599,6 +599,9 @@ export function useBonsaiAskOrchestration(
     setLiveReasoning(null);
   }, [args, invalidateRequests, isAsking, syncOllamaContextFromRunningApp]);
 
+  /** True while the latest ask came from the arrow beside a question, which leaves the question box alone. */
+  const keepQuestionBoxRef = useRef(false);
+
   const onCancelAsk = useCallback(() => {
     void callDeckyWithTimeout<[], { ok?: boolean }>("abort_background_game_ai", []).catch(() => {
       /* best-effort RPC */
@@ -638,7 +641,10 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      if (pendingQuestion) args.setUnifiedInput(pendingQuestion);
+      /* Asked by the arrow beside a question: the words in the box are the person's own and stay. An empty box
+         still gets the question, to edit and send again. */
+      const keepTyped = keepQuestionBoxRef.current && args.unifiedInput.trim();
+      if (pendingQuestion && !keepTyped) args.setUnifiedInput(pendingQuestion);
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -649,7 +655,7 @@ export function useBonsaiAskOrchestration(
   }, [args, invalidateRequests, syncOllamaContextFromRunningApp]);
 
   const onAskOllama = useCallback(
-    async (overrideQuestion?: string, opts?: { threadQuestionDisplay?: string }) => {
+    async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
       // The point here is to dismiss the on-screen keyboard before an Ask, and that is bound to
       // activeElement — the gamepad ring is the wrong question, not the right one.
       // focus-patterns-allow: blurring the DOM's focused element, not asking where the ring is.
@@ -759,6 +765,7 @@ export function useBonsaiAskOrchestration(
       setExpandedTurnKey("live");
       setAskStopped(false);
       stopRequestedRef.current = false;
+      keepQuestionBoxRef.current = opts?.keepQuestionBox === true;
       pendingThreadQuestionDisplayRef.current = opts?.threadQuestionDisplay?.trim() || null;
       setAskThreadDisplayQuestion(pendingThreadQuestionDisplayRef.current ?? q);
 
@@ -949,7 +956,7 @@ export function useBonsaiAskOrchestration(
         );
         if (openingBlurb) setThinkingSummary(openingBlurb);
 
-        args.setUnifiedInput("");
+        if (!opts?.keepQuestionBox) args.setUnifiedInput("");
         args.setSelectedAttachment(null);
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
@@ -1075,7 +1082,8 @@ export function useBonsaiAskOrchestration(
   const onRetryLastResponse = useCallback(() => {
     pendingReplyFollowUpRef.current = null;
     setLiveReplyChipError(null);
-    const q = (lastExchange?.question || args.unifiedInput || askThreadDisplayQuestion).trim();
+    /* The question beside the arrow comes before the box, which holds whatever the person has typed since. */
+    const q = (lastExchange?.question || askThreadDisplayQuestion || args.unifiedInput).trim();
     if (!q) {
       toaster.toast({
         title: "Nothing to retry",
@@ -1084,7 +1092,7 @@ export function useBonsaiAskOrchestration(
       });
       return;
     }
-    void onAskOllama(q, { threadQuestionDisplay: q });
+    void onAskOllama(q, { threadQuestionDisplay: q, keepQuestionBox: true });
   }, [lastExchange?.question, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---

@@ -49,6 +49,14 @@ import type {
 import type { BonsaiSessionSurvivalSnapshot } from "../../plugin-shell/bonsaiSessionSurvival";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
 
+/** What goes with a question that is not read from the question box. */
+export type AskOllamaOpts = {
+  /** The words shown beside the answer, when they differ from what is sent. */
+  threadQuestionDisplay?: string;
+  /** The arrow beside a question: the box keeps what the person has typed, also after a Stop. */
+  keepQuestionBox?: boolean;
+};
+
 /**
  * What the Ask hook returns, in the order the hook returns it.
  *
@@ -112,10 +120,7 @@ export interface BonsaiAskOrchestration {
   invalidateRequests: () => void;
   clearUnifiedInput: () => void;
   onCancelAsk: () => void;
-  onAskOllama: (
-    overrideQuestion?: string,
-    opts?: { threadQuestionDisplay?: string },
-  ) => Promise<void>;
+  onAskOllama: (overrideQuestion?: string, opts?: AskOllamaOpts) => Promise<void>;
   onRetryLastResponse: () => void;
 
   // What a person can do to a reply once it has arrived.

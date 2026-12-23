@@ -89,6 +89,20 @@ def resolve_title_from_question(settings: dict, question: str) -> str:
     return best_title
 
 
+def _game_id_by_title(conn: sqlite3.Connection, plain_name: str) -> Optional[int]:
+    """The game whose title, without its punctuation, is ``plain_name`` (already normalised).
+
+    Titles are compared in Python, not SQL, because the two sides would otherwise normalise
+    differently: `normalize_alias` strips punctuation, `lower(canonical_title)` keeps it, so
+    "Yoshi's Story" never equalled its own normalised form -- as a running game or a typed one.
+    A few dozen rows; the scan is free.
+    """
+    for row in conn.execute("SELECT game_id, canonical_title FROM games").fetchall():
+        if normalize_alias(str(row["canonical_title"] or "")) == plain_name:
+            return int(row["game_id"])
+    return None
+
+
 def _resolve_game_id(
     conn: sqlite3.Connection,
     *,
@@ -119,13 +133,10 @@ def _resolve_game_id(
         candidates.append(normalize_alias(shortcut_name))
     text_candidate = normalize_alias(text_resolved_title) if text_resolved_title else ""
     if text_candidate:
-        # Canonical titles are matched in Python, not SQL, because the two sides normalise
-        # differently: `normalize_alias` strips punctuation, `lower(canonical_title)` keeps it,
-        # so "The Legend of Zelda: Ocarina of Time" never equalled its own normalised form and
-        # OoT silently fell through to the genre fallback. Thirteen rows; the scan is free.
-        for row in conn.execute("SELECT game_id, canonical_title FROM games").fetchall():
-            if normalize_alias(str(row["canonical_title"] or "")) == text_candidate:
-                return int(row["game_id"]), f"text:{text_candidate}"
+        # A typed title is tried against the titles before any nickname.
+        game_id = _game_id_by_title(conn, text_candidate)
+        if game_id is not None:
+            return game_id, f"text:{text_candidate}"
         candidates.append(text_candidate)
     for cand in candidates:
         if not cand:
@@ -137,12 +148,9 @@ def _resolve_game_id(
         note_prefix = "text" if cand == text_candidate else "alias"
         if row:
             return int(row["game_id"]), f"{note_prefix}:{cand}"
-        row = conn.execute(
-            "SELECT game_id FROM games WHERE lower(canonical_title) = ? LIMIT 1",
-            (cand,),
-        ).fetchone()
-        if row:
-            return int(row["game_id"]), f"{'text' if cand == text_candidate else 'title'}:{cand}"
+        game_id = _game_id_by_title(conn, cand)
+        if game_id is not None:
+            return game_id, f"{'text' if cand == text_candidate else 'title'}:{cand}"
     return None, "unresolved"
 
 

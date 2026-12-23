@@ -4,7 +4,7 @@
 # ../mockup-board-2/src at build time rather than copied: changed on the way: the page title,
 # the browser storage keys, the four font files' ids. The on-screen D-pad at the page's foot is board 6's,
 # read from ../mockup-board-6/src the same way (60-pad.css, 70-pad.js).
-# FONT_* below are still board 14's own four font files. Copy them to this page's own artifact when it is published and put the new ids here.
+# FONT_* below are this page's own copies of board 14's four font files.
 # Read from other boards the same way: board 12 (61-ideas.css, 70-pieces.js) and board 11 (68-waiting.css,
 # 78-waiting.js, with its list of finished calls emptied).
 cd "$(dirname "$0")"
@@ -13,10 +13,10 @@ PAD=../mockup-board-6/src
 B11=../mockup-board-11/src
 B12=../mockup-board-12/src
 OUT="${1:-bonsai-board-16.html}"
-FONT_400=affacaeddebb20f1f1512b84e5591440
-FONT_500=ab5945ee5840d9c178c448517a028e8b
-FONT_700=25552dfe9637f6fe20348483c5d53c96
-FONT_900=fd4895f43bf6b5cee386c55eb0529238
+FONT_400=fee0bfb0bf6bd966f91641db8929226f
+FONT_500=c5aa533235da69129175852be5f8ae84
+FONT_700=79d5e5d978b053edb7cc93b81c8c9c26
+FONT_900=636f19637db0c17d698e3f181cc84bc7
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 16: Down from the chat name</title><meta name="claude:search" content="A board of clickable mock-ups for the bonsAI Steam Deck plugin: where the highlight goes when you press Down on the chat name. Two small cases, each with today beside one other way, at the real size of the Deck. You drive each drawing with an on-screen D-pad and mark a card Like or Not this. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

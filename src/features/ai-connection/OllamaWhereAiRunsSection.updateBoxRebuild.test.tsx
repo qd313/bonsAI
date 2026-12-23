@@ -13,6 +13,7 @@
  * Does not: Know when the Deck builds the new tab (so both are run), or whether Steam's ring follows the shell's
  * plain focus() onto the card as the box goes. The stand-in (lostFocusPanel.tsx) lets it follow while the page has
  * the browser's focus; the Deck check reads it.
+ * The new tab also keeps the card while the back end has not yet taken the run (plan 114): Update does not come back.
  */
 import React, { useState } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
@@ -33,6 +34,7 @@ vi.mock("@decky/ui", async () => ({
 
 import { toaster } from "@decky/api";
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
+import { resetHeldDownloadsOffLineForTests } from "./useLocalOllamaSetupFlow";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { mountPanelPage, type PanelPage } from "../../test-harness/lostFocusPanel";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
@@ -133,6 +135,7 @@ beforeEach(() => {
   resetSettingsLoadedSignalForTests();
   resetModalReturnFocusRegistry();
   resetNavFocusRegistry();
+  resetHeldDownloadsOffLineForTests();
   clearBonsaiSessionSurvival();
   clearOllamaTabLocalSurvival();
   window.localStorage.clear();
@@ -214,6 +217,33 @@ describe("Yes on 'Update Ollama?' after the tab behind the box was removed", () 
     expect(page.ring()!.isConnected).toBe(true);
     await advance(2000);
     expect(ringName(), "and it stays there").toBe(CANCEL);
+  });
+});
+
+describe("Yes on 'Update Ollama?' while the back end has not taken the run yet", () => {
+  it.each(WHEN)("%s: Update does not come back under the card", async (when) => {
+    let take = (): void => {};
+    setRpcHandler(
+      "start_local_ollama_setup",
+      () =>
+        new Promise((resolve) => {
+          take = () => {
+            status = RUNNING;
+            resolve({ accepted: true });
+          };
+        }),
+    );
+    await sayYesAfterRebuild(when);
+    /* A tab built before the yes hears of the run at its next read; one built after it opens on the card. */
+    if (when === WHEN[0]) await advance(1600);
+    expect(Boolean(byLabel(UPDATE)), "Update is back").toBe(false);
+    await advance(3000);
+    expect(Boolean(byLabel(UPDATE)), "Update is back").toBe(false);
+    expect(Boolean(byLabel(CANCEL)), "the card").toBe(true);
+    await act(async () => take());
+    await advance(2000);
+    expect(Boolean(byLabel(CANCEL)), "the card").toBe(true);
+    expect(starts()).toHaveLength(1);
   });
 });
 

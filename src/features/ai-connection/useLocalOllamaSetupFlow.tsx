@@ -55,7 +55,7 @@ import {
 import { UPDATE_AI_NOTICES, updateOllamaBox } from "../downloads/downloadSites";
 import { useRunningJob } from "../downloads/runningJobs";
 import { useReadPaceMs } from "../downloads/stoppingPace";
-import { OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
+import { lastRunningOllamaSetupStatus, OLLAMA_SETUP_JOB } from "./ollamaSetupJob";
 
 /**
  * The two failed lines about the Internet downloads permission ("check it", and "it could not be saved") outlive
@@ -73,8 +73,18 @@ let switchedOffAtRefusal = 0;
 /** What the back end said when the reason was first read back over it (null: not read since the refusal). */
 let runUnderRefusal: string | null = null;
 
-/** Test-only: forgets that line, so one test's refused press does not open the next test's tab on it. */
+/**
+ * Set from the press until the back end has answered the start: the time until which an older answer waits. The tab
+ * shows the run at once (a running status before the back end has taken it), and a read in between still says the run
+ * before (idle, or the last run's end) and would bring Update back under the card for a moment. Kept outside the tab:
+ * the "Update Ollama?" box builds the tab again as it closes, and the new tab's read is the one that comes too soon.
+ * At most as long as the start's own deadline (15 seconds), so a start whose answer is lost cannot hold for ever.
+ */
+let startingUntil = 0;
+
+/** Test-only: forgets the held line and start, so one test's press does not reach into the next. */
 export function resetHeldDownloadsOffLineForTests(): void {
+  startingUntil = 0;
   heldLine = "";
   shownOnSinceRefusal = false;
   runUnderRefusal = null;
@@ -133,21 +143,14 @@ export function useLocalOllamaSetupFlow({
     switchedOffAtRefusal = timesDownloadsSwitchedOff();
     runUnderRefusal = null;
   };
-  /*
-   * True from the press until the back end has answered the start. The tab shows the run at once (a running status
-   * before the back end has taken it), and a poll answering in between still reads the run before (idle, or the last
-   * run's end) and would take the job card away under the ring for a moment; until then such an answer waits. At most
-   * as long as the start's own deadline (15 seconds), so a start whose answer is lost cannot hold the poll for ever.
-   */
-  const startingUntilRef = useRef(0);
-
   const runLocalSetupInPlace = useCallback(
     (
       profile: typeof LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
       returnId: ModalReturnFocusId,
       opts?: { offerStarterModels?: boolean; installedModels?: readonly string[] }
     ) => {
-      if (localSetupBusy) return;
+      // A start still unanswered counts as busy too: a tab just built again may not show the run yet.
+      if (localSetupBusy || Date.now() < startingUntil) return;
       void (async () => {
         // A Deck with no models: one box asks whether to also install the starter models. Cancel (or B)
         // installs the engine only, as before.
@@ -185,12 +188,12 @@ export function useLocalOllamaSetupFlow({
         }
         setRefusal("");
         setupAutoTestRanRef.current = false;
-        startingUntilRef.current = Date.now() + 15000;
+        startingUntil = Date.now() + 15000;
         let ownFirst = true;
         const heard = (st: LocalOllamaSetupStatus) => {
           // The first status is the tab's own "running" before the back end answered; the next is the answer.
           if (!ownFirst) {
-            startingUntilRef.current = 0;
+            startingUntil = 0;
             // The back end took the run (running, or already done): a box opened before this press closed Quick Access,
             // so this tab may be gone before its effect sees the run; its finish is owed a notice all the same. A refused
             // start answers failed (localOllamaStarterSet.tsx) and owes nothing.
@@ -219,8 +222,13 @@ export function useLocalOllamaSetupFlow({
         DECKY_RPC_TIMEOUT_MS
       )
         .then((st) => {
-          if (st.phase === "running") startingUntilRef.current = 0;
-          else if (Date.now() < startingUntilRef.current) return;
+          if (st.phase === "running") startingUntil = 0;
+          else if (Date.now() < startingUntil) {
+            // A tab built before the yes hears of the run here: the press's own "running" is in the job's memory.
+            const going = lastRunningOllamaSetupStatus();
+            if (going) setLocalSetupStatus(going);
+            return;
+          }
           // A second refusal can answer after a box's close has rebuilt the tab: the held line is this tab's to show too.
           if (heldLine) refusalRef.current = heldLine;
           if (st.phase === "running") setRefusal("");

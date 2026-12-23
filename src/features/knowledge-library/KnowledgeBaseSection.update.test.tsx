@@ -122,7 +122,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
       await screen.findByText("You have 2026.10.17. The published library is 2026.09.26. Nothing to do."),
     ).toBeTruthy();
     expect(screen.queryByText(/Already up to date/)).toBeNull();
-    expect(screen.queryByText("Downloading…")).toBeNull();
+    expect(screen.queryByText("Downloadingâ€¦")).toBeNull();
   });
 
   it("says a newer version was found and shows the download running", async () => {

@@ -104,8 +104,9 @@ class TheSameCheckWithStandInLinks(base.SwapTestCase):
 
 class AnAsideFolderMustBeARealFolderWeOwn(base.SwapTestCase):
     def crash_with_the_old_engine_aside(self) -> str:
-        """What a crash leaves: the old engine moved aside, nothing ended. Returns the aside folder."""
-        self.old_engine()
+        """What a crash leaves: the old engine moved aside, nothing ended. Returns the aside folder, and keeps what
+        the engine folder held in `self.set_aside` (writing the engine a second time would stamp a new time)."""
+        self.set_aside = self.old_engine()
         aside = swap.OldEngineAside(self.bin_dir, True)
         try:
             aside.take()
@@ -115,10 +116,9 @@ class AnAsideFolderMustBeARealFolderWeOwn(base.SwapTestCase):
         return aside.folder
 
     def test_a_real_folder_this_user_owns_is_put_back_as_before(self) -> None:
-        before = self.old_engine()
         folder = self.crash_with_the_old_engine_aside()
         self.assertTrue(swap.recover_engine_left_aside(self.bin_dir))
-        self.assertEqual(base._contents(self.bin_dir), before)
+        self.assertEqual(base._contents(self.bin_dir), self.set_aside)
         self.assertFalse(os.path.exists(folder))
 
     def test_a_folder_someone_else_owns_is_never_read_and_goes_only_by_the_two_hour_rule(self) -> None:

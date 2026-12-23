@@ -21,6 +21,7 @@ _CUT_MARK_RE = re.compile(r"<(?:b(?:o(?:n(?:s(?:(?!</bonsai-status>)[^\n])*)?)?)
 
 # The name of a mark, or of its closing tag, that the end of a piece cuts off, and the names it can be.
 _CUT_NAME_RE = re.compile(r"</?([a-z-]*)\Z", re.IGNORECASE)
+_NAME_LETTERS_RE = re.compile(r"[a-z-]*", re.IGNORECASE)
 _MARK_NAMES = ("bonsai-status", "bonsai-spy-lies", "bonsai-spoiler-risk", "status")
 
 
@@ -28,7 +29,8 @@ def _next_piece_goes_on_with_the_mark(text: str, piece: str) -> bool:
     """True when ``piece`` goes on with a mark that the end of ``text`` cut in the middle of its name.
 
     "<bo" and "nsai-status>" are one mark, and so are the two halves of a run of backticks. Once "<bons" is there
-    the next piece may just as well start a sentence: a capital letter after a small one, or the word "a", does.
+    the next piece may just as well start a sentence, and its line would be lost with the mark. So there every
+    letter it starts with must fit the name, up to a length no other word has, or a ">" must follow them.
     """
     first = piece[:1].lower()
     if first in ("`", "~"):
@@ -37,13 +39,18 @@ def _next_piece_goes_on_with_the_mark(text: str, piece: str) -> bool:
     if not cut:
         return False
     name = cut.group(1)
-    if len(name) >= 4 and ((name[-1].islower() and piece[0].isupper()) or re.match(r"(?:a|ai)(?![\w-])", piece)):
-        return False
-    if first == ">":
-        return len(name) >= 4
     if first == "/":
         return cut.group(0) == "<"
-    return any(known.startswith(name.lower() + first) for known in _MARK_NAMES)
+    letters = _NAME_LETTERS_RE.match(piece).group(0)
+    whole = (name + letters).lower()
+    fits = any(known.startswith(whole) for known in _MARK_NAMES)
+    if len(name) < 4:
+        return bool(letters) and (fits or whole.startswith("bons"))
+    if name.islower() and piece[0].isupper():
+        return False
+    if piece[len(letters) : len(letters) + 1] == ">":
+        return True
+    return bool(letters) and (whole in _MARK_NAMES or fits and len(whole) >= len("bonsai-st"))
 
 
 def pieces_for_finished_answer(parts: list[str]) -> str:

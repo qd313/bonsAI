@@ -33,8 +33,8 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
     caller wrapping a second, redundant cover around the same sentence), and a later closing
     ``` stops being misread as the opener of a fresh fence neither side meant to start.
 
-    A longer mark moves whole, with all its backticks: cut into threes, six of them opened a plain
-    code block with the hidden words in view. They are not shortened to three either, since a long
+    The longer mark of a cover moves whole, with all its backticks: cut into threes, six of them opened
+    a plain code block with the hidden words in view. They are not shortened to three either, since a long
     mark is what lets a block hold a ``` line. The one run that is cut is a closer with the next
     bonsai- block's opener stuck to it, inside a block still open.
     """
@@ -51,7 +51,15 @@ def move_midline_fence_openers_to_line_start(text: str) -> str:
             out.append("\n")
         pos = start
         rest_of_line = text[m.end():].split("\n", 1)[0]
-        if not open_length:
+        if not open_length and length >= 6 and not rest_of_line.lstrip().lower().startswith("bonsai-"):
+            # No cover starts here: read as marks of three side by side, which open and close in turn. Whole, the
+            # run opened a block that only as long a run closes, and the next cover's words stood in it in view.
+            marks = length // 3
+            out.append("```\n" * (marks - 1))
+            pos = start + 3 * (marks - 1)
+            last = length - 3 * (marks - 1)
+            open_length = last if marks % 2 else (3 if rest_of_line.strip() else 0)
+        elif not open_length:
             open_length = length
         elif length >= open_length and not rest_of_line.strip():
             open_length = 0

@@ -183,6 +183,14 @@ class WordsAfterARuledOutMarkShowWhileStreaming(unittest.TestCase):
         for shown in _frames(f"<bons you're asking\n{chr(0x130) * 6}</bonsai-stat>\n{PROSE}"):
             self.assertNotIn("</", shown)
 
+    def test_a_closing_mark_before_the_broken_mark_never_stands_in_front_of_a_cover(self) -> None:
+        # Left at the start of a line, the mark made the panel read the cover below it as plain text.
+        cover = f"{B}bonsai-spoiler\nThe boss is your father\n{B}\n\nMore"
+        for close in ("</bonsai-status>", "</status>"):
+            for lead in (f"{close}<bons asking\n", f"Go left.\n{close}<bons asking\n", f"{close}\n"):
+                for shown in _frames(lead + cover):
+                    self.assertEqual(_problems(shown), [], (lead, shown))
+
     def test_a_mark_cut_off_by_the_end_of_a_part_waits_so_no_sentence_jumps_in_above(self) -> None:
         tail = ("The lords are fast.\nDodge left.", "And one more part.\nThen heal.")
         for first in ("<bons asking about", "Hi.\n<bonsai-stat asking", "<bonsai-status>Checking</bonsai-status> <bons asking",

@@ -259,7 +259,7 @@ _RULED_OUT_OPEN_RE = re.compile(r"<(?:bons[ \t]+[^\s>]|bonsai-st(?:a(?:t(?:us?)?
 # On a broken mark's line, any of these may belong to a cover or a choice block.
 _COVER_HINT_RE = re.compile(r"[`~]|spoiler", re.IGNORECASE)
 # A closing tag still arriving at the very end of the text.
-_CLOSE_ARRIVING_RE = re.compile(r"</(?:b(?:on?)?|s(?:t(?:a(?:tu?)?)?)?)?\Z", re.IGNORECASE)
+_CLOSE_ARRIVING_RE = re.compile(r"</(?:b(?:o(?:n(?:s[a-z-]*)?)?)?|s(?:t(?:a(?:tu?)?)?)?)?\Z", re.IGNORECASE)
 
 
 def _let_words_after_ruled_out_marks_through(raw: str) -> str:
@@ -300,7 +300,7 @@ def _let_words_after_ruled_out_marks_through(raw: str) -> str:
     # at the end; half-written or misspelled, it hides what follows.
     text = _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", text))
     broken_close = re.search("</bons", text, re.IGNORECASE)
-    return before + _CLOSE_ARRIVING_RE.sub("", text[: broken_close.start()] if broken_close else text)
+    return before + (text[: broken_close.start()] if broken_close else text)
 
 
 def _strip_incomplete_bonsai_status_open(raw: str) -> str:
@@ -413,6 +413,9 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
         stripped = stripped.replace(PIECE_BREAK, "")
     else:
         stripped = _let_words_after_ruled_out_marks_through(stripped).replace(PIECE_BREAK, "")
+        # A closing tag with no opener goes, as it does at the end. Left at the start of a line it also made the
+        # panel read a cover on the lines below it as plain text.
+        stripped = _CLOSE_ARRIVING_RE.sub("", _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", stripped)))
     stripped = _strip_incomplete_bonsai_status_open(stripped)
     stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
     return summary, stripped, cases

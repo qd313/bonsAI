@@ -51,6 +51,17 @@ class CoversWithAnyNumberOfBackticks(unittest.TestCase):
                     self.assertIn("father", finished)
                     self.assertIn("Then heal.", _uncovered(finished), finished)
 
+    def test_a_line_of_backticks_before_an_ordinary_cover_does_not_open_it(self) -> None:
+        for n in range(6, 13):
+            for line in ("`" * n, "`" * n + " x"):
+                answer = f"The Grey Prince waits.\n{line}\n```bonsai-spoiler\n{SECRET}\n```\nThen heal."
+                # Written as one mark, or as marks of three side by side, the cover below reads the same.
+                apart = answer.replace("`" * n, "```\n" * (n // 3 - 1) + "```" + "`" * (n % 3), 1)
+                with self.subTest(ticks=n, line=line):
+                    self.assertEqual(cover_named_spoilers(answer, ["Grey Prince"]), cover_named_spoilers(apart, ["Grey Prince"]))
+        six = cover_named_spoilers(f"The Grey Prince waits.\n``````\n```bonsai-spoiler\n{SECRET}\n```", ["Grey Prince"])
+        self.assertNotIn("father", _uncovered(six), six)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -69,6 +69,18 @@ class AMarkCutBetweenTwoParts(unittest.TestCase):
                 with self.subTest(first=first, sentence=sentence):
                     self.assertEqual(_ask_in_parts(first, sentence + "\nThen heal.")[0], sentence + "\nThen heal.")
 
+    def test_a_part_that_starts_with_a_dash_keeps_its_line(self) -> None:
+        for first in ("<bonsai", "<bons"):
+            for second in ("- Dodge left.", "-stage two is next.", "ai helpers wait."):
+                with self.subTest(first=first, second=second):
+                    self.assertEqual(_ask_in_parts(first, second + "\nThen heal.")[0], second + "\nThen heal.")
+
+    def test_a_misspelled_name_cut_early_is_still_one_mark(self) -> None:
+        for first in ("<", "<b", "<bo", "<bon", "<bonsai-"):
+            answer = "<bonsai-stsatus>Checking the lords\nDodge left.\nThen heal."
+            with self.subTest(first=first):
+                self.assertEqual(_ask_in_parts(first, answer[len(first):]), _ask_in_parts(answer))
+
     def test_a_mark_cut_into_three_parts(self) -> None:
         parts = ["Hi.\n<bo", "nsai-", "status>Checking</bonsai-status>\nHit it."]
         self.assertEqual(pieces_for_finished_answer(parts), "".join(parts))

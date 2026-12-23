@@ -84,6 +84,9 @@ export function ChatRowIcon({ kind, off, strip }: { kind: ChatIconKind; off: boo
       onClick={act}
       {...({
         navRef,
+        /* Steam tells the control itself too, which still comes when the page has lost the browser's focus. */
+        onGamepadFocus: () => setRingOn(true),
+        onGamepadBlur: () => setRingOn(false),
         /* Its child is a picture, not text: without this Steam treats it as an empty container and skips it. */
         focusable: true,
         /* The view draws its own white ring (chatTitleStyles.ts); Steam's would sit on top of it. */

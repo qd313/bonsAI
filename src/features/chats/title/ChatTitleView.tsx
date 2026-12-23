@@ -128,6 +128,9 @@ function ChatNameRow({
         onClick={toggleChatsMenu}
         {...({
           navRef,
+          /* Steam tells the control itself too, which still comes when the page has lost the browser's focus. */
+          onGamepadFocus: () => setRingOn(true),
+          onGamepadBlur: () => setRingOn(false),
           /* Its children are plain text, so without this Steam treats it as an empty container and
              skips it. */
           focusable: true,

@@ -118,10 +118,3 @@ export function tierBorderColor(tierClass: string): string {
   if (tierClass === "non_foss") return "rgba(248, 113, 113, 0.92)";
   return "rgba(58, 76, 96, 0.85)";
 }
-
-export function tierBackground(tierClass: string): string {
-  if (tierClass === "foss") return "rgba(18, 48, 32, 0.92)";
-  if (tierClass === "open_weight") return "rgba(52, 32, 14, 0.92)";
-  if (tierClass === "non_foss") return "rgba(48, 20, 24, 0.92)";
-  return "rgba(26, 34, 44, 0.88)";
-}

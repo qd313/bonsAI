@@ -13,7 +13,6 @@ import {
   chipAttribution,
   chipHasAttribution,
   creditCardLabel,
-  tierBackground,
   tierBorderColor,
 } from "./contextChipsFromSnapshot";
 
@@ -91,7 +90,6 @@ describe("chip attribution", () => {
     // taken from that palette would make a knowledge chip read as a model chip.
     for (const tier of ["foss", "open_weight", "non_foss", ""]) {
       expect(tierBorderColor(tier)).not.toBe(ATTRIBUTION_ACCENT);
-      expect(tierBackground(tier)).not.toBe(ATTRIBUTION_ACCENT);
     }
   });
 });

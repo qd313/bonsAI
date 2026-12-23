@@ -28,6 +28,58 @@ function idleStatus(): BackgroundRequestStatus {
   };
 }
 
+/* The back end's own sentence for a dropped answer. On a failure it fills `response` and `error` alike. */
+const TECHNICAL =
+  "Ollama stream ended before completion for model 'gemma4:e2b-it-qat'. Partial output was not used as the final answer.";
+
+/** A later part of a long answer failed: ends like a Stop, with `rest_missing` saying why. */
+const SOME_ARRIVED: Partial<BackgroundRequestStatus> = {
+  status: "cancelled",
+  success: false,
+  cancelled: true,
+  response: "The first part of the answer.",
+  error: TECHNICAL,
+  rest_missing: "lost",
+};
+
+/** The first part failed, or the whole call did: nothing is kept. */
+const NOTHING_ARRIVED: Partial<BackgroundRequestStatus> = {
+  status: "failed",
+  success: false,
+  cancelled: false,
+  response: TECHNICAL,
+  error: TECHNICAL,
+  rest_missing: null,
+};
+
+/** A Stop: the same "cancelled", with no error and no `rest_missing`. */
+const STOPPED: Partial<BackgroundRequestStatus> = {
+  status: "cancelled",
+  success: false,
+  cancelled: true,
+  response: "The first part of the answer.",
+  error: null,
+  rest_missing: null,
+};
+
+function ended(overrides: Partial<BackgroundRequestStatus>): BackgroundRequestStatus {
+  return { ...idleStatus(), request_id: 11, question: "hi", chat_slot_id: "chat-1", ...overrides };
+}
+
+/** Run one watch against whatever the status call now answers. */
+async function watchOnce(): Promise<void> {
+  startAskCompletionWatch();
+  await vi.runOnlyPendingTimersAsync();
+}
+
+function popUps(): [unknown, unknown][] {
+  return vi.mocked(toaster.toast).mock.calls.map(([data]) => [data.title, data.body]);
+}
+
+const SOME_WORDS = ["The answer stopped early", "The part that arrived is kept in the chat."];
+const NOTHING_WORDS = ["The answer did not come through", "Open bonsAI to ask again."];
+const UNKNOWN_WORDS = ["bonsAI lost track of your answer", "It may still arrive. Open bonsAI to look."];
+
 describe("bonsaiAskCompletionWatch", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -85,6 +137,55 @@ describe("bonsaiAskCompletionWatch", () => {
     await vi.runOnlyPendingTimersAsync();
 
     expect(toaster.toast).not.toHaveBeenCalled();
+  });
+
+  it("says the part that arrived is kept when a later part of a long answer failed", async () => {
+    setRpcHandler("get_background_game_ai_status", () => ended(SOME_ARRIVED));
+    await watchOnce();
+    expect(popUps()).toEqual([SOME_WORDS]);
+  });
+
+  it("says the answer did not come through when nothing of it is kept", async () => {
+    setRpcHandler("get_background_game_ai_status", () => ended(NOTHING_ARRIVED));
+    await watchOnce();
+    expect(popUps()).toEqual([NOTHING_WORDS]);
+  });
+
+  it("says it lost track when the plugin cannot ask how the answer is going", async () => {
+    setRpcHandler("get_background_game_ai_status", () => {
+      throw new Error("RPC timeout after 15000ms: get_background_game_ai_status");
+    });
+    await watchOnce();
+    expect(popUps()).toEqual([UNKNOWN_WORDS]);
+  });
+
+  it("shows the broke-off pop-up once for one answer", async () => {
+    setRpcHandler("get_background_game_ai_status", () => ended(SOME_ARRIVED));
+    await watchOnce();
+    await watchOnce();
+    expect(popUps()).toEqual([SOME_WORDS]);
+  });
+
+  it.each([
+    ["some arrived", () => ended(SOME_ARRIVED)],
+    ["nothing arrived", () => ended(NOTHING_ARRIVED)],
+    [
+      "not known",
+      () => {
+        throw new Error("RPC timeout");
+      },
+    ],
+  ])("shows no pop-up while the panel is open (%s)", async (_case, answer) => {
+    setReplySurfaceVisible(true);
+    setRpcHandler("get_background_game_ai_status", answer);
+    await watchOnce();
+    expect(popUps()).toEqual([]);
+  });
+
+  it("shows no pop-up for an answer somebody stopped, words and all", async () => {
+    setRpcHandler("get_background_game_ai_status", () => ended(STOPPED));
+    await watchOnce();
+    expect(popUps()).toEqual([]);
   });
 
   it("stopAskCompletionWatch invalidates in-flight polls", async () => {

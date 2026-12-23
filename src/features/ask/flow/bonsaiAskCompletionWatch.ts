@@ -55,7 +55,7 @@ async function pollOnce(seq: number): Promise<void> {
     );
     if (!isWatchActive(seq)) return;
 
-    /* A long answer whose later part failed ends as "cancelled" too, but nobody stopped it: it is told like a failure. */
+    /* A long answer whose later part failed ends as "cancelled" too, but nobody stopped it: it gets a pop-up as well. */
     if (status.status === "completed" || status.status === "failed" || status.rest_missing) {
       handleAskTerminalForToast(status);
       stopAskCompletionWatch();
@@ -76,9 +76,9 @@ async function pollOnce(seq: number): Promise<void> {
     }
 
     stopAskCompletionWatch();
-  } catch (error: unknown) {
+  } catch {
     if (!isWatchActive(seq)) return;
-    handleAskPollErrorForToast(error);
+    handleAskPollErrorForToast();
     stopAskCompletionWatch();
   }
 }

@@ -262,11 +262,21 @@ const FOLLOW_UP_CATEGORIES: Record<string, string[]> = {
   general: ["general", "performance", "battery"],
   /** A power word that turned out to be a thing in the game (a thermal beam): no power buttons. */
   game: ["general", "strategy", "troubleshooting"],
+  /** The same, beside a word that may be about the Deck: the same set, never led by the game buttons. */
+  unsure: ["general", "strategy", "troubleshooting"],
   strategy: ["strategy", "general", "troubleshooting"],
 };
 
 /** "The deck of the ship" and a bare "deck" (cards) are not the Steam Deck. */
 const DECK_NAMED = /\bsteam\s*deck\b|\bsteamos\b|\bqam\b|\bquick\s+access\b|\b(?:my|the|this|on)\s+deck\b(?!\s+of\b)/;
+
+/**
+ * Words that may well be about the Deck though no rule is sure: heat, freezing, crashing, slowness, noise,
+ * the battery. A game uses some of them too ("the lava is hot"); such a question only keeps the buttons it
+ * had, so being wrong costs nothing.
+ */
+const MAYBE_THE_DECK =
+  /\b(?:hot(?:ter)?|warm(?:er|s|ing)?|freez(?:e|es|ing)|froze(?:n)?|hang(?:s|ing)?|hung|crash\w*|black screen|(?:won['’]?t|will not|doesn['’]?t) (?:start|launch)|lag(?:s|gy|ged|ging)?|stutter\w*|slow(?:s|er|ly|ing)?|loud(?:er)?|nois(?:e|es|y)|drain(?:s|ed|ing)?|charg(?:e|es|ed|ing))\b/;
 
 /** Things in games that are spelled like power words, cut out before the power rules look. */
 const GAME_SENSES =
@@ -492,7 +502,7 @@ export function getRandomPresetExcluding(
   return pool[Math.floor(Math.random() * pool.length)]!;
 }
 
-/** The topic of a question whose words name none and do not name the Deck ("Who is Wheatley?"). */
+/** The topic of a question whose words name none and give no sign of the Deck ("Who is Wheatley?"). */
 export const NO_TOPIC = "none";
 
 /**
@@ -547,7 +557,8 @@ export function getContextualPresets(
 export function detectPromptCategory(question: string, whenNone = "general"): string {
   /**
    * Detect question category by exact preset match first, then keyword heuristics. A question that
-   * names no topic is "general", or `whenNone` when it does not name the Deck either.
+   * names no topic is "general". The after-answer caller passes `whenNone`, which is returned instead
+   * when nothing in the words could be about the Deck.
    */
   const lower = question.toLowerCase().replace(/\s+for\s+\S.*$/, "");
   const exact = PRESET_PROMPTS.find((p) => p.text.toLowerCase() === lower);
@@ -560,5 +571,8 @@ export function detectPromptCategory(question: string, whenNone = "general"): st
   const known = CATEGORY_KEYWORDS.find(([, keywords]) => keywords.some((kw) => hasKeyword(lower, kw)))?.[0];
   if (known === "ollama") return known;
   if (power && power !== "game") return power;
-  return known ?? power ?? (DECK_NAMED.test(asked) ? "general" : whenNone);
+  const maybeDeck = DECK_NAMED.test(asked) || MAYBE_THE_DECK.test(asked);
+  if (known) return known;
+  if (power) return power === "game" && whenNone !== "general" && maybeDeck ? "unsure" : power;
+  return maybeDeck ? "general" : whenNone;
 }

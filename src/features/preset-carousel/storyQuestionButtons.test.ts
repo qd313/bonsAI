@@ -158,6 +158,15 @@ describe("buttons after a story question, game running", () => {
   });
 });
 
+describe("a question with no word about the Deck", () => {
+  it.each(["where do I go now", "Who is Wheatley?"])("gets the game buttons: %s", async (question) => {
+    const [a, b, c] = dealt(await buttonsAfter(question), 2, 1);
+    expect(GAME_BUTTONS).toContain(a);
+    expect(GAME_BUTTONS).toContain(b);
+    expect(c).toBe(RUNS);
+  });
+});
+
 describe("questions that keep their own buttons", () => {
   const categories = (buttons: PresetPrompt[]) => buttons.map((p) => p.category);
 
@@ -172,6 +181,20 @@ describe("questions that keep their own buttons", () => {
 
   it("a question that names the Deck keeps the general set, with its frame rate button", async () => {
     expect(categories(await buttonsAfter("My Deck runs hot in Portal 2"))).toEqual(["general", "performance", "battery"]);
+  });
+
+  it.each(["why is it so hot", "it keeps freezing", "black screen after the intro"])(
+    "a word that may be about the Deck keeps the general set: %s",
+    async (question) => {
+      expect(categories(await buttonsAfter(question))).toEqual(["general", "performance", "battery"]);
+    },
+  );
+
+  // A power word that reads as a thing in the game, beside one that may not be: its set stays as it was.
+  it("an unsure power question keeps its set, with no run question pushed in", async () => {
+    const shown = await buttonsAfter("why is it charging so slowly");
+    expect(categories(shown)).toEqual(["general", "strategy", "troubleshooting"]);
+    expect(shown.some((p) => p.comesThird)).toBe(false);
   });
 
   it("with no game running nothing changes", async () => {

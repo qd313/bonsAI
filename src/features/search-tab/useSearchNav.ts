@@ -43,7 +43,8 @@ function nextFrame(run: () => void): () => void {
 type Cell = { el: HTMLElement | null; nav: NavRefHolder };
 
 export type SearchStopProps = {
-  ref: (el: HTMLElement | null) => void;
+  /** `ownNav` is the control's own nav node holder, for a control that can move to another place (SearchStop). */
+  ref: (el: HTMLElement | null, ownNav?: NavRefHolder) => void;
   onMoveUp: () => boolean;
   onMoveDown: () => boolean;
   onMoveLeft: () => boolean;
@@ -191,9 +192,11 @@ export function useSearchNav(
       return {
         /* The nav node is never cleared here: Steam fills a control's `navRef` once, when it is drawn, and the find
            box's `ref` is called again on every redraw (null, then the input), so clearing on null threw the box's node
-           away and Down from the game chips went nowhere. */
-        ref: (el) => {
+           away and Down from the game chips went nowhere. For the same reason a control that moves to another place
+           brings its own holder along: this place's holder has the node of the control that stood here before. */
+        ref: (el, ownNav) => {
           c.el = el;
+          if (el && ownNav) c.nav = ownNav;
         },
         navRef: c.nav,
         onMoveUp: () => press(row, col, "up"),

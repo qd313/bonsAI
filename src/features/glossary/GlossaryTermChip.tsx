@@ -47,7 +47,8 @@ import {
   isOkDeckButtonEvent,
 } from "../../shared/dpad/focusNavigation";
 import { registerDrgGlossaryTermChip } from "../../shared/dpad/glossaryTermRegistry";
-import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
+import { registerRowNav } from "../../shared/dpad/focusPerTurnRow";
+import { takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { findTabContentsScroll, readableBottomOf } from "../../shared/dpad/chatPanelScroll";
 import {
   placeGlossaryTooltip,
@@ -134,6 +135,9 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
 
   /** The chip's own DOM node, for anchoring the portal tooltip to its on-screen position. */
   const chipElRef = useRef<HTMLElement | null>(null);
+
+  /* The word's own Steam nav node: the walk's only way onto it while the panel's page lacks the browser's focus. */
+  const navRef = useRef<NavRefHolder["current"]>(null);
 
   /** One Explain further per open box: Steam's A and a synthetic click must not send two questions. */
   const explainFiredRef = useRef(false);
@@ -282,7 +286,9 @@ export function DrgGlossaryTermChip(props: DrgGlossaryTermChipProps) {
       ref={(el: HTMLElement | null) => {
         chipElRef.current = el;
         registerDrgGlossaryTermChip(idRef.current, el);
+        registerRowNav(el, navRef);
       }}
+      {...({ navRef } as Record<string, unknown>)}
       onFocus={() => {
         // Gamepad arrival takes over any tap-opened popup: kill its timer, keep what is showing.
         clearDismissTimer();

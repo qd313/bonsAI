@@ -342,8 +342,8 @@ const panel = transcriptPanelEachTest();
 //         every press the ring moved, the ringed stop is whole in view (the rig's "visible"), and no stop came twice.
 // Does not: Prove why Steam rings the whole answer when the tab comes back; that is Steam's own choice. A checklist
 //           that IS the whole answer draws no answer bubble (MainTabChatTranscript.checklistAndDetails.test.tsx), so this
-//           start does not exist there. Without the page's focus Steam can only be sent to a part, never to a
-//           word or "tap to hide" in it, so there an opened cover is one stop of the walk, not several.
+//           start does not exist there. Without the page's focus Steam can be sent to a part and to a word in
+//           it, never to "tap to hide", so there an opened cover has every stop but that line.
 {
   const PARTS = 22;
   /** One part's height: 22 of them and the bubble's own 9-point frame make the Deck's 6,257. */
@@ -514,8 +514,8 @@ const panel = transcriptPanelEachTest();
         });
         expect(pane.textContent).toContain("The last boss is beaten");
         const trail = await upToTheChatsName(s, pane, rule);
-        /* Without the page's focus Steam is sent to the cover's part, and rings the first stop it finds in there. */
-        const cover = focused ? ["word overclock", "word kiting", HIDE] : [expect.stringMatching(/^(word kiting|tap to hide)$/)];
+        /* Without the page's focus only the "tap to hide" line is missed: it has no Steam node of its own, the words do. */
+        const cover = ["word overclock", "word kiting", ...(focused ? [HIDE] : [])];
         expect(inAnswer(trail)).toEqual([...toIt, ...cover, ...down(4, 1)]);
         expectOutAtTheTop(trail);
       });

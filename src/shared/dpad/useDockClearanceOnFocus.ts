@@ -16,6 +16,7 @@
  */
 import { useEffect, type RefObject } from "react";
 import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
+import { onRingArrivalWithoutFocus } from "./ringArrival";
 
 const DOCK_SELECTOR = ".bonsai-main-tab-dock";
 
@@ -182,6 +183,9 @@ export function liftForFocus(el: HTMLElement): boolean {
  * one correction (see that constant's comment). Every pass is idempotent:
  * it measures first and scrolls only if the element is still covered, so this is safe to run
  * whether or not an earlier pass already did the job.
+ *
+ * A panel page that has lost the browser's focus sends no focus event, so there Steam's own ring is listened to
+ * as well (ringArrival.ts), and the same passes run.
  */
 export function useDockClearanceOnFocus(columnRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
@@ -197,8 +201,7 @@ export function useDockClearanceOnFocus(columnRef: RefObject<HTMLElement | null>
       settleTimers = [];
     };
 
-    const onFocusIn = (event: FocusEvent) => {
-      const el = event.target as HTMLElement | null;
+    const landedOn = (el: HTMLElement | null) => {
       if (!el) return;
       clearPending();
       raf = requestAnimationFrame(() => {
@@ -212,9 +215,14 @@ export function useDockClearanceOnFocus(columnRef: RefObject<HTMLElement | null>
       });
     };
 
+    const onFocusIn = (event: FocusEvent) => landedOn(event.target as HTMLElement | null);
     column.addEventListener("focusin", onFocusIn);
+    const stopHearingRing = onRingArrivalWithoutFocus(column.ownerDocument, (el) => {
+      if (column.contains(el)) landedOn(el);
+    });
     return () => {
       clearPending();
+      stopHearingRing();
       column.removeEventListener("focusin", onFocusIn);
     };
   }, [columnRef]);

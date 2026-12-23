@@ -67,6 +67,10 @@ export function mountPanelPage(): PanelPage {
   const state = { focused: true };
   doc.hasFocus = () => state.focused;
   Object.defineProperty(doc, "visibilityState", { get: () => "visible", configurable: true });
+  /* A page without the browser's focus sends no focus events at all, though its active element moves. */
+  for (const type of ["focus", "blur", "focusin", "focusout"]) {
+    frame.contentWindow!.addEventListener(type, (e) => !state.focused && e.stopImmediatePropagation(), true);
+  }
   /* The ring follows a plain focus() only while the page has the browser's focus. */
   doc.addEventListener(
     "focusin",

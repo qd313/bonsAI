@@ -29,6 +29,7 @@ from backend.answer.bonsai_stream_tags import extract_final_bonsai_status
 from backend.answer.destructive_advice_guard import append_destructive_advice_notice, check_destructive_advice
 from backend.answer.response_verify import _fence_chunk_is_closed, _fence_opener, _split_fenced_segments
 from backend.answer.terse_bare_menu import hide_bare_branch_menu
+from backend.characters.spy_confession_service import parse_spy_lies_tag
 from backend.spoilers.ending_question_cover import cover_whole_answer
 from backend.strategy.strategy_guide_parse import hide_incomplete_strategy_branch_fence
 
@@ -163,7 +164,8 @@ def text_kept_after_stop(
     _summary, ended, cases = extract_final_bonsai_status(raw_text)
     if not cases and not always:
         return None
-    kept = hide_incomplete_strategy_branch_fence(ended or "")
+    # A stopped answer has no Show details to put the Spy's lies in, so they only go.
+    kept = hide_incomplete_strategy_branch_fence(parse_spy_lies_tag(ended or "")[0])
     return hide_bare_branch_menu(kept) if hide_bare_menu else kept
 
 

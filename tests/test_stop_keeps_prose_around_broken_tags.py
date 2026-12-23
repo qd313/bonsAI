@@ -120,6 +120,14 @@ class StopKeepsTheProse(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCas
         shown = await self._answer_then_stop("<bons you're asking about the mantis lords\n" + PROSE)
         self.assertEqual(shown, PROSE)
 
+    async def test_a_stop_after_the_spys_confession_keeps_no_lie_and_no_mark(self) -> None:
+        for start in ("", "<bons asking\n"):
+            for end in ("", "\n</bonsai-spy-lies>"):
+                self.plugin._reset_partial_stream_snapshot(RID)
+                self.plugin._background_state = {**self.plugin._background_state, "status": "pending"}
+                shown = await self._answer_then_stop(f"{start}{PROSE}\n<bonsai-spy-lies>\nThe head is armoured{end}")
+                self.assertEqual(shown, PROSE)
+
     async def test_a_stop_in_the_middle_of_a_sentence_keeps_what_was_written(self) -> None:
         shown = await self._answer_then_stop("<bonsai-status>Checking the mantis lords\n" + PROSE, stop_after=8)
         self.assertTrue(shown.startswith("Hit the weak"), shown)

@@ -29,6 +29,7 @@ if "decky" not in sys.modules:
 from backend.ask.game_ai_request import run_game_ai_request
 from backend.prompts.ollama_prompts import extract_strategy_asked_entity
 from backend.characters.spy_confession_service import SPY_LIES_TAG_CLOSE, SPY_LIES_TAG_OPEN
+from fake_ollama_stream import ask_with_fake_pieces
 
 
 class StripTdpRecommendationBlockTests(unittest.TestCase):
@@ -553,6 +554,32 @@ class SpyLyingWiringTests(unittest.TestCase):
         # Both fields are also handed to build_ollama_route_snapshot's ollama_result argument
         # here; whether the Show details record itself stores them is transparency_service.py's
         # own concern and is tested in test_transparency_service.py.
+
+    def test_a_confession_the_model_really_streams_is_hidden_and_its_lies_reach_show_details(self):
+        lies = ["Said 4 watts always helps", "Said the boss fears fire"]
+        block = "\n".join([SPY_LIES_TAG_OPEN, *lies, SPY_LIES_TAG_CLOSE])
+        answer = "<bonsai-status>Checking</bonsai-status>\nDrop your TDP to 4 watts.\nThen use fire."
+        cases = {
+            "as the prompt asks": [f"{answer}\n\n{block}"],
+            "after a broken status mark": [f"<bons asking\n{answer}\n{block}"],
+            "with a broken status mark after it": [f"{answer}\n{block}\n<bonsai-status>Done"],
+            "no closing mark": [f"{answer}\n{block.removesuffix(SPY_LIES_TAG_CLOSE)}"],
+            "cut in two by the length limit": [f"{answer}\n<bonsai-sp", f"{block[len('<bonsai-sp'):]}"],
+        }
+        for level in ("heavy", "unleashed"):
+            for name, parts in cases.items():
+                for mode in ("speed", "strategy"):
+                    with self.subTest(level=level, shape=name, mode=mode):
+                        plugin = _FakePlugin(self._spy_settings(level))
+                        plugin._ollama_result = {**ask_with_fake_pieces(*parts, mode=mode), "model": "test-model"}
+                        result = _run(plugin, question="What should I do next in this game?")
+                        shown = result.get("response", "")
+                        self.assertIn("Drop your TDP to 4 watts.\nThen use fire.", shown)
+                        for gone in (*lies, "bonsai", "Checking", "Done"):
+                            self.assertNotIn(gone, shown)
+                        chips = plugin.persisted_snapshots[-1]["context_chips"]
+                        spy = next(chip for chip in chips if chip["id"] == "spy")
+                        self.assertEqual(spy["body"]["bullets"], ["The Spy was on", *lies])
 
     def test_tag_is_left_alone_below_a_lying_level(self):
         plugin = _FakePlugin(self._spy_settings("balanced"))

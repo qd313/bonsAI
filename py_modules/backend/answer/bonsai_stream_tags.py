@@ -183,6 +183,8 @@ def sanitize_thinking_summary(text: str) -> str:
 _BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE)
 _BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)[^<\n]*</bonsai-status>", re.IGNORECASE)
 _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
+# The Spy's confession (spy_confession_service.py), to its closing mark or, with none, to the end.
+_SPY_LIES_BLOCK_RE = re.compile(r"<bonsai-spy-lies>(?:.*?</bonsai-spy-lies>|.*\Z)", re.IGNORECASE | re.DOTALL)
 _WRONG_CLOSE_RE = re.compile(r"</status\b>?", re.IGNORECASE)
 # A status is capped at this many characters (see extract_bonsai_status); a longer unclosed line is prose.
 _STATUS_CAP_CHARS = 240
@@ -408,16 +410,25 @@ def _extract_status(text: str, final: bool) -> Tuple[Optional[str], str, list[st
             summary = candidate[:240]
         stripped = _BONSAI_STATUS_RE.sub("", stripped, count=1).lstrip()
     cases: list[str] = []
+    confession = ""
     if final:
+        # The Spy's list of lies starts "<bons" too, but it is no slip: it is handed on whole, at the end, for
+        # parse_spy_lies_tag to read. It counts as a case, since the live view this answer had does not hold it.
+        found = _SPY_LIES_BLOCK_RE.search(stripped)
+        if found:
+            confession = "\n\n" + found.group(0).replace(PIECE_BREAK, "")
+            stripped = stripped[: found.start()] + stripped[found.end() :]
         stripped, cases = _remove_broken_status_marks(stripped)
         stripped = stripped.replace(PIECE_BREAK, "")
+        if confession:
+            cases.append("confession kept")
     else:
         stripped = _let_words_after_ruled_out_marks_through(stripped).replace(PIECE_BREAK, "")
         # A closing tag with no opener goes, as it does at the end. Left at the start of a line it also made the
         # panel read a cover on the lines below it as plain text.
         stripped = _CLOSE_ARRIVING_RE.sub("", _WRONG_CLOSE_RE.sub("", _STRAY_CLOSE_RE.sub("", stripped)))
     stripped = _strip_incomplete_bonsai_status_open(stripped)
-    stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip()
+    stripped = re.sub(r"\n{3,}", "\n\n", stripped + confession).strip()
     return summary, stripped, cases
 
 

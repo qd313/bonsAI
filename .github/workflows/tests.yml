@@ -77,9 +77,14 @@ jobs:
       - name: Install Python
         uses: actions/setup-python@v7
         with:
-          # Matches the maintainer's local 3.12.x. scripts/run_python_tests.py
-          # uses only the standard library, so there is nothing to pip install.
+          # Matches the maintainer's local 3.12.x.
           python-version: "3.12"
+
+      # The plugin itself needs only the standard library. One maintainer script,
+      # scripts/kb/fetch_loot_masterlist.py, reads YAML, and its test reads it for
+      # real, so the test run needs the package. Pinned to the maintainer's version.
+      - name: Install the Python package one script needs
+        run: python -m pip install pyyaml==6.0.3
 
       - name: Install dependencies
         id: install

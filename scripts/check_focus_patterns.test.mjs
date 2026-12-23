@@ -216,3 +216,37 @@ test("a local helper with no move handler in it, spread onto a Button, is fine",
   );
   assert.equal(r.code, 0, r.text);
 });
+
+// Rule "keydown-dpad": the Deck sends no key events for the D-pad, so code that waits for one is dead there.
+
+test("ArrowDown read in a key handler is caught", () => {
+  const r = run(`export const A = () => <div onKeyDown={(ev) => { if (ev.key === "ArrowDown") go(); }} />;`);
+  assert.equal(r.code, 1);
+  assert.match(r.text, /Row\.tsx:1 {2}"ArrowDown"/);
+});
+
+test("ArrowUp written as a case, or as the name of an entry in a table of keys, is caught", () => {
+  const r = run(
+    `export function onKey(key: string) {
+       switch (key) { case "ArrowUp": return up(); }
+       const moves = { ArrowDown: down };
+       return moves;
+     }`,
+  );
+  assert.equal(r.code, 1);
+  assert.match(r.text, /"ArrowUp"/);
+  assert.match(r.text, /ArrowDown/);
+});
+
+test("Left and Right key names, and a comment that names the Up key, are fine", () => {
+  const r = run(
+    `// A D-pad press sends no ArrowUp or ArrowDown.
+     export const A = () => <input onKeyDown={(ev) => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") go(); }} />;`,
+  );
+  assert.equal(r.code, 0, r.text);
+});
+
+test("a test file may send ArrowDown", () => {
+  const r = run(`export const A = () => null;`, { "Row.test.tsx": `press({ key: "ArrowDown" });` });
+  assert.equal(r.code, 0, r.text);
+});

@@ -1,6 +1,6 @@
 {
   "note": "Known focus-pattern violations, per file per rule. The check fails only when a count goes UP. Regenerate with: node scripts/check-focus-patterns.mjs --update",
-  "total": 81,
+  "total": 83,
   "counts": {
     "src/features/ai-connection/SettingsTabConnectionTimeoutSlider.tsx": {
       "page-search": 1
@@ -52,6 +52,7 @@
       "page-search": 1
     },
     "src/shared/dpad/focusNavigation.ts": {
+      "keydown-dpad": 2,
       "page-search": 3
     },
     "src/shared/dpad/focusPerTurnRow.ts": {
@@ -109,6 +110,9 @@
     },
     "src/features/models/pull-box/PullModelsTryOrder.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
+    },
+    "src/shared/dpad/focusNavigation.ts": {
+      "keydown-dpad": "The two lines of the one list of direction spellings. The string-only onButtonDown checks compare a name against it, deliberately, beside onMoveUp/onMoveDown (see the file). Nothing here listens for a key press, and a Deck press does not arrive under these names."
     }
   }
 }

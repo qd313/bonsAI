@@ -107,6 +107,20 @@ const RING_QUESTION_CALLS = new Set(["uiActiveElement"]);
 /** The accessor's own home, where reading activeElement is the point. */
 const RING_QUESTION_EXEMPT = new Set(["src/shared/dpad/uiDocument.ts"]);
 
+/**
+ * The names a keyboard gives the Up and Down arrows. Code that waits for one is waiting for a DOM keyboard
+ * event — and a controller D-pad press dispatches none into the plugin (measured on the Deck: a capture-phase
+ * logger on `document`, a real bridge press, an empty log). Such code is therefore D-pad routing on a channel
+ * Steam never uses: it runs under vitest, which dispatches real KeyboardEvents, and is dead on hardware. That
+ * split kept one spoiler-cover bug coming back: the header-to-answer edge and the cover's own diversion lived
+ * behind such a listener through three shipped fixes. Route directions through Focusable
+ * `onMoveUp`/`onMoveDown` instead.
+ *
+ * Left/Right are deliberately NOT flagged: a focused text input does receive real key events, and the ask bar
+ * legitimately reads Left/Right there for the caret.
+ */
+const KEYBOARD_UP_DOWN = new Set(["ArrowUp", "ArrowDown"]);
+
 const RULES = {
   "page-search": {
     title: "page search or activeElement used for focus",
@@ -123,6 +137,10 @@ const RULES = {
   "ring-question": {
     title: "uiActiveElement() asked which control the gamepad ring owns",
     fix: "use elementHasGamepadFocus / uiGamepadFocusElement, which read .gpfocus",
+  },
+  "keydown-dpad": {
+    title: "ArrowUp/ArrowDown key name — the Deck sends no key events for the D-pad",
+    fix: "wire the direction through Focusable onMoveUp/onMoveDown; keydown code is dead on device",
   },
 };
 
@@ -485,6 +503,19 @@ function checkFile(absPath) {
     ) {
       add("ring-question", lineOf(node, sf), `${node.expression.text}()`);
     }
+
+    /*
+     * --- keyboard Up/Down key names ---------------------------------------
+     *
+     * Not gated on focus context: the two names mean one thing wherever they are written. A written-out string
+     * counts, and so does the name of an entry in a table of keys; a comment does not. See KEYBOARD_UP_DOWN.
+     */
+    const keyName = ts.isStringLiteralLike(node)
+      ? node.text
+      : (ts.isPropertyAssignment(node) || ts.isMethodDeclaration(node)) && ts.isIdentifier(node.name)
+        ? node.name.text
+        : "";
+    if (KEYBOARD_UP_DOWN.has(keyName)) add("keydown-dpad", lineOf(node, sf), `"${keyName}"`);
 
     ts.forEachChild(node, (child) => visit(child, focus));
   };

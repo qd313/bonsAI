@@ -139,16 +139,20 @@ class AnAsideFolderMustBeARealFolderWeOwn(base.SwapTestCase):
 
     def test_a_link_in_a_folders_place_is_removed_and_what_it_points_at_is_never_moved(self) -> None:
         folder = self.crash_with_the_old_engine_aside()
-        os.rename(folder, folder + "-keep")  # the plan and the old engine now live here, under a name no recovery reads
+        # The plan and the old engine now live here. The name must not start like an aside folder's, or the
+        # recovery rightly takes it for one and puts the engine back from it, link or no link.
+        kept = os.path.join(os.path.dirname(folder), "kept-old-engine")
+        os.rename(folder, kept)
+        self.assertEqual(swap._aside_folders(self.bin_dir), [], "a recovery would read the kept folder by its name")
         try:
-            os.symlink(folder + "-keep", folder)  # a link wearing the aside folder's own name leads to them
+            os.symlink(kept, folder)  # a link wearing the aside folder's own name leads to them
         except (OSError, NotImplementedError):
-            os.rename(folder + "-keep", folder)
+            os.rename(kept, folder)
             self.skipTest("this machine cannot make links")
         swap.recover_engine_left_aside(self.bin_dir)
         self.assertEqual(os.listdir(self.bin_dir), [], "files were moved out of a folder a link led to")
         self.assertFalse(os.path.lexists(folder))
-        self.assertTrue(os.path.isfile(os.path.join(folder + "-keep", "whisper-cli")))
+        self.assertTrue(os.path.isfile(os.path.join(kept, "whisper-cli")))
 
     def test_a_name_that_is_not_a_real_folder_is_taken_for_a_link_and_not_followed(self) -> None:
         folder = self.crash_with_the_old_engine_aside()

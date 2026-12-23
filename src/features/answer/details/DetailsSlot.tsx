@@ -60,6 +60,7 @@ import { findScrollablePanel, readableBottomOf } from "../../../shared/dpad/chat
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
+import { onRingArrivalWithoutFocus } from "../../../shared/dpad/ringArrival";
 import {
   clearLineForcedOnRing,
   currentDetailsLine,
@@ -230,12 +231,14 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
     doc.addEventListener("scroll", onScroll, { capture: true, passive: true });
     /* The ring landing on the answer's own line changes the rule, so re-measure when focus moves. */
     doc.addEventListener("focusin", onFocusIn, true);
+    const stopHearingRing = onRingArrivalWithoutFocus(doc, onFocusIn);
     const unsubscribe = subscribeDetailsLine(soon);
     const tick = window.setInterval(measure, DETAILS_SLOT_TICK_MS);
     measure();
     return () => {
       doc.removeEventListener("scroll", onScroll, { capture: true });
       doc.removeEventListener("focusin", onFocusIn, true);
+      stopHearingRing();
       markRealLine(heldRef.current, false);
       setWalkHoldsLine(false);
       clearLineForcedOnRing();

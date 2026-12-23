@@ -14,6 +14,7 @@
  * from fading), or move the ring.
  */
 import { useEffect, useReducer, useRef, type RefObject } from "react";
+import { onRingArrivalWithoutFocus } from "../../shared/dpad/ringArrival";
 import { uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 
 /** Whether Steam's ring is on something inside `host`. */
@@ -46,8 +47,10 @@ export function useChipsHeldUnderRing<T>(hostRef: RefObject<HTMLElement | null>,
     };
     doc.addEventListener("focusin", onFocusMove, true);
     doc.addEventListener("focusout", onFocusMove, true);
+    const stopHearingRing = onRingArrivalWithoutFocus(doc, onFocusMove);
     return () => {
       window.clearTimeout(timer);
+      stopHearingRing();
       doc.removeEventListener("focusin", onFocusMove, true);
       doc.removeEventListener("focusout", onFocusMove, true);
     };

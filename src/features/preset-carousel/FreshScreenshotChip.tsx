@@ -65,6 +65,7 @@ import { Button, Focusable } from "@decky/ui";
 import type { ScreenshotItem } from "../../types/bonsaiUi";
 import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { leftAtEdge } from "../../shared/dpad/leftEdge";
+import { onRingArrivalWithoutFocus } from "../../shared/dpad/ringArrival";
 import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
 import { elementHasGamepadFocus, uiGamepadFocusElement } from "../../shared/dpad/uiDocument";
 import { DECK_MENU_PANEL_BG } from "../../shared/constants";
@@ -228,8 +229,10 @@ export function useFreshShotHeldForRing(
     };
     page.addEventListener("focusin", afterRingMoves, true);
     page.addEventListener("focusout", afterRingMoves, true);
+    const stopHearingRing = onRingArrivalWithoutFocus(page, afterRingMoves);
     return () => {
       window.clearTimeout(later);
+      stopHearingRing();
       page.removeEventListener("focusin", afterRingMoves, true);
       page.removeEventListener("focusout", afterRingMoves, true);
     };

@@ -34,6 +34,7 @@ def tools(
     installed=True,
     start_succeeds=True,
     start_raises=False,
+    already_running=False,
 ):
     """Build a set of fakes. `probe_results` is one entry per probe call.
 
@@ -61,6 +62,7 @@ def tools(
             is_loopback=lambda _host: loopback,
             installed_here=lambda: installed,
             start_it=start_it,
+            already_running=lambda: already_running,
             normalize=lambda raw: ("host", 11434, f"http://{raw}:11434"),
         ),
         calls,
@@ -150,6 +152,27 @@ class ConnectionTestDecisionTests(unittest.TestCase):
         self.assertEqual(outcome.result["error"], STARTED_BUT_STILL_FAILING_ERROR)
         self.assertTrue(outcome.result["recovery_succeeded_before_retry"])
         self.assertEqual(calls["probe"], 2)
+
+    def test_nothing_is_said_to_be_started_when_ollama_was_already_running(self):
+        """An address on this Deck that nothing answers (a wrong port), with Ollama itself up."""
+        outcome, calls = run(
+            pc_ip="127.0.0.1:1",
+            probe_results=[OSError("refused"), OSError("refused")],
+            loopback=True,
+            already_running=True,
+        )
+        self.assertEqual(outcome.result["error"], UNREACHABLE_ERROR)
+        self.assertEqual(calls["start"], 0)
+        self.assertFalse(outcome.result.get("recovery_attempted"))
+
+    def test_a_slow_first_answer_does_not_claim_a_start_either(self):
+        """The screen reads recovery_attempted as "Started for this check"."""
+        outcome, calls = run(
+            probe_results=[OSError("timed out"), ANSWERS], loopback=True, already_running=True
+        )
+        self.assertTrue(outcome.result["reachable"])
+        self.assertEqual(calls["start"], 0)
+        self.assertNotIn("recovery_attempted", outcome.result)
 
     def test_answering_but_uninstalled_here_still_says_install_it(self):
         """A stray listener on the loopback address is not our Ollama."""

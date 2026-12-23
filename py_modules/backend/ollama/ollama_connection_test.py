@@ -3,9 +3,10 @@
 Purpose: Decide whether the AI is reachable, and on this Deck try once to start it.
 Used for: The Test connection button on the Connection tab -- the one thing the screen
         asks the back end to check for this.
-Solves: The whole decision -- bad address, unreachable host, not installed here, started
-        it and it worked, started it and it still failed -- in one place that can be
-        tested without a running Ollama and without the plugin object.
+Solves: The whole decision -- bad address, unreachable host, not installed here, already
+        running but not at this address, started it and it worked, started it and it
+        still failed -- in one place that can be tested without a running Ollama and
+        without the plugin object.
 Does not: Log anything, or touch plugin state. It returns what happened; main.py logs it.
 """
 
@@ -19,8 +20,10 @@ from typing import Any, Callable, Optional
 
 from backend.ollama.ollama_urls import HTTPS_NOT_SUPPORTED_MESSAGE, is_https_ollama_address, normalize_ollama_base
 from backend.ollama.local_ollama_setup_service import (
+    DEFAULT_BASE,
     is_loopback_ollama_host,
     local_ollama_cli_home_ready,
+    probe_ollama_http_ok,
     recover_loopback_ollama_listening,
 )
 from backend.ask.ollama_service import probe_ollama_health
@@ -67,9 +70,14 @@ class ConnectionTestOutcome:
     """The timeout after clamping. For the log line only."""
 
 
+def _this_decks_ollama_answers() -> bool:
+    """The same first question the starter asks before it starts anything."""
+    return probe_ollama_http_ok(DEFAULT_BASE, timeout_seconds=2.5)
+
+
 @dataclass(frozen=True)
 class ConnectionTestTools:
-    """The four outside things this decision needs, so a test can hand it fakes.
+    """The five outside things this decision needs, so a test can hand it fakes.
 
     Defaults are the real ones, so main.py calls this with no tools argument at all.
     """
@@ -79,6 +87,7 @@ class ConnectionTestTools:
     installed_here: Callable[[], bool] = local_ollama_cli_home_ready
     start_it: Callable[[Callable[[str], None]], bool] = recover_loopback_ollama_listening
     normalize: Callable[[str], tuple[str, Any, str]] = normalize_ollama_base
+    already_running: Callable[[], bool] = _this_decks_ollama_answers
 
 
 def clamp_timeout_seconds(timeout_seconds: Any) -> int:
@@ -118,9 +127,9 @@ async def run_ollama_connection_test(
 ) -> ConnectionTestOutcome:
     """Ping Ollama's version and model list to see whether it answers.
 
-    On this Deck only, a failed first ping is followed by one attempt to start Ollama and
-    one retry. Reaching a machine on the network is never retried -- there is nothing here
-    that could start it.
+    On this Deck only, a failed first ping is followed by one retry, after starting Ollama
+    if it is not already running. Reaching a machine on the network is never retried --
+    there is nothing here that could start it.
     """
     tools = tools or ConnectionTestTools()
     started_at = time.time()
@@ -161,7 +170,9 @@ async def run_ollama_connection_test(
         if not tools.installed_here():
             return outcome(_not_installed())
 
-        recovery_attempted = True
+        # With Ollama already up on this Deck there is nothing to start, and the screen must not
+        # say it was: it is this address (a wrong port, say) that does not answer.
+        recovery_attempted = not await asyncio.to_thread(tools.already_running)
 
         def recover_log(line: str) -> None:
             try:
@@ -169,26 +180,27 @@ async def run_ollama_connection_test(
             except Exception:
                 pass
 
-        try:
-            recovered = await asyncio.wait_for(
-                asyncio.to_thread(lambda: tools.start_it(recover_log)),
-                timeout=float(safe_timeout_seconds) + RECOVERY_GRACE_SECONDS,
-            )
-        except Exception:
-            logger.exception("recover_loopback_ollama_listening raised")
-            recovered = False
+        if recovery_attempted:
+            try:
+                recovered = await asyncio.wait_for(
+                    asyncio.to_thread(lambda: tools.start_it(recover_log)),
+                    timeout=float(safe_timeout_seconds) + RECOVERY_GRACE_SECONDS,
+                )
+            except Exception:
+                logger.exception("recover_loopback_ollama_listening raised")
+                recovered = False
 
-        recovery_succeeded_before_retry = bool(recovered)
+            recovery_succeeded_before_retry = bool(recovered)
 
-        if not recovered:
-            return outcome(
-                {
-                    "reachable": False,
-                    "recovery_attempted": recovery_attempted,
-                    "recovery_succeeded_before_retry": False,
-                    "error": COULD_NOT_START_ERROR,
-                }
-            )
+            if not recovered:
+                return outcome(
+                    {
+                        "reachable": False,
+                        "recovery_attempted": recovery_attempted,
+                        "recovery_succeeded_before_retry": False,
+                        "error": COULD_NOT_START_ERROR,
+                    }
+                )
 
         try:
             tested = await asyncio.wait_for(
@@ -196,7 +208,9 @@ async def run_ollama_connection_test(
                 timeout=float(safe_timeout_seconds) + PROBE_GRACE_SECONDS,
             )
         except Exception:
-            logger.exception("test_ollama_connection failed after loopback recovery")
+            logger.exception("test_ollama_connection failed on the second try (loopback)")
+            if not recovery_attempted:
+                return outcome({"reachable": False, "error": UNREACHABLE_ERROR})
             return outcome(
                 {
                     "reachable": False,

@@ -12,6 +12,8 @@ bug's roadmap entry. A D-pad or layout helper also reads [the D-pad guide](../..
   number, and say so if a cause turns out to be different from what is written.
 - **Test first, at the level the pass line looks at.** The test must fail without your fix. Say in the commit message how you saw it fail.
 - **Only your own files.** They are named in your part, with their test files. Another file is needed: stop on that item and report.
+- **Never run the D-pad check with `--update`.** Only the UC and DC helper does. If it turns red on your file, stop and report. No lane here
+  adds a control. If yours must, stop and report.
 - **Own tests only**, by name, `--maxWorkers=2`. Never the full sets, never `verify.py --quick`. End what you start.
 - **Never edit** the roadmaps, the testing pages, the changelog or `docs/focus-graph.md`. Put the words for them in your report.
 - **No Deck.** No `deck_*` tool and no SSH.
@@ -204,7 +206,8 @@ Picks: the plan's section 4, tabs 1 and 2. Files: `src/features/characters/Setti
 `src/styles/sections/section-8.ts`, `src/features/chats/title/chatsMenuStyles.ts`, `chatsMenuModel.ts`, their tests.
 
 - Accent opens upward always, as the two menus in the question bar do. The D-pad order inside the menu stays.
-- The chats menu's button reads "Save to Desktop". It still saves the note.
+- The chats menu's button reads "Save to Desktop". It still saves the note. The save window's title also reads "Save to Desktop note"
+  (`src/features/user-notes/DesktopNoteSaveModal.tsx`). It is not in the pick. Leave it and name it in the report.
 
 ## Who starts when, and who lands when
 

@@ -396,7 +396,24 @@ that is not in a backup made that hour. Leave a test model, the stand-in's addre
 
 ## 15. The log
 
-Empty until go.
+Times are local.
+
+**2026-12-23**
+
+- **07:17, go.** Your "Go" answered a message that named the full wipe, the library removal, the downloads and the Steam restarts on the Deck.
+- **07:17 to 07:30, checks.** Types, D-pad check, screen tests, light checks and build are green. The back-end tests: 5,727 of 5,727 green in a
+  split run (137 s). The normal back-end run showed failures, because the first split run, started beside it, held the same test library file.
+  The split script now keeps those 17 files in one process. The Deck: reachable, no game, on the outside monitor, 9 chats, 46 settings.
+- **Backup of the Deck** made and checked: settings, chats and library 36 of 36 files, the AI program and its models 66 of 66. It lies outside
+  both repos.
+- **07:32, first launch.** On your word 15 helpers at once, and then the rest too, instead of ten. The helpers started a few minutes before the
+  auditor's answer. It said go after small corrections, and each helper got its own by message. Running at 07:40: GH, SA, TH, SM, UR, FN, UC with DC,
+  ST, YS, GS with MQ, HK, RD, LC, WD, FR, the drawing, and Deck block 1A. Only MN waits, for block 1A.
+- **07:33, today's build is on the Deck.**
+- **07:36, first paperwork done:** the decision, five bugs filed, eight stale lines, the new testing page.
+- **07:40, CS and AW are back.** The auditor: both may land. CS gets one more test first. AW's rare case (words called "kept" when saving
+  failed) is filed, not fixed: a finished answer's pop-up has the same gap.
+- **LC:** the task text asked for a kind of finding the check never had. Taken out again.
 
 ## 16. The report
 

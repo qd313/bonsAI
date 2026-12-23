@@ -336,13 +336,14 @@ ${LONG("Then two at once in the second phase.")}`;
         }
       });
 
-      it("a turn with no row is unchanged: Up from the first section is still left to Steam", async () => {
+      /* Not left to Steam: on a freshly drawn chat Steam's own Up went to Retry (plan 114, lane UR). */
+      it("a turn with no row: Up from the first section names the question's text, never Retry", async () => {
         const plain: AskThreadCollapsedTurn = { id: "t1", question: QUESTION, answer: ANSWER };
         const s = drawWith(plain);
         s.put("section 0");
         page().setFocused(focused);
-        expect(await s.press("onMoveUp")).toBe("declined");
-        expect(s.nameOf(page().ring())).toBe(RETRY);
+        expect(await s.press("onMoveUp")).toBe("claimed");
+        expect(page().ring()?.getAttribute("aria-label")).toBe("Your question");
       });
     });
   });

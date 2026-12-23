@@ -101,7 +101,8 @@
  *      (`panelStepDown()` / `panelStepUp()`), then let `keepRingOnScreen()` move the ring to
  *      its section when the scroll pushed a small stop off the screen.
  *   4. If the bubble has nothing further in that direction, return false so Steam moves the
- *      ring to whatever lies outside the answer.
+ *      ring to whatever lies outside the answer. Up names the question's text first when it is the
+ *      stop right above (`focusQuestionTextRightAbove`): Steam would enter that row on Retry.
  * The two small memories a walk Down keeps (`walkAnchor()` and the box it last landed on) are
  * module variables and are cleared by `forgetWalk()` whenever the ring enters the answer or
  * a walk Up starts; the walk Up's word memory is cleared on entry and by every Down press.
@@ -159,11 +160,9 @@ import {
   focusDrgGlossaryTermChip,
 } from "../../../shared/dpad/glossaryTermRegistry";
 
-import {
-  focusedAnswerStopIndex,
-  orderedAnswerStops,
-} from "../../../shared/dpad/answerStopRegistry";
+import { focusedAnswerStopIndex, orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 
+import { focusQuestionTextRightAbove } from "../transcript/questionTextStop";
 import { handRingToBox, landOnBox, noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { coverToLandOnGoingUp, stepUpIntoSection } from "./answerBubbleCoverUp";
 import { landOnHideLineGoingDown } from "./answerBubbleHideLineUp";
@@ -808,6 +807,8 @@ function moveDownInAnswer(
  * Up with the ring inside the answer: mirror of `handleAnswerBubbleMoveDown` (the drawing at the top
  * of this file). A chip before the ring, then the section above (or the cover inside it), then a
  * scroll up, after which the ring follows its section if the scroll cut its inline stop off.
+ * With nothing left above in the answer, the question's text when it is the stop right above
+ * (`focusQuestionTextRightAbove`: left to Steam, the first Up went to Retry).
  * True when the press was handled here; false lets Steam move the ring out of the answer.
  */
 export function handleAnswerBubbleMoveUp(
@@ -818,10 +819,10 @@ export function handleAnswerBubbleMoveUp(
 ): boolean {
   noteWhereRingLanded();
   const bubble = resolveAnswerBubbleEl(answerKey, bubbleEl);
-  if (!bubble || chunkTotal <= 0) return false;
+  if (!bubble || chunkTotal <= 0) return focusQuestionTextRightAbove(answerKey);
 
   const scroll = findScrollablePanel(bubble);
-  if (!scroll) return false;
+  if (!scroll) return focusQuestionTextRightAbove(answerKey);
 
   /*
    * Up-direction glossary chip diversion, the other half of "consistently D-pad focusable":
@@ -886,11 +887,11 @@ export function handleAnswerBubbleMoveUp(
 
   /* Mirror down: only scroll while the answer's text remains above the viewport. */
   if (!chunkHasContentAboveViewport(answerTextEdge(bubble, answerKey, "up"), scroll)) {
-    return false;
+    return focusQuestionTextRightAbove(answerKey);
   }
 
   const scrolled =
     scroll.scrollTop <= 0 ? tryGeometryPanelScroll(bubble, "up") : panelStepUp(bubble, ringSection(bubble, answerKey));
   if (scrolled) keepRingOnScreen(bubble, answerKey, scroll, "up");
-  return scrolled;
+  return scrolled || focusQuestionTextRightAbove(answerKey);
 }

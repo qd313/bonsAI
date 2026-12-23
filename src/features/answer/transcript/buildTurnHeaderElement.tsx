@@ -24,7 +24,6 @@ import {
 } from "../../../shared/dpad/focusNavigation";
 import { focusRegisteredReplyStop, getReplyStop } from "../../../shared/dpad/replyStopRegistry";
 import { noteLostFocusHop, panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
-import { focusStopHonestly, registerRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import {
   focusDeckOwner,
   focusIntoAnswerFromAbove,
@@ -35,6 +34,7 @@ import {
   turnDrawsAnAnswer,
 } from "../../../shared/dpad/liveTurnFocusGraph";
 import { fitOpenQuestionBubble } from "./questionBubbleFit";
+import { focusOpenQuestionText, questionTextNav, registerQuestionText, takeOpenQuestionText } from "./questionTextStop";
 import { clearQuestionCut, markQuestionCut } from "./questionCutCue";
 
 export type BuildTurnHeaderElementArgs = {
@@ -122,60 +122,8 @@ export type BuildTurnHeaderElementArgs = {
    readable name at all, and a label made of the words could spoil. */
 const QUESTION_ROW_LABEL = "Your question";
 
-/**
- * The open question's own text stop, by turn, for the Show reasoning line's Up.
- *
- * Only a question with Retry has a separate text stop, and only the newest open turn has Retry, so
- * at most one entry is ever live. Removal checks identity, the same rule navFocusRegistry keeps, so
- * an old header's late unmount cannot wipe the new one's entry.
- */
-const questionTextByTurn = new Map<string, HTMLElement>();
-type SteamNavHolder = { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null | undefined };
-/** The question text's own Steam nav node, by turn: the target of a transfer from outside the row. */
-const questionTextNavByTurn = new Map<string, SteamNavHolder>();
-
-function questionTextNav(turnId: string): SteamNavHolder {
-  let holder = questionTextNavByTurn.get(turnId);
-  if (!holder) {
-    holder = { current: null };
-    questionTextNavByTurn.set(turnId, holder);
-  }
-  return holder;
-}
-
-/**
- * Put the ring on this turn's question text. Plain `focus()`: the Show reasoning line and the
- * question are both in the turn's own column, the same hop the line already makes onto Retry,
- * which the Deck measured landing (workshop:test-evidence/plan72-A4-UP-FAMILY-a.json). While the
- * panel's page lacks the browser's focus that plain focus() leaves Steam's ring behind, so
- * then the text's own nav node takes Steam's transfer first (focusPerTurnRow.ts's focusStopHonestly).
- */
-export function focusOpenQuestionText(turnId: string): boolean {
-  const el = questionTextByTurn.get(turnId);
-  if (!el?.isConnected) return false;
-  return focusStopHonestly(el, "question-text");
-}
-
-/**
- * Hand the ring to this open question's text from outside its row.
- *
- * Steam enters a row on its first control, and in a question with Retry that is Retry: Down from the
- * "N earlier" pill, or from the closed question above, landed on Retry before the question itself
- * (workshop:test-evidence/plan79-P79-M8-EARLIER-RETRY.json). So whoever sits above takes Steam's own
- * transfer onto the text's nav node instead, the one move that carries the ring across containers
- * (docs/focus-graph.md). A turn without Retry registers no text stop, so this
- * reports false there and the caller's press stays Steam's.
- */
-export function takeOpenQuestionText(turnId: string): boolean {
-  const el = questionTextByTurn.get(turnId);
-  if (!el?.isConnected) return false;
-  try {
-    questionTextNavByTurn.get(turnId)?.current?.TakeFocus?.(true);
-  } catch {
-    /* the focus and the check below decide */
-  }
-  return focusOpenQuestionText(turnId);
-}
+/* The text's own stop lives in questionTextStop.ts; the header's callers keep reaching it through here. */
+export { focusOpenQuestionText, takeOpenQuestionText };
 
 /**
  * Up past the place an answer bubble would be, on a turn whose answer is a checklist alone:
@@ -422,9 +370,7 @@ export function buildTurnHeaderElement(args: BuildTurnHeaderElementArgs): React.
         ref={(el: HTMLElement | null) => {
           const prev = bodyEl.current;
           bodyEl.current = el;
-          registerRowNav(el, questionTextNav(turnId));
-          if (el) questionTextByTurn.set(turnId, el);
-          else if (prev && questionTextByTurn.get(turnId) === prev) questionTextByTurn.delete(turnId);
+          registerQuestionText(turnId, el, prev);
           bodyRef?.(el);
         }}
         onActivate={onActivate}

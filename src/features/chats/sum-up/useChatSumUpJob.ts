@@ -24,7 +24,10 @@
  *   2. While the status says a `sum_up` job is pending, the poll keeps its seconds.
  *   3. Anything else ends it: `completed` asks the caller to reload the chat's summary, `failed`
  *      says so in one toast, `cancelled` (Stop) quietly ends it.
- *   4. Stopping it asks the back end to stop, exactly as Stop does for an answer; the poll then sees
+ *   4. A summary that was written leaves a note for that chat (`justSummedUp`), which the chat's end shows. It is kept
+ *      outside the hook, so closing the panel does not lose it, and a summary that ended while the panel was closed
+ *      leaves its note at the next mount, once per summary: a note that was cleared does not come back.
+ *   5. Stopping it asks the back end to stop, exactly as Stop does for an answer; the poll then sees
  *      the cancelled status and ends on its own.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -51,24 +54,44 @@ export type ChatSumUpJob = {
   /** `pcIp`: the AI server every Ask uses (blank = the Deck's own). */
   start: (slotId: string, pcIp?: string) => void;
   stop: () => void;
+  /** True while the note about the open chat's finished summary stands. */
+  justSummedUp: boolean;
+  /** Take a chat's note away: the next question is asked in it. */
+  clearJustSummedUp: (slotId: string) => void;
 };
+
+/* The chats whose note stands, and the last summary that left one (a closed panel must not lose or repeat it). */
+const justSummedUpSlots = new Set<string>();
+let lastNotedJob = "";
+
+function jobKey(status: BackgroundRequestStatus): string {
+  return `${status.request_id}:${status.started_at}`;
+}
+
+/** Test-only reset. */
+export function resetJustSummedUpForTests(): void {
+  justSummedUpSlots.clear();
+  lastNotedJob = "";
+}
 
 function isPendingSumUp(status: BackgroundRequestStatus | null | undefined): boolean {
   return Boolean(status && status.kind === "sum_up" && status.status === "pending");
 }
 
 /**
- * In: what to do once a summary has been written for a chat (read the chat's summary again).
+ * In: what to do once a summary has been written for a chat (read the chat's summary again), and the open chat.
  * Out: which chat is being summed up right now and for how many seconds, plus start and stop.
  * Can go wrong: a lost status poll is retried at the same pace rather than ending the job, and a
  * question running when the plugin reopens is never mistaken for a summary -- only a pending
  * status that says `kind: "sum_up"` is followed.
  */
-export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): ChatSumUpJob {
+export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void, openSlotId: string | null = null): ChatSumUpJob {
   const [runningSlotId, setRunningSlotId] = useState<string | null>(null);
   const [seconds, setSeconds] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  /* The notes live outside React; this only asks for a redraw when one comes or goes. */
+  const [, setNotesChanged] = useState(0);
   const onWrittenRef = useRef(onSummaryWritten);
   onWrittenRef.current = onSummaryWritten;
 
@@ -79,14 +102,32 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): Cha
     }
   };
 
+  const leaveNote = useCallback((slotId: string, status: BackgroundRequestStatus) => {
+    lastNotedJob = jobKey(status);
+    justSummedUpSlots.add(slotId);
+    setNotesChanged((n) => n + 1);
+  }, []);
+  const clearJustSummedUp = useCallback((slotId: string) => {
+    if (justSummedUpSlots.delete(slotId)) setNotesChanged((n) => n + 1);
+  }, []);
+  /* Leaving a chat takes its note away. One that comes while another chat is open waits for the return. */
+  const wasOpenRef = useRef(openSlotId);
+  useEffect(() => {
+    const left = wasOpenRef.current;
+    wasOpenRef.current = openSlotId;
+    if (left && left !== openSlotId) clearJustSummedUp(left);
+  }, [clearJustSummedUp, openSlotId]);
+
   const finish = useCallback((slotId: string, status: BackgroundRequestStatus | null) => {
     clearTimer();
+    /* Before the line goes, so the chat's end is never empty between the two. */
+    if (status?.kind === "sum_up" && status.status === "completed") leaveNote(slotId, status);
     setRunningSlotId(null);
     setSeconds(null);
     if (status?.kind !== "sum_up") return;
     if (status.status === "completed") onWrittenRef.current(slotId);
     else if (status.status === "failed") toaster.toast({ title: "Sum up this chat", body: SUM_UP_FAILED_TOAST, duration: 4000 });
-  }, []);
+  }, [leaveNote]);
 
   const poll = useCallback(
     (slotId: string) => {
@@ -137,6 +178,8 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): Cha
           if (!mountedRef.current) return;
           if (res.accepted) {
             startingRef.current = null;
+            /* The note of the summary before this one; a start that is refused leaves it standing. */
+            clearJustSummedUp(slotId);
             setRunningSlotId(slotId);
             setSeconds(0);
             poll(slotId);
@@ -154,7 +197,7 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): Cha
           if (wasMounted) toaster.toast({ title: "Sum up this chat", body: SUM_UP_FAILED_TOAST, duration: 4000 });
         });
     },
-    [poll, runningSlotId],
+    [clearJustSummedUp, poll, runningSlotId],
   );
 
   const stop = useCallback(() => {
@@ -168,9 +211,12 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): Cha
     mountedRef.current = true;
     void callDeckyWithTimeout<[], BackgroundRequestStatus>("get_background_game_ai_status", [])
       .then((status) => {
-        if (!mountedRef.current || !isPendingSumUp(status)) return;
+        if (!mountedRef.current || status?.kind !== "sum_up") return;
         const slotId = String(status.chat_slot_id ?? "");
         if (!slotId) return;
+        /* It ended while the panel was closed, and no question has come since (this would be that question's status). */
+        if (status.status === "completed" && jobKey(status) !== lastNotedJob) leaveNote(slotId, status);
+        if (!isPendingSumUp(status)) return;
         setRunningSlotId(slotId);
         setSeconds(typeof status.summing_up_seconds === "number" ? status.summing_up_seconds : null);
         poll(slotId);
@@ -182,7 +228,7 @@ export function useChatSumUpJob(onSummaryWritten: (slotId: string) => void): Cha
       mountedRef.current = false;
       clearTimer();
     };
-  }, [poll]);
+  }, [leaveNote, poll]);
 
-  return { runningSlotId, seconds, start, stop };
+  return { runningSlotId, seconds, start, stop, justSummedUp: openSlotId !== null && justSummedUpSlots.has(openSlotId), clearJustSummedUp };
 }

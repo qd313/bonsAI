@@ -186,7 +186,8 @@ export function useChatSlots({
     },
     [activeSlotIdRef, applySlotMemory],
   );
-  const sumUpJob = useChatSumUpJob(refreshSlotMemory);
+  const { runningSlotId, seconds: sumUpSeconds, start: startSumUpJob, stop: stopSumUpJob, justSummedUp, clearJustSummedUp } =
+    useChatSumUpJob(refreshSlotMemory, activeSlotId);
 
   /*
    * The one place the active slot changes, which is why the persistence goes here rather than at
@@ -543,6 +544,7 @@ export function useChatSlots({
       const existing = activeSlotIdRef.current;
       if (existing) {
         askedSlotRef.current = existing;
+        clearJustSummedUp(existing);
         return existing;
       }
       const running = Router.MainRunningApp;
@@ -583,14 +585,13 @@ export function useChatSlots({
       setActiveSlot(slot.id);
       return slot.id;
     },
-    [refreshSummaries, setActiveSlot],
+    [clearJustSummedUp, refreshSummaries, setActiveSlot],
   );
 
   /*
    * The open chat's summary and the button's job ride on that chat's own row of the list: the list
    * is already handed all the way to the Main tab, and no new value may be.
    */
-  const { runningSlotId, seconds: sumUpSeconds, start: startSumUpJob, stop: stopSumUpJob } = sumUpJob;
   const rows = useMemo<ChatListRow[]>(() => {
     if (!activeSlotId) return summaries;
     const memory = chatMemory.slotId === activeSlotId ? chatMemory : { ...NO_CHAT_MEMORY, slotId: activeSlotId };
@@ -605,6 +606,7 @@ export function useChatSlots({
               questionsAfterSummary: memory.questionsAfterSummary,
               summingUp: runningSlotId === activeSlotId,
               summingUpSeconds: runningSlotId === activeSlotId ? sumUpSeconds : null,
+              justSummedUp,
               otherJobRunning: runningSlotId != null && runningSlotId !== activeSlotId,
               startSumUp: () => startSumUpJob(activeSlotId, ollamaPcIp),
               stopSumUp: stopSumUpJob,
@@ -616,6 +618,7 @@ export function useChatSlots({
   }, [
     activeSlotId,
     chatMemory,
+    justSummedUp,
     keepSlotTitle,
     ollamaPcIp,
     renameSlot,

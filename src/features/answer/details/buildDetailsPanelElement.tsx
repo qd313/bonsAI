@@ -21,10 +21,8 @@ import { findScrollablePanel, revealBelowKeeping } from "../../../shared/dpad/ch
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { focusPerTurnRow } from "../../../shared/dpad/focusPerTurnRow";
 import { focusKbNotesBlock } from "../../knowledge-library/buildKbNotesBlockElement";
-import { focusChatPermissionHintRow } from "../../../shared/dpad/chatTranscriptNavHelpers";
-import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { takeBelowTheTurns, takeSumUpNote } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { getReplyStop } from "../../../shared/dpad/replyStopRegistry";
-import { takeChipSlotFocus } from "./detailsSlotStore";
 import {
   focusReplyShowDetails,
   focusReplyUtilityRow,
@@ -227,13 +225,13 @@ export function buildDetailsPanelElement(args: {
     focusReplyShowDetails(querySlot()) ||
     focusReplyUtilityRow(querySlot());
   /*
-   * Down off the bottom of the panel, to what sits below Show details in the chat: a permission
+   * Down off the bottom of the panel, to what sits below Show details in the chat: the "The chat is
+   * summed up" note while it stands, a permission
    * hint row when one shows, else the slot above the question box (the chips, or this line standing
    * in for them, DetailsSlot.tsx), else the question box. Each is a registered
    * nav node outside this turn's own container, so only Steam's transfer carries the ring there.
    */
-  const downPastPanel = () =>
-    focusChatPermissionHintRow() || takeChipSlotFocus() || takeNavFocus("unified-input");
+  const downPastPanel = () => takeSumUpNote() || takeBelowTheTurns();
 
   if (!isNewest) {
     /*

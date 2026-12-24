@@ -11,6 +11,7 @@
  *
  * Used for: MainTabChatTranscript.tsx, on an open archived turn; both read the saved answer's own
  * `chatSummary`, so they stay with that answer after a reload or a restart.
+ * ChatSumUpEnd.tsx draws the same note at the chat's end after "Sum up this chat" (`buildSummaryNoteStop`).
  *
  * Solves: Summing up happens without asking first, so the chat has to say afterwards that
  * it happened and where to read what it kept — and, when it could not, that this answer only knew
@@ -76,7 +77,7 @@ function warningText(chatSummary: string): string {
 }
 
 /** The 13-pixel squeeze icon the drawing uses: four corners pressed inward. */
-function SqueezeIcon(): React.ReactElement {
+export function SqueezeIcon(): React.ReactElement {
   return (
     <svg className="bonsai-chat-summary-note-icon" width={13} height={13} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -101,6 +102,52 @@ export function buildChatSummaryWarningElement(chatSummary: string | null | unde
   );
 }
 
+/**
+ * In: the note's words, what A does, its two ways out and its Steam nav node (`elRef` hears its element).
+ * Out: the note as a stop, the same look and presses wherever it stands: above the answer it speaks of
+ * (below), and at the chat's end after "Sum up this chat" (ChatSumUpEnd.tsx).
+ */
+export function buildSummaryNoteStop(args: {
+  stopKey: string;
+  words: string;
+  navRef: unknown;
+  elRef?: (el: HTMLElement | null) => void;
+  onOpen: () => void;
+  onMoveUp: () => boolean;
+  onMoveDown: () => boolean;
+}): React.ReactElement {
+  const { stopKey, words, navRef, elRef, onOpen, onMoveUp, onMoveDown } = args;
+  let selfEl: HTMLElement | null = null;
+  return (
+    <Focusable
+      key={stopKey}
+      className="bonsai-chat-summary-note"
+      ref={(el: HTMLElement | null) => {
+        selfEl = el;
+        elRef?.(el);
+      }}
+      aria-label={words}
+      onOKButton={onOpen}
+      onClick={onOpen}
+      {...({
+        /* Its own Steam nav node, "Show details"'s way, so every way onto the note is Steam's transfer. */
+        navRef,
+        onMoveUp: () => onMoveUp(),
+        onMoveDown: () => onMoveDown(),
+        onButtonDown: (evt: unknown) => {
+          if (selfEl && !elementHasGamepadFocus(selfEl)) return false;
+          if (isDeckDirectionUpEvent(evt)) return onMoveUp();
+          if (isDeckDirectionDownEvent(evt)) return onMoveDown();
+          return false;
+        },
+      } as Record<string, unknown>)}
+    >
+      <SqueezeIcon />
+      <span>{words}</span>
+    </Focusable>
+  );
+}
+
 export function buildChatSummaryNoteElement(args: {
   turnKey: string;
   chatSummary: string | null | undefined;
@@ -121,38 +168,16 @@ export function buildChatSummaryNoteElement(args: {
       </div>
     );
   }
-  let selfEl: HTMLElement | null = null;
-  const up = onMoveUp;
-  /* Down: the answer it speaks of, drawn right under it. */
-  const down = () => focusIntoAnswerBody(turnKey);
-  return (
-    <Focusable
-      key={`chat-summary-note-${turnKey}`}
-      className="bonsai-chat-summary-note"
-      ref={(el: HTMLElement | null) => {
-        selfEl = el;
-        registerReplyStop("summary-note", el);
-      }}
-      aria-label={NOTE_NEWEST}
-      onOKButton={onOpen}
-      onClick={onOpen}
-      {...({
-        /* Its own Steam nav node, "Show details"'s way, so every way onto the note is Steam's transfer. */
-        navRef: replyStopNavRef("summary-note"),
-        onMoveUp: up,
-        onMoveDown: down,
-        onButtonDown: (evt: unknown) => {
-          if (selfEl && !elementHasGamepadFocus(selfEl)) return false;
-          if (isDeckDirectionUpEvent(evt)) return up();
-          if (isDeckDirectionDownEvent(evt)) return down();
-          return false;
-        },
-      } as Record<string, unknown>)}
-    >
-      <SqueezeIcon />
-      <span>{NOTE_NEWEST}</span>
-    </Focusable>
-  );
+  return buildSummaryNoteStop({
+    stopKey: `chat-summary-note-${turnKey}`,
+    words: NOTE_NEWEST,
+    navRef: replyStopNavRef("summary-note"),
+    elRef: (el) => registerReplyStop("summary-note", el),
+    onOpen,
+    onMoveUp,
+    /* Down: the answer it speaks of, drawn right under it. */
+    onMoveDown: () => focusIntoAnswerBody(turnKey),
+  });
 }
 
 /** How long to keep trying to land on the button while the panel mounts, and how often. */

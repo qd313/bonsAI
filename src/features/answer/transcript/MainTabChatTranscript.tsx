@@ -154,6 +154,7 @@ import {
   questionMoveUpOut,
   earlierPillNav,
   firstArchivedHeaderMoveUp,
+  takeSumUpNote,
 } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { formatAppliedTuningBannerText } from "../../power/appliedTuningText";
 import { ChatLatencyNotices } from "../notices/ChatLatencyNotices";
@@ -174,7 +175,7 @@ import { archivedTurnTransparency } from "../details/archivedTurnTransparency";
 import { buildAnswerBubbleElement } from "../bubble/buildAnswerBubbleElement";
 import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
-import { buildThinkingBlurbTextElement } from "../reasoning/buildThinkingBlurbTextElement";
+import { buildWaitingLineElement } from "../reasoning/buildWaitingLineElement";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
@@ -190,7 +191,6 @@ import type {
   StrategyGuideBranchesPayload,
   StrategyChecklistState,
 } from "../../../types/bonsaiUi";
-import { ThinkingSpinnerIcon } from "../../../shared/icons/icons";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { useStreamScrollPin } from "../stream/useStreamScrollPin";
 import { turnPiece, useLiveTurnTwin } from "./useLiveTurnTwin";
@@ -242,6 +242,7 @@ import {
   buildChatSummaryWarningElement,
   focusSumUpButtonWhenMounted,
 } from "../../chats/sum-up/buildChatSummaryNoteElement";
+import { ChatSumUpEnd } from "../../chats/sum-up/ChatSumUpEnd";
 import type { ChatSumUpState } from "../../chats/sum-up/chatSumUpModel";
 import { textPx } from "../../../styles/textPx";
 import { FirstRunSetupCardOrEmpty } from "../../main-tab/FirstRunSetupCard";
@@ -460,15 +461,20 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     setTroubleshootHintDismissTick((n) => n + 1);
   };
 
+  /* The question the "summed up" note opened, whose Show details opens on the summary with it. */
+  const openSummaryOfTurnRef = useRef<string | null>(null);
   /*
    * `expandedTurnKey` is a dependency because the details panel is a single boolean shared by
    * whichever turn is expanded — only one ever is. Without the reset, opening details on one turn
    * and then expanding another would show the second turn already open on the first one's chips.
    */
   useEffect(() => {
+    /* The "summed up" note was pressed with its question closed: that question has just opened, and its summary with it. */
+    const openSummary = openSummaryOfTurnRef.current !== null && openSummaryOfTurnRef.current === expandedTurnKey;
+    openSummaryOfTurnRef.current = null;
     setSessionHighlightTurnId(null);
-    setTransparencyDetailsOpen(false);
-    setDetailsTab("answer");
+    setTransparencyDetailsOpen(openSummary);
+    setDetailsTab(openSummary ? "session" : "answer");
   }, [
     transparencySnapshot?.raw_question,
     transparencySnapshot?.final_response,
@@ -1156,6 +1162,24 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   });
   const archivedTurnsToRender = earlier.turnsToRender;
 
+  /* The chat's end: the line while "Sum up this chat" works, then its note. The last piece of the newest question's row,
+     open or closed. A press opens that question's Show details on the summary, the question first when it is closed. */
+  const newestTurnKey = showLiveTurn ? "live" : newestArchivedTurn?.id ?? "";
+  const summaryCanOpen = showLiveTurn
+    ? showTransparencyUi && !liveStoppedNoWords
+    : Boolean(newestArchivedTurn) &&
+      !stoppedBeforeAnyWords(newestArchivedTurn!) &&
+      transparencyUiAvailable(archivedTransparencyFor(newestArchivedTurn!, askThreadCollapsed.length - 1));
+  const openSummaryFromEnd = () => {
+    if (expandedTurnKey === newestTurnKey) return openSessionTabFromNote();
+    openSummaryOfTurnRef.current = newestTurnKey;
+    onTurnActivate?.(newestTurnKey);
+    focusSumUpButtonWhenMounted();
+  };
+  const sumUpEnd = (
+    <ChatSumUpEnd state={chatSumUp} isAsking={isAsking} onOpen={summaryCanOpen ? openSummaryFromEnd : null} />
+  );
+
   return (
     <>
 {(showEmptySlotPreview || (askThreadCollapsed.length === 0 && !showLiveTurn)) && (
@@ -1248,7 +1272,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                     focusDownFromReplyUtilityRowOrPermHint(queryTurnSlot(turn.id))
                 : earlier.lineFollows(turn, nextTurn)
                 ? undefined
-                : closedQuestionMoveDown(nextTurn?.id ?? (showLiveTurn ? "live" : null)),
+                : closedQuestionMoveDown(nextTurn?.id ?? (showLiveTurn ? "live" : null)) ?? takeSumUpNote,
               /* What is drawn right over this row, for the question text's Up: a day
                  line, else the turn above, else the "N earlier" line, else the tab bar above the chat. */
               onMoveUpOut: questionMoveUpOut(
@@ -1451,6 +1475,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   </div>
                 ) : null),
             ]),
+            isNewestArchivedTurn && !showLiveTurn ? turnPiece("sum-up", sumUpEnd) : null,
             ]}
           </Focusable>,
           ...(earlier.moreLinesAfter(turn.id) ?? []),
@@ -1485,7 +1510,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
               nothingUnderIt: liveStoppedNoWords,
               onMoveDownPast: liveStoppedNoWords
                 ? () => focusDownFromReplyUtilityRowOrPermHint(queryLiveTurnSlot())
-                : undefined,
+                : takeSumUpNote,
               /* Stopped: this question itself. onRetryLastResponse would ask what is in the question box. */
               onRetry: expandedTurnKey === "live" && askStopped && !isAsking && liveQuestion
                 ? () => void onAskOllama?.(liveQuestion, { threadQuestionDisplay: liveQuestion, keepQuestionBox: true })
@@ -1513,22 +1538,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                * It also goes once the answer's first words arrive: the wait is over, and with
                * thinking off nothing else would ever clear it.
                */
-              <div
-                className="bonsai-chat-status-line bonsai-chat-thinking-line"
-                role="status"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  color: "#9fb7d5",
-                  fontSize: textPx(12),
-                  lineHeight: 1.35,
-                  marginBottom: 8,
-                }}
-              >
-                <ThinkingSpinnerIcon size={14} className="bonsai-thinking-spinner" />
-                {buildThinkingBlurbTextElement(thinkingSummary, strategySpoilerMaskingEnabled)}
-              </div>
+              buildWaitingLineElement(thinkingSummary, strategySpoilerMaskingEnabled)
             ) : null),
             turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
               /*
@@ -1670,6 +1680,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 </div>
               </div>
             ) : null),
+            turnPiece("sum-up", sumUpEnd),
             ]}
           </Focusable>,
         ] : [])]}

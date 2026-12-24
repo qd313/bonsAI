@@ -14,6 +14,7 @@ import { buildSection4Section } from "./sections/section-4";
 import { buildDetailsSlotSection } from "../features/answer/details/detailsSlotStyles";
 import { buildSection5Section } from "./sections/section-5";
 import { buildSection6Section } from "./sections/section-6";
+import { buildChatSumUpEndSection } from "../features/chats/sum-up/chatSumUpEndStyles";
 import { buildSection7Section } from "./sections/section-7";
 import { buildSection8Section } from "./sections/section-8";
 import { buildSection9Section } from "./sections/section-9";
@@ -39,6 +40,7 @@ export function buildBonsaiScopeStylesheet(): string {
     buildDetailsSlotSection() +
     buildSection5Section() +
     buildSection6Section() +
+    buildChatSumUpEndSection() +
     buildSection7Section() +
     buildSection8Section() +
     buildSection9Section() +

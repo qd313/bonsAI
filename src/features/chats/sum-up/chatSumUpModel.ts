@@ -38,6 +38,11 @@ export type ChatSumUpState = {
   summingUp: boolean;
   /** Whole seconds the summary has been running, from the back end's own clock; null before the first poll. */
   summingUpSeconds: number | null;
+  /**
+   * A summary this person asked for has been written and the note about it still stands: until the next question in
+   * this chat, or until the person leaves it. Absent reads as false.
+   */
+  justSummedUp?: boolean;
   /** True while the back end is summing up a DIFFERENT chat (the person switched away mid-job). */
   otherJobRunning: boolean;
   /** Ask the back end to sum the open chat up now. */
@@ -185,6 +190,15 @@ export function titleOfferQuestion(summary: ChatMemorySummary | null | undefined
 }
 export const TITLE_OFFER_YES = "Rename";
 export const TITLE_OFFER_KEEP = "Keep";
+
+/**
+ * The line the chat shows while it is being summed up, word for word the back end's own (`SUMMING_UP_LINE` and
+ * `summing_up_line` in bonsai_stream_tags.py), which it sends only with a question. No seconds before the first are known.
+ */
+const SUMMING_UP_LINE = "Summing up the chat so far";
+export function summingUpLine(seconds: number | null | undefined): string {
+  return seconds == null ? SUMMING_UP_LINE : `${SUMMING_UP_LINE} · ${seconds} s`;
+}
 
 export type SumUpButtonView = {
   label: string;

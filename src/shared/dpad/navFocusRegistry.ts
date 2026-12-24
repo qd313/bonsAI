@@ -103,6 +103,9 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   /** The newest question's row while it is closed: the chips' Up lands here, the stop right
    *  above them, registered by useLiveTurnHeaderRingRestore.ts. */
   | "newest-closed-question"
+  /** "The chat is summed up", the note at the chat's end while it stands (ChatSumUpEnd.tsx): the last stop of the
+   *  turns, over the hint row and the slot above the question box. */
+  | "sum-up-note"
   /** The chat's name in Decky's title bar (ChatTitleView.tsx): outside bonsAI's box, so
    *  every way onto it is a transfer. Registered by chatNameNav.ts. */
   | "chat-name"

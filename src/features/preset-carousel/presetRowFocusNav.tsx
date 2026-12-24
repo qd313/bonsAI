@@ -22,8 +22,7 @@ import { Focusable } from "@decky/ui";
 import { buildChipNavHandlers } from "./presetRowNav";
 import { PRESET_CHIP_BLOCKED_EDGE_FLASH_MS } from "./presetRowLayout";
 import { registerNavFocus, unregisterNavFocus, takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
-import { focusBottomOfNewestReply } from "../../shared/dpad/liveTurnFocusGraph";
-import { takeAboveTheChat } from "../../shared/dpad/chatTranscriptNavHelpers";
+import { takeBottomOfTurns, takeSumUpNote } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
 
@@ -171,14 +170,14 @@ export function usePresetRowNav(
  * With the newest question closed (an older one open) its row is the stop right above, and
  * nothing of the newest reply is drawn: the reply's Show details is found by name, not by turn, so
  * without the "newest-closed-question" step Up would land on the open OLDER question's Show details,
- * skipping the day lines and the newest question that Down visits one by one.
+ * skipping the day lines and the newest question that Down visits one by one. The note a finished "Sum up this
+ * chat" leaves at the chat's end stands over both, so it comes before them.
  */
 export function chipRowExitUp(): boolean {
   return (
     takeNavFocus("first-run-setup-card") ||
     takeNavFocus("chat-perm-hint-troubleshoot") ||
-    takeNavFocus("newest-closed-question") ||
-    focusBottomOfNewestReply() ||
-    takeAboveTheChat()
+    takeSumUpNote() ||
+    takeBottomOfTurns()
   );
 }

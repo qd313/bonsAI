@@ -13,6 +13,7 @@
 import { refocusPanelWindowIfLost, takeNavFocus, type NavRefHolder } from "./navFocusRegistry";
 import { leftAtEdge, leftEdgePress } from "./leftEdge";
 import {
+  focusBottomOfNewestReply,
   focusContextChipLadder,
   focusContextHint,
 } from "./liveTurnFocusGraph";
@@ -51,7 +52,8 @@ export function focusChatPermissionHintRow(): boolean {
 
 /**
  * Down from the reply utility row (Retry / Show details / Copy): this turn's own chip ladder or
- * collapsed hint first (closest, inside the turn's own Focusable), then whichever permission-hint
+ * collapsed hint first (closest, inside the turn's own Focusable), then the "The chat is summed up" note
+ * while it stands at the chat's end, then whichever permission-hint
  * row is mounted just below the transcript, then the slot above the question box (the chips, or the
  * Show details line standing in for them).
  *
@@ -63,6 +65,7 @@ export function focusChatPermissionHintRow(): boolean {
 export function focusDownFromReplyUtilityRowOrPermHint(liveSlot: HTMLElement | null): boolean {
   if (focusContextChipLadder(liveSlot)) return true;
   if (focusContextHint(liveSlot)) return true;
+  if (takeSumUpNote()) return true;
   if (focusChatPermissionHintRow()) return true;
   /*
    * Then the slot above the question box, whichever face it shows: the Show details line standing in
@@ -71,6 +74,24 @@ export function focusDownFromReplyUtilityRowOrPermHint(liveSlot: HTMLElement | n
    * screen staying on Show details, and never the line itself.
    */
   return takeChipSlotFocus();
+}
+
+/** The note at the chat's end, "The chat is summed up" (ChatSumUpEnd.tsx); false while it does not show. */
+export function takeSumUpNote(): boolean {
+  return takeNavFocus("sum-up-note");
+}
+
+/** Down from the last stop of the turns: the hint row when it shows, else the slot above the question box, else the box. */
+export function takeBelowTheTurns(): boolean {
+  return focusChatPermissionHintRow() || takeChipSlotFocus() || takeNavFocus("unified-input");
+}
+
+/**
+ * Up into the turns from right below them, past the note at the chat's end: the newest question's row while it is
+ * closed, else the newest reply's lowest stop, else the stop above the chat.
+ */
+export function takeBottomOfTurns(): boolean {
+  return takeNavFocus("newest-closed-question") || focusBottomOfNewestReply() || takeAboveTheChat();
 }
 
 /**
@@ -341,7 +362,7 @@ export function troubleshootHintRowNavHandlers(buttons: {
   return {
     onMoveRight: () => step(0, 1),
     onMoveLeft: () => step(1, 0),
-    onMoveUp: focusUpPastLiveKbNotesBlock,
+    onMoveUp: () => takeSumUpNote() || focusUpPastLiveKbNotesBlock(),
     onMoveDown: () => takeChipSlotFocus(),
   };
 }

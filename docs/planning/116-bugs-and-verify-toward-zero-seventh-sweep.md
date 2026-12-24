@@ -3,7 +3,9 @@
 Written 2026-12-24 by the planning chat (Opus 5.6), from [roadmap.md](../roadmap.md) and [roadmap-kb.md](../roadmap-kb.md) at commit `050cef178` (24 December, 12:50), four read-only
 lookups of the code, plan 114's evidence files and its handover. Plain language on purpose: this file is for the maintainer first.
 
-**Status: PLANNED, your answers are in (section 4), waits for go.** It starts only when plan 114's handover (`.scratch/p114/HANDOFF.md`, section 1) says YES **and** you have said go. Nothing was built and the Deck was not touched for this plan.
+**Status: PART OF PLAN 117 since 2026-12-24. Do not start it as a session of its own.** Your word: "yes, one session does both". The feature session (plan 117) leads, and the lanes, Deck blocks and checks here are its
+backlog. Your answers are in section 4. The go is given there, and it has to name the wipe and the rest of section 4 C. The forecast in section 2 was made for a session of fixes only.
+As it was planned first: it starts only when plan 114's handover (`.scratch/p114/HANDOFF.md`, section 1) says YES **and** you have said go. Nothing was built and the Deck was not touched for this plan.
 
 **Names this plan uses:** board 21, rows `P116-`, the next free number in the decisions file (154 when this was written).
 

@@ -99,3 +99,16 @@ describe.each(CASES)("$name", ({ tab, ids, row, from, draw }) => {
     expect(page.ring() === line).toBe(true);
   });
 });
+
+/* Nobody has seen whether Steam empties a row's node when the row goes: the stand-in leaves it full. */
+it("Developer, the pinned chips cleared, page focus gone: Up lands on the Frozen test chips line, not on the button that is gone", async () => {
+  setAllSections("developer", DEVELOPER.ids, true);
+  const view = render(<DeveloperTab {...developerProps()} devFrozenTestChips={["one"]} />, { container: page.host });
+  view.rerender(<DeveloperTab {...developerProps()} />);
+  const line = page.host.querySelector<HTMLElement>('[data-bonsai-help-label="Frozen test chips"] > *')!;
+  line.setAttribute("tabindex", "0");
+  act(() => page.steamMove(line));
+  page.setFocused(false);
+  expect(await press("onMoveDown")).toBe("Close all sections");
+  expect(await press("onMoveUp")).toMatch(/^Frozen test chips/);
+});

@@ -77,8 +77,13 @@ export function useDeveloperTabFocus(ids: readonly string[]): {
         /* Found without moving anything: the walk's rule reads them ("Open sections as you walk", autoFold.ts). */
         firstStop: () => stopIn(firstHost(hostsFor(id))),
         lastStop: () => stopIn(lastHost(hostsFor(id))),
-        /* The last section ends on Clear frozen test chips while chips are pinned, else on the line above it. */
-        ...(id === "logging" ? { lastNav: () => (frozenClearNav.current ? frozenClearNav : frozenLineNav) } : null),
+        /*
+         * The last section ends on Clear frozen test chips while chips are pinned, else on the line above it. Told by what is
+         * drawn (only the first is a button), not by its node: Steam may leave the node of a row that has gone full.
+         */
+        ...(id === "logging"
+          ? { lastNav: () => (stopIn(lastHost(hostsFor(id)))?.tagName === "BUTTON" ? frozenClearNav : frozenLineNav) }
+          : null),
       })),
     // hostsFor only reads a ref: it is the same for every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps

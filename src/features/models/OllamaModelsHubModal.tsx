@@ -141,12 +141,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     initialSection === "policy" ? "browse" : initialSection
   );
   const { draftTier, draftTierRef, setDraft } = useModelPolicyTierDraft(modelPolicyTier);
-  const {
-    draftNonFossUnlocked,
-    setDraftNonFossUnlocked,
-    draftHighVram,
-    setDraftHighVram,
-  } = useModelRoutingAdvancedDraft(modelPolicyNonFossUnlocked, modelAllowHighVramFallbacks);
+  const { draftHighVram, setDraftHighVram } = useModelRoutingAdvancedDraft(modelAllowHighVramFallbacks);
 
   // The Advanced switch is a draft until Done, so the box marks "Skipped: too big" from the draft, not the saved value.
   const hostWithDraft = useMemo(
@@ -163,15 +158,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   /** Browse's count line, drawn beside the title; Browse reports it only when a number changes. */
   const [counts, setCounts] = useState<PullModelsCounts | null>(null);
 
-  const draftNonFossRef = useRef(modelPolicyNonFossUnlocked);
   const draftHighVramRef = useRef(modelAllowHighVramFallbacks);
-  draftNonFossRef.current = draftNonFossUnlocked;
   draftHighVramRef.current = draftHighVram;
-
-  useEffect(() => {
-    setDraftNonFossUnlocked(modelPolicyNonFossUnlocked);
-    setDraftHighVram(modelAllowHighVramFallbacks);
-  }, [modelPolicyNonFossUnlocked, modelAllowHighVramFallbacks, setDraftNonFossUnlocked, setDraftHighVram]);
 
   const handleBrowseFooterChange = useCallback((state: PullModelsFooterState) => {
     setBrowseFooter(state);
@@ -180,7 +168,8 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   const draftPatch = useCallback(
     () => ({
       modelPolicyTier: draftTierRef.current,
-      modelPolicyNonFossUnlocked: draftNonFossRef.current,
+      // The saved pair must agree or the save puts the level back: the Advanced switch is the level, nothing else sets it.
+      modelPolicyNonFossUnlocked: draftTierRef.current === "non_foss",
       modelAllowHighVramFallbacks: draftHighVramRef.current,
     }),
     [draftTierRef]
@@ -209,7 +198,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
   /*
    * Which button opened this screen, read once as it opens (the button remembers itself in
    * modalReturnFocusRegistry.ts as it is pressed). A box raised from inside this screen -- the
-   * "Enable Tier 2 before pulling?" box a queued model can open -- closes through the same shell
+   * "Turn off Open source only?" box a queued model can open -- closes through the same shell
    * close, which uses the remembered button up. Once a box has used it up, Cancel or Done would close this screen
    * with nothing left to return to and the ring would go to the tab rail. So the id is put
    * back just before this screen's own close whenever a box has used it up.
@@ -323,7 +312,6 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
               embedded
               activeRoutingTag={activeRoutingTag}
               modelPolicyTier={draftTier}
-              modelPolicyNonFossUnlocked={draftNonFossUnlocked}
               onSelectModelPolicyTier={setDraft}
               onApplyTier2Policy={applyTier2FromBrowse}
               onBeforeNestedDeckyModal={onBeforeNestedDeckyModal}
@@ -340,9 +328,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
           {section === "advanced" ? (
             <ModelRoutingAdvancedPanel
               modelPolicyTier={draftTier}
-              modelPolicyNonFossUnlocked={draftNonFossUnlocked}
               modelAllowHighVramFallbacks={draftHighVram}
-              onModelPolicyNonFossUnlockedChange={setDraftNonFossUnlocked}
               onModelAllowHighVramFallbacksChange={setDraftHighVram}
               onSelectModelPolicyTier={setDraft}
               onReadModelPolicy={onReadModelPolicy}

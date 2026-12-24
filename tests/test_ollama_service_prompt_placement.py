@@ -155,7 +155,9 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
             ask_mode="speed",
         )
         self.assertIn("MODEL POLICY TIERS (bonsAI)", prompt)
-        self.assertIn("Tier 1", prompt)
+        self.assertIn("“Open source only”", prompt)
+        self.assertIn("“Use models bonsAI does not know”, under Advanced", prompt)
+        self.assertNotRegex(prompt, r"Tier [123]")
         self.assertIn("open-weight", prompt)
         self.assertIn("Strategy Guide mode", prompt)
 

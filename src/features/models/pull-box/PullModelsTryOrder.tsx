@@ -56,6 +56,7 @@ import type { PullModelEntry } from "../pullModelCatalog";
 import type { ModelPolicyTierId } from "../modelPolicy";
 import { entryMatchesLicenceTier, isTagInstalled } from "./pullModelFilters";
 import { entryMatchesWord } from "./pullModelWords";
+import { UNKNOWN_NOT_USED, unknownModelWords } from "./nextAskModel";
 import { isHighVramTag } from "../modelRoutingOrder";
 import {
   placeCountHidden,
@@ -251,7 +252,19 @@ export function usePullModelTryNav(a: {
             okButtonRuns: g.okButtonRuns,
             bindSelect: g.bindSelect(rowIndex),
           });
-          return <PullModelsPcRow key={`pc-${tag}`} tag={tag} entry={entryOf(tag)} sizeGb={sizeOf(tag)} tryCell={tryCell} />;
+          const entry = entryOf(tag);
+          const unknownWords = entry ? null : unknownModelWords(tag, tier);
+          return (
+            <PullModelsPcRow
+              key={`pc-${tag}`}
+              tag={tag}
+              entry={entry}
+              sizeGb={sizeOf(tag)}
+              tryCell={tryCell}
+              unknownWords={unknownWords}
+              dim={unknownWords === UNKNOWN_NOT_USED}
+            />
+          );
         })}
       </div>
     );

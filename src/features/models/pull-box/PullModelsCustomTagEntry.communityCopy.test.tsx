@@ -130,7 +130,7 @@ describe("the line under the name box says where a community copy will be used",
     const box = openBox();
     box.type("someone/zzz-made-up:1b");
     expect(box.hint()).toBe(
-      "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only with “Any installed model”.",
+      "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only if you allow that under Advanced.",
     );
   });
 
@@ -183,7 +183,7 @@ describe("pressing Pull on a community copy asks the download box first", () => 
 
   it("a copy of a name the licence list does not know says the middle level will not use it either", async () => {
     const { options } = await pressPull("hf.co/someone/zzz-made-up");
-    expect(String(options?.body)).toContain("bonsAI will not use it at “Open source only” or “Also try open-weight models”. “Any installed model” will use it.");
+    expect(String(options?.body)).toContain("bonsAI does not know this model, and will use it only if you allow that under Advanced.");
   });
 
   it("huggingface.co names huggingface.co", async () => {

@@ -553,8 +553,8 @@ def no_installed_routing_models_message(
 
     The screen knows these words and draws "Open the Ollama tab" under them (noAiSetUpNotice.ts);
     tests/contracts/passed-over-messages.json holds them for both sides. A model is only sent to the
-    "Open source only" switch when turning it off would let it be used. The other models need the level "Any
-    installed model", which no control on screen can pick today, so no control is named for them.
+    "Open source only" switch when turning it off would let it be used. The other models need the
+    Advanced switch "Use models bonsAI does not know", and the answer names that page.
     "and 2 more" counts only the models the reason given is true of.
     """
     chat = [t for t in installed if not is_embedding_only_tag(t)]
@@ -585,5 +585,4 @@ def no_installed_routing_models_message(
         why = "It is a community copy of a model bonsAI does not know."
     else:
         why = "bonsAI does not know this model."
-    way_out = "Put another model on the PC." if on_pc else "Install the starter set in AI models."
-    return f"{start} {why} {way_out}"
+    return f"{start} {why} Allow {'them' if several else 'it'} in AI models, under Advanced."

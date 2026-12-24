@@ -156,7 +156,7 @@ beforeEach(() => {
   // bonsAI goes by the name only: it says a copy is not checked and its licence may differ, then which levels use it.
   const NOT_CHECKED = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
   const KNOWN_WHY = `${NOT_CHECKED} “Open source only” passes it over. “Also try open-weight models” and “Any installed model” use it.`;
-  const UNKNOWN_WHY = `${NOT_CHECKED} “Open source only” and “Also try open-weight models” pass it over. Only “Any installed model” uses it.`;
+  const UNKNOWN_WHY = `${NOT_CHECKED} bonsAI does not know this model, and uses it only if you allow that under Advanced.`;
 
   async function drawList(tier: ModelPolicyTierId, models: string[]) {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.5.0", models }));

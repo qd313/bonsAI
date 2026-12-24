@@ -1,12 +1,12 @@
 /**
- * Title: "Enable Tier 2 for this model?" opens on the safe choice
+ * Title: "Turn off Open source only?" for one ticked model opens on the safe choice
  *
  * Purpose: Pin plan 76 lane 2, bug 4 (roadmap: "Two more boxes may start on their action button,
  * found in the code"). This per-model box, raised by ticking an open-weight model while the licence
- * is on Tier 1, had its action ("Enable Tier 2 and queue") where Steam puts the ring. It then showed
+ * is on Tier 1, had its action ("Turn off and queue") where Steam puts the ring. It then showed
  * three buttons (Not now / action / Cancel); it is now the shared two-button box, drawn and read off the
  * page: Cancel first, the action beside it (plan 93); the sister box in usePullModelSubmitSelected.tsx
- * is the same. The action itself is unchanged: Tier 2 on, the model queued.
+ * is the same. The action itself is unchanged: the switch off, the model queued.
  *
  * Does not: prove where the ring lands on the device; that is the Deck row's job.
  */
@@ -55,15 +55,15 @@ beforeEach(() => {
   hoisted.closed = 0;
 });
 
-describe('"Enable Tier 2 for this model?"', () => {
+describe('"Turn off Open source only?" for one model', () => {
   it("shows Cancel and the action only, Cancel first where the ring lands", () => {
     const { box } = openBox();
-    expect(box.labels).toEqual(["Enable Tier 2 and queue", "Cancel"]);
+    expect(box.labels).toEqual(["Turn off and queue", "Cancel"]);
   });
 
   it("points to where the licence can be changed today: the AI models button and its Licence list, not the removed Manage AI models and Policy", () => {
     const { box } = openBox();
-    expect(box.text).toContain("Change this later in Ollama → AI models → License.");
+    expect(box.text).toContain("Change this later in Ollama → AI models.");
     expect(box.text).not.toContain("Manage AI models");
   });
 
@@ -82,7 +82,7 @@ describe('"Enable Tier 2 for this model?"', () => {
     expect(applied).toEqual({ tier2: 0, queued: 0 });
   });
 
-  it("the action button does what OK used to: Tier 2 on, the model queued, the box closed", async () => {
+  it("the action button does what OK used to: the switch off, the model queued, the box closed", async () => {
     const { box, applied, confirmed } = openBox();
     await act(async () => box.pressAction());
     expect(applied).toEqual({ tier2: 1, queued: 1 });

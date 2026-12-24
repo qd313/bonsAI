@@ -258,7 +258,7 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
     vision = "vision " if requires_vision else ""
     base = (
         f"No {vision}models in the fallback list fit your licence setting. "
-        "Install a model it allows, or open Settings and choose a looser level (see “AI models and licences” in the guide). "
+        "Install a model it allows, or choose a looser level in AI models (see “AI models and licences” in the guide). "
     )
     if tier == "open_source_only":
         return base + (
@@ -269,10 +269,10 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
     if tier == "open_weight":
         return base + (
             "“Also try open-weight models” allows open-source and open-weight models, and community copies of them. "
-            "“Any installed model” can include other models if you turn on the switch for models bonsAI does not know."
+            "To use other models too, turn on “Use models bonsAI does not know” in AI models, under Advanced."
         )
     if not non_foss_unlocked:
-        return base + "Turn on the switch for models bonsAI does not know, in Settings, to try models outside the list."
+        return base + "Turn on “Use models bonsAI does not know” in AI models, under Advanced, to try models outside the list."
     return base + "Add a matching model on your Ollama host or adjust Ask mode."
 
 

@@ -4,7 +4,7 @@
  * Purpose: A community copy is a model whose name has a part before the slash (someone/qwen3:8b, or with a site in
  * front, hf.co/someone/qwen3-4b-gguf). bonsAI never counts one as open source, so "Open source only" passes it over; from
  * "Also try open-weight models" up it is used when its name belongs to a model family the licence list knows, and only
- * with "Any installed model" when it does not. This file works out, from the name and the licence level, whether a copy
+ * with "Any installed model" (the Advanced switch "Use models bonsAI does not know") when it does not. This file works out, from the name and the licence level, whether a copy
  * is passed over and the plain words that say so: the line under the name box, and the sentence under the list.
  *
  * Used for: PullModelsModal.tsx (the "Community copy" tag, the dimmed row, the words under the list),
@@ -27,6 +27,12 @@ const OPEN_WEIGHT_FAMILIES = [
   "llama", "llama2", "llama3", "llama3.2", "gemma", "gemma2", "gemma3", "mistral", "mixtral", "codellama", "deepseek", "internvl",
   "internlm", "yi", "solar", "nous-hermes", "dolphin", "vicuna", "orca-mini", "lfm", "liquid",
 ] as const;
+
+/**
+ * Tags with an open-source licence whose family is on neither list, or is on the open-weight one: `_OPEN_LICENCE_EXACT_TAGS`
+ * in model_policy.py. Without them the list would call such a model unknown while Ask uses it.
+ */
+const OPEN_LICENCE_EXACT_TAGS = ["mistral:7b", "deepseek-r1:1.5b", "deepseek-r1:7b", "smollm2:1.7b", "moondream", "moondream:latest", "moondream:1.8b"];
 
 /** The word on the tag in the list. */
 export const COMMUNITY_COPY_PILL = "Community copy";
@@ -68,7 +74,7 @@ export function communityCopyPassedOver(kind: CommunityCopyKind, tier: ModelPoli
 export function licenceLevelUsesName(tag: string, tier: ModelPolicyTierId): boolean {
   const copy = communityCopyKind(tag);
   if (copy) return !communityCopyPassedOver(copy, tier);
-  if (tier === "non_foss") return true;
+  if (tier === "non_foss" || OPEN_LICENCE_EXACT_TAGS.includes(tag.trim().toLowerCase().replace(/^library\//, ""))) return true;
   const base = familyBase(tag);
   if (FOSS_FAMILIES.some((family) => startsFamily(base, family))) return true;
   return tier === "open_weight" && OPEN_WEIGHT_FAMILIES.some((family) => startsFamily(base, family));
@@ -81,7 +87,7 @@ export function licenceLevelUsesName(tag: string, tier: ModelPolicyTierId): bool
 export function communityCopyBoxLine(kind: CommunityCopyKind): string {
   return kind === "known"
     ? "Community copy. Its name looks like a model bonsAI knows, but bonsAI cannot check that it is that model or has that licence. “Open source only” passes it over."
-    : "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only with “Any installed model”.";
+    : "Community copy of a model bonsAI does not know. bonsAI cannot check what it is or what licence it has, and uses it only if you allow that under Advanced.";
 }
 
 /** The words under the list while a community copy is in it: not checked, the licence may differ, then which levels use it. */
@@ -89,5 +95,5 @@ export function communityCopyListNote(kind: CommunityCopyKind): string {
   const notChecked = "bonsAI does not check a community copy, and its licence may differ from the original model's.";
   return kind === "known"
     ? `${notChecked} “Open source only” passes it over. “Also try open-weight models” and “Any installed model” use it.`
-    : `${notChecked} “Open source only” and “Also try open-weight models” pass it over. Only “Any installed model” uses it.`;
+    : `${notChecked} bonsAI does not know this model, and uses it only if you allow that under Advanced.`;
 }

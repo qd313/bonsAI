@@ -405,7 +405,7 @@ describe("the AI on a PC", () => {
     pcModels(["my-own-model:7b", "qwen2.5vl:3b"]);
     const { container } = renderBox(PC);
     await waitFor(() => expect(hasRow(container, "my-own-model:7b", true)).toBe(true));
-    expect(rowOf(container, "my-own-model:7b", true).textContent).toContain("Other");
+    expect(rowOf(container, "my-own-model:7b", true).textContent).toContain("Not used. Allow it under Advanced.");
   });
 });
 

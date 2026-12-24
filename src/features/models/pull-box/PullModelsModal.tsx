@@ -123,7 +123,7 @@ import { communityCopyKind, communityCopyListNote, communityCopyPassedOver } fro
 import { usePullModelsCountLine } from "./PullModelsCountLine";
 import { FOLD, PullModelsFiltersStrip, type FiltersStripApi } from "./PullModelsFiltersStrip";
 import { focusAndReveal, handRingTo, usePullModelsSessionFilters } from "./pullModelsBoxMemory";
-import { nextAskModel, whyAskPassesOver, whyStarIsOff } from "./nextAskModel";
+import { nextAskModel, UNKNOWN_NOT_USED, unknownModelWords, whyAskPassesOver, whyStarIsOff } from "./nextAskModel";
 import { PullModelNameCell } from "./PullModelNameCell";
 import { PullModelsTableHeader } from "./PullModelsTableHeader";
 import { SKIPPED_MARK, usePullModelTryNav } from "./PullModelsTryOrder";
@@ -284,7 +284,8 @@ export function PullModelsModal(props: PullModelsModalProps) {
   const askTag = nextAskModel(askSettings);
   const whyPassedOver = (tag: string) => {
     const why = whyAskPassesOver(tag, askSettings);
-    return why && { licence: LICENCE_PASSES_OVER, big: SKIPPED_MARK, missing: "" }[why];
+    const byLicence = whyAskPassesOver(tag, { ...askSettings, tier: "open_weight", allowBig: true }) === "licence" ? UNKNOWN_NOT_USED : LICENCE_PASSES_OVER;
+    return why && { licence: byLicence, big: SKIPPED_MARK, missing: "" }[why];
   };
   /** The words under a dimmed star's name, null for a star that works. */
   const starOff = (name: string) => whyStarIsOff(name, tryNav.pcList, tryNav.answering);
@@ -564,6 +565,8 @@ export function PullModelsModal(props: PullModelsModalProps) {
     const navDelete = rowNavHandlers(rowIndex, "delete", installed);
     // Outside the licence setting: still listed (and an installed one is always listed), but dimmed.
     const outsideLicence = !entryMatchesLicenceTier(entry, modelPolicyTier);
+    // In the list, but bonsAI does not know its licence: only the Advanced switch lets Ask use it.
+    const notUsed = installed && outsideLicence && !entryMatchesLicenceTier(entry, "open_weight");
     const rowClass = [
       "bonsai-pullmodels-table-row",
       "bonsai-pullmodels-table-row--data",
@@ -639,8 +642,12 @@ export function PullModelsModal(props: PullModelsModalProps) {
             <em className="bonsai-pullmodels-size-note">slow on a Deck</em>
           ) : null}
         </div>
-        <div className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes" role="cell" title={formatPullModelTags(entry.tags)}>
-          {formatPullModelTagsPlain(entry.tags)}
+        <div
+          className={`bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes${notUsed ? " bonsai-pullmodels-col--unknown" : ""}`}
+          role="cell"
+          title={formatPullModelTags(entry.tags)}
+        >
+          {notUsed ? UNKNOWN_NOT_USED : formatPullModelTagsPlain(entry.tags)}
         </div>
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--stars" role="cell">
           {formatGtaStars(entry.rating)}
@@ -693,11 +700,13 @@ export function PullModelsModal(props: PullModelsModalProps) {
     // A community copy carries the "Community copy" tag and is dimmed where the licence setting passes it over.
     const copyKind = communityCopyKind(tag);
     const copyPassedOver = copyKind !== null && communityCopyPassedOver(copyKind, modelPolicyTier);
+    const unknownWords = unknownModelWords(tag, modelPolicyTier);
+    const dim = copyPassedOver || unknownWords === UNKNOWN_NOT_USED;
 
     return (
       <div
         key={`other-${tag}`}
-        className={`bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed${copyPassedOver ? " bonsai-pullmodels-table-row--dim" : ""}`}
+        className={`bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed${dim ? " bonsai-pullmodels-table-row--dim" : ""}`}
         role="row"
         data-row-index={rowIndex}
         title={copyPassedOver && copyKind ? communityCopyListNote(copyKind) : undefined}
@@ -742,7 +751,9 @@ export function PullModelsModal(props: PullModelsModalProps) {
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--size" role="cell">
           {sizeGb > 0 ? formatSizeGb(sizeGb) : "?"}
         </div>
-        <div className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes" role="cell">Other</div>
+        <div className={`bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes${unknownWords ? " bonsai-pullmodels-col--unknown" : ""}`} role="cell">
+          {unknownWords ?? "Other"}
+        </div>
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--stars" role="cell">—</div>
         {tryCell(tag, rowIndex, true)}
         <div className="bonsai-pullmodels-col bonsai-pullmodels-col--del" role="cell">

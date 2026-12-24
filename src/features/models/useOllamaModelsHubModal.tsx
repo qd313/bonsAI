@@ -92,12 +92,12 @@ export function useOllamaModelsHubModal({
 }: UseOllamaModelsHubModalArgs): OllamaModelsHubController {
   const onCommitOllamaModelsHub = useCallback(
     async (patch: ModelPolicyPatch) => {
-      // Tier 3 without its explicit unlock is not a persistable pair — send the user to the
-      // Advanced section rather than silently downgrading the choice.
+      // "Any installed model" without its own switch is not a pair the save keeps. The box never sends one; if anything
+      // else does, it is refused, so nothing but that switch can turn the level on.
       if (patch.modelPolicyTier === "non_foss" && !patch.modelPolicyNonFossUnlocked) {
         toaster.toast({
-          title: "Unlock required",
-          body: "Turn on Tier 3 unlock under Advanced before Any installed model.",
+          title: "Not saved",
+          body: "Turn on “Use models bonsAI does not know” in AI models, under Advanced.",
           duration: 5000,
         });
         goToOllamaTab();

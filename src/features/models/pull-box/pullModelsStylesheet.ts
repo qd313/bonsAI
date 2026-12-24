@@ -570,6 +570,10 @@ ${buildPullModelsStripStylesheet()}
         .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--modes {
           margin: -${CELL_LEAN_PX}px 0;
         }
+        /* "Not used. Allow it under Advanced.": words to read, so they do not fade with their dimmed row. */
+        .bonsai-scope .bonsai-pullmodels-table-row--data .bonsai-pullmodels-col--modes.bonsai-pullmodels-col--unknown {
+          opacity: 1;
+        }
         .bonsai-scope .bonsai-pullmodels-table-row--head .bonsai-pullmodels-col--modes {
           font-size: ${textPx(9)};
         }

@@ -2,14 +2,14 @@
  * Title: The three model policy tiers
  *
  * Purpose: bonsAI limits which AI models it will fall back to, controlled by
- * a three-step tier picker: Tier 1 "Open source only" (the safe default),
- * Tier 2 "Also try open-weight models", and Tier 3 "Any installed model"
- * (locked behind an extra confirmation). This file holds the three tier ids,
+ * two switches of the AI models box: "Open source only" on (the safe default), off ("Also try
+ * open-weight models"), and, under Advanced, "Use models bonsAI does not know" ("Any installed
+ * model"). This file holds the three tier ids,
  * their on-screen labels, and the paragraph shown under a reply explaining
  * what kind of model answered it and what that license class means.
  *
  * Used for: the tier panel in Permissions, and the small disclosure line
- * shown under a reply when the model that answered was not Tier 1.
+ * shown under a reply when the model that answered was not open source.
  *
  * Solves: the tier panel, the short intro text shown on two different tabs,
  * and the disclosure line under a reply all need to agree on what the three
@@ -59,6 +59,6 @@ export const MODEL_POLICY_TIER_LABELS_PLAIN: Record<ModelPolicyTierId, string> =
   non_foss: "Any installed model",
 };
 
-/** Short Settings helper: what changes vs staying on Tier 1. */
+/** The line at the top of the Advanced page. No level numbers: a person only sees the switches. */
 export const MODEL_POLICY_SETTINGS_INTRO =
-  "Tier 1 (default) only uses models with an open-source license (Apache 2.0 or MIT). Tier 2 adds open-weight models, whose license is the maker's own. Tier 3 can include other and unrecognised models when unlocked. Only changes which models the plugin tries—your host still decides what is installed.";
+  "“Open source only” uses only models with an open-source license (Apache 2.0 or MIT). Turned off, bonsAI also uses models with their maker's own license. These switches only change which models bonsAI tries, not what is installed.";

@@ -2,7 +2,7 @@
  * Title: Pull models — submitting the queue
  *
  * Purpose: Owns pressing "Pull selected": the registry check that drops any tag the Ollama
- * registry no longer publishes, the batched "enable Tier 2 before pulling" prompt for a queue that
+ * registry no longer publishes, the batched "turn off Open source only" prompt for a queue that
  * holds an open-weight tag under Tier 1, and the RPC call itself.
  *
  * Used for: PullModelsModal.tsx's footer OK button (and the embedded AI models hub's own footer,
@@ -155,13 +155,13 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
         onBeforeNestedDeckyModal?.();
         const handle = showModal(
           <TwoButtonConfirmModal
-            title="Enable Tier 2 before pulling?"
+            title="Turn off “Open source only”?"
             body={
               <div className="bonsai-prose" style={{ fontSize: textPx(12), color: "#9fb7d5", lineHeight: 1.45 }}>
                 <div>
                   Your queue has open-weight models: <span style={{ color: "#9ce7ff" }}>{tagList}</span>.{" "}
-                  <strong>Tier 1 (open-source licenses only)</strong> will not use them for Ask. Enable{" "}
-                  <strong>Tier 2</strong> to allow them. Their licenses may limit use or sharing.
+                  <strong>“Open source only”</strong> will not use them for Ask. Turn that off to allow them. Their
+                  licenses may limit use or sharing.
                 </div>
               </div>
             }
@@ -170,7 +170,7 @@ export function usePullModelSubmitSelected(a: UsePullModelSubmitSelectedArgs): P
              * nothing. Steam's own box starts the ring on its first button, so it either opens on the action or, with a safe
              * "Not now" put first, has three buttons with Steam's own Cancel. B is Cancel.
              */
-            actionLabel="Enable Tier 2 and pull"
+            actionLabel="Turn off and pull"
             onCancel={() => completeNestedModalClose(() => handle.Close())}
             onAction={() => {
               for (const tag of openWeightTags) {

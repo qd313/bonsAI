@@ -63,8 +63,6 @@ export type PullModelsFooterState = {
 export type PullModelsModalProps = {
   activeRoutingTag: string | null;
   modelPolicyTier?: ModelPolicyTierId;
-  /** Gates the "Any installed model" licence row exactly like it gated the old Tier 3 button. */
-  modelPolicyNonFossUnlocked?: boolean;
   /** Licence row picked directly with the strip's "Open source only" switch — a draft, saved the same way the three
    *  Policy buttons were (see OllamaModelsHubModal's Done handling). */
   onSelectModelPolicyTier?: (tier: ModelPolicyTierId) => void;

@@ -49,6 +49,19 @@ export function whyStarIsOff(tag: string, pcList: "loading" | "ready" | "refused
   return { loading: "Checking the PC…", refused: "PC did not answer", noAddress: "No PC address", ready: "Not on the PC" }[pcList];
 }
 
+/** Words for a model bonsAI does not know, in the list and in the notice when its star is pressed. */
+export const UNKNOWN_NOT_USED = "Not used. Allow it under Advanced.";
+const UNKNOWN_ALLOWED = "Allowed. bonsAI does not know it.";
+
+/**
+ * What stands in the "Good for" place of an installed model bonsAI does not know (nothing else is known to say there).
+ * Null for a model that some licence level below "Any installed model" uses, and for a note-search model, which never answers.
+ */
+export function unknownModelWords(tag: string, tier: ModelPolicyTierId): string | null {
+  if (isEmbeddingOnlyTag(tag) || licenceLevelUsesName(tag, "open_weight")) return null;
+  return tier === "non_foss" ? UNKNOWN_ALLOWED : UNKNOWN_NOT_USED;
+}
+
 /** Why Ask would not use `tag` though it is first in the order ("missing": not on the computer the AI runs on), or null when it would. */
 export function whyAskPassesOver(tag: string, a: NextAskSettings): "missing" | "licence" | "big" | null {
   if (nextAskModel({ ...a, savedOrder: [tag, ...a.savedOrder] }) === tag) return null;

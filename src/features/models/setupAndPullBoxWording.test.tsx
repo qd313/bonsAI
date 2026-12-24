@@ -69,7 +69,7 @@ describe("wording of the install and pull boxes", () => {
     expect(container.textContent).not.toContain("Not now");
   });
 
-  it("the Enable Tier 2 pull box explains Tier 1 in plain words", async () => {
+  it("the pull box that turns “Open source only” off names the switch, not a tier", async () => {
     const catalog = [{ tag: "gemma3:4b", sizeGb: 3.3, licenseClass: "open_weight" }] as unknown as PullModelEntry[];
     const hook = renderHook(() =>
       usePullModelSubmitSelected({
@@ -86,7 +86,8 @@ describe("wording of the install and pull boxes", () => {
     await act(() => hook.onPullSelected());
     expect(hoisted.pullBox).not.toBeNull();
     const { container } = render(<div>{hoisted.pullBox!.body}</div>);
-    expect(container.textContent).toContain("open-source license");
+    expect(container.textContent).toContain("“Open source only” will not use them");
+    expect(container.textContent).not.toMatch(/Tier \d/);
     expect(container.textContent).not.toMatch(/FOSS/);
   });
 
@@ -95,6 +96,6 @@ describe("wording of the install and pull boxes", () => {
     expect(notice).not.toMatch(/FOSS/);
     expect(notice).not.toContain("Install Tier 1");
     expect(notice).not.toContain("Install Gemma 4");
-    expect(MODEL_POLICY_SETTINGS_INTRO).not.toMatch(/FOSS/);
+    expect(MODEL_POLICY_SETTINGS_INTRO).not.toMatch(/FOSS|Tier/);
   });
 });

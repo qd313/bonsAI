@@ -24,11 +24,14 @@ export function PullModelsPcRow(props: {
   entry: PullModelEntry | undefined;
   sizeGb: number | undefined;
   tryCell: ReactNode;
+  /** For a model bonsAI does not know: whether Ask uses it. It stands in the "Good for" place. */
+  unknownWords: string | null;
+  dim: boolean;
 }) {
-  const { tag, entry, sizeGb, tryCell } = props;
+  const { tag, entry, sizeGb, tryCell, unknownWords, dim } = props;
   return (
     <div
-      className="bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed bonsai-pullmodels-table-row--pc"
+      className={`bonsai-pullmodels-table-row bonsai-pullmodels-table-row--data bonsai-pullmodels-table-row--installed bonsai-pullmodels-table-row--pc${dim ? " bonsai-pullmodels-table-row--dim" : ""}`}
       role="row"
     >
       <div className="bonsai-pullmodels-col bonsai-pullmodels-col--pull" role="cell">
@@ -48,11 +51,11 @@ export function PullModelsPcRow(props: {
         {sizeGb != null && sizeGb > 0 ? formatSizeGb(sizeGb) : "?"}
       </div>
       <div
-        className="bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes"
+        className={`bonsai-pullmodels-col bonsai-pullmodels-col--muted bonsai-pullmodels-col--modes${unknownWords ? " bonsai-pullmodels-col--unknown" : ""}`}
         role="cell"
         title={entry ? formatPullModelTags(entry.tags) : undefined}
       >
-        {entry ? formatPullModelTagsPlain(entry.tags) : "Other"}
+        {unknownWords ?? (entry ? formatPullModelTagsPlain(entry.tags) : "Other")}
       </div>
       <div className="bonsai-pullmodels-col bonsai-pullmodels-col--stars" role="cell">
         {entry ? formatGtaStars(entry.rating) : "—"}

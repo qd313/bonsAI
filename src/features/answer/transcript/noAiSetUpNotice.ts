@@ -22,7 +22,7 @@ const NO_AI_SET_UP_MESSAGE_START = "The AI is not set up on this Deck yet.";
 const NO_CHAT_MODEL = /^No AI model (?:on this Deck|on your PC) can chat yet\. /;
 /* A model name has no spaces. The last sentence is one of the plugin's own, so an AI's words are not taken for it. */
 const PASSED_OVER =
-  /^\S+(?: and \d+ more)?(?: on your PC)? (?:was|were) not used\. [^\n]*?(?:Turn that off in AI models, or (?:install the starter set there|put another model on the PC)|Install the starter set in AI models|Put another model on the PC)\./;
+  /^\S+(?: and \d+ more)?(?: on your PC)? (?:was|were) not used\. [^\n]*?(?:Turn that off in AI models, or (?:install the starter set there|put another model on the PC)|Allow (?:it|them) in AI models, under Advanced|Install the starter set in AI models|Put another model on the PC)\./;
 
 /* In: the newest answer text. Out: true when it is one of the answers that carry "Open the Ollama tab". */
 export function offersOllamaTab(text: string | null | undefined): boolean {

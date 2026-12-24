@@ -23,6 +23,10 @@
     {"name": "qwen3:8b", "copy": false, "passes": [true, true, true]},
     {"name": "library/qwen3:8b", "copy": false, "passes": [true, true, true]},
     {"name": "llama3.2:3b", "copy": false, "passes": [false, true, true]},
+    {"name": "my-model:latest", "copy": false, "passes": [false, false, true]},
+    {"name": "moondream:1.8b", "copy": false, "passes": [true, true, true]},
+    {"name": "smollm2:1.7b", "copy": false, "passes": [true, true, true]},
+    {"name": "mistral:7b", "copy": false, "passes": [true, true, true]},
     {"name": "nomic-embed-text", "copy": false, "passes": [false, false, true]}
   ]
 }

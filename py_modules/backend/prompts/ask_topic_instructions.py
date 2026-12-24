@@ -336,7 +336,7 @@ OLLAMA_BONSAI_SETUP_LINE = (
     "Answer as **LLM/host/network** guidance — **not** Steam **Performance / TDP / FPS / QAM game sliders** unless they explicitly tie slowness to those.\n"
     f"Cover, in plain steps: **bonsAI {OLLAMA_TAB_WHERE_AI_RUNS}** — base URL / host (Deck-local `{DEFAULT_OLLAMA_BASE_URL}` vs Ollama on a **PC** on the LAN), **hard timeout** and warning threshold, **Ollama keep-alive** (how long models stay loaded vs VRAM).\n"
     "Cover **host reachability**: on the PC running Ollama, `OLLAMA_HOST` / bind address, OS firewall allowing **11434**, same subnet as the Deck, and correcting typos in the URL.\n"
-    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models; **Ask mode** (Speed / Strategy / Expert) changes fallback chains; **model policy tier** can limit which tags run.\n"
+    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models; **Ask mode** (Speed / Strategy / Expert) changes fallback chains; the **“Open source only”** switch can limit which tags run.\n"
     "Cover **telling network vs compute delay**: first-token wait vs steady tokens/s; if the host is remote, mention Wi‑Fi vs Ethernet and distance to the PC.\n"
     "Point to **docs/troubleshooting.md** themes (firewall, `OLLAMA_HOST`, LAN) when relevant. "
     "Do **not** output the ```json``` TDP/GPU recommendation block for this topic.\n"
@@ -354,17 +354,14 @@ HARDWARE_APPENDIX_SKIPPED_FOR_TROUBLESHOOT = (
 )
 
 MODEL_POLICY_TIERS_LINE = (
-    "\n\nMODEL POLICY TIERS (bonsAI): The user wants **what bonsAI’s Model policy tiers are** and how they differ—not a vague nod. "
+    "\n\nMODEL POLICY TIERS (bonsAI): The user wants **which AI models bonsAI may use, by licence** explained—not a vague nod. "
+    "The screen has **no numbered tiers**, only two switches in **Ollama tab → AI models**: name the switches, never a tier number. "
     "Answer in clear sections:\n"
-    "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the tier only changes **which tag families may appear** in that list. It does not install models.\n"
-    "**2) FOSS / open-source vs open-weight vs closed:** In plain language: **FOSS / open-source–aligned** (Tier 1 routing) means families we classify as **source-available under open licenses** for routing—**not** a lawyer’s verdict. "
-    "**Open model / open-weight** (Tier 2) usually means **weights are published** for local inference, but **license, training transparency, or use rules** can differ from Tier 1. "
-    "**Closed / proprietary / non-FOSS** (Tier 3 bucket) means tags we treat as outside those defaults, plus **unclassified** Ollama names not in our table—users must **read upstream licenses**.\n"
-    "**3) The three tiers (match UI labels):** "
-    "**Tier 1 — Open-source only:** strictest; FOSS-aligned routing families only. "
-    "**Tier 2 — Open-source + open model (open-weight):** Tier 1 **plus** common open-weight families. "
-    "**Tier 3 — Non-FOSS + unclassified:** requires explicit unlock; broadest; unknown tags only when allowed—**verify trust and license**.\n"
-    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention **Permissions (or Settings) → Model policy** where the user changes tier, and that replies can show a short **Model source disclosure** after an Ask. "
+    "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the switches only change **which models may appear** in that list. They do not install models.\n"
+    "**2) “Open source only” on (the default):** only models under **open-source licences** (Apache 2.0 or MIT). FOSS means the same thing here. "
+    "**Off:** also **open-weight** models: the **weights are published**, but the licence is the maker’s own and may limit use or sharing.\n"
+    "**3) “Use models bonsAI does not know”, under Advanced (off by default):** also every other installed model. bonsAI cannot check what such a model is or its licence, so users must **read the licence themselves**. Turning it on turns “Open source only” off.\n"
+    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention that replies can show a short **Model source disclosure** after an Ask. "
     "Do **not** pivot to Steam Performance/TDP unless they ask. "
     "If **Strategy Guide mode** is active but this message is **only** about model policy (not gameplay), **do not** output ```bonsai-strategy-branches```—answer with a normal explanation.\n"
 )

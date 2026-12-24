@@ -1,6 +1,8 @@
 /**
  * Title: Model routing advanced panel
- * Purpose: Advanced toggles for non-FOSS unlock and high-VRAM fallback routing in the models hub.
+ * Purpose: The Advanced switches of the models hub: "Use models bonsAI does not know" and high-VRAM fallback routing.
+ *   The first one is the licence level "Any installed model" itself, so it and "Open source only" can never both be on.
+ *   Off goes back to what "Open source only" then says, which is off.
  * Used for: OllamaModelsHubModal advanced section alongside tier selection.
  * Solves: Groups policy intro copy with tier buttons and boolean routing switches in one panel.
  * Does not: Reorder model lists — each installed model's place in the try order is set in the box's Browse
@@ -13,9 +15,7 @@ import { textPx } from "../../styles/textPx";
 
 export type ModelRoutingAdvancedPanelProps = {
   modelPolicyTier: ModelPolicyTierId;
-  modelPolicyNonFossUnlocked: boolean;
   modelAllowHighVramFallbacks: boolean;
-  onModelPolicyNonFossUnlockedChange: (checked: boolean) => void;
   onModelAllowHighVramFallbacksChange: (checked: boolean) => void;
   onSelectModelPolicyTier: (t: ModelPolicyTierId) => void;
   onReadModelPolicy: () => void;
@@ -24,9 +24,7 @@ export type ModelRoutingAdvancedPanelProps = {
 /** Advanced routing toggles for the AI models hub (Advanced section). */
 export function ModelRoutingAdvancedPanel({
   modelPolicyTier,
-  modelPolicyNonFossUnlocked,
   modelAllowHighVramFallbacks,
-  onModelPolicyNonFossUnlockedChange,
   onModelAllowHighVramFallbacksChange,
   onSelectModelPolicyTier,
   onReadModelPolicy,
@@ -37,15 +35,10 @@ export function ModelRoutingAdvancedPanel({
         {MODEL_POLICY_SETTINGS_INTRO}
       </div>
       <ToggleField
-        label="Allow non-FOSS and unclassified Ollama tags (Tier 3)"
-        description="Required for Tier 3 / Any installed model. Turn off to fall back from Tier 3 to open-weight."
-        checked={modelPolicyNonFossUnlocked}
-        onChange={(checked) => {
-          onModelPolicyNonFossUnlockedChange(checked);
-          if (!checked && modelPolicyTier === "non_foss") {
-            onSelectModelPolicyTier("open_weight");
-          }
-        }}
+        label="Use models bonsAI does not know"
+        description="bonsAI cannot check what such a model is, how well it answers or what its licence allows. This also turns off “Open source only”."
+        checked={modelPolicyTier === "non_foss"}
+        onChange={(checked) => onSelectModelPolicyTier(checked ? "non_foss" : "open_weight")}
       />
       <ToggleField
         label="Allow high-VRAM models in routing"
@@ -73,22 +66,12 @@ export function ModelRoutingAdvancedPanel({
   );
 }
 
-export function useModelRoutingAdvancedDraft(
-  modelPolicyNonFossUnlocked: boolean,
-  modelAllowHighVramFallbacks: boolean
-) {
-  const [draftNonFossUnlocked, setDraftNonFossUnlocked] = React.useState(modelPolicyNonFossUnlocked);
+export function useModelRoutingAdvancedDraft(modelAllowHighVramFallbacks: boolean) {
   const [draftHighVram, setDraftHighVram] = React.useState(modelAllowHighVramFallbacks);
 
   React.useEffect(() => {
-    setDraftNonFossUnlocked(modelPolicyNonFossUnlocked);
     setDraftHighVram(modelAllowHighVramFallbacks);
-  }, [modelPolicyNonFossUnlocked, modelAllowHighVramFallbacks]);
+  }, [modelAllowHighVramFallbacks]);
 
-  return {
-    draftNonFossUnlocked,
-    setDraftNonFossUnlocked,
-    draftHighVram,
-    setDraftHighVram,
-  };
+  return { draftHighVram, setDraftHighVram };
 }

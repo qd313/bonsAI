@@ -43,7 +43,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmModal } from "@decky/ui";
-import type { ModelPolicyTierId } from "./modelPolicy";
+import { DEFAULT_MODEL_POLICY_TIER, type ModelPolicyTierId } from "./modelPolicy";
 import { useModelPolicyTierDraft } from "./ModelPolicyTierPanel";
 import {
   ModelRoutingAdvancedPanel,
@@ -141,6 +141,18 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
     initialSection === "policy" ? "browse" : initialSection
   );
   const { draftTier, draftTierRef, setDraft } = useModelPolicyTierDraft(modelPolicyTier);
+  /**
+   * The Advanced switch "Use models bonsAI does not know". Off puts "Open source only" back as it was when the switch was
+   * turned on, so trying it leaves nothing looser behind. On from an earlier visit, that is not known: the strict default.
+   */
+  const tierBeforeUnknownRef = useRef<ModelPolicyTierId>(DEFAULT_MODEL_POLICY_TIER);
+  const setUseUnknownModels = useCallback(
+    (on: boolean) => {
+      if (on && draftTierRef.current !== "non_foss") tierBeforeUnknownRef.current = draftTierRef.current;
+      setDraft(on ? "non_foss" : tierBeforeUnknownRef.current);
+    },
+    [draftTierRef, setDraft]
+  );
   const { draftHighVram, setDraftHighVram } = useModelRoutingAdvancedDraft(modelAllowHighVramFallbacks);
 
   // The Advanced switch is a draft until Done, so the box marks "Skipped: too big" from the draft, not the saved value.
@@ -330,7 +342,7 @@ export function OllamaModelsHubModal(props: OllamaModelsHubModalProps) {
               modelPolicyTier={draftTier}
               modelAllowHighVramFallbacks={draftHighVram}
               onModelAllowHighVramFallbacksChange={setDraftHighVram}
-              onSelectModelPolicyTier={setDraft}
+              onUseUnknownModelsChange={setUseUnknownModels}
               onReadModelPolicy={onReadModelPolicy}
             />
           ) : null}

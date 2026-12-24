@@ -157,15 +157,34 @@ describe("the switch", () => {
     expect(saved).toEqual({ tier: "open_source_only", unlocked: false });
   });
 
-  it("off: the level Open source only shows, which is off", async () => {
+  it.each([
+    ["on", "open_source_only"],
+    ["off", "open_weight"],
+  ] as const)("tried and turned off again: Open source only is %s, as it was before", async (_was, tier) => {
+    saved = { tier, unlocked: false };
+    const c = await openBox();
+    advanced(c);
+    setSwitch(true);
+    // A look at the list in between does not lose it.
+    advanced(c);
+    expect(openSourceOn(c)).toBe(false);
+    advanced(c);
+    setSwitch(false);
+    advanced(c);
+    expect(openSourceOn(c)).toBe(tier === "open_source_only");
+    await done();
+    expect(saved).toEqual({ tier, unlocked: false });
+  });
+
+  it("on from an earlier day and turned off: Open source only goes on, the stricter default", async () => {
     saved = { tier: "non_foss", unlocked: true };
     const c = await openBox();
     advanced(c);
     setSwitch(false);
     advanced(c);
-    expect(openSourceOn(c)).toBe(false);
+    expect(openSourceOn(c)).toBe(true);
     await done();
-    expect(saved).toEqual({ tier: "open_weight", unlocked: false });
+    expect(saved).toEqual({ tier: "open_source_only", unlocked: false });
   });
 
   it("Cancel drops it", async () => {

@@ -67,6 +67,7 @@ This is the third long-notes file. The first two ([roadmap-details.md](roadmap-d
   - [Search packs imported in versions 0.4.6 to 0.4.9 can no longer be removed (plan 112, third pass)](#search-packs-imported-in-versions-046-to-049-can-no-longer-be-removed-plan-112-third-pass)
   - [Web permission (plan 112, third pass)](#web-permission-plan-112-third-pass)
   - [Possible faults the new D-pad tests point at, none seen (plan 113)](#possible-faults-the-new-d-pad-tests-point-at-none-seen-plan-113)
+- [Change bonsAI's own settings by asking (filed 2026-12-24)](#change-bonsais-own-settings-by-asking-filed-2026-12-24)
 <!-- /toc -->
 
 ## Dated Deck notes moved from the roadmap, 2026-12-19 (plan 112 step 2)
@@ -533,3 +534,39 @@ Noted 2026-12-22 by plan 113's test helpers. None has been seen, and none is fix
 - (b) A Search row that moves up the list could give a dead press if Steam fills a navigation node only once.
 - (c) A screenshot finishing while the paperclip's menu is open may pull the highlight to the first row.
 - (d) An answer replaced while the panel has lost focus could put the highlight on Retry instead of the question's text.
+
+## Change bonsAI's own settings by asking (filed 2026-12-24)
+
+Entry: **Change bonsAI's own settings by asking**. Asked for by the maintainer on 2026-12-24. Nothing is built. The findings below come from reading the code; nothing was tried on the Deck.
+
+**Verdict: feasible.** Most of the parts exist. The hard part is understanding free wording reliably with the small models a Deck can run.
+
+**What is already there**
+
+- A few typed phrases are answered without the AI today (`ask_local_commands.py`). One of them already changes a saved setting: the phrase that turns the input clean-up on or off.
+- "remember ..." already answers with an offer card under the question that waits for a press. The settings card can follow the same path.
+- The Search tab has an index of bonsAI's own settings (`bonsaiSettingsIndex.ts`) with the everyday words people use for each. It says where a setting lives, not which values it accepts.
+- Saving goes through one place that cleans up every value (`settings_service.py`), so a bad value cannot reach the file.
+
+**What is missing**
+
+- One list that says, for each setting that may be changed this way: its saved name, its allowed values in everyday words, and whether it is allowed at all.
+- A way for the open screen to learn of a change made elsewhere. The screen loads the settings once and keeps its own copy, so a change saved behind its back would show the old value. The simplest answer is for the card's yes to go through the screen's own setters, as a press on the Settings tab does.
+- A way for the AI to hand back a choice instead of prose. Ollama can hold an answer to a fixed shape; no Ask uses that today.
+
+**The three steps**
+
+1. **Common wordings, no AI (★★★).** Plain matching against the list, instant, and it works with no model loaded. Covers text size, spoilers, suggestion chips, reply style, thinking, character, screenshot notice and the like. When two settings fit, it lists both.
+2. **Any wording (★★★★).** Only when step 1 finds nothing and the question looks like it is about bonsAI. The AI may only pick from the list, and an unsure pick becomes a question back. Measure first: a set of about 100 phrasings, half of them game questions that must not trigger it ("turn off the lights in the reactor", "make it harder").
+3. **Advice that ends in an offer (★★★★).** "Answers are too slow" gets an answer plus a card for the one setting that would help.
+
+**Rules proposed, for the maintainer to confirm**
+
+- Nothing changes without a press on the card. The ring starts on the button that changes nothing.
+- Never offered: any permission, the Kids lock, Clear cache and Clear all data, installs and downloads, the network address, the input clean-up, and the Developer tab's switches. For these the card only takes you to the right row.
+- Only the player's own typed or spoken words can start it. Text from a screenshot, a log, a note or the knowledge base never can.
+- Steam's own settings are out of scope. For the power limit, frame cap and refresh rate, bonsAI's guide already promises it never changes them.
+
+**Open questions, from a drawing:** what the card looks like, whether Undo stays on the card or fades, and whether harmless settings such as text size may skip the yes.
+
+**Order:** after [plan 115](planning/115-the-simpler-app.md). It merges Mode, Reply style and Thinking into one control, renames rows and adds the permission card in the chat, so a list written before it would be written twice.

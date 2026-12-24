@@ -711,7 +711,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   of the one tab body (`focusInTabBody`), landing on the leaf control, not on the `Focusable` that wraps a button strip. The
   strip's words ride on each row, and "Tab to open on" and "App activity logging" re-read their line on a pick while the
   ring stays on the row. Clear frozen test chips goes away on its own press, and the ring goes to the Frozen test chips
-  line by transfer (`DeveloperTab.clearPinnedRing.test.tsx`). Owner: `DeveloperTab.tsx`, `developerTabFolds.ts`, `developerRows.tsx`, `useDeveloperTabFocus.ts`.
+  line by transfer. Clear (n) for the captured errors does the same, onto the Steam Input jump above it
+  (`DeveloperTab.clearPinnedRing.test.tsx`). Owner: `DeveloperTab.tsx`, `developerTabFolds.ts`, `developerRows.tsx`, `useDeveloperTabFocus.ts`.
   Pinned by `DeveloperTab.foldedWalk.test.tsx` and `DeveloperTab.folded.test.tsx`.
 - **The About tab** (five stops, in order: the Reply language dropdown, GitHub, Built on Ollama!, Bugs & Feature Requests,
   the QR code. The version, the "What bonsAI is" paragraph and the beta notice are plain text with no ring). Down from the

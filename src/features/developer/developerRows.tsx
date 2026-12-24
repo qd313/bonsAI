@@ -87,6 +87,7 @@ export function DevButtonRow({
   nav,
   onClick,
   disabled,
+  navRef,
   handRingOn,
   children,
 }: {
@@ -95,6 +96,8 @@ export function DevButtonRow({
   nav: EdgeNav;
   onClick: () => void;
   disabled?: boolean;
+  /** Filled by Steam with the row's own node, for a hand-over of the ring onto the button. */
+  navRef?: NavRefHolder;
   handRingOn?: () => void;
   children: React.ReactNode;
 }): React.ReactElement {
@@ -104,7 +107,7 @@ export function DevButtonRow({
     <PanelSectionRow>
       <DenseRow kind="button" label={label} help={help}>
         {/* The Focusable round the button is where the edge moves live: a Decky button keeps no move handler. */}
-        <Focusable {...(nav as Record<string, unknown>)}>
+        <Focusable {...({ navRef, ...nav } as Record<string, unknown>)}>
           <div ref={wrapRef} className={FOCUS_RING_ITEM_HOST_CLASS}>
             <ButtonItem layout="below" disabled={disabled} onClick={press}>
               {children}

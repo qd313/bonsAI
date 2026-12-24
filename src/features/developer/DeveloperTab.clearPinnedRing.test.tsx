@@ -4,7 +4,9 @@
  *          button went with it, and no control on any page had the highlight 3 seconds later. The real tab is drawn in
  *          a page of its own (lostFocusPanel.tsx), with the page's focus there and gone, and the button is pressed
  *          with the ring on it.
- * Used for: developerRowsLogging.tsx (the button and the line above it) and developerRows.tsx's DevButtonRow.
+ *          Diagnostics' "Clear (n)" for the captured errors goes away the same way, with every error under it; the
+ *          stop left above it is the Steam Input jump.
+ * Used for: developerRowsDiagnostics.tsx (that button and the jump), developerRowsLogging.tsx (the button and the line above it) and developerRows.tsx's DevButtonRow.
  * Does not: Know the pane's scroll: nothing is laid out here, so that the page stays put is for the Deck to show.
  */
 import React from "react";
@@ -29,15 +31,17 @@ import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
 import { resetFoldedTabsForTests, setAllSections } from "../folded-tabs/foldedTabsStore";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
-const noop = () => {};
+const jump = vi.fn();
 let page: PanelPage;
 
 /** The tab keeping its own pinned list, as the settings do. */
 function Tab(): React.ReactElement {
   const [pinned, setPinned] = React.useState(["one question", "two questions", "three questions"]);
+  const [errors, setErrors] = React.useState(["first boom", "second boom"]);
   const props = {
-    capturedErrors: [],
-    onClearErrors: noop,
+    capturedErrors: errors,
+    onClearErrors: () => setErrors([]),
+    onSteamInputPhase1Jump: jump,
     desktopAppLogLevel: "off",
     tabResumeMode: "resume",
     filesystemWrite: true,
@@ -47,10 +51,10 @@ function Tab(): React.ReactElement {
   return <DeveloperTab {...props} />;
 }
 
-const clearButton = () =>
-  Array.from(page.host.querySelectorAll("button")).find((b) => b.textContent === "Clear frozen test chips");
-const pressClear = async () => {
-  await act(async () => clearButton()!.click());
+const button = (words: string) => Array.from(page.host.querySelectorAll("button")).find((b) => b.textContent === words);
+const clearButton = () => button("Clear frozen test chips");
+const pressClear = async (words = "Clear frozen test chips") => {
+  await act(async () => button(words)!.click());
   await act(async () => new Promise((r) => setTimeout(r, 20)));
 };
 
@@ -87,5 +91,21 @@ describe.each([
     await pressClear();
     expect(clearButton()).toBeUndefined();
     expect(page.ring()).toBe(line);
+  });
+});
+
+describe.each([
+  ["with the page's focus", true],
+  ["with the page's focus gone", false],
+])("A on Clear (2) for the captured errors, %s", (_label, focused) => {
+  it("the ring goes at once to the Steam Input jump right above, and nothing is jumped to", async () => {
+    act(() => page.steamMove(button("Clear (2)")!));
+    page.setFocused(focused);
+    await pressClear("Clear (2)");
+    expect(button("Clear (2)")).toBeUndefined();
+    expect(page.host.textContent).toContain("No errors captured.");
+    expect(page.ring()?.textContent).toBe("Jump to Steam Input (running game)");
+    expect(page.active() === page.ring(), "the page's focus is on the ringed button").toBe(true);
+    expect(jump).not.toHaveBeenCalled();
   });
 });

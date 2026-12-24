@@ -256,8 +256,8 @@ describe("the ring after a box closes and the plugin is drawn anew", () => {
 });
 
 /*
- * The longer wait for the name must never undo what the person does meanwhile: any press that moves ends it, and so
- * does the ring turning up on one of the plugin's own stops.
+ * The longer wait for the name must never undo what the person does meanwhile: any press that moves ends it. Only a
+ * press does: Steam moves the ring by itself for a moment after a box closes.
  */
 describe("a press while the chat's name is still being drawn", () => {
   const A = 1;
@@ -269,10 +269,10 @@ describe("a press while the chat's name is still being drawn", () => {
     document.dispatchEvent(new CustomEvent("vgp_onbuttondown", { detail: { button } }));
 
   let box: HTMLElement;
-  /** A stop the person can be standing on: one of the plugin's own, or one outside it. */
-  function stop(inPlugin: boolean): HTMLElement {
+  /** A stop of the plugin's own the ring can be standing on. */
+  function stop(): HTMLElement {
     box = document.body.appendChild(document.createElement("div"));
-    if (inPlugin) box.className = "bonsai-scope";
+    box.className = "bonsai-scope";
     return box.appendChild(document.createElement("button"));
   }
 
@@ -307,20 +307,16 @@ describe("a press while the chat's name is still being drawn", () => {
     ])("%s: the ring stays where the press took it", async (_name, button) => {
       let went!: HTMLElement;
       await renameThen(() => {
-        went = stop(false);
+        went = stop();
         press(button);
         putSteamRingOn(went);
       });
       expect(steamRingHolder()).toBe(went);
     });
 
-    it("the ring on a stop of the plugin, with no press heard: it stays there", async () => {
-      let went!: HTMLElement;
-      await renameThen(() => {
-        went = stop(true);
-        putSteamRingOn(went);
-      });
-      expect(steamRingHolder()).toBe(went);
+    it("the ring on a stop of the plugin, with no press heard: it still arrives on the name", async () => {
+      const { name, arrow } = await renameThen(() => putSteamRingOn(stop()));
+      expect(where(name, arrow)).toBe("the chat's name");
     });
 
     it("a thumb resting on a stick is no press: the ring still arrives on the name", async () => {

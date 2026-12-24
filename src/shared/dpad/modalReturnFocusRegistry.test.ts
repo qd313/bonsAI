@@ -7,6 +7,7 @@ import {
   rememberModalReturnFocus,
   resetModalReturnFocusRegistry,
   restoreModalReturnFocus,
+  restoreModalReturnFocusWithRetry,
 } from "./modalReturnFocusRegistry";
 
 function mountButton(): HTMLElement {
@@ -252,5 +253,30 @@ describe("modal return-focus registry", () => {
 
     expect(transfer).not.toHaveBeenCalled();
     expect(focus).toHaveBeenCalled();
+  });
+
+  it("Steam moving the ring between two tries, with no press, does not end the return", () => {
+    vi.useFakeTimers();
+    const panel = document.body.appendChild(document.createElement("div"));
+    panel.className = "bonsai-scope";
+    const stop = panel.appendChild(document.createElement("button"));
+    const opener = panel.appendChild(document.createElement("button"));
+    const ringOn = (el: HTMLElement) => {
+      stop.classList.toggle("gpfocus", el === stop);
+      opener.classList.toggle("gpfocus", el === opener);
+    };
+    opener.addEventListener("focus", () => ringOn(opener)); // a plain focus() inside one container moves the ring
+    const onResult = vi.fn();
+    rememberModalReturnFocus("ollama-models-hub");
+
+    restoreModalReturnFocusWithRetry(onResult);
+    vi.advanceTimersByTime(0); // the first try: the opener is not drawn yet
+    ringOn(stop); // Steam's own move as the box goes
+    registerModalReturnFocusOwner("ollama-models-hub", opener);
+    vi.advanceTimersByTime(500);
+
+    expect(opener.classList.contains("gpfocus")).toBe(true);
+    expect(onResult).toHaveBeenCalledWith(true, 2);
+    vi.useRealTimers();
   });
 });

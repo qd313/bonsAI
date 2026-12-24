@@ -25,23 +25,21 @@
  * closes, focus is simply left where it is — nothing else happens.
  */
 import { isCancelDeckButtonEvent, isOkDeckButtonEvent, isPressDeckEvent } from "./focusNavigation";
-import { elementHasGamepadFocus, getUiDocument, uiGamepadFocusElement } from "./uiDocument";
+import { elementHasGamepadFocus, getUiDocument } from "./uiDocument";
 
 /** The A or B that closed the box may still be arriving at the panel this soon after; any other press is the person's. */
 const CLOSING_PRESS_MS = 150;
 
 /**
- * Listens, while a return is still trying, for the person doing something else: their press always wins.
- * `overruled(target)` is true once they have pressed anything, or once the ring has left where the last try
- * left it and stands on one of the plugin's own stops that is not the target (the tab bar apart, where a
- * closing box itself puts it).
+ * Listens, while a return is still trying, for the person pressing something: their press always wins.
+ * Only a press counts. Steam moves the ring by itself for a moment after a box closes, so where the ring
+ * stands says nothing, and every press that moves it is heard at the panel's document.
  */
 function watchForThePerson() {
   const doc = getUiDocument();
   const armedAt = Date.now();
   const types = ["vgp_onbuttondown", "keydown", "pointerdown"];
   let pressed = false;
-  let left: HTMLElement | null = null;
   const heard = (evt: Event) => {
     if (evt.type === "vgp_onbuttondown") {
       if (!isPressDeckEvent(evt)) return;
@@ -51,20 +49,7 @@ function watchForThePerson() {
   };
   types.forEach((type) => doc.addEventListener(type, heard, true));
   return {
-    overruled(target: HTMLElement | null | undefined): boolean {
-      if (pressed) return true;
-      const ring = uiGamepadFocusElement();
-      if (!ring || ring === left || target?.contains(ring)) return false;
-      // Asking whose control the ring is on, not looking for something to focus.
-      // focus-patterns-allow: telling the plugin's own stops from Steam's by ownership.
-      const ours = ring.closest(".bonsai-scope, .bonsai-chat-title") !== null;
-      // focus-patterns-allow: the tab bar is where a closing box itself leaves the ring.
-      return ours && ring.closest(".bonsai-tab-bar, .bonsai-tab-bar--strip") === null;
-    },
-    /** Where a try left the ring, so only a move after it counts. */
-    tried(): void {
-      left = uiGamepadFocusElement();
-    },
+    pressed: (): boolean => pressed,
     stop(): void {
       types.forEach((type) => doc.removeEventListener(type, heard, true));
     },
@@ -248,11 +233,10 @@ export function restoreModalReturnFocusWithRetry(
   };
   const attempt = () => {
     if (pendingReturn !== id) return person.stop(); // something else armed or cleared it meanwhile
-    if (index > 0 && person.overruled(transfers.get(id)?.drawnNow?.() ?? owners.get(id))) return done(false, index);
+    if (index > 0 && person.pressed()) return done(false, index);
     // Keep trying while the ring has not actually moved, not just while the control is unmounted:
     // stopping the moment the owner appears in the map would end at the first try.
     if (owners.has(id) && focusOwnerById(id)) return done(true, index + 1);
-    person.tried();
     index += 1;
     if (index >= delays.length) return done(false, index);
     window.setTimeout(attempt, delays[index]);

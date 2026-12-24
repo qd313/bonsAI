@@ -11,6 +11,10 @@
  * Used for: ChatsMenu.tsx, chatNameNav.ts, modalReturnFocusRegistry.ts, useBonsaiPluginShell.ts.
  * Does not: Prove when Steam itself lands the ring as the box closes; only the Deck shows that, so both
  *           orders (before the return, and after it) are tested.
+ *           On 2026-12-24 all four ways out of the rename box ended on Quick Access's own heading: closing a box
+ *           draws the plugin anew, the name row is a new element drawn only once the chats are read, and the
+ *           return looked for the old one and gave up after half a second
+ *           (workshop:test-evidence/plan114-B7-RENAME-MEASURE.json). The last block draws that rebuild.
  */
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,7 +77,7 @@ function mount(onOpenDesktopNoteSave?: () => void) {
   const main = render(<ShellMainTab onOpenDesktopNoteSave={onOpenDesktopNoteSave} />);
   const name = title.container.querySelector<HTMLElement>(".bonsai-chat-title__name") as SteamEl;
   const arrow = title.container.querySelector<HTMLElement>("button.DialogButton")!;
-  return { name, arrow, main: main.container };
+  return { name, arrow, main: main.container, title: title.container, unmountMain: main.unmount };
 }
 
 const advance = async (ms: number) => {
@@ -91,6 +95,23 @@ async function pressA(el: SteamEl) {
 
 const action = (main: HTMLElement, id: string) =>
   main.querySelector<HTMLElement>(`.bonsai-chats-menu__action--${id}`) as SteamEl;
+
+/**
+ * The box closes and the plugin is drawn anew, as on the Deck: the old Main tab goes (the name row with it), the ring
+ * is left on Quick Access's own heading, and the new Main tab draws the name row `nameAfterMs` later, once the chats
+ * are read. Returns the new name row.
+ */
+async function closeAndRebuild(screen: ReturnType<typeof mount>, close: () => void, nameAfterMs: number) {
+  const heading = document.body.appendChild(document.createElement("button"));
+  heading.setAttribute("aria-label", "Quick Access heading");
+  await act(async () => close());
+  act(() => screen.unmountMain());
+  putSteamRingOn(heading);
+  await advance(nameAfterMs);
+  render(<ShellMainTab />);
+  await advance(3000);
+  return screen.title.querySelector<HTMLElement>(".bonsai-chat-title__name") as SteamEl;
+}
 
 const where = (name: HTMLElement, arrow: HTMLElement) => {
   const ring = steamRingHolder();
@@ -177,5 +198,49 @@ describe("the ring after a box opened from the chats menu closes", () => {
     putSteamRingOn(arrow);
     await advance(2000);
     expect(where(name, arrow)).toBe("Decky's back arrow");
+  });
+});
+
+describe("the ring after a box closes and the plugin is drawn anew", () => {
+  type Box = { onCancel: () => void; onConfirm: (label: string) => void; onKeep: () => void };
+  const lastBox = () => hoisted.modals.at(-1)!.props as Box;
+  const WAYS: Array<[string, "rename" | "delete", () => void]> = [
+    ["Rename chat, B or Cancel", "rename", () => lastBox().onCancel()],
+    ["Rename chat, Save", "rename", () => void lastBox().onConfirm("a new name")],
+    ["Delete chat, Cancel or B", "delete", () => lastBox().onKeep()],
+  ];
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.querySelector('[aria-label="Quick Access heading"]')?.remove();
+  });
+
+  describe.each([
+    ["with the page's focus", true],
+    ["with the page's focus gone", false],
+  ])("%s", (_label, focused) => {
+    describe.each([
+      ["the name drawn again at once", 100],
+      ["the chats read a second later", 1000],
+    ])("%s", (_when, nameAfterMs) => {
+      it.each(WAYS)("%s: the ring is on the chat's name", async (_way, id, close) => {
+        vi.spyOn(document, "hasFocus").mockReturnValue(focused);
+        const screen = mount();
+        await runAction(screen.name, screen.main, id);
+        putSteamRingOn(null);
+        const name = await closeAndRebuild(screen, close, nameAfterMs);
+        expect(name, "the name row is a new element").not.toBe(screen.name);
+        expect(where(name, screen.arrow)).toBe("the chat's name");
+      });
+    });
+  });
+
+  it("the delete icon's box, Cancel: the ring is back on the delete icon", async () => {
+    const screen = mount();
+    const icon = () => screen.title.querySelector<HTMLElement>('[aria-label="Delete chat"]') as SteamEl;
+    await pressA(icon());
+    putSteamRingOn(null);
+    await closeAndRebuild(screen, () => lastBox().onKeep(), 1000);
+    expect(steamRingHolder()).toBe(icon());
   });
 });

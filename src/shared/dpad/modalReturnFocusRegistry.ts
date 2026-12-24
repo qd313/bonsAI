@@ -89,8 +89,16 @@ export type ModalReturnFocusId =
  * Steam's own transfer onto a return target that sits in another Steam container, where a plain
  * `focus()` does not move the ring: the chat's name in Decky's title bar. Returns
  * whether Steam took it; whether the ring really landed is still read off the element.
+ *
+ * `drawnNow` is for a target that closing a box draws anew, later than the box's close: it gives the
+ * element drawn at the moment of the check (null while there is none), in place of the one registered as
+ * the box opened, which is gone by then. Such a return is also tried for longer.
  */
-export type ModalReturnTransfer = () => boolean;
+export type ModalReturnTransfer = (() => boolean) & { drawnNow?: () => HTMLElement | null };
+
+/* The chat's name row is drawn again only once the chats are read: on the Deck the three short tries had
+   all passed by then, and the ring stayed on Quick Access's own heading. */
+const DRAWN_LATE_DELAYS_MS = [0, 120, 320, 500, 700, 1000];
 
 const owners = new Map<ModalReturnFocusId, HTMLElement>();
 const transfers = new Map<ModalReturnFocusId, ModalReturnTransfer>();
@@ -184,6 +192,7 @@ export function restoreModalReturnFocusWithRetry(
     onResult?.(false, 0);
     return;
   }
+  const delays = transfers.get(id)?.drawnNow ? DRAWN_LATE_DELAYS_MS : delaysMs;
   let index = 0;
   const attempt = () => {
     if (pendingReturn !== id) return; // something else armed or cleared it meanwhile
@@ -195,14 +204,14 @@ export function restoreModalReturnFocusWithRetry(
       return;
     }
     index += 1;
-    if (index >= delaysMs.length) {
+    if (index >= delays.length) {
       pendingReturn = null;
       onResult?.(false, index);
       return;
     }
-    window.setTimeout(attempt, delaysMs[index]);
+    window.setTimeout(attempt, delays[index]);
   };
-  window.setTimeout(attempt, delaysMs[0]);
+  window.setTimeout(attempt, delays[0]);
 }
 
 /**
@@ -235,7 +244,7 @@ function focusOwnerById(id: ModalReturnFocusId): boolean {
   const transfer = transfers.get(id);
   if (transfer) {
     transfer();
-    return elementHasGamepadFocus(el);
+    return elementHasGamepadFocus(transfer.drawnNow ? transfer.drawnNow() : el);
   }
 
   // Same target ladder as replyStopRegistry: Decky's focusable Panel wrapper first, then the

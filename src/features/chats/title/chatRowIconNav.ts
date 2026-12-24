@@ -19,7 +19,7 @@
  * Does not: Decide when the ring moves; callers do. Does not draw anything.
  */
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavFocusId, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
-import { catchArrowLandingAfterReturn, returnRingToChatName } from "./chatNameNav";
+import { catchArrowLandingAfterReturn, chatNameElement, returnRingToChatName } from "./chatNameNav";
 
 export type ChatIconKind = "new" | "delete";
 
@@ -73,6 +73,8 @@ export function returnRingAfterDeleteBox(): boolean {
   }
   return returnRingToChatName();
 }
+returnRingAfterDeleteBox.drawnNow = (): HTMLElement | null =>
+  (afterDeleteBox === "delete-icon" && elements.delete) || chatNameElement();
 
 /** Test-only reset. */
 export function resetChatRowIconNav(): void {

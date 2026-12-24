@@ -102,6 +102,8 @@ export function returnRingToChatName(): boolean {
   catchArrowLandingAfterReturn();
   return took;
 }
+/* Closing a box draws the name row anew, later: the return reads the name drawn at that moment. */
+returnRingToChatName.drawnNow = chatNameElement;
 
 /** Test-only reset. */
 export function resetChatNameNav(): void {

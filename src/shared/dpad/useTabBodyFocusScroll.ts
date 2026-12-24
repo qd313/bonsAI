@@ -30,6 +30,11 @@
  * plan keeps the control in is the pane's own `scroll-padding` (Steam's 116 px at the top and 80 at the
  * bottom), read off the pane, so what the plan leaves is what Steam's scroll leaves alone.
  *
+ * While the panel's page has lost the browser's focus no focus event comes at all, though Steam's ring walks on: the
+ * help strip kept an earlier row's words and the plan never ran (workshop:test-evidence/plan114-B7F-RC-CLEAR-RING.json).
+ * There the ring's own arrival is the landing (ringArrival.ts), and a hop through `focusInTabBody` plans nothing itself:
+ * Steam may refuse it, and the ring then lands elsewhere or stays.
+ *
  * Landing watchers (the folded tabs' help strip): a tab can register one watcher, run first at
  * every landing in its body, on the same event, before the plan. The watcher hands back how much of
  * the pane's bottom it now covers (the strip, sized for the ringed row's text), and the plan's bottom
@@ -46,7 +51,9 @@
  */
 import { useEffect, type RefObject } from "react";
 import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
+import { onRingArrivalWithoutFocus } from "./ringArrival";
 import { planTabBodyScroll, type PlanBox } from "./tabBodyScrollPlan";
+import { uiWindowMissingFocus } from "./uiDocument";
 
 /**
  * Steam's own margins on the pane (docs/lessons-learned.md), used when the pane's style cannot be read.
@@ -310,7 +317,10 @@ function placeFor(body: BodyState, target: HTMLElement, again = false): boolean 
  */
 export function focusInTabBody(el: HTMLElement): void {
   for (const body of bodies) {
-    if (body.root === el || !body.root.contains(el) || !placeFor(body, el)) continue;
+    if (body.root === el || !body.root.contains(el)) continue;
+    /* The page has lost the browser's focus: the landing is wherever Steam's ring arrives, and is planned there. */
+    if (uiWindowMissingFocus()) return el.focus({ preventScroll: true });
+    if (!placeFor(body, el)) continue;
     /* Its focus event fires inside this call and finds the flag; one that does not fire (already focused) must not leave it set. */
     body.planned = el;
     try {
@@ -462,16 +472,24 @@ export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, ta
       placeFor(body, target);
     };
     /* The ring left the body (the tab bar, a floating button outside it): the watcher hides what it showed. */
-    const onFocusOut = (event: FocusEvent) => {
-      const next = event.relatedTarget as Node | null;
-      if (next && root.contains(next)) return;
+    const left = () => {
       if (body.tabId !== null) landingWatchers.get(body.tabId)?.watcher(null);
     };
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (!next || !root.contains(next)) left();
+    };
+    /* The same two, told by Steam's ring, while the page sends no focus events. */
+    const stopHearingRing = onRingArrivalWithoutFocus(root.ownerDocument, (el) => {
+      if (!root.contains(el)) left();
+      else if (el !== root) placeFor(body, el);
+    });
 
     root.addEventListener("focusin", onFocusIn, true);
     root.addEventListener("focusout", onFocusOut, true);
     root.addEventListener("pointerdown", onPointer, true);
     return () => {
+      stopHearingRing();
       root.removeEventListener("focusin", onFocusIn, true);
       root.removeEventListener("focusout", onFocusOut, true);
       root.removeEventListener("pointerdown", onPointer, true);

@@ -528,6 +528,14 @@ Times are local.
   "Connected" of an old PC address stayed under a new one, and a late answer could bring the old address back (CA). Down skipped "AI models" without the focus (AM).
 - **Why the tests had not seen the last one:** Steam draws its highlight a moment after the move, our stand-in drew it at once. Lane LR runs all such tests with a late one.
 - **14:43, the sixth build is on the Deck. 14:56:** the Chats menu and all four ways out of the rename box pass there, with and without the focus.
+- **15:36, block 7F is done on the sixth build:** the Chats menu, the two Clear buttons, an answer cut off early, the switch for unknown models and "no answer" pass. The return to the chat's name is
+  0.1 to 0.35 seconds quicker, 1.7 in all. One row failed on old words: a raw timeout line when a PC does not answer. Six such words and calls went to plan 117.
+- **15:41, all stand-ins draw the highlight late now, as Steam does** (lane LR): 434 test files, two real skips found and repaired before anybody met them: the strategy choices, and Up from a cover.
+- **15:55 to 16:39, the help words at the bottom (lane HS):** without the panel's focus they stayed on an earlier row. The first repair also placed the page, and the Deck showed it fighting with Steam's own
+  slide: there, back, and there again. It had not landed. Now Steam alone moves the page in that state. Passed on the eighth build, landed 16:45.
+- **16:05, plan 117 has landed,** with board 22 picked. Plan 116 is a part of it.
+- **17:00, block 7G is done on the eighth build:** AI models, the old "Connected", the strategy choices and the cover pass. Measured: with normal focus Steam's highlight comes 17 ms after a step.
+- **17:01, the ninth build is on the Deck and block G has started:** first Up from "Close all" (lane FU), then Steam goes offline and the games run.
 
 ## 16. The report
 

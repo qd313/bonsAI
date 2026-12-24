@@ -38,6 +38,7 @@ const CHECKING_WORDS = "Checking which models can answer…";
 const STARTER = "Install the starter set";
 
 const q = (el: ParentNode, sel: string) => el.querySelector<HTMLElement>(sel)!;
+/** The title line is drawn by the outer box, one redraw after the list it counts: wait for its words, never read them once. */
 const countLine = (c: HTMLElement) => q(c, ".bonsai-pullmodels-header-line").textContent;
 const row = (c: HTMLElement) => q(c, ".bonsai-pullmodels-tryorder");
 const slots = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>(".bonsai-pullmodels-list .bonsai-pullmodels-slot"));
@@ -107,7 +108,7 @@ describe("the AI models box while the Deck's AI is asked", () => {
     const answer = byHand();
     const c = drawHub(DECK);
     openModelWords({ container: c } as never);
-    expect(countLine(c)).toBe("Installed: checking…");
+    await waitFor(() => expect(countLine(c)).toBe("Installed: checking…"));
     expect(allQuestionMarks(c)).toBe(true);
     expect(row(c).textContent).toContain(CHECKING_WORDS);
     expect(button(c, STARTER)).toBeNull();
@@ -170,7 +171,7 @@ describe("the AI models box when the Deck's AI does not answer", () => {
     pressA();
     pressA();
     expect(looks()).toBe(before + 1);
-    expect(countLine(c)).toBe("Installed: checking…");
+    await waitFor(() => expect(countLine(c)).toBe("Installed: checking…"));
     expect(row(c).textContent).toBe(`Try again${CHECKING_WORDS}`);
     expect(steamRingHolder()).toBe(again);
 
@@ -223,9 +224,11 @@ describe("the AI models box when the Deck's AI does not answer", () => {
     setRpcHandler("test_ollama_connection", () => new Promise((resolve) => (late = resolve)));
     const c = drawHub(DECK);
     await act(() => vi.advanceTimersByTimeAsync(60_000));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(countLine(c)).toBe("Installed: no answer");
     expect(toasts()).toHaveLength(0);
     late(TWO);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(countLine(c)).toContain("Installed (2) ·");
     expect(button(c, "Try again")).toBeNull();
@@ -240,7 +243,7 @@ describe("a real answer that there is no model", () => {
     setRpcHandler("test_ollama_connection", () => answer);
     const c = drawHub(DECK);
     await waitFor(() => expect(button(c, STARTER)).not.toBeNull());
-    expect(countLine(c)).toContain("Installed (0)");
+    await waitFor(() => expect(countLine(c)).toContain("Installed (0)"));
     expect(button(c, "Try again")).toBeNull();
     expect(slots(c).every((s) => s.textContent === "")).toBe(true);
   });

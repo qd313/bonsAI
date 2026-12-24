@@ -522,7 +522,8 @@ describe("the words that left the top of the box are still in it", () => {
     const c = await openBox(DECK);
     const tools = q(c, ".bonsai-models-hub-title-tools");
     expect(tools.contains(q(c, ".bonsai-models-hub-advanced-link"))).toBe(true);
-    expect(c.querySelectorAll(".bonsai-pullmodels-header")).toHaveLength(1);
+    await waitFor(() => expect(c.querySelectorAll(".bonsai-pullmodels-header")).toHaveLength(1));
+    await waitFor(() => expect(tools.querySelector(".bonsai-pullmodels-header-line")!.textContent).toMatch(/^Installed \(2\) · /));
     const lines = Array.from(tools.querySelectorAll(".bonsai-pullmodels-header-line")).map((l) => Array.from(l.children).map((s) => s.textContent));
     expect(lines[0][0]).toMatch(/^Installed \(2\) · /);
     expect(lines[1][0]).toBe("Queue 0 · < 0.1 GB");

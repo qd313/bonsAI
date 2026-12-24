@@ -469,6 +469,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Retry). A opens Show details on the Session chip, and B is Steam's. Nothing under the answer leads back up to it.
   `focusIntoAnswerFromAbove` is the one way into an answer from above. Owner: `liveTurnFocusGraph.ts`,
   `buildTurnHeaderElement.tsx`. Pinned by `MainTabChatTranscript.summaryNote.test.tsx`.
+- **The summing-up line** (one stop, `sum-up-note`): the last stop of the chat, above the hint row and the suggestion
+  buttons. Owner: `ChatSumUpEnd.tsx`.
 - **The answer's sections** (one stop per section of the answer bubble. Underlined words and covers are stops inside a section). Down and Up walk the sections, Right on the last section goes to Copy. **Down from the end of an answer never
   goes up.** It tries only stops drawn below the answer (the choices, the checklist, Helpful, the "What went wrong?"
   choices, the note card or "Suggest as a tip", Show details), and says no when there are none, so the walk goes on to the
@@ -788,6 +790,7 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `PullModelsModal.listRoom.test.tsx` (the walk with a try-order host, on the Deck and on a PC, on every Text size, five whole
   rows at the top and never under four), `pullModelsStripMove.test.ts` (the pure choice), `pullModelWords.test.ts` and
   `pullModelsListLayout.test.ts`.
+  **Try again:** the try-order row's only stop while the Deck's AI is silent. The row carries its Up and Down.
 
 ### 4.6 Left out to Steam's menu
 

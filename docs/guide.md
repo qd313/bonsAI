@@ -211,7 +211,9 @@ confirm in the **Delete chat** box. Cancel, or B, keeps all ten.
 
 **Sum up this chat** is at the top of the **Session** tab inside **Show details**. It writes a short
 card of what the AI remembers from the chat, and may suggest a better name. A long chat also sums
-itself up on its own, so older parts aren't forgotten.
+itself up on its own, so older parts aren't forgotten. While it works, a line at the end of the chat says
+"Summing up the chat so far", then "The chat is summed up. Press to read what it kept." After a long answer
+that line may stand below what you see.
 
 ## Voice input
 
@@ -318,7 +320,7 @@ The model policy decides which licenses are allowed:
 |---|---|
 | **Open source only** | Models under open source licenses (Apache 2.0 or MIT), such as Qwen 3, Gemma 4, Granite and gpt-oss. The default, and the recommended one |
 | **Also try open-weight models** | Also models whose weights are public but whose license is the maker's own, such as Llama, Gemma 3 and older |
-| **Any installed model** | Anything you've installed, once you unlock it |
+| **Any installed model** | Every model you have installed, also ones bonsAI does not know. Turn on **Use models bonsAI does not know** under **Advanced**. That turns **Open source only** off. |
 
 The middle level also uses **community copies**: models someone put on Ollama's site or on hf.co under their own name, such as
 `hf.co/someone/qwen3-4b-gguf`. bonsAI goes by the name only. It cannot check who made a copy, what is inside it, or what
@@ -327,7 +329,7 @@ A copy whose name does not start like a model bonsAI knows is used only at **Any
 
 The starter model, Gemma 4 (gemma4:e2b-it-qat), is open source (Apache 2.0). Two small Qwen models are not: Qwen 2.5 VL 3B and Qwen 2.5 3B carry the Qwen Research license (research use only), so neither is open source and **Open source only** neither lists nor tries them; they show up once you allow open-weight models. These labels were checked on
 2026-09-29; they're a guide, not legal advice. The full list is in
-[troubleshooting](troubleshooting.md#model-licenses-and-the-tiers).
+[troubleshooting](troubleshooting.md#model-licenses-and-the-levels).
 
 ## Permissions
 

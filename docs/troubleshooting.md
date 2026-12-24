@@ -26,7 +26,7 @@ Words in **bold** are labels you see on screen. The tabs are Search, Main, Ollam
 - [Models](#models)
   - [Starter set: Install the starter set](#starter-set-install-the-starter-set)
   - [The AI models box and the order models are tried in](#the-ai-models-box-and-the-order-models-are-tried-in)
-  - [Model licenses and the tiers](#model-licenses-and-the-tiers)
+  - [Model licenses and the levels](#model-licenses-and-the-levels)
   - [Ollama HTTP 404 with Gemma or another model](#ollama-http-404-with-gemma-or-another-model)
 - [Permissions tab](#permissions-tab)
   - [A download will not start](#a-download-will-not-start)
@@ -212,13 +212,13 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 
 ### Starter set: Install the starter set
 **What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models, or any time from **Ollama** tab → **AI & models** → **AI models** → **Install the starter set**.
-- The answer model `gemma4:e2b-it-qat`. It reads text and pictures and is under Apache 2.0, so it counts as Tier 1.
+- The answer model `gemma4:e2b-it-qat`. It reads text and pictures and is under Apache 2.0, so it counts as open source.
 - The note-search model `nomic-embed-text`.
 - The speech models `tiny.en` and `base.en`, and the voice engine.
 
 A box lists where each download comes from and its size before anything starts. It says "About 5.3 GB in all". With Ollama itself it is about 6.9 GB. Anything you left out on the first-time setup stays out. The voice engine downloads even with the microphone permission off. **Internet downloads** must be on in Permissions.
 
-`qwen2.5vl:3b` and `qwen2.5:3b` are not open source (Qwen's research-only licence). See [Model licenses and the tiers](#model-licenses-and-the-tiers).
+`qwen2.5vl:3b` and `qwen2.5:3b` are not open source (Qwen's research-only licence). See [Model licenses and the levels](#model-licenses-and-the-levels).
 
 ### The AI models box and the order models are tried in
 **Open it:** **Ollama** tab → **AI & models** → **AI models**. The button shows your licence level beside its name.
@@ -239,48 +239,48 @@ A box lists where each download comes from and its size before anything starts. 
 
 **Big models:** **Allow high-VRAM models in routing** is under **Advanced**. Off: a big model keeps its place but is marked **Skipped: too big**, because Ask passes over it. On: big models you pull from now on go to the top of the order. Models already installed keep the place they had.
 
-### Model licenses and the tiers
+### Model licenses and the levels
 
 bonsAI sorts models by family name. Where the licence depends on size, it also reads the size in the tag. It goes by the name only. This is a guide, not legal advice. Families were checked on 2026-09-29 against each model's Ollama page and its maker's model card on Hugging Face. The exact tags in the table's last notes were checked on 2026-11-17.
 
 The three levels:
-- **Open source only (recommended)** is Tier 1. It is the default.
-- **Also try open-weight models** is Tier 2.
-- **Any installed model** is Tier 3. It also needs the switch **Allow non-FOSS and unclassified Ollama tags (Tier 3)** under **Advanced**.
+- **Open source only (recommended)**. It is the default.
+- **Also try open-weight models**.
+- **Any installed model**: every model you have installed, also ones bonsAI does not know. Turn on **Use models bonsAI does not know** under **Advanced**. That turns **Open source only** off.
 
-In the AI models box, the **Open source only** switch moves between Tier 1 and Tier 2. A model outside your level is dimmed, never hidden. **Advanced** has a **Read model policy (README)…** button that opens the guide's [AI models and licences](guide.md#ai-models-and-licences) section.
+In the AI models box, the **Open source only** switch moves between the first two levels. A model outside your level is dimmed, never hidden. **Advanced** has a **Read model policy (README)…** button that opens the guide's [AI models and licences](guide.md#ai-models-and-licences) section.
 
-| Model | License | Tier |
+| Model | License | Level |
 |---|---|---|
-| Qwen 3, Qwen 3.5, Qwen 3-VL, Qwen 2.5 (0.5b, 1.5b, 7b, 14b, 32b), Qwen 2.5 coder (all but 3b), Qwen 2.5 VL 7b and 32b, Qwen 2 (all but 72b) | Apache 2.0 | 1 |
-| Qwen 2.5 VL 3b, Qwen 2.5 3b | Qwen Research on Qwen's cards (Ollama's qwen2.5vl page lists Apache 2.0) | 2 (not open source) |
-| Qwen 2.5 72b, Qwen 2.5 VL 72b, Qwen 2.5 coder 3b, Qwen 2 72b | Qwen's own licenses | 2 |
-| Qwen 1.5 (`qwen`) | Tongyi Qianwen licenses | 2 |
-| Gemma 4 | Apache 2.0 | 1 |
-| Gemma, Gemma 2, Gemma 3 | Gemma Terms of Use | 2 |
-| Granite | Apache 2.0 | 1 |
-| gpt-oss | Apache 2.0 | 1 |
-| Phi, Phi 3, TinyLlama, OpenChat | MIT or Apache 2.0 | 1 |
-| llava 7b, 34b | Apache 2.0 (Mistral or Yi based) | 1 |
-| llava 13b, llava-llama3 | Llama 2 / Llama 3 license | 2 |
-| llava-phi3 | No license stated on Ollama or the maker's card. Its base, Phi 3, is MIT | 1, unconfirmed |
-| Vicuna, orca-mini | Llama 1 / Llama 2 license, or CC BY-NC-SA | 2 |
-| Llama 2, 3, 3.2 (and vision) | Meta's Llama licenses | 2 |
-| `mistral:7b`, `deepseek-r1:1.5b`, `deepseek-r1:7b`, `smollm2:1.7b`, `moondream` (the three tags `moondream`, `moondream:latest`, `moondream:1.8b`) | Apache 2.0 (Mistral, SmolLM2, Moondream) or MIT (DeepSeek R1), read on each tag's own Ollama page. Only Ollama's own library names count, not a copy | 1 |
-| Every other size of Mistral, Mixtral, Yi, InternVL, InternLM | Apache 2.0 for the versions checked, but these families have other licenses at other sizes | 2 (kept cautious) |
-| Every other size of DeepSeek | MIT for R1. The 8b and 70b distills are built on Llama. DeepSeek Coder has its own license | 2 (kept cautious) |
-| LFM (Liquid) | LFM Open License v1.0 | 2 |
-| Nous Hermes, Dolphin | Follow the base model: Apache 2.0 or a Llama license | 2 |
-| SOLAR | CC BY-NC 4.0 (non-commercial) | 2 |
-| MiniCPM and any other name bonsAI does not know | The maker's own license | 3 (needs the Tier 3 switch) |
-| A community copy: a name with an owner or `hf.co` in front, such as `someone/mistral:7b` or `hf.co/someone/qwen3-4b-gguf` | The copier's own license. bonsAI goes by the name only and does not check it. It may differ from the original model's | 2 if the name starts like a family above, otherwise 3. Never 1 |
+| Qwen 3, Qwen 3.5, Qwen 3-VL, Qwen 2.5 (0.5b, 1.5b, 7b, 14b, 32b), Qwen 2.5 coder (all but 3b), Qwen 2.5 VL 7b and 32b, Qwen 2 (all but 72b) | Apache 2.0 | Open source |
+| Qwen 2.5 VL 3b, Qwen 2.5 3b | Qwen Research on Qwen's cards (Ollama's qwen2.5vl page lists Apache 2.0) | Open-weight (not open source) |
+| Qwen 2.5 72b, Qwen 2.5 VL 72b, Qwen 2.5 coder 3b, Qwen 2 72b | Qwen's own licenses | Open-weight |
+| Qwen 1.5 (`qwen`) | Tongyi Qianwen licenses | Open-weight |
+| Gemma 4 | Apache 2.0 | Open source |
+| Gemma, Gemma 2, Gemma 3 | Gemma Terms of Use | Open-weight |
+| Granite | Apache 2.0 | Open source |
+| gpt-oss | Apache 2.0 | Open source |
+| Phi, Phi 3, TinyLlama, OpenChat | MIT or Apache 2.0 | Open source |
+| llava 7b, 34b | Apache 2.0 (Mistral or Yi based) | Open source |
+| llava 13b, llava-llama3 | Llama 2 / Llama 3 license | Open-weight |
+| llava-phi3 | No license stated on Ollama or the maker's card. Its base, Phi 3, is MIT | Open source, unconfirmed |
+| Vicuna, orca-mini | Llama 1 / Llama 2 license, or CC BY-NC-SA | Open-weight |
+| Llama 2, 3, 3.2 (and vision) | Meta's Llama licenses | Open-weight |
+| `mistral:7b`, `deepseek-r1:1.5b`, `deepseek-r1:7b`, `smollm2:1.7b`, `moondream` (the three tags `moondream`, `moondream:latest`, `moondream:1.8b`) | Apache 2.0 (Mistral, SmolLM2, Moondream) or MIT (DeepSeek R1), read on each tag's own Ollama page. Only Ollama's own library names count, not a copy | Open source |
+| Every other size of Mistral, Mixtral, Yi, InternVL, InternLM | Apache 2.0 for the versions checked, but these families have other licenses at other sizes | Open-weight (kept cautious) |
+| Every other size of DeepSeek | MIT for R1. The 8b and 70b distills are built on Llama. DeepSeek Coder has its own license | Open-weight (kept cautious) |
+| LFM (Liquid) | LFM Open License v1.0 | Open-weight |
+| Nous Hermes, Dolphin | Follow the base model: Apache 2.0 or a Llama license | Open-weight |
+| SOLAR | CC BY-NC 4.0 (non-commercial) | Open-weight |
+| MiniCPM and any other name bonsAI does not know | The maker's own license | Any installed (needs the switch under Advanced) |
+| A community copy: a name with an owner or `hf.co` in front, such as `someone/mistral:7b` or `hf.co/someone/qwen3-4b-gguf` | The copier's own license. bonsAI goes by the name only and does not check it. It may differ from the original model's | Open-weight if the name starts like a family above, otherwise Any installed. Never Open source |
 
 ### Ollama HTTP 404 with Gemma or another model
 **What you see:** Ask fails with **HTTP 404** for a model you thought you had installed.
 
 **Why:** Ollama needs the **exact tag**. A tag such as `gemma4:4b` is not in Ollama's public library. These tags are: `gemma4:e2b-it-qat` (the starter model), `gemma4:e2b` (used when the QAT tag is missing from the registry), `gemma4:e4b-it-qat`, `gemma4:12b-it-qat` and `gemma4:latest` (the same as `gemma4:e4b`, and bigger).
 
-**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at Tier 1. Gemma 3 and older need Tier 2.
+**Fix:** Pull the model from the AI models box. Pick it from the list, or use **Type a name** and give the exact tag. Gemma 4 tags work at **Open source only**. Gemma 3 and older need **Also try open-weight models**.
 
 **Checks:**
 1. List what is installed: `curl -s http://127.0.0.1:11434/api/tags` (or your PC's address).

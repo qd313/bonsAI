@@ -822,10 +822,11 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 style={{
                   marginBottom: 2,
                   minHeight: 38,
+                  // As wide as its longest word: "connection" outgrew a fixed 68 at Text size Large.
+                  width: "min-content",
                   minWidth: 68,
                   height: 38,
-                  maxWidth: 68,
-                  padding: "0 8px",
+                  padding: "0 4px",
                   fontSize: textPx(11),
                   fontWeight: 600,
                   borderRadius: 4,

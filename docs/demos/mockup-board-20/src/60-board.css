@@ -1,0 +1,99 @@
+<style>
+/* Board 20. Every name starts with t10. */
+/* The kit's own intro (two lists and a how-to line) is not used: each tab brings its own few lines. */
+.brief { display: block; margin-bottom: 6px; }
+.brief > section, .brief > .note-box, .brief > .summary, .brief h2 small, .tabbtn .tab-stars, .overall > p { display: none; }
+.brief h2 { margin-bottom: 14px; }
+.brief p.t10-lead { font-size: 17px; line-height: 1.45; color: var(--ink); max-width: 62ch; margin: 0 0 8px; }
+.opt { grid-template-columns: minmax(0, 1fr); }
+.opt-desc:empty { display: none; }
+.t10-line { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.t10-sug > span { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--leaf-ink); background: var(--leaf); }
+
+/* tab 3: the story */
+.t10-story { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.brief .t10-story li { display: flex; align-items: center; gap: 14px; margin: 0; max-width: none; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--card-line); font-size: 19px; line-height: 1.3; color: var(--ink); }
+.t10-pic { flex: none; width: 74px; height: 50px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: #0e141b; }
+.t10-pic i { font-style: normal; width: 28px; height: 34px; display: grid; place-items: center; border-radius: 5px; background: #22303f; border: 1px solid #3d5268; color: #fcd34d; font-size: 16px; }
+.t10-pic b { font: 700 30px/1 var(--q-font); color: #f5b942; }
+
+/* tab 1: the two photos, one above the other */
+.t10-photos { display: grid; gap: 12px; }
+.t10-photos figure { margin: 0; }
+.t10-photos figcaption { font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+.t10-photos img { display: block; width: 100%; max-width: 640px; height: auto; border-radius: 8px; border: 1px solid var(--card-line); }
+
+/* tab 1: the top of the box. Colours from the box itself, letters one and a half times its size. */
+.t10-box { background: #0e141b; border: 2px solid #272d36; border-bottom: 0; border-radius: 4px 4px 0 0; padding: 16px 16px 20px; font-family: var(--q-font); color: #dcdedf; min-width: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+.t10-box h5 { margin: 0; font-size: 25px; line-height: 1.2; font-weight: 700; color: #fff; }
+.t10-count { margin: 4px 0 0; font-size: 18px; line-height: 1.35; color: #8fa8c4; }
+.t10-count b { color: #fff; font-weight: 700; }
+.t10-count b.amber { color: #fbbf24; }
+.t10-say { display: grid; gap: 8px; justify-items: start; align-content: start; margin: 12px 0; min-height: 112px; }
+.t10-say p { margin: 0; font-size: 15.5px; line-height: 1.4; color: #9fb7d5; }
+.t10-btns { display: flex; gap: 8px; }
+.t10-btns span, .t10-btns button { display: inline-block; min-height: 38px; padding: 7px 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #dce8f4; font: 400 15.5px/1.4 var(--q-font); }
+.t10-btns button { cursor: pointer; touch-action: manipulation; border-color: rgba(255,255,255,.4); }
+.t10-btns span.on { border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.18); color: #e0f2fe; }
+.t10-mods { list-style: none; margin: 0; padding: 0; }
+.t10-mods li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(72,98,124,.45); font-size: 17px; font-weight: 700; color: #f0f6fc; }
+.t10-mods li > i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; font: 700 20px/1 var(--q-font); border: 1px solid rgba(255,255,255,.22); border-radius: 4px; background: rgba(0,0,0,.28); }
+.t10-mods li > i.star { border-color: transparent; background: none; color: #fcd34d; }
+.t10-mods li > i.q { border-color: transparent; background: none; color: #fbbf24; font-size: 24px; }
+.t10-mods li > small { margin-left: auto; font-weight: 400; font-size: 14.5px; color: #9fb7d5; white-space: nowrap; }
+
+/* tab 3: the switch, and the model's line */
+.t10-part { margin: 0; min-width: 0; }
+.t10-part figcaption { font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+.t10-box.whole { border: 2px solid #272d36; border-radius: 4px; padding: 14px; -webkit-mask-image: none; mask-image: none; }
+.t10-box.whole > p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #9fb7d5; }
+.t10-swrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.t10-swrow b { font-size: 18px; line-height: 1.3; font-weight: 400; color: #fff; }
+.t10-sw { flex: none; position: relative; width: 54px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: #3d4450; cursor: pointer; touch-action: manipulation; }
+.t10-pic .t10-sw { transform: scale(.85); }
+.t10-pic .t10-sw i, .t10-sw i { position: absolute; left: 2px; top: 2px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fdfeff; transition: left .15s; }
+.t10-sw[aria-checked="true"] { background: #1a9fff; }
+.t10-pic .t10-sw[aria-checked="true"] i, .t10-sw[aria-checked="true"] i { left: 24px; }
+.t10-box.whole .t10-mods li { border: 0; padding: 0; min-height: 44px; }
+.t10-mods em { display: block; margin-top: 2px; font-style: normal; font-weight: 400; font-size: 14.5px; line-height: 1.35; color: #9fb7d5; }
+.t10-mods li > i.open { border-color: transparent; background: none; color: #9ce7ff; }
+.t10-mods li.dim > i, .t10-mods li.dim > span { color: #8b98a6; }
+.t10-gone { padding: 16px 14px; border: 2px dashed var(--card-line); border-radius: 4px; font-size: 16px; color: var(--ink-2); }
+
+/* tab 2: a cut-out of the Ollama tab at the Deck's own size (OllamaWhereAiRunsSection.tsx, scopeBase.ts). --s is the Text size. */
+.t10-pair { display: grid; gap: 12px; padding: 12px 0; border-radius: 10px; background: radial-gradient(120% 80% at 50% 0%, #1b2632 0%, #0b1016 75%); justify-items: center; }
+.t10-fig { margin: 0; width: 319px; }
+.t10-fig figcaption { font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+.t10-cut { width: 288px; padding: 8px 16px 10px; background: #131b24; border-inline: 1px solid #1c2530; font-family: var(--q-font); color: #dcdedf; }
+.t10-lab { font-variant: small-caps; letter-spacing: .06em; font-size: calc(11px * var(--s)); line-height: 1.25; font-weight: 600; color: #b8c6d6; margin-bottom: 2px; }
+.t10-field { height: 40px; line-height: 40px; padding: 0 16px; background: #2b3038; color: #8b929a; font-size: 16px; }
+.t10-room { position: relative; }
+.t10-room > .t10-in { display: flow-root; }
+.t10-hint { font-size: calc(12px * var(--s)); line-height: 1.4; color: #6b7c90; margin-top: 4px; overflow-wrap: anywhere; }
+.t10-ip { font-size: calc(12px * var(--s)); line-height: 1.4; color: #6b7c90; margin: 6px 0; }
+.t10-ip span { color: #8fa0b4; }
+.t10-b { flex: 0 0 auto; height: 38px; margin-bottom: 2px; padding: 0 4px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.35; border-radius: 4px; font-size: calc(11px * var(--s)); font-weight: 600; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; }
+.t10-b.test { width: min-content; min-width: 68px; }
+.t10-b.lan { font-size: calc(10px * var(--s)); max-width: 88px; border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #c8d4e0; }
+.t10-side { display: flex; align-items: flex-end; gap: 0 8px; }
+.t10-side > .t10-hint { flex: 1 1 0%; min-width: 0; }
+.t10-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.t10-row.half .t10-b { flex: 1 1 0; width: auto; max-width: none; font-size: calc(11px * var(--s)); }
+.t10-models { height: 36px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; font-size: calc(11px * var(--s)); font-weight: 600; border: 1px solid rgba(255,255,255,.22); background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%); color: #e8eef5; white-space: nowrap; }
+.t10-models span { flex: 1 1 auto; min-width: 0; text-align: right; font-weight: 400; color: #9fb7d5; overflow: hidden; text-overflow: ellipsis; }
+/* the height, beside the drawing */
+.t10-tall { position: absolute; left: calc(100% + 19px); top: 0; bottom: 0; width: 6px; border: 2px solid #f5b942; border-left: 0; }
+.t10-tall b { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); font: 700 14px/1 var(--font-body); color: #f5b942; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 701px) {
+  .t10-line { min-height: 2.9em; }
+}
+@media (min-width: 1100px) {
+  #tab-b20-t1 .opts, #tab-b20-t3 .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #tab-b20-t2 .opts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  #tab-b20-t2 .opt { padding: 12px 8px; }
+  #tab-b20-t2 .opt .comment-form { grid-template-columns: minmax(0, 1fr); }
+  #tab-b20-t2 .opt h4 { min-height: 2.3em; }
+}
+@media (min-width: 1100px) and (max-width: 1420px) { #tab-b20-t2 .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

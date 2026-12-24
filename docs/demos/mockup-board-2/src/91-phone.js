@@ -23,6 +23,7 @@ function phStart() {
     });
     row.before(h("div", { class: "ph-cards", role: "group", "aria-label": "Cards of this question" }, ...btns));
     const mark = () => {
+      if (!row.clientWidth) return; /* the tab is hidden: every card would read as the last one */
       const mid = row.getBoundingClientRect().left + row.clientWidth / 2;
       let at = 0;
       cards.forEach((c, i) => { if (c.getBoundingClientRect().left <= mid) at = i; });
@@ -33,6 +34,7 @@ function phStart() {
       });
     };
     row.addEventListener("scroll", mark, { passive: true });
+    new ResizeObserver(mark).observe(row); /* the tab is shown */
     new MutationObserver(mark).observe(row, { subtree: true, attributes: true, attributeFilter: ["data-verdict"] });
     marks.push(mark);
   }

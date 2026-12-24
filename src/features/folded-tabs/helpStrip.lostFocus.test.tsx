@@ -3,7 +3,9 @@
  * Purpose: On the Deck the highlight walked the Developer tab and the words at the bottom stayed those of an earlier row
  *          (workshop:test-evidence/plan114-B7F-RC-CLEAR-RING.json). The three real tabs are walked Down and back Up inside
  *          a page whose focus a test takes away, Steam's mark coming a moment after its move, as on the Deck. Every stop
- *          must show the same words, leave the page at the same place and move it as often as with the focus present.
+ *          must show the same words as with the focus present, and the page is not written to by us while the focus is
+ *          gone: Steam's own glide has begun before its mark comes, so a page placed then jumps there, back, and glides
+ *          (workshop:test-evidence/plan114-B7G-HS-JUMP.json: 449 to 212, back to 441, down to 384 in one press).
  * Used for: useTabBodyFocusScroll.ts (hears Steam's ring through ringArrival.ts), useHelpStrip.ts, autoFold.ts.
  * Does not: Know the Deck's heights: each stop is 40 px high with 12 between, the strip 16 px a line. The walk with the
  *           focus present is pinned to the pixel by the tabs' own folded walks.
@@ -52,6 +54,9 @@ const CASES: { name: string; tab: BonsaiTabId; ids: string[]; draw: () => React.
 let page: PanelPage;
 let pane: HTMLElement;
 let writes = 0;
+/** Every place the page stood at since the last press; `glideTo` is Steam's own scroll, not one of our writes. */
+let places: number[] = [];
+let glideTo: (at: number) => void;
 
 const strip = () => page.host.querySelector<HTMLElement>("[data-bonsai-help-strip]")!;
 const words = () => (strip().hidden ? "" : strip().textContent);
@@ -83,13 +88,17 @@ function mount({ tab, ids, draw }: (typeof CASES)[number], open = true) {
   pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
   let scrollTop = 0;
   const height = () => stops().length * PITCH + 200;
+  glideTo = (at) => {
+    scrollTop = Math.max(0, Math.min(height() - VIEWPORT, at));
+    places.push(scrollTop);
+  };
   Object.defineProperty(pane, "clientHeight", { value: VIEWPORT });
   Object.defineProperty(pane, "scrollHeight", { get: height });
   Object.defineProperty(pane, "scrollTop", {
     get: () => scrollTop,
     set: (v: number) => {
       writes += 1;
-      scrollTop = Math.max(0, Math.min(height() - VIEWPORT, v));
+      glideTo(v);
     },
   });
   pane.getBoundingClientRect = () => box(24, VIEWPORT);
@@ -98,13 +107,23 @@ function mount({ tab, ids, draw }: (typeof CASES)[number], open = true) {
   stops().forEach((el, i) => (el.getBoundingClientRect = () => box(24 + i * PITCH - scrollTop, 40)));
 }
 
-/** Steam's own move, its mark a moment later; then time for the page. */
+/**
+ * Steam's own move as the trace shows it: the page's focus, Steam's look at where the control stands (its band is 116
+ * clear at the top, 80 at the bottom), the mark a moment later, then its glide from where the page stood at that look.
+ */
 async function land(el: HTMLElement): Promise<void> {
+  places = [pane.scrollTop];
   await act(async () => {
     page.transferTo(el);
+    const from = pane.scrollTop;
+    const r = el.getBoundingClientRect();
+    const by = !body().contains(el) ? 0 : r.top < 140 ? r.top - 140 : Math.max(0, r.bottom - (24 + VIEWPORT - 80));
     await vi.advanceTimersByTimeAsync(10);
+    if (by !== 0) for (const part of [0.1, 0.4, 0.7, 1]) glideTo(from + by * part);
   });
 }
+/** The page went one way only since the press, up or down: no jump there and back. */
+const oneWay = () => places.every((p, i) => i === 0 || p >= places[i - 1]!) || places.every((p, i) => i === 0 || p <= places[i - 1]!);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -130,30 +149,29 @@ describe.each(CASES)("the $name tab", (tabCase) => {
     mount(tabCase);
     page.setFocused(focused);
     const list = stops();
-    const seen: { stop: string; words: string | null; at: number; moves: number }[] = [];
+    const seen: { stop: string; words: string | null; moves: number }[] = [];
     for (const el of [...list, ...[...list].reverse().slice(1)]) {
       writes = 0;
       await land(el);
       const stop = `${seen.length} ${el.getAttribute("aria-label") ?? el.textContent}`;
       expect(words(), stop).toBe(wordsOfRow(el));
-      expect(writes, stop).toBeLessThanOrEqual(1);
-      /* In view, and clear of the words. */
+      expect(writes, `${stop}: our writes`).toBeLessThanOrEqual(focused ? 1 : 0);
+      expect(oneWay(), `${stop}: ${places.join(" ")}`).toBe(true);
       const r = el.getBoundingClientRect();
-      expect(r.top, stop).toBeGreaterThanOrEqual(24);
-      expect(r.bottom, stop).toBeLessThanOrEqual(24 + VIEWPORT - strip().getBoundingClientRect().height);
-      /* Inside Steam's own band, or the page can go no further: Steam's own scroll finds nothing to move after it. */
+      if (focused) expect(r.bottom, stop).toBeLessThanOrEqual(24 + VIEWPORT - strip().getBoundingClientRect().height);
+      /* Inside Steam's own band, or the page can go no further. */
       expect(r.top >= 24 + 116 || pane.scrollTop === 0, stop).toBe(true);
       expect(r.bottom <= 24 + VIEWPORT - 80 || pane.scrollTop === pane.scrollHeight - VIEWPORT, stop).toBe(true);
-      seen.push({ stop, words: words(), at: pane.scrollTop, moves: writes });
+      seen.push({ stop, words: words(), moves: writes });
     }
     cleanup();
     return seen;
   }
 
-  it("shows the highlighted row's words, and places the page once and the same, with the focus gone as with it", async () => {
+  it("shows the highlighted row's words and moves the page one way in a press, with the focus gone as with it", async () => {
     const withFocus = await walk(true);
     expect(withFocus.some((s) => s.words) && withFocus.some((s) => !s.words) && withFocus.some((s) => s.moves)).toBe(true);
-    expect(await walk(false)).toEqual(withFocus);
+    expect((await walk(false)).map((s) => [s.stop, s.words])).toEqual(withFocus.map((s) => [s.stop, s.words]));
   });
 
   it("hides the words when the highlight goes to the tab bar, and shows them on the way back, with the focus gone", async () => {
@@ -177,13 +195,12 @@ describe.each(CASES)("the $name tab", (tabCase) => {
     expect(words()).toContain("The new pick.");
   });
 
-  it("a hop of the tab's own that Steam's highlight did not follow leaves the words and the page alone, with the focus gone", async () => {
+  it("a hop of the tab's own that Steam's highlight did not follow leaves the words alone, with the focus gone", async () => {
     mount(tabCase);
     page.setFocused(false);
     const line = lines()[1]!;
     await land(stops().find(wordsOfRow)!);
     await land(line);
-    writes = 0;
     /* No step of Steam's own after the declined press: the highlight stays on the line. */
     await act(async () => {
       page.press("onMoveDown");
@@ -191,7 +208,6 @@ describe.each(CASES)("the $name tab", (tabCase) => {
     });
     expect(page.ring() === line).toBe(true);
     expect(words()).toBe("");
-    expect(writes).toBe(0);
   });
 
   it.each([true, false])("remembers the section, and 'Open sections as you walk' opens it (focus present: %s)", async (focused) => {
@@ -199,9 +215,16 @@ describe.each(CASES)("the $name tab", (tabCase) => {
     mount(tabCase, false);
     page.setFocused(focused);
     const second = lines()[1];
+    writes = 0;
     await land(second!);
     const id = second!.closest("[data-bonsai-fold-section]")!.getAttribute("data-bonsai-fold-section")!;
     expect(foldSectionToReturnTo(tabCase.tab)).toBe(id);
     expect(isSectionOpen(tabCase.tab, tabCase.ids, id)).toBe(true);
+    /* On into the last section: the ones above close, and the row they push up the page is not put back by us. */
+    const last = lines().at(-1)!;
+    last.getBoundingClientRect = () => box(24 + stops().indexOf(last) * PITCH - pane.scrollTop, 40);
+    writes = 0;
+    await land(last);
+    if (!focused) expect(writes).toBe(0);
   });
 });

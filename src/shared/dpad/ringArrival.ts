@@ -4,7 +4,7 @@
  * Purpose: Tell a listener which control Steam's ring has just moved onto, in the one state where the page itself
  * says nothing: the panel on screen without the browser's focus.
  *
- * Used for: useTabBodyFocusScroll.ts (a tab's page and its help words), useDockClearanceOnFocus.ts (the landing is lifted
+ * Used for: useTabBodyFocusScroll.ts (a tab's help words), useDockClearanceOnFocus.ts (the landing is lifted
  * off the dock), DetailsSlot.tsx, useChipsHeldUnderRing.ts and FreshScreenshotChip.tsx (each looks again after a move).
  *
  * Solves: A page without the browser's focus sends no focus events, though Steam's ring walks on. Everything that ran on

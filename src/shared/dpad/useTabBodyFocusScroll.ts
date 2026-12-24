@@ -30,10 +30,11 @@
  * plan keeps the control in is the pane's own `scroll-padding` (Steam's 116 px at the top and 80 at the
  * bottom), read off the pane, so what the plan leaves is what Steam's scroll leaves alone.
  *
- * While the panel's page has lost the browser's focus no focus event comes at all, though Steam's ring walks on: the
- * help strip kept an earlier row's words and the plan never ran (workshop:test-evidence/plan114-B7F-RC-CLEAR-RING.json).
- * There the ring's own arrival is the landing (ringArrival.ts), and a hop through `focusInTabBody` plans nothing itself:
- * Steam may refuse it, and the ring then lands elsewhere or stays.
+ * While the panel's page has lost the browser's focus no focus event comes, though Steam's ring walks on. There the
+ * ring's own arrival (ringArrival.ts) tells the landing watcher, and nothing else: the page is left to Steam, whose glide
+ * has begun before its mark comes and writes over a place planned then, so the page jumped there, back, and glided
+ * (workshop:test-evidence/plan114-B7G-HS-JUMP.json). A hop through `focusInTabBody` still places the page before the ring
+ * moves, but does not tell the watcher: Steam may refuse the hop. `holdTabBodyStop` holds nothing.
  *
  * Landing watchers (the folded tabs' help strip): a tab can register one watcher, run first at
  * every landing in its body, on the same event, before the plan. The watcher hands back how much of
@@ -304,6 +305,14 @@ function placeFor(body: BodyState, target: HTMLElement, again = false): boolean 
   return true;
 }
 
+/** Steam's ring has arrived on `target` while the page has no focus: a landing for the watcher, the page left alone. */
+function heardRing(body: BodyState, target: HTMLElement): void {
+  body.motion?.settle();
+  body.landings += 1;
+  if (body.tabId === null) return;
+  landingWatchers.get(body.tabId)?.watcher(target, { pointer: performance.now() - body.lastPointerAt < POINTER_QUIET_MS });
+}
+
 /**
  * `el.focus()` for a control of a tab body, for the tabs' own hops between controls: plan the pane's place
  * first, then focus without the browser's own scroll. The Ollama and Settings tabs hop with plain `focus()`
@@ -318,9 +327,8 @@ function placeFor(body: BodyState, target: HTMLElement, again = false): boolean 
 export function focusInTabBody(el: HTMLElement): void {
   for (const body of bodies) {
     if (body.root === el || !body.root.contains(el)) continue;
-    /* The page has lost the browser's focus: the landing is wherever Steam's ring arrives, and is planned there. */
-    if (uiWindowMissingFocus()) return el.focus({ preventScroll: true });
-    if (!placeFor(body, el)) continue;
+    /* Without the browser's focus this is no landing yet: the watcher hears of it when Steam's ring arrives. */
+    if (!placeFor(body, el, uiWindowMissingFocus() !== null)) continue;
     /* Its focus event fires inside this call and finds the flag; one that does not fire (already focused) must not leave it set. */
     body.planned = el;
     try {
@@ -425,7 +433,8 @@ function keepHeldStop(body: BodyState, pane: HTMLElement, el: HTMLElement, want:
 export function holdTabBodyStop(el: HTMLElement): { putBack: () => void; release: () => void } {
   const body = Array.from(bodies).find((b) => b.root !== el && b.root.contains(el));
   const pane = body ? findTabContentsScroll(body.root) : null;
-  if (!body || !pane) return { putBack: () => {}, release: () => {} };
+  /* Without the browser's focus the page is Steam's: its glide would write over the row put back (see the header). */
+  if (!body || !pane || uiWindowMissingFocus()) return { putBack: () => {}, release: () => {} };
   /* A page turn still being drawn is stopped first, so the boxes noted below are the true ones. */
   body.motion?.settle();
   const before = contentBox(el, pane).top;
@@ -479,10 +488,10 @@ export function useTabBodyFocusScroll(rootRef: RefObject<HTMLElement | null>, ta
       const next = event.relatedTarget as Node | null;
       if (!next || !root.contains(next)) left();
     };
-    /* The same two, told by Steam's ring, while the page sends no focus events. */
+    /* Told by Steam's ring, while the page sends no focus events. */
     const stopHearingRing = onRingArrivalWithoutFocus(root.ownerDocument, (el) => {
       if (!root.contains(el)) left();
-      else if (el !== root) placeFor(body, el);
+      else if (el !== root) heardRing(body, el);
     });
 
     root.addEventListener("focusin", onFocusIn, true);

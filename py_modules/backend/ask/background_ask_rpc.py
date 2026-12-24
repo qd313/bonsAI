@@ -209,7 +209,7 @@ async def run_background_request(
         if self._background_state.get("status") != "pending":
             return
         cancelled_rq = bool(result.get("cancelled"))
-        rest_missing = result.get("rest_missing")  # a later part failed; kept like a stopped answer, with why
+        rest_missing = result.get("rest_missing")  # the answer broke off; kept like a stopped answer, with why
         success = bool(result.get("success", False)) and not cancelled_rq
         response_text = str(result.get("response", "") or "No response text.")
         transparency = None if cancelled_rq else result.get("transparency")
@@ -220,8 +220,7 @@ async def run_background_request(
             # not depend on which of the two cancel paths won the lock.
             words = self._cancelled_response_text(request_id, "")
             response_text = words or "Request cancelled."
-            if not rest_missing:  # a Stop, not a later part that failed
-                transparency = details_of_a_stopped_answer(self, request_id, words)
+            transparency = details_of_a_stopped_answer(self, request_id, words)  # a Stop, or a break
         elif success:
             terminal = "completed"
         else:

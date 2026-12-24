@@ -200,18 +200,6 @@ class ALaterPieceFails(_RealAskHarness):
         self.assertIn("Then wait for the guard to walk away", texts[-1])
         self.assertNotIn("Continuing", texts[-1])
 
-    async def test_a_failure_in_the_first_piece_is_as_before(self) -> None:
-        done = await self._ask(_reply(HALF, TimeoutError()), _reply("The second model answers.", "stop"))
-        self.assertEqual(len(set(self.asked)), 2, "after a time-out the next model is still tried")
-        self.assertEqual((done["status"], done["response"], done["rest_missing"]), ("completed", "The second model answers.", None))
-        self.chat = self.new_chat()
-        done = await self._ask(_reply(HALF, ConnectionResetError()))
-        self.assertEqual((done["status"], done["rest_missing"]), ("failed", None))
-        self.assertIn("Ollama request failed", done["response"])
-        saved = self.saved_answer(self.chat)
-        self.assertEqual(saved["outcome"], "failed")
-        self.assertNotIn("rest_missing", saved)
-
     async def test_a_first_piece_with_no_words_to_keep_is_an_ordinary_failure(self) -> None:
         only_a_menu = f'{F}bonsai-strategy-branches\n{{"question": "Where are you'
         done = await self._ask(_reply(only_a_menu, "length"), _reply("", ConnectionResetError()))

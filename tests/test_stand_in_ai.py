@@ -172,6 +172,19 @@ class ThePluginsOwnAskTalksToIt(PluginSettingsFileMixin, unittest.IsolatedAsynci
         self.assertTrue(_noted(server, "dropped the connection"))
         self.start_real.assert_not_called()
 
+    async def test_a_dropped_answer_keeps_the_words_that_were_on_screen(self) -> None:
+        server = _start(self, "drop")
+
+        await self._send(await self._saved_address(server))
+        done = await self._finished()
+
+        self.assertEqual((done["status"], done["rest_missing"]), ("cancelled", "lost"), done)
+        self.assertIn(PROSE, done["response"])
+        saved = chat_slot_service.load_slot(self.settings_dir, self.chat)["turns"][-1]
+        self.assertEqual((saved["text"], saved["rest_missing"]), (done["response"], "lost"))
+        self.assertIs(done["kept_in_chat"], True)
+        self.assertIsNotNone(saved["transparency"], "the chat file keeps no details")
+
     async def test_only_a_stand_in_that_answers_nothing_makes_the_plugin_look_for_a_real_one(self) -> None:
         server = _start(self, "plain")
         address = await self._saved_address(server)

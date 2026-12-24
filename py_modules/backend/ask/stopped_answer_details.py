@@ -3,7 +3,7 @@
 Purpose: A stopped answer keeps the words it had written, so it keeps what went into them too: the notes
 it was given, the model, the mode and the other facts already settled when the AI was asked. This file
 keeps those facts while the answer is written and, at the Stop, builds the record the screen reads right
-away and the shorter form the chat file keeps.
+away and the shorter form the chat file keeps. An answer that broke off on its own gets the same record.
 Used for: game_ai_request.py (keeps the facts just before the AI is asked) and background_ask_rpc.py
 (notes the model at the Stop, then builds the record from the words that were kept).
 Solves: The full record is built only when an answer ends, so a stopped one had none: the screen read the

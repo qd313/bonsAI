@@ -13,8 +13,8 @@ Solves: The same "stopped" dict was written out five times, and the failure word
 streaming file long enough to hide the actual streaming steps.
 
 It also names, in one word, why a streamed call broke off (too slow, connection lost, the AI's own error)
-and keeps what had arrived with the reply, so that a failure in a later part of a long answer can leave the
-finished parts on screen with one line saying what happened (see `post_ollama_chat`).
+and keeps what had arrived with the reply, so that a failure can leave those words on screen with one line
+saying what happened (see `post_ollama_chat`).
 
 Does not: Decide when a failure happened, log anything, or retry. It only shapes the reply. Every
 function returns a fresh dict each time, so a caller can add keys to it without touching another.
@@ -27,7 +27,7 @@ from typing import Any
 
 from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
 
-# Why the rest of a long answer did not arrive. The screen's line is chosen from these three words, live and
+# Why the rest of an answer did not arrive. The screen's line is chosen from these three words, live and
 # from the saved chat (src/features/answer/transcript/restMissingLine.tsx holds the sentences).
 REST_TOO_SLOW, REST_LOST, REST_ERROR = "too_slow", "lost", "error"
 REST_MISSING_REASONS = (REST_TOO_SLOW, REST_LOST, REST_ERROR)
@@ -51,7 +51,7 @@ def why_it_broke(exc: Any) -> str:
 def broke_off(reply: dict, why: str, deltas: list[str]) -> dict:
     """``reply`` (a failure) with why it broke off and what the piece had delivered by then.
 
-    ``post_ollama_chat`` takes both keys out again: only a later piece of a long answer uses them.
+    ``post_ollama_chat`` takes both keys out again, to decide whether any words are left to keep.
     """
     return {**reply, "broke_off": why, "stopped_raw": "".join(deltas)}
 

@@ -90,7 +90,7 @@ def new_background_state() -> dict[str, Any]:
         # "left_mb", "limit_mb"}``, or None for every other answer. Set on the finished state and saved
         # with the answer, so the warning's room bar is drawn from numbers, not read out of the sentence.
         "low_memory": None,
-        # Why the rest of a long answer did not arrive ("too_slow", "lost" or "error"), or None.
+        # Why the rest of an answer did not arrive ("too_slow", "lost" or "error"), or None.
         # The state is then "cancelled", like a Stop: ``response`` is the part that arrived, and ``error``
         # the technical reason. Saved with the answer, so the line under it is there after a reopen.
         "rest_missing": None,

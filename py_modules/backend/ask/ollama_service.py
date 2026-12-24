@@ -71,8 +71,9 @@ maintainer's call):
    (`_stream_ollama_chat_once()`), automatically continuing a cut-off answer up to a set number of
    times, and retrying once, silently, if the model turns out not to support "thinking" at all —
    remembered afterward via `mark_model_without_thinking()` so later questions on that model skip
-   straight to asking without it. When a later piece fails, the finished pieces are kept, with what had
-   arrived of that one, the way a Stop keeps them, and the reply says why in `rest_missing`.
+   straight to asking without it. When the answer breaks off, the words that had arrived are kept the
+   way a Stop keeps them, and the reply says why in `rest_missing`; `broke_first` marks a break in the
+   first piece, where the caller may still try another model.
 2. `_stream_ollama_chat_once()` is the one raw HTTP call. It sends the request, reads the AI's
    answer as a stream of small pieces, periodically publishes what has arrived so far to whoever
    is showing the live-typing effect, and checks constantly whether the person has pressed Stop so
@@ -311,7 +312,7 @@ def post_ollama_chat(
         The stopped piece is joined and cleaned the way a normal end joins it, so its words are not lost
         (handing on only the finished pieces would lose them). Nothing is waited for or continued.
 
-        ``broke_off``: a later piece failed instead. The same words are kept, and the live text becomes them too,
+        ``broke_off``: a piece failed instead. The same words are kept, and the live text becomes them too,
         so nothing being read moves. False, with nothing handed on, when there are no words to keep or no live
         answer to keep them in: then it is an ordinary failure.
         """
@@ -325,6 +326,8 @@ def post_ollama_chat(
                 parts = [prefix_before_open_fence + piece]  # the wall cut a choice fence open; this piece is prose
             else:
                 parts.append(piece)
+        elif piece.strip() and broke_off:
+            parts = [piece]  # the first piece: nothing finished to join it to
         raw_all = pieces_for_finished_answer(parts)
         live_text = stitched_visible
         if broke_off:
@@ -400,19 +403,20 @@ def post_ollama_chat(
                     model_name,
                 )
                 continue
-            # A later piece failed: the finished pieces stay, with what had arrived of this one, and the answer
-            # ends the way a stopped one does (so no other model starts over), marked with why for the screen's
-            # line. ``response`` keeps the technical reason. A failure in the first piece is returned as it is.
-            if stitched_raw_parts and why and _keep_stopped_answer(
+            # The answer broke off: the words that arrived stay, and it ends the way a stopped one does, marked
+            # with why for the screen's line. ``response`` keeps the technical reason. With no words to keep it
+            # is returned as it is.
+            if why and _keep_stopped_answer(
                 stopped_raw, raw_prefix, prefix_before_open_fence, broke_off=True
             ):
                 logger.warning(
-                    "ask_ollama: a later piece failed, the finished part is kept why=%s continue_index=%d model=%s: %s %s",
+                    "ask_ollama: the answer broke off, what arrived is kept why=%s continue_index=%d model=%s: %s %s",
                     why, continue_count, model_name, result.get("response"), str(result.get("body") or "")[:500],
                 )
                 result["cancelled"] = True
                 if not (cancel_requested and cancel_requested()):
                     result["rest_missing"] = why
+                    result["broke_first"] = not stitched_raw_parts  # another model may still be tried
             return result
 
         part_raw = str(result.get("assistant_raw") or "")

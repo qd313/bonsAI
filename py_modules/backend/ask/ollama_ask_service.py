@@ -41,7 +41,9 @@ How it works:
    list via `is_ollama_model_missing_error()`; for a question with a screenshot, an
    out-of-memory-shaped error also tries the next model, since a smaller model may still manage
    it. Any other kind of failure stops the list right there and reports it, rather than silently
-   trying five more models a person did not ask for.
+   trying five more models a person did not ask for. An answer that broke off after words keeps
+   them, unless a time-out (or that picture error) passes it on in its first piece; the next
+   model's words then count, and the earlier ones stay only if no later model gives any.
 8. On success, hand back the reply plus which model actually answered, why (the model policy
    disclosure), and whether the chat was summed up first, so the rest of the app can show all of
    that in Show details.
@@ -80,10 +82,15 @@ from backend.ask.ollama_ask_extras import (
 from backend.ask.ollama_service import post_ollama_chat
 from backend.ask.ollama_stop_service import record_chat_socket
 from backend.prompts.ollama_prompts import picture_user_message
-from backend.ask.ollama_attempt_outcome import body_looks_out_of_memory, strip_ollama_http_body
+from backend.ask.ollama_attempt_outcome import (
+    another_model_takes_over,
+    body_looks_out_of_memory,
+    strip_ollama_http_body,
+)
 from backend.ask.ollama_loading_line import arm_loading_line, thinking_phase_args
 from backend.ask.ollama_stream_delta import make_delta_publisher
 from backend.ask.stop_keeps_prose import drop_reason_if_nothing_is_kept
+from backend.ask.stopped_answer_details import note_model_at_stop
 from backend.answer.response_verify import build_live_spoiler_cover
 from backend.spoilers.ending_question_cover import ending_cover_applies
 from backend.ollama.ollama_keep_alive_rule import effective_keep_alive
@@ -399,6 +406,7 @@ async def run_ask_ollama(
     try:
         loop = asyncio.get_running_loop()
         last_failure = {"success": False, "response": "No model attempts executed.", **ollama_extras}
+        words_read = None  # an answer that broke off and was passed on: kept if no later model gives words
 
         for model_idx, model_name in enumerate(models_to_try):
             loading_timer = None
@@ -448,6 +456,8 @@ async def run_ask_ollama(
                         choose_window=True,
                     ),
                 )
+                if result.get("rest_missing"):
+                    note_model_at_stop(plugin_inst)  # while it is still named: Show details says which wrote the words
             finally:
                 loading_timer and loading_timer.cancel()
                 plugin_inst._active_ollama_chat_pc_ip = None
@@ -466,7 +476,11 @@ async def run_ask_ollama(
                     },
                 )
             if result.get("cancelled"):
-                return {**strip_ollama_http_body(merged), "model_policy_disclosure": None, "cancelled": True}
+                ended = {**strip_ollama_http_body(merged), "model_policy_disclosure": None, "cancelled": True}
+                if model_name == models_to_try[-1] or not another_model_takes_over(result, requires_vision):
+                    return ended
+                words_read = ended
+                continue
             if result.get("success"):
                 ask_diagnostics["model_succeeded"] = str(result.get("model") or model_name)
                 ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
@@ -517,10 +531,10 @@ async def run_ask_ollama(
                 )
                 continue
 
-            return strip_ollama_http_body(merged)
+            return words_read or strip_ollama_http_body(merged)
 
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
-        return last_failure
+        return words_read or last_failure
     except Exception:
         logger.exception("Ollama request failed")
         return {

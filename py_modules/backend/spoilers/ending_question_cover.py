@@ -20,13 +20,16 @@ How it works:
  1. ``question_asks_for_the_ending()`` reads the person's own question, lower-cased, with a few common
     typos put right (``_TYPOS``), in three steps. Matching is on whole words, so "plot" alone never
     matches (Stardew has farm plots) and "end the day" never matches.
-      a. ``ENDING_PHRASES`` and the shape "how does ... end" (or finish, or turn out): these always count.
-      b. ``LATE_STORY_PHRASES`` (credits, last scenes, the story being over, revenge, "what he wants"):
+      a. ``ENDING_PHRASES``, the shape "how does ... end" (or finish, or turn out) and ``_REVEAL_RE``
+         (who the killer is, do we ever find out, what happens after the final boss, "spoil" next to the
+         ending or finale): these always count.
+      b. ``LATE_STORY_PHRASES`` (credits, last scenes, the story being over, twists, secrets, revenge):
          these count unless the question is about the player's own doing (``_OWN_DOING_RE``), as in
          "what can I do after the credits".
       c. ``_FATE_RE``: a person's fate, as in "does Ellie survive". The one asked about must be he, she,
-         they, a story part such as "the hero", or a name. Never "I", "my ..." or "the timer". The
-         question must stop there or go on only about the end, so "does Torrent die if I fall" is left.
+         they, a story part such as "the hero", or a name. Never "I", "my ...", "the merchant" or a game
+         thing such as ammo (``_GAME_THINGS``). The question must stop there or go on only about the
+         end, so "does Torrent die if I fall" is left.
  2. ``ending_cover_applies()`` adds the two ways out: the existing consent reading
     (``user_consents_strategy_spoilers``, plus the Ask's own consent flag the caller passes in) and the
     Hide less spoiler tier.
@@ -164,6 +167,35 @@ LATE_STORY_PHRASES: tuple[str, ...] = (
     "get his revenge",
     "get her revenge",
     "get their revenge",
+    "the twist",
+    "final twist",
+    "big twist",
+    "last twist",
+    "main twist",
+    "what is the secret of",
+    "what's the secret of",
+    "whats the secret of",
+    "is his secret",
+    "is her secret",
+    "is their secret",
+)
+
+# Reveals that are asked in a shape, not a fixed wording. These always count.
+_REVEAL_RE = re.compile(
+    r"\b(?:"
+    # Who somebody is. A villain or bad guy only when asked as the real or true one.
+    r"who(?: is|'s|s) the (?:(?:real |true |actual )?(?:killer|murderer|traitor|mastermind)|"
+    r"(?:real|true|actual) (?:villain|bad guy))\b|"
+    r"who turns out to be\b|who did it(?=\s*(?:[?!.,;]|$))|"
+    r"(?<!how )(?:do|does|will) (?:we|you|i|he|she|they) (?:ever (?:learn|find out|discover)|"
+    r"(?:learn|find out) (?:who|why|what happened))\b|"
+    r"how (?:is|does|will) (?:it(?: all)?|everything|the (?:story|mystery|conflict|plot)) "
+    r"(?:get |all )?resolved?\b|"
+    r"what happens (?:(?:after|once)\b[^?.!]{0,20}?|when (?:you|i|we) (?:beat|defeat|kill) )"
+    r"\b(?:final|last) (?:boss|fight|battle)\b"
+    r")|"
+    # "spoil" next to the ending. Words that allow spoilers are read before this, as consent.
+    r"^(?=.*\bspoil)(?=.*\b(?:finale|endings?)\b)"
 )
 
 # The player asking what to do, or about the program: "how do I ...", "can I keep playing".
@@ -181,28 +213,42 @@ _HOW_DOES_END_RE = re.compile(
     r"(?:ends?|finish|conclude|wrap\s+up|turn\s+out)(?=\s*(?:[?!.,;]|$))"
 )
 
+# Things a game has that are never somebody: "does stamina come back", "what happens to ammo".
+_GAME_THINGS = (
+    r"(?:achievements|ammo|animals|armou?r|coins|companions|crops|damage|durability|enemies|"
+    r"everything|followers|food|fuel|gear|gold|health|inventory|items?|loot|mana|mods|money|pets|"
+    r"power|progress|runes|saves?|settings|shaders|souls|stamina|stuff|things|time|weapons?|weather|xp)"
+)
+
 # Who a fate question is about. A story part, or he/she/they, or a name (one or two words that are
-# not the player, a thing of theirs, or "the ..." anything).
+# not the player, a thing of theirs, a game thing, or "the ..." anything).
 _STORY_PART = (
     r"(?:he|she|they|the (?:main (?:character|guy|girl)|hero|heroine|protagonist|villain|"
     r"king|queen|prince|princess|girl|boy|dog|siblings))"
 )
-_NAME = r"(?!(?:i|we|you|it|my|your|our|this|that|these|those|the|a|an)\b)[a-z][a-z'-]*(?: [a-z'-]+)??"
+_ONE_NAME = (
+    rf"(?!(?:i|we|you|me|us|it|my|your|our|this|that|these|those|the|a|an|{_GAME_THINGS})\b)[a-z][a-z'-]*"
+)
+_NAME = rf"{_ONE_NAME}(?: [a-z'-]+)??"
 _WHO = rf"(?:{_STORY_PART}|{_NAME})"
 # What may follow the fate: nothing, or more words about the end.
 _AT_THE_END = r"(?:in|at) the (?:very )?end"
 _TAIL = (
     rf"(?=\s*(?:[?!.,;]|$)|"
-    rf"\s+(?:{_AT_THE_END}|to the (?:very )?end|after all|or (?:not|die|live)|[^?!.]*\bin the story)\b)"
+    rf"\s+(?:{_AT_THE_END}|to the (?:very )?end|after all|for good|or (?:not|die|live)|"
+    rf"[^?!.]*\bin the story)\b)"
 )
 # "do" takes a story part or two names, never one plural: "do enemies die" is about how the game plays.
 _ASKING = rf"(?:(?:does|did|will|is|are) {_WHO}|do (?:{_STORY_PART}|{_NAME} and {_NAME}))"
 _FATE_RE = re.compile(
     rf"\b(?:{_ASKING} (?:ever |still )?(?:"
-    rf"(?:survive|live|die|win|escape|alive|dead|make it(?: out)?(?: alive)?){_TAIL}|"
-    r"find (?:his|her|their)\b|end up (?:with|dead|alive|together)\b)|"
+    rf"(?:survive|live|die|win|escape|alive|dead|come back|get out(?: alive)?|get away(?: with it)?|"
+    rf"make it(?: out)?(?: alive| home)?|find out){_TAIL}|"
+    rf"find (?:(?:his|her|their|the truth)\b|{_ONE_NAME}{_TAIL})|"
+    r"(?:(?:be|get) )?reunited\b|end up (?:with|dead|alive|together)\b)|"
     rf"(?:does|do|did|will) {_STORY_PART} end up{_TAIL}|"
-    rf"what happens to (?:(?:him|her|them){_TAIL}|{_WHO} {_AT_THE_END}\b))"
+    rf"what happens to (?:(?:him|her|them){_TAIL}|{_WHO} {_AT_THE_END}\b|"
+    rf"{_ONE_NAME}(?=\s*(?:[?!.,;]|$))))"
 )
 
 
@@ -224,7 +270,7 @@ def question_asks_for_the_ending(question: str) -> bool:
     low = " ".join(re.sub(r"[a-z]+", lambda m: _TYPOS.get(m[0], m[0]), low).split())
     if not low:
         return False
-    if _PHRASES_RE.search(low) or _HOW_DOES_END_RE.search(low) or _FATE_RE.search(low):
+    if any(rule.search(low) for rule in (_PHRASES_RE, _HOW_DOES_END_RE, _REVEAL_RE, _FATE_RE)):
         return True
     return bool(_LATE_STORY_RE.search(low)) and not _OWN_DOING_RE.search(low)
 

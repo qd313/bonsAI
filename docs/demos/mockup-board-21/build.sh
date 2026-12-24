@@ -32,7 +32,8 @@ keys() { sed -e 's/bonsai-density-board/bonsai-board-21/; s/bonsai-density-tab/b
   # The photo from the Deck goes into the page itself, as a data address.
   printf 'const T21_PHOTO = "data:image/webp;base64,%s";\n' "$(base64 -w0 src/photos/starting.webp)"
   cat src/71-reading.js src/72-not-saved.js src/73-round-arrow.js src/74-words.js
-  sed -e '/^const WT_SAID/,/^};/c\const WT_SAID = {};' -e 's/^const WT_BUILT.*/const WT_BUILT = new Set();/' "$B11/78-waiting.js"
+  # Tab 2 was answered in words, on 24 December: too rare to build anything for.
+  sed -e '/^const WT_SAID/,/^};/c\const WT_SAID = { "b21-t2/a2": "Not built" };' -e 's/^const WT_BUILT.*/const WT_BUILT = new Set();/' "$B11/78-waiting.js"
   keys "$K/90-boot.js"
   cat "$K/91-phone.js"
   echo "</script></body></html>"

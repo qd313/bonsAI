@@ -1,6 +1,12 @@
 /* ============================================================
    Boot: build the tabs, the option cards and the review blocks
    ============================================================ */
+/* A new tab starts at its own top, wherever the last one was left (the maintainer, 2026-12-24: "all mocks should scroll to the
+   top whenever I switch tabs"). The tab row stays in sight, so the title comes right under it. */
+function tabTop() {
+  const y = $("#panels").getBoundingClientRect().top + window.scrollY - $(".tabbar").offsetHeight;
+  if (window.scrollY > y) window.scrollTo({ top: y, behavior: "instant" });
+}
 function buildPage() {
   const tablist = $("#tablist");
   const panels = $("#panels");
@@ -10,13 +16,13 @@ function buildPage() {
       h("span", { class: "tab-n" }, `${t.n} / ${TABS.length}`),
       h("span", { class: "tab-name" }, t.name),
       h("span", { class: "tab-meta" }, h("span", { class: "tab-stars", "aria-label": `${t.stars} stars` }, "★".repeat(t.stars)), h("span", { class: "tab-count" })));
-    btn.addEventListener("click", () => { showTab(t.id); t.onShow && t.onShow(); });
+    btn.addEventListener("click", () => { showTab(t.id); t.onShow && t.onShow(); tabTop(); });
     btn.addEventListener("keydown", (e) => {
       const i = TABS.indexOf(t);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
-        showTab(n.id, { focus: true }); n.onShow && n.onShow();
+        showTab(n.id, { focus: true }); n.onShow && n.onShow(); tabTop();
       }
     });
     tablist.append(btn);

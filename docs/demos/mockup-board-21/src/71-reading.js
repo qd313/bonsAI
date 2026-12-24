@@ -2,6 +2,8 @@
    Shared small pieces, then tab 1: Up from the line under the answer while you read in the middle. Store id b21-t1.
    Today: chatTranscriptNavHelpers.ts takeBottomOfTurns() goes to the lowest thing of the newest answer, wherever you read.
    Measured on the Deck on 23 December: the page jumps from 2900 to 5949, 10 of 10. The answer here is made up.
+   A was changed after the pick, by the maintainer's comment: the step that gets the highlight comes to the middle of the screen, so that
+   two steps above and two below show there is more.
    ============================================================ */
 const t21Line = (text, sug) => h("p", { class: "t21-line" + (sug ? " t21-sug" : "") }, sug ? h("span", {}, "suggested") : null, text);
 const t21Lead = (...texts) => h("div", {}, ...texts.map((t) => h("p", { class: "t21-lead" }, t)));
@@ -27,7 +29,10 @@ function t21Reading(jumps, line, sug) {
       if (pressed) { start(); return; }
       pressed = true; go.textContent = "Start again"; go.classList.add("again");
       if (jumps) { ring(end); put(read.scrollHeight, true); says.replaceChildren(h("b", {}, "You are at the end."), " Step 6 and 7 are gone. You scroll back to find them."); }
-      else { ring(steps[6]); says.replaceChildren(h("b", { class: "good" }, "You are still at step 7."), " The next Up goes to step 6."); }
+      else {
+        const s = steps[6]; ring(s); put(s.offsetTop + s.offsetHeight / 2 - read.clientHeight / 2, true);
+        says.replaceChildren(h("b", { class: "good" }, "You are still at step 7."), " It moves to the middle, so you see that more comes below. The next Up goes to step 6.");
+      }
     });
     /* the height is known only once the card is on screen */
     new ResizeObserver(() => { if (!pressed && read.clientHeight) put(middle()); }).observe(read);
@@ -40,6 +45,6 @@ TABS.push({
   controls: () => t21Lead("You read in the middle of a long answer. Press Up once from the bottom row, and see where you land."),
   options: [
     { id: "a1-today", group: "a1", groupTitle: "Where should Up go?", today: true, label: "Today", title: "To the end of the answer", desc: "", build: t21Reading(true, "You lose your place.") },
-    { id: "a1-A", group: "a1", label: "A", title: "To the words just above", desc: "", build: t21Reading(false, "The page stays where it is.", true) },
+    { id: "a1-A", group: "a1", label: "A", title: "To the words just above", desc: "", build: t21Reading(false, "And they come to the middle of the screen. Changed as you asked.", true) },
   ],
 });

@@ -21,7 +21,7 @@ import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 
-const HINT = "Just the PC's address, for example 192.168.1.20. bonsAI adds Ollama's usual port (11434) when you leave it out.";
+const HINT = "For example 192.168.1.20. No port needed.";
 
 function drawWithAiOnPc(): void {
   render(

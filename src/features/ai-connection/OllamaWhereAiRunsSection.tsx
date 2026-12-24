@@ -796,9 +796,9 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                   }}
                 />
               </div>
-              <div style={{ flex: "1 1 0%", minWidth: 0, overflow: "hidden" }}>
+              <div style={{ flex: "0 0 100%", minWidth: 0, overflow: "hidden" }}>
                 <div className="bonsai-prose" style={{ fontSize: textPx(10), color: "#6b7c90", marginTop: 4, lineHeight: 1.35 }}>
-                  {OLLAMA_ROW_HELP.pcAddress}
+                  {OLLAMA_ROW_HELP.pcAddressShort}
                 </div>
                 {isHttpsOllamaAddress(ollamaIp) ? (
                   <div className="bonsai-prose" style={{ fontSize: textPx(11), color: "tomato", marginTop: 4 }}>
@@ -810,7 +810,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
               <Focusable
                 {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                 {...({ onMoveRight: handleMoveRightFromTest, navRef: testRowNavRef } as Record<string, unknown>)}
-                style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
+                style={{ display: "flex", flex: "1 1 0%", minWidth: 0, marginTop: 6 }}
               >
               <Button
                 className={FOCUS_RING_BTN_CLASS}
@@ -822,9 +822,10 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 style={{
                   marginBottom: 2,
                   minHeight: 38,
-                  // As wide as its longest word: "connection" outgrew a fixed 68 at Text size Large.
-                  width: "min-content",
-                  minWidth: 68,
+                  // Half the row whatever it says, so it holds still while the word is "Testing".
+                  width: "100%",
+                  minWidth: 0,
+                  whiteSpace: "nowrap",
                   height: 38,
                   padding: "0 4px",
                   fontSize: textPx(11),
@@ -836,21 +837,13 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 }}
                 aria-label={connectionTesting ? "Testing Ollama connection" : "Test connection to Ollama"}
               >
-                {/* A word, not a lone "…". Both are laid in one spot, so the width is the longer one's in every state;
-                    the hidden one is not seen or read out. */}
-                <span style={{ display: "grid", alignItems: "center" }}>
-                  {["Test connection", "Testing"].map((word) => (
-                    <span key={word} style={{ gridArea: "1 / 1", visibility: (word === "Testing") === connectionTesting ? "visible" : "hidden" }}>
-                      {word}
-                    </span>
-                  ))}
-                </span>
+                {connectionTesting ? "Testing" : "Test connection"}
               </Button>
               </Focusable>
               {findLanShown ? (
                 /* Its own Focusable, so Steam has a node to hand the ring back to when its box closes. */
                 <Focusable
-                  style={{ display: "flex", flex: "0 0 auto", alignSelf: "flex-end" }}
+                  style={{ display: "flex", flex: "1 1 0%", minWidth: 0, marginTop: 6 }}
                   {...focusableMoves(() => handleMoveUpFromConnection(), moveDownPastConnection)}
                   {...({ onMoveLeft: handleMoveLeftFromFindLan, navRef: findLanNavRef } as Record<string, unknown>)}
                 >
@@ -864,15 +857,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                   onClick={openMdnsDiscoveryConfirm}
                   disabled={mdnsDiscovering || connectionTesting || localSetupBusy}
                   style={{
-                    flex: "0 0 auto",
-                    alignSelf: "flex-end",
                     marginBottom: 2,
                     minHeight: 38,
+                    width: "100%",
                     minWidth: 0,
                     height: 38,
-                    maxWidth: 88,
                     padding: "0 4px",
-                    fontSize: textPx(10),
+                    whiteSpace: "nowrap",
+                    fontSize: textPx(11),
                     fontWeight: 600,
                     borderRadius: 4,
                     border: "1px solid rgba(255,255,255,0.18)",

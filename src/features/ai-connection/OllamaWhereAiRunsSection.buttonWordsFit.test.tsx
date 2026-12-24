@@ -1,14 +1,14 @@
 /**
- * Title: The words stay inside Test connection and Find LAN
+ * Title: A short hint above two wide buttons
  *
- * Purpose: With the AI on a PC, "connection" was wider than the room inside its button and ran past the right edge,
- *          clearly at Text size Large. This works out each button's width from its own drawn style, the way the browser
- *          sizes it, and checks that the longest word fits inside at Tiny, Normal and Large, that Normal keeps today's
- *          widths, and that the hint beside them still has room for its longest line.
+ * Purpose: With the AI on a PC, the hint under the address box stood beside Test connection and Find LAN and got very
+ *          tall. Mock-up board 20, tab 2, card C: a short hint across the whole row, and under it the two buttons side by
+ *          side, each half the width, "Test connection" on one line. This checks that from the row's own drawn styles,
+ *          and that the width stays while a test runs.
  *
- * Does not: Measure letters. jsdom draws none, so the word widths are read off Deck pictures of 2026-12-23
- *           (workshop:test-evidence/plan114-B7-TEST-WORDS.png and plan114-B7-KEYBOARD-OTHER-address.png, 1.281 picture
- *           dots to a point). Only the Deck shows that the words are whole.
+ * Does not: Measure letters or heights. jsdom draws neither, so the word width is reckoned from a Deck picture of
+ *           2026-12-23 (workshop:test-evidence/plan114-B7-TEST-WORDS.png, 1.281 picture dots to a point). Only the Deck
+ *           shows that the words are whole and the hint's height.
  */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,31 +21,15 @@ import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRp
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { TEXT_SCALE } from "../../shared/text-size/chatTextSize";
 
-/** The longest word in each button, in points at Normal. */
-const CONNECTION_W = 57.8;
+const HINT = "For example 192.168.1.20. No port needed.";
+/** "Test connection" in one line, and the other button's words, in points at Normal. */
+const TEST_W = 92;
 const FIND_LAN_W = 42.6;
-/** The section's rows and the gap between the things in them. */
+/** The section's rows and the gap between the two buttons. */
 const ROW_W = 256;
 const GAP = 8;
-/** The widest line of the hint at Large ("when you leave"). */
-const HINT_LINE_LARGE_W = 100;
 
 const SIZES = ["tiny", "normal", "large"] as const;
-
-/** The width the browser gives a button: its own width (or its longest word's), held between min and max. */
-function buttonWidth(button: HTMLElement, word: number): number {
-  const s = button.style;
-  const side = parseFloat(s.padding.split(" ")[1] ?? s.padding);
-  const needed = word + 2 * side + 2;
-  const asked = s.width === "min-content" || s.width === "" ? needed : parseFloat(s.width);
-  return Math.max(parseFloat(s.minWidth) || 0, Math.min(parseFloat(s.maxWidth) || Infinity, asked));
-}
-
-/** Does the word, with its padding and border, fit in the button? */
-function fits(button: HTMLElement, word: number): boolean {
-  const side = parseFloat(button.style.padding.split(" ")[1] ?? button.style.padding);
-  return word + 2 * side + 2 <= buttonWidth(button, word);
-}
 
 describe("the connection row's two buttons", () => {
   beforeEach(() => {
@@ -73,41 +57,36 @@ describe("the connection row's two buttons", () => {
   const test = () => screen.getByLabelText("Test connection to Ollama");
   const find = () => screen.getByLabelText("Find Ollama on LAN via mDNS");
 
-  it.each(SIZES)("holds its words whole at Text size %s", (size) => {
-    expect(fits(test(), CONNECTION_W * TEXT_SCALE[size])).toBe(true);
-    expect(fits(find(), FIND_LAN_W * TEXT_SCALE[size])).toBe(true);
+  const row = () => test().closest<HTMLElement>(".bonsai-settings-connection-row")!;
+  /** The thing in the wrapping row that holds this element: it decides the line and the width. */
+  const inRow = (el: HTMLElement) => Array.from(row().children).find((c) => c.contains(el)) as HTMLElement;
+
+  it("puts the short hint across the whole row, between the address box and the buttons", () => {
+    const hint = inRow(screen.getByText(HINT));
+    expect(hint.style.flexBasis).toBe("100%");
+    expect(Array.from(row().children)).toEqual([inRow(screen.getByLabelText("PC address")), hint, inRow(test()), inRow(find())]);
   });
 
-  it("keeps Test connection's width at Normal and Tiny", () => {
-    expect(buttonWidth(test(), CONNECTION_W)).toBe(68);
-    expect(buttonWidth(test(), CONNECTION_W * TEXT_SCALE.tiny)).toBe(68);
+  it("gives each button half the row, whatever it says", () => {
+    for (const button of [test(), find()]) {
+      const host = inRow(button);
+      expect([host.style.flexGrow, host.style.flexShrink, host.style.flexBasis]).toEqual(["1", "1", "0%"]);
+      expect([button.style.width, button.style.maxWidth]).toEqual(["100%", ""]);
+      expect([host.style.marginTop, button.style.height, button.style.marginBottom]).toEqual(["6px", "38px", "2px"]);
+    }
   });
 
-  it("keeps its width while testing: both words are always laid in one spot", () => {
+  it.each(SIZES)("holds its words whole on one line at Text size %s", (size) => {
+    for (const [button, word] of [[test(), TEST_W], [find(), FIND_LAN_W]] as const) {
+      expect(button.style.whiteSpace).toBe("nowrap");
+      expect(word * TEXT_SCALE[size] + 2 * 4 + 2).toBeLessThanOrEqual((ROW_W - GAP) / 2);
+    }
+  });
+
+  it("says Testing while a test runs", () => {
     setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
-    const laid = () =>
-      Array.from(test().querySelectorAll<HTMLElement>("span > span")).map((s) => [
-        s.textContent,
-        s.style.gridArea.replace(/\s/g, ""),
-        s.style.visibility,
-      ]);
-    expect(laid()).toEqual([
-      ["Test connection", "1/1", "visible"],
-      ["Testing", "1/1", "hidden"],
-    ]);
+    expect(test().textContent).toBe("Test connection");
     fireEvent.click(test());
-    const testing = screen.getByLabelText("Testing Ollama connection");
-    expect(testing.textContent).toContain("Test connection");
-    expect(screen.getByText("Test connection").style.visibility).toBe("hidden");
-    expect(screen.getByText("Testing").style.visibility).toBe("visible");
-  });
-
-  it("leaves the hint room for its widest line at Large", () => {
-    const hint =
-      ROW_W -
-      buttonWidth(test(), CONNECTION_W * TEXT_SCALE.large) -
-      buttonWidth(find(), FIND_LAN_W * TEXT_SCALE.large) -
-      2 * GAP;
-    expect(hint).toBeGreaterThanOrEqual(HINT_LINE_LARGE_W);
+    expect(screen.getByLabelText("Testing Ollama connection").textContent).toBe("Testing");
   });
 });

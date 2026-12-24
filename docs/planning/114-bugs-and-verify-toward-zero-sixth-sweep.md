@@ -517,6 +517,17 @@ Times are local.
   chats talk through a handover file. Plan 116 found the red test on GitHub first.
 - **13:13, block 7B is done on the fourth build:** 9 of 11 rows pass. The page that jumped under an underlined word was an old fault, not yesterday's. Both that and the rename box are repaired.
   The fifth build, with today's work, is on the Deck.
+- **13:43, board 20's picks are in:** "no answer" with Try again in the AI models box, and a switch for models bonsAI does not know that works. Tried and turned off again, it leaves "Open source only"
+  as it was. An answer that breaks off early keeps the words that were read (lanes NB and CW).
+- **13:32 and 14:06, the maintainer pushed.** The first run showed one new screen test that read a line too early on GitHub's slower machine. Repaired, with five more spots like it.
+  **14:18, GitHub is green on everything, for the first time since 14 November:** 8,996 screen tests, 5,703 back-end tests (24 sit out there).
+- **14:15, plan 116 is written, and since the maintainer's word there it is part of plan 117,** the feature session. Plan 117 gets the handover.
+- **14:43, block 7E is done on the fifth build:** the summing-up line, the page jump, the passed-over models, the pinned questions, the hint under the PC address and the large words pass. The
+  achievement list can be read by a plugin (for plan 117). After a long answer the summing-up line stands below what is seen. That is what card A said, so it stays.
+- **Found on the way and repaired the same afternoon:** the Chats menu was dead when the panel had lost its focus (CM). The highlight was gone after two Clear buttons on the Developer tab (RC). The
+  "Connected" of an old PC address stayed under a new one, and a late answer could bring the old address back (CA). Down skipped "AI models" without the focus (AM).
+- **Why the tests had not seen the last one:** Steam draws its highlight a moment after the move, our stand-in drew it at once. Lane LR runs all such tests with a late one.
+- **14:43, the sixth build is on the Deck. 14:56:** the Chats menu and all four ways out of the rename box pass there, with and without the focus.
 
 ## 16. The report
 

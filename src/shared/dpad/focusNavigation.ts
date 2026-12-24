@@ -172,6 +172,15 @@ export function isBumperRightDeckEvent(button: unknown): boolean {
   return id === DECK_BUTTON_BUMPER_RIGHT;
 }
 
+/* A finger resting on a stick or pad (17, 18, 19, 21), and the Steam and "..." buttons (27, 28). */
+const NOT_A_PRESS = new Set([17, 18, 19, 21, 27, 28]);
+
+/** False for what reaches `vgp_onbuttondown` without being a press: a resting finger, or Steam's own two buttons. */
+export function isPressDeckEvent(button: unknown): boolean {
+  const id = deckButtonId(button);
+  return id === null || !NOT_A_PRESS.has(id);
+}
+
 /** True only for LT (L2): previous chat on the Main tab. */
 export function isTriggerLeftDeckEvent(button: unknown): boolean {
   return deckButtonId(button) === DECK_BUTTON_TRIGGER_LEFT;

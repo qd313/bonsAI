@@ -33,6 +33,7 @@
  */
 import { useEffect } from "react";
 
+import { isPressDeckEvent } from "../../shared/dpad/focusNavigation";
 import { getUiDocument } from "../../shared/dpad/uiDocument";
 import { FRESH_SCREENSHOT_WINDOW_MS } from "./freshScreenshot";
 
@@ -45,9 +46,6 @@ type Note = {
   /** The screen whose own building began the reopening; null when the page turning visible did. */
   openedBy: object | null;
 };
-
-/** Steam's GamepadButton numbers for a finger resting on a stick or pad (17, 18, 19, 21), Steam and "..." (27, 28). */
-const NOT_A_PRESS = new Set([17, 18, 19, 21, 27, 28]);
 
 let note: Note | null = null;
 const listeners = new Set<() => void>();
@@ -104,8 +102,7 @@ export function useOwnCaptureReopening(): void {
     };
     const onPress = (evt: Event) => {
       if (!note?.reopened) return;
-      const button = (evt as CustomEvent<{ button?: number } | null>).detail?.button;
-      if (evt.type === "vgp_onbuttondown" && button !== undefined && NOT_A_PRESS.has(button)) return;
+      if (evt.type === "vgp_onbuttondown" && !isPressDeckEvent(evt)) return;
       endOwnCaptureReopening();
     };
     const pressTypes = ["vgp_onbuttondown", "pointerdown", "keydown"];

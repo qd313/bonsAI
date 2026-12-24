@@ -24,7 +24,52 @@
  * button that opened a popup is not on screen by the time the popup
  * closes, focus is simply left where it is — nothing else happens.
  */
-import { elementHasGamepadFocus } from "./uiDocument";
+import { isCancelDeckButtonEvent, isOkDeckButtonEvent, isPressDeckEvent } from "./focusNavigation";
+import { elementHasGamepadFocus, getUiDocument, uiGamepadFocusElement } from "./uiDocument";
+
+/** The A or B that closed the box may still be arriving at the panel this soon after; any other press is the person's. */
+const CLOSING_PRESS_MS = 150;
+
+/**
+ * Listens, while a return is still trying, for the person doing something else: their press always wins.
+ * `overruled(target)` is true once they have pressed anything, or once the ring has left where the last try
+ * left it and stands on one of the plugin's own stops that is not the target (the tab bar apart, where a
+ * closing box itself puts it).
+ */
+function watchForThePerson() {
+  const doc = getUiDocument();
+  const armedAt = Date.now();
+  const types = ["vgp_onbuttondown", "keydown", "pointerdown"];
+  let pressed = false;
+  let left: HTMLElement | null = null;
+  const heard = (evt: Event) => {
+    if (evt.type === "vgp_onbuttondown") {
+      if (!isPressDeckEvent(evt)) return;
+      if (Date.now() - armedAt < CLOSING_PRESS_MS && (isOkDeckButtonEvent(evt) || isCancelDeckButtonEvent(evt))) return;
+    }
+    pressed = true;
+  };
+  types.forEach((type) => doc.addEventListener(type, heard, true));
+  return {
+    overruled(target: HTMLElement | null | undefined): boolean {
+      if (pressed) return true;
+      const ring = uiGamepadFocusElement();
+      if (!ring || ring === left || target?.contains(ring)) return false;
+      // Asking whose control the ring is on, not looking for something to focus.
+      // focus-patterns-allow: telling the plugin's own stops from Steam's by ownership.
+      const ours = ring.closest(".bonsai-scope, .bonsai-chat-title") !== null;
+      // focus-patterns-allow: the tab bar is where a closing box itself leaves the ring.
+      return ours && ring.closest(".bonsai-tab-bar, .bonsai-tab-bar--strip") === null;
+    },
+    /** Where a try left the ring, so only a move after it counts. */
+    tried(): void {
+      left = uiGamepadFocusElement();
+    },
+    stop(): void {
+      types.forEach((type) => doc.removeEventListener(type, heard, true));
+    },
+  };
+}
 
 /** One id per control that can open a modal. Two entry points to the same modal need two ids. */
 export type ModalReturnFocusId =
@@ -173,7 +218,8 @@ export function restoreModalReturnFocus(): boolean {
  * Out: nothing directly; the callback, if given, is told whether focus
  * landed and how many tries it took.
  * Can go wrong: if the button never mounts within the given tries, focus
- * is left wherever it is and the callback is told it failed.
+ * is left wherever it is and the callback is told it failed. The same, at
+ * once and for good, when the person presses something before a later try.
  *
  * Retries the restore across a few frames before giving up, rather than
  * trying once. On a real Deck a single try failed for the save-to-desktop button's
@@ -193,22 +239,22 @@ export function restoreModalReturnFocusWithRetry(
     return;
   }
   const delays = transfers.get(id)?.drawnNow ? DRAWN_LATE_DELAYS_MS : delaysMs;
+  const person = watchForThePerson();
   let index = 0;
+  const done = (claimed: boolean, attempts: number) => {
+    person.stop();
+    pendingReturn = null;
+    onResult?.(claimed, attempts);
+  };
   const attempt = () => {
-    if (pendingReturn !== id) return; // something else armed or cleared it meanwhile
+    if (pendingReturn !== id) return person.stop(); // something else armed or cleared it meanwhile
+    if (index > 0 && person.overruled(transfers.get(id)?.drawnNow?.() ?? owners.get(id))) return done(false, index);
     // Keep trying while the ring has not actually moved, not just while the control is unmounted:
     // stopping the moment the owner appears in the map would end at the first try.
-    if (owners.has(id) && focusOwnerById(id)) {
-      pendingReturn = null;
-      onResult?.(true, index + 1);
-      return;
-    }
+    if (owners.has(id) && focusOwnerById(id)) return done(true, index + 1);
+    person.tried();
     index += 1;
-    if (index >= delays.length) {
-      pendingReturn = null;
-      onResult?.(false, index);
-      return;
-    }
+    if (index >= delays.length) return done(false, index);
     window.setTimeout(attempt, delays[index]);
   };
   window.setTimeout(attempt, delays[0]);

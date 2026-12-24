@@ -14,7 +14,8 @@
  *           On 2026-12-24 all four ways out of the rename box ended on Quick Access's own heading: closing a box
  *           draws the plugin anew, the name row is a new element drawn only once the chats are read, and the
  *           return looked for the old one and gave up after half a second
- *           (workshop:test-evidence/plan114-B7-RENAME-MEASURE.json). The last block draws that rebuild.
+ *           (workshop:test-evidence/plan114-B7-RENAME-MEASURE.json). The last blocks draw that rebuild, and pin that
+ *           the longer wait never undoes what the person does meanwhile.
  */
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -99,15 +100,24 @@ const action = (main: HTMLElement, id: string) =>
 /**
  * The box closes and the plugin is drawn anew, as on the Deck: the old Main tab goes (the name row with it), the ring
  * is left on Quick Access's own heading, and the new Main tab draws the name row `nameAfterMs` later, once the chats
- * are read. Returns the new name row.
+ * are read. `meanwhile` runs `atMs` after the close. Returns the new name row.
  */
-async function closeAndRebuild(screen: ReturnType<typeof mount>, close: () => void, nameAfterMs: number) {
+async function closeAndRebuild(
+  screen: ReturnType<typeof mount>,
+  close: () => void,
+  nameAfterMs: number,
+  meanwhile?: { atMs: number; run: () => void },
+) {
   const heading = document.body.appendChild(document.createElement("button"));
   heading.setAttribute("aria-label", "Quick Access heading");
   await act(async () => close());
   act(() => screen.unmountMain());
   putSteamRingOn(heading);
-  await advance(nameAfterMs);
+  if (meanwhile) {
+    await advance(meanwhile.atMs);
+    act(meanwhile.run);
+  }
+  await advance(nameAfterMs - (meanwhile?.atMs ?? 0));
   render(<ShellMainTab />);
   await advance(3000);
   return screen.title.querySelector<HTMLElement>(".bonsai-chat-title__name") as SteamEl;
@@ -242,5 +252,85 @@ describe("the ring after a box closes and the plugin is drawn anew", () => {
     putSteamRingOn(null);
     await closeAndRebuild(screen, () => lastBox().onKeep(), 1000);
     expect(steamRingHolder()).toBe(icon());
+  });
+});
+
+/*
+ * The longer wait for the name must never undo what the person does meanwhile: any press that moves ends it, and so
+ * does the ring turning up on one of the plugin's own stops.
+ */
+describe("a press while the chat's name is still being drawn", () => {
+  const A = 1;
+  const B = 2;
+  const RB = 6;
+  const DOWN = 10;
+  const THUMB_ON_STICK = 19;
+  const press = (button: number) =>
+    document.dispatchEvent(new CustomEvent("vgp_onbuttondown", { detail: { button } }));
+
+  let box: HTMLElement;
+  /** A stop the person can be standing on: one of the plugin's own, or one outside it. */
+  function stop(inPlugin: boolean): HTMLElement {
+    box = document.body.appendChild(document.createElement("div"));
+    if (inPlugin) box.className = "bonsai-scope";
+    return box.appendChild(document.createElement("button"));
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    box?.remove();
+    document.querySelector('[aria-label="Quick Access heading"]')?.remove();
+  });
+
+  /** Rename chat, Cancel, the name drawn a second later, and `run` half a second (or `atMs`) after the close. */
+  async function renameThen(run: () => void, atMs = 500) {
+    const screen = mount();
+    await runAction(screen.name, screen.main, "rename");
+    putSteamRingOn(null);
+    const cancel = (hoisted.modals.at(-1)!.props as { onCancel: () => void }).onCancel;
+    const name = await closeAndRebuild(screen, cancel, 1000, { atMs, run });
+    return { name, arrow: screen.arrow };
+  }
+
+  describe.each([
+    ["with the page's focus", true],
+    ["with the page's focus gone", false],
+  ])("%s", (_label, focused) => {
+    beforeEach(() => {
+      vi.spyOn(document, "hasFocus").mockReturnValue(focused);
+    });
+
+    it.each([
+      ["Down", DOWN],
+      ["RB", RB],
+      ["A", A],
+    ])("%s: the ring stays where the press took it", async (_name, button) => {
+      let went!: HTMLElement;
+      await renameThen(() => {
+        went = stop(false);
+        press(button);
+        putSteamRingOn(went);
+      });
+      expect(steamRingHolder()).toBe(went);
+    });
+
+    it("the ring on a stop of the plugin, with no press heard: it stays there", async () => {
+      let went!: HTMLElement;
+      await renameThen(() => {
+        went = stop(true);
+        putSteamRingOn(went);
+      });
+      expect(steamRingHolder()).toBe(went);
+    });
+
+    it("a thumb resting on a stick is no press: the ring still arrives on the name", async () => {
+      const { name, arrow } = await renameThen(() => press(THUMB_ON_STICK));
+      expect(where(name, arrow)).toBe("the chat's name");
+    });
+
+    it("the closing press still arriving as the box goes: the ring still arrives on the name", async () => {
+      const { name, arrow } = await renameThen(() => press(B), 100);
+      expect(where(name, arrow)).toBe("the chat's name");
+    });
   });
 });

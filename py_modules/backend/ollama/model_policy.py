@@ -279,7 +279,7 @@ def empty_filter_user_message(tier: str, non_foss_unlocked: bool, requires_visio
 COMMUNITY_COPY_RATIONALE: Final[str] = "Community copy: bonsAI did not check who made it or its licence."
 
 
-def _is_community_copy(name: str) -> bool:
+def is_community_copy(name: str) -> bool:
     """True for a name with a part before the slash (not Ollama's own ``library/`` spelling)."""
     return "/" in (name or "").strip().lower().removeprefix("library/")
 
@@ -296,7 +296,7 @@ def disclosure_for_model(model_name: str) -> dict:
         "source_class": cls,
         "read_more_anchor": "model-policy-tiers",
     }
-    if _is_community_copy(model_name):
+    if is_community_copy(model_name):
         out["rationale"] = COMMUNITY_COPY_RATIONALE
     return out
 

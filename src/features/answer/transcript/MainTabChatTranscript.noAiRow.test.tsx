@@ -15,6 +15,8 @@
  *           Deck check (P96-F1-NO-AI).
  */
 import React from "react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
@@ -44,6 +46,7 @@ import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 import type { TransparencySnapshot } from "../../../types/inputTransparency";
 import { focusDownFromReplyUtilityRowOrPermHint } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { resetNavFocusRegistry, takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { repoRoot } from "../../../test-harness/repoPaths";
 
 const NO_AI_ANSWER =
   "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
@@ -81,6 +84,12 @@ afterEach(() => {
   takeFocus.mockClear();
   resetNavFocusRegistry();
 });
+
+/* The words the back end writes when no installed model may be used (tests/contracts/passed-over-messages.json). */
+const contract = JSON.parse(readFileSync(resolve(repoRoot(), "tests", "contracts", "passed-over-messages.json"), "utf-8")) as {
+  cases: { label: string; message: string }[];
+  not_these: string[];
+};
 
 const openOllamaButton = (root: ParentNode) =>
   Array.from(root.querySelectorAll("button")).find((b) => b.textContent === "Open the Ollama tab") ?? null;
@@ -160,5 +169,33 @@ describe("the Open the Ollama tab row under the AI-is-not-set-up answer", () => 
     });
     expect(openOllamaButton(container)).not.toBeNull();
     expect(container.textContent).not.toContain("Troubleshooting Ask detected");
+  });
+});
+
+describe.each(contract.cases)("the answer for $label", ({ message }) => {
+  it.each(["live", "opened again later"])("carries Open the Ollama tab, %s, as a stop of the walk", (when) => {
+    const onNavigateToOllama = vi.fn();
+    const { container } = renderTranscript(
+      when === "live"
+        ? { ollamaResponse: message, onNavigateToOllama }
+        : {
+            ollamaResponse: "",
+            askThreadCollapsed: [{ id: "turn-1", question: "What is a good first weapon", answer: message }],
+            expandedTurnKey: "turn-1",
+            onNavigateToOllama,
+          },
+    );
+    const button = openOllamaButton(container);
+    expect(button).not.toBeNull();
+    fireEvent.click(button!);
+    expect(onNavigateToOllama).toHaveBeenCalledTimes(1);
+    expect(takeNavFocus("answer-row-button")).toBe(true);
+  });
+});
+
+describe("an answer that only sounds like one of those", () => {
+  it.each(contract.not_these.slice(1))("gets no button: %s", (text) => {
+    const { container } = renderTranscript({ ollamaResponse: text, onNavigateToOllama: () => {} });
+    expect(openOllamaButton(container)).toBeNull();
   });
 });

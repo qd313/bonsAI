@@ -158,7 +158,7 @@ import {
 import { formatAppliedTuningBannerText } from "../../power/appliedTuningText";
 import { ChatLatencyNotices } from "../notices/ChatLatencyNotices";
 import { ChatTranscriptHintRows } from "./ChatTranscriptHintRows";
-import { isNoAiSetUpAnswer } from "./noAiSetUpNotice";
+import { offersOllamaTab } from "./noAiSetUpNotice";
 import { askAnyway, isLowMemoryAnswer } from "./lowMemoryNotice";
 import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
@@ -1685,7 +1685,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   troubleshootingPermHintDismissed={troubleshootingPermHintDismissed}
   unifiedInput={unifiedInput}
   onNavigateToPermissions={onNavigateToPermissions}
-  showNoAiRow={isNoAiSetUpAnswer(newestShownAnswer)}
+  showNoAiRow={offersOllamaTab(newestShownAnswer)}
   onNavigateToOllama={onNavigateToOllama}
   showLowMemoryRow={isLowMemoryAnswer(newestShownAnswer)}
   onAskAnyway={onAskOllama && warnedQuestion ? () => void askAnyway(onAskOllama, warnedQuestion, warnedDisplay) : undefined}

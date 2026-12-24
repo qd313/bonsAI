@@ -70,12 +70,15 @@ const panel = transcriptPanelEachTest();
     "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
   const NO_AI =
     "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.";
+  const PASSED_OVER =
+    "someone/qwen3:1.7b was not used. It is a community copy, and “Open source only” is on. Turn that off in AI models, or install the starter set there.";
   const COPY = "Copy reply text";
 
   type Message = { label: string; text: string; button: string; over: Partial<MainTabChatTranscriptProps> };
   const MESSAGES: Message[] = [
     { label: "the low-memory warning", text: WARNING, button: "Ask anyway", over: { onAskOllama: async () => {} } },
     { label: "\"The AI is not set up\"", text: NO_AI, button: "Open the Ollama tab", over: { onNavigateToOllama: () => {} } },
+    { label: "a passed-over model", text: PASSED_OVER, button: "Open the Ollama tab", over: { onNavigateToOllama: () => {} } },
   ];
 
   const page = () => panel.page();

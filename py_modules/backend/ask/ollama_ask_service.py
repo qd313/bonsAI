@@ -277,8 +277,8 @@ async def run_ask_ollama(
         models_to_try,
         models_after_policy,
         routing_strategy,
-        _policy_tier,
-        _non_foss_unlocked,
+        policy_tier,
+        non_foss_unlocked,
         ask_diagnostics,
     ) = resolve_ask_model_routing(
         requires_vision=requires_vision,
@@ -324,7 +324,9 @@ async def run_ask_ollama(
         ask_diagnostics["elapsed_seconds"] = round(time.time() - ask_started, 2)
         return {
             "success": False,
-            "response": no_installed_routing_models_message(installed_tags, requires_vision),
+            "response": no_installed_routing_models_message(
+                installed_tags, policy_tier, non_foss_unlocked, not is_loopback_ollama_host(ollama_host)
+            ),
             "model_policy_disclosure": None,
             **ollama_extras,
         }

@@ -167,7 +167,9 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(diag.get("model_succeeded"), "gemma4:e2b")
         self.assertEqual(diag.get("routing_strategy"), "installed_in_policy_chain")
 
-    async def _ask_with_installed(self, installed: list[str], **settings: Any) -> dict[str, Any]:
+    async def _ask_with_installed(
+        self, installed: list[str], pc_ip: str = "127.0.0.1:11434", **settings: Any
+    ) -> dict[str, Any]:
         plugin = _FakePlugin()
         plugin._settings.update(settings)
         with (
@@ -175,9 +177,7 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
             patch("backend.ask.ollama_ask_service.probe_ollama_http_ok", return_value=True),
             patch("backend.media.screenshot_media.prepare_attachment_images", return_value=([], [], [])),
         ):
-            return await run_ask_ollama(
-                plugin, "hello", "127.0.0.1:11434", "", "", request_timeout_seconds=30,
-            )
+            return await run_ask_ollama(plugin, "hello", pc_ip, "", "", request_timeout_seconds=30)
 
     async def test_no_ollama_and_an_empty_try_order_says_the_ai_is_not_set_up(self) -> None:
         """P96-F1: a Deck with no Ollama used to be told to change its Model policy tier."""
@@ -199,6 +199,17 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         out = await self._ask_with_installed(["nomic-embed-text"], text_model_routing_order=["gemma4:e2b"])
         self.assertFalse(out.get("success"))
         self.assertNotIn("not set up on this Deck", str(out.get("response")))
+
+    async def test_a_community_copy_alone_says_why_it_was_passed_over(self) -> None:
+        out = await self._ask_with_installed(["someone/qwen3:1.7b", "nomic-embed-text:latest"])
+        self.assertFalse(out.get("success"))
+        self.assertTrue(str(out.get("response")).startswith("someone/qwen3:1.7b was not used."), out.get("response"))
+
+    async def test_the_same_with_the_ai_on_a_pc_says_so(self) -> None:
+        out = await self._ask_with_installed(["someone/qwen3:1.7b"], pc_ip="192.168.1.20:11434")
+        self.assertTrue(
+            str(out.get("response")).startswith("someone/qwen3:1.7b on your PC was not used."), out.get("response")
+        )
 
     def test_the_screens_prefix_matches_the_message_the_back_end_sends(self) -> None:
         """The "Open the Ollama tab" row finds the answer by this opening; the two must not drift."""

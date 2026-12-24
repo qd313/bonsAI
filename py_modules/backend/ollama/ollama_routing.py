@@ -28,7 +28,7 @@ How it works:
    installed, it falls back to `build_host_fallback_tail()` — whatever else is installed,
    least-safe tags last, capped at five.
 4. If nothing usable is left even after that, `no_installed_routing_models_message()` writes the
-   plain-language explanation shown to the person, naming what is installed and what to pull instead.
+   plain-language explanation shown to the person: which model was passed over and why, or that none can chat.
 5. Whenever a model is pulled or removed, `merge_pulled_tag()` and
    `remove_tag_from_routing_orders()` keep the order saved in Settings in sync with reality.
    A model removed outside the plugin (`ollama rm`) is caught the next time the models list is
@@ -47,7 +47,7 @@ Gotchas:
 
 from typing import Any, Collection
 
-from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
+from backend.ollama.model_policy import classify_ollama_model_name, filter_model_list, is_community_copy
 
 
 def _dedupe_preserve_order(tags: list[str]) -> list[str]:
@@ -541,20 +541,41 @@ def ai_not_set_up_message() -> str:
     )
 
 
-def no_installed_routing_models_message(installed: list[str], requires_vision: bool) -> str:
-    """Actionable error when the host has models but none match the Ask routing chain."""
-    kind = "vision " if requires_vision else ""
-    if installed:
-        shown = ", ".join(installed[:4])
-        if len(installed) > 4:
-            shown += f", +{len(installed) - 4} more"
-        installed_clause = f"Installed on this host: {shown}. "
+def no_installed_routing_models_message(
+    installed: list[str], tier: str, non_foss_unlocked: bool, on_pc: bool
+) -> str:
+    """The answer when the AI is there but none of its models may be used: which one was passed over, and why.
+
+    The screen knows these words and draws "Open the Ollama tab" under them (noAiSetUpNotice.ts);
+    tests/contracts/passed-over-messages.json holds them for both sides. A model is only sent to the
+    "Open source only" switch when turning it off would let it be used. The other models need the level "Any
+    installed model", which no control on screen can pick today, so no control is named for them.
+    """
+    chat = [t for t in installed if not is_embedding_only_tag(t)]
+    if not chat:
+        if on_pc:
+            return "No AI model on your PC can chat yet. Put a model on the PC."
+        return "No AI model on this Deck can chat yet. Install the starter set in AI models."
+    passed = [t for t in chat if not filter_model_list([t], tier, non_foss_unlocked)] or chat
+    freed = [t for t in passed if filter_model_list([t], "open_weight", False)]
+    first = (freed or passed)[0]
+    several = len(passed) > 1
+    subject = first + (f" and {len(passed) - 1} more" if several else "") + (" on your PC" if on_pc else "")
+    start = f"{subject} {'were' if several else 'was'} not used."
+    if freed:
+        if several:
+            every_copy = all(is_community_copy(t) for t in passed)
+            why = "They are community copies" if every_copy else "None of them is open source"
+        else:
+            why = "It is a community copy" if is_community_copy(first) else "It is not open source"
+        way_out = "put another model on the PC." if on_pc else "install the starter set there."
+        return f"{start} {why}, and “Open source only” is on. Turn that off in AI models, or {way_out}"
+    not_known = all(classify_ollama_model_name(t) == "unknown" for t in passed)
+    if several:
+        why = "bonsAI does not know any of them." if not_known else "None of them is open source."
+    elif is_community_copy(first):
+        why = "It is a community copy of a model bonsAI does not know."
     else:
-        installed_clause = "Ollama reports no installed models. "
-    essential = "gemma4:e2b-it-qat"
-    return (
-        f"No {kind}model in bonsAI's routing list is installed on this Ollama host. "
-        f"{installed_clause}"
-        f"Open {OLLAMA_TAB_WHERE_AI_RUNS} and use Install Ollama or AI models (Install the starter set), or pull {essential} "
-        "(one small multimodal model for chat and screenshots)."
-    )
+        why = "bonsAI does not know this model." if not_known else "It is not open source."
+    way_out = "Put another model on the PC." if on_pc else "Install the starter set in AI models."
+    return f"{start} {why} {way_out}"

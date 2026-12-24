@@ -1,0 +1,127 @@
+{
+  "cases": [
+    {
+      "label": "a community copy, AI on this Deck (drawn)",
+      "installed": [
+        "someone/qwen3:1.7b",
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "someone/qwen3:1.7b was not used. It is a community copy, and “Open source only” is on. Turn that off in AI models, or install the starter set there."
+    },
+    {
+      "label": "a community copy, AI on a PC (drawn)",
+      "installed": [
+        "someone/qwen3:1.7b",
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": true,
+      "message": "someone/qwen3:1.7b on your PC was not used. It is a community copy, and “Open source only” is on. Turn that off in AI models, or put another model on the PC."
+    },
+    {
+      "label": "a model with its maker's own licence",
+      "installed": [
+        "llama3:latest",
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "llama3:latest was not used. It is not open source, and “Open source only” is on. Turn that off in AI models, or install the starter set there."
+    },
+    {
+      "label": "no model that can chat, on this Deck (drawn)",
+      "installed": [
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "No AI model on this Deck can chat yet. Install the starter set in AI models."
+    },
+    {
+      "label": "no model that can chat, on a PC",
+      "installed": [
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": true,
+      "message": "No AI model on your PC can chat yet. Put a model on the PC."
+    },
+    {
+      "label": "two community copies",
+      "installed": [
+        "someone/qwen3:1.7b",
+        "other/llama3:8b",
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "someone/qwen3:1.7b and 1 more were not used. They are community copies, and “Open source only” is on. Turn that off in AI models, or install the starter set there."
+    },
+    {
+      "label": "several of different kinds, on a PC",
+      "installed": [
+        "llama3:8b",
+        "someone/qwen3:1.7b",
+        "gemma3:4b"
+      ],
+      "tier": "open_source_only",
+      "on_pc": true,
+      "message": "llama3:8b and 2 more on your PC were not used. None of them is open source, and “Open source only” is on. Turn that off in AI models, or put another model on the PC."
+    },
+    {
+      "label": "a copy the switch can free is named before one it cannot",
+      "installed": [
+        "someone/mystery:7b",
+        "someone/qwen3:1.7b"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "someone/qwen3:1.7b and 1 more were not used. They are community copies, and “Open source only” is on. Turn that off in AI models, or install the starter set there."
+    },
+    {
+      "label": "a copy of a model bonsAI does not know",
+      "installed": [
+        "someone/mystery:7b",
+        "nomic-embed-text:latest"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "someone/mystery:7b was not used. It is a community copy of a model bonsAI does not know. Install the starter set in AI models."
+    },
+    {
+      "label": "the same, open-weight level, on a PC",
+      "installed": [
+        "someone/mystery:7b"
+      ],
+      "tier": "open_weight",
+      "on_pc": true,
+      "message": "someone/mystery:7b on your PC was not used. It is a community copy of a model bonsAI does not know. Put another model on the PC."
+    },
+    {
+      "label": "a library model bonsAI does not know",
+      "installed": [
+        "falcon:7b"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "falcon:7b was not used. bonsAI does not know this model. Install the starter set in AI models."
+    },
+    {
+      "label": "several bonsAI does not know",
+      "installed": [
+        "someone/mystery:7b",
+        "falcon:7b"
+      ],
+      "tier": "open_source_only",
+      "on_pc": false,
+      "message": "someone/mystery:7b and 1 more were not used. bonsAI does not know any of them. Install the starter set in AI models."
+    }
+  ],
+  "not_these": [
+    "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.",
+    "The charm was not used. It is in your inventory.",
+    "No AI model is perfect. Use the nail first."
+  ]
+}

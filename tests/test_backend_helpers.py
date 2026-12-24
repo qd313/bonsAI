@@ -7,7 +7,6 @@ from backend.ollama.ollama_routing import (
     filter_models_to_installed,
     is_ollama_model_missing_error,
     is_valid_setup_pull_profile,
-    no_installed_routing_models_message,
     select_ollama_models,
     setup_recommended_pull_tags,
 )
@@ -140,11 +139,6 @@ class BackendHelperTests(unittest.TestCase):
         matched, skipped = filter_models_to_installed(chain, [])
         self.assertEqual(matched, chain)
         self.assertEqual(skipped, [])
-
-    def test_no_installed_routing_models_message_mentions_essentials(self):
-        msg = no_installed_routing_models_message(["custom:7b"], False)
-        self.assertIn("gemma4:e2b-it-qat", msg)
-        self.assertIn("custom:7b", msg)
 
     def test_build_effective_models_to_try_host_fallback(self):
         chain = ["qwen2.5vl:3b", "gemma4:e2b-it-qat"]

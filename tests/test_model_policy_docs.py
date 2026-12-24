@@ -64,9 +64,9 @@ class ModelPolicyDocsTests(unittest.TestCase):
         self.assertIn("Gemma 4", text)
 
     def test_no_model_message_does_not_call_the_default_foss(self):
-        msg = no_installed_routing_models_message([], False)
-        self.assertNotIn("FOSS", msg)
-        self.assertIn("gemma4:e2b-it-qat", msg)
+        for installed in ([], ["llama3:latest"], ["someone/mystery:7b"]):
+            msg = no_installed_routing_models_message(installed, "open_source_only", False, False)
+            self.assertNotIn("FOSS", msg)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
  * Purpose: The rows that can sit under the chat's turns: "No game detected" and the
  * troubleshooting hint that points at the game-reading permission (with Open Permissions and
  * Dismiss). Also the one button a refusal carries: "Open the Ollama tab" in the "AI is not set up"
- * answer and "Ask anyway" in the low-memory warning (one button, two kinds). Kept out of
+ * answer and the no-usable-model answers, and "Ask anyway" in the low-memory warning (one button, two kinds). Kept out of
  * MainTabChatTranscript.tsx so that file has room under its size limit.
  *
  * Used for: MainTabChatTranscript.tsx draws the rows in the place they always sat and tells them which
@@ -29,7 +29,7 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
 import { PanelSectionRow, Button, Focusable } from "@decky/ui";
 import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 import { isLowMemoryAnswer, useAskAnywayPressed } from "./lowMemoryNotice";
-import { isNoAiSetUpAnswer } from "./noAiSetUpNotice";
+import { offersOllamaTab } from "./noAiSetUpNotice";
 import { questionLooksLikeTroubleshootingAsk } from "./troubleshootingAskHeuristic";
 import {
   dismissHintKeepingRing,
@@ -49,7 +49,7 @@ export type ChatTranscriptHintRowsProps = {
   troubleshootingPermHintDismissed: boolean;
   unifiedInput: string;
   onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
-  /** The newest answer is "The AI is not set up on this Deck yet" and there is a way to the Ollama tab. */
+  /** The newest answer is one that sends a person to the Ollama tab (offersOllamaTab) and there is a way there. */
   showNoAiRow: boolean;
   onNavigateToOllama?: () => void;
   /** The newest answer is the low-memory warning and the question can be sent again. */
@@ -174,7 +174,7 @@ questionLooksLikeTroubleshootingAsk(unifiedInput) ? (
 
 /* ---------- The button inside the message's own bubble ---------- */
 
-/** Which message carries a button: the low-memory warning ("Ask anyway") or "The AI is not set up" ("Open the Ollama tab"). */
+/** Which message carries a button: the low-memory warning ("Ask anyway") or one sending a person to the Ollama tab. */
 export type AnswerFootKind = "low-memory" | "no-ai";
 
 /* Set by ChatTranscriptHintRows, read by the bubble: the kind redraws the foot when it changes; the press is read at the press. */
@@ -240,7 +240,7 @@ export function AnswerFootButton(props: AnswerFootButtonProps) {
   const pressed = useAskAnywayPressed();
   const navRef = useRef<NavRefHolder["current"]>(null);
   const mine =
-    kind !== null && (kind === "no-ai" ? isNoAiSetUpAnswer(props.answerText) : isLowMemoryAnswer(props.answerText));
+    kind !== null && (kind === "no-ai" ? offersOllamaTab(props.answerText) : isLowMemoryAnswer(props.answerText));
   useEffect(() => {
     if (!mine) return undefined;
     registerNavFocus("answer-row-button", navRef);

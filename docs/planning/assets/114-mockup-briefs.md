@@ -5,6 +5,10 @@ on a card from the code, not from this page. The rules for every tab are the one
 [111-mockup-briefs.md](111-mockup-briefs.md), "Rules for every tab": true size, Steam's font, works by tap on a phone, "Today" is the
 first card, the difference is shown and not told, few semicolons.
 
+**Added 2026-12-24, after board 19 was "almost unusable on phone":** every board loads the kit's phone files (board 2's `src/18-phone.css`
+after its own CSS, `src/91-phone.js` after the boot file, as in board 19's `build.sh`). It is looked at as a phone shows it, one screen of
+412 by 760 at a time while scrolled, never only as one long picture, and the page is exactly as wide as the phone.
+
 | Tab | Store id | The call | Cards |
 |---|---|---|---|
 | 1 | `b13-t1` | In Settings, the Accent intensity menu runs under the bottom bar, so its last choice, "Wild", cannot be seen. It always opens downward (`src/features/characters/SettingsTabAccentIntensityMenuPopover.tsx`, near line 80). Deck picture: `workshop:test-evidence/plan112-B0c2-MENU-ACCENT-c-ring-on-wild.png` | `a1-today`. `a1-A`: it opens upward, as the mode and paperclip menus do. `a1-B`: it opens to whichever side has room. Draw it on the Deck's own screen and on the monitor (855 by 766), and say which pages still go wrong with A |

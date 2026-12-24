@@ -101,6 +101,8 @@ export function turnsToCollapsedTurns(
         // The friendly caption the user saw, when one was recorded (branch picks and preset
         // sends store it; a plain typed question saves "" and the header falls back to the text).
         questionDisplay: (pendingQ.display_text || "").trim() || undefined,
+        // So asking it again, also after a restart, takes the picture along. No game id is saved with one.
+        attachments: pendingQ.attachment_refs?.map((ref) => ({ ...ref, app_id: "" })),
         answer: turn.text,
         transparency: turn.transparency ?? null,
         appId: turnAppId(turn, pendingQ, fallbackAppId),
@@ -172,7 +174,7 @@ export function newestSavedAnswerIsFinished(turns: ChatSlotTurn[]): boolean {
  *
  * `question` is the raw saved question, not the friendly caption: Retry re-asks what was really
  * asked, and the flush at the next Ask matches the turn already in the thread by that text. What
- * the saved turn does not record -- the model and the attachments -- is left off; the
+ * the saved turn does not record -- the model -- is left off; the
  * chips fall back to the mode the panel is in. Gives nothing for a blank answer or the back end's
  * own stop placeholder, which is a status and not an answer to rate.
  */
@@ -184,6 +186,7 @@ export function lastExchangeFromSavedTurn(
     question: turn.question,
     answer: turn.answer,
     originalQuestion: turn.question,
+    attachments: turn.attachments,
     appName: turn.appName || undefined,
     askedEntity: turn.askedEntity || undefined,
     spoilerConsentEffective: turn.spoilerConsentEffective === true,

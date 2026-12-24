@@ -598,6 +598,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   // The question the low-memory warning answered, for "Ask anyway" to send again.
   const warnedQuestion = (newestIsLive ? lastExchange?.question || liveQuestion : newestArchivedTurn?.question) ?? "";
   const warnedDisplay = newestIsLive ? warnedQuestion : newestArchivedTurn?.questionDisplay || warnedQuestion;
+  const warnedPictures = newestIsLive ? undefined : newestArchivedTurn?.attachments;
   /*
    * The live thinking shows only while the wait is still a wait. The moment the first of the
    * answer arrives the block goes, because the answer needs the room: the visible chat above the
@@ -1306,6 +1307,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       void onAskOllama?.(turn.question, {
                         threadQuestionDisplay: turn.questionDisplay || turn.question,
                         keepQuestionBox: true,
+                        attachments: turn.attachments,
                       });
                     }
                   : undefined,
@@ -1699,7 +1701,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   showNoAiRow={offersOllamaTab(newestShownAnswer)}
   onNavigateToOllama={onNavigateToOllama}
   showLowMemoryRow={isLowMemoryAnswer(newestShownAnswer)}
-  onAskAnyway={onAskOllama && warnedQuestion ? () => void askAnyway(onAskOllama, warnedQuestion, warnedDisplay) : undefined}
+  onAskAnyway={onAskOllama && warnedQuestion ? () => void askAnyway(onAskOllama, warnedQuestion, warnedDisplay, warnedPictures) : undefined}
   dismissTroubleshootingPermHint={dismissTroubleshootingPermHint}
   navTargets={permHintNavTargets}
 />

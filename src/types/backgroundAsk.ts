@@ -27,6 +27,7 @@
 import type { ModelPolicyDisclosurePayload } from "../features/models/modelPolicy";
 import type {
   AppliedResult,
+  AskAttachmentSnapshot,
   ChatSummaryMark,
   StrategyGuideBranchesPayload,
   StrategyChecklistPayload,
@@ -207,12 +208,7 @@ export type PresetCarouselInjectPayload = {
   text: string;
 };
 
-export type AskAttachmentSnapshot = {
-  path: string;
-  name: string;
-  source: string;
-  app_id: string;
-};
+export type { AskAttachmentSnapshot };
 
 export type LastExchangeSnapshot = {
   question: string;
@@ -283,6 +279,7 @@ export type PendingArchiveTurn = {
   appName?: string;
   askedEntity?: string;
   spoilerConsentEffective?: boolean;
+  attachments?: AskAttachmentSnapshot[];
   /**
    * The chat this turn belongs to, captured at write time. The submit path's flush-on-next-ask
    * must only replay a turn into the chat it came from — a plain chat switch deliberately leaves

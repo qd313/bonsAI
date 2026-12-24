@@ -38,6 +38,14 @@ export type AskAttachment = {
   app_id?: string;
 };
 
+/** The part of an attachment that goes with a question and is kept with it. */
+export type AskAttachmentSnapshot = {
+  path: string;
+  name: string;
+  source: string;
+  app_id: string;
+};
+
 export type ScreenshotItem = {
   path: string;
   name: string;
@@ -141,6 +149,8 @@ export type AskThreadCollapsedTurn = {
    * text, follow-up context) keeps reading `question`.
    */
   questionDisplay?: string;
+  /** The pictures the question was asked with, for asking it again. Absent when that is not known. */
+  attachments?: AskAttachmentSnapshot[];
   answer: string;
   transparency?: TransparencySnapshot | ChatSlotTurnTransparency | null;
   /**

@@ -94,7 +94,7 @@ const panel = transcriptPanelEachTest();
       s.put(ASK_ANYWAY);
       askAnywayButton()!.click(); // A on a Steam button is its click
       await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
-      expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION });
+      expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
       expect(order).toEqual(["armed", "asked"]);
       expect(getRpcCallLog().filter((c) => c.method === "arm_ollama_ask_anyway")).toHaveLength(1);
     });
@@ -187,7 +187,7 @@ const panel = transcriptPanelEachTest();
       );
       askAnywayButton()!.click();
       await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
-      expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: "the boss question" });
+      expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: "the boss question", keepQuestionBox: true });
     });
   });
 

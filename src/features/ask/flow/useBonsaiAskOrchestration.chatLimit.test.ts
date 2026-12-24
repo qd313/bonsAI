@@ -103,6 +103,8 @@ describe("the gate at the front of the Ask", () => {
     });
     expect(holdAskAtChatLimit).toHaveBeenCalledWith("where is the key", {
       threadQuestionDisplay: "where is the key",
+      keepQuestionBox: true,
+      attachments: [],
     });
     expect(sends()).toHaveLength(0);
   });

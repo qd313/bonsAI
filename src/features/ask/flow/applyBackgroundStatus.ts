@@ -94,6 +94,8 @@ export type LastAskContext = {
   attachments: AskAttachmentSnapshot[] | null;
   askMode: AskModeId | null;
   rawQuestion: string;
+  /** The words shown beside its answer, when they differ from what was sent; else the same. */
+  shownAs: string;
 };
 
 /**

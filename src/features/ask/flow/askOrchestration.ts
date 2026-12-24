@@ -34,6 +34,7 @@ import type { PresetPrompt } from "../../preset-carousel/presets";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import type { ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
 import type {
+  AskAttachmentSnapshot,
   LastExchangeSnapshot,
   LiveReasoningSnapshot,
   PresetCarouselInjectPayload,
@@ -53,8 +54,13 @@ import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputT
 export type AskOllamaOpts = {
   /** The words shown beside the answer, when they differ from what is sent. */
   threadQuestionDisplay?: string;
-  /** The arrow beside a question: the box keeps what the person has typed, also after a Stop. */
+  /**
+   * A question asked again (the arrow beside it, "Ask anyway"): the box keeps what the person has typed and the
+   * picture attached there, also after a Stop, and neither is sent along.
+   */
   keepQuestionBox?: boolean;
+  /** With keepQuestionBox: the pictures the question was first asked with. Absent: the Ask code looks them up. */
+  attachments?: AskAttachmentSnapshot[];
 };
 
 /**

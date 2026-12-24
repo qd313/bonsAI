@@ -224,7 +224,7 @@ export function useAskSessionSnapshotActions(
    * the chat has loaded.
    *
    *  - A live exchange that is already there (the remount's own status read can land first) is
-   *    richer -- it knows the model and attachments -- so it is left alone.
+   *    richer -- it knows the model -- so it is left alone.
    *  - There is no request id for a saved answer; null it rather than leave the previous chat's id
    *    on this chat's rating. The rating is still found again (see useReplyFeedbackChips).
    *  - The flush at the next Ask replays "the turn that just finished" into the thread. This one is

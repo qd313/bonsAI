@@ -167,7 +167,7 @@ const panel = transcriptPanelEachTest();
       expect(button.closest(".bonsai-chat-ai-bubble")).not.toBeNull();
       expect(s.nameOf(page().ring())).toBe("Asking…");
       finishArm({ armed: true });
-      await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION }));
+      await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true }));
     });
 
     it("is not drawn in an ordinary answer's bubble, nor while the next question is answered", () => {
@@ -216,7 +216,7 @@ const panel = transcriptPanelEachTest();
       act(() => button.click());
       if (m.button === "Ask anyway") {
         await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
-        expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION });
+        expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true });
       } else {
         expect(onNavigateToOllama).toHaveBeenCalledTimes(1);
       }
@@ -505,7 +505,7 @@ const panel = transcriptPanelEachTest();
       expect(onAskOllama).not.toHaveBeenCalled();
       expect(s.nameOf(page().ring())).toBe(ASK_ANYWAY);
       (page().ring() as HTMLButtonElement).click(); // A on a Steam button is its click
-      await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION }));
+      await vi.waitFor(() => expect(onAskOllama).toHaveBeenCalledWith(QUESTION, { threadQuestionDisplay: QUESTION, keepQuestionBox: true }));
     });
 
     it("B on the question box is not claimed by a plugin handler either", async () => {

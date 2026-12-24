@@ -21,8 +21,9 @@
  * which chat is open (it must be the new one, or the ask would try to make an eleventh chat). A held
  * question that nobody could send within a few seconds is dropped rather than sent minutes later.
  */
+import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 
-export type HeldAskOptions = { threadQuestionDisplay?: string };
+export type HeldAskOptions = AskOllamaOpts;
 
 /** The live screen's way to send a question, and whether it already knows which chat is open. */
 type LiveAsk = {

@@ -19,6 +19,8 @@
  */
 import { useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
+import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
+import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 
 const LOW_MEMORY_MESSAGE = "Not enough free memory to start the AI, and asking anyway may freeze the Deck.";
 /** How the warning began in older versions (its numbers and tips followed). Saved chats still hold it. */
@@ -31,7 +33,7 @@ export function isLowMemoryAnswer(text: string | null | undefined): boolean {
   return words.startsWith(LOW_MEMORY_MESSAGE) || words.startsWith(OLD_WARNING_START);
 }
 
-type Reask = (question?: string, opts?: { threadQuestionDisplay?: string }) => void | Promise<void>;
+type Reask = (question?: string, opts?: AskOllamaOpts) => void | Promise<void>;
 
 /* True from the press until the question has gone out again: a second press in that gap would arm and ask twice. */
 let askAnywayInFlight = false;
@@ -57,13 +59,15 @@ export function useAskAnywayPressed(): boolean {
 }
 
 /*
- * In: the Ask function the screen already has, and the question the warning answered.
+ * In: the Ask function the screen already has, the question the warning answered, and the pictures it was asked
+ * with (left out when the caller does not know them: the Ask then looks them up). What is in the question box now,
+ * words or a picture, stays there for the next question.
  * Out: arms the one-shot, then asks the same question again. A press while an earlier one is still on its
  * way does nothing. If arming fails (the call timed out) the question still goes again: it either gets
  * through, or the warning comes back, which is the honest answer. The guard is always released, so the
  * warning coming back can be pressed again.
  */
-export async function askAnyway(reask: Reask, question: string, display: string = question): Promise<void> {
+export async function askAnyway(reask: Reask, question: string, display: string = question, pictures?: AskAttachmentSnapshot[]): Promise<void> {
   if (askAnywayInFlight) return;
   setAskAnywayInFlight(true);
   try {
@@ -72,7 +76,7 @@ export async function askAnyway(reask: Reask, question: string, display: string 
     } catch {
       /* the second ask below says what happened */
     }
-    await reask(question, { threadQuestionDisplay: display });
+    await reask(question, { threadQuestionDisplay: display, keepQuestionBox: true, attachments: pictures });
   } catch {
     /* the question could not start: the button gets its old words back so it can be pressed again */
   } finally {

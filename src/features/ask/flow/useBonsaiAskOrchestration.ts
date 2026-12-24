@@ -90,6 +90,7 @@ import { Router } from "@decky/ui";
 
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
+import { picturesAskedWith } from "./picturesAskedWith";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
@@ -266,7 +267,7 @@ export function useBonsaiAskOrchestration(
    * screen was asked with, and a made-up "Speed, no screenshots" there is worse than "unknown" --
    * it drops the Strategy checklist and sends refine chips out in the wrong mode.
    */
-  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "" });
+  const lastAskContextRef = useRef<LastAskContext>({ attachments: null, askMode: null, rawQuestion: "", shownAs: "" });
 
   // --- Ask thread archive refs ---
   // The shape is PendingArchiveTurn in src/types/backgroundAsk.ts, so it can be shared
@@ -444,6 +445,7 @@ export function useBonsaiAskOrchestration(
       appName: lastExchange.appName || undefined,
       askedEntity: lastExchange.askedEntity || undefined,
       spoilerConsentEffective: lastExchange.spoilerConsentEffective === true,
+      attachments: lastExchange.attachments,
       slotId: args.activeSlotIdRef?.current ?? null,
     };
   }, [lastExchange, ollamaContext?.app_id, args.activeSlotIdRef]);
@@ -684,6 +686,10 @@ export function useBonsaiAskOrchestration(
         toaster.toast({ title: "PC IP required", body: "Set your Ollama PC IP before asking.", duration: 4000 });
         return;
       }
+      /* Asked again: the question takes its own pictures along, and the one in the box stays for the next question. */
+      const ownPictures = opts?.keepQuestionBox
+        ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
+        : null;
       /*
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the
        * question is sent from there once a fresh chat exists. It stops here, before the thread is
@@ -692,7 +698,7 @@ export function useBonsaiAskOrchestration(
        * The other two `setIsAsking(true)` calls are not submit paths: the pending poll repainting an
        * answer already running, and the "busy" reply to a send that already happened.
        */
-      if (args.holdAskAtChatLimit?.(q, opts)) return;
+      if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...opts, attachments: ownPictures } : opts)) return;
 
       const arch = pendingArchiveTurnRef.current;
       /*
@@ -756,6 +762,7 @@ export function useBonsaiAskOrchestration(
               appName: arch.appName,
               askedEntity: arch.askedEntity,
               spoilerConsentEffective: arch.spoilerConsentEffective === true,
+              attachments: arch.attachments,
             },
           ];
         });
@@ -769,18 +776,20 @@ export function useBonsaiAskOrchestration(
       pendingThreadQuestionDisplayRef.current = opts?.threadQuestionDisplay?.trim() || null;
       setAskThreadDisplayQuestion(pendingThreadQuestionDisplayRef.current ?? q);
 
-      const attachments: AskAttachmentSnapshot[] = followUpPending?.attachments?.length
-        ? followUpPending.attachments
-        : args.selectedAttachment
-          ? [
-              {
-                path: args.selectedAttachment.path,
-                name: args.selectedAttachment.name,
-                source: args.selectedAttachment.source,
-                app_id: args.selectedAttachment.app_id ?? "",
-              },
-            ]
-          : [];
+      const attachments: AskAttachmentSnapshot[] = ownPictures
+        ? ownPictures
+        : followUpPending?.attachments?.length
+          ? followUpPending.attachments
+          : args.selectedAttachment
+            ? [
+                {
+                  path: args.selectedAttachment.path,
+                  name: args.selectedAttachment.name,
+                  source: args.selectedAttachment.source,
+                  app_id: args.selectedAttachment.app_id ?? "",
+                },
+              ]
+            : [];
 
       const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
@@ -790,6 +799,7 @@ export function useBonsaiAskOrchestration(
         // Only a real answer mode is remembered: "auto" is never an answer's own mode.
         askMode: ASK_MODE_IDS.find((m) => m === askModeForRequest) ?? null,
         rawQuestion: q,
+        shownAs: pendingThreadQuestionDisplayRef.current ?? q,
       };
 
       if (followUpPending) {
@@ -956,8 +966,10 @@ export function useBonsaiAskOrchestration(
         );
         if (openingBlurb) setThinkingSummary(openingBlurb);
 
-        if (!opts?.keepQuestionBox) args.setUnifiedInput("");
-        args.setSelectedAttachment(null);
+        if (!opts?.keepQuestionBox) {
+          args.setUnifiedInput("");
+          args.setSelectedAttachment(null);
+        }
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {
@@ -1051,6 +1063,7 @@ export function useBonsaiAskOrchestration(
     },
     [
       args,
+      askThreadCollapsed,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,
@@ -1092,8 +1105,12 @@ export function useBonsaiAskOrchestration(
       });
       return;
     }
-    void onAskOllama(q, { threadQuestionDisplay: q, keepQuestionBox: true });
-  }, [lastExchange?.question, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
+    void onAskOllama(q, {
+      threadQuestionDisplay: q,
+      keepQuestionBox: true,
+      attachments: lastExchange?.question ? lastExchange.attachments : undefined,
+    });
+  }, [lastExchange?.question, lastExchange?.attachments, args.unifiedInput, askThreadDisplayQuestion, onAskOllama]);
 
   // --- Session survival snapshot restore / reset ---
   // Lives in useAskSessionSnapshotActions. It must stay at exactly this point in the list:

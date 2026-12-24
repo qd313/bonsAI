@@ -55,6 +55,8 @@ export type ChatSlotTurn = {
    * Display only — reasoning about the turn keeps reading `text`. "" or absent: same as `text`.
    */
   display_text?: string;
+  /** The pictures a question was asked with (the file's place, not the picture). Only a question turn has any. */
+  attachment_refs?: { path: string; name: string; source: string }[];
   created_at?: number;
   /**
    * Whether this answer summed the chat up first, so the screen can draw the

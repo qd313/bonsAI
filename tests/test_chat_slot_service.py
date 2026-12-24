@@ -16,6 +16,7 @@ from backend.chats.chat_slot_service import (
     save_slot,
     save_slot_subject,
     save_slot_summary,
+    slot_to_rpc_payload,
     update_slot_label,
     wipe_all_slots,
 )
@@ -58,6 +59,16 @@ class ChatSlotServiceTests(unittest.TestCase):
         self.assertIsNotNone(saved)
         assert saved is not None
         self.assertEqual(len(saved["turns"]), 2)
+
+    def test_a_question_keeps_its_picture_for_the_screen_to_send_again(self):
+        """The arrow beside a question and "Ask anyway" send its picture again, also after a restart: the
+        screen reads where the file is from ``attachment_refs`` (src/features/chats/slots/chatSlotTurns.ts)."""
+        sid = create_slot(self.settings_dir, first_question="What is this?")["id"]
+        ref = {"path": "/shots/title.jpg", "name": "title.jpg", "source": "recent"}
+        append_turn(self.settings_dir, sid, role="user", text="What is this?", attachment_refs=[ref])
+        slot = load_slot(self.settings_dir, sid)
+        assert slot is not None
+        self.assertEqual(slot_to_rpc_payload(slot)["turns"][0]["attachment_refs"], [ref])
 
     def test_turns_persist_the_app_id_they_were_asked_under(self):
         """Regression (DRG-GLOSSARY-01, measured on device 2026-08-28): nothing recorded which

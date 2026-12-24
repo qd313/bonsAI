@@ -23,6 +23,7 @@ import threading
 import time
 import unittest
 import urllib.request
+from functools import partial
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -39,6 +40,7 @@ from backend.chats import chat_slot_service  # noqa: E402
 from backend.chats.chat_memory_service import strip_fenced_blocks  # noqa: E402
 from backend.knowledge.ollama_embed_service import reset_embed_availability_cache  # noqa: E402
 from backend.ollama import local_ollama_setup_service as setup_service  # noqa: E402
+from backend.ollama import ollama_connection_test as connection_test  # noqa: E402
 from backend.ollama import ollama_memory_guard as guard  # noqa: E402
 
 stand_in = load_script("stand_in_ai")
@@ -90,7 +92,12 @@ class ThePluginsOwnAskTalksToIt(PluginSettingsFileMixin, unittest.IsolatedAsynci
         for how in (
             patch.object(type(self.plugin), "_chat_slots_settings_dir", return_value=self.settings_dir),
             patch("backend.ask.ollama_ask_service.recover_loopback_ollama_listening", self.start_real),
-            patch("backend.ollama.ollama_connection_test.recover_loopback_ollama_listening", self.start_real),
+            # The connection test on this Deck: Ollama counts as installed and running. These are bound when
+            # its tools are built, so patching the module's names would not reach them.
+            patch.object(connection_test, "ConnectionTestTools", partial(
+                connection_test.ConnectionTestTools, installed_here=lambda: True,
+                already_running=lambda: True, start_it=self.start_real,
+            )),
             patch("main.spawn_ollama_stop_thread"),  # would run this PC's own `ollama stop`
         ):
             how.start()

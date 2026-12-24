@@ -12,11 +12,11 @@ photos() {
   for n in normal-line deck-line normal-top deck-top; do printf ' "%s": "data:image/webp;base64,%s",' "$n" "$(base64 -w0 "src/photos/$n.webp")"; done
   echo ' };'
 }
-# This page's own copies of the four font files. Fill in the ids when the page is published for the first time.
-FONT_400="${FONT_400:-b20-font-400}"
-FONT_500="${FONT_500:-b20-font-500}"
-FONT_700="${FONT_700:-b20-font-700}"
-FONT_900="${FONT_900:-b20-font-900}"
+# This page's own copies of the four font files.
+FONT_400="${FONT_400:-1b2f59a612d4190ccc987bc226d622eb}"
+FONT_500="${FONT_500:-2dc19537bfac8a087a8052a306c7fecb}"
+FONT_700="${FONT_700:-2fbd1113e3c012be17870a05f1f9d1d7}"
+FONT_900="${FONT_900:-b5d79c915f7f8675a33b1f30ef2550bd}"
 head_part() {
   sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 20: three small questions</title><meta name="claude:search" content="A board of mock-ups for the bonsAI Steam Deck plugin, made to be read on a phone. Three small questions, one per tab: what the AI models box should say when the AI on the Deck is off, where the hint under the PC address should stand, and how to allow a model bonsAI does not know. Each tab shows today beside other ways. You mark a card Like or Not this, or leave a comment. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \

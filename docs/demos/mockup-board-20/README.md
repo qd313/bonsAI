@@ -1,6 +1,6 @@
 # Mock-up board 20: three small questions
 
-Made on 2026-12-24 for plan 114, to be read on a phone. Not published yet, no picks yet.
+Made on 2026-12-24 for plan 114, to be read on a phone. No picks yet. The page: https://claude.ai/artifact/1zeWSJX3E8StA9D9yem1ri
 
 | Tab | Question | Ways drawn | Suggested |
 |---|---|---|---|
@@ -34,4 +34,4 @@ page, the guide's table, the words about community copies (`communityCopy.ts`, `
 message. A third way, allowing one model at a time from its line in the list, is not drawn: it needs a new saved list.
 
 `sh build.sh` joins the parts into `bonsai-board-20.html` (git-ignored). It reads the kit from board 2 and the waiting marks from board
-11, so those folders must stay. The four font ids in `build.sh` are placeholders: fill in this page's own copies when it is published.
+11, so those folders must stay. The four font ids in `build.sh` are this page's own copies.

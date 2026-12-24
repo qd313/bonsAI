@@ -5,7 +5,7 @@ Sections 1 to 9 are for you. The rest is for the one running the session.
 
 **Status: PLANNED, waits for your go.** Nothing is built. It starts when [plan 114](114-bugs-and-verify-toward-zero-sixth-sweep.md) has reported. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of it and are not started by themselves.
 
-**Its pages:** the helpers' [task texts](assets/117-lane-briefs.md), the [Deck checks](assets/117-deck-journeys.md), [how 0.7.0 goes out](assets/117-release.md), [what was read in the code](assets/117-feature-facts.md), [your answers](assets/117-answers.md).
+**Its pages:** the helpers' [task texts](assets/117-lane-briefs.md), the [Deck checks](assets/117-deck-journeys.md) with the [first block](assets/117-runbook-block-1.md) written out, [how 0.7.0 goes out](assets/117-release.md), [what was read in the code](assets/117-feature-facts.md), [your answers](assets/117-answers.md).
 
 ---
 
@@ -176,6 +176,21 @@ Nothing needs more than that. Fable is not used.
 - **Round 2 and later do not wait for a whole round.** Each piece starts when what it needs is joined.
 - **Tests on the PC's graphics card** run one at a time (`gpu.lock`). T2 and T4 first, they open the way for 4f and 6a.
 - **If usage stops everything:** each helper keeps its copy and goes on after one short message. A background timer set for the reset wakes the session. The Deck is put back only if the pause is longer than an hour.
+
+**Staying awake.** This PC: `python scripts/keep_awake.py --hours 16` in the background from the first minute, and the app's own hold. The Deck: the rig's hold, read back at every block. A check every twenty minutes wakes the session if nothing else does.
+
+**What earlier sessions taught, and where it is used**
+
+| Learned | Used here |
+|---|---|
+| The Deck is the bottleneck, five minutes a check, half of it setting up (plan 114) | Journeys instead of single checks. The first block is written out already |
+| One joined test build of everything that waits kept the Deck busy, and showed a clash hours early (plan 114) | `p117-all` from the first hour |
+| Each landing cost 5 to 7 minutes, up to 30 beside a game on this PC (plan 114) | One full check for five or six pieces, on a copy of its own |
+| One Deck check in seven misses at the first try (plan 114, block 7) | An hour for second rounds is in the forecast |
+| Helpers that share a file cost hours at landing (plans 110 and 114) | Promises and lines are fixed first, a script checked them |
+| This PC slept through five hours (23 December) | See above |
+| A driver runs out of memory by reading (plan 114) | A fresh one for each journey, exact files named |
+| "It works in the tests" was wrong more than once (many) | Nothing is called done before the Deck has shown it |
 
 **Paper.** The bookkeeper (Sonnet 5.6 medium) works in its own copy. First sweep at go: your answers and picks as the next decision, word for word, `docs/testing-plan-117.md` from the Deck page, the nine roadmap entries to "being built". Then a sweep after every Deck block. A new bug is filed the same hour, gets one round, and a second with the second opinion. The log counts "known at go" and
 "found on the way" apart.

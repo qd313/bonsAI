@@ -31,16 +31,13 @@ rows into `docs/testing-plan-117.md` at go, each as "OWED".
 
 ---
 
-## 1. Readings for the builders
+## 0 and 1. Setting up, and readings for the builders
 
-- **For KE, RP, JB, SF:** plan 116's block 1A as it stands ([its section 8](../116-bugs-and-verify-toward-zero-seventh-sweep.md)).
-- **For the test of Deep (T1):** ten questions, new words each, no game: today's Auto, then Expert with thinking on Balanced. Seconds to the first word and to the end. Then three of them beside a light game.
-- **For 2a:** the AI let go, one question, `/api/ps` read once a second until the first word. Does the list show the AI while it loads?
-- **Achievements, once more:** the line of `.scratch/p117/TO-114.md` right after a Steam restart, and for a game without achievements. Online it gave 63 entries in 0.2 seconds (`workshop:test-evidence/plan114-B7E-ACH-LIST.json`).
+**Written out already: [117-runbook-block-1.md](117-runbook-block-1.md).** The driver starts with it in the first minute. It reads what lanes KE, RP, 2a and 7a and the test of Deep wait for, and the one time the maintainer asked about that nobody has measured.
 
 ## 2. Backlog
 
-Plan 116's block 1B from the top: what plan 114 left open, Down in a very long answer with the focus lost, details after a chat change, eight questions about borrowed advice, Y with the keyboard open. It stops the moment build 1 is ready.
+From plan 116's block 1A what is left (the download bar after a reopen, a picture taken at Home, whose movement a tab change is). Then its block 1B from the top: what plan 114 left open, Down in a very long answer with the focus lost, details after a chat change, eight questions about borrowed advice, Y with the keyboard open. It stops the moment build 1 is ready.
 
 ## 3. "What am I missing?" (a light game with achievements, then one without)
 

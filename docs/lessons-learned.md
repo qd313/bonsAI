@@ -210,6 +210,13 @@ place: counts of inner steps, folder names, line endings. Story: “the recordin
 **Make a proof again after the last change, and look at the time of the file it reads.** A comparison said "all the same"
 about a change it had never seen, because it read output saved before the change. Story: “the proof that read old output”.
 
+**GitHub's step list shows "success" for a failing test step** (the step is told to carry on). Read the Gate summary to know
+whether the run passed.
+
+**The AI models box draws its title line one redraw late.** A test that reads it must wait for it.
+
+**In a copy, `pnpm test:focus` tries an install and is refused.** Run `node scripts/check-focus-patterns.mjs` instead.
+
 ## 3. The D-pad and Steam's focus ring
 
 Steam places and moves the ring itself. A test that calls your handler and stops can pass while the press does
@@ -286,6 +293,12 @@ Read what Steam reports as focused, not only the page's active element. Enforced
 **Never replace `focus()` on the page's element prototype.** That page is Steam's shared Quick Access page. The
 same fix through one shared helper that the tabs call passed review and the Deck. Story: “a night with about 40
 helpers”.
+
+**Steam accepts a transfer and draws its ring mark a moment later.** Code that reads the ring straight after its own transfer
+sees "no" and passes the press on. A stand-in that draws the mark at once hides it, so `lostFocusPanel` has `setRingLate`.
+
+**Without the page focus, never write the scroll position in the frame of a landing.** Steam's own glide has already begun and
+wins, so the page moves, goes back and slides.
 
 ## 4. Helpers and landings
 
@@ -719,6 +732,9 @@ have the same fingerprints (plan 114).
 
 **The stand-in AI needs an empty model name to show an empty list.** Without one it lists three made-up models
 (plan 114).
+
+**The PC address lives in the page's own storage, not in the settings file.** A settings comparison that finds nothing changed
+does not prove the address is back. Read the box too.
 
 ## 7. The knowledge library
 

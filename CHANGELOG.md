@@ -247,6 +247,15 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- **The AI models box says what it knows.** When the Deck's AI does not answer, the box says "no answer" with a Try again button, not that nothing is installed. A new switch, "Use models bonsAI does not know", lets you use them.
+- **An answer cut off early keeps its words.** If the connection to the AI drops, what you had read stays in the chat.
+- **You see that a chat is being summed up.** A line at the end of the chat counts the seconds, then says it is done.
+- **A model that was passed over is named, with why,** and a button takes you to the Ollama tab.
+- **The D-pad when the panel loses its focus.** Underlined words, strategy choices, the "AI models" button, the Chats menu, the help words at the bottom and Up from "Close all" work again, and the page no longer jumps there and back.
+- **Smaller highlight and page fixes.** The highlight stays after Clear on the Developer tab, returns to the chat's name after the rename box, and reaching the last word of an answer no longer moves the page.
+- **A changed PC address no longer shows the old address's result,** and a late answer does not save the old one.
+- **Under the PC address** there is a shorter hint, then two buttons side by side. Words fit their buttons at large text.
+
 - **Typing with Steam's keyboard.** The keyboard no longer covers the question box.
 - **The answer stays put.** Moving along the row under the question box, or onto the mic, no longer scrolls the answer.
 - **Stop keeps every letter.** When the AI went silent in the middle of an answer, the last letters were lost. A stopped question now says "Stopped." and can be asked again with its round arrow.

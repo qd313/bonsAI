@@ -52,7 +52,7 @@ import { runningJob, useRunningJob } from "../downloads/runningJobs";
 import { VoiceInstallResultLines } from "./VoiceInstallResultLines";
 import { helpAttributes } from "../folded-tabs/useHelpStrip";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { voiceEngineNotices, voiceReinstallExplanation, voiceReinstallNotices } from "../downloads/downloadSites";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
@@ -157,12 +157,7 @@ export const VoiceInputSettingsSection: React.FC<Props> = ({
   /** The ring onto a stop of this row: Steam's transfer first, then the button's own focus if that did not land it. */
   const take = (node: { current: { TakeFocus?: (gamepad?: boolean) => unknown } | null }, el: HTMLElement | null): void => {
     if (!el) return;
-    try {
-      node.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
+    if (!takeStopInTabBody(node, el)) focusInTabBody(el);
   };
   /* The press swaps the install button for the card: a ring on the button goes to Cancel on the same press. */
   const installRowRef = useHandRingOnGone(() => take(cancelNavRef, cancelBtnRef.current));

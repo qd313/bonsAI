@@ -85,7 +85,7 @@ import { Button, Focusable, PanelSection, PanelSectionRow, showModal } from "@de
 import { toaster } from "@decky/api";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../shared/deckyCall";
 import { tryMoveUpWithPanelScroll } from "../../shared/dpad/settingsPanelScroll";
-import { elementHasGamepadFocus, getUiDocument } from "../../shared/dpad/uiDocument";
+import { getUiDocument } from "../../shared/dpad/uiDocument";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
 import { rememberReturnWhileBoxOpens } from "../downloads/rememberReturnWhileBoxOpens";
 import { JobCard } from "../downloads/JobCard";
@@ -128,6 +128,7 @@ import {
   registerModalReturnFocusOwner,
   rememberModalReturnFocus,
 } from "../../shared/dpad/modalReturnFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
@@ -338,12 +339,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
   const takeCancel = useCallback((): boolean => {
     const el = cancelBtnRef.current;
     if (!el) return false;
-    try {
-      cancelNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(el)) focusInTabBody(el);
+    if (!takeStopInTabBody(cancelNavRef, el)) focusInTabBody(el);
     return true;
   }, []);
 
@@ -359,16 +355,10 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
    * button's own focus if the transfer did not land it.
    */
   const takePrimaryBtn = useCallback(() => {
-    try {
-      actionRowNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
     // Steam may stamp its ring on the wrapper around the button rather than the button itself.
     const primary = primaryBtnRefLocal.current;
-    if (!elementHasGamepadFocus(primary?.closest<HTMLElement>(".bonsai-settings-focus-btn-host") ?? primary)) {
-      focusPrimaryBtn();
-    }
+    const marked = primary?.closest<HTMLElement>(".bonsai-settings-focus-btn-host") ?? primary;
+    if (!primary || !marked || !takeStopInTabBody(actionRowNavRef, primary, marked)) focusPrimaryBtn();
   }, [focusPrimaryBtn]);
   const nomicHostRef = useHandRingOnGone(takePrimaryBtn);
   /* The press swaps the buttons for the card: a ring on Download / Update goes to the card's Cancel (on the same press). */

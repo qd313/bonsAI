@@ -128,7 +128,7 @@ import {
   LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED,
 } from "./OllamaWhereAiRunsSection.constants";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { textPx } from "../../styles/textPx";
 import { DenseSwitchRow } from "../folded-tabs/DenseRow";
@@ -150,12 +150,7 @@ type SteamNode = { TakeFocus?: (gamepad?: boolean) => unknown } | null;
  */
 function takeRowThenFocus(node: { current: SteamNode }, target: HTMLElement | null | undefined): boolean {
   if (!target) return false;
-  try {
-    node.current?.TakeFocus?.(true);
-  } catch {
-    /* the check below decides */
-  }
-  if (!elementHasGamepadFocus(target)) focusInTabBody(target);
+  if (!takeStopInTabBody(node, target)) focusInTabBody(target);
   return true;
 }
 

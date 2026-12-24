@@ -29,8 +29,8 @@ import React, { useImperativeHandle } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { useHandRingOnGone } from "../../shared/dpad/useHandRingOnGone";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
@@ -73,12 +73,7 @@ export type OllamaLocalSetupBlockProps = {
 /** Steam's transfer onto a stop's node, then the stop's own focus (a sibling in this block's column) if it did not land. */
 function take(node: { current: SteamNode }, el: HTMLElement | null): boolean {
   if (!el) return false;
-  try {
-    node.current?.TakeFocus?.(true);
-  } catch {
-    /* the check below decides */
-  }
-  if (!elementHasGamepadFocus(el)) focusInTabBody(el);
+  if (!takeStopInTabBody(node, el)) focusInTabBody(el);
   return true;
 }
 

@@ -57,6 +57,9 @@ let writes = 0;
 /** Every place the page stood at since the last press; `glideTo` is Steam's own scroll, not one of our writes. */
 let places: number[] = [];
 let glideTo: (at: number) => void;
+/** Our writes made after a transfer of Steam's in the same press: its glide is on its way by then, and the two fight. */
+let transfersBefore = Infinity;
+let lateWrites = 0;
 
 const strip = () => page.host.querySelector<HTMLElement>("[data-bonsai-help-strip]")!;
 const words = () => (strip().hidden ? "" : strip().textContent);
@@ -98,6 +101,7 @@ function mount({ tab, ids, draw }: (typeof CASES)[number], open = true) {
     get: () => scrollTop,
     set: (v: number) => {
       writes += 1;
+      if (page.transfers.length > transfersBefore) lateWrites += 1;
       glideTo(v);
     },
   });
@@ -134,6 +138,8 @@ beforeEach(() => {
   resetOpenSectionsAsYouWalkForTests();
   page = mountPanelPage();
   writes = 0;
+  lateWrites = 0;
+  transfersBefore = Infinity;
 });
 afterEach(() => {
   cleanup();
@@ -208,6 +214,31 @@ describe.each(CASES)("the $name tab", (tabCase) => {
     });
     expect(page.ring() === line).toBe(true);
     expect(words()).toBe("");
+  });
+
+  it("every move of the tab's own places the page before Steam's transfer, never after it, with the focus gone", async () => {
+    mount(tabCase);
+    page.setFocused(false);
+    const late: string[] = [];
+    for (const key of ["onMoveDown", "onMoveUp"] as const) {
+      for (const end of [0, 1e6]) {
+        for (const from of stops()) {
+          await act(async () => {
+            page.steamMove(from);
+            await vi.advanceTimersByTimeAsync(10);
+            glideTo(end);
+            transfersBefore = page.transfers.length;
+            lateWrites = 0;
+            page.press(key);
+            await vi.advanceTimersByTimeAsync(10);
+          });
+          if (lateWrites) late.push(`${key} from ${from.getAttribute("aria-label") ?? from.textContent}`);
+          expect(page.active() === page.ring() || page.transfers.length === transfersBefore).toBe(true);
+          transfersBefore = Infinity;
+        }
+      }
+    }
+    expect(late).toEqual([]);
   });
 
   it.each([true, false])("remembers the section, and 'Open sections as you walk' opens it (focus present: %s)", async (focused) => {

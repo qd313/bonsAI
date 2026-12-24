@@ -32,11 +32,11 @@ import { formatAiCharacterSelectionLine } from "./characterCatalog";
 import { DenseRow, DenseSwitchRow } from "../folded-tabs/DenseRow";
 import { accentIntensityHelp, SETTINGS_ROW_HELP } from "../settings/settingsTabFolds";
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { ASK_LABEL_COLOR_50 } from "../../shared/constants";
 import { FOCUS_RING_BTN_CLASS, FOCUS_RING_INSET_CLASS, FOCUS_RING_WRAP_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
-import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import {
   consumeSettingsTabLocalPending,
   peekSettingsTabLocalPending,
@@ -128,12 +128,7 @@ export const SettingsTabCharacterSection: React.FC<SettingsTabCharacterSectionPr
     // The menu's rows are removed with the ring on one of them (a pick, or B), so nothing would own
     // the ring. Steam's own transfer to the control first, its own focus if that
     // did not land it.
-    try {
-      accentTriggerNavRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
-    if (!elementHasGamepadFocus(btn.parentElement ?? btn)) focusInTabBody(btn);
+    if (!takeStopInTabBody(accentTriggerNavRef, btn, btn.parentElement ?? btn)) focusInTabBody(btn);
     return true;
   }, []);
 

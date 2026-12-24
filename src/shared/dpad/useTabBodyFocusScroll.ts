@@ -309,6 +309,8 @@ function placeFor(body: BodyState, target: HTMLElement, again = false): boolean 
 function heardRing(body: BodyState, target: HTMLElement): void {
   body.motion?.settle();
   body.landings += 1;
+  /* The place of an earlier landing would tell the first press with the focus back the wrong way: Down read as Up. */
+  body.lastTop = null;
   if (body.tabId === null) return;
   landingWatchers.get(body.tabId)?.watcher(target, { pointer: performance.now() - body.lastPointerAt < POINTER_QUIET_MS });
 }

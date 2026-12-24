@@ -4,8 +4,8 @@ Written 2026-12-22 by the planning chat (Opus 5.6) at commit `4caf2c228`, from y
 [board 14](../demos/mockup-board-14/README.md) ([live page](https://claude.ai/artifact/9WLFMWHUNrw2Ca1EDrD3ZJ)) and a fresh read of the code.
 Sections 1 to 6 are for you. Sections 7 to 11 are for the one running the session.
 
-**Status: PLANNED. It starts after [plan 114](114-bugs-and-verify-toward-zero-sixth-sweep.md) has reported, when you open a new chat and say
-"Run plan 115".** Plan 114 changes the same chat screen, and two chats changing it at once lose work.
+**Status: PART OF [PLAN 117](117-nine-features-and-0-7-0.md) since 2026-12-24. Do not start it as a session of its own.** Its picks hold, and board 22 has the final looks. Where the two differ, plan 117 wins: Auto's ordinary answers are short now, with the long
+part from Deep behind them, and nothing tells people about the new control after the update.
 
 **Names this plan uses:** board 15 for the small drawings in section 4, checks named `P115-`, and the next free number in the decisions file.
 Other chats take numbers too, so check all three at go.

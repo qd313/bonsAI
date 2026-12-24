@@ -372,7 +372,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The chats menu** (stops in one container, under the heading "Your chats": chat 1 to chat n, then New chat, Rename chat, Sum up this chat,
   Save to Desktop note, Delete chat). A or a tap on the name opens it and hands the ring to the open chat's row by
   transfer, retried for 0.6 seconds. Up and Down walk the chats, Left and Right cross a row of actions and hold at its
-  ends, and Left and Right on a chat hold. Up from the first chat, B on any stop, and every action put the ring back on the
+  ends, and Left and Right on a chat hold. The moves are plain `focus()` calls, and Steam's transfer onto the stop's own
+  nav node while the page lacks the browser's focus (`ChatsMenu.lostFocus.test.tsx`), with the row scrolled into view. Up from the first chat, B on any stop, and every action put the ring back on the
   name first (`takeChatNameFocus`), then close the menu. A greyed action is still a stop and A on it does nothing. A box
   opened from it (rename, delete, save) gives the ring back to the name by transfer through the box-return registry,
   because Rename then B once left the ring on Decky's back arrow, where one A closes bonsAI. For a second after, a

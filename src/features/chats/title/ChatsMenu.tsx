@@ -24,8 +24,9 @@
  * Focus (docs/focus-graph.md):
  *   - In: Steam's transfer from the name onto the open chat's row (each stop has its own nav node),
  *     retried until it lands, because Steam fills a new node a moment after it mounts.
- *   - Inside: every stop is a sibling in one container, so a move is a plain focus(); the moves
- *     themselves are chatsMenuModel.ts's.
+ *   - Inside: every stop is a sibling in one container, so a move is a plain focus(). While the panel's
+ *     page lacks the browser's focus that leaves Steam's ring behind (lostFocusHop.ts), so there it is
+ *     Steam's transfer onto the stop's own nav node. The moves themselves are chatsMenuModel.ts's.
  *   - Out: Up from the first chat, B anywhere, or any action: Steam's transfer back onto the name
  *     (chatNameNav.ts), then the menu closes. An action that opens a box (rename, delete, save, and New
  *     chat at ten chats, which opens the picker) hands
@@ -38,6 +39,7 @@ import { Focusable } from "@decky/ui";
 
 import { findTabContentsScroll } from "../../../shared/dpad/chatPanelScroll";
 import { takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
+import { noteLostFocusHop, panelLacksFocus, plainHop } from "../../../shared/dpad/lostFocusHop";
 import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
 import { elementHasGamepadFocus } from "../../../shared/dpad/uiDocument";
 import { useChatSlotDeleteConfirm } from "../slots/useChatSlotDeleteConfirm";
@@ -80,6 +82,15 @@ export type ChatsMenuProps = {
 /** Steam fills a new stop's nav node a moment after it mounts; the transfer in is retried until then. */
 const ENTRY_RETRY_MS = [0, 60, 150, 300, 600];
 
+/** Scrolls the menu just enough to show `el` whole, with the menu's own 6 points of padding. Moves no ring. */
+function showWhole(menu: HTMLElement | null, el: HTMLElement | null | undefined): void {
+  if (!menu || !el) return;
+  const m = menu.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  if (r.top < m.top + 6) menu.scrollTop -= m.top + 6 - r.top;
+  else if (r.bottom > m.bottom - 6) menu.scrollTop += r.bottom - (m.bottom - 6);
+}
+
 /** Hand the ring back to the chat's name in Decky's bar, then close the menu. */
 function leaveToName(): void {
   takeChatNameFocus();
@@ -117,6 +128,20 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
     if (r > 40) setRoom(Math.floor(r));
   }, []);
 
+  /**
+   * Steam's transfer onto stop `i`: the way in, and every move while the page lacks the browser's focus. In that
+   * state the page's own scroll to a focused row is not relied on, so the menu shows the row itself.
+   */
+  const transferOnto = (i: number): boolean => {
+    const lost = panelLacksFocus();
+    if (!takeHolderFocus(navFor(i))) return false;
+    if (lost) {
+      noteLostFocusHop("chats-menu", "transfer", stopEls.current[i]);
+      showWhole(rootRef.current, stopEls.current[i]);
+    }
+    return true;
+  };
+
   /* 2. In: onto the open chat. */
   const entry = Math.max(0, chats.findIndex((c) => c.current));
   useEffect(() => {
@@ -129,7 +154,7 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
         done = true;
         return;
       }
-      takeHolderFocus(navFor(target));
+      transferOnto(target);
     };
     const frame = window.requestAnimationFrame(attempt);
     const timers = ENTRY_RETRY_MS.map((ms) => window.setTimeout(attempt, ms));
@@ -218,9 +243,13 @@ export function ChatsMenu(props: ChatsMenuProps): React.ReactElement {
         leaveToName();
         return true;
       }
-      stopEls.current[m.to]?.focus();
-      return true;
+      const el = stopEls.current[m.to];
+      if (!el) return true;
+      if (panelLacksFocus() && transferOnto(m.to)) return true;
+      /* False only when the ring stayed behind: Steam then makes the move itself. */
+      return plainHop(el, "chats-menu");
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- transferOnto reads only refs
     [chats.length],
   );
 

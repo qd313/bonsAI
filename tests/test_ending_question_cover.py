@@ -43,6 +43,11 @@ ANSWER = (
     "The game ends after you defeat the final boss, who is the Hollow Knight itself.\n\n"
     "The story then concludes with the player ascending to the Light."
 )
+# Asked on the Deck, 2026-12-24, and answered in plain view.
+DECK_QUESTIONS = (
+    "does the main character get what he wants when the story is over",
+    "who is the last one I meet before the credits",
+)
 CONTRACT = Path(__file__).resolve().parent / "contracts" / "ending-cover-answers.json"
 RID = 9
 
@@ -198,6 +203,14 @@ class TheLiveAnswer(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
             self.assertEqual(_outside_the_cover(snapshot), "", snapshot)
         self.assertEqual(seen[-1], f"```bonsai-spoiler\n{ANSWER.strip()}\n```")
 
+    async def test_asking_how_it_turns_out_for_somebody_is_covered_from_the_first_word(self) -> None:
+        for question in DECK_QUESTIONS:
+            with self.subTest(question):
+                self.plugin._reset_partial_stream_snapshot(RID)
+                seen = await self._stream(question, ["Yes, he does ", "get it in the last hour."])
+                for snapshot in seen:
+                    self.assertEqual(_outside_the_cover(snapshot), "", snapshot)
+
     async def test_the_models_own_cover_inside_it_never_ends_the_outer_one_early(self) -> None:
         said = "It ends.\n\n```bonsai-spoiler\nThe Light wins.\n```\nThen credits."
         seen = await self._stream(ENDING_QUESTION, [said[i:i + 7] for i in range(0, len(said), 7)])
@@ -238,6 +251,13 @@ class TheFinishedAnswer(unittest.TestCase):
                 self.assertEqual(out.count("```"), 2, out)
                 self.assertEqual(_outside_the_cover(out), "")
                 self.assertIn("final boss", out)
+
+    def test_the_questions_asked_on_the_deck_get_their_finished_answer_covered(self) -> None:
+        for question in DECK_QUESTIONS:
+            with self.subTest(question):
+                out = self._ask(question, ask_mode="strategy")
+                self.assertTrue(out.startswith("```bonsai-spoiler\n"), out)
+                self.assertEqual(_outside_the_cover(out), "")
 
     def test_with_consent_there_is_no_fence(self) -> None:
         self.assertEqual(self._ask(ENDING_QUESTION + " full spoilers please"), ANSWER)

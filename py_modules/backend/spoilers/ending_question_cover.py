@@ -1,8 +1,8 @@
 """Title: Covering the whole answer to "how does the game end?"
 
 Purpose: Some questions ask for the biggest story spoiler there is: how a game ends, who the true final
-boss is, who dies, what the plot twist is. The answer's first sentence (Headline first: one short sentence
-that carries the point) is then the spoiler itself, in plain view. This puts the WHOLE answer, first
+boss is, who dies, what the plot twist is, how things turn out for somebody. The answer's first sentence
+(Headline first: one short sentence that carries the point) is then the spoiler itself, in plain view. This puts the WHOLE answer, first
 sentence included, inside one ```bonsai-spoiler``` cover the person opens on purpose. The back end does
 it, in every Ask mode, so the cover does not depend on the AI remembering a rule.
 Used for: ollama_ask_service.py (every flush of a streaming answer, and the decision for the turn) and
@@ -10,15 +10,23 @@ game_ai_request.py (the finished answer before it is saved and returned).
 Solves: Seen on the Deck, question "How does Hollow Knight end?" (no game running, Speed): the answer
 opened "The game ends after you defeat the final boss, who is the Hollow Knight itself ..." with nothing
 covering it. The maintainer decided to allow the ending question, but make sure the whole response is
-spoilered.
+spoilered. Seen again on the Deck, 2026-12-24: "does the main character get what he wants when the story
+is over" named no ending word, and the first sentence of the answer gave the outcome away.
 Does not: change the Default spoiler paragraph or the Strategy Guide policy text, hide a sentence of any
 other answer, or look at the model's words to decide (only at the question). It never covers an answer
 when the person said spoilers are fine or chose Hide less.
 
 How it works:
- 1. ``question_asks_for_the_ending()`` reads the person's own question against a short named list of
-    phrases (``ENDING_PHRASES``) plus one shape, "how does ... end". Matching is case-insensitive and on
-    whole words, so "plot" alone never matches (Stardew has farm plots) and "end the day" never matches.
+ 1. ``question_asks_for_the_ending()`` reads the person's own question, lower-cased, with a few common
+    typos put right (``_TYPOS``), in three steps. Matching is on whole words, so "plot" alone never
+    matches (Stardew has farm plots) and "end the day" never matches.
+      a. ``ENDING_PHRASES`` and the shape "how does ... end" (or finish, or turn out): these always count.
+      b. ``LATE_STORY_PHRASES`` (credits, last scenes, the story being over, revenge, "what he wants"):
+         these count unless the question is about the player's own doing (``_OWN_DOING_RE``), as in
+         "what can I do after the credits".
+      c. ``_FATE_RE``: a person's fate, as in "does Ellie survive". The one asked about must be he, she,
+         they, a story part such as "the hero", or a name. Never "I", "my ..." or "the timer". The
+         question must stop there or go on only about the end, so "does Torrent die if I fall" is left.
  2. ``ending_cover_applies()`` adds the two ways out: the existing consent reading
     (``user_consents_strategy_spoilers``, plus the Ask's own consent flag the caller passes in) and the
     Hide less spoiler tier.
@@ -29,8 +37,11 @@ How it works:
     code block inside is kept, drawn with tildes so it cannot end the cover either.
 
 Gotchas:
- - A false match only costs the person one extra press to open the cover. The list is therefore plain and
-   short, and errs towards covering. A missed ending question is the costly side.
+ - A false match only costs the person one extra press to open the cover. The lists are therefore plain
+   and err towards covering a person's fate in the story. A missed ending question is the costly side.
+   They lean the other way for the player's own action, a level, a timer or a mechanic.
+   tests/test_ending_question_wording.py holds both kinds of question, and the ways of asking that are
+   known to slip past.
  - "final boss" alone is NOT on the list: "how do I beat the final boss" is a strategy question. Only the
    asking-who forms ("who is the final boss") match.
  - The screen opens a cover by itself in three cases (consent, a game on the no-story list, a boss the
@@ -54,8 +65,14 @@ from backend.spoilers.strategy_spoiler_policy import (
     user_consents_strategy_spoilers,
 )
 
-# The phrases. Whole words, any run of spaces between the words, apostrophes of either kind. Each one
-# is a way of asking how a story ends or for a big reveal. Not here on purpose: "plot" alone (a farm
+# Typos seen often enough to matter, each put right before anything is matched.
+_TYPOS = {
+    "teh": "the", "waht": "what", "hapens": "happens", "happends": "happens", "doe": "does",
+    "surive": "survive", "survie": "survive", "credts": "credits", "stroy": "story", "edning": "ending",
+}
+
+# The phrases that always count. Whole words, any run of spaces between the words, apostrophes of
+# either kind. Each one is a way of asking how a story ends or for a big reveal. Not here on purpose: "plot" alone (a farm
 # plot), "end the day", and "final boss" alone (see the header).
 ENDING_PHRASES: tuple[str, ...] = (
     # "how does Hollow Knight end?" is the shape below; these are the others.
@@ -104,11 +121,88 @@ ENDING_PHRASES: tuple[str, ...] = (
     "big reveal",
 )
 
+# The late parts of a story, and what somebody ends up with. These count only when the question is not
+# about the player's own doing (_OWN_DOING_RE).
+LATE_STORY_PHRASES: tuple[str, ...] = (
+    "after the credits",
+    "after credits",
+    "before the credits",
+    "before credits",
+    "during the credits",
+    "post credits",
+    "post-credits",
+    "final cutscene",
+    "last cutscene",
+    "final scene",
+    "last scene",
+    "epilogue",
+    "happens in the finale",
+    "happens during the finale",
+    "finale of the story",
+    "sequel hook",
+    "cliffhanger",
+    "end of the story",
+    "end of the game story",
+    "story is over",
+    "story ends",
+    "after the story",
+    "happy end",
+    "sad end",
+    "sad ending",
+    "happy or sad",
+    "sad or happy",
+    "turn out for",
+    "turns out for",
+    "what becomes of",
+    "left alive",
+    "get back together",
+    "get what he wants",
+    "get what she wants",
+    "get what they want",
+    "get revenge",
+    "gets revenge",
+    "get his revenge",
+    "get her revenge",
+    "get their revenge",
+)
+
+# The player asking what to do, or about the program: "how do I ...", "can I keep playing".
+_OWN_DOING_RE = re.compile(
+    r"\b(?:how to|(?:do|can|should|will|would|must) (?:i|we)|(?:i|we) (?:can|should|need to|have to)|"
+    r"how (?:do|can) you|can you (?:still )?(?:play|keep|go back)|keep (?:playing|going)|"
+    r"to do (?:after|before|once)|free roam|new game|unlocks?|my (?:save|deck))\b"
+)
+
 # "how does Hollow Knight end?": the game's name sits between, so up to five words are allowed there,
 # and "end" must finish the question or the sentence ("how does the day end in Stardew" has more words
 # after it, so it is not read as asking for the ending).
 _HOW_DOES_END_RE = re.compile(
-    r"(?<![a-z0-9])how\s+(?:does|did|will)\s+(?:[^\s?!.,;]+\s+){0,5}?ends?(?=\s*(?:[?!.,;]|$))"
+    r"(?<![a-z0-9])how\s+(?:does|did|will)\s+(?:[^\s?!.,;]+\s+){0,5}?"
+    r"(?:ends?|finish|conclude|wrap\s+up|turn\s+out)(?=\s*(?:[?!.,;]|$))"
+)
+
+# Who a fate question is about. A story part, or he/she/they, or a name (one or two words that are
+# not the player, a thing of theirs, or "the ..." anything).
+_STORY_PART = (
+    r"(?:he|she|they|the (?:main (?:character|guy|girl)|hero|heroine|protagonist|villain|"
+    r"king|queen|prince|princess|girl|boy|dog|siblings))"
+)
+_NAME = r"(?!(?:i|we|you|it|my|your|our|this|that|these|those|the|a|an)\b)[a-z][a-z'-]*(?: [a-z'-]+)??"
+_WHO = rf"(?:{_STORY_PART}|{_NAME})"
+# What may follow the fate: nothing, or more words about the end.
+_AT_THE_END = r"(?:in|at) the (?:very )?end"
+_TAIL = (
+    rf"(?=\s*(?:[?!.,;]|$)|"
+    rf"\s+(?:{_AT_THE_END}|to the (?:very )?end|after all|or (?:not|die|live)|[^?!.]*\bin the story)\b)"
+)
+# "do" takes a story part or two names, never one plural: "do enemies die" is about how the game plays.
+_ASKING = rf"(?:(?:does|did|will|is|are) {_WHO}|do (?:{_STORY_PART}|{_NAME} and {_NAME}))"
+_FATE_RE = re.compile(
+    rf"\b(?:{_ASKING} (?:ever |still )?(?:"
+    rf"(?:survive|live|die|win|escape|alive|dead|make it(?: out)?(?: alive)?){_TAIL}|"
+    r"find (?:his|her|their)\b|end up (?:with|dead|alive|together)\b)|"
+    rf"(?:does|do|did|will) {_STORY_PART} end up{_TAIL}|"
+    rf"what happens to (?:(?:him|her|them){_TAIL}|{_WHO} {_AT_THE_END}\b))"
 )
 
 
@@ -117,17 +211,22 @@ def _phrase_pattern(phrase: str) -> str:
 
 
 _PHRASES_RE = re.compile("|".join(_phrase_pattern(p) for p in ENDING_PHRASES))
+_LATE_STORY_RE = re.compile("|".join(_phrase_pattern(p) for p in LATE_STORY_PHRASES))
 
 
 def question_asks_for_the_ending(question: str) -> bool:
-    """True when the question asks how a story ends or for a major story reveal.
+    """True when the question asks how a story ends, how things turn out for somebody in it, or for a
+    major story reveal.
 
     A false match only costs the person one extra press to open the cover.
     """
     low = (question or "").lower().replace("’", "'").replace("‘", "'")
-    if not low.strip():
+    low = " ".join(re.sub(r"[a-z]+", lambda m: _TYPOS.get(m[0], m[0]), low).split())
+    if not low:
         return False
-    return bool(_PHRASES_RE.search(low) or _HOW_DOES_END_RE.search(low))
+    if _PHRASES_RE.search(low) or _HOW_DOES_END_RE.search(low) or _FATE_RE.search(low):
+        return True
+    return bool(_LATE_STORY_RE.search(low)) and not _OWN_DOING_RE.search(low)
 
 
 def ending_cover_applies(question: str, *, consent: bool, title_profile: str = "") -> bool:

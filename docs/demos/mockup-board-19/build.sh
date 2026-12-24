@@ -35,6 +35,7 @@ keys() { sed -e 's/bonsai-density-board/bonsai-board-19/; s/bonsai-density-tab/b
   cat "$B12/61-ideas.css" "$B11/68-waiting.css" "$B13/53-page.css" "$B13/63-star.css" "$B16/61-down.css"
   sed -e 's/tab-b17-/tab-b19-/g' "$B17/61-small.css"
   for f in src/6*.css; do [ -f "$f" ] && cat "$f"; done
+  cat "$K/18-phone.css"
   echo '</head><body>'
   cat src/50-body.html
   echo "<script>"
@@ -44,6 +45,7 @@ keys() { sed -e 's/bonsai-density-board/bonsai-board-19/; s/bonsai-density-tab/b
   for f in src/7*.js; do [ -f "$f" ] && cat "$f"; done
   sed -e '/^const WT_SAID/,/^};/c\const WT_SAID = {};' -e 's/^const WT_BUILT.*/const WT_BUILT = new Set();/' "$B11/78-waiting.js"
   keys "$K/90-boot.js"
+  cat "$K/91-phone.js"
   echo "</script></body></html>"
 } > "$OUT"
 wc -c "$OUT"

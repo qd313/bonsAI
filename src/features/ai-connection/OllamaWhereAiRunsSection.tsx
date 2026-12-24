@@ -114,7 +114,7 @@ import { tabMdnsDiscovery } from "./mdnsDiscoveryStore";
 import { useLocalOllamaSetupFlow } from "./useLocalOllamaSetupFlow";
 import { useSettingsLoadedFlag } from "../settings/useSettingsLoadedFlag";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "./ollamaAddress";
-import { boxStillHolds, noteAddressBox, statusForAddress, type TestedConnection } from "./testedConnection";
+import { statusForAddress, useAddressBox, type TestedConnection } from "./testedConnection";
 import type {
   MdnsOllamaHost,
   LocalOllamaSetupStatus,
@@ -228,7 +228,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /* The address a test goes to now. Everything below reads only the result that was tested with it. */
   const address = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
   const connectionStatus = statusForAddress(tested, address);
-  noteAddressBox(ollamaIp, ollamaLocalOnDeck);
+  const boxStillHolds = useAddressBox("tab", ollamaIp, ollamaLocalOnDeck);
   /*
    * The newest result, also kept outside React's state, so a press that waited for a check reads its answer at once
    * (the state's new value only arrives with the next render). Written by `recordStatus` with the state, always.

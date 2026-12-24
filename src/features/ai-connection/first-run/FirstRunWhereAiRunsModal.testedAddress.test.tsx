@@ -16,6 +16,7 @@ vi.mock("@decky/ui", async () => (await import("./firstRunPopupTestKit")).deckyU
 import { FIRST_RUN_POPUP_WORDS, FirstRunWhereAiRunsModal } from "./FirstRunWhereAiRunsModal";
 import { popupHost, resetBoxes } from "./firstRunPopupTestKit";
 import { permissionBridge } from "./firstRunTestBridge";
+import { OllamaWhereAiRunsSection } from "../OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../../settings/settingsLoadedSignal";
 
@@ -120,5 +121,53 @@ describe("an answer that arrives late, on the PC screen", () => {
     await answer();
     expect(host.persistOllamaIp).not.toHaveBeenCalled();
     expect(host.setOllamaLocalOnDeck).not.toHaveBeenCalledWith(false);
+  });
+});
+
+describe("the setup popup and the Ollama tab behind it each mind their own address box", () => {
+  const good = { reachable: true, version: "0.12.0", models: [] };
+  const tab = (ollamaIp: string, onDeck: boolean, onPersist: (ip: string) => void = () => {}) => (
+    <OllamaWhereAiRunsSection
+      ollamaIp={ollamaIp}
+      onOllamaIpChange={() => {}}
+      onPersistOllamaIp={onPersist}
+      ollamaLocalOnDeck={onDeck}
+      setOllamaLocalOnDeck={() => {}}
+      ollamaLocalAutostart={false}
+      setOllamaLocalAutostart={() => {}}
+      namedOllamaHosts={[]}
+      setNamedOllamaHosts={() => {}}
+      onBeforeDeckyModal={() => {}}
+      onCompleteDeckyModalClose={(close) => close()}
+      onOpenOllamaModelsHub={() => {}}
+    />
+  );
+  /** Holds back every check made from now on; the returned call answers the first of them. */
+  function holdChecks() {
+    const waiting: ((v: unknown) => void)[] = [];
+    setRpcHandler("test_ollama_connection", () => new Promise((r) => waiting.push(r)));
+    return () => act(async () => void waiting[0](good));
+  }
+
+  it("keeps the setup's good answer when the tab behind draws with the AI on this Deck and another address", async () => {
+    const answer = holdChecks();
+    const host = popupHost();
+    await openPcScreen(host);
+    await press(FIRST_RUN_PC_WORDS.test);
+    render(tab(OTHER, true));
+    await answer();
+    await waitFor(() => expect(connected()).toBeTruthy());
+    expect(host.persistOllamaIp).toHaveBeenCalledWith(GOOD);
+    expect(host.setOllamaLocalOnDeck).toHaveBeenCalledWith(false);
+  });
+
+  it("keeps the tab's good answer when the setup popup draws with another address", async () => {
+    const persist = vi.fn();
+    const answer = holdChecks();
+    render(tab(GOOD, false, persist));
+    render(<FirstRunWhereAiRunsModal host={popupHost({ ollamaIp: OTHER })} onClose={vi.fn()} />);
+    await answer();
+    await waitFor(() => expect(connected()).toBeTruthy());
+    expect(persist).toHaveBeenCalledWith(GOOD);
   });
 });

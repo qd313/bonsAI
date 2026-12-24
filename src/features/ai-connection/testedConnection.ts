@@ -8,25 +8,30 @@
  * Used for: OllamaWhereAiRunsSection.tsx (and its kept copy over a closed panel, ollamaTabLocalSurvival.ts), and the
  * first-time setup's PC screen (first-run/FirstRunWhereAiRunsModal.tsx).
  *
- * It also holds what the "PC address" box shows right now, so an answer that arrives after the address was changed
- * (or "Run AI on this Deck" switched on) is dropped whole: nothing saved, nothing shown.
+ * It also holds what each screen's "PC address" box shows, so an answer that arrives after the address was changed
+ * (or "Run AI on this Deck" switched on) is dropped whole: nothing saved, nothing shown. The setup popup opens over
+ * the tab and both can draw, so each screen keeps its own note.
  *
  * Does not: run a test, or decide whether two different spellings reach the same machine.
  */
+import { useLayoutEffect } from "react";
+
 import type { ConnectionStatus } from "./OllamaWhereAiRunsSection.types";
 
 export type TestedConnection = { status: ConnectionStatus | null; address: string | null | undefined };
 
-/* The box as last drawn, by whichever screen drew it: an answer can arrive after that screen was closed and rebuilt. */
-let box = { typed: "", onDeck: false };
+/* Each screen's box as last drawn, outside the component: an answer can arrive after it was closed and rebuilt. */
+const boxes = { tab: { typed: "", onDeck: false }, setup: { typed: "", onDeck: false } };
 
-export function noteAddressBox(typed: string, onDeck: boolean): void {
-  box = { typed, onDeck };
-}
-
-/** Whether a PC address's test, answering now, is still about the address in the box. */
-export function boxStillHolds(address: string): boolean {
-  return !box.onDeck && box.typed.trim() === address.trim();
+/**
+ * Notes this screen's box once a draw is really on screen (a draw React throws away leaves no trace). Returns
+ * whether a PC address's test, answering now, is still about the address in that box.
+ */
+export function useAddressBox(screen: keyof typeof boxes, typed: string, onDeck: boolean): (address: string) => boolean {
+  useLayoutEffect(() => {
+    boxes[screen] = { typed, onDeck };
+  });
+  return (address) => !boxes[screen].onDeck && boxes[screen].typed.trim() === address.trim();
 }
 
 /** The kept result if it was tested with `address`, else null. A result kept without an address matches nothing. */

@@ -5,7 +5,8 @@
  * together and gives the result back only for that same address, so a changed address shows no old answer, a late
  * answer included. Typing the tested address back shows the result again. Spaces around an address are no change.
  *
- * Used for: OllamaWhereAiRunsSection.tsx (and its kept copy over a closed panel, ollamaTabLocalSurvival.ts).
+ * Used for: OllamaWhereAiRunsSection.tsx (and its kept copy over a closed panel, ollamaTabLocalSurvival.ts), and the
+ * first-time setup's PC screen (first-run/FirstRunWhereAiRunsModal.tsx).
  *
  * Does not: run a test, or decide whether two different spellings reach the same machine.
  */

@@ -43,7 +43,8 @@ import { cancelJumpToMainOnModalClose, jumpToMainOnNextModalClose } from "../../
 import { internetDownloadsSwitchState, setInternetDownloadsFromSwitch } from "../../downloads/downloadNotice";
 import { beginFirstRunSetup } from "../../main-tab/firstRunSetupStore";
 import { rememberStarterLeftOut, type StarterLeftOut } from "../../models/starterSetLeftOut";
-import type { ConnectionStatus, MdnsOllamaHost } from "../OllamaWhereAiRunsSection.types";
+import type { MdnsOllamaHost } from "../OllamaWhereAiRunsSection.types";
+import { statusForAddress, type TestedConnection } from "../testedConnection";
 import { useMdnsOllamaDiscovery } from "../useMdnsOllamaDiscovery";
 import { FIRST_RUN_BOX } from "./firstRunBoxLayout";
 import { FirstRunChecklist, leftOutFromTicks, type ChecklistTicks } from "./firstRunChecklist";
@@ -136,7 +137,9 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
   const [starting, setStarting] = useState(false);
   const [onDeck, setOnDeck] = useState(host.ollamaLocalOnDeck);
   const [ip, setIp] = useState(host.ollamaIp);
-  const [connection, setConnection] = useState<ConnectionStatus | null>(null);
+  const [tested, setTested] = useState<TestedConnection>({ status: null, address: null });
+  /* Only the result of the address now in the box: a changed one has none, so the button offers the test again. */
+  const connection = statusForAddress(tested, ip);
   const [testing, setTesting] = useState(false);
   const [deckIp, setDeckIp] = useState("...");
   const [mdnsDiscovering, setMdnsDiscovering] = useState(false);
@@ -210,11 +213,11 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
     if (!target) return;
     const seq = ++probeSeq.current;
     setTesting(true);
-    setConnection(null);
+    setTested({ status: null, address: target });
     const result = await probeOllama(target);
     setTesting(false);
     if (seq !== probeSeq.current || !result) return;
-    setConnection(result);
+    setTested({ status: result, address: target });
     // As on the tab: an address that answered is the one to remember, and the AI now runs on that PC.
     if (result.reachable) {
       host.persistOllamaIp(target);

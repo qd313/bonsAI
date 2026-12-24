@@ -152,10 +152,15 @@ export function drawTranscript(
     steamMove(el);
     lastRing = el;
   };
+  const transferTo = page.transferTo;
+  page.transferTo = (el) => {
+    transferTo(el);
+    lastRing = el;
+  };
   /* After the stand-in's own listener, which moves the ring with the page's focus while the page has it. */
-  page.doc.addEventListener("focusin", () => (lastRing = page.ring() ?? lastRing), true);
+  page.doc.addEventListener("focusin", () => (lastRing = page.doc.querySelector<HTMLElement>(".gpfocus") ?? lastRing), true);
   const ringKeeper = new win.MutationObserver(() => {
-    if (!page.ring() && lastRing?.isConnected) lastRing.classList.add("gpfocus");
+    if (!page.doc.querySelector(".gpfocus") && lastRing?.isConnected) lastRing.classList.add("gpfocus");
   });
   ringKeeper.observe(page.host, { attributes: true, attributeFilter: ["class"], subtree: true });
   render(element, { container: pane });
@@ -288,8 +293,7 @@ export function dockChipsStop(page: PanelPage, onUp: () => boolean): { nav: { cu
     nav: {
       current: {
         TakeFocus: () => {
-          page.steamMove(el);
-          page.transfers.push(el);
+          page.transferTo(el);
           return true;
         },
       },
@@ -324,7 +328,7 @@ export function drawDockUnder(page: PanelPage, walk: TranscriptWalk, chipsUp: ()
   const box = standInStop(page, QUESTION_BOX);
   box.__nav = { onMoveUp: () => takeNavFocus("preset-carousel") };
   page.host.appendChild(box);
-  registerNavFocus("unified-input", { current: { TakeFocus: () => (page.steamMove(box), true) } });
+  registerNavFocus("unified-input", { current: { TakeFocus: () => (page.transferTo(box), true) } });
   (walk.byName("suggestion chips") as PanelNavEl).__nav!.onMoveDown = () => takeNavFocus("unified-input");
 }
 
@@ -339,7 +343,7 @@ export const CHAT_NAME = "chat name";
 export function drawChatNameAbove(page: PanelPage): void {
   const el = standInStop(page, CHAT_NAME);
   page.host.insertBefore(el, page.host.firstChild);
-  const nav = { current: { TakeFocus: () => (page.steamMove(el), true) } };
+  const nav = { current: { TakeFocus: () => (page.transferTo(el), true) } };
   registerNavFocus("chat-name", nav);
   registerNavFocus("tab-bar", nav);
 }

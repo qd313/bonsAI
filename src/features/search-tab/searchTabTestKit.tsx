@@ -16,7 +16,7 @@
 import React from "react";
 
 import * as fakeStubs from "../../test-harness/fakeDeckyUi";
-import { SteamRingFocusable, putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { SteamRingFocusable, putSteamRingOn, steamTransferTo, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import type { GameNote, SearchChat, UserNote } from "./searchTypes";
 
 const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton", "onCancelButton", "onButtonDown"];
@@ -51,7 +51,7 @@ export const SteamRingTextField = React.forwardRef<SteamTextFieldInstance, Recor
       ref={(el) => {
         if (el) {
           (el as unknown as SteamEl).__nav = nav as SteamEl["__nav"];
-          if (navRef) navRef.current = { TakeFocus: () => (putSteamRingOn(el), true) };
+          if (navRef) navRef.current = { TakeFocus: () => (steamTransferTo(el), true) };
         }
         const instance: SteamTextFieldInstance | null = el ? { props, isSteamTextField: true } : null;
         if (typeof ref === "function") ref(instance);

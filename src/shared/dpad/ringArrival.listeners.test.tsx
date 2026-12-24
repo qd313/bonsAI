@@ -123,7 +123,7 @@ describe.each(FOCUS)("the page's focus $focus", ({ focused }) => {
     at(page.host.querySelector<HTMLElement>(".bonsai-main-tab-dock")!, 290, 366, true);
     at(page.host.querySelector<HTMLElement>(".bonsai-chat-turn-slot")!, 100, 800);
     at(named("answer's line"), 744, 759);
-    registerNavFocus("preset-carousel", { current: { TakeFocus: () => (page.steamMove(named("chip")), true) } });
+    registerNavFocus("preset-carousel", { current: { TakeFocus: () => (page.transferTo(named("chip")), true) } });
     act(() => syncDetailsLine(null, named("answer's line"), { open: false, disabled: false, toggle: () => {} }));
     page.setFocused(focused);
 

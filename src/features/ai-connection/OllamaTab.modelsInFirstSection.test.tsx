@@ -25,7 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
-  const { SteamRingFocusable, putSteamRingOn } = await import("../../test-harness/steamRing");
+  const { SteamRingFocusable, steamTransferTo } = await import("../../test-harness/steamRing");
   /* Steam's switch row: a stop of its own that keeps the move handlers it is given, as Decky's ToggleField does. */
   const ToggleField = (p: Record<string, unknown>) => {
     const { label, checked: _checked, onChange: _onChange, description: _d, disabled: _x, ...rest } = p;
@@ -50,7 +50,7 @@ vi.mock("@decky/ui", async () => {
           const nav: Record<string, unknown> = {};
           for (const [k, v] of Object.entries(p)) if (/^onMove/.test(k)) nav[k] = v;
           (el as unknown as { __nav: unknown }).__nav = nav;
-          if (holder) holder.current = { TakeFocus: () => (putSteamRingOn(el), true) };
+          if (holder) holder.current = { TakeFocus: () => (steamTransferTo(el), true) };
         }}
       />
     );

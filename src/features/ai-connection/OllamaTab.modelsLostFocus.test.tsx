@@ -59,7 +59,6 @@ beforeEach(() => {
   resetFoldedTabsForTests();
   clearOllamaTabLocalSurvival();
   page = mountPanelPage();
-  page.setRingLate(true);
 });
 afterEach(() => {
   cleanup();

@@ -10,6 +10,7 @@
  *          device run can.
  */
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { markLate } from "../../../test-harness/steamMark";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAskBarInitialRingClaim } from "./useAskBarInitialRingClaim";
@@ -49,7 +50,7 @@ function mountPanel() {
 function lateField(panel: ReturnType<typeof mountPanel>) {
   const tries: number[] = [];
   const takeFocus = vi.fn(() => {
-    panel.putRingOn(panel.box);
+    markLate(panel.doc, panel.box);
     return true;
   });
   let node: { TakeFocus: () => boolean } | null = null;
@@ -191,6 +192,7 @@ describe("a fresh build whose question box node is not ready inside the claim's 
     expect(panel.doc.querySelector(".gpfocus")).toBeNull();
     field.fill();
     advance(100);
+    advance(1); // Steam's mark comes a moment after the transfer
 
     expect(panel.doc.querySelector(".gpfocus")).toBe(panel.box);
     expect(field.takeFocus).toHaveBeenCalledTimes(1);

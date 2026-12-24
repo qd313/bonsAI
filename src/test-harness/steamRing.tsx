@@ -16,6 +16,8 @@
  */
 import React from "react";
 
+import { markLate, markNow, settleMark } from "./steamMark";
+
 type SteamHandlers = Record<string, ((...args: unknown[]) => unknown) | undefined>;
 export type SteamEl = HTMLElement & { __nav?: SteamHandlers };
 
@@ -25,14 +27,20 @@ const KEPT = ["onMoveUp", "onMoveDown", "onMoveLeft", "onMoveRight", "onOKButton
 /** Steam's ring onto `el` (or off everything): the `gpfocus` marker on it alone, and the page's focus with it. */
 export function putSteamRingOn(el: HTMLElement | null): void {
   const doc = el?.ownerDocument ?? document;
-  doc.querySelectorAll(".gpfocus").forEach((e) => e.classList.remove("gpfocus"));
+  markNow(doc, el);
+  el?.focus();
+}
+
+/** Steam's transfer onto `el`: the page's focus at once, the mark a moment later, as on the Deck (steamMark.ts). */
+export function steamTransferTo(el: HTMLElement | null): void {
   if (!el) return;
-  el.classList.add("gpfocus");
+  markLate(el.ownerDocument, el);
   el.focus();
 }
 
 /** The element Steam's ring is on, or null. */
 export function steamRingHolder(doc: Document = document): HTMLElement | null {
+  settleMark(doc);
   return doc.querySelector<HTMLElement>(".gpfocus");
 }
 
@@ -66,7 +74,7 @@ export const SteamRingFocusable = React.forwardRef<HTMLDivElement, Record<string
     if (el) {
       (el as SteamEl).__nav = nav;
       el.setAttribute("tabindex", "0");
-      if (navRef) navRef.current = { TakeFocus: () => (putSteamRingOn(transferTarget(el)), true) };
+      if (navRef) navRef.current = { TakeFocus: () => (steamTransferTo(transferTarget(el)), true) };
     }
     if (typeof ref === "function") ref(el);
     else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = el;

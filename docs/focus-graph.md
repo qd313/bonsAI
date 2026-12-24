@@ -104,6 +104,10 @@ it lands, so it does not replace reading this page first.
     yet, try again a few times a beat apart.** *Why:* when the frame comes before the commit, the target does not exist
     and nothing retries (a test flaked one run in three). Steam fills a new nav node a moment after it mounts: the chats
     menu retries for 0.6 seconds, and the question box claim on open tries 20 times, 50 ms apart.
+    **After your own transfer (`TakeFocus`), take Steam's yes for the answer. Do not read the ring to see if it landed.**
+    *Why:* Steam puts its mark on a moment after the call returns, so the ring still reads as on the old stop, and code that
+    looked gave the press up: "AI models", the strategy choices and the part above a cover were jumped over with the page's
+    focus gone. The test stand-ins put the mark on late too (`src/test-harness/steamMark.ts`).
 18. **Hop onto a row only while it is inside the pane and above the dock.** Steam scrolls a stop into view by its own
     rule, and the plugin scrolls only where a test says so. *Why:* a hop onto a row behind the dock lands the ring where
     nobody can see it, and an Up that claims such a hop can leave a dead press ("Save chat to Desktop", 3 of 3).

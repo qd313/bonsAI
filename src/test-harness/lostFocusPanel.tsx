@@ -13,14 +13,13 @@
  *         ring hears the focus event, which a page without focus never gets. `press` runs the move handlers
  *         the way Steam calls them (the ringed element's, then its containers'); a press no handler claims is
  *         Steam's own, and the caller says where Steam's own step goes.
- *         On the Deck Steam puts its mark on a moment after a transfer returns, not inside the call: every transfer
- *         read back at once in the plugin log said the ring had not followed, and every one had. `setRingLate(true)`
- *         models that, for code that reads the ring straight after its own transfer; a test waits before it reads.
+ *         After a transfer the mark comes a moment later, as on the Deck (steamMark.ts), the page focused or not.
  * Does not: Walk Steam's spatial navigation: a test hands `press` the stop Steam's own step would pick. Does not
  *           model the window ever taking focus back: `window.focus()` here is refused, as the readings show.
  */
 import React from "react";
 
+import { markLate, markNow, settleMark } from "./steamMark";
 import { rememberUiDocument, resetUiDocument } from "../shared/dpad/uiDocument";
 
 type Handlers = Record<string, ((e?: unknown) => unknown) | undefined>;
@@ -36,15 +35,13 @@ export interface PanelPage {
   host: HTMLElement;
   /** Give the page the browser's focus, or take it away. */
   setFocused(focused: boolean): void;
-  /** Steam's mark comes a moment after a transfer returns, as on the Deck, instead of inside the call. */
-  setRingLate(late: boolean): void;
   /** The element Steam's ring is on, or null. */
   ring(): HTMLElement | null;
   /** The page's own focus. */
   active(): HTMLElement | null;
   /** Every element Steam's transfer landed on, in order. */
   transfers: HTMLElement[];
-  /** Steam's transfer onto `el`: noted in `transfers`, the page's focus at once, the ring as `setRingLate` says. */
+  /** Steam's transfer onto `el`: noted in `transfers`, the page's focus at once, the ring a moment later. */
   transferTo(el: HTMLElement): void;
   /** Steam's ring onto `el` by its own move: the ring and the page's focus together. */
   steamMove(el: HTMLElement): void;
@@ -58,12 +55,6 @@ export interface PanelPage {
 
 let current: PanelPage | null = null;
 
-function markRing(doc: Document, el: HTMLElement | null): void {
-  // focus-patterns-allow: the test stand-in for Steam itself, which owns the ring marker.
-  doc.querySelectorAll(".gpfocus").forEach((e) => e.classList.remove("gpfocus"));
-  el?.classList.add("gpfocus");
-}
-
 /** Mount the panel's page: focused to begin with. Pair with `remove()`. */
 export function mountPanelPage(): PanelPage {
   const frame = document.createElement("iframe");
@@ -71,7 +62,7 @@ export function mountPanelPage(): PanelPage {
   const doc = frame.contentDocument!;
   /* The window asked for the focus back refuses, as on the Deck (jsdom does not implement it at all). */
   Object.defineProperty(frame.contentWindow!, "focus", { value: () => {}, configurable: true });
-  const state = { focused: true, late: false };
+  const state = { focused: true, transferTo: null as HTMLElement | null };
   doc.hasFocus = () => state.focused;
   Object.defineProperty(doc, "visibilityState", { get: () => "visible", configurable: true });
   /* A page without the browser's focus sends no focus events at all, though its active element moves. */
@@ -82,7 +73,7 @@ export function mountPanelPage(): PanelPage {
   doc.addEventListener(
     "focusin",
     (e) => {
-      if (state.focused) markRing(doc, e.target as HTMLElement);
+      if (state.focused && e.target !== state.transferTo) markNow(doc, e.target as HTMLElement);
     },
     true,
   );
@@ -97,24 +88,25 @@ export function mountPanelPage(): PanelPage {
     setFocused(focused) {
       state.focused = focused;
     },
-    setRingLate(late) {
-      state.late = late;
-    },
     transferTo(el) {
       page.transfers.push(el);
-      if (!state.late) return page.steamMove(el);
+      /* Decky stamps tabindex="0" on what Steam navigates; the fakes do not, and focus() would land nowhere. */
+      // focus-patterns-allow: a test double giving its stop what Decky gives every one, not a search.
+      if (!el.matches("[tabindex], button, input, textarea, a")) el.setAttribute("tabindex", "0");
+      markLate(doc, el);
+      state.transferTo = el;
       el.focus();
-      setTimeout(() => el.isConnected && markRing(doc, el), 0);
+      state.transferTo = null;
     },
     // focus-patterns-allow: the test stand-in reading Steam's ring marker, which is the measurement.
-    ring: () => doc.querySelector<HTMLElement>(".gpfocus"),
+    ring: () => (settleMark(doc), doc.querySelector<HTMLElement>(".gpfocus")),
     active: () => {
       // focus-patterns-allow: the test reads the page's own focus to compare it with the ring.
       const el = doc.activeElement as HTMLElement | null;
       return el && el !== doc.body ? el : null;
     },
     steamMove(el) {
-      markRing(doc, el);
+      markNow(doc, el);
       el.focus();
     },
     press(key, steamStep) {

@@ -179,9 +179,9 @@ describe.each([
     vi.useFakeTimers();
     try {
       /* The first transfer answers yes and leaves the ring on a neighbour, as the Deck's search jump showed. */
-      const real = page().steamMove;
+      const real = page().transferTo;
       const asked: string[] = [];
-      page().steamMove = (el) => {
+      page().transferTo = (el) => {
         asked.push(s.nameOf(el));
         real(asked.length === 1 ? s.byName(question(25)) : el);
       };

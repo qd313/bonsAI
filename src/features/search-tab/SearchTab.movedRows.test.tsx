@@ -20,7 +20,7 @@ vi.mock("./searchApi", () => api);
 vi.mock("@decky/ui", async () => {
   const React = await import("react");
   const base = (await import("./searchTabTestKit")).deckyUiForSearch();
-  const { putSteamRingOn } = await import("../../test-harness/steamRing");
+  const { steamTransferTo } = await import("../../test-harness/steamRing");
   const Inner = base.Focusable as React.ComponentType<Record<string, unknown>>;
   /** Steam's Focusable with its node handed over once, when it is drawn. A later `navRef` is not filled. */
   const FillsOnce = React.forwardRef<HTMLDivElement, Record<string, unknown>>(function FillsOnce({ navRef, ...props }, ref) {
@@ -33,7 +33,7 @@ vi.mock("@decky/ui", async () => {
         TakeFocus: () => {
           const stop = target ?? el.querySelector<HTMLElement>('[data-steam-stop="true"]');
           if (!el.isConnected || !stop) return false;
-          putSteamRingOn(stop);
+          steamTransferTo(stop);
           return true;
         },
       };

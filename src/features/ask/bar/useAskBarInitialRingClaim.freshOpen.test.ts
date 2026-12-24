@@ -11,6 +11,7 @@
  *         yields to any owner, left it there.
  * Does not: Prove the order Steam places the ring in on the Deck -- only a device run can.
  */
+import { markLate } from "../../../test-harness/steamMark";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -71,7 +72,7 @@ describe("useAskBarInitialRingClaim on a fresh open (plan 81)", () => {
     resetUiDocument();
     // A successful transfer puts Steam's ring on the question box.
     takeFocus = vi.fn(() => {
-      panel.putRingOn(panel.box);
+      markLate(panel.doc, panel.box);
       return true;
     });
     registerNavFocus("unified-input", { current: { TakeFocus: takeFocus } });

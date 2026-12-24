@@ -25,6 +25,7 @@ vi.mock("@decky/ui", async () =>
 );
 
 import { WALK_RULES, deckAnswer, resetDeckAnswerWalk, type Box, type SteamScrollRule } from "../../../test-harness/deckAnswerWalk";
+import { settleMark } from "../../../test-harness/steamMark";
 import { putSteamRingOn, type SteamEl } from "../../../test-harness/steamRing";
 import { getRpcCallLog } from "../../../test-harness/fakeDeckyRpc";
 import { buildReplyActionsElement } from "./buildReplyActionsElement";
@@ -199,6 +200,7 @@ function mount(rule: SteamScrollRule | undefined, steamTopMargin: boolean, notes
       }
       if (!handled) handled = steamStep(dir);
     });
+    settleMark(document); // the next press comes long after Steam's mark
     a.settle();
     return handled;
   };

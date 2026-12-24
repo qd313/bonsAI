@@ -25,7 +25,7 @@ vi.mock("@decky/ui", async () =>
 import { NotesReadLine, buildNotesReadLine, notesLineLabel, notesReadFromSnapshot } from "./NotesReadLine";
 import { UserNotesSheet } from "./UserNotesSheet";
 import { getUserNotesState, resetUserNotesStore, setNotesModalHooks } from "./userNotesStore";
-import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
+import { putSteamRingOn, steamTransferTo, steamRingHolder, type SteamEl } from "../../test-harness/steamRing";
 import { pressLeft } from "../../test-harness/steamLeftPress";
 import { useAskBarInitialRingClaim } from "../ask/bar/useAskBarInitialRingClaim";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
@@ -163,7 +163,7 @@ describe("after the popup closes, whatever the Main tab does about the question 
   });
 
   function registerBox(box: () => HTMLElement | null) {
-    registerNavFocus("unified-input", { current: { TakeFocus: () => (putSteamRingOn(box()), true) } });
+    registerNavFocus("unified-input", { current: { TakeFocus: () => (steamTransferTo(box()), true) } });
   }
 
   async function openAndCloseTheSheet() {

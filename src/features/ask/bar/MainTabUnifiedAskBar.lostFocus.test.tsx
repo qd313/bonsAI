@@ -213,9 +213,9 @@ describe("P97-L14-FREEZE: Down from the question box moves the ring with the pag
       expectTogether(`round ${round + 1}`);
       expect(page.transfers.map(nameOf)).toEqual([ASK]);
     }
-    /* The log says it: the hop went by transfer and the ring followed. */
+    /* The log says how the hop went. Its "followed" is read at once, before Steam's mark, so it says no, as on the Deck. */
     const last = hopLogLines().pop()!;
-    expect(last).toMatchObject({ hop: "to-ask", via: "transfer", followed: true });
+    expect(last).toMatchObject({ hop: "to-ask", via: "transfer", followed: false });
   });
 
   /* Round two (plan97-P97-L14-FREEZE.json): the declined Left took Steam's own way out to the side column. */

@@ -497,7 +497,7 @@ describe("the way back never crosses tabs", () => {
   const OTHER = "Settings tab's first stop";
   /* The Settings tab's body, as TabBodyFocusRoot registers it: Steam's transfer lands on its first stop. */
   function registerSettingsBody() {
-    registerNavFocus("tab-body:settings", { current: { TakeFocus: () => (page.steamMove(byLabel(OTHER)), true) } });
+    registerNavFocus("tab-body:settings", { current: { TakeFocus: () => (page.transferTo(byLabel(OTHER)), true) } });
   }
 
   it("Main, Down to Cancel from Ask, RB to another tab, Up: a stop of that tab, never the hidden Ask", () => {

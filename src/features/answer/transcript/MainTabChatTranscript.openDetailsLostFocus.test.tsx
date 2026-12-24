@@ -73,7 +73,7 @@ beforeEach(async () => {
   render(<MainTabChatTranscript {...PROPS} />, { container: page.host });
   suggestion = page.doc.createElement("button");
   page.host.after(suggestion);
-  registerNavFocus("preset-carousel", { current: { TakeFocus: () => (page.steamMove(suggestion), true) } });
+  registerNavFocus("preset-carousel", { current: { TakeFocus: () => (page.transferTo(suggestion), true) } });
   await act(async () => one(".bonsai-chat-details-divider").click());
 });
 afterEach(() => {

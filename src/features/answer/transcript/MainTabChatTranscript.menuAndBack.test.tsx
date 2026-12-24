@@ -119,8 +119,8 @@ function drawChat() {
     },
     /** Steam brings its ring into no part of the answer; the call returned says that it is on the answer's box. */
     ringStuck() {
-      const steamMove = page.steamMove;
-      page.steamMove = (el) => (bubble.contains(el) ? el.focus() : steamMove(el));
+      const transferTo = page.transferTo;
+      page.transferTo = (el) => (bubble.contains(el) ? el.focus() : transferTo(el));
       return () => act(() => void (bubble as PanelNavEl).__nav?.onGamepadFocus?.());
     },
     /** Three Lefts half a second apart; the third goes to Steam, whose menu takes the ring. */

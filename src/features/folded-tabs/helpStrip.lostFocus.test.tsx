@@ -114,7 +114,6 @@ beforeEach(() => {
   resetAutoFoldForTests();
   resetOpenSectionsAsYouWalkForTests();
   page = mountPanelPage();
-  page.setRingLate(true);
   writes = 0;
 });
 afterEach(() => {

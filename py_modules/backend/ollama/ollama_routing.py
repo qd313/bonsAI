@@ -490,10 +490,14 @@ def prune_routing_orders_to_installed(
     return patch, pruned
 
 
-def build_host_fallback_tail(user_chain: list[str], installed: list[str]) -> list[str]:
-    """Remaining installed tags not in user chain, deprioritized, capped."""
-    chain_set = set(user_chain)
-    remaining = [t for t in installed if t not in chain_set and not is_embedding_only_tag(t)]
+def build_host_fallback_tail(
+    user_chain: list[str], installed: list[str], allowed: Collection[str] | None = None
+) -> list[str]:
+    """Remaining installed tags not in user chain, deprioritized, capped. Only ``allowed`` ones count toward the cap."""
+    skip = set(user_chain)
+    if allowed is not None:
+        skip |= set(installed) - set(allowed)
+    remaining = [t for t in installed if t not in skip and not is_embedding_only_tag(t)]
     return sort_models_deprioritized_last(remaining)[:HOST_FALLBACK_TAIL_CAP]
 
 
@@ -502,6 +506,7 @@ def build_effective_models_to_try(
     installed: list[str],
     *,
     user_chain_before_policy: list[str] | None = None,
+    allowed: Collection[str] | None = None,
 ) -> tuple[list[str], str]:
     """
     Prefer what is actually installed on the Ollama host.
@@ -520,7 +525,7 @@ def build_effective_models_to_try(
     chain_for_tail = (
         user_chain_before_policy if user_chain_before_policy is not None else models_after_policy
     )
-    return build_host_fallback_tail(chain_for_tail, installed), "installed_host_fallback"
+    return build_host_fallback_tail(chain_for_tail, installed, allowed), "installed_host_fallback"
 
 
 # The screen's "Open the Ollama tab" row looks for this exact opening, so the two sit in step: the

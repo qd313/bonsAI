@@ -107,9 +107,8 @@ def resolve_ask_model_routing(
         models_to_try,
         installed_tags,
         user_chain_before_policy=models_before_policy,
+        allowed=filter_model_list(installed_tags, policy_tier, non_foss_unlocked),
     )
-    if routing_strategy == "installed_host_fallback":
-        models_to_try = filter_model_list(models_to_try, policy_tier, non_foss_unlocked)
     _, models_skipped_not_installed = filter_models_to_installed(models_after_policy, installed_tags)
     ask_diagnostics: dict = {
         "models_before_policy": list(models_before_policy),

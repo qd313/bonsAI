@@ -13,6 +13,8 @@ import { MainTabPresetAnimatedChips } from "./MainTabPresetAnimatedChips";
 import { setSessionRagCarouselCandidates } from "./composePresetSeedsWithSessionRag";
 import { toPresetPrompt, type SessionRagChipCandidate } from "./sessionRagComposer";
 import { setFrozenTestChips, type PresetPrompt } from "./presets";
+import { normalizeThreeSeeds } from "./presetChipShared";
+import { nextSlotPreset, startSlotRotation } from "./presetSlotRotation";
 
 const note = (n: string, closest?: true): SessionRagChipCandidate => ({
   text: `What should I know about ${n}?`,
@@ -102,6 +104,26 @@ describe.each(SHAPES)("notes switched off, %s look, one chip %s", (look, single)
     expect(view.container.textContent).toContain(PUBLISHED[0]!.text);
     view.rerender(row(look, single, seeds, false));
     expect(notesSeen(view.container, 180_000)).toEqual([]);
+  });
+});
+
+describe("right after an answer, with the closest notes still listed from before", () => {
+  it.each([1, 2])("no note button in any place over twelve changes, %i showing", (slots) => {
+    const options = { useLocalKnowledgeBase: false };
+    const start = startSlotRotation(normalizeThreeSeeds(SEED_SETS[0]![1], options), slots);
+    const onScreen = [...start.first];
+    const dealt = onScreen.map((p) => p.text);
+    let rotation = start.rotation;
+    // The list the row starts with still names the closest notes: they must never be drawn from it.
+    expect(rotation.closestPending).not.toEqual([]);
+    for (let i = 0; i < 12; i += 1) {
+      const slot = i % slots;
+      const step = nextSlotPreset(onScreen[slot]!, new Set(onScreen.map((p) => p.text)), rotation, options);
+      rotation = step.rotation;
+      onScreen[slot] = step.next;
+      dealt.push(step.next.text);
+    }
+    expect(dealt.filter((text) => FROM_NOTES.includes(text))).toEqual([]);
   });
 });
 

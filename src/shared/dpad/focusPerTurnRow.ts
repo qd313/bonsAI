@@ -30,7 +30,7 @@ export function registerRowNav(el: HTMLElement | null, holder: SteamNavHolder): 
 }
 
 /** Steam's transfer onto the row's own nav node; false when it has none or Steam refused. */
-function takeRowNav(el: HTMLElement): boolean {
+export function takeRowNav(el: HTMLElement): boolean {
   const node = rowNavs.get(el)?.current;
   if (!node || typeof node.TakeFocus !== "function") return false;
   try {

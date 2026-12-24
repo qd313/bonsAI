@@ -26,6 +26,7 @@
  * the pane top where Down leaves it (`showTallSectionTop`). `landGoingUpInto()` places
  * a section entered from below as any Up landing, then lands on its last word on screen, else its box.
  * `forgetUpWalk()` clears the memory; the navigation file calls it on every entry and every Down press.
+ * `landOnWordFromBelow()` is the way onto a word from the row under the answer.
  * `settleBoxGoingUp()` places a box Up lands on clear of the dock after the focus, and again once Steam's
  * own glide is over.
  *
@@ -44,6 +45,9 @@ import {
 import {
   findNextDrgGlossaryTermChipInView, focusDrgGlossaryTermChip, isDrgGlossaryTermChip,
 } from "../../../shared/dpad/glossaryTermRegistry";
+import { takeAnswerBubbleNavFocus } from "../../../shared/dpad/answerBubbleElRegistry";
+import { forgetAnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
+import { takeRowNav } from "../../../shared/dpad/focusPerTurnRow";
 import { focusSpoilerFence } from "../../../shared/dpad/spoilerFenceRegistry";
 import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { handRingToBox, landOnBox } from "./answerBubbleBoxLanding";
@@ -207,6 +211,41 @@ function showLastWordFromAbove(bubble: HTMLElement, section: HTMLElement, scroll
   if (Math.abs(shownBefore - target) > bandHeightOf(scroll) + LESS_THAN_A_LINE_PX) return null;
   scroll.scrollTop = target;
   return elementIsWithinViewportOf(above, scroll) ? above : null;
+}
+
+/** The passes still to come for the word `landOnWordFromBelow` last landed on. */
+let wordPasses: number[] = [];
+
+/**
+ * The ring from the row under the answer onto `word`, a word on screen. True when it landed. A word wholly in the
+ * band leaves the page where it stands; one cut off is brought in by what is missing.
+ *
+ * Steam's transfer goes to the word itself, not to the answer round it: for the whole answer Steam glides the whole
+ * answer, which moved the page 232 points under a word already on screen
+ * (workshop:test-evidence/plan114-B7-LW-WORD-2.json). Steam also likes a small stop 116 points below the pane's top
+ * and may still glide for that, after the press, so the page is put back once a glide is over, while the ring stays.
+ */
+export function landOnWordFromBelow(answerKey: string, word: HTMLElement, scroll: HTMLElement): boolean {
+  const before = scroll.scrollTop;
+  forgetAnswerPartLeft();
+  if (!takeRowNav(word)) takeAnswerBubbleNavFocus(answerKey);
+  if (!focusDrgGlossaryTermChip(word)) return false;
+  scroll.scrollTop = before;
+  const { top, bottom } = word.getBoundingClientRect();
+  const cutAtTop = scroll.getBoundingClientRect().top - top;
+  const cutAtDock = bottom - readableBottomOf(scroll);
+  if (cutAtTop > CUT_TOLERANCE_PX) scroll.scrollTop = Math.max(0, before - cutAtTop - WORD_TOP_PAD_PX);
+  else if (cutAtDock > CUT_TOLERANCE_PX) scroll.scrollTop = before + Math.ceil(cutAtDock);
+  const wanted = scroll.scrollTop;
+  wordPasses.forEach((pass) => clearTimeout(pass));
+  wordPasses = AFTER_GLIDE_MS.map((ms) =>
+    window.setTimeout(() => {
+      if (word.isConnected && uiGamepadFocusElement() === word && Math.abs(scroll.scrollTop - wanted) > CUT_TOLERANCE_PX) {
+        scroll.scrollTop = wanted;
+      }
+    }, ms),
+  );
+  return true;
 }
 
 /** A word Up lands on, cut off at the header or under the dock, is brought wholly into the band. */

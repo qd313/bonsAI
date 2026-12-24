@@ -67,7 +67,7 @@
  * - Every hand-off between rows here that crosses into a different Deck
  *   navigation container — into the answer bubble, or into a glossary-term
  *   chip inside it — asks Steam for its own focus transfer first
- *   (takeAnswerBubbleNavFocus()) instead of calling focus() directly. A
+ *   (landOnWordFromBelow()) instead of calling focus() directly. A
  *   plain focus() only moves the browser's own idea of what is focused, and
  *   this repo has lost fixes to Steam's ring disagreeing with that before.
  * - This file has no hooks available to it (see Solves above), so the row
@@ -106,16 +106,11 @@ import {
   isDeckDirectionRightEvent,
   isDeckDirectionUpEvent,
 } from "../../../shared/dpad/focusNavigation";
-import {
-  getRegisteredAnswerBubble,
-  takeAnswerBubbleNavFocus,
-} from "../../../shared/dpad/answerBubbleElRegistry";
+import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
+import { landOnWordFromBelow } from "../bubble/answerBubbleWordsUp";
 import { elementIsWithinViewportOf, focusLastAnswerChunk } from "../bubble/answerBubbleNavigation";
 import { takeAnswerFootButton } from "../transcript/ChatTranscriptHintRows";
-import {
-  findNextDrgGlossaryTermChipInView,
-  focusDrgGlossaryTermChip,
-} from "../../../shared/dpad/glossaryTermRegistry";
+import { findNextDrgGlossaryTermChipInView } from "../../../shared/dpad/glossaryTermRegistry";
 import { findScrollablePanel, revealBelowKeepingAsItSettles } from "../../../shared/dpad/chatPanelScroll";
 import { syncDetailsLine } from "../details/detailsSlotStore";
 import { NoteOfferCard } from "../../user-notes/NoteOfferCard";
@@ -584,7 +579,7 @@ export function buildReplyActionsElement(
    * declined, so a thumbs row or refinement chips still win when they exist, and turns with no
    * chip in view are unchanged.
    *
-   * The bubble is a different navigation container, hence `takeAnswerBubbleNavFocus` before the
+   * The bubble is a different navigation container, hence `landOnWordFromBelow` with Steam's transfer before the
    * DOM focus — a bare `focus()` across that boundary moves `activeElement` while Steam's ring
    * stays put, and `focusDrgGlossaryTermChip`'s elementHasFocus check is what reports the truth.
    * `replyKey` and the bubble's answerKey are the same value per turn (`turn.id`, or "live").
@@ -600,8 +595,7 @@ export function buildReplyActionsElement(
       "up",
     );
     if (!chip) return false;
-    takeAnswerBubbleNavFocus(replyKey);
-    return focusDrgGlossaryTermChip(chip);
+    return landOnWordFromBelow(replyKey, chip, scroll);
   };
   /*
    * Last of all: the answer bubble's own last section, when nothing above claimed the press

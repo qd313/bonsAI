@@ -159,7 +159,8 @@ Nothing needs more than that. Fable is not used.
 
    Without it the session builds and tests everything, then waits for one command from you.
 4. **The Deck:** charger in, monitor in, no game, Steam's auto-sleep off while plugged in. **This PC:** plugged in, Windows updates paused, no game on it for the first four hours if you can. Phone notifications on.
-5. **A new chat** in the bonsAI folder, Opus 5.6 at high effort, a mode that does not stop to ask. Say: **"Run plan 117. Go, with everything in section 3."** Or name what you strike.
+5. **Write "Go, with everything in section 3" to the planning chat,** from the phone if you like. Or name what you strike. That chat starts the new one by itself, with Opus 5.6 at high effort, in the bonsAI folder. (By hand: a new chat there, that model and effort, a mode that does not stop to ask, "Run plan 117",
+   and the same sentence.)
 
 ---
 

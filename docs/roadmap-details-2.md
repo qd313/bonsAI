@@ -28,6 +28,24 @@ A third file, [roadmap-details-3.md](roadmap-details-3.md), takes new long notes
 - [Notes moved from the roadmap 2026-12-15 (plan 111 sweep K2)](#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k2)
   - [A Strategy answer can show No response text although the model wrote text](#a-strategy-answer-can-show-no-response-text-although-the-model-wrote-text)
   - [The AI models box shows one model row at a time on the Deck's own screen](#the-ai-models-box-shows-one-model-row-at-a-time-on-the-decks-own-screen)
+- [Moved from the roadmap 2026-12-24 (plan 114), word for word](#moved-from-the-roadmap-2026-12-24-plan-114-word-for-word)
+  - [Give the room under Steam's button-hint bar to bonsAI (moved by plan 114)](#give-the-room-under-steams-button-hint-bar-to-bonsai-moved-by-plan-114)
+  - [The first Up from the top of an answer lands on Retry instead of the question (moved by plan 114)](#the-first-up-from-the-top-of-an-answer-lands-on-retry-instead-of-the-question-moved-by-plan-114)
+  - [Developer option: sections open and close by themselves as the D-pad walks through them (moved by plan 114)](#developer-option-sections-open-and-close-by-themselves-as-the-d-pad-walks-through-them-moved-by-plan-114)
+  - [While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends (moved by plan 114)](#while-an-answer-with-a-broken-status-mark-is-still-being-written-the-words-after-the-mark-show-only-when-the-answer-ends-moved-by-plan-114)
+  - [A question asked while a heavy game runs can use all the Deck's memory and freeze it (moved by plan 114)](#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-moved-by-plan-114)
+  - [A notice after a Steam screenshot: "Ask about this screenshot" (moved by plan 114)](#a-notice-after-a-steam-screenshot-ask-about-this-screenshot-moved-by-plan-114)
+  - [Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it (moved by plan 114)](#players-whose-steam-has-the-december-2026-update-need-decky-loader-400-and-nothing-tells-them-the-released-060-has-not-been-tried-on-it-moved-by-plan-114)
+  - [On the Deck's own screen, the AI models box shows one model row at a time under its filters (moved by plan 114)](#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters-moved-by-plan-114)
+  - [On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns (moved by plan 114)](#on-the-developer-tab-with-every-section-open-walking-down-the-page-drifts-about-7-to-8-points-by-itself-after-some-page-turns-moved-by-plan-114)
+  - [Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened (moved by plan 114)](#down-can-get-stuck-inside-a-very-long-answer-and-frees-only-after-quick-access-is-closed-and-reopened-moved-by-plan-114)
+  - [Dynamic keep-alive / smart unload (moved by plan 114)](#dynamic-keep-alive--smart-unload-moved-by-plan-114)
+  - [Swap boss names the player never typed out of a chat before it is summed up (moved by plan 114)](#swap-boss-names-the-player-never-typed-out-of-a-chat-before-it-is-summed-up-moved-by-plan-114)
+  - [On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens (moved by plan 114)](#on-the-decks-own-screen-quick-access-closes-itself-when-one-of-bonsais-boxes-opens-moved-by-plan-114)
+  - [A Strategy answer can show "No response text." although the log says the model wrote text (moved by plan 114)](#a-strategy-answer-can-show-no-response-text-although-the-log-says-the-model-wrote-text-moved-by-plan-114)
+  - ["Ask anyway" sits inside the warning's own bubble (moved by plan 114)](#ask-anyway-sits-inside-the-warnings-own-bubble-moved-by-plan-114)
+  - [An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it (moved by plan 114)](#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it-moved-by-plan-114)
+  - [A spoiler-chance rating for the chat's own summary (moved by plan 114)](#a-spoiler-chance-rating-for-the-chats-own-summary-moved-by-plan-114)
 <!-- /toc -->
 
 ## Moved from the roadmap: consolidation of 2026-11-24
@@ -519,3 +537,113 @@ Limits of 1 to 2 seconds: ollama_abort_transport, auto_mode_rules, ollama_chat_h
 
 Noted 2026-12-23 (plan 114, lane UC). The D-pad check still cannot see the spread settings at PullModelsStarterSetChip line 124, PullModelsCustomTagEntry line 118, PullModelsTryOrder line 188, BonsaiChatSecondaryButton line 63, presetChipButton line 452 and presetDecodeChipButton line 88.
 Unused and still there: focusUpPastSessionContextStripKbNotesBlock, and the names "session-context-clear" and "session-tab-clear" in modalReturnFocusRegistry. focus-graph.md lines 171 to 201 still describe the session context strip.
+
+## Moved from the roadmap 2026-12-24 (plan 114), word for word
+
+### Give the room under Steam's button-hint bar to bonsAI (moved by plan 114)
+
+Entry, as it stood: **Give the room under Steam's button-hint bar to bonsAI**
+
+Under the Quick Access page Steam draws its own bar of button hints ("A Select", "B Back"): 40 of the panel's 454 points on the Deck's own screen (measured in a film of 27 November). bonsAI does not draw it. A plugin can hide it with a style rule on Steam's page, as theme plugins do. The test: hide it only while bonsAI's panel is open, on both screens, and read whether Steam gives the 40 points to the panel or leaves a blank gap, and what is lost without the hints. A Steam update could undo it; the bar would just come back. Then drawn before it is asked. **Tested on the Deck 2026-12-20 (outside monitor, no game running):** with the bar hidden by a style rule the Quick Access window stays 766 points high and a blank strip of 42 points is left where the bar was, also after closing and reopening Quick Access. Steam sizes that window itself, so gaining the room would mean changing Steam's own sizing, not a style rule. The same test showed that the controller rig does not cause the bar: with the rig unplugged and the panel opened by hand, the bar is still there and the panel is the same height. The rig changes only the button pictures in the bar (the Xbox logo instead of the Steam button). Not checked: over a running game, and the Deck's own screen. Evidence `workshop:test-evidence/2026-12-20-hintbar-test.json`, five pictures beside it.
+
+### The first Up from the top of an answer lands on Retry instead of the question (moved by plan 114)
+
+Entry, as it stood: **The first Up from the top of an answer lands on Retry instead of the question**
+
+It happens when the chat has just been drawn: after an answer finishes, or after changing chats and back (2 of 2). Once the question has been visited it is right (6 of 6). The rule is that only Left reaches Retry, and an A there asks the question again. Cause: with the answer's top on screen, `handleAnswerBubbleMoveUp` (`answerBubbleNavigation.ts`) leaves the press to Steam, and Steam enters the question's row on its first control unless it has been there before. Likely fix: name the question's text (`focusOpenQuestionText`), as Up from the Show reasoning line does. Evidence: `workshop:test-evidence/plan113-B1-UP-RETRY.json`.
+**Before the fix, 2026-12-23:** Retry 4 times of 4 after a chat change; once Retry had been visited, Up went to the question (`workshop:test-evidence/plan114-B1-UP-RETRY-BEFORE.json`).
+**Seen on a test build (`d2960bb6c419`):** Up reached the question 5 of 5 after a chat change and 3 of 3 after a new answer, but that file says FAIL, since Left did not reach Retry with the page's focus lost (`workshop:test-evidence/plan114-B7-FIRST-UP.json`). That half is the lost-focus entry below. Owes row **P114-UR** in [testing-plan-114.md](testing-plan-114.md).
+
+### Developer option: sections open and close by themselves as the D-pad walks through them (moved by plan 114)
+
+Entry, as it stood: **Developer option: sections open and close by themselves as the D-pad walks through them**
+
+A switch on the Developer tab, "Open sections as you walk", off by default: walking Down or Up opens the next section and closes the one left behind. Five landings passed on the Deck 2026-11-17 (row **P105-SECTIONS-AUTO-01**); a section opening above the ring was made on 2026-12-15 (the "AI voice & personality" section opened above the ring on the second Up; row **P111-N8-SECTION-ABOVE-RING**, `workshop:test-evidence/plan111-P111-N8-SECTION-ABOVE-RING.json`); the file gives no pass or fail word for its 2-point line, because every big jump was the ring moving to another control, and that is left to the maintainer. On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-3.md#developer-option-sections-open-and-close-by-themselves-as-the-d-pad-walks-through-them-plan-112-third-pass)
+**2026-12-23:** no movement under an opening section, passed on the Deck, confirmed by the auditor; a heading sliding with no section opening is UNCLEAR, your call (`plan114-B2-P105-SECTIONS-AUTO-01.json`).
+
+### While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends (moved by plan 114)
+
+Entry, as it stood: **While an answer with a broken status mark is still being written, the words after the mark show only when the answer ends**
+
+The mark no longer shows raw while the answer streams (`78b48f4ae`, `e31b6dd32`), and Stop no longer loses the words after it (`cd9a7c336`; its own entry is in Done). **Still open:** the bubble stays blank until the end (then shows whole). **Known, written down, not fixed:** a status written over two lines and stopped midway leaves its second line as the answer; a short model name saved by the old star stays in the try order beside the new one. It cannot be produced by hand, so there is no Deck row; the log line "answer shape" is watched in every later block. The fix that keeps the sentences at the end is under "A Strategy answer can show No response text." in Verify.
+**2026-12-23:** a misspelled mark now shows its words while the answer is written (`99db8b37e`). Other broken forms still wait.
+
+### A question asked while a heavy game runs can use all the Deck's memory and freeze it (moved by plan 114)
+
+Entry, as it stood: **A question asked while a heavy game runs can use all the Deck's memory and freeze it**
+
+With God of War running on 2026-11-20, the warning showed and the ring part passed; asking anyway waited three minutes and ended with "Ollama did not finish" (no answer, no freeze). **The open call is answered (board 8, tab 7, 2026-12-01, "Today"): the three-minute wait is accepted as it is.** **Lane G7 is not built (the pick was Today).** **Deck 2026-12-16 (plan 111 block H, build `4e0f28664942`, God of War at its title menu; measured, not a pass line):** the warning read "Too big by 2.8 GB: needs 4.0, room for 1.2." and one A on "Ask anyway" gave an answer in 63.6 seconds with no freeze. On the checks page for your yes or no (2026-12-16). [Long notes](roadmap-details-3.md#a-question-asked-while-a-heavy-game-runs-can-use-all-the-decks-memory-and-freeze-it-plan-112-third-pass)
+
+### A notice after a Steam screenshot: "Ask about this screenshot" (moved by plan 114)
+
+Entry, as it stood: **A notice after a Steam screenshot: "Ask about this screenshot"**
+
+With the switch on, a new picture in Steam's screenshot folder brings one bonsAI notice (the bonsAI logo, "Ask about this screenshot") about 2 seconds later; three pictures at once give one notice; none shows with the panel open (the offer shows by the question box), with the switch off, or with "Read game & screenshot context" off. **Still owed:** your hands, **P110D-HAND-01**, **P110D-HAND-KIDS** and **P110D-HAND-TOUCH** (a finger, not a script click). **The maintainer's call, raised 2026-12-14 (plan 110, section 15.1):** two stars or three? [Long notes](roadmap-details-3.md#a-notice-after-a-steam-screenshot-ask-about-this-screenshot-plan-112-third-pass)
+
+### Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it (moved by plan 114)
+
+Entry, as it stood: **Players whose Steam has the December 2026 update need Decky Loader 4.0.0, and nothing tells them; the released 0.6.0 has not been tried on it**
+
+Steam updated itself on 2026-12-19 (client 1797451042, SteamOS 3.9.8). With Decky Loader 3.3.1 the Decky tab does not show and the plugin cannot be opened; reloading the plugin did not help (`workshop:test-evidence/plan111-O-OPEN-PLUGIN-O.json`). After Decky Loader 4.0.0 was installed with its official installer the plugin opened and Main looked as before. It is not the plugin's fault and no code changed. **The README note is answered: no note, 2026-12-20** ("every plugin needs it with this Steam"; [D153](audit/maintainer-decisions-locked.md)). Left: try the released 0.6.0 once on the new Steam and Loader (plan 114's wipe block). Row **P111-O-STEAM-UPDATE** in [testing-plan-111.md](testing-plan-111.md).
+
+### On the Deck's own screen, the AI models box shows one model row at a time under its filters (moved by plan 114)
+
+Entry, as it stood: **On the Deck's own screen, the AI models box shows one model row at a time under its filters**
+
+[Dated notes](roadmap-details-3.md#on-the-decks-own-screen-the-ai-models-box-shows-one-model-row-at-a-time-under-its-filters). **Still owed (own screen):** Tiny with the AI on the Deck and most of the Large walk with it ([long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3)). Row **P111-MR-MODELS-IN-VIEW-01** in [testing-plan-111.md](testing-plan-111.md).
+Pictures `workshop:screenshots/plan111-D2-A-open.png`, `workshop:screenshots/plan111-D2-B-open.png`. Before: [Long notes](roadmap-details-2.md#the-ai-models-box-shows-one-model-row-at-a-time-on-the-decks-own-screen).
+
+### On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns (moved by plan 114)
+
+Entry, as it stood: **On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns**
+
+On some page turns the page goes 8 points too far and eases back within 52 ms; with the slide on nobody sees it, with the slide off a 52-ms settle. The cause and evidence: [long notes](roadmap-details.md#notes-moved-from-the-roadmap-2026-12-15-plan-111-sweep-k3). **The maintainer's call:** watch that page turn with Reduce Motion on, then park the entry or keep it open. **D148 call 3 holds: parked; plan 111 films one page turn with Reduce Motion on first.** [Long notes](roadmap-details-3.md#on-the-developer-tab-with-every-section-open-walking-down-the-page-drifts-about-7-to-8-points-by-itself-after-some-page-turns-plan-112-third-pass)
+
+### Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened (moved by plan 114)
+
+Entry, as it stood: **Down can get stuck inside a very long answer and frees only after Quick Access is closed and reopened**
+
+Down stopped inside a very long answer and worked again only after Quick Access was closed and reopened (`workshop:test-evidence/plan111-P111-M7-NO-RESPONSE-TEXT.json`). The one loop the code reading found (the page without focus) is cured. With the page focused, 38 Downs each reached a new stop and nothing swung (`workshop:test-evidence/plan111-P111-XD-LONG-ANSWER-TRAP-d1f.json`). **Still owed:** the half with the page's focus lost cannot be made by the rig; it is on the yes-or-no list in [testing-plan-111.md](testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). Row **P111-XD-LONG-ANSWER-TRAP**.
+
+### Dynamic keep-alive / smart unload (moved by plan 114)
+
+Entry, as it stood: **Dynamic keep-alive / smart unload**
+
+Starting a game now frees the AI's memory, "Ask anyway" lets the AI go when its answer ends, and a memory bar on the Ollama tab shows and frees the AI's memory. Holding the AI longer beside a game was a no-go, so the one-minute rule stays. Five rows passed on the Deck 2026-11-23. **Still owed:** P108B-HAND-01, the maintainer's evening feel. **P108B-GAME-START-PC passed on the Deck 2026-12-15** (plan 111 block 2b): a game started while the AI ran on a PC, the PC's model stayed loaded with the same expiry, and the log said nothing was loaded or let go (`workshop:test-evidence/plan111-P108B-GAME-START-PC.json`). [Rows](testing-plan-108b.md) · [Long notes](roadmap-details-2.md#dynamic-keep-alive--smart-unload).
+
+### Swap boss names the player never typed out of a chat before it is summed up (moved by plan 114)
+
+Entry, as it stood: **Swap boss names the player never typed out of a chat before it is summed up**
+
+Plan 108c measured that when a chat's summary names a boss the player never typed, the Deck's AI repeats the name in later plain answers (6 of 18 follow-ups), and a sentence asking it not to did not help (7 and 6 of 18). Covered parts are already swapped for "(a hidden note was here)" before summing up; doing the same for boss notes marked protected on a saved answer, when the player never named them, would keep the names out of the summary itself without asking the AI to behave.
+It must not change the summary instruction (its own comment says it needs the September desk test re-run). Plan 108c's two scripts measure it before and after.
+
+### On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens (moved by plan 114)
+
+Entry, as it stood: **On the Deck's own screen, Quick Access closes itself when one of bonsAI's boxes opens**
+
+Measured on the Deck 2026-12-14 (plan 111 M6): TabMaster 2.15.1's own box closes Quick Access exactly as bonsAI's boxes do. After either box closes, Quick Access comes back by itself within about 1.4 seconds and the ring is on the control that opened the box; the old note that the ring lands on the tab strip did not show on this build. Evidence `workshop:test-evidence/plan111-P111-M6-SECOND-PLUGIN-BOX.json`. Nothing built. [Long notes](roadmap-details-2.md#on-the-decks-own-screen-quick-access-closes-itself-when-one-of-bonsais-boxes-opens-and-afterwards-the-ring-is-on-the-tab-strip)
+
+### A Strategy answer can show "No response text." although the log says the model wrote text (moved by plan 114)
+
+Entry, as it stood: **A Strategy answer can show "No response text." although the log says the model wrote text**
+
+Two shapes ended in "No response text." although the AI wrote text: a choice block that does not parse, and a status mark that is never closed or is broken (the sentences after it were thrown away). Now the answer keeps its sentences, the status words go with their broken mark, and a broken opener no longer shows raw while the answer streams. [Long notes](roadmap-details-3.md#a-strategy-answer-can-show-no-response-text-although-the-log-says-the-model-wrote-text-plan-112-third-pass)
+
+### "Ask anyway" sits inside the warning's own bubble (moved by plan 114)
+
+Entry, as it stood: **"Ask anyway" sits inside the warning's own bubble**
+
+"Ask anyway" and "Open the Ollama tab" sit at the foot of the warning's bubble, and "Asking…" shows from the press. Passed in part on the Deck 2026-11-20; on 2026-12-15 the place and the reloaded look passed, and the two other colours cannot run as written (`workshop:test-evidence/plan111-P107-L1-ASK-ANYWAY-LOOK-01-1Ba.json`). [Dated notes](roadmap-details-3.md#ask-anyway-sits-inside-the-warnings-own-bubble). **Owed:** the maintainer's eye on the picture; row **P107-L1-ASK-ANYWAY-LOOK-01** in [the plan 107 test list](testing-plan-107.md). Left from Copy on a warning now goes back to "Ask anyway" (lane FA, `2f5797f3c`, see Verify). [Long notes](roadmap-details-2.md#ask-anyway-sits-inside-the-warnings-own-bubble).
+
+### An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it (moved by plan 114)
+
+Entry, as it stood: **An AI model loading beside a game can crash Steam by running out of graphics memory, and the warning could not see it**
+
+The low-memory check now also reads graphics memory and warns when under 1,300 MB would be left after the need; a reading over full counts as full, the bar shows the shorter memory's numbers, and both readings go in the log. **The crash being gone cannot be proven safely** (it needs a near-full graphics load beside a game), so the entry stays here. [Dated notes](roadmap-details-3.md#an-ai-model-loading-beside-a-game-can-crash-steam-by-running-out-of-graphics-memory-and-the-warning-could-not-see-it).
+
+### A spoiler-chance rating for the chat's own summary (moved by plan 114)
+
+Entry, as it stood: **A spoiler-chance rating for the chat's own summary**
+
+After a chat sums itself up, the card says "Summary's spoiler chance: low", "medium" or "high", coloured by level, with one short reason at medium and high. It sits at the foot of the card's scrolling text. **Still owed:** your two hand checks P108C-EYES-01 and P108C-LOOK-01. [Long notes](roadmap-details-3.md#a-spoiler-chance-rating-for-the-chats-own-summary-plan-112-third-pass)

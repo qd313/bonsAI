@@ -43,10 +43,6 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 ## Bugs
 
-- ★ `[KB]` **Paper Mario: The Thousand-Year Door is not found when spelled "ThousandYear", run together** — **OPEN, found 2026-12-23 (plan 114, lane YS).**
-  Small: that spelling finds nothing. The game's other names still work.
-- ★ `[KB]` **A game whose name carries file tags, such as "(USA)", gets no notes** — **OPEN, found 2026-12-23 (plan 114, lane YS2).**
-  Built with three neighbouring cases (a spoiler one, your own notes, a name ending ", The"); not landed. Row **P114-YS2**.
 - ★ `[KB]` **Two numbered games would be taken for their plain names before notes are added for them** — **OPEN, noted 2026-12-23 (plan 114, the auditor on lane YS2).**
   "Final Fantasy III (USA)" and "Super Mario Bros. 2 (Japan)" are other games than the plain names. Guard them first.
 - ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **PARTIAL, found 2026-11-20 (plan 107 lane KC's report); three of four fixed 2026-12-01 (plan 109).** **Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). [Long notes](roadmap-kb-details.md#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
@@ -55,6 +51,12 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 **2026-11-16: Deck blocks D0a to D2c of plan 104 have run.** A row no block reached stays owed, named in its entry. The rest of this paragraph (what did not run, and the one unclear sighting) is [here](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02); the earlier full text is in [Detail](roadmap-kb-details.md#plan-104-sweep-k2-notes-moved-from-the-knowledge-base-roadmap-2026-11-16).
 
+- ★ `[KB]` **A game whose name carries file tags, such as "(USA)", gets no notes** — **VERIFY, fixed 2026-12-23 (plan 114, `3a2f33bcb`, `296be7344`, `f8dee7102`, `b3c89eb0b`, `5bb32c93e`); was found 2026-12-23 (plan 114, lane YS2).**
+  Built with three neighbouring cases (a spoiler one, your own notes, a name ending ", The").
+  Owes row **P114-YS2** in [testing-plan-114.md](testing-plan-114.md).
+- ★ `[KB]` **Paper Mario: The Thousand-Year Door is not found when spelled "ThousandYear", run together** — **VERIFY, fixed 2026-12-23 (plan 114, `1616616d5`); was found 2026-12-23 (plan 114, lane YS).**
+  Small: that spelling found nothing. The game's other names still work.
+  Owes row **P114-YS** in [testing-plan-114.md](testing-plan-114.md).
 - ★ `[KB]` **The "No close match" line shows over a right note when the question shares no word with it** — **VERIFY, fixed 2026-12-23 (plan 114 lane GS, `f1e257969`); was found 2026-11-16 (plan 104 lanes R1 and V4); the typo case fixed 2026-11-20 (plan 107 lane KC, `e486e8390`); seven more notes changed 2026-12-01 (plan 109 lane KN1, `693671ea0`, `2c15d77f3`); Deck block K 2026-12-01: 9 of 10 passed.** Seven notes now use the player's word inside the fact they held, and on this PC "No close match" over a right note fell from 10 to 1 of the test questions ([the list and the numbers](roadmap-kb-details.md#plan-109-sweep-3-notes-moved-from-the-knowledge-base-roadmap-2026-12-02)). **Still open:** "gunner or scout" (Deep Rock Survivor classes): no permitted source names them; it needs a source or the maintainer's word. [Long notes](roadmap-kb-details.md#the-no-close-match-line-shows-over-a-right-note-when-the-question-shares-no-word-with-it-plan-112-third-pass)
   The last open case, "gunner or scout", now finds its note. Owes row **P114-GS**, which waits for a published library.
 - ★ `[KB]` **A game started under the name "Yoshi's Story" gets no notes at all** — **VERIFY, fixed 2026-12-23 (plan 114 lane YS, `cdfe1893a`); was found 2026-11-10 (plan 103, filed then as a "ys" question getting another game's notes); cause corrected 2026-12-22 (plan 114). Lane YS.**

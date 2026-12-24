@@ -555,6 +555,7 @@ def no_installed_routing_models_message(
     tests/contracts/passed-over-messages.json holds them for both sides. A model is only sent to the
     "Open source only" switch when turning it off would let it be used. The other models need the level "Any
     installed model", which no control on screen can pick today, so no control is named for them.
+    "and 2 more" counts only the models the reason given is true of.
     """
     chat = [t for t in installed if not is_embedding_only_tag(t)]
     if not chat:
@@ -563,24 +564,26 @@ def no_installed_routing_models_message(
         return "No AI model on this Deck can chat yet. Install the starter set in AI models."
     passed = [t for t in chat if not filter_model_list([t], tier, non_foss_unlocked)] or chat
     freed = [t for t in passed if filter_model_list([t], "open_weight", False)]
-    first = (freed or passed)[0]
-    several = len(passed) > 1
-    subject = first + (f" and {len(passed) - 1} more" if several else "") + (" on your PC" if on_pc else "")
+    unknown = [t for t in passed if classify_ollama_model_name(t) == "unknown"]
+    counted = freed or unknown or passed
+    first, several = counted[0], len(counted) > 1
+    subject = first + (f" and {len(counted) - 1} more" if several else "") + (" on your PC" if on_pc else "")
     start = f"{subject} {'were' if several else 'was'} not used."
     if freed:
         if several:
-            every_copy = all(is_community_copy(t) for t in passed)
+            every_copy = all(is_community_copy(t) for t in counted)
             why = "They are community copies" if every_copy else "None of them is open source"
         else:
             why = "It is a community copy" if is_community_copy(first) else "It is not open source"
         way_out = "put another model on the PC." if on_pc else "install the starter set there."
         return f"{start} {why}, and “Open source only” is on. Turn that off in AI models, or {way_out}"
-    not_known = all(classify_ollama_model_name(t) == "unknown" for t in passed)
     if several:
-        why = "bonsAI does not know any of them." if not_known else "None of them is open source."
+        why = "bonsAI does not know any of them." if unknown else "None of them is open source."
+    elif not unknown:
+        why = "It is not open source."
     elif is_community_copy(first):
         why = "It is a community copy of a model bonsAI does not know."
     else:
-        why = "bonsAI does not know this model." if not_known else "It is not open source."
+        why = "bonsAI does not know this model."
     way_out = "Put another model on the PC." if on_pc else "Install the starter set in AI models."
     return f"{start} {why} {way_out}"

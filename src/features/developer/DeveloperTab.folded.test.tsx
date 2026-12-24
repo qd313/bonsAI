@@ -247,10 +247,21 @@ describe("the folded Developer tab, every section open: one line per setting, th
     expect(jump).toHaveBeenCalledTimes(1);
   });
 
+  it("a list of one says 1 of 3 on the row and why on the strip; three say 3 pinned", () => {
+    const { container, rerender } = render(<DeveloperTab {...props({ devFrozenTestChips: ["q one"] })} />);
+    expect(screen.getByText("1 of 3 pinned")).toBeTruthy();
+    expect(helpOf(container, DEVELOPER_ROW_LABELS.frozenChips)).toBe(
+      "A list works from 3 questions on, and this one has 1. Until then the chips are picked as usual. Add more from a PC.",
+    );
+    rerender(<DeveloperTab {...props({ devFrozenTestChips: ["q one", "q two", "q three"] })} />);
+    expect(screen.getByText("3 pinned")).toBeTruthy();
+    expect(screen.queryByText("3 of 3 pinned")).toBeNull();
+  });
+
   it("pinned test chips: the row counts them, the list shows, Clear empties them", () => {
     const set = vi.fn();
     const { container } = render(<DeveloperTab {...props({ devFrozenTestChips: ["q one", "q two"], setDevFrozenTestChips: set })} />);
-    expect(screen.getByText("2 pinned")).toBeTruthy();
+    expect(screen.getByText("2 of 3 pinned")).toBeTruthy();
     expect(helpOf(container, DEVELOPER_ROW_LABELS.frozenChips)).toBe(DEVELOPER_ROW_HELP.frozenPinned(2));
     expect(screen.getByText("q one")).toBeTruthy();
     fireEvent.click(screen.getByText("Clear frozen test chips"));

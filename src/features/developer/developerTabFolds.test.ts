@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { repoRoot } from "../../test-harness/repoPaths";
 import {
   DEVELOPER_ROW_HELP,
+  frozenPinnedValue,
   DEVELOPER_ROW_LABELS,
   DEVELOPER_SECTIONS,
   appLogHelp,
@@ -149,6 +150,19 @@ describe("every Developer row's longer text, word for word against the board's d
 
   it("the frozen-chips row's words with no list pinned are the ones picked on board 13", () => {
     expect(DEVELOPER_ROW_HELP.frozenNone).toBe(pickedTestRowWords().none);
+  });
+
+  /* Mock-up board 19, tab 4, card B: a list of one or two pins nothing, and says so. */
+  it.each([1, 2])("a list of %i says on the row how many it takes, and on the strip that the chips are picked as usual", (n) => {
+    expect(frozenPinnedValue(n)).toBe(`${n} of 3 pinned`);
+    expect(DEVELOPER_ROW_HELP.frozenPinned(n)).toBe(
+      `A list works from 3 questions on, and this one has ${n}. Until then the chips are picked as usual. Add more from a PC.`,
+    );
+  });
+
+  it("from three on the row counts as before", () => {
+    expect(frozenPinnedValue(3)).toBe("3 pinned");
+    expect(frozenPinnedValue(7)).toBe("7 pinned");
   });
 
   it("the other two tab-to-open-on lines and the logging levels follow the pick", () => {

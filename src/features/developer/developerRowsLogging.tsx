@@ -16,6 +16,7 @@ import { PanelSectionRow } from "@decky/ui";
 
 import {
   DEVELOPER_ROW_HELP,
+  frozenPinnedValue,
   DEVELOPER_ROW_LABELS,
   appLogHelp,
   desktopAppLogLevelDescription,
@@ -185,7 +186,7 @@ export function loggingRows(args: {
       render: (nav) => (
         <DevInfoStop
           label={DEVELOPER_ROW_LABELS.frozenChips}
-          value={args.frozenChips.length === 0 ? "None pinned" : `${args.frozenChips.length} pinned`}
+          value={args.frozenChips.length === 0 ? "None pinned" : frozenPinnedValue(args.frozenChips.length)}
           help={args.frozenChips.length === 0 ? DEVELOPER_ROW_HELP.frozenNone : DEVELOPER_ROW_HELP.frozenPinned(args.frozenChips.length)}
           nav={nav}
         />

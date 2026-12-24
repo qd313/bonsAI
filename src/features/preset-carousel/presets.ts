@@ -113,6 +113,9 @@ export const TEMP_PRESET_CAROUSEL_FROZEN = false;
  */
 let runtimeFrozenChipTexts: readonly string[] = [];
 
+/** How many pinned questions it takes before the list is used. The Developer tab says so from this number too. */
+export const FROZEN_TEST_CHIPS_MIN = 3;
+
 /** Replace the frozen QA batch. Empty (or fewer than three) restores normal sampling. */
 export function setFrozenTestChips(texts: readonly string[]): void {
   runtimeFrozenChipTexts = texts.map((t) => String(t ?? "").trim()).filter(Boolean);
@@ -125,7 +128,7 @@ export function getFrozenTestChips(): readonly string[] {
 
 /** True when a frozen batch is driving the carousel, so RAG mixing and reseeding must stand down. */
 export function frozenTestChipsActive(): boolean {
-  return runtimeFrozenChipTexts.length >= 3;
+  return runtimeFrozenChipTexts.length >= FROZEN_TEST_CHIPS_MIN;
 }
 
 /**
@@ -139,7 +142,7 @@ export function frozenTestChipsActive(): boolean {
  */
 export function nextFrozenPresetAfter(currentText: string): PresetPrompt | null {
   const frozen = frozenPresets();
-  if (frozen.length < 3) return null;
+  if (frozen.length < FROZEN_TEST_CHIPS_MIN) return null;
   const idx = frozen.findIndex((p) => p.text === currentText);
   return frozen[(idx + 1) % frozen.length] ?? null;
 }
@@ -492,7 +495,7 @@ export function getRandomPresetExcluding(
   // frozen list in order (first entry not already on screen) is what lets a batch longer than the
   // three slots be reached without a redeploy.
   const frozen = frozenPresets();
-  if (frozen.length >= 3) {
+  if (frozen.length >= FROZEN_TEST_CHIPS_MIN) {
     const next = frozen.find((p) => !exclude.has(p.text));
     return next ?? frozen[0]!;
   }

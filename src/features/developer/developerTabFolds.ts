@@ -22,6 +22,7 @@ import {
   type TabResumeMode,
 } from "../settings/bonsaiSettingsSchema";
 import { summarizeSection } from "../folded-tabs/sectionSummary";
+import { FROZEN_TEST_CHIPS_MIN } from "../preset-carousel/presets";
 
 /** The Developer tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const DEVELOPER_FOLD_TAB = "developer";
@@ -108,8 +109,15 @@ export const DEVELOPER_ROW_HELP = {
   frozenNone:
     "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
   frozenPinned: (count: number) =>
-    `${count} pinned. The chips show these questions, in order, and stay put. No chips come from the game's notes until you clear the list.`,
+    count < FROZEN_TEST_CHIPS_MIN
+      ? `A list works from ${FROZEN_TEST_CHIPS_MIN} questions on, and this one has ${count}. Until then the chips are picked as usual. Add more from a PC.`
+      : `${count} pinned. The chips show these questions, in order, and stay put. No chips come from the game's notes until you clear the list.`,
 } as const;
+
+/** The frozen-chips row's own value for a list that is not empty: a list too short to work says how many it takes. */
+export function frozenPinnedValue(count: number): string {
+  return count < FROZEN_TEST_CHIPS_MIN ? `${count} of ${FROZEN_TEST_CHIPS_MIN} pinned` : `${count} pinned`;
+}
 
 /** The strip's words for "Tab to open on": the picked mode's line, then when it takes effect. */
 export function tabToOpenOnHelp(mode: TabResumeMode): string {

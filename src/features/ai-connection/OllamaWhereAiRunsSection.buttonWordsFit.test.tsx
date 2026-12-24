@@ -10,14 +10,14 @@
  *           (workshop:test-evidence/plan114-B7-TEST-WORDS.png and plan114-B7-KEYBOARD-OTHER-address.png, 1.281 picture
  *           dots to a point). Only the Deck shows that the words are whole.
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* Steam's text field draws a real input; the plain stub draws none. */
 vi.mock("@decky/ui", async () => (await import("../search-tab/searchTabTestKit")).deckyUiForSearch());
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
-import { resetFakeDeckyRpc } from "../../test-harness/fakeDeckyRpc";
+import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { TEXT_SCALE } from "../../shared/text-size/chatTextSize";
 
@@ -81,6 +81,25 @@ describe("the connection row's two buttons", () => {
   it("keeps Test connection's width at Normal and Tiny", () => {
     expect(buttonWidth(test(), CONNECTION_W)).toBe(68);
     expect(buttonWidth(test(), CONNECTION_W * TEXT_SCALE.tiny)).toBe(68);
+  });
+
+  it("keeps its width while testing: both words are always laid in one spot", () => {
+    setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
+    const laid = () =>
+      Array.from(test().querySelectorAll<HTMLElement>("span > span")).map((s) => [
+        s.textContent,
+        s.style.gridArea.replace(/\s/g, ""),
+        s.style.visibility,
+      ]);
+    expect(laid()).toEqual([
+      ["Test connection", "1/1", "visible"],
+      ["Testing", "1/1", "hidden"],
+    ]);
+    fireEvent.click(test());
+    const testing = screen.getByLabelText("Testing Ollama connection");
+    expect(testing.textContent).toContain("Test connection");
+    expect(screen.getByText("Test connection").style.visibility).toBe("hidden");
+    expect(screen.getByText("Testing").style.visibility).toBe("visible");
   });
 
   it("leaves the hint room for its widest line at Large", () => {

@@ -17,7 +17,7 @@
  * Steam text field opens Steam's keyboard, and after the keyboard closes the field can leave the D-pad dead
  * until the panel is closed and reopened (deck-driver rule 1). The word buttons are the way round it.
  */
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { TextField } from "@decky/ui";
 import { FiSearch } from "react-icons/fi";
 
@@ -34,6 +34,25 @@ function markTightRow(row: HTMLDivElement | null): void {
   if (!row || !row.clientWidth) return;
   row.removeAttribute("data-tight");
   if (row.scrollWidth > row.clientWidth) row.setAttribute("data-tight", "true");
+}
+
+/**
+ * Measures the word rows now, and again whenever a row or a word changes size with no new draw: a tab first drawn
+ * hidden, another text size, a font that arrives late. Returns the clean-up.
+ */
+function watchWordRows(box: HTMLElement | null): (() => void) | undefined {
+  const rows = Array.from(box?.children ?? []).filter((el) => el.classList.contains("bonsai-search__words")) as HTMLDivElement[];
+  const mark = () => rows.forEach(markTightRow);
+  mark();
+  // The panel is its own window: take that window's observer.
+  const Observer = box?.ownerDocument.defaultView?.ResizeObserver ?? globalThis.ResizeObserver;
+  if (!Observer) return undefined;
+  const watcher = new Observer(mark);
+  for (const row of rows) {
+    watcher.observe(row);
+    for (const chip of Array.from(row.children)) for (const part of Array.from(chip.children)) watcher.observe(part);
+  }
+  return () => watcher.disconnect();
 }
 
 export type SearchFindBoxProps = {
@@ -53,8 +72,10 @@ export function SearchFindBox({ nav, value, onType, onPickWord, words }: SearchF
   const { ref: findRef, ...find } = nav.stop("find", 0);
   const picked = value.trim().toLowerCase();
   const rows = [words.slice(0, WORDS_PER_ROW), words.slice(WORDS_PER_ROW, WORDS_PER_ROW * 2)];
+  const findRows = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => watchWordRows(findRows.current));
   return (
-    <div className="bonsai-search__find" data-bonsai-search-find="true">
+    <div className="bonsai-search__find" data-bonsai-search-find="true" ref={findRows}>
       <div className="bonsai-search__box" ref={(box) => findRef(box ? (box.querySelector("input") ?? box) : null)}>
         <span className="bonsai-search__mag" aria-hidden="true">
           <FiSearch size={13} />
@@ -77,8 +98,7 @@ export function SearchFindBox({ nav, value, onType, onPickWord, words }: SearchF
       </div>
       {rows.map((row, r) =>
         row.length === 0 ? null : (
-          // A new function each draw, so the row is measured again whenever its words change.
-          <div key={r} className="bonsai-search__words" data-bonsai-search-word-row={r} ref={(el) => markTightRow(el)}>
+          <div key={r} className="bonsai-search__words" data-bonsai-search-word-row={r}>
             {row.map((w, col) => (
               <SearchStop
                 key={w.word}

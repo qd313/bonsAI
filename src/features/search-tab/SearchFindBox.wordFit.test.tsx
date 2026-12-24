@@ -63,6 +63,35 @@ describe("the word buttons' widths", () => {
     restore();
   });
 
+  it("are measured again when a size changes with no new draw, until the tab is gone", () => {
+    const seen: Element[] = [];
+    let changed = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          changed = callback;
+        }
+        observe = (el: Element) => seen.push(el);
+        disconnect = disconnect;
+      },
+    );
+    let restore = widths(286, 286);
+    const { container, unmount } = render(box());
+    restore();
+    // The row itself (a hidden tab shown) and each word and count (a bigger text size, a late font).
+    expect(seen).toContain(row(container));
+    for (const part of Array.from(row(container).querySelectorAll("span, small"))) expect(seen).toContain(part);
+    restore = widths(300, 286);
+    changed();
+    expect(row(container).hasAttribute("data-tight")).toBe(true);
+    restore();
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it("leave the mark alone while the panel is hidden and nothing can be measured", () => {
     let restore = widths(300, 286);
     const { container, rerender } = render(box());

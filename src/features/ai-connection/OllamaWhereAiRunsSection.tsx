@@ -836,8 +836,15 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
                 }}
                 aria-label={connectionTesting ? "Testing Ollama connection" : "Test connection to Ollama"}
               >
-                {/* A word, at the button's own width, not a lone "…". */}
-                {connectionTesting ? "Testing" : "Test connection"}
+                {/* A word, not a lone "…". Both are laid in one spot, so the width is the longer one's in every state;
+                    the hidden one is not seen or read out. */}
+                <span style={{ display: "grid", alignItems: "center" }}>
+                  {["Test connection", "Testing"].map((word) => (
+                    <span key={word} style={{ gridArea: "1 / 1", visibility: (word === "Testing") === connectionTesting ? "visible" : "hidden" }}>
+                      {word}
+                    </span>
+                  ))}
+                </span>
               </Button>
               </Focusable>
               {findLanShown ? (

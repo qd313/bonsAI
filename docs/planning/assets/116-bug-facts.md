@@ -8,8 +8,8 @@ Written 2026-12-24 by the planning chat for [plan 116](../116-bugs-and-verify-to
 | Verdict | How many of the 50 |
 |---|---|
 | Already fixed or closed by plan 114, only the paper is behind | 14 |
-| Fixed by a lane here | 28 |
-| Closed as "not a fault", or accepted on the maintainer's word | 5 |
+| Fixed by a lane here | 27 |
+| Closed as "not a fault", or accepted on the maintainer's word (24 December) | 6 |
 | No code: a decision or the Deck (part 4) | 3 |
 
 **Thirteen more were found on the way and are on no list yet.** They are marked "new" below. Paths start in `src/` or at the root of the repo.
@@ -50,8 +50,6 @@ Written 2026-12-24 by the planning chat for [plan 116](../116-bugs-and-verify-to
 
 - **A failed second part saves no details (M).** `py_modules/backend/ask/background_ask_rpc.py:215-224` skips them, and the live record keeps the error text as the reply. "Clear session" in the middle too
   (`chat_turn_recorder.py`). Build the stopped-answer details in both cases (`stopped_answer_details.py`). Test: `tests/test_stopped_answer_keeps_details.py`.
-- **A chat that did not save says nothing (J, board tab 2), the back-end half.** `kept_in_chat` (`background_ask_rpc.py:305-307`) is also false when nothing failed, so it cannot drive a warning. A separate "save failed" fact goes to
-  the screen (`background_request_state.py`, `src/types/backgroundAsk.ts`). **Lane RA2 draws the line** after RA and SV have landed (`MainTabChatTranscript.tsx`).
 
 ### Lane MK: status marks
 
@@ -81,7 +79,7 @@ Written 2026-12-24 by the planning chat for [plan 116](../116-bugs-and-verify-to
 
 ### Lane RP: keep the reading place
 
-- **Up from the bottom row throws the page to the answer's end (J, two stars, board tab 1).** `takeBottomOfTurns()` (`shared/dpad/chatTranscriptNavHelpers.ts:93`) takes the lowest thing of the newest answer, wherever you read
+- **Up from the bottom row throws the page to the answer's end (J, two stars, board tab 1, changed by a comment: the part that gets the highlight comes to the middle of the screen).** `takeBottomOfTurns()` (`shared/dpad/chatTranscriptNavHelpers.ts:93`) takes the lowest thing of the newest answer, wherever you read
   (`liveTurnFocusGraph.ts:330`). Also from the top: 0 to 5949. Leave `focusBottomOfNewestReply` alone, "Hide details" uses it.
 - **LB then RB loses the place (J, two stars).** `features/plugin-shell/useBonsaiPluginShell.ts:192` forgets the part on purpose. Steam then rings the whole answer and scrolls (4339 to 5717). The two runs do not disagree: the one that
   came back had the highlight on the tab bar. Note the part and the page's place on leaving, put them back (`answerBubbleReturn.ts`, `answerPartLeft.ts`). **Block 1 first reads whether the answer is redrawn.**
@@ -165,7 +163,7 @@ Written 2026-12-24 by the planning chat for [plan 116](../116-bugs-and-verify-to
 - **Five old saved walks (M).** Drop four: newer walks cover them, or their card is gone. Save the route walk again after a Strategy answer with a route (block 1). The old rows of the hand-testing page: see
   [the owed checks](116-owed-checks.md), last part. The 14 entries of part 1.
 
-## Part 3. Not a fault, or better left: the maintainer's word closes them (5)
+## Part 3. Not a fault, or better left: the maintainer's word closes them (6)
 
 | Bug | Why leave it |
 |---|---|
@@ -173,13 +171,14 @@ Written 2026-12-24 by the planning chat for [plan 116](../116-bugs-and-verify-to
 | Down skips the greyed "Helpful" and "Not really" | Built that way, a test holds it. Both do nothing at that moment |
 | An Up lands lower on the short Settings page | Only with the Developer switch "Open sections as you walk". A section opens above, and the page is too short to scroll. The cure is empty room under every short tab |
 | With Reduce Motion on, a tab change still slides | **Very likely Steam's own movement:** ours is 48 points in 0.18 s and is off, the Deck saw 120 points in 0.32 s, the same with Reduce Motion off. One read in block 1 names whose it is. If it is ours it is fixed |
+| With the panel open, nothing tells you that the chat did not save | **The maintainer, on board 21, tab 2: "unlikely to ever be seen by a user".** No record from the Deck shows a failed save. The pop-up with the panel closed stays |
 | One wording in three gets no "No close match" line | The question names nothing to look up ("the final chapter of the main story"). Every cure found would mark right notes as wrong. Lane BF reads it once on the PC |
 
 ## Part 4. No code: a decision or the Deck (3), and what may stay open
 
 - **A follow-up after "I have no notes"** (`knowledge/kb_followup_memory.py:375-397`, switch off). Two plans tried. Lane BF tries a last idea: hold a full question back only when nothing is left after the filler words are gone. On the old
   questions it kept 48 of 48 good notes, held back 39 of 55 loose ones and harmed 1 of 183. **It was thought of after those questions were seen,** so it needs about 100 new ones by an AI that does not know the rule, and its bar written down
-  first. If it misses, it becomes an accepted entry with its numbers. Its scripts live only in `.claude/worktrees/p114-fr/.scratch/`: **copy them to the workshop before anything is cleaned up.**
-- **The README films.** Suggested: after plan 115, which changes the tabs and names they show. Then this one stays open here.
+  first. If it misses, it becomes an accepted entry with its numbers. Its scripts are saved in `.scratch/p116/fr-scripts/` (18 files, by plan 114). Lane SC copies them to the workshop.
+- **The README films.** They wait for plan 115 (the maintainer, 24 December), which changes the tabs and names they show. So this one stays open here.
 - **The try of the released 0.6.0 on the new Steam.** Part of the wipe block.
 - **Any fix that misses its Deck check twice.**

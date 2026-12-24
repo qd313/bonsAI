@@ -33,8 +33,10 @@ in the Features list of [the roadmap](../../roadmap.md); eight are drawn on [boa
 - **The first tidy-up can break that robot.** It asks for pnpm 9 by hand, and the tests' workflow for its own version. With a `packageManager` line in `package.json`, two versions are
   named, and the install step may refuse. Both workflows change with it, and one run on GitHub proves it before the merge.
 - **Pushing is locked** on this PC until the app is started with `BONSAI_ALLOW_PUSH=1`. The hook that stops new helpers at 65 percent has its own switch (`BONSAI_SPAWN_LINE`).
-- **Plan 116's open questions come along:** its six picks on board 21, whether a pretend Kids lock counts, whether somebody reads the pile of 40 first, and four small things to leave as
-  they are. Its first question (films before or after the simpler app) is answered by answer 5, its second (the cable) by answer 6.
+- **Plan 116 is fully answered already** (its section 4, on `experimental` since `70d314660`): board 21 is picked (A on tabs 1, 3, 4, 5 and 6, tab 2 is not built), and its five
+  questions are "All as suggested". So a pretend Kids lock counts and is named as one, the second reader goes through the pile of 40 first, and four small things stay as they are.
+  Earlier the order was 114, 116, 115. **Answer 1 here is newer: one session does both.** Its films waited for the simpler app, and answer 5 puts them before the merge. The cable is the same
+  one pull as answer 6. Its wipe page and the things the rig may do alone go with answer 4.
 - **Three facts from the code** that change the size of a feature are in the board's notes: nothing saves past waits, the checklist is not tied to an answer, and the Deck's AI
   almost never writes headings.
 - **Achievements:** the plan 114 chat runs one read-only line on the Deck and writes what it prints in section 6 of its handover (`.scratch/p114/HANDOFF.md`).

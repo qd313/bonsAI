@@ -14,7 +14,7 @@ function t22Page() {
     const panel = $("#tab-" + t.id), end = $(".overall", panel), next = TABS[i + 1];
     end.before(h("section", { class: "t22-set" }, h("h3", {}, "What I decided for you"), h("ul", {}, ...t.settled.map((s) => h("li", { html: s })))));
     $("h3", end).textContent = "Something off?";
-    if (next) panel.append(h("button", { type: "button", class: "t22-go t22-next", onclick: () => { showTab(next.id); scrollTo({ top: Math.max(0, $("#panels").offsetTop - 60) }); } }, `Next: ${next.name}`));
+    if (next) panel.append(h("button", { type: "button", class: "t22-go t22-next", onclick: () => { showTab(next.id); tabTop(); } }, `Next: ${next.name}`));
     else panel.append(t22End());
   });
 }

@@ -126,6 +126,7 @@ describe("MainTabPresetAnimatedChips memo gate", () => {
     for (const mode of ["static", "decode"] as const) {
       const { container, unmount } = renderChips({
         animationMode: mode,
+        useLocalKnowledgeBase: true,
         seeds: [
           { text: "How do I beat Strider?", category: "strategy", ragTip: true },
           seed("bravo"),
@@ -197,6 +198,7 @@ describe("MainTabPresetAnimatedChips memo gate", () => {
         seeds={[{ ...seed("How do I beat Glyphid Dreadnought?"), ragTip: true }, seed("bravo"), seed("charlie")]}
         setUnifiedInput={vi.fn()}
         animationMode="static"
+        useLocalKnowledgeBase
       />,
     );
     const badge = container.querySelector(".bonsai-preset-chip-tip-badge");

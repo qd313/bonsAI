@@ -22,6 +22,7 @@ import {
   pickNextChipWithSessionRag,
   type PickNextChipArgs,
 } from "./composePresetSeedsWithSessionRag";
+import { notesSwitchedOff } from "./presetChipShared";
 
 /** How many just-shown prompts stay out of the random draw, so a short pool does not stutter. */
 const SLOT_ROTATION_RECENT_MAX = 3;
@@ -95,8 +96,10 @@ export function nextSlotPreset(
     return { next: frozen, rotation: { ...rotation, recent, lastIntroduced: frozen.text } };
   }
 
+  // With the knowledge base off, nothing is drawn from the notes, whatever is still published.
+  const ragCandidates = notesSwitchedOff(options) ? [] : (rule?.ragCandidates ?? getSessionRagCarouselCandidates());
   const gameTexts = new Set(rotation.gameSeeds);
-  for (const c of rule?.ragCandidates ?? getSessionRagCarouselCandidates()) {
+  for (const c of ragCandidates) {
     if ((c.domain || "").toLowerCase() === "strategy") gameTexts.add(c.text);
   }
   // The anchor: the chip that stays when two are showing, the chip leaving when one is.
@@ -115,6 +118,7 @@ export function nextSlotPreset(
       return staying.has(drawn.text) ? getRandomPresetExcluding(new Set(staying), options) : drawn;
     },
     ...rule,
+    ragCandidates,
   });
   return {
     next: pick.next,

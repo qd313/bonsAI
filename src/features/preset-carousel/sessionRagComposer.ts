@@ -60,7 +60,7 @@ export function toPresetPrompt(candidate: SessionRagChipCandidate): PresetPrompt
     category: candidate.category,
     ...(candidate.preferAskMode ? { preferAskMode: candidate.preferAskMode } : {}),
     // V4: badge game chips only. A shared Proton tip is not evidence this game is covered.
-    ...(isGameCandidate(candidate) ? { ragTip: true } : {}),
+    ...(isGameCandidate(candidate) ? { ragTip: true } : { sharedTip: true }),
   };
 }
 

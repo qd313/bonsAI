@@ -3,7 +3,8 @@
  *
  * Purpose: The small pieces both chip looks in MainTabPresetAnimatedChips.tsx need alike —
  * the per-slot stagger, the reduced-motion check, seedsKeyFrom, normalizeThreeSeeds (which
- * fills out a short seed list to exactly three prompts), and the row's own prop contract
+ * fills out a short seed list to exactly three prompts, and leaves out the buttons from the notes while
+ * the knowledge base is switched off), and the row's own prop contract
  * (MainTabPresetAnimatedChipsProps).
  *
  * Used for: MainTabPresetPlainSlots (the static look) and MainTabPresetDecodeSlots, and the row
@@ -33,6 +34,13 @@ export function seedsKeyFrom(seeds: PresetPrompt[]): string {
 }
 
 /**
+ * The row's own word on the "Use local knowledge base" switch. The seeds and the list the back end
+ * last offered can both still hold buttons made while it was on, and nothing asks for either again when
+ * it goes off, so the row leaves them out itself. Only a stated "off" counts.
+ */
+export const notesSwitchedOff = (options?: PresetSamplerOptions): boolean => options?.useLocalKnowledgeBase === false;
+
+/**
  * Three contextual seeds still arrive from upstream (and a frozen QA batch is applied at count
  * 3), even though PRESET_VISIBLE_SLOTS show at a time — the slot rotation queues the rest.
  */
@@ -41,11 +49,13 @@ export function normalizeThreeSeeds(
   samplerOptions?: PresetSamplerOptions,
 ): [PresetPrompt, PresetPrompt, PresetPrompt] {
   const fallback = getRandomPresets(3, samplerOptions);
-  return [
-    seeds[0] ?? fallback[0]!,
-    seeds[1] ?? fallback[1]!,
-    seeds[2] ?? fallback[2]!,
-  ];
+  // A button from the notes gives up its place to a general one; the others stay where they are.
+  const off = notesSwitchedOff(samplerOptions);
+  const kept = seeds.map((s) => (off && (s.ragTip || s.sharedTip) ? undefined : s));
+  const taken = new Set(kept.map((s) => s?.text));
+  const spare = fallback.filter((p) => !taken.has(p.text));
+  const at = (i: number) => kept[i] ?? spare.shift() ?? fallback[i]!;
+  return [at(0), at(1), at(2)];
 }
 
 /** decode = Ghost in the Shell scramble-to-resolve reveal (the default); static = plain swaps, for less motion. */

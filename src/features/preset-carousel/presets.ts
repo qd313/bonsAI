@@ -65,6 +65,8 @@ export type PresetPrompt = {
    * because the badge is a claim about *this game* being covered, and a generic Deck tip is not.
    */
   ragTip?: boolean;
+  /** A shared Deck tip from the library: no badge, but it goes with the notes' switch like the game's own. */
+  sharedTip?: true;
   /**
    * A pinned QA question (see `setFrozenTestChips`). Badged **Test** so a frozen batch is never
    * mistaken for real carousel output — the whole point of freezing is that these chips are not

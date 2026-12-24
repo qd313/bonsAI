@@ -663,7 +663,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   and its result in one, a stop in every state, so the chain through it never changes (before, Test connection was greyed during
   a run, so Down skipped it and Up from the next line landed on it). **AI models** (`OllamaModelsButton.tsx`) is the one way
   into the AI models box, return-focus id `ollama-models-hub`, which lives in a registry module so it outlives the tab
-  being rebuilt. Pinned by `OllamaWhereAiRunsSection.walk.test.tsx`, `OllamaWhereAiRunsSection.jobCard.test.tsx` (the ring
+  being rebuilt. Steam draws its mark a moment after a transfer returns, so with the page's focus gone the button takes
+  Steam's yes for an answer and does not read the ring at once. With the AI on a PC, `OllamaTab.modelsLostFocus.test.tsx`
+  walks from the saved PCs to the next line and back, focus there and gone. Pinned by `OllamaWhereAiRunsSection.walk.test.tsx`, `OllamaWhereAiRunsSection.jobCard.test.tsx` (the ring
   on Cancel at the press, the half second, the ring on Update at the end) and
   `OllamaWhereAiRunsSection.updateBoxRebuild.test.tsx` (yes on "Update Ollama?" with the tab rebuilt behind the box ends on
   Cancel; under the parental lock no box opens, a message says why, and the ring stays on Update). The shell hands the ring

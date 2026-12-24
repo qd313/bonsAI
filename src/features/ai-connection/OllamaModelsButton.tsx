@@ -18,7 +18,9 @@
  * the section (Up from the Knowledge base line with the AI on a PC, through `tabHandleRef`): always Steam's transfer
  * first, because a plain focus() onto a row of its own is dead while the panel's page lacks the browser's focus
  * (lostFocusHop.ts). The plain focus that follows is only a second try, and it gives the press up honestly
- * (`plainHop`) when the ring did not follow.
+ * (`plainHop`) when the ring did not follow. While the page lacks focus, a transfer Steam accepted is the answer: Steam
+ * draws its mark a moment after the call returns, so a look at the ring straight after it says "no" to a ring already
+ * on its way, and the press then went on past the button (seen on the Deck, down and up).
  *
  * Search: its row's Steam node is the Search tab's "ai-models" holder (bonsaiSettingRowNav.ts), so the Search tab's
  * "AI models" result opens the first section and puts the ring on this button by Steam's transfer, not only on the
@@ -30,7 +32,8 @@ import React, { useCallback, useImperativeHandle, useMemo, useRef } from "react"
 import { Button, Focusable } from "@decky/ui";
 
 import { registerModalReturnFocusOwner, rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
-import { plainHop } from "../../shared/dpad/lostFocusHop";
+import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
+import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
@@ -99,12 +102,12 @@ export function OllamaModelsButton({
   const take = useCallback((): boolean => {
     const el = btnRef.current;
     if (!el) return false;
-    try {
-      navRef.current?.TakeFocus?.(true);
-    } catch {
-      /* the check below decides */
-    }
+    const accepted = takeHolderFocus(navRef);
     if (elementHasGamepadFocus(el)) return true;
+    if (accepted && panelLacksFocus()) {
+      focusInTabBody(el);
+      return true;
+    }
     return plainHop(el, "ollama-ai-models", () => focusInTabBody(el));
   }, []);
   const handle = useMemo<OllamaModelsButtonHandle>(() => ({ take, element: () => btnRef.current }), [take]);

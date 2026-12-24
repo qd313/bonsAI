@@ -52,7 +52,7 @@ All paths below are inside `the repo`. "B/" means `py_modules\backend`. Read onl
 - Detailed (:226): paragraphs, up to about 500 words.
 - Expert's "fuller answer" block is dropped on Terse or Caveman (`answer_depth_blocks.py:50,66`).
 - **Put the short length** beside the Terse function, called where Terse is (`ollama_prompts.py:827` and `:995`).
-- **Catch:** Strategy asks for its own menu and checklist (`ollama_prompts.py:904-930`). Quick must switch those off.
+- **Catch:** Strategy asks for its own menu (`ollama_prompts.py:896-933`). Quick must switch it off. (Corrected after the second opinion: the list of steps is asked for only after a choice was pressed, `:878-891`, not in the first answer.)
 
 **4. Thinking**
 - Ollama only gets yes or no (`ollama_ask_budgets.py:88`).

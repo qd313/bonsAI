@@ -5,16 +5,17 @@ Written 2026-12-24 by the planning chat for [plan 117](../117-nine-features-and-
 
 ## Two traps, found on 24 December
 
-1. **The release robot publishes by itself.** `.github/workflows/build-plugin-zip.yml` makes a public release as soon as main gets a version in `plugin.json` that has no tag. The maintainer wants to press that button. So for a push to main it has to make a **draft**
-   (`draft: true` in the step "Publish GitHub Release"). The change reaches main with the merge itself, and that is enough: GitHub runs the file as it is in the pushed commit.
+1. **The release robot publishes by itself.** `.github/workflows/build-plugin-zip.yml` makes a public release as soon as main gets a version in `plugin.json` that has no tag. The maintainer wants to press that button. So it has to make a **draft**
+   (`draft:` in the step "Publish GitHub Release"), **whichever way it is started, except by a tag.** Started by hand with publishing on, it goes public at once today. The change reaches main with the merge itself, and that is enough: GitHub runs the file as it is in the pushed commit.
 2. **Main has four commits that `experimental` lacks,** the README work of 24 and 25 October (`3036ba9c0`, `3f54103ad`, `c561ba7a9`, and `b5f2ea575`). A try on 24 December clashed in three files: `README.md`, `assets/readme/top-answer.png` and
    `top-details.png`. Lane 10 brings them over at go, as a real merge, so that the README work at the end starts from the README people see and the last merge has no clash.
 
 ## Lane 10, the details
 
 - **(a) The tidy-ups.** `"packageManager": "pnpm@11.23.0"` in `package.json`. The pnpm step in `tests.yml` (11.23.0) and `build-plugin-zip.yml` (9) loses its own version, or it refuses two. The zip robot and `validate-mcp.yml` go to Node 24, because pnpm 11 needs it.
-  `packages/bonsai-mcp` gets a `pnpm-lock.yaml`, `package-lock.json` goes, `npm ci` becomes `pnpm install --frozen-lockfile`, and `mcp:install` and `mcp:build` follow. **Lock files are made in a plain clone in a scratch folder.** An install in a copy empties the shared packages.
-- **(b) The draft.** Only for a push to main, and with the pushed commit as its target (`target_commitish`), so that Publish puts the tag on exactly that commit. By hand and for a tag it stays as it is. The header of the file says it.
+  `packages/bonsai-mcp` gets a `pnpm-lock.yaml`, `package-lock.json` goes, `npm ci` becomes `pnpm install --frozen-lockfile` (probably with `--ignore-workspace`, because `pnpm-workspace.yaml` names only the root), and `mcp:install` and `mcp:build` follow. **Lock files are made in a plain clone in a scratch folder.** An install in a copy empties the shared packages.
+- **(b) The draft.** For everything but a tag, and with the built commit as its target (`target_commitish`), so that Publish puts the tag on exactly that commit. **Publish makes a tag, and a tag starts the robot again:** then it does nothing when the release has its zip already, or it swaps the zip and the text of a page that is public. The header of the
+  file says both. A test reads the file and holds them.
 - **(c) Main's README.** `git merge origin/main` on the lane's branch. For the README take main's version and put back what `experimental` changed since. For the two pictures take main's. Proof: `git merge-tree` of the result and `origin/main` shows no clash, and `git diff origin/main`
   shows nothing of main's README lost.
 
@@ -22,7 +23,7 @@ Written 2026-12-24 by the planning chat for [plan 117](../117-nine-features-and-
 
 | Step | When | What | Good when |
 |---|---|---|---|
-| R1 | After round 1 is green in `experimental` | **First push** of `experimental`. GitHub runs its tests with the new package setup | The gate summary is green. Its step list says "success" even for a failed gate, so read the summary |
+| R1 | After round 1 is green in `experimental` | **First push** of `experimental`. GitHub runs its tests with the new package setup (11 minutes). **And the zip robot once by hand, without publishing,** because Decky's own build tool brings its own pnpm and may not like the new line | The gate summary is green. Its step list says "success" even for a failed gate, so read the summary. The zip passes its check |
 | R2 | Round 4 is in, all Deck journeys passed or decided | **Freeze.** After this only a fix for: words or chats lost, a hidden spoiler shown, a trap for the D-pad, a permission used without a yes, the first ten minutes broken | Written in the log |
 | R3 | At once | `node scripts/bump-version.mjs minor` (0.6.0 to 0.7.0: `plugin.json`, `package.json`, the number in About, the changelog heading). The bookkeeper makes the 0.7.0 text: what a player notices, known problems, one line for people who update. Under 60,000 characters (GitHub's limit is 125,000, today's list has 48,379) | `python scripts/verify.py --full` in `p117-gate`, by its exit code |
 | R4 | Then | **Second push** of `experimental`. Then the zip robot by hand, without publishing: `gh workflow run build-plugin-zip.yml --ref experimental -f publish_github_release=false` | GitHub is green. The zip passes `scripts/verify-decky-plugin-zip.sh` |
@@ -35,7 +36,7 @@ Written 2026-12-24 by the planning chat for [plan 117](../117-nine-features-and-
 
 `../bonsAI-main` has no packages folder of its own, so it may be removed with `git worktree remove`. **No other copy may.**
 
-**If the robot fails at R9,** main is already 0.7.0 and nothing is published. The fix goes to `experimental`, then main again. A second push of the same version updates the draft, because no tag exists yet.
+**If the robot fails at R9,** main is already 0.7.0 and nothing is published. `gh run rerun` first. If a file has to change: `experimental`, then main again, and then the robot **by hand** on main with publishing on, which makes the draft too. A second push alone does not start it, it listens only to `plugin.json`.
 **If GitHub is red at R1 or R4,** nothing further is pushed. The failing test is repaired first. If only the tidy-ups are to blame and one round does not cure them, commit (a) is taken back and stays on the roadmap.
 **If the push is refused** because the switch is off: the session goes on up to R3, gives the maintainer the one command, and waits there.
 

@@ -27,7 +27,7 @@ rows into `docs/testing-plan-117.md` at go, each as "OWED".
 | 11 | Films and pictures | the zip | 90 |
 | 12 | The end: smoke test, everything back, compared, night run | the zip | 35 |
 
-**About 13 hours, one driver after the other.** Blocks 0 to 2 start at go and wait for nobody. Block 9 goes in whenever the cable is out. Block 10 is never the last.
+**13 hours and 50 minutes on paper, about 15 with the changes of build and driver between them.** Blocks 0 to 2 start at go and wait for nobody. Block 9 goes in whenever the cable is out. Block 10 is never the last.
 
 ---
 
@@ -83,12 +83,15 @@ From plan 116's block 1A what is left (the download bar after a reopen, a pictur
 
 | Row | Passes when |
 |---|---|
+| STEPS-FIRST | A named boss in Auto: the first line, then the list to tick in the same answer, no "Where are you at?" buttons. Three bosses. "I'm stuck" without a name: the buttons, as today |
 | WORK-ASKS | "I beat ..." and "Still stuck" stand where the suggestions were, also with the suggestions off. The highlight is where it always is |
 | WORK-STUCK | The card with the saved steps. One press sends one question. The new answer repeats no ticked step, 2 of 2 |
 | WORK-BEAT | Steps closed, green tick, no rating question, no pop-up. Still there after closing and opening, and after a chat change |
 | WORK-QUIET | Not before five minutes, not in another chat, not twice for one boss, not for a place, and gone after another question |
 | MORE-SHORT | Five ordinary questions in Auto: three sentences at most, then "Writing the rest · about N s left" by itself. A boss: the first line, then the steps in the same go |
 | MORE-LONG | Then "Show the rest". One press opens the long part under the short one, folded. It does not say the short part again, 4 of 5. The time was right within a third |
+| MORE-CLOSED | bonsAI closed right after Ask: one pop-up, after the short answer. Opened a minute later: the long part is there |
+| MORE-YES | On a Deck where nobody said yes to the thinking notice: the long part comes, and "Show details" says it did not think. After Deep was chosen and allowed: it does |
 | MORE-STOP | A on the line: it stops within a second, the short answer is untouched, "Tell me more" stands there and works. Another question midway, typed or spoken: it stops, one new question |
 | MORE-COST | **The answer to the maintainer's question.** Three ordinary questions and one boss, with no game and beside a light one: seconds to the first line, to the end of the short answer or the steps, to the end of the long part, and the game's frames a second in each stretch. A measurement, no pass line. Under 30 frames in the light game: ask the maintainer before the freeze |
 | MORE-KEEPS | Chat change, plugin reload: both parts are there. Copy and Save hold both. The next question knows both. The chat counts one answer |

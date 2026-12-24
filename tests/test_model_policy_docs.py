@@ -43,7 +43,7 @@ class ModelPolicyDocsTests(unittest.TestCase):
         self.assertIn("shows where the model comes from and asks first", guide)
         row = next(line for line in _read("docs/troubleshooting.md").splitlines() if line.startswith("| A community copy"))
         self.assertIn("does not check it", row)
-        self.assertTrue(row.rstrip().endswith("Never 1 |"))
+        self.assertTrue(row.rstrip().endswith("Never Open source |"))
 
     def test_guide_heading_matches_the_link_the_app_uses(self):
         """modelPolicy.ts links to docs/guide.md#ai-models-and-licences; the heading must produce it.

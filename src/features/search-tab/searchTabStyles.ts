@@ -138,7 +138,7 @@ ${T} .bonsai-search__words {
 }
 ${T} .bonsai-search__word {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min-content;
   box-sizing: border-box;
   height: 24px;
   padding: 0 6px;
@@ -154,8 +154,18 @@ ${T} .bonsai-search__word {
   white-space: nowrap;
   overflow: hidden;
 }
+/* Set by SearchFindBox.tsx when the row's words cannot all fit: a short word keeps its width, the longest give way. */
+${T} .bonsai-search__words[data-tight] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
+}
+${T} .bonsai-search__words[data-tight] .bonsai-search__word {
+  min-width: 0;
+}
 ${T} .bonsai-search__word-text {
   min-width: 0;
+  max-width: 9em;
   overflow: hidden;
   text-overflow: ellipsis;
 }

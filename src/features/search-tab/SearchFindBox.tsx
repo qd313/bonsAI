@@ -3,7 +3,8 @@
  *
  * Purpose: The box at the top of the tab (a magnifier and "Chats, settings, notes...") and, under it, the
  * word buttons: the eight words found in the most of the person's own questions, each with its count, in two rows
- * of four. Pressing a word button is the first way to
+ * of four. A button is never narrower than its word; a row whose words cannot all fit is marked "tight", and only
+ * the longest words are cut. Pressing a word button is the first way to
  * search, with no typing: it puts the word in the box. Typing is the second: A on the box opens Steam's
  * keyboard on a plain Steam text field, and the matches follow what is typed.
  *
@@ -27,6 +28,13 @@ import type { SearchNav } from "./useSearchNav";
 
 /** Words per row. */
 const WORDS_PER_ROW = 4;
+
+/** Marks a row whose words cannot all fit (searchTabStyles.ts then takes from the longest). Hidden: nothing to measure. */
+function markTightRow(row: HTMLDivElement | null): void {
+  if (!row || !row.clientWidth) return;
+  row.removeAttribute("data-tight");
+  if (row.scrollWidth > row.clientWidth) row.setAttribute("data-tight", "true");
+}
 
 export type SearchFindBoxProps = {
   nav: SearchNav;
@@ -69,7 +77,8 @@ export function SearchFindBox({ nav, value, onType, onPickWord, words }: SearchF
       </div>
       {rows.map((row, r) =>
         row.length === 0 ? null : (
-          <div key={r} className="bonsai-search__words" data-bonsai-search-word-row={r}>
+          // A new function each draw, so the row is measured again whenever its words change.
+          <div key={r} className="bonsai-search__words" data-bonsai-search-word-row={r} ref={(el) => markTightRow(el)}>
             {row.map((w, col) => (
               <SearchStop
                 key={w.word}

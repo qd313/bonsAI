@@ -179,6 +179,37 @@ accepts it as the AI's address. The address is put back after every use. Evidenc
 
 **If a try shows a fault, it is a bug like any other** and gets a fix round. It is not closed on your word.
 
+**Where the 26 stand (2026-12-24).** 19 passed, 3 closed without the Deck, 4 open (7, 10, 16, 24). Files are in `workshop:test-evidence/`.
+
+| # | State | Evidence |
+|---|-------|----------|
+| 1 | passed | `plan114-B7-NUMBER-1.json`, `plan114-B7-LP-LOST.json` (failed first: `plan114-B2-P103-DETAILS-STRIP-01.json`) |
+| 2 | passed | `plan114-B2-P102-UNDO-FOCUS-01.json` |
+| 3 | passed | `plan114-B3-CANCEL1118-PULL-EARLY.json` |
+| 4 | passed | `plan114-B3-P111-LP-LOOP-STOP-01.json` |
+| 5 | passed | `plan114-B3-P111-NW-UNREAD-CHOICES.json` |
+| 6 | passed | `plan114-B3-P111-NW-LIST-ALONE.json` |
+| 7 | open | none |
+| 8 | passed | `plan114-B2-P93-B6-NOTE-OFFER.json` |
+| 9 | passed, 2 of 3 wordings | `plan114-B2-P109-KH1-HONEST-OPENING-01.json` |
+| 10 | open | none; needs a test library and a test build with the load order switch on |
+| 11 | passed | `plan114-B2-MADE-UP-MODEL.json` |
+| 12 | closed without the Deck | the month is on no screen, a test holds it |
+| 13 | passed, both halves | `plan114-B2-PLACE-CHAT-TOOL-IDLE.json`, `plan114-B3-PLACE-CHAT-TOOL-BUSY.json` |
+| 14 | closed without the Deck | both sides of the wait were seen on 15 and 16 December |
+| 15 | passed | `plan114-B2-P107-A1-ASKING-01.json` |
+| 16 | open | none |
+| 17 | passed | `plan114-B2-P111-SD-SESSION-LIST-01.json` |
+| 18 | closed without the Deck | there is no second language |
+| 19 | passed, the heading that slides is your call | `plan114-B2-P105-SECTIONS-AUTO-01.json` |
+| 20 | passed | `plan114-B3-P107-FL-STOPPED-DOWN-01.json` |
+| 21 | passed | `plan114-B7-NUMBER-21.json`, `plan114-B3-P111-PARTIAL-STRAY-MARK.json` |
+| 22 | passed | `plan114-B2-P111-BX-STAR-DIMMED.json` |
+| 23 | passed | `plan114-B5-STRAT-SPOIL-NAME-01.json` |
+| 24 | open | none |
+| 25 | passed | `plan114-B46-LIBRARY-REMOVE.json` |
+| 26 | passed | `plan114-B2-P111-CONFIRM-GAP.json` |
+
 ## 7. The fix lanes
 
 Facts for each are in [assets/114-bug-facts.md](assets/114-bug-facts.md). "Pass" is the sentence the Deck check or the test must show.

@@ -45,6 +45,8 @@ written up in full in [the locked decisions file](audit/maintainer-decisions-loc
 
 - ★ `[KB]` **Two numbered games would be taken for their plain names before notes are added for them** — **OPEN, noted 2026-12-23 (plan 114, the auditor on lane YS2).**
   "Final Fantasy III (USA)" and "Super Mario Bros. 2 (Japan)" are other games than the plain names. Guard them first.
+- ★ `[KB]` **One wording in three with loose notes gets no honesty line** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
+  Two of three wordings were marked and opened with "I have no specific notes on ..." (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).
 - ★★ `[KB]` **Four small gaps found by lane KC and not fixed** — **PARTIAL, found 2026-11-20 (plan 107 lane KC's report); three of four fixed 2026-12-01 (plan 109).** **Still open:** (4) a bare follow-up can still be handed loose notes (lane KF1 is built with its switch OFF; see the Deck check list). **Fixed:** (1) Headline first, see the Deck-check list (lane KH1). [Long notes](roadmap-kb-details.md#four-small-gaps-found-by-lane-kc-and-not-fixed-plan-112-third-pass)
 
 ## Deck check owed

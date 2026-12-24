@@ -61,6 +61,9 @@ Sorted by star, then tag, then title. The last item is a tool note, kept at the 
 
 Nine of the oldest sightings (each seen once or twice between 2026-09-04 and 2026-09-27 and never reproduced) moved to [the trimmed-shelved archive](archive/roadmap-trimmed-2026-10-roadmap-shelved.md#watched-sightings-moved-out-2026-11-14-plan-104-sweep-k0) on 2026-11-14, word for word; each comes back to this list on a new sighting.
 
+- ★ `[focus]` `[watching]` **Going from the Ollama tab to Main once left no highlight** — seen once, 2026-12-23 (plan 114 block 7), not again.
+  Unshelves when: a new sighting.
+
 - ★ `[KB]` `[watching]` **Four 180-second stalls with a game running (plan 98 block K1), not seen again in block K3** — seen 2026-10-24, four asks in a row gave no answer within 180 seconds.
   [Dated notes](roadmap-kb-details.md#four-180-second-stalls-with-a-game-running-plan-98-block-k1-not-seen-again-in-block-k3).
   Unshelves when: a new sighting.

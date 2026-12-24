@@ -63,6 +63,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 
 - ★ `[focus]` **On the Developer tab with every section open, walking Down, the page drifts about 7 to 8 points by itself after some page turns** — **OPEN, waiting on the maintainer; found 2026-11-26 (plan 108a block 0d); cause measured 2026-12-01 (plan 109).**
   **The maintainer's call:** watch that page turn with Reduce Motion on, then park the entry or keep it open. [Long notes](roadmap-details-2.md#on-the-developer-tab-with-every-section-open-walking-down-the-page-drifts-about-7-to-8-points-by-itself-after-some-page-turns-moved-by-plan-114)
+  **2026-12-23:** on the Ollama tab too, the page glides back to its top (122 points) after a landing.
 - ★ `[QA]` **Five saved Deck walks are older than wanted changes** — **OPEN, found 2026-12-20 (plan 112, Deck block 1c).**
   P86-SETTINGS-WALK, P93-M1-FOLDED-RING-SETTINGS and P93-M1-FOLDED-RING-OLLAMA (sections and a switch came and went since), P83-J1-SETTINGS-CARD (the card was removed on purpose, b6d8e9a64) and P98-ROUTE-01 (needs a chat with a route answer). Save them again or drop them.
 - ★ `[QA]` **Possible faults the new D-pad tests point at, none seen** — **OPEN, noted 2026-12-22 (plan 113).**
@@ -81,6 +82,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   Seen in an old chat while looking; `workshop:test-evidence/plan114-B1-DOCK.json` names the chat. No other entry covers a looping answer.
 - ★ `[ui]` **With one or two suggestions pinned, the words under "Frozen test chips" are not true** — **OPEN, found 2026-12-23 (plan 114, lane WD).**
   Seen on the Developer tab's row.
+  **2026-12-23:** picked on board 19, tab 4, B: "1 of 3 pinned". Not landed.
 - ★ `[ui]` **With the AI on a PC, the hint "Close your game" likely does not help** — **OPEN, found 2026-12-23 (plan 114, lane WD).**
   The AI is not using the Deck's memory then.
 - ★ `[ui]` **With no game running, a screenshot is filed in the last played game's folder** — **OPEN, found 2026-12-23 (plan 114, lane WC).**
@@ -103,6 +105,53 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
   A full-height question box with a screenshot on the Deck's own screen moves it 29 points. The fallback step into the box lets the browser scroll to the cursor (273 points on the monitor).
 - ★ `[repo]` **Leftovers of the D-pad clean-up: spots the check cannot see and more unused code** — **OPEN, noted 2026-12-23 (plan 114, lane UC).**
   Also a 2 August decision that kept the preview power code is out of date (the preview was retired on 24 October). [The list](roadmap-details-2.md#leftovers-of-lane-ucs-clean-up)
+- ★ `[ask]` **The round arrow takes an attached picture with it** — ****OPEN, found 2026-12-23 (plan 114).**
+  Asking again sends a picture that was attached for something else.
+- ★ `[ask]` **Words typed in the question box can be written over** — ****OPEN, found 2026-12-23 (plan 114).**
+  Stop before any word writes the question over words typed during an ordinary answer. "Ask anyway" empties the box, which is how it is built.
+  Rare: after the round arrow's ask, with the panel closed and opened while it runs, a Stop before any word may do the same.
+- ★ `[chat]` **The Session chip counts one less after a chat change** — ****OPEN, found 2026-12-23 (plan 114).**
+  A fix is built, not landed.
+- ★ `[chat]` **With the panel open, nothing tells you that the chat did not save** — ****OPEN, found 2026-12-23 (plan 114, lane LF, the auditor).**
+  The save fails in silence.
+- ★ `[focus]` **After A on the round arrow nothing has the highlight** — ****OPEN, found 2026-12-23 (plan 114).**
+  A fix is built, not landed.
+- ★ `[focus]` **B in the rename box puts the highlight on the tab bar** — ****OPEN, found 2026-12-23 (plan 114).**
+  Not fixed. To be measured on the Deck first.
+- ★ `[focus]` **With "What went wrong?" choices open, Down from the answer jumps over Helpful and Not really** — ****OPEN, found 2026-12-23 (plan 114).**
+  The two buttons are skipped.
+- ★ `[focus]` **Up out of the bottom buttons from the middle of a long answer throws the page to the answer's end** — ****OPEN, found 2026-12-23 (plan 114).**
+  Measured 2900 to 5949 points, 10 of 10.
+- ★ `[focus]` **LB then RB from the middle of an answer can leave the page near the answer's end** — ****OPEN, found 2026-12-23 (plan 114).**
+  One run lost the reading place (`plan114-B7-MENU-BACK.json`), another came back to it (`plan114-B7-KEYBOARD-REAL.json`). Read both before fixing.
+- ★ `[focus]` **With the panel's focus lost, underlined words in an answer are skipped** — ****OPEN, found 2026-12-23 (plan 114).**
+  The short hint on arrival and "tap to hide" are skipped too. A fix is built, not landed. Also, in both states, Up from Helpful skips a last part of an answer that has no words.
+- ★ `[focus]` **After Cancel on the download bar in a reopened panel, the highlight goes to "All games"** — **OPEN, a small wish, 2026-12-23 (plan 114).**
+  It does not return to where you were.
+- ★ `[ollama]` **The connection line stays green while Ollama is stopped and being started** — ****OPEN, found 2026-12-23 (plan 114).**
+  The line says connected when it is not.
+- ★ `[reply]` **A suggested reply that was stopped sends only its short caption on the round arrow** — ****OPEN, found 2026-12-23 (plan 114, lane PB2).**
+  Right after Stop the arrow sends "I am at: ...". The saved copy sends the full question. Not fixed.
+- ★ `[reply]` **An answer whose second part fails saves no details, and the live record keeps the error text as the reply** — ****OPEN, found 2026-12-23 (plan 114, lane SN looked).**
+  The same holds for a broken-off answer and for "Clear session" in the middle of an answer. Not fixed.
+- ★ `[reply]` **A line that starts with three backticks and also holds a longer cover can be read** — ****OPEN, found 2026-12-23 (plan 114, the second opinion on lane SM).**
+  The hidden words show.
+- ★ `[ui]` **An Up lands lower on the short Settings page** — ****OPEN, found 2026-12-23 (plan 114, Deck block 2).**
+  The highlight goes down the screen on an Up press (`workshop:test-evidence/plan114-B2-P105-SECTIONS-AUTO-01.json`).
+- ★ `[ui]` **"Clear session cache?" says "from RAM", but the chat's remembered subject on disk is emptied too** — ****OPEN, found 2026-12-23 (plan 114).**
+  Meant to empty it. The words are not exact.
+- ★ `[ui]` **While a chat is being summed up, no words say so, or that it is done** — ****OPEN, found 2026-12-23 (plan 114).**
+  Picked on [board 19](demos/mockup-board-19/README.md), tab 2, A: a line at the end of the chat. Not landed.
+- ★ `[ui]` **At "Open source only" the message does not say the community copy was passed over because of that level** — ****OPEN, found 2026-12-23 (plan 114).**
+  Picked on [board 19](demos/mockup-board-19/README.md), tab 3, B: shorter, with a button. Not landed.
+- ★ `[ui]` **At Text size Large, "Test connection" breaks into two lines and pokes out of its button** — ****OPEN, found 2026-12-23 (plan 114).**
+  The hint beside it is squeezed into ten lines. Seen with the AI on a PC (`workshop:test-evidence/plan114-B7-LARGE.json`). A fix is built, not landed.
+- ★ `[ui]` **At Text size Large, Search's word chips cut "galactic" and "survivor"** — ****OPEN, found 2026-12-23 (plan 114).**
+  They read "gala..." and "survi..." (`workshop:test-evidence/plan114-B7-LARGE.json`). A fix is built, not landed. The game chip fading at the edge is the known sideways row.
+- ★ `[ui]` **The AI models box's Advanced page says "Tier 1, 2, 3"** — ****OPEN, found 2026-12-23 (plan 114).**
+  Words a player cannot read.
+- ★ `[ui]` **With Reduce Motion on, a tab change still slides for a third of a second** — **OPEN, a small wish, 2026-12-23 (plan 114).**
+  Our own movements stop. It looks like Steam's own tab movement; one read of Steam's own tabs would settle it (`workshop:test-evidence/plan114-B46-REDUCE-MOTION.json`).
 - ★★ `[ask]` `[perms]` **Most crash questions do not get the game's log, even with "Read game & screenshot context" on** — **OPEN, found 2026-12-22 while planning; run through the real rules, not yet seen on the Deck.**
   Of twelve everyday crash questions three counted ("why is my game crashing" did; "Why did my game crash?", "my game keeps crashing" and "game won't launch" did not), while Auto called all twelve trouble. The rule is `question_matches_troubleshooting_log_context`, copied by hand in `troubleshootingAskHeuristic.ts`, so the note offering the switch is missed too. First job of [plan 115](planning/115-the-simpler-app.md).
 - ★★ `[docs]` **Maintainer's ask: the README clips look choppy and blotchy; refilm them at 60 to 90 frames a second** — **OPEN, asked 2026-10-17.**
@@ -112,6 +161,10 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★★ `[reply]` **On Hades, story detail shows as plain text while an answer is being written** — **OPEN, failed on the Deck 2026-09-18; open until the three more questions are asked.**
   The reply streamed as plain text with no cover at any point. It was only in the hand-testing pages: row **HADES-UNNAMED-STREAM-01** in [testing-manual.md](testing-manual.md); `workshop:test-evidence/plan61-HADES-UNNAMED-STREAM-01-retry2.json`.
   **Measured again 2026-12-23:** the file says UNCLEAR, the auditor reads 2 of 2 as good; nothing to fix now. Three more questions before it closes (`workshop:test-evidence/plan114-B1-HADES.json`).
+- ★★ `[ask]` **Words typed in the box vanish when the round arrow is pressed** — ****OPEN, found 2026-12-23 (plan 114).**
+  Stop does not bring them back. A fix is built, not landed.
+- ★★ `[ollama]` `[ui]` **The AI models box says "Installed (0)" when the Deck's own AI does not answer in time** — ****OPEN, found 2026-12-23 (plan 114).**
+  It reads as if there were no models. Drawn on [board 19](demos/mockup-board-19/README.md), tab 1, but not understood; it is drawn again on board 20.
 
 ---
 

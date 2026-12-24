@@ -1,13 +1,13 @@
 # Mock-up board 19: wrong words, or no words
 
-Made on 2026-12-23 for plan 114. Nothing here is built or picked yet. Four tabs, one call each. The page: https://claude.ai/artifact/T5tKjSKcGbhS8vSB8mHewZ
+Made on 2026-12-23 for plan 114. Picked on 2026-12-24, tab 1 is drawn again on board 20. Four tabs, one call each. The page: https://claude.ai/artifact/T5tKjSKcGbhS8vSB8mHewZ
 
 | Tab | Question | Ways drawn | Suggested | Pick |
 |---|---|---|---|---|
-| 1, `b19-t1` | What does the AI models box say when the AI does not answer? | today "Installed (0)", A the number left out and a line, B "no answer" with a question mark at each model and Try again, C the list from last time | B | |
-| 2, `b19-t2` | How does the chat tell you that it is summing up? | today no words, A a line at the chat's end, B under the chat's name, C two pop-ups | B | |
-| 3, `b19-t3` | What does the message say when the only model is a community copy? | today, A the reason and both ways out, B shorter with a button | B | |
-| 4, `b19-t4` | What does "Frozen test chips" say with one or two in the list? | today "1 pinned", A "too few", B "1 of 3 pinned" | B | |
+| 1, `b19-t1` | What does the AI models box say when the AI does not answer? | today "Installed (0)", A the number left out and a line, B "no answer" with a question mark at each model and Try again, C the list from last time | B | none: "I don't know what this tab is asking or doing". Drawn again, simpler, on board 20 |
+| 2, `b19-t2` | How does the chat tell you that it is summing up? | today no words, A a line at the chat's end, B under the chat's name, C two pop-ups | B | **A** (lane SU builds it) |
+| 3, `b19-t3` | What does the message say when the only model is a community copy? | today, A the reason and both ways out, B shorter with a button | B | **B** (lane MW) |
+| 4, `b19-t4` | What does "Frozen test chips" say with one or two in the list? | today "1 pinned", A "too few", B "1 of 3 pinned" | B | **B** (lane MW) |
 
 **What the code does today** (read in the copy that holds every waiting fix of plan 114):
 
@@ -30,4 +30,4 @@ Made on 2026-12-23 for plan 114. Nothing here is built or picked yet. Four tabs,
 11's examples), the answers about Portal 2, and the usual suggestion buttons.
 
 `sh build.sh` joins the parts into `bonsai-board-19.html` (git-ignored). It reads the kit and the pieces from boards 2, 6, 11, 12, 13,
-16 and 17, so those folders must stay. The four font ids in `build.sh` are board 18's. Give the page its own copies when it is published.
+16 and 17, so those folders must stay. The four font ids in `build.sh` are this page's own copies.

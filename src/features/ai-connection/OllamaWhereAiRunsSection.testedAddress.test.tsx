@@ -12,7 +12,7 @@
  * test beside it.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
@@ -28,12 +28,12 @@ import {
 const GOOD = "192.168.1.50:11434";
 const DEAD = "192.168.1.99:11434";
 
-function element(ollamaIp: string, ollamaLocalOnDeck = false) {
+function element(ollamaIp: string, ollamaLocalOnDeck = false, onPersistOllamaIp: (ip: string) => void = () => {}) {
   return (
     <OllamaWhereAiRunsSection
       ollamaIp={ollamaIp}
       onOllamaIpChange={() => {}}
-      onPersistOllamaIp={() => {}}
+      onPersistOllamaIp={onPersistOllamaIp}
       ollamaLocalOnDeck={ollamaLocalOnDeck}
       setOllamaLocalOnDeck={() => {}}
       ollamaLocalAutostart={false}
@@ -142,6 +142,67 @@ describe("the result line after the panel was closed and opened again", () => {
     unregisterOllamaTabLocalGetter();
     render(element(DEAD));
     expect(connected()).toBeNull();
+  });
+});
+
+describe("saving the address when the answer arrives late", () => {
+  const good = { reachable: true, version: "0.12.0", models: [] };
+
+  /** Opens on GOOD and presses Test with the answer held back; `answer` lets it arrive. */
+  async function pressAndHold() {
+    const persist = vi.fn();
+    const view = render(element(GOOD, false, persist));
+    await waitFor(() => expect(connected()).toBeTruthy());
+    persist.mockClear();
+    let release: (v: unknown) => void = () => {};
+    setRpcHandler("test_ollama_connection", () => new Promise((r) => (release = r)));
+    pressTest();
+    await waitFor(() => expect(screen.getByText("Testing")).toBeTruthy());
+    const answer = () => act(async () => void release(good));
+    return { view, persist, answer, show: (ip: string, onDeck = false) => view.rerender(element(ip, onDeck, persist)) };
+  }
+
+  it("does not save the old address once the box holds another one, and typing it back shows no result", async () => {
+    const { persist, answer, show } = await pressAndHold();
+    show(DEAD);
+    await answer();
+    await waitFor(() => expect(screen.getByText("Test connection")).toBeTruthy());
+    expect(persist).not.toHaveBeenCalled();
+    show(GOOD);
+    expect(connected()).toBeNull();
+  });
+
+  it("saves as before when only spaces were typed around the address", async () => {
+    const { persist, answer, show } = await pressAndHold();
+    show(` ${GOOD}  `);
+    await answer();
+    await waitFor(() => expect(persist).toHaveBeenCalledWith(GOOD));
+    expect(connected()).toBeTruthy();
+  });
+
+  it('does not save when "Run AI on this Deck" was switched on meanwhile', async () => {
+    const { persist, answer, show } = await pressAndHold();
+    setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
+    show(GOOD, true);
+    await answer();
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("does not save after the panel was closed and opened again on another address", async () => {
+    const { view, persist, answer } = await pressAndHold();
+    view.unmount();
+    // The new panel's own quiet check stays out, so `answer` is still the closed panel's test.
+    setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
+    render(element(DEAD, false, persist));
+    await answer();
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("still saves when the panel was closed and the address is unchanged", async () => {
+    const { view, persist, answer } = await pressAndHold();
+    view.unmount();
+    await answer();
+    await waitFor(() => expect(persist).toHaveBeenCalledWith(GOOD));
   });
 });
 

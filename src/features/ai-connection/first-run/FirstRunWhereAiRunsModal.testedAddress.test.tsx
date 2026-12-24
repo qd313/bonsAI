@@ -15,21 +15,22 @@ vi.mock("@decky/ui", async () => (await import("./firstRunPopupTestKit")).deckyU
 
 import { FIRST_RUN_POPUP_WORDS, FirstRunWhereAiRunsModal } from "./FirstRunWhereAiRunsModal";
 import { popupHost, resetBoxes } from "./firstRunPopupTestKit";
+import { permissionBridge } from "./firstRunTestBridge";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../../settings/settingsLoadedSignal";
 
 const GOOD = "192.168.1.50:11434";
 const OTHER = "192.168.1.99:11434";
 /** The screen's own words (FirstRunPcScreen.tsx keeps them to itself). */
-const FIRST_RUN_PC_WORDS = { pcAddress: "PC address", test: "Test connection", done: "Ask your first question" };
+const FIRST_RUN_PC_WORDS = { pcAddress: "PC address", test: "Test connection", done: "Ask your first question", back: "Back" };
 
 const connected = () => screen.queryByText(/Connected · Ollama/);
 const box = () => screen.getByLabelText(FIRST_RUN_PC_WORDS.pcAddress) as HTMLInputElement;
 const type = (value: string) => act(async () => void fireEvent.change(box(), { target: { value } }));
 const press = (label: string) => act(async () => void screen.getByText(label).closest("button")!.click());
 
-async function openPcScreen() {
-  render(<FirstRunWhereAiRunsModal host={popupHost()} onClose={vi.fn()} />);
+async function openPcScreen(host = popupHost()) {
+  render(<FirstRunWhereAiRunsModal host={host} onClose={vi.fn()} />);
   await press(FIRST_RUN_POPUP_WORDS.pc);
   await type(GOOD);
 }
@@ -71,5 +72,53 @@ describe("the PC screen and a changed address", () => {
     await waitFor(() => expect(screen.queryByText("Testing…")).toBeNull());
     expect(connected()).toBeNull();
     expect(screen.queryByText(FIRST_RUN_PC_WORDS.done)).toBeNull();
+  });
+});
+
+describe("an answer that arrives late, on the PC screen", () => {
+  const good = { reachable: true, version: "0.12.0", models: [] };
+
+  /** Opens the PC screen on GOOD and presses Test with the answer held back; `answer` lets it arrive. */
+  async function pressAndHold() {
+    const host = popupHost();
+    let release: (v: unknown) => void = () => {};
+    setRpcHandler("test_ollama_connection", () => new Promise((r) => (release = r)));
+    await openPcScreen(host);
+    await press(FIRST_RUN_PC_WORDS.test);
+    await waitFor(() => expect(screen.getByText("Testing…")).toBeTruthy());
+    const answer = async () => {
+      await act(async () => void release(good));
+      await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+    };
+    return { host, answer };
+  }
+
+  it("changes nothing for an address no longer in the box: nothing saved, no switch to the PC, no line later", async () => {
+    const { host, answer } = await pressAndHold();
+    await type(OTHER);
+    await answer();
+    expect(host.persistOllamaIp).not.toHaveBeenCalled();
+    expect(host.setOllamaLocalOnDeck).not.toHaveBeenCalled();
+    expect(host.saveSettingsNow).not.toHaveBeenCalled();
+    await type(GOOD);
+    expect(connected()).toBeNull();
+  });
+
+  it("saves as before when only spaces were typed", async () => {
+    const { host, answer } = await pressAndHold();
+    await type(`${GOOD} `);
+    await answer();
+    expect(host.persistOllamaIp).toHaveBeenCalledWith(GOOD);
+    expect(host.setOllamaLocalOnDeck).toHaveBeenCalledWith(false);
+  });
+
+  it("does not switch to the PC after OK chose to install on this Deck", async () => {
+    permissionBridge(true);
+    const { host, answer } = await pressAndHold();
+    await press(FIRST_RUN_PC_WORDS.back);
+    await act(async () => void screen.getByLabelText(FIRST_RUN_POPUP_WORDS.ok).click());
+    await answer();
+    expect(host.persistOllamaIp).not.toHaveBeenCalled();
+    expect(host.setOllamaLocalOnDeck).not.toHaveBeenCalledWith(false);
   });
 });

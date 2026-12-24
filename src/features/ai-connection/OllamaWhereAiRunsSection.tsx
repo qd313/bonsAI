@@ -114,7 +114,7 @@ import { tabMdnsDiscovery } from "./mdnsDiscoveryStore";
 import { useLocalOllamaSetupFlow } from "./useLocalOllamaSetupFlow";
 import { useSettingsLoadedFlag } from "../settings/useSettingsLoadedFlag";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "./ollamaAddress";
-import { statusForAddress, type TestedConnection } from "./testedConnection";
+import { boxStillHolds, noteAddressBox, statusForAddress, type TestedConnection } from "./testedConnection";
 import type {
   MdnsOllamaHost,
   LocalOllamaSetupStatus,
@@ -228,6 +228,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   /* The address a test goes to now. Everything below reads only the result that was tested with it. */
   const address = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
   const connectionStatus = statusForAddress(tested, address);
+  noteAddressBox(ollamaIp, ollamaLocalOnDeck);
   /*
    * The newest result, also kept outside React's state, so a press that waited for a check reads its answer at once
    * (the state's new value only arrives with the next render). Written by `recordStatus` with the state, always.
@@ -528,12 +529,12 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         [target, TEST_CONNECTION_TIMEOUT_SECONDS],
         rpcDeadlineMs
       );
-      if (seq !== probeSeqRef.current) return;
+      if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
       recordStatus(result, target);
       onLastConnectionStatus?.(result);
       if (result.reachable && !ollamaLocalOnDeck) onPersistOllamaIp(target);
     } catch (e: unknown) {
-      if (seq !== probeSeqRef.current) return;
+      if (seq !== probeSeqRef.current || (!ollamaLocalOnDeck && !boxStillHolds(target))) return;
       const failed = { reachable: false, error: formatDeckyRpcError(e) };
       recordStatus(failed, target);
       onLastConnectionStatus?.(failed);

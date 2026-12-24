@@ -44,7 +44,7 @@ import { internetDownloadsSwitchState, setInternetDownloadsFromSwitch } from "..
 import { beginFirstRunSetup } from "../../main-tab/firstRunSetupStore";
 import { rememberStarterLeftOut, type StarterLeftOut } from "../../models/starterSetLeftOut";
 import type { MdnsOllamaHost } from "../OllamaWhereAiRunsSection.types";
-import { statusForAddress, type TestedConnection } from "../testedConnection";
+import { boxStillHolds, noteAddressBox, statusForAddress, type TestedConnection } from "../testedConnection";
 import { useMdnsOllamaDiscovery } from "../useMdnsOllamaDiscovery";
 import { FIRST_RUN_BOX } from "./firstRunBoxLayout";
 import { FirstRunChecklist, leftOutFromTicks, type ChecklistTicks } from "./firstRunChecklist";
@@ -140,6 +140,7 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
   const [tested, setTested] = useState<TestedConnection>({ status: null, address: null });
   /* Only the result of the address now in the box: a changed one has none, so the button offers the test again. */
   const connection = statusForAddress(tested, ip);
+  noteAddressBox(ip, false);
   const [testing, setTesting] = useState(false);
   const [deckIp, setDeckIp] = useState("...");
   const [mdnsDiscovering, setMdnsDiscovering] = useState(false);
@@ -192,6 +193,7 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
   const pressOk = () => {
     if (starting || !okReadyRef.current) return;
     setStarting(true);
+    probeSeq.current++; // OK chose this Deck: a PC test still out must not switch back to the PC.
     void (async () => {
       const leaveOut = leftOutFromTicks(ticks);
       rememberStarterLeftOut(leaveOut);
@@ -216,7 +218,7 @@ export function FirstRunWhereAiRunsModal({ host, onClose }: FirstRunWhereAiRunsM
     setTested({ status: null, address: target });
     const result = await probeOllama(target);
     setTesting(false);
-    if (seq !== probeSeq.current || !result) return;
+    if (seq !== probeSeq.current || !result || !boxStillHolds(target)) return;
     setTested({ status: result, address: target });
     // As on the tab: an address that answered is the one to remember, and the AI now runs on that PC.
     if (result.reachable) {

@@ -501,6 +501,23 @@ Times are local.
   bottom row. Two rows failed only with the page focus lost. Lane LP repaired both within the hour. Number 21 passes. Lane RW has four small finds.
 - **15:28, landed so far, each with every check green:** YS2, DK, HV, KY, PA. Last green tip `dd84c4535`. Not pushed: the command is with the maintainer.
 
+- **15:40 to 16:45, the second and third test build.** The lost-focus repairs pass: every line of the Session panel is met, Left reaches Retry, everyday walks are
+  unchanged. Number 1 passes. Seven menu rows pass. The landings stopped once, rightly: a record of the Ask screen's start-up order was not updated by two lanes.
+- **16:45, the usage limit. 16:46 to 21:35, this PC slept. 21:41, the app ended.** Nothing was lost.
+
+**2026-12-24**
+
+- **12:08, on again.** Board 19 was "almost unusable on phone". The shared parts of the boards have a phone layout now, and boards are looked at one phone screen at a time.
+- **12:19, board 19 picked:** tab 2 A, tab 3 B, tab 4 B. Tab 1 was not understood. It came back on board 20 with two photos of the maintainer's own Deck: with the AI silent the
+  models box says 0, with the same two models. **12:55, board 20 picked:** 1 A, 2 C, 3 A. Lanes SU, MW, AH and NB build the picks.
+- **12:38, all lanes of 23 December are in.** The landed product files are the same, line for line, as the test builds the Deck had. So the evidence carries over.
+- **12:44, sweep 4 of the bookkeeping is in:** 36 entries closed, 0 of the 208 old ones lost.
+- **12:58, the maintainer pushed** (`4d819176d`). GitHub: 1 of 5,691 back-end tests red, down from 15. It leaned on an installed Ollama. Lane GT repaired it.
+- **13:01, the maintainer's word on the rest:** the Deck may use the Steam account today, in Steam's offline mode. The wipe and the films move to plan 116, planned in its own chat. The two
+  chats talk through a handover file. Plan 116 found the red test on GitHub first.
+- **13:13, block 7B is done on the fourth build:** 9 of 11 rows pass. The page that jumped under an underlined word was an old fault, not yesterday's. Both that and the rename box are repaired.
+  The fifth build, with today's work, is on the Deck.
+
 ## 16. The report
 
 Empty until the end. It leads with what needs you, then what was fixed and seen working, what landed with its check still owed, what failed or

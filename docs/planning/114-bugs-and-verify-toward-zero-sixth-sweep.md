@@ -307,8 +307,8 @@ Every file says "outside monitor".
 | 5. A light game | Numbers 1 and 2. The "Headline first" pictures (P1). The made-up-boss half of the borrowed advice (K2). Free play on Main | |
 | 6. The notes library | Slow removal (V4, number 25). The test library in: "gunner or scout", Yoshi's Story. Your library put back, files and version setting both checked | A put-back has two halves |
 | 7. After each batch of landings | One deploy, never under a running game. The first open after it is read once (group G2). One check per fix. Free play on Main with and without a game. The look check on each tab a fix touched | A second failure goes to S4 |
-| 8. The wipe | The auditor reads the steps first. The log after a wipe (V14), the PC address box's name (V22), number 18, setup without the note-search model (part of F11), the released 0.6.0 tried once. Then everything put back and compared with block 0 | One wipe serves all of it |
-| 9. The films | The missing README clips, and the Developer tab with Reduce Motion on | New wording for every take |
+| 8. The wipe (**moved to the next bug plan on 2026-12-24**, steps in [114-runbook-block-8-wipe.md](assets/114-runbook-block-8-wipe.md)) | The auditor reads the steps first. The log after a wipe (V14), the PC address box's name (V22), number 18, setup without the note-search model (part of F11), the released 0.6.0 tried once. Then everything put back and compared with block 0 | One wipe serves all of it |
+| 9. The films (**moved to the next bug plan on 2026-12-24**) | The missing README clips, and the Developer tab with Reduce Motion on | New wording for every take |
 | 10. The heavy game | Number 24, last of the unattended blocks. Then the claim in pick 4: a question with a picture that fails beside the game, asked again with the game closed. If no picture fails, it is written "could not run" | If the Deck stops answering and a Steam restart does not bring it back, Deck work stops and the session says so |
 | End | Smoke test on the final build. Test chats, chips and models removed, the AI's address and every setting as in block 0, the game closed, the holds released, then the night command | |
 

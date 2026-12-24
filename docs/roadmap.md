@@ -363,7 +363,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   By 3.7 points (`workshop:test-evidence/plan114-B2-MADE-UP-MODEL.json`).
   Not seen on the Deck.
 - ★ `[ui]` **The PC address field is too narrow for its own address** — **VERIFY, fixed 2026-12-23 (plan 114, `d5ba084ab`); was found 2026-12-23 (plan 114, Deck block 2).**
-  It shows only the first part, "192.168.86" (`workshop:test-evidence/plan114-B2-KEYBOARD.json`).
+  It shows only the first three parts of the address (`workshop:test-evidence/plan114-B2-KEYBOARD.json`).
   Not seen on the Deck.
 - ★ `[reply]` **A Spy confession over several lines shows its lies and closing mark in the finished answer** — **VERIFY, fixed 2026-12-23 (plan 114, `89a9b925f`); was noted 2026-12-23 (plan 114, lane SM).**
   At the two heaviest accents this showed in nearly every answer from 15 December (`d2380fe9d`). Owes row **P114-SM** in [testing-plan-114.md](testing-plan-114.md).

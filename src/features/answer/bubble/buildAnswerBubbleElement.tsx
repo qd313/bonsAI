@@ -89,7 +89,8 @@ import {
   queryLiveTurnSlot,
   queryTurnSlot,
 } from "../../../shared/dpad/liveTurnFocusGraph";
-import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
+import { panelLacksFocus } from "../../../shared/dpad/lostFocusHop";
+import { elementHasFocus, uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import {
   isDeckDirectionLeftEvent,
   isDeckDirectionRightEvent,
@@ -383,12 +384,15 @@ export function buildAnswerBubbleElement(
     const ringed = uiGamepadFocusElement();
     if (ringed?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target")) {
       const coverOf = (el: Element | null | undefined) =>
-        el?.closest(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target") ?? null;
+        el?.closest<HTMLElement>(".bonsai-spoiler-reveal-target, .bonsai-spoiler-collapse-target") ?? null;
       const from = coverOf(ringed);
       const moved = handleUpFromSpoilerCover(bubble, chunkTotal, answerKey);
       /* A cover that is the answer's first stop has nowhere above it inside the answer (the step lands on the same
-         cover again): the summed-up row above the answer, by name, when this turn has one. */
-      if (moved && coverOf(uiGamepadFocusElement()) !== from) return true;
+         cover again): the summed-up row above the answer, by name, when this turn has one. While the page lacks the
+         browser's focus the step is Steam's transfer, whose mark comes a moment later: the ring still reads as on the
+         cover, and the press went on past the section above. The page's focus is already where the ring is going. */
+      const onSameCover = panelLacksFocus() ? elementHasFocus(from) : coverOf(uiGamepadFocusElement()) === from;
+      if (moved && !onSameCover) return true;
       return focusSummaryRowAboveAnswer(answerKey) || moved;
     }
     if (handleAnswerBubbleMoveUp(bubble, noopChunkRef, chunkTotal, answerKey)) return true;

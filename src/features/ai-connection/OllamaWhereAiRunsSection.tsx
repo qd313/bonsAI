@@ -284,9 +284,8 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * with Ollama answering on this Deck the whole time. When settings land and the mode flips, the
    * probe runs again for it.
    */
-  const autoProbeModeRef = useRef<boolean | null>(
-    tested.status != null && tested.address != null ? ollamaLocalOnDeck : null
-  );
+  // A kept result switches the check on opening off only when it is for the address in the box now.
+  const autoProbeModeRef = useRef<boolean | null>(connectionStatus != null ? ollamaLocalOnDeck : null);
   /** Only the newest probe may set the status: an older one finishing late must not overwrite it. */
   const probeSeqRef = useRef(0);
   const [autostartStatus, setAutostartStatus] = useState<OllamaLocalAutostartStatus | null>(null);
@@ -466,9 +465,6 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     recordStatus(local.connectionStatus, local.testedAddress);
     setMdnsHosts(local.mdnsHosts);
     setMdnsDiscoveryMessage(local.mdnsDiscoveryMessage);
-    if (local.connectionStatus != null && local.testedAddress != null) {
-      autoProbeModeRef.current = ollamaLocalOnDeck;
-    }
   }, []);
 
   useEffect(() => {

@@ -121,10 +121,37 @@ describe("the result line after the panel was closed and opened again", () => {
     view.rerender(element(DEAD));
     captureOllamaTabLocalSnapshot();
     view.unmount();
+    setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
     const again = render(element(DEAD));
     expect(connected()).toBeNull();
     again.rerender(element(GOOD));
     expect(connected()).toBeTruthy();
+  });
+
+  /** Tests GOOD, puts `reopenOn` in the box, then closes the panel and opens it again. */
+  async function reopenOn(address: string) {
+    const view = await open(GOOD);
+    view.rerender(element(address));
+    captureOllamaTabLocalSnapshot();
+    view.unmount();
+    const before = probes().length;
+    const again = render(element(address));
+    return { again, since: () => probes().slice(before) };
+  }
+
+  it("checks a changed address once on opening, as a fresh open does, and typing still tests nothing", async () => {
+    const { again, since } = await reopenOn(DEAD);
+    await waitFor(() => expect(unreachable()).toBeTruthy());
+    expect(since()).toEqual([DEAD]);
+    again.rerender(element("192.168.1.7:11434"));
+    await waitFor(() => expect(unreachable()).toBeNull());
+    expect(since()).toEqual([DEAD]);
+  });
+
+  it("does not check again on opening when the kept result is for the address in the box", async () => {
+    const { since } = await reopenOn(` ${GOOD}`);
+    await waitFor(() => expect(connected()).toBeTruthy());
+    expect(since()).toEqual([]);
   });
 
   it("drops a kept result that names no address, without a crash", () => {

@@ -100,13 +100,14 @@ const action = (main: HTMLElement, id: string) =>
 /**
  * The box closes and the plugin is drawn anew, as on the Deck: the old Main tab goes (the name row with it), the ring
  * is left on Quick Access's own heading, and the new Main tab draws the name row `nameAfterMs` later, once the chats
- * are read. `meanwhile` runs `atMs` after the close. Returns the new name row.
+ * are read. `meanwhile` runs `atMs` after the close, and the row is read `thenMs` after it is drawn. Returns it.
  */
 async function closeAndRebuild(
   screen: ReturnType<typeof mount>,
   close: () => void,
   nameAfterMs: number,
   meanwhile?: { atMs: number; run: () => void },
+  thenMs = 3000,
 ) {
   const heading = document.body.appendChild(document.createElement("button"));
   heading.setAttribute("aria-label", "Quick Access heading");
@@ -119,7 +120,7 @@ async function closeAndRebuild(
   }
   await advance(nameAfterMs - (meanwhile?.atMs ?? 0));
   render(<ShellMainTab />);
-  await advance(3000);
+  await advance(thenMs);
   return screen.title.querySelector<HTMLElement>(".bonsai-chat-title__name") as SteamEl;
 }
 
@@ -243,6 +244,14 @@ describe("the ring after a box closes and the plugin is drawn anew", () => {
         expect(where(name, screen.arrow)).toBe("the chat's name");
       });
     });
+  });
+
+  it.each([600, 1000, 1500, 2000])("the name drawn %i ms after the close has the ring soon after, not a second later", async (nameAfterMs) => {
+    const screen = mount();
+    await runAction(screen.name, screen.main, "rename");
+    putSteamRingOn(null);
+    const name = await closeAndRebuild(screen, () => lastBox().onCancel(), nameAfterMs, undefined, 150);
+    expect(where(name, screen.arrow)).toBe("the chat's name");
   });
 
   it("the delete icon's box, Cancel: the ring is back on the delete icon", async () => {

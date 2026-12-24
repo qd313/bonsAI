@@ -127,8 +127,9 @@ export type ModalReturnFocusId =
 export type ModalReturnTransfer = (() => boolean) & { drawnNow?: () => HTMLElement | null };
 
 /* The chat's name row is drawn again only once the chats are read: on the Deck the three short tries had
-   all passed by then, and the ring stayed on Quick Access's own heading. */
-const DRAWN_LATE_DELAYS_MS = [0, 120, 320, 500, 700, 1000];
+   all passed by then, and the ring stayed on Quick Access's own heading. Every tenth of a second for 2.7
+   seconds: with growing gaps the name could stand there for most of a second before the next try. */
+const DRAWN_LATE_DELAYS_MS = [0, ...Array<number>(27).fill(100)];
 
 const owners = new Map<ModalReturnFocusId, HTMLElement>();
 const transfers = new Map<ModalReturnFocusId, ModalReturnTransfer>();

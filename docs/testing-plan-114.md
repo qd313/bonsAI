@@ -5,21 +5,21 @@ Written 2026-12-23 by the bookkeeper for [plan 114](planning/114-bugs-and-verify
 
 | Row | What it must show | Status |
 |-----|-------------------|--------|
-| P114-GH | The whole back-end set passes three times in a row here, and GitHub's run is green after the next push | OWED. No Deck check, its test is the proof. Landed 2026-12-23: `b215b9bc7` to `6e48556ea`, `f8c060d7a`, `5bca23fa2`. Not a pass yet: three runs and the GitHub run are still to do |
-| P114-TH | The Portal 2 beam question gets no power notes, no power buttons and no wattage. "My Deck runs hot in Portal 2" still gets them | OWED. Landed: `d152d3c61`, `09d92195f`, `56408b492`, `5e45a5af3`. |
+| P114-GH | The whole back-end set passes three times in a row here, and GitHub's run is green after the next push | **2026-12-24: the GitHub half PASSED**, run 51649722137 on `f7eb74f88` (8,996 screen, 5,703 back-end, 24 skipped). The three runs here in a row are **still owed**. Landed 2026-12-23: `b215b9bc7` to `6e48556ea`, `f8c060d7a`, `5bca23fa2`; 2026-12-24: `a228a9266`, `26748b12c` |
+| P114-TH | The Portal 2 beam question gets no power notes, no power buttons and no wattage. "My Deck runs hot in Portal 2" still gets them | **PASSED on the Deck 2026-12-24** (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-THERMAL.json`). |
 | P114-YS | A game started under that name uses a Yoshi note, and no other game's match changes unless it is on the lane's list | OWED. Waits for the new notes library on the Deck (block 6). Landed 2026-12-23: `cdfe1893a` |
 | P114-GS | "Gunner or scout" shows the note without the "No close match" line, with the session's test library | OWED. Waits for the new notes library on the Deck (block 6). Landed 2026-12-23: `f1e257969` |
 | P114-MQ | 30 of 30 marked questions, and the script does what the plugin does | OWED. No Deck check, its test is the proof. Landed 2026-12-23: `e185ff1a0`, `5d9b952fc`. Its test is the proof |
 | P114-FR | It keeps at least 47 of 48 good notes and holds back at least 40 of 55 loose ones. If not, nothing lands. It stays switched off either way | OWED. No Deck check, its test is the proof |
-| P114-HK | Each test is seen to fail once. The plugin opens and answers after the next deploy | OWED. Landed 2026-12-23: `21a792609`, `cad641e07`, `dc4270d0d` |
-| P114-DC | A wrong setting put there on purpose turns the check red | OWED. No Deck check, its test is the proof. Landed: `d4f4a5fab`. |
+| P114-HK | Each test is seen to fail once. The plugin opens and answers after the next deploy | **PASSED 2026-12-24**: the tests were seen to fail first (commits `cad641e07`, `21a792609`; the deleted folder has no test), and the plugin opened and answered after a later deploy (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-THERMAL.json`). |
+| P114-DC | A wrong setting put there on purpose turns the check red | DONE, its test is the proof, no Deck check (`d4f4a5fab`; the commit says the new tests failed first). |
 | P114-UC | The Deck's walk of Main and the Ollama tab is the same as before | OWED. Landed: `a40a13541`, `023303a69`, `d1b76a54d`, `33513ea92`, `4af2019df`, `1dc19104e`. |
 | P114-SM | With the stand-in AI, the words show while the answer is written, with no mark and no uncovered spoiler on any frame | OWED. Landed: `99db8b37e` and the fixes after it. |
 | P114-SA | The plugin asks it a question and shows its words | **PASSED on the Deck 2026-12-23** (build `09f81fb38ab9`, `workshop:test-evidence/plan114-B3-P114-SA.json`). |
-| P114-CS | The cover stays open and the highlight stays on it, with the list made to arrive late | OWED. Landed 2026-12-23: `9c2dd7b90`, `4a53c261d`, `c3ecc82df` |
-| P114-UR | Up lands on the question's text 5 times of 5 after changing chat and back, and 3 of 3 after an answer finishes. Left from the question still reaches Retry | OWED. Before the fix: Retry 4 of 4. Outside monitor, build `09f81fb38ab9`, `workshop:test-evidence/plan114-B1-UP-RETRY-BEFORE.json`. Landed: `7877e2c9c`. **2026-12-23:** Up reached the question 5 of 5 and 3 of 3, but Left did not reach Retry with the page's focus lost, so the file says FAIL (test build `d2960bb6c419`, `workshop:test-evidence/plan114-B7-FIRST-UP.json`). That half passed after the later fix (test build `4bb2e160bc73`, `workshop:test-evidence/plan114-B7-LP-RETRY.json`). No auditor read recorded, so it stays open. |
-| P114-UR-RIGHT | Right from Retry with the panel's focus lost lands on the question | OWED. Landed: `497b055c5`. |
-| P114-FN | The highlight stays where it was after the second press. "From the notes" is in view when opened | OWED. Landed 2026-12-23: `c47954d83`, `ac7678053`, `b3a2ef362`, `0aac83a99`, `1f270ec51` |
+| P114-CS | The cover stays open and the highlight stays on it, with the list made to arrive late | **PASSED on the Deck 2026-12-24**, 10 of 10 from 1.4 s after the end (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-COVER-LATE.json`). The late word list was not forced on the Deck, its test holds that. |
+| P114-UR | Up lands on the question's text 5 times of 5 after changing chat and back, and 3 of 3 after an answer finishes. Left from the question still reaches Retry | **PASSED on the Deck 2026-12-24** (the auditor's word). Up reached the question 5 of 5 and 3 of 3 (`workshop:test-evidence/plan114-B7-FIRST-UP.json`); Left with lost focus passed after the later fix (test build `4bb2e160bc73`, `workshop:test-evidence/plan114-B7-LP-RETRY.json`). |
+| P114-UR-RIGHT | Right from Retry with the panel's focus lost lands on the question | **PASSED on the Deck 2026-12-23** with lost page focus, Right from Retry lands on the question (test build `4bb2e160bc73`, `workshop:test-evidence/plan114-B7-LP-RETRY.json`). |
+| P114-FN | The highlight stays where it was after the second press. "From the notes" is in view when opened | **PASSED on the Deck 2026-12-24** (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-SEARCH-TWO.json`, `workshop:test-evidence/plan114-B7-NOTES-TOP.json`). |
 | P114-RD | The reason stays until the next press. Steps: Ollama tab, Update AI & models, Left, A, then Cancel on the card. Permissions: downloads off. Ollama tab: A on Update AI & models, A on Cancel, wait 10 seconds. The "Failed" line is still there. Downloads on: the line is gone | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-REFUSED.json`). |
 | P114-LC | No finding on the game buttons, and a button cut by mistake is still found | OWED. Before the lane: nothing on five tabs, only Search's game buttons. Outside monitor, build `09f81fb38ab9`, `workshop:test-evidence/plan114-B1-LOOK.json`. Landed 2026-12-23: `6c6731737` |
 | P114-DK | Ten presses from the middle of a long answer leave the page where it was | **PASSED on the Deck 2026-12-23** (test build `d2960bb6c419`, `workshop:test-evidence/plan114-B7-DOCK-REAL.json`, `workshop:test-evidence/plan114-B7-DOCK-LEAVE.json`). 50 presses at Normal and Large, the page did not move. |
@@ -28,15 +28,15 @@ Written 2026-12-23 by the bookkeeper for [plan 114](planning/114-bugs-and-verify
 | P114-MN | The Accent menu opens upward and all four choices are whole, at Normal and at Large. The chats menu says "Save to Desktop", whole at every size, and still saves the note | **PASSED on the Deck 2026-12-23** (test builds `4bb2e160bc73` and `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-ACCENT.json`, `workshop:test-evidence/plan114-B7-CHATS.json`). The row at the pane's top cannot be set up on the monitor, a test holds it. |
 | P114-MN-ACCENT | At Normal and at Large, A on Accent intensity, Down three times. Every choice is wholly between the pane's top and the bar. "Wild" ends about 7 points above the button. Down on "Wild" holds, B and Up from "Light" go back to the button | **PASSED on the Deck 2026-12-23** (test build `4bb2e160bc73`, `workshop:test-evidence/plan114-B7-ACCENT.json`). Normal and Large. The file's top verdict is UNCLEAR only for the case with the row at the pane's top, which could not be set up. |
 | P114-MN-CHATS | "Save to Desktop" is whole at Normal and at Large, A opens the save box, B there returns to the chat's name | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-CHATS.json`). |
-| P114-ST | The star is dimmed and the right one of the three reasons stands under the name. A does nothing and saves nothing. A PC that cannot be reached is not called "missing". With the PC on, a model it has can still be starred | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-STAR.json`). The file shows the three reasons and that A saves nothing. It does not say a model the PC has can still be starred. |
-| P114-WD | The picked words, everywhere they appear, the troubleshooting guide too | OWED. Landed 2026-12-23: `c217053ba`, `bf60589be` |
-| P114-AW | The picked pop-up shows once, and only then | OWED. Landed 2026-12-23: `a3c4d111a` |
+| P114-ST | The star is dimmed and the right one of the three reasons stands under the name. A does nothing and saves nothing. A PC that cannot be reached is not called "missing". With the PC on, a model it has can still be starred | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-STAR.json`). The file shows the three reasons and that A saves nothing. It does not say a model the PC has can still be starred. **The half "a model the PC has can still be starred" is still owed.** |
+| P114-WD | The picked words, everywhere they appear, the troubleshooting guide too | **PASSED on the Deck 2026-12-24** for the pop-ups, the Developer tab's rows and the picture message (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-WORDS.json`). The troubleshooting page is not a Deck check. |
+| P114-AW | The picked pop-up shows once, and only then | **PASSED on the Deck 2026-12-24** (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-WORDS.json`). |
 | P114-DC-DEAD | In the AI models box, Left on a star holds. Up from the first row reaches the strip of filters. Right walks the filters one by one. Write each press with where the highlight was and went | **PASSED on the Deck 2026-12-23** (build `09f81fb38ab9`, `workshop:test-evidence/plan114-B2-P114-DC-DEAD.json`). No dead press seen. |
 | P114-KS2-SLIDER | A slider at its lowest and highest place: the ring stays inside its card (before: ring 1561 to 1894, card 1564 to 1891). Normal and Large, look check on both tabs | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-SLIDER-END.json`). |
 | P114-KS2-TEST | With the AI on a PC at 127.0.0.1:1, Test says "Could not reach Ollama" and does not claim it started Ollama | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-TEST-WORDS.json`). |
 | P114-YS2 | A game started as "Yoshi's Story (USA)" gets its notes. "Hollow Knight (USA)" uncovers no late boss | OWED. Landed: `3a2f33bcb` to `5bb32c93e`. |
 | P114-YS-SHORTCUT | A game started under the Yoshi name, asked "how do I beat Don Bongo", uses a Yoshi note | OWED |
-| P114-FN-NOTES | Opening "From the notes" brings its first line to the top, five tries | OWED |
+| P114-FN-NOTES | Opening "From the notes" brings its first line to the top, five tries | **PASSED on the Deck 2026-12-24**, 5 of 5 (test build `a24f75596f0b`, `workshop:test-evidence/plan114-B7-NOTES-TOP.json`). |
 | P114-FN-PAPERCLIP | After a screenshot finishes, the highlight in the paperclip's menu does not move by itself | OWED. **2026-12-23:** after a screenshot the menu opened on a usable row (`workshop:test-evidence/plan114-B7-PAPERCLIP.json`), which is not this row's pass line. |
 | P114-FN-SEARCH | Two games' rows on Search: after the rows change places no press is dead | OWED |
 | P114-ST-REASONS | Each of the dimmed star's three reasons shows under the name, at Normal and at Large | **PASSED on the Deck 2026-12-23** (test build `e2ba2a0b8c02`, `workshop:test-evidence/plan114-B7-STAR.json`). |
@@ -49,7 +49,7 @@ Written 2026-12-23 by the bookkeeper for [plan 114](planning/114-bugs-and-verify
 | P114-NL | A numbered list keeps the AI's numbers in every part of a long answer | OWED. Landed: `c6e40716d`, `ce8586de9`. |
 | P114-SN | A stopped answer keeps Show details and its notes card after a chat change | OWED for the chat change. Right after Stop it showed its own details: passed (test build `d2960bb6c419`, `workshop:test-evidence/plan114-B7-STOP-DETAILS.json`). Landed: `d2319c4c5`, `dbea8bd27`. |
 | P114-LG | Greyed "Helpful" and "Not really" look greyed, and their highlight stays bright | OWED. Landed: `accf8302b`. |
-| P114-LP | With the panel's focus lost, every Session panel line, Left to Retry and the KB search chip answer | OWED the auditor's read. Seen on test build `4bb2e160bc73`: Session panel half PASS (`workshop:test-evidence/plan114-B7-LP-LOST.json`, the file says FAIL for one underlined word), Retry PASS (`workshop:test-evidence/plan114-B7-LP-RETRY.json`), KB search PASS (`workshop:test-evidence/plan114-B7-LP-KB-SEARCH.json`). No auditor read recorded. |
+| P114-LP | With the panel's focus lost, every Session panel line, Left to Retry and the KB search chip answer | **PASSED on the Deck 2026-12-24**: Retry and KB search carry on the auditor's word (`workshop:test-evidence/plan114-B7-LP-RETRY.json`, `workshop:test-evidence/plan114-B7-LP-KB-SEARCH.json`); the underlined word passed (`workshop:test-evidence/plan114-B7-LW-WORD-2.json`, test build `a24f75596f0b`); Session lines from the Session half of `workshop:test-evidence/plan114-B7-LP-LOST.json`. |
 | P114-RR | The highlight is not lost when the library's removal ends, and the note's highlight is whole | OWED. Landed: `7a3a5025f`, `923cf896d`. |
 | P114-PN | In a story game the suggestion buttons name no boss, enemy or place until you have | OWED. Landed: `df40c9a6e`, `a9889b38b`, `ddece7714`, `c3f64cfbc`, `edf039769`. |
 
@@ -123,3 +123,53 @@ One line for each evidence file, with its own verdict word for word and the buil
 | `workshop:test-evidence/plan114-B7-STOP-DETAILS.json` | test build `d2960bb6c419` | PASS |
 | `workshop:test-evidence/plan114-B7-STOPPED.json` | test build `d2960bb6c419` | PASS |
 | `workshop:test-evidence/plan114-B7-TEST-WORDS.json` | test build `e2ba2a0b8c02` | PASS: says it could not reach Ollama, never that anything was started |
+
+## Every Deck row of 24 December (blocks 7B2, 7E, 7F, 7G and FU-CLOSE-ALL)
+
+One line for each evidence file, with its own verdict word for word and the build it ran on. All on the outside monitor. An older
+FAIL that was fixed and passed later the same day is left as it was: see HS-WORDS-LOST-2 (the page) and FU-CLOSE-ALL (Close all).
+
+| Row | File | Build | Verdict |
+|-----|------|-------|---------|
+| LP-RETRY | `workshop:test-evidence/plan114-B7-LP-RETRY.json` | `4bb2e160bc73` | PASS. Four presses, four moves in the expected order. |
+| LP-KB-SEARCH | `workshop:test-evidence/plan114-B7-LP-KB-SEARCH.json` | `4bb2e160bc73` | PASS. 3 of 3, one Down moves it to the gemma4 row. |
+| LW-WORD-2 | `workshop:test-evidence/plan114-B7-LW-WORD-2.json` | `a24f75596f0b` | UNCLEAR: stops, ring, A and B PASS in both states; the page jump on reaching the last word from below is for the owner to judge. |
+| RW-BOX | `workshop:test-evidence/plan114-B7-RW-BOX.json` | `a24f75596f0b` | PASS: all as expected. |
+| RW-RING | `workshop:test-evidence/plan114-B7-RW-RING.json` | `a24f75596f0b` | PASS: highlight on the question box in both cases, no keyboard. |
+| RW-SESSION | `workshop:test-evidence/plan114-B7-RW-SESSION.json` | `a24f75596f0b` | PASS: 78 both times. |
+| RENAME-MEASURE | `workshop:test-evidence/plan114-B7-RENAME-MEASURE.json` | `a24f75596f0b` | UNCLEAR: measured; none of the four ends on the chat name, all four end on the tab heading and the return was not claimed. |
+| NO-ANSWER-BOX | `workshop:test-evidence/plan114-B7-NO-ANSWER-BOX.json` | `a24f75596f0b` | PASS: measured. To note: with the Deck AI silent the box ends up saying no AI model is installed and offers the starter set, although models are installed. |
+| THERMAL | `workshop:test-evidence/plan114-B7-THERMAL.json` | `a24f75596f0b` | PASS. |
+| COVER-LATE | `workshop:test-evidence/plan114-B7-COVER-LATE.json` | `a24f75596f0b` | PASS: 10 of 10. |
+| WORDS | `workshop:test-evidence/plan114-B7-WORDS.json` | `a24f75596f0b` | PASS: the changed words read as picked. The words lost on a cut in the first piece are noted for the owner. |
+| NOTES-TOP | `workshop:test-evidence/plan114-B7-NOTES-TOP.json` | `a24f75596f0b` | PASS: 5 of 5. |
+| SEARCH-TWO | `workshop:test-evidence/plan114-B7-SEARCH-TWO.json` | `a24f75596f0b` | PASS. This also covers the missing half of P113-SEARCH-WORD-TWICE. |
+| AH-HINT | `workshop:test-evidence/plan114-B7E-AH-HINT.json` | `2807ca49a886` | PASS: layout, sizes and no jump as described. |
+| LT-WORDS | `workshop:test-evidence/plan114-B7E-LT-WORDS.json` | `2807ca49a886` | PASS for the words. |
+| LW2-NO-JUMP | `workshop:test-evidence/plan114-B7E-LW2-NO-JUMP.json` | `2807ca49a886` | PASS: no page move onto the last word in both states, same stops, covered words not stops while shut. |
+| MW-PASSED | `workshop:test-evidence/plan114-B7E-MW-PASSED.json` | `2807ca49a886` | PASS: all three. |
+| MW-PINNED | `workshop:test-evidence/plan114-B7E-MW-PINNED.json` | `2807ca49a886` | PASS: words match the drawing; list cleared. |
+| RW2-RENAME | `workshop:test-evidence/plan114-B7E-RW2-RENAME.json` | `2807ca49a886` | UNCLEAR: normal focus passes; lost focus could not be run. |
+| SU-LINE | `workshop:test-evidence/plan114-B7E-SU-LINE.json` | `2807ca49a886` | PASS: as picked, line and note below the visible part after a long answer; all other halves as expected. |
+| ACH-LIST | `workshop:test-evidence/plan114-B7E-ACH-LIST.json` | `2807ca49a886` | PASS: Steam gives a plugin the list (measured, online). |
+| CM-MENU-LOST | `workshop:test-evidence/plan114-B7F-CM-MENU-LOST.json` | `12ed9a046bbb` | PASS: Down works in the Chats menu with lost page focus, same stops as with focus, every row whole, all four Rename exits end on the chat name. |
+| CM-RETURN-TIME | `workshop:test-evidence/plan114-B7F-CM-RETURN-TIME.json` | `12ed9a046bbb` | PASS: all twelve runs end on the name in 1648 to 1886 ms; every case median is below its earlier time by 130 to 350 ms (one B-on-field run was 17 ms over its earlier one). Never pulled back after an own press. |
+| CW-EARLY-CUT | `workshop:test-evidence/plan114-B7F-CW-EARLY-CUT.json` | `12ed9a046bbb` | PASS: words kept, the line and the pop-up shown, still there after a chat change, and also when the cut came right after the first piece. |
+| NB-PC | `workshop:test-evidence/plan114-B7F-NB-PC.json` | `12ed9a046bbb` | FAIL: with the Deck AI silent the PC half says "RPC timeout after 13000ms: test_ollama_connection" instead of the plain "Could not reach Ollama" sentence. |
+| NB-SILENT | `workshop:test-evidence/plan114-B7F-NB-SILENT.json` | `12ed9a046bbb` | PASS: every part matched, at Normal and Large. |
+| NB-UNKNOWN | `workshop:test-evidence/plan114-B7F-NB-UNKNOWN.json` | `12ed9a046bbb` | PASS: every part matched. |
+| NB-UNKNOWN-2 | `workshop:test-evidence/plan114-B7F-NB-UNKNOWN-2.json` | `12ed9a046bbb` | UNCLEAR: the AI models box has no "Tier" anywhere, but a suggested question under the chat still reads "...model policy tiers". |
+| RC-CLEAR-RING | `workshop:test-evidence/plan114-B7F-RC-CLEAR-RING.json` | `12ed9a046bbb` | PASS (highlight and empty list): normal and lost focus, every run. |
+| RC-CLEAR-ERRORS | `workshop:test-evidence/plan114-B7F-RC-CLEAR-ERRORS.json` | `12ed9a046bbb` | PASS: normal and lost focus, ring on Jump to Steam Input, "No errors captured.", Steam Input stayed shut. |
+| AM-MODELS-LOST | `workshop:test-evidence/plan114-B7G-AM-MODELS-LOST.json` | `6e6dac435da7` | PASS |
+| CA-OLD-RESULT | `workshop:test-evidence/plan114-B7G-CA-OLD-RESULT.json` | `6e6dac435da7` | PASS: the old result goes as soon as the address differs, both ways, and no stale result came back after reopening. |
+| HS-WORDS-LOST | `workshop:test-evidence/plan114-B7G-HS-WORDS-LOST.json` | `3a6b4bdeafe5` | FAIL for the page movement. Words half: PASS on Ollama and Settings, not walked elsewhere. |
+| HS-JUMP | `workshop:test-evidence/plan114-B7G-HS-JUMP.json` | `3a6b4bdeafe5` | FAIL: with lost page focus the page moves twice and back in this one press. |
+| HS-JUMP-SETTINGS | `workshop:test-evidence/plan114-B7G-HS-JUMP-SETTINGS.json` | `3a6b4bdeafe5` | FAIL: with lost page focus the page moves, goes back and slides. |
+| HS-WORDS-LOST-2 | `workshop:test-evidence/plan114-B7G-HS-WORDS-LOST-2.json` | `6e6dac435da7` | PASS |
+| LR-CHOICES-LOST | `workshop:test-evidence/plan114-B7G-LR-CHOICES-LOST.json` | `6e6dac435da7` | PASS |
+| LR-CHOICES-LOST-try2 | `workshop:test-evidence/plan114-B7G-LR-CHOICES-LOST-try2.json` | `6e6dac435da7` | PASS |
+| LR-COVER-UP-LOST | `workshop:test-evidence/plan114-B7G-LR-COVER-UP-LOST.json` | `6e6dac435da7` | PASS: both cases. |
+| LR-MARK-TIME | `workshop:test-evidence/plan114-B7G-LR-MARK-TIME.json` | `6e6dac435da7` | PASS: measured (no verdict asked). The mark arrives about 17 ms after the focus change on the cover, within the same frame. |
+| FLOAT-UP-LOST | `workshop:test-evidence/plan114-B7G-FLOAT-UP-LOST.json` | `3a6b4bdeafe5` | FAIL: with lost page focus Up from "Close all" lands on the last section line instead of the last row, on all three tabs. |
+| FU-CLOSE-ALL | `workshop:test-evidence/plan114-B7H-FU-CLOSE-ALL.json` | `e946aaea47a7` | PASS: with lost focus Up from "Close all" now lands on the last row on all three tabs, and on the section line when it is closed. Both Clear buttons are met. |

@@ -46,5 +46,5 @@ update and the grey words are tab 4, Permissions and About opened are tab 8, Cav
 
 `sh build.sh` joins the parts into `bonsai-board-22.html` (git-ignored). It reads the kit from board 2 and the waiting marks from board 11, so those folders must
 stay. The four font ids in `build.sh` are this page's own copies. `src/79-page.js` holds what is new on this page: the button's name, the comment box that opens on a
-press, the list of decided things, "Next", and the one-tap button. To look at it on a phone's size, one screen at a time, use a script that drives Chrome (the
-built-in browser's picture zoomed wrongly on 24 December).
+press, the list of decided things, "Next", and the one-tap button. `shoot.mjs` takes pictures at a phone's size, one screen at a time (the built-in browser's own
+picture was zoomed wrongly on 24 December).

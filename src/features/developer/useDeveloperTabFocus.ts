@@ -23,6 +23,7 @@ import type { MutableRefObject } from "react";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { FoldChainSection } from "../folded-tabs/FoldedSection";
+import { frozenClearNav, frozenLineNav } from "./developerRowsLogging";
 
 type Hosts = MutableRefObject<(HTMLElement | null)[]>;
 
@@ -76,6 +77,8 @@ export function useDeveloperTabFocus(ids: readonly string[]): {
         /* Found without moving anything: the walk's rule reads them ("Open sections as you walk", autoFold.ts). */
         firstStop: () => stopIn(firstHost(hostsFor(id))),
         lastStop: () => stopIn(lastHost(hostsFor(id))),
+        /* The last section ends on Clear frozen test chips while chips are pinned, else on the line above it. */
+        ...(id === "logging" ? { lastNav: () => (frozenClearNav.current ? frozenClearNav : frozenLineNav) } : null),
       })),
     // hostsFor only reads a ref: it is the same for every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps

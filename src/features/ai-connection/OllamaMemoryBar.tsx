@@ -41,7 +41,7 @@ import { MemorySplitHead, MemorySplitParts } from "./OllamaMemorySplit";
 import { MEMORY_BAR_WORDS, memoryBarFill, memoryBarGb, useOllamaMemoryBar, type MemoryBarView } from "./useOllamaMemoryBar";
 
 /** The Search tab's row id for the bar (bonsaiSettingsIndex.ts). */
-const MEMORY_BAR_ROW = "memory-bar";
+export const MEMORY_BAR_ROW = "memory-bar";
 
 /** The gap under the slider's box (the row's 6-point gap). */
 const GAP_ABOVE_PX = 6;

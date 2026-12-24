@@ -32,6 +32,8 @@ import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button, Focusable } from "@decky/ui";
 
 import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { panelLacksFocus } from "../../shared/dpad/lostFocusHop";
+import { takeStopInTabBody } from "../../shared/dpad/takeStopInTabBody";
 import { FOCUS_RING_BTN_CLASS, SETTINGS_GLASS_BTN } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 import { FOLD_ALL_HEIGHT_PX } from "./foldedTabs";
@@ -68,14 +70,22 @@ function sectionToReturnTo(tab: string, sections: readonly string[]): string {
  * section open, on into it from below, onto the control Down left. First Steam's own transfer onto the line, which is
  * inside the tab's column; then the section's own way in from below, a plain hop between siblings of that one column,
  * the same hop Up from the line under an open section makes (FoldedSection). Should that hop not land, the ring stays
- * on the line.
+ * on the line. While the panel's page has lost the browser's focus that hop moves nothing, and Up stopped on the line, past
+ * the section's rows (workshop:test-evidence/plan114-B7G-FLOAT-UP-LOST.json): there Steam's transfer goes straight onto
+ * the last control's own node.
  */
 function upFromButton(tab: string, chain: readonly FoldChainSection[]): void {
   const sections = chainIds(chain);
   const section = sectionToReturnTo(tab, sections);
   const intoSection = foldAllCameFromEnd(tab) && isSectionOpen(tab, sections, section);
+  const last = chain.find((s) => s.id === section);
+  if (intoSection && panelLacksFocus()) {
+    const stop = last?.lastStop?.();
+    const nav = last?.lastNav?.();
+    if (stop && nav && takeStopInTabBody(nav, stop)) return;
+  }
   if (!takeFoldLine(tab, section) || !intoSection) return;
-  chain.find((s) => s.id === section)?.enterFromBottom?.();
+  last?.enterFromBottom?.();
 }
 
 /** The button and its registered node: A opens or closes every section; the moves are the ones the header lists. */

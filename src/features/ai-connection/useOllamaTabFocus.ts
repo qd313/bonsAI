@@ -32,6 +32,9 @@ import { useCallback, useMemo, useRef } from "react";
 import { registerModalReturnFocusOwner } from "../../shared/dpad/modalReturnFocusRegistry";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
+import { MEMORY_BAR_ROW } from "./OllamaMemoryBar";
 import type { OllamaModelsButtonHandle } from "./OllamaModelsButton";
 
 /**
@@ -81,6 +84,8 @@ const KNOB = "[tabindex], button";
 export function useOllamaTabFocus() {
   const latencyWarningThumbHostRef = useRef<HTMLDivElement>(null);
   const ollamaKeepAliveThumbHostRef = useRef<HTMLDivElement>(null);
+  /* The knob's Steam node: with the AI on a PC it is the tab's last stop (`lastNav`). */
+  const keepAliveNavRef = useRef<NavRefHolder["current"]>(null);
   const kbToggleHostRef = useRef<HTMLDivElement>(null);
   const kbDownloadBtnRef = useRef<HTMLButtonElement>(null);
   const kbRemoveBtnRef = useRef<HTMLButtonElement>(null);
@@ -201,6 +206,7 @@ export function useOllamaTabFocus() {
         enterFromBottom: focusTuningLast,
         firstStop: findCustomTimeoutsToggle,
         lastStop: findTuningLast,
+        lastNav: () => (findMemoryBar() ? bonsaiSettingRowNav(MEMORY_BAR_ROW) : keepAliveNavRef),
       },
     ],
     [
@@ -217,6 +223,7 @@ export function useOllamaTabFocus() {
       findKbLast,
       findKbToggle,
       findTuningLast,
+      findMemoryBar,
       findReplyVerbosityThumb,
       findThinkingEffortRow,
       findWhereFirst,
@@ -226,6 +233,7 @@ export function useOllamaTabFocus() {
   return {
     latencyWarningThumbHostRef,
     ollamaKeepAliveThumbHostRef,
+    keepAliveNavRef,
     kbToggleHostRef,
     kbDownloadBtnRef,
     kbRemoveBtnRef,

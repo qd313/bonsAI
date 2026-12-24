@@ -18,7 +18,8 @@
  * Focus: Up from the switch goes to the section's line, Down from the pair to the next line (here none:
  * Data is the last section, so the floating Open all button), both handed in by the tab. Up from that
  * button comes back to Clear cache..., the pair's entry button (useSettingsTabFocus.ts). The pair is one
- * `Focusable` with `flow-children="horizontal"`. Clear all data... sits in a `Focusable` of its own (Search's "Clear all
+ * `Focusable` with `flow-children="horizontal"`. Each of the two sits in a `Focusable` of its own too: Clear cache... for that Up
+ * while the page has lost the browser's focus (CLEAR_CACHE_STOP), Clear all data... for Search (its "Clear all
  * data" jump, which has to land on it and not on the pair's entry button, Clear cache...). It sits inside a panel row, so it takes Steam's own 16 point inset
  * on each side like every other button on the tab.
  */
@@ -45,6 +46,9 @@ export type SettingsTabDataSectionProps = {
   /** Down from the pair: the next line. */
   onMoveDownFromLast: () => boolean;
 };
+
+/** Clear cache...'s own Steam node, apart from the pair's (useSettingsTabFocus.ts reads it). */
+export const CLEAR_CACHE_STOP = "clear-cache-button";
 
 const CLEAR_BUTTON_STYLE: React.CSSProperties = {
   flex: 1,
@@ -108,34 +112,41 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
           gap: 8,
         }}
       >
-        <Button
-          className={FOCUS_RING_BTN_CLASS}
-          ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("settings-clear-cache", el)}
-          data-bonsai-choice-entry="true"
-          onClick={() => {
-            rememberModalReturnFocus("settings-clear-cache");
-            onBeforeDeckyModal();
-            const handle = showModal(
-              <TwoButtonConfirmModal
-                title="Clear session cache?"
-                body="Clears this session from RAM: input, reply, thread, transparency, branches, attachments, timers. Does not change settings.json, Ollama, or image files on disk."
-                /*
-                  Two buttons, the action on the left and Cancel on the right where the ring starts (the Delete chat box's shape): an A
-                  pressed by habit clears nothing, and B is Cancel too.
-                */
-                actionLabel="Clear"
-                onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
-                onAction={() => {
-                  onResetSession();
-                  onCompleteDeckyModalClose(() => handle.Close());
-                }}
-              />,
-            );
-          }}
-          style={CLEAR_BUTTON_STYLE}
+        {/* Each of the pair is a stop of its own for a transfer: Up from the floating button while the page has lost its
+            focus lands on this one, whichever of the two Down left from. The wrapper takes the button's share of the row. */}
+        <Focusable
+          style={{ flex: 1, minWidth: 0, display: "flex" }}
+          {...({ navRef: bonsaiSettingRowNav(CLEAR_CACHE_STOP) } as Record<string, unknown>)}
         >
-          Clear cache...
-        </Button>
+          <Button
+            className={FOCUS_RING_BTN_CLASS}
+            ref={(el: HTMLElement | null) => registerModalReturnFocusOwner("settings-clear-cache", el)}
+            data-bonsai-choice-entry="true"
+            onClick={() => {
+              rememberModalReturnFocus("settings-clear-cache");
+              onBeforeDeckyModal();
+              const handle = showModal(
+                <TwoButtonConfirmModal
+                  title="Clear session cache?"
+                  body="Clears this session from RAM: input, reply, thread, transparency, branches, attachments, timers. Does not change settings.json, Ollama, or image files on disk."
+                  /*
+                    Two buttons, the action on the left and Cancel on the right where the ring starts (the Delete chat box's shape): an A
+                    pressed by habit clears nothing, and B is Cancel too.
+                  */
+                  actionLabel="Clear"
+                  onCancel={() => onCompleteDeckyModalClose(() => handle.Close())}
+                  onAction={() => {
+                    onResetSession();
+                    onCompleteDeckyModalClose(() => handle.Close());
+                  }}
+                />,
+              );
+            }}
+            style={CLEAR_BUTTON_STYLE}
+          >
+            Clear cache...
+          </Button>
+        </Focusable>
         {/* Its own stop for the Search tab's jump: the pair's node above enters on Clear cache. The wrapper takes the
             button's share of the row, so the two stay the same width. */}
         <Focusable

@@ -29,6 +29,8 @@ import { useCallback, useMemo, useRef } from "react";
 import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { FoldChainSection } from "../folded-tabs/FoldedSection";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
+import { CLEAR_CACHE_STOP } from "./SettingsTabDataSection";
 import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 
 /** What Steam navigates inside a section body. */
@@ -101,6 +103,7 @@ export function useSettingsTabFocus() {
         enterFromBottom: () => focusStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
         firstStop: () => findStop(hosts.current.get(id), false),
         lastStop: () => findStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
+        ...(id === "data" ? { lastNav: () => bonsaiSettingRowNav(CLEAR_CACHE_STOP) } : null),
       })),
     [],
   );

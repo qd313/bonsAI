@@ -52,6 +52,7 @@
  */
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
 import { leftActedInPlace, leftAtEdge } from "../../shared/dpad/leftEdge";
 
@@ -109,6 +110,8 @@ export type DeckFocusSliderThumbProps = {
   onBlur: (ev: React.FocusEvent) => void;
   onActivate?: () => void;
   nav: DeckFocusSliderThumbNavProps;
+  /** Filled with the knob's Steam node, for a transfer onto it. */
+  navRef?: NavRefHolder;
   onPointerSelect: (clientX: number) => void;
   getDotStyle: (state: DeckSliderThumbVisualState) => React.CSSProperties;
   hostRef?: React.Ref<HTMLDivElement>;
@@ -141,6 +144,7 @@ export function DeckFocusSliderThumb(props: DeckFocusSliderThumbProps) {
     onBlur,
     onActivate,
     nav,
+    navRef,
     onPointerSelect,
     getDotStyle,
     hostRef,
@@ -208,6 +212,7 @@ export function DeckFocusSliderThumb(props: DeckFocusSliderThumbProps) {
         flow-children="vertical"
         noFocusRing
         {...thumbNav}
+        {...(navRef ? ({ navRef } as Record<string, unknown>) : null)}
         onActivate={onActivate}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -254,6 +259,8 @@ export type DeckFocusSliderProps = {
   onStepRight: () => void;
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
+  /** Filled with the knob's Steam node, for a transfer onto it. */
+  thumbNavRef?: NavRefHolder;
   editToggle?: boolean;
   getThumbDotStyle: (state: DeckSliderThumbVisualState) => React.CSSProperties;
   belowTrack?: React.ReactNode;
@@ -309,6 +316,7 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
     onStepRight,
     onMoveUp,
     onMoveDown,
+    thumbNavRef,
     editToggle = false,
     getThumbDotStyle,
     belowTrack,
@@ -463,6 +471,7 @@ export function DeckFocusSlider(props: DeckFocusSliderProps) {
                 : undefined
             }
             nav={thumbNav}
+            navRef={thumbNavRef}
             onPointerSelect={onSelectClientX}
             getDotStyle={getThumbDotStyle}
             hostRef={thumbHostRef}

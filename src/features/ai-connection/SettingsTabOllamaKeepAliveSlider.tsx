@@ -31,6 +31,7 @@ import {
   DeckFocusSlider,
   type DeckSliderThumbVisualState,
 } from "./DeckFocusSlider";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { clientXToPct, indexToPct, pctToIndex } from "./deckSliderMath";
 
 export type SettingsTabOllamaKeepAliveSliderProps = {
@@ -40,11 +41,13 @@ export type SettingsTabOllamaKeepAliveSliderProps = {
   thumbHostRef?: React.Ref<HTMLDivElement>;
   onMoveUp?: () => boolean;
   onMoveDown?: () => boolean;
+  /** Filled with the knob's Steam node (useOllamaTabFocus.ts). */
+  thumbNavRef?: NavRefHolder;
 };
 
 /** Single-thumb track with discrete slots matching Ollama `keep_alive` presets (0s … 240m). */
 export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAliveSliderProps) {
-  const { value, onChange, thumbHostRef, onMoveUp, onMoveDown } = props;
+  const { value, onChange, thumbHostRef, onMoveUp, onMoveDown, thumbNavRef } = props;
   const maxIdx = OLLAMA_KEEP_ALIVE_ORDER.length - 1;
   const index = indexOfOllamaKeepAlive(value);
   const thumbPct = useMemo(() => indexToPct(index, maxIdx), [index, maxIdx]);
@@ -111,6 +114,7 @@ export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAli
       onStepRight={() => applyIndex(Math.min(maxIdx, index + 1))}
       onMoveUp={onMoveUp}
       onMoveDown={onMoveDown}
+      thumbNavRef={thumbNavRef}
       editToggle
       getThumbDotStyle={getThumbDotStyle}
     />

@@ -86,7 +86,9 @@ export function navigationRows(args: {
 }
 
 /** The Frozen test chips line's own Steam node: Clear goes away on its press, and the ring goes there. */
-const frozenLineNav: NavRefHolder = { current: null };
+export const frozenLineNav: NavRefHolder = { current: null };
+/** The Clear frozen test chips button's: empty while no chip is pinned, as the button is not drawn then. */
+export const frozenClearNav: NavRefHolder = { current: null };
 
 /**
  * The Logging & exports section's rows, in order: the app log level, Open Permissions (only while Save files
@@ -224,6 +226,7 @@ export function loggingRows(args: {
           <DevButtonRow
             label="Clear frozen test chips"
             nav={nav}
+            navRef={frozenClearNav}
             onClick={() => args.setFrozenChips([])}
             handRingOn={() => void takeHolderFocus(frozenLineNav)}
           >

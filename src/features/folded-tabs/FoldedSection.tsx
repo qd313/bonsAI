@@ -79,6 +79,11 @@ export interface FoldChainSection {
   firstStop?: () => HTMLElement | null;
   /** The control `enterFromBottom` puts the ring on, found without moving it; null when it is not on screen. */
   lastStop?: () => HTMLElement | null;
+  /**
+   * The last section only: Steam's node of the row `lastStop` is in, for Up from the floating button while the page has
+   * lost the browser's focus and the plain hop of `enterFromBottom` moves nothing (FoldAllButton.tsx).
+   */
+  lastNav?: () => NavRefHolder | null;
 }
 
 /** The registered nav id of tab `tab`'s line for section `section`. */

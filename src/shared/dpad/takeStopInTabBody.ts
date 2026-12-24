@@ -3,7 +3,7 @@
  * Purpose: One way for the Ollama and Settings tabs' buttons in rows of their own to take the highlight: Steam's transfer onto
  *          the row's node, then a look whether it landed.
  * Used for: OllamaModelsButton.tsx, OllamaLocalSetupBlock.tsx, OllamaWhereAiRunsSection.tsx, KnowledgeBaseSection.tsx,
- *           VoiceInputSettingsSection.tsx and SettingsTabCharacterSection.tsx.
+ *           VoiceInputSettingsSection.tsx, SettingsTabCharacterSection.tsx and FoldAllButton.tsx (Up from it).
  * Solves: Without the browser's focus Steam draws its mark a moment after the transfer returns, so the look straight after
  *         it said "no", and the second try (`focusInTabBody`) placed the page while Steam's own glide was on its way.
  *         The two fight: the page jumps, jumps back and glides (workshop:test-evidence/plan114-B7G-HS-JUMP.json).

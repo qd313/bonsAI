@@ -177,6 +177,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
   const {
     latencyWarningThumbHostRef,
     ollamaKeepAliveThumbHostRef,
+    keepAliveNavRef,
     kbToggleHostRef,
     kbDownloadBtnRef,
     kbRemoveBtnRef,
@@ -355,6 +356,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
                     value={ollamaKeepAlive}
                     onChange={setOllamaKeepAlive}
                     thumbHostRef={ollamaKeepAliveThumbHostRef}
+                    thumbNavRef={keepAliveNavRef}
                     onMoveUp={latencyTimeoutsCustomEnabled ? focusLatencyWarningThumb : focusCustomTimeoutsToggle}
                     onMoveDown={() => downFromKeepAlive(() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "tuning"))}
                   />

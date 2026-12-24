@@ -8,6 +8,257 @@ Strikeout titles match the original roadmap bug list. Items awaiting on-Deck QA 
 
 ---
 
+## Closed by plan 114's Deck checks, moved 2026-12-24
+
+### A star dimmed because no PC address is set says "PC did not answer" (closed 2026-12-23)
+
+- ★ `[ollama]` `[ui]` **A star dimmed because no PC address is set says "PC did not answer"** — **OPEN, found 2026-12-23 (plan 114, lane ST).**
+  Picked on board 17, tab 3, A: it will say "No PC address". Built by lane PA, not landed.
+
+**Closed 2026-12-23 (plan 114):** It now says "No PC address" (`3be156216`). Seen on the Deck, test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-STAR.json`).
+
+### Test on the Ollama tab says Ollama was started when nothing was started (closed 2026-12-23)
+
+- ★ `[ollama]` **Test on the Ollama tab says Ollama was started when nothing was started** — **OPEN, found 2026-12-23 (plan 114, lane SA).**
+  It reads "Ollama was started but the health check still failed" (`py_modules/backend/ollama/ollama_connection_test.py`, about line 205).
+
+**Closed 2026-12-23 (plan 114):** It now says it could not reach Ollama (`a85f07f3a`). Seen on the Deck, test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-TEST-WORDS.json`).
+
+### A refused download's old line stays after downloads are switched off and on (closed 2026-12-23)
+
+- ★ `[ollama]` **A refused download's old line stays after downloads are switched off and on** — **OPEN, found 2026-12-23 (plan 114, lane RD).**
+  After a download was refused twice, switching downloads off and on from another tab leaves the old line until the next press.
+
+**Closed 2026-12-23 (plan 114):** The line goes once downloads are allowed again from any tab (`901ff1dc9`). Seen on the Deck, test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-REFUSED.json`).
+
+### A question stopped before any words shows "Request cancelled." as if the AI said it (closed 2026-12-23)
+
+- ★ `[reply]` **A question stopped before any words shows "Request cancelled." as if the AI said it** — **OPEN, found 2026-12-23 (plan 114).**
+  It sits in an answer bubble and has no Retry. Picked on board 17, tab 2, A: a "Stopped." line and the round arrow. Built by lane PB, not landed.
+
+**Closed 2026-12-23 (plan 114):** It now says "Stopped." and has its round arrow (`03c4bf4b2`). Seen on the Deck, test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-STOPPED.json`).
+
+### In Settings, the Accent intensity menu is taller than the room under it, so the last choice, "Wild", cannot be seen (closed 2026-12-23)
+
+- ★ `[ui]` **In Settings, the Accent intensity menu is taller than the room under it, so the last choice, "Wild", cannot be seen** — **OPEN, found 2026-12-20 (plan 112 block B0c2); older than the plan.**
+  The ring goes to "Wild" but its row lies under the bottom bar, so a person can press A on a row they cannot see. Seen on the Deck with the outside monitor (855 by 766, Normal text): `workshop:test-evidence/plan112-B0c2-MENU-ACCENT.json`, picture `workshop:test-evidence/plan112-B0c2-MENU-ACCENT-c-ring-on-wild.png`. Not looked at on the Deck's own screen. Same family as the chats menu cut at Large text just below: draw both together, since the fix changes what is seen.
+  **Before, 2026-12-23:** at Normal text "Wild" is wholly hidden; at Large only its name shows (`workshop:test-evidence/plan114-B1-ACCENT-BEFORE.json`). Picked on board 13: the menu opens upward. Not on the Deck yet, row **P114-MN-ACCENT**.
+
+**Closed 2026-12-23 (plan 114):** The menu opens upward and all four choices are whole at Normal and at Large (`f58b3fb8d`, `5fb8fd47b`), test build `4bb2e160bc73` (`workshop:test-evidence/plan114-B7-ACCENT.json`). The row at the pane's top cannot be set up on the monitor, so a test holds it.
+
+### At Text size Large the chats menu cuts "Save to Desktop note" short, to "Save to Desktop no" (closed 2026-12-23)
+
+- ★ `[ui]` **At Text size Large the chats menu cuts "Save to Desktop note" short, to "Save to Desktop no"** — **OPEN, found 2026-12-19 (plan 112 block 0, outside monitor); older than the plan.**
+  Seen at Large on the outside monitor (picture `workshop:test-evidence/plan112-B0-LARGE-chats-menu.png`). Picked on board 13: the button says "Save to Desktop".
+  **Before, 2026-12-23:** nothing is cut at Normal; at Large the screen reads "Save to Desktop no" (`workshop:test-evidence/plan114-B1-CHATS-BEFORE.json`). Not on the Deck yet, row **P114-MN-CHATS**.
+
+**Closed 2026-12-23 (plan 114):** The button says "Save to Desktop" and is whole at both sizes (`9d8f0b4e4`), test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-CHATS.json`).
+
+### Greyed rows of the paperclip's menu look usable (closed 2026-12-23)
+
+- ★ `[ui]` **Greyed rows of the paperclip's menu look usable** — **OPEN, found 2026-12-23 (plan 114, lane WC).**
+  Both rows look the same as working ones (`workshop:test-evidence/plan114-B1-P113-PAPERCLIP-FIRST-ROW.json`). Built (`841851a9f`), not landed. Row **P114-WC**. The menu not reopening after a screenshot is meant.
+
+**Closed 2026-12-23 (plan 114):** The words look faded and the highlight stays bright (`a3f08ea7c`, `c2c222b83`), test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-PAPERCLIP.json`).
+
+### The ring on the last row of the screenshot picker has its bottom line cut (closed 2026-12-23)
+
+- ★ `[ui]` **The ring on the last row of the screenshot picker has its bottom line cut** — **OPEN, found 2026-12-23 (plan 114, Deck block 2).**
+  Seen with `workshop:test-evidence/plan114-B2-DOCK-PADDING.json` step 6. Lane WC (`022205f08`) is built, not landed. Row **P114-WC**.
+
+**Closed 2026-12-23 (plan 114):** The ring is whole (`138abeacc`), seen at Normal text, test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-PICKER-END.json`).
+
+### A slider's ring pokes about 3 pixels out of its card at both ends (closed 2026-12-23)
+
+- ★ `[ui]` **A slider's ring pokes about 3 pixels out of its card at both ends** — **OPEN, found 2026-12-23 (plan 114, measured in the slider pictures).**
+  The card runs from 1564 to 1891 and the ring from 1561 to 1894 (`workshop:test-evidence/plan114-B1-SLIDER-PIXELS.json`). Lane KS2 is built, not landed. Row **P114-KS2-SLIDER**.
+
+**Closed 2026-12-23 (plan 114):** The ring stays inside its card at both ends, Normal and Large (`066a71961`), test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-SLIDER-END.json`).
+
+### With the ring in the dock (paperclip, mode, mic, Ask), every Left or Right press moves the answer behind it by about 70 points (closed 2026-12-23)
+
+- ★★ `[focus]` **With the ring in the dock (paperclip, mode, mic, Ask), every Left or Right press moves the answer behind it by about 70 points** — **OPEN, found 2026-12-19 (plan 111 block O3, outside screen, build `08186b4d453e`).**
+  In the middle of a long answer the answer drifts towards its end, 0 to 5,950 points in about 80 presses, so a person loses their place. It is not the paperclip menu's doing. Not known if older than the Steam update of 19 December (`workshop:test-evidence/plan111-P111-PAPERCLIP-MENU-HIDDEN-O3.json`). Row **P111-DOCK-LEFT-RIGHT-SCROLLS** in [testing-plan-111.md](../testing-plan-111.md).
+  **Measured 2026-12-23, two causes:** Steam keeps 80 points free under the pane, so every press asks for 72; our own move onto the mic asks for 321 more (`workshop:test-evidence/plan114-B1-DOCK.json`). The fix is lane DK's job; nothing is on the Deck yet, row **P114-DK**.
+  A margin rule cut it to 53 a press from 72 (`workshop:test-evidence/plan114-B1-DOCK-MARGIN.json`); a padding rule tried in the live page held 0 (`plan114-B2-DOCK-PADDING.json`, the auditor has not read it yet). Lane DK not landed.
+
+**Closed 2026-12-23 (plan 114):** Walking the row no longer moves the answer (`1f6f4284a`, `6e65de7c7`), test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-DOCK-REAL.json`, `workshop:test-evidence/plan114-B7-DOCK-LEAVE.json`).
+
+### Coming back from Steam's menu can put the highlight round the whole long answer (closed 2026-12-23)
+
+- ★★ `[focus]` **Coming back from Steam's menu can put the highlight round the whole long answer** — **OPEN, found 2026-12-23 (plan 114, lane WA).**
+  The next Down then jumps past all of it (`workshop:test-evidence/plan114-B1-P113-LEFT-RIGHT-MENU.json`). Built, not landed. Row **P114-WA**.
+
+**Closed 2026-12-23 (plan 114):** Right comes back to the answer part you left (`23eb7b83a`, `42f7620ca`), test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-MENU-BACK.json`, `workshop:test-evidence/plan114-B7-DOWN-WHOLE.json`).
+
+### The highlighted question slides under the chat's title while its answer is written (closed 2026-12-23)
+
+- ★★ `[focus]` **The highlighted question slides under the chat's title while its answer is written** — **OPEN, found 2026-12-23 (plan 114, lane WA).**
+  Its first line ends up hidden (`workshop:test-evidence/plan114-B1-P113-RETRY-AFTER-FINISH.json`). Built, not landed. Row **P114-WA**.
+
+**Closed 2026-12-23 (plan 114):** It stays readable under the title while the answer is written (`b0c6dc55d`), one clean run, test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-QUESTION-TOP.json`).
+
+### Steam's on-screen keyboard covers the whole question box (closed 2026-12-23)
+
+- ★★★ `[focus]` `[ui]` **Steam's on-screen keyboard covers the whole question box** — **OPEN, found 2026-12-23 (plan 114, Deck block 2, outside monitor).**
+  A person cannot see what they type. Cause: since 8 October (plan 84) bonsAI holds its own panel height, so the Deck's screen very likely has it too (not looked at, it needs the cable out).
+  Evidence `workshop:test-evidence/plan114-B2-KEYBOARD.json`. Lane KY (`0a520e50c`) is built; it waits for a second reader and the Deck. Row **P114-KY**.
+
+**Closed 2026-12-23 (plan 114):** The question box stays above the keyboard (`8c0b7a912`, `bc6dd99d4`), outside monitor, test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-KEYBOARD-REAL.json`, `workshop:test-evidence/plan114-B7-KEYBOARD-OTHER.json`). The Deck's own screen is not looked at.
+
+### On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first (closed 2026-12-23)
+
+- ★ `[focus]` **On Show details, A leaves the ring on the "Hide details" line, and the first chip is two Downs away; with a long Session list the ring walks all of it first** — **VERIFY for the long list, fixed 2026-12-14 (plan 111 lane SD, `fbb75dadc`, `43f46d8c6`); was OPEN, seen 2026-12-11 on the Deck (plan 110 blocks 4 and 5, build `928f0c438`).**
+  The Session box now lists the newest five questions and a line "Show all 25"; A on it shows every question with the ring on the first one that was hidden. The note between "Hide details" and the chips stays a stop (D148, board 10, tab 1: Today; nothing built for it). **Deck 2026-12-15:** the list itself passes; the seven-press line could not hold, because a chat that has summed itself up has a "What the AI remembers" card that takes 6 presses first, and whether that stop is wanted is the maintainer's call. Owes row **P111-SD-SESSION-LIST-01** (the Deck): fewer than 29 presses from the Session chip to the question box. On the checks page for your yes or no (2026-12-16). [Long notes](../roadmap-details-3.md#on-show-details-a-leaves-the-ring-on-the-hide-details-line-and-the-first-chip-is-two-downs-away-with-a-long-session-list-the-ring-walks-all-of-it-first-plan-112-third-pass)
+  **2026-12-23:** every stop met once in 14 presses on the Deck, the auditor has not read it yet (`workshop:test-evidence/plan114-B2-P111-SD-SESSION-LIST-01.json`).
+
+**Closed 2026-12-23 (plan 114):** Every stop met once in 14 presses with the long list, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P111-SD-SESSION-LIST-01.json`). Row P111-SD-SESSION-LIST-01.
+
+### A kept half answer could end with a stray mark, such as a lone bold mark (closed 2026-12-23)
+
+- ★ `[reply]` **A kept half answer could end with a stray mark, such as a lone bold mark** — **VERIFY, fixed 2026-12-15 (plan 111 lane SK, `b255e2313`); was OPEN, seen on the Deck 2026-12-15 (block P11b).**
+  The kept text of a stopped or broken-off answer now loses a mark cut in half at its very end. The words never change, and a finished answer is not touched. [Dated notes](../roadmap-details-3.md#a-kept-half-answer-could-end-with-a-stray-mark-such-as-a-lone-bold-mark). **Still owed:** a Stop whose raw text is known. Row **P111-PARTIAL-STRAY-MARK** in [testing-plan-111.md](../testing-plan-111.md). On the checks page for your yes or no (2026-12-16).
+
+**Closed 2026-12-23 (plan 114):** No stray star in 9 of 9 and no lost letters, test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-NUMBER-21.json`, `workshop:test-evidence/plan114-B3-P111-PARTIAL-STRAY-MARK.json`). Row P111-PARTIAL-STRAY-MARK.
+
+### With the AI on a PC, a star on a model the PC does not have gives no notice (closed 2026-12-23)
+
+- ★ `[ollama]` `[ui]` **With the AI on a PC, a star on a model the PC does not have gives no notice** — **VERIFY, fixed 2026-12-23 (plan 114 lane ST, `1dddfa904`); was a known gap, noted 2026-12-15 (plan 111 lane BX, `0f4e2b2df`).**
+  Pressing the star of a model Ask passes over gives the reason in the box's own words ("Your licence setting would not use this one." or "Skipped: too big"). With the AI on a PC that lacks the model the box has no words for it, so nothing is shown. The Deck could not make the case, since no model is on the Deck only (`workshop:test-evidence/plan111-P111-BX-STAR-PC-DECK-ONLY-p11c.json`). Row **P111-BX-STAR-PC-SILENT** in [testing-plan-111.md](../testing-plan-111.md).
+  The star is now dimmed with the reason under the name. Owes row **P114-ST** in [testing-plan-114.md](../testing-plan-114.md).
+
+**Closed 2026-12-23 (plan 114):** The star is dimmed with its reason under the name (`1dddfa904`), test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-STAR.json`). Row P114-ST.
+
+### A download refused twice while the screen says downloads are on leaves no reason on screen (closed 2026-12-23)
+
+- ★ `[ollama]` **A download refused twice while the screen says downloads are on leaves no reason on screen** — **VERIFY, fixed 2026-12-23 (plan 114 lane RD, `f8c41a562`, `2a4f28190`); was found 2026-12-22 (plan 113), by reading and a test.**
+  The "Failed" line goes away within about 1.5 seconds (`src/features/ai-connection/useLocalOllamaSetupFlow.tsx`). Very narrow.
+  The reason now stays until the next press. Owes row **P114-RD** in [testing-plan-114.md](../testing-plan-114.md).
+
+**Closed 2026-12-23 (plan 114):** The reason stays until the next press (`f8c41a562`, `2a4f28190`), test build `e2ba2a0b8c02` (`workshop:test-evidence/plan114-B7-REFUSED.json`). Row P114-RD.
+
+### Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed (closed 2026-12-23)
+
+- ★★ `[focus]` `[chat]` **Show details: on some chats the D-pad cannot reach the "This answer / Session" tab strip, so "Sum up this chat" cannot be pressed** — **VERIFY, fixed 2026-11-10 (plan 103); PASSED on the Deck 2026-11-10 with the page in focus; the out-of-focus half rests on tests.**
+  The strip and the chip grid now have their own D-pad stops. On the Deck the strip was always reachable, so the old sighting did not happen again. [Long notes](../roadmap-details-2.md#show-details-on-some-chats-the-d-pad-cannot-reach-the-this-answer--session-tab-strip-so-sum-up-this-chat-cannot-be-pressed).
+
+**Closed 2026-12-23 (plan 114):** Down from Hide details lands on the strip with the page's focus lost too (`71289b739`), test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-NUMBER-1.json`). Rows P103-DETAILS-STRIP-01.
+
+### Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all (closed 2026-12-23)
+
+- ★★ `[ollama]` **Cancel on a model download was only heard when Ollama printed a line, and three short setup steps did not hear it at all** — **VERIFY, fixed 2026-11-19 (cancel and slow controls round).**
+  Now a watcher ends a download whether or not it prints, and waking Ollama and the keys warm-up hear a Cancel; two slow steps are left uninterrupted on purpose. A Cancel part way and an early Cancel both passed on the Deck. **Deck 2026-12-15 (plan 111 block 1Ab): row CANCEL1118-PULL-EARLY could not run, a third night** (the plugin restarts a frozen Ollama after about 17 seconds, so the waiting steps cannot be stretched; `workshop:test-evidence/plan111-CANCEL1118-PULL-EARLY-1Ab.json`). It is on the yes-or-no list in [testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no). [Long notes](../roadmap-details-3.md#cancel-on-a-model-download-was-only-heard-when-ollama-printed-a-line-and-three-short-setup-steps-did-not-hear-it-at-all-plan-112-third-pass)
+
+**Closed 2026-12-23 (plan 114):** A Cancel while Ollama was still being started was heard in 367 ms, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B3-CANCEL1118-PULL-EARLY.json`). Row CANCEL1118-PULL-EARLY.
+
+### The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine) (closed 2026-12-23)
+
+- ★★ `[ollama]` **The first popup says the download is about 4.6 GB; the real total is about 6.1 GB (about 6.9 GB with the speech models and the voice engine)** — **VERIFY, fixed 2026-11-17 (plan 105).**
+  The popup now gives the real totals. The whole first-time setup passed on the Deck 2026-11-20; row **P105-FIRST-RUN-STEPS-01** passed again on 2026-12-02 (plan 109 block W2) and keeps only the second language owed. **Still owed:** the second language, which could not be read: reading the code shows no translated words (2026-12-16, COULD NOT RUN, `workshop:test-evidence/plan111-P111-W25-SECOND-LANGUAGE.json`). Plan 114 tries Steam in Japanese once; on the checks page for your yes or no. [Long notes](../roadmap-details-3.md#the-first-popup-says-the-download-is-about-46-gb-the-real-total-is-about-61-gb-about-69-gb-with-the-speech-models-and-the-voice-engine-plan-112-third-pass)
+
+**Closed 2026-12-23 (plan 114):** The popup gives the real totals; the whole setup passed on 2026-11-20. The second-language check is closed without the Deck: there is no second language (plan 114 check 18).
+
+### After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box (closed 2026-12-23)
+
+- ★★ `[ui]` **After you stop an answer, leave that chat and come back, Down from the answer loops and never reaches the question box** — **VERIFY, fixed 2026-11-20 (plan 107).**
+  Down from a stopped answer now goes on to the chips and the question box, never back up to Retry; the three small gaps that followed (Up from the chips, Down from Copy, Left from Copy on a warning) were fixed and passed on the Deck 2026-12-02 (plan 109 lane FA, row P109-FA-STOPPED-GAPS-01, `workshop:test-evidence/plan109-P109-FA-STOPPED-GAPS-01.json`). **Still owed:** a clean round 3 reading. On the checks page for your yes or no (2026-12-16). [Long notes](../roadmap-details-3.md#after-you-stop-an-answer-leave-that-chat-and-come-back-down-from-the-answer-loops-and-never-reaches-the-question-box-plan-112-third-pass)
+
+**Closed 2026-12-23 (plan 114):** A clean walk down to the question box, both parts whole, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B3-P107-FL-STOPPED-DOWN-01.json`). Row P107-FL-STOPPED-DOWN-01.
+
+### Three small wordings under an answer: a set of choices that could not be read, a checklist with no sentences, and the "No close match" line when nothing is covered (closed 2026-12-23)
+
+- ★★ `[reply]` `[ui]` **Three small wordings under an answer: a set of choices that could not be read, a checklist with no sentences, and the "No close match" line when nothing is covered** — **VERIFY, fixed 2026-12-15 (plan 111 lane NW, `4e2ef200e`, `35acacea3`, `02490cd5a`, `cc398b7d5`, `fb46ce49f`; D150, board 11, tabs 6 and 7).**
+  **Tab 7, the notes line with no cover: A,** the line goes under the answer. Passed on the Deck's own screen 2026-12-15: last line with no cover, above the closed cover with "Hide more"; one unclear detail, a leading dash in one view (`workshop:test-evidence/plan111-P111-NW-NOTES-LINE-p11b.json`; row **P111-NW-NOTES-LINE**). **Tab 6, both calls** (an answer that was only unreadable choices says what happened and what to do, row **P111-NW-UNREAD-CHOICES**; a checklist alone with no bubble above it, row **P111-NW-LIST-ALONE**) cannot be made on the Deck on purpose: tests only, on the yes-or-no list in [testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no).
+
+**Closed 2026-12-23 (plan 114):** The unreadable-choices words and the checklist alone were seen with a stand-in AI, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B3-P111-NW-UNREAD-CHOICES.json`, `workshop:test-evidence/plan114-B3-P111-NW-LIST-ALONE.json`); the notes line passed on 2026-12-15. The list's look is for your eye.
+
+### The AI models box: four looks picked on board 11, for the Deck's own screen (closed 2026-12-23)
+
+- ★★ `[ollama]` `[ui]` **The AI models box: four looks picked on board 11, for the Deck's own screen** — **VERIFY, fixed 2026-12-15 (plan 111 lane BX, `b7d647c6f`, `1e958c2bd`, `4eb207920`, `d9e86e588`, `0f4e2b2df`, `ae964031b`; D150, board 11, tabs 1 to 4).**
+  [Dated notes](../roadmap-details-3.md#the-ai-models-box-four-looks-picked-on-board-11-for-the-decks-own-screen). **Still owed:** the notice on a star of a model Ask passes over (**P111-BX-STAR-DIMMED**, could not run on 2026-12-15 and again on 2026-12-16: moondream is not a model Ask passes over; `workshop:test-evidence/plan111-P111-BX-STAR-DIMMED-v2.json`). On the checks page for your yes or no (2026-12-16). A star on a model the PC lacks gives no notice: own entry in Bugs.
+  **2026-12-23:** that notice passed on the Deck, the auditor has not read it yet (`workshop:test-evidence/plan114-B2-P111-BX-STAR-DIMMED.json`).
+
+**Closed 2026-12-23 (plan 114):** The last owed check, the notice on a star of a passed-over model, showed word for word, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P111-BX-STAR-DIMMED.json`). Row P111-BX-STAR-DIMMED.
+
+### In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel (closed 2026-12-23)
+
+- ★★★ `[ui]` **In every "are you sure?" box the ring starts for a moment on the button that wipes, before it moves to Cancel** — **VERIFY, fixed 2026-12-15 (plan 111 lane ST, `b86554115`, `e03934ac8`); passed by the session's reading, a weak test; put back from Done in sweep K8 on the auditor's reading.**
+  Nothing was cleared or deleted in any run: three fast As 80 and 100 ms apart, and A held for 2 seconds, on "Clear cache..." and on "Delete chat" of an own empty chat (`workshop:test-evidence/plan111-P111-CONFIRM-GAP-s4.json`). **Still owed:** no press was shown landing inside the half second, and the rig cannot make one. It is on the maintainer's yes-or-no list ([testing-plan-111.md](../testing-plan-111.md#checks-that-cannot-be-made-your-yes-or-no)). [Long notes](../roadmap-details-3.md#in-every-are-you-sure-box-the-ring-starts-for-a-moment-on-the-button-that-wipes-before-it-moves-to-cancel-plan-112-third-pass)
+  **2026-12-23:** two of two fast presses did nothing and the slow one cleared, passed on the Deck, the auditor has not read it yet (`workshop:test-evidence/plan114-B2-P111-CONFIRM-GAP.json`).
+
+**Closed 2026-12-23 (plan 114):** Two of two fast presses did nothing and the slow one cleared, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P111-CONFIRM-GAP.json`). Row P111-CONFIRM-GAP.
+
+### Hidden spoiler box stays shut on games with no Steam ID and on name-first questions (closed 2026-12-23)
+
+- ★★ `[KB]` **Hidden spoiler box stays shut on games with no Steam ID and on name-first questions** — **VERIFY, landed 2026-09-15, unit-tested; STRAT-SPOIL-NAME-01 is UNCLEAR, not a pass.** A game known only by name opens its box; name-first and knowledge base off passed on the Deck. 2026-12-15 (plan 111): half 2 PASSES, half 1 UNCLEAR (`workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01-d1f.json`, `plan111-STRAT-SPOIL-NAME-01.json`); earlier, 9 November, two boss questions got no box. On the checks page for your yes or no (2026-12-16). [Long notes](../roadmap-kb-details.md#hidden-spoiler-box-stays-shut-on-games-with-no-steam-id-and-on-name-first-questions-plan-112-third-pass)
+
+**Closed 2026-12-23 (plan 114):** STRAT-SPOIL-NAME-01 passed with its control, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B5-STRAT-SPOIL-NAME-01.json`).
+
+### Thumbs-down: after Undo with a game running, Down stopped on the notes block (closed 2026-12-23)
+
+- ★★ `[KB]` **Thumbs-down: after Undo with a game running, Down stopped on the notes block** — **VERIFY, landed 2026-11-02 (plan 102 lane C, `1d262a94`, `8ce44695`), unit-tested; UNCLEAR on the Deck 2026-11-03; NOT REPRODUCIBLE again 2026-11-09 and a third time 2026-11-10.**
+  [Dated notes](../roadmap-kb-details.md#thumbs-down-after-undo-with-a-game-running-down-stopped-on-the-notes-block).
+  [Dated notes](../roadmap-kb-details.md#thumbs-down-after-undo-with-a-game-running-down-stopped-on-the-notes-block).
+
+**Closed 2026-12-23 (plan 114):** Down after Undo moved on 12 of 12 presses with the page's focus really lost, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P102-UNDO-FOCUS-01.json`). Row P102-UNDO-FOCUS-01.
+
+### With the panel's page out of focus, Down from the notes block skips the open details panel and lands on the suggestion chips (closed 2026-12-23)
+
+- ★★ `[KB]` `[focus]` **With the panel's page out of focus, Down from the notes block skips the open details panel and lands on the suggestion chips** — **VERIFY, fixed 2026-11-10 (plan 103 lane F1, `7f9fa7df`, `b1827281`); PASSED on the Deck 2026-11-10 with the page in focus; the out-of-focus half still rests on tests. Was OPEN, found 2026-11-02 (plan 102 lane C, in the test setup).**
+  [Dated notes](../roadmap-kb-details.md#with-the-panels-page-out-of-focus-down-from-the-notes-block-skips-the-open-details-panel-and-lands-on-the-suggestion-chips).
+  [Dated notes](../roadmap-kb-details.md#with-the-panels-page-out-of-focus-down-from-the-notes-block-skips-the-open-details-panel-and-lands-on-the-suggestion-chips).
+
+**Closed 2026-12-23 (plan 114):** Down reaches the open details with the page's focus lost, test build `d2960bb6c419` (`workshop:test-evidence/plan114-B7-NUMBER-1.json`), after `71289b739`. Row P103-DETAILS-STRIP-01.
+
+### Headline first weakens the honest "no notes" opening on marked turns that keep their notes (closed 2026-12-23)
+
+- ★★ `[KB]` **Headline first weakens the honest "no notes" opening on marked turns that keep their notes** — **VERIFY, fixed 2026-12-01 (plan 109 lane KH1, `ce9f9dbee`, `557f66bba`, `6a7896701`); the switch is ON.** On a turn the plugin marks as "the notes do not cover this", the Headline-first order now steps aside, so the reply opens with the honest sentence. A test pins the switch on. Owes row **P109-KH1-HONEST-OPENING-01** in [testing-plan-109.md](../testing-plan-109.md). [Long notes](../roadmap-kb-details.md#headline-first-weakens-the-honest-no-notes-opening-on-marked-turns-that-keep-their-notes-plan-112-third-pass)
+  **2026-12-23:** that row passed on the Deck, the auditor has not read it yet (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`).
+
+**Closed 2026-12-23 (plan 114):** Marked in 2 of 3 wordings, both times opening with the honest sentence, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P109-KH1-HONEST-OPENING-01.json`). The third wording is its own entry in Bugs.
+
+### Two checks that need the page out of focus (closed 2026-12-23)
+
+- **Two checks that need the page out of focus can only be proven by tests** — **OPEN, raised 2026-11-16 (plan 104 block D1b).** On this Deck the panel loses focus only while Steam's own "Delete chat?" box is open, and that box takes the presses. The out-of-focus halves of P103-DETAILS-STRIP-01 and P102-UNDO-FOCUS-01 stay "proven by tests only". Evidence `workshop:test-evidence/plan104-P104-M-LOSTFOCUS-try2.json`. **2026-12-15 (plan 111 block N): the same again,** five tries on five nights (`workshop:test-evidence/plan111-P103-DETAILS-STRIP-01.json`, `workshop:test-evidence/plan111-P111-N2-UNDO-DOWN.json`).
+
+### If only the screen side reloads, the last answer's note offer can show again (closed 2026-12-23)
+
+- ★ `[ask]` **If only the screen side reloads, the last answer's note offer can show again** — **VERIFY, fixed 2026-10-14 (plan 93).**
+  If only the screen side of the plugin reloads, the last answer's offer to keep a note could come back. Fixed and proven by tests; owes row **P93-B6-NOTE-OFFER** on the Deck. [Long notes](../roadmap-details-2.md#if-only-the-screen-side-reloads-the-last-answers-note-offer-can-show-again).
+  **2026-12-23:** P93-B6-NOTE-OFFER passed on the Deck, confirmed by the auditor (`workshop:test-evidence/plan114-B2-P93-B6-NOTE-OFFER.json`).
+
+**Closed 2026-12-23 (plan 114):** The dismissed offer stayed away after a scripted reload of the screen part, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P93-B6-NOTE-OFFER.json`). Row P93-B6-NOTE-OFFER.
+
+### A made-up model name can pass "open source only", two release months in the models list are not real, and the chat-placing test script can lose a chat (closed 2026-12-23)
+
+- ★ `[ollama]` **A made-up model name can pass "open source only", two release months in the models list are not real, and the chat-placing test script can lose a chat** — **VERIFY, fixed 2026-11-17 (plan 106).**
+  A typed name with a part before the slash no longer counts as open source, two models show their right release months, and the test script that places a chat no longer drops one. **Tests only; no Deck row filed.** [Long notes](../roadmap-details-2.md#a-made-up-model-name-can-pass-open-source-only-two-release-months-in-the-models-list-are-not-real-and-the-chat-placing-test-script-can-lose-a-chat).
+  **2026-12-23:** the made-up name and the idle half of the placing tool passed on the Deck, confirmed by the auditor (`plan114-B2-MADE-UP-MODEL.json`, `plan114-B2-PLACE-CHAT-TOOL-IDLE.json`). The busy half could not run.
+
+**Closed 2026-12-23 (plan 114):** The made-up name passed, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-MADE-UP-MODEL.json`); the placing tool passed both halves (`workshop:test-evidence/plan114-B2-PLACE-CHAT-TOOL-IDLE.json`, `workshop:test-evidence/plan114-B3-PLACE-CHAT-TOOL-BUSY.json`). The release month is on no screen, so a test holds it.
+
+### "Ask anyway" shows no sign it was pressed until the question starts (closed 2026-12-23)
+
+- ★ `[ask]` **"Ask anyway" shows no sign it was pressed until the question starts** — **VERIFY, fixed 2026-11-19 (plan 107).**
+  Now the button reads "Asking…" from the press and ignores a second press. Passed in part on the Deck 2026-11-20, on the outside screen. [Dated notes](../roadmap-details-3.md#ask-anyway-shows-no-sign-it-was-pressed-until-the-question-starts). **Still owed:** the button's place, row **P107-A1-ASKING-01** in [the plan 107 test list](../testing-plan-107.md). On the checks page for your yes or no (2026-12-16). [Long notes](../roadmap-details-2.md#ask-anyway-shows-no-sign-it-was-pressed-until-the-question-starts).
+  **2026-12-23:** the button's place passed on the Deck, confirmed by the auditor (`workshop:test-evidence/plan114-B2-P107-A1-ASKING-01.json`).
+
+**Closed 2026-12-23 (plan 114):** "Asking..." at once and the button's place did not move, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B2-P107-A1-ASKING-01.json`). Row P107-A1-ASKING-01.
+
+### After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do (closed 2026-12-23)
+
+- ★ `[KB]` **After Remove on the library succeeds, the "Removing…" line goes a moment before the Update and Remove buttons do** — **VERIFY, fixed 2026-11-19 (plan 107).**
+  Now the buttons change in the same update as the line, and the done-line reads "Library ready.". The removal half passed on the Deck 2026-11-20. [Dated notes](../roadmap-details-3.md#after-remove-on-the-library-succeeds-the-removing-line-goes-a-moment-before-the-update-and-remove-buttons-do). Still owed: the same-frame half, row **P107-D2-LIBRARY-REMOVE-01** in [the plan 107 test list](../testing-plan-107.md). [Long notes](../roadmap-details-2.md#after-remove-on-the-library-succeeds-the-removing-line-goes-a-moment-before-the-update-and-remove-buttons-do).
+
+**Closed 2026-12-23 (plan 114):** The line and buttons changed together, on the second try, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B46-LIBRARY-REMOVE.json`). Row P107-D2-LIBRARY-REMOVE-01.
+
+### AI model downloads are handed on to a storage site (`*.r2.cloudflarestorage.com`) that no download box names (closed 2026-12-23)
+
+- ★ `[ollama]` `[ui]` **AI model downloads are handed on to a storage site (`*.r2.cloudflarestorage.com`) that no download box names** — **VERIFY, fixed in code 2026-11-20 (plan 107).**
+  Every model download box now names `cloudflarestorage.com`. The Deck saw it in two of them on 2026-11-20, in the downloads-off first-time box on 2026-12-02 and in both Ollama-tab forms on 2026-12-16 (`workshop:test-evidence/plan111-P111-W23-STARTER-BOX-OFF.json`, `-ON.json`); the forms under Browse models are still owed, row **P107-N1-SHORT-BOX-01** in [the plan 107 test list](../testing-plan-107.md). [Long notes](../roadmap-details-2.md#ai-model-downloads-are-handed-on-to-a-storage-site-r2cloudflarestoragecom-that-no-download-box-names).
+
+**Closed 2026-12-23 (plan 114):** Every download box form has now been seen naming the site, the Browse models forms on the monitor, build `09f81fb38ab9` (`workshop:test-evidence/plan114-B46-STARTER-BOX.json`). Row P107-N1-SHORT-BOX-01.
+
 ## Moved from the roadmap 2026-12-23
 
 ### The PC measuring script searches every game (closed 2026-12-23)

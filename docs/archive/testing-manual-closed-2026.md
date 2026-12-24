@@ -756,3 +756,31 @@ One box closed on the outside screen's reading of 2026-12-19, as it stood before
 One box closed, copied from [testing-manual.md](../testing-manual.md) with the closing result added at the front.
 
 - [x] **OLLAMA-KEEPALIVE-FOCUS-01** — **CLOSED 2026-12-23 (plan 114), not a bug:** the drawn ring is centred on the dot to the pixel at three places (`workshop:test-evidence/plan114-B1-SLIDER-PIXELS.json`); the 3.5 points were the invisible control's box. The note about the card's right edge was not looked at again. **Keep models loaded** slider thumb: white gpfocus ring vertically centered on the dot (no ~1px high offset). **FAILED (Deck) 2026-09-26 (plan 70, flow L2):** measured, not centred — the ring's own box sits 3.5 css px (4.5 screen px) above the dot's middle, where a pass needs under 1 px; the ring's own right side also reaches about 17 px past the slider card's right edge. ★ layout, not fixed this wave. Evidence `workshop:test-evidence/plan70-OLLAMA-KEEPALIVE-FOCUS-01.json` (+ `.png`, cropped `.png`).
+
+## Plan 114, Deck blocks of 2026-12-23
+
+Boxes closed, copied from [testing-manual.md](../testing-manual.md) with the closing result added at the front.
+
+- [x] **P93-B6-NOTE-OFFER** — **CLOSED 2026-12-23 (plan 114), passed on the Deck** (build `09f81fb38ab9`, `workshop:test-evidence/plan114-B2-P93-B6-NOTE-OFFER.json`). Proven by its tests only. The Deck rig cannot reload only the screen side of the plugin (reloading only the Quick Access page leaves it blank; plan 97 block C, `workshop:test-evidence/plan97-P93-B6-NOTE-OFFER.json`), so the kept or dismissed note offer coming back after a screen-only reload has no Deck check. Listed here so the maintainer can accept it as tests-only or name a route. Row in [testing.md](testing.md). **2026-12-23: a scripted reload kept the dismissed offer away; passed on the Deck, the auditor has not read it yet** (`workshop:test-evidence/plan114-B2-P93-B6-NOTE-OFFER.json`).
+- [x] **STRAT-SPOIL-NAME-01** — **CLOSED 2026-12-23 (plan 114), passed on the Deck** (build `09f81fb38ab9`, `workshop:test-evidence/plan114-B5-STRAT-SPOIL-NAME-01.json`). game known only by name. Setup: Doom 64 (or another emulated no-story title from
+  the list: Super Mario 64, Mario Kart 64, Pikmin 2) running as a non-Steam shortcut, Strategy mode, masking on,
+  streaming on. Do: ask a boss question ("how do I beat the mother demon"). Pass when: any spoiler box the model
+  draws renders as plain text, from the first streamed word, with no "Spoiler hidden until complete…" chip and
+  no tap-to-show block; then ask a second question and confirm the first answer stays plain once it is history;
+  then reopen the chat from the chat slot list and confirm it is still plain. Note in the row: if no emulated
+  shortcut is installed on the Deck, the row is blocked, not failed — say so. **BLOCKED 2026-09-15:** no
+  emulated shortcut on this Deck is installed. Doom 64 and Doom 64: Retribution both exist as shortcuts, but
+  both read as not installed, so the setup step cannot run. Blocked, not failed; still owed.
+  **2026-09-18 evidence points the other way:** a name-withheld boss question on a story-protected game, nothing
+  running, came back with no spoiler box at all on both Hollow Knight and Hades, so this row needs a re-run
+  before it can be called a pass. Evidence `workshop:test-evidence/plan58p1-M-hk-boss-before.json`,
+  `workshop:test-evidence/plan58p1-QA-NOTES-BLOCK-02.json`. **Tried again 2026-09-18: still blocked, for a new
+  reason.** Doom 64: Retribution is genuinely installed on the Deck now (this settles the disagreement
+  between the two library reads above), but it is not on the Deck's Recent Games row, the only list the
+  launch tool can search, so it could not be started. Someone needs to play it once by hand first, or the
+  launch tool needs to reach the full Library grid. Evidence `workshop:test-evidence/plan61-STRAT-SPOIL-NAME-01.json`.
+  **2026-09-30 (plan 77): could not run** — none of the listed games is on Recent Games. Evidence `workshop:test-evidence/plan77-STRAT-SPOIL-NAME-01.json`.
+  **2026-10-24 (plan 98 block K0, release build `f0b72dae7b65`): could not run again.** Doom 64: Retribution, Pikmin 2 and Super Mario 64 are on the Recent Games row now, but they are non-Steam shortcuts and the rig's launch tool cannot recognise their tiles. A hand launch by the maintainer, left running, would let the rig run the rest. Evidence `workshop:test-evidence/plan98-STRAT-SPOIL-NAME-01.json`.
+  **2026-10-25 (plan 100 block L0, build `2e8d78cd3774`): could not run, the sixth time.** Doom 64: Retribution was not on the Recent Games row, and the launch tool cannot match a non-Steam shortcut (one real try; nothing was launched). Still owed: it needs the maintainer's hand launch. Evidence `workshop:test-evidence/plan100-STRAT-SPOIL-NAME-01.json`.
+  **2026-11-09 (plan 103 block D0a, build dist `9bc29b3c0500`): UNCLEAR, not a pass.** The rig launched Doom 64: Retribution by its title on the first call (the hand launch is no longer needed). Two differently worded boss questions both got a general answer with no spoiler box at all, so nothing was drawn to read as plain text or to open. Still owed: a question that makes the AI draw a box. Evidence `workshop:test-evidence/plan103-STRAT-SPOIL-NAME-01.json` (screenshots `plan103-STRAT-SPOIL-NAME-01.png`, `-try2.png`).
+  **2026-12-15 (plan 111 blocks N and D1fa, build `f9f9f07c3c49`): half 2 PASSES, half 1 UNCLEAR in the evidence.** Doom 64: Retribution started from the shelf by its title. A game known by name only opened its cover with no press (turn 1, `workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01-d1f.json`); a story game's turn stayed shut until A, then open (turn 2, `workshop:test-evidence/plan111-STRAT-SPOIL-NAME-01.json`). The saved turn holds the game's name and the shortcut's own number (2781880966), not an empty one as the runbook expected; the file leaves it to the maintainer whether that counts. The box stays unticked until then.

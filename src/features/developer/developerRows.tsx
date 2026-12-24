@@ -22,6 +22,8 @@ import React from "react";
 import { ButtonItem, Focusable, PanelSectionRow } from "@decky/ui";
 
 import { DenseRow } from "../folded-tabs/DenseRow";
+import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { FOCUS_RING_ITEM_HOST_CLASS } from "../../styles/settingsGlassButton";
 import { textPx } from "../../styles/textPx";
 
@@ -75,13 +77,17 @@ export function SectionRows({ rows, wiring }: { rows: readonly DevRow[]; wiring:
   );
 }
 
-/** A button that runs something: Steam's own button row, whose ring the plugin draws, with its words for the strip. */
+/**
+ * A button that runs something: Steam's own button row, whose ring the plugin draws, with its words for the strip.
+ * `handRingOn` is for a button its own press takes away: it puts the ring on the stop that is left.
+ */
 export function DevButtonRow({
   label,
   help,
   nav,
   onClick,
   disabled,
+  handRingOn,
   children,
 }: {
   label: string;
@@ -89,15 +95,18 @@ export function DevButtonRow({
   nav: EdgeNav;
   onClick: () => void;
   disabled?: boolean;
+  handRingOn?: () => void;
   children: React.ReactNode;
 }): React.ReactElement {
+  const wrapRef = React.useRef<HTMLDivElement | null>(null);
+  const press = handRingOn ? () => pressThenHandRingOn(wrapRef.current, onClick, handRingOn) : onClick;
   return (
     <PanelSectionRow>
       <DenseRow kind="button" label={label} help={help}>
         {/* The Focusable round the button is where the edge moves live: a Decky button keeps no move handler. */}
         <Focusable {...(nav as Record<string, unknown>)}>
-          <div className={FOCUS_RING_ITEM_HOST_CLASS}>
-            <ButtonItem layout="below" disabled={disabled} onClick={onClick}>
+          <div ref={wrapRef} className={FOCUS_RING_ITEM_HOST_CLASS}>
+            <ButtonItem layout="below" disabled={disabled} onClick={press}>
               {children}
             </ButtonItem>
           </div>
@@ -113,11 +122,14 @@ export function DevInfoStop({
   value,
   help,
   nav,
+  navRef,
 }: {
   label: string;
   value: string;
   help?: string;
   nav: EdgeNav;
+  /** Filled by Steam with the stop's own node, for a hand-over of the ring onto it. */
+  navRef?: NavRefHolder;
 }): React.ReactElement {
   return (
     <PanelSectionRow>
@@ -125,7 +137,7 @@ export function DevInfoStop({
         <Focusable
           onActivate={() => {}}
           noFocusRing={false}
-          {...({ focusable: true, ...nav } as Record<string, unknown>)}
+          {...({ focusable: true, navRef, ...nav } as Record<string, unknown>)}
           style={{
             display: "flex",
             justifyContent: "space-between",

@@ -32,6 +32,8 @@ import {
   type TabResumeMode,
 } from "../settings/bonsaiSettingsSchema";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
+import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
 import { DeveloperOptionRow } from "./DeveloperOptionRow";
 import { DevButtonRow, DevInfoStop, type DevRow } from "./developerRows";
@@ -82,6 +84,9 @@ export function navigationRows(args: {
     },
   ];
 }
+
+/** The Frozen test chips line's own Steam node: Clear goes away on its press, and the ring goes there. */
+const frozenLineNav: NavRefHolder = { current: null };
 
 /**
  * The Logging & exports section's rows, in order: the app log level, Open Permissions (only while Save files
@@ -189,6 +194,7 @@ export function loggingRows(args: {
           value={args.frozenChips.length === 0 ? "None pinned" : frozenPinnedValue(args.frozenChips.length)}
           help={args.frozenChips.length === 0 ? DEVELOPER_ROW_HELP.frozenNone : DEVELOPER_ROW_HELP.frozenPinned(args.frozenChips.length)}
           nav={nav}
+          navRef={frozenLineNav}
         />
       ),
     },
@@ -215,7 +221,12 @@ export function loggingRows(args: {
         key: "frozen-clear",
         stop: true,
         render: (nav) => (
-          <DevButtonRow label="Clear frozen test chips" nav={nav} onClick={() => args.setFrozenChips([])}>
+          <DevButtonRow
+            label="Clear frozen test chips"
+            nav={nav}
+            onClick={() => args.setFrozenChips([])}
+            handRingOn={() => void takeHolderFocus(frozenLineNav)}
+          >
             Clear frozen test chips
           </DevButtonRow>
         ),

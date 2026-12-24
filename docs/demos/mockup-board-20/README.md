@@ -1,12 +1,12 @@
 # Mock-up board 20: three small questions
 
-Made on 2026-12-24 for plan 114, to be read on a phone. No picks yet. The page: https://claude.ai/artifact/1zeWSJX3E8StA9D9yem1ri
+Made on 2026-12-24 for plan 114, to be read on a phone. Picked on 2026-12-24: 1 A, 2 C, 3 A. The page: https://claude.ai/artifact/1zeWSJX3E8StA9D9yem1ri
 
-| Tab | Question | Ways drawn | Suggested |
-|---|---|---|---|
-| 1, `b20-t1` | The Deck's AI does not answer. What does the AI models box say? | today "(0)", A "no answer" with a question mark at each model and Try again, B the list from last time | A |
-| 2, `b20-t2` | Where does the hint under the PC address go? | today beside the buttons, A across, above the buttons, B under two half-width buttons, C a shorter hint above two half-width buttons | C |
-| 3, `b20-t3` | How do you allow a model bonsAI does not know? | today a switch that does nothing, A the switch works, B no switch, and the list says why the model is not used | A |
+| Tab | Question | Ways drawn | Suggested | Pick |
+|---|---|---|---|---|
+| 1, `b20-t1` | The Deck's AI does not answer. What does the AI models box say? | today "(0)", A "no answer" with a question mark at each model and Try again, B the list from last time | A | **A** (lane NB) |
+| 2, `b20-t2` | Where does the hint under the PC address go? | today beside the buttons, A across, above the buttons, B under two half-width buttons, C a shorter hint above two half-width buttons | C | **C** (lane AH) |
+| 3, `b20-t3` | How do you allow a model bonsAI does not know? | today a switch that does nothing, A the switch works, B no switch, and the list says why the model is not used | A | **A** (lane NB) |
 
 **Tab 1** is board 19's tab 1, drawn again. Its A is board 19's B, its B is board 19's C. Board 19's A (the number left out, and a
 line) is dropped: it says the least, because the list still looks as if nothing is installed. What the code does today is in board

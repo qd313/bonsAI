@@ -1,0 +1,16 @@
+<style>
+/* Board 22 on a phone, after the kit's own phone file. Eight tabs in one slim row. */
+@media (max-width: 700px) {
+  .masthead { padding-block: 0 10px; gap: 8px; }
+  .masthead h1 { font-size: 24px; }
+  .group-title { margin-top: 18px; }
+  #tablist { gap: 4px; }
+  #tablist .tabbtn { flex-basis: 34px; padding: 0 5px; }
+  #tablist .tabbtn[aria-selected="true"] { padding: 0 8px; gap: 5px; }
+  #tablist .tabbtn .tab-wait { top: 3px; right: 3px; width: 8px; height: 8px; }
+  .t22-seg button { flex: 1 1 28%; padding: 4px 6px; }
+  .t22-seg.four button { flex-basis: 44%; }
+  .pick { padding: 5px 13px 5px 10px; font-size: 15px; }
+  .t22-note { padding: 4px 9px; font-size: 13.5px; }
+}
+</style>

@@ -15,6 +15,9 @@
  * "Install the starter set" stands in the row in place of its own buttons, with a line saying what it downloads:
  * a newcomer meets it two Downs from opening the box.
  *
+ * While this Deck's AI has not answered, one button stands in the row instead, "Try again": it asks once more, and asking
+ * starts the AI when it is off. It keeps its place and the ring while it asks.
+ *
  * With the AI on a PC the places belong to the PC's models, so they are drawn in their own "On the PC"
  * group after the Deck's rows (pcGroup()): one row per answering model the PC has, minus what the
  * person's licence and Ask-mode filters hide. Pull and Remove only ever act on this Deck, so the Deck's
@@ -57,6 +60,7 @@ import { isHighVramTag } from "../modelRoutingOrder";
 import {
   placeCountHidden,
   useTryOrderPlaces,
+  type DeckListState,
   type TryOrderHost,
   type TryOrderKind,
 } from "../useTryOrderPlaces";
@@ -109,6 +113,8 @@ export function usePullModelTryNav(a: {
   host: TryOrderHost | undefined;
   installedTags: Set<string>;
   loading: boolean;
+  /** Whether this Deck's AI has said which models it has. */
+  deckList: DeckListState;
   refreshKey: string | null;
   flatRows: TableSection["rows"];
   reveal: Reveal;
@@ -119,8 +125,8 @@ export function usePullModelTryNav(a: {
   word: string | null;
   liveSizeGbByTag: Record<string, number>;
 }) {
-  const { host, installedTags, loading, refreshKey, flatRows, reveal, catalog, tier, word, liveSizeGbByTag } = a;
-  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, refreshKey });
+  const { host, installedTags, loading, deckList, refreshKey, flatRows, reveal, catalog, tier, word, liveSizeGbByTag } = a;
+  const places = useTryOrderPlaces({ host, deckInstalled: installedTags, deckLoading: loading, deckList, refreshKey });
   const enabled = places.status !== "off";
   const onPcReady = places.onPc && places.status === "ready";
   const entryOf = (tag: string) => catalog.find((e) => e.tag === tag || `${e.tag}:latest` === tag);
@@ -138,7 +144,7 @@ export function usePullModelTryNav(a: {
     : [];
   const skipsBig = (tag: string) => host?.modelAllowHighVramFallbacks === false && isHighVramTag(tag, sizeOf(tag));
   const switchRefs = useRef<Partial<Record<TryOrderKind, HTMLElement | null>>>({});
-  /** "Install the starter set", while it stands in the row in place of the switch. */
+  /** The row's only button while one stands in place of the switch: "Install the starter set" or "Try again". */
   const starterRef = useRef<HTMLElement | null>(null);
   /** The switch row's nav node (Steam fills it): Right from the filters column crosses onto it by Steam's transfer. */
   const switchNavRef = useRef<NavRefHolder["current"]>(null);
@@ -277,8 +283,8 @@ export function usePullModelTryNav(a: {
     okButtonRuns: OkRuns;
     onMoveUp: () => boolean;
     onMoveDown: () => boolean;
-    /** A starter-set run started from the row has ended: the box lists the installed models again. */
-    onStarterRunEnded: () => void;
+    /** Ask this Deck's AI which models it has: Try again was pressed, or a starter-set run started from the row has ended. */
+    onAskDeck: () => void;
     nested: NestedModalHooks;
   }): ReactNode => {
     if (!enabled) return null;
@@ -287,14 +293,36 @@ export function usePullModelTryNav(a: {
     let note: string | null = null;
     if (places.status === "loading") note = "Checking which models can answer…";
     else if (places.status === "refused") note = places.refusal;
+    const tryAgain = () => {
+      if (places.status !== "loading") b.onAskDeck();
+    };
     return (
       <div className="bonsai-pullmodels-tryorder">
         <Focusable
           flow-children="horizontal"
           className="bonsai-pullmodels-tryorder-row"
-          {...({ navRef: switchNavRef } as Record<string, unknown>)}
+          // Try again is the row's only stop, so the row itself carries its Up and Down.
+          {...(places.noAnswerOnDeck ? nav({ navRef: switchNavRef }) : ({ navRef: switchNavRef } as Record<string, unknown>))}
         >
-          {places.noModelOnDeck ? (
+          {places.noAnswerOnDeck ? (
+            <span key="again" ref={stopsRef} style={{ display: "contents" }}>
+              <Button
+                ref={(el: HTMLElement | null) => {
+                  starterRef.current = el;
+                }}
+                className="bonsai-pullmodels-chip"
+                aria-disabled={places.status === "loading"}
+                onClick={(ev) => {
+                  ev.stopPropagation();
+                  ev.preventDefault();
+                  tryAgain();
+                }}
+                {...({ onOKButton: b.okButtonRuns(tryAgain) } as Record<string, unknown>)}
+              >
+                Try again
+              </Button>
+            </span>
+          ) : places.noModelOnDeck ? (
             <span key="starter" ref={stopsRef} style={{ display: "contents" }}>
               <PullModelsStarterSetChip
                 installedTags={installedTags}
@@ -303,7 +331,7 @@ export function usePullModelTryNav(a: {
                   starterRef.current = el;
                 }}
                 okButtonRuns={b.okButtonRuns}
-                onRunEnded={b.onStarterRunEnded}
+                onRunEnded={b.onAskDeck}
               />
             </span>
           ) : (

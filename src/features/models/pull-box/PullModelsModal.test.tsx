@@ -239,6 +239,7 @@ beforeEach(() => {
         },
       });
 
+      await waitFor(() => expect(container.querySelector('[aria-label="Select qwen3.5:4b to pull"]')).not.toBeNull()); // once the Deck has answered
       selectByLabel(container, "Select gemma4:e2b-it-qat to pull");
       selectByLabel(container, "Select qwen3.5:4b to pull");
 
@@ -278,6 +279,7 @@ beforeEach(() => {
         },
       });
 
+      await waitFor(() => expect(container.querySelector('[aria-label="Select qwen3.5:4b to pull"]')).not.toBeNull()); // once the Deck has answered
       selectByLabel(container, "Select gemma4:e2b-it-qat to pull");
       selectByLabel(container, "Select qwen3.5:4b to pull");
 
@@ -530,14 +532,15 @@ beforeEach(() => {
   describe("PullModelsModal buttons do not submit an enclosing form", () => {
     beforeEach(() => resetPullModelsBoxMemory());
 
-    it("ticking an uninstalled model's checkbox does not submit the form", () => {
+    it("ticking an uninstalled model's checkbox does not submit the form", async () => {
       const onSubmit = vi.fn((e: FormEvent<HTMLFormElement>) => e.preventDefault());
       const { container } = renderInForm(onSubmit);
 
-      const tick = container.querySelector(
-        '[aria-label="Select qwen3.5:4b to pull"]'
-      ) as HTMLButtonElement;
-      expect(tick).not.toBeNull();
+      const tick = await waitFor(() => {
+        const el = container.querySelector<HTMLButtonElement>('[aria-label="Select qwen3.5:4b to pull"]');
+        expect(el).not.toBeNull();
+        return el!;
+      });
       fireEvent.click(tick);
 
       expect(onSubmit).not.toHaveBeenCalled();

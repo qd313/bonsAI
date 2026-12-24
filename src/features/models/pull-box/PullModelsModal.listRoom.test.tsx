@@ -245,6 +245,14 @@ const PLACES: Array<[string, TryOrderHost]> = [
 const CASES = PLACES.flatMap(([where, host]) => Object.entries(TEXT_SCALE).map(([size, scale]) => [where, size, host, scale] as const));
 
 describe("the AI models box on the Deck's own screen", () => {
+  it.each(Object.entries(TEXT_SCALE))("%s text, this Deck's AI silent: Try again and its words leave the list its five rows", async (_size, scale) => {
+    setRpcHandler("test_ollama_connection", () => ({ reachable: false, error: "no" }));
+    const c = drawHub(DECK);
+    await waitFor(() => expect(q(c, ".bonsai-pullmodels-tryorder").textContent).toContain("Try again"));
+    const h = heights(c, scale);
+    expect(listWindow(c, scale)).toBeGreaterThanOrEqual(h.names + 5 * h.row);
+  });
+
   it.each(CASES)("AI %s, %s text: the list has room for its column names and five rows", async (_where, _size, host, scale) => {
     const c = await openBox(host);
     const h = heights(c, scale);

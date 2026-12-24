@@ -11,6 +11,9 @@
  * Solves: The line sits beside the title instead of taking a row of its own above the list: on the Deck's own screen
  * every row above the list is a model row less. And with the AI on a PC its "Installed 2" read as if the PC had two models.
  *
+ * Until this Deck's AI has answered there is no number: "Installed: checking…", or "Installed: no answer". A 0 there read as
+ * if the models were gone.
+ *
  * Does not: count anything (usePullModelTableData.ts and useTryOrderPlaces.ts do). Until the PC has answered its half is
  * left out, not shown as 0; the words beside "Try order for" say what is going on.
  */
@@ -18,6 +21,8 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { formatSizeGb } from "../pullModelCatalog";
 
 export type PullModelsCounts = {
+  /** Said in place of the Deck's number while it is not known: "checking…" or "no answer". Null once it is. */
+  installedWord: string | null;
   installedCount: number;
   installedGb: number;
   /** The AI runs on a PC, so "Installed" has to say which computer it means. */
@@ -36,7 +41,12 @@ export function PullModelsCountLine({ counts: c }: { counts: PullModelsCounts })
     <div className="bonsai-pullmodels-header">
       <div className="bonsai-pullmodels-header-line">
         <span>
-          {c.onPc ? "Installed on this Deck" : "Installed"} <b>({c.installedCount}) · {formatSizeGb(c.installedGb)}</b>
+          {c.onPc ? "Installed on this Deck" : "Installed"}
+          {c.installedWord ? (
+            <>: <b className="bonsai-pullmodels-header-unknown">{c.installedWord}</b></>
+          ) : (
+            <> <b>({c.installedCount}) · {formatSizeGb(c.installedGb)}</b></>
+          )}
         </span>
         {c.pcCount !== null ? (
           <span>

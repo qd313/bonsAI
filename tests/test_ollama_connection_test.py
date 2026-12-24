@@ -111,7 +111,18 @@ class ConnectionTestDecisionTests(unittest.TestCase):
     def test_not_installed_on_this_deck_says_install_it(self):
         outcome, calls = run(probe_results=[OSError("refused")], loopback=True, installed=False)
         self.assertEqual(outcome.result["error"], NOT_INSTALLED_ERROR)
+        # The AI models box offers the starter set on this word only, never because Ollama was silent.
+        self.assertIs(outcome.result["not_installed"], True)
         self.assertEqual(calls["start"], 0)
+
+    def test_an_ollama_that_is_here_and_silent_is_never_called_not_installed(self):
+        for recovered in (True, False):
+            outcome, calls = run(
+                probe_results=[OSError("refused"), OSError("refused")], loopback=True, installed=True, start_succeeds=recovered
+            )
+            self.assertFalse(outcome.result["reachable"])
+            self.assertNotIn("not_installed", outcome.result)
+            self.assertEqual(calls["start"], 1)
 
     def test_starting_it_and_succeeding_reports_reachable_and_says_it_recovered(self):
         outcome, calls = run(

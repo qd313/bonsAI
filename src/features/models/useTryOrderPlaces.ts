@@ -56,6 +56,12 @@ export type TryOrderHost = {
   modelAllowHighVramFallbacks: boolean;
 };
 
+/**
+ * What the box knows about the models on this Deck. "asking": the first look is out; "silent": the AI did not answer;
+ * "askingAgain": Try again was pressed; "known": it answered, and the list it gave stays for as long as the box is open.
+ */
+export type DeckListState = "asking" | "silent" | "askingAgain" | "known";
+
 type TryOrderStatus = "off" | "loading" | "ready" | "refused";
 
 export type TryOrderPlaces = {
@@ -64,6 +70,8 @@ export type TryOrderPlaces = {
   refusal: string | null;
   /** True when the AI runs on this Deck and no model that can answer is installed on it: there is nothing to order yet. */
   noModelOnDeck: boolean;
+  /** True when the AI runs on this Deck and did not answer, also while it is asked again: the row shows Try again. */
+  noAnswerOnDeck: boolean;
   kind: TryOrderKind;
   setKind: (kind: TryOrderKind) => void;
   /** Every model that can be tried for this kind, first choice first (filters do not remove any). */
@@ -102,6 +110,7 @@ const OFF: TryOrderPlaces = {
   status: "off",
   refusal: null,
   noModelOnDeck: false,
+  noAnswerOnDeck: false,
   kind: "text",
   setKind: () => {},
   order: [],
@@ -194,7 +203,7 @@ type PcList = { state: "loading" } | { state: "ready"; models: string[]; sizesGb
 
 /**
  * In: the host choice (undefined switches the feature off), the box's own set of models installed on
- * this Deck and whether it is still listing them, and a key that changes when the star moved a model
+ * this Deck, whether it is still listing them and whether this Deck's AI answered at all (`deckList`), and a key that changes when the star moved a model
  * to the front (so the places are read again).
  * Out: the places for the current kind, the move and reset functions, and a status the box draws from.
  * Can go wrong: a PC that cannot be reached, no PC address, or no installed answering model are all
@@ -204,9 +213,10 @@ export function useTryOrderPlaces(a: {
   host: TryOrderHost | undefined;
   deckInstalled: Set<string>;
   deckLoading: boolean;
+  deckList?: DeckListState;
   refreshKey: string | null;
 }): TryOrderPlaces {
-  const { host, deckInstalled, deckLoading, refreshKey } = a;
+  const { host, deckInstalled, deckLoading, deckList = "known", refreshKey } = a;
   const enabled = Boolean(host);
   const onPc = Boolean(host && !host.ollamaLocalOnDeck);
   const pcAddress = host && !host.ollamaLocalOnDeck ? host.ollamaIp.trim() : "";
@@ -293,11 +303,16 @@ export function useTryOrderPlaces(a: {
 
   let status: TryOrderStatus = "ready";
   let refusal: string | null = null;
+  const noAnswerOnDeck = enabled && !onPc && (deckList === "silent" || deckList === "askingAgain");
   if (!enabled) status = "off";
   else if (onPc && pc.state === "refused") {
     status = "refused";
     refusal = pc.message;
-  } else if (onPc ? pc.state === "loading" : deckLoading) status = "loading";
+  } else if (noAnswerOnDeck && deckList === "silent") {
+    // Before the loading line: the sizes may still be on their way when the silence is already known.
+    status = "refused";
+    refusal = "The AI on this Deck did not answer. It may be off.";
+  } else if (onPc ? pc.state === "loading" : deckLoading || deckList !== "known") status = "loading";
   else if (installed.length === 0) {
     status = "refused";
     // On this Deck the line stands beside the starter set's button, which takes the place of the order's own buttons.
@@ -369,7 +384,8 @@ export function useTryOrderPlaces(a: {
   return {
     status,
     refusal,
-    noModelOnDeck: status === "refused" && !onPc,
+    noModelOnDeck: status === "refused" && !onPc && !noAnswerOnDeck,
+    noAnswerOnDeck,
     kind,
     setKind,
     order,

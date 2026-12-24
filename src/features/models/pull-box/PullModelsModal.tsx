@@ -45,6 +45,9 @@
  *    Deck's own Ollama to learn which tags are already installed, then
  *    fetches live size metadata for every catalog tag — one after the other,
  *    falling back to offline data on any failure.
+ *    Until this Deck's AI has answered, every row shows a question mark that cannot be ticked, the starter set and the
+ *    suggestions are not offered, and the count line says "checking…", then "no answer" with a Try again button in the
+ *    try-order row (AI on this Deck).
  * 2. Tags are matched against the catalog (isTagInstalled(),
  *    isCatalogModelTagInList()) and filtered — by the Fits this Deck switch
  *    (the Expert group is left out unless a model is installed) and the
@@ -166,6 +169,10 @@ export { PULL_MODEL_NEW_BADGE_STORAGE_KEY };
 // The built-in list is the only list. One copy made at load, for the try-order code's writable type.
 const BUILT_IN_CATALOG: PullModelEntry[] = [...PULL_MODEL_CATALOG];
 
+/** The notice when a row's question mark is pressed. */
+const DECK_ASKING_WHY = "bonsAI is still checking if this model is installed.";
+const DECK_SILENT_WHY = "The AI on this Deck did not answer, so bonsAI cannot tell if this model is installed.";
+
 /** On a dimmed row, and the notice when its star is pressed. */
 const LICENCE_PASSES_OVER = "Your licence setting would not use this one.";
 
@@ -234,12 +241,15 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   // Lifted into usePullModelCatalogRefresh. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
-  const { refreshInstalledAndMeta, focusAfterRedraw } = usePullModelCatalogRefresh({
+  const { refreshInstalledAndMeta, deckList, focusAfterRedraw } = usePullModelCatalogRefresh({
     setInstalledTags,
     setSizeSource,
     setLiveSizeGbByTag,
     setLoadingMeta,
   });
+
+  /** False until this Deck's AI has answered: every row is then a question mark, and nothing can be ticked or removed. */
+  const deckKnown = deckList === "known";
 
   // Lifted into usePullModelOpenBookkeeping. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
@@ -259,7 +269,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   const orderKey = pinBusyTag ? "saving" : pinnedAskTag;
   // The Try column and switch (useTryOrderPlaces.ts); off, and drawing nothing, unless the box was given a host.
-  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, refreshKey: orderKey, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
+  const tryNav = usePullModelTryNav({ host: props.tryOrderHost, installedTags, loading: loadingMeta, deckList, refreshKey: orderKey, flatRows, reveal: focusAndReveal, catalog: mergedCatalog, tier: modelPolicyTier, word: activeWord, liveSizeGbByTag });
   // The full star: the model the next text question will use. A star pressed just now counts as first in the order
   // until the order has been read again after its save.
   const orderKnown = tryNav.enabled ? tryNav.textOrder : savedTextOrder;
@@ -485,6 +495,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
   // Lifted into usePullModelToggleSelection. It must stay at exactly this point in the hook
   // list: React matches hooks by the order they run, not by name.
   const { toggleSelected } = usePullModelToggleSelection({
+    whyUnknown: deckKnown ? null : deckList === "silent" ? DECK_SILENT_WHY : DECK_ASKING_WHY,
     installedTags,
     liveSizeGbByTag,
     completeNestedModalClose,
@@ -601,15 +612,16 @@ export function PullModelsModal(props: PullModelsModalProps) {
             <Button
               ref={bindSelectRef(rowIndex)}
               focusable
-              className={`bonsai-pullmodels-slot${selected ? " bonsai-pullmodels-slot--selected" : ""}`}
+              className={`bonsai-pullmodels-slot${selected ? " bonsai-pullmodels-slot--selected" : ""}${deckKnown ? "" : " bonsai-pullmodels-slot--unknown"}`}
               onClick={(ev) => toggleSelected(entry, ev)}
-              aria-label={selected ? `Deselect ${entry.tag}` : `Select ${entry.tag} to pull`}
+              aria-disabled={!deckKnown}
+              aria-label={!deckKnown ? `Not known if ${entry.tag} is installed` : selected ? `Deselect ${entry.tag}` : `Select ${entry.tag} to pull`}
               {...({
                 ...navSelect,
                 onOKButton: okButtonRuns(() => toggleSelected(entry)),
               } as unknown as Record<string, unknown>)}
             >
-              {selected ? "✔" : ""}
+              {!deckKnown ? "?" : selected ? "✔" : ""}
             </Button>
           )}
         </div>
@@ -782,6 +794,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
 
   const countLine = usePullModelsCountLine(
     {
+      installedWord: deckKnown ? null : deckList === "silent" ? "no answer" : "checking…",
       installedCount: installedCatalogCount,
       installedGb: installedTotalGb,
       onPc: tryNav.onPc,
@@ -819,8 +832,8 @@ export function PullModelsModal(props: PullModelsModalProps) {
               words={words}
               activeWord={activeWord}
               installedTags={installedTags}
-              starterOutside={tryNav.starterInRow}
-              suggested={recommendedEntries}
+              starterOutside={tryNav.starterInRow || !deckKnown}
+              suggested={deckKnown ? recommendedEntries : []}
               selectedTags={selectedTags}
               onToggleSuggested={toggleSelected}
               pullBusy={pullBusy}
@@ -830,7 +843,7 @@ export function PullModelsModal(props: PullModelsModalProps) {
               downFromStrip={downFromStrip}
               upFromTop={leaveTop}
             />
-            {tryNav.bar({ okButtonRuns, onMoveUp: moveUpFromSwitch, onMoveDown: moveDownPastSwitch, onStarterRunEnded: () => void refreshInstalledAndMeta(), nested: { before: onBeforeNestedDeckyModal, complete: completeNestedModalClose } })}
+            {tryNav.bar({ okButtonRuns, onMoveUp: moveUpFromSwitch, onMoveDown: moveDownPastSwitch, onAskDeck: () => void refreshInstalledAndMeta(), nested: { before: onBeforeNestedDeckyModal, complete: completeNestedModalClose } })}
             <Focusable
               ref={listRef}
               className="bonsai-pullmodels-list"

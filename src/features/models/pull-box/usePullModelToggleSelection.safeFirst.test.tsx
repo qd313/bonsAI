@@ -35,6 +35,7 @@ function openBox() {
   const queueIfConfirmed = vi.fn();
   const hook = renderHook(() =>
     usePullModelToggleSelection({
+      whyUnknown: null,
       installedTags: new Set(),
       liveSizeGbByTag: {},
       completeNestedModalClose: (close) => close(),

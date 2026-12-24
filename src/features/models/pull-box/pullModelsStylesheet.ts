@@ -194,6 +194,9 @@ export function buildPullModelsStylesheet(): string {
           font-weight: 700;
           color: #fff;
         }
+        .bonsai-scope .bonsai-pullmodels-header-line b.bonsai-pullmodels-header-unknown {
+          color: #fbbf24;
+        }
 ${buildPullModelsStripStylesheet()}
         /* After the last model, inside the list: it takes none of the window's room and never covers a row. */
         .bonsai-scope .bonsai-pullmodels-legend {
@@ -643,6 +646,12 @@ ${buildPullModelsStripStylesheet()}
           border-color: rgba(56,189,248,0.65) !important;
           background: rgba(56,189,248,0.22) !important;
           color: #e0f2fe !important;
+        }
+        /* "?": this Deck's AI has not said yet whether the model is here, so there is no box to tick. */
+        .bonsai-scope .bonsai-pullmodels-slot--unknown {
+          border-color: transparent !important;
+          background: transparent !important;
+          color: #fbbf24 !important;
         }
         .bonsai-scope .bonsai-pullmodels-slot--installed,
         .bonsai-scope .bonsai-pullmodels-slot--installed.DialogButton {

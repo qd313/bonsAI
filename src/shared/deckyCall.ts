@@ -28,16 +28,19 @@ export const DECKY_RPC_TIMEOUT_MS = 15000;
 /**
  * Feature: Decky RPC with timeout.
  * Input: method name, args, optional timeout ms. Output: RPC result or timeout Error.
+ * `onLate`, when given, still gets the result of a call that came back after its deadline.
  */
 export async function callDeckyWithTimeout<Args extends unknown[], Result>(
   method: BonsaiRpcMethod,
   args: Args,
-  timeoutMs: number = DECKY_RPC_TIMEOUT_MS
+  timeoutMs: number = DECKY_RPC_TIMEOUT_MS,
+  onLate?: (result: Result) => void
 ): Promise<Result> {
   const callPromise = call<Args, Result>(method, ...args);
   let timerId: number | undefined;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timerId = window.setTimeout(() => {
+      if (onLate) callPromise.then(onLate, () => {});
       reject(new Error(`RPC timeout after ${timeoutMs}ms: ${method}`));
     }, timeoutMs);
   });

@@ -29,6 +29,8 @@ import { isTagInstalled, resolveRowSizeGb } from "./pullModelFilters";
 import { textPx } from "../../../styles/textPx";
 
 export type UsePullModelToggleSelectionArgs = {
+  /** Why nothing can be queued now (this Deck's list is not known), in words for the notice. Null once it is. */
+  whyUnknown: string | null;
   installedTags: Set<string>;
   liveSizeGbByTag: Record<string, number>;
   completeNestedModalClose: (close: () => void) => void;
@@ -49,6 +51,7 @@ export type PullModelToggleSelection = {
 /** Own the queue toggle and the large-model warning it shows the first time. */
 export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs): PullModelToggleSelection {
   const {
+    whyUnknown,
     installedTags,
     liveSizeGbByTag,
     completeNestedModalClose,
@@ -69,6 +72,10 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
       // likely cause of the very first model ticked in a fresh picker downloading immediately with
       // no Pull selected press (seen once on the Deck: workshop:test-evidence/plan61-PULL-MISSING-NAME-01.json).
       ev?.preventDefault?.();
+      if (whyUnknown) {
+        toaster.toast({ title: entry.tag, body: whyUnknown, duration: 3500 });
+        return;
+      }
       if (isTagInstalled(entry.tag, installedTags)) {
         toaster.toast({
           title: "Already installed",
@@ -127,6 +134,7 @@ export function usePullModelToggleSelection(a: UsePullModelToggleSelectionArgs):
       confirmOpenWeightTierIfNeeded(entry, queueSelection);
     },
     [
+      whyUnknown,
       installedTags,
       liveSizeGbByTag,
       completeNestedModalClose,

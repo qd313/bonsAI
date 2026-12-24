@@ -114,7 +114,8 @@ def summarize_for_log(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def _not_installed(extra: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    out: dict[str, Any] = {"reachable": False, "error": NOT_INSTALLED_ERROR}
+    # `not_installed` lets the AI models box tell "no Ollama here" (offer to install) from "it did not answer".
+    out: dict[str, Any] = {"reachable": False, "error": NOT_INSTALLED_ERROR, "not_installed": True}
     if extra:
         out.update(extra)
     return out

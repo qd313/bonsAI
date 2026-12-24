@@ -36,6 +36,8 @@ export type ConnectionTestResult = {
   reachable?: boolean;
   models?: string[];
   error?: string;
+  /** Ollama is not set up on this Deck: a real answer, "no model", not a silence. */
+  not_installed?: boolean;
 };
 
 type VisibleCatalogRow = { kind: "catalog"; entry: PullModelEntry; group: PullModelGroup };

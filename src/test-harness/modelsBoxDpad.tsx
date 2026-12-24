@@ -87,6 +87,14 @@ export function pressDpad(propsByEl: PropsByEl, dir: "Up" | "Down" | "Left" | "R
   const axis = dir === "Up" || dir === "Down" ? "column" : "row";
   const step = dir === "Down" || dir === "Right" ? 1 : -1;
   for (let node: HTMLElement = holder, box = navParent(holder); box; node = box, box = navParent(box)) {
+    // A container around the button hears a press the button did not take, before Steam's own step along its flow.
+    const outer = (box as SteamEl).__nav?.[`onMove${dir}`];
+    if (outer) {
+      act(() => {
+        took = outer() !== false;
+      });
+      if (took) return true;
+    }
     if (flowAxis(box) !== axis) continue;
     const kids = navChildren(box);
     const next = kids[kids.indexOf(node) + step];

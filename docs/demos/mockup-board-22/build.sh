@@ -12,7 +12,7 @@ FONT_500="${FONT_500:-e0c44cb3a9482e917ecc38a76120f075}"
 FONT_700="${FONT_700:-7a902fb9093209cc2f5c8716c3c3c4c9}"
 FONT_900="${FONT_900:-0e094d6e326d3f27019439823ca8a3e7}"
 head_part() {
-  sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 22: your new features</title><meta name="claude:search" content="A board of mock-ups for the bonsAI Steam Deck plugin, made to be read on a phone. Eight planned features, one per tab, from easy to complex: switching suggestions off, what a wait is for, asking for a permission in the chat, one control for answers, Did it work, answers that fold into headings, an achievement list, and four tabs with plainer names. You try each drawing by tap and mark the card to build. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
+  sed -e 's|<title>bonsAI Density Board</title>|<title>bonsAI Board 22: your new features</title><meta name="claude:search" content="A board of mock-ups for the bonsAI Steam Deck plugin, made to be read on a phone. Nine tabs, from easy to complex: switching suggestions off, what a wait is for, asking for a permission in the chat, one control for answers, Did it work, answers that fold into headings, an achievement list, four tabs with plainer names, and short answers first in Auto. You try each drawing by tap and mark the card to build. Dark, Steam-style look; also called a mock-up board or a design picks page.">|' \
       -e "s|afed639823dd49976ed4f5a166fa17c6|$FONT_400|" \
       -e "s|8f2b81fa876e9126970869a94fca9e30|$FONT_500|" \
       -e "s|708bfabe607db0959adf22b2c8a03333|$FONT_700|" \

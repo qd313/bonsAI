@@ -3509,3 +3509,7 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 
 **Board 17, three small looks, 2026-12-23:** tab 1 option B, tab 2 option A, tab 3 option A, no comments. Lanes PA and PB build them.
 
+**Board 18, suggestion buttons that give the story away, 2026-12-23:** way A, no names until you say one. Lane PN builds it.
+
+**Board 19, wrong words or no words, 2026-12-23:** tab 2 option A, tab 3 option B, tab 4 option B. Tab 1 was not understood and is drawn again on board 20. Board: <https://claude.ai/artifact/T5tKjSKcGbhS8vSB8mHewZ>
+

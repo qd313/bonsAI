@@ -440,6 +440,13 @@ again. Story: “git's housekeeping”.
 landing script reached the practice landings inside its own tests, which then did nothing. Enforced by:
 `tests/test_land_queue.py`. Story: “the settings that leaked”.
 
+**A lane's own tests miss the contract files.** A lane that adds a hook to the Ask hook runs
+`tests/test_ask_hook_order.py` and updates `tests/contracts/ask-hook-order.json` in the same commit. Two lanes
+missed it (plan 114).
+
+**A red full run on a busy PC is run again file by file before anybody calls it a fault.** The PC's load alone can
+fail a test that reads too early (plan 114).
+
 ## 5. Layout and look
 
 **The drawing is the design.** [major-redesign.md](archive/major-redesign.md) is the agreed look, and work built
@@ -488,6 +495,9 @@ same 72 points. Read the numbers before you judge which part moved. Story: “fo
 samples a control's rectangle, but the question row behind Retry and the end of an answer behind Copy overlap a
 corner icon on purpose while their words stay clear. Before filing a bug, ask the page where the text is (its
 text range rectangles) and compare that with the icon. Story: “the corner icon”.
+
+**Look at a mock-up one phone screen at a time before sending it.** It is read on a phone, and a page that looks
+fine as one long sheet can fail screen by screen (plan 114).
 
 ## 6. The Steam Deck
 
@@ -689,6 +699,26 @@ Reloading the plugin does not help.** On 2026-12-19 Steam updated (client 179745
 Loader 3.3.1 stopped working in it. There was no Decky tab and no bonsAI panel, and four opens and two reloads
 changed nothing, while the loader's log said it had loaded the plugin. Decky Loader 4.0.0, installed with its
 official installer, fixed it with no change to bonsAI's code. Story: “the Steam update”.
+
+**Make the lost page focus on the Deck to check a dead press.** With Steam's keyboard open on the question box,
+close Quick Access and open it again: the page no longer has the browser's focus, and one more close and open cures
+it. Nothing on the page can prevent it, so each fault it causes is repaired on its own (plan 114).
+
+**Before a Steam game is started, look for a game on the PC.** With the same account, Steam on the Deck asks
+"already playing on another computer". Press Cancel, never Continue, which ends the game on the PC (plan 114).
+
+**Take a picture after every game start.** The launch tool says "launched" while a Steam window is still waiting for
+an answer (plan 114).
+
+**Never write the PC's address into evidence.** Write "<the PC address>". It had to be taken out of five files
+(plan 114).
+
+**Build one test build of every waiting lane before the landings finish.** The Deck can then check them all at
+once. The evidence carries to the landed tip only when the built screen code and everything else the deploy copies
+have the same fingerprints (plan 114).
+
+**The stand-in AI needs an empty model name to show an empty list.** Without one it lists three made-up models
+(plan 114).
 
 ## 7. The knowledge library
 

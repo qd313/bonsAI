@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file.
 - [\[Unreleased\]](#unreleased)
   - [Added](#added)
   - [Changed](#changed)
+  - [Fixed](#fixed)
 - [\[0.6.0\] - 2026-10-23](#060---2026-10-23)
   - [What it does](#what-it-does)
   - [What is different from 0.4.9](#what-is-different-from-049)
@@ -18,27 +19,27 @@ All notable changes to this project are documented in this file.
   - [Added](#added-1)
   - [Changed](#changed-1)
 - [\[0.4.9\] - 2026-07-08](#049---2026-07-08)
-  - [Fixed](#fixed)
+  - [Fixed](#fixed-1)
   - [Changed](#changed-2)
 - [\[0.4.8\] - 2026-07-07](#048---2026-07-07)
   - [Added](#added-2)
-  - [Fixed](#fixed-1)
+  - [Fixed](#fixed-2)
   - [Changed](#changed-3)
 - [\[0.4.7\] - 2026-07-07](#047---2026-07-07)
   - [Added](#added-3)
-  - [Fixed](#fixed-2)
+  - [Fixed](#fixed-3)
   - [Changed](#changed-4)
 - [\[0.4.6\] - 2026-07-06](#046---2026-07-06)
-  - [Fixed](#fixed-3)
+  - [Fixed](#fixed-4)
   - [Changed](#changed-5)
 - [\[0.4.5\] - 2026-07-06](#045---2026-07-06)
   - [Added](#added-4)
   - [Changed](#changed-6)
-  - [Fixed](#fixed-4)
+  - [Fixed](#fixed-5)
 - [\[0.4.4\] - 2026-06-27](#044---2026-06-27)
   - [Added](#added-5)
   - [Changed](#changed-7)
-  - [Fixed](#fixed-5)
+  - [Fixed](#fixed-6)
 - [\[0.4.3\] - 2026-06-26](#043---2026-06-26)
   - [Added](#added-6)
   - [Changed](#changed-8)
@@ -51,7 +52,7 @@ All notable changes to this project are documented in this file.
 - [\[0.4.0\] - 2026-06-14](#040---2026-06-14)
   - [Added](#added-9)
   - [Changed](#changed-11)
-  - [Fixed](#fixed-6)
+  - [Fixed](#fixed-7)
 - [\[0.3.0\] - 2026-04-30](#030---2026-04-30)
   - [Changed](#changed-12)
 - [\[0.2.1\] - 2026-04-28](#021---2026-04-28)
@@ -60,7 +61,7 @@ All notable changes to this project are documented in this file.
 - [\[Unreleased\] - 2026-04-19](#unreleased---2026-04-19)
   - [Added](#added-10)
   - [Changed](#changed-14)
-  - [Fixed](#fixed-7)
+  - [Fixed](#fixed-8)
   - [Docs](#docs-1)
 <!-- /toc -->
 
@@ -243,6 +244,22 @@ All notable changes to this project are documented in this file.
 - **The speech model's card line shows megabytes going up while it downloads.** It used to read "0 of 148 MB" until the download ended; it now follows the size of the file as it grows. Seen on the Deck: 0, 41, then 108 of 148 MB.
 - **The first-time setup card names `githubusercontent.com` among its download sites.** The small print on the Main tab now lists every site the first-time popup lists.
 - **After a stopped Reinstall of the voice engine, the voice section no longer says the engine is not installed.** When every engine file is on the Deck, the engine line counts it as there; the model line still says the model is not downloaded. Seen on the Deck: after a Reinstall stopped at 83 of 148 MB the section read "Engine: whisper-cli ready" and "Model: base.en not downloaded".
+
+### Fixed
+
+- **Typing with Steam's keyboard.** The keyboard no longer covers the question box.
+- **The answer stays put.** Moving along the row under the question box, or onto the mic, no longer scrolls the answer.
+- **Stop keeps every letter.** When the AI went silent in the middle of an answer, the last letters were lost. A stopped question now says "Stopped." and can be asked again with its round arrow.
+- **A stopped answer keeps "Show details"** and its notes after you change chats.
+- **Long numbered lists keep their numbers** instead of starting at 1 again part of the way down.
+- **Suggestion buttons no longer give the story away.** In a story game they name no boss, enemy or place until you have named it.
+- **Game questions with a word like "thermal" or "battery" in them** are no longer treated as questions about the Deck's power.
+- **Game names from added games now find their notes**, such as names ending "(USA)", "Yoshi's Story" and "ThousandYear" run together.
+- **Spoiler covers and hidden marks.** Several rare cases where words vanished, or a cover opened by itself, are fixed.
+- **The D-pad.** The first Up from a fresh answer lands on your question. Right from Steam's menu comes back to the part you left. With the panel's focus lost, the Session panel, Retry and the details are reachable again.
+- **Menus and buttons.** The Accent intensity menu shows "Wild". The chats menu says "Save to Desktop". Greyed rows look greyed. A slider's highlight stays inside its card.
+- **The AI on a PC.** A star a PC cannot use says why. "Test connection" no longer says Ollama was started when nothing was. A refused download's line goes once downloads are allowed again.
+- **Smaller ones.** The PC address shows whole, the "Community copy" tag keeps its words inside, the "picture too big" message names a setting that exists, and the pop-up for a broken-off answer says what happened to it.
 
 ## [0.6.0] - 2026-10-23
 

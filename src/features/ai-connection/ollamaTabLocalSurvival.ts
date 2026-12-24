@@ -26,6 +26,8 @@ import { createTabLocalSurvival } from "../../shared/createTabLocalSurvival";
 
 export type OllamaTabLocalSnapshot = {
   connectionStatus: DeveloperConnectionStatus | null;
+  /** The address that result was tested with; without it the result is shown for no address. */
+  testedAddress?: string | null;
   mdnsHosts: Array<{ label: string; host: string; port: number; verified?: boolean }>;
   mdnsDiscoveryMessage: string | null;
   localInstallMenuOpen: boolean;

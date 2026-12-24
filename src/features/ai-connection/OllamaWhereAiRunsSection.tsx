@@ -114,6 +114,7 @@ import { tabMdnsDiscovery } from "./mdnsDiscoveryStore";
 import { useLocalOllamaSetupFlow } from "./useLocalOllamaSetupFlow";
 import { useSettingsLoadedFlag } from "../settings/useSettingsLoadedFlag";
 import { isHttpsOllamaAddress, OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE } from "./ollamaAddress";
+import { statusForAddress, type TestedConnection } from "./testedConnection";
 import type {
   MdnsOllamaHost,
   LocalOllamaSetupStatus,
@@ -220,17 +221,22 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   // Find LAN, its found-hosts list and its message: for everyone whenever the AI runs on a PC.
   const findLanShown = !ollamaLocalOnDeck;
   const [deckIp, setDeckIp] = useState<string>("...");
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus | null>(
-    () => peekOllamaTabLocalPending()?.connectionStatus ?? null
-  );
+  const [tested, setTested] = useState<TestedConnection>(() => {
+    const kept = peekOllamaTabLocalPending();
+    return { status: kept?.connectionStatus ?? null, address: kept?.testedAddress };
+  });
+  /* The address a test goes to now. Everything below reads only the result that was tested with it. */
+  const address = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
+  const connectionStatus = statusForAddress(tested, address);
   /*
-   * The newest status, also kept outside React's state, so a press that waited for a check reads its answer at once
+   * The newest result, also kept outside React's state, so a press that waited for a check reads its answer at once
    * (the state's new value only arrives with the next render). Written by `recordStatus` with the state, always.
    */
-  const latestStatusRef = useRef<ConnectionStatus | null>(connectionStatus);
-  const recordStatus = (st: ConnectionStatus | null) => {
-    latestStatusRef.current = st;
-    setConnectionStatus(st);
+  const latestTestedRef = useRef<TestedConnection>(tested);
+  const recordStatus = (status: ConnectionStatus | null, testedAddress: string | null | undefined) => {
+    const next = { status, address: testedAddress };
+    latestTestedRef.current = next;
+    setTested(next);
   };
   /** The check running now, so an Install press made before it answered can wait for it. */
   const probeInFlightRef = useRef<Promise<void> | null>(null);
@@ -278,7 +284,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    * probe runs again for it.
    */
   const autoProbeModeRef = useRef<boolean | null>(
-    peekOllamaTabLocalPending()?.connectionStatus != null ? ollamaLocalOnDeck : null
+    tested.status != null && tested.address != null ? ollamaLocalOnDeck : null
   );
   /** Only the newest probe may set the status: an older one finishing late must not overwrite it. */
   const probeSeqRef = useRef(0);
@@ -456,24 +462,25 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
   useLayoutEffect(() => {
     const local = consumeOllamaTabLocalPending();
     if (!local) return;
-    recordStatus(local.connectionStatus);
+    recordStatus(local.connectionStatus, local.testedAddress);
     setMdnsHosts(local.mdnsHosts);
     setMdnsDiscoveryMessage(local.mdnsDiscoveryMessage);
-    if (local.connectionStatus != null) {
+    if (local.connectionStatus != null && local.testedAddress != null) {
       autoProbeModeRef.current = ollamaLocalOnDeck;
     }
   }, []);
 
   useEffect(() => {
     registerOllamaTabLocalGetter(() => ({
-      connectionStatus,
+      connectionStatus: tested.status,
+      testedAddress: tested.address,
       mdnsHosts,
       mdnsDiscoveryMessage,
       // The Install options menu is gone; the snapshot's field stays for its shape.
       localInstallMenuOpen: false,
     }));
     return () => unregisterOllamaTabLocalGetter();
-  }, [connectionStatus, mdnsHosts, mdnsDiscoveryMessage]);
+  }, [tested, mdnsHosts, mdnsDiscoveryMessage]);
 
   useEffect(() => {
     callDeckyWithTimeout<[], string>("get_deck_ip", [], DECKY_RPC_TIMEOUT_MS)
@@ -487,14 +494,14 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
 
   const onTestConnection = async (opts?: { quiet?: boolean }) => {
     const quiet = opts?.quiet === true;
-    const target = ollamaLocalOnDeck ? OLLAMA_LOCAL_ON_DECK_DEFAULT_PCIP : ollamaIp.trim();
+    const target = address;
     if (!target) return;
     if (isHttpsOllamaAddress(target)) {
       // Refused, not tried: bonsAI only speaks plain http to Ollama, and an https address must
       // never be sent as http behind the person's back. The back end refuses it the same way.
       ++probeSeqRef.current;
       const refused = { reachable: false, error: OLLAMA_HTTPS_NOT_SUPPORTED_MESSAGE };
-      recordStatus(refused);
+      recordStatus(refused, target);
       onLastConnectionStatus?.(refused);
       return;
     }
@@ -509,7 +516,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
     const seq = ++probeSeqRef.current;
     if (!quiet) {
       setConnectionTesting(true);
-      recordStatus(null);
+      recordStatus(null, target);
     }
     let finish: () => void = () => {};
     const running = new Promise<void>((r) => (finish = r));
@@ -522,13 +529,13 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         rpcDeadlineMs
       );
       if (seq !== probeSeqRef.current) return;
-      recordStatus(result);
+      recordStatus(result, target);
       onLastConnectionStatus?.(result);
       if (result.reachable && !ollamaLocalOnDeck) onPersistOllamaIp(target);
     } catch (e: unknown) {
       if (seq !== probeSeqRef.current) return;
       const failed = { reachable: false, error: formatDeckyRpcError(e) };
-      recordStatus(failed);
+      recordStatus(failed, target);
       onLastConnectionStatus?.(failed);
     } finally {
       if (!quiet) setConnectionTesting(false);
@@ -550,7 +557,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
    */
   const pressInstallOrUpdate = async () => {
     if (localSetupBusy || checkingBeforeStart) return;
-    if (latestStatusRef.current == null) {
+    if (statusForAddress(latestTestedRef.current, address) == null) {
       setCheckingBeforeStart(true);
       try {
         await (probeInFlightRef.current ?? onTestConnectionRef.current({ quiet: true }));
@@ -558,7 +565,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
         setCheckingBeforeStart(false);
       }
     }
-    const known = latestStatusRef.current;
+    const known = statusForAddress(latestTestedRef.current, address);
     runLocalSetupInPlace(LOCAL_OLLAMA_SETUP_PROFILE_UPDATE_INSTALLED, "ollama-local-setup", {
       offerStarterModels: !(known?.models?.length ?? 0),
       installedModels: known?.models ?? [],

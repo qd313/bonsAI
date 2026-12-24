@@ -1,7 +1,7 @@
 # Mock-up board 22: the nine features for 0.7.0
 
-Made on 2026-12-24 for plan 117 (the feature session), to be read on a phone. **Tabs 1 to 8 are picked** (24 December, 15:08 to 15:15, read from the page at
-15:18). Tab 9 was drawn after that, from the maintainer's comment on tab 6, and waits for two picks. The page, private to the maintainer:
+Made on 2026-12-24 for plan 117 (the feature session), to be read on a phone. **All nine tabs are picked** (24 December, tabs 1 to 8 between 15:08 and
+15:15, tab 9 at 15:36). Tab 9 was drawn from the maintainer's comment on tab 6. The page, private to the maintainer:
 https://claude.ai/artifact/Dz5TvYmXQU55TmeWpgwfXT (slug `6925cf59-ff49-4ebe-ae84-4d26bc38be3e`)
 
 One feature per tab, the easy ones first. "Like" reads **Build this** here. A pick is an approval: the feature's plan is written from it.
@@ -19,10 +19,12 @@ One feature per tab, the easy ones first. "Like" reads **Build this** here. A pi
 | | An answer without headings (`b6`) | A stays as it is, B "Show the rest" | A | **B**, with the comment below |
 | 7, `b22-t7` | Where is the achievement list? (`a7`) | A at the top of Search, B behind the game's name in the question box | A | **B** |
 | 8, `b22-t8` | Four tabs and plain names (`a8`) | today, A as picked on board 14, with Permissions and About opened, Large text and all the names | A | **A** |
-| 9, `b22-t9` | Auto answers short. When is the long part written? (`a9`) | A when you press ("Tell me more"), B by itself, right after | A | waits |
-| | And when you ask about a boss? (`b9`) | A the steps come at once, B short here too, with "Give me steps" | A | waits |
+| 9, `b22-t9` | Auto answers short. When is the long part written? (`a9`) | A when you press ("Tell me more"), B by itself, right after | A | **B** |
+| | And when you ask about a boss? (`b9`) | A the steps come at once, B short here too, with "Give me steps" | A | **A**, with the question below |
 
-**The one comment,** on tab 6, way B: "Will Auto mode generate this short response with Quick, then have Deep for the longer? That would be ideal".
+**One comment,** on tab 6, way B: "Will Auto mode generate this short response with Quick, then have Deep for the longer? That would be ideal".
+**And one question,** on tab 9, way A for a boss: "How costly would this be? How much of a delay for the initial quick line is it?" The answer, with measured times, is in
+[plan 117](../../planning/117-nine-features-and-0-7-0.md), section 2.
 
 The ninth feature, the two build-setup tidy-ups, has nothing to see. Pick ids: `b22-t1-a1-A` and so on. The store has the collections `picks` and
 `comments`. Each tab lists what was **decided for the maintainer** ("What I decided for you", the `settled` field of the tab): a comment under

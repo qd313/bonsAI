@@ -159,7 +159,9 @@ function choiceHopWithoutPageFocus(target: HTMLElement, own: SteamNavHolder | nu
   }
   if (took) {
     noteLostFocusHop("strategy-choice", "transfer", target);
-    return focusDeckOwner(target);
+    /* Steam said yes. Its mark comes a moment later, so the ring is not read here: that read "not here", and the
+       press went on past the choices. The page's focus is already on the button. */
+    return true;
   }
   return plainHop(target, "strategy-choice", () => void focusDeckOwner(target));
 }

@@ -40,3 +40,6 @@ in the Features list of [the roadmap](../../roadmap.md); eight are drawn on [boa
 - **Three facts from the code** that change the size of a feature are in the board's notes: nothing saves past waits, the checklist is not tied to an answer, and the Deck's AI
   almost never writes headings.
 - **Achievements:** the plan 114 chat runs one read-only line on the Deck and writes what it prints in section 6 of its handover (`.scratch/p114/HANDOFF.md`).
+- **Not yet allowed, so the go message has to name them.** Answer 4 covers one wipe of bonsAI (backed up and put back), games, test models up to about 5 GB, and a Steam restart. Plan 116's section 4 C
+  asks for more, and nobody has said yes to it: installing the released 0.6.0 with Decky's own "Install Plugin from URL", Decky's Developer mode on for that, the new notes library under 0.6.0 for
+  ten minutes, three made-up entries in the Steam list, and removing the notes library once. Its ten small calls (section 12) also wait for the go. Handover: `.scratch/p116/FOR-117.md`.

@@ -284,8 +284,8 @@ export function MainTabPresetRow({
         <>
           {/* The chips stay under an offer laid over them until the ring has left them (FreshScreenshotChip.tsx, point 5). */}
           {slotShown && (!shownOffer || overChips) ? (
-            /* While an answer's own Show details line is out of sight, it takes the chips' place. */
-            <DetailsSlot focusUnifiedTextField={leaveRowDown}>
+            /* While an answer's own Show details line is out of sight, it takes the chips' place, but not a pair's. */
+            <DetailsSlot focusUnifiedTextField={leaveRowDown} pairShown={shownPair !== null}>
               {shownPair ? (
                 <SuggestionPairChips pair={shownPair} onExitDown={leaveRowDown} handRingOn={() => void takeChipSlotFocus()} />
               ) : suggestionCount > 0 ? (

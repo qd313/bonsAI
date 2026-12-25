@@ -54,6 +54,10 @@
  *    stays as it is while a person scrolls. Wherever a point above hands the ring to the chips, it goes to the
  *    question box instead.
  *
+ * 10. A pair of buttons that asks something ("I beat ...", "Still stuck") wins over the line's copy: a long answer
+ *    would else hide it exactly when it is asked. While it shows, the slot is measured as if there were no line. The
+ *    answer's own line is not faded, and is met on the way to and from the answer.
+ *
  * Does not: Open the details itself (the real line's own handler does, in the chat under that
  * line), and B is left to Steam on the slot, as it is on a chip.
  */
@@ -188,7 +192,7 @@ function takeChipsOrBox(): void {
 }
 
 /** The face the slot holds, re-measured on scroll, focus, the real line's changes and a slow tick. */
-function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotFace {
+function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>, pairShown: boolean): SlotFace {
   const [face, setFace] = useState<SlotFace>({ showLine: false, open: false });
   const showingRef = useRef(false);
   const heldRef = useRef<HTMLElement | null>(null);
@@ -202,7 +206,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
     let frame = 0;
     const measure = () => {
       frame = 0;
-      const seen = measureFace(hostRef.current, showingRef.current);
+      const seen = pairShown ? NOTHING : measureFace(hostRef.current, showingRef.current);
       if (seen.available && !availableRef.current && seen.onChip) ringKeepsChipsRef.current = true;
       if (!seen.onChip) ringKeepsChipsRef.current = false;
       availableRef.current = seen.available;
@@ -256,7 +260,7 @@ function useDetailsSlotFace(hostRef: React.RefObject<HTMLElement | null>): SlotF
       if (frame) cancelAnimationFrame(frame);
       setSlotShowsLine(false);
     };
-  }, [hostRef]);
+  }, [hostRef, pairShown]);
   return face;
 }
 
@@ -296,14 +300,15 @@ function DetailsSlotLine(props: { shown: boolean; open: boolean; onMoveDown: () 
 }
 
 /**
- * In: the chips (children; null when the suggestions are off) and the Ask field's focus handover for Down.
+ * In: the chips (children; null when the suggestions are off), the Ask field's focus handover for Down, and whether the
+ *     children are a pair of buttons that asks something (point 10).
  * Out: the slot, holding the chips or this answer's Show details line.
  */
-export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedTextField: () => unknown }) {
+export function DetailsSlot(props: { children: React.ReactNode; focusUnifiedTextField: () => unknown; pairShown?: boolean }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const chipsRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
-  const { showLine, open } = useDetailsSlotFace(rootRef);
+  const { showLine, open } = useDetailsSlotFace(rootRef, props.pairShown === true);
 
   /* The ring never stays on a face that is going away: hand it to the one replacing it. */
   const shownBefore = useRef(showLine);

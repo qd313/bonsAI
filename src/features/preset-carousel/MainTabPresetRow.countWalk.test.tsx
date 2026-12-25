@@ -117,15 +117,17 @@ const FOCUS: Array<[string, boolean]> = [["with the page's focus", true], ["with
 describe.each(FOCUS)("the walk between the answer and the question box, %s", (_f, focused) => {
   describe.each(ROWS)("%s", (_n, over, row) => {
     it.each(["top", "padded"] as SteamScrollRule[])(
-      "reading a long answer: down to the box and back up to the chat's name, no stop twice, the copy of Show details once each way (%s glide)",
+      "reading a long answer: down to the box and back up to the chat's name, no stop twice, the copy of Show details (or the pair) once each way (%s glide)",
       async (rule) => {
         const { s, go } = await open(over, rule);
+        /* A pair asks something, so the copy never stands in its way (DetailsSlot.tsx, point 10). */
+        const above = over.suggestionPair ? "a chip" : COPY;
         s.put("question");
         page().setFocused(focused);
         const down = await go("onMoveDown", BOX);
-        expect(down.slice(-3)).toEqual([LINE, COPY, BOX]);
+        expect(down.slice(-3)).toEqual([LINE, above, BOX]);
         const up = await go("onMoveUp", CHAT_NAME);
-        expect(up.slice(0, 3)).toEqual([BOX, COPY, LINE]);
+        expect(up.slice(0, 3)).toEqual([BOX, above, LINE]);
         expect(up[up.length - 1]).toBe(CHAT_NAME);
       },
     );

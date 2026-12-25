@@ -90,6 +90,7 @@ import { Router } from "@decky/ui";
 
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
+import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { wordsAskedWith } from "./wordsAskedWith";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
@@ -882,7 +883,7 @@ export function useBonsaiAskOrchestration(
               };
               chat_slot_id?: string;
               display_question?: string;
-            },
+            } & AnswerControlFields,
           ],
           BackgroundStartResponse
         >("start_background_game_ai", [
@@ -894,6 +895,7 @@ export function useBonsaiAskOrchestration(
             attachments: attachments as AskAttachment[],
             ask_mode: askModeForRequest,
             spoiler_consent: spoilerConsentForRequest,
+            ...answerControlFields(args, q),
             ...(chatSlotIdForRequest ? { chat_slot_id: chatSlotIdForRequest } : {}),
             /*
              * The friendly caption the user saw, when it differs from the composed prompt (a

@@ -19,12 +19,24 @@ import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { AskAttachment } from "../../../types/bonsaiUi";
 import { type AskModeChoice, type UnifiedInputPersistenceMode } from "../../settings/bonsaiSettingsSchema";
 
+/** An achievement as a question carries it: Steam's own name and words for it. */
+export type AskAchievement = { name: string; description: string };
+
 /** Maps RPC poll payloads into Main-tab AI presentation state (pending vs terminal branches differ sharply). */
 export type UseBonsaiAskOrchestrationArgs = {
   desktopDebugNoteAutoSave: boolean;
   filesystemWrite: boolean;
   strategySpoilerMaskingEnabled: boolean;
   askMode: AskModeChoice;
+  /** Auto, Quick or Deep. Left out: the question is sent the older way, with only its mode. */
+  answerControl?: "auto" | "quick" | "deep";
+  /** The person once said yes to the notice that thinking is not checked for spoilers. */
+  thinkingOk?: boolean;
+  /**
+   * The achievement a question is about, or null. Asked for each question as it is sent, so one asked again takes
+   * its achievement along and the next question does not.
+   */
+  achievementForQuestion?: (question: string) => AskAchievement | null;
   unifiedInput: string;
   setUnifiedInput: Dispatch<SetStateAction<string>>;
   unifiedInputPersistenceMode: UnifiedInputPersistenceMode;

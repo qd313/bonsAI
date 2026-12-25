@@ -1,0 +1,33 @@
+/**
+ * Title: The three newer fields a question can carry
+ *
+ * Purpose: Builds the part of a question that says how the person wants it answered (Auto, Quick or Deep), whether
+ * they once said yes to the notice about thinking, and which achievement the question is about.
+ *
+ * Used for: useBonsaiAskOrchestration.ts spreads the result into what it sends with each question.
+ *
+ * Solves: The back end reads a question without `answer_control` the older way, with its mode, style and thinking
+ * apart. So a field that is not set must not be sent at all, not even empty.
+ *
+ * Does not: Decide what Auto, Quick or Deep means (the back end's answer_plan.py does), or read any saved value.
+ */
+import type { AskAchievement, UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
+
+/** The names the back end reads, `parse_answer_options` in ask_payload.py. */
+export type AnswerControlFields = {
+  answer_control?: "auto" | "quick" | "deep";
+  thinking_ok?: true;
+  achievement?: AskAchievement;
+};
+
+export function answerControlFields(
+  args: Pick<UseBonsaiAskOrchestrationArgs, "answerControl" | "thinkingOk" | "achievementForQuestion">,
+  question: string,
+): AnswerControlFields {
+  const achievement = args.achievementForQuestion?.(question);
+  return {
+    ...(args.answerControl ? { answer_control: args.answerControl } : {}),
+    ...(args.thinkingOk === true ? { thinking_ok: true as const } : {}),
+    ...(achievement ? { achievement } : {}),
+  };
+}

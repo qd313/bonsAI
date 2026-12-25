@@ -522,6 +522,9 @@ vi.mock("@decky/ui", async () => (await import("../../../test-harness/earlierLis
           act(() => {
             chip.focus();
           });
+          /* The page at the answer's end, where Down leaves it and where it follows the writing. From the middle Up
+             keeps the reader's place instead (MainTabChatTranscript.readingPlace.test.tsx). */
+          model.pane.scrollTop = sections[sections.length - 1]!.getBoundingClientRect().bottom - DOCK_TOP;
           act(() => {
             chipRowExitUp();
           });

@@ -582,7 +582,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   details line while an answer is read with its own line out of sight). The walk remembers which face it met (the line or
   the chips) for as long as the ring is in the newest answer or the dock, so Up from the box lands on the line, Up again
   on the answer's own line, and Down from there lands on the slot's line, then the box. Pinned by
-  `DetailsSlot.deck.test.tsx`.
+  `DetailsSlot.deck.test.tsx`. **With the page in the middle of an answer** (a finger or a stick moved it there: Down
+  alone always ends at the answer's end) Up from the slot, either face, goes to the words just above: the lowest section
+  that is whole on screen or fills half of it, brought to the middle, a taller one with its start at the top
+  (`takeWordsBeingRead`, `answerReadingPlace.ts`). With only the question on screen, to the question. Pinned by
+  `MainTabChatTranscript.readingPlace.test.tsx`.
 - **The row with the suggestions off** (no stop of its own). An empty chat has no row; from the first question on it is a
   blank strip that only the Show details copy above fills. While it is blank, Up from the question box goes where Up from
   a chip goes (`chipRowExitUp`), and Down from the answer goes to the box (`takeChipSlotFocus`, whose last step is the

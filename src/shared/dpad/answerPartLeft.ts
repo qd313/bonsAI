@@ -31,6 +31,7 @@ export type AnswerPartLeft = {
 };
 
 let left: AnswerPartLeft | null = null;
+let moves = 0;
 const listening = new WeakSet<Document>();
 
 export function rememberAnswerPartLeft(note: AnswerPartLeft): void {
@@ -46,6 +47,13 @@ export function answerPartLeft(): AnswerPartLeft | null {
   return left;
 }
 
+/** Every Up or Down inside an answer, and every move of the plugin into one, says so here: the way back is over. */
 export function forgetAnswerPartLeft(): void {
   left = null;
+  moves += 1;
+}
+
+/** A number that changes with each of those moves, for work a moment later that a newer press must stop. */
+export function answerMoves(): number {
+  return moves;
 }

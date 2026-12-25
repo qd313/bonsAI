@@ -30,6 +30,7 @@ import { elementHasGamepadFocus } from "./uiDocument";
 import { focusUpPastLiveKbNotesBlock } from "../../features/knowledge-library/buildKbNotesBlockElement";
 import { pressThenHandRingOn } from "./handRingOnWhenGone";
 import { takeChipSlotFocus } from "../../features/answer/details/detailsSlotStore";
+import { takeWordsBeingRead } from "../../features/answer/bubble/answerReadingPlace";
 import { topStripActive } from "../../features/chats/title/deckyHeaderShape";
 
 /**
@@ -87,11 +88,12 @@ export function takeBelowTheTurns(): boolean {
 }
 
 /**
- * Up into the turns from right below them, past the note at the chat's end: the newest question's row while it is
+ * Up into the turns from right below them, past the note at the chat's end: the words being read while the page
+ * stands in the middle of an answer (answerReadingPlace.ts), else the newest question's row while it is
  * closed, else the newest reply's lowest stop, else the stop above the chat.
  */
 export function takeBottomOfTurns(): boolean {
-  return takeNavFocus("newest-closed-question") || focusBottomOfNewestReply() || takeAboveTheChat();
+  return takeWordsBeingRead() || takeNavFocus("newest-closed-question") || focusBottomOfNewestReply() || takeAboveTheChat();
 }
 
 /**

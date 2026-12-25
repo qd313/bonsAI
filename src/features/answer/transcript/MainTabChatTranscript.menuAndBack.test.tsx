@@ -14,8 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
-import { transcriptPanelEachTest, type TranscriptWalk } from "../../../test-harness/transcriptPanelWalk";
-import type { PanelNavEl } from "../../../test-harness/lostFocusPanel";
+import { transcriptPanelEachTest } from "../../../test-harness/transcriptPanelWalk";
 import { DIR_LEFT, hearPress } from "../../../test-harness/steamLeftPress";
 import { takeAnswerBubbleNavFocus } from "../../../shared/dpad/answerBubbleElRegistry";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
@@ -23,37 +22,7 @@ import { resetLeftEdgeForTests } from "../../../shared/dpad/leftEdge";
 
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
-import { MainTabChatTranscript, type MainTabChatTranscriptProps } from "./MainTabChatTranscript";
-
-const PARTS = 22;
-const ANSWER = Array.from({ length: PARTS }, (_, i) => `Part ${i + 1} ` + "and the advice runs on for a while. ".repeat(17)).join("\n\n");
-/** The Deck's pane, the answer's box in it at rest, its height, and how far Steam slid the page on the way back. */
-const [PANE_TOP, PANE_BOTTOM, ANSWER_TOP, ANSWER_PX, STEAM_SLIDE] = [52, 765, 150, 6253, 98];
-const PART_PX = (ANSWER_PX - 18) / PARTS;
-
-const props = {
-  fullBleedRowStyle: {},
-  isAsking: false,
-  selectedAttachment: null,
-  ollamaContext: {},
-  unifiedInput: "",
-  showSlowWarning: false,
-  latencyWarningSeconds: 30,
-  ollamaResponse: ANSWER,
-  elapsedSeconds: null,
-  lastApplied: null,
-  canSaveDesktopNote: false,
-  onOpenDesktopNoteSave: () => {},
-  askMode: "speed",
-  askThreadCollapsed: [],
-  expandedTurnKey: "live",
-  askThreadDisplayQuestion: "how do I build a Scout",
-  lastExchange: { question: "how do I build a Scout", answer: ANSWER },
-  onRetryLastResponse: () => {},
-  transparencySnapshot: { route: "ollama", success: true },
-  onReplyFeedback: () => {},
-  liveReplyFeedbackRating: null,
-} as unknown as MainTabChatTranscriptProps;
+import { drawLongAnswerChat, PANE_BOTTOM, PANE_TOP, PARTS, STEAM_SLIDE } from "../../../test-harness/longAnswerPanel";
 
 const kit = transcriptPanelEachTest();
 beforeEach(() => {
@@ -62,91 +31,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-function box(top: number, height: number): DOMRect {
-  return { top, bottom: top + height, left: 0, right: 267, width: 267, height, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
-}
-
-/** The chat drawn at the Deck's sizes, with Steam's menu beside it. */
-function drawChat() {
-  const page = kit.page();
-  const walk: TranscriptWalk = kit.draw(<MainTabChatTranscript {...props} />, '[data-decky-ui="Focusable"]', () => null);
-  const pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
-  const bubble = pane.querySelector<HTMLElement>(".bonsai-chat-ai-bubble")!;
-  let scroll = 0;
-  Object.defineProperty(pane, "clientHeight", { value: PANE_BOTTOM - PANE_TOP, configurable: true });
-  Object.defineProperty(pane, "scrollHeight", { value: 6663, configurable: true });
-  Object.defineProperty(pane, "scrollTop", { get: () => scroll, set: (v: number) => (scroll = v), configurable: true });
-  (page.doc.defaultView as unknown as { Element: typeof Element }).Element.prototype.getBoundingClientRect = function (this: Element) {
-    if (this === pane) return box(PANE_TOP, PANE_BOTTOM - PANE_TOP);
-    if (this === bubble) return box(ANSWER_TOP - scroll, ANSWER_PX);
-    const part = this.closest(".bonsai-answer-stop");
-    if (part) return box(ANSWER_TOP + 9 + Number(part.getAttribute("data-bonsai-chunk-index")) * PART_PX - scroll, PART_PX);
-    const after = bubble.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING;
-    return box((after ? ANSWER_TOP + ANSWER_PX + 20 : 109) - scroll, 28);
-  };
-  const menu = page.doc.body.appendChild(page.doc.createElement("div"));
-  menu.tabIndex = 0;
-
-  /* On the Deck the ring's mark follows a move only once the press is over. */
-  let held: HTMLElement | null = null;
-  let owed: HTMLElement | null = null;
-  const mark = (el: HTMLElement) => {
-    page.ring()?.classList.remove("gpfocus");
-    el.classList.add("gpfocus");
-  };
-  page.doc.addEventListener("focusin", (e) => {
-    if (!held || !page.doc.hasFocus()) return;
-    owed = e.target as HTMLElement;
-    mark(held);
-  }, true);
-
-  const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(400)));
-  return {
-    page,
-    walk,
-    bubble,
-    pane,
-    ring: () => (page.ring() === bubble ? "the whole answer" : page.ring() === menu ? "Steam's menu" : walk.nameOf(page.ring())),
-    part: (n: number) => pane.querySelector<HTMLElement>(`[aria-label="Answer, part ${n}"]`)!,
-    settle,
-    async down() {
-      held = page.ring();
-      act(() => void page.press("onMoveDown"));
-      held = null;
-      if (owed) mark(owed);
-      owed = null;
-      await settle();
-    },
-    /** Steam brings its ring into no part of the answer; the call returned says that it is on the answer's box. */
-    ringStuck() {
-      const transferTo = page.transferTo;
-      page.transferTo = (el) => (bubble.contains(el) ? el.focus() : transferTo(el));
-      return () => act(() => void (bubble as PanelNavEl).__nav?.onGamepadFocus?.());
-    },
-    /** Three Lefts half a second apart; the third goes to Steam, whose menu takes the ring. */
-    async leftToMenu() {
-      const said: string[] = [];
-      for (let i = 0; i < 3; i += 1) {
-        act(() => {
-          hearPress(page.ring()!, DIR_LEFT);
-          said.push(page.press("onMoveLeft", () => menu));
-        });
-        await settle();
-      }
-      expect(said).toEqual(["claimed", "claimed", "declined"]);
-      expect(page.ring() === menu, "the ring is not on Steam's menu").toBe(true);
-    },
-    /** Steam's Right: the answer's box gets the ring, and is scrolled into view. */
-    async rightFromMenu(slide = STEAM_SLIDE) {
-      act(() => {
-        page.steamMove(bubble);
-        scroll += slide;
-        (bubble as PanelNavEl).__nav?.onGamepadFocus?.();
-      });
-      await settle();
-    },
-  };
-}
+const drawChat = () => drawLongAnswerChat(kit);
 
 describe.each([
   ["the page has the browser's focus", true],

@@ -48,6 +48,7 @@ export type PropName =
   | "spear"
   | "turret"
   | "alig"
+  | "club"
   | "crate"
   | "pencil";
 
@@ -90,6 +91,7 @@ export const CHARACTER_PROPS: Record<string, CharacterPropEntry> = {
   hades_zagreus: { letter: "Z", prop: "spear", tint: "#c94b7a" },
   portal_glados: { letter: "G", prop: "turret", tint: "#4ecdc4" },
   alig_ali_g: { letter: "AG", prop: "alig", tint: "#c9a227" },
+  caveman: { letter: "C", prop: "club", tint: "#c9a27a" },
   __random__: { letter: "?", prop: "crate", tint: "#5c4033" },
   __custom__: { letter: "+", prop: "pencil", tint: "#e8d5c4" },
 };

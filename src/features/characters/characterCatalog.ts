@@ -73,6 +73,7 @@ export const CHARACTER_PICKER_COLUMNS: readonly CharacterCatalogSection[][] = [
       entries: [
         { id: "alig_ali_g", label: "Ali G" },
         { id: "sc_fuu", label: "Fuu" },
+        { id: "caveman", label: "Caveman" },
       ],
     },
   ],

@@ -7,7 +7,9 @@ characters (a person, their game, and a short style hint for each), and turns a 
 instructions appended to the system prompt, at the accent strength they picked (subtle, balanced,
 heavy, or unleashed). It also holds two easter eggs. Pyro gets a joke "talent manager" voice that
 gets sillier and, at the two strongest settings, deliberately gives comically bad advice — while a
-hard-coded safety footer stops it from ever claiming it actually changed a setting. The Spy stays
+hard-coded safety footer stops it from ever claiming it actually changed a setting. Caveman is from
+no game, so he has words of his own: short rough talk, with names, numbers and warnings left exact,
+and Random never picks him. The Spy stays
 his ordinary smooth voice below the two strongest settings, but at Heavy and Unleashed he is
 instructed to lie: give advice that sounds right and is wrong, under the same hard safety floor,
 then end the reply with a closing tag (spy_confession_service.py) naming what he lied about, so
@@ -26,7 +28,7 @@ How it works:
 2. `build_roleplay_system_suffix_meta()` first checks whether the character feature is even on.
    If it is, it works out the wanted accent strength with
    `sanitize_ai_character_accent_intensity()`, then picks one of three sources, in order: a
-   random catalog character (when `sanitize_ai_character_random()` says so), the person's own
+   random catalog character (when `sanitize_ai_character_random()` says so; never Caveman), the person's own
    typed description (cleaned by `sanitize_ai_character_custom_text()`), or a specific chosen
    preset (`sanitize_ai_character_preset_id()`).
 3. For an ordinary character, `_preset_or_random_body()` or `_custom_body()` writes the "speak
@@ -35,7 +37,8 @@ How it works:
    Pyro voices — `is_pyro_asshole_mode()` decides whether the accent strength is one of the two
    "deliberately bad advice" levels, and hands off to `_pyro_talent_manager_body()` (normal) or
    `_pyro_asshole_manager_body()` (the joke-bad-advice version, which carries its own extra
-   safety footer forbidding any claim of a real system change). The Spy preset works the same way
+   safety footer forbidding any claim of a real system change). The Caveman preset gets
+   `_caveman_body()` instead of the "speak as X from Y" words, and no audiobook addition. The Spy preset works the same way
    through `_spy_body_for_intensity()` and `is_spy_lying_mode()`: below Heavy he gets the ordinary
    catalog body (`_preset_or_random_body()`), and at Heavy or Unleashed `_spy_lying_body()`
    instructs the model to give wrong-but-plausible advice under `_SPY_LIES_SAFETY_FLOOR` and to
@@ -64,6 +67,11 @@ PYRO_MANAGER_TIP_PROBABILITY = 0.30
 # Easter egg: at Heavy/Unleashed the Spy is instructed to lie, then confess what he lied about.
 # Below Heavy he stays the ordinary catalog voice already in _CHARACTER_ROWS below.
 SPY_PRESET_ID = "tf2_spy"
+
+# Caveman is from no game, so he has words of his own instead of "speak as X from Y". He is only ever
+# the one a person picked: Random leaves him out, because nobody who asked for a surprise asked for
+# rough grammar.
+CAVEMAN_PRESET_ID = "caveman"
 
 # Hidden suggestion strings — OSS/repo nudge; not sampled by normal preset carousel.
 PYRO_MANAGER_TIP_LINES: tuple[str, ...] = (
@@ -131,7 +139,10 @@ _CHARACTER_ROWS: list[tuple[str, str, str, str]] = [
     ("fo4_preston", "Fallout 4", "Preston Garvey", "earnest Minutemen optimism"),
     ("portal_glados", "Portal", "GLaDOS", "dry sardonic testing AI"),
     ("alig_ali_g", "Da Ali G Show", "Ali G", "streetwise interviewer humor"),
+    (CAVEMAN_PRESET_ID, "Other", "Caveman", "short rough caveman talk"),
 ]
+
+_RANDOM_ROWS = [row for row in _CHARACTER_ROWS if row[0] != CAVEMAN_PRESET_ID]
 
 VALID_PRESET_IDS: frozenset[str] = frozenset(row[0] for row in _CHARACTER_ROWS)
 
@@ -451,6 +462,29 @@ def _spy_body_for_intensity(intensity: str) -> str:
     return _preset_or_random_body(work, char, hint, intensity)
 
 
+_CAVEMAN_STRENGTH = {
+    "subtle": "Go easy: most sentences stay whole, only a few small words go. ",
+    "balanced": "",
+    "heavy": 'Lay it on thick: say "me" for "I", and grunt now and then. ',
+    "unleashed": "Go all out: every sentence broken caveman talk, with grunts. ",
+}
+
+
+def _caveman_body(intensity: str) -> str:
+    """Caveman's own words. What must stay exact is spelled out: a small model mangles what it may mangle."""
+    return (
+        "CHARACTER VOICE (required for this reply): Talk like a friendly caveman. Small everyday words and very "
+        'short sentences. Drop "a", "the" and "is" where the meaning stays clear. Grammar is rough. '
+        f"{_CAVEMAN_STRENGTH[intensity]}"
+        "Only the everyday words change. Copy these exactly as they are: names of games, bosses, places, items, "
+        "moves, menus and settings; every number and unit; file paths; code blocks and any required JSON block. "
+        'Never drop or change "not", "never", "no", "only" or "except". '
+        "A warning (about deleting, overwriting or losing files or a save, or about harm to the Deck) is written "
+        "in normal full sentences, not in caveman talk. "
+        "Stay factually correct, make nothing up, and never name or explain this way of talking."
+    )
+
+
 def _custom_body(custom: str, intensity: str) -> str:
     """Build custom-description roleplay body."""
     if intensity == "subtle":
@@ -491,21 +525,23 @@ def build_roleplay_system_suffix_meta(settings: dict[str, Any], ask_mode: str = 
 
     intensity = sanitize_ai_character_accent_intensity(settings.get("ai_character_accent_intensity"))
 
+    def _catalog_body(row: tuple[str, str, str, str]) -> str:
+        wid, work, char, hint = row
+        if wid == PYRO_PRESET_ID:
+            return _pyro_body_for_intensity(intensity)
+        if wid == SPY_PRESET_ID:
+            return _spy_body_for_intensity(intensity)
+        return _preset_or_random_body(work, char, hint, intensity)
+
     def _maybe_strategy_addon(text: str) -> str:
         if ask_mode != "strategy":
             return text
         return text + "\n\n" + _STRATEGY_AUDIOBOOK_ADDON
 
     if sanitize_ai_character_random(settings.get("ai_character_random")):
-        choice = random.choice(_CHARACTER_ROWS)
-        wid, work, char, hint = choice
-        if wid == PYRO_PRESET_ID:
-            body = _pyro_body_for_intensity(intensity)
-        elif wid == SPY_PRESET_ID:
-            body = _spy_body_for_intensity(intensity)
-        else:
-            body = _preset_or_random_body(work, char, hint, intensity)
-        suffix = "\n\n" + _clean_control_chars(_maybe_strategy_addon(body))
+        row = random.choice(_RANDOM_ROWS)
+        wid = row[0]
+        suffix = "\n\n" + _clean_control_chars(_maybe_strategy_addon(_catalog_body(row)))
         return RoleplayBuildResult(suffix=suffix, resolved_preset_id=wid)
 
     custom = sanitize_ai_character_custom_text(settings.get("ai_character_custom_text"))
@@ -517,19 +553,12 @@ def build_roleplay_system_suffix_meta(settings: dict[str, Any], ask_mode: str = 
     preset_id = sanitize_ai_character_preset_id(settings.get("ai_character_preset_id"))
     if not preset_id:
         return RoleplayBuildResult(suffix="", resolved_preset_id=None)
-
-    row = _ID_TO_ROW.get(preset_id)
-    if not row:
-        return RoleplayBuildResult(suffix="", resolved_preset_id=None)
-    wid, work, char, hint = row
-    if wid == PYRO_PRESET_ID:
-        body = _pyro_body_for_intensity(intensity)
-    elif wid == SPY_PRESET_ID:
-        body = _spy_body_for_intensity(intensity)
+    if preset_id == CAVEMAN_PRESET_ID:  # no audiobook narrator: its long asides fight the short talk
+        body = _caveman_body(intensity)
     else:
-        body = _preset_or_random_body(work, char, hint, intensity)
-    suffix = "\n\n" + _clean_control_chars(_maybe_strategy_addon(body))
-    return RoleplayBuildResult(suffix=suffix, resolved_preset_id=wid)
+        body = _maybe_strategy_addon(_catalog_body(_ID_TO_ROW[preset_id]))
+    suffix = "\n\n" + _clean_control_chars(body)
+    return RoleplayBuildResult(suffix=suffix, resolved_preset_id=preset_id)
 
 
 def build_roleplay_system_suffix(settings: dict[str, Any], ask_mode: str = "speed") -> str:

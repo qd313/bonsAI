@@ -1,46 +1,27 @@
 /**
- * Title: Cleaning up the "thinking" line shown while an Ask is running
+ * Title: Cleaning up the back end's waiting line
  *
- * Purpose: While an Ask is being answered, the screen shows a short line describing what the
- * model is doing — "Thinking…", or something more specific once the back end sends it. This file
- * cleans up that line if the model starts it with a throwaway filler word ("Yeah,", "Sure,",
- * "Fine.") instead of getting straight to the point, and supplies the fixed placeholder text
- * shown for the brief moment before the back end's own line arrives.
+ * Purpose: While an Ask is being answered, the back end sometimes sends a line of its own for the
+ * screen: a count while a chat is summed up, or a short status the model wrote. This file cleans that
+ * line up if the model starts it with a throwaway filler word ("Yeah,", "Sure,", "Fine.") instead of
+ * getting straight to the point.
  *
- * Used for: `useBonsaiAskOrchestration` — the live "thinking" line shown while an Ask is running.
+ * Used for: applyBackgroundStatus, on each pending status.
  *
- * Solves: a filler opener reaching the screen unedited reads as the model being flippant rather
- * than helpful; and without a placeholder, the line would sit empty for the moment between
- * pressing Ask and the back end's response arriving.
+ * Solves: a filler opener reaching the screen unedited reads as the model being flippant rather than
+ * helpful.
  *
- * Does not: decide what the line actually says. Every word of the real line is written by the
- * back end (see `bonsai_stream_tags.py`); this file only cleans it up on arrival and fills the
- * gap before it arrives.
+ * Does not: write any waiting line. The screen has none of its own: what the AI is doing is the
+ * status's `wait`, and waitWords.ts words that.
  *
  * Gotchas:
- *   - `THINKING_BLURB_PLACEHOLDER` is deliberately one fixed line ("Thinking…"), not one of
- *     several picked at random. A random opener could differ from the real line that replaced it,
- *     which would read as the line changing its mind rather than a placeholder finishing its job.
  *   - `sanitizeThinkingSummary()` mirrors `sanitize_thinking_summary` in `bonsai_stream_tags.py`
  *     and has to keep agreeing with it exactly, because the model's own status tag reaches the
  *     screen as plain text and both run on that same text, one after the other.
  *   - If cleaning up the line would leave nothing at all — the model's entire line was a filler
  *     word with nothing after it — this shows the original, uncleaned line instead of a blank
  *     one. A flippant-sounding line beats no line at all while an Ask is still running.
- *   - This file must not write the wording of that line itself, from pools of phrasing and
- *     hand-copied rules for choosing between them: the wording it guessed sometimes disagreed
- *     with the back end's own separate guess about the same question, which could change the
- *     line's wording partway through a single reply. `workshop:archive/06-thinking-blurbs-review.md`
- *     has the full account.
  */
-
-/**
- * Shown for the one round-trip between submit and the backend's woven opener arriving in the
- * `start_background_game_ai` response. Deliberately constant and pool-free: a placeholder giving
- * way to a specific line reads as progress, whereas one random opener replacing another read as
- * the line changing its mind.
- */
-export const THINKING_BLURB_PLACEHOLDER = "Thinking…";
 
 const LAZY_THINKING_OPENER_RE =
   /^\s*(?:yeah\b[,!?.\s—–-]*|fine\b[.\s—–-]*|sure\b[.\s—–-]*|oh joy\b[,!\s—–-]*|right\b[.\s—–-]*)/i;

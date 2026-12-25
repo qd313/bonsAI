@@ -59,12 +59,6 @@ export type BackgroundStartResponse = {
   success?: boolean;
   applied?: AppliedResult | null;
   elapsed_seconds?: number;
-  /**
-   * Opening thinking blurb, composed by the backend at accept time. The client renders it and
-   * never composes its own — two composers on two request-id spaces rewrote the line for no
-   * reason within the first poll.
-   */
-  thinking_summary?: string | null;
   /** When set, this start finished without Ollama (e.g. sanitizer keyword command). */
   meta?: string;
   /** Set when the Ask was a bonsai:shortcut-setup-* keyword (no Ollama). */
@@ -271,8 +265,8 @@ export type LiveReasoningSnapshot = {
 /**
  * Everything the space under your question shows while the answer is being made, as one thing.
  *
- * Three facts about the same still-streaming turn: the stock waiting phrase the computer side
- * composes, and — on a model that thinks, once its first thought arrives — the model's own
+ * Three facts about the same still-streaming turn: the waiting line the computer side sometimes
+ * writes (the wait itself is kept apart, in answerWaitStore.ts), and — on a model that thinks, once its first thought arrives — the model's own
  * words, and which knowledge-base notes are attached so far, read off the same
  * background poll. `kbAttachedNotes` is folded in here, not passed as its own prop, because it is
  * the same kind of fact from the same poll as the other two, and because the main screen's job is

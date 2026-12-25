@@ -2,8 +2,8 @@
  * Title: What each status of a question does to the Ask screen
  *
  * Purpose: The back end reports every question as a status: still working, stopped, finished, failed.
- *          This is the one function that turns a status into what the Ask screen shows. It writes the
- *          thinking line, the answer as it streams in, the finished answer with its buttons, the
+ *          This is the one function that turns a status into what the Ask screen shows. It passes on the
+ *          wait and writes the back end's own waiting line, the answer as it streams in, the finished answer with its buttons, the
  *          Strategy Guide picker and checklist, and the notice for a stopped answer. It also tidies up
  *          after a question that belongs to a chat that is not on screen. It does not draw anything
  *          itself: it writes state, and the screen draws from that.
@@ -25,8 +25,9 @@
  *    no chat open, a status that names a chat is refused. A status for a chat other than the one on screen
  *    is never painted: while it is pending the quiet values are written instead, and when it finishes the
  *    answer text, the stream and the finished-answer row are left alone and the Strategy Guide picker it
- *    carries is tagged with the chat that asked it.
- * 2. `pending` writes the thinking line, the streamed text and the thinking so far, and clears what only
+ *    carries is tagged with the chat that asked it. The status's `wait` goes to the line that draws it
+ *    (answerWaitStore.ts), and a status with none empties it.
+ * 2. `pending` writes the back end's waiting line, the streamed text and the thinking so far, and clears what only
  *    a finished answer carries.
  * 3. `cancelled` ends the turn as a stop does and keeps the draft. A status whose later part failed in a
  *    chat that is not on screen takes the finished road below.
@@ -79,7 +80,8 @@ import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { normalizePresetCarouselInject } from "../../preset-carousel/presetCarouselInject";
 import type { KbAttachedNote } from "../../../types/inputTransparency";
 import { keepIfUnchanged } from "./keepIfUnchanged";
-import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
+import { sanitizeThinkingSummary } from "./thinkingSummaryText";
+import { receiveAnswerWait } from "../../answer/reasoning/answerWaitStore";
 import { reasoningFromFinishedStatus } from "../../answer/reasoning/reasoningDisplay";
 import { normalizeLowMemory } from "../../answer/transcript/lowMemoryMarker";
 import { normalizeRestMissing } from "../../answer/transcript/restMissingLine";
@@ -261,6 +263,7 @@ export function applyBackgroundStatus(
   const paintsForeignSlot = Boolean(
     payloadSlotId && activeSlotIdNow && payloadSlotId !== activeSlotIdNow,
   );
+  receiveAnswerWait(status.wait);
 
   if (status.status === "pending") {
     // keepIfUnchanged: this arrives as a new object on every 150 ms poll; the same one must
@@ -303,19 +306,14 @@ export function applyBackgroundStatus(
       setAskThreadDisplayQuestion((prev) => prev || polledQuestion);
     }
     /*
-     * Python is the only writer. When a poll carries no summary — a remount mid-Ask, or a
-     * status read before the opener was published — keep whatever is on screen rather than
-     * composing a replacement, and fall back to the placeholder only if nothing is there.
-     * Recomposing here is what let the client disagree with the backend about both the
-     * template and the intent pool (06-thinking-blurbs-review.md § 2.1, § 2.2).
+     * Python is the only writer of this line: a count while a chat is summed up, or a short status the
+     * model wrote. A poll that carries none keeps whatever is on screen.
      */
     const polledThinking = sanitizeThinkingSummary(
       typeof status.thinking_summary === "string" ? status.thinking_summary : "",
     );
     if (polledThinking) {
       setThinkingSummary(polledThinking);
-    } else {
-      setThinkingSummary((prev) => prev || THINKING_BLURB_PLACEHOLDER);
     }
     /*
      * The model's own newest thinking, read on every poll beside the partial answer.

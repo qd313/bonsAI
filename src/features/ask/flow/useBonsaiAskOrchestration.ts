@@ -124,7 +124,7 @@ import type {
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
-import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
+import { receiveAnswerWait } from "../../answer/reasoning/answerWaitStore";
 import { isPendingPlaceholderResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
@@ -821,14 +821,9 @@ export function useBonsaiAskOrchestration(
       if (shouldResetChecklist(askModeForRequest, q)) startNewChecklist();
 
       setIsAsking(true);
-      /*
-       * A constant placeholder, not a composed line. The real opener arrives in the
-       * start_background_game_ai response a round-trip later, woven with the question and the
-       * running title. Composing one here instead meant the first thing the line did was replace
-       * itself with a different template from the same pool — the client counter is per-mount,
-       * the backend's is per-plugin-lifetime, so the two never agreed on which one to pick.
-       */
-      setThinkingSummary(THINKING_BLURB_PLACEHOLDER);
+      /* The screen writes no waiting line of its own, and the last question's line and wait must not linger. */
+      setThinkingSummary(null);
+      receiveAnswerWait(null);
       /* A new question starts with no thinking of its own; the last one's lines must not linger. */
       setLiveReasoning(null);
       // Not clearAnswerExtras(): this place clears the carousel injection first, so it stays written out.
@@ -959,13 +954,6 @@ export function useBonsaiAskOrchestration(
         }
 
         startAskCompletionWatch();
-
-        // Swap the placeholder for the backend's woven opener. Absent on older backends and on
-        // the immediate-completion paths below, where the placeholder is about to be cleared.
-        const openingBlurb = sanitizeThinkingSummary(
-          typeof data.thinking_summary === "string" ? data.thinking_summary : "",
-        );
-        if (openingBlurb) setThinkingSummary(openingBlurb);
 
         if (!opts?.keepQuestionBox) {
           args.setUnifiedInput("");

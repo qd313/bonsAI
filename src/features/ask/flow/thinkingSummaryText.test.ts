@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
+import { sanitizeThinkingSummary } from "./thinkingSummaryText";
 
 /*
  * The pool, tone and intent-classification tests that used to live here went with the client-side
@@ -33,9 +33,5 @@ describe("thinking summary text", () => {
       expect(sanitizeThinkingSummary(once)).toBe(once);
       expect(once).not.toBe("");
     }
-  });
-
-  it("survives its own placeholder", () => {
-    expect(sanitizeThinkingSummary(THINKING_BLURB_PLACEHOLDER)).toBe(THINKING_BLURB_PLACEHOLDER);
   });
 });

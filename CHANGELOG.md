@@ -141,6 +141,8 @@ All notable changes to this project are documented in this file.
 - **Switching chats just after pressing Ask no longer loses the question.** Step lists stay with their own chat. A chat that cannot be read says so and leaves you on a new chat.
 - **Stopped answers hold up.** They keep "Show details" after you change chats or clear the cache, and still say they were stopped. The round arrow and "Ask anyway" send your whole question and its picture, and Stop no longer writes over what you typed since.
 - **Steam's keyboard** no longer covers the question box. It closes when you send, and the highlight stays on the box.
+- **Safer advice about a game's Proton files.** The AI often named the wrong folder, or said to delete the one that holds every game's saves. A line under the answer now says how to find the right folder, what never to delete, and to copy your saves first.
+- **After a choice button the question box stays highlighted** while the answer is written. Nothing was before.
 - **Most crash questions now get the game's log,** when "Screenshots and game logs" is on.
 - **bonsAI's own messages,** such as a connection error, are no longer handed to the AI as its own words.
 - **Less repeating of old advice.** A new boss no longer gets the last boss's advice word for word, and a thank-you, greeting or time question gets a short reply of its own.

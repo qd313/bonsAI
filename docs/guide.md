@@ -95,6 +95,8 @@ why.
 no choices. It still warns you when something would delete your files. Want more of one answer? Press
 **Tell me more** under it. bonsAI asks the same question again on Auto, this once.
 
+**Deep** stands under the two in gray. It is still being worked on, so it cannot be chosen yet.
+
 A suggestion chip that needs steps is asked on Auto that one time, whatever you picked.
 
 If you used an older version, your old choice carries over: the old **Terse** reply style is now

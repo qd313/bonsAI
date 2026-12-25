@@ -75,7 +75,7 @@ All notable changes to this project are documented in this file.
 
 ### What you will notice first
 
-- **One choice beside the microphone, Auto or Quick,** takes the place of three settings.
+- **One choice beside the microphone, Auto or Quick,** takes the place of three settings. Deep stands there in gray: it is still being worked on.
 - **"Tell me more"** under a Quick answer gets you a fuller answer to the same question.
 - **The waiting line** says what bonsAI is doing and about how long is left.
 - **Long answers fold** to their start, and "Show the rest" brings back the rest.

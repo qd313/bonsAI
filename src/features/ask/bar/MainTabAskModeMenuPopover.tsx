@@ -3,7 +3,8 @@
  *
  * Purpose: The small pop-up list that opens when someone taps the mode chip
  * next to the Ask bar, letting them pick how the AI should answer: Auto or
- * Quick, each with a sentence under it that says what you get.
+ * Quick, each with a sentence under it that says what you get. Deep stands under them in gray: it is
+ * still being worked on, so it is words only, no stop for the D-pad and nothing to press.
  * It draws itself just above that chip, sized to fit
  * its own text, and once it is placed it puts the D-pad ring on the row that is chosen now.
  *
@@ -32,7 +33,7 @@
  */
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
-import { DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG } from "../../../shared/constants";
+import { ASK_LABEL_COLOR_50, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG } from "../../../shared/constants";
 import { ANSWER_CONTROL_OPTIONS, type AnswerControl } from "../../settings/bonsaiSettingsSchema";
 import { ANSWER_CONTROL_LABELS, ANSWER_CONTROL_SAYS } from "./answerControlLook";
 import { textPx } from "../../../styles/textPx";
@@ -76,6 +77,25 @@ type MenuPosition = {
 const MENU_WIDTH_PX = 206;
 /** The chosen row's fill. Section 7 and 8 of the stylesheet force the same one. */
 const CHOSEN_ROW_BG = "rgb(50, 64, 78)";
+/** What every row shares, the gray one too. */
+const ROW_STYLE: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+  minHeight: 0,
+  margin: 0,
+  padding: "6px 10px",
+  fontSize: textPx(DECK_MENU_FONT_PX),
+  fontWeight: 700,
+  lineHeight: 1.35,
+  borderRadius: 4,
+  border: "none",
+  boxSizing: "border-box",
+  textAlign: "left",
+};
+const SENTENCE_STYLE: React.CSSProperties = { marginTop: 1, fontSize: textPx(11), fontWeight: 400 };
+/** Not a choice (AnswerControl knows Auto and Quick only), so it cannot be picked, saved or sent. */
+const COMING_LATER = { word: "Deep", says: "Still being worked on." };
 
 /**
  * Painted on the unified input host (not inside the 24px icon strip) with explicit left/top
@@ -245,29 +265,26 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                 } as Record<string, unknown>)}
                 onClick={() => pick(id)}
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  width: "100%",
-                  minHeight: 0,
-                  margin: 0,
-                  padding: "6px 10px",
-                  fontSize: textPx(DECK_MENU_FONT_PX),
-                  fontWeight: 700,
-                  lineHeight: 1.35,
-                  borderRadius: 4,
-                  border: "none",
+                  ...ROW_STYLE,
                   backgroundColor: isSelected ? CHOSEN_ROW_BG : DECK_MENU_PANEL_BG,
                   color: "#f0f4f8",
                   cursor: "pointer",
-                  boxSizing: "border-box",
-                  textAlign: "left",
                 }}
               >
                 <span>{ANSWER_CONTROL_LABELS[id]}</span>
-                <span style={{ marginTop: 1, fontSize: textPx(11), fontWeight: 400, color: "#a9b8c7" }}>{ANSWER_CONTROL_SAYS[id]}</span>
+                <span style={{ ...SENTENCE_STYLE, color: "#a9b8c7" }}>{ANSWER_CONTROL_SAYS[id]}</span>
               </Focusable>
             );
           })}
+          <div
+            role="menuitem"
+            aria-disabled="true"
+            className="bonsai-ask-mode-menu-later"
+            style={{ ...ROW_STYLE, backgroundColor: DECK_MENU_PANEL_BG, color: ASK_LABEL_COLOR_50, cursor: "default" }}
+          >
+            <span>{COMING_LATER.word}</span>
+            <span style={SENTENCE_STYLE}>{COMING_LATER.says}</span>
+          </div>
         </div>
       </div>
     </div>

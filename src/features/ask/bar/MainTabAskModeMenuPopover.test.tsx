@@ -169,7 +169,7 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     lastTree = null;
   });
 
-  it("has the drawing's two rows, each a word with a sentence under it", () => {
+  it("has two rows to choose and Deep in gray under them, each a word with a sentence under it", () => {
     const { container } = render(<Harness {...buildProps()} />);
     const words = Array.from(container.querySelectorAll('[role="menuitem"]')).map((row) =>
       Array.from(row.children).map((part) => part.textContent),
@@ -177,7 +177,22 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     expect(words).toEqual([
       ["Auto", "bonsAI picks what fits your question."],
       ["Quick", "Two or three sentences."],
+      ["Deep", "Still being worked on."],
     ]);
+  });
+
+  it("Deep is no stop and nothing to press: a tap on it picks nothing and leaves the menu open", () => {
+    const onSelect = vi.fn();
+    const onRequestClose = vi.fn();
+    const { container } = render(<Harness {...buildProps({ onSelect, onRequestClose })} />);
+    const deep = container.querySelector<HTMLElement>(".bonsai-ask-mode-menu-later")!;
+    expect(deep.getAttribute("aria-disabled")).toBe("true");
+    expect(deep.closest("[data-decky-ui]")).toBeNull();
+    expect(deep.querySelector("button, [tabindex]") ?? (deep.hasAttribute("tabindex") || null)).toBeNull();
+    fireEvent.click(deep);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(findAllByClassName(lastTree, "bonsai-ask-mode-menu-item").map((row) => row.key)).toEqual(["auto", "quick"]);
   });
 
   it("A on Auto saves auto and puts the ring back on the mode button", () => {

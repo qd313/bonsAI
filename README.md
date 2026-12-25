@@ -59,7 +59,7 @@ each cut fades to black; nothing is sped up.
 
 Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. The button beside the
 microphone sets how it answers: **Auto** picks what fits your question, and **Quick** gives a few
-sentences.
+sentences. **Deep** is gray there for now, it is still being worked on.
 
 <img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
 

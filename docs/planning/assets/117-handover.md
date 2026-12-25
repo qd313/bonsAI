@@ -3,6 +3,8 @@
 Written 2026-12-24, about 23:45, for a pause of an hour. For whoever goes on with [plan 117](../117-nine-features-and-0-7-0.md),
 this chat or a new one. The working notes with every detail are on the PC only, in `.scratch/p117/STATE.md` (read its end first).
 
+**25 December:** since this was written, Deep and the second part are out, test build 3 (`096f64791`) ran part one of Deck block 4, and test build 4 (`4a00d3574`) is the release candidate. The text below is as it stood on 24 December. What passed and what is owed is in [testing-plan-117.md](../../testing-plan-117.md), and the new finds are in [the roadmap](../../roadmap.md).
+
 ## What is where
 
 - Everything finished is on the branch `refactor/p117-all`. `experimental` has not moved since `6e3f1a089`, and nothing is pushed.

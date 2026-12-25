@@ -277,6 +277,10 @@ Times are local. Every line stands on its own.
 - **2026-12-24, evening, joined since:** four tabs with the new names, "Show the rest", "Did it work?", the small permission cards, asking about an achievement, Caveman as a character, the other-boss cure, and the cover and status-mark cures.
 - **2026-12-24, 22:56, Deck block 3 finished** (first test build). Failed: one suggestion chip crashed (cured), the empty chips row too low (cured), one needless sum-up (cured), a question's first line hidden under Retry (open), one older answer copied for another boss (cured). Could not run: a Steam game with no achievements. Rows in [testing-plan-117.md](../testing-plan-117.md).
 - **2026-12-24, 23:05, the second test build is on the Deck** (`1b1360c50`). The full checks passed on it first: 729 screen test files and 6,120 back-end tests.
+- **2026-12-24, about 23:40, Deep goes.** "Go with your lean, only Auto and Quick" (board 23, way A), written down as D155. The second part of an answer, and everything for it, is taken out as well.
+- **2026-12-25, joined since the second test build:** Auto and Quick only, "Tell me more", choice buttons and the arrow following the choice of now, more cover shapes, the permission cards and their half second, the plain names, and typed words staying in the box.
+- **2026-12-25, test builds 3 and 4.** Build 3 is `096f64791`. Build 4, the release candidate, is `4a00d3574`. Full check 8 was all green at `7fcf3ff16`. Check 9 was green at `efd17a4b1` but for one recorded list, repaired in `4a00d3574`.
+- **2026-12-24 and 25, Deck block 4, part one** (builds 2 and 3, outside monitor): no row failed. The permission cards, Enter, the suggestion chips, search, the jumps to permissions, Caveman and asking about an achievement passed. Some rows passed in part. Rows in [testing-plan-117.md](../testing-plan-117.md). The missing white frame beside a game is Steam's way.
 
 ## 14. The report
 

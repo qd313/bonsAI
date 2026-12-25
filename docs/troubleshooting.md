@@ -7,7 +7,7 @@ Fixes for problems you may meet while using bonsAI. It is written for players fi
 - Building and deploying the plugin: [development.md](development.md).
 - What is planned: [roadmap.md](roadmap.md).
 
-Words in **bold** are labels you see on screen. The tabs are Search, Main, Ollama, Settings, Permissions and About. A Developer tab appears when you turn it on (**Settings → Data → Show Developer tab**).
+Words in **bold** are labels you see on screen. The tabs are Search, bonsAI, AI and Settings. A Developer tab appears when you turn it on (**Show Developer tab**, in Settings under **Reset and developer**).
 
 ---
 
@@ -28,14 +28,15 @@ Words in **bold** are labels you see on screen. The tabs are Search, Main, Ollam
   - [The AI models box and the order models are tried in](#the-ai-models-box-and-the-order-models-are-tried-in)
   - [Model licenses and the levels](#model-licenses-and-the-levels)
   - [Ollama HTTP 404 with Gemma or another model](#ollama-http-404-with-gemma-or-another-model)
-- [Permissions tab](#permissions-tab)
+- [Permissions](#permissions)
+  - [A card asks for a permission](#a-card-asks-for-a-permission)
   - [A download will not start](#a-download-will-not-start)
   - [Permissions grayed out (parental lock)](#permissions-grayed-out-parental-lock)
-  - [Game logs on troubleshooting Asks](#game-logs-on-troubleshooting-asks)
-- [Knowledge base (offline strategy cards)](#knowledge-base-offline-strategy-cards)
+  - [Game logs on troubleshooting questions](#game-logs-on-troubleshooting-questions)
+- [Game notes (the knowledge base)](#game-notes-the-knowledge-base)
   - [Download, update and remove](#download-update-and-remove)
   - [Better search: Keyword + meaning](#better-search-keyword--meaning)
-  - [A troubleshooting Ask attaches no tips](#a-troubleshooting-ask-attaches-no-tips)
+  - [A troubleshooting question attaches no tips](#a-troubleshooting-question-attaches-no-tips)
   - [The download fails](#the-download-fails)
 - [Voice input (speech to text)](#voice-input-speech-to-text)
   - [Set it up](#set-it-up)
@@ -44,10 +45,16 @@ Words in **bold** are labels you see on screen. The tabs are Search, Main, Ollam
   - [Common failures](#common-failures)
 - [While an answer is being written](#while-an-answer-is-being-written)
 - [Settings that change how answers look](#settings-that-change-how-answers-look)
-  - [Reply style](#reply-style)
-  - [Reply language](#reply-language)
+  - [How long answers are](#how-long-answers-are)
+  - [Only the start of an answer shows](#only-the-start-of-an-answer-shows)
+  - [Answer language](#answer-language)
   - [Slow-reply warning and timeout](#slow-reply-warning-and-timeout)
-  - [AI voice & personality (character tone)](#ai-voice--personality-character-tone)
+  - [Characters (character tone)](#characters-character-tone)
+- [Something new is missing](#something-new-is-missing)
+  - [The game's name is not a button](#the-games-name-is-not-a-button)
+  - [bonsAI never asks "Did it work?"](#bonsai-never-asks-did-it-work)
+  - [No suggestions above the question box](#no-suggestions-above-the-question-box)
+  - [No time left on the waiting line](#no-time-left-on-the-waiting-line)
 - [Notes and logs on your Desktop](#notes-and-logs-on-your-desktop)
   - [Save a chat answer as a note](#save-a-chat-answer-as-a-note)
   - [Optional logs (Developer tab)](#optional-logs-developer-tab)
@@ -135,11 +142,11 @@ If Windows still uses the processor after Fix A:
 ### "Not enough free memory to start the AI, and asking anyway may freeze the Deck."
 **What you see:** This sentence instead of an answer. Under it is a bar that shows how much too big the AI is for the room left, with a line such as "Too big by 1.2 GB: needs 5.7, room for 4.5." There is also an **Ask anyway** button.
 **Why:** Loading the AI would leave the Deck too little free memory, so bonsAI loaded nothing.
-- **Fix:** Close the game, pick a smaller model (**Ollama** tab → **AI models**), or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze. It asks the same question, with its picture if it had one.
+- **Fix:** Close the game, pick a smaller model (**AI models**, on the **AI** tab), or use the AI on a PC. **Ask anyway** loads the AI once regardless, and the Deck may freeze. It asks the same question, with its picture if it had one.
 
 ### Free the AI's memory by hand
-**Where:** **Ollama** tab → **Connection tuning**.
-- **Keep models loaded** sets how long the AI stays in memory after an answer. It has 13 stops, from 0 up to 4 hours. The default is 5 minutes. A longer time means the next answer starts sooner.
+**Where:** on the **AI** tab, under **Waiting and memory**.
+- **Keep the AI ready** sets how long the AI stays in memory after an answer. It has 13 stops, from 0 up to 4 hours. The default is 5 minutes. A longer time means the next answer starts sooner.
 - While a game runs, the Deck's own AI is let go about a minute after each answer, and at once when a game starts.
 - **AI in memory** is a bar under the slider. It shows how much memory the AI holds now, or "Nothing loaded". It is drawn only while **Run AI on this Deck** is on. Press A on it to let the AI go. The next answer then takes longer to start.
 - While an answer is being written, A on the bar lets nothing go. The line says "The AI is answering. It will be let go when it finishes."
@@ -164,7 +171,7 @@ This section is for an AI that runs on a PC (**Run AI on this Deck** is off).
 
 ### Find Ollama on LAN (mDNS — optional)
 
-With the AI on a PC, **Ollama** tab → **AI & models** has a **Find LAN** button beside **Test connection**. It looks for **`_ollama._tcp`** services on your home network. It uses **mDNS only** (Bonjour or Avahi). It does not scan IP addresses or other ports. A PC it finds is listed under **Found on LAN (mDNS)** with **Use** and **Save** buttons.
+With the AI on a PC, the **AI** tab has a **Find LAN** button, under **AI and models**, beside **Test connection**. It looks for **`_ollama._tcp`** services on your home network. It uses **mDNS only** (Bonjour or Avahi). It does not scan IP addresses or other ports. A PC it finds is listed under **Found on LAN (mDNS)** with **Use** and **Save** buttons.
 
 Stock Ollama on Linux and Windows often does not announce itself until you set that up. Example for a Fedora or Bazzite PC (change the paths for yours):
 
@@ -191,18 +198,18 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 
 **What bonsAI does:** When the test points at the Deck itself (**Run AI on this Deck** is on, or you typed `127.0.0.1` as the address), a failed first check makes bonsAI try to wake Ollama (`systemctl --user try-restart`, then `start`, then `ollama serve` if needed). Then it tests once more. Wait a minute after a boot before you decide Ollama is broken.
 
-**Fix for good:** Turn on **Start the AI with the Deck** (**Ollama** tab → **AI & models**). It starts the AI when the Deck starts.
+**Fix for good:** Turn on **Start the AI with the Deck** (on the **AI** tab, under **AI and models**). It starts the AI when the Deck starts.
 
-**The connection line:** With **Run AI on this Deck** on, opening the **Ollama** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
+**The connection line:** With **Run AI on this Deck** on, opening the **AI** tab quietly checks the local AI. The line reads "Connected to this Deck's AI" with the version and the model count, or "Not reachable: Test again". Press A on it to check again.
 
 **Keeping Ollama and models up to date:**
-- **Update AI & models** (or **Install Ollama**, when Ollama is not reachable yet) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
+- **Update the AI** (or **Install Ollama**, when Ollama is not reachable yet) runs Ollama's official installer again, then pulls each model you already have. A model is downloaded only if its files changed upstream.
 - While it runs, the buttons give way to one card. It says what is downloading, how far it has got and from which sites. **Cancel** is at its top right. A Cancel in the first half second after the press is ignored, so a double press cannot start the job and stop it.
 - If you fold the section shut, scroll away or open another tab, a bar at the bottom of the panel shows the same job with its own **Cancel**. Press **Down** to the bottom of any tab to reach it, then A. Only A on a **Cancel** stops a job. X does not.
 - The raw installer lines are not shown on the tab. They are in the plugin's log.
 
 **Symptom:** `ollama pull` fails with `open /home/deck/.ollama/id_ed25519: no such file or directory`. This often follows **Clear all data**.
-**Fix:** Tap **Install Ollama** on the **Ollama** tab (it sets up `~/.ollama` again), or run `ollama serve` once in Konsole before you pull again.
+**Fix:** Tap **Install Ollama** on the **AI** tab (it sets up `~/.ollama` again), or run `ollama serve` once in Konsole before you pull again.
 
 **When bonsAI goes online:** It reaches `registry.ollama.ai` only when you ask for something that needs it, such as checking a model name you typed or reading model sizes. There is no background sync. bonsAI does not download a model list from GitHub.
 
@@ -211,17 +218,17 @@ Then run `sudo systemctl restart avahi-daemon`, and make sure `OLLAMA_HOST=0.0.0
 ## Models
 
 ### Starter set: Install the starter set
-**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models, or any time from **Ollama** tab → **AI & models** → **AI models** → **Install the starter set**.
+**What it is:** The AI models bonsAI suggests for a Deck. You get them from the box that opens after the first **Install Ollama** on a Deck with no models, or any time from the **AI** tab: under **AI and models**, press **AI models**, then **Install the starter set**.
 - The answer model `gemma4:e2b-it-qat`. It reads text and pictures and is under Apache 2.0, so it counts as open source.
 - The note-search model `nomic-embed-text`.
 - The speech models `tiny.en` and `base.en`, and the voice engine.
 
-A box lists where each download comes from and its size before anything starts. It says "About 5.3 GB in all". With Ollama itself it is about 6.9 GB. Anything you left out on the first-time setup stays out. The voice engine downloads even with the microphone permission off. **Internet downloads** must be on in Permissions.
+A box lists where each download comes from and its size before anything starts. It says "About 5.3 GB in all". With Ollama itself it is about 6.9 GB. Anything you left out on the first-time setup stays out. The voice engine downloads even with the microphone permission off. **Internet downloads** must be on (in Settings, under **Permissions**).
 
 `qwen2.5vl:3b` and `qwen2.5:3b` are not open source (Qwen's research-only licence). See [Model licenses and the levels](#model-licenses-and-the-levels).
 
 ### The AI models box and the order models are tried in
-**Open it:** **Ollama** tab → **AI & models** → **AI models**. The button shows your licence level beside its name.
+**Open it:** on the **AI** tab, under **AI and models**, press **AI models**. The button shows your licence level beside its name.
 
 **What is in the box:**
 - A line of filters: **Fits this Deck**, **Open source only** and **Pick a word or type a name**. A on the last one opens the rest. **Type a name** lets you pull any model by its exact name.
@@ -232,7 +239,7 @@ A box lists where each download comes from and its size before anything starts. 
 - A change to the order is saved at once. **Cancel does not undo it.** **Reset order** asks first, then goes back to the automatic order. The licence filter and the **Advanced** switches wait for **Done**.
 - The order holds up to 16 models. With no saved order, bonsAI starts from its own list (the starter model first) and adds what is installed.
 - A model hidden by a filter keeps its place. One quiet line says how many are hidden.
-- With the AI on a PC, the places belong to the PC's installed models. They are listed in an **On the PC** group below the Deck's rows. **Pull** and **Remove** still act on this Deck only. The licence and Ask-mode filters apply to that group too.
+- With the AI on a PC, the places belong to the PC's installed models. They are listed in an **On the PC** group below the Deck's rows. **Pull** and **Remove** still act on this Deck only. The filters apply to that group too.
 - With the AI on the Deck and no model that can answer, **Install the starter set** stands in the row where the order would be.
 - If a pull finishes, the model is added to the order (at the bottom, or at the top for a big model when big models are allowed). If you remove a model in bonsAI, it leaves the saved order.
 - When every model in your order fails, bonsAI may try up to five other installed models, the ones your licence level allows, with the least safe last.
@@ -287,58 +294,58 @@ In the AI models box, the **Open source only** switch moves between the first tw
 2. Make sure the tag you use is in the list, for example `gemma4:e2b-it-qat`.
 3. Open source only allows models with an open-source licence (Apache 2.0 or MIT). Gemma 4 counts. Gemma 3 and older do not.
 
-## Permissions tab
+## Permissions
 
-The **Permissions** tab (lock icon) opens with: "Everything here starts off until you turn it on. AI questions to a PC on your home network are not blocked by these switches." It has four switches:
+The switches are in Settings, under **Permissions**. That section opens with: "Everything here starts off until you turn it on." AI questions to a PC on your home network are not blocked by these switches. It has four switches:
 
 | Switch | What it allows |
 |---|---|
-| **Read game & screenshot context** | "Attaches screenshots and game logs to your questions for the AI." |
-| **Save files to Desktop** | "Saves notes and logs to Desktop/bonsAI_logs." |
-| **Voice input (microphone)** | "Speak your question. Audio stays on this Deck, never saved." |
-| **Internet downloads** | "Lets bonsAI download Ollama, models and the knowledge library. Off: nothing downloads." |
+| **Screenshots and game logs** | "Lets bonsAI attach them to your questions for the AI." |
+| **Save files to Desktop** | "Saves notes and logs in the folder bonsAI_logs." |
+| **Microphone** | "You speak your question. The sound stays on this Deck and is never saved." |
+| **Internet downloads** | "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads." |
 
 Opening a link or a Steam settings page needs no permission.
 
-**What you see:** A toast such as "Permission required", or an error that mentions Permissions, when you try one of those things.
-**Fix:** Open the **Permissions** tab and turn the switch on. Ollama requests to your PC on the home network are not gated by these switches.
+### A card asks for a permission
+**What you see:** A small card with **Allow** and **Not now** when you ask about a crash, press the mic button, open the list of screenshots or save a note to the Desktop.
+**What it does:** **Allow** turns the switch on and carries on with what you were doing. **Not now** leaves it off. On the crash question, **Not now** sends your question without the log, and bonsAI stops asking about logs. You can change any switch later in Settings, under **Permissions**.
+**If no card shows:** The permission may be on already. Under Steam's parental controls there is no card. The crash card only comes for a question you type while a game is running.
 
-**After an upgrade:** If your `settings.json` is from before the switches existed, bonsAI treats **Read game & screenshot context** and **Save files to Desktop** as on until you save from the Permissions tab. **Voice input (microphone)** and **Internet downloads** stay off until you turn them on yourself.
-
-**Troubleshooting hint:** If your Ask looks like a Proton or compatibility problem and **Read game & screenshot context** is off, Main shows a hint that suggests turning it on. It has **Open Permissions** and **Dismiss** buttons. bonsAI never turns the permission on by itself.
+**After an upgrade:** If your `settings.json` is from before the switches existed, bonsAI treats **Screenshots and game logs** and **Save files to Desktop** as on until you save from the Permissions section. **Microphone** and **Internet downloads** stay off until you turn them on yourself.
 
 ### A download will not start
-**What you see:** "Internet downloads are off. Turn them on in Permissions to download."
-**Fix:** **Permissions** → turn on **Internet downloads**. This covers Ollama, models, the knowledge library and the voice engine. The first download box can also offer to turn it on for you. A Steam parental lock turns it off too (next entry).
+**What you see:** A message that internet downloads are off.
+**Fix:** In Settings, under **Permissions**, turn on **Internet downloads**. This covers Ollama, models, the game notes and the voice engine. The first download box can also offer to turn it on for you. A Steam parental lock turns it off too (next entry).
 
 ### Permissions grayed out (parental lock)
-**What you see:** Every Permissions switch is off and grayed out. A banner reads "Parental controls active: every switch here is off. Ask still works with your local AI. The switches come back when Steam unlocks. bonsAI does not filter what the AI says."
+**What you see:** Every switch is off and grayed out. A banner reads "Parental controls active: every switch here is off. Ask still works with your local AI. The switches come back when Steam unlocks. bonsAI does not filter what the AI says."
 
-**Why:** Steam reports that parental controls are locked on the signed-in account. bonsAI then keeps every permission off for that session, including file saves, screenshots and game logs, the microphone and downloads. Ask with a local or home-network Ollama and the offline knowledge base still work.
+**Why:** Steam reports that parental controls are locked on the signed-in account. bonsAI then keeps every permission off for that session, including file saves, screenshots and game logs, the microphone and downloads. Ask with a local or home-network Ollama and the offline game notes still work.
 
 **Fix:** Unlock parental controls in **Steam**. bonsAI has no PIN of its own. When Steam reports unlocked, the switches go back to your saved settings by themselves.
 
 **What it cannot do:** bonsAI does not filter what the AI says. This is a guardrail, not a security wall. If Steam does not report a lock (or the check fails), permissions stay as you set them.
 
-### Game logs on troubleshooting Asks
-With **Read game & screenshot context** on, a troubleshooting-style Ask about a game attaches a short piece of that game's Steam and Proton logs (the error lines, under 4 KB). There is no separate switch for it. Only the standard Steam log places for that one game are read.
+### Game logs on troubleshooting questions
+With **Screenshots and game logs** on, a troubleshooting question about a game attaches a short piece of that game's Steam and Proton logs (the error lines, under 4 KB). There is no separate switch for it. Only the standard Steam log places for that one game are read.
 
-## Knowledge base (offline strategy cards)
+## Game notes (the knowledge base)
 
-Notes and tips kept on the Deck for Strategy and troubleshooting Asks. It is small, a few megabytes. How it is built and searched: [knowledge-base.md](knowledge-base.md).
+Notes and tips kept on the Deck for game help and troubleshooting. It is small, a few megabytes. How it is built and searched: [knowledge-base.md](knowledge-base.md).
 
 ### Download, update and remove
-1. **Ollama** tab → **Knowledge base (offline)**. Press **Download knowledge base**. A box lists where the download comes from first. Then a **Choose download location** box offers **Not now**, **Internal storage** and, with a microSD card in, **SD card**. No Ask text is uploaded.
+1. On the **AI** tab, under **Game notes**, press the download button. A box lists where the download comes from first. Then a **Choose download location** box offers **Not now**, **Internal storage** and, with a microSD card in, **SD card**. No Ask text is uploaded.
 2. While it downloads, one card shows the progress and **Cancel**. Stay on Wi‑Fi. When it ends, the section reads "Installed — version …" with the place on disk.
-3. **Use local knowledge base** turns on by itself after an install. Turning it on by hand does not start a download.
-4. Once installed, the same button reads **Update knowledge base**. It checks for a newer version ("Checking for a newer version…") and says "Already up to date" or that a newer version is downloading.
-5. **Remove** asks "Remove knowledge base?" and then deletes the library and turns the switch off.
+3. **Use the game notes** turns on by itself after an install. Turning it on by hand does not start a download.
+4. Once installed, the same button reads **Update**. It checks for a newer version ("Checking for a newer version…") and says "Already up to date" or that a newer version is downloading.
+5. **Remove** asks first. Then it deletes the library and turns the switch off.
 
-A game that has notes in the library gets suggestion chips of its own, mixed in with the usual ones. With **Use local knowledge base** off, none of them come from the notes.
+A game that has notes in the library gets suggestion chips of its own, mixed in with the usual ones. With **Use the game notes** off, none of them come from the notes.
 
 **Lowered notes:** If you tap a thumbs-down on notes, a **Lowered notes: N** row appears under the buttons. **Clear** asks first, then takes every mark back.
 
-**What you see:** The notice "Knowledge base unavailable" (once per session) when the switch is on but nothing is installed. Strategy cards stay off until you download the library or turn the switch off.
+**What you see:** A notice that the library is unavailable (once per session) when the switch is on but nothing is installed. No notes are used until you download the library or turn the switch off.
 
 **Clear all data** also removes the installed library.
 
@@ -349,31 +356,31 @@ Press **Show details** under an answer to see which search ran. The line says **
 
 #### Show details says "Keyword search (embed unavailable)" and `nomic-embed-text` is installed
 **Why:** Either the library you downloaded was built in an older format than this plugin searches, or the AI that answers could not turn the question into a meaning search (the model is not on that computer). bonsAI will not mix an old library with new questions, because the answers would look right and be wrong. It falls back to keyword search.
-**Fix:** Press **Update knowledge base** to get the newest library. Make sure `nomic-embed-text` is installed on the computer that answers, the Deck or the PC. There is no way to convert an old library. You download it again. Keyword search keeps working in the meantime.
+**Fix:** Press **Update** under **Game notes** to get the newest library. Make sure `nomic-embed-text` is installed on the computer that answers, the Deck or the PC. There is no way to convert an old library. You download it again. Keyword search keeps working in the meantime.
 
 #### Show details says "Keyword search (hybrid disabled)"
 **Why:** That is a setting, not a fault. The Developer tab switch **Hybrid retrieval (meaning search)** is off. The words are different from "embed unavailable" on purpose, so you do not hunt for a broken Ollama.
-**Fix:** **Settings → Data → Show Developer tab**, then **Developer** → **Knowledge base** → turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
+**Fix:** Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Knowledge base**, turn **Hybrid retrieval (meaning search)** on. Notes still attach while it is off. Only the meaning half of the ranking stops.
 
-### A troubleshooting Ask attaches no tips
-A troubleshooting Ask reaches the shared tips when your question names a topic the library covers, in any wording. Meaning search covers the tips too. Strategy Asks go by the running game and the Ask mode instead.
+### A troubleshooting question attaches no tips
+A troubleshooting question reaches the shared tips when your question names a topic the library covers, in any wording. Meaning search covers the tips too. Questions about a boss or a place go by the running game instead.
 If nothing attaches, no tip scored high enough. Name the thing instead of the symptom, for example "SD card", "controller layout" or "remote play".
 
 ### The download fails
-bonsAI reads the library's list file from Hugging Face first and from a GitHub release second. If neither answers, the download stops with an error. Check your Wi‑Fi and that **Internet downloads** is on in Permissions. Then try again.
+bonsAI reads the library's list file from Hugging Face first and from a GitHub release second. If neither answers, the download stops with an error. Check your Wi‑Fi and that **Internet downloads** is on. Then try again.
 
 ## Voice input (speech to text)
 
 ### Set it up
-1. **Permissions** → turn on **Voice input (microphone)**. **Internet downloads** must be on for the install.
-2. **Settings → Voice input** → **STT model**: **base.en · better** (more accurate, the default) or **tiny.en · faster** (lighter, less accurate).
+1. Turn on **Microphone** (in Settings, under **Permissions**), or press the mic button and then **Allow** on the card. **Internet downloads** must be on for the install.
+2. In Settings, under **Voice input**, pick a **Speech model**: **base.en** (more accurate, the default) or **tiny.en** (lighter and faster, less accurate).
 3. Press **Install voice engine**. The label reads **Reinstall voice engine** once it is ready. On SteamOS it builds the engine with podman, then downloads the speech model. A card shows the progress and **Cancel**.
 4. If the install fails, check that **podman** is there (`which podman`) and press it again. A program you put in the plugin's `bin` folder by hand is not used. The engine is always built on the Deck, into the settings folder's `voice_bin`. See [`bin/README.md`](../bin/README.md).
 
 If the install stops with a half-built `voice_bin`, delete `~/homebrew/settings/bonsAI/voice_bin/` (or use **Clear all data**) and install again.
 
 ### Problems
-**"Permission required":** turn on **Voice input (microphone)** in the **Permissions** tab.
+**The mic button asks for permission:** press **Allow** on the card. Or turn on **Microphone** in Settings, under **Permissions**.
 
 **"No audio capture tool found":** On SteamOS, install the PipeWire or Pulse capture tools (`pw-record` or `parecord`). bonsAI also tries `arecord`.
 
@@ -392,22 +399,22 @@ Nothing to fix. Wait for the amber to clear. The mic button does nothing during 
 
 Audio is handled in memory only. Nothing is uploaded or saved.
 
-**If voice breaks again:** (1) Permissions: microphone on. (2) Settings → Voice input: install ready. (3) Red mic and no text: reinstall the engine, then speak closer. (4) Install fails: podman, then the voice engine build.
+**If voice breaks again:** (1) Settings, under **Permissions**: **Microphone** on. (2) Settings, under **Voice input**: install ready. (3) Red mic and no text: reinstall the engine, then speak closer. (4) Install fails: podman, then the voice engine build.
 
 ## Screenshots
 
 **What it needs:** A model that can read pictures. The starter model can. With a model that cannot, an Ask still runs, but the picture may be ignored or the model may return an attachment error. Switch to a vision-capable model.
 
-**Settings → Screenshot quality** has three buttons: **Save memory** (the default), **Balanced** and **Best detail**. Every picture is made smaller before it is sent, even a small file. A Deck screenshot is 1920 by 1080 pixels whatever its size in kilobytes, and sending it as it is can crash the AI's picture reader. bonsAI shrinks with Pillow if it is there, and with `ffmpeg` (already on the Deck) if not. Lower quality sends less and uses less memory. Old `settings.json` values from earlier versions are converted when it loads.
+**Picture quality**, in Settings under **Screenshots**, has three buttons: **Save memory** (the default), **Balanced** and **Best detail**. Every picture is made smaller before it is sent, even a small file. A Deck screenshot is 1920 by 1080 pixels whatever its size in kilobytes, and sending it as it is can crash the AI's picture reader. bonsAI shrinks with Pillow if it is there, and with `ffmpeg` (already on the Deck) if not. Lower quality sends less and uses less memory. Old `settings.json` values from earlier versions are converted when it loads.
 
-**Offer to ask about new screenshots** (same section): after each Steam screenshot a notice offers to ask about it. It needs **Read game & screenshot context**. While that is off, the switch is greyed and says "Turn on 'Read game & screenshot context' first." Under a parental lock it says "Parental controls keep screenshot notices off."
+**Offer to ask about new screenshots** (same section): after each Steam screenshot a notice offers to ask about it. It needs **Screenshots and game logs**. While that is off, the switch is greyed and says what to turn on. Under a parental lock it says "Parental controls keep screenshot notices off."
 
-**Attaching:** Press the paperclip on the question box, then **Close menu & take screenshot** or **Attach recent screenshot**. **Attach recent screenshot** opens a full-screen browser of thumbnails. It finds recent Steam screenshot files on the Deck. It lists the running game's pictures first when it knows the game, then the newest of any game. Steam gives plugins no way to pick a screenshot, so reading the files is the only route.
+**Attaching:** Press the paperclip on the question box, then **Close menu & take screenshot** or **Attach recent screenshot**. **Attach recent screenshot** opens a full-screen browser of thumbnails. It finds recent Steam screenshot files on the Deck. It lists the running game's pictures first when it knows the game, then the newest of any game. Steam gives plugins no way to pick a screenshot, so reading the files is the only route. With **Screenshots and game logs** off, a card there asks you for it.
 
-**The question box does not offer the screenshot I just took:** A screenshot taken in the last two minutes is offered by the question box, and only while **Read game & screenshot context** is on. With the permission off, or under a parental lock, bonsAI does not look for one. Up, then A, attaches the offer.
+**The question box does not offer the screenshot I just took:** A screenshot taken in the last two minutes is offered by the question box, and only while **Screenshots and game logs** is on. With the permission off, or under a parental lock, bonsAI does not look for one. Up, then A, attaches the offer.
 
 ### Common failures
-- **"The picture was too big for the AI to read":** the AI ended its answer with nothing while reading your picture. The message says: "The picture was too big for the AI to read. Close your game, or set Screenshot quality to Save memory in Settings. Then ask again." **Save memory** is the default. If you are already on it, close your game and ask again.
+- **"The picture was too big for the AI to read":** the AI ended its answer with nothing while reading your picture. The message says the picture was too big for the AI to read, and to close your game or choose **Save memory** for **Picture quality**. **Save memory** is the default. If you are already on it, close your game and ask again.
 - **"This picture is too big to send and could not be made smaller.":** neither Pillow nor `ffmpeg` could shrink it. Attach a smaller screenshot. A file over 40 MB is refused before anything else.
 - **The model refuses pictures:** switch to a model that can read them.
 
@@ -417,38 +424,44 @@ The words appear as the AI writes them. There is no switch for it. A spoiler sec
 
 ## Settings that change how answers look
 
-### Reply style
-**Where:** **Ollama** tab → **Reply style**. A four-stop slider that sets how long answers are:
-- **Terse** gives about 40 words and a menu of choices to dig deeper, in Speed, Strategy and Expert.
-- **Caveman** is short and blunt. It keeps the facts right and drops filler.
-- **Balanced** is the default. It adds no instruction.
-- **Detailed** explains more, with reasons and steps, up to about 500 words unless you ask for more.
+### How long answers are
+**Where:** the button beside the microphone on the question box.
+- **Auto** (the starting choice) picks what fits your question.
+- **Quick** gives two or three short sentences. It gives no list of steps and no choices. If you want more, switch to **Auto** and ask again.
 
-It shortens or lengthens what you see. It does not change how hard the AI thinks, the mode (Speed, Strategy, Expert or Auto) or which model answers. If you ask for depth ("explain in detail"), Terse and Caveman relax for that one question. When **AI voice & personality** is on, Caveman is skipped so the character's voice wins. A saved choice of the old **Short** is read as **Caveman**.
+<!-- DEEP -->
+- **Deep** thinks first and says more. It is slower. It thinks only after you have agreed to the box that warns that thinking is not checked for spoilers.
+<!-- /DEEP -->
 
-**Thinking** (same section) sets how much the AI reasons first: **Off** (the default), **Brief**, **Balanced** or **Deep**. Above Off, the reasoning shows on screen as it happens. **Deep** is noticeably slower on a Deck.
+For finer control, turn on the Developer tab. Under **Answer tuning** there are **Answer style**, **Length** (**Auto**, **Terse**, **Balanced** or **Detailed**) and **Thinking**. Each one that is not on **Auto** wins over the button. Turning the Developer tab off puts them back to **Auto**.
 
-### Reply language
+**Looking for Caveman?** It is a character now, under Characters in Settings.
+
+### Only the start of an answer shows
+**What you see:** A long answer ends with **Show the rest**.
+**Why:** Long finished answers fold to their start. Press **Show the rest** for the rest, and **Show less** to fold it again. **Copy** takes the whole answer. There is no switch to turn folding off.
+
+### Answer language
 **What you see:** Replies are in the wrong language, or mix English with your Steam language.
 
-**Default:** With **Reply language** on **Follow system**, bonsAI reads the language Steam's client is set to (the `Language` key in `config/config.vdf`).
+**Default:** With **Answer language** on **Same as Steam**, bonsAI reads the language Steam's client is set to (the `Language` key in `config/config.vdf`).
 
 **Fix:**
-1. **About** → **Reply language** → pick **Always English** or one language. While the ring is on the dropdown, a hint says which language is in effect now.
+1. In Settings, under **About**, open **Answer language** and pick **Always English** or one language. While the ring is on the dropdown, a hint says which language is in effect now.
 2. Retry the Ask. bonsAI does not rewrite a reply that already came back in the wrong language.
 3. Expect English in most of the plugin's own labels. The setting changes the AI's replies and a few short status messages and toasts.
 
-Strategy answers keep their code-fence names and `id` keys in English. Only the words a player reads (`label`, `question`, `title`) change language.
+Answers with choices or lists of steps keep their code-fence names and `id` keys in English. Only the words a player reads (`label`, `question`, `title`) change language.
 
 ### Slow-reply warning and timeout
 **Defaults:** a "this is taking a while" warning at **60 seconds**, and the question given up at **3 minutes** (180 seconds).
 
-**Where:** **Ollama** tab → **Connection tuning** → **Custom timeouts**. Turn it on to get a **Timeouts** slider with two handles. The amber handle is the **Soft warning** (5 to 300 seconds, in steps of 5). The blue handle is the **Hard timeout** (10 to 600 seconds, in steps of 10). The two cannot cross: the warning always comes before the timeout. Press A on a handle first. Then Left and Right nudge it one step. Without A, Right on the warning handle and Left on the timeout handle jump the ring across to the other handle.
+**Where:** on the **AI** tab, under **Waiting and memory**, **Set my own wait limits**. Turn it on to get a **Timeouts** slider with two handles. The amber handle is the **Soft warning** (5 to 300 seconds, in steps of 5). The blue handle is the **Hard timeout** (10 to 600 seconds, in steps of 10). The two cannot cross: the warning always comes before the timeout. Press A on a handle first. Then Left and Right nudge it one step. Without A, Right on the warning handle and Left on the timeout handle jump the ring across to the other handle.
 
 **If the values look wrong after you edited `settings.json` by hand:** Save settings again from the plugin, or delete the file to make the defaults again. The plugin puts out-of-order pairs right when it loads.
 
-### AI voice & personality (character tone)
-**Where:** **Settings → AI voice & personality**. The switch turns it on. Then the **Character** button opens a picker: a preset, **Random** (one character per Ask), or your own description. **Accent intensity** is a menu with four levels: **Light**, **Default**, **Strong** and **Wild**. The question box shows a small avatar. Tap it to open the picker again.
+### Characters (character tone)
+**Where:** in Settings, under **Characters**. The switch turns it on. Then the character button opens a picker: a preset, **Random** (one character per question), or your own description. **Caveman** is in the picker, under **Other**. **Accent intensity** is a menu with four levels: **Light**, **Default**, **Strong** and **Wild**. The question box shows a small avatar. Tap it to open the picker again.
 
 **What you see:** The switch is on and a character is picked, but replies sound like plain bonsAI.
 **Checks:**
@@ -456,15 +469,30 @@ Strategy answers keep their code-fence names and `id` keys in English. Only the 
 2. **Light** is meant to be gentle. Pick **Strong** or **Wild** for an obvious voice.
 3. Ask again after settings are saved.
 
+## Something new is missing
+
+### The game's name is not a button
+**Why:** The name turns into a button only while a game is running that still has achievements to get, and only when Steam answers with its list.
+**Note:** The achievement pictures load only while **Internet downloads** is on. Without it you see a small trophy.
+
+### bonsAI never asks "Did it work?"
+**Why:** It asks only after an answer about a boss you named that used a boss note from the game notes. At least five minutes must pass, and you must close bonsAI and open it again. It asks once per boss in a chat.
+
+### No suggestions above the question box
+**Why:** **Suggestion chips** may be set to **One** or **Off** (in Settings, under **Chat**).
+
+### No time left on the waiting line
+**Why:** The time comes from how long your earlier questions took. With none to go by, the line shows only what bonsAI is doing.
+
 ## Notes and logs on your Desktop
 
-All Desktop writes need **Save files to Desktop** in Permissions and land in `~/Desktop/bonsAI_logs/` on the Deck user's Desktop (never on the PC that runs Ollama).
+All Desktop writes need **Save files to Desktop** (in Settings, under **Permissions**) and land in `~/Desktop/bonsAI_logs/` on the Deck user's Desktop (never on the PC that runs Ollama).
 
 ### Save a chat answer as a note
 Tap the chat's name at the top to open the **Your chats** menu, then **Save to Desktop note**. A box asks for a note name ("Note name (saved as name.md)"). Each save adds a timestamped **Question** and **Response** block to `~/Desktop/bonsAI_logs/<name>.md`. Existing files are never replaced.
 
 ### Optional logs (Developer tab)
-Turn on the Developer tab first (**Settings → Data → Show Developer tab**). Then **Developer** → **Logging & exports**:
+Turn on the Developer tab first (**Show Developer tab**, in Settings under **Reset and developer**). Then on the **Developer** tab, under **Logging & exports**:
 - **Auto-save chat to Desktop notes** (default off) adds each Ask and each AI reply to `bonsai-chat-YYYY-MM-DD.md` (UTC day). Ask lines name any screenshot you attached.
 - **App activity logging to Desktop** has **Off** (the default), **Default** and **Verbose**. **Default** writes one-line summaries (plugin load and unload, connection tests, Asks, settings changes without secret values) to `bonsai-app-YYYY-MM-DD.log`. **Verbose** adds RPC summaries, local Ollama setup lines, model fallbacks and frontend errors. It still hides API keys and full prompts.
 - **Verbose Ask logging to Desktop notes** adds a large block for each Ask to `bonsai-ask-trace-YYYY-MM-DD.md` (UTC day): the full system and user prompts, the model name and the replies.
@@ -512,7 +540,7 @@ When you ask about frame rate or battery life, bonsAI may suggest a power limit,
 | `~/.bonsai/cache/` | Left over from older versions (a downloaded model list). Safe to delete |
 | `~/.bonsai/proton_experiment_journal.json` | Left over from a removed feature. Safe to delete |
 
-**Settings → Data** has two buttons:
+In Settings, under **Reset and developer**, there are two buttons:
 - **Clear cache...** asks "Clear session cache?". It clears the **current session** from memory (your input, the reply, the thread, branches, attachments, timers). It does not touch `settings.json`, Ollama or picture files on disk.
 - **Clear all data...** asks "Clear all plugin data?" and puts bonsAI back to a **fresh install**. Its action button is **Clear all data**, and it reads "Clearing…" while it works. This can take minutes, because it deletes models. The box stays up and ignores Cancel until it is done. It:
   - wipes everything in `~/homebrew/settings/bonsAI/` (settings, permissions, chats, notes, voice files, feedback log, search packs, checklist session) and writes the defaults again,
@@ -528,7 +556,7 @@ It does **not** delete anything under `~/Desktop/bonsAI_logs/`.
 **Old chat folders (harmless):** If you used an older build with named chats, `~/homebrew/settings/bonsAI/chat_threads/` and `~/Desktop/bonsAI_chats/` may still be on disk. Nothing in the plugin uses them. Delete them if you want the space.
 
 **Full removal:**
-1. In bonsAI: **Settings → Data → Clear all data...** (or skip this and delete the folders by hand).
+1. In bonsAI: **Clear all data...**, in Settings under **Reset and developer** (or skip this and delete the folders by hand).
 2. In Decky: uninstall bonsAI.
 3. If you want, delete `~/homebrew/settings/bonsAI`, `~/homebrew/data/bonsAI` and `~/homebrew/logs/bonsAI`.
 4. In Desktop Mode, `scripts/wipe-bonsai-data.sh` removes those three folders and `~/.bonsai/cache` in one go. It does not remove the knowledge library or Ollama's files, so use **Clear all data** in the plugin first for those.
@@ -619,7 +647,7 @@ If the script shows no output or progress for about 60 seconds, stop it (Ctrl+C)
 The voice install pins `WHISPER_CPP_IMAGE` by **digest**, not by `:main`. To raise it: pull a whisper.cpp image on a Deck or Linux box, run `podman inspect … --format '{{.Digest}}'`, update `WHISPER_CPP_IMAGE` in `py_modules/backend/voice/voice_engine_build_service.py`, delete `~/homebrew/settings/bonsAI/voice_bin/` (or reinstall the voice engine), then check the mic and the preview text. Never copy ready-made binaries out of the image without a build and an inference test on a Deck. More notes: workshop `archive/voice-input-follow-up.md`.
 
 ### Steam Input jump (Developer tab)
-**Settings → Data → Show Developer tab**, then **Developer** → **Diagnostics** → **Jump to Steam Input (running game)**. It opens the controller settings for the running game and is experimental.
+Turn on **Show Developer tab** (in Settings, under **Reset and developer**). Then on the **Developer** tab, under **Diagnostics**, press **Jump to Steam Input (running game)**. It opens the controller settings for the running game and is experimental.
 
 **What you see:** A toast says there is no running game, or the wrong Steam screen opens.
 **Checks:**

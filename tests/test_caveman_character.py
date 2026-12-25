@@ -45,6 +45,8 @@ class CavemanCharacterTests(unittest.TestCase):
                 self.assertIn("every number and unit", out)
                 self.assertIn("names of games", out)
                 self.assertIn("A warning", out)
+                self.assertIn("who does it", out)
+                self.assertIn("back it up first", out)
                 self.assertIn("JSON", out)
 
     def test_the_strength_changes_how_thick_the_talk_is(self) -> None:

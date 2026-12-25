@@ -149,18 +149,6 @@ export type AnswerWay = {
 export type RestMissing = "too_slow" | "lost" | "error";
 
 /**
- * An answer's second part, kept inside the answer it goes on from: the rest of it (`more`) or a list of steps
- * (`steps`), how it ended, and its own thinking and details when it has them. `chat_slot_service.py` saves it.
- */
-export type AnswerSecondPart = {
-  part: "more" | "steps";
-  text: string;
-  status: "done" | "stopped" | "failed";
-  reasoning?: TurnReasoning;
-  details?: ChatSlotTurnTransparency | null;
-};
-
-/**
  * One completed Ask round shown in the session thread.
  *
  * `transparency` is the full snapshot for a turn archived live this session, but a turn
@@ -173,8 +161,6 @@ export type AskThreadCollapsedTurn = {
   id: string;
   /** The answer's id in the saved chat. Absent on a turn not read back from its chat yet. */
   answerId?: string;
-  /** The answer's second part, when it has one. */
-  more?: AnswerSecondPart;
   /** When the answer was saved, in seconds since 1970 (`createdAt` is the question's time). */
   answeredAt?: number;
   /** "Did it work?": the player said this answer worked, and was asked about it. Absent otherwise. */

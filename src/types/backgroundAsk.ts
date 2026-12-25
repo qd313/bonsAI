@@ -26,7 +26,6 @@
  */
 import type { ModelPolicyDisclosurePayload } from "../features/models/modelPolicy";
 import type {
-  AnswerSecondPart,
   AnswerWay,
   AppliedResult,
   AskAttachmentSnapshot,
@@ -124,7 +123,7 @@ export type BackgroundRequestStatus = {
   rest_missing?: unknown;
   /** True once the finished answer is in a saved chat. False or missing: do not call it kept. */
   kept_in_chat?: boolean;
-  /** The finished answer's id in its saved chat, or null. A second part is started and saved by it. */
+  /** The finished answer's id in its saved chat, or null. */
   turn_id?: string | null;
   model_policy_disclosure?: ModelPolicyDisclosurePayload | null;
   /** True when this Ask had explicit spoiler consent (toggle and/or backend phrase match). */
@@ -238,9 +237,8 @@ export type LastExchangeSnapshot = {
   appName?: string;
   /** The thing the backend worked out this question named. */
   askedEntity?: string;
-  /** Only on an exchange read back from a saved chat: the answer's id there, and its second part. */
+  /** Only on an exchange read back from a saved chat: the answer's id there. */
   answerId?: string;
-  more?: AnswerSecondPart;
   /** Which way this answer was given. Absent when the back end did not say. */
   way?: AnswerWay;
   /**

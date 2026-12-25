@@ -98,10 +98,8 @@ export function turnsToCollapsedTurns(
     } else if (turn.role === "assistant" && pendingQ) {
       collapsed.push({
         id: pendingQ.id,
-        // The id above is the question's. The answer's own is what a second part is started by.
+        // The id above is the question's. The answer's own is what its "Did it work?" marks are saved by.
         answerId: turn.id,
-        // The second part saved inside this answer; its thinking is checked like the answer's own.
-        more: turn.more ? { ...turn.more, reasoning: normalizeTurnReasoning(turn.more.reasoning) } : undefined,
         // When the answer was saved, and the two "Did it work?" marks on it.
         answeredAt: turn.created_at || undefined,
         worked: turn.worked === true || undefined,
@@ -213,7 +211,6 @@ export function lastExchangeFromSavedTurn(
     spoilerConsentEffective: turn.spoilerConsentEffective === true,
     reasoning: turn.reasoning,
     answerId: turn.answerId,
-    more: turn.more,
     way: turn.way,
     // The mode Auto picked for this answer: under Auto the screen decides about
     // the Strategy list and choice buttons from the answer's own mode, and a chat opened from disk has

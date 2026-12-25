@@ -477,8 +477,11 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
 
         # Auto, Quick or Deep becomes one plan for this answer here, before anything reads the mode
         # ("auto" included). A screen that sends none of the three gets no plan, and today's choice.
+        # An achievement's name is only a name: "Pit Boss" is no boss question and "Crash Test" no crash.
+        achievement = parse_answer_options(question).achievement
+        picked_from = "How do I get this achievement?" if achievement else parsed_question
         ask_mode, auto_pick, answer_plan = resolve_answer_plan(
-            question, parsed_question, ask_mode, pre_settings, game_in_context=bool(app_id or app_name)
+            question, picked_from, ask_mode, pre_settings, game_in_context=bool(app_id or app_name)
         )
         self._background_request_seq += 1
         request_id = self._background_request_seq
@@ -505,7 +508,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
         )
         if answer_plan is not None:  # for the screen, the chat file and the next follow-up
             self._background_state["answer_plan"] = answer_plan.as_dict()
-        if achievement := parse_answer_options(question).achievement:  # read back by the question function
+        if achievement:  # read back by the question function
             self._background_state["achievement"] = achievement
         # The same friendly caption the saved turn header already shows
         # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it

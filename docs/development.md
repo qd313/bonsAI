@@ -142,11 +142,12 @@ ollama run gemma4:e2b-it-qat "Hello from bonsAI"
 
 ### The screen side: `src/features/`
 
-`src/index.tsx` is where the screen side starts. It wires the tabs, the styles and the calls to the back end. Each feature has its own folder under `src/features/`, with its tests beside it. A file's header says what it is for. This table gives one line per folder (there are 24).
+`src/index.tsx` is where the screen side starts. It wires the tabs, the styles and the calls to the back end. Each feature has its own folder under `src/features/`, with its tests beside it. A file's header says what it is for. This table gives one line per folder (there are 25).
 
 | Folder | What it is for |
 | ---- | ---- |
 | `about/` | The About tab and the "Using bonsAI" help popup. |
+| `achievements/` | The running game's achievements still to win: reading them from Steam, the list in the Search tab, and the game's name that opens it. |
 | `ai-connection/` | The Ollama tab: where the AI runs (this Deck or a PC), install and update, the memory bar, the sliders. `first-run/` is the first-time setup popup. |
 | `answer/` | How a reply is drawn. Subfolders: `transcript/` (the chat), `bubble/` (one answer and its D-pad moves), `stream/` (text arriving live), `markdown/`, `details/` (Show details chips), `reasoning/`, `reply-actions/` (copy, rating, fix-it chips), `notices/` (toasts and warnings). |
 | `ask/` | The question box and the life of one question. `bar/` is the Ask bar and its menus, `flow/` starts a question and follows its answer, `auto/` is Auto mode's screen side. |

@@ -4,9 +4,11 @@ IDE-agnostic MCP knowledge server for the bonsAI Decky plugin.
 
 ## Quick start
 
+From the repo root (the package is built with pnpm, not npm):
+
 ```bash
-npm install
-npm run build
+pnpm run mcp:install
+pnpm run mcp:build
 ```
 
 Set `BONSAI_REPO_ROOT` to the bonsAI git root. Run via stdio:
@@ -42,13 +44,13 @@ BONSAI_REPO_ROOT=/path/to/bonsAI node dist/index.js
 
 ## Scripts
 
-```bash
-npm run generate   # build knowledge/architecture/*.json by hand (the server builds them itself at start-up)
-npm run validate   # frontmatter + src/types/rpcMethods.ts freshness (same gate as CI validate-mcp)
-npm run smoke      # after npm run build: start the server with no maps on disk and check its answers
-```
+All from the repo root:
 
-From repo root: `pnpm run mcp:generate`, `pnpm run mcp:validate`, `pnpm run mcp:build`.
+```bash
+pnpm run mcp:generate   # build knowledge/architecture/*.json by hand (the server builds them itself at start-up)
+pnpm run mcp:validate   # frontmatter + src/types/rpcMethods.ts freshness (same gate as CI validate-mcp)
+pnpm --dir packages/bonsai-mcp --ignore-workspace run smoke   # after mcp:build: start the server with no maps on disk and check its answers
+```
 
 The architecture JSON is not saved in the repo, so there is nothing to regenerate or commit after changing `main.py` / `src/`. The one generated file that is saved, `src/types/rpcMethods.ts`, is rewritten by the commit hook (see [docs/mcp-setup.md](../../docs/mcp-setup.md)).
 

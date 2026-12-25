@@ -70,15 +70,10 @@ Small things that cost time:
 
 ## Prerequisites
 
-```bash
-cd packages/bonsai-mcp
-npm install
-npm run build
-```
-
-From the repo root you can also run:
+From the repo root (the tool server is built with pnpm, not npm):
 
 ```bash
+pnpm run mcp:install
 pnpm run mcp:build
 ```
 
@@ -174,4 +169,4 @@ pnpm run mcp:validate
 
 To rewrite the file by hand: `node packages/bonsai-mcp/scripts/generate-architecture.mjs --types-only`.
 
-After `npm run mcp:build`, `npm run smoke --prefix packages/bonsai-mcp` starts the built server with every map deleted and checks the architecture answers have content (and that a failing map builder does not stop the server).
+After `pnpm run mcp:build`, `pnpm --dir packages/bonsai-mcp --ignore-workspace run smoke` starts the built server with every map deleted and checks the architecture answers have content (and that a failing map builder does not stop the server).

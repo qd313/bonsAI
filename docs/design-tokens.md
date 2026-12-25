@@ -346,7 +346,7 @@ Left to right: paperclip, game tag, mode, mic (Stop while an answer is being wri
 
 | What | Value |
 |---|---|
-| Game tag | A 13-point game-pad icon and the game's name ("No game" when none runs): 10 italic, `#8fa8c4`, margin `0 6px 0 7px`; the name shrinks to "..." when the strip is full. Not a stop: pressing it does nothing |
+| Game tag | A 13-point game-pad icon and the game's name ("No game" when none runs): 10 italic, `#8fa8c4`, margin `0 6px 0 7px`; the name shrinks to "..." when the strip is full. Not a stop, unless the running game has a missing achievement. Then it is a button: 22 high, padding `0 7px`, margin `0 6px 0 7px`, fill `#1a2531`, a 1-point edge `rgba(120,155,198,0.4)`, corners 4, words `#e4ecf4` 10 italic, 5 between icon and name. A press opens the list of achievements still to win. While an answer is being written it is no stop and looks like plain words |
 | The X | A 20-point button with a 16-point icon, `#dbe6f3`, 50% opacity (92% with the ring). Just left of Ask, only with words in the box |
 | The small Ask | 22 tall, `0 8px` padding, 1px `rgba(255,255,255,0.18)` edge, radius 4, fill `rgba(255,255,255,0.10)`, the word 12 weight 800 in small capitals in `ASK_LABEL_COLOR`, an 11-point send arrow. A finger's target reaches 4 points up and left and 5 right and down past the drawn pill |
 | Small Ask, words in the box | Word `ASK_LABEL_READY_COLOR`, fill `rgba(255,255,255,0.14)` |

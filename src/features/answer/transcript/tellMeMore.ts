@@ -29,6 +29,8 @@ type Ask = (question: string, opts: AskOllamaOpts) => unknown;
 type NewestAnswer = {
   /** The newest answer while it is the live one, else null. */
   exchange: LastExchangeSnapshot | null | undefined;
+  /** The words on screen for the live one: an error over the next question is not that answer. */
+  words: string;
   /** The newest saved answer, read when there is no live one. */
   turn: AskThreadCollapsedTurn | undefined;
   /** A question runs, the newest answer was stopped, or its choice buttons are waiting. */
@@ -63,9 +65,10 @@ async function askForMore(ask: Ask, question: string, shown: string, attachments
 }
 
 /** Out: the button's press, or undefined when the newest answer does not offer it. */
-export function tellMeMore({ exchange, turn, blocked, ask }: NewestAnswer): (() => void) | undefined {
+export function tellMeMore({ exchange, words, turn, blocked, ask }: NewestAnswer): (() => void) | undefined {
   const newest = exchange ?? turn;
   if (blocked || !ask || !newest || !hasMoreToTell(newest.way) || !saysSomething(newest.answer)) return undefined;
+  if (exchange && exchange.answer.trim() !== words.trim()) return undefined;
   if (!exchange && (turn?.outcome || turn?.restMissing || turn?.worked)) return undefined;
   const question = exchange?.originalQuestion || newest.question;
   const shown = exchange ? exchange.question : turn?.questionDisplay || question;

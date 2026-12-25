@@ -873,6 +873,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 
   const tellMore = tellMeMore({
     exchange: newestIsLive ? lastExchange : null,
+    words: liveResponseBody,
     turn: showLiveTurn ? undefined : newestArchivedTurn,
     blocked: isAsking || Boolean(askStopped) || strategyBranchesReady,
     ask: onAskOllama,

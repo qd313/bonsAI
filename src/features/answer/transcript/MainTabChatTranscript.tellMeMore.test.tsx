@@ -222,6 +222,26 @@ describe("a press", () => {
     field.remove();
   });
 
+  it.each<[string, () => unknown]>([
+    ["is refused", () => ({ accepted: false, status: "blocked", response: "That input was not sent." })],
+    ["is not valid", () => ({ accepted: false, status: "invalid", response: "Request is invalid." })],
+    ["cannot be sent", () => { throw new Error("no way through"); }],
+  ])("is not offered under the message when the next question %s", async (_how, reply) => {
+    render(<Screen first={saved()} />);
+    act(() => screen.type(QUESTION));
+    await act(async () => void screen.hook.onAskOllama());
+    await until(() => expect(sent()).toHaveLength(1));
+    await answer("quick");
+    expect(more()).toBeDefined();
+    setRpcHandler("start_background_game_ai", reply);
+    act(() => screen.type("what next"));
+    await act(async () => void screen.hook.onAskOllama());
+    await until(() => expect(sent()).toHaveLength(2));
+    await until(() => expect(screen.hook.isAsking).toBe(false));
+    expect(document.body.textContent).toMatch(/not sent|invalid|no way through/);
+    expect(more()).toBeUndefined();
+  });
+
   it("leaves the choice alone: the next question is Quick again, and has the button", async () => {
     render(<Screen first={saved()} />);
     act(() => void fireEvent.click(more()!));

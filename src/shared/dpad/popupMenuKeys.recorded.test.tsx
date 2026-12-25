@@ -82,7 +82,7 @@ function askProps(stage: Stage, over: Record<string, unknown> = {}): Record<stri
     open: true,
     anchorRef: { current: place(738, 758, 56, 76) },
     hostRef: { current: place(691, 759, 48, 348) },
-    firstMenuItemRef: { current: null },
+    currentRowRef: { current: null },
     selectedId: "speed",
     onSelect: (mode: string) => stage.log.push(`onSelect(${mode})`),
     onRequestClose: () => stage.log.push("onRequestClose()"),

@@ -120,7 +120,7 @@ import {
   ASK_MODE_FILL,
   ASK_MODE_LABELS,
 } from "./askMode";
-import { MainTabAskModeMenuPopover } from "./MainTabAskModeMenuPopover";
+import { MainTabAskModeMenuPopover, type MenuRow } from "./MainTabAskModeMenuPopover";
 import { MainTabAttachMenuPopover } from "./MainTabAttachMenuPopover";
 import { PermissionDenyAction } from "../../permissions/PermissionDenyAction";
 import { useMainTabAskBarFocus } from "./useMainTabAskBarFocus";
@@ -206,7 +206,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
   } = props;
 
   const askModeMenuAnchorRef = useRef<HTMLDivElement | null>(null);
-  const askModeMenuFirstItemRef = useRef<HTMLElement | null>(null);
+  const askModeMenuCurrentRowRef = useRef<MenuRow | null>(null);
   const attachMenuAnchorRef = useRef<HTMLDivElement | null>(null);
   const attachMenuFirstItemRef = useRef<HTMLElement | null>(null);
   const [askModeMenuOpen, setAskModeMenuOpen] = useState(false);
@@ -718,7 +718,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
                 ...(askModeMenuOpen
                   ? {
                       onMoveDown: () => {
-                        askModeMenuFirstItemRef.current?.focus();
+                        askModeMenuCurrentRowRef.current?.focus();
                         return true;
                       },
                     }
@@ -862,7 +862,7 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         open={askModeMenuOpen}
         anchorRef={askModeMenuAnchorRef}
         hostRef={unifiedInputHostRef as React.RefObject<HTMLElement | null>}
-        firstMenuItemRef={askModeMenuFirstItemRef}
+        currentRowRef={askModeMenuCurrentRowRef}
         selectedId={askMode}
         onSelect={onAskModeChange}
         onRequestClose={closeAskModeMenu}

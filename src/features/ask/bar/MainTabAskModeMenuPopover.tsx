@@ -5,8 +5,7 @@
  * next to the Ask bar, letting them pick how the AI should answer: Auto
  * (bonsAI picks for each question), Speed, Strategy, or Expert.
  * It draws itself just above that chip, sized to fit
- * its own text, and moves the D-pad ring onto its first row the moment it
- * opens.
+ * its own text, and once it is placed it puts the D-pad ring on the row that is chosen now.
  *
  * Used for: The unified Ask bar, wherever the mode chip lives, on both the
  * Steam Deck and desktop.
@@ -27,20 +26,40 @@
  * can come out negative relative to its container — that is intentional and
  * must not be clamped to zero: an earlier version did clamp it, and the menu
  * ended up drawn overlapping the text box instead of floating above the
- * chip.
+ * chip. Each row is a Focusable with its own nav node, not a Decky Button: a Button does not
+ * forward Up and Down, and Steam's own transfer moves the ring even while the panel's page
+ * lacks the browser's focus (docs/focus-graph.md, rules 3 and 21).
  */
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@decky/ui";
+import { Focusable } from "@decky/ui";
 import { ASK_LABEL_COLOR, DECK_MENU_FONT_PX, DECK_MENU_GAP_PX, DECK_MENU_PANEL_BG, DECK_MENU_PANEL_MIN_WIDTH_PX, DECK_MENU_ROW_PAD_X_PX, DECK_MENU_ROW_PAD_Y_PX, DECK_MENU_ROW_SELECTED_BG } from "../../../shared/constants";
 import { ASK_MODE_LABELS, ASK_MODE_MENU_IDS, type AskModeChoice } from "./askMode";
 import { textPx } from "../../../styles/textPx";
+import { takeHolderFocus } from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { menuRowMoves } from "../../../shared/dpad/menuRowMoves";
+import type { NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
+
+/** One row as the D-pad moves need it: `focus()` is Steam's transfer onto the row, a plain focus only if Steam has no node yet. */
+export type MenuRow = { focus: () => void };
+
+function makeRow() {
+  const nav: NavRefHolder = { current: null };
+  const row = {
+    nav,
+    el: null as HTMLElement | null,
+    focus: () => {
+      if (!takeHolderFocus(nav)) row.el?.focus();
+    },
+  };
+  return row;
+}
 
 export type MainTabAskModeMenuPopoverProps = {
   open: boolean;
   anchorRef: React.RefObject<HTMLElement | null>;
   hostRef: React.RefObject<HTMLElement | null>;
-  firstMenuItemRef: React.MutableRefObject<HTMLElement | null>;
+  /** Filled with the chosen row, for Down on the mode button while the menu is open. */
+  currentRowRef: React.MutableRefObject<MenuRow | null>;
   selectedId: AskModeChoice;
   onSelect: (mode: AskModeChoice) => void;
   onRequestClose: () => void;
@@ -62,14 +81,16 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
     open,
     anchorRef,
     hostRef,
-    firstMenuItemRef,
+    currentRowRef,
     selectedId,
     onSelect,
     onRequestClose,
     onFocusModeChip,
   } = props;
 
-  const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const [rows] = useState(() => ASK_MODE_MENU_IDS.map(makeRow));
+  const currentRow = rows[ASK_MODE_MENU_IDS.indexOf(selectedId)] ?? rows[0]!;
+  currentRowRef.current = currentRow;
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
 
@@ -88,18 +109,17 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
      * Absolute within the unified-input host (portal-to-body did not render inside the QAM
      * overlay). left/top are host-relative; the host gets overflow:visible while open.
      */
-    const measure = () => {
+    const measure = (): boolean => {
       const anchor = anchorRef.current;
       const host = hostRef.current;
       const surface = surfaceRef.current;
-      if (!anchor || !host) return;
+      if (!anchor || !host) return false;
       const a = anchor.getBoundingClientRect();
       const h = host.getBoundingClientRect();
       const menuW = Math.max(DECK_MENU_PANEL_MIN_WIDTH_PX, a.width, surface?.offsetWidth ?? 0);
       const menuH = surface?.offsetHeight ?? 0;
-      /* Stay hidden until the surface has a measured height (rAF pass), otherwise the first
-         paint lands at the wrong top for one frame. */
-      if (menuH === 0) return;
+      /* Stay hidden until the surface has a height, otherwise the first paint lands at the wrong top for one frame. */
+      if (menuH === 0) return false;
       const nextPos: MenuPosition = {
         left: Math.max(0, a.right - h.left - menuW),
         /*
@@ -111,14 +131,27 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
         minWidth: menuW,
       };
       setMenuPos(nextPos);
+      return true;
+    };
+    /* Measured once more after the first frame, and then every frame until there is a height. */
+    let id = 0;
+    const measureNextFrame = () => {
+      id = requestAnimationFrame(() => {
+        if (!measure()) measureNextFrame();
+      });
     };
     measure();
-    const id = requestAnimationFrame(() => {
-      measure();
-      itemRefs.current[0]?.focus();
-    });
+    measureNextFrame();
     return () => cancelAnimationFrame(id);
   }, [open, anchorRef, hostRef]);
+
+  /* The ring goes to the chosen row only once the menu is placed: a browser ignores focus() on a hidden row. */
+  const placed = open && menuPos !== null;
+  useLayoutEffect(() => {
+    if (!placed) return;
+    const id = requestAnimationFrame(() => currentRowRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [placed, currentRowRef]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -183,18 +216,19 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
           {ASK_MODE_MENU_IDS.map((id, i) => {
             const isSelected = selectedId === id;
             return (
-              <Button
+              <Focusable
                 key={id}
+                role="menuitem"
                 className={
                   "bonsai-ask-mode-menu-item-btn bonsai-ask-mode-menu-item" +
                   (isSelected ? " bonsai-ask-mode-menu-item--selected" : "")
                 }
-                ref={(el) => {
-                  itemRefs.current[i] = el;
-                  if (i === 0) firstMenuItemRef.current = el;
+                ref={(el: HTMLElement | null) => {
+                  rows[i]!.el = el;
                 }}
                 {...({
-                  ...menuRowMoves(i, ASK_MODE_MENU_IDS.length, itemRefs, handRingBack),
+                  navRef: rows[i]!.nav,
+                  ...menuRowMoves(i, rows.length, { current: rows }, handRingBack),
                   onOKButton: (evt: { stopPropagation: () => void }) => {
                     evt.stopPropagation();
                     onSelect(id);
@@ -235,7 +269,7 @@ export function MainTabAskModeMenuPopover(props: MainTabAskModeMenuPopoverProps)
                 }}
               >
                 {ASK_MODE_LABELS[id].toLowerCase()}
-              </Button>
+              </Focusable>
             );
           })}
         </div>

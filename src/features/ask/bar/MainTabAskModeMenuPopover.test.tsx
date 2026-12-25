@@ -12,8 +12,8 @@
  *         paths did not.
  * Does not: Cover the cancel (B button) path, which already worked before this fix and is
  *           unchanged here.
- * Also pins (plan 110, lane AC): Auto is the menu's first of four rows, A on it saves "auto", the
- *           D-pad walks the four rows without visiting one twice, and the mode button reads "Auto".
+ * Also pins (plan 110, lane AC): Auto is the menu's first of four rows, A on it saves "auto", and the
+ *           mode button reads "Auto".
  */
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
@@ -91,7 +91,7 @@ function buildProps(
     open: true,
     anchorRef: { current: anchor },
     hostRef: { current: host },
-    firstMenuItemRef: { current: null },
+    currentRowRef: { current: null },
     selectedId: "speed",
     onSelect: vi.fn(),
     onRequestClose: vi.fn(),
@@ -149,7 +149,7 @@ describe("Ask-mode menu choose -> where the ring goes next", () => {
  * list, picked like any mode; the button then reads "Auto" in the soft violet and never names the last
  * pick. The P110B-MENU-01 check on the Deck opens the menu and walks it with the D-pad, so these tests
  * read the rows' own Steam handlers (onMoveUp / onMoveDown / onOKButton) and follow real DOM focus
- * between the rows, which are siblings in one container.
+ * between the rows. The whole walk, ring and all, is MainTabAskModeMenuPopover.ring.test.tsx.
  */
 type NavHandlers = {
   onMoveUp: () => boolean;
@@ -210,30 +210,6 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     expect(rowHandlers(menuRows()[0]).onMoveUp()).toBe(true);
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onFocusModeChip).toHaveBeenCalledTimes(1);
-  });
-
-  it("Down walks all four rows once, holds on the last, and Up walks back visiting no row twice", () => {
-    const onRequestClose = vi.fn();
-    const { container } = render(<Harness {...buildProps({ onRequestClose })} />);
-    const domRows = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-ask-mode-menu-item-btn"));
-    expect(domRows).toHaveLength(4);
-    domRows[0].focus();
-
-    const indexOfActive = () => domRows.indexOf(document.activeElement as HTMLElement);
-    const press = (dir: "onMoveUp" | "onMoveDown") => {
-      expect(rowHandlers(menuRows()[indexOfActive()])[dir]()).toBe(true);
-      return indexOfActive();
-    };
-
-    const down = [indexOfActive()];
-    for (let n = 0; n < 3; n++) down.push(press("onMoveDown"));
-    expect(down).toEqual([0, 1, 2, 3]);
-    expect(press("onMoveDown")).toBe(3);
-
-    const up = [indexOfActive()];
-    for (let n = 0; n < 3; n++) up.push(press("onMoveUp"));
-    expect(up).toEqual([3, 2, 1, 0]);
-    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });
 

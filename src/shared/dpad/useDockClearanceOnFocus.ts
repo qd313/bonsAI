@@ -1,7 +1,8 @@
 /**
  * Title: Dock clearance on focus
  * Purpose: Keep the gamepad-focused element visible above the bottom-pinned preset/Ask dock, with any plain
- *          line drawn directly under it that asked to come along (setLineRidingUnder).
+ *          line drawn directly under it that asked to come along (setLineRidingUnder), and the whole of a card that
+ *          asks something (useShownWholeRef).
  * Used for: MainTab, on the same column useMainTabColumnFill owns.
  * Solves: Steam scrolls a newly focused element into the PANE, but the dock covers the pane's
  *         bottom ~245px, so a control near the end of a reply (Helpful, Show details, the branch
@@ -14,7 +15,7 @@
  *           own sections, nor the open reasoning block: the D-pad walk places those itself — see
  *           liftForFocus.
  */
-import { useEffect, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { findTabContentsScroll, panelScrollMax } from "./chatPanelScroll";
 import { onRingArrivalWithoutFocus } from "./ringArrival";
 
@@ -74,6 +75,36 @@ function roomForLinesBelow(el: HTMLElement, elBottom: number): number {
   return room;
 }
 
+/* The cards on screen whose title, words and buttons are read together: the whole of one comes clear, not one button. */
+const shownWhole = new Set<HTMLElement>();
+
+/** For the `ref` of such a card's outermost element. */
+export function useShownWholeRef(): (card: HTMLElement | null) => void {
+  const held = useRef<HTMLElement | null>(null);
+  return useCallback((card: HTMLElement | null) => {
+    if (held.current) shownWhole.delete(held.current);
+    held.current = card;
+    if (card) shownWhole.add(card);
+  }, []);
+}
+
+/**
+ * The page moved once so that `card` stands whole above the dock. A card taller than the room shows its start; the
+ * control `el` holding the ring is never left behind the dock, whatever that costs the start. In: the pane's top and
+ * the dock's top on screen. Out: true when it scrolled.
+ */
+function liftCardWhole(scroll: HTMLElement, el: HTMLElement, card: HTMLElement, paneTop: number, dockTop: number): boolean {
+  const all = card.getBoundingClientRect();
+  /* As far as the card's end asks, no further than its start allows; below 0 brings a start above the pane back. */
+  const forCard = Math.min(Math.max(all.bottom + CLEARANCE_PAD_PX - dockTop, 0), all.top - paneTop);
+  const forRing = el.getBoundingClientRect().bottom + CLEARANCE_PAD_PX - dockTop;
+  const step = Math.max(forCard, forRing);
+  /* Only by the step: the browser keeps it within the page, and with nothing to do the page is not touched at all. */
+  if (Math.abs(step) < 1) return false;
+  scroll.scrollTop += step;
+  return true;
+}
+
 /**
  * The lift itself, exported for tests. Returns true when it scrolled.
  *
@@ -93,6 +124,9 @@ export function liftAboveDock(el: HTMLElement): boolean {
   const dockTop = dock.getBoundingClientRect().top;
   const covered = paneBottom - Math.min(paneBottom, dockTop);
   if (covered <= 0) return false;
+
+  const card = Array.from(shownWhole).find((one) => one.contains(el));
+  if (card) return liftCardWhole(scroll, el, card, paneRect.top, dockTop);
 
   const rect = el.getBoundingClientRect();
   /* A plain line drawn directly under `el` comes clear with it (setLineRidingUnder): the room below to clear. */

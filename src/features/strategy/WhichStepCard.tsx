@@ -23,6 +23,7 @@ import { Focusable } from "@decky/ui";
 
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { useShownWholeRef } from "../../shared/dpad/useDockClearanceOnFocus";
 import type { StuckStep } from "./didItWork";
 
 type Props = {
@@ -39,10 +40,12 @@ type Props = {
  * What can go wrong: nothing of its own; a move that Steam refuses is declined, and Steam then moves by the list's order.
  */
 export function WhichStepCard({ steps, onPick, onBack, entryNav }: Props) {
+  /* Shown whole above the dock, its start first when it is taller than the room. */
+  const wholeRef = useShownWholeRef();
   const later = useRef<NavRefHolder[]>([]);
   const navOf = (i: number): NavRefHolder => (i === 0 ? entryNav : (later.current[i] ??= { current: null }));
   return (
-    <div className="bonsai-note-card bonsai-allow-card">
+    <div ref={wholeRef} className="bonsai-note-card bonsai-allow-card">
       <div className="bonsai-allow-card__title">Which step goes wrong?</div>
       <Focusable className="bonsai-which-step__list" flow-children="vertical">
         {steps.map((step, i) => (

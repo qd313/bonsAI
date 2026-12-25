@@ -123,7 +123,7 @@ describe.each(SCREENS)("on %s", (_screen, room) => {
     expect(writes, "one move").toHaveLength(1);
   });
 
-  const steps = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i), words: `step ${i + 1}` }));
+  const steps = (n: number) => Array.from({ length: n }, (_, i) => ({ id: String(i), words: `step ${i + 1}`, forTheAi: `step ${i + 1}` }));
   function drawSteps(n: number, above: number) {
     const { container } = render(
       <Page pane={room}>

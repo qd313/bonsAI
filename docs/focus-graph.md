@@ -596,6 +596,11 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   click do nothing until half a second after the ring reaches Not now, or, if Steam never says it did, half a second after
   the last try to hand it over (0.72 s). Not now acts at once. *Why:* Steam puts the ring on Allow first in a new box, and
   a second tap of the finger that brought a card up lands where Allow is.
+- **A card that asks something comes whole above the dock** (the permission cards and "Which step goes wrong?", each
+  registered by `useShownWholeRef`): its title, words, buttons and last line, in one move, when the ring arrives. A card taller
+  than the room shows its start, and the ringed step is never left behind the dock (`useDockClearanceOnFocus.ts`).
+  *Why:* lifting only the ringed button left the card's last line under the suggestion strip. Pinned by
+  `cardClearOfDock.test.tsx`.
 - **A pressed permission card stays half a second** (`pressedCard.ts`), so a quick second press does nothing. What the
   press asked for starts at once. Then the ring is handed to a named place: the question box (crash question), the
   microphone button, the screenshot list's buttons (then the newest picture after Allow); the save box closes. The card

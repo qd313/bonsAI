@@ -31,6 +31,7 @@ import { Focusable } from "@decky/ui";
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { useShownWholeRef } from "../../shared/dpad/useDockClearanceOnFocus";
 import { useConfirmGap } from "../../shared/useConfirmGap";
 
 /** How often the callers try to hand the highlight to Not now, and how far apart (pressedAllow.ts). */
@@ -55,6 +56,8 @@ export type AllowCardProps = {
  * What can go wrong: nothing of its own; a move between the buttons that Steam refuses is declined, not swallowed.
  */
 export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: AllowCardProps) {
+  /* Shown whole above the dock, not only the button holding the ring. */
+  const wholeRef = useShownWholeRef();
   const allowNav = useRef<NavRefHolder["current"]>(null);
   const allowEl = useRef<HTMLDivElement | null>(null);
   const notNowEl = useRef<HTMLDivElement | null>(null);
@@ -69,7 +72,7 @@ export function AllowCard({ title, text, onAllow, onNotNow, onBack, entryNav }: 
     },
   };
   return (
-    <div className="bonsai-note-card bonsai-allow-card">
+    <div ref={wholeRef} className="bonsai-note-card bonsai-allow-card">
       <div className="bonsai-allow-card__title">{title}</div>
       <div className="bonsai-allow-card__text">{text}</div>
       <div className="bonsai-note-card__buttons">

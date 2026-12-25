@@ -5,7 +5,8 @@ it was given, the model, the mode and the other facts already settled when the A
 keeps those facts while the answer is written and, at the Stop, builds the record the screen reads right
 away and the shorter form the chat file keeps. An answer that broke off on its own gets the same record.
 Used for: game_ai_request.py (keeps the facts just before the AI is asked) and background_ask_rpc.py
-(notes the model at the Stop, then builds the record from the words that were kept).
+(notes the model at the Stop, then builds the record from the words that were kept). chat_turn_recorder.py
+does the same for an answer that "Clear session" stops.
 Solves: The full record is built only when an answer ends, so a stopped one had none: the screen read the
 previous answer's details, and after a chat change there were none at all.
 Does not: Report anything only an answer that ended can say (reading speed, token counts, time taken,

@@ -25,6 +25,7 @@ question belongs to a chat; the caller has already resolved that before calling 
 import asyncio
 from typing import Any, Optional
 
+from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note_model_at_stop
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
     ensure_slot as chat_ensure_slot,
@@ -176,7 +177,7 @@ async def record_assistant_turn(
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     """Settings' Clear session, pressed while an answer is still arriving: what that answer's
     chat should keep, as a Stop would have left it -- the text written so far, else "Request
-    cancelled." Call it under ``_background_lock`` *before* the clear resets the waiting state:
+    cancelled.", with what "Show details" holds for those words. Call it under ``_background_lock`` *before* the clear resets the waiting state:
     once that state is idle, neither Stop's own save nor the answer task's save runs, and the chat
     on disk ends on a question with no answer. ``None`` when nothing is waiting in a chat."""
     state = plugin._background_state
@@ -186,9 +187,13 @@ def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
     slot_id = plugin._chat_slot_by_request.pop(rid, None)
     if slot_id is None:
         return None
+    note_model_at_stop(plugin)  # the clear stops the AI only after this, so the model is still named
+    words = plugin._cancelled_response_text(rid, "")
     return {
         "slot_id": slot_id,
-        "response_text": plugin._cancelled_response_text(rid, "Request cancelled."),
+        "response_text": words or "Request cancelled.",
+        # For the chat file only: the clear empties the screen's own record right after this.
+        "transparency": details_of_a_stopped_answer(plugin, rid, words),
         "app_id": str(state.get("app_id") or ""),
         "outcome": "stopped",
         # An unfinished answer keeps Auto's pick, however it ended (Stop, Clear, or the

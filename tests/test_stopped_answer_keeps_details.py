@@ -3,7 +3,8 @@
 Purpose: Ask a real question with a fake model, press Stop after some words, and read what a person is
 left with: what "Show details" reads right after the Stop, and what the chat file keeps for the answer
 when the chat is opened again. Both must describe this answer: the notes it was given, the model and the
-mode. An answer stopped before any words keeps none.
+mode. An answer stopped before any words keeps none. "Clear session" pressed while the answer is written
+empties the screen, and the chat file keeps the same details a Stop leaves.
 Used for: plan 114, the Deck evidence plan114-B3-P107-FL-STOPPED-DOWN-01.
 Solves: The stopped answer's details were not saved, so "Show details" and the notes card were gone after
 going to another chat and back; and right after Stop the screen read the previous answer's details.
@@ -15,6 +16,7 @@ reply and the notes search faked; `abort_background_game_ai` is the real Stop.
 
 from __future__ import annotations
 
+import os
 from typing import Any
 from unittest.mock import patch
 
@@ -23,6 +25,8 @@ from test_auto_mode_join import MODEL, _RealAskHarness, pending_background_state
 from test_late_part_failure_keeps_the_answer import _line, _reply  # noqa: E402
 
 from backend.knowledge.knowledge_base_service import KnowledgeRetrievalResult  # noqa: E402
+
+import decky  # noqa: E402  (the stub)
 
 FIRST_QUESTION = "what does the funnel do"
 QUESTION = "what is the safest way through the turret room"
@@ -125,6 +129,44 @@ class AStoppedAnswerKeepsItsDetails(_RealAskHarness):
         screen = await self._screen_reads()
         self.assertEqual(screen["snapshot"]["context_chips"], saved["transparency"]["context_chips"])
         self.assertIsNone(screen["snapshot"]["elapsed_seconds"])
+
+    async def _run_and_clear(self, reply: Any, **how: Any) -> dict[str, Any]:
+        """``_run``, with Settings' "Clear session" pressed where the Stop would have been."""
+        plugin = self.plugin
+        the_stop = plugin.abort_background_game_ai
+
+        async def clear_session() -> None:
+            plugin.abort_background_game_ai = the_stop  # the clear presses the real one itself
+            await plugin.forget_background_game_ai()
+
+        plugin.abort_background_game_ai = clear_session
+        with patch.object(decky, "DECKY_PLUGIN_SETTINGS_DIR", self.tmp), patch.object(
+            type(plugin), "_strategy_checklist_session_path", return_value=os.path.join(self.tmp, "checklist.json")
+        ):
+            return await self._run(reply, **how)
+
+    async def test_clear_session_in_the_middle_leaves_the_chat_file_the_answers_details(self) -> None:
+        done = await self._run_and_clear(self._stopped(WORDS), press_after="turret over", question=QUESTION)
+        self.assertEqual(done["status"], "idle")
+        self.assertEqual(await self._screen_reads(), {"available": False})  # a cleared session shows nothing
+        saved = self.saved_answer(self.chat)
+        self.assertEqual((saved["text"], saved["outcome"]), (WORDS, "stopped"))
+        kept = saved["transparency"]
+        self.assertIsNotNone(kept, "the chat file keeps no details for the answer the clear stopped")
+        self.assertEqual([n["card"] for n in kept["kb_attached_notes"]], [CARD])
+        self.assertIn("model", [chip["id"] for chip in kept["context_chips"]])
+
+    async def test_clear_session_before_any_words_keeps_no_details(self) -> None:
+        await self._run_and_clear(self._stopped("<"), press_after="<", question=QUESTION)
+        saved = self.saved_answer(self.chat)
+        self.assertEqual((saved["text"], saved["transparency"]), ("Request cancelled.", None))
+
+    async def test_a_later_part_that_fails_leaves_this_answers_details_too(self) -> None:
+        done = await self._run(_reply(WORDS, "length"), _reply(" Then go left", ConnectionResetError()), question=QUESTION)
+        self.assertEqual(done["rest_missing"], "lost")
+        screen = await self._screen_reads()
+        self.assertEqual(screen["snapshot"]["final_response"], done["response"])  # the words, not the error
+        self.assertEqual([n["card"] for n in self.saved_answer(self.chat)["transparency"]["kb_attached_notes"]], [CARD])
 
     async def test_a_stop_before_any_words_keeps_no_details_and_shows_no_earlier_ones(self) -> None:
         await self._run(_reply("It carries you along.", "stop"), question=FIRST_QUESTION)

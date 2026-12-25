@@ -80,11 +80,13 @@ export type MainTabAskBarFocusRefs = {
  *    own nav node ("ask-primary", AskStripSendButtons.tsx), else through its own
  *    element (askBarHostRef holds the button); never while it rests.
  *
- * Every plain focus() here goes through lostFocusHop.ts's plainDockHop: while the
+ * The strip's plain focus() calls here go through lostFocusHop.ts's plainDockHop: while the
  * panel's page has lost the browser's focus a plain focus() does not move Steam's
  * ring (workshop:test-evidence/plan97-P97-B-FREEZE-2.json), so
  * the hop reports false and the press is declined, and Steam moves the ring
  * itself instead of the press dying.
+ * The four that do not (steps 1, 3 and 4) ask for no scroll too: their targets sit in the bottom dock, so the
+ * browser would only slide the answer behind it.
  * 6. focusMicOrStop() — the mic / stop button in the input's other corner.
  * 7. focusAskModeButton() — the button that opens the Ask-mode picker.
  *    focusGameNameOr() — the running game's name while it is a button.
@@ -125,7 +127,7 @@ export function useMainTabAskBarFocus(
         : null;
     const field = layer?.querySelector<HTMLTextAreaElement | HTMLInputElement>("textarea, input");
     if (!field) return false;
-    field.focus();
+    field.focus({ preventScroll: true });
     return elementHasGamepadFocus(field);
   }, [refs.unifiedInputFieldLayerRef]);
 
@@ -153,7 +155,7 @@ export function useMainTabAskBarFocus(
         : null;
     const avatar = layer?.querySelector<HTMLElement>(".bonsai-ai-character-avatar");
     if (!avatar) return false;
-    avatar.focus();
+    avatar.focus({ preventScroll: true });
     return true;
   }, [showAiCharacterChrome, refs.unifiedInputFieldLayerRef]);
 
@@ -185,7 +187,7 @@ export function useMainTabAskBarFocus(
     if (help) {
       /* The help chip is in its own container (MainTabPresetRow.tsx): Steam's transfer first, as for the chips. */
       if (takeNavFocus("preset-carousel")) return true;
-      help.focus();
+      help.focus({ preventScroll: true });
       return elementHasGamepadFocus(help);
     }
     /* The screenshot just taken, while it holds the chips' place (FreshScreenshotChip.tsx). */
@@ -198,7 +200,7 @@ export function useMainTabAskBarFocus(
     );
     /* The suggestions are off: nothing in the row to stop on, so the press goes where Up from a chip goes. */
     if (!btn) return chipRowExitUp();
-    btn.focus();
+    btn.focus({ preventScroll: true });
     return elementHasGamepadFocus(btn);
   }, [refs.presetCarouselHostRef]);
 

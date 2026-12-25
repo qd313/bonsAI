@@ -5,7 +5,8 @@
  * Solves: On device 2026-08-28 this claimed success after a plain `focus()`. The carousel is its
  *         own navigation container, so that moved `activeElement` only — Steam's ring went to the
  *         tab strip instead, a chip drew the highlight, and A activated the tab.
- * Does not: Cover the other focus helpers in this hook; they hop within one container and work.
+ *         Also that none of this hook's plain steps lets the browser scroll the answer behind the dock.
+ * Does not: Cover the strip's own hops (MainTabUnifiedAskBar.dockScroll.test.tsx).
  */
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -344,5 +345,68 @@ describe("Down from the question box while the Ask button is greyed", () => {
 
     expect(handled).toBe(true);
     expect(document.activeElement).toBe(askButton);
+  });
+});
+
+/* The box, the character picture and the row above them sit in the dock, stuck to the pane's bottom, so a scroll to
+   one of them never shows more of it: it only moves the answer behind (273 points on the Deck for the step into the box). */
+describe("the steps made before Steam has filled a nav node leave the answer where it is", () => {
+  /** The page behind the dock: a bare focus() makes the browser scroll it, one that asks for no scroll does not. */
+  let pageMoved = 0;
+
+  beforeEach(() => {
+    resetNavFocusRegistry();
+    resetUiDocument();
+    pageMoved = 0;
+    const focus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
+      focus.call(this, options);
+      if (!options?.preventScroll) pageMoved += 273;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+    resetNavFocusRegistry();
+    resetUiDocument();
+  });
+
+  it("onto a suggestion", () => {
+    const { host, chip } = buildPresetRow();
+    renderFocusHelpers(host).result.current.focusFirstPresetChip();
+    expect(document.activeElement).toBe(chip);
+    expect(pageMoved).toBe(0);
+  });
+
+  it("onto the help chip", () => {
+    const { host, chip } = buildPresetRow();
+    chip.className = "bonsai-preset-help-chip";
+    renderFocusHelpers(host).result.current.focusFirstPresetChip();
+    expect(document.activeElement).toBe(chip);
+    expect(pageMoved).toBe(0);
+  });
+
+  it("into the question box", () => {
+    const { layer, field } = buildTextField();
+    renderTextFieldHelpers(layer).result.current.focusUnifiedTextField();
+    expect(document.activeElement).toBe(field);
+    expect(pageMoved).toBe(0);
+  });
+
+  it("onto the character picture", () => {
+    const { layer } = buildTextField();
+    const avatar = document.createElement("button");
+    avatar.className = "bonsai-ai-character-avatar";
+    layer.appendChild(avatar);
+    const refs = {
+      unifiedInputFieldLayerRef: { current: layer },
+      attachActionHostRef: { current: null },
+      askBarHostRef: { current: null },
+      presetCarouselHostRef: { current: null },
+    };
+    renderHook(() => useMainTabAskBarFocus(refs, true)).result.current.focusAiCharacterAvatar();
+    expect(document.activeElement).toBe(avatar);
+    expect(pageMoved).toBe(0);
   });
 });

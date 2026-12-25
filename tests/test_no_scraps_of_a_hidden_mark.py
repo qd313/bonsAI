@@ -114,6 +114,26 @@ class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.shown(state), long_line)
 
 
+    async def test_the_first_letters_of_a_mark_at_the_end_of_a_part_go(self) -> None:
+        for cut in ("<bo", "<bon", "<BO"):
+            with self.subTest(cut):
+                self.frames.clear()
+                parts = [reply(f"{FIRST}\n{cut}", reason="length"), reply(f"All is quiet now.\n\n{COVER}\n\n{AFTER}")]
+                state = await self.ask(parts, every_letter=True)
+
+                self.assert_every_frame_is_clean()
+                self.assertEqual(self.shown(state), f"{FIRST}\nAll is quiet now.\n\n{COVER}\n\n{AFTER}")
+
+    async def test_backticks_on_both_sides_of_the_letters_never_close_a_cover(self) -> None:
+        # Two backticks, the letters, one backtick: joined, they would end the cover above "blind".
+        parts = [reply(f"{FIRST}\n{F}bonsai-spoiler\nYour father ``<bo", reason="length"),
+                 reply(f"`\nand he is blind.\n{F}\n{AFTER}")]
+        state = await self.ask(parts, every_letter=True)
+
+        for frame in (*self.frames, self.shown(state)):
+            self.assert_covered(frame)
+
+
 class TheScriptsOfTheDeckCheck(_Checks, unittest.IsolatedAsyncioTestCase):
     async def test_no_script_ever_shows_a_scrap_or_a_hidden_word(self) -> None:
         self.assertEqual(len(MARK_SCRIPTS), 14)

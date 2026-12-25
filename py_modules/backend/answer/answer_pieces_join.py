@@ -6,6 +6,7 @@ Used for: ollama_service.post_ollama_chat (the finished and the stopped answer) 
 answer), both of which hand the joined text to bonsai_stream_tags.
 Solves: Glued together blindly, the first sentence of the next piece looked like part of the cut mark and was
 hidden with it. Always kept apart, a mark cut inside its name was two scraps, and the words after it were lost.
+The first letters of a mark that never came ("<bo") stayed in the answer.
 Does not: Take marks out of the text (bonsai_stream_tags does) or trim repeats (soft_continue_repeat_trim does).
 """
 from __future__ import annotations
@@ -17,8 +18,9 @@ import re
 PIECE_BREAK = "\x00"
 # A mark, or the first letters of one, that the end of a piece cuts off. A mark whose closing tag is there is whole.
 _CUT_MARK_RE = re.compile(r"<(?:b(?:o(?:n(?:s(?:(?!</bonsai-status>)[^\n])*)?)?)?)?\Z", re.IGNORECASE)
-
-
+# "<bo" or "<bon" at the end of a piece, which the next piece does not go on with: letters of a mark that never came.
+# Between backticks or tildes they stay, or the marks on both sides would join up and could end a cover.
+_LOST_LETTERS_RE = re.compile(r"(?<![`~])<bon?\Z", re.IGNORECASE)
 # The name of a mark, or of its closing tag, that the end of a piece cuts off, and the names it can be.
 _CUT_NAME_RE = re.compile(r"</?([a-z-]*)\Z", re.IGNORECASE)
 _NAME_LETTERS_RE = re.compile(r"[a-z-]*", re.IGNORECASE)
@@ -60,7 +62,9 @@ def pieces_for_finished_answer(parts: list[str]) -> str:
     none inside a mark cut in the middle of its name, which reads as the same mark uncut."""
     text = ""
     for part in filter(None, parts):
-        text += part if not text or _next_piece_goes_on_with_the_mark(text, part) else PIECE_BREAK + part
+        if text and not _next_piece_goes_on_with_the_mark(text, part):
+            text = _LOST_LETTERS_RE.sub("", text) + PIECE_BREAK
+        text += part
     return text
 
 
@@ -74,6 +78,6 @@ def pieces_for_live_view(parts: list[str]) -> str:
     text = ""
     for part in filter(None, parts):
         if not _next_piece_goes_on_with_the_mark(text, part):
-            text = _CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), text)
+            text = _CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), _LOST_LETTERS_RE.sub("", text))
         text += part
     return text

@@ -638,7 +638,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
   section uses and never back up, Right goes to Copy, Left follows the answer's dead-end rule (two hold, the third goes to
-  Steam's menu). The plugin never moves the ring onto "Ask anyway" by itself (rule 23). Owner: `AnswerFootButton` in
+  Steam's menu). A on "Ask anyway" sends, then puts the ring on the question box (`unified-input`), as A on a choice
+  button does. The plugin never moves the ring onto "Ask anyway" by itself (rule 23). Owner: `AnswerFootButton` in
   `ChatTranscriptHintRows.tsx`, `buildAnswerBubbleElement.tsx`. Pinned by
   `MainTabChatTranscript.askAnyway.test.tsx`.
 - **The dock's slot above the question box** (one stop, `DetailsSlot.tsx`: the suggestion chips, or a copy of the Show

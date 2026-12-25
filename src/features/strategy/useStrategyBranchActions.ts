@@ -25,6 +25,7 @@ import {
   STRATEGY_FOLLOWUP_PREFIX,
 } from "./strategyGuideFollowup";
 import { scheduleStrategyChecklistSessionSave } from "./strategyChecklistPersistence";
+import { takeNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { wayToKeep } from "../ask/flow/answerWay";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import type { LastExchangeSnapshot, PendingArchiveTurn } from "../../types/backgroundAsk";
@@ -124,6 +125,9 @@ export function useStrategyBranchActions(a: UseStrategyBranchActionsArgs): Strat
          long as the start took. */
       /* With Quick chosen, a choice under an answer that was asked on Auto that once still brings its steps. */
       void onAskOllama(composed, { threadQuestionDisplay: `I'm at: ${opt.label}`, answerControl: wayToKeep(lastExchange?.way) });
+      /* The choices go away with the send, so the highlight goes to the question box. After the send has begun: that takes
+         the page's focus off whatever has it. */
+      takeNavFocus("unified-input");
     },
     [
       lastExchange,

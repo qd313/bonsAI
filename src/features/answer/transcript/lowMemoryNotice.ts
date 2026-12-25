@@ -19,6 +19,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { callDeckyWithTimeout } from "../../../shared/deckyCall";
+import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import type { AskAttachmentSnapshot } from "../../../types/backgroundAsk";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 
@@ -76,7 +77,10 @@ export async function askAnyway(reask: Reask, question: string, display: string 
     } catch {
       /* the second ask below says what happened */
     }
-    await reask(question, { threadQuestionDisplay: display, keepQuestionBox: true, attachments: pictures });
+    const sent = reask(question, { threadQuestionDisplay: display, keepQuestionBox: true, attachments: pictures });
+    /* The button goes away with the send, which first takes the page's focus off whatever has it. */
+    takeNavFocus("unified-input");
+    await sent;
   } catch {
     /* the question could not start: the button gets its old words back so it can be pressed again */
   } finally {

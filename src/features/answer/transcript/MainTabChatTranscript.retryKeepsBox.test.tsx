@@ -22,6 +22,8 @@ import { MainTabChatTranscript } from "./MainTabChatTranscript";
 import { chatProps, turn } from "../../../test-harness/earlierListTestKit";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
+import { mountPanelPage, type PanelPage } from "../../../test-harness/lostFocusPanel";
+import type { BackgroundRequestStatus } from "../../../types/backgroundAsk";
 import { registerNavFocus, unregisterNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import type { AskAttachment, AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { composeDrgGlossaryExplainFurtherQuestion, drgGlossaryExplainFurtherThreadDisplay } from "../../glossary/glossaryAsk";
@@ -79,6 +81,8 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
           lastExchange: hook.lastExchange,
           onAskOllama: hook.onAskOllama,
           onRetryLastResponse: hook.onRetryLastResponse,
+          strategyGuideBranches: hook.strategyGuideBranches,
+          onStrategyBranchPick: hook.onStrategyBranchPick,
         },
         saved ? [saved] : hook.askThreadCollapsed,
         saved ? saved.id : hook.expandedTurnKey,
@@ -88,7 +92,7 @@ function Screen({ saved }: { saved?: AskThreadCollapsedTurn }) {
 }
 
 /** The next question sent stays unanswered until `finish` is called, and is then answered with `reply`. */
-function backEnd(reply = "Stay behind the cube.") {
+function backEnd(reply = "Stay behind the cube.", more: Partial<BackgroundRequestStatus> = {}) {
   let done = false;
   let id = 0;
   let question = "";
@@ -102,7 +106,7 @@ function backEnd(reply = "Stay behind the cube.") {
     ...(id === 0
       ? {}
       : done
-        ? { status: "completed", success: reply !== WARNING, response: reply }
+        ? { status: "completed", success: reply !== WARNING, response: reply, ...more }
         : { status: "pending" }),
     question,
     request_id: id || null,
@@ -542,6 +546,46 @@ describe("words typed in the box, when something else is asked or stopped", () =
     act(() => screen.type(TYPED));
     await accept();
     expect(screen.box).toBe(TYPED);
+  });
+});
+
+/* On the Deck nothing was lit from the press until the answer was finished, about 20 seconds, 3 of 3
+   (workshop:test-evidence/plan117-C4-CHOICE-HIGHLIGHT.json). */
+describe("the highlight after A on a button that sends at once and goes away", () => {
+  const CHOICES = { question: "Where are you?", options: [{ id: "a", label: "The vault" }, { id: "b", label: "The gate" }] };
+  let page: PanelPage;
+  beforeEach(() => void (page = mountPanelPage()));
+  afterEach(() => page.remove());
+
+  it.each([
+    ["a choice button", "A. The vault", true],
+    ["a choice button", "A. The vault", false],
+    ["Ask anyway", "Ask anyway", true],
+    ["Ask anyway", "Ask anyway", false],
+  ])("%s (%s, the page's focus %s) is on the question box, with the typed words, during the answer and after it", async (_what, name, focused) => {
+    const server = name === "Ask anyway" ? backEnd(WARNING) : backEnd("He rests twice.", { strategy_guide_branches: CHOICES });
+    const field = page.doc.body.appendChild(page.doc.createElement("textarea"));
+    const holder = { current: { TakeFocus: () => (page.transferTo(field), true) } };
+    registerNavFocus("unified-input", holder);
+    const { container } = render(<Screen />, { container: page.host });
+    await askFromTheBox(FIRST);
+    await started(1);
+    server.finish();
+    await answered();
+    act(() => screen.type(TYPED));
+
+    const button = [...container.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    act(() => page.steamMove(button));
+    page.setFocused(focused);
+    await act(async () => void fireEvent.click(button));
+    await started(2);
+    const lit = () => [page.ring() === field, page.active() === field, screen.box];
+    expect(button.isConnected).toBe(false);
+    expect(lit()).toEqual([true, true, TYPED]);
+    server.finish();
+    await answered();
+    expect(lit()).toEqual([true, true, TYPED]);
+    unregisterNavFocus("unified-input", holder);
   });
 });
 

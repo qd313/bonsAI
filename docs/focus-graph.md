@@ -180,7 +180,7 @@ whatever Down from the utility row already reached (the chip grid, a permission 
   target and replaces nothing.
 - **Up from anything below the block must reach it too.** The first Deck rows found the block reachable going Down from
   Show details but skipped on the way Up from the session context strip. It is inserted ahead of the old fallback at
-  every call site: the chip grid's `onMoveUpFromLadder` (archived and live), the permission-hint row's `onMoveUp`, and the
+  every call site: the chip grid's `onMoveUpFromLadder` (archived and live), the
   session strip's `onMoveUp`. Each mirrors its Down path, same target and opposite direction.
 - **Use the turn that is really open, never `"live"`.** A finished reply is not live by the time a person sits on the
   session strip: the reload after Ask moves `expandedTurnKey` onto the newly archived turn's id, and the block
@@ -556,23 +556,25 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   glide it back and the two would fight. A box too tall to show with its chip shows its end on the first Down (the ring
   stays on the chip) and the second Down moves on. The scroll code is tested by the three scroll rules, and The 116 points are `STEAM_TOP_MARGIN_PX` in `chipLadderPlacement.ts`.
 - **The "From the notes" block** (see section 2). Pinned by `MainTabChatTranscript.kbNotesBlock.test.tsx`.
-- **A permission-hint row** (the troubleshooting hint: Open Permissions, Dismiss. The microphone hint: the same two).
-  Right from Open Permissions lands on Dismiss, Left comes back, both hold at their ends. Down goes to the slot above the
-  question box (its line while it holds the line). Up from a suggestion chip reaches the troubleshooting hint when it is
-  the only permission row. Dismiss hands the ring to the next row down, and for the microphone hint to the question box.
-  Owner: `troubleshootHintRowNavHandlers` in `chatTranscriptNavHelpers.ts`, `ChatEndSlot.tsx`,
-  `MainTabMicPermissionHintRow.tsx`. Pinned by `permHintRowNav.test.ts` (the troubleshooting row)
-  and `MainTabMicPermissionHintRow.test.tsx` (the microphone row), and the chain by
-  `MainTabChatTranscript.navClaims.test.ts`. *Why each new row must be added to every neighbour's Up and Down
+- **The microphone hint row** (Open Permissions, Dismiss). Right from Open Permissions lands on Dismiss, Left comes back,
+  both hold at their ends. Dismiss hands the ring to the question box. Owner: `MainTabMicPermissionHintRow.tsx`. Pinned by
+  `MainTabMicPermissionHintRow.test.tsx`. *Why each new row must be added to every neighbour's Up and Down
   chain, lowest first:* a row of two buttons that relied on `flow-children` alone was hopped over by the stops around it.
-- **A card at the end of the chat** (`ChatEndSlot.tsx`, in the troubleshooting hint's place. No card is made yet, so no
-  stop). One shows at a time: a question held back, else "Which step goes wrong?", else the troubleshooting hint. A
-  card answers to the hint's own nav target (`chat-perm-hint-troubleshoot`), so Down from the chat's last stop and Up from
+- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: a question held back, else "Which step goes
+  wrong?" (not made yet), else the line about the game's log, which is words and no stop. A
+  card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
   picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
   else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
   buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
-  `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone).
+  `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone), and the chain by
+  `permHintRowNav.test.ts` and `MainTabChatTranscript.navClaims.test.ts`.
+- **"May bonsAI read this game's log and screenshots?"** (two stops, Allow and Not now, in the place above). When it comes,
+  the plugin hands the ring to Not now, once, so an A pressed by habit allows nothing. Left goes to Allow, Right back, by
+  transfer. Up, Down, Left on Allow and Right on Not now are the place's own (the entry above). B puts the question back
+  into the question box. After A on either, and after B, the ring is on the question box. Owner: `AllowCard.tsx`
+  (`entryNav` is Not now's node) and `useLogQuestionCard.tsx`. Pinned by `AllowCard.walk.test.tsx` (three scroll rules, the
+  page's focus present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
@@ -655,9 +657,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Lefts Steam's own steps cross the name and the paperclip before its menu. When it stops being a button under the ring,
   the ring goes to the question box. Owner: `AskStripGameTag.tsx`, `focusGameNameOr` in `useMainTabAskBarFocus.ts`. Pinned
   by `MainTabUnifiedAskBar.gameButton.test.tsx` (the page's focus present and gone, Steam's scroll three ways).
-- **The mode menu** (rows: Auto, Speed, Strategy, Expert). Opens upward with the ring on its first row. Up and Down walk the
-  rows, Down on Expert holds, Up from Auto, B, or A on a row closes the menu and hands the ring back to the mode button, and
-  Left and Right do nothing. Pinned by `MainTabAskModeMenuPopover.test.tsx`.
+- **The mode menu** (rows: Auto, Quick, Deep). Opens upward with the ring on the row that is
+  chosen now, asked for only once the menu is placed. Up and Down walk the rows, Down on the last holds, Up from the first,
+  B, or A on a row closes the menu and hands the ring back to the mode button, and Left and Right do nothing. Each row is a
+  `Focusable` with its own nav node, so every hop is Steam's transfer (rules 3 and 21). The first Deep opens the thinking
+  notice, and the mode button gets the ring back when that closes (`ask-mode`, `useAnswerControlChoice.ts`). Pinned by
+  `MainTabAskModeMenuPopover.ring.test.tsx` (the page's focus present and gone, the menu's height known late).
 - **The paperclip's menu** opens upward with the ring on its first row that can be used. Up from the first row or B closes
   it and hands the ring back to the paperclip, Down on the last row holds, Left and Right do nothing. Pinned by
   `MainTabAttachMenuPopover.test.tsx` (standing wholly above the paperclip, its keys, and the row it asks for: the first
@@ -681,6 +686,16 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `searchNav.test.ts`. **Not pinned, and a known hazard:** Steam's keyboard on the typed path. A on a plain Steam text field opens Steam's keyboard, and after it closes the field can leave the D-pad dead until
   the panel is closed and reopened (deck-driver rule 1). The word buttons are the first path for that reason, and the
   question box's two-layer field (an invisible native field under a drawn copy) was not reused.
+- **The list of missing achievements** (in the Search tab, in place of its own rows, while open: one stop per achievement,
+  then, when some are hidden, the "N hidden ones" line and, once opened, one covered row each). The game's name in the
+  strip opens it. The ring goes to the first row. One stop to a row, so Up and Down go row by row, Left and Right hold, Up
+  from the first row goes to the tab bar and Down from the last holds, or goes to the download bar's Cancel while it shows. A
+  on the hidden line opens or closes it. A on a covered row uncovers that one on the same control, so the ring stays. B
+  closes the list, shows Main and puts the ring on the game's name (`ask-game`, tried for a second, then the question box).
+  LB and RB change tabs, and any other tab showing closes the list. Owner: `AchievementsView.tsx`, `achievementsStore.ts`,
+  the stops in `useSearchNav.ts`. Pinned by `AchievementsView.walk.test.tsx` (63 entries down and back under three scroll
+  rules, and with the page's focus gone) and `AchievementsView.test.tsx`. **Not pinned:** Steam's own move of the ring
+  after B switches to Main; the Deck row is the check.
 - **A folded tab** (the Ollama, Settings and Developer tabs: one line per section, the rows of an open section, the floating
   Open all button). A on a line opens or closes its section, and several can be open. Down on a line goes into the open
   section's first control, else to the next line. Up goes to the previous section's last control when it is open, else to its
@@ -697,14 +712,14 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   button sit beside the scroll pane:* a focusable button at the very bottom of the pane lies outside Steam's band (116 points
   at the top, 80 at the bottom) and Steam would scroll the pane to bring it in. The strip shows the ringed row's longer
   words from its `data-bonsai-help` and `data-bonsai-help-label`.
-- **The Ollama tab** (four sections: AI & models, Knowledge base (offline), Reply style, Connection tuning). AI & models
+- **The Ollama tab** (three sections: AI & models, Knowledge base (offline), Connection tuning). AI & models
   enters at "Run AI on this Deck" and is entered from below at its last control: with the AI on this Deck the connection line,
-  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove. Reply
-  style enters at the slider's knob (four stops, Terse first) and the Thinking row. Connection tuning enters at Custom
+  with the AI on a PC the AI models button. Knowledge base enters at its switch and its Cancel, Download or Remove.
+  Connection tuning enters at Custom
   timeouts, and its last control is the Keep models loaded knob, then, with the AI on this Deck, the memory bar, then Open all.
   The chain is `chain` in `useOllamaTabFocus.ts`. Owner: `OllamaTab.tsx`, `ollamaTabFolds.ts`,
-  `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the four lines, every
-  section open, three scroll rules, the slider's stops, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
+  `OllamaWhereAiRunsSection.tsx`, `OllamaMemoryBar.tsx`. Pinned by `OllamaTab.foldedWalk.test.tsx` (the three lines, every
+  section open, three scroll rules, Open all, the lowered notes row), `OllamaTab.modelsInFirstSection.test.tsx`
   (AI models inside the first section, both AI places), `OllamaTab.memoryBarWalk.test.tsx` (knob, bar, Open all, and back, the bar being one stop loaded or not) and `OllamaWhereAiRunsSection.walk.test.tsx` (AI & models with and without a run).
 - **Inside AI & models** (the two switches, Update AI & models, the job card, the AI models button, the connection line). Each
   switch's Up and Down sit on a `Focusable` around it (rule 3), and every move onto a switch, Update, AI models or the card's
@@ -729,27 +744,43 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `OllamaTab.kbJobWalk.test.tsx`.
 - **The "Lowered notes: N" row** (a Clear button under the knowledge base's Update and Remove row, drawn only while the
   count is above 0). It has no move handlers, so Down is Steam's column flow (switch, Update, Clear, then the next line), and
-  Up from the Reply style line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
+  Up from the Connection tuning line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
-  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Reply style).
+  `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Connection tuning).
 - **The Settings tab** (eight sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
   Suggestion chips, Voice input, AI voice & personality, Data). Two more, Permissions (before Data) and About (after
   it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
-  other, their rows are not drawn yet, and a filled About gives its last row the node `ABOUT_LAST_STOP` for Up from the
-  floating button (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
-  quality, Text size, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
+  other (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). Inside About
+  the stops are the Answer language list, GitHub, Built on Ollama!, Bugs and requests and the QR code; the two lines of
+  text are not stops. The links block is the About tab's own (below), and so is Down from the list (a transfer onto the
+  block). Down from the last button and from the QR code goes to the floating button, and Up from it comes back to the
+  last button, not the QR code, by the node `ABOUT_LAST_STOP` on that button's wrapper (pinned by
+  `SettingsTab.aboutSection.walk.test.tsx` and `SettingsTab.aboutSection.lostFocus.test.tsx`).
+  **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
+  but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
+  download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
+  `sections/PermissionsSection.tsx`. Pinned by `sections/PermissionsSection.test.tsx`. Every "turn this on" link ends on its
+  switch there, and B goes back to the link (`permissionLinks.ts` holds the table of links, `bonsaiSettingJump.ts` makes the
+  jump, `PERMISSIONS_PLACE` in `permissionDeepLink.ts` decides where the switches are). Pinned by `permissionLinks.test.tsx`,
+  every link with the page's focus present and lost. One stop for a row of buttons side by side (Screenshot
+  quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around
   them. Between two rows of one section nothing is written, and `FoldedColumn` walks them. The Text size row and the
   Story spoilers tier row are the worked examples in section 2. The Screenshot quality section's second stop is the "Offer to
   ask about new screenshots" switch, under the buttons: Down from the buttons is Steam's own step, and its Down goes to Text
-  size's line. While "Read game & screenshot context" is off it is greyed but still a stop, and A opens the Permissions tab on
+  size's line. While "Read game & screenshot context" is off it is greyed but still a stop, and A opens the permissions on
   that row. Install and Reinstall voice engine ask the download notice first, the character picker button remembers itself
   (`character-picker-settings`) before it opens its popup, and Clear cache and Clear all data remember themselves and open
   Steam confirm boxes. In that box the acting button swallows A, OK, Enter and a tap for the first half second
   (`useConfirmGap.ts`). Owner: `SettingsTab.tsx`, `settingsTabFolds.ts`, `useSettingsTabFocus.ts`. Pinned by
   `SettingsTab.foldedWalk.test.tsx` (closed and open, three scroll rules, two panes, the character and microphone cases),
   `SettingsTab.folded.test.tsx`, `SettingsTabScreenshotNoticeRow.test.tsx` and `SettingsTab.voiceJobWalk.test.tsx`.
+- **The suggestion chips row** (Settings, "Suggestion chips": Two, One or Off, one stop for the row of three buttons).
+  The Text size row's shape: `onMoveUp` to the section's line, `onMoveDown` to the next line, Left and Right Steam's own,
+  entered on Two from either side (`FIRST_BUTTON_BOTH_WAYS`), and the Search tab's way onto it is the row's node
+  `suggestion-chips`. Owner: `SettingsTabSuggestionChipsRow.tsx`. Pinned by `SettingsTabSuggestionChipsRow.test.tsx`,
+  `SettingsTab.foldedWalk.test.tsx` (Steam's scroll rules) and `SettingsTab.lostFocus.test.tsx` (the page's focus gone).
 - **The voice install's card** (while the voice engine installs, one job card stands in for "Install voice engine" or
   "Reinstall voice engine", with its Cancel at the top right). The same shape as the library's card: A on Install puts the ring
   on Cancel, when the install ends a ring on Cancel goes back to Install, Down and Up out of it go to the next line and Steam's
@@ -758,8 +789,9 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   (`rememberReturnWhileBoxOpens`, id `voice-install`). Owner: `VoiceInputSettingsSection.tsx`, `voiceInstallJob.ts`.
   Pinned by `VoiceInputSettingsSection.jobCard.test.tsx`, `VoiceInputSettingsSection.boxReturn.test.tsx` and
   `SettingsTab.voiceJobWalk.test.tsx`.
-- **The Developer tab** (four sections: Knowledge base, drawn only when a seed install was passed in, Diagnostics,
-  Navigation, Logging & exports). Stops: the section lines, the floating button, and inside an open section every switch,
+- **The Developer tab** (five sections: Answer tuning, Knowledge base, drawn only when a seed install was passed in,
+  Diagnostics, Navigation, Logging & exports). Answer tuning is three button rows (Answer style, Length, Thinking), each one
+  stop from above and below; Left and Right walk a row's own buttons by Steam's step. Stops: the section lines, the floating button, and inside an open section every switch,
   button, option strip's first button, each captured error, and the Frozen test chips line (a read-only stop). Only the
   section lines and the two edges of each open section are hand-written: the first stop gets `onMoveUp` to its own line
   (`takeFoldLine`) and the last gets `onMoveDown` to the next line (`foldLineBelow`), whatever those stops are that day.
@@ -860,7 +892,7 @@ a dead end (bonsAI holds Left, nothing moves)
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,
   choice rows, the About dropdown, plain buttons, Decky's back arrow) nothing changed. The tab bar keeps wrapping and never counts.
-- **Left out of the count, for now:** the thumbs, the troubleshooting and microphone hint rows and About's QR still hold Left in
+- **Left out of the count, for now:** the thumbs, the microphone hint row and About's QR still hold Left in
   the code, yet the Deck let Left out of them on the first press, so the next Deck block reads three Lefts there.
 - **A Left that moves never counts:** along a row, the question box onto the paperclip, a slider's step. The "N earlier" line about
   two or more games is the exception, because Left flips the list there, so the first and second Left flip (the list ends as it was)
@@ -910,9 +942,11 @@ floating button's host `.bonsai-fold-all-host` (`[data-bonsai-fold-all="<tab>"]`
 `.bonsai-fold-strip` (`[data-bonsai-help-strip="<tab>"]`), its `__label` and `__text`, and the dock `.bonsai-fold-dock`. A tab
 panel `[data-bonsai-tab-panel="developer"]`. A row by its name `[data-bonsai-help-label="<row name>"]`, and its strip words
 `[data-bonsai-help]`, on `.bonsai-dense-row`. Settings sections: `screenshot`, `textsize`, `remember`, `spoilers`, `chips`,
-`voiceinput`, `character`, `data`. Developer sections: `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
+`voiceinput`, `character`, `data`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
 `[data-bonsai-chat-text-size-row="true"]`, the spoiler tier row `[data-bonsai-spoiler-tier-row="true"]` with its entry button
 `[data-bonsai-choice-entry="true"]` and the buttons named "Set spoiler tier to Hide more", "... Default", "... Hide less".
+The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its buttons named "Set suggestion chips to Two",
+"... One", "... Off".
 The screenshot notice row `[data-bonsai-screenshot-notice-row="true"]` (`[data-greyed="true"]` while greyed). The character
 picker `button.bonsai-ai-character-picker-open`, the accent control `button.bonsai-accent-intensity-trigger`, the Clear pair
 `.bonsai-settings-cache-row`. About: `[data-bonsai-about-link="github" | "ollama" | "bugs"]`, `[data-bonsai-about-qr]`,

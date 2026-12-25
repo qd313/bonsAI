@@ -21,6 +21,7 @@ from plugin_settings_file_harness import PluginSettingsFileMixin
 
 from backend.answer.context_chip_builders import proton_logs_chip
 from backend.ask import ask_game_logs
+from backend.core import capabilities
 from backend.prompts.reply_followup_blocks import build_reply_followup_context_block
 
 LISTS = json.loads(
@@ -67,6 +68,47 @@ class LogStepTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self._ask(boss))[0], "")
         crash = shorter("Why did my game crash?", "A file is missing.")
         self.assertIn("missing DLL", (await self._ask(crash))[0])
+
+
+class AskFirstTests(PluginSettingsFileMixin, unittest.IsolatedAsyncioTestCase):
+    """`check_ask_log_permission`: should the screen offer the logs switch before it sends this question?"""
+
+    async def asyncSetUp(self) -> None:
+        self.start_plugin_with_settings_file()
+        self.addCleanup(capabilities.set_kids_lock_active, False)
+
+    async def _asks(self, question: object = "Why did my game crash?", app_id: object = "548430") -> dict:
+        return await self.plugin.check_ask_log_permission(question, app_id)
+
+    async def test_asks_for_a_crash_question_beside_a_game_with_the_switch_off(self):
+        self._write_settings(OFF)
+        for question in LISTS["crash_yes"]:
+            with self.subTest(question=question):
+                self.assertEqual(await self._asks(question), {"ask": True})
+        self.assertEqual(await self._asks(app_id=548430), {"ask": True})
+
+    async def test_does_not_ask_about_anything_else(self):
+        self._write_settings(OFF)
+        for question in [*LISTS["everyday_no"], "", None, 7]:
+            with self.subTest(question=question):
+                self.assertEqual(await self._asks(question), {"ask": False})
+
+    async def test_does_not_ask_without_a_game_or_with_the_switch_on(self):
+        self._write_settings(OFF)
+        for nothing in ("", None, "  "):
+            self.assertEqual(await self._asks(app_id=nothing), {"ask": False})
+        self._write_settings(ON)
+        self.assertEqual(await self._asks(), {"ask": False})
+
+    async def test_does_not_ask_under_the_kids_lock(self):
+        self._write_settings(OFF)
+        capabilities.set_kids_lock_active(True)
+        self.assertEqual(await self._asks(), {"ask": False})
+
+    def test_does_not_ask_again_after_not_now(self):
+        said_no = {**OFF, "log_question_off": True}
+        self.assertFalse(ask_game_logs.should_ask_for_logs(said_no, "Why did my game crash?", "548430"))
+        self.assertTrue(ask_game_logs.should_ask_for_logs(OFF, "Why did my game crash?", "548430"))
 
 
 if __name__ == "__main__":

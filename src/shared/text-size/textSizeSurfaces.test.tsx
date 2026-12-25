@@ -69,8 +69,7 @@ function askBarProps(): MainTabUnifiedAskBarProps {
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: false,
     mediaError: "",
-    askMode: "speed",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
   };
 }
 

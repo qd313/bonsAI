@@ -23,8 +23,8 @@
  *           chat, the summary card, the chat's questions. Only the newest
  *           answer carries the Session chip.)
  *
- *     (situational hints: no game detected, a troubleshooting-shaped
- *      question with game-reading off, a permission denial)
+ *     (a hint: no game detected; a card that waits for an answer, or the
+ *      line that says whether the game's log was read)
  *     (slow-answer and applied-tuning banners)
  *
  * Used for: MainTab, filling the space above the dock that holds the
@@ -57,9 +57,8 @@
  * 4. When Strategy Guide has more to offer on the newest answer — a branch
  *    to pick, or a checklist — draw one of renderStrategyBranchPicker() or
  *    renderStrategyChecklist() between the answer and the reply actions.
- * 5. Below all of the turns: a handful of situational hint rows (no game
- *    detected, a troubleshooting-shaped question with game-reading
- *    permission off), then the slow-answer and applied-tuning banners.
+ * 5. Below all of the turns: the "No game detected" hint, the place for one
+ *    card (ChatEndSlot.tsx), then the slow-answer and applied-tuning banners.
  * 6. (Save chat to Desktop is not drawn here: it is an action in the chats
  *    menu opened from the chat's name in Decky's title bar, ChatsMenu.tsx.)
  *    (Sum up this chat, the summary card and the chat's questions live in the
@@ -77,12 +76,12 @@
  *   turn, the row keeps its React key and every piece in it is named
  *   (`turnPiece`), so the answer, the question and the rating row are not
  *   rebuilt. A new piece needs a name, in the same order in both branches.
- * - The permission-hint rows below the transcript register themselves as
- *   Steam navigation targets (the navRef pattern) rather than being found by
+ * - The card below the transcript is registered as a
+ *   Steam navigation target (the navRef pattern) rather than being found by
  *   a plain button and a focus() call, because a DOM focus() alone does not
  *   carry the gamepad ring across a container boundary — the same trap
  *   other files in this phase describe. focusChatPermissionHintRow() is how
- *   a caller reaches them.
+ *   a caller reaches it.
  *
  * Focus graph — the Show reasoning row:
  *
@@ -164,7 +163,6 @@ import { askAnyway, isLowMemoryAnswer } from "./lowMemoryNotice";
 import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
-import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
@@ -175,7 +173,7 @@ import { archivedTurnTransparency } from "../details/archivedTurnTransparency";
 import { buildAnswerBubbleElement } from "../bubble/buildAnswerBubbleElement";
 import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
-import { buildWaitingLineElement } from "../reasoning/buildWaitingLineElement";
+import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
@@ -221,7 +219,6 @@ import { focusAnswerChunkAtIndex, focusLastAnswerChunk } from "../bubble/answerB
 import { getRegisteredAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
 import { focusedAnswerStopIndex, orderedAnswerStops } from "../../../shared/dpad/answerStopRegistry";
 import { focusRegisteredReplyStop } from "../../../shared/dpad/replyStopRegistry";
-import { dismissTroubleshootHint, isTroubleshootHintDismissed } from "./troubleshootHintDismissals";
 import { ensureGlossaryLoaded, glossaryKeyForTurn, type DrgGlossaryTerm } from "../../glossary/glossaryStore";
 import {
   composeDrgGlossaryExplainFurtherQuestion,
@@ -235,7 +232,7 @@ import { buildEarlierList } from "./buildEarlierList";
 import { useTitleOverflow } from "./useTitleOverflow";
 import { useKbNotesFold } from "../../knowledge-library/useKbNotesFold";
 import { useReasoningFoldState } from "../reasoning/useReasoningFoldState";
-import { usePermHintNavTargets } from "./usePermHintNavTargets";
+import { useChatEndCardNode } from "./useChatEndCardNode";
 import { useSpoilerFenceRecheck } from "../../spoilers/useSpoilerFenceRecheck";
 import { strategyBranchesCoverState } from "../../strategy/strategyBranchesBehindCover";
 import { effectiveModeForTurn } from "../../ask/auto/effectiveAskMode";
@@ -319,11 +316,8 @@ export type MainTabChatTranscriptProps = {
   liveReplyChipUsed?: boolean;
   liveReplyChipError?: string | null;
   askMode: AskModeChoice;
-  /** When false, troubleshooting-shaped Asks show a dismissible hint to enable game-context permission. */
-  gameContextReadEnabled?: boolean;
-  /** The open chat, from MainTabProps via the spread: the troubleshooting hint's Dismiss is kept per chat. */
+  /** The open chat, from MainTabProps via the spread. */
   activeChatSlotId?: string | null;
-  onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
   /** Jumps to the Ollama tab: the "Open the Ollama tab" row under the "AI is not set up" answer. */
   onNavigateToOllama?: () => void;
   /**
@@ -353,7 +347,7 @@ export type MainTabChatTranscriptProps = {
   isForeignPendingAsk?: boolean;
   /** The rows of buttons on offer right under the open question's answer, the most important first; one is drawn. */
   underAnswerRows?: (turnKey: string) => UnderAnswerRows;
-  /** The cards that want the place at the end of the chat; one is drawn, before the troubleshooting note. */
+  /** The cards that want the place at the end of the chat; one is drawn. */
   chatEndCards?: ChatEndCards;
 };
 
@@ -429,9 +423,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     liveReplyChipUsed = false,
     liveReplyChipError = null,
     askMode,
-    gameContextReadEnabled = false,
     activeChatSlotId = null,
-    onNavigateToPermissions,
     onNavigateToOllama,
     onAskOllama,
     chatSumUp = null,
@@ -455,18 +447,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * on above.
    */
   const [detailsTab, setDetailsTab] = useState<"answer" | "session">("answer");
-  /*
-   * Kept outside this component, per chat: a Quick Access close and reopen rebuilds the panel,
-   * and plain state would bring a dismissed hint back. The counter
-   * only re-renders after a press; the answer itself is read from troubleshootHintDismissals.
-   */
-  const [, setTroubleshootHintDismissTick] = useState(0);
-  const troubleshootingPermHintDismissed = isTroubleshootHintDismissed(activeChatSlotId);
-  const dismissTroubleshootingPermHint = () => {
-    dismissTroubleshootHint(activeChatSlotId);
-    setTroubleshootHintDismissTick((n) => n + 1);
-  };
-
   /* The question the "summed up" note opened, whose Show details opens on the summary with it. */
   const openSummaryOfTurnRef = useRef<string | null>(null);
   /*
@@ -530,8 +510,6 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     spoilerTier,
   });
 
-  /* The stock waiting phrase, from the same live snapshot as the model's thinking below. */
-  const thinkingSummary = liveThinking?.summary ?? null;
   /*
    * The model's own thinking on the question running right now.
    *
@@ -813,9 +791,9 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     }
   }, [expandedTurnKey]);
 
-  /* Nav targets for the permission-hint rows under the transcript — kept in their own hook, which
-     must be called from the same spot on every render (tests/test_ask_hook_order.py). */
-  const permHintNavTargets = usePermHintNavTargets();
+  /* The nav target of the place at the end of the chat, in its own hook, which must be called from
+     the same spot on every render (tests/test_ask_hook_order.py). */
+  const chatEndCardNode = useChatEndCardNode();
 
   const chatMainColumnRef = useRef<HTMLDivElement | null>(null);
   /*
@@ -1538,16 +1516,14 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 {buildLiveReasoningSteps(liveSteps)}
               </div>
             ) : null),
-            turnPiece("thinking", expandedTurnKey === "live" && isAsking && thinkingSummary && !hasLiveReasoning && !showLiveResponse ? (
+            turnPiece("thinking", expandedTurnKey === "live" && isAsking && !hasLiveReasoning && !showLiveResponse ? (
               /*
-               * The stock waiting phrase: the whole story with thinking
-               * off, on a model that cannot think, and in the seconds before the model's first
-               * thought arrives. It steps aside for good once that first thought has landed,
-               * because a composed stand-in above the model's own words is worse than nothing.
-               * It also goes once the answer's first words arrive: the wait is over, and with
-               * thinking off nothing else would ever clear it.
+               * The wait in one line: the whole story with thinking off, on a model that cannot think,
+               * and in the seconds before the model's first thought arrives. It steps aside for good once
+               * that first thought has landed, and goes once the answer's first words arrive. It has its
+               * own clock, so the transcript is not drawn again while its seconds tick.
                */
-              buildWaitingLineElement(thinkingSummary, strategySpoilerMaskingEnabled)
+              <AnswerWaitLine summary={liveThinking?.summary ?? null} hasNotes={liveKbNotes.length > 0} spoilerMaskingEnabled={strategySpoilerMaskingEnabled} />
             ) : null),
             turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
               /*
@@ -1709,14 +1685,8 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
 />
 <ChatEndSlot
   cards={props.chatEndCards}
-  navTargets={permHintNavTargets}
-  note={{
-    hidden: isAsking || gameContextReadEnabled || troubleshootingPermHintDismissed || offersOllamaTab(newestShownAnswer) || isLowMemoryAnswer(newestShownAnswer),
-    typed: unifiedInput,
-    rowStyle: fullBleedRowStyle,
-    onNavigateToPermissions,
-    onDismiss: dismissTroubleshootingPermHint,
-  }}
+  chatEndCardNode={chatEndCardNode}
+  made={isAsking || offersOllamaTab(newestShownAnswer) || isLowMemoryAnswer(newestShownAnswer) ? null : transparencySnapshot}
 />
 <ChatLatencyNotices
   isAsking={isAsking}

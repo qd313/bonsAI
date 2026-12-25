@@ -27,6 +27,7 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { DeveloperTab, type DeveloperTabProps } from "./DeveloperTab";
+import { developerProps } from "../../test-harness/ringTestProps";
 import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
 import { resetFoldedTabsForTests, setAllSections } from "../folded-tabs/foldedTabsStore";
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
@@ -43,6 +44,7 @@ function Tab(): React.ReactElement {
     onClearErrors: () => setErrors([]),
     onSteamInputPhase1Jump: jump,
     desktopAppLogLevel: "off",
+    tuning: developerProps().tuning,
     tabResumeMode: "resume",
     filesystemWrite: true,
     devFrozenTestChips: pinned,

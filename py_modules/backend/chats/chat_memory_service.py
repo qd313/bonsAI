@@ -68,7 +68,7 @@ from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
-from backend.chats.plugin_worded_turns import turns_the_ai_never_answered
+from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
 
@@ -248,9 +248,9 @@ def _turn_game(question: str, app_name: str, library_title: Optional[GameNamedIn
     return _game_named(question, library_title) or str(app_name or "").strip()
 
 
-def _same_words_as(question: str) -> list[str]:
-    """A question as its words in ABC order, so two that differ only in order or marks are the same one."""
-    return sorted(re.findall(r"[^\W_]+", str(question or "").casefold()))
+# "What else can I try?" asked twice wants something new each time, so the AI must see what it said before.
+_ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
+_FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
 
 
 def turns_not_for_this_question(
@@ -263,7 +263,8 @@ def turns_not_for_this_question(
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
     ``(positions in rows to leave out, whether the answers of the others are told)``.
 
-    1. An exchange whose question had the same words as this one (``asked_now``, the question as saved).
+    1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
+       unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words).
     2. An exchange about another game. The game of this question is the one it names, else ``running_game``
        (the game running for it). An earlier question's is read the same way from its own text and
        ``app_name``, and one with neither carries on with the game of the question before it. Only two games
@@ -274,17 +275,17 @@ def turns_not_for_this_question(
     value is False), so the AI still knows what has been talked about.
     """
     new_game = _turn_game(question, running_game, library_title)
-    words_now = _same_words_as(asked_now or question)
+    words_now = question_words(asked_now or question)
+    wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
     other_game: set[int] = set()
     answers: set[int] = set()
     game, same_question = "", False
     for i, turn in enumerate(rows):
         if str(turn.get("role") or "").strip().lower() == "user":
-            text = str(turn.get("text") or "")
-            same_question = bool(words_now) and _same_words_as(text) == words_now
+            same_question = not wants_more and words_now in asked_as(turn)
             if new_game:
-                shown = str(turn.get("display_text") or text)
+                shown = str(turn.get("display_text") or turn.get("text") or "")
                 game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
         else:
             answers.add(i)
@@ -547,11 +548,12 @@ def plan_and_build_chat_memory(
         question, rows[summed_up:], library_title, running_game, asked_now
     )
     leave_out = {position + summed_up for position in left_out}
+    # Counted over every turn, also those left out: ``plan_summary`` holds the whole chat against this room, and
+    # with less of it would sum up a chat that has not grown.
     wanted_chars = sum(
         min(len(str(t.get("text") or "")) + len(_second_part_text(t)), MAX_REMEMBERED_ANSWER_CHARS)
         + MEMORY_PER_TURN_OVERHEAD_CHARS * (2 if _second_part_text(t) else 1)
-        for i, t in enumerate(rows)
-        if i not in leave_out
+        for t in rows
     )
     memory_wanted = (
         estimate_tokens_from_chars(wanted_chars + MEMORY_BLOCK_OVERHEAD_CHARS, model_name)

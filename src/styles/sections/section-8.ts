@@ -138,7 +138,7 @@ export function buildSection8Section(): string {
           mix-blend-mode: normal !important;
         }
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item--selected {
-          background-color: rgb(40, 50, 62) !important;
+          background-color: rgb(50, 64, 78) !important;
         }
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item,
         .bonsai-scope .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item.Panel.Focusable {
@@ -162,24 +162,11 @@ export function buildSection8Section(): string {
           display: flex !important; flex-direction: column !important;
           align-items: stretch !important; justify-content: flex-start !important;
         }
-        /* Stronger chain beats the rule above so ask-mode menu rows keep horizontal padding (vars from MainTabAskModeMenuPopover surface). */
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface > .bonsai-ask-mode-menu-list.Panel.Focusable {
-          padding-top: var(--bonsai-ask-mode-menu-list-pad-y, 0px) !important;
-          padding-bottom: var(--bonsai-ask-mode-menu-list-pad-y, 0px) !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
+        /* Stronger chain beats the rule above so the mode menu's rows keep their padding, the sentence under the word. */
         .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface .bonsai-ask-mode-menu-item.Panel.Focusable {
-          padding: var(--bonsai-ask-mode-menu-pad-y, 10px) var(--bonsai-ask-mode-menu-pad-x, 13px) !important;
-          flex-direction: row !important;
-          align-items: center !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-surface > .bonsai-ask-mode-menu-list.Panel.Focusable {
+          padding: 6px 10px !important;
           flex-direction: column !important;
-        }
-        .bonsai-scope .bonsai-unified-input-host .bonsai-ask-mode-menu-floater .bonsai-ask-mode-menu-list .DialogButton.bonsai-ask-mode-menu-item-btn {
-          flex: 0 0 auto !important;
-          align-self: stretch !important;
+          align-items: stretch !important;
         }
         .bonsai-scope .bonsai-unified-input-host .bonsai-attach-menu-floater .bonsai-attach-menu-surface > .bonsai-attach-menu-list.Panel.Focusable {
           padding-top: var(--bonsai-attach-menu-list-pad-y, 0px) !important;

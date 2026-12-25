@@ -63,8 +63,7 @@ function askBarProps(isAsking: boolean): MainTabUnifiedAskBarProps {
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: true,
     mediaError: "",
-    askMode: "strategy",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
   };
 }
 

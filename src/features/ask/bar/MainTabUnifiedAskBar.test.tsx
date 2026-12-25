@@ -44,8 +44,7 @@ function buildProps(overrides: Partial<MainTabUnifiedAskBarProps> = {}): MainTab
     clearUnifiedInput: vi.fn(),
     showSearchClearButton: false,
     mediaError: "",
-    askMode: "speed",
-    onAskModeChange: vi.fn(),
+    answerMenu: { control: "auto", onPick: vi.fn() },
     ...overrides,
   };
 }
@@ -183,7 +182,7 @@ describe("the drawn cursor in the question box (roadmap: the cursor sits up and 
   it("sits in the line of text right before the empty box's hint, not pinned to a spot in the box", () => {
     const { container } = render(
       <MainTabUnifiedAskBar
-        {...buildProps({ askMode: "strategy", usesNativeMultilineField: false, isUnifiedInputFocused: true })}
+        {...buildProps({ usesNativeMultilineField: false, isUnifiedInputFocused: true })}
       />
     );
     const hint = container.querySelector(".bonsai-unified-input-strategy-placeholder");
@@ -197,7 +196,7 @@ describe("the drawn cursor in the question box (roadmap: the cursor sits up and 
     const { container } = render(
       <MainTabUnifiedAskBar
         {...buildProps({
-          askMode: "strategy",
+         
           usesNativeMultilineField: false,
           isUnifiedInputFocused: true,
           unifiedInput: "How do I",

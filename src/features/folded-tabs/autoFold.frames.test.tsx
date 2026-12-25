@@ -116,11 +116,10 @@ describe("the ringed row read at every frame after a landing that changes a sect
     w.unmount();
   });
 
-  /* The other landings the Deck measured (plan105-P105-SECTIONS-AUTO-01.json), and Up onto Reply style (4 px there). */
+  /* The other landings the Deck measured (plan105-P105-SECTIONS-AUTO-01.json). */
   const others: [TabCase, "down" | "up", string][] = [
     [OLLAMA_CASE, "down", "Keep models loaded"],
     [OLLAMA_CASE, "up", "Custom timeouts"],
-    [OLLAMA_CASE, "up", "Reply style"],
     [SETTINGS_CASE, "down", "AI voice & personality"],
     [SETTINGS_CASE, "down", "Character"],
   ];

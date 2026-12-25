@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeveloperTab, type DeveloperTabProps } from "./DeveloperTab";
 import { setAllSections } from "../folded-tabs/foldedTabsStore";
 import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
+import { developerProps } from "../../test-harness/ringTestProps";
 
 /* The Developer tab folds (plan 92 T2): its rows are only on screen while their section is open. */
 beforeEach(() => setAllSections(DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS.map((s) => s.id), true));
@@ -38,6 +39,7 @@ function baseProps(overrides: Partial<DeveloperTabProps> = {}): DeveloperTabProp
     setDevFrozenTestChips: () => {},
     ragHybridRetrievalEnabled: false,
     setRagHybridRetrievalEnabled: () => {},
+    tuning: developerProps().tuning,
     tabResumeMode: "resume",
     setTabResumeMode: () => {},
     ...overrides,

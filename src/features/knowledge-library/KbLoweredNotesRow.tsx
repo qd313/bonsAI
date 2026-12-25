@@ -14,7 +14,7 @@
  *
  * Does not: Read or clear the marks itself (demoteNoteApi.ts makes the two calls), or move the ring: the row has
  * no move handlers and no B handler. Down and Up are Steam's own column flow, as for Remove, and B belongs to the
- * box. Up from the Reply style line reaches Clear through useOllamaTabFocus.ts's hop.
+ * box. Up from the Connection tuning line reaches Clear through useOllamaTabFocus.ts's hop.
  */
 import React from "react";
 import { Button, Focusable, PanelSectionRow, showModal } from "@decky/ui";

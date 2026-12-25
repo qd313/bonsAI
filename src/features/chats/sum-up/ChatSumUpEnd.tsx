@@ -21,8 +21,8 @@
  *   the newest question's lowest stop (Show details, an open panel's last stop, a closed question)
  *      | Down                       ^ Up (takeBottomOfTurns)
  *   The chat is summed up ...       <- stop, Steam's nav node "sum-up-note"
- *      | Down (takeBelowTheTurns)   ^ Up from the chips and from the hint row
- *   the troubleshooting hint, else the slot above the question box
+ *      | Down (takeBelowTheTurns)   ^ Up from the chips and from the card
+ *   the card at the end of the chat, else the slot above the question box
  *
  * Every hop is Steam's own transfer, so it also moves the ring while the panel's page lacks the browser's focus. A opens
  * Show details on the summary; B, Left and Right are left to Steam, as on the note above an answer.

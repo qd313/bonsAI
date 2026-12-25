@@ -2,7 +2,7 @@
  * Title: Hand the ring on when the control holding it removes itself
  *
  * Purpose: Some presses take away the very control they were made on: Helpful turns into the words
- * "Saved on this Deck", and the troubleshooting hint's Dismiss removes the whole hint. Steam then
+ * "Saved on this Deck", and the microphone hint's Dismiss removes the whole hint. Steam then
  * has nothing holding the ring, and the next press starts from nowhere. This waits for the pressed
  * control to be gone and, if nothing else has picked the ring up meanwhile, runs the caller's
  * hand-over (which must use Steam's own transfer to leave its container).

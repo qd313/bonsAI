@@ -117,7 +117,7 @@ describe("the folded Settings tab, every section open", () => {
     "Hide spoilers until I tap",
     "Set spoiler tier to Default",
     /^Suggestion chips/,
-    "Show one chip instead of two",
+    "Set suggestion chips to Two",
     /^Voice input/,
     "tiny.en (faster, less accurate)",
     "Install voice engine",

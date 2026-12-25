@@ -11,7 +11,7 @@
  * Solves: Two buttons stacked with no move handlers: Down from Open Permissions landed on Dismiss instead of
  * leaving the row, and A on Dismiss removed the row with the ring still on it, leaving the ring on nothing
  * (workshop:test-evidence/plan94-P94-VOICE-PERM.json).
- * Same shape and same cure as the transcript's troubleshooting hint (ChatTranscriptHintRows.tsx):
+ * Same shape and same cure as an old hint in the transcript, now a card (ChatEndSlot.tsx):
  * a wrapping Focusable registered as a nav node, Left and Right between the two buttons, Up to the
  * question box through Steam's own transfer, and Dismiss handing the ring on once the row is gone.
  *

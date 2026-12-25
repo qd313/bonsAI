@@ -26,16 +26,13 @@ import {
   isUpDeckButtonEvent,
 } from "./focusNavigation";
 import { takeOpenQuestionText } from "../../features/answer/transcript/buildTurnHeaderElement";
-import { elementHasGamepadFocus } from "./uiDocument";
-import { focusUpPastLiveKbNotesBlock } from "../../features/knowledge-library/buildKbNotesBlockElement";
-import { pressThenHandRingOn } from "./handRingOnWhenGone";
 import { takeChipSlotFocus } from "../../features/answer/details/detailsSlotStore";
 import { takeWordsBeingRead } from "../../features/answer/bubble/answerReadingPlace";
 import { topStripActive } from "../../features/chats/title/deckyHeaderShape";
 
 /**
- * Hand the ring to the permission-hint row mounted below the transcript — the
- * troubleshooting Ask hint's "Open Permissions" — using Steam's own transfer and nothing else.
+ * Hand the ring to the card mounted below the transcript (ChatEndSlot.tsx), using Steam's own transfer
+ * and nothing else.
  *
  * It must not land on a registered *button* handle with `focusDeckOwner` (a plain `.focus()` with a
  * defensive `tabindex` stamp). On the Deck that fails twice over: the ring does not follow the DOM focus
@@ -43,8 +40,8 @@ import { topStripActive } from "../../features/chats/title/deckyHeaderShape";
  * corrupts. Steam's real Focusables carry no `tabindex` attribute at all, so an "only stamp when one is
  * missing" guard fires every time, and the *wrapping* `.Panel.Focusable` (the nearest ancestor
  * `focusDeckOwner` climbs to, since the button itself lacks one) comes away `tabindex="-1"`, dropping the
- * whole row out of Steam's nav graph. The row registers a `navRef` on its own wrapping Focusable (see
- * usePermHintNavTargets.ts and navFocusRegistry.ts), and this function is `takeNavFocus` only — no DOM
+ * whole row out of Steam's nav graph. The place registers the card's own nav node (see
+ * useChatEndCardNode.ts and navFocusRegistry.ts), and this function is `takeNavFocus` only — no DOM
  * query, no `.focus()`, no tabindex of any kind.
  */
 export function focusChatPermissionHintRow(): boolean {
@@ -333,53 +330,4 @@ export function closedQuestionMoveDown(nextTurnId: string | null | undefined): (
  */
 export function firstArchivedHeaderMoveUp(turnIndex: number): (() => boolean) | undefined {
   return turnIndex === 0 ? () => takeAboveTheChat() : undefined;
-}
-
-/**
- * The troubleshooting hint row's own moves: [Open Permissions] [Dismiss] side by side.
- *
- * Right from Open Permissions did nothing on the Deck, so Dismiss was visible but out of reach. The row's
- * `flow-children="horizontal"` hint alone does not make Steam walk a row sideways, the same finding
- * as the chip row (presetRowNav.ts), so Left and Right are claimed here and move between
- * the two buttons with a plain focus() -- two siblings in this one container. Both ends hold still:
- * Steam's own "past the edge" is the Quick Access rail.
- *
- * Down goes to the slot above the question box (the chips, or the Show details line standing in
- * for them: left to Steam, the press chose a hidden chip). Up goes up past the notes block.
- */
-export function troubleshootHintRowNavHandlers(buttons: {
-  current: (HTMLElement | null)[];
-}): Record<string, unknown> {
-  const step = (from: number, to: number): boolean => {
-    const [src, dst] = [buttons.current[from], buttons.current[to]];
-    if (src && dst?.isConnected && elementHasGamepadFocus(src)) {
-      try {
-        dst.focus();
-      } catch {
-        /* holds still; the press stays claimed either way */
-      }
-    }
-    return true;
-  };
-  return {
-    onMoveRight: () => step(0, 1),
-    onMoveLeft: () => step(1, 0),
-    onMoveUp: () => takeSumUpNote() || focusUpPastLiveKbNotesBlock(),
-    onMoveDown: () => takeChipSlotFocus(),
-  };
-}
-
-/**
- * A on the troubleshooting hint's Dismiss removes the whole hint, button included, which leaves the ring
- * on nothing. Once the hint is gone, hand the ring to the next row
- * down through Steam's own transfer: the chip's slot, which is the Show details line while an answer
- * is read (the chips are hidden then), else the chips.
- */
-export function dismissHintKeepingRing(
-  buttons: { current: (HTMLElement | null)[] },
-  dismiss: () => void,
-): void {
-  pressThenHandRingOn(buttons.current[1], dismiss, () => {
-    void takeChipSlotFocus();
-  });
 }

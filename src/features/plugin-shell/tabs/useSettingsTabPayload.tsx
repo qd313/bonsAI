@@ -60,8 +60,7 @@ export function useSettingsTabPayload({
   onResetSession,
   onClearAllPluginData,
   onJumpToPermission,
-  presetSingleChip,
-  setPresetSingleChip,
+  suggestionChipsSetting,
   movedSections,
 }: UseSettingsTabPayloadArgs): React.ReactElement {
   const { permissions, about } = movedSections;
@@ -102,8 +101,7 @@ export function useSettingsTabPayload({
         onResetSession={onResetSession}
         onClearAllPluginData={onClearAllPluginData}
         onJumpToPermission={onJumpToPermission}
-        presetSingleChip={presetSingleChip}
-        setPresetSingleChip={setPresetSingleChip}
+        suggestionChipsSetting={suggestionChipsSetting}
         movedSections={{ permissions, about: steadyAbout }}
       />
     ),
@@ -127,7 +125,7 @@ export function useSettingsTabPayload({
       onResetSession,
       onClearAllPluginData,
       onJumpToPermission,
-      presetSingleChip,
+      suggestionChipsSetting,
       ...Object.values(permissions),
       ...Object.values(steadyAbout),
     ]

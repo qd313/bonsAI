@@ -53,10 +53,11 @@ way, checked by `_normalize_checklist_payload()` for a title and at least two
 items.
 
 While an answer is still streaming in, `hide_incomplete_strategy_branch_fence()`
-and `hide_incomplete_strategy_checklist_fence()` cut an in-progress block out
-of the visible text, so a half-written fence or a raw block of JSON never
-flashes on screen before the final parse replaces it with the real picker or
-checklist.
+cuts an in-progress block out of the visible text, so a half-written fence or a
+raw block of JSON never flashes on screen before the final parse replaces it
+with the real picker or checklist. It takes a checklist out first, through
+`hide_incomplete_strategy_checklist_fence()`, which is also used on a finished
+answer whose checklist could not be read.
 
 Gotchas:
  - `hide_incomplete_strategy_checklist_fence()` keeps whatever text follows
@@ -79,6 +80,9 @@ import json
 import re
 from typing import Any
 from urllib.parse import unquote
+
+from backend.strategy.broken_box_close import close_broken_box
+from backend.strategy.truncated_json_repair import _repair_truncated_json
 
 # Must match the prefix composed by the Deck plugin when the user picks a branch.
 STRATEGY_FOLLOWUP_PREFIX = "[Strategy follow-up]"
@@ -110,8 +114,8 @@ def find_branch_fence_name(text: str) -> int:
 
 
 def hide_incomplete_strategy_branch_fence(text: str) -> str:
-    """Hide strategy-branch fence bodies from streaming visible text (picker comes from final extract)."""
-    raw = text or ""
+    """Hide choice boxes and checklists from streaming visible text (both are drawn from the final extract)."""
+    raw = hide_incomplete_strategy_checklist_fence(text or "")  # every live and stopped answer comes through here
     m = _FENCE_OPEN_RE.search(raw)
     if m:
         # Hide even after the closing ``` — final extract owns the branch UI.
@@ -176,7 +180,7 @@ def hide_incomplete_strategy_checklist_fence(text: str) -> str:
     checklist *after* the coaching prose, so a tail is model drift rather than payload, and dropping
     it would lose real text.
     """
-    raw = text or ""
+    raw = close_broken_box(text or "")
     idx = raw.find(_CHECKLIST_FENCE_OPEN)
     if idx < 0:
         return raw
@@ -233,38 +237,6 @@ def _parse_strategy_json_blob(json_blob: str) -> dict[str, Any] | None:
         if isinstance(data, dict):
             return data
     return None
-
-
-def _repair_truncated_json(blob: str) -> str:
-    """Close unclosed braces/brackets/strings when the model cuts off mid-JSON."""
-    s = (blob or "").rstrip()
-    if not s:
-        return s
-    in_string = False
-    escape = False
-    stack: list[str] = []
-    for ch in s:
-        if in_string:
-            if escape:
-                escape = False
-            elif ch == "\\":
-                escape = True
-            elif ch == '"':
-                in_string = False
-            continue
-        if ch == '"':
-            in_string = True
-        elif ch == "{":
-            stack.append("}")
-        elif ch == "[":
-            stack.append("]")
-        elif ch in "}]" and stack and stack[-1] == ch:
-            stack.pop()
-    if in_string:
-        s += '"'
-    while stack:
-        s += stack.pop()
-    return s
 
 
 # Placeholder text the model sometimes copies straight out of the prompt's worked example instead
@@ -535,7 +507,7 @@ def _normalize_checklist_payload(data: dict[str, Any] | None) -> dict[str, Any] 
 
 def _extract_checklist_fence(raw_text: str) -> tuple[str, dict[str, Any] | None]:
     """Markdown ```bonsai-strategy-checklist ... ``` form."""
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     if _CHECKLIST_FENCE_OPEN not in text:
         return text, None
 
@@ -632,7 +604,7 @@ def extract_strategy_guide_branches(raw_text: str) -> tuple[str, dict[str, Any] 
     On any parse/validation failure for both shapes, returns (text_with_fence_or_tag_still_present, None)
     for the fence path only; if fence absent, bracket failure returns original text.
     """
-    text = raw_text or ""
+    text = close_broken_box(raw_text or "")
     vis, payload = _extract_fence(text)
     if payload is not None:
         return vis, payload

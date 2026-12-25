@@ -31,6 +31,9 @@ import {
 
 /** The state the drawing draws. */
 const DRAWN: DeveloperFoldValues = {
+  tuneMode: "auto",
+  tuneLength: "auto",
+  tuneThinking: "auto",
   hasSeedKb: true,
   ragHybridRetrievalEnabled: true,
   showOnscreenDebugHud: false,
@@ -71,21 +74,23 @@ function pickedTestRowWords(): { force: string; none: string; threePinned: strin
 const stripTags = (s: string) => s.replace(/<br>/g, " ").replace(/<[^>]+>/g, "");
 
 describe("the Developer tab's section list", () => {
-  it("names the four sections in the drawing's order, less its Animations section (plan 105)", () => {
+  it("names Answer tuning, then the four sections of the density drawing, less its Animations section (plan 105)", () => {
     expect(DEVELOPER_SECTIONS.map((s) => s.title)).toEqual([
+      "Answer tuning",
       "Knowledge base",
       "Diagnostics",
       "Navigation",
       "Logging & exports",
     ]);
     expect(boardDeveloperItems().filter((i) => i.t === "sec").map((i) => i.label)).toEqual(
-      DEVELOPER_SECTIONS.map((s) => s.title),
+      /* Answer tuning is newer than that drawing: mock-up board 22 draws it (DeveloperTab.tuning.test.tsx). */
+      DEVELOPER_SECTIONS.slice(1).map((s) => s.title),
     );
   });
 
   it("leaves the knowledge-base section out when no seed-install callback was passed", () => {
-    expect(developerSectionsShown(false).map((s) => s.id)).toEqual(["diagnostics", "navigation", "logging"]);
-    expect(developerSectionsShown(true)).toHaveLength(4);
+    expect(developerSectionsShown(false).map((s) => s.id)).toEqual(["tune", "diagnostics", "navigation", "logging"]);
+    expect(developerSectionsShown(true)).toHaveLength(5);
     expect(DEVELOPER_SECTIONS.map((s) => s.id)).not.toContain("animations");
   });
 });
@@ -93,6 +98,7 @@ describe("the Developer tab's section list", () => {
 describe("a Developer section's summary line, as the drawing writes it", () => {
   it("every section, in the drawn state", () => {
     expect(developerSectionSummaries(DRAWN)).toEqual({
+      tune: "Auto",
       kb: "Hybrid retrieval (meaning search) on",
       diagnostics: "On-screen debug HUD off · Warm the Ask model at boot off",
       navigation: "Tab to open on: B · Resume",

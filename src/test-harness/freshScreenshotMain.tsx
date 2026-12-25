@@ -76,7 +76,7 @@ export function Harness({ allowed = true, isAsking = false, helpChip = false, ai
       setSelected(next);
     },
     clearUnifiedInput: () => {}, showSearchClearButton: false, mediaError: "",
-    onAskModeChange: () => {}, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
+    answerMenu: { control: "auto", onPick: () => {} }, unifiedInputSurfacePx: 60, usesNativeMultilineField: true,
     unifiedInputHostRef: { current: null }, unifiedInputFieldLayerRef: { current: null },
     unifiedInputMeasureRef: { current: null }, attachActionHostRef: { current: null },
     askBarHostRef: { current: null }, screenshotBrowserHostRef: { current: null },

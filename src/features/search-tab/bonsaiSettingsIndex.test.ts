@@ -76,6 +76,12 @@ describe("matching a typed word", () => {
     expect(labels("VOICE")).toContain("Voice input");
   });
 
+  it("finds no Reply style or Thinking row: they moved to the hidden Developer tab, which the search does not list", () => {
+    expect(labels("reply style")).toEqual([]);
+    expect(labels("thinking")).toEqual([]);
+    expect(labels("caveman")).toEqual([]);
+  });
+
   it("finds Story spoilers and How much to hide for spoiler", () => {
     expect(labels("spoiler")).toEqual(["Story spoilers", "How much to hide"]);
     expect(labels("how much")).toEqual(["How much to hide"]);

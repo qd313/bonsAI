@@ -46,7 +46,7 @@ const NO_GAME: OllamaContextUi = { app_id: "", app_context: "none" };
 
 const PAPERCLIP = "Attach screenshot to Ask";
 const GAME = "Hollow Knight: 22 achievements missing. Open the list.";
-const MODE = "Inference mode: Strategy. Open to change.";
+const MODE = "Inference mode: Auto. Open to change.";
 const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";
@@ -89,7 +89,7 @@ function Panel({ over }: { over: Over }) {
     setUnifiedInput: () => {}, isAsking: false, ollamaIp: "192.168.1.50", onAskOllama: () => {},
     onOpenScreenshotBrowser: () => {}, onTakeScreenshot: () => {}, onCancelAsk: () => {}, onMicInput: () => {},
     selectedAttachment: null, setSelectedAttachment: () => {}, clearUnifiedInput: () => {}, showSearchClearButton: false,
-    mediaError: "", askMode: "strategy", onAskModeChange: () => {},
+    mediaError: "", answerMenu: { control: "auto", onPick: () => {} },
     ...over,
   } as unknown as React.ComponentProps<typeof MainTabUnifiedAskBar>;
   return (

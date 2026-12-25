@@ -45,6 +45,7 @@ import {
   resolveMainTabAvatarPresetId,
 } from "../../characters/characterCatalog";
 import type { AiCharacterAccentIntensityId } from "../../characters/aiCharacterAccentIntensity";
+import { useAnswerControlChoice } from "../../ask/bar/useAnswerControlChoice";
 import type { BonsaiSettingsSnapshotInput } from "../../settings/bonsaiSettingsSchema";
 
 const FULL_BLEED_ROW_STYLE: React.CSSProperties = {
@@ -89,9 +90,10 @@ export type UseMainTabPayloadArgs = Omit<
   | "aiCharacterDebugLine"
   | "onOpenCharacterPicker"
   | "suggestionCount"
+  | "setLogQuestionOff"
+  | "askMode"
+  | "answerMenu"
 > & {
-  /** The "one suggestion chip" switch; the tab gets the count worked out from it. */
-  presetSingleChip?: boolean;
   aiCharacterEnabled: boolean;
   aiCharacterRandom: boolean;
   aiCharacterPresetId: string;
@@ -133,6 +135,7 @@ export function useMainTabPayload({
   aiCharacterCustomText,
   aiCharacterAccentIntensity,
   openCharacterPickerModal,
+  savedChoices,
   ...props
 }: UseMainTabPayloadArgs): React.ReactElement {
   const mainTabAvatarPresetId = aiCharacterEnabled
@@ -172,7 +175,6 @@ export function useMainTabPayload({
     showPluginHelpChip,
     useLocalKnowledgeBase,
     onOpenPluginHelp,
-    presetSingleChip,
     onRetryLastResponse,
     liveReplyFeedbackRating,
     onReplyFeedback,
@@ -222,7 +224,6 @@ export function useMainTabPayload({
     canSaveDesktopNote,
     onOpenDesktopNoteSave,
     mediaLibraryEnabled,
-    gameContextReadEnabled,
     onNavigateToPermissions,
     onNavigateToOllama,
     micPermissionDenied,
@@ -230,8 +231,6 @@ export function useMainTabPayload({
     desktopNoteSaveEnabled,
     transparencySnapshot,
     onRunOriginalAsk,
-    askMode,
-    onAskModeChange,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
@@ -268,6 +267,11 @@ export function useMainTabPayload({
     generatingSlotId,
     unreadSlotIds,
   } = props;
+  const { suggestionChips, answerControl, setAnswerControl, tuneMode, tuneLength, tuneThinking } = savedChoices;
+
+  const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose);
+  /* As the back end reads them (answer_plan.py): any one that is not "auto" wins over the choice. */
+  const answerOverruled = [tuneMode, tuneLength, tuneThinking].some((tuned) => tuned !== "auto");
 
   // Dependency list preserved from index.tsx, with the names it depended on translated to the
   // prop that derives from them (`pluginHelpDismissed` -> `showPluginHelpChip`,
@@ -284,7 +288,7 @@ export function useMainTabPayload({
         showPluginHelpChip={showPluginHelpChip}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         onOpenPluginHelp={onOpenPluginHelp}
-        suggestionCount={presetSingleChip ? 1 : 2}
+        suggestionCount={suggestionChips === "off" ? 0 : suggestionChips === "one" ? 1 : 2}
         suggestionPair={props.suggestionPair}
         onRetryLastResponse={onRetryLastResponse}
         liveReplyFeedbackRating={liveReplyFeedbackRating}
@@ -335,7 +339,7 @@ export function useMainTabPayload({
         canSaveDesktopNote={canSaveDesktopNote}
         onOpenDesktopNoteSave={onOpenDesktopNoteSave}
         mediaLibraryEnabled={mediaLibraryEnabled}
-        gameContextReadEnabled={gameContextReadEnabled}
+        setLogQuestionOff={savedChoices.setLogQuestionOff}
         onNavigateToPermissions={onNavigateToPermissions}
         onNavigateToOllama={onNavigateToOllama}
         micPermissionDenied={micPermissionDenied}
@@ -348,8 +352,8 @@ export function useMainTabPayload({
         aiCharacterDebugLine={aiCharacterDebugLineForMainTab}
         transparencySnapshot={transparencySnapshot}
         onRunOriginalAsk={onRunOriginalAsk}
-        askMode={askMode}
-        onAskModeChange={onAskModeChange}
+        askMode={tuneMode}
+        answerMenu={{ control: answerControl, onPick: pickAnswerControl, overruled: answerOverruled }}
         strategyGuideBranches={strategyGuideBranches}
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
@@ -397,7 +401,7 @@ export function useMainTabPayload({
       suggestedPrompts,
       showPluginHelpChip,
       useLocalKnowledgeBase,
-      presetSingleChip,
+      suggestionChips,
       props.suggestionPair,
       unifiedInput,
       unifiedInputSurfacePx,
@@ -421,7 +425,6 @@ export function useMainTabPayload({
       ollamaContext,
       lastExchange,
       mediaLibraryEnabled,
-      gameContextReadEnabled,
       onNavigateToPermissions,
       onNavigateToOllama,
       micPermissionDenied,
@@ -437,7 +440,10 @@ export function useMainTabPayload({
       // strategySpoilerAutoRevealAfterConsent among them) are already missing from this
       // hand-maintained list despite being destructured and rendered above — pre-existing and out
       // of scope here.
-      askMode,
+      tuneMode,
+      answerControl,
+      pickAnswerControl,
+      answerOverruled,
       strategyGuideBranches,
       strategyChecklist,
       askThreadCollapsed,

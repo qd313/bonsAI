@@ -40,7 +40,7 @@ const DRAWN: SettingsFoldValues = {
   rememberTyped: false,
   spoilerMasking: true,
   spoilerTier: "default",
-  singleChip: false,
+  suggestionChips: "two",
   voiceSttModel: "base.en",
   aiCharacterEnabled: true,
   showDeveloperTab: true,
@@ -85,7 +85,8 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
       textsize: "Normal",
       remember: "off",
       spoilers: "How much to hide: Default · Hide spoilers until I tap on",
-      chips: "Show one chip instead of two off",
+      /* Board 22 turned the old switch into one row, and the line says its pick in one word. */
+      chips: "Two",
       voiceinput: "STT model: base.en",
       character: "on",
       data: "Show Developer tab on",
@@ -100,7 +101,7 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
       rememberTyped: true,
       spoilerMasking: false,
       spoilerTier: "open",
-      singleChip: true,
+      suggestionChips: "off",
       voiceSttModel: "tiny.en",
       aiCharacterEnabled: false,
       showDeveloperTab: false,
@@ -110,7 +111,7 @@ describe("the Settings tab's summaries, by the drawing's rule", () => {
       textsize: "Large",
       remember: "on",
       spoilers: "How much to hide: Hide less · Hide spoilers until I tap off",
-      chips: "Show one chip instead of two on",
+      chips: "Off",
       voiceinput: "STT model: tiny.en",
       character: "off",
       data: "Show Developer tab off",
@@ -138,12 +139,11 @@ describe("the screenshot notice's switch, as board 9 draws it (plan 110d, call d
 });
 
 describe("the Settings tab's strip words", () => {
-  it("are the drawing's words, row by row, except the Text size row, which keeps the words plan 89 gave it", () => {
+  it("are the drawing's words, row by row, except the Text size row (the words plan 89 gave it) and the suggestion chips row (newer than the drawing)", () => {
     const fromDrawing: Array<[string, string]> = [
       ["Screenshot quality", SETTINGS_ROW_HELP.screenshot],
       ["Remember what I typed", SETTINGS_ROW_HELP.remember],
       ["Story spoilers", SETTINGS_ROW_HELP.spoilers],
-      ["Suggestion chips", SETTINGS_ROW_HELP.chips],
       ["Voice input", SETTINGS_ROW_HELP.voiceInput],
       ["AI voice & personality", SETTINGS_ROW_HELP.character],
       ["Show Developer tab", SETTINGS_ROW_HELP.developerTab],

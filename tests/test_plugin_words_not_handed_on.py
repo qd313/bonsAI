@@ -269,6 +269,7 @@ class OtherTextsThePluginWritesInPlaceOfAnAnswer(unittest.TestCase):
                 self.assertEqual(lines, kept)
                 self.assertEqual((carried, left_out), (3, 0))  # the reply skipped on purpose: not a chat that outgrew its room
                 self.assertEqual(build_memory_lines(turns, 10_000, asked_now=f"  {QUESTION.upper()} ")[0], kept[:2])
+                self.assertEqual(build_memory_lines(turns, 10_000, asked_now=QUESTION.rstrip("?"))[0], kept[:2])
                 again = [*turns, *_chat(("user", QUESTION, {}))]  # asked again as the next question of the chat
                 self.assertEqual(build_memory_lines(again, 10_000)[0], kept[:2] + [f"- You asked: {QUESTION}"])
 

@@ -199,7 +199,7 @@ type Props = {
    * disabled then, so a ref to either one focuses nothing.
    */
   cancelBtnRef?: React.RefObject<HTMLButtonElement | null>;
-  /** The "Lowered notes" row's Clear button, for Up from the Reply style line (only while the row shows). */
+  /** The "Lowered notes" row's Clear button, for Up from the Connection tuning line (only while the row shows). */
   loweredClearBtnRef?: React.RefObject<HTMLButtonElement | null>;
   /** Up from the switch: in the folded Ollama tab, the section's own line. */
   onMoveUpToConnection?: () => boolean;

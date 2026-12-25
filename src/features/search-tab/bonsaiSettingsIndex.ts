@@ -18,9 +18,11 @@
  */
 import { SETTINGS_SEARCH_MIN_QUERY_LENGTH } from "../../shared/constants";
 import { OLLAMA_SECTIONS } from "../ai-connection/ollamaTabFolds";
+import { PERMISSION_TOGGLE_LABELS, PERMISSIONS_PLACE } from "../permissions/permissionDeepLink";
+import { PERMISSIONS_AND_ABOUT_IN_SETTINGS } from "../settings/sections/permissionsAndAboutSwitch";
 import { SETTINGS_SECTIONS } from "../settings/settingsTabFolds";
 
-/** The tabs the index points into: the two folded ones, and Permissions (not folded). */
+/** The tabs the index points into: the two folded ones, and the old Permissions tab (not folded) until it goes. */
 export type BonsaiSettingTab = "settings" | "ollama" | "permissions";
 
 export type BonsaiSettingEntry = {
@@ -29,18 +31,30 @@ export type BonsaiSettingEntry = {
   /** Other words a person might type for it, in lower case. A typed word matches when it is inside the label or inside one of these. */
   words: readonly string[];
   tab: BonsaiSettingTab;
-  /** The folded section's id in that tab's fold table; null on Permissions, which has no sections. */
+  /** The folded section's id in that tab's fold table; null on the old Permissions tab, which has no sections. */
   section: string | null;
   /**
    * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
-   * gets the ring; any other row gets it on its section's line. On Permissions this is the switch's focus id.
+   * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
    */
   row: string;
 };
 
 const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollama: "Ollama", permissions: "Permissions" };
 
-/** In the order a person meets them: the Settings tab top to bottom, then Ollama, then Permissions. */
+/**
+ * Permissions and About themselves, once they are sections of Settings; the old tabs have no entry. "Permissions" and
+ * "About" name no row, so they put the ring on the section's line. The old names stay among the words.
+ */
+const MOVED_SECTIONS_ENTRIES: readonly BonsaiSettingEntry[] = PERMISSIONS_AND_ABOUT_IN_SETTINGS
+  ? [
+      { label: "Permissions", words: ["permission", "allow", "privacy", "bonsai permissions"], tab: "settings", section: "permissions", row: "permissions-line" },
+      { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
+      { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
+    ]
+  : [];
+
+/** In the order a person meets them: the Settings tab top to bottom, then Ollama, then the permissions and About. */
 export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Screenshot quality", words: ["screenshot", "screenshots", "picture", "image", "vision", "detail", "save memory", "balanced"], tab: "settings", section: "screenshot", row: "screenshot-quality" },
   { label: "Offer to ask about new screenshots", words: ["notice", "notification", "new screenshot", "screenshot taken", "offer", "ask about", "steam screenshot"], tab: "settings", section: "screenshot", row: "screenshot-notice" },
@@ -48,7 +62,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Remember what I typed", words: ["remember", "typed", "draft", "question box", "keep", "forget"], tab: "settings", section: "remember", row: "remember-typed" },
   { label: "Story spoilers", words: ["spoiler", "spoilers", "story", "strategy mode", "hide", "mask", "reveal", "hide spoilers until i tap"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
   { label: "How much to hide", words: ["hide more", "hide less", "spoiler tier", "how much to hide"], tab: "settings", section: "spoilers", row: "spoiler-tier" },
-  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "show one chip instead of two"], tab: "settings", section: "chips", row: "suggestion-chips" },
+  { label: "Suggestion chips", words: ["chip", "chips", "suggestion", "suggestions", "one chip", "two chips", "no chips"], tab: "settings", section: "chips", row: "suggestion-chips" },
   { label: "Voice input", words: ["mic", "microphone", "voice", "speech", "speak", "talk", "dictate", "whisper", "stt", "transcribe", "voice engine"], tab: "settings", section: "voiceinput", row: "stt-model" },
   { label: "AI voice & personality", words: ["character", "personality", "persona", "tone", "voice"], tab: "settings", section: "character", row: "ai-personality" },
   { label: "Character", words: ["character", "persona", "picker", "preset", "random", "custom"], tab: "settings", section: "character", row: "character-picker" },
@@ -63,18 +77,17 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Test connection to Ollama", words: ["test", "connection", "reachable", "ping", "ollama"], tab: "ollama", section: "where", row: "test-connection" },
   { label: "Find Ollama on your network", words: ["find", "lan", "network", "mdns", "discover", "address", "host", "home pc", "wifi", "ollama"], tab: "ollama", section: "where", row: "find-on-lan" },
   { label: "Use local knowledge base", words: ["knowledge", "library", "offline", "cards", "retrieval", "hybrid", "meaning search", "grounding"], tab: "ollama", section: "kb", row: "use-kb" },
-  { label: "Reply style", words: ["reply", "style", "terse", "verbose", "balanced", "detailed", "caveman", "short", "length", "wordy"], tab: "ollama", section: "reply", row: "reply-style" },
-  { label: "Thinking", words: ["think", "effort", "reasoning", "reason"], tab: "ollama", section: "reply", row: "thinking" },
   { label: "Custom timeouts", words: ["timeout", "timeouts", "slow", "warning", "abort", "patience"], tab: "ollama", section: "tuning", row: "custom-timeouts" },
   { label: "Keep models loaded", words: ["keep alive", "keep-alive", "memory", "vram", "unload", "loaded"], tab: "ollama", section: "tuning", row: "keep-alive" },
   /* The memory bar under that slider, drawn only with the AI on this Deck; with the AI on a PC the jump lands on the section's line. */
   { label: "AI in memory", words: ["free memory", "free the ai", "free", "memory", "ram", "unload now", "let go", "nothing loaded"], tab: "ollama", section: "tuning", row: "memory-bar" },
   { label: "AI models", words: ["model", "models", "pull", "download", "browse", "qwen", "llama", "ollama"], tab: "ollama", section: "where", row: "ai-models" },
 
-  { label: "Read game & screenshot context", words: ["context", "screenshot", "screenshots", "logs", "proton", "read game", "permission", "media"], tab: "permissions", section: null, row: "game_context_read" },
-  { label: "Save files to Desktop", words: ["save", "files", "desktop", "export", "write", "permission"], tab: "permissions", section: null, row: "filesystem_write" },
-  { label: "Voice input (microphone)", words: ["mic", "microphone", "voice", "speech", "permission"], tab: "permissions", section: null, row: "microphone_access" },
-  { label: "Internet downloads", words: ["internet", "download", "downloads", "online", "permission"], tab: "permissions", section: null, row: "internet_downloads" },
+  { label: PERMISSION_TOGGLE_LABELS.game_context_read, words: ["read game & screenshot context", "context", "screenshot", "screenshots", "logs", "proton", "permission", "media"], ...PERMISSIONS_PLACE, row: "game_context_read" },
+  { label: PERMISSION_TOGGLE_LABELS.filesystem_write, words: ["save", "files", "desktop", "export", "write", "permission"], ...PERMISSIONS_PLACE, row: "filesystem_write" },
+  { label: PERMISSION_TOGGLE_LABELS.microphone_access, words: ["voice input (microphone)", "mic", "speech", "permission"], ...PERMISSIONS_PLACE, row: "microphone_access" },
+  { label: PERMISSION_TOGGLE_LABELS.internet_downloads, words: ["internet", "download", "downloads", "online", "permission"], ...PERMISSIONS_PLACE, row: "internet_downloads" },
+  ...MOVED_SECTIONS_ENTRIES,
 ];
 
 /**

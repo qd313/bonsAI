@@ -32,6 +32,7 @@ import {
   type TabResumeMode,
 } from "../settings/bonsaiSettingsSchema";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import { textPx } from "../../styles/textPx";
@@ -140,6 +141,7 @@ export function loggingRows(args: {
           label="Open Permissions"
           help={DEVELOPER_ROW_HELP.appLogNeedsPermission}
           nav={nav}
+          navRef={bonsaiSettingRowNav("dev-open-permissions")}
           onClick={() => jump("filesystem_write")}
         >
           Open Permissions

@@ -6,13 +6,13 @@
  *          it. Left and Right do nothing, so the ring never slips out sideways into whatever is beside the menu.
  * Used for: The mode menu and the paperclip's menu beside the Ask bar, and the accent menu in the Settings tab.
  * Solves: Those three menus each carried a copy of these four handlers, and the copies had to stay the same by hand.
- * Gotchas: Two of its three users put these handlers on a Decky button (the mode menu and the paperclip's menu), where they
- *          are in doubt: Left was measured to run there, Up and Down never were.
+ * Gotchas: One of its three users, the paperclip's menu, puts these handlers on a Decky button, where they are in doubt:
+ *          Left was measured to run there, Up and Down never were.
  * Does not: Handle A or B, or a tap. Those differ from menu to menu (the paperclip's rows can be greyed out, the accent
  *           rows have a second activate handler), so each menu keeps its own.
  */
 
-/** What a row needs to be given the ring: a plain focus call, which is enough inside one menu. */
+/** What a row needs to be given the ring: a plain focus call, or the mode menu's own, which is Steam's transfer. */
 type RowRef = { focus: () => void } | null;
 
 export type MenuRowMoves = {

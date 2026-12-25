@@ -20,6 +20,7 @@ from backend.chats.chat_memory_service import (
     apply_chat_memory_to_prompt,
     plan_and_build_chat_memory,
 )
+from backend.chats.chat_summary_plan import plan_summary
 
 DRG = "Deep Rock Galactic: Survivor"
 HK_QUESTIONS = (
@@ -197,7 +198,7 @@ class AnOlderAnswerOfAnotherGameTests(unittest.TestCase):
 
 class TheSameQuestionAgainTests(unittest.TestCase):
     def test_it_does_not_get_its_own_old_answer(self):
-        for again in (DRG_QUESTIONS[0], "how do i beat the glyphid DREADNOUGHT?!", "the Glyphid Dreadnought: how do I beat"):
+        for again in (DRG_QUESTIONS[0], "how do i beat the glyphid DREADNOUGHT?!", "How do I beat the  Glyphid Dreadnought..."):
             with self.subTest(again):
                 prompt = _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, again, DRG), again)
                 self.assertNotIn(DRG_ANSWERS[0], prompt)
@@ -210,9 +211,48 @@ class TheSameQuestionAgainTests(unittest.TestCase):
         prompt = _prompt(_chat((question,), (DRG_ANSWERS[0],), "", question, ""), question)
         self.assertEqual(prompt, "THE RULES")
 
+    def test_asking_for_more_twice_keeps_the_first_reply_so_the_next_one_is_new(self):
+        for more in ("What else can I try?", "Any more tips for this?", "What do I do next?", "And what now?",
+                     "What do I do then?", "Go on", "Why?"):
+            with self.subTest(more):
+                questions, answers = (DRG_QUESTIONS[0], more), (DRG_ANSWERS[0], "Bring the flamethrower.")
+                self.assertIn("Bring the flamethrower.", _prompt(_chat(questions, answers, DRG, more, DRG), more))
+
+    def test_the_caption_the_question_was_shown_under_counts_too(self):
+        turns = _chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, DRG_QUESTIONS[0], DRG)
+        turns[0].update(text="[Strategy follow-up] " + DRG_QUESTIONS[0], display_text=DRG_QUESTIONS[0])
+        self.assertNotIn(DRG_ANSWERS[0], _prompt(turns, DRG_QUESTIONS[0]))
+
+    def test_the_same_words_in_another_order_are_another_question(self):
+        turns = _chat(("Does the Dreadnought beat the Praetorian?",), ("It does.",), DRG, "", DRG)
+        turns[-1]["text"] = question = "Does the Praetorian beat the Dreadnought?"
+        self.assertIn("It does.", _prompt(turns, question))
+
     def test_one_more_word_is_another_question(self):
         question = "How do I beat the second Glyphid Dreadnought"
         self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))
+
+
+class AnExchangeLeftOutMakesNoSumUpDueTests(unittest.TestCase):
+    """The chat is no longer than it was, so it has not outgrown its room."""
+
+    def _assert_none_is_due(self, turns: list) -> None:
+        # As the Ask does it: how much room the memory asks for, then whether the chat outgrew that.
+        plan, _memory = plan_and_build_chat_memory(
+            system_content="THE RULES", question=turns[-1]["text"], chat_turns=turns, ask_mode="speed",
+            think_effort="off", room_tokens=16384,
+        )
+        self.assertFalse(plan_summary({"turns": turns}, memory_allowance_tokens=plan.memory_tokens, model_name="").needed)
+
+    def test_the_last_question_asked_again(self):
+        answers = ["word " * 80] * 3
+        self._assert_none_is_due(_chat(DRG_QUESTIONS, answers, DRG, DRG_QUESTIONS[-1], DRG))
+
+    def test_a_chat_about_two_games(self):
+        long = "word " * 80
+        turns = _chat((TROLL,), (long,), "God of War", "", "")[:-1]
+        turns += _chat(HADES_QUESTIONS[:2], (long, long), "Hades", HADES_QUESTIONS[2], "Hades")
+        self._assert_none_is_due(turns)
 
 
 if __name__ == "__main__":

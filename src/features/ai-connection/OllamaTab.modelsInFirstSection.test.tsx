@@ -153,17 +153,16 @@ function withFoundPcs() {
 }
 
 describe("the Ollama tab's sections", () => {
-  it("are four, the first called AI & models; the AI models line is gone", () => {
+  it("are three, the first called AI & models; Reply style moved to the Developer tab and the AI models line is gone", () => {
     expect(OLLAMA_SECTIONS.map((s) => s.title)).toEqual([
       "AI & models",
       "Knowledge base (offline)",
-      "Reply style",
       "Connection tuning",
     ]);
   });
 
   for (const s of STATES) {
-    it(`with ${s.label}: the tab draws four section lines, and the one AI models button sits inside the first`, () => {
+    it(`with ${s.label}: the tab draws three section lines, and the one AI models button sits inside the first`, () => {
       setAllSections(OLLAMA_FOLD_TAB, ALL, true);
       const w = walk("nearest", s.over);
       const lines = Array.from(w.container.querySelectorAll<HTMLElement>(".bonsai-fold-line"));
@@ -243,14 +242,14 @@ describe("the Ollama tab walked with the D-pad", () => {
       });
     }
 
-    it(`with ${s.label}, every section closed: four lines then Open all; Up from Open all lands on the Connection tuning line and walks the lines back`, () => {
+    it(`with ${s.label}, every section closed: three lines then Open all; Up from Open all lands on the Connection tuning line and walks the lines back`, () => {
       setAllSections(OLLAMA_FOLD_TAB, ALL, false);
       const w = walk("centerIfHidden", s.over);
       const down = [w.enter(), ...w.walk("down")];
-      expect(names(down).map(lineName)).toEqual(["AI & models", "Knowledge base (offline)", "Reply style", "Connection tuning", "Open all"]);
+      expect(names(down).map(lineName)).toEqual(["AI & models", "Knowledge base (offline)", "Connection tuning", "Open all"]);
       expect(repeats(down)).toBe(0);
       const up = w.walk("up");
-      expect(names(up).map(lineName)).toEqual(["Connection tuning", "Reply style", "Knowledge base (offline)", "AI & models"]);
+      expect(names(up).map(lineName)).toEqual(["Connection tuning", "Knowledge base (offline)", "AI & models"]);
       w.unmount();
     });
 
@@ -262,7 +261,7 @@ describe("the Ollama tab walked with the D-pad", () => {
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
       expect(order).toContain(MODELS);
-      expect(order.slice(-4).map(lineName)).toEqual(["Knowledge base (offline)", "Reply style", "Connection tuning", "Open all"]);
+      expect(order.slice(-3).map(lineName)).toEqual(["Knowledge base (offline)", "Connection tuning", "Open all"]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);

@@ -1,6 +1,6 @@
 /**
  * Title: Ask-mode menu choose -> where the ring goes next
- * Purpose: Pin that choosing an entry in the Speed/Strategy/Expert menu hands Steam's focus ring
+ * Purpose: Pin that choosing an entry in the Auto/Quick/Deep menu hands Steam's focus ring
  *          back to the mode chip, the same as backing out of the menu with B already does, instead
  *          of leaving nothing highlighted until the next press places it.
  * Used for: the onOKButton (A button) and onClick (tap) paths on each row in
@@ -12,8 +12,8 @@
  *         paths did not.
  * Does not: Cover the cancel (B button) path, which already worked before this fix and is
  *           unchanged here.
- * Also pins (plan 110, lane AC): Auto is the menu's first of four rows, A on it saves "auto", the
- *           D-pad walks the four rows without visiting one twice, and the mode button reads "Auto".
+ * Also pins (plan 110, lane AC): the menu's three rows and their words, A on Auto saves "auto", and the
+ *           mode button reads "Auto".
  */
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
@@ -25,11 +25,8 @@ import {
   MainTabAskModeMenuPopover,
   type MainTabAskModeMenuPopoverProps,
 } from "./MainTabAskModeMenuPopover";
-import type { AskModeChoice } from "./askMode";
+import type { AnswerControl } from "../../settings/bonsaiSettingsSchema";
 import { MainTabUnifiedAskBar, type MainTabUnifiedAskBarProps } from "./MainTabUnifiedAskBar";
-
-/** Kept for the older tests' wording: a row is keyed by its mode id. */
-type AskModeId = AskModeChoice;
 
 /*
  * The fake Decky harness strips onOKButton (and every other Steam nav prop) before it ever reaches
@@ -72,9 +69,9 @@ function findAllByClassName(
   return out;
 }
 
-/** The row (a Button element, keyed by its mode id) for "speed", "strategy" or "expert". */
-function itemButton(id: AskModeId): React.ReactElement {
-  const buttons = findAllByClassName(lastTree, "bonsai-ask-mode-menu-item-btn");
+/** The row (keyed by its id) for "auto", "quick" or "deep". */
+function itemButton(id: AnswerControl): React.ReactElement {
+  const buttons = findAllByClassName(lastTree, "bonsai-ask-mode-menu-item");
   const match = buttons.find((b) => b.key === id);
   expect(match).toBeTruthy();
   return match!;
@@ -91,8 +88,8 @@ function buildProps(
     open: true,
     anchorRef: { current: anchor },
     hostRef: { current: host },
-    firstMenuItemRef: { current: null },
-    selectedId: "speed",
+    currentRowRef: { current: null },
+    selectedId: "quick",
     onSelect: vi.fn(),
     onRequestClose: vi.fn(),
     onFocusModeChip: vi.fn(() => true),
@@ -115,13 +112,13 @@ describe("Ask-mode menu choose -> where the ring goes next", () => {
 
     render(<Harness {...props} />);
 
-    const speed = itemButton("speed");
-    const onOKButton = (speed.props as Record<string, unknown>).onOKButton as (evt: {
+    const quick = itemButton("quick");
+    const onOKButton = (quick.props as Record<string, unknown>).onOKButton as (evt: {
       stopPropagation: () => void;
     }) => void;
     onOKButton({ stopPropagation: () => {} });
 
-    expect(onSelect).toHaveBeenCalledWith("speed");
+    expect(onSelect).toHaveBeenCalledWith("quick");
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onFocusModeChip).toHaveBeenCalledTimes(1);
   });
@@ -134,22 +131,21 @@ describe("Ask-mode menu choose -> where the ring goes next", () => {
 
     render(<Harness {...props} />);
 
-    const strategy = itemButton("strategy");
-    const onClick = (strategy.props as Record<string, unknown>).onClick as () => void;
+    const deep = itemButton("deep");
+    const onClick = (deep.props as Record<string, unknown>).onClick as () => void;
     onClick();
 
-    expect(onSelect).toHaveBeenCalledWith("strategy");
+    expect(onSelect).toHaveBeenCalledWith("deep");
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onFocusModeChip).toHaveBeenCalledTimes(1);
   });
 });
 
 /*
- * Plan 110, lane AC (board 9 picks b1-A and b2-B): Auto is a fourth line in the same menu, first in the
- * list, picked like any mode; the button then reads "Auto" in the soft violet and never names the last
+ * Plan 110, lane AC (board 9 picks b1-A and b2-B): Auto is the first line in the menu, picked like the others; the button then reads "Auto" in the soft violet and never names the last
  * pick. The P110B-MENU-01 check on the Deck opens the menu and walks it with the D-pad, so these tests
  * read the rows' own Steam handlers (onMoveUp / onMoveDown / onOKButton) and follow real DOM focus
- * between the rows, which are siblings in one container.
+ * between the rows. The whole walk, ring and all, is MainTabAskModeMenuPopover.ring.test.tsx.
  */
 type NavHandlers = {
   onMoveUp: () => boolean;
@@ -163,7 +159,7 @@ function rowHandlers(row: React.ReactElement): NavHandlers {
 
 /** The rows in drawn order, read fresh from the latest captured tree. */
 function menuRows(): React.ReactElement[] {
-  return findAllByClassName(lastTree, "bonsai-ask-mode-menu-item-btn");
+  return findAllByClassName(lastTree, "bonsai-ask-mode-menu-item");
 }
 
 describe("Auto in the mode menu (plan 110 AC)", () => {
@@ -173,11 +169,16 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     lastTree = null;
   });
 
-  it("Auto is the first of four rows, drawn as the other names are", () => {
-    render(<Harness {...buildProps()} />);
-    const rows = menuRows();
-    expect(rows.map((r) => r.key)).toEqual(["auto", "speed", "strategy", "expert"]);
-    expect((rows[0].props as { children: unknown }).children).toBe("auto");
+  it("has the drawing's three rows, each a word with a sentence under it", () => {
+    const { container } = render(<Harness {...buildProps()} />);
+    const words = Array.from(container.querySelectorAll('[role="menuitem"]')).map((row) =>
+      Array.from(row.children).map((part) => part.textContent),
+    );
+    expect(words).toEqual([
+      ["Auto", "bonsAI picks what fits your question."],
+      ["Quick", "Two or three sentences."],
+      ["Deep", "Thinks first and says more. Slower."],
+    ]);
   });
 
   it("A on Auto saves auto and puts the ring back on the mode button", () => {
@@ -186,7 +187,7 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     const onFocusModeChip = vi.fn(() => true);
     render(<Harness {...buildProps({ onSelect, onRequestClose, onFocusModeChip })} />);
 
-    rowHandlers(itemButton("auto" as AskModeId)).onOKButton({ stopPropagation: () => {} });
+    rowHandlers(itemButton("auto")).onOKButton({ stopPropagation: () => {} });
 
     expect(onSelect).toHaveBeenCalledWith("auto");
     expect(onRequestClose).toHaveBeenCalledTimes(1);
@@ -210,30 +211,6 @@ describe("Auto in the mode menu (plan 110 AC)", () => {
     expect(rowHandlers(menuRows()[0]).onMoveUp()).toBe(true);
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onFocusModeChip).toHaveBeenCalledTimes(1);
-  });
-
-  it("Down walks all four rows once, holds on the last, and Up walks back visiting no row twice", () => {
-    const onRequestClose = vi.fn();
-    const { container } = render(<Harness {...buildProps({ onRequestClose })} />);
-    const domRows = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-ask-mode-menu-item-btn"));
-    expect(domRows).toHaveLength(4);
-    domRows[0].focus();
-
-    const indexOfActive = () => domRows.indexOf(document.activeElement as HTMLElement);
-    const press = (dir: "onMoveUp" | "onMoveDown") => {
-      expect(rowHandlers(menuRows()[indexOfActive()])[dir]()).toBe(true);
-      return indexOfActive();
-    };
-
-    const down = [indexOfActive()];
-    for (let n = 0; n < 3; n++) down.push(press("onMoveDown"));
-    expect(down).toEqual([0, 1, 2, 3]);
-    expect(press("onMoveDown")).toBe(3);
-
-    const up = [indexOfActive()];
-    for (let n = 0; n < 3; n++) up.push(press("onMoveUp"));
-    expect(up).toEqual([3, 2, 1, 0]);
-    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });
 
@@ -270,29 +247,41 @@ describe("the mode button with Auto saved (plan 110 AC, pick b2-B)", () => {
       clearUnifiedInput: vi.fn(),
       showSearchClearButton: false,
       mediaError: "",
-      askMode: "auto",
-      onAskModeChange: vi.fn(),
+     
+      answerMenu: { control: "auto", onPick: vi.fn() },
       ...overrides,
     };
   }
 
+  it("carries a dot only while the Developer tab's tuning overrules the choice", () => {
+    const dot = (over: Partial<MainTabUnifiedAskBarProps["answerMenu"]>) => {
+      const { container, unmount } = render(<MainTabUnifiedAskBar {...barProps({ answerMenu: { control: "auto", onPick: vi.fn(), ...over } })} />);
+      const found = container.querySelector<HTMLElement>(".bonsai-ask-mode-dot");
+      const words = container.querySelector(".bonsai-ask-mode-trigger")?.textContent;
+      unmount();
+      return { color: found?.style.backgroundColor, words };
+    };
+    expect(dot({})).toEqual({ color: undefined, words: "Auto" });
+    expect(dot({ overruled: true })).toEqual({ color: "rgb(245, 185, 66)", words: "Auto" });
+  });
+
   it("reads Auto in the soft violet, with Auto's grey hint, and Auto picked in the menu reaches the saved mode", () => {
-    const onAskModeChange = vi.fn();
-    const { container } = render(<MainTabUnifiedAskBar {...barProps({ onAskModeChange })} />);
+    const onPick = vi.fn();
+    const { container } = render(<MainTabUnifiedAskBar {...barProps({ answerMenu: { control: "auto", onPick } })} />);
     const button = container.querySelector<HTMLElement>(".bonsai-ask-mode-trigger");
     expect(button?.textContent).toBe("Auto");
     expect(button?.getAttribute("aria-label")).toBe("Inference mode: Auto. Open to change.");
     const host = container.querySelector<HTMLElement>("[style*='--bonsai-ask-mode-accent']");
     expect(host?.style.getPropertyValue("--bonsai-ask-mode-accent")).toBe("#c4b5fd");
     const hinted = Array.from(container.querySelectorAll("[placeholder]")).map((n) => n.getAttribute("placeholder"));
-    expect(hinted).toContain("Ask anything. bonsAI picks the mode.");
+    expect(hinted).toContain("Ask anything.");
 
     fireEvent.click(button!);
-    const autoRow = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-ask-mode-menu-item-btn")).find(
-      (r) => r.textContent === "auto",
+    const autoRow = Array.from(container.querySelectorAll<HTMLElement>(".bonsai-ask-mode-menu-item")).find(
+      (r) => r.textContent?.startsWith("Auto"),
     );
     expect(autoRow).toBeTruthy();
     fireEvent.click(autoRow!);
-    expect(onAskModeChange).toHaveBeenCalledWith("auto");
+    expect(onPick).toHaveBeenCalledWith("auto");
   });
 });

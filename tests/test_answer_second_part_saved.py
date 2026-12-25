@@ -156,7 +156,8 @@ class ASecondPartInAChatFile(_RealAskHarness):
         self.assertFalse(await self._save(chat, turn, text="", status="failed"))
         self.assertEqual(self._answer(chat)["more"]["text"], "He has")
         self.assertTrue(await self._save(chat, turn))
-        self.assertFalse(await self._save(chat, turn, text="He", status="stopped"))
+        for part, status in (("more", "stopped"), ("more", "done"), ("steps", "done")):
+            self.assertFalse(await self._save(chat, turn, text="He", part=part, status=status))
         self.assertEqual(self._answer(chat)["more"], {"part": "more", "text": LONG, "status": "done"})
 
     async def test_a_part_with_no_finished_answer_to_belong_to_is_not_saved(self) -> None:

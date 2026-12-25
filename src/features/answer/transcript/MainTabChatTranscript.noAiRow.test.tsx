@@ -159,17 +159,6 @@ describe("the Open the Ollama tab row under the AI-is-not-set-up answer", () => 
     const { container } = renderTranscript({ isAsking: true, onNavigateToOllama: () => {} });
     expect(openOllamaButton(container)).toBeNull();
   });
-
-  it("takes the place of the troubleshooting hint rather than sitting beside it", () => {
-    const { container } = renderTranscript({
-      onNavigateToOllama: () => {},
-      onNavigateToPermissions: () => {},
-      unifiedInput: "why is my game crashing",
-      gameContextReadEnabled: false,
-    });
-    expect(openOllamaButton(container)).not.toBeNull();
-    expect(container.textContent).not.toContain("Troubleshooting Ask detected");
-  });
 });
 
 describe.each(contract.cases)("the answer for $label", ({ message }) => {

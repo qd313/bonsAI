@@ -16,16 +16,12 @@ mark meant for it is taken out if it would put a cover inside a code block.
 """
 from __future__ import annotations
 
-import re
-
+from backend.strategy.broken_box_close import FENCE_OPENER_RE, cover_inside_code
 from backend.strategy.strategy_guide_parse import (
     _parse_strategy_json_blob,
     _repair_truncated_json,
     drop_unclosed_strategy_fence,
 )
-
-# Three backticks that open a cover or a code block of their own, so they close nothing.
-_FENCE_OPENER_RE = re.compile(r"```(?=[`\w-]|[ \t]*bonsai)")
 
 
 def piece_finishes_cut_box(raw_prefix: str, piece: str) -> bool:
@@ -34,7 +30,7 @@ def piece_finishes_cut_box(raw_prefix: str, piece: str) -> bool:
     With nothing before the piece's first backticks, the box's JSON must be whole already.
     """
     at = piece.find("```")
-    if at < 0 or _FENCE_OPENER_RE.match(piece, at):
+    if at < 0 or FENCE_OPENER_RE.match(piece, at):
         return False
     cut = raw_prefix[len(drop_unclosed_strategy_fence(raw_prefix)) :]
     added = piece[:at].strip()
@@ -50,14 +46,6 @@ def piece_after_dropped_box(piece: str) -> str:
     inside it with its words showing. Such a mark is taken out; any other piece is left as it is.
     """
     first = piece.find("```")
-    if first < 0 or _FENCE_OPENER_RE.match(piece, first):
+    if first < 0 or FENCE_OPENER_RE.match(piece, first) or not cover_inside_code(piece):
         return piece
-    inside = False
-    for mark in re.finditer("```", piece):
-        if not inside:
-            inside = True
-        elif not _FENCE_OPENER_RE.match(piece, mark.start()):
-            inside = False
-        elif piece[mark.end() :].lstrip("` \t").lower().startswith("bonsai"):
-            return piece[:first] + piece[first + 3 :]
-    return piece
+    return piece[:first] + piece[first + 3 :]

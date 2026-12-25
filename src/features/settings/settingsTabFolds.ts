@@ -28,6 +28,7 @@ import type {
   ChatTextSize,
   ScreenshotAttachmentPreset,
   SpoilerTier,
+  SuggestionChips,
   VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
 import { summarizeSection } from "../folded-tabs/sectionSummary";
@@ -75,6 +76,13 @@ export const CHAT_TEXT_SIZE_LABEL: Record<ChatTextSize, string> = {
   large: "Large",
 };
 
+/** The suggestion chips row's three buttons, in the drawing's words. */
+export const SUGGESTION_CHIPS_LABEL: Record<SuggestionChips, string> = {
+  two: "Two",
+  one: "One",
+  off: "Off",
+};
+
 /** The spoiler tier row's three buttons: the pick that hides the most first. */
 export const SPOILER_TIER_LABEL: Record<SpoilerTier, string> = {
   strict: "Hide more",
@@ -112,7 +120,7 @@ export const SETTINGS_ROW_HELP = {
   spoilerTier:
     "How much a Strategy answer keeps hidden. Hide more also covers bosses, endings and chapters, in every game. Default covers story twists and endings, as it always has. Hide less covers nothing. Naming a boss in your question always shows that one.",
   chips:
-    "The suggestion row above the question box shows one chip with the whole column, so its label reads more before it needs to scroll. Off shows two chips side by side — the default.",
+    "The suggestion buttons above the question box. One gets the whole row, so more of its words show. Off takes them away. The help button and the screenshot offer still show.",
   voiceInput:
     "Local speech-to-text for the Ask bar mic button. Enable the microphone permission in Permissions first. Audio is processed on-device and never saved.",
   character: "Preset, random, or custom character tone in replies.",
@@ -133,7 +141,7 @@ export interface SettingsFoldValues {
   rememberTyped: boolean;
   spoilerMasking: boolean;
   spoilerTier: SpoilerTier;
-  singleChip: boolean;
+  suggestionChips: SuggestionChips;
   voiceSttModel: VoiceSttModelId;
   aiCharacterEnabled: boolean;
   showDeveloperTab: boolean;
@@ -172,7 +180,9 @@ export function settingsSectionSummaries(
       { kind: "choice", label: "How much to hide", value: SPOILER_TIER_LABEL[v.spoilerTier] },
       { kind: "switch", label: "Hide spoilers until I tap", on: v.spoilerMasking },
     ]),
-    chips: summarizeSection("Suggestion chips", [{ kind: "switch", label: "Show one chip instead of two", on: v.singleChip }]),
+    chips: summarizeSection("Suggestion chips", [
+      { kind: "choice", label: "Suggestion chips", value: SUGGESTION_CHIPS_LABEL[v.suggestionChips] },
+    ]),
     voiceinput: summarizeSection("Voice input", [{ kind: "choice", label: "STT model", value: v.voiceSttModel }]),
     character: summarizeSection("AI voice & personality", [
       { kind: "switch", label: "AI voice & personality", on: v.aiCharacterEnabled },

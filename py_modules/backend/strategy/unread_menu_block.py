@@ -15,8 +15,9 @@ so none of them is ever returned.
 
 How it works: `take_out_unread_branch_block()` finds each block by the menu's name
 (`find_branch_fence_name`), cuts from its three backticks to its closing three backticks, and joins
-what is before and after. A block with no closing fence cannot say where it ends, so it takes
-everything after it, as it always did. Whatever is left then goes through
+what is before and after. A block that a cover or a named code block interrupts is closed there first
+(broken_box_close.py). Any other block with no closing fence cannot say where it ends, so it takes
+everything after it. Whatever is left then goes through
 `hide_incomplete_strategy_branch_fence` once more, which cuts a ```json menu the same way.
 """
 
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import re
 
+from backend.strategy.broken_box_close import close_broken_box
 from backend.strategy.strategy_guide_parse import (
     find_branch_fence_name,
     hide_incomplete_strategy_branch_fence,
@@ -43,7 +45,7 @@ def take_out_unread_branch_block(text: str) -> tuple[str, bool, bool]:
 
     The two flags describe the first block only; they exist for the log line.
     """
-    raw = text or ""
+    raw = close_broken_box(text or "")  # or the next cover's opening mark is taken for this box's end
     first_before = first_after = False
     for count in range(_MOST_BLOCKS):
         name_at = find_branch_fence_name(raw)

@@ -12,13 +12,13 @@
  *
  * Solves: The button sits inside the warning's own bubble, under a thin line in the bubble's edge colour,
  * in the chat's small-button look with a lighter fill. It is not a row under the whole turn (after
- * Helpful and Show details), and it does not borrow the troubleshooting note's Steam node. It has its own
+ * Helpful and Show details), and it does not borrow the Steam node of the card at the chat's end. It has its own
  * Steam nav node, registered as "answer-row-button" while it shows, so the question box's Up reaches it
  * before the suggestion chips (without its own node, "Ask anyway" took two Up presses on the Deck, through
  * a chip: workshop:test-evidence/plan104-P104-MEMORY-01.json), and Down from the warning's words lands on
  * it.
  *
- * Does not: Draw the troubleshooting note, which stands in the place under this row (ChatEndSlot.tsx).
+ * Does not: Draw the card that may stand in the place under this row (ChatEndSlot.tsx).
  * Know which turn is the newest: the transcript's flags say which kind of message the newest
  * turn carries, and only the newest bubble hands its words to the button.
  */

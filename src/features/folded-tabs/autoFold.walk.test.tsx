@@ -1,9 +1,9 @@
 /**
  * Title: "Open sections as you walk" around the walk itself (plan 105, lane C2)
  * Purpose: What the per-tab walks (autoFold.walkOllama, walkSettings, walkDeveloper) leave out, on the real Ollama tab:
- *          the maintainer's own words at named stops (Thinking, Reply style's last setting, opens Connection tuning;
- *          Keep models loaded, its second, closes Reply style; the same in reverse going Up); Left and Right along a
- *          row, and a tap, open and close nothing; with the switch off the walk is today's, nothing is held, and the
+ *          the maintainer's own words at named stops (Download, the knowledge base's last setting, opens Connection
+ *          tuning; Keep models loaded, its second, closes the knowledge base; the same in reverse going Up); Left and
+ *          Right along a row (the Developer tab's Thinking buttons), and a tap, open and close nothing; with the switch off the walk is today's, nothing is held, and the
  *          browser's own scroll anchoring stays on; and the late look after a hold puts a row Steam's glide carried on
  *          back once, unless a press came first.
  * Used for: autoFold.ts, holdTabBodyStop (useTabBodyFocusScroll.ts), FoldedSection.tsx's FoldedColumn, foldedTabs.ts.
@@ -42,37 +42,39 @@ afterEach(() => cleanup());
 describe("on the Ollama tab, in the maintainer's words", () => {
   const at = (seen: Seen[], name: string) => seen.find((s) => s.l.name === name)!;
 
-  it("Thinking (Reply style's last setting) opens Connection tuning; Keep models loaded, its second and the tab's last (plan 107: no AI models section below), closes Reply style; going Up, Custom timeouts opens Reply style again", () => {
+  it("Download knowledge base (the knowledge base's last setting) opens Connection tuning; Keep models loaded, its second and the tab's last (plan 107: no AI models section below), closes the knowledge base; going Up, Custom timeouts opens it again", () => {
     switchOn();
     const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
     const down = [seeing(w, w.enter()), ...walkSeeing(w, "down")];
-    expect(at(down, "Set thinking to Off").open).toEqual(["reply", "tuning"]);
-    expect(at(down, "Custom timeouts").open).toEqual(["reply", "tuning"]);
+    expect(at(down, "Download knowledge base").open).toEqual(["kb", "tuning"]);
+    expect(at(down, "Custom timeouts").open).toEqual(["kb", "tuning"]);
     expect(at(down, "Keep models loaded").open).toEqual(["tuning"]);
     const up = walkSeeing(w, "up");
     expect(at(up, "Keep models loaded").open).toEqual(["tuning"]);
-    expect(at(up, "Custom timeouts").open).toEqual(["reply", "tuning"]);
-    expect(at(up, "Set thinking to Off").open).toEqual(["reply", "tuning"]);
+    expect(at(up, "Custom timeouts").open).toEqual(["kb", "tuning"]);
+    expect(at(up, "Download knowledge base").open).toEqual(["kb", "tuning"]);
     w.unmount();
   });
+});
 
-  it("Left and Right along Thinking's buttons open and close nothing; a tap opens and closes nothing", () => {
+describe("along a row, and by touch", () => {
+  it("Left and Right along Thinking's buttons on the Developer tab open and close nothing; a tap opens and closes nothing", () => {
     switchOn();
-    const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
+    const w = walk(DEVELOPER_CASE, DECK_PANE, "nearest");
     w.enter();
     let landing: FoldedLanding | null = null;
-    while ((landing = w.press("down")) && landing.name !== "Set thinking to Off");
-    expect(openNow(w.container)).toEqual(["reply", "tuning"]);
+    while ((landing = w.press("down")) && landing.name !== "Thinking: Auto");
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
     const brief = Array.from(w.container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "Brief")!;
     act(() => brief.focus());
-    expect(openNow(w.container)).toEqual(["reply", "tuning"]);
-    /* A tap on Where AI runs' line: a D-pad landing there would close Reply style and Connection tuning; a tap leaves them. */
-    const where = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="where"]')!;
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
+    /* A tap on Navigation's line: a D-pad landing there would close the sections above; a tap leaves them. */
+    const other = w.container.querySelector<HTMLElement>('[data-bonsai-fold-line="navigation"]')!;
     act(() => {
-      where.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-      where.focus();
+      other.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      other.focus();
     });
-    expect(openNow(w.container)).toEqual(["reply", "tuning"]);
+    expect(openNow(w.container)).toEqual(["tune", "kb"]);
     w.unmount();
   });
 });

@@ -11,6 +11,7 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DeveloperTab } from "./DeveloperTab";
+import { developerProps } from "../../test-harness/ringTestProps";
 import { useCapturedFrontendErrors } from "./useCapturedFrontendErrors";
 import { setAllSections } from "../folded-tabs/foldedTabsStore";
 import { DEVELOPER_FOLD_TAB, DEVELOPER_SECTIONS } from "./developerTabFolds";
@@ -43,6 +44,7 @@ function Harness() {
       setDevFrozenTestChips={() => {}}
       ragHybridRetrievalEnabled={false}
       setRagHybridRetrievalEnabled={() => {}}
+      tuning={developerProps().tuning}
       tabResumeMode="resume"
       setTabResumeMode={() => {}}
     />

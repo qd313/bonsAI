@@ -5,16 +5,13 @@
  * says which one the moment it accepts the question. The Strategy parts of the screen (the checklist, the
  * choice buttons, the "start a new list" rule) have to follow that answer's own mode, not the word "auto".
  * This file holds those small decisions as plain functions, so the Ask hook, the transcript, the checklist
- * session and the suggestion chips all read one rule.
+ * session all read one rule.
  *
  * Used for: useBonsaiAskOrchestration, MainTabChatTranscript, useStrategyChecklistSession,
- * useTabAndModeGuardEffects and the suggestion chips wired in index.tsx.
+ * and useTabAndModeGuardEffects.
  *
  * Solves: Strategy's extras kept working only when the panel itself said "strategy", so an Auto question the
  * back end answered in Strategy showed no checklist and its choice buttons sent no ticks.
- *
- * A suggestion chip can also want a mode of its own for the question it fills in. That is held here,
- * beside the words, until that question is sent: the saved mode is not touched.
  *
  * Does not: pick the mode (the back end does), draw anything, or change what the panel's
  * saved mode is.
@@ -65,22 +62,4 @@ export function modeChangeClearsChecklist(prev: AskModeChoice, next: AskModeChoi
 /** Whether the choice buttons under an answer stay when the panel's mode is this one. */
 export function modeKeepsChoiceButtons(choice: string): boolean {
   return choice === "strategy" || choice === "auto";
-}
-
-/* The mode the last tapped suggestion asked for, and the words it put in the box. */
-let chipAsk: { mode: AskModeId; words: string } | null = null;
-
-/** A tapped suggestion that wants a mode of its own. Without words there is no question to give it to. */
-export function holdChipMode(mode: AskModeId, words = ""): void {
-  chipAsk = words ? { mode, words } : null;
-}
-
-/**
- * The mode a suggestion asked for this question, or null. It stays with the question that holds the
- * suggestion's words (also asked again) and with a choice carried on from its answer; the first
- * other question ends it.
- */
-export function chipModeFor(question: string): AskModeId | null {
-  if (chipAsk && !question.includes(chipAsk.words) && !isFollowUpQuestion(question)) chipAsk = null;
-  return chipAsk?.mode ?? null;
 }

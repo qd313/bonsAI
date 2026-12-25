@@ -21,8 +21,9 @@
  * these.
  *
  * Gotchas: A control is "the innermost thing Steam navigates": a Focusable wrapped around a button is not
- * a stop of its own, the button inside it is. The single-row choice sections (Text size) enter on their first
- * button from either side, so Up from the line below does not land on the far end of the row; the spoiler tier row enters on its Default button.
+ * a stop of its own, the button inside it is. The single-row choice sections (Text size, Suggestion chips)
+ * enter on their first button from either side, so Up from the line below does not land on the far end of the
+ * row; the spoiler tier row enters on its Default button.
  */
 import { useCallback, useMemo, useRef } from "react";
 
@@ -41,17 +42,19 @@ const STOP_SELECTOR = "[tabindex], button, input";
  * Sections that are one row of buttons: the ring enters on the first button from above and from below. Screenshot
  * quality is not in this set: its last control is the screenshot notice's switch, entered from below.
  */
-const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsize"]);
+const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsize", "chips"]);
 
 /**
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
  * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
  * entry button's own marker, read inside the section body only. Data is entered from below on Clear cache..., the
- * button Down leaves from.
+ * button Down leaves from. About is entered from below on its last link button, not on the QR code beside the
+ * buttons, which the walk reaches only sideways.
  */
 const ENTRY_BUTTON_OF_LAST_ROW: Readonly<Partial<Record<SettingsSectionId, string>>> = {
   spoilers: '[data-bonsai-spoiler-tier-row="true"] [data-bonsai-choice-entry="true"]',
   data: '.bonsai-settings-cache-row [data-bonsai-choice-entry="true"]',
+  about: '[data-bonsai-about-link="bugs"]',
 };
 
 /** The stops inside `host`, top to bottom: the innermost matches only. */

@@ -93,10 +93,11 @@ import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { picturesAskedWith } from "./picturesAskedWith";
 import { wordsAskedWith } from "./wordsAskedWith";
+import { beginAsk, cancelAskOnItsWay, holdLogQuestion, picturesInTheBox, putHeldLogQuestionBack, shouldAskForLogs } from "./heldLogQuestion";
 import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
-import { chipModeFor, shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
+import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
 import { strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
@@ -124,7 +125,7 @@ import type {
 import { saveReplyToDesktopNote } from "../../developer/saveReplyToDesktopNote";
 import { questionBypassesOllamaPcIpRequirement } from "./localOnlyAskCommands";
 import type { KbAttachedNote, TransparencySnapshot } from "../../../types/inputTransparency";
-import { THINKING_BLURB_PLACEHOLDER, sanitizeThinkingSummary } from "./thinkingSummaryText";
+import { receiveAnswerWait } from "../../answer/reasoning/answerWaitStore";
 import { isPendingPlaceholderResponse } from "./askThinkingPhases";
 import { useSmoothStreamReveal } from "../../answer/stream/useSmoothStreamReveal";
 import { peekBonsaiSessionPendingRestore } from "../../plugin-shell/bonsaiSessionSurvival";
@@ -585,6 +586,7 @@ export function useBonsaiAskOrchestration(
          "Was this helpful?" row under the answer reads it. */
       setLastExchange(null);
     }
+    cancelAskOnItsWay();
     args.setUnifiedInput("");
     args.setNavigationMessage("");
     setOllamaResponse("");
@@ -655,6 +657,7 @@ export function useBonsaiAskOrchestration(
 
   const onAskOllama = useCallback(
     async (overrideQuestion?: string, opts?: AskOllamaOpts) => {
+      const stillWanted = beginAsk();
       // The point here is to dismiss the on-screen keyboard before an Ask, and that is bound to
       // activeElement — the gamepad ring is the wrong question, not the right one.
       // focus-patterns-allow: blurring the DOM's focused element, not asking where the ring is.
@@ -699,6 +702,30 @@ export function useBonsaiAskOrchestration(
        * answer already running, and the "busy" reply to a send that already happened.
        */
       if (args.holdAskAtChatLimit?.(q, ownPictures ? { ...opts, attachments: ownPictures } : opts)) return;
+
+      /* A crash question that still waits on its card is not sent: its words come back, now or once this one has left the box. */
+      const waiting = putHeldLogQuestionBack();
+      const emptyTheBox = () => {
+        const back = waiting && waiting.question !== q ? waiting : null;
+        args.setUnifiedInput(back?.question ?? "");
+        args.setSelectedAttachment(back?.picture ?? null);
+      };
+      /*
+       * A newly typed crash question beside a game: may bonsAI read the log? The question then waits on that card
+       * (useLogQuestionCard.tsx), which sends it as one asked again, so it does not come by here twice. Never for a
+       * button under an answer or a question asked again. Like the hold above, nothing in the chat was touched yet.
+       */
+      const typed = !followUpPending && !opts?.keepQuestionBox && !opts?.threadQuestionDisplay;
+      const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
+      if (typed && gameId) {
+        const ask = await shouldAskForLogs(q, gameId);
+        if (!stillWanted()) return;
+        if (ask) {
+          holdLogQuestion({ question: q, opts, picture: args.selectedAttachment });
+          emptyTheBox();
+          return;
+        }
+      }
 
       const arch = pendingArchiveTurnRef.current;
       /*
@@ -780,20 +807,9 @@ export function useBonsaiAskOrchestration(
         ? ownPictures
         : followUpPending?.attachments?.length
           ? followUpPending.attachments
-          : args.selectedAttachment
-            ? [
-                {
-                  path: args.selectedAttachment.path,
-                  name: args.selectedAttachment.name,
-                  source: args.selectedAttachment.source,
-                  app_id: args.selectedAttachment.app_id ?? "",
-                },
-              ]
-            : [];
+          : picturesInTheBox(args.selectedAttachment);
 
-      /* A tapped suggestion's mode goes with its own question only. Auto stays Auto: the back end picks. */
-      const askModeForRequest =
-        followUpPending?.askMode ?? (args.askMode === "auto" ? null : chipModeFor(q)) ?? args.askMode;
+      const askModeForRequest = followUpPending?.askMode ?? args.askMode;
       const spoilerConsentForRequest = followUpPending?.spoilerConsentEffective ?? false;
 
       lastAskContextRef.current = {
@@ -823,14 +839,9 @@ export function useBonsaiAskOrchestration(
       if (shouldResetChecklist(askModeForRequest, q)) startNewChecklist();
 
       setIsAsking(true);
-      /*
-       * A constant placeholder, not a composed line. The real opener arrives in the
-       * start_background_game_ai response a round-trip later, woven with the question and the
-       * running title. Composing one here instead meant the first thing the line did was replace
-       * itself with a different template from the same pool — the client counter is per-mount,
-       * the backend's is per-plugin-lifetime, so the two never agreed on which one to pick.
-       */
-      setThinkingSummary(THINKING_BLURB_PLACEHOLDER);
+      /* The screen writes no waiting line of its own, and the last question's line and wait must not linger. */
+      setThinkingSummary(null);
+      receiveAnswerWait(null);
       /* A new question starts with no thinking of its own; the last one's lines must not linger. */
       setLiveReasoning(null);
       // Not clearAnswerExtras(): this place clears the carousel injection first, so it stays written out.
@@ -962,17 +973,7 @@ export function useBonsaiAskOrchestration(
 
         startAskCompletionWatch();
 
-        // Swap the placeholder for the backend's woven opener. Absent on older backends and on
-        // the immediate-completion paths below, where the placeholder is about to be cleared.
-        const openingBlurb = sanitizeThinkingSummary(
-          typeof data.thinking_summary === "string" ? data.thinking_summary : "",
-        );
-        if (openingBlurb) setThinkingSummary(openingBlurb);
-
-        if (!opts?.keepQuestionBox) {
-          args.setUnifiedInput("");
-          args.setSelectedAttachment(null);
-        }
+        if (!opts?.keepQuestionBox) emptyTheBox();
         if (askModeForRequest === "auto" && shouldResetChecklist(data.ask_mode, q)) startNewChecklist();
 
         if (data.status === "completed" && data.success) {

@@ -10,7 +10,8 @@
  * settings goes to it (bonsaiSettingJump.ts); A on a game note reads it in its own words; A on a note flips its
  * switch; A on a chat match opens that chat on the question (useSearchJump.ts), and the "Back to where you
  * were" line over that chat brings the person back here with the ring on the same match. B anywhere on the tab
- * goes back to the tab the person came from.
+ * goes back to the tab the person came from. While the list of missing achievements is open (the game's name in
+ * the question box opens it), the tab shows that list instead, and B goes back to the game's name.
  *
  * Used for: useSearchTabPayload.tsx, which index.tsx mounts as the first tab.
  *
@@ -23,6 +24,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Focusable } from "@decky/ui";
 
+import { AchievementsView, type AchievementAsk } from "../achievements/AchievementsView";
+import { backFromAchievements, useOpenAchievements } from "../achievements/achievementsStore";
 import { matchBonsaiSettings, bonsaiSettingCrumb } from "./bonsaiSettingsIndex";
 import { startBonsaiSettingJump } from "./bonsaiSettingJump";
 import type { IntentPackSearchIndex } from "./intentPackSearch";
@@ -72,6 +75,8 @@ export type SearchTabProps = {
   onSettingClick: (settingPath: string) => void;
   /** Opens a saved chat and shows the Main tab (the plugin root's); without it a chat match does nothing. */
   onOpenChat?: (slotId: string) => Promise<unknown> | void;
+  /** A press on an open row of the achievements list; without it the press does nothing. */
+  onAskAchievement?: (achievement: AchievementAsk) => void;
 };
 
 /**
@@ -89,7 +94,8 @@ export type SearchTabProps = {
  * 2. Narrows the questions and notes by the game, makes the word buttons, and finds the matches in five groups.
  * 3. Names the rows top to bottom for the stops (useSearchNav), and moves the ring after a redraw that asked for it.
  */
-export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPackIndex, onSettingClick, onOpenChat }) => {
+export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPackIndex, onSettingClick, onOpenChat, onAskAchievement }) => {
+  const achievements = useOpenAchievements();
   const saved = readSearchSaved();
   const [typed, setTypedState] = useState(saved.typed);
   const [game, setGameState] = useState<string | null>(saved.game);
@@ -304,9 +310,10 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
      handler keeps B from closing Quick Access; a stop with a B of its own (the open note's) answers first. */
   const leave = useCallback((evt?: unknown) => {
     (evt as { preventDefault?: () => void } | undefined)?.preventDefault?.();
-    leaveSearchTab();
+    if (achievements) backFromAchievements();
+    else leaveSearchTab();
     return true;
-  }, []);
+  }, [achievements]);
 
   return (
     <Focusable
@@ -318,8 +325,10 @@ export const SearchTab: React.FC<SearchTabProps> = ({ active, isAsking, intentPa
       {...({ onCancelButton: leave } as Record<string, unknown>)}
     >
       <style>{SEARCH_TAB_CSS}</style>
-      <div className="bonsai-search__title">Search</div>
-      {openNote ? (
+      {achievements ? null : <div className="bonsai-search__title">Search</div>}
+      {achievements ? (
+        <AchievementsView key={achievements.appId} opened={achievements} onAsk={onAskAchievement} />
+      ) : openNote ? (
         <GameNoteSheet nav={nav} note={openNote} onClose={closeNote} />
       ) : (
         <>

@@ -2,7 +2,7 @@
  * Title: The Ollama tab walked through the memory bar, on both of the Deck's screens (plan 108b, board 7 card 2C)
  * Purpose: Pin the Deck check P108B-TAB-LINE-01's D-pad half at the level a test can reach: the real Ollama tab, set
  *          as the Deck was measured on 2026-11-23 (AI & models open, Connection tuning opened, the AI on this Deck),
- *          walked Down from the tab's first stop to the knob in 10 presses, on to the memory bar, on to the Open all
+ *          walked Down from the tab's first stop to the knob in 9 presses, on to the memory bar, on to the Open all
  *          button, and back Up, with Steam's own scroll-into-view modelled three ways. No stop is visited twice either
  *          way; at every landing in the list the ringed box and its ring are wholly on screen, above the page's
  *          bottom edge (454 on both screens), clear of the strip, and above the Open all band, with the knob's five-line
@@ -101,13 +101,13 @@ afterEach(() => cleanup());
 describe("Down from the knob lands on the memory bar, Down again on Open all, and Up comes back", () => {
   for (const { screen, viewport } of SCREENS) {
     for (const steam of RULES) {
-      it(`${screen}, Steam's rule "${steam}": 10 presses to the knob, the bar at 11, Open all at 12, back Up through the bar; no stop twice; every box on screen and clear of the strip`, () => {
+      it(`${screen}, Steam's rule "${steam}": 9 presses to the knob, the bar at 10, Open all at 11, back Up through the bar; no stop twice; every box on screen and clear of the strip`, () => {
         const w = deckWalk(viewport, steam);
         const down = [w.enter(), ...w.walk("down")];
         const at = names(down);
         expect(repeats(down), at.join(" | ")).toBe(0);
-        expect(at.indexOf(KNOB), at.join(" | ")).toBe(10);
-        expect(at.slice(10)).toEqual([KNOB, BAR, "Open all sections"]);
+        expect(at.indexOf(KNOB), at.join(" | ")).toBe(9);
+        expect(at.slice(9)).toEqual([KNOB, BAR, "Open all sections"]);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         expect(names(up).slice(0, 2)).toEqual([BAR, KNOB]);

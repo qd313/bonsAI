@@ -17,11 +17,13 @@
  * `permissionJumpRegistry.ts` and `usePermissionJump`. This file only says where to go.
  *
  * Gotchas:
+ *   - `PERMISSIONS_PLACE` below decides whether a link goes to the Permissions tab or into Settings.
  *   - Two separate back-end permissions — reading the media library and reading Steam's own logs
  *     — show as one combined row on the Permissions tab ("Read game & screenshot context"), so
  *     both keys map to the same `game_context_read` target here.
  */
 import type { BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
+import { PERMISSIONS_AND_ABOUT_IN_SETTINGS } from "../settings/sections/permissionsAndAboutSwitch";
 
 /** Keys aligned with `capabilities.py` CAPABILITY_KEYS and `BonsaiCapabilities`. */
 export type BonsaiCapabilityKey = keyof BonsaiCapabilities;
@@ -35,6 +37,14 @@ export type PermissionFocusTargetId =
   | "filesystem_write"
   | "microphone_access"
   | "internet_downloads";
+
+/**
+ * Where the switches are: the Permissions section of Settings, or the old Permissions tab. The one place that decides
+ * it: the links (usePermissionJump.ts) and Search (bonsaiSettingsIndex.ts) both read it.
+ */
+export const PERMISSIONS_PLACE: { tab: "settings" | "permissions"; section: string | null } = PERMISSIONS_AND_ABOUT_IN_SETTINGS
+  ? { tab: "settings", section: "permissions" }
+  : { tab: "permissions", section: null };
 
 const CAPABILITY_TO_FOCUS: Record<BonsaiCapabilityKey, PermissionFocusTargetId> = {
   media_library_access: "game_context_read",
@@ -54,11 +64,11 @@ export const PERMISSION_DENY_MESSAGES: Record<BonsaiCapabilityKey, string> = {
   internet_downloads: "Enable Internet downloads in Permissions to download.",
 };
 
-/** Toggle labels as shown in PermissionsTab — used for Back banner and docs. */
+/** Each switch's name as it is drawn: inside Settings (PermissionsSection.tsx), or on the Permissions tab. */
 export const PERMISSION_TOGGLE_LABELS: Record<PermissionFocusTargetId, string> = {
-  game_context_read: "Read game & screenshot context",
+  game_context_read: PERMISSIONS_AND_ABOUT_IN_SETTINGS ? "Screenshots and game logs" : "Read game & screenshot context",
   filesystem_write: "Save files to Desktop",
-  microphone_access: "Voice input (microphone)",
+  microphone_access: PERMISSIONS_AND_ABOUT_IN_SETTINGS ? "Microphone" : "Voice input (microphone)",
   internet_downloads: "Internet downloads",
 };
 const TAB_LABELS: Record<string, string> = {

@@ -10,7 +10,8 @@
  * "Keep it off" leaves Thinking off, changes nothing else, and the popup
  * comes back the next time the row is moved off Off.
  *
- * Used for: OllamaTab, wrapping the Thinking row's own change handler.
+ * Used for: OllamaTab, wrapping the Thinking row's own change handler. The box itself (`showThinkingNotice`) is
+ * also what picking Deep in the mode menu opens (useAnswerControlChoice.ts).
  *
  * Solves: Without this, moving the row off Off applied instantly, with no
  * warning that the reasoning now appears on screen live and unmasked --
@@ -47,15 +48,16 @@ import { showModal } from "@decky/ui";
 import { TwoButtonConfirmModal } from "../../shared/TwoButtonConfirmModal";
 
 import type { AskThinkEffortId } from "../settings/askThinkEffort";
+import type { BonsaiSettings, BonsaiSettingsSnapshotInput } from "../settings/bonsaiSettingsSchema";
 import { THINKING_NOTICE_STORAGE_KEY, type DeckyModalSurvivalHooks } from "../plugin-shell/useDisclaimerAndLocalRuntimeGates";
-import { rememberModalReturnFocus } from "../../shared/dpad/modalReturnFocusRegistry";
+import { rememberModalReturnFocus, type ModalReturnFocusId } from "../../shared/dpad/modalReturnFocusRegistry";
 import { patchPendingSessionSettingsSnapshot } from "../plugin-shell/bonsaiSessionSurvival";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS } from "../../shared/deckyCall";
 
 const THINKING_NOTICE_DESCRIPTION =
   "Thinking shows on screen as it happens and is not checked for spoilers. Show it?";
 
-function hasAcceptedThinkingNotice(): boolean {
+export function hasAcceptedThinkingNotice(): boolean {
   try {
     return window.localStorage.getItem(THINKING_NOTICE_STORAGE_KEY) === "1";
   } catch {
@@ -72,22 +74,54 @@ function markThinkingNoticeAccepted(): void {
 }
 
 /**
- * Sends just the chosen level to the settings file, right now. The settings hook's own save waits
- * 400 ms and the box closing rebuilds the screen first, so the waiting save never runs (the
- * screen would read Brief while the file still said off). The rebuilt screen restores Brief from
- * the patched session copy and counts it as already saved. Same direct-save shape as `turnOnDownloads` in
- * downloadNotice.tsx. A failed send is only logged: the hook's own save still diffs against disk.
+ * Makes a choice from the notice last. Its box closing rebuilds the plugin's screen, which restores the settings
+ * from the copy taken before the box opened and throws away the settings hook's own save, still waiting on its
+ * 400 ms. So the choice goes into that copy, and straight to the settings file, just the one field. A failed send
+ * is only logged: the hook's own save still compares with the file.
  */
-async function saveThinkingEffortNow(next: AskThinkEffortId): Promise<void> {
-  try {
-    await callDeckyWithTimeout<[{ ask_think_effort: AskThinkEffortId }], unknown>(
-      "save_settings",
-      [{ ask_think_effort: next }],
-      DECKY_RPC_TIMEOUT_MS
-    );
-  } catch (err) {
-    console.error("save_settings failed (thinking level)", err);
-  }
+export function keepChoiceFromNotice(
+  inSession: Partial<BonsaiSettingsSnapshotInput>,
+  inFile: Partial<BonsaiSettings>,
+): void {
+  patchPendingSessionSettingsSnapshot(inSession);
+  callDeckyWithTimeout<[Partial<BonsaiSettings>], unknown>("save_settings", [inFile], DECKY_RPC_TIMEOUT_MS).catch(
+    (err: unknown) => console.error("save_settings failed (choice in the thinking notice)", err),
+  );
+}
+
+/**
+ * In: the plugin's two box hooks, the stop that gets the ring back, and what each button does. B and "Keep it
+ *     off" are the same answer.
+ * Out: nothing; the box is open. "Show thinking" is remembered on this device before `onShow` runs.
+ */
+export function showThinkingNotice(a: {
+  hooks: DeckyModalSurvivalHooks | undefined;
+  returnTo: ModalReturnFocusId;
+  onShow: () => void;
+  onKeepOff?: () => void;
+}): void {
+  a.hooks?.onBeforeDeckyModal();
+  // Remembered before the popup opens, same as every other opener (modalReturnFocusRegistry.ts):
+  // the close below reads it back once the screen is rebuilt and the stop exists again.
+  rememberModalReturnFocus(a.returnTo);
+  const close = () => a.hooks?.onCompleteDeckyModalClose(() => handle.Close());
+  const handle = showModal(
+    <TwoButtonConfirmModal
+      title="bonsAI - Thinking"
+      body={THINKING_NOTICE_DESCRIPTION}
+      actionLabel="Show thinking"
+      cancelLabel="Keep it off"
+      onAction={() => {
+        markThinkingNoticeAccepted();
+        a.onShow();
+        close();
+      }}
+      onCancel={() => {
+        a.onKeepOff?.();
+        close();
+      }}
+    />,
+  );
 }
 
 export type ThinkingNoticeGateApi = {
@@ -125,36 +159,14 @@ export function useThinkingNoticeGate(
         setAskThinkEffort(next);
         return;
       }
-      modalHooksRef.current?.onBeforeDeckyModal();
-      // Remembered before the popup opens, same as every other opener on this screen
-      // (modalReturnFocusRegistry.ts) -- `onCompleteDeckyModalClose` below reads this back once
-      // the remount has happened and the row exists again.
-      rememberModalReturnFocus("ollama-thinking-effort");
-      const handle = showModal(
-        <TwoButtonConfirmModal
-          title="bonsAI - Thinking"
-          body={THINKING_NOTICE_DESCRIPTION}
-          actionLabel="Show thinking"
-          cancelLabel="Keep it off"
-          onAction={() => {
-            markThinkingNoticeAccepted();
-            setAskThinkEffort(next);
-            // `onBeforeDeckyModal` already snapshotted the whole session -- including Thinking
-            // still at Off -- before this popup ever opened. Decky's remount restores settings
-            // from that snapshot in preference to a fresh disk read, so without this patch the
-            // choice just made would be silently overwritten with the stale Off the moment the
-            // popup closes. downloadNotice.tsx patches the snapshot the same way.
-            patchPendingSessionSettingsSnapshot({ askThinkEffort: next });
-            // Written to the settings file before the box closes and the screen is rebuilt, so
-            // the pick is on disk even though the waiting 400 ms save never gets to run.
-            void saveThinkingEffortNow(next);
-            modalHooksRef.current?.onCompleteDeckyModalClose(() => handle.Close());
-          }}
-          onCancel={() => {
-            modalHooksRef.current?.onCompleteDeckyModalClose(() => handle.Close());
-          }}
-        />
-      );
+      showThinkingNotice({
+        hooks: modalHooksRef.current,
+        returnTo: "ollama-thinking-effort",
+        onShow: () => {
+          setAskThinkEffort(next);
+          keepChoiceFromNotice({ askThinkEffort: next }, { ask_think_effort: next });
+        },
+      });
     },
     [askThinkEffort, setAskThinkEffort]
   );

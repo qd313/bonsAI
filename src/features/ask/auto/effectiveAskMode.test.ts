@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  chipModeFor,
-  holdChipMode,
   effectiveModeForTurn,
   modeChangeClearsChecklist,
   modeKeepsChoiceButtons,
@@ -61,24 +59,5 @@ describe("modeChangeClearsChecklist and modeKeepsChoiceButtons", () => {
     expect(modeKeepsChoiceButtons("strategy")).toBe(true);
     expect(modeKeepsChoiceButtons("auto")).toBe(true);
     expect(modeKeepsChoiceButtons("speed")).toBe(false);
-  });
-});
-
-describe("a tapped suggestion's mode", () => {
-  it("goes with the question that holds its words, and with a choice carried on from the answer", () => {
-    holdChipMode("strategy", "How do I beat him?");
-    expect(chipModeFor("How do I beat him?")).toBe("strategy");
-    expect(chipModeFor("[Strategy follow-up] I'm at: the start.")).toBe("strategy");
-  });
-
-  it("is forgotten once another question is sent", () => {
-    holdChipMode("expert", "How do I beat him?");
-    expect(chipModeFor("something else")).toBeNull();
-    expect(chipModeFor("How do I beat him?")).toBeNull();
-  });
-
-  it("is not held without words to know the question by", () => {
-    holdChipMode("strategy");
-    expect(chipModeFor("anything")).toBeNull();
   });
 });

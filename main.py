@@ -188,6 +188,7 @@ from backend.ollama.ollama_connection_test import (
     summarize_for_log,
 )
 from backend.ask import ask_payload
+from backend.ask.ask_game_logs import should_ask_for_logs
 from backend.knowledge import kb_followup_memory
 from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
@@ -777,6 +778,10 @@ class Plugin:
         pending = getattr(self, "_settings_first_run_pending", False)
         self._settings_first_run_pending = False
         return {"first_run": settings_first_run_answer(pending, Plugin._settings_path())}
+
+    async def check_ask_log_permission(self, question: Any = "", app_id: Any = "") -> dict:
+        """Before a question is sent: should the screen offer the game logs switch first?"""
+        return {"ask": should_ask_for_logs(await self.load_settings(), question, app_id)}
 
     async def save_settings(self, data: Any = None):
         """Persist plugin settings to Decky's settings directory."""

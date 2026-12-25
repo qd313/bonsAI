@@ -189,7 +189,7 @@ describe("once the person has moved on", () => {
   });
 
   it("a section line that holds the ring is not taken again by the later looks", () => {
-    jumpTo(entryFor("Reply style"));
+    jumpTo(entryFor("Custom timeouts"));
     wait(800);
     const line = steamRingHolder()!;
     expect(line.hasAttribute("data-bonsai-fold-line")).toBe(true);
@@ -198,7 +198,7 @@ describe("once the person has moved on", () => {
     expect(focused).not.toHaveBeenCalled();
   });
 
-  for (const label of ["AI models", "Reply style"]) {
+  for (const label of ["AI models", "Custom timeouts"]) {
     it(`${label}: with "Open sections as you walk" on, sections opened by a tap on Open all stay open`, () => {
       publishOpenSectionsAsYouWalk(true, () => {});
       jumpTo(entryFor(label));

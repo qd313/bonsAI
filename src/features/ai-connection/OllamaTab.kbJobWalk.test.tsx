@@ -82,7 +82,7 @@ describe("the Ollama tab while the knowledge library downloads", () => {
       // Between "Use local knowledge base" and the next section's line.
       const at = order.indexOf(CANCEL);
       expect(order[at - 1], order.join(" | ")).toBe("Use local knowledge base");
-      expect(order[at + 1], order.join(" | ")).toMatch(/^Reply style/);
+      expect(order[at + 1], order.join(" | ")).toMatch(/^Connection tuning/);
       checkLandings(down, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);

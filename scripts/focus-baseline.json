@@ -1,6 +1,6 @@
 {
   "note": "Known focus-pattern violations, per file per rule. The check fails only when a count goes UP. Regenerate with: node scripts/check-focus-patterns.mjs --update",
-  "total": 83,
+  "total": 82,
   "counts": {
     "src/features/ai-connection/SettingsTabConnectionTimeoutSlider.tsx": {
       "page-search": 1
@@ -14,9 +14,6 @@
     },
     "src/features/ask/bar/AskStripSendButtons.tsx": {
       "move-props-on-button": 2
-    },
-    "src/features/ask/bar/MainTabAskModeMenuPopover.tsx": {
-      "move-props-on-button": 1
     },
     "src/features/ask/bar/MainTabAttachMenuPopover.tsx": {
       "move-props-on-button": 1
@@ -82,9 +79,6 @@
   },
   "reasons": {
     "src/features/ask/bar/AskStripSendButtons.tsx": {
-      "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
-    },
-    "src/features/ask/bar/MainTabAskModeMenuPopover.tsx": {
       "move-props-on-button": "Found by the spread check added in plan 93 lane B10 (2026-10-14); the owner of this file decides: remove the dead handler or move it onto a Focusable."
     },
     "src/features/ask/bar/MainTabAttachMenuPopover.tsx": {

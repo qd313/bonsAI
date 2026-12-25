@@ -7,6 +7,7 @@
  * It is also where the plugin root's tab switch is handed to the Search tab's own memory (searchJumpStore.ts),
  * so the "Back to where you were" line, B on the Search tab and Y on the Main tab (useSearchShortcut.ts) switch
  * tabs exactly the way a press on the tab bar does, and where the tab the person came from is noted each time Search opens.
+ * Any other tab showing (LB, RB, a press on the bar) closes the list of missing achievements.
  *
  * Used for: The tab bar's always-present Search tab.
  *
@@ -17,6 +18,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 
+import { closeAchievements } from "../../achievements/achievementsStore";
 import { SearchTab, type SearchTabProps } from "../../search-tab/SearchTab";
 import { noteTabBeforeSearch, registerSearchTabSwitch } from "../../search-tab/searchJumpStore";
 import { useSearchShortcut } from "../../search-tab/useSearchShortcut";
@@ -43,6 +45,7 @@ export function useSearchTabPayload({
   isAsking,
   intentPackIndex,
   onSettingClick,
+  onAskAchievement,
   currentTab,
   selectTab,
   selectSlot,
@@ -56,6 +59,7 @@ export function useSearchTabPayload({
   useEffect(() => {
     if (currentTab === "search" && previous.current !== "search") noteTabBeforeSearch(previous.current);
     previous.current = currentTab;
+    if (currentTab !== "search") closeAchievements();
   }, [currentTab]);
 
   /* A on a chat match: the chat first, so the Main tab is drawn with it already loaded, then the tab. */
@@ -75,8 +79,9 @@ export function useSearchTabPayload({
         intentPackIndex={intentPackIndex}
         onSettingClick={onSettingClick}
         onOpenChat={onOpenChat}
+        onAskAchievement={onAskAchievement}
       />
     ),
-    [active, isAsking, intentPackIndex, onSettingClick, onOpenChat],
+    [active, isAsking, intentPackIndex, onSettingClick, onOpenChat, onAskAchievement],
   );
 }

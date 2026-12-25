@@ -2,17 +2,16 @@
  * Title: Ollama settings tab
  *
  * Purpose: The whole Ollama tab — where the AI's address lives,
- * how it decides which model to use, and everything about how it replies.
+ * how it decides which model to use, and how the connection behaves.
  * Top to bottom it holds: AI & models (its own section,
  * OllamaWhereAiRunsSection: where the AI runs, and the one "AI models" button into the AI models box, which holds
- * browsing, the licence filter and the try order), the local knowledge base toggle, Reply style
- * (how detailed replies are and how much thinking happens before
- * answering), and Connection tuning (how long to wait before a warning or a
+ * browsing, the licence filter and the try order), the local knowledge base toggle,
+ * and Connection tuning (how long to wait before a warning or a
  * timeout, how long to keep a model loaded in memory, and, with the AI on this
  * Deck, a bar showing how much memory it holds now, which A frees). This file also owns handing the D-pad between
  * every one of those pieces, since each is its own separate file.
  *
- * Folded: each of the four sections is one line (FoldedSection) showing a
+ * Folded: each of the three sections is one line (FoldedSection) showing a
  * summary of its values; A opens or closes it, several can be open at once, the first is open on a
  * first visit. Inside, one line per setting; a row's longer text shows in the help strip at the bottom
  * of the panel while the ring is on it; the floating Open all button opens or closes every section. The
@@ -45,13 +44,8 @@ import { KnowledgeBaseSection } from "../knowledge-library/KnowledgeBaseSection"
 import { SettingsTabConnectionTimeoutSlider } from "./SettingsTabConnectionTimeoutSlider";
 import { SettingsTabOllamaKeepAliveSlider } from "./SettingsTabOllamaKeepAliveSlider";
 import { OllamaMemoryBar } from "./OllamaMemoryBar";
-import { OllamaReplyVerbositySlider } from "./OllamaReplyVerbositySlider";
-import type { ReplyVerbosityId } from "../settings/replyVerbosity";
-import { ASK_THINK_EFFORT_DESCRIPTIONS, type AskThinkEffortId } from "../settings/askThinkEffort";
-import { OllamaThinkingEffortRow } from "./OllamaThinkingEffortRow";
 import type { NamedOllamaHost } from "../settings/bonsaiSettingsSchema";
 import { useOllamaTabFocus } from "./useOllamaTabFocus";
-import { useThinkingNoticeGate } from "./useThinkingNoticeGate";
 import { textPx } from "../../styles/textPx";
 import { FoldedColumn, FoldedSection, foldLineBelow, takeFoldLine } from "../folded-tabs/FoldedSection";
 import { FoldAllButton } from "../folded-tabs/FoldAllButton";
@@ -104,11 +98,6 @@ export type OllamaTabProps = {
   useLocalKnowledgeBase: boolean;
   setUseLocalKnowledgeBase: (v: boolean) => void;
   ragCorpusVersion: string;
-
-  replyVerbosity: ReplyVerbosityId;
-  setReplyVerbosity: (v: ReplyVerbosityId) => void;
-  askThinkEffort: AskThinkEffortId;
-  setAskThinkEffort: (v: AskThinkEffortId) => void;
 };
 
 /**
@@ -116,7 +105,7 @@ export type OllamaTabProps = {
  * the D-pad handoff between them.
  *
  * In: every current Ollama setting (host address, local-on-Deck, knowledge
- * base, reply style, connection tuning, model policy) plus a setter for
+ * base, connection tuning, model policy) plus a setter for
  * each one, and callbacks to open the models hub and the routing-order
  * modals.
  * Out: the tab's panel sections, each one a separate component, in a fixed
@@ -134,10 +123,8 @@ export type OllamaTabProps = {
  * 2. OllamaWhereAiRunsSection draws first — the host address and
  *    local-Deck controls, and the AI models button with the licence name on it.
  * 3. KnowledgeBaseSection draws next, its Up wired back to the connection
- *    test button and its Down to the reply-verbosity slider.
- * 4. The Reply style panel: a verbosity slider then the Thinking effort
- *    row, each one's Up/Down pointed at its neighbour.
- * 5. Connection tuning: a custom-timeouts toggle that swaps in either a
+ *    test button.
+ * 4. Connection tuning: a custom-timeouts toggle that swaps in either a
  *    default-values line or the warning/timeout slider, followed by the
  *    keep-models-loaded slider and, with the AI on this Deck, the memory bar
  *    under it: the tab's last control.
@@ -169,10 +156,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
   useLocalKnowledgeBase,
   setUseLocalKnowledgeBase,
   ragCorpusVersion,
-  replyVerbosity,
-  setReplyVerbosity,
-  askThinkEffort,
-  setAskThinkEffort,
 }) => {
   const {
     latencyWarningThumbHostRef,
@@ -184,32 +167,21 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
     kbCancelBtnRef,
     kbLoweredClearBtnRef,
     connectionTestBtnRef,
-    replyVerbosityThumbHostRef,
     whereBodyRef,
     customTimeoutsHostRef,
     memoryBarHostRef,
     modelsHandleRef,
-    setThinkingEffortHost,
     focusOllamaKeepAliveThumb,
     focusLatencyWarningThumb,
-    focusReplyVerbosityThumb,
-    focusThinkingEffortRow,
     focusCustomTimeoutsToggle,
     downFromKeepAlive,
     chain,
   } = useOllamaTabFocus();
 
-  const { requestThinkingEffortChange } = useThinkingNoticeGate(askThinkEffort, setAskThinkEffort, {
-    onBeforeDeckyModal,
-    onCompleteDeckyModalClose,
-  });
-
   const summaries = ollamaSectionSummaries({
     ollamaLocalOnDeck,
     ollamaLocalAutostart,
     useLocalKnowledgeBase,
-    replyVerbosity,
-    askThinkEffort,
     latencyTimeoutsCustomEnabled,
     ollamaKeepAlive,
   });
@@ -274,38 +246,6 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
             loweredClearBtnRef={kbLoweredClearBtnRef}
             onMoveUpToConnection={() => takeFoldLine(OLLAMA_FOLD_TAB, "kb")}
           />,
-        )}
-
-        {fold(
-          "reply",
-          <PanelSection>
-            <PanelSectionRow>
-              <DenseRow kind="slider" label="Reply style" help={OLLAMA_ROW_HELP.replyStyle}>
-                <div className="bonsai-prose-host bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
-                  <OllamaReplyVerbositySlider
-                    value={replyVerbosity}
-                    onChange={setReplyVerbosity}
-                    thumbHostRef={replyVerbosityThumbHostRef}
-                    onMoveUp={() => takeFoldLine(OLLAMA_FOLD_TAB, "reply")}
-                    onMoveDown={focusThinkingEffortRow}
-                  />
-                </div>
-              </DenseRow>
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <div className="bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
-                <DenseRow kind="choice" label="Thinking" help={ASK_THINK_EFFORT_DESCRIPTIONS[askThinkEffort]}>
-                  <OllamaThinkingEffortRow
-                    value={askThinkEffort}
-                    onChange={requestThinkingEffortChange}
-                    hostRef={setThinkingEffortHost}
-                    onMoveUp={focusReplyVerbosityThumb}
-                    onMoveDown={() => foldLineBelow(OLLAMA_FOLD_TAB, chain, "reply")}
-                  />
-                </DenseRow>
-              </div>
-            </PanelSectionRow>
-          </PanelSection>,
         )}
 
         {fold(

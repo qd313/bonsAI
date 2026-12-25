@@ -107,9 +107,9 @@ function mount(over: Partial<MainTabUnifiedAskBarProps> = {}, picker: React.Reac
     attachActionHostRef: { current: null }, askBarHostRef: { current: null }, unifiedInputSurfacePx: 60,
     unifiedInput: "", usesNativeMultilineField: true, isUnifiedInputFocused: false, isAsking: false,
     ollamaIp: "192.168.1.50", selectedAttachment: null, showSearchClearButton: false, mediaError: "",
-    askMode: "strategy", setIsUnifiedInputFocused: vi.fn(), setUnifiedInput: vi.fn(), onAskOllama: vi.fn(),
+    setIsUnifiedInputFocused: vi.fn(), setUnifiedInput: vi.fn(), onAskOllama: vi.fn(),
     onOpenScreenshotBrowser: vi.fn(), onTakeScreenshot: vi.fn(), onCancelAsk: vi.fn(), onMicInput: vi.fn(),
-    setSelectedAttachment: vi.fn(), clearUnifiedInput: vi.fn(), onAskModeChange: vi.fn(),
+    setSelectedAttachment: vi.fn(), clearUnifiedInput: vi.fn(), answerMenu: { control: "auto", onPick: vi.fn() },
     ...over,
   } as unknown as MainTabUnifiedAskBarProps;
   render(
@@ -184,7 +184,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const MODE = "Inference mode: Strategy. Open to change.";
+const MODE = "Inference mode: Auto. Open to change.";
 const CLIP = "Attach screenshot to Ask";
 
 describe("the answer behind the bottom dock keeps its place", () => {

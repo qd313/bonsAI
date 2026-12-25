@@ -61,10 +61,6 @@ export function useOllamaTabPayload({
   setRequestTimeoutSeconds,
   ollamaKeepAlive,
   setOllamaKeepAlive,
-  replyVerbosity,
-  setReplyVerbosity,
-  askThinkEffort,
-  setAskThinkEffort,
   modelPolicyTier,
   useLocalKnowledgeBase,
   setUseLocalKnowledgeBase,
@@ -98,10 +94,6 @@ export function useOllamaTabPayload({
         setRequestTimeoutSeconds={setRequestTimeoutSeconds}
         ollamaKeepAlive={ollamaKeepAlive}
         setOllamaKeepAlive={setOllamaKeepAlive}
-        replyVerbosity={replyVerbosity}
-        setReplyVerbosity={setReplyVerbosity}
-        askThinkEffort={askThinkEffort}
-        setAskThinkEffort={setAskThinkEffort}
         modelPolicyTier={modelPolicyTier}
         useLocalKnowledgeBase={useLocalKnowledgeBase}
         setUseLocalKnowledgeBase={setUseLocalKnowledgeBase}
@@ -119,8 +111,6 @@ export function useOllamaTabPayload({
       requestTimeoutSeconds,
       latencyTimeoutsCustomEnabled,
       ollamaKeepAlive,
-      replyVerbosity,
-      askThinkEffort,
       modelPolicyTier,
       useLocalKnowledgeBase,
       ragCorpusVersion,

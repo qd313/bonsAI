@@ -113,7 +113,9 @@ export type ModalReturnFocusId =
   | "ollama-vision-try-order"
   /** The Thinking row's one-time notice: its own container, since any of the
    *  row's four buttons can be the one that opened the popup. */
-  | "ollama-thinking-effort";
+  | "ollama-thinking-effort"
+  /** The question box's mode button: picking Deep can open the same notice. */
+  | "ask-mode";
 
 /**
  * Steam's own transfer onto a return target that sits in another Steam container, where a plain

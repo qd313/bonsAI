@@ -33,4 +33,5 @@ export type UiStringKey =
   | "about.replyLanguage.sectionTitle"
   | "about.replyLanguage.dropdownLabel"
   | "about.replyLanguage.hint"
-  | "about.replyLanguage.systemDetected";
+  | "about.replyLanguage.systemDetected"
+  | "about.answerLanguage.label";

@@ -50,7 +50,7 @@ vi.mock("./sections/AboutSection", async (importOriginal) => {
         </Focusable>
       </>
     ) : (
-      <real.AboutSection {...p} />
+      null
     );
   return { ...real, AboutSection };
 });
@@ -87,8 +87,6 @@ function props(o: { caps?: BonsaiCapabilities; kidsLock?: boolean } = {}): Setti
       permissions: {
         capabilities: o.caps ?? capabilities(),
         setCapabilities: () => {},
-        permissionJumpReturnTab: null,
-        onReturnFromPermissionJump: () => {},
         kidsLockActive: o.kidsLock ?? false,
       },
       about: {
@@ -174,12 +172,12 @@ describe("Settings with the switch on: the D-pad meets both sections", () => {
     w.unmount();
   });
 
-  it("open and still empty: each line leads on to the next stop, and Up from the button lands on About", () => {
+  it("open: each line leads on to the next stop, and Up from the button lands on About while it is empty", () => {
     openAllSettingsSections();
     const w = walk();
     const downLandings = [w.enter(), ...w.walk("down")];
     const down = names(downLandings);
-    expect(down[down.indexOf("Permissions") + 1]).toBe("Data");
+    expect(down[down.indexOf("Internet downloads") + 1]).toBe("Data");
     expect(down.slice(-2)).toEqual(["About", "Close all sections"]);
     const upLandings = w.walk("up");
     const up = names(upLandings);

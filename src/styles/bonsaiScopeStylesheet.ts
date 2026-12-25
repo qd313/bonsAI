@@ -25,6 +25,7 @@ import { buildGameRunningLighterSection } from "./gameRunningLighter";
 import { buildFoldedTabsSection } from "../features/folded-tabs/foldedTabs";
 import { buildJobLookSection } from "../features/downloads/jobLook";
 import { buildUserNotesSection } from "../features/user-notes/userNotes";
+import { buildAllowCardSection } from "../features/permissions/allowCardStyles";
 import { buildGamepadFocusRingStylesheet } from "./gamepadFocusRing";
 import { buildPullModelsStylesheet } from "../features/models/pull-box/pullModelsStylesheet";
 import { buildModalPortalStylesheet } from "./modalPortalStylesheet";
@@ -53,6 +54,8 @@ export function buildBonsaiScopeStylesheet(): string {
     /* After the job look: it takes back the room the download bar took. */
     buildKeyboardRoomSection() +
     buildUserNotesSection() +
+    /* After the note card, whose frame and buttons it borrows. */
+    buildAllowCardSection() +
     /* Last: its rules hold still animations defined before it. */
     buildGameRunningLighterSection()
   );

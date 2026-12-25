@@ -149,8 +149,9 @@ import { useOllamaModelsHubModal } from "./features/models/useOllamaModelsHubMod
 import { useCharacterPickerModal } from "./features/characters/useCharacterPickerModal";
 import { desktopNoteExchangeFor, useDesktopNoteSaveModal } from "./features/user-notes/useDesktopNoteSaveModal";
 import { usePluginHelpModal } from "./features/about/usePluginHelpModal";
+import { useQuestionBoxForHeldQuestion } from "./features/ask/flow/heldLogQuestion";
 import { useBonsaiAskOrchestration } from "./features/ask/flow/useBonsaiAskOrchestration";
-import { holdChipMode } from "./features/ask/auto/effectiveAskMode";
+import { hasAcceptedThinkingNotice } from "./features/ai-connection/useThinkingNoticeGate";
 import { useChatSlots } from "./features/chats/slots/useChatSlots";
 import { useAskAtChatLimit } from "./features/chats/slots/useAskAtChatLimit";
 import { useDisclaimerAndLocalRuntimeGates } from "./features/plugin-shell/useDisclaimerAndLocalRuntimeGates";
@@ -300,8 +301,6 @@ const Content: React.FC = () => {
     setDesktopAskVerboseLogging,
     desktopAppLogLevel,
     setDesktopAppLogLevel,
-    presetSingleChip,
-    setPresetSingleChip,
     suggestionChips,
     setSuggestionChips,
     answerControl,
@@ -314,14 +313,8 @@ const Content: React.FC = () => {
     setTuneThinking,
     logQuestionOff,
     setLogQuestionOff,
-    askMode,
-    setAskMode,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     replyLanguage,
     setReplyLanguage,
     showDeveloperTab,
@@ -499,7 +492,10 @@ const Content: React.FC = () => {
     desktopDebugNoteAutoSave,
     filesystemWrite: gatedCapabilities.filesystem_write,
     strategySpoilerMaskingEnabled,
-    askMode,
+    /* The mode the screen itself works in: "auto" unless the Developer tab's tuning names one. Never saved. */
+    askMode: tuneMode,
+    answerControl,
+    thinkingOk: hasAcceptedThinkingNotice(),
     unifiedInput,
     setUnifiedInput,
     unifiedInputPersistenceMode,
@@ -629,13 +625,14 @@ const Content: React.FC = () => {
     showDeveloperTab,
     currentTab,
     setCurrentTab,
-    askMode,
+    askMode: tuneMode,
     setStrategyGuideBranches,
   });
 
   const { jumpToPermission, returnFromPermissionJump, permissionJumpReturnTab } = usePermissionJump({
     currentTab,
     setCurrentTab,
+    returnTabRef: characterPickerReturnTabRef,
   });
 
   const goToOllamaTab = useCallback(() => {
@@ -753,6 +750,13 @@ const Content: React.FC = () => {
     onAskOllama,
   });
 
+  /* Closing the panel puts a crash question that still waits on its card back into the box. After everything that fills the box. */
+  useQuestionBoxForHeldQuestion(
+    { words: unifiedInput, setWords: setUnifiedInput, setPicture: setSelectedAttachment },
+    settingsLoaded,
+    quickAccessVisible,
+  );
+
   const showSearchClearButton = Boolean(unifiedInput.trim());
 
   const openDesktopNoteSaveModal = useDesktopNoteSaveModal({
@@ -779,8 +783,6 @@ const Content: React.FC = () => {
     finalizeShowModalAndRestoreActiveTab,
   });
 
-  // A suggestion chip's preferred mode goes with its own question; the saved mode stays.
-  const onPresetPreferAskMode = holdChipMode;
   const tryOrderHost = useMemo(
     () => ({ ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks }),
     [ollamaLocalOnDeck, ollamaIp, textModelRoutingOrder, visionModelRoutingOrder, modelAllowHighVramFallbacks],
@@ -812,7 +814,6 @@ const Content: React.FC = () => {
     showPluginHelpChip: !pluginHelpDismissed,
     useLocalKnowledgeBase,
     onOpenPluginHelp: openPluginHelpModal,
-    presetSingleChip,
     savedChoices: {
       suggestionChips,
       setSuggestionChips,
@@ -877,7 +878,6 @@ const Content: React.FC = () => {
     canSaveDesktopNote: desktopNoteExchangeFor(lastExchange, askThreadCollapsed) !== null,
     onOpenDesktopNoteSave: openDesktopNoteSaveModal,
     mediaLibraryEnabled: gatedCapabilities.media_library_access,
-    gameContextReadEnabled: gatedCapabilities.media_library_access && gatedCapabilities.steam_logs_read,
     onNavigateToPermissions: jumpToPermission,
     onNavigateToOllama: goToOllamaTab,
     micPermissionDenied,
@@ -896,13 +896,10 @@ const Content: React.FC = () => {
         persistSearchQuery(text);
       }
     },
-    askMode,
-    onAskModeChange: setAskMode,
     strategyGuideBranches,
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,
@@ -950,6 +947,11 @@ const Content: React.FC = () => {
     [spoilerTier, setSpoilerTier],
   );
 
+  const suggestionChipsSetting = useMemo(
+    () => ({ value: suggestionChips, set: setSuggestionChips }),
+    [suggestionChips, setSuggestionChips],
+  );
+
   const settingsTab = useSettingsTabPayload({
     screenshotAttachmentPreset,
     setScreenshotAttachmentPreset,
@@ -977,14 +979,11 @@ const Content: React.FC = () => {
     onCompleteDeckyModalClose: finalizeShowModalAndRestoreActiveTab,
     onResetSession: resetPluginSession,
     onClearAllPluginData,
-    presetSingleChip,
-    setPresetSingleChip,
+    suggestionChipsSetting,
     movedSections: {
       permissions: {
         capabilities,
         setCapabilities,
-        permissionJumpReturnTab,
-        onReturnFromPermissionJump: returnFromPermissionJump,
         kidsLockActive,
       },
       about: {
@@ -1021,10 +1020,6 @@ const Content: React.FC = () => {
     setRequestTimeoutSeconds,
     ollamaKeepAlive,
     setOllamaKeepAlive,
-    replyVerbosity,
-    setReplyVerbosity,
-    askThinkEffort,
-    setAskThinkEffort,
     modelPolicyTier,
     useLocalKnowledgeBase,
     setUseLocalKnowledgeBase,
@@ -1044,6 +1039,7 @@ const Content: React.FC = () => {
   });
 
   const developerTab = useDeveloperTabPayload({
+    tuning: { tuneMode, setTuneMode, tuneLength, setTuneLength, tuneThinking, setTuneThinking },
     capturedErrors,
     setCapturedErrors,
     onSteamInputPhase1Jump,

@@ -12,14 +12,23 @@
  * Solves: A test one step from the screen (did the reset run) would pass with both notices
  * still fired. This one reads the notices themselves.
  *
+ * Also here: what the two buttons do to a crash question that waits on its card (heldLogQuestion.ts).
+ *
  * Does not: Cover the confirmation boxes (the SettingsTab clear-box tests do) or the Deck's
  * own notice timing, which only the device check can show.
  */
+import { useState } from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { toaster } from "@decky/api";
 
 import { setRpcHandler } from "../../test-harness/fakeDeckyRpc";
+import {
+  holdLogQuestion,
+  resetHeldLogQuestionForTests,
+  useHeldLogQuestion,
+  useQuestionBoxForHeldQuestion,
+} from "../ask/flow/heldLogQuestion";
 import { useSessionResetActions, type UseSessionResetActionsArgs } from "./useSessionResetActions";
 
 function makeArgs(): UseSessionResetActionsArgs {
@@ -87,5 +96,34 @@ describe("useSessionResetActions notices", () => {
       result.current.resetPluginSession();
     });
     expect(toastTitles()).toEqual(["Session cleared"]);
+  });
+});
+
+describe("a crash question that still waits on its card", () => {
+  /** The question box and the clear buttons, as index.tsx holds them. */
+  function useBoxAndClear() {
+    const [box, setBox] = useState("");
+    useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture: vi.fn() }, true, true);
+    const [args] = useState(() => ({ ...makeArgs(), setUnifiedInput: setBox }));
+    return { box, waits: useHeldLogQuestion() !== null, ...useSessionResetActions(args) };
+  }
+  beforeEach(() => {
+    resetHeldLogQuestionForTests();
+    setRpcHandler("forget_background_game_ai", () => ({ ok: true }));
+  });
+
+  it("is back in the box after Clear session, which empties the box first", () => {
+    const { result } = renderHook(useBoxAndClear);
+    act(() => holdLogQuestion({ question: "Why did my game crash?", picture: null }));
+    expect(result.current.waits).toBe(true);
+    act(() => result.current.resetPluginSession());
+    expect(result.current).toMatchObject({ box: "Why did my game crash?", waits: false });
+  });
+
+  it("goes with everything else after Clear all plugin data", async () => {
+    const { result } = renderHook(useBoxAndClear);
+    act(() => holdLogQuestion({ question: "Why did my game crash?", picture: null }));
+    await act(async () => void (await result.current.onClearAllPluginData()));
+    expect(result.current).toMatchObject({ box: "", waits: false });
   });
 });

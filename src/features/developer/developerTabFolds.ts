@@ -33,7 +33,7 @@ export const DEVELOPER_FOLD_TAB = "developer";
 
 export const DEVELOPER_SECTIONS = [
   { id: "tune", title: "Answer tuning" },
-  { id: "kb", title: "Knowledge base" },
+  { id: "kb", title: "Game notes" },
   { id: "diagnostics", title: "Diagnostics" },
   { id: "navigation", title: "Navigation" },
   { id: "logging", title: "Logging & exports" },
@@ -86,7 +86,7 @@ export const DEVELOPER_ROW_LABELS = {
   answerStyle: "Answer style",
   answerLength: "Length",
   thinking: "Thinking",
-  installSeedKb: "Install seed knowledge base",
+  installSeedKb: "Install seed game notes",
   hybrid: "Hybrid retrieval (meaning search)",
   hud: "On-screen debug HUD",
   warm: "Warm the Ask model at boot",
@@ -103,9 +103,9 @@ export const DEVELOPER_ROW_LABELS = {
 /** The rows' longer text (the strip shows it while the ring is on the row), as the tab printed it before it folded. */
 export const DEVELOPER_ROW_HELP = {
   installSeedKb:
-    "Installs the library built with this plugin, for testing. Players download the library from the Ollama tab.",
+    "Installs the library built with this plugin, for testing. Players download the library from the AI tab.",
   hybrid:
-    "On, the knowledge base ranks cards by keyword match and meaning together. Off, it uses keyword match only — cards still attach, and Show details says Keyword search (hybrid disabled). Turn it off to tell a retrieval problem apart from an embedding one.",
+    "On, the game notes rank cards by keyword match and meaning together. Off, they use keyword match only — cards still attach, and Show details says Keyword search (hybrid disabled). Turn it off to tell a retrieval problem apart from an embedding one.",
   hud: "Shows a small translucent log at the bottom of the plugin (focus, tab changes, ingest). Off by default so Settings and connection UI stay readable.",
   warm: "Loads the default Ask model into memory when the plugin starts, so the first question skips the cold load. Only ever warms a model of 3B parameters or under, and skips quietly if memory is tight — no error, no stuck status line.",
   steamInput:
@@ -118,7 +118,7 @@ export const DEVELOPER_ROW_HELP = {
   autoSave: "Append Q+A to Desktop/bonsAI_logs/bonsai-chat-YYYY-MM-DD.md (UTC). Needs Save files to Desktop.",
   verbose: "Full Ollama trace to bonsai-ask-trace-*.md under Desktop/bonsAI_logs. Can be large/sensitive.",
   forceChips:
-    "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use local knowledge base on, and a running game that has notes.",
+    "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use the game notes on, and a running game that has notes.",
   frozenNone:
     "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
   frozenPinned: (count: number) =>

@@ -630,7 +630,7 @@ export const OllamaWhereAiRunsSection: React.FC<OllamaWhereAiRunsSectionProps> =
             style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}
           >
             <DenseSwitchRow
-              label="Run AI on this Deck"
+              label="Run the AI on this Deck"
               help={OLLAMA_ROW_HELP.runOnDeck}
               checked={ollamaLocalOnDeck}
               onChange={(c) => setOllamaLocalOnDeck(c)}

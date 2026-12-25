@@ -66,7 +66,7 @@ const CHECKLIST_ITEMS: readonly ChecklistItem[] = [
     size: NOTE_SEARCH_MODEL_DOWNLOAD_SIZE,
     site: OLLAMA_REGISTRY_SITES,
     stacked: true,
-    why: "for the knowledge base",
+    why: "for the game notes",
     tick: "note_search",
     row: "note_search",
   },

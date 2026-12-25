@@ -25,7 +25,7 @@ import { JobBar } from "./JobBar";
 import { JobCard } from "./JobCard";
 import { publishJob, resetRunningJobsForTests, runningJob } from "./runningJobs";
 
-const BAR_CANCEL = "Cancel: Updating AI & models";
+const BAR_CANCEL = "Cancel: Updating the AI";
 const TABS: BonsaiTabId[] = ["search", "ollama", "settings", "developer"];
 const cancel = vi.fn(() => Promise.resolve({}));
 const wait = (ms: number) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
@@ -62,7 +62,7 @@ beforeEach(() => {
   resetNavFocusRegistry();
   resetRunningJobsForTests();
   cancel.mockClear();
-  publishJob("ollama-setup", { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.4 }, cancel, Date.now() - 2000);
+  publishJob("ollama-setup", { title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.4 }, cancel, Date.now() - 2000);
 });
 afterEach(() => cleanup());
 

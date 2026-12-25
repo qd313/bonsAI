@@ -44,7 +44,7 @@ export function removeKbLibrary(): void {
     .then(() => {
       // The copy that pressed the button may be gone (the box closing rebuilt the tab): tell whichever copy is on screen.
       announceKbLibraryChange({ installed: false });
-      toaster.toast({ title: "Knowledge base removed", body: "Corpus deleted from disk.", duration: 3000 });
+      toaster.toast({ title: "Game notes removed", body: "Deleted from disk.", duration: 3000 });
     })
     .catch((e) => toaster.toast({ title: "Remove failed", body: formatDeckyRpcError(e), duration: 5000 }))
     .finally(() => setRemoving(false));

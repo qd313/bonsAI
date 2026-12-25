@@ -1,5 +1,5 @@
 /**
- * Title: Removing the library turns "Use local knowledge base" off
+ * Title: Removing the library turns "Use the game notes" off
  *
  * Purpose: Check that the switch reads off after Remove, on the screen that is there afterwards, both when the
  * section holds its own copy of the switch and when the value comes from the plugin's settings hook. Each block
@@ -31,7 +31,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Title: Removing the library turns "Use local knowledge base" off on the screen that is there afterwards
+// Title: Removing the library turns "Use the game notes" off on the screen that is there afterwards
 //
 // Purpose: Pin this: the Remove box says
 // Remove turns the switch off, and the back end does write it off in settings.json, but on the Deck the
@@ -61,7 +61,7 @@ beforeEach(() => {
 
   /** What the switch reads, off the page (the stub switch keeps `checked` as a property, not an attribute). */
   const switchIsOn = () =>
-    Boolean((document.querySelector('[label="Use local knowledge base"]') as unknown as { checked?: boolean })?.checked);
+    Boolean((document.querySelector('[label="Use the game notes"]') as unknown as { checked?: boolean })?.checked);
 
   const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 

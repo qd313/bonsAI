@@ -14,7 +14,7 @@
  * Solves: Keeping the words in one place the strip, the tab and the tests all read, so a row's text
  * cannot drift between the tab and the checklist.
  *
- * The Keep models loaded row's text says what the slider does and what happens while
+ * The Keep the AI ready row's text says what the slider does and what happens while
  * a game runs; it runs to five lines in the strip, so the tab's room under its last line is worked out here too
  * (OLLAMA_FOLD_TAIL_PX).
  *
@@ -49,8 +49,8 @@ export const OLLAMA_ROW_HELP = {
   setupFirstTime:
     "First-time Install Ollama can take up to 5 minutes (download and setup). Use stable Wi‑Fi and AC power where possible.",
   useKnowledgeBase:
-    "Ground Strategy and troubleshooting Asks with downloaded offline cards (keyword or Keyword + meaning search).",
-  timeouts: "Warning = slow-reply nudge. Timeout = abort if still busy.",
+    "Answers lean on notes saved on this Deck. No internet needed.",
+  timeouts: "When to warn you about a slow answer, and when to give up.",
   /* What the slider does and what happens while a game runs. */
   keepAlive:
     "How long the AI stays in memory after an answer. Longer means the next answer starts sooner. While a game runs, the Deck's own AI is let go about a minute after each answer, and at once when a game starts.",
@@ -59,7 +59,7 @@ export const OLLAMA_ROW_HELP = {
 } as const;
 
 /**
- * How many lines the strip may take for a row at the end of the tab: the Keep models loaded knob's words (above) run
+ * How many lines the strip may take for a row at the end of the tab: the Keep the AI ready knob's words (above) run
  * to five lines at Normal text (103 points) and six at Large, where the
  * letters are 1.15 times wider and the strip's lines stay 15 points apart.
  */

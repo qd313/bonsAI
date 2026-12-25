@@ -6,7 +6,7 @@
  * tab then showed "Failed (check the Internet downloads permission?)" although the person had turned it on.
  * Now the screen sends its own value to the back end once and starts the setup again once; only a second
  * refusal shows that line, and a save that does not go through says the setting could not be saved. The
- * real section is drawn and Update AI & models pressed, and the back end's answers are stood in.
+ * real section is drawn and Update the AI pressed, and the back end's answers are stood in.
  * After a second refusal the line stays on screen (plan 114): past the tab's own re-reads, on a tab built
  * again while the answer was still out, until the next press or until downloads are switched off and on,
  * from this tab's sight or from another tab. A panel merely built again is not a switch. The "could not be
@@ -89,7 +89,7 @@ function Root({ on }: { on: boolean }) {
 
 async function press() {
   await screen.findByText("Installed: 1");
-  const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+  const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
   await act(async () => void fireEvent.click(btn));
   await later(60);
 }

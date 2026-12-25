@@ -51,7 +51,7 @@ const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";
 const ASK = "Ask";
-const CANCEL = "Cancel: Updating AI & models";
+const CANCEL = "Cancel: Updating the AI";
 const BOX = "question box";
 
 /* The Deck's own screen, in points: the pane from 88 to 454 (398 with the download bar), the dock at its foot. */
@@ -282,7 +282,7 @@ for (const focused of [true, false]) {
 
     it("with the download bar up, Down from the name lands on Cancel and Up comes back to the name", () => {
       mount(MISSING);
-      act(() => publishJob("ollama-setup", { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, () => Promise.resolve({}), Date.now() - 2000));
+      act(() => publishJob("ollama-setup", { title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, () => Promise.resolve({}), Date.now() - 2000));
       ringTo(GAME);
       page.setFocused(focused);
       expect(walk("onMoveDown")).toEqual([GAME, CANCEL]);

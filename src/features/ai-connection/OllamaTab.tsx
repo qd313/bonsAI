@@ -252,7 +252,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
             <PanelSectionRow>
               <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
                 <DenseSwitchRow
-                  label="Custom timeouts"
+                  label="Set my own wait limits"
                   hostRef={customTimeoutsHostRef}
                   checked={latencyTimeoutsCustomEnabled}
                   onChange={(c) => setLatencyTimeoutsCustomEnabled(c)}
@@ -288,7 +288,7 @@ export const OllamaTab: React.FC<OllamaTabProps> = ({
               </PanelSectionRow>
             ) : null}
             <PanelSectionRow>
-              <DenseRow kind="slider" label="Keep models loaded" help={OLLAMA_ROW_HELP.keepAlive}>
+              <DenseRow kind="slider" label="Keep the AI ready" help={OLLAMA_ROW_HELP.keepAlive}>
                 <div className="bonsai-prose-host bonsai-settings-bleed" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
                   <SettingsTabOllamaKeepAliveSlider
                     value={ollamaKeepAlive}

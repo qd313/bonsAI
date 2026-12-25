@@ -4,7 +4,7 @@
  * Purpose: Pin, at the level the Deck check reads (the card on the Ollama tab, the result line under its buttons, and the
  * bar at the bottom of the panel on any other tab), that a plain pull of the models a person ticked in the AI models box says
  * "Downloading qwen3:1.7b", then "qwen3:1.7b is ready", "Download cancelled" or "Could not download qwen3:1.7b", and never the
- * words of "Update AI & models". Two or more ticked say "Downloading 2 models" and "2 models are ready". The update itself, the
+ * words of "Update the AI". Two or more ticked say "Downloading 2 models" and "2 models are ready". The update itself, the
  * first-time setup and the install keep their words; an older back end (no plain failure sentence in its status) keeps working.
  *
  * Does not: check the cut with "…" (a style rule in jobLook.ts, which jobLook.test.ts reads) or the back end's sentences
@@ -92,7 +92,7 @@ describe("on the Ollama tab: the card, then the line under the buttons", () => {
     draw();
     await screen.findByLabelText(CANCEL);
     expect(screen.getByText(`Downloading ${TAG}`)).toBeTruthy();
-    expect(screen.queryByText("Updating AI & models")).toBeNull();
+    expect(screen.queryByText("Updating the AI")).toBeNull();
     expect(lines()[0]).toBe(FAR);
     expect(lines()[1]).toMatch(/^From ollama\.com/);
   });
@@ -165,7 +165,7 @@ describe("on the Ollama tab: the card, then the line under the buttons", () => {
     status = { phase: "running", stage: "pull", profile: "update_installed", pull_step: 1, total_pull_steps: 1, current_tag: TAG, done: false, accepted: true };
     draw();
     await screen.findByLabelText(CANCEL);
-    expect(screen.getByText("Updating AI & models")).toBeTruthy();
+    expect(screen.getByText("Updating the AI")).toBeTruthy();
     status = { phase: "done", stage: "complete", profile: "update_installed", done: true, result_line: "Ollama 0.40.22 is up to date. 1 model refreshed." };
     await waitFor(() => expect(screen.getByText("Ollama 0.40.22 is up to date. 1 model refreshed.")).toBeTruthy(), { timeout: 4000 });
   });
@@ -241,7 +241,7 @@ describe("on any other tab: the bar at the bottom of the panel", () => {
   it("an update and a first-time setup keep their words on the bar", () => {
     onOtherTab();
     act(() => noteOllamaSetupStatus({ phase: "running", stage: "check", profile: "update_installed", done: false }, true));
-    expect(bar()!.textContent).toContain("Updating AI & models");
+    expect(bar()!.textContent).toContain("Updating the AI");
     act(() => noteOllamaSetupStatus({ phase: "done", stage: "complete", profile: "update_installed", done: true, result_line: "Ollama 0.40.22 is up to date." }));
     expect(bar()!.textContent).toContain("Update finished");
   });

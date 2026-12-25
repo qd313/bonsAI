@@ -23,7 +23,7 @@ import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
 import type { SteamEl } from "../../test-harness/steamRing";
 
 const FACE: JobFace = {
-  title: "Updating AI & models",
+  title: "Updating the AI",
   stoppingTitle: "Stopping the update",
   line1: "Downloading model 1 of 2 · gemma4:e2b-it-qat",
   line2: "1.3 GB of 3.2 GB · 25 MB/s · about 1m10s left",

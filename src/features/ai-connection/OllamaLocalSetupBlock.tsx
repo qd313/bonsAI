@@ -163,7 +163,7 @@ export function OllamaLocalSetupBlock({
             ref={updateRowRef}
             flow-children="horizontal"
             style={ROW_STYLE}
-            {...helpAttributes(engineReady ? "Update AI & models" : "Install Ollama", engineReady ? undefined : OLLAMA_ROW_HELP.setupFirstTime)}
+            {...helpAttributes(engineReady ? "Update the AI" : "Install Ollama", engineReady ? undefined : OLLAMA_ROW_HELP.setupFirstTime)}
             {...({ navRef: updateNavRef, onMoveUp: onMoveUpOut, onMoveDown: takeModels } as Record<string, unknown>)}
           >
             <Button
@@ -177,7 +177,7 @@ export function OllamaLocalSetupBlock({
               style={UPDATE_STYLE}
               aria-label={engineReady ? "Update AI engine and installed models" : "Install Ollama on this Deck"}
             >
-              {checkingBeforeStart ? "Checking…" : engineReady ? "Update AI & models" : "Install Ollama"}
+              {checkingBeforeStart ? "Checking…" : engineReady ? "Update the AI" : "Install Ollama"}
             </Button>
           </Focusable>
       )}

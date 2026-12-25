@@ -4,7 +4,7 @@
  * Purpose: Pin the bug seen on the Deck: with the AI on a PC, the green "Connected" line (or the red "Unreachable"
  * one) of an earlier test stayed under a PC address that was never tested. The real section is drawn, Test
  * connection is pressed, the address changes, and the line is read as a person would see it: at once, after a late
- * answer, after the panel was closed and opened again, and across "Run AI on this Deck".
+ * answer, after the panel was closed and opened again, and across "Run the AI on this Deck".
  *
  * Used for: the result line of OllamaWhereAiRunsSection.tsx.
  *
@@ -207,7 +207,7 @@ describe("saving the address when the answer arrives late", () => {
     expect(connected()).toBeTruthy();
   });
 
-  it('does not save when "Run AI on this Deck" was switched on meanwhile', async () => {
+  it('does not save when "Run the AI on this Deck" was switched on meanwhile', async () => {
     const { persist, answer, show } = await pressAndHold();
     setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
     show(GOOD, true);
@@ -233,14 +233,14 @@ describe("saving the address when the answer arrives late", () => {
   });
 });
 
-describe('the result line and "Run AI on this Deck"', () => {
+describe('the result line and "Run the AI on this Deck"', () => {
   it("never reads a PC's answer as this Deck's while this Deck's own check is out", async () => {
     const view = await open(GOOD);
     setRpcHandler("test_ollama_connection", () => new Promise(() => {}));
     view.rerender(element(GOOD, true));
     await waitFor(() => expect(screen.getByText("Checking the connection")).toBeTruthy());
     expect(screen.queryByLabelText("Install Ollama on this Deck")).toBeTruthy();
-    expect(screen.queryByText("Update AI & models")).toBeNull();
+    expect(screen.queryByText("Update the AI")).toBeNull();
     expect(screen.queryByText("Installed: 3")).toBeNull();
   });
 });

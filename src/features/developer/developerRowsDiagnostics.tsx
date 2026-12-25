@@ -64,7 +64,7 @@ export function kbRows(args: {
           disabled={args.seedKbBusy}
           onClick={args.onInstall}
         >
-          {scaledSteamWords(args.seedKbBusy ? "Installing seed knowledge base…" : "Install seed knowledge base", 16)}
+          {scaledSteamWords(args.seedKbBusy ? "Installing seed game notes…" : "Install seed game notes", 16)}
         </DevButtonRow>
       ),
     },

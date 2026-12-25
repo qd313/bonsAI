@@ -26,7 +26,7 @@ import {
 } from "./runningJobs";
 
 const FACE: JobFace = {
-  title: "Updating AI & models",
+  title: "Updating the AI",
   stoppingTitle: "Stopping the update",
   line1: "Checking what is installed",
   line2: "Keep the Deck awake and online until done.",

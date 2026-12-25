@@ -78,7 +78,7 @@ beforeEach(() => {
       return { ok: true, updated: true, outcome: "download_started", version: "2026.09.30", accepted: true };
     });
     const view = renderSection();
-    const primary = await screen.findByText("Update knowledge base");
+    const primary = await screen.findByText("Update");
     fireEvent.click(primary);
     await screen.findByLabelText(CANCEL);
     return view;
@@ -100,7 +100,7 @@ beforeEach(() => {
       expect(screen.getByLabelText(CANCEL)).toBeTruthy();
       // The card stands in for the whole row: no Update, no Remove, no disabled "Downloading…".
       expect(screen.getByText("Updating the library")).toBeTruthy();
-      expect(screen.queryByText("Update knowledge base")).toBeNull();
+      expect(screen.queryByText("Update")).toBeNull();
       expect(screen.queryByText("Remove")).toBeNull();
       expect(screen.queryByText("Downloading…")).toBeNull();
     });
@@ -338,8 +338,8 @@ beforeEach(() => {
 
 // Title: Icons on the knowledge-base action buttons
 //
-// Purpose: Pin the icons on the "Update knowledge base" and "Remove" buttons. Both buttons were text only
-// while the buttons around them carry a small icon. A person looking at the section should see a drawing beside "Update knowledge base" and
+// Purpose: Pin the icons on the "Update" and "Remove" buttons. Both buttons were text only
+// while the buttons around them carry a small icon. A person looking at the section should see a drawing beside "Update" and
 // beside "Remove", and the words must stay exactly as they were.
 //
 // Does not: prove the D-pad route (the section's own focus tests do that, unchanged) or how the
@@ -370,7 +370,7 @@ beforeEach(() => {
 
     it("draws an icon beside the words on Update and on Remove, words unchanged", async () => {
       await renderInstalled();
-      for (const label of ["Update knowledge base", "Remove"]) {
+      for (const label of ["Update", "Remove"]) {
         const text = await screen.findByText(label);
         const button = text.closest("button") ?? text.closest(".bonsai-settings-focus-btn");
         expect(button, label).not.toBeNull();
@@ -382,14 +382,14 @@ beforeEach(() => {
 }
 
 // Title: The knowledge-base buttons keep their whole label at Large
-// Purpose: On the Deck at Large the Ollama tab's "Update knowledge base" button showed
+// Purpose: On the Deck at Large the Ollama tab's "Update" button showed
 //          "Update knowledge bas": the words are one line, cut off by the button. Now the words may wrap to a
 //          second line, and two lines of the Large size must fit inside the button's fixed height. jsdom has no
 //          layout, so this works the fit out from what the button is told: no `nowrap`, no ellipsis, the words
 //          allowed to shrink (min-width 0) with the icon not, and the button's height minus its border and
 //          padding at least two lines of the settled Large font size at the label's line height. Checked for the
-//          label before the library is installed ("Download knowledge base", the longer one) and after
-//          ("Update knowledge base"), and for Remove.
+//          label before the library is installed ("Download", the longer one) and after
+//          ("Update"), and for Remove.
 // Used for: KnowledgeBaseSection.tsx, KnowledgeBaseButtonLabel.tsx.
 // Does not: Measure the label's real width: whether it needs the second line is the Deck check (Ollama tab at
 //           Large, the section open).
@@ -438,8 +438,8 @@ beforeEach(() => {
 
     it("Update knowledge base and Remove show every line of their words", async () => {
       renderAtLarge(true);
-      await screen.findByText("Update knowledge base");
-      expectWholeLabel("Update knowledge base");
+      await screen.findByText("Update");
+      expectWholeLabel("Update");
       expectWholeLabel("Remove");
     });
 
@@ -459,8 +459,8 @@ beforeEach(() => {
 
     it("Download knowledge base (not installed yet) shows every line of its words", async () => {
       renderAtLarge(false);
-      await screen.findByText("Download knowledge base");
-      expectWholeLabel("Download knowledge base");
+      await screen.findByText("Download");
+      expectWholeLabel("Download");
     });
   });
 }

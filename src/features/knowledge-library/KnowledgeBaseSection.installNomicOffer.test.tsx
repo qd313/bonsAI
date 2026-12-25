@@ -55,7 +55,7 @@ function renderNotInstalled(ollamaLocalOnDeck = true) {
  * landed with the embed model in whatever state the test wants.
  */
 async function finishFreshInstall(finalStatus: Record<string, unknown>) {
-  const primary = await screen.findByText("Download knowledge base");
+  const primary = await screen.findByText("Download");
   fireEvent.click(primary);
 
   // The storage picker is the currently-captured modal; pick internal storage.
@@ -226,7 +226,7 @@ describe("KnowledgeBaseSection meaning-search offer after a fresh install", () =
         onCompleteDeckyModalClose={(close) => close()}
       />,
     );
-    const primary = await screen.findByText("Update knowledge base");
+    const primary = await screen.findByText("Update");
     fireEvent.click(primary);
     await screen.findByText("Updating the library");
 

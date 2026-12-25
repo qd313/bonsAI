@@ -83,7 +83,7 @@ describe("Turning Internet downloads on when the save fails", () => {
     });
     draw();
     await screen.findByText("Installed: 1");
-    const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+    const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
     await act(async () => void fireEvent.click(btn));
     await later(20);
     await act(async () => void (hoisted.modals[0].props.onAction as () => void)());

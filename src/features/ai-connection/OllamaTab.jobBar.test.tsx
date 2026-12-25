@@ -41,7 +41,7 @@ import { leftsAt, steamRingWorld } from "../../test-harness/steamLeftPress";
 const SECTION_IDS = OLLAMA_SECTIONS.map((s) => s.id);
 const RUNNING = { phase: "running", stage: "install", profile: "update_installed", accepted: true };
 const BAR = "[data-bonsai-job-bar]";
-const BAR_CANCEL = "Cancel: Updating AI & models";
+const BAR_CANCEL = "Cancel: Updating the AI";
 let status: Record<string, unknown> = RUNNING;
 
 const wait = (ms: number) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
@@ -90,7 +90,7 @@ describe("the bar follows the card out of sight", () => {
     expect(bar()).toBeNull();
     act(() => toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where"));
     await waitFor(() => expect(bar()).not.toBeNull());
-    expect(bar()!.textContent).toContain("Updating AI & models");
+    expect(bar()!.textContent).toContain("Updating the AI");
     expect(screen.getByLabelText(BAR_CANCEL)).toBeTruthy();
     act(() => toggleSection(OLLAMA_FOLD_TAB, SECTION_IDS, "where"));
     await look();
@@ -119,7 +119,7 @@ describe("the bar follows the card out of sight", () => {
       </div>,
     );
     expect(bar()).not.toBeNull();
-    expect(bar()!.textContent).toContain("Updating AI & models");
+    expect(bar()!.textContent).toContain("Updating the AI");
   });
 });
 
@@ -182,7 +182,7 @@ describe("two jobs at once", () => {
     act(() => void cancelHost.__nav?.onMoveLeft?.());
     expect(ringName()).toBe("Show the other running job");
     act(() => chip.click());
-    expect(bar()!.textContent).toContain("Updating AI & models");
+    expect(bar()!.textContent).toContain("Updating the AI");
     const chipHost = screen.getByLabelText("Show the other running job").closest<SteamEl>(".bonsai-job-bar__host")!;
     act(() => void chipHost.__nav?.onMoveRight?.());
     expect(ringName()).toBe(BAR_CANCEL);

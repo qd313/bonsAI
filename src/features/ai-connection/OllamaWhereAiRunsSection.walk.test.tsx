@@ -2,12 +2,12 @@
  * Title: The Ollama tab's Deck-local buttons: no "Install options..." and a walk with no dead stop
  *
  * Purpose: Pin plan 79 (D122 call 5, roadmap "Remove the Install options button"). The real "AI and models"
- * section (called "Where AI runs" until plan 107) is drawn on a Deck (Run AI on this Deck on) and read as a person would see it: the
+ * section (called "Where AI runs" until plan 107) is drawn on a Deck (Run the AI on this Deck on) and read as a person would see it: the
  * "Install options..." button, its Tier 1 / Tier 2 choices and the "Install model bundles" label are
  * gone. The hand-wired vertical chain is then walked through the move handlers Steam really calls on
  * the device (a Focusable's, never a Decky Button's or a switch's own: `press` below finds the nearest
  * Focusable that has one), Down from the first switch to the end and Up back again:
- * Run AI on this Deck, Start the AI with the Deck, Install/Update, AI models (Browse models' place since plan 107
+ * Run the AI on this Deck, Start the AI with the Deck, Install/Update, AI models (Browse models' place since plan 107
  * lane M2), Test connection,
  * each visited exactly once, in a bounded number of presses, with no press that lands nowhere.
  *
@@ -69,7 +69,7 @@ import { OllamaWhereAiRunsSection } from "./OllamaWhereAiRunsSection";
 import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRpc";
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 
-const RUN = "Run AI on this Deck";
+const RUN = "Run the AI on this Deck";
 const BOOT = "Start the AI with the Deck";
 const UPDATE = "Update AI engine and installed models";
 const MODELS = "AI models";
@@ -128,7 +128,7 @@ beforeEach(() => {
 describe("AI and models on a Deck", () => {
   it("has no Install options button, no Tier 1 / Tier 2 choices and no bundle label", async () => {
     draw();
-    await screen.findByText("Update AI & models");
+    await screen.findByText("Update the AI");
     expect(screen.queryByText(/Install options/)).toBeNull();
     expect(screen.queryByLabelText("Install model bundles")).toBeNull();
     expect(screen.queryByText(/Tier 1 essentials/)).toBeNull();
@@ -137,7 +137,7 @@ describe("AI and models on a Deck", () => {
 
   it("Down from the first switch visits each stop once and leaves the section, then Up walks back", async () => {
     const { exitDown } = draw();
-    await screen.findByText("Update AI & models");
+    await screen.findByText("Update the AI");
     await act(async () => void (document.querySelector(`[aria-label="${RUN}"]`) as HTMLElement).focus());
 
     const down: string[] = [];
@@ -200,7 +200,7 @@ describe("AI and models on a Deck", () => {
 
   it("each switch's Up and Down sit on a Focusable around it, not on the switch, so Down from Start the AI lands on Update", async () => {
     draw();
-    await screen.findByText("Update AI & models");
+    await screen.findByText("Update the AI");
     for (const name of [RUN, BOOT]) {
       const own = hoisted.props.get(name)!;
       expect(own.onMoveDown, `${name}: its own handler would be overruled`).toBeUndefined();
@@ -215,7 +215,7 @@ describe("AI and models on a Deck", () => {
 
   it("Up from Test connection reaches AI models when no setup runs, by a Focusable Steam calls", async () => {
     draw();
-    await screen.findByText("Update AI & models");
+    await screen.findByText("Update the AI");
     await act(async () => void (document.querySelector(`[aria-label="${TEST}"]`) as HTMLElement).focus());
     expect(press(TEST, "onMoveUp")).toBe(true);
     expect(here()).toBe(MODELS);

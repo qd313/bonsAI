@@ -1,8 +1,8 @@
 /**
- * Title: Update AI & models with Internet downloads off shows the failed line and the permission box
+ * Title: Update the AI with Internet downloads off shows the failed line and the permission box
  *
  * Purpose: Pin the maintainer's ask (2026-10-10): with the plugin's Internet downloads permission off,
- * a press on "Update AI & models" shows both "Failed (check the Internet downloads permission?)" under
+ * a press on "Update the AI" shows both "Failed (check the Internet downloads permission?)" under
  * the button and the "Turn on internet downloads?" box, the way the Install buttons ask. The real
  * section is drawn with models installed and the button pressed, then read as a person would see it:
  * the line on the tab, the box that opened, what its yes does (turns the permission on, then the update
@@ -75,7 +75,7 @@ const calls = (method: string) => getRpcCallLog().filter((c) => c.method === met
 
 async function pressUpdate() {
   await screen.findByText("Installed: 1");
-  const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+  const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
   await act(async () => void fireEvent.click(btn));
   return btn;
 }
@@ -93,7 +93,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("Update AI & models with Internet downloads off", () => {
+describe("Update the AI with Internet downloads off", () => {
   it("shows the failed line and opens the 'Turn on internet downloads?' box together", async () => {
     bridge({ enabled: false });
     draw();
@@ -150,7 +150,7 @@ describe("Update AI & models with Internet downloads off", () => {
   });
 });
 
-describe("Update AI & models when the box is not the permission question", () => {
+describe("Update the AI when the box is not the permission question", () => {
   it("with Internet downloads on the box is 'Update Ollama?': nothing starts until its yes, and no failed line shows", async () => {
     bridge({ enabled: true });
     draw();

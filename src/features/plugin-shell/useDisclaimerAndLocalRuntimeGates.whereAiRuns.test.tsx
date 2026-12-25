@@ -75,7 +75,7 @@ describe("a first start", () => {
         onOpenOllamaModelsHub={() => {}}
       />,
     );
-    expect(screen.getByRole("switch", { name: "Run AI on this Deck" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Run the AI on this Deck" })).toBeTruthy();
     expect(screen.getByRole("switch", { name: "Start the AI with the Deck" })).toBeTruthy();
   });
 

@@ -28,17 +28,17 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeomet
   ollama: {
     contentHeight: 1694,
     stops: [
-      [40, 22, "Run AI on this Deck"],
+      [40, 22, "Run the AI on this Deck"],
       [120, 22, "Start the AI with the Deck"],
       [285, 36, "Update AI engine and installed mod"],
       [329, 36, "Browse and pull Ollama models"],
       [425, 38, "Test connection to Ollama"],
-      [570, 22, "Use local knowledge base"],
-      [705, 44, "Update knowledge base"],
+      [570, 22, "Use the game notes"],
+      [705, 44, "Update"],
       [907, 27, "Reply style: Balanced"],
       [962, 22, "Terse mode"],
       [1183, 36, "Set thinking to Off"],
-      [1307, 22, "Custom timeouts"],
+      [1307, 22, "Set my own wait limits"],
       [1471, 28, "Unload delay: 15m"],
       [1594, 36, "AI models"],
     ],
@@ -70,7 +70,7 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeomet
   developer: {
     contentHeight: 2592,
     stops: [
-      [144, 40, "Install seed knowledge base"],
+      [144, 40, "Install seed game notes"],
       [204, 22, "Hybrid retrieval (meaning search)"],
       [475, 22, "On-screen debug HUD"],
       [598, 22, "Warm the Ask model at boot"],

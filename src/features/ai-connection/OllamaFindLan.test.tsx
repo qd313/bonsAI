@@ -1,7 +1,7 @@
 /**
  * Title: Ollama tab — Find LAN beside the PC address, for everyone
  * Purpose: Plan 96 (the maintainer, 2026-10-18): Find LAN, the "Found on LAN" list and its status line show
- *          for every player whenever the AI runs on a PC (the "Run AI on this Deck" switch is off), beside
+ *          for every player whenever the AI runs on a PC (the "Run the AI on this Deck" switch is off), beside
  *          the PC address box and Test connection. With the AI on this Deck they are hidden, since there is
  *          nothing to find. The Developer tab no longer matters. Pressing it asks first, then searches;
  *          a found PC is listed and "Use" fills the address; an empty search says so.

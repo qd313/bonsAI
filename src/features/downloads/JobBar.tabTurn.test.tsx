@@ -21,7 +21,7 @@ import { JobBar } from "./JobBar";
 import { JobCard } from "./JobCard";
 import { endJob, publishJob, resetRunningJobsForTests, runningJob, type JobFace } from "./runningJobs";
 
-const FACE: JobFace = { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Working", line2: "", sites: "From ollama.com", fraction: 0.2 };
+const FACE: JobFace = { title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Working", line2: "", sites: "From ollama.com", fraction: 0.2 };
 const bar = () => document.querySelector<HTMLElement>("[data-bonsai-job-bar]");
 
 /** What was on the page at the end of each switch's own drawing. */

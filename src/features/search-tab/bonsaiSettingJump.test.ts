@@ -126,7 +126,7 @@ describe("a row that cannot take the ring", () => {
 
 describe("the Ollama tab", () => {
   it("opens the section on the Ollama tab, not the Settings tab", () => {
-    startBonsaiSettingJump(entry("Keep models loaded"), { word: "keep", game: null, matchKey: "k" });
+    startBonsaiSettingJump(entry("Keep the AI ready"), { word: "keep", game: null, matchKey: "k" });
     expect(tabs).toEqual(["ollama"]);
     expect(isSectionOpen("ollama", ["where", "kb", "reply", "tuning", "models"], "tuning")).toBe(true);
     expect(isSectionOpen("settings", SETTINGS_IDS, "tuning")).toBe(false);

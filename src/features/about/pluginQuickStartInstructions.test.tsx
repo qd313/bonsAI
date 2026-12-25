@@ -2,7 +2,7 @@
  * Title: The "Using bonsAI" box reads Deck first, home PC second
  *
  * Purpose: A player holding a Steam Deck opens "Using bonsAI" and must first read how to run the AI
- * on the Deck itself (switch on Run AI on this Deck, press Install Ollama on the Ollama tab). Entering
+ * on the Deck itself (switch on Run the AI on this Deck, press Install Ollama on the Ollama tab). Entering
  * a home PC's address comes second. The box is drawn for real and its words are read in order.
  *
  * Does not: test the Ollama tab itself (src/features/ai-connection/ does).
@@ -18,7 +18,7 @@ describe("the quick-start box", () => {
   it("names Install Ollama and the Deck's own switch before it names the home PC", () => {
     const words = text();
     const install = words.indexOf("Install Ollama");
-    const deckSwitch = words.indexOf("Run AI on this Deck");
+    const deckSwitch = words.indexOf("Run the AI on this Deck");
     const pcAddress = words.indexOf("PC address");
     expect(install).toBeGreaterThan(-1);
     expect(deckSwitch).toBeGreaterThan(-1);

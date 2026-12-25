@@ -31,7 +31,7 @@ import {
 } from "./runningJobs";
 
 const FACE: JobFace = {
-  title: "Updating AI & models",
+  title: "Updating the AI",
   stoppingTitle: "Stopping the update",
   line1: "Downloading model 1 of 2",
   line2: "1.3 GB of 3.2 GB",

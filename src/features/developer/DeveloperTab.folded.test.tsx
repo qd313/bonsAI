@@ -87,7 +87,7 @@ describe("the folded Developer tab, every section closed", () => {
     const { container } = render(<DeveloperTab {...props()} />);
     expect(lines(container).map((l) => [lineName(l), lineSummary(l)])).toEqual([
       ["Answer tuning", "Auto"],
-      ["Knowledge base", "Hybrid retrieval (meaning search) on"],
+      ["Game notes", "Hybrid retrieval (meaning search) on"],
       ["Diagnostics", "On-screen debug HUD off · Warm the Ask model at boot off"],
       ["Navigation", "Tab to open on: B · Resume"],
       ["Logging & exports", "App activity logging to Desktop: Off · 0 of 3 on"],
@@ -131,6 +131,14 @@ describe("the folded Developer tab, every section open: one line per setting, th
       { items: { t: string; label: string; desc?: string; descs?: string[]; sel?: number }[] }
     >;
     const stripTags = (s: string) => s.replace(/<br>/g, " ").replace(/<[^>]+>/g, "");
+    /* Board 2 is older than the plain names: these are the only words that moved since. */
+    const renamed = (s: string) =>
+      s
+        .replace("Install seed knowledge base", "Install seed game notes")
+        .replace("Use local knowledge base", "Use the game notes")
+        .replace("the Ollama tab", "the AI tab")
+        .replace("the knowledge base ranks cards", "the game notes rank cards")
+        .replace("Off, it uses", "Off, they use");
     let checked = 0;
     /* Board 2 still draws a last section, Animations; it is gone from the tab (plan 105). */
     const drawn = data.Developer!.items;
@@ -139,9 +147,9 @@ describe("the folded Developer tab, every section open: one line per setting, th
       const words = item.descs ? item.descs[item.sel ?? 0] : item.desc;
       if (!words) continue;
       /* The board's "Jump to Steam Input" row is a button with the label of its words. */
-      const label = item.label?.replace(/ \(D\d+\)/, ""); /* the drawing's decision number is not drawn on screen */
+      const label = renamed(item.label.replace(/ \(D\d+\)/, "")); /* the drawing's decision number is not drawn on screen */
       /* The Force switch's words were replaced by board 13's pick; its own test below types them out. */
-      if (label !== DEVELOPER_ROW_LABELS.forceChips) expect(helpOf(container, label), label).toBe(stripTags(words));
+      if (label !== DEVELOPER_ROW_LABELS.forceChips) expect(helpOf(container, label), label).toBe(renamed(stripTags(words)));
       checked += 1;
     }
     expect(checked).toBe(10);
@@ -171,7 +179,7 @@ describe("the folded Developer tab, every section open: one line per setting, th
   it("the two test rows say what the maintainer picked, in everyday words (board 13, tab 5)", () => {
     const { container, rerender } = render(<DeveloperTab {...props()} />);
     expect(helpOf(container, "Force session RAG chips")).toBe(
-      "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use local knowledge base on, and a running game that has notes.",
+      "Every suggestion chip comes from the game's notes. Normally about 3 in 10 do. The chips change at once. Needs Use the game notes on, and a running game that has notes.",
     );
     expect(helpOf(container, "Frozen test chips")).toBe(
       "No list is pinned, so the chips are picked as usual. A pinned list shows its own questions, in order, and they stay put. The list is set from a PC, for testing.",
@@ -239,7 +247,7 @@ describe("the folded Developer tab, every section open: one line per setting, th
     const install = vi.fn(async () => {});
     const jump = vi.fn();
     render(<DeveloperTab {...props({ onInstallSeedKnowledgeBase: install, onSteamInputPhase1Jump: jump })} />);
-    fireEvent.click(screen.getByText("Install seed knowledge base"));
+    fireEvent.click(screen.getByText("Install seed game notes"));
     expect(install).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText("Jump to Steam Input (running game)"));
     expect(jump).toHaveBeenCalledTimes(1);

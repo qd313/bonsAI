@@ -1,8 +1,8 @@
 /**
- * Title: Update AI & models runs in place: no popup, a moving line, then a done or failed line
+ * Title: Update the AI runs in place: no popup, a moving line, then a done or failed line
  *
  * Purpose: Pin plan 87 (bugs B13 + B14, the maintainer's call 2). The real "Where AI runs" section is
- * drawn on a Deck with models installed and "Update AI & models" is pressed, then read as a person
+ * drawn on a Deck with models installed and "Update the AI" is pressed, then read as a person
  * would see it: no box of any kind opens; the line under the button shows the stage and the newest
  * download progress while the run goes on; the last line is the run's own result sentence (with the
  * version now answering) or, when the run is refused or fails, the reason in plain words. All of it is
@@ -79,7 +79,7 @@ function draw() {
 let status: Record<string, unknown> = IDLE;
 const pressUpdate = async () => {
   await screen.findByText("Installed: 1");
-  const btn = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+  const btn = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
   await act(async () => void fireEvent.click(btn));
 };
 
@@ -95,7 +95,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("Update AI & models, in place", () => {
+describe("Update the AI, in place", () => {
   it("opens no box, shows the moving progress line, then the done line from the status", async () => {
     setRpcHandler("start_local_ollama_setup", () => {
       status = RUNNING;
@@ -150,7 +150,7 @@ describe("Update AI & models, in place", () => {
     const cancel = screen.getByLabelText("Cancel local Ollama setup") as HTMLButtonElement;
     expect(cancel.disabled).toBe(false);
     expect(cancel.getAttribute("aria-disabled")).toBeNull();
-    expect(screen.getByText("Updating AI & models")).toBeTruthy();
+    expect(screen.getByText("Updating the AI")).toBeTruthy();
     expect(screen.getByText("From ollama.com, github.com and 3 more")).toBeTruthy();
     // The installer's own lines go to the plugin's log only (plan 105, small question 2).
     expect(screen.queryByLabelText("Local Ollama setup log")).toBeNull();

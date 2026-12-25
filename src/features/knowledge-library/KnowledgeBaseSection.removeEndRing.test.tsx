@@ -1,7 +1,7 @@
 /**
  * Title: Where the highlight is when the library's removal ends
  *
- * Purpose: When "Removing the library…" ends, Remove goes and "Update knowledge base" turns into "Download knowledge
+ * Purpose: When "Removing the library…" ends, Remove goes and "Update" turns into "Download knowledge
  * base". With the highlight on Remove nothing held it afterwards until one Down (on the Deck,
  * plan114-B46-LIBRARY-REMOVE.json). Read Steam's own ring (the `gpfocus` marker the stand-in moves only on Steam's
  * transfer) for each place the highlight may stand at that moment: on Remove it goes to Download; anywhere else it
@@ -23,7 +23,7 @@ import { resetModalReturnFocusRegistry } from "../../shared/dpad/modalReturnFocu
 import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import { putSteamRingOn, steamRingHolder } from "../../test-harness/steamRing";
 
-const DOWNLOAD = "Download knowledge base";
+const DOWNLOAD = "Download";
 let installed = true;
 let finish: () => void = () => {};
 let fail: () => void = () => {};
@@ -104,17 +104,17 @@ describe("the highlight when the library's removal ends", () => {
   });
 
   it("on Update, which only changes its words: it stays on that button", async () => {
-    await removingWithRingOn(() => buttonOf("Update knowledge base"));
-    const update = buttonOf("Update knowledge base");
+    await removingWithRingOn(() => buttonOf("Update"));
+    const update = buttonOf("Update");
     await end();
     expect(steamRingHolder()).toBe(update);
     expect(update.textContent).toContain(DOWNLOAD);
   });
 
   it("on the switch above: it stays", async () => {
-    await removingWithRingOn(() => screen.getByLabelText("Use local knowledge base"));
+    await removingWithRingOn(() => screen.getByLabelText("Use the game notes"));
     await end();
-    expect(ringText()).toBe("Use local knowledge base");
+    expect(ringText()).toBe("Use the game notes");
   });
 
   it("on a control outside the section: it stays", async () => {
@@ -163,6 +163,6 @@ describe("the highlight when a first download ends", () => {
     act(() => putSteamRingOn(cancel));
     running = false;
     await screen.findByText("Remove", {}, { timeout: 8000 });
-    await waitFor(() => expect(ringText()).toContain("Update knowledge base"));
+    await waitFor(() => expect(ringText()).toContain("Update"));
   }, 20000);
 });

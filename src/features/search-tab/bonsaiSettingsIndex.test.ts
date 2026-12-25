@@ -106,18 +106,18 @@ describe("matching a typed word", () => {
     ["stt model", "Voice input"],
     ["speech model", "Voice input"],
     ["ollama", "AI models"],
-    ["knowledge base", "Use local knowledge base"],
-    ["game notes", "Use local knowledge base"],
-    ["connection tuning", "Custom timeouts"],
-    ["waiting and memory", "Custom timeouts"],
-    ["ai & models", "Run AI on this Deck"],
+    ["knowledge base", "Use the game notes"],
+    ["game notes", "Use the game notes"],
+    ["connection tuning", "Set my own wait limits"],
+    ["waiting and memory", "Set my own wait limits"],
+    ["ai & models", "Run the AI on this Deck"],
   ])("%s finds %s, the old names among them", (word, label) => {
     expect(labels(word)).toContain(label);
   });
 
-  it("finds the memory bar, AI in memory, for 'free memory', and Keep models loaded beside it for 'memory' (plan 108b)", () => {
+  it("finds the memory bar, AI in memory, for 'free memory', and Keep the AI ready beside it for 'memory' (plan 108b)", () => {
     expect(labels("free memory")).toEqual(["AI in memory"]);
-    expect(labels("memory")).toEqual(expect.arrayContaining(["Keep models loaded", "AI in memory"]));
+    expect(labels("memory")).toEqual(expect.arrayContaining(["Keep the AI ready", "AI in memory"]));
   });
 
   it("finds nothing for a word only Steam knows, or for one letter", () => {

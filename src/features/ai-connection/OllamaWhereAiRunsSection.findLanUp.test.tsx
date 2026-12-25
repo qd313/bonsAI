@@ -66,7 +66,7 @@ import { resetFakeDeckyRpc, setRpcHandler } from "../../test-harness/fakeDeckyRp
 import { markSettingsLoaded, resetSettingsLoadedSignalForTests } from "../settings/settingsLoadedSignal";
 import { tabMdnsDiscovery } from "./mdnsDiscoveryStore";
 
-const RUN = "Run AI on this Deck";
+const RUN = "Run the AI on this Deck";
 const START = "Start the AI with the Deck";
 const SAVE = "Save current PC address as quick host";
 const ADDRESS = "PC address";

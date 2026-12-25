@@ -1,7 +1,7 @@
 /**
  * Title: The ring comes back after the library's Update and Pull notices close
  *
- * Purpose: Pin plan 76 lane 2 follow-up, bugs 2 and 4. "Update knowledge base" and "Pull
+ * Purpose: Pin plan 76 lane 2 follow-up, bugs 2 and 4. "Update" and "Pull
  * nomic-embed-text" ask the download notice first (downloadNotice.tsx); when its box closed, the tab
  * was rebuilt and the ring went to the tab bar. Each button now tells the shell "it was me" while the
  * box is open:
@@ -51,7 +51,7 @@ async function draw() {
     />,
   );
   const pull = (await screen.findByText(/^Pull nomic-embed-text/)).closest("button") as HTMLButtonElement;
-  const update = screen.getByText("Update knowledge base").closest("button") as HTMLButtonElement;
+  const update = screen.getByText("Update").closest("button") as HTMLButtonElement;
   return { pull, update };
 }
 

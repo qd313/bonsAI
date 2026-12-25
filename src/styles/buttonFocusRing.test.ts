@@ -1,7 +1,7 @@
 /**
  * Title: A button that paints its own fill must carry a ring class
  * Purpose: Stop the invisible focus ring coming back. Roadmap "The highlight goes invisible on some
- *          tabs, starting with Down from 'Update AI & models'": the maintainer said it keeps coming
+ *          tabs, starting with Down from 'Update the AI'": the maintainer said it keeps coming
  *          back, and on 2026-10-02 the Deck showed why (plan79-P79-M2-OLLAMA-INVISIBLE.json). Steam
  *          shows focus on its own buttons by changing their fill through its `gpfocus` class. A
  *          button that sets `background` inline (the glass look, a tint) wins over that class rule,

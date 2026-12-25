@@ -79,7 +79,7 @@ describe("KnowledgeBaseSection download notice", () => {
 
   it("library Update: declined notice checks nothing", async () => {
     renderInstalled();
-    fireEvent.click(await screen.findByText("Update knowledge base"));
+    fireEvent.click(await screen.findByText("Update"));
     await waitFor(() => expect(hoisted.notices).toHaveLength(1));
     const sites = (hoisted.notices[0] as { site: string }[]).map((n) => n.site);
     expect(sites).toEqual(["https://huggingface.co", "https://github.com"]);

@@ -96,7 +96,7 @@ export function SettingsTabOllamaKeepAliveSlider(props: SettingsTabOllamaKeepAli
       className="bonsai-ollama-keepalive-slider"
       header={
         <>
-          Keep models loaded:{" "}
+          Keep the AI ready:{" "}
           <span style={{ color: "#9ce7ff", fontWeight: 700 }}>{OLLAMA_KEEP_ALIVE_CHIP_LABEL[value]}</span>
         </>
       }

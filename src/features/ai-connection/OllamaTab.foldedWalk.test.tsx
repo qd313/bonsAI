@@ -155,16 +155,16 @@ describe("the folded Ollama tab, every section open", () => {
         /* Every line, and a control of every section, in order. */
         const order = names(down);
         expect(order[0]).toMatch(/^AI and models/);
-        expect(order).toContain("Run AI on this Deck");
+        expect(order).toContain("Run the AI on this Deck");
         expect(order).not.toContain("Terse mode");
         /* The knob, the memory bar under it (plan 108b: the last control with the AI on this Deck), then Down once more onto the floating button (plan 93), where the walk holds. */
-        expect(order.slice(-3)).toEqual(["Keep models loaded", "AI in memory", "Close all sections"]);
+        expect(order.slice(-3)).toEqual(["Keep the AI ready", "AI in memory", "Close all sections"]);
         expect(order.length).toBeGreaterThanOrEqual(14);
         checkLandings(down, viewport, `${steam} down`);
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1): the memory bar, then the knob. */
-        expect(up.slice(0, 2).map((l) => l.name)).toEqual(["AI in memory", "Keep models loaded"]);
+        expect(up.slice(0, 2).map((l) => l.name)).toEqual(["AI in memory", "Keep the AI ready"]);
         expect(up[up.length - 1]!.name).toMatch(/^AI and models/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
@@ -173,7 +173,7 @@ describe("the folded Ollama tab, every section open", () => {
   }
 
   for (const [steam, onDeck] of RULES.flatMap((s) => [[s, true], [s, false]] as const)) {
-    /* With the AI on a PC the Keep models loaded knob is the tab's last row, and its strip is five lines (plan 108b). */
+    /* With the AI on a PC the Keep the AI ready knob is the tab's last row, and its strip is five lines (plan 108b). */
     it(`Steam's rule "${steam}", the AI ${onDeck ? "on this Deck" : "on a PC"}: wherever the walk puts the pane, the Open all button covers no row's words or arrow on view (plan 93)`, () => {
       setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
       const w = walk(DECK_PANE, steam, { ollamaLocalOnDeck: onDeck });
@@ -198,19 +198,19 @@ describe("the folded Ollama tab, every section open", () => {
     const seen = new Map<string, string>();
     for (const l of [w.enter(), ...w.walk("down")]) seen.set(l.name, l.stripText);
     expect(seen.has("Terse mode")).toBe(false);
-    expect(seen.get("Run AI on this Deck")).toBe("Run AI on this DeckOff: use a PC on your home network. On: AI runs on this device.");
-    expect(seen.get("Use local knowledge base")).toMatch(/Ground Strategy and troubleshooting Asks/);
+    expect(seen.get("Run the AI on this Deck")).toBe("Run the AI on this DeckOff: use a PC on your home network. On: AI runs on this device.");
+    expect(seen.get("Use the game notes")).toMatch(/Answers lean on notes saved on this Deck\./);
     expect(seen.get("AI models")).toBe("");
     for (const [name, text] of seen) if (/ section(:|$)/.test(name)) expect(text, name).toBe("");
     w.unmount();
   });
 
-  it("the Keep models loaded knob's strip says what the slider does and what happens while a game runs (plan 108b, board 7 card A)", () => {
+  it("the Keep the AI ready knob's strip says what the slider does and what happens while a game runs (plan 108b, board 7 card A)", () => {
     setAllSections(OLLAMA_FOLD_TAB, SECTION_IDS, true);
     const w = walk(MONITOR_PANE, "nearest");
     const knob = [w.enter(), ...w.walk("down")].find((l) => l.stop.closest("[data-bonsai-ollama-keepalive-thumb]"));
     expect(knob?.stripText).toBe(
-      "Keep models loaded" +
+      "Keep the AI ready" +
         "How long the AI stays in memory after an answer. Longer means the next answer starts sooner. While a game runs, " +
         "the Deck's own AI is let go about a minute after each answer, and at once when a game starts.",
     );
@@ -267,7 +267,7 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     await new Promise((r) => setTimeout(r, 0));
   });
   const kbStops = (landings: FoldedLanding[]) =>
-    names(landings).filter((n) => /Use local knowledge base|Update knowledge base|Remove|Clear|^Waiting and memory/.test(n));
+    names(landings).filter((n) => /Use the game notes|^Update$|Remove|Clear|^Waiting and memory/.test(n));
 
   beforeEach(() => {
     resetFakeDeckyRpc();
@@ -291,8 +291,8 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
       const down = [w.enter(), ...w.walk("down")];
       expect(repeats(down), names(down).join(" | ")).toBe(0);
       expect(kbStops(down)).toEqual([
-        "Use local knowledge base",
-        "Update knowledge base",
+        "Use the game notes",
+        "Update",
         "Clear",
         expect.stringMatching(/^Waiting and memory/),
       ]);
@@ -302,8 +302,8 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
       expect(kbStops(up)).toEqual([
         expect.stringMatching(/^Waiting and memory/),
         "Clear",
-        "Update knowledge base",
-        "Use local knowledge base",
+        "Update",
+        "Use the game notes",
       ]);
       checkLandings(up, DECK_PANE, `${steam} up`);
       w.unmount();
@@ -317,22 +317,22 @@ describe("the Knowledge base section with lowered notes (plan 100)", () => {
     const down = [w.enter(), ...w.walk("down")];
     expect(repeats(down)).toBe(0);
     expect(kbStops(down)).toEqual([
-      "Use local knowledge base",
-      "Update knowledge base",
+      "Use the game notes",
+      "Update",
       expect.stringMatching(/^Waiting and memory/),
     ]);
     const up = w.walk("up");
     expect(kbStops(up)).toEqual([
       expect.stringMatching(/^Waiting and memory/),
-      "Update knowledge base",
-      "Use local knowledge base",
+      "Update",
+      "Use the game notes",
     ]);
     w.unmount();
   });
 });
 
 /* ---- Left out to Steam's menu (plan 105, lane C5, row P105-LEFT-TO-MENU-01) ---- */
-/** The Ollama tab with its Keep models loaded slider holding its own value, as the plugin's settings do. */
+/** The Ollama tab with its Keep the AI ready slider holding its own value, as the plugin's settings do. */
 function LiveSliders(o: Partial<OllamaTabProps>) {
   const [ollamaKeepAlive, setOllamaKeepAlive] = useState<OllamaTabProps["ollamaKeepAlive"]>("5m");
   return (
@@ -359,7 +359,7 @@ describe("Left out to Steam's menu at every stop of the Ollama tab (plan 105, la
       });
       const knob = (stop: HTMLElement, name: string) =>
         stop.closest("[data-bonsai-ollama-keepalive-thumb]") ? "Keep loaded knob" : name;
-      /* Room for Keep models loaded to step down all its stops before its two holds. */
+      /* Room for Keep the AI ready to step down all its stops before its two holds. */
       const outcomes = leftsDownWalk(w, steamRingWorld, 16, knob);
       const said = outcomes.map(([n, o]) => `${n}: ${o.join(" ")}`).join("\n");
       expect(outcomes.length, said).toBeGreaterThanOrEqual(15);

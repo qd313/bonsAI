@@ -70,7 +70,7 @@ describe("the first screen, as drawn", () => {
     for (const words of [
       "AI engine (Ollama)about 1.5 GB · neededollama.com, github.com, githubusercontent.com",
       "Answer model gemma4:e2b-it-qatabout 4.3 GB · neededregistry.ollama.ai, cloudflarestorage.com",
-      `${NOTE}about 270 MB · for the knowledge baseregistry.ollama.ai, cloudflarestorage.com`,
+      `${NOTE}about 270 MB · for the game notesregistry.ollama.ai, cloudflarestorage.com`,
       `${SPEECH}about 230 MB · for voice input, ticks with the row belowhuggingface.co`,
       `${VOICE}about 500 MB · compilers from archive.ubuntu.com, security.ubuntu.comghcr.io`,
       "Internet downloadsLets bonsAI download the AI, its models and the game notes. Off: nothing downloads.",

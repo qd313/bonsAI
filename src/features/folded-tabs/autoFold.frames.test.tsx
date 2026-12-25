@@ -46,7 +46,7 @@ beforeEach(() => {
   );
   setRpcHandler("get_ollama_local_autostart_status", () => ({ installed: true, enabled: false, running: true, reason: LATE_LINE }));
   /*
-   * The library installed, as on the Deck ("Update knowledge base"): a knowledge section that opens reads "Not
+   * The library installed, as on the Deck ("Update"): a knowledge section that opens reads "Not
    * installed" until its status comes back, then its installed lines, a block of another height.
    */
   setRpcHandler("get_rag_corpus_status", () =>
@@ -106,8 +106,8 @@ async function landAndRead(
 }
 
 describe("the ringed row read at every frame after a landing that changes a section above it", () => {
-  it("Up onto Use local knowledge base: Where AI runs reopens above and draws its late status line; the row never moves", async () => {
-    const { w, l, base, readings } = await landAndRead(OLLAMA_CASE, "up", "Use local knowledge base");
+  it("Up onto Use the game notes: Where AI runs reopens above and draws its late status line; the row never moves", async () => {
+    const { w, l, base, readings } = await landAndRead(OLLAMA_CASE, "up", "Use the game notes");
     expect(Math.abs(l.held), "Where AI runs opened above the ring and the row was held").toBeGreaterThan(1);
     /* The late line did come in during the frames read, above the row. */
     const where = w.container.querySelector<HTMLElement>('[data-bonsai-fold-section="where"]')!;
@@ -118,8 +118,8 @@ describe("the ringed row read at every frame after a landing that changes a sect
 
   /* The other landings the Deck measured (plan105-P105-SECTIONS-AUTO-01.json). */
   const others: [TabCase, "down" | "up", string][] = [
-    [OLLAMA_CASE, "down", "Keep models loaded"],
-    [OLLAMA_CASE, "up", "Custom timeouts"],
+    [OLLAMA_CASE, "down", "Keep the AI ready"],
+    [OLLAMA_CASE, "up", "Set my own wait limits"],
     [SETTINGS_CASE, "down", "Answer as a character"],
     [SETTINGS_CASE, "down", "Character"],
   ];
@@ -160,10 +160,10 @@ describe("the ringed row read at every frame after a landing that changes a sect
     const w = walk(OLLAMA_CASE, DECK_PANE, "nearest");
     w.enter();
     w.walk("down", BOUND);
-    pressUntil(w, "up", "Use local knowledge base");
+    pressUntil(w, "up", "Use the game notes");
     w.press("down");
     await settle();
-    expect(w.press("up")?.name).toBe("Use local knowledge base");
+    expect(w.press("up")?.name).toBe("Use the game notes");
     /* The next press comes before the reply that draws Where AI runs' late line. */
     expect(w.press("up")).not.toBeNull();
     const scroll = w.scrollTop();
@@ -179,7 +179,7 @@ describe("the ringed row read at every frame after a landing that changes a sect
      * The page turn's drawing (tabTurnMotion.ts) with a stand-in for the element's own animate(), which jsdom lacks.
      * The pane's own `scroll` event is sent straight after every press and at every frame read, so a drawing that was
      * asked for would start. Presses 0.6 s apart, as on the Deck. Some held landings here also turn the page by the
-     * plan's own step (Down onto Keep models loaded, Up onto Custom timeouts: 137.6 px), the case the rule is for.
+     * plan's own step (Down onto Keep the AI ready, Up onto Set my own wait limits: 137.6 px), the case the rule is for.
      * The test setup's Steam has a game running, which holds every drawing still: here nothing runs.
      */
     const originalRunningApp = Router.MainRunningApp;

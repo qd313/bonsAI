@@ -58,7 +58,7 @@ export function rememberStarterLeftOut(leftOut: readonly StarterLeftOut[]): void
 }
 
 const LEFT_OUT_WORDS: Record<StarterLeftOut, { what: string; offer: string }> = {
-  note_search: { what: "the note-search model", offer: "The knowledge base offers it when you use it." },
+  note_search: { what: "the note-search model", offer: "The game notes offer it when you use them." },
   voice: { what: "the speech models and the voice engine", offer: "Voice input offers them the first time you use it." },
 };
 

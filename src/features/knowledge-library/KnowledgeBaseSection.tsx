@@ -422,8 +422,8 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       ) {
         sessionStorage.setItem(KB_UNAVAILABLE_SESSION_KEY, "1");
         toaster.toast({
-          title: "Knowledge base unavailable",
-          body: "Strategy cards are off until you download the corpus or turn off Use local knowledge base.",
+          title: "Game notes unavailable",
+          body: "Answers get no game notes until you download them or turn off Use the game notes.",
           duration: 6000,
         });
       }
@@ -495,7 +495,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
             if (sessionStorage.getItem(KB_FAILURE_TOAST_KEY) !== errKey) {
               sessionStorage.setItem(KB_FAILURE_TOAST_KEY, errKey);
               toaster.toast({
-                title: "Knowledge base download failed",
+                title: "Game notes download failed",
                 body: st.error,
                 duration: 12000,
               });
@@ -570,15 +570,15 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
         setDownloadBusy(false);
         toaster.toast({
           title: "Download not started",
-          body: out?.reason ?? "Could not start knowledge base download.",
+          body: out?.reason ?? "Could not start the game notes download.",
           duration: 8000,
         });
         return;
       }
       kbLibraryJobAccepted();
       toaster.toast({
-        title: "Downloading knowledge base",
-        body: "Offline strategy corpus — small download, should finish quickly.",
+        title: "Downloading game notes",
+        body: "A small download, it should finish quickly.",
         duration: 6000,
       });
       // Only a fresh install (this branch) offers the meaning-search model once it
@@ -631,7 +631,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
           setNomicPullStarted(true);
           toaster.toast({
             title: "Pulling nomic-embed-text",
-            body: "Watch progress in Ollama → AI & models.",
+            body: "Watch progress under AI and models.",
             duration: 6000,
           });
           return;
@@ -779,10 +779,10 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
     onBeforeDeckyModal();
     const handle = showModal(
       <TwoButtonConfirmModal
-        title="Remove knowledge base?"
+        title="Remove the game notes?"
         body={
           <div className="bonsai-prose" style={{ fontSize: textPx(12), lineHeight: 1.45, color: "#cdd9e6", textAlign: "left" }}>
-            Deletes the offline knowledge base from disk. Answers won&apos;t use its game notes until you download it
+            Deletes the game notes from disk. Answers won&apos;t use them until you download them
             again.
           </div>
         }
@@ -850,7 +850,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
       <PanelSectionRow>
         <div className="bonsai-settings-bleed" style={{ width: "100%" }}>
           <DenseSwitchRow
-            label="Use local knowledge base"
+            label="Use the game notes"
             help={OLLAMA_ROW_HELP.useKnowledgeBase}
             hostRef={toggleHost}
             checked={useLocalKnowledgeBase}
@@ -889,7 +889,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                   </>
                 ) : isHttpsOllamaAddress(ollamaIp) ? (
                   <>
-                    Use an http:// Ollama address on the Ollama tab, then install{" "}
+                    Use an http:// Ollama address on the AI tab, then install{" "}
                     <strong>nomic-embed-text</strong> there for Keyword + meaning search.
                   </>
                 ) : (
@@ -924,7 +924,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                     }}
                   >
                     {nomicPullStarted
-                      ? "Pulling… (Ollama → AI & models)"
+                      ? "Pulling… (see AI and models)"
                       : nomicPullBusy
                         ? "Starting…"
                         : `Pull nomic-embed-text · ${MEANING_SEARCH_MODEL_NOTICE.size}`}
@@ -1002,7 +1002,7 @@ export const KnowledgeBaseSection: React.FC<Props> = ({
                 }}
               >
                 <KnowledgeBaseButtonLabel icon={installed ? <RefreshArrowIcon size={16} /> : <DownloadArrowIcon size={16} />}>
-                  {downloadBusy ? "Downloading…" : installed ? "Update knowledge base" : "Download knowledge base"}
+                  {downloadBusy ? "Downloading…" : installed ? "Update" : "Download"}
                 </KnowledgeBaseButtonLabel>
               </Button>
             </Focusable>

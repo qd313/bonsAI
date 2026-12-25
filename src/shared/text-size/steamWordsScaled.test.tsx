@@ -70,7 +70,7 @@ describe("Text size reaches the words inside Steam's own controls", () => {
     }
   });
 
-  it("Developer: the words in the Install seed knowledge base and Jump to Steam Input buttons follow Text size (16 at Normal)", () => {
+  it("Developer: the words in the Install seed game notes and Jump to Steam Input buttons follow Text size (16 at Normal)", () => {
     const rows = [
       ...kbRows({ seedKbBusy: false, onInstall: () => {}, hybrid: false, setHybrid: () => {} }),
       ...diagnosticsRows({
@@ -85,7 +85,7 @@ describe("Text size reaches the words inside Steam's own controls", () => {
     ];
     for (const size of SIZES) {
       const { container, unmount } = inBox(size, <>{rows.map((r) => <div key={r.key}>{r.render({})}</div>)}</>);
-      for (const words of ["Install seed knowledge base", "Jump to Steam Input (running game)"]) {
+      for (const words of ["Install seed game notes", "Jump to Steam Input (running game)"]) {
         const button = Array.from(container.querySelectorAll<HTMLElement>("button")).find((b) => b.textContent === words);
         expect(button, words).toBeTruthy();
         expect(read(button!.querySelector("[data-bonsai-scaled-words]")!)).toBeCloseTo(16 * TEXT_SCALE[size], 5);

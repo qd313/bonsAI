@@ -1,7 +1,7 @@
 /**
  * Title: "Update Ollama?": yes puts the ring on the job card's Cancel, though the tab was thrown away behind the box
  *
- * Purpose: Closing a Decky box rebuilds the tab behind it, so the "Update AI & models" button that was pressed is
+ * Purpose: Closing a Decky box rebuilds the tab behind it, so the "Update the AI" button that was pressed is
  * gone by the time the person says yes. Pinned here on the real section: A on Update, the tab is really removed
  * (and a fresh one built, either while the box is still up or only after the yes), then the box's own Update is
  * pressed and the plugin shell's own after-box code runs. Steam's ring ends on the new card's Cancel both ways, never
@@ -247,7 +247,7 @@ describe("Yes on 'Update Ollama?' while the back end has not taken the run yet",
   });
 });
 
-describe("A on Update AI & models under the parental lock", () => {
+describe("A on Update the AI under the parental lock", () => {
   it("opens no box, says why, starts nothing, and leaves the ring on Update", async () => {
     await buildTab(true);
     await pressUpdate();

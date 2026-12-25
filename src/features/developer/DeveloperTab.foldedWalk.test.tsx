@@ -176,8 +176,8 @@ describe("the folded Developer tab, every section open", () => {
           "Answer style: Auto",
           "Length: Auto",
           "Thinking: Auto",
-          /^Knowledge base section/,
-          "Install seed knowledge base",
+          /^Game notes section/,
+          "Install seed game notes",
           "Hybrid retrieval (meaning search)",
           /^Diagnostics/,
           "On-screen debug HUD",
@@ -241,7 +241,7 @@ describe("the folded Developer tab, every section open", () => {
     const down = [w.enter(), ...w.walk("down")];
     expect(names(down).map((n) => n.split(" section")[0])).toEqual([
       "Answer tuning",
-      "Knowledge base",
+      "Game notes",
       "Diagnostics",
       "On-screen debug HUD",
       "Warm the Ask model at boot",
@@ -263,7 +263,7 @@ describe("the folded Developer tab, every section open", () => {
     const seen = new Map<string, string>();
     for (const l of [w.enter(), ...w.walk("down", 80)]) seen.set(l.name, l.stripText);
     expect(seen.get("Warm the Ask model at boot")).toMatch(/^Warm the Ask model at bootLoads the default Ask model into memory/);
-    expect(seen.get("Install seed knowledge base")).toMatch(/Installs the library built with this plugin, for testing\. Players download the library from the Ollama tab\./);
+    expect(seen.get("Install seed game notes")).toMatch(/Installs the library built with this plugin, for testing\. Players download the library from the AI tab\./);
     expect(seen.get("Frozen test chips")).toMatch(/^Frozen test chipsA list works from 3 questions on, and this one has 2\./);
     /* No words on a captured error or a Clear button: the strip hides. */
     expect(seen.get("first boom")).toBe("");

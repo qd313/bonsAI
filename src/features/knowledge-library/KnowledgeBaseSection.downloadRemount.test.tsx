@@ -34,7 +34,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 
-// Title: After a library download finishes, "Use local knowledge base" reads on, as the file does
+// Title: After a library download finishes, "Use the game notes" reads on, as the file does
 //
 // Purpose: Pin this: on the Deck, after Remove and then Download, the back end saved the switch on, but the screen still read OFF, also
 // after leaving the tab and returning, until a Text size change a minute later
@@ -49,12 +49,12 @@ beforeEach(() => {
   /** Download, a place chosen, the box closing (the screen is rebuilt), the notice saying yes. */
   async function downloadThroughRebuiltScreen() {
     mountScreen();
-    fireEvent.click(await screen.findByText("Download knowledge base"));
+    fireEvent.click(await screen.findByText("Download"));
     await waitFor(() => expect(hoisted.picker).not.toBeNull());
     act(() => hoisted.picker!.onPick("~/.bonsai/rag", "internal"));
     await waitFor(() => expect(hoisted.releaseNotice).not.toBeNull());
     act(() => rebuild());
-    expect(await screen.findByText("Download knowledge base")).toBeTruthy();
+    expect(await screen.findByText("Download")).toBeTruthy();
     await act(async () => hoisted.releaseNotice!(true));
     await waitFor(() => expect(screen.getByText("Downloading the library")).toBeTruthy());
   }
@@ -71,7 +71,7 @@ beforeEach(() => {
       await downloadThroughRebuiltScreen();
       expect(switchIsOn()).toBe(false);
       act(() => world.finishDownload());
-      await waitFor(() => expect(screen.getByText("Update knowledge base")).toBeTruthy(), { timeout: 5000 });
+      await waitFor(() => expect(screen.getByText("Update")).toBeTruthy(), { timeout: 5000 });
       await waitFor(() => expect(switchIsOn()).toBe(true), { timeout: 3000 });
       await act(() => new Promise<void>((r) => setTimeout(r, 600)));
       expect(switchIsOn()).toBe(true);
@@ -130,7 +130,7 @@ beforeEach(() => {
 
       // The first copy: Download, the location picker, a place chosen; the notice's box opens.
       const first = render(section());
-      fireEvent.click(await screen.findByText("Download knowledge base"));
+      fireEvent.click(await screen.findByText("Download"));
       await waitFor(() => expect(hoisted.picker).not.toBeNull());
       act(() => hoisted.picker!.onPick("~/.bonsai/rag", "internal"));
       await waitFor(() => expect(hoisted.releaseNotice).not.toBeNull());
@@ -138,7 +138,7 @@ beforeEach(() => {
       // The box closing rebuilds the tab: a new copy reads "Not installed" while the notice still waits.
       first.unmount();
       render(section());
-      expect(await screen.findByText("Download knowledge base")).toBeTruthy();
+      expect(await screen.findByText("Download")).toBeTruthy();
 
       // The notice says yes; the download starts (in the old copy's own code).
       await act(async () => hoisted.releaseNotice!(true));
@@ -146,7 +146,7 @@ beforeEach(() => {
       expect(screen.getByLabelText("Cancel the library download")).toBeTruthy();
 
       backend = "done";
-      await waitFor(() => expect(screen.getByText("Update knowledge base")).toBeTruthy(), { timeout: 5000 });
+      await waitFor(() => expect(screen.getByText("Update")).toBeTruthy(), { timeout: 5000 });
       expect(screen.queryByLabelText("Cancel the library download")).toBeNull();
       expect(screen.queryByText("Downloading the library")).toBeNull();
       expect(screen.getByText(/Installed/)).toBeTruthy();

@@ -5,7 +5,7 @@
  * Cancel stopped the run, the Cancel button was taken away with the ring on it, and no control held the
  * ring until the next Down. The real "Where AI runs" section is drawn on a Deck with a setup running,
  * the ring is put on Cancel, the back end then reports the run ended (cancelled, finished or failed),
- * and the ring has to be on "Update AI & models" once Cancel is gone.
+ * and the ring has to be on "Update the AI" once Cancel is gone.
  *
  * Does not: model Steam's own transfer. The test hands the Update row's `navRef` a TakeFocus that
  * focuses the button, the way Steam's node does; a second case has no TakeFocus at all, to pin the

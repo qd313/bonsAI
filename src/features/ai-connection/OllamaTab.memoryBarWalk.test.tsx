@@ -56,7 +56,7 @@ const RULES: SteamFocusScroll[] = ["nearest", "centerIfHidden", "center"];
 const RING_REACH = 4;
 const SECTION_IDS = OLLAMA_SECTIONS.map((s) => s.id);
 const BAR = "AI in memory";
-const KNOB = "Keep models loaded";
+const KNOB = "Keep the AI ready";
 
 /** The tab as the Deck had it: AI and models open (a first visit), then Waiting and memory opened by A on its line. */
 function deckWalk(viewport: number, steam: SteamFocusScroll, onDeck = true, stopHeight?: (stop: HTMLElement) => number | undefined) {
@@ -123,7 +123,7 @@ describe("Down from the knob lands on the memory bar, Down again on Open all, an
     const down = [w.enter(), ...w.walk("down")];
     const bar = down.find((l) => l.name === BAR)!;
     expect(bar.stripText).toBe(`${BAR}How much memory the AI is holding now. Press A to free it. The next answer then takes longer to start.`);
-    expect(down.find((l) => l.name === KNOB)!.stripText).toMatch(/^Keep models loadedHow long the AI stays in memory after an answer\./);
+    expect(down.find((l) => l.name === KNOB)!.stripText).toMatch(/^Keep the AI readyHow long the AI stays in memory after an answer\./);
     w.unmount();
   });
 

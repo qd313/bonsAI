@@ -72,15 +72,15 @@ export function useDeveloperToolActions({
     >("install_rag_corpus_local", { source_dir: SEED_KB_SOURCE_DIR });
     if (!out?.ok) {
       toaster.toast({
-        title: "Seed KB install failed",
-        body: out?.error ?? "Could not install seed knowledge base.",
+        title: "Seed game notes install failed",
+        body: out?.error ?? "Could not install seed game notes.",
         duration: 10000,
       });
       return;
     }
     await syncSettingsFromDisk();
     toaster.toast({
-      title: "Seed knowledge base installed",
+      title: "Seed game notes installed",
       body: `${out.version ?? "seed"} → ${out.install_path ?? "~/.bonsai/rag"}`,
       duration: 6000,
     });

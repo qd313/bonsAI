@@ -73,7 +73,7 @@ describe("the Ollama tab while an install or update runs", () => {
       expect(repeats(down), names(down).join(" | ")).toBe(0);
       const order = names(down);
       /* AI models stays under the card (plan 107 lane M2): the box can still be opened while a run goes. */
-      expect(order.slice(0, 6)).toEqual([expect.stringMatching(/^AI and models/), "Run AI on this Deck", "Start the AI with the Deck", CANCEL, "AI models", TEST]);
+      expect(order.slice(0, 6)).toEqual([expect.stringMatching(/^AI and models/), "Run the AI on this Deck", "Start the AI with the Deck", CANCEL, "AI models", TEST]);
       expect(order[6]).toMatch(/^Game notes/);
       expect(order.some((n) => /Update AI|Install Ollama|Browse/.test(n))).toBe(false);
       checkLandings(down, `${steam} down`);
@@ -81,7 +81,7 @@ describe("the Ollama tab while an install or update runs", () => {
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(names(up).filter((n) => n === CANCEL)).toHaveLength(1);
       // The same stops both ways: Up through AI and models is Down's order turned round.
-      expect(names(up).slice(-6)).toEqual([TEST, "AI models", CANCEL, "Start the AI with the Deck", "Run AI on this Deck", expect.stringMatching(/^AI and models/)]);
+      expect(names(up).slice(-6)).toEqual([TEST, "AI models", CANCEL, "Start the AI with the Deck", "Run the AI on this Deck", expect.stringMatching(/^AI and models/)]);
       checkLandings(up, `${steam} up`);
       w.unmount();
     });

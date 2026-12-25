@@ -1,5 +1,5 @@
 /**
- * Title: Update AI & models asks first, then runs in place; a refused start is a failed line on the tab
+ * Title: Update the AI asks first, then runs in place; a refused start is a failed line on the tab
  *
  * Purpose: Plan 87 (bug B14) took the box away so Update started at one press; plan 107 lane X1 (the maintainer's pick A,
  * board 6 tab 7) brought it back as "Update Ollama?" because that press starts a download of about 1.5 GB. The hook asks
@@ -59,7 +59,7 @@ beforeEach(() => {
   hoisted.asked = [];
 });
 
-describe("Update AI & models asks first, then runs in place", () => {
+describe("Update the AI asks first, then runs in place", () => {
   it("asks the download notice once and, on its yes, starts the setup; it opens no Steam box of its own", async () => {
     setRpcHandler("start_local_ollama_setup", () => ({ accepted: true }));
     const f = flow();

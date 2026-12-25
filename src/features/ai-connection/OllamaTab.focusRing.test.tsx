@@ -1,7 +1,7 @@
 /**
  * Title: Ollama tab buttons show a ring when the D-pad is on them
  * Purpose: Pin the fix for roadmap "The highlight goes invisible on some tabs, starting with Down from
- *          'Update AI & models'" (measured on the Deck 2026-10-02, plan79-P79-M2-OLLAMA-INVISIBLE.json:
+ *          'Update the AI'" (measured on the Deck 2026-10-02, plan79-P79-M2-OLLAMA-INVISIBLE.json:
  *          13 of 28 presses on this tab had focus on a fully visible button and drew nothing).
  * Used for: The AI models button.
  * Solves: Steam marks the focused control with its `gpfocus` class and shows focus on its own buttons

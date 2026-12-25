@@ -1,7 +1,7 @@
 /**
  * Title: The plugin screen around the library section, with a back end stand-in that has a disk
  *
- * Purpose: Draws what the Deck draws around the library section for the "Use local knowledge base" switch
+ * Purpose: Draws what the Deck draws around the library section for the "Use the game notes" switch
  * tests: the real settings hook (the switch is read from it, not from the section), the real session note
  * the hook is refilled from when a Decky box rebuilds the screen (bonsaiSessionSurvival.ts), and a back end
  * stand-in whose settings, library folder and download state live in one "disk" object. A test mounts the
@@ -29,7 +29,7 @@ import {
 import { ragCorpusStatusFixture, resetFakeDeckyRpc, setRpcHandler } from "./fakeDeckyRpc";
 import { defaultSettingsFixture } from "./rpcFixtures";
 
-const SWITCH = '[label="Use local knowledge base"]';
+const SWITCH = '[label="Use the game notes"]';
 
 /** What the switch reads, off the page (the stub switch keeps `checked` as a property, not an attribute). */
 export const switchIsOn = () =>

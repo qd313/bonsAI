@@ -1,5 +1,5 @@
 /**
- * Behavior tests for "Update knowledge base" saying what it did.
+ * Behavior tests for "Update" saying what it did.
  *
  * On the Deck (workshop:test-evidence/plan70-R5.json) pressing Update twice showed nothing on
  * screen, so there was no way to tell whether it had checked at all. These pin the fix: the
@@ -31,7 +31,7 @@ function renderInstalled() {
 const updateCalls = () => getRpcCallLog().filter((c) => c.method === "update_rag_corpus");
 
 async function pressUpdate() {
-  fireEvent.click(await screen.findByText("Update knowledge base"));
+  fireEvent.click(await screen.findByText("Update"));
 }
 
 describe("KnowledgeBaseSection Update reports its outcome", () => {
@@ -50,9 +50,9 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     let finish: (v: unknown) => void = () => {};
     setRpcHandler("update_rag_corpus", () => new Promise((resolve) => (finish = resolve)));
     renderInstalled();
-    await screen.findByText("Update knowledge base");
+    await screen.findByText("Update");
     vi.useFakeTimers();
-    fireEvent.click(screen.getByText("Update knowledge base"));
+    fireEvent.click(screen.getByText("Update"));
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(110_000);
@@ -69,9 +69,9 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
   it("never says Update failed when the screen's own deadline passes", async () => {
     setRpcHandler("update_rag_corpus", () => new Promise(() => {}));
     renderInstalled();
-    await screen.findByText("Update knowledge base");
+    await screen.findByText("Update");
     vi.useFakeTimers();
-    fireEvent.click(screen.getByText("Update knowledge base"));
+    fireEvent.click(screen.getByText("Update"));
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10 * 60_000);
@@ -181,7 +181,7 @@ describe("KnowledgeBaseSection Update reports its outcome", () => {
     expect(
       await screen.findByText("Update failed: Knowledge base download already running."),
     ).toBeTruthy();
-    expect(screen.getByText("Update knowledge base")).toBeTruthy();
+    expect(screen.getByText("Update")).toBeTruthy();
   });
 
   it("says plainly when the call itself fails", async () => {

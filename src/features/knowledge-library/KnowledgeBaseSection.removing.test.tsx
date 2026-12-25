@@ -118,7 +118,7 @@ describe("Remove on the knowledge library", () => {
     await act(async () => finish({ ok: true }));
     await waitFor(() => expect(screen.queryByText(REMOVING)).toBeNull());
     await waitFor(() => expect(screen.queryByText("Remove")).toBeNull());
-    expect(toasts.map((t) => t.title)).toContain("Knowledge base removed");
+    expect(toasts.map((t) => t.title)).toContain("Game notes removed");
   });
 
   it("the buttons drop Remove in the same update the line goes, before the status read answers", async () => {

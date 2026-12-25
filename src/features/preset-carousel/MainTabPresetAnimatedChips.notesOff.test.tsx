@@ -1,6 +1,6 @@
 /**
  * Title: With the notes switched off, no button from the notes
- * Purpose: Run the drawn suggestion row with "Use local knowledge base" off and see that nothing
+ * Purpose: Run the drawn suggestion row with "Use the game notes" off and see that nothing
  *          from the notes shows, in either look, with one chip or two, however long it runs.
  * Used for: The row above the question box. Seen on the Deck with Portal 2 running: the first
  *          buttons were general, and from the third change on the game's note buttons came back.

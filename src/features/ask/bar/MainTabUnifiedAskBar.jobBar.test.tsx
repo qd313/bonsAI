@@ -54,7 +54,7 @@ const MIC = "Voice input";
 const STOP = "Stop generation";
 const CLEAR = "Clear";
 const ASK = "Ask";
-const CANCEL = "Cancel: Updating AI & models";
+const CANCEL = "Cancel: Updating the AI";
 const BOX = "question box";
 const EARLIER = "An earlier answer";
 
@@ -144,7 +144,7 @@ const WITH_SHOT: Partial<MainTabUnifiedAskBarProps> = {
 };
 
 function startDownload() {
-  act(() => publishJob("ollama-setup", { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, cancelJob, Date.now() - 2000));
+  act(() => publishJob("ollama-setup", { title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, cancelJob, Date.now() - 2000));
 }
 
 function box(): HTMLElement {

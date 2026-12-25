@@ -1,7 +1,7 @@
 /**
  * Title: Update on the Ollama tab: the job card, its Cancel and the connection line
  *
- * Purpose: Pin what happens after a press on "Update AI & models" on the Ollama tab, once its "Update Ollama?" box is
+ * Purpose: Pin what happens after a press on "Update the AI" on the Ollama tab, once its "Update Ollama?" box is
  * answered yes: the buttons give way to one job card with the ring on its Cancel, a second press in the first half
  * second cancels nothing, a Cancel shows its result within a second (on the tab and on the bar), and the connection
  * line keeps its height. Each block below says what it pins.
@@ -36,7 +36,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 // Title: Update on the Ollama tab: the buttons give way to the job card, and the ring is on its Cancel at once
 //
 // Purpose: Pin, at the level the Deck check reads, Steam's own ring
-// (the `gpfocus` marker the stand-in moves only on Steam's transfer): A on "Update AI & models" swaps Update
+// (the `gpfocus` marker the stand-in moves only on Steam's transfer): A on "Update the AI" swaps Update
 // for one job card (AI models stays under it) and the ring is on the card's Cancel on the same press;
 // a second A in the first half second
 // cancels nothing (a double press cannot start and cancel at once); a later A cancels once and the card reads
@@ -84,7 +84,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
     await act(async () => void fireEvent.click(byLabel(UPDATE)!));
   }
 
-  describe("Update AI & models becomes one job card", () => {
+  describe("Update the AI becomes one job card", () => {
     beforeEach(() => {
       resetFakeDeckyRpc();
       resetSettingsLoadedSignalForTests();
@@ -108,7 +108,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
       await waitFor(() => expect(ringName()).toBe(CANCEL));
       expect(byLabel(UPDATE)).toBeNull();
       expect(byLabel(MODELS)).not.toBeNull();
-      expect(screen.getByText("Updating AI & models")).toBeTruthy();
+      expect(screen.getByText("Updating the AI")).toBeTruthy();
     });
 
     it("a second A in the first half second cancels nothing; a later A cancels once and the card says it is stopping", async () => {
@@ -238,7 +238,7 @@ vi.mock("../downloads/downloadNotice", async (orig) => ({
 {
   const UPDATE = "Update AI engine and installed models";
   const CANCEL = "Cancel local Ollama setup";
-  const BAR_CANCEL = "Cancel: Updating AI & models";
+  const BAR_CANCEL = "Cancel: Updating the AI";
   const BAR = "[data-bonsai-job-bar]";
   const RUNNING = { phase: "running", stage: "install", profile: "update_installed", done: false, accepted: true };
   const CANCELLED = { phase: "cancelled", stage: "", profile: "update_installed", error: "Cancelled.", done: true };

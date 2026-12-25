@@ -130,7 +130,7 @@ const TEST = "Test connection to Ollama";
 const FIND = "Find Ollama on LAN via mDNS";
 const SAVE = "Save current PC address as quick host";
 const ADDRESS = "PC address";
-const RUN = "Run AI on this Deck";
+const RUN = "Run the AI on this Deck";
 const START = "Start the AI with the Deck";
 /** The stops of the first section in a walk: everything before the Game notes line. */
 const firstSection = (order: string[]) => order.slice(0, order.findIndex((n) => lineName(n) === "Game notes"));
@@ -195,7 +195,7 @@ describe("the Ollama tab's sections", () => {
 describe("the Ollama tab walked with the D-pad", () => {
   for (const s of STATES) {
     for (const steam of RULES) {
-      it(`with ${s.label}, every section open, Steam's rule "${steam}": Down passes AI models once inside the first section, ends on Open all; Up comes back from Keep models loaded; no stop twice`, () => {
+      it(`with ${s.label}, every section open, Steam's rule "${steam}": Down passes AI models once inside the first section, ends on Open all; Up comes back from Keep the AI ready; no stop twice`, () => {
         setAllSections(OLLAMA_FOLD_TAB, ALL, true);
         const w = walk(steam, s.over);
         const down = [w.enter(), ...w.walk("down")];
@@ -216,7 +216,7 @@ describe("the Ollama tab walked with the D-pad", () => {
           expect(order[at - 1]).toMatch(/Test connection|Find Ollama on LAN/);
           expect(at + 1).toBe(kbLine);
         }
-        /* The tab's last control is Keep models loaded now; Down once more reaches the floating button. */
+        /* The tab's last control is Keep the AI ready now; Down once more reaches the floating button. */
         expect(order[order.length - 1]).toBe("Close all sections");
         const lastControl = down[down.length - 2]!;
         expect(lastControl.stop.closest("[data-bonsai-fold-section]")?.getAttribute("data-bonsai-fold-section")).toBe("tuning");
@@ -287,11 +287,11 @@ describe("four more states, walked with Steam's scroll, bounded, no stop twice",
       const down = [w.enter(), ...w.walk("down")];
       const order = names(down);
       expect(repeats(down), order.join(" | ")).toBe(0);
-      expect(firstSection(order).slice(1)).toEqual(["Run AI on this Deck", "Start the AI with the Deck", CANCEL, MODELS, TEST]);
+      expect(firstSection(order).slice(1)).toEqual(["Run the AI on this Deck", "Start the AI with the Deck", CANCEL, MODELS, TEST]);
       const up = w.walk("up");
       const back = names(up);
       expect(repeats(up), back.join(" | ")).toBe(0);
-      expect(firstSectionUp(back)).toEqual([TEST, MODELS, CANCEL, "Start the AI with the Deck", "Run AI on this Deck", order[0]]);
+      expect(firstSectionUp(back)).toEqual([TEST, MODELS, CANCEL, "Start the AI with the Deck", "Run the AI on this Deck", order[0]]);
       w.unmount();
     });
 

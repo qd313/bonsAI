@@ -46,7 +46,7 @@ function expectRingInsideCard(container: HTMLElement, thumbs: number) {
 
 describe("a slider knob at the end of its track keeps its ring inside the card", () => {
   it.each([OLLAMA_KEEP_ALIVE_ORDER[0], OLLAMA_KEEP_ALIVE_ORDER[OLLAMA_KEEP_ALIVE_ORDER.length - 1]])(
-    "Keep models loaded at %s",
+    "Keep the AI ready at %s",
     (value) => {
       const { container } = render(<SettingsTabOllamaKeepAliveSlider value={value} onChange={() => {}} />);
       expectRingInsideCard(container, 1);

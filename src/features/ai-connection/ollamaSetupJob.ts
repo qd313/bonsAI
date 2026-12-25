@@ -2,7 +2,7 @@
  * Title: The Ollama tab's install or update, as a job on the job card
  *
  * Purpose: Turns the local Ollama setup run's status (the back end's `get_local_ollama_setup_status`) into the job
- * card's words (runningJobs.ts): the title ("Updating AI & models", "Installing Ollama", "Setting up the AI"), what
+ * card's words (runningJobs.ts): the title ("Updating the AI", "Installing Ollama", "Setting up the AI"), what
  * it is doing now in plain words, how far and how fast, the sites, and how much of the whole run is done. While a
  * run goes and no Ollama tab is on screen to read its status (its section folded shut, another tab, a Decky box
  * rebuilding the tab), it reads the status itself every 1.5 seconds (several times a second after a Cancel), so the job ends when the run
@@ -37,7 +37,7 @@ const AWAKE = KEEP_AWAKE_LINE;
 
 type RunKind = "update" | "install" | "setup" | "pull";
 const TITLES: Record<RunKind, [string, string, string]> = {
-  update: ["Updating AI & models", "Stopping the update", "Update"],
+  update: ["Updating the AI", "Stopping the update", "Update"],
   install: ["Installing Ollama", "Stopping the install", "Install"],
   setup: ["Setting up the AI", "Stopping the setup", "Setup"],
   /* The title is the run's own (pullRunTitle: the name, or how many); the noun is not used, the result has its own words. */

@@ -75,7 +75,7 @@ interface TabWalkOptions {
    * `el.focus()`, as Ollama's and Settings' Up and Down hops did) or "helper" (the same hops through
    * `focusInTabBody`, as they do now). A plain `focus()` scrolls the browser's way BEFORE its focus event, a control
    * wholly outside the padded band being put in the middle of the pane, which is where the Deck's M4 centred landings
-   * (Terse mode, Use local knowledge base) and the 367 px Up jump came from.
+   * (Terse mode, Use the game notes) and the 367 px Up jump came from.
    */
   focusVia?: "steam" | "plain" | "helper";
   /** Walk Down to the last control and back Up at once (the default); false leaves the walking to `press`. */

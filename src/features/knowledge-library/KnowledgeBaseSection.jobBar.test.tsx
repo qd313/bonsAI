@@ -64,7 +64,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
   const wait = (ms: number) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
 
   async function pressUpdate() {
-    fireEvent.click(await screen.findByText("Update knowledge base"));
+    fireEvent.click(await screen.findByText("Update"));
     await screen.findByLabelText("Cancel the library download");
   }
 
@@ -144,7 +144,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       view.rerender(<Panel onOllama />);
       expect(await screen.findByText(/version 2026\.09\.30/)).toBeTruthy();
       expect(screen.queryByLabelText("Cancel the library download")).toBeNull();
-      expect(screen.getByText("Update knowledge base")).toBeTruthy();
+      expect(screen.getByText("Update")).toBeTruthy();
     });
 
     it("a cancelled download that ends while you are away says so on the bar, without the red failure look", async () => {
@@ -205,7 +205,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
   }
 
   async function startUpdate(view: ReturnType<typeof render>) {
-    fireEvent.click(await screen.findByText("Update knowledge base"));
+    fireEvent.click(await screen.findByText("Update"));
     await screen.findByLabelText(CANCEL);
     await advance(600);
     return view;
@@ -247,7 +247,7 @@ import { beginKbLibraryJob, kbLibraryDoneSentence, resetKbLibraryJobForTests } f
       await advance(400);
       expect(screen.queryByText("Stopping the download")).toBeNull();
       expect(screen.queryByLabelText(CANCEL)).toBeNull();
-      expect(screen.getByText("Update knowledge base")).toBeTruthy();
+      expect(screen.getByText("Update")).toBeTruthy();
     });
 
     it("away from the tab: the bar leaves Stopping within 400 ms and says it was cancelled", async () => {

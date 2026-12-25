@@ -88,14 +88,14 @@ describe("usePluginSettings", () => {
     });
   });
 
-  it("a fresh install, with nothing saved, opens with Run AI on this Deck switched on", async () => {
+  it("a fresh install, with nothing saved, opens with Run the AI on this Deck switched on", async () => {
     setRpcHandler("load_settings", () => normalizeSettings({}));
     const { result } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));
     expect(result.current.ollamaLocalOnDeck).toBe(true);
   });
 
-  it("an install that saved Run AI on this Deck as off keeps it off", async () => {
+  it("an install that saved Run the AI on this Deck as off keeps it off", async () => {
     setRpcHandler("load_settings", () => normalizeSettings({ ollama_local_on_deck: false }));
     const { result } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));
@@ -377,7 +377,7 @@ describe("usePluginSettings", () => {
   });
 
   it("persistChangedSettingsNow saves a change at once, so closing the panel before the debounce does not lose it", async () => {
-    // Deck 2026-09-30: 'Run AI on this Deck' turned on -> a notice box opened and closed Quick
+    // Deck 2026-09-30: 'Run the AI on this Deck' turned on -> a notice box opened and closed Quick
     // Access within the 400 ms wait, the panel unmounted, and the change never reached disk.
     const { result, unmount } = renderHook(() => usePluginSettings());
     await waitFor(() => expect(result.current.settingsLoaded).toBe(true));

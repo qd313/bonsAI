@@ -1,7 +1,7 @@
 /**
- * Title: Update AI & models asks first: "Update Ollama?", with the size, the sites and the ring on Cancel
+ * Title: Update the AI asks first: "Update Ollama?", with the size, the sites and the ring on Cancel
  *
- * Purpose: Plan 107 lane X1, first half (board 6 tab 7, the maintainer's pick A). One press of A on "Update AI & models"
+ * Purpose: Plan 107 lane X1, first half (board 6 tab 7, the maintainer's pick A). One press of A on "Update the AI"
  * used to start a download of about 1.5 GB with Internet downloads on. Now the real section is drawn with models
  * installed, A is pressed on Update (the button's own click, as Steam delivers it) and what a person sees is read off the
  * box that opens: its title, the size, every site, a line saying how many community copies will not be updated, the
@@ -108,7 +108,7 @@ beforeEach(() => {
   markSettingsLoaded();
 });
 
-describe("A on Update AI & models with Internet downloads on", () => {
+describe("A on Update the AI with Internet downloads on", () => {
   it("opens 'Update Ollama?' with the size and every site, the ring on Cancel, and starts nothing yet", async () => {
     bridge(true);
     draw();
@@ -186,7 +186,7 @@ describe("A on Update AI & models with Internet downloads on", () => {
   });
 });
 
-describe("A on Update AI & models with Internet downloads off", () => {
+describe("A on Update the AI with Internet downloads off", () => {
   it("opens one box, 'Turn on internet downloads?', that carries the size, the sites and what its yes starts", async () => {
     bridge(false);
     draw();

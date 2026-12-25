@@ -46,7 +46,7 @@ export function PluginQuickStartInstructionsBody() {
         </strong>
         The AI can run in one of two places. Pick one on the <strong>Ollama</strong> tab.
         <br />
-        <strong>On this Deck:</strong> switch on <strong>Run AI on this Deck</strong>, then press{" "}
+        <strong>On this Deck:</strong> switch on <strong>Run the AI on this Deck</strong>, then press{" "}
         <strong>Install Ollama</strong>. It works anywhere, but it is slower while a game is running.
         <br />
         <strong>On a PC at home:</strong> install Ollama on that PC. Then type its address into{" "}

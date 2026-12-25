@@ -3,7 +3,7 @@
  *
  * Purpose: Pin the rows of the "Where AI runs" section that need nothing but the plain screen: the "Start the AI with
  * the Deck" toggle and its status line, the one automatic connection check after settings load, the message for an
- * https address, the ring coming back to "Update AI & models" after its box closes, and "Run AI on this Deck" turned
+ * https address, the ring coming back to "Update the AI" after its box closes, and "Run the AI on this Deck" turned
  * off in the middle of a run. Each block below says what it pins.
  *
  * Used for: the section's rows and their words (OllamaWhereAiRunsSection.tsx).
@@ -161,7 +161,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       markSettingsLoaded();
       rerender(sectionElement({ ollamaIp: "192.168.1.", ollamaLocalOnDeck: true }));
 
-      await screen.findByText("Update AI & models");
+      await screen.findByText("Update the AI");
       expect(probes().map((c) => c.args[0])).toEqual(["127.0.0.1:11434"]);
     });
 
@@ -181,11 +181,11 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       markSettingsLoaded();
       const { rerender } = render(sectionElement({ ollamaIp: "192.168.1.", ollamaLocalOnDeck: false }));
       rerender(sectionElement({ ollamaIp: "192.168.1.", ollamaLocalOnDeck: true }));
-      await screen.findByText("Update AI & models");
+      await screen.findByText("Update the AI");
 
       releaseSlow({ reachable: false, error: "Name or service not known" });
       await new Promise((r) => setTimeout(r, 20));
-      await waitFor(() => expect(screen.getByText("Update AI & models")).toBeTruthy());
+      await waitFor(() => expect(screen.getByText("Update the AI")).toBeTruthy());
       expect(screen.queryByText("Install Ollama")).toBeNull();
     });
   });
@@ -253,7 +253,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       expect(probes().length).toBeGreaterThan(0);
     });
 
-    it("turning 'Run AI on this Deck' off probes only the old plain address, then the https press sends nothing more", async () => {
+    it("turning 'Run the AI on this Deck' off probes only the old plain address, then the https press sends nothing more", async () => {
       // Round 2 (Deck 2026-09-30): the toggle's automatic check goes to whatever the field held
       // before, and logs a lookup failure for it. That is not the https press.
       const view = render(element("192.168.1."));
@@ -270,7 +270,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
   });
 }
 
-// Title: The ring comes back to "Update AI & models" after its box closes
+// Title: The ring comes back to "Update the AI" after its box closes
 //
 // Purpose: Pin the bug (roadmap: 'After the "Update Ollama and models?" box closes
 // with B, the ring goes to the Ollama tab bar'). Closing a Decky box rebuilds the tab behind it, so
@@ -300,7 +300,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
     );
   }
 
-  describe('"Update AI & models" and its box', () => {
+  describe('"Update the AI" and its box', () => {
     beforeEach(() => {
       resetFakeDeckyRpc();
       resetSettingsLoadedSignalForTests();
@@ -315,7 +315,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
     it("says it opened the box, so the shell knows where the ring goes back to", async () => {
       drawOnDeck();
-      const button = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+      const button = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
       expect(peekModalReturnFocus()).toBeNull();
 
       await act(async () => {
@@ -327,7 +327,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
     it("is the button the shell's restore reaches once the box closes", async () => {
       drawOnDeck();
-      const button = (await screen.findByText("Update AI & models")).closest("button") as HTMLButtonElement;
+      const button = (await screen.findByText("Update the AI")).closest("button") as HTMLButtonElement;
       await act(async () => {
         fireEvent.click(button);
       });
@@ -340,9 +340,9 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
   });
 }
 
-// Title: Turning "Run AI on this Deck" off while an install runs: the job carries on, so the card and the bar must too
+// Title: Turning "Run the AI on this Deck" off while an install runs: the job carries on, so the card and the bar must too
 //
-// Purpose: Switching "Run AI on this Deck" off
+// Purpose: Switching "Run the AI on this Deck" off
 // only hides the setup block; the install or update the back end is running does not stop. The tab used to tell the
 // job's memory "nothing is running" at that moment, so the card and the bar dropped a run that was still going (and
 // Cancel with them). Now the job stays: with the switch off the card is out of sight and the bar shows the run with
@@ -382,7 +382,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
   const bar = () => document.querySelector<HTMLElement>(BAR);
   const cancelCalls = () => getRpcCallLog().filter((c) => c.method === "cancel_local_ollama_setup").length;
 
-  describe("Run AI on this Deck turned off in the middle of a run", () => {
+  describe("Run the AI on this Deck turned off in the middle of a run", () => {
     beforeEach(() => {
       resetFakeDeckyRpc();
       resetSettingsLoadedSignalForTests();
@@ -401,9 +401,9 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       expect(bar()).toBeNull();
       view.rerender(<Panel runOnDeck={false} />);
       await waitFor(() => expect(bar()).not.toBeNull());
-      expect(bar()!.textContent).toContain("Updating AI & models");
+      expect(bar()!.textContent).toContain("Updating the AI");
       expect(screen.queryByLabelText(CANCEL)).toBeNull();
-      expect(screen.getByLabelText("Cancel: Updating AI & models")).toBeTruthy();
+      expect(screen.getByLabelText("Cancel: Updating the AI")).toBeTruthy();
     });
 
     it("Cancel from the bar still stops the run", async () => {
@@ -412,7 +412,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       view.rerender(<Panel runOnDeck={false} />);
       await waitFor(() => expect(bar()).not.toBeNull());
       await act(async () => new Promise<void>((r) => setTimeout(r, 520)));
-      fireEvent.click(screen.getByLabelText("Cancel: Updating AI & models"));
+      fireEvent.click(screen.getByLabelText("Cancel: Updating the AI"));
       await waitFor(() => expect(cancelCalls()).toBe(1));
       expect(bar()!.textContent).toContain("Stopping the update");
     });
@@ -435,7 +435,7 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
       view.rerender(<Panel runOnDeck />);
       await screen.findByLabelText(CANCEL);
       await waitFor(() => expect(bar()).toBeNull());
-      expect(screen.getByText("Updating AI & models")).toBeTruthy();
+      expect(screen.getByText("Updating the AI")).toBeTruthy();
     });
   });
 }

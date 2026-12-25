@@ -48,11 +48,22 @@ const DRAWN: DeveloperFoldValues = {
 type BoardItem = { t: string; label: string; desc?: string; descs?: string[]; sel?: number; post?: string };
 
 /** The board's data file, evaluated: its Developer rows, as the code had them on 2026-10-11. */
+/** The boards are older than the plain names (board 22, tab "names"): these are the only words that moved since. */
+const RENAMED: Array<[string, string]> = [
+  ["Knowledge base", "Game notes"],
+  ["Install seed knowledge base", "Install seed game notes"],
+  ["Use local knowledge base", "Use the game notes"],
+  ["the Ollama tab", "the AI tab"],
+  ["the knowledge base ranks cards", "the game notes rank cards"],
+  ["Off, it uses", "Off, they use"],
+];
+const renamed = (words: string) => RENAMED.reduce((w, [was, now]) => w.split(was).join(now), words);
+
 function boardDeveloperItems(): BoardItem[] {
   const file = path.join(repoRoot(), "docs", "demos", "mockup-board-2", "src", "42-tabs-data.js");
   const data = new Function(`${fs.readFileSync(file, "utf8")}; return TAB_DATA;`)() as Record<string, { items: BoardItem[] }>;
   /* The drawing still carries the decision number in one label; the tab does not show it. */
-  const items = data.Developer!.items.map((i) => ({ ...i, label: i.label?.replace(/ \(D\d+\)/, "") }));
+  const items = data.Developer!.items.map((i) => ({ ...i, label: i.label && renamed(i.label.replace(/ \(D\d+\)/, "")), desc: i.desc && renamed(i.desc), descs: i.descs?.map(renamed) }));
   /* Board 2 draws a fifth section, Animations, last. It is gone from the tab (plan 105). */
   const animations = items.findIndex((i) => i.t === "sec" && i.label === "Animations");
   return animations === -1 ? items : items.slice(0, animations);
@@ -77,7 +88,7 @@ describe("the Developer tab's section list", () => {
   it("names Answer tuning, then the four sections of the density drawing, less its Animations section (plan 105)", () => {
     expect(DEVELOPER_SECTIONS.map((s) => s.title)).toEqual([
       "Answer tuning",
-      "Knowledge base",
+      "Game notes",
       "Diagnostics",
       "Navigation",
       "Logging & exports",
@@ -146,7 +157,7 @@ describe("every Developer row's longer text, word for word against the board's d
       const words = item.descs ? item.descs[item.sel ?? 0] : item.desc;
       if (!words) continue;
       expect(mine[item.label], `no help for the board row "${item.label}"`).toBeDefined();
-      const drawn = item.label === DEVELOPER_ROW_LABELS.forceChips ? pickedTestRowWords().force : stripTags(words);
+      const drawn = item.label === DEVELOPER_ROW_LABELS.forceChips ? renamed(pickedTestRowWords().force) : stripTags(words);
       expect(mine[item.label], item.label).toBe(drawn);
       covered.add(item.label);
     }

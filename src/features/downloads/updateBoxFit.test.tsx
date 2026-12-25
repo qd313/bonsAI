@@ -1,7 +1,7 @@
 /**
  * Title: The "Update Ollama?" box fits the Deck's own screen (plan 107, lane X1)
  *
- * Purpose: The box A on "Update AI & models" opens (updateOllamaBox: the two site lines with the size, then the words that
+ * Purpose: The box A on "Update the AI" opens (updateOllamaBox: the two site lines with the size, then the words that
  * say what is downloaded and, when community copies are installed, that they will not be updated) is drawn as the plugin
  * asks for it, in the Deck's measured numbers with Steam's glide onto the ring's button (deckPopupFit.ts), the same way
  * the community-copy and starter boxes are. With Internet downloads on it opens with the title, the site lines, the words

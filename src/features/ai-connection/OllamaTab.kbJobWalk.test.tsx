@@ -78,17 +78,17 @@ describe("the Ollama tab while the knowledge library downloads", () => {
       expect(repeats(down), names(down).join(" | ")).toBe(0);
       const order = names(down);
       expect(order.filter((n) => n === CANCEL), order.join(" | ")).toHaveLength(1);
-      expect(order.some((n) => /Update knowledge base|Download knowledge base|^Remove/.test(n))).toBe(false);
-      // Between "Use local knowledge base" and the next section's line.
+      expect(order.some((n) => /^Update$|^Download$|^Remove/.test(n))).toBe(false);
+      // Between "Use the game notes" and the next section's line.
       const at = order.indexOf(CANCEL);
-      expect(order[at - 1], order.join(" | ")).toBe("Use local knowledge base");
+      expect(order[at - 1], order.join(" | ")).toBe("Use the game notes");
       expect(order[at + 1], order.join(" | ")).toMatch(/^Waiting and memory/);
       checkLandings(down, `${steam} down`);
       const up = w.walk("up");
       expect(repeats(up), names(up).join(" | ")).toBe(0);
       expect(names(up).filter((n) => n === CANCEL)).toHaveLength(1);
       const upAt = names(up).indexOf(CANCEL);
-      expect(names(up)[upAt + 1], names(up).join(" | ")).toBe("Use local knowledge base");
+      expect(names(up)[upAt + 1], names(up).join(" | ")).toBe("Use the game notes");
       checkLandings(up, `${steam} up`);
       w.unmount();
     });

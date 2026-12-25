@@ -34,7 +34,7 @@ afterEach(() => vi.useRealTimers());
 describe("what the card says", () => {
   it("a step with no percentage: plain words and moving stripes", () => {
     const face = ollamaSetupFace({ phase: "running", stage: "check", profile: "update_installed" }, "update");
-    expect(face).toMatchObject({ title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Checking what is installed", fraction: null });
+    expect(face).toMatchObject({ title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Checking what is installed", fraction: null });
     expect(face.sites).toBe("From ollama.com, github.com and 3 more");
   });
 

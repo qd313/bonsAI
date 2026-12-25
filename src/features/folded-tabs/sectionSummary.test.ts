@@ -13,23 +13,23 @@ describe("a folded section's summary, as the drawing writes it", () => {
   it("Where AI runs: two switches, each named", () => {
     expect(
       summarizeSection("Where AI runs", [
-        { kind: "switch", label: "Run AI on this Deck", on: true },
+        { kind: "switch", label: "Run the AI on this Deck", on: true },
         { kind: "switch", label: "Start the AI with the Deck", on: true },
-        { kind: "button", label: "Update AI & models" },
+        { kind: "button", label: "Update the AI" },
         { kind: "button", label: "Browse models…" },
         { kind: "button", label: "Test connection" },
       ]),
-    ).toBe("Run AI on this Deck on · Start the AI with the Deck on");
+    ).toBe("Run the AI on this Deck on · Start the AI with the Deck on");
   });
 
   it("Knowledge base (offline): one switch", () => {
     expect(
       summarizeSection("Knowledge base (offline)", [
-        { kind: "switch", label: "Use local knowledge base", on: true },
-        { kind: "button", label: "Update knowledge base" },
+        { kind: "switch", label: "Use the game notes", on: true },
+        { kind: "button", label: "Update" },
         { kind: "button", label: "Remove" },
       ]),
-    ).toBe("Use local knowledge base on");
+    ).toBe("Use the game notes on");
   });
 
   it("Reply style: the slider named after its section shows its value alone; the choice before the switch", () => {
@@ -45,10 +45,10 @@ describe("a folded section's summary, as the drawing writes it", () => {
   it("Connection tuning: a slider and a switch", () => {
     expect(
       summarizeSection("Connection tuning", [
-        { kind: "switch", label: "Custom timeouts", on: false },
-        { kind: "slider", label: "Keep models loaded", value: "5m" },
+        { kind: "switch", label: "Set my own wait limits", on: false },
+        { kind: "slider", label: "Keep the AI ready", value: "5m" },
       ]),
-    ).toBe("Keep models loaded: 5m · Custom timeouts off");
+    ).toBe("Keep the AI ready: 5m · Set my own wait limits off");
   });
 
   it("AI models: a button alone has nothing to sum up", () => {

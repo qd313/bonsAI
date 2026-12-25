@@ -2,7 +2,7 @@
  * Title: The install and update buttons leave no stale "return the ring here" note when no box opens
  *
  * Purpose: Pin the last part of the roadmap bug "A press that never opens its box (parental lock on)
- * can leave a stale note behind". "Update AI & models" asks the download notice first. With the kids lock on (or downloads on and the site seen) the notice answers
+ * can leave a stale note behind". "Update the AI" asks the download notice first. With the kids lock on (or downloads on and the site seen) the notice answers
  * at once and no box opens; the note the button armed must be taken back, or a later unrelated box
  * close would be pulled to these buttons. When a box does open and closes, the ring returns.
  *
@@ -53,7 +53,7 @@ async function press(label: string) {
   return btn;
 }
 
-const CASES = ["Update AI & models"];
+const CASES = ["Update the AI"];
 
 beforeEach(() => {
   resetFakeDeckyRpc();

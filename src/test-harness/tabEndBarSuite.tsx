@@ -23,7 +23,7 @@ import { resetNavFocusRegistry } from "../shared/dpad/navFocusRegistry";
 import { endJob, noteJobCardSeen, publishJob, resetRunningJobsForTests } from "../features/downloads/runningJobs";
 
 /** The bar's Cancel, as the running job below names it. */
-export const BAR_CANCEL = "Cancel: Updating AI & models";
+export const BAR_CANCEL = "Cancel: Updating the AI";
 const RULES: SteamScrollRule[] = ["top", "padded", "center"];
 
 export interface TabEndCase {
@@ -40,7 +40,7 @@ export interface TabEndCase {
 const cancelJob = vi.fn(() => Promise.resolve({}));
 /** A model download out of sight, started two seconds ago (past the half second a Cancel is ignored for). */
 export function startDownload(): void {
-  act(() => publishJob("ollama-setup", { title: "Updating AI & models", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, cancelJob, Date.now() - 2000));
+  act(() => publishJob("ollama-setup", { title: "Updating the AI", stoppingTitle: "Stopping the update", line1: "Downloading model 1 of 2", line2: "", sites: "From ollama.com", fraction: 0.43 }, cancelJob, Date.now() - 2000));
 }
 const flush = (ms = 200) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
 

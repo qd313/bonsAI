@@ -130,7 +130,7 @@ describe("Install Ollama with no models installed", () => {
   it("an engine that is up with no models offers them too", async () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: [] }));
     drawOnDeck();
-    await pressInstall("Update AI & models");
+    await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
     expect(hoisted.modals[0].props.title).toBe("Also install the starter models?");
   });
@@ -139,7 +139,7 @@ describe("Install Ollama with no models installed", () => {
     setRpcHandler("test_ollama_connection", () => ({ reachable: true, version: "0.12.0", models: ["qwen2.5vl:3b"] }));
     drawOnDeck();
     await screen.findByText("Installed: 1");
-    await pressInstall("Update AI & models");
+    await pressInstall("Update the AI");
     expect(hoisted.modals).toHaveLength(1);
     expect(hoisted.modals[0].props.title).toBe("Update Ollama?");
     expect(setupProfiles()).toEqual([]);

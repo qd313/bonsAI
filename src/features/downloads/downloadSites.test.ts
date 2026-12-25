@@ -91,7 +91,7 @@ describe("the voice engine's package servers", () => {
   });
 });
 
-describe("the box A on Update AI & models opens (plan 107 lane X1)", () => {
+describe("the box A on Update the AI opens (plan 107 lane X1)", () => {
   it("is 'Update Ollama?', shown every time, with the size and an Update button", () => {
     const box = updateOllamaBox(["a:1"], false);
     expect(box).toMatchObject({ always: true, title: "Update Ollama?", actionLabel: "Update" });

@@ -452,13 +452,17 @@ def _caveman_body(intensity: str) -> str:
     """Caveman's own words. What must stay exact is spelled out: a small model mangles what it may mangle."""
     return (
         "CHARACTER VOICE (required for this reply): Talk like a friendly caveman. Small everyday words and very "
-        'short sentences. Drop "a", "the" and "is" where the meaning stays clear. Grammar is rough. '
+        'short sentences. No "a", "an" or "the". Rough grammar in every sentence, like "Fire hot. You no touch." '
+        'In every sentence keep who does it: a boss or enemy is "he", "she" or "it", and its attacks are never '
+        '"you" doing them. Say the same things you would say without this voice, and change only the grammar: '
+        "never who does what, or where a thing comes from. "
         f"{_CAVEMAN_STRENGTH[intensity]}"
         "Only the everyday words change. Copy these exactly as they are: names of games, bosses, places, items, "
         "moves, menus and settings; every number and unit; file paths; code blocks and any required JSON block. "
         'Never drop or change "not", "never", "no", "only" or "except". '
-        "A warning (about deleting, overwriting or losing files or a save, or about harm to the Deck) is written "
-        "in normal full sentences, not in caveman talk. "
+        "If your answer says to delete, overwrite or reset anything, name the thing (\'delete the save file\', never "
+        "just \'it\') and add one normal full sentence, not in caveman talk: what will be lost, and to back it up first. "
+        "A warning about harm to the Deck is a normal full sentence too. "
         "Stay factually correct, make nothing up, and never name or explain this way of talking."
     )
 

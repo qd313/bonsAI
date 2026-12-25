@@ -44,7 +44,7 @@ class CavemanCharacterTests(unittest.TestCase):
                 self.assertNotIn("speak as", out.lower())
                 self.assertIn("every number and unit", out)
                 self.assertIn("names of games", out)
-                self.assertIn("A warning", out)
+                self.assertIn("warning", out)
                 self.assertIn("who does it", out)
                 self.assertIn("back it up first", out)
                 self.assertIn("JSON", out)

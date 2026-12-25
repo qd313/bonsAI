@@ -3,7 +3,7 @@
  *
  * Purpose: Draws the one button that turns a good answer into a proposed library note and the
  * one line under it: "Saved <file>. To send it in: <link>" once the file is written, or the words of a refusal
- * (with the Desktop permission off they name the Permissions tab). The Deck has no browser in the panel, so
+ * (with the Desktop permission off they name Permissions in Settings). The Deck has no browser in the panel, so
  * the link is plain text to copy or type. The button stays after the answer is rated.
  *
  * Used for: buildReplyActionsElement.tsx, which draws this between the note card and the Show details line and

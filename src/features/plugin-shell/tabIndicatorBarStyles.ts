@@ -80,7 +80,7 @@ const ACCENT = "var(--bonsai-ui-tab-lit, #52d88a)";
  * 4. Styles LB and RB: one fixed width each, dim, with a tap target that
  *    reaches into the bar's edge padding without moving anything.
  * 5. Styles the other tabs' icons: each its own tap target, a fixed width
- *    that never shrinks, so six tabs on the Deck's 300 points never crush
+ *    that never shrinks, so five tabs on the Deck's 300 points never crush
  *    an icon (a shrinking row once squeezed them to 15 on Permissions).
  * 6. Styles the current tab: its icon then its name, as one item at the
  *    tab's own place in the row; its width follows the name.
@@ -213,7 +213,7 @@ export function buildTabBarRules(root: string): string {
         }
         /* The tabs, in the strip's own order, spread from one end to the other: the first
            one flush after LB, the last flush before RB, the spare room shared out between them. Nothing
-           wraps and nothing shrinks: with the longest name at six tabs the row is still narrower than
+           wraps and nothing shrinks: with the longest name at five tabs the row is still narrower than
            the room between LB and RB (measured on the Deck), and if it ever were not, the
            bar's overflow: hidden clips the end rather than crushing an icon. */
         ${root} .bonsai-tab-bar__tabs {

@@ -23,7 +23,7 @@ async function downOntoSecond(loseFocusInBetween: boolean): Promise<number> {
   const TOPS = { first: 0, second: 200, far: 700 };
   render(
     <div className="TabContentsScroll" style={{ scrollPaddingTop: "116px", scrollPaddingBottom: "80px" }}>
-      <TabBodyFocusRoot id="about">
+      <TabBodyFocusRoot id="settings">
         {Object.keys(TOPS).map((k) => <button key={k} className="Focusable" tabIndex={0} data-row={k} />)}
       </TabBodyFocusRoot>
     </div>,

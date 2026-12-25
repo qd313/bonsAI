@@ -32,7 +32,7 @@
  *   - The count below is written as a comment rather than as a value anything can
  *     read. Nothing would use it, and an unused value fails one of the checks.
  *
- * 74 names at the time this was written.
+ * 73 names at the time this was written.
  */
 export type BonsaiRpcMethod =
   | "abort_background_game_ai"
@@ -61,7 +61,6 @@ export type BonsaiRpcMethod =
   | "forget_background_game_ai"
   | "free_ollama_memory_now"
   | "get_background_game_ai_status"
-  | "get_build_info"
   | "get_chat_slot"
   | "get_deck_ip"
   | "get_input_transparency"

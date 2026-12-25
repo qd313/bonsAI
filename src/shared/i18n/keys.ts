@@ -30,7 +30,6 @@ export type UiStringKey =
   | "toast.sessionCleared.title"
   | "toast.sessionCleared.body"
   | "toast.clearFailed.title"
-  | "about.replyLanguage.sectionTitle"
   | "about.replyLanguage.dropdownLabel"
   | "about.replyLanguage.hint"
   | "about.replyLanguage.systemDetected"

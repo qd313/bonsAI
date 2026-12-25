@@ -45,11 +45,11 @@
  *     │                           VoiceInputSettingsSection   │
  *     │ AI voice & personality <- its own file, see           │
  *     │                           SettingsTabCharacterSection │
- *     │ Permissions            <- hidden for now, see         │
+ *     │ Permissions            <- its own file, see           │
  *     │                           sections/PermissionsSection │
  *     │ Data                   <- its own file, see           │
  *     │                           SettingsTabDataSection      │
- *     │ About                  <- hidden for now, see         │
+ *     │ About                  <- its own file, see           │
  *     │                           sections/AboutSection       │
  *     └───────────────────────────────────────────────────────┘
  *
@@ -142,11 +142,8 @@ export type SettingsTabProps = {
   onResetSession: () => void;
   onClearAllPluginData: () => void | Promise<void>;
 
-  /**
-   * What the two sections moving in from tabs of their own need, Permissions and About, as one bundle. The plugin
-   * always passes it (useSettingsTabPayload.tsx).
-   */
-  movedSections?: { permissions: PermissionsSectionProps; about: AboutSectionProps };
+  /** What Permissions and About need, as one bundle. */
+  movedSections: { permissions: PermissionsSectionProps; about: AboutSectionProps };
 };
 
 /**
@@ -190,10 +187,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onCompleteDeckyModalClose,
   onResetSession,
   onClearAllPluginData,
-  movedSections,
+  movedSections: { permissions, about },
 }) => {
   const { chain, bodyRef } = useSettingsTabFocus();
-  const { permissions, about } = movedSections ?? {};
   const [screenshotNotice] = useScreenshotNotice();
   const older = settingsSectionSummaries({
     screenshotAttachmentPreset,
@@ -212,22 +208,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const up = (id: SettingsSectionId) => () => takeFoldLine(SETTINGS_FOLD_TAB, id);
   const down = (id: SettingsSectionId) => () => foldLineBelow(SETTINGS_FOLD_TAB, chain, id);
   const both = (id: SettingsSectionId) => ({ onMoveUp: up(id), onMoveDown: down(id) });
-  /** One section, or nothing for one that is not in the list (Permissions and About while their switch is off). */
-  const fold = (id: SettingsSectionId, children: React.ReactNode) => {
-    const section = SETTINGS_SECTIONS.find((x) => x.id === id);
-    return section ? (
-      <FoldedSection
-        key={id}
-        tab={SETTINGS_FOLD_TAB}
-        chain={chain}
-        id={id}
-        title={section.title}
-        summary={summaries[id]}
-      >
-        <div ref={bodyRef(id)}>{children}</div>
-      </FoldedSection>
-    ) : null;
-  };
+  const fold = (id: SettingsSectionId, children: React.ReactNode) => (
+    <FoldedSection
+      key={id}
+      tab={SETTINGS_FOLD_TAB}
+      chain={chain}
+      id={id}
+      title={SETTINGS_SECTIONS.find((x) => x.id === id)!.title}
+      summary={summaries[id]}
+    >
+      <div ref={bodyRef(id)}>{children}</div>
+    </FoldedSection>
+  );
 
   return (
     <div
@@ -331,9 +323,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
         {fold(
           "permissions",
-          permissions ? (
-            <PermissionsSection {...permissions} onMoveUpFromFirst={up("permissions")} onMoveDownFromLast={down("permissions")} />
-          ) : null,
+          <PermissionsSection {...permissions} onMoveUpFromFirst={up("permissions")} onMoveDownFromLast={down("permissions")} />,
         )}
 
         {fold(
@@ -352,7 +342,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
         {fold(
           "about",
-          about ? <AboutSection {...about} onMoveUpFromFirst={up("about")} onMoveDownFromLast={down("about")} /> : null,
+          <AboutSection {...about} onMoveUpFromFirst={up("about")} onMoveDownFromLast={down("about")} />,
         )}
       </FoldedColumn>
 

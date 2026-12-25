@@ -15,13 +15,11 @@
  *
  * Does not: Clear anything itself: the caller's `onResetSession` and `onClearAllPluginData` do.
  *
- * Focus: Up from the switch goes to the section's line, Down from the pair to the next line (here none:
- * Data is the last section, so the floating Open all button), both handed in by the tab. Up from that
- * button comes back to Clear cache..., the pair's entry button (useSettingsTabFocus.ts). The pair is one
- * `Focusable` with `flow-children="horizontal"`. Each of the two sits in a `Focusable` of its own too: Clear cache... for that Up
- * while the page has lost the browser's focus (CLEAR_CACHE_STOP), Clear all data... for Search (its "Clear all
- * data" jump, which has to land on it and not on the pair's entry button, Clear cache...). It sits inside a panel row, so it takes Steam's own 16 point inset
- * on each side like every other button on the tab.
+ * Focus: Up from the switch goes to the section's line, Down from the pair to the next line, both handed in by the
+ * tab. Up into the section comes back to Clear cache..., the pair's entry button (useSettingsTabFocus.ts). The pair is
+ * one `Focusable` with `flow-children="horizontal"`. Each of the two sits in a `Focusable` of its own too, with its
+ * own Steam node, so Search's jump to either lands on that very button. The pair sits inside a panel row, so it takes
+ * Steam's own 16 point inset on each side like every other button on the tab.
  */
 import React from "react";
 import { Button, Focusable, PanelSection, PanelSectionRow, showModal } from "@decky/ui";
@@ -46,9 +44,6 @@ export type SettingsTabDataSectionProps = {
   /** Down from the pair: the next line. */
   onMoveDownFromLast: () => boolean;
 };
-
-/** Clear cache...'s own Steam node, apart from the pair's (useSettingsTabFocus.ts reads it). */
-export const CLEAR_CACHE_STOP = "clear-cache-button";
 
 const CLEAR_BUTTON_STYLE: React.CSSProperties = {
   flex: 1,
@@ -100,7 +95,7 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
       <Focusable
         className="bonsai-settings-cache-row"
         flow-children="horizontal"
-        {...({ onMoveDown: onMoveDownFromLast, navRef: bonsaiSettingRowNav("clear-data") } as Record<string, unknown>)}
+        {...({ onMoveDown: onMoveDownFromLast } as Record<string, unknown>)}
         style={{
           width: "100%",
           minWidth: 0,
@@ -112,11 +107,10 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
           gap: 8,
         }}
       >
-        {/* Each of the pair is a stop of its own for a transfer: Up from the floating button while the page has lost its
-            focus lands on this one, whichever of the two Down left from. The wrapper takes the button's share of the row. */}
+        {/* The wrapper takes the button's share of the row. */}
         <Focusable
           style={{ flex: 1, minWidth: 0, display: "flex" }}
-          {...({ navRef: bonsaiSettingRowNav(CLEAR_CACHE_STOP) } as Record<string, unknown>)}
+          {...({ navRef: bonsaiSettingRowNav("clear-cache") } as Record<string, unknown>)}
         >
           <Button
             className={FOCUS_RING_BTN_CLASS}

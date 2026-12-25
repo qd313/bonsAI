@@ -9,7 +9,7 @@
  * themselves, only what they are allowed to do while the lock is active.
  *
  * Used for: The plugin's main screen, to work out which permissions are
- * actually in effect, and the banner on the Permissions tab; also tells
+ * actually in effect, and the banner on Permissions in Settings; also tells
  * the back end whenever the lock's state changes.
  *
  * Solves: Deciding safely when Steam has not actually said whether the

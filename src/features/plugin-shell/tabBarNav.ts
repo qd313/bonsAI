@@ -12,7 +12,7 @@
  *
  * Solves: Two things found by testing on a real Deck. First, the shoulder
  * buttons wrap around at the ends (pressing LB on the first tab, Search,
- * lands on About), so Left/Right have to wrap
+ * lands on the last one), so Left/Right have to wrap
  * the same way or the two ways of switching tabs would disagree with each
  * other. Second, the bar sits outside Steam's own tab container, so Steam
  * never even sees a shoulder button press while the ring is sitting on the
@@ -63,7 +63,7 @@ export function neighbourTab(tabIds: readonly string[], currentTab: string, step
 /**
  * Which tabs the bar draws beside the current one: the tabs before it, in strip order, on its
  * left, and the tabs after it, in strip order, on its right. Nothing wraps round here, so the first tab is
- * always the leftmost thing and About the rightmost; only LB, RB, Left and Right wrap (`neighbourTab`), and
+ * always the leftmost thing and the last tab the rightmost; only LB, RB, Left and Right wrap (`neighbourTab`), and
  * the drawing does not move with them. The first tab is Search, left of Main. A current tab that is not
  * mounted gets no sides, so a stale id claims nothing.
  */

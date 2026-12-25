@@ -26,7 +26,7 @@ import { JobCard } from "./JobCard";
 import { publishJob, resetRunningJobsForTests, runningJob } from "./runningJobs";
 
 const BAR_CANCEL = "Cancel: Updating AI & models";
-const TABS: BonsaiTabId[] = ["search", "ollama", "settings", "permissions", "developer", "about"];
+const TABS: BonsaiTabId[] = ["search", "ollama", "settings", "developer"];
 const cancel = vi.fn(() => Promise.resolve({}));
 const wait = (ms: number) => act(async () => new Promise<void>((r) => setTimeout(r, ms)));
 

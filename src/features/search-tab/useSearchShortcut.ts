@@ -10,7 +10,7 @@
  * The same listener also answers B (button 2) after the Search tab has jumped to one of bonsAI's own settings
  * (bonsaiSettingJump.ts): while that jump is live and the tab it went to is the one showing, B goes back to the
  * Search tab on the same word and match. The jump is over as soon as any other tab is showing. B is heard here
- * because the Settings, Ollama and Permissions tabs hold no B handler of their own (the Search tab's root does).
+ * because the Settings and AI tabs hold no B handler of their own (the Search tab's root does).
  *
  * Used for: useSearchTabPayload.tsx, which is always mounted at the plugin root and knows the tab showing.
  *

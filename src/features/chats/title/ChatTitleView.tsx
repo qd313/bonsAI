@@ -179,7 +179,7 @@ function ChatNameRow({
   );
 }
 
-/** The plain wordmark the other tabs show. No version beside it: that is the About tab's. */
+/** The plain wordmark the other tabs show. No version beside it: About in Settings says it. */
 function Wordmark() {
   return <span className="bonsai-chat-title__wordmark">bonsAI</span>;
 }

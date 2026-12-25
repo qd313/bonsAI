@@ -6,9 +6,8 @@
  * section title, 12 for a switch's description), times the step under Settings > Text size. At Normal it
  * is exactly the size Steam used, so nothing moves for a person who never opens that setting.
  *
- * Used for: the label and description of Steam's switches (DenseRow.tsx, PermissionsTab.tsx), the words
- * inside Steam's buttons (developerRowsDiagnostics.tsx) and the titles of Steam's sections (AboutTab.tsx,
- * AboutReplyLanguageSection.tsx, PermissionsTab.tsx).
+ * Used for: the label of Steam's switches (DenseRow.tsx), the words inside Steam's buttons
+ * (developerRowsDiagnostics.tsx) and the chosen line of Steam's dropdown (ReplyLanguagePicker.tsx).
  *
  * Solves: The words Steam draws inside its own controls stayed the same size at Small,
  * Normal and Large, because Steam gives them a fixed size of its own. Those controls accept an element

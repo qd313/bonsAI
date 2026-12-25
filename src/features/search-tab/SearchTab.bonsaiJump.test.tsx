@@ -4,10 +4,10 @@
  *          section): type a word in the real Search tab, press A on the bonsAI row, and see the real Settings tab
  *          drawn with that setting's section open and Steam's ring on the setting: on its row for Text size, Voice
  *          input and Clear cache / Clear all data, on the Default button of the tier row for Story spoilers and
- *          How much to hide; the real Permissions tab with the ring on the switch; and B bringing the Search
+ *          How much to hide, on the switch for a permission; and B bringing the Search
  *          tab back with the word in the box and the ring on the same result row.
  * Used for: SearchTab.tsx, bonsaiSettingJump.ts, useSearchShortcut.ts, SettingsTab.tsx and its section files,
- *           VoiceInputSettingsSection.tsx, PermissionsTab.tsx.
+ *           VoiceInputSettingsSection.tsx, PermissionsSection.tsx.
  * Does not: Know Steam's own scroll or its real ring; the Deck row (P96-N2-SEARCH-OWN) is the proof of those.
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -33,8 +33,6 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { closeAllFoldedSections, isSectionOpen, resetFoldedTabsForTests } from "../folded-tabs/foldedTabsStore";
-import { PermissionsTab } from "../permissions/PermissionsTab";
-import { resetPermissionJumpRegistry } from "../permissions/permissionJumpRegistry";
 import { SettingsTab } from "../settings/SettingsTab";
 import { settingsSectionIds } from "../settings/settingsTabFolds";
 import { TabBodyFocusRoot } from "../plugin-shell/TabBodyFocusRoot";
@@ -49,7 +47,6 @@ import { CHATS, NOTES, pressOn, ringLabel } from "./searchTabTestKit";
 import { useSearchShortcut } from "./useSearchShortcut";
 
 const NO_PACKS = { aliasSynonym: [], expansion: [] };
-const ALL_ON = { filesystem_write: true, media_library_access: true, steam_logs_read: true, microphone_access: true, internet_downloads: true };
 
 /** The shell in miniature: one tab at a time, a switch that closes every folded section as the real one does, and the Y/B listener. */
 function Shell(): React.ReactElement {
@@ -71,13 +68,6 @@ function Shell(): React.ReactElement {
     return (
       <TabBodyFocusRoot id="settings">
         <SettingsTab {...settingsProps()} />
-      </TabBodyFocusRoot>
-    );
-  }
-  if (tab === "permissions") {
-    return (
-      <TabBodyFocusRoot id="permissions">
-        <PermissionsTab capabilities={ALL_ON} setCapabilities={() => {}} />
       </TabBodyFocusRoot>
     );
   }
@@ -114,7 +104,6 @@ beforeEach(() => {
   resetBonsaiSettingJump();
   resetFoldedTabsForTests();
   resetNavFocusRegistry();
-  resetPermissionJumpRegistry();
   api.listChatSlotQuestions.mockReset().mockResolvedValue(CHATS);
   api.listUserNotes.mockReset().mockResolvedValue(NOTES);
   api.saveUserNote.mockReset();
@@ -171,10 +160,10 @@ describe("A on a bonsAI setting, with the real tabs", () => {
     expect(document.querySelector('[data-bonsai-help-label="Hide spoilers until I tap"]')).not.toBeNull();
   });
 
-  it("Permissions: the Permissions tab with the ring on the switch", async () => {
+  it("Internet downloads: the Permissions section open, the ring on the switch", async () => {
     await searchFor("internet");
-    pressA("Internet downloads, bonsAI Permissions");
-    await waitFor(() => expect(ringIn('[data-bonsai-permission-focus="internet_downloads"]')).not.toBeNull(), { timeout: 3000 });
+    pressA("Internet downloads, bonsAI Settings > Permissions");
+    await waitFor(() => expect(ringIn('[data-bonsai-help-label="Internet downloads"]')).not.toBeNull(), { timeout: 3000 });
   });
 });
 
@@ -189,13 +178,13 @@ describe("B from there", () => {
     await waitFor(() => expect(ringLabel()).toBe("Text size, bonsAI Settings > Text size"), { timeout: 3000 });
   });
 
-  it("works from the Permissions tab too", async () => {
+  it("works from a permission too", async () => {
     await searchFor("internet");
-    pressA("Internet downloads, bonsAI Permissions");
-    await waitFor(() => expect(ringIn('[data-bonsai-permission-focus="internet_downloads"]')).not.toBeNull(), { timeout: 3000 });
+    pressA("Internet downloads, bonsAI Settings > Permissions");
+    await waitFor(() => expect(ringIn('[data-bonsai-help-label="Internet downloads"]')).not.toBeNull(), { timeout: 3000 });
     pressB();
     await screen.findByLabelText("Hollow Knight");
-    await waitFor(() => expect(ringLabel()).toBe("Internet downloads, bonsAI Permissions"), { timeout: 3000 });
+    await waitFor(() => expect(ringLabel()).toBe("Internet downloads, bonsAI Settings > Permissions"), { timeout: 3000 });
   });
 
   it("leaves nothing open behind: the jump opens only its own section, and after coming back the Settings tab starts over with its first one", async () => {

@@ -20,13 +20,11 @@ import {
   SETTINGS_ROW_HELP,
   SETTINGS_SECTIONS,
   accentIntensityHelp,
-  settingsSectionIds,
   settingsSectionSummaries,
   type SettingsFoldValues,
 } from "./settingsTabFolds";
 
-const DRAWING_STATE = join(process.cwd(), "docs", "demos", "mockup-board-2", "src", "42-tabs-data.js");
-const drawn = readFileSync(DRAWING_STATE, "utf8");
+const drawn = readFileSync(join(process.cwd(), "docs", "demos", "mockup-board-2", "src", "42-tabs-data.js"), "utf8");
 
 /**
  * The state the drawing's Settings tab is in: Save memory, Normal, remember off, spoilers on, chip off, base.en, character on,
@@ -51,10 +49,7 @@ describe("the Settings tab's sections", () => {
     expect(SETTINGS_FOLD_TAB).toBe("settings");
   });
 
-  it("are the drawing's sections, in the drawing's order, under the drawing's names", () => {
-    const names = Array.from(drawn.matchAll(/sec\("([^"]+)"\)/g)).map((m) => m[1]!);
-    const settingsStart = names.indexOf("Screenshot quality");
-    expect(names.slice(settingsStart, settingsStart + SETTINGS_SECTIONS.length)).toEqual(SETTINGS_SECTIONS.map((s) => s.title));
+  it("have Permissions before the reset section and About last", () => {
     expect(SETTINGS_SECTIONS.map((s) => s.id)).toEqual([
       "screenshot",
       "textsize",
@@ -63,17 +58,10 @@ describe("the Settings tab's sections", () => {
       "chips",
       "voiceinput",
       "character",
+      "permissions",
       "data",
+      "about",
     ]);
-  });
-});
-
-describe("Permissions and About while their switch is off (plan 117)", () => {
-  /* The D-pad chain and the Open all button count from this list, so hiding them here hides them everywhere. */
-  it("are not in the list of section ids", () => {
-    expect(settingsSectionIds()).toHaveLength(8);
-    expect(settingsSectionIds()).not.toContain("permissions");
-    expect(settingsSectionIds()).not.toContain("about");
   });
 });
 

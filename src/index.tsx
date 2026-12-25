@@ -5,8 +5,8 @@
  * person opens from the Quick Access Menu. `definePlugin()` at the very
  * bottom hands Decky the plugin's name, icon, and its whole React tree;
  * everything above that builds the tree. `Content` is that tree: it wires
- * together every setting and every tab — Search, Main, Ollama, Settings,
- * Permissions, Developer, About — and the many hooks each one needs, then
+ * together every setting and every tab — Search, Main, AI, Settings,
+ * Developer — and the many hooks each one needs, then
  * draws the tab strip and whichever tab is open.
  *
  *     Decky Quick Access Menu
@@ -64,7 +64,7 @@
  *    be thrown away on purpose.
  * 4. Build one useXxxTabPayload() call per tab — useSearchTabPayload,
  *    useMainTabPayload, useSettingsTabPayload, useOllamaTabPayload,
- *    usePermissionsTabPayload, useDeveloperTabPayload, useAboutTabPayload — each one turning the state
+ *    useDeveloperTabPayload — each one turning the state
  *    gathered above into exactly the props that tab's own components need.
  * 5. Hand the finished tab bodies to useDeckyTabs, which builds the list Steam's own Tabs
  *    component draws from, and render the tab strip above it.
@@ -123,10 +123,8 @@ import { loadSavedSearchQuery, persistSearchQuery, saveIp } from "./features/plu
 import { saveSettingsNowOrPatch } from "./features/ai-connection/first-run/saveSettingsNowOrPatch";
 import { useOllamaConnectionState } from "./features/ai-connection/useOllamaConnectionState";
 import { useDeveloperTabPayload } from "./features/plugin-shell/tabs/useDeveloperTabPayload";
-import { useAboutTabPayload } from "./features/plugin-shell/tabs/useAboutTabPayload";
 import { useSearchTabPayload } from "./features/plugin-shell/tabs/useSearchTabPayload";
 import { achievementForQuestion, useAskAboutAchievement } from "./features/achievements/askedAchievement";
-import { usePermissionsTabPayload } from "./features/plugin-shell/tabs/usePermissionsTabPayload";
 import { useSettingsTabPayload } from "./features/plugin-shell/tabs/useSettingsTabPayload";
 import { useOllamaTabPayload } from "./features/plugin-shell/tabs/useOllamaTabPayload";
 import { useMainTabPayload } from "./features/plugin-shell/tabs/useMainTabPayload";
@@ -632,11 +630,7 @@ const Content: React.FC = () => {
     setStrategyGuideBranches,
   });
 
-  const { jumpToPermission, returnFromPermissionJump, permissionJumpReturnTab } = usePermissionJump({
-    currentTab,
-    setCurrentTab,
-    returnTabRef: characterPickerReturnTabRef,
-  });
+  const jumpToPermission = usePermissionJump({ currentTab, returnTabRef: characterPickerReturnTabRef });
 
   const goToOllamaTab = useCallback(() => {
     setCurrentTab("ollama");
@@ -1029,14 +1023,6 @@ const Content: React.FC = () => {
     ragCorpusVersion,
   });
 
-  const permissionsTab = usePermissionsTabPayload({
-    capabilities,
-    setCapabilities,
-    permissionJumpReturnTab,
-    onReturnFromPermissionJump: returnFromPermissionJump,
-    kidsLockActive,
-  });
-
   const { onSteamInputPhase1Jump, installSeedKnowledgeBase } = useDeveloperToolActions({
     syncSettingsFromDisk,
   });
@@ -1071,15 +1057,6 @@ const Content: React.FC = () => {
     showDeveloperTab,
   });
 
-  const aboutTab = useAboutTabPayload({
-    replyLanguage,
-    onReplyLanguageChange: setReplyLanguage,
-    onReplyLanguageMenuOpened: captureSessionBeforeModal,
-    effectiveLang,
-    steamClientLanguageLabel,
-    t: uiT,
-  });
-
   const onAskAchievement = useAskAboutAchievement(onAskOllama, isAsking);
   const searchTab = useSearchTabPayload({
     active: currentTab === "search",
@@ -1098,11 +1075,9 @@ const Content: React.FC = () => {
     mainTab,
     ollamaTab,
     settingsTab,
-    permissionsTab,
     developerTab,
-    aboutTab,
   });
-  /** The bar's dash count follows the mounted tabs — six without Developer, seven with. */
+  /** The bar's dash count follows the mounted tabs — four without Developer, five with. */
   const tabBarIds = useMemo(() => deckyTabs.map((row) => row.id as BonsaiTabId), [deckyTabs]);
   /**
    * Down from the tab bar. On Main, the chat's first stop, or the question box

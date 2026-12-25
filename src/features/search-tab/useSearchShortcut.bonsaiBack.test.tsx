@@ -67,14 +67,6 @@ describe("B on the tab a bonsAI setting jump went to", () => {
     expect(liveBonsaiSettingJump()).toBeNull();
   });
 
-  it("works from the Permissions tab too", () => {
-    startBonsaiSettingJump(entry("Internet downloads"), { word: "internet", game: null, matchKey: "bonsai:Internet downloads" });
-    switched.length = 0;
-    render(<Harness tab="permissions" />);
-    press(B);
-    expect(switched).toEqual(["search"]);
-  });
-
   it("does nothing when no jump is live", () => {
     render(<Harness tab="settings" />);
     const evt = press(B);
@@ -87,7 +79,7 @@ describe("B on the tab a bonsAI setting jump went to", () => {
     switched.length = 0;
     render(<Harness tab="settings" />);
     cleanup();
-    render(<Harness tab="about" />);
+    render(<Harness tab="ollama" />);
     press(B);
     expect(switched).toEqual([]);
   });

@@ -4,8 +4,7 @@
  * Purpose: What the folded Settings tab says about itself: its
  * sections in order (Screenshot quality, which also holds the screenshot notice's switch,
  * Text size, Remember what I typed, Story spoilers,
- * Suggestion chips, Voice input, AI voice & personality, Data; and, behind a switch that is still off,
- * Permissions before Data and About after it), each one's summary line
+ * Suggestion chips, Voice input, AI voice & personality, Permissions, Data, About), each one's summary line
  * from the current settings, and the longer text of each row that the help strip shows (the strip at the
  * bottom of the panel, not a line under or above the row).
  *
@@ -33,12 +32,12 @@ import type {
 } from "./bonsaiSettingsSchema";
 import { summarizeSection } from "../folded-tabs/sectionSummary";
 import { PLUGIN_VERSION } from "../../pluginVersion";
-import { PERMISSIONS_AND_ABOUT_IN_SETTINGS } from "./sections/permissionsAndAboutSwitch";
 
 /** The Settings tab's id, as its TabBodyFocusRoot and the fold store know it. */
 export const SETTINGS_FOLD_TAB = "settings";
 
-const EVERY_SECTION = [
+/** The sections Settings draws, in order. */
+export const SETTINGS_SECTIONS = [
   { id: "screenshot", title: "Screenshot quality" },
   { id: "textsize", title: "Text size" },
   { id: "remember", title: "Remember what I typed" },
@@ -51,12 +50,7 @@ const EVERY_SECTION = [
   { id: "about", title: "About" },
 ] as const;
 
-export type SettingsSectionId = (typeof EVERY_SECTION)[number]["id"];
-
-/** The sections Settings draws, in order. Permissions and About are in the list only while their switch is on. */
-export const SETTINGS_SECTIONS: ReadonlyArray<{ id: SettingsSectionId; title: string }> = EVERY_SECTION.filter(
-  (s) => PERMISSIONS_AND_ABOUT_IN_SETTINGS || (s.id !== "permissions" && s.id !== "about"),
-);
+export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
 /** The sections a tab draws, in order. */
 export function settingsSectionIds(): SettingsSectionId[] {
@@ -149,19 +143,15 @@ export interface SettingsFoldValues {
 
 /**
  * The Permissions and About lines' summaries, in board 22's words: how many of the four switches show on, and
- * the version. The first switch ("Read game & screenshot context") is two settings and shows on only with both;
- * under Steam's parental lock every switch shows off (PermissionsTab.tsx).
+ * the version. The first switch ("Screenshots and game logs") is two settings and shows on only with both;
+ * under Steam's parental lock every switch shows off (PermissionsSection.tsx).
  */
 export function newSectionSummaries(
-  permissions: { capabilities: BonsaiCapabilities; kidsLockActive: boolean } | undefined,
+  permissions: { capabilities: BonsaiCapabilities; kidsLockActive: boolean },
 ): Record<"permissions" | "about", string> {
-  let on = 0;
-  if (permissions && !permissions.kidsLockActive) {
-    const c = permissions.capabilities;
-    on = [c.media_library_access && c.steam_logs_read, c.filesystem_write, c.microphone_access, c.internet_downloads].filter(
-      Boolean,
-    ).length;
-  }
+  const c = permissions.capabilities;
+  const switches = [c.media_library_access && c.steam_logs_read, c.filesystem_write, c.microphone_access, c.internet_downloads];
+  const on = permissions.kidsLockActive ? 0 : switches.filter(Boolean).length;
   return { permissions: `${on} of 4 on`, about: `Version ${PLUGIN_VERSION}` };
 }
 

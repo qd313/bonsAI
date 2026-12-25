@@ -3,15 +3,14 @@
  *
  * Purpose: The rows inside the folded "About" section of Settings, in the shorter words of plan 117's board 22
  * (`fAbout` in docs/demos/mockup-board-22/src/78-four-tabs.js): two lines on what bonsAI is and that it is in
- * beta, then "Answer language" with Steam's list, then the links and the support picture. The section is hidden
- * (permissionsAndAboutSwitch.ts) while the About tab still exists; the list and the links are the tab's own
- * pieces, shared (about/AboutReplyLanguageSection.tsx, about/AboutLinks.tsx).
+ * beta, then "Answer language" with Steam's list (about/ReplyLanguagePicker.tsx), then the links and the support
+ * picture (about/AboutLinks.tsx).
  *
  * Used for: SettingsTab, inside the "about" FoldedSection; useSettingsTabFocus.ts reads `ABOUT_LAST_STOP`.
  *
- * Solves: Gives the move its own file and its values, so filling it touches this file and not the tab.
+ * Solves: Keeps About's rows and their values out of the tab's own file.
  *
- * Does not: Draw the About tab, or save any other setting.
+ * Does not: Say the version (the section's line does, settingsTabFolds.ts), or save any other setting.
  *
  * Focus: The stops are the list, the three link buttons and the QR code; the two lines of text are not stops.
  * Up from the list is the section's line (`onMoveUpFromFirst`). Down from the list is Steam's transfer onto the
@@ -30,15 +29,15 @@ import { PanelSection, PanelSectionRow } from "@decky/ui";
 import type { UiStringKey } from "../../../shared/i18n/keys";
 import type { ReplyLanguageId } from "../../../shared/i18n/replyLanguage";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
-import { ABOUT_LINK_URLS, AboutLinks } from "../../about/AboutLinks";
-import { ReplyLanguagePicker } from "../../about/AboutReplyLanguageSection";
+import { AboutLinks } from "../../about/AboutLinks";
+import { ReplyLanguagePicker } from "../../about/ReplyLanguagePicker";
 import { useReplyLanguagePick } from "../../about/useReplyLanguagePick";
 import { bonsaiSettingRowNav } from "../../search-tab/bonsaiSettingRowNav";
 
 /** About's last row's own Steam node (useSettingsTabFocus.ts reads it). */
 export const ABOUT_LAST_STOP = "about-last-stop";
 
-/** The values the About tab is handed today (useAboutTabPayload.tsx), passed on to this section. */
+/** The values this section is handed (useSettingsTabPayload.tsx passes them on). */
 export type AboutSectionProps = {
   replyLanguage: ReplyLanguageId;
   onReplyLanguageChange: (next: ReplyLanguageId) => void;
@@ -88,19 +87,13 @@ export const AboutSection: React.FC<Props> = ({
             onReplyLanguageMenuOpened={onReplyLanguageMenuOpened}
             effectiveLang={effectiveLang}
             steamClientLanguageLabel={steamClientLanguageLabel}
-            followSystemLabel="Same as Steam"
             onMoveUp={onMoveUpFromFirst}
             onMoveDown={() => takeNavFocus("about-links")}
           />
         </div>
       </PanelSectionRow>
       <PanelSectionRow>
-        <AboutLinks
-          {...ABOUT_LINK_URLS}
-          bugsLabel="Bugs and requests"
-          lastStopNav={bonsaiSettingRowNav(ABOUT_LAST_STOP)}
-          onDownFromEnd={onMoveDownFromLast}
-        />
+        <AboutLinks lastStopNav={bonsaiSettingRowNav(ABOUT_LAST_STOP)} onDownFromEnd={onMoveDownFromLast} />
       </PanelSectionRow>
     </PanelSection>
   );

@@ -3,7 +3,7 @@
  * Purpose: Decide where a tab's scroll pane should sit when the D-pad ring lands on one of its controls: leave it
  *          alone while the control is comfortably in view, and when it is not, turn the page by a fixed step
  *          that puts the control back in view with room ahead, so Steam's own scroll-on-focus has nothing to do.
- * Used for: useTabBodyFocusScroll (Ollama, Settings, Permissions, Developer and About tabs).
+ * Used for: useTabBodyFocusScroll (AI, Settings and Developer tabs).
  * Solves: Steam alone moves the pane half a screen at some presses (329 px of a 741 px pane going Down),
  *         because a control wholly outside its band (116 px clear at the pane's top, 80 at its bottom) is put in
  *         the middle. The plan must not answer by moving the pane a little at EVERY landing, spreading each gap

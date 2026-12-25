@@ -1,18 +1,14 @@
 /**
- * Title: The About reply-language pick reaches the settings file (Deck check P97-L2-LANGUAGE-PICK)
+ * Title: A picked answer language reaches the settings file, whenever the pick comes in
  *
- * Purpose: Open Steam's language list on the About tab, pick Czech, let Decky rebuild the screen as the
- * list closes, and check two things: the settings FILE says czech, and the rebuilt screen shows Czech.
- * Used for: Guarding `AboutReplyLanguageSection.tsx` and `useAboutTabPayload.tsx` against the 2026-10-17 and
- * 2026-10-18 device bug (workshop:test-evidence/plan94-P94-ABOUT.json; workshop:audit/plan96-scope-reply-language.md):
- * the button went back to Follow system and the file still said follow system.
- * Solves: The About tests used a list with nothing in it and a do-nothing change function, so nothing checked
- * that a pick gets to the file or survives a rebuilt screen. Here the real settings hook runs against a
- * stand-in back end that keeps a "disk", the list is opened and picked from, and the screen is torn down in
- * the same breath as the pick (which is what closing Steam's list does on the device).
+ * Purpose: Closing Steam's language list rebuilds the whole screen. SettingsTab.aboutSection.test.tsx pins the plain
+ * pick on the real tab. This file pins the two edges: a pick that comes in after the screen was already rebuilt still
+ * reaches the settings file and the new screen, and a pick sends one field, never a whole copy of the settings.
+ * Used for: useReplyLanguagePick.ts, ReplyLanguagePicker.tsx.
+ * Solves: The device bug of 2026-10-17: the button went back to Follow system and the file still said follow system.
+ * The real settings hook runs against a stand-in back end that keeps a "disk".
  * Does not: Draw Steam's real list or the ring, or prove Steam calls `onMenuOpened` (the Deck pick of
- * 2026-10-22, plan97-P97-L2-LANGUAGE-PICK.json, showed it does). Same shape as
- * `developer/developerRowsTuning.thinkingNotice.test.tsx`.
+ * 2026-10-22 showed it does).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -28,7 +24,8 @@ vi.mock("@decky/ui", async () => {
 
 import { dropdownPickLater, openDropdownMenu } from "../../test-harness/aboutDeckyUi";
 import { usePluginSettings } from "../settings/usePluginSettings";
-import { useAboutTabPayload } from "../plugin-shell/tabs/useAboutTabPayload";
+import { ReplyLanguagePicker } from "./ReplyLanguagePicker";
+import { useReplyLanguagePick } from "./useReplyLanguagePick";
 import {
   captureBonsaiSessionForModal,
   clearBonsaiSessionSurvival,
@@ -69,23 +66,28 @@ function installDisk(): Disk {
 
 type Settings = ReturnType<typeof usePluginSettings>;
 
-/** One About screen: the real settings hook feeding the real About tab, like the shell does. */
+/** One About screen: the real settings hook feeding the real picker, as the About section does. */
 function Screen({ out }: { out: { current: Settings | null } }) {
   const settings = usePluginSettings();
   out.current = settings;
-  return useAboutTabPayload({
-    replyLanguage: settings.replyLanguage,
-    onReplyLanguageChange: settings.setReplyLanguage,
-    // Stands in for the shell's `captureSessionBeforeModal`: the whole session as it is when the list opens.
-    onReplyLanguageMenuOpened: () =>
-      captureBonsaiSessionForModal({
-        currentTab: "about",
-        settingsSnapshot: settings.settingsSnapshot,
-      } as unknown as BonsaiSessionSurvivalSnapshot),
-    effectiveLang: "en",
-    steamClientLanguageLabel: "English",
-    t: (key) => key,
-  });
+  const pick = useReplyLanguagePick(settings.setReplyLanguage);
+  return (
+    <ReplyLanguagePicker
+      replyLanguage={settings.replyLanguage}
+      onReplyLanguageChange={pick}
+      // Stands in for the shell's `captureSessionBeforeModal`: the whole session as it is when the list opens.
+      onReplyLanguageMenuOpened={() =>
+        captureBonsaiSessionForModal({
+          currentTab: "settings",
+          settingsSnapshot: settings.settingsSnapshot,
+        } as unknown as BonsaiSessionSurvivalSnapshot)
+      }
+      effectiveLang="en"
+      steamClientLanguageLabel="English"
+      onMoveUp={() => true}
+      onMoveDown={() => true}
+    />
+  );
 }
 
 const saveCalls = () => getRpcCallLog().filter((c) => c.method === "save_settings");
@@ -100,34 +102,7 @@ beforeEach(() => {
   );
 });
 
-describe("About reply-language pick, list closes and the screen is rebuilt", () => {
-  it("pick Czech, screen torn down at once: the file says czech and the rebuilt screen reads Czech", async () => {
-    const disk = installDisk();
-    const first: { current: Settings | null } = { current: null };
-    const view = render(<Screen out={first} />);
-    await waitFor(() => expect(first.current?.settingsLoaded).toBe(true));
-    expect(first.current?.replyLanguage).toBe("follow_system");
-
-    openDropdownMenu(dropdownOf(view.container));
-    const pick = dropdownPickLater(dropdownOf(view.container), "czech");
-    // Closing Steam's list rebuilds the screen in the same breath as the pick: no draw in between, and the
-    // 400 ms automatic save never gets to run.
-    await act(async () => {
-      pick();
-      view.unmount();
-    });
-
-    await waitFor(() => expect(disk.current().reply_language).toBe("czech"));
-
-    // The shell takes the note as the rebuilt screen mounts; the settings hook then prefers it over the disk read.
-    expect(consumeBonsaiSessionAfterRemount()?.settingsSnapshot.replyLanguage).toBe("czech");
-    const second: { current: Settings | null } = { current: null };
-    render(<Screen out={second} />);
-    await waitFor(() => expect(second.current?.settingsLoaded).toBe(true));
-    expect(second.current?.replyLanguage).toBe("czech");
-    expect(disk.current().reply_language).toBe("czech");
-  });
-
+describe("an answer language picked as the screen is rebuilt", () => {
   it("the pick lands after the screen was already rebuilt: the file says czech and the new screen still reads Czech", async () => {
     const disk = installDisk();
     const first: { current: Settings | null } = { current: null };

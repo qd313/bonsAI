@@ -4,9 +4,7 @@
  *          own tab switch (which closes every folded section, as the real one does): A on Voice input ends with
  *          the Settings tab asked for, its voice section open (the switch closes it, so it is opened after) and
  *          Steam's ring handed to the row's nav node through the transfer, retried while the tab settles; a row
- *          that never registers gets the ring on its section's line; a row that registers late still gets it; a
- *          Permissions entry arms the existing permission jump with the Search tab as the tab to come back to;
- *          B (backFromBonsaiSettingJump) switches back to the Search tab with the word, the game and the match
+ *          that never registers gets the ring on its section's line; a row that registers late still gets it; B (backFromBonsaiSettingJump) switches back to the Search tab with the word, the game and the match
  *          remembered and cancels any ring still waiting; a newer jump replaces an older one.
  * Used for: bonsaiSettingJump.ts, searchJumpStore.ts (switchToTab, returnToSearchTab), foldedTabsStore.ts (openSection).
  * Does not: Draw the Search tab or the Settings tab (SearchTab.bonsaiJump.test.tsx does, with the real ones).
@@ -14,7 +12,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { closeAllFoldedSections, isSectionOpen, resetFoldedTabsForTests, toggleSection } from "../folded-tabs/foldedTabsStore";
-import { peekPermissionJumpFocusTarget, peekPermissionJumpReturnTab, resetPermissionJumpRegistry } from "../permissions/permissionJumpRegistry";
 import { SETTINGS_SECTIONS } from "../settings/settingsTabFolds";
 import { registerNavFocus, resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 import {
@@ -44,7 +41,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   resetFoldedTabsForTests();
   resetNavFocusRegistry();
-  resetPermissionJumpRegistry();
   resetSearchJump();
   resetSearchSaved();
   resetBonsaiSettingJump();
@@ -128,23 +124,6 @@ describe("a row that cannot take the ring", () => {
   });
 });
 
-describe("a Permissions entry", () => {
-  it("arms the permission jump with the Search tab to come back to, and opens no section", () => {
-    expect(startBonsaiSettingJump(entry("Internet downloads"), { word: "internet", game: null, matchKey: "bonsai:Internet downloads" })).toBe(true);
-    expect(tabs).toEqual(["permissions"]);
-    expect(peekPermissionJumpFocusTarget()).toBe("internet_downloads");
-    expect(peekPermissionJumpReturnTab()).toBe("search");
-    /* Only the tab's own start-of-tab section (the first) is open; the jump opened none. */
-    expect(SETTINGS_IDS.filter((id) => isSectionOpen("settings", SETTINGS_IDS, id))).toEqual([SETTINGS_IDS[0]]);
-    expect(liveBonsaiSettingJump()?.tab).toBe("permissions");
-  });
-
-  it("names the switch the entry is for", () => {
-    startBonsaiSettingJump(entry("Voice input (microphone)"), CTX);
-    expect(peekPermissionJumpFocusTarget()).toBe("microphone_access");
-  });
-});
-
 describe("the Ollama tab", () => {
   it("opens the section on the Ollama tab, not the Settings tab", () => {
     startBonsaiSettingJump(entry("Keep models loaded"), { word: "keep", game: null, matchKey: "k" });
@@ -174,12 +153,6 @@ describe("the way back", () => {
     expect(row.take).not.toHaveBeenCalled();
   });
 
-  it("forgets the permission jump's return tab, so the Permissions tab shows no Back to Search later", () => {
-    startBonsaiSettingJump(entry("Internet downloads"), CTX);
-    backFromBonsaiSettingJump();
-    expect(peekPermissionJumpReturnTab()).toBeNull();
-  });
-
   it("does nothing when no jump is live", () => {
     expect(backFromBonsaiSettingJump()).toBe(false);
     expect(tabs).toEqual([]);
@@ -203,10 +176,10 @@ describe("B on the Search tab after the way back", () => {
     startBonsaiSettingJump(entry("Voice input"), CTX);
     backFromBonsaiSettingJump();
     openSearchTab();
-    noteTabBeforeSearch("about");
+    noteTabBeforeSearch("ollama");
     tabs.length = 0;
     leaveSearchTab();
-    expect(tabs).toEqual(["about"]);
+    expect(tabs).toEqual(["ollama"]);
   });
 });
 
@@ -215,10 +188,6 @@ describe("when it cannot start or is replaced", () => {
     resetSearchJump();
     expect(startBonsaiSettingJump(entry("Voice input"), CTX)).toBe(false);
     expect(liveBonsaiSettingJump()).toBeNull();
-    expect(peekPermissionJumpFocusTarget()).toBeNull();
-    expect(startBonsaiSettingJump(entry("Internet downloads"), CTX)).toBe(false);
-    expect(peekPermissionJumpFocusTarget()).toBeNull();
-    expect(peekPermissionJumpReturnTab()).toBeNull();
   });
 
   it("lets a newer jump replace an older one's waiting ring", () => {

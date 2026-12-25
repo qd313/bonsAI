@@ -11,6 +11,7 @@
  */
 import type { DeveloperTabProps } from "../features/developer/DeveloperTab";
 import type { SettingsTabProps } from "../features/settings/SettingsTab";
+import { englishUiString } from "../shared/i18n/catalog";
 import type { OllamaTabProps } from "../features/ai-connection/OllamaTab";
 
 export function settingsProps(): SettingsTabProps {
@@ -41,6 +42,26 @@ export function settingsProps(): SettingsTabProps {
     onCompleteDeckyModalClose: (close) => close(),
     onResetSession: () => {},
     onClearAllPluginData: () => {},
+    movedSections: {
+      permissions: {
+        capabilities: {
+          filesystem_write: false,
+          media_library_access: false,
+          steam_logs_read: false,
+          microphone_access: false,
+          internet_downloads: false,
+        },
+        setCapabilities: () => {},
+        kidsLockActive: false,
+      },
+      about: {
+        replyLanguage: "follow_system",
+        onReplyLanguageChange: () => {},
+        effectiveLang: "en",
+        steamClientLanguageLabel: "English",
+        t: englishUiString,
+      },
+    },
   };
 }
 

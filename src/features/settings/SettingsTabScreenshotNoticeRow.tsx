@@ -37,7 +37,7 @@ import { useScreenshotNotice } from "./screenshotNoticeSignal";
 export type SettingsTabScreenshotNoticeRowProps = {
   /** Down (to the next section's line), on the Focusable around the switch. */
   nav?: Record<string, unknown>;
-  /** Opens the Permissions tab on "Read game & screenshot context"; A on the greyed switch calls it. */
+  /** Opens Permissions in Settings on "Read game & screenshot context"; A on the greyed switch calls it. */
   onJumpToPermission?: (capability: BonsaiCapabilityKey) => void;
 };
 

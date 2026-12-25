@@ -1,18 +1,17 @@
 /**
- * Title: The About tab, one line per row
+ * Title: About in Settings, one line per row
  *
- * Purpose: Styles the About tab's dense layout: the version on the title line, the "What bonsAI is" paragraph and the
- * beta notice (both always drawn), the Reply language row, and the three small link buttons (in the floating
+ * Purpose: Styles About's dense layout: the line on what bonsAI is and the
+ * beta notice (both always drawn), the Answer language row, and the three small link buttons (in the floating
  * Open all button's glass grey with light text, shared from settingsGlassButton.ts) beside a smaller QR code. Every number here is read off the drawing
  * (docs/demos/mockup-board-2/src/43-tabs.css, `.k-row`, `.k-text`, `.k-lsmall`, `.k-lqrbtn`) and the
  * colours are the ones sampled from the Deck (docs/demos/mockup-board-2/README.md).
  *
- * Used for: Folded into bonsaiScopeStylesheet.ts. The class names are drawn by AboutTab.tsx,
- * AboutReplyLanguageSection.tsx, AboutLinks.tsx and settings/sections/AboutSection.tsx.
+ * Used for: Folded into bonsaiScopeStylesheet.ts. The class names are drawn by settings/sections/AboutSection.tsx,
+ * ReplyLanguagePicker.tsx and AboutLinks.tsx.
  *
- * Solves: The tab was 877 points tall because every row was a full Steam row with its text always drawn;
- * on the Deck's own screen that is two screens. The QR code shrinks from 132 to 88 points here, and
- * AboutTab.test.tsx / AboutLinks.test.tsx read both numbers back out of this text.
+ * Solves: Drawn as full Steam rows with their text always open, About is two of the Deck's own screens tall
+ * (877 points). AboutSection.test.tsx reads the QR code's and the buttons' sizes back out of this text.
  *
  * Does not: Draw the D-pad ring (the shared ring classes do, scopeBase.ts), and does not touch any other tab.
  */
@@ -25,10 +24,10 @@ import {
 import { textPx } from "../../styles/textPx";
 
 /** The QR picture's side, in points: about 88, as in the drawing's "links beside the QR". */
-export const ABOUT_QR_SIZE_PX = 88;
+const ABOUT_QR_SIZE_PX = 88;
 
 /** A link button's height, in points (the drawing's `.k-lsmall` is a 28 point `.k-btn`). */
-export const ABOUT_LINK_HEIGHT_PX = 28;
+const ABOUT_LINK_HEIGHT_PX = 28;
 
 /**
  * In: nothing.
@@ -38,16 +37,6 @@ export const ABOUT_LINK_HEIGHT_PX = 28;
  */
 export function buildAboutTabSection(): string {
   return `
-        /* The version, on the title line beside "About bonsAI": plain text, not a stop. Steam's title is bold
-           capitals; this undoes that and takes the description colour. */
-        .bonsai-scope .bonsai-about-title-version {
-          margin-left: 8px;
-          font-size: ${textPx(11)};
-          font-weight: 400;
-          letter-spacing: normal;
-          text-transform: none;
-          color: #c8c8c8;
-        }
         /* "What bonsAI is": the paragraph, always drawn (not a stop). */
         .bonsai-scope .bonsai-about-blurb {
           font-size: ${textPx(12)};

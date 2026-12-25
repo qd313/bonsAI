@@ -2,8 +2,8 @@
  * Title: The list of tabs
  *
  * Purpose: Builds the list Steam's own tab component draws from: one row per tab, each with its id, its
- * title and the body shown when that tab is open. Search comes first, then Main, Ollama, Settings and
- * Permissions, then Developer only while the Developer tab is switched on, and About last.
+ * title and the body shown when that tab is open. Search comes first, then Main, the AI tab and Settings,
+ * and Developer last, only while the Developer tab is switched on.
  *
  * Used for: the plugin's main screen (src/index.tsx), which hands in the finished body of each tab and
  * draws the result.
@@ -30,9 +30,7 @@ export type UseDeckyTabsArgs = {
   mainTab: React.ReactNode;
   ollamaTab: React.ReactNode;
   settingsTab: React.ReactNode;
-  permissionsTab: React.ReactNode;
   developerTab: React.ReactNode;
-  aboutTab: React.ReactNode;
 };
 
 /**
@@ -47,9 +45,7 @@ export function useDeckyTabs({
   mainTab,
   ollamaTab,
   settingsTab,
-  permissionsTab,
   developerTab,
-  aboutTab,
 }: UseDeckyTabsArgs): DeckyTabRow[] {
   return useMemo(
     () => {
@@ -96,20 +92,6 @@ export function useDeckyTabs({
           title: DECKY_TAB_TITLES.settings,
           content: <TabBodyFocusRoot id="settings">{settingsTab}</TabBodyFocusRoot>,
         },
-        {
-          id: "permissions",
-          title: DECKY_TAB_TITLES.permissions,
-          content: (
-            <TabBodyFocusRoot id="permissions">
-              <div
-                className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight bonsai-settings-section-stack"
-                data-bonsai-tab-panel="permissions"
-              >
-                {permissionsTab}
-              </div>
-            </TabBodyFocusRoot>
-          ),
-        },
       ];
       if (showDeveloperTab) {
         rows.push({
@@ -118,22 +100,8 @@ export function useDeckyTabs({
           content: <TabBodyFocusRoot id="developer">{developerTab}</TabBodyFocusRoot>,
         });
       }
-      rows.push({
-        id: "about",
-        title: DECKY_TAB_TITLES.about,
-        content: (
-          <TabBodyFocusRoot id="about">
-            <div
-              className="bonsai-tab-panel-shell bonsai-tab-panel-shell--tight"
-              data-bonsai-tab-panel="about"
-            >
-              {aboutTab}
-            </div>
-          </TabBodyFocusRoot>
-        ),
-      });
       return rows;
     },
-    [showDeveloperTab, searchTab, mainTab, ollamaTab, settingsTab, permissionsTab, developerTab, aboutTab]
+    [showDeveloperTab, searchTab, mainTab, ollamaTab, settingsTab, developerTab]
   );
 }

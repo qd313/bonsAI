@@ -1,19 +1,17 @@
 /**
- * Title: Reply language picker
+ * Title: Answer language picker
  *
  * Purpose: The row where you choose what language the AI
- * writes its replies in. This is separate from Steam's own display language —
+ * writes its answers in. This is separate from Steam's own display language —
  * you can run Steam in English and still have the AI answer in Spanish, or
- * leave it on "follow system" so it always matches whatever language Steam is
+ * leave it on "Same as Steam" so it always matches whatever language Steam is
  * set to. It is one line: Steam's dropdown, the full width of the row, with the
- * chosen language and its chevron and no label of its own (the section title says
- * "Reply language", so a "Language" label beside it was redundant); while the ring is on it, the hint text opens
+ * chosen language and its chevron and no label of its own (the section draws one above it);
+ * while the ring is on it, the hint text opens
  * under it and spells out which language is actually in effect right now, so
- * "follow system" is never a guess. The hint closes when the ring leaves.
+ * "Same as Steam" is never a guess. The hint closes when the ring leaves.
  *
- * Used for: `AboutReplyLanguageSection` is the About tab's section (title and row), between the beta notice
- * and the links. `ReplyLanguagePicker` is the row alone, which About inside Settings draws under its own
- * label (settings/sections/AboutSection.tsx).
+ * Used for: About in Settings (settings/sections/AboutSection.tsx).
  *
  * Solves: One place that owns both the dropdown's choices and the "here's
  * what that means right now" hint text, so the two can never end up saying
@@ -24,7 +22,7 @@
  * keys and steamLanguages).
  */
 import React, { useMemo } from "react";
-import { Dropdown, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
+import { Dropdown, Focusable } from "@decky/ui";
 import {
   buildReplyLanguageDropdownOptions,
   REPLY_LANGUAGE_FOLLOW_SYSTEM,
@@ -45,12 +43,12 @@ type Props = {
   onReplyLanguageMenuOpened?: () => void;
   effectiveLang: string;
   steamClientLanguageLabel: string;
-  onMoveUp?: () => boolean;
-  onMoveDown?: () => boolean;
-  dropdownHostRef?: React.Ref<HTMLDivElement>;
-  /** What the list and its button call "follow Steam's language"; the list's own words when none is given. */
-  followSystemLabel?: string;
+  onMoveUp: () => boolean;
+  onMoveDown: () => boolean;
 };
+
+/** What the list and its button call "follow Steam's language". */
+const SAME_AS_STEAM = "Same as Steam";
 
 /**
  * The one-line row, plus the hint text that opens under it while the ring is on it.
@@ -74,22 +72,17 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
   steamClientLanguageLabel,
   onMoveUp,
   onMoveDown,
-  dropdownHostRef,
-  followSystemLabel,
 }) => {
   const options = useMemo(
     () =>
       buildReplyLanguageDropdownOptions().map((o) =>
-        followSystemLabel && o.data === REPLY_LANGUAGE_FOLLOW_SYSTEM ? { ...o, label: followSystemLabel } : o,
+        o.data === REPLY_LANGUAGE_FOLLOW_SYSTEM ? { ...o, label: SAME_AS_STEAM } : o,
       ),
-    [followSystemLabel],
+    [],
   );
   // Decky Dropdown matches selectedOption against each option's `.data`, not the full option object.
   const selectedOption = replyLanguage;
-  const shownLabel =
-    followSystemLabel && replyLanguage === REPLY_LANGUAGE_FOLLOW_SYSTEM
-      ? followSystemLabel
-      : replyLanguageLabel(replyLanguage);
+  const shownLabel = replyLanguage === REPLY_LANGUAGE_FOLLOW_SYSTEM ? SAME_AS_STEAM : replyLanguageLabel(replyLanguage);
 
   const hint = translate("about.replyLanguage.hint", effectiveLang);
   const systemLine =
@@ -104,17 +97,10 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
   return (
         <div className="bonsai-about-item" data-bonsai-about-item="language">
           <Focusable
-            ref={(el: HTMLDivElement | null) => {
-              if (typeof dropdownHostRef === "function") dropdownHostRef(el);
-              else if (dropdownHostRef) (dropdownHostRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
-            }}
             className="bonsai-about-lang"
             data-bonsai-about-language-dropdown="1"
             {...focusProps}
-            {...deckNav({
-              onMoveUp: () => onMoveUp?.() ?? false,
-              onMoveDown: () => onMoveDown?.() ?? false,
-            })}
+            {...deckNav({ onMoveUp, onMoveDown })}
           >
             <Dropdown
               rgOptions={options}
@@ -132,21 +118,5 @@ export const ReplyLanguagePicker: React.FC<Props> = ({
             </div>
           ) : null}
         </div>
-  );
-};
-
-/**
- * The About tab's section: the title "Reply language" over the row above.
- *
- * In: what `ReplyLanguagePicker` takes. Out: the About tab section. Can go wrong: nothing.
- */
-export const AboutReplyLanguageSection: React.FC<Props> = (props) => {
-  const sectionTitle = translate("about.replyLanguage.sectionTitle", props.effectiveLang);
-  return (
-    <PanelSection title={scaledSteamWords(sectionTitle, 16) as unknown as string}>
-      <PanelSectionRow>
-        <ReplyLanguagePicker {...props} />
-      </PanelSectionRow>
-    </PanelSection>
   );
 };

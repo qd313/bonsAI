@@ -3,7 +3,7 @@
  *
  * Purpose: The rows of the third and fourth Developer sections as lists for SectionRows: which tab the plugin
  * reopens on and the Open sections as you walk switch; the app log level, the Open Permissions button (only while Save files to Desktop is off and a
- * way to the Permissions tab was passed in), the auto-save and verbose-log switches, the Force session RAG
+ * way to Permissions in Settings was passed in), the auto-save and verbose-log switches, the Force session RAG
  * chips switch, and the frozen test chips (their state, the pinned list, the Clear button). One line per
  * setting; the words that change with a pick change with it in the help strip.
  *
@@ -93,7 +93,7 @@ export const frozenClearNav: NavRefHolder = { current: null };
 
 /**
  * The Logging & exports section's rows, in order: the app log level, Open Permissions (only while Save files
- * to Desktop is off and a way to the Permissions tab was passed in), the auto-save, verbose and Force switches,
+ * to Desktop is off and a way to Permissions in Settings was passed in), the auto-save, verbose and Force switches,
  * the frozen test chips line and, while some are pinned, their list and the Clear button.
  */
 export function loggingRows(args: {

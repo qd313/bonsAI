@@ -50,7 +50,7 @@ describe("Y on the Main tab", () => {
   });
 
   it("does nothing on any other tab", () => {
-    for (const tab of ["search", "about", "ollama", "settings", "permissions", "developer"]) {
+    for (const tab of ["search", "ollama", "settings", "developer"]) {
       render(<Harness tab={tab} />);
       press(Y);
       cleanup();
@@ -60,7 +60,7 @@ describe("Y on the Main tab", () => {
 
   it("follows the tab: Y does nothing after Main is left, and works again when it is back", () => {
     const view = render(<Harness tab="main" />);
-    view.rerender(<Harness tab="about" />);
+    view.rerender(<Harness tab="settings" />);
     press(Y);
     expect(switched).toEqual([]);
     view.rerender(<Harness tab="main" />);

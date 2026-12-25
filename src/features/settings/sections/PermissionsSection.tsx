@@ -6,7 +6,8 @@
  * internet). While Steam's Kids lock is on, a banner says so and every switch is grey and shows off; what is saved
  * stays as it was.
  *
- * Used for: SettingsTab, inside the "permissions" FoldedSection. PermissionsTab.tsx takes the banner's words from here.
+ * Used for: SettingsTab, inside the "permissions" FoldedSection. The first-time setup's own downloads switch
+ * (FirstRunDownloadsSwitch.tsx) takes its longer line from here.
  *
  * Does not: Check a permission: the Python side does, before it lets a request through. Does not bring anybody here or
  * back: a "turn this on" link and Search do (bonsaiSettingJump.ts), and B goes back, so there is no Back button.
@@ -14,7 +15,7 @@
  * Focus: Each switch sits in a `Focusable` with its own Steam node (bonsaiSettingRowNav, by the ids in
  * permissionDeepLink.ts), which is what a link and Search put the highlight on. Up from the first goes to the
  * section's line, Down from the last to the next line; in between Steam's own column. A download's bar is not
- * asked for here, as the old tab's last row did: more sections lie below, and with the bar taking Down nobody could
+ * asked for here: more sections lie below, and with the bar taking Down nobody could
  * reach them. It comes at the tab's end, Down from the floating button, as on every folded tab.
  */
 import React from "react";
@@ -41,9 +42,12 @@ type Props = PermissionsSectionProps & {
   onMoveDownFromLast: () => boolean;
 };
 
-export const KIDS_LOCK_BANNER =
+const KIDS_LOCK_BANNER =
   "Parental controls active: every switch here is off. Ask still works with your local AI. " +
   "The switches come back when Steam unlocks. bonsAI does not filter what the AI says.";
+
+/** The Internet downloads switch's longer line; the first-time setup shows the same. */
+export const INTERNET_DOWNLOADS_HELP = "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads.";
 
 /** The four switches, in order. The first one is two saved permissions, and is on only with both. */
 const ROWS: ReadonlyArray<{ id: PermissionFocusTargetId; saves: readonly BonsaiCapabilityKey[]; help: string }> = [
@@ -61,7 +65,7 @@ const ROWS: ReadonlyArray<{ id: PermissionFocusTargetId; saves: readonly BonsaiC
   {
     id: "internet_downloads",
     saves: ["internet_downloads"],
-    help: "Lets bonsAI download the AI, its models and the game notes. Off: nothing downloads.",
+    help: INTERNET_DOWNLOADS_HELP,
   },
 ];
 

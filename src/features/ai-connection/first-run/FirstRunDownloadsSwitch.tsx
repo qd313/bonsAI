@@ -1,7 +1,7 @@
 /**
  * Title: The Internet downloads switch on the first-time setup screen
  *
- * Purpose: The real Internet downloads permission, in the Permissions tab's own title and description, drawn as
+ * Purpose: The real Internet downloads permission, in the words it has in Settings, drawn as
  * a 40-point row: the words on the left, a switch on the right,
  * blue when on. It starts as the permission is (off on a fresh install) and nothing turns it on but the person's
  * own press; the screen saves each press at once through the download notice's permission save
@@ -20,7 +20,8 @@ import React, { type CSSProperties } from "react";
 
 import { textPx } from "../../../styles/textPx";
 import type { SearchStopProps } from "../../search-tab/useSearchNav";
-import { INTERNET_DOWNLOADS_PERMISSION_WORDS } from "../../permissions/PermissionsTab";
+import { PERMISSION_TOGGLE_LABELS } from "../../permissions/permissionDeepLink";
+import { INTERNET_DOWNLOADS_HELP } from "../../settings/sections/PermissionsSection";
 import { FIRST_RUN_BOX } from "./firstRunBoxLayout";
 import { PopupButton } from "./FirstRunPopupParts";
 
@@ -66,14 +67,14 @@ export function FirstRunDownloadsSwitch({
   stop: SearchStopProps;
   onPress: () => void;
 }): React.ReactElement {
-  const words = INTERNET_DOWNLOADS_PERMISSION_WORDS;
+  const title = PERMISSION_TOGGLE_LABELS.internet_downloads;
   return (
     <div data-bonsai-first-run-part="switch">
       <PopupButton
         stop={stop}
         look="row"
         rowStyle={ROW_STYLE}
-        ariaLabel={words.title}
+        ariaLabel={title}
         ariaChecked={on}
         greyed={kidsLock}
         onPress={onPress}
@@ -81,9 +82,9 @@ export function FirstRunDownloadsSwitch({
         label={
           <>
             <span style={{ flex: 1, minWidth: 0, lineHeight: 1.2 }}>
-              <b style={{ fontWeight: 600, color: "#ffffff" }}>{words.title}</b>
+              <b style={{ fontWeight: 600, color: "#ffffff" }}>{title}</b>
               <small style={{ display: "block", fontSize: textPx(10.5), color: "#9fb7d5", marginTop: 1 }}>
-                {kidsLock ? KIDS_LOCK_SWITCH_LINE : words.description}
+                {kidsLock ? KIDS_LOCK_SWITCH_LINE : INTERNET_DOWNLOADS_HELP}
               </small>
             </span>
             <SwitchTrack on={on} />

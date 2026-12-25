@@ -18,7 +18,6 @@ const EN: Record<UiStringKey, string> = {
   "toast.sessionCleared.title": "Session cleared",
   "toast.sessionCleared.body": "Chat history on this tab was reset.",
   "toast.clearFailed.title": "Clear failed",
-  "about.replyLanguage.sectionTitle": "Reply language",
   "about.replyLanguage.dropdownLabel": "Language",
   "about.replyLanguage.hint":
     "Plugin UI may stay partly English. Ask replies and translated strings follow this language.",
@@ -36,7 +35,6 @@ const JA: UiStringCatalog = {
   "toast.sessionCleared.title": "セッションをクリアしました",
   "toast.sessionCleared.body": "このタブのチャット履歴をリセットしました。",
   "toast.clearFailed.title": "クリアに失敗しました",
-  "about.replyLanguage.sectionTitle": "返信言語",
   "about.replyLanguage.dropdownLabel": "言語",
   "about.replyLanguage.hint":
     "プラグイン UI は一部英語のままの場合があります。Ask の返信と翻訳済み文字列はこの言語に従います。",
@@ -54,7 +52,6 @@ const DE: UiStringCatalog = {
   "toast.sessionCleared.title": "Sitzung gelöscht",
   "toast.sessionCleared.body": "Der Chatverlauf auf diesem Tab wurde zurückgesetzt.",
   "toast.clearFailed.title": "Löschen fehlgeschlagen",
-  "about.replyLanguage.sectionTitle": "Antwortsprache",
   "about.replyLanguage.dropdownLabel": "Sprache",
   "about.replyLanguage.hint":
     "Die Plugin-Oberfläche kann teilweise auf Englisch bleiben. Ask-Antworten und übersetzte Texte folgen dieser Sprache.",

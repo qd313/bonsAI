@@ -7,10 +7,9 @@
  *          (the shared stubs print a node as text only), inside a box carrying the Text size step, reads the
  *          font size the browser would settle on for that element, and checks it is Steam's size today
  *          (16 for a name, button, title or selected language; 12 for a description) times the step: 14.4 /
- *          16 / 18.4 and 10.8 / 12 / 13.8. One test per area: the shared switch row, Permissions, the two
- *          Developer buttons, the About titles and the language dropdown.
- * Used for: scaledSteamWords.tsx, DenseRow.tsx, PermissionsTab.tsx, developerRowsDiagnostics.tsx,
- *           AboutTab.tsx, AboutReplyLanguageSection.tsx.
+ *          16 / 18.4 and 10.8 / 12 / 13.8. One test per area: the shared switch row, the two
+ *          Developer buttons and the language dropdown.
+ * Used for: scaledSteamWords.tsx, DenseRow.tsx, developerRowsDiagnostics.tsx, ReplyLanguagePicker.tsx.
  * Does not: Lay anything out, or check what Steam's own stylesheet does with the element it is handed
  *           (that, and whether a row wraps differently at Large, is the Deck check, row P93-M10).
  */
@@ -32,13 +31,11 @@ vi.mock("@decky/ui", async () => {
   return { ...stubs, ToggleField, PanelSection, Dropdown };
 });
 
-import { AboutTab } from "../../features/about/AboutTab";
-import { PermissionsTab } from "../../features/permissions/PermissionsTab";
+import { ReplyLanguagePicker } from "../../features/about/ReplyLanguagePicker";
 import { diagnosticsRows, kbRows } from "../../features/developer/developerRowsDiagnostics";
 import { DenseSwitchRow } from "../../features/folded-tabs/DenseRow";
 import { TEXT_SCALE, withTextScale } from "./chatTextSize";
 import type { ChatTextSize } from "../../features/settings/bonsaiSettingsSchema";
-import type { BonsaiCapabilities } from "../../features/settings/bonsaiSettingsSchema";
 import { makeFontSizeReader } from "../../test-harness/settledFontSize";
 
 const SIZES: ChatTextSize[] = ["tiny", "small", "normal", "large"];
@@ -63,34 +60,12 @@ function inBox(size: ChatTextSize, node: React.ReactNode) {
   );
 }
 
-const ALL_OFF: BonsaiCapabilities = {
-  filesystem_write: false,
-  media_library_access: false,
-  steam_logs_read: false,
-  microphone_access: false,
-  internet_downloads: false,
-};
-
 describe("Text size reaches the words inside Steam's own controls", () => {
   it("the shared switch row's name follows Text size (16 at Normal) and keeps its plain words for the strip", () => {
     for (const size of SIZES) {
       const { container, unmount } = inBox(size, <DenseSwitchRow label="Terse mode" help="Speed mode only." checked={false} onChange={() => {}} />);
       expect(sizeOf(container, "[data-test-label]", "Terse mode")).toBeCloseTo(16 * TEXT_SCALE[size], 5);
       expect(container.querySelector("[data-bonsai-help-label]")!.getAttribute("data-bonsai-help-label")).toBe("Terse mode");
-      unmount();
-    }
-  });
-
-  it("Permissions: the title, the four switch names and the four descriptions follow Text size (16 and 12 at Normal)", () => {
-    for (const size of SIZES) {
-      const { container, unmount } = inBox(size, <PermissionsTab capabilities={ALL_OFF} setCapabilities={() => {}} />);
-      expect(sizeOf(container, "[data-test-section-title]", "Permissions")).toBeCloseTo(16 * TEXT_SCALE[size], 5);
-      const labels = container.querySelectorAll("[data-test-label]");
-      const descriptions = container.querySelectorAll("[data-test-desc]");
-      expect(labels).toHaveLength(4);
-      expect(descriptions).toHaveLength(4);
-      labels.forEach((el) => expect(read(el.querySelector("[data-bonsai-scaled-words]")!)).toBeCloseTo(16 * TEXT_SCALE[size], 5));
-      descriptions.forEach((el) => expect(read(el.querySelector("[data-bonsai-scaled-words]")!)).toBeCloseTo(12 * TEXT_SCALE[size], 5));
       unmount();
     }
   });
@@ -119,29 +94,20 @@ describe("Text size reaches the words inside Steam's own controls", () => {
     }
   });
 
-  it("About: the section titles and the language dropdown's selected words follow Text size (16 at Normal)", () => {
+  it("About: the language dropdown's selected words follow Text size (16 at Normal)", () => {
     for (const size of SIZES) {
       const { container, unmount } = inBox(
         size,
-        <AboutTab
-          githubRepoUrl="https://example.invalid/github"
-          ollamaRepoUrl="https://example.invalid/ollama"
-          githubIssuesUrl="https://example.invalid/issues"
+        <ReplyLanguagePicker
           replyLanguage="follow_system"
           onReplyLanguageChange={() => {}}
           effectiveLang="en"
           steamClientLanguageLabel="English"
-          t={(key) => key}
+          onMoveUp={() => true}
+          onMoveDown={() => true}
         />,
       );
-      const want = 16 * TEXT_SCALE[size];
-      expect(sizeOf(container, "[data-test-section-title]", /^About bonsAI/)).toBeCloseTo(want, 5);
-      expect(sizeOf(container, "[data-test-section-title]", "Reply language")).toBeCloseTo(want, 5);
-      expect(sizeOf(container, "[data-test-section-title]", "Links")).toBeCloseTo(want, 5);
-      expect(sizeOf(container, "[data-test-dropdown-value]", "Follow system")).toBeCloseTo(want, 5);
-      // The version beside the title keeps its own size (11 times the step), not 16 twice.
-      const version = container.querySelector<HTMLElement>("[data-bonsai-about-version]")!;
-      expect(version.querySelector("[data-bonsai-scaled-words]")).toBeNull();
+      expect(sizeOf(container, "[data-test-dropdown-value]", "Same as Steam")).toBeCloseTo(16 * TEXT_SCALE[size], 5);
       unmount();
     }
   });

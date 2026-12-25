@@ -18,12 +18,10 @@
 import React from "react";
 
 import {
-  AboutTabTitleIcon,
   BonsaiLogoIcon,
   BonsaiTreeTabIcon,
   BugIcon,
   GearIcon,
-  LockIcon,
   OllamaTabIcon,
   SearchTabIcon,
 } from "../../shared/icons/icons";
@@ -34,26 +32,26 @@ import {
   TAB_TITLE_MAIN_TAB_ICON_PX,
 } from "../../shared/constants";
 
-export type BonsaiTabId = "search" | "main" | "ollama" | "settings" | "permissions" | "developer" | "about";
+export type BonsaiTabId = "search" | "main" | "ollama" | "settings" | "developer";
 
 /**
  * Every tab id in the strip's own order, including ones not always mounted (Developer). Search comes
- * first, left of Main; LB on Search wraps to About and RB on About to Search.
+ * first, left of Main; LB on Search wraps to the last tab and RB on the last tab to Search.
  * `mountedBonsaiTabIds` and tabGlide.ts read this order.
  */
-export const ALL_BONSAI_TAB_IDS: readonly BonsaiTabId[] = [
-  "search",
-  "main",
-  "ollama",
-  "settings",
-  "permissions",
-  "developer",
-  "about",
-];
+export const ALL_BONSAI_TAB_IDS: readonly BonsaiTabId[] = ["search", "main", "ollama", "settings", "developer"];
 
 /** The tabs that are mounted, in the strip's order: every tab, with Developer only while its switch is on. */
 export function mountedBonsaiTabIds(showDeveloperTab: boolean): BonsaiTabId[] {
   return ALL_BONSAI_TAB_IDS.filter((id) => id !== "developer" || showDeveloperTab);
+}
+
+/**
+ * The tab to open for an id that was saved earlier. "permissions" and "about" were tabs until 0.7.0 and are sections
+ * of Settings now, so an id that is no longer a tab opens Settings.
+ */
+export function tabForSavedId(saved: string): BonsaiTabId {
+  return ALL_BONSAI_TAB_IDS.find((id) => id === saved) ?? "settings";
 }
 
 /**
@@ -69,9 +67,7 @@ export const BONSAI_TAB_ACCESSIBLE_NAMES: Readonly<Record<BonsaiTabId, string>> 
   main: "Ask bonsAI",
   ollama: "AI & models",
   settings: "Settings",
-  permissions: "Permissions",
   developer: "Developer",
-  about: "About bonsAI",
 };
 
 /**
@@ -86,9 +82,7 @@ export const BONSAI_TAB_SHORT_NAMES: Readonly<Record<BonsaiTabId, string>> = {
   main: "bonsAI",
   ollama: "Ollama",
   settings: "Settings",
-  permissions: "Permissions",
   developer: "Developer",
-  about: "About",
 };
 
 /**
@@ -107,12 +101,8 @@ export function bonsaiTabBarIcon(id: BonsaiTabId, size: number): React.ReactElem
       return <OllamaTabIcon size={size} />;
     case "settings":
       return <GearIcon size={size} />;
-    case "permissions":
-      return <LockIcon size={size} />;
     case "developer":
       return <BugIcon size={Math.round(size * TAB_BAR_BUG_ICON_SCALE)} />;
-    case "about":
-      return <AboutTabTitleIcon size={size} />;
   }
 }
 
@@ -131,7 +121,5 @@ export const DECKY_TAB_TITLES = {
   main: bonsaiTabIconTitle("main", <BonsaiTreeTabIcon size={TAB_TITLE_MAIN_TAB_ICON_PX} />),
   ollama: bonsaiTabIconTitle("ollama", <OllamaTabIcon size={TAB_TITLE_ICON_PX} />),
   settings: bonsaiTabIconTitle("settings", <GearIcon size={TAB_TITLE_ICON_PX} />),
-  permissions: bonsaiTabIconTitle("permissions", <LockIcon size={TAB_TITLE_ICON_PX} />),
   developer: bonsaiTabIconTitle("developer", <BugIcon size={TAB_TITLE_DEBUG_TAB_ICON_PX} />),
-  about: bonsaiTabIconTitle("about", <AboutTabTitleIcon size={TAB_TITLE_ICON_PX} />),
 } as const;

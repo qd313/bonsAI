@@ -12,9 +12,9 @@
  *   3. sends that one field straight to `save_settings`, because the settings hook's own 400 ms save is
  *      cancelled by the rebuild and a rebuilt screen counts what it restored as already saved.
  *
- * Used for: useAboutTabPayload.tsx (the About tab) and AboutSection.tsx (About inside Settings).
+ * Used for: settings/sections/AboutSection.tsx.
  *
- * Solves: Both places draw the same list, so both need the same handling, written once.
+ * Solves: The three things a pick needs, kept together and out of the section that draws the list.
  *
  * Does not: Draw the list, or take the note of the screen when it opens.
  */

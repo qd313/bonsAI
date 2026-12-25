@@ -6,15 +6,13 @@
  * and Steam's ring goes onto the setting's row, or onto its section's line when the row cannot take the ring.
  * B from there (useSearchShortcut.ts) comes back to the Search tab with the same word, game and match, the way
  * the Back line over a chat does. A link to a permission inside Settings makes the same jump (`startSettingJump`)
- * with its own way back (permissionLinks.ts). While the permissions are still a tab of their own, an entry there arms
- * the older permission jump instead, which lands the ring on the switch when that tab is drawn.
+ * with its own way back (permissionLinks.ts).
  *
  * Used for: SearchTab.tsx (A on a row), usePermissionJump.ts and permissionLinks.ts (a link, and the way back to it)
  * and useSearchShortcut.ts (B, and the end of the jump).
  *
- * Solves: Opening a given section and landing the ring on a given row. It has the same shape as the permission
- * jump (remember where we are going, switch, then take the ring once the tab has drawn, retried because Steam
- * moves it as the tab settles), and is kept as a sibling rather than folded into the permission registry.
+ * Solves: Opening a given section and landing the ring on a given row: remember where we are going, switch, then
+ * take the ring once the tab has drawn, tried again because Steam moves it as the tab settles.
  *
  * Does not: Search, or draw anything. Does not move the ring across containers any other way than Steam's own
  * transfer onto a registered nav node (`takeHolderFocus`, `takeFoldLine`): no page search, no plain `focus()`.
@@ -42,8 +40,6 @@ import { findTabContentsScroll } from "../../shared/dpad/chatPanelScroll";
 import { keepTabBodyStopInView } from "../../shared/dpad/useTabBodyFocusScroll";
 import { isSectionOpen, openSection, personPressCount, setOpenSections } from "../folded-tabs/foldedTabsStore";
 import { takeFoldLine } from "../folded-tabs/FoldedSection";
-import type { PermissionFocusTargetId } from "../permissions/permissionDeepLink";
-import { armPermissionJump, consumePermissionJumpReturnTab } from "../permissions/permissionJumpRegistry";
 import { bonsaiSectionIds, type BonsaiSettingEntry, type BonsaiSettingTab } from "./bonsaiSettingsIndex";
 import { bonsaiSettingRowNav, clearBonsaiSettingRowNavs } from "./bonsaiSettingRowNav";
 import { hasTabSwitch, returnToSearchTab, switchToTab } from "./searchJumpStore";
@@ -77,15 +73,12 @@ function cancelRingTries(): void {
 /** Where the ring goes: the tab and section, for the section's line, and Steam's transfer onto the row itself. */
 type RingPlace = { tab: string; section: string | null; takeRow: () => boolean };
 
-/**
- * Try the ring at each wait and keep the control it landed on in view (the header's Gotchas); a newer call takes over.
- * The old Permissions tab takes its own ring (`tabTakesRing`), so there only the view is kept.
- */
-export function ringOnto({ tab, section, takeRow }: RingPlace, tabTakesRing = false): void {
+/** Try the ring at each wait and keep the control it landed on in view (the header's Gotchas); a newer call takes over. */
+export function ringOnto({ tab, section, takeRow }: RingPlace): void {
   cancelRingTries();
   const startedAt = performance.now();
   const presses = personPressCount();
-  let taken: "row" | "line" | "by the tab" | null = tabTakesRing ? "by the tab" : null;
+  let taken: "row" | "line" | null = null;
   /** A transfer has just been made and Steam marks the control a moment later: the ring is read at the next look. */
   let unread = false;
   /** The control the jump left the ring on. */
@@ -100,7 +93,7 @@ export function ringOnto({ tab, section, takeRow }: RingPlace, tabTakesRing = fa
 
   const take = (i: number): "row" | "line" | null => {
     const trying = i < RING_TRIES_MS.length;
-    if (tabTakesRing || (!trying && taken === "row")) return null;
+    if (!trying && taken === "row") return null;
     if (takeRow()) return "row";
     return trying && taken !== "row" && i >= LINE_FROM_TRY && section !== null && takeFoldLine(tab, section) ? "line" : null;
   };
@@ -138,10 +131,8 @@ export function liveBonsaiSettingJump(): { tab: string; matchKey?: string } | nu
 /** The jump is over (B, or the person went to another tab): stop trying the ring and forget it. */
 export function endBonsaiSettingJump(): void {
   if (!live) return;
-  const wasPermission = live.to.tab === "permissions";
   live = null;
   cancelRingTries();
-  if (wasPermission) consumePermissionJumpReturnTab();
 }
 
 /**
@@ -152,11 +143,8 @@ export function startSettingJump(to: SettingPlace, start: JumpStart): boolean {
   if (!hasTabSwitch()) return false;
   endBonsaiSettingJump();
   live = { to, ...start };
-  const onOldTab = to.tab === "permissions";
-  /* The Permissions tab lands the ring itself when it draws (PermissionsTab's mount effect), from what is armed here. */
-  if (onOldTab) armPermissionJump("search", to.row as PermissionFocusTargetId);
   showPlace(to, start.from);
-  ringOnto({ tab: to.tab, section: to.section, takeRow: () => takeHolderFocus(bonsaiSettingRowNav(to.row)) }, onOldTab);
+  ringOnto({ tab: to.tab, section: to.section, takeRow: () => takeHolderFocus(bonsaiSettingRowNav(to.row)) });
   return true;
 }
 

@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 describe("the first screen, as drawn", () => {
-  it("shows the checklist with every size and site, the switch in the Permissions tab's words, three buttons and the beta line", async () => {
+  it("shows the checklist with every size and site, the switch in the words it has in Settings, three buttons and the beta line", async () => {
     permissionBridge(false);
     await open();
     expect(text()).toContain(FIRST_RUN_POPUP_WORDS.title);
@@ -73,7 +73,7 @@ describe("the first screen, as drawn", () => {
       `${NOTE}about 270 MB · for the knowledge baseregistry.ollama.ai, cloudflarestorage.com`,
       `${SPEECH}about 230 MB · for voice input, ticks with the row belowhuggingface.co`,
       `${VOICE}about 500 MB · compilers from archive.ubuntu.com, security.ubuntu.comghcr.io`,
-      "Internet downloadsLets bonsAI download Ollama, models and the knowledge library. Off: nothing downloads.",
+      "Internet downloadsLets bonsAI download the AI, its models and the game notes. Off: nothing downloads.",
       "OK, install on this DeckUse the AI on my PCNot now",
       FIRST_RUN_POPUP_WORDS.beta,
     ]) {

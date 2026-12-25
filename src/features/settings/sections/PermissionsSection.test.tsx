@@ -13,7 +13,6 @@ import React, { useState } from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./permissionsAndAboutSwitch", () => ({ PERMISSIONS_AND_ABOUT_IN_SETTINGS: true }));
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../../test-harness/fakeDeckyUi");
   const { SteamRingFocusable } = await import("../../../test-harness/steamRing");

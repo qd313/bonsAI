@@ -14,7 +14,6 @@ import { resetNavFocusRegistry } from "../../shared/dpad/navFocusRegistry";
 
 const standIn = vi.hoisted(() => ({ rows: false }));
 
-vi.mock("./sections/permissionsAndAboutSwitch", () => ({ PERMISSIONS_AND_ABOUT_IN_SETTINGS: true }));
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
   const { withPanelNav } = await import("../../test-harness/lostFocusPanel");

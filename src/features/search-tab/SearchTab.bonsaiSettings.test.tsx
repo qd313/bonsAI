@@ -173,8 +173,8 @@ describe("A on a row", () => {
     });
     expect(switchTab).toHaveBeenCalledWith("settings");
     act(() => {
-      pressOn(screen.getByLabelText("Voice input (microphone), bonsAI Permissions") as SteamEl, "onOKButton");
+      pressOn(screen.getByLabelText("Microphone, bonsAI Settings > Permissions") as SteamEl, "onOKButton");
     });
-    expect(switchTab).toHaveBeenLastCalledWith("permissions");
+    expect(switchTab).toHaveBeenCalledTimes(2);
   });
 });

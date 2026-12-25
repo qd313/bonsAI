@@ -3,7 +3,7 @@
  *
  * Purpose: The one call the "Suggest as a tip" button makes: it sends the question, the answer, the game and a kind of
  * note, and says what the back end answered: the file it saved and the link to send it in, or the words of a refusal
- * (with "Save files to Desktop" off they name the Permissions tab).
+ * (with "Save files to Desktop" off they name Permissions in Settings).
  *
  * Used for: useReplySuggestTip.ts, the state behind the button under a finished answer.
  *

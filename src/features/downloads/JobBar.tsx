@@ -17,8 +17,8 @@
  * Focus: the bar is outside Steam's pane, so every way onto it is a transfer onto a registered node (`takeJobBar`),
  * landing on Cancel: Down from a folded tab's floating Open all button, on Main Down from any stop of the
  * question box's strip (the strip's side is `StripNavStop` in
- * AskStripSendButtons.tsx), and on Search, Permissions and About Down from the tab's last stop, where nothing else
- * lies below (useSearchNav.ts, PermissionsTab.tsx, AboutLinks.tsx); Up there goes back to that
+ * AskStripSendButtons.tsx), and on Search Down from the tab's last stop, where nothing else
+ * lies below (useSearchNav.ts); Up there goes back to that
  * stop, or with it gone to the tab's last stop. On the bar: Left from Cancel goes to the
  * "2 jobs" chip and Right from the chip back to Cancel; Left at the bar's left end (the chip, or Cancel alone) holds
  * twice and the third Left in a row goes out to Steam's menu (leftEdge.ts); Up and B go back to
@@ -58,7 +58,7 @@ let barHidden: () => boolean = () => false;
 /**
  * Down onto the bar from `from`: true when the bar is drawn and took the ring. `from` is a registered stop (a folded
  * tab's Open all button, a stop of the question box's strip on Main), or for a stop with no registered node of its
- * own (the last stop of Search, Permissions or About) Steam's transfer back onto it, true when it landed. `stillLive`
+ * own (Search's last stop) Steam's transfer back onto it, true when it landed. `stillLive`
  * is asked on the way back to a registered stop: false sends the ring on to the tab's first stop, as for a stop that
  * has gone. The way back holds only on the tab the press was made on.
  */

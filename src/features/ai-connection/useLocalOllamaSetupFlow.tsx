@@ -239,7 +239,7 @@ export function useLocalOllamaSetupFlow({
             runUnderRefusal ??= said;
             if (said !== runUnderRefusal) setRefusal("");
             else if (heldLine) {
-              // Downloads were allowed again, here or elsewhere (the Permissions tab): the old reason no longer applies.
+              // Downloads were allowed again, here or elsewhere (Permissions in Settings): the old reason no longer applies.
               if (!internetDownloadsAreOn()) shownOnSinceRefusal = false;
               else if (!shownOnSinceRefusal || timesDownloadsSwitchedOff() !== switchedOffAtRefusal) setRefusal("");
             }

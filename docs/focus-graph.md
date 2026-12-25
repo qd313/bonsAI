@@ -406,13 +406,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   It shows while a download's own card is out of sight (its section folded, scrolled off, or another tab). Every way onto
   it is a transfer onto a registered node (`job-bar`, `job-bar-more`), because the bar is outside Steam's pane. Down gets
   there from: any stop of the ask strip on Main (the paperclip, mode, mic or Stop, X, Ask), the floating Open all
-  button on a folded tab, and the last stop of Search, Permissions and About. Up and B go back to the stop the ring came
+  button on a folded tab, and Search's last stop. Up and B go back to the stop the ring came
   from, and when that is gone, to the tab's first stop, then the tab bar, never to nothing. Down and Right hold on Cancel. Left holds twice and the third goes to Steam's menu, and with two jobs Left from Cancel goes to "2 jobs" first. The bar keeps its way back
   only for the tab the ring came from, because the bar stays put across LB and RB. **X stops nothing** anywhere, and only
   A or a tap on a Cancel stops a job. The first-time setup's card on Main wins over the bar for the same run. Owner:
   `downloads/JobBar.tsx`, `runningJobs.ts`, `StripNavStop` in `AskStripSendButtons.tsx`. Pinned by
   `MainTabUnifiedAskBar.jobBar.test.tsx` (Main), `OllamaTab.jobBar.test.tsx` (the folded tabs), `SearchTab.jobBar.test.tsx`
-  and `PermissionsTab.jobBar.test.tsx` and `AboutTab.jobBar.test.tsx` (the tab ends), `JobBar.chipHandOver.test.tsx`,
+  (the tab's end), `JobBar.chipHandOver.test.tsx`,
   `JobBar.shownJobChanges.test.tsx` (the half second), `xStopsNothing.test.tsx` and `runningJobs.test.ts`. *Why X stops
   nothing:* before it, X cancelled the job from anywhere in every tab but Main, which was a stray-press hazard (the
   maintainer's call, plan 107). The bar is part of the tabs box's column, not drawn over it (`jobLook.ts`), so Steam's
@@ -783,21 +783,14 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Up from the Connection tuning line lands on Clear first. Remove is reached by Right from Update, never by Down. Clear opens a
   two-button box, and its Clear sends the ring to Remove (Download when the library is gone). Pinned by
   `OllamaTab.foldedWalk.test.tsx` (Update, Clear, Connection tuning).
-- **The Settings tab** (eight sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
-  Suggestion chips, Voice input, AI voice & personality, Data). Two more, Permissions (before Data) and About (after
-  it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
-  other (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). Inside About
-  the stops are the Answer language list, GitHub, Built on Ollama!, Bugs and requests and the QR code; the two lines of
-  text are not stops. The links block is the About tab's own (below), and so is Down from the list (a transfer onto the
-  block). Down from the last button and from the QR code goes to the floating button, and Up from it comes back to the
-  last button, not the QR code, by the node `ABOUT_LAST_STOP` on that button's wrapper (pinned by
-  `SettingsTab.aboutSection.walk.test.tsx` and `SettingsTab.aboutSection.lostFocus.test.tsx`).
+- **The Settings tab** (ten sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
+  Suggestion chips, Voice input, AI voice & personality, Permissions, Data, About). About has an entry of its own (below).
   **Permissions** is four switches, each with its own node (`bonsaiSettingRowNav`, by the ids in `permissionDeepLink.ts`), greyed
   but still stops under the Kids lock, whose banner is not one. Down from the last goes to the next line even while a
   download's bar shows: the bar is reached from the tab's end, or the sections below would be out of reach. Owner:
   `sections/PermissionsSection.tsx`. Pinned by `sections/PermissionsSection.test.tsx`. Every "turn this on" link ends on its
   switch there, and B goes back to the link (`permissionLinks.ts` holds the table of links, `bonsaiSettingJump.ts` makes the
-  jump, `PERMISSIONS_PLACE` in `permissionDeepLink.ts` decides where the switches are). Pinned by `permissionLinks.test.tsx`,
+  jump). Pinned by `permissionLinks.test.tsx`,
   every link with the page's focus present and lost. One stop for a row of buttons side by side (Screenshot
   quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
@@ -840,29 +833,21 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   line by transfer. Clear (n) for the captured errors does the same, onto the Steam Input jump above it
   (`DeveloperTab.clearPinnedRing.test.tsx`). Owner: `DeveloperTab.tsx`, `developerTabFolds.ts`, `developerRows.tsx`, `useDeveloperTabFocus.ts`.
   Pinned by `DeveloperTab.foldedWalk.test.tsx` and `DeveloperTab.folded.test.tsx`.
-- **The About tab** (five stops, in order: the Reply language dropdown, GitHub, Built on Ollama!, Bugs & Feature Requests,
-  the QR code. The version, the "What bonsAI is" paragraph and the beta notice are plain text with no ring). Down from the
-  dropdown is `takeNavFocus("about-links")`, a transfer onto the links block's first stop, GitHub. **Steam's own step from
-  the dropdown would pick the QR code, which is straight below.** Inside the links block Steam walks by each container's flow:
+- **About, the last section of Settings** (five stops, in order: the Answer language list, GitHub, Built on Ollama!, Bugs
+  and requests, the QR code. The two lines of text have no ring). Down from the
+  list is `takeNavFocus("about-links")`, a transfer onto the links block's first stop, GitHub. **Steam's own step from
+  the list would pick the QR code, which is straight below.** Inside the links block Steam walks by each container's flow:
   the block is a row (a vertical column of the three buttons, then the QR's wrapper). Right from a button remembers its
   height and transfers onto the QR, and Left from the QR transfers back onto that button. Down from the last button and from
-  the QR is claimed and does nothing, and Down from the last stop goes to the download bar's Cancel while it shows. Up from
-  GitHub is left to Steam, which passes out of the column to Reply language. The remembered height lives in a module store
+  the QR goes to the floating button, and Up from it comes back to the last button, not the QR code, by the node
+  `ABOUT_LAST_STOP` on that button's wrapper, so also with the page's focus gone. Up from
+  GitHub is left to Steam, which passes out of the column to the list. The remembered height lives in a module store
   (`rememberAboutLinkButton`), because closing a Decky popup rebuilds the tab. The moves sit on a `Focusable` around each
-  `Button` (rule 3). The Reply language hint is drawn under the row while it holds the ring (`onGamepadFocus` and `onFocus`)
-  and nothing is remembered. A on a link opens it, and A on the QR opens the support page. Owner: `AboutTab.tsx`,
-  `AboutLinks.tsx`, `AboutReplyLanguageSection.tsx`. Pinned by `AboutTab.walk.test.tsx` (a bounded Down, Right, Left, Up
-  walk of the whole tab at two panes, with `steamStep` in `src/test-harness/aboutDeckyUi.tsx` modelling Steam's step and its
-  scroll, and it fails on build 5d67f9d9 the way the Deck did) and `AboutLinks.test.tsx`.
-- **The Permissions tab** (a "Back to <tab>" button only when a jump from another tab brought you here, a banner when
-  Steam's parental controls lock the switches, then one switch per permission, the last being Internet downloads). Plain
-  switches in Steam's own column. Pinned by `PermissionsTab.stops.test.tsx` (the real tab walked Down and Up, with and
-  without Back and the banner, under three scroll rules: Back, then each switch once, the banner not a stop, every press
-  left to Steam). `PermissionsTab.test.tsx` checks the kids lock and the wording, and the page turns are walked on a
-  geometry model (`TAB_GEOMETRY` in `src/test-harness/tabBodyDeckGeometry.ts`, driven by
-  `TabBodyFocusRoot.walk.test.tsx`). The one hand-wired move is Down from the last switch to the download bar's Cancel, pinned by `PermissionsTab.jobBar.test.tsx`, even
-  with every switch greyed (a greyed switch still takes the ring, rule 7).
-- **Page turns on the six plain tabs are drawn.** On Search, Ollama, Settings, Permissions, Developer and About, a D-pad
+  `Button` (rule 3). The list's hint is drawn under the row while it holds the ring (`onGamepadFocus` and `onFocus`)
+  and nothing is remembered. A on a link opens it, and A on the QR opens the support page. Owner: `sections/AboutSection.tsx`,
+  `AboutLinks.tsx`, `ReplyLanguagePicker.tsx`. Pinned by `SettingsTab.aboutSection.walk.test.tsx`,
+  `SettingsTab.aboutSection.lostFocus.test.tsx` and `AboutLinks.test.tsx`.
+- **Page turns on the plain tabs are drawn.** On Search, the AI tab, Settings and Developer, a D-pad
   press that turns the page is drawn as a short hop and then a 180 ms slide (`tabTurnMotion.ts`, called by
   `useTabBodyFocusScroll.ts`). The page's real place never changes: `scrollTop` is written once, at the same press and to
   the same place, and the slide is only a transform on the tab body. So code that measures a control just after a press
@@ -980,7 +965,7 @@ floating button's host `.bonsai-fold-all-host` (`[data-bonsai-fold-all="<tab>"]`
 `.bonsai-fold-strip` (`[data-bonsai-help-strip="<tab>"]`), its `__label` and `__text`, and the dock `.bonsai-fold-dock`. A tab
 panel `[data-bonsai-tab-panel="developer"]`. A row by its name `[data-bonsai-help-label="<row name>"]`, and its strip words
 `[data-bonsai-help]`, on `.bonsai-dense-row`. Settings sections: `screenshot`, `textsize`, `remember`, `spoilers`, `chips`,
-`voiceinput`, `character`, `data`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
+`voiceinput`, `character`, `permissions`, `data`, `about`. Developer sections: `tune`, `kb`, `diagnostics`, `navigation`, `logging`. The Text size row
 `[data-bonsai-chat-text-size-row="true"]`, the spoiler tier row `[data-bonsai-spoiler-tier-row="true"]` with its entry button
 `[data-bonsai-choice-entry="true"]` and the buttons named "Set spoiler tier to Hide more", "... Default", "... Hide less".
 The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its buttons named "Set suggestion chips to Two",
@@ -988,4 +973,4 @@ The suggestion chips row `[data-bonsai-suggestion-chips-row="true"]`, its button
 The screenshot notice row `[data-bonsai-screenshot-notice-row="true"]` (`[data-greyed="true"]` while greyed). The character
 picker `button.bonsai-ai-character-picker-open`, the accent control `button.bonsai-accent-intensity-trigger`, the Clear pair
 `.bonsai-settings-cache-row`. About: `[data-bonsai-about-link="github" | "ollama" | "bugs"]`, `[data-bonsai-about-qr]`,
-`[data-bonsai-about-language-dropdown]`, `[data-bonsai-about-version]`, `[data-bonsai-about-blurb]`, `[data-bonsai-about-beta]`.
+`[data-bonsai-about-language-dropdown]`, `[data-bonsai-about-blurb]`, `[data-bonsai-about-beta]`.

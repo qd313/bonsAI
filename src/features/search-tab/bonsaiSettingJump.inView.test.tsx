@@ -21,8 +21,6 @@ import { OllamaTab } from "../ai-connection/OllamaTab";
 import { scheduleFoldedTabArrival } from "../folded-tabs/foldedTabArrival";
 import { resetAutoFoldForTests } from "../folded-tabs/autoFold";
 import { allSectionsOpen, closeAllFoldedSections, resetFoldedTabsForTests, setAllSections } from "../folded-tabs/foldedTabsStore";
-import { PermissionsTab } from "../permissions/PermissionsTab";
-import { resetPermissionJumpRegistry } from "../permissions/permissionJumpRegistry";
 import { TabBodyFocusRoot } from "../plugin-shell/TabBodyFocusRoot";
 import { publishOpenSectionsAsYouWalk, resetOpenSectionsAsYouWalkForTests } from "../settings/openSectionsAsYouWalkSignal";
 import { SettingsTab } from "../settings/SettingsTab";
@@ -44,11 +42,9 @@ const BUTTON_HEIGHT = 36;
 /** The shell's arrival code starts once the new tab has been drawn, a moment after the press. */
 const TAB_DRAWN_MS = 40;
 
-const ALL_ON = { filesystem_write: true, media_library_access: true, steam_logs_read: true, microphone_access: true, internet_downloads: true };
 const TABS: Record<BonsaiSettingTab, () => React.ReactElement> = {
   settings: () => <SettingsTab {...settingsProps()} />,
   ollama: () => <OllamaTab {...ollamaProps()} ollamaLocalOnDeck={false} ollamaIp="192.168.1.20" effectiveOllamaPcIp="192.168.1.20" />,
-  permissions: () => <PermissionsTab capabilities={ALL_ON} setCapabilities={() => {}} />,
 };
 
 let scrollTop = 0;
@@ -96,7 +92,6 @@ beforeEach(() => {
   resetAutoFoldForTests();
   resetOpenSectionsAsYouWalkForTests();
   resetNavFocusRegistry();
-  resetPermissionJumpRegistry();
   resetFakeDeckyRpc();
   resetSearchJump();
   resetBonsaiSettingJump();

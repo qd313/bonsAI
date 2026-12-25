@@ -325,7 +325,7 @@ It sits in Decky's title bar beside the back arrow, outside bonsAI's box, so it 
 | The small line | 8, `rgba(168,182,198,0.72)`: "LT chat 2 of 7 RT" | LT and RT are 7-point keycaps (1px border `rgba(168,182,198,0.4)`, radius 3) at `KEY_DIM_OPACITY` 0.32, full strength only while the ring is on the name |
 | The menu arrow | 10 | Turns over while the menu is open |
 | The ring on the name | `0 0 0 2px rgba(255,255,255,0.85)` and a `rgba(255,255,255,0.06)` fill | Radius 4 |
-| Other tabs | The plain wordmark "bonsAI" | No version (it is on the About tab), no name row |
+| Other tabs | The plain wordmark "bonsAI" | No version (it is on About's line in Settings), no name row |
 
 ### The chats menu
 

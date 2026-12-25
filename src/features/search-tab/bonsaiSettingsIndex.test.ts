@@ -2,8 +2,8 @@
  * Title: The index of bonsAI's own settings
  * Purpose: Pin the table the Search tab reads to find bonsAI's own settings: every entry's tab and section exist
  *          in the fold tables the tabs are drawn from (a renamed or removed section fails here, not on the Deck),
- *          every section of the Settings and Ollama tabs has at least one entry, every Permissions entry is a real
- *          switch with its drawn name, and the words a person types find the right row ("mic", "spoiler",
+ *          every section of the Settings and AI tabs has at least one entry, every permission is found under its drawn
+ *          name and still under its old one, and the words a person types find the right row ("mic", "spoiler",
  *          "text size") and nothing for a Steam-only word ("brightness").
  * Used for: bonsaiSettingsIndex.ts (plan 96, lane N2).
  * Does not: Draw the results or jump anywhere (SearchTab.bonsaiSettings.test.tsx, bonsaiSettingJump.test.ts).
@@ -23,11 +23,7 @@ const SECTIONS_BY_TAB = {
 describe("the table", () => {
   it("names a tab and a section that exist in the fold tables for every entry", () => {
     for (const entry of BONSAI_SETTINGS_INDEX) {
-      if (entry.tab === "permissions") {
-        expect(entry.section, entry.label).toBeNull();
-      } else {
-        expect(SECTIONS_BY_TAB[entry.tab], `${entry.label}: section ${entry.section}`).toContain(entry.section);
-      }
+      expect(SECTIONS_BY_TAB[entry.tab], `${entry.label}: section ${entry.section}`).toContain(entry.section);
     }
   });
 
@@ -40,11 +36,10 @@ describe("the table", () => {
     }
   });
 
-  it("gives every Permissions entry a real switch, with the name the tab draws", () => {
-    const entries = BONSAI_SETTINGS_INDEX.filter((e) => e.tab === "permissions");
-    expect(entries.map((e) => e.row).sort()).toEqual(Object.keys(PERMISSION_TOGGLE_LABELS).sort());
-    for (const entry of entries) {
-      expect(entry.label).toBe(PERMISSION_TOGGLE_LABELS[entry.row as keyof typeof PERMISSION_TOGGLE_LABELS]);
+  it("has each permission in the Permissions section, under the name it is drawn with", () => {
+    for (const [row, label] of Object.entries(PERMISSION_TOGGLE_LABELS)) {
+      const entry = BONSAI_SETTINGS_INDEX.find((e) => e.label === label)!;
+      expect(entry).toMatchObject({ tab: "settings", section: "permissions", row });
     }
   });
 
@@ -63,7 +58,7 @@ describe("the table", () => {
     const voice = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Voice input")!;
     expect(bonsaiSettingCrumb(voice)).toBe("bonsAI Settings > Voice input");
     const internet = BONSAI_SETTINGS_INDEX.find((e) => e.label === "Internet downloads")!;
-    expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Permissions");
+    expect(bonsaiSettingCrumb(internet)).toBe("bonsAI Settings > Permissions");
   });
 });
 
@@ -92,8 +87,19 @@ describe("matching a typed word", () => {
     for (const w of ["text", "size", "font"]) expect(labels(w)).toContain("Text size");
   });
 
-  it("finds a Permissions switch by its own name", () => {
+  it("finds a permission by its own name", () => {
     expect(labels("internet")).toEqual(["Internet downloads"]);
+  });
+
+  it.each([
+    ["permissions", "Permissions"],
+    ["read game & screenshot context", "Screenshots and game logs"],
+    ["voice input (microphone)", "Microphone"],
+    ["about", "About"],
+    ["bugs and requests", "About"],
+    ["reply language", "Answer language"],
+  ])("%s finds %s, the old names among them", (word, label) => {
+    expect(labels(word)).toContain(label);
   });
 
   it("finds the memory bar, AI in memory, for 'free memory', and Keep models loaded beside it for 'memory' (plan 108b)", () => {

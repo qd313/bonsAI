@@ -1,7 +1,7 @@
 /**
  * Title: Which language the AI replies in
  *
- * Purpose: The About tab has a setting for which language the AI writes its
+ * Purpose: About in Settings has a setting for which language the AI writes its
  * answers in: "Follow system" (whatever language Steam itself is set to),
  * "Always English", or one fixed language picked from a list of every
  * language Steam supports. This file holds that list of Steam's languages,
@@ -9,7 +9,7 @@
  * dropdown, and the code that builds the dropdown itself (the two specials
  * first, then every language sorted A to Z by its label).
  *
- * Used for: the reply-language dropdown in the About tab, working out which
+ * Used for: the reply-language dropdown in About (Settings), working out which
  * language a reply should actually come back in once "Follow system" is
  * resolved to a real language, and the settings clean-up file that reads a
  * saved choice back.

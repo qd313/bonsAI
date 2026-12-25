@@ -193,18 +193,6 @@ describe("the Settings tab's moves out of a section", () => {
     expect(steamRingHolder()?.getAttribute("data-bonsai-fold-line")).toBe("chips");
   });
 
-  it("Down from the last section's last control (the Clear buttons) goes on to the floating Open all button (plan 93)", () => {
-    const { container } = render(<SettingsTab {...props()} />);
-    const pair = container.querySelector<SteamEl>(".bonsai-settings-cache-row")!;
-    act(() => putSteamRingOn(pair.querySelector("button")));
-    let claimed: unknown;
-    act(() => {
-      claimed = pair.__nav?.onMoveDown?.();
-    });
-    expect(claimed).toBe(true);
-    expect(steamRingHolder()).toBe(container.querySelector(`[data-bonsai-fold-all="${SETTINGS_FOLD_TAB}"] button`));
-  });
-
   it("gives the Text size row only Up and Down: no Left or Right handler to swallow a press", () => {
     const { container } = render(<SettingsTab {...props()} />);
     const handlers = nav(container.querySelector('[data-bonsai-chat-text-size-row="true"]'));

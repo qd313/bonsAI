@@ -44,7 +44,7 @@ import { rememberUiDocument, resetUiDocument } from "../../../shared/dpad/uiDocu
 import { DeckyQuickAccessPage, bodyTop, installQuickAccessLayout } from "../../../test-harness/deckyQuickAccessLayout";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
 
-const TABS: BonsaiTabId[] = ["main", "ollama", "settings", "permissions", "about"];
+const TABS: BonsaiTabId[] = ["main", "ollama", "settings"];
 const LB = { detail: { button: 5 } };
 const RB = { detail: { button: 6 } };
 
@@ -369,7 +369,7 @@ describe("the D-pad at the top, Main tab", () => {
     mount();
     act(() => putSteamRingOn(strip()));
     expect(press(strip(), "onMoveLeft")).toBe(true);
-    expect(tabShowing()).toBe("about");
+    expect(tabShowing()).toBe("settings");
     expect(press(strip(), "onMoveRight")).toBe(true);
     expect(tabShowing()).toBe("main");
     expect(ring()).toBe("the tab bar");

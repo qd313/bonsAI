@@ -31,7 +31,6 @@ import { focusInTabBody } from "../../shared/dpad/useTabBodyFocusScroll";
 import { plainHop } from "../../shared/dpad/lostFocusHop";
 import type { FoldChainSection } from "../folded-tabs/FoldedSection";
 import { bonsaiSettingRowNav } from "../search-tab/bonsaiSettingRowNav";
-import { CLEAR_CACHE_STOP } from "./SettingsTabDataSection";
 import { ABOUT_LAST_STOP } from "./sections/AboutSection";
 import { settingsSectionIds, type SettingsSectionId } from "./settingsTabFolds";
 
@@ -75,14 +74,6 @@ function findStop(host: HTMLElement | null | undefined, last: boolean, entryOfLa
   return (entry && stops.includes(entry) ? entry : last ? stops[stops.length - 1] : stops[0]) ?? null;
 }
 
-/**
- * The row a section's last control is in, as a Steam node: only the tab's last section needs one, for Up from the
- * floating Open all button while the page has lost the browser's focus. That is Data today, and About once listed.
- */
-const LAST_ROW_NODE: Readonly<Partial<Record<SettingsSectionId, string>>> = {
-  data: CLEAR_CACHE_STOP,
-  about: ABOUT_LAST_STOP,
-};
 
 function focusStop(host: HTMLElement | null | undefined, last: boolean, entryOfLastRow?: string): boolean {
   const target = findStop(host, last, entryOfLastRow);
@@ -116,7 +107,8 @@ export function useSettingsTabFocus() {
         enterFromBottom: () => focusStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
         firstStop: () => findStop(hosts.current.get(id), false),
         lastStop: () => findStop(hosts.current.get(id), !FIRST_BUTTON_BOTH_WAYS.has(id), ENTRY_BUTTON_OF_LAST_ROW[id]),
-        ...(LAST_ROW_NODE[id] ? { lastNav: () => bonsaiSettingRowNav(LAST_ROW_NODE[id]!) } : null),
+        /* Only the tab's last section needs its last row's Steam node: Up from the floating button, the page's focus lost. */
+        ...(id === "about" ? { lastNav: () => bonsaiSettingRowNav(ABOUT_LAST_STOP) } : null),
       })),
     [],
   );

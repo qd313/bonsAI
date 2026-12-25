@@ -14,7 +14,7 @@
  *          (FOCUS_RING_BTN_CLASS counts). The ring classes are read from the stylesheet itself, so
  *          a class with no focus rule does not pass.
  *          A second check covers the buttons that paint NO fill of their own (plain Steam buttons):
- *          on the Settings, Developer, About, Ollama and Permissions tabs every one must also carry a ring
+ *          on the Settings, Developer and AI tabs every one must also carry a ring
  *          class, and every Steam button row (ButtonItem) must sit inside the ring host div. Deck walk
  *          2026-10-03 (plan81-P81-RING-WALK-SETTINGS-DEV.json) found "Apply UI scale" with the
  *          browser's default outline and "Jump to Steam Input" with none, both plain.
@@ -124,12 +124,11 @@ describe("buttons that paint their own fill still show the D-pad ring", () => {
   });
 });
 
-/** The files that draw the Settings, Developer, Ollama and Permissions tabs' buttons. */
+/** The files that draw the Settings, Developer and AI tabs' buttons. */
 const TAB_FILES = findSrcFiles([
   "SettingsTab.tsx",
   "DeveloperTab.tsx",
-  "AboutTab.tsx",
-  "PermissionsTab.tsx",
+  "AboutLinks.tsx",
   "PermissionDenyAction.tsx",
   "OllamaSavedHostsRows.tsx",
   "OllamaWhereAiRunsSection.tsx",

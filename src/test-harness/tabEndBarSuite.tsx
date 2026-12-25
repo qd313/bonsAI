@@ -1,6 +1,6 @@
 /**
  * Title: The checks every tab without an Open all button owes the download bar's Cancel (plan 107, lane X2)
- * Purpose: One suite, run by Search, Permissions and About, at the level the Deck check looks at: where Steam's ring
+ * Purpose: One suite, run by the Search tab, at the level the Deck check looks at: where Steam's ring
  *          is after each press (tabEndBarWalk.tsx draws the tab, the pane and the bar, and walks them). With a
  *          download running out of sight, the bar shows at the bottom of the panel; Down from the tab's last stop,
  *          where nothing else lies below, lands on the bar's Cancel by Steam's transfer, and only from there: a walk
@@ -10,7 +10,7 @@
  *          away under a ring on Cancel puts the ring back on that stop. The panel's page without the browser's
  *          focus changes none of it (every hop is a transfer). With no bar, the walk and the press at the end are
  *          exactly as before.
- * Used for: SearchTab.jobBar.test.tsx, PermissionsTab.jobBar.test.tsx, AboutTab.jobBar.test.tsx.
+ * Used for: SearchTab.jobBar.test.tsx.
  * Does not: Draw a tab itself (the caller's `mount` does), or prove Steam's own ring moves on the device: the Deck
  *           check does.
  */

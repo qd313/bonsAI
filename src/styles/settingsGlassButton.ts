@@ -56,7 +56,7 @@ export const FOCUS_RING_ITEM_HOST_CLASS = "bonsai-settings-item-ring-host";
 
 /**
  * The glass button's three colours, named once so every button that wears the look reads the same value:
- * the floating Open all button (SETTINGS_GLASS_BTN, below) and the About tab's link buttons (features/about/
+ * the floating Open all button (SETTINGS_GLASS_BTN, below) and About's link buttons (features/about/
  * aboutTabStyles.ts, as CSS). Over the panel's dark ground the fill comes out as Steam's own button grey.
  */
 export const SETTINGS_GLASS_BTN_BACKGROUND =

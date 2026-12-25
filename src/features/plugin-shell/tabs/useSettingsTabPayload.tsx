@@ -19,9 +19,6 @@ import { SettingsTab } from "../../settings/SettingsTab";
 
 type SettingsTabProps = React.ComponentProps<typeof SettingsTab>;
 
-/* The tab's own props, with the moved-in sections' bundle required: the plugin must always pass it. */
-export type UseSettingsTabPayloadArgs = SettingsTabProps & Required<Pick<SettingsTabProps, "movedSections">>;
-
 /**
  * In: around thirty separate values and their setters — every setting
  * this tab shows or can change — bundled into one argument object.
@@ -62,10 +59,10 @@ export function useSettingsTabPayload({
   onJumpToPermission,
   suggestionChipsSetting,
   movedSections,
-}: UseSettingsTabPayloadArgs): React.ReactElement {
+}: SettingsTabProps): React.ReactElement {
   const { permissions, about } = movedSections;
   // The call made when Steam's language list opens changes as the screen changes: kept in a ref, so that alone
-  // does not redraw the tab and the newest one is still the one called (as useAboutTabPayload does).
+  // does not redraw the tab and the newest one is still the one called.
   const menuOpenedRef = useRef(about.onReplyLanguageMenuOpened);
   menuOpenedRef.current = about.onReplyLanguageMenuOpened;
   const onReplyLanguageMenuOpened = useCallback(() => menuOpenedRef.current?.(), []);

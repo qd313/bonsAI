@@ -90,12 +90,6 @@ export type NavFocusId = "preset-carousel" | "unified-input"
    *  button, and the grid of pictures, whose first stop is the newest one. Opening the picker hands the ring to
    *  the grid once pictures are listed, else to the box. */
   | "screenshot-browser" | "screenshot-grid"
-  /** One per Permissions-tab capability row — see permissionJumpRegistry.ts's `focusOwnerById`.
-   *  A plain `.focus()` on a registered element it climbed to made the jump land on "Back to Main"
-   *  instead of the armed toggle: the same cross-container failure this whole file exists for. */
-  | "permissions-row-game-context-read" | "permissions-row-filesystem-write"
-  | "permissions-row-microphone-access"
-  | "permissions-row-internet-downloads"
   /** The Session tab's "What the AI remembers" card: where the ring goes when Sum up finishes
    *  (a plain focus() there left Steam's ring on the button). */
   | "session-summary-card"
@@ -120,7 +114,7 @@ export type NavFocusId = "preset-carousel" | "unified-input"
   | "chat-name-new" | "chat-name-delete"
   /** One per tab body except Main (TabBodyFocusRoot): the collapsing bar's Down hands the ring here. */
   | `tab-body:${string}`
-  /** The About tab's block of link buttons and QR code (AboutLinks.tsx): Down from the Reply language row hands the
+  /** About's block of link buttons and QR code (AboutLinks.tsx): Down from the Answer language row hands the
    *  ring here, and Steam's transfer onto a container lands on its first stop, GitHub. Without it Steam's own step
    *  from the language dropdown, which sits on the right of its row, would pick the QR code beside the buttons. */
   | "about-links"

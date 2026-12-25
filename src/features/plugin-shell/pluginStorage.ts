@@ -16,6 +16,7 @@ import {
   TAB_RESUME_MODE_STORAGE_KEY,
   UNIFIED_INPUT_STORAGE_KEY,
 } from "../../shared/storageKeys";
+import { tabForSavedId } from "./tabTitles";
 import {
   DEFAULT_TAB_RESUME_MODE,
   TAB_RESUME_MODE_OPTIONS,
@@ -171,7 +172,8 @@ export function saveTabResumeMode(mode: TabResumeMode): void {
  * - `resume_recent` — resume it only within `TAB_RESUME_RECENT_WINDOW_MS`.
  *
  * A missing timestamp under `resume_recent` counts as expired: the only way to get one is a tab written by an
- * older build, and treating an unknown age as stale keeps the fallback the predictable tab.
+ * older build, and treating an unknown age as stale keeps the fallback the predictable tab. A stored tab that is
+ * gone (Permissions, About) opens Settings, which holds both now.
  */
 export function resolveResumeTab(fallbackTab: string): string {
   const mode = loadTabResumeMode();
@@ -183,7 +185,7 @@ export function resolveResumeTab(fallbackTab: string): string {
     if (savedAt == null) return fallbackTab;
     if (Date.now() - savedAt > TAB_RESUME_RECENT_WINDOW_MS) return fallbackTab;
   }
-  return tab;
+  return tabForSavedId(tab);
 }
 
 export function pluginHelpDismissedFromStorage(): boolean {

@@ -1,17 +1,16 @@
 /**
- * Title: Steam's focus controls, kept faithful enough to press the About tab's D-pad
- * Purpose: Stand-ins for @decky/ui's `Focusable`, `Button` and `Dropdown` for the About tab's tests (plan 92,
+ * Title: Steam's focus controls, kept faithful enough to press About's D-pad
+ * Purpose: Stand-ins for @decky/ui's `Focusable`, `Button` and `Dropdown` for About's tests (plan 92,
  *          lane T3). The shared fakes (fakeDeckyUi.tsx) throw Steam's move and focus handlers away; the About
  *          tab's rows are driven by exactly those (`onGamepadFocus` / `onGamepadBlur` open a row's text,
  *          `onMoveRight` / `onMoveLeft` / `onMoveDown` walk the links), so these keep every one of them on the
  *          element (`__nav`) for a test to call the way Steam does. Each is a stop the way Decky makes one:
  *          `tabindex="0"`, and a Focusable marked `focusable` is a real stop (`data-steam-stop`).
- * Used for: AboutTab.test.tsx, AboutLinks.test.tsx, AboutTab.walk.test.tsx.
+ * Used for: AboutSection.test.tsx, AboutLinks.test.tsx, SettingsTab.aboutSection.test.tsx, and two walks of other blocks.
  *          `steamStep` presses the D-pad the way Steam routes it: through its tree of containers and each one's
  *          `flow-children`, not by distance on screen (a container with no flow set walks nothing; plan 92's Deck
  *          run on build 5d67f9d9 found Down dead between the About link buttons for exactly that reason).
- * Does not: Paint or measure (AboutTab.walk.test.tsx lays out boxes for Steam's scroll), or fire a handler on its
- *           own: `callNav` and `steamStep` press one.
+ * Does not: Paint or measure, or fire a handler on its own: `callNav`, `pressNav` and `steamStep` press one.
  */
 import React from "react";
 import { act } from "@testing-library/react";
@@ -106,11 +105,7 @@ export const StopDropdown = React.forwardRef<HTMLDivElement, Record<string, unkn
 
 type DropdownEl = HTMLElement & { __dropdown?: Record<string, unknown> };
 
-/**
- * Open the list the way Steam does (it tells the dropdown through `onMenuOpened`), then pick one line
- * (`onChange` with that line's option). `pickFromDropdown` alone is a pick after a list that was opened
- * earlier. Both run inside `act`.
- */
+/** Open the list the way Steam does: it tells the dropdown through `onMenuOpened`. */
 export function openDropdownMenu(el: HTMLElement): void {
   const props = (el as DropdownEl).__dropdown;
   act(() => {
@@ -118,14 +113,7 @@ export function openDropdownMenu(el: HTMLElement): void {
   });
 }
 
-export function pickFromDropdown(el: HTMLElement, data: string): void {
-  const props = (el as DropdownEl).__dropdown;
-  act(() => {
-    (props?.onChange as ((opt: { data: string; label: string }) => void) | undefined)?.({ data, label: data });
-  });
-}
-
-/** The same pick, but handed back as a function to call later (after the screen was thrown away). */
+/** A pick of one line (`onChange` with that line's option), as a function to call later: after the screen was thrown away. */
 export function dropdownPickLater(el: HTMLElement, data: string): () => void {
   const props = (el as DropdownEl).__dropdown;
   return () => (props?.onChange as ((opt: { data: string; label: string }) => void) | undefined)?.({ data, label: data });

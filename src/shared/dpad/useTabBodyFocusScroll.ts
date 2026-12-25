@@ -3,7 +3,7 @@
  * Purpose: When the ring lands on a control in one of the plain tabs, leave the pane still if the control is
  *          comfortably in view, and otherwise turn the page by one step first, so Steam's own scroll-into-view
  *          finds nothing to do.
- * Used for: TabBodyFocusRoot, around the Search, Ollama, Settings, Permissions, Developer and About tabs.
+ * Used for: TabBodyFocusRoot, around the Search, AI, Settings and Developer tabs.
  * Solves: A D-pad step that scrolled the tab half a screen: Steam moves a control that lies
  *         wholly outside its padded band to the middle of the pane. Also the page moving at nearly every press,
  *         Left and Right on one line included, and jumping to its end at the last control: the plan

@@ -11,7 +11,6 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./sections/permissionsAndAboutSwitch", () => ({ PERMISSIONS_AND_ABOUT_IN_SETTINGS: true }));
 vi.mock("@decky/ui", async () => (await import("../../test-harness/tabEndBarWalk")).deckyUiForTabEnds());
 
 import { mountPanelPage, type MoveKey, type PanelPage } from "../../test-harness/lostFocusPanel";

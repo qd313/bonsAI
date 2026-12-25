@@ -1,5 +1,5 @@
 /**
- * Title: The five plain tabs' controls, as the Deck measured them
+ * Title: Three tabs' controls, as the Deck measured them
  * Purpose: Test data for the tab-body walk tests (tabBodyWalk.tsx): where every control sat in each tab,
  *          measured by the controller rig's Down walk on 2026-10-09 (plan 87, block M4), Settings again on
  *          2026-10-11 (plan 89, M1; workshop:test-evidence/plan89-M1-TAB-WALK.json).
@@ -9,7 +9,7 @@
  * Does not: Describe the controls' look. Each stop is [top, height, name, shape?]; `top` is in the tab body's own
  *           coordinates (0 is the top of the body), `contentHeight` is the pane's whole scroll height at the
  *           time (the heading sat at 0.8, 19.5 high). Source: workshop:test-evidence/plan87-M4-OTHER-TABS.json and
- *           runs/plan87-M4-{ollama,settings,permissions,developer,about}.json (rect.y + scrollTop - 24).
+ *           runs/plan87-M4-{ollama,settings,developer}.json (rect.y + scrollTop - 24).
  */
 /**
  * "wrap": the ring lands on a Focusable wrapper around a button, not on the button (the voice model rows and
@@ -24,7 +24,7 @@ interface TabGeometry {
   beside?: Record<number, string[]>;
 }
 
-export const TAB_GEOMETRY: Record<"ollama" | "settings" | "permissions" | "developer" | "about", TabGeometry> = {
+export const TAB_GEOMETRY: Record<"ollama" | "settings" | "developer", TabGeometry> = {
   ollama: {
     contentHeight: 1694,
     stops: [
@@ -67,16 +67,6 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "permissions" | "devel
        Left and Right reach them, Down and Up do not (SettingsTabChatTextSizeRow.tsx, SettingsTab.tsx). */
     beside: { 3: ["Set text size to Small", "Set text size to Normal", "Set text size to Large"], 13: ["Clear all data..."] },
   },
-  permissions: {
-    contentHeight: 762,
-    stops: [
-      [149, 22, "Read game & screenshot context"],
-      [292, 22, "Save files to Desktop"],
-      [384, 22, "Steam ban lookup"],
-      [476, 22, "Voice input (microphone)"],
-      [584, 22, "Internet downloads"],
-    ],
-  },
   developer: {
     contentHeight: 2592,
     stops: [
@@ -96,16 +86,6 @@ export const TAB_GEOMETRY: Record<"ollama" | "settings" | "permissions" | "devel
       [2245, 32, "300"],
       [2299, 32, "Same as text"],
       [2488, 40, "(no name)"],
-    ],
-  },
-  about: {
-    contentHeight: 891,
-    stops: [
-      [355, 40, "Follow system"],
-      [459, 42, "GitHub"],
-      [520, 42, "Built on Ollama!"],
-      [582, 42, "Bugs & Feature Requests"],
-      [775, 42, "Support my Steam Sale habit"],
     ],
   },
 };

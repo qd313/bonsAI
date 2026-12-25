@@ -125,9 +125,20 @@ describe("the folded Settings tab, every section open", () => {
     "AI voice & personality",
     "Character",
     "Accent intensity: Default",
+    /^Permissions/,
+    "Screenshots and game logs",
+    "Save files to Desktop",
+    "Microphone",
+    "Internet downloads",
     /^Data/,
     "Show Developer tab",
     "Clear cache...",
+    /^About/,
+    /* The answer language list: its stand-in draws no words. */
+    "",
+    "GitHub",
+    "Built on Ollama!",
+    "Bugs and requests",
     /* Down from the last control: the floating button (plan 93), where the walk holds. */
     "Close all sections",
   ];
@@ -149,7 +160,7 @@ describe("the folded Settings tab, every section open", () => {
         const up = w.walk("up");
         expect(repeats(up), names(up).join(" | ")).toBe(0);
         /* Up from the button: the last section is open, so its last control, the one Down came from (plan 106 F1). */
-        expect(up[0]!.name).toBe("Clear cache...");
+        expect(up[0]!.name).toBe("Bugs and requests");
         expect(up[up.length - 1]!.name).toMatch(/^Screenshot quality/);
         checkLandings(up, viewport, `${steam} up`);
         w.unmount();
@@ -183,7 +194,7 @@ describe("the folded Settings tab, every section open", () => {
     const got = names(down);
     expect(repeats(down), got.join(" | ")).toBe(0);
     expect(got.some((n) => /^Character$|^Accent intensity/.test(n))).toBe(false);
-    expect(got.slice(-4)).toEqual([expect.stringMatching(/^Data/), "Show Developer tab", "Clear cache...", "Close all sections"]);
+    expect(got[got.indexOf("AI voice & personality") + 1]).toMatch(/^Permissions/);
     w.unmount();
   });
 

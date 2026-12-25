@@ -21,6 +21,7 @@ import {
   resetModalReturnFocusRegistry,
   restoreModalReturnFocus,
 } from "../../shared/dpad/modalReturnFocusRegistry";
+import { settingsProps } from "../../test-harness/ringTestProps";
 import { openAllSettingsSections } from "../../test-harness/settingsFoldOpen";
 
 /* The tab folds (plan 91 § 2b): these checks are about the rows, so every section is open. */
@@ -28,32 +29,8 @@ beforeEach(() => openAllSettingsSections());
 
 function buildProps(overrides: Partial<SettingsTabProps> = {}): SettingsTabProps {
   return {
-    screenshotAttachmentPreset: "mid",
-    setScreenshotAttachmentPreset: () => {},
-    unifiedInputPersistenceMode: "persist_all",
-    setUnifiedInputPersistenceMode: () => {},
-    chatTextSizeSetting: { value: "normal", set: () => {} },
-    spoilerTierSetting: { value: "default", set: () => {} },
+    ...settingsProps(),
     aiCharacterEnabled: false,
-    setAiCharacterEnabled: () => {},
-    aiCharacterRandom: false,
-    aiCharacterPresetId: "",
-    aiCharacterCustomText: "",
-    aiCharacterAccentIntensity: "balanced",
-    setAiCharacterAccentIntensity: () => {},
-    showDeveloperTab: false,
-    setShowDeveloperTab: () => {},
-    strategySpoilerMaskingEnabled: true,
-    setStrategySpoilerMaskingEnabled: () => {},
-    suggestionChipsSetting: { value: "two", set: () => {} },
-    voiceSttModel: "tiny.en",
-    setVoiceSttModel: () => {},
-    microphoneAccessEnabled: false,
-    onOpenCharacterPicker: () => {},
-    onBeforeDeckyModal: () => {},
-    onCompleteDeckyModalClose: (close) => close(),
-    onResetSession: () => {},
-    onClearAllPluginData: () => {},
     ...overrides,
   };
 }

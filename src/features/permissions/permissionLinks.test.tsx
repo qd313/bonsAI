@@ -1,6 +1,6 @@
 /**
  * Title: Every link to a permission, there and back
- * Purpose: The Deck check TABS-JUMP at its own level. With the permissions inside Settings, A on each "turn this on"
+ * Purpose: The Deck check TABS-JUMP at its own level. A on each "turn this on"
  *          link in the plugin ends on Settings with the Permissions section open and Steam's ring on the right switch,
  *          and B ends back at the link, also when the link was in Settings itself. The real shell, the real Settings and
  *          Developer tabs and the real links, with the page's focus present and lost; Steam's mark comes a moment after
@@ -22,7 +22,6 @@ vi.mock("../../shared/dpad/useTabBodyFocusScroll", async (importOriginal) => {
   return { ...real, keepTabBodyStopInView: (el: HTMLElement, since: number) => (kept.push(el), real.keepTabBodyStopInView(el, since)) };
 });
 
-vi.mock("../settings/sections/permissionsAndAboutSwitch", () => ({ PERMISSIONS_AND_ABOUT_IN_SETTINGS: true }));
 vi.mock("@decky/ui", async () => {
   const stubs = await import("../../test-harness/fakeDeckyUi");
   const { withPanelNav } = await import("../../test-harness/lostFocusPanel");
@@ -97,11 +96,11 @@ type MainLink = "mic" | "screenshots" | "askbar" | "none";
 /** The plugin in miniature: the real shell, jump and B listener, and one tab at a time. */
 function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }): React.ReactElement {
   shell = useBonsaiPluginShell({ getSessionSnapshot: () => ({ unifiedInput: "", lastExchange: null }) as never });
-  const { currentTab, setCurrentTab, selectTab, characterPickerReturnTabRef: returnTabRef } = shell;
+  const { currentTab, selectTab, characterPickerReturnTabRef: returnTabRef } = shell;
   const [capabilities, setCapabilities] = React.useState(OFF);
   useEffect(() => registerSearchTabSwitch(selectTab), [selectTab]);
   useSearchShortcut(currentTab);
-  const { jumpToPermission } = usePermissionJump({ currentTab, setCurrentTab, returnTabRef });
+  const jumpToPermission = usePermissionJump({ currentTab, returnTabRef });
   openSaveBox = useDesktopNoteSaveModal({
     filesystemWrite: capabilities.filesystem_write,
     lastExchange: null,
@@ -121,7 +120,7 @@ function Plugin({ mainLink, noteOff }: { mainLink: MainLink; noteOff?: boolean }
         onJumpToPermission={jumpToPermission}
         movedSections={{
           permissions: { capabilities, setCapabilities, kidsLockActive: false },
-          about: { replyLanguage: "follow_system", onReplyLanguageChange: () => {}, effectiveLang: "en", steamClientLanguageLabel: "English", t: (k) => k },
+          about: settingsProps().movedSections.about,
         }}
       />
     );

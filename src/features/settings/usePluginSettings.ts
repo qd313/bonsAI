@@ -17,8 +17,8 @@
  * could overwrite a save from another. This hook is the only code in the
  * plugin that talks to the backend's load and save calls directly.
  *
- * Does not: Draw any settings screen — see SettingsTab, OllamaTab,
- * PermissionsTab, and DeveloperTab for that. This hook only holds the
+ * Does not: Draw any settings screen — see SettingsTab, OllamaTab
+ * and DeveloperTab for that. This hook only holds the
  * values and the functions that change them.
  *
  * How it works:
@@ -255,7 +255,7 @@ export function usePluginSettings() {
   /**
    * One generic setter that every per-field `setSomething` below delegates to. Supports a plain
    * value or a React-style functional update (`setSomething(prev => ...)`, which a few callers —
-   * `PermissionsTab`'s capability toggles, `OllamaWhereAiRunsSection`'s named-host list — rely on),
+   * `PermissionsSection`'s switches, `OllamaWhereAiRunsSection`'s named-host list — rely on),
    * because it stands in for one independent `useState` setter per field.
    */
   const setSettingsField = useCallback(

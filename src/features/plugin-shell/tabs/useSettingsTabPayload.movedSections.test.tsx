@@ -9,11 +9,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useSettingsTabPayload, type UseSettingsTabPayloadArgs } from "./useSettingsTabPayload";
+import { useSettingsTabPayload } from "./useSettingsTabPayload";
 import { settingsProps } from "../../../test-harness/ringTestProps";
 import type { BonsaiCapabilities } from "../../settings/bonsaiSettingsSchema";
+import type { SettingsTabProps } from "../../settings/SettingsTab";
 
-type Moved = UseSettingsTabPayloadArgs["movedSections"];
+type Moved = SettingsTabProps["movedSections"];
 
 const capabilities: BonsaiCapabilities = {
   filesystem_write: false,

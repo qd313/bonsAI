@@ -3,7 +3,7 @@
  *
  * Purpose: The one box a new player sees the first time bonsAI opens. Top to bottom: "Welcome to bonsAI. Where should the AI run?"; the checklist of the five
  * downloads with their sizes and sites and tick boxes (firstRunChecklist.tsx; Ollama and the answer model locked
- * on); the real Internet downloads switch in the Permissions tab's words, saved the moment it is switched
+ * on); the real Internet downloads switch in the words it has in Settings, saved the moment it is switched
  * (FirstRunDownloadsSwitch.tsx); one row of three buttons, "OK, install on this Deck", "Use the AI on my PC" and
  * "Not now"; and one short beta line. OK is grey until the switch is on, and a press on grey OK moves the ring to
  * the switch and does nothing else. OK starts every ticked download (the starter set, with what was unticked left

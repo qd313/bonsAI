@@ -1,5 +1,5 @@
 /**
- * Title: About tab, the Reply language dropdown stays dark when the ring is on it
+ * Title: About, the Answer language dropdown stays dark when the ring is on it
  *
  * Purpose: Plan 111, lane LK (the maintainer's pick, board 10, tab 6, card k1-A, "Dark, like the controls around
  *          it"). On the Deck, Steam paints its own dropdown button white with dark words (rgb(255,255,255) and
@@ -7,7 +7,7 @@
  *          plan111-P111-M9-ABOUT-DROPDOWN-PAINT.json). The plugin now answers with a rule on its own data
  *          attribute, `[data-bonsai-about-language-dropdown]`, and Steam's own ring marker `gpfocus`: ringed, the
  *          dropdown's button keeps its unringed dark look and wears the same white ring as the link buttons.
- *          The test draws the About tab, puts a button shaped like the one measured on the Deck (Steam's
+ *          The test draws the picker, puts a button shaped like the one measured on the Deck (Steam's
  *          DialogButton classes plus `gpfocus` and `gpfocuswithin`) inside the plugin's own dropdown host,
  *          and checks that the rule in the plugin's real stylesheet matches that button, and what it paints.
  * Used for: aboutTabStyles.ts (the rules for the dropdown's button).
@@ -26,7 +26,7 @@ vi.mock("@decky/ui", async () => {
 });
 
 import { buildBonsaiScopeStylesheet } from "../../styles/bonsaiScopeStylesheet";
-import { AboutTab } from "./AboutTab";
+import { ReplyLanguagePicker } from "./ReplyLanguagePicker";
 
 /** Every rule in the stylesheet that ships: its selectors and its declarations, comments removed. */
 function rules(): Array<{ selectors: string[]; body: string }> {
@@ -42,15 +42,13 @@ function rules(): Array<{ selectors: string[]; body: string }> {
 function renderRingedDropdownButton(ringed: boolean): HTMLButtonElement {
   const { container } = render(
     <div className="bonsai-scope">
-      <AboutTab
-        githubRepoUrl="https://example.invalid/github"
-        ollamaRepoUrl="https://example.invalid/ollama"
-        githubIssuesUrl="https://example.invalid/issues"
+      <ReplyLanguagePicker
         replyLanguage="follow_system"
         onReplyLanguageChange={() => {}}
         effectiveLang="en"
         steamClientLanguageLabel="English"
-        t={(key) => key}
+        onMoveUp={() => true}
+        onMoveDown={() => true}
       />
     </div>,
   );
@@ -70,7 +68,7 @@ function rulesReaching(el: HTMLElement) {
   return rules().filter((r) => r.selectors.some((s) => s.includes("data-bonsai-about-language-dropdown") && el.matches(s)));
 }
 
-describe("About tab: the Reply language dropdown, ringed (plan 111, lane LK)", () => {
+describe("About: the Answer language dropdown, ringed (plan 111, lane LK)", () => {
   it("reaches the ringed dropdown button, and paints it dark with light words and the white ring", () => {
     const button = renderRingedDropdownButton(true);
     const hit = rulesReaching(button);

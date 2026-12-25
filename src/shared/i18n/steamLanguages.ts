@@ -8,7 +8,7 @@
  * needing anything else from `replyLanguage.ts`, can get it from here
  * instead.
  *
- * Used for: the About tab's reply-language section, and anywhere else that
+ * Used for: the language list in About (Settings), and anywhere else that
  * wants Steam's language codes and labels without importing the whole
  * reply-language file.
  *

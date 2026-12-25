@@ -1,6 +1,6 @@
 /**
  * Title: A tab's last stop and the download bar under the pane, walked with Steam's ring
- * Purpose: Test helper for plan 107 lane X2: Search, Permissions and About reach the download bar's Cancel. A test
+ * Purpose: Test helper: the Search tab reaches the download bar's Cancel. A test
  *          renders a real tab inside the real tab-body root, in a scroll pane, with the real bar after the pane as
  *          index.tsx draws it, on lostFocusPanel.tsx's page: Steam's ring is the `gpfocus` marker, a transfer
  *          moves it, a plain focus() moves it only while the page has the browser's focus. Every stop gets a box
@@ -11,8 +11,7 @@
  *          that way inside the pane, and never onto the bar, which is outside Steam's pane (the Deck never put
  *          the ring on it by its own step). After every landing in the pane Steam's own scroll-into-view runs
  *          (`steamGlide` of deckAnswerWalk.ts, under the rule the test names).
- * Used for: tabEndBarSuite.tsx, and through it SearchTab.jobBar.test.tsx, PermissionsTab.jobBar.test.tsx and
- *           AboutTab.jobBar.test.tsx.
+ * Used for: tabEndBarSuite.tsx, and through it SearchTab.jobBar.test.tsx.
  * Does not: Know the tabs' real heights (rows are laid out at the heights the test gives), Steam's exact scroll
  *           rule (a test runs all three), or Steam's tree of flows (no tab here leaves a move to a container's
  *           flow that geometry would walk differently).

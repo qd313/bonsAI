@@ -4,8 +4,8 @@
  * Purpose: One plain table of the settings a player can change in bonsAI itself, so the Search tab can find
  * them the way it finds Steam's: typing "mic" lists Voice input, "spoiler" lists Story spoilers, "text size"
  * lists Text size. Each entry says what the setting is called as drawn, a few other words a person might type
- * for it, and where it lives: the tab, the folded section on it and the row inside that section. Every row of the Settings, Ollama and Permissions tabs a
- * person can change has an entry.
+ * for it, and where it lives: the tab, the folded section on it and the row inside that section. Every row of the Settings and
+ * AI tabs a person can change has an entry.
  *
  * Used for: SearchTab.tsx (the "bonsAI settings" group) and bonsaiSettingJump.ts (where A goes).
  *
@@ -19,11 +19,10 @@
 import { SETTINGS_SEARCH_MIN_QUERY_LENGTH } from "../../shared/constants";
 import { OLLAMA_SECTIONS } from "../ai-connection/ollamaTabFolds";
 import { PERMISSION_TOGGLE_LABELS, PERMISSIONS_PLACE } from "../permissions/permissionDeepLink";
-import { PERMISSIONS_AND_ABOUT_IN_SETTINGS } from "../settings/sections/permissionsAndAboutSwitch";
 import { SETTINGS_SECTIONS } from "../settings/settingsTabFolds";
 
-/** The tabs the index points into: the two folded ones, and the old Permissions tab (not folded) until it goes. */
-export type BonsaiSettingTab = "settings" | "ollama" | "permissions";
+/** The tabs the index points into, both folded. */
+export type BonsaiSettingTab = "settings" | "ollama";
 
 export type BonsaiSettingEntry = {
   /** The setting's name as the tab draws it. */
@@ -31,8 +30,8 @@ export type BonsaiSettingEntry = {
   /** Other words a person might type for it, in lower case. A typed word matches when it is inside the label or inside one of these. */
   words: readonly string[];
   tab: BonsaiSettingTab;
-  /** The folded section's id in that tab's fold table; null on the old Permissions tab, which has no sections. */
-  section: string | null;
+  /** The folded section's id in that tab's fold table. */
+  section: string;
   /**
    * The row inside the section. A row whose control registers itself with bonsaiSettingRowNav (bonsaiSettingJump.ts)
    * gets the ring; any other row gets it on its section's line. For a permission this is the switch's focus id.
@@ -40,19 +39,7 @@ export type BonsaiSettingEntry = {
   row: string;
 };
 
-const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollama: "Ollama", permissions: "Permissions" };
-
-/**
- * Permissions and About themselves, once they are sections of Settings; the old tabs have no entry. "Permissions" and
- * "About" name no row, so they put the ring on the section's line. The old names stay among the words.
- */
-const MOVED_SECTIONS_ENTRIES: readonly BonsaiSettingEntry[] = PERMISSIONS_AND_ABOUT_IN_SETTINGS
-  ? [
-      { label: "Permissions", words: ["permission", "allow", "privacy", "bonsai permissions"], tab: "settings", section: "permissions", row: "permissions-line" },
-      { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
-      { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
-    ]
-  : [];
+const TAB_NAME: Record<BonsaiSettingTab, string> = { settings: "Settings", ollama: "Ollama" };
 
 /** In the order a person meets them: the Settings tab top to bottom, then Ollama, then the permissions and About. */
 export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
@@ -68,7 +55,7 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: "Character", words: ["character", "persona", "picker", "preset", "random", "custom"], tab: "settings", section: "character", row: "character-picker" },
   { label: "Accent intensity", words: ["accent", "intensity", "personality", "strength"], tab: "settings", section: "character", row: "accent-intensity" },
   { label: "Show Developer tab", words: ["developer", "dev", "logs", "advanced", "export", "tuning"], tab: "settings", section: "data", row: "developer-tab" },
-  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-data" },
+  { label: "Clear cache", words: ["clear", "cache", "session", "reset session"], tab: "settings", section: "data", row: "clear-cache" },
   { label: "Clear all data", words: ["clear", "wipe", "reset", "delete", "erase", "fresh install", "factory"], tab: "settings", section: "data", row: "clear-all-data" },
 
   { label: "Run AI on this Deck", words: ["ollama", "local", "on-device", "offline", "host", "run ai", "this deck"], tab: "ollama", section: "where", row: "run-on-deck" },
@@ -87,7 +74,10 @@ export const BONSAI_SETTINGS_INDEX: readonly BonsaiSettingEntry[] = [
   { label: PERMISSION_TOGGLE_LABELS.filesystem_write, words: ["save", "files", "desktop", "export", "write", "permission"], ...PERMISSIONS_PLACE, row: "filesystem_write" },
   { label: PERMISSION_TOGGLE_LABELS.microphone_access, words: ["voice input (microphone)", "mic", "speech", "permission"], ...PERMISSIONS_PLACE, row: "microphone_access" },
   { label: PERMISSION_TOGGLE_LABELS.internet_downloads, words: ["internet", "download", "downloads", "online", "permission"], ...PERMISSIONS_PLACE, row: "internet_downloads" },
-  ...MOVED_SECTIONS_ENTRIES,
+  /* "Permissions" and "About" name no row, so they put the ring on the section's line. The old names stay among the words. */
+  { label: "Permissions", words: ["permission", "allow", "privacy", "bonsai permissions"], tab: "settings", section: "permissions", row: "permissions-line" },
+  { label: "About", words: ["version", "beta", "github", "built on ollama", "bugs and requests", "bug", "support"], tab: "settings", section: "about", row: "about-line" },
+  { label: "Answer language", words: ["reply language", "language", "translate", "same as steam"], tab: "settings", section: "about", row: "answer-language" },
 ];
 
 /**
@@ -100,18 +90,15 @@ export function matchBonsaiSettings(word: string): BonsaiSettingEntry[] {
   return BONSAI_SETTINGS_INDEX.filter((e) => e.label.toLowerCase().includes(needle) || e.words.some((w) => w.includes(needle)));
 }
 
+const SECTIONS_OF: Record<BonsaiSettingTab, ReadonlyArray<{ id: string; title: string }>> = { settings: SETTINGS_SECTIONS, ollama: OLLAMA_SECTIONS };
+
 /** The folded sections of a tab, in order: what the fold store keys a tab's open set by. */
 export function bonsaiSectionIds(tab: BonsaiSettingTab): string[] {
-  if (tab === "settings") return SETTINGS_SECTIONS.map((s) => s.id);
-  if (tab === "ollama") return OLLAMA_SECTIONS.map((s) => s.id);
-  return [];
+  return SECTIONS_OF[tab].map((s) => s.id);
 }
 
-/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input", or "bonsAI Permissions". */
+/** Where the setting lives, as the line under its result: "bonsAI Settings > Voice input". */
 export function bonsaiSettingCrumb(entry: BonsaiSettingEntry): string {
-  const tab = `bonsAI ${TAB_NAME[entry.tab]}`;
-  const sections: ReadonlyArray<{ id: string; title: string }> =
-    entry.tab === "settings" ? SETTINGS_SECTIONS : entry.tab === "ollama" ? OLLAMA_SECTIONS : [];
-  const title = sections.find((s) => s.id === entry.section)?.title;
-  return title ? `${tab} > ${title}` : tab;
+  const title = SECTIONS_OF[entry.tab].find((s) => s.id === entry.section)?.title;
+  return `bonsAI ${TAB_NAME[entry.tab]} > ${title}`;
 }

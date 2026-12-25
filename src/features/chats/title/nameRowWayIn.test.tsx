@@ -41,7 +41,7 @@ import { DeckyQuickAccessPage, installQuickAccessLayout } from "../../../test-ha
 import { stubReducedMotion } from "../../../test-harness/reducedMotion";
 import { putSteamRingOn, steamRingHolder, type SteamEl } from "../../../test-harness/steamRing";
 
-const TABS: BonsaiTabId[] = ["main", "ollama", "settings", "permissions", "about"];
+const TABS: BonsaiTabId[] = ["main", "ollama", "settings"];
 
 /** A stand-in for index.tsx's Content: the tab showing, the tab bar wired as index.tsx wires it, the Main tab. */
 function BonsaiRoot({ chat }: { chat: Partial<MainTabProps> }) {
@@ -269,7 +269,7 @@ describe.each(ROW)("Up, Down, LB and RB from %s on the name row", (label, select
   });
 
   it.each([
-    ["LB", 5, "about"],
+    ["LB", 5, "settings"],
     ["RB", 6, "ollama"],
   ] as const)("%s switches tabs, wrapping, closes an open menu and leaves the ring on the tab bar", (_b, button, tab) => {
     mount(ONE);

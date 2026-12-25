@@ -52,7 +52,7 @@ import { FOLD_SECTION_ATTR } from "./useHelpStrip";
 /**
  * The column a folded tab's sections sit in: one Steam container that walks its children top to bottom.
  * Steam moves the ring between a container's own children only along that container's flow (a column
- * or a row); a container with no flow set does not hand a press on to the next child (the About tab's
+ * or a row); a container with no flow set does not hand a press on to the next child (About's
  * link buttons, seen on the Deck). Every line, every control of an open section and the next
  * section's line are children of this column, in order, so a press nobody claims (Down from Test
  * connection or from the knowledge base's Download button, whose own handlers Decky's Button never

@@ -117,7 +117,7 @@ LOOK_JS = r"""JSON.stringify((() => {
   const lum = (c) => { const m = (c || '').match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return null;
     if (m.length > 3 && parseFloat(m[3]) < 0.5) return null; return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255; };
   // Steam's own language dropdown (plan 97 L8, the maintainer's call on 2026-10-22): the control is Steam's, not ours to
-  // restyle, so no rule judges a control or a spinner inside its row. The row is AboutReplyLanguageSection.tsx's wrapper.
+  // restyle, so no rule judges a control or a spinner inside its row. The row is ReplyLanguagePicker.tsx's wrapper.
   const steamOwned = (el) => Boolean(el.closest('[data-bonsai-about-language-dropdown]'));
   // A row that scrolls sideways cuts its last button at the side on purpose (Search's game buttons). Read from the
   // page: the first box around the button that cuts its side must be a one-line row that can scroll sideways. A box

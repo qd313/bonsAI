@@ -1,15 +1,15 @@
 /**
- * Title: The About tab's links: the walk and the QR stop
+ * Title: About's links: the walk and the QR stop
  * Purpose: Pin the D-pad rules of the three small link buttons beside the QR code (plan 91 § 6, "About (T3)"):
  *          Down the three buttons is Steam's own step (the first two carry no Down handler of their own, so
- *          nothing can swallow it); Down from the last button holds still (its handler claims the press);
+ *          nothing can swallow it); Down from the last button and from the QR goes where the section says;
  *          Right from any button lands on the QR; Left from the QR lands on the button the ring came from,
  *          the same height, even after the tab was rebuilt in between (closing a Decky popup rebuilds the
  *          tab, docs/lessons-learned.md § 3), and Up from the first button is left to Steam so it reaches
- *          Reply language; A on a button or on the QR opens that link, the QR's being the support page the old
+ *          Answer language; A on a button or on the QR opens that link, the QR's being the support page the old
  *          "Support my Steam Sale habit" button opened.
- * Used for: AboutLinks.tsx. The Deck check: Down walk GitHub, Built on Ollama!, Bugs & Feature Requests; Right
- *           lands on the QR; Left returns to the same button; Down at the end does not move; A on the QR opens
+ * Used for: AboutLinks.tsx. The Deck check: Down walk GitHub, Built on Ollama!, Bugs and requests; Right
+ *           lands on the QR; Left returns to the same button; Down at the end goes to the floating button; A on the QR opens
  *           the support page (plan 92, block 3).
  * Does not: Walk Steam's spatial navigation (SettingsTab.aboutSection.walk.test.tsx does), or see pixels.
  */

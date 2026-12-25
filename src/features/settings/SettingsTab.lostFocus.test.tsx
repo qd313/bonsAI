@@ -125,7 +125,7 @@ describe("P97-L14-SECTIONS: Down from the Data line moves the ring with the page
   });
 });
 
-describe("a bounded walk Down the whole open tab with the page's focus gone", () => {
+describe("a bounded walk down the whole open tab and back with the page's focus gone", () => {
   it("visits no stop twice, and after every press the ring and the page's focus agree", () => {
     mount();
     act(() => page.steamMove(line("chat")));
@@ -145,6 +145,17 @@ describe("a bounded walk Down the whole open tab with the page's focus gone", ()
     expect(names[names.length - 1]).toBe("Close all sections");
     const lines = names.filter((n) => n.includes(" section:") || n.endsWith(" section"));
     expect(lines.length, names.join(" -> ")).toBe(page.host.querySelectorAll(".bonsai-fold-line").length);
+
+    /* And back Up from the button: no stop twice, up to the first section's line. */
+    const up: HTMLElement[] = [];
+    for (let i = 0; i < 200 && page.ring() !== line("chat"); i++) {
+      press("onMoveUp");
+      expect(page.active() === page.ring(), `Up press ${i + 1}: ring ${nameOf(page.ring())}, page ${nameOf(page.active())}`).toBe(true);
+      expect(up.includes(page.ring()!), `${nameOf(page.ring())} visited twice going Up: ${up.map(nameOf).join(" -> ")}`).toBe(false);
+      up.push(page.ring()!);
+    }
+    expect(nameOf(up[0]!), "Up from the button lands on About's last link").toBe("Bugs and requests");
+    expect(up.filter((el) => el.classList.contains("bonsai-fold-line"))).toHaveLength(lines.length);
   });
 });
 

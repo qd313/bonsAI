@@ -81,6 +81,13 @@ describe("which answer offers it", () => {
     expect(button(draw([saved()], { strategyGuideBranches: choices, onStrategyBranchPick: () => {} }))).toBeUndefined();
   });
 
+  it.each(["summingUp", "otherJobRunning"])("not while a chat is summed up (%s): a question is not taken then", (busy) => {
+    const chatSumUp = { summary: null, canSumUp: true, questionsAfterSummary: 1, summingUp: false, summingUpSeconds: null, otherJobRunning: false, startSumUp: () => {}, stopSumUp: () => {} };
+    expect(button(draw([saved()], { chatSumUp }))).toBeDefined();
+    cleanup();
+    expect(button(draw([saved()], { chatSumUp: { ...chatSumUp, [busy]: true } }))).toBeUndefined();
+  });
+
   it("not an older answer that is opened by hand", () => {
     const older = { ...saved(), id: "older" };
     expect(button(draw([older, saved({ way: { control: "auto", length: "balanced" } })], {}, "older"))).toBeUndefined();

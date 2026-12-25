@@ -875,7 +875,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     exchange: newestIsLive ? lastExchange : null,
     words: liveResponseBody,
     turn: showLiveTurn ? undefined : newestArchivedTurn,
-    blocked: isAsking || Boolean(askStopped) || strategyBranchesReady,
+    blocked: isAsking || Boolean(askStopped || chatSumUp?.summingUp || chatSumUp?.otherJobRunning) || strategyBranchesReady,
     ask: onAskOllama,
   });
 

@@ -33,7 +33,7 @@ type NewestAnswer = {
   words: string;
   /** The newest saved answer, read when there is no live one. */
   turn: AskThreadCollapsedTurn | undefined;
-  /** A question runs, the newest answer was stopped, or its choice buttons are waiting. */
+  /** A question or a sum-up runs, the newest answer was stopped, or its choice buttons are waiting. */
   blocked: boolean;
   ask: Ask | undefined;
 };

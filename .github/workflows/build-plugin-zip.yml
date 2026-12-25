@@ -1,9 +1,17 @@
-# Shippable Decky plugin zip + GitHub Release asset.
+# Shippable Decky plugin zip + GitHub Release.
+#
+# NOTHING IS PUBLISHED WITHOUT THE MAINTAINER. Everything but a tag makes a DRAFT release: the zip
+# and the text wait on the releases page until a person presses Publish.
+#
+# Publish puts the tag v{version} on the exact commit that was built, and a new tag starts this
+# robot again. That second run does nothing when the public release has its zip: it never swaps the
+# zip or the text of a page people can see.
 #
 # Triggers:
-#   - push tag v* (manual or after version bump)
-#   - push to main when plugin.json changes (auto-release if tag v{version} is new)
-#   - workflow_dispatch (optional ref + publish toggle)
+#   - push tag v*: the one way to publish directly. On a public release without a zip, it adds it.
+#   - push to main when plugin.json changes: a draft, if tag v{version} is new
+#   - workflow_dispatch (optional ref + draft toggle): a draft, never a public release
+# tests/test_release_workflow.py holds all of this.
 name: Build plugin zip
 
 on:
@@ -15,7 +23,7 @@ on:
         default: ""
         type: string
       publish_github_release:
-        description: "Create/update GitHub Release with the zip (set ref to the tag, e.g. v0.2.1)"
+        description: "Make or update a DRAFT release with the zip (a person presses Publish)"
         required: false
         default: false
         type: boolean
@@ -52,34 +60,75 @@ jobs:
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag_name=${TAG}" >> "$GITHUB_OUTPUT"
+          # The commit that gets built, which is not github.sha when a run by hand names a ref.
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      # "draft" is "false" only for a tag. The publish step takes anything else, even nothing at
+      # all, to mean a draft. A release that is already public is never touched, except that a tag
+      # adds the zip to one that has none.
       - name: Decide GitHub Release publish
         id: publish_release
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          ASKED_REF: ${{ inputs.ref }}
+          ASKED_PUBLISH: ${{ inputs.publish_github_release }}
+          VERSION_TAG: ${{ steps.release_meta.outputs.tag_name }}
         run: |
-          TAG="${{ steps.release_meta.outputs.tag_name }}"
           PUBLISH=false
-          if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == refs/tags/v* ]]; then
-            PUBLISH=true
-          elif [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.publish_github_release }}" == "true" ]]; then
-            PUBLISH=true
-          elif [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == "refs/heads/main" ]]; then
-            if git rev-parse "$TAG" >/dev/null 2>&1; then
-              echo "Tag ${TAG} already exists; skipping auto-release (artifact still uploaded)."
+          DRAFT=true
+          WANTED=false
+          TAG_PUSH=false
+          RELEASE_TAG="$VERSION_TAG"
+
+          if [[ "$EVENT" == "push" && "$REF" == refs/tags/v* ]]; then
+            TAG_PUSH=true
+            WANTED=true
+            DRAFT=false
+            RELEASE_TAG="${REF#refs/tags/}"
+          elif [[ "$EVENT" == "workflow_dispatch" && "$ASKED_PUBLISH" == "true" ]]; then
+            WANTED=true
+            # A named branch or commit must not become the release's tag name.
+            ASKED="${ASKED_REF#refs/tags/}"
+            if [[ "$ASKED" == v* ]] && git rev-parse -q --verify "refs/tags/$ASKED" >/dev/null; then
+              RELEASE_TAG="$ASKED"
+            fi
+          elif [[ "$EVENT" == "push" && "$REF" == "refs/heads/main" ]]; then
+            if git rev-parse -q --verify "refs/tags/$VERSION_TAG" >/dev/null; then
+              echo "Tag ${VERSION_TAG} already exists; no release (the zip is still uploaded below)."
             else
-              PUBLISH=true
-              echo "New version on main; will publish GitHub Release ${TAG}."
+              WANTED=true
             fi
           fi
-          echo "publish=${PUBLISH}" >> "$GITHUB_OUTPUT"
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
+          if [[ "$WANTED" == "true" ]]; then
+            # Empty: no public release for this tag. Otherwise: how many zips that release holds.
+            ZIPS_ON_PUBLIC=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+              --jq ".[] | select(.tag_name == \"${RELEASE_TAG}\" and .draft == false) | [.assets[] | select(.name | endswith(\".zip\"))] | length")
+            if [[ -z "$ZIPS_ON_PUBLIC" ]]; then
+              PUBLISH=true
+            elif [[ "$TAG_PUSH" == "true" && "$ZIPS_ON_PUBLIC" == "0" ]]; then
+              PUBLISH=true
+            else
+              echo "Release ${RELEASE_TAG} is already public; left as it is."
+            fi
+          fi
+
+          if [[ "$PUBLISH" == "true" ]]; then
+            echo "Release ${RELEASE_TAG}, draft: ${DRAFT}"
+          fi
+          echo "publish=${PUBLISH}" >> "$GITHUB_OUTPUT"
+          echo "draft=${DRAFT}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+
+      # The pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "pnpm"
 
       - name: Install dependencies
@@ -136,24 +185,6 @@ jobs:
           path: out/*.zip
           if-no-files-found: error
 
-      - name: Resolve GitHub Release tag for publish step
-        id: gh_release_tag
-        if: steps.publish_release.outputs.publish == 'true'
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            T="${{ inputs.ref }}"
-            T="${T#refs/tags/}"
-            if [[ -z "$T" ]]; then
-              T="${{ steps.release_meta.outputs.tag_name }}"
-            fi
-          elif [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == refs/tags/v* ]]; then
-            T="${GITHUB_REF#refs/tags/}"
-          else
-            T="${{ steps.release_meta.outputs.tag_name }}"
-          fi
-          echo "tag_name=${T}" >> "$GITHUB_OUTPUT"
-
       - name: Extract CHANGELOG section for release notes
         if: steps.publish_release.outputs.publish == 'true'
         id: changelog_body
@@ -197,11 +228,33 @@ jobs:
           fi
 
       - name: Publish GitHub Release
+        id: release
         if: steps.publish_release.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.gh_release_tag.outputs.tag_name }}
-          name: bonsAI ${{ steps.gh_release_tag.outputs.tag_name }}
+          tag_name: ${{ steps.publish_release.outputs.release_tag }}
+          target_commitish: ${{ steps.release_meta.outputs.sha }}
+          draft: ${{ steps.publish_release.outputs.draft != 'false' }}
+          name: bonsAI ${{ steps.publish_release.outputs.release_tag }}
           files: out/*.zip
           body_path: ${{ steps.changelog_body.outputs.has_body == 'true' && steps.changelog_body.outputs.path || '' }}
           generate_release_notes: ${{ steps.changelog_body.outputs.has_body != 'true' }}
+
+      # The step above reuses a draft from an earlier run but swaps only its zip. The old draft
+      # would keep its old text and, worse, its old commit, and Publish would tag that one.
+      - name: Point an older draft at this build
+        if: steps.publish_release.outputs.publish == 'true' && steps.publish_release.outputs.draft != 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.release.outputs.id }}
+          RELEASE_TAG: ${{ steps.publish_release.outputs.release_tag }}
+          SHA: ${{ steps.release_meta.outputs.sha }}
+          NOTES: ${{ steps.changelog_body.outputs.path }}
+        run: |
+          # tag_name goes along because GitHub can drop a draft's tag name from an edit without it.
+          fields=(-f "tag_name=$RELEASE_TAG" -f "target_commitish=$SHA")
+          if [[ -n "$NOTES" ]]; then
+            fields+=(-F "body=@$NOTES")
+          fi
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" "${fields[@]}" >/dev/null

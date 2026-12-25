@@ -24,6 +24,6 @@ describe("the Settings tab with Open sections as you walk on", () => {
   for (const [viewport, steam] of PANES) {
     it(`pane ${viewport}, Steam's rule "${steam}": Down to the end and Up again stop where the every-section-open walk stops, the sections follow the rule, every stop on screen and held still`, () => {
       checkAutoFoldWalk(SETTINGS_CASE, viewport, steam);
-    });
+    }, 90_000); // About 4 s here and 26 s on GitHub: eight sections, every one opened and walked both ways.
   }
 });

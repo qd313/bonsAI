@@ -175,7 +175,7 @@ import { archivedTurnTransparency } from "../details/archivedTurnTransparency";
 import { buildAnswerBubbleElement } from "../bubble/buildAnswerBubbleElement";
 import { buildNotesReadLine } from "../../user-notes/NotesReadLine";
 import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
-import { buildWaitingLineElement } from "../reasoning/buildWaitingLineElement";
+import { AnswerWaitLine } from "../reasoning/AnswerWaitLine";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
 import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
@@ -530,7 +530,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     spoilerTier,
   });
 
-  /* The stock waiting phrase, from the same live snapshot as the model's thinking below. */
+  /* The back end's own waiting line, from the same live snapshot as the model's thinking below. */
   const thinkingSummary = liveThinking?.summary ?? null;
   /*
    * The model's own thinking on the question running right now.
@@ -1538,16 +1538,18 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                 {buildLiveReasoningSteps(liveSteps)}
               </div>
             ) : null),
-            turnPiece("thinking", expandedTurnKey === "live" && isAsking && thinkingSummary && !hasLiveReasoning && !showLiveResponse ? (
+            turnPiece("thinking", expandedTurnKey === "live" && isAsking && !hasLiveReasoning && !showLiveResponse ? (
               /*
-               * The stock waiting phrase: the whole story with thinking
-               * off, on a model that cannot think, and in the seconds before the model's first
-               * thought arrives. It steps aside for good once that first thought has landed,
-               * because a composed stand-in above the model's own words is worse than nothing.
-               * It also goes once the answer's first words arrive: the wait is over, and with
-               * thinking off nothing else would ever clear it.
+               * The wait in one line: the whole story with thinking off, on a model that cannot think,
+               * and in the seconds before the model's first thought arrives. It steps aside for good once
+               * that first thought has landed, and goes once the answer's first words arrive. It has its
+               * own clock, so the transcript is not drawn again while its seconds tick.
                */
-              buildWaitingLineElement(thinkingSummary, strategySpoilerMaskingEnabled)
+              <AnswerWaitLine
+                summary={thinkingSummary}
+                hasNotes={liveKbNotes.length > 0}
+                spoilerMaskingEnabled={strategySpoilerMaskingEnabled}
+              />
             ) : null),
             turnPiece("stopped", expandedTurnKey === "live" && askStopped && !liveRestMissing ? (
               /*

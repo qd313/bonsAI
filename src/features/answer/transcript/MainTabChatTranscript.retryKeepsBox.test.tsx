@@ -372,6 +372,109 @@ describe("the arrow of a suggested reply", () => {
   });
 });
 
+/* A Stop puts the question back into an empty box so it can be changed and sent again. That is for the person's own
+   words (workshop:test-evidence/plan117-B3-RA-REPLY.json). */
+describe("a Stop before any words, on a question a button asked", () => {
+  const STUCK = { sent: "[Strategy follow-up] Still stuck on Soul Master. I did what you told me.", shown: "Still stuck on Soul Master." };
+  const askAs = async (question: string, opts: Parameters<Hook["onAskOllama"]>[1]) => {
+    await act(async () => {
+      void screen.hook.onAskOllama(question, opts);
+    });
+  };
+
+  it("leaves the box empty after a choice button, and after its arrow, stopped or answered", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    await pickTheSuggestedReply(1);
+    await stop();
+    expect(screen.box).toBe("");
+    await pressArrow();
+    await started(2);
+    await stop();
+    expect(screen.box).toBe("");
+    await pressArrow();
+    await started(3);
+    server.finish();
+    await answered();
+    expect(screen.box).toBe("");
+  });
+
+  it("leaves the box empty for a panel opened again while the button's question is answered", async () => {
+    backEnd();
+    const first = render(<Screen />);
+    await pickTheSuggestedReply(1);
+    first.unmount();
+    render(<Screen />);
+    await answering();
+    await stop();
+    expect(screen.box).toBe("");
+  });
+
+  it("leaves the box empty after Still stuck", async () => {
+    backEnd();
+    render(<Screen />);
+    await askAs(STUCK.sent, { threadQuestionDisplay: STUCK.shown, keepQuestionBox: true });
+    await started(1);
+    await stop();
+    expect(screen.box).toBe("");
+  });
+
+  it("leaves the box empty after a missing achievement, and after its arrow", async () => {
+    backEnd();
+    render(<Screen />);
+    await askAs('How do I get the achievement "Pacifist"?', { keepQuestionBox: true, attachments: [], buttonsWords: true });
+    await started(1);
+    await stop();
+    expect(screen.box).toBe("");
+    await pressArrow();
+    await started(2);
+    await stop();
+    expect(screen.box).toBe("");
+  });
+
+  it("leaves the box empty after a follow-up button's line sent as it was, and keeps one the person changed", async () => {
+    const server = backEnd();
+    render(<Screen />);
+    for (const [change, back] of [["", ""], [" and about the pit", "back"]] as const) {
+      const before = asked().length;
+      await askFromTheBox(FIRST);
+      await started(before + 1);
+      server.finish();
+      await answered();
+      await act(async () => {
+        await screen.hook.onReplyMicroAction("too_long");
+      });
+      expect(screen.box).toContain(FIRST);
+      const line = screen.box + change;
+      await askFromTheBox(line);
+      await started(before + 2);
+      await stop();
+      expect(screen.box).toBe(back ? line : "");
+      act(() => screen.type(""));
+    }
+  });
+
+  it("puts typed words back after a button's question, the same words included", async () => {
+    backEnd();
+    render(<Screen />);
+    await pickTheSuggestedReply(1);
+    await stop();
+    await askFromTheBox(SHOWN);
+    await started(2);
+    await stop();
+    expect(screen.box).toBe(SHOWN);
+  });
+
+  it("puts a crash question back that waited on the log card first", async () => {
+    backEnd();
+    render(<Screen />);
+    await askAs("my game crashed", { keepQuestionBox: true, attachments: [] });
+    await started(1);
+    await stop();
+    expect(screen.box).toBe("my game crashed");
+  });
+});
+
 describe("the highlight after A on the arrow", () => {
   /* The question box, as Steam knows it: the one thing its transfer under "unified-input" can reach. */
   let field: HTMLTextAreaElement;

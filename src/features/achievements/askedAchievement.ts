@@ -52,6 +52,6 @@ export function useAskAboutAchievement(
   return useCallback((achievement: AskAchievement) => {
     showMainToAsk();
     if (latest.current.isAsking) return;
-    void latest.current.ask(achievementQuestion(achievement.name), { keepQuestionBox: true, attachments: [] });
+    void latest.current.ask(achievementQuestion(achievement.name), { keepQuestionBox: true, attachments: [], buttonsWords: true });
   }, []);
 }

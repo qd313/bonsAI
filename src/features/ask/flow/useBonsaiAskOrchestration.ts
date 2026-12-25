@@ -93,6 +93,7 @@ import type { AskOllamaOpts, BonsaiAskOrchestration } from "./askOrchestration";
 import { answerControlFields, type AnswerControlFields } from "./answerControlFields";
 import { dropAutoMark, isMarkedForAuto } from "../../preset-carousel/autoForThisOne";
 import { picturesAskedWith } from "./picturesAskedWith";
+import { isUntouchedFollowUp, mayGoBackIntoTheBox, noteQuestionSent } from "./whoseWords";
 import { wordsAskedWith } from "./wordsAskedWith";
 import {
   beginAsk,
@@ -653,8 +654,8 @@ export function useBonsaiAskOrchestration(
       // hand the question back so it can be edited and resent.
       setOllamaResponse("");
       const pendingQuestion = askThreadDisplayQuestionRef.current.trim();
-      /* Words already in the box are the person's own and stay. Only an empty box gets the question back. */
-      if (pendingQuestion && !args.unifiedInput.trim()) args.setUnifiedInput(pendingQuestion);
+      /* Words already in the box are the person's own and stay. Only an empty box gets the question back, and never a button's. */
+      if (pendingQuestion && !args.unifiedInput.trim() && mayGoBackIntoTheBox(pendingQuestion)) args.setUnifiedInput(pendingQuestion);
     }
     syncOllamaContextFromRunningApp();
     setLastApplied(null);
@@ -840,6 +841,12 @@ export function useBonsaiAskOrchestration(
         rawQuestion: q,
         shownAs: pendingThreadQuestionDisplayRef.current ?? q,
       };
+      noteQuestionSent({
+        sent: q,
+        shown: lastAskContextRef.current.shownAs,
+        fromBox: overrideQuestion === undefined,
+        button: opts?.buttonsWords === true || isUntouchedFollowUp(q, followUpPending),
+      });
 
       if (followUpPending) {
         pendingReplyFollowUpRef.current = null;

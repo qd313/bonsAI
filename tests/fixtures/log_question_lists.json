@@ -1,0 +1,63 @@
+{
+ "_note": "Which questions want the running game's own log. Every list here was written before the rule that reads them. 'crash_yes' is the twelve everyday crash questions plan 115 measured. 'everyday_no' is twenty questions about games, power and slow answers. The two 'kept_aside' lists were tried once, after the rule was finished.",
+ "crash_yes": [
+  "Why did my game crash?",
+  "why is my game crashing",
+  "my game keeps crashing",
+  "The game crashed again",
+  "game won't launch",
+  "it crashes on startup",
+  "black screen when I start the game",
+  "why does it crash on startup",
+  "game freezes after the intro",
+  "My Deck game crashes",
+  "it stutters a lot",
+  "crash with Proton"
+ ],
+ "everyday_no": [
+  "how do I freeze enemies with the ice gun",
+  "The door won't open after I beat the guard",
+  "How do I craft a wooden log?",
+  "What does the captain's log say about the island?",
+  "My sword is broken, where do I fix it in this game?",
+  "How do I land a fatal blow on the knight?",
+  "The boss crashes into me and I die",
+  "Does the puzzle have an error, nothing fits",
+  "How do I crash the enemy ship?",
+  "The quest won't start, who do I talk to?",
+  "What TDP should I use for this game?",
+  "How do I get more battery life?",
+  "Can I run this at 60 fps on the Deck?",
+  "How do I cap the frame rate to 40?",
+  "Why is Ollama so slow?",
+  "Why does bonsAI take so long to answer?",
+  "Ollama keeps crashing, what do I do?",
+  "Your last answer froze halfway",
+  "Is this game Deck Verified?",
+  "What settings should I use?"
+ ],
+ "kept_aside_yes": [
+  "the game just closed on me mid fight",
+  "why does it keep freezing every few minutes",
+  "it kicked me back to the library",
+  "nothing happens when I press play",
+  "stuck on the loading screen for ten minutes",
+  "the picture froze but I can still hear music",
+  "getting an error when I try to start it",
+  "fps tanks whenever there are lots of enemies",
+  "why did it shut down by itself",
+  "my save loads and then it goes straight to desktop"
+ ],
+ "kept_aside_no": [
+  "how do I freeze the big guy so I can hit him",
+  "the elevator won't start, what am I missing",
+  "is 10 watts enough for this game",
+  "why do your answers take forever",
+  "where do I find more logs for the campfire",
+  "which Proton version do people use for this",
+  "the gate closes before I can get through",
+  "my shield broke, can I repair it",
+  "who is the guy hanging from the tree",
+  "how do I make the battery last longer on a flight"
+ ]
+}

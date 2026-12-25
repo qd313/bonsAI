@@ -738,7 +738,7 @@ def run_ollama_pull(
     if not ensure_ollama_cli_home_ready(shell_log, ollama_bin, cancelled):
         return (
             False,
-            "Ollama home is missing (~/.ollama/id_ed25519). Tap Install Ollama on the Ollama tab.",
+            "Ollama home is missing (~/.ollama/id_ed25519). Tap Install Ollama on the AI tab.",
         )
     tail_lines: list[str] = []
     try:
@@ -964,7 +964,7 @@ async def run_local_setup(
         if not ok_home:
             raise RuntimeError(
                 "Ollama home directory could not be initialized (~/.ollama/id_ed25519 missing). "
-                "Tap Install Ollama on the Ollama tab or run ``ollama serve`` once in Konsole."
+                "Tap Install Ollama on the AI tab or run ``ollama serve`` once in Konsole."
             )
 
         skipped_copies = 0
@@ -974,7 +974,7 @@ async def run_local_setup(
             state["pull_tags"] = list(tags)
             state["total_pull_steps"] = len(tags)
             if not tags:
-                log("[bonsAI] No models from Ollama's own library to update. Use AI models (in AI & models on the Ollama tab), or the starter set there, to install one.")
+                log("[bonsAI] No models from Ollama's own library to update. Use AI models (on the AI tab), or the starter set there, to install one.")
                 state["stage"] = "complete"
                 state["phase"] = "done"
                 state["done"] = True

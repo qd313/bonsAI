@@ -31,10 +31,7 @@ from backend.power.tdp_intent import (
     question_is_about_power_or_performance,
     without_game_senses,
 )
-from backend.core.constants import (
-    DEFAULT_OLLAMA_BASE_URL,
-    OLLAMA_TAB_WHERE_AI_RUNS,
-)
+from backend.core.constants import DEFAULT_OLLAMA_BASE_URL
 
 
 def user_wants_power_or_performance_topic(question: str) -> bool:
@@ -334,9 +331,9 @@ def question_matches_troubleshooting_log_context(question: str) -> bool:
 OLLAMA_BONSAI_SETUP_LINE = (
     "\n\nOLLAMA / bonsAI (host & inference): The user is asking about **slow or failing Ollama responses** and/or **how Ollama is set up for bonsAI**. "
     "Answer as **LLM/host/network** guidance — **not** Steam **Performance / TDP / FPS / QAM game sliders** unless they explicitly tie slowness to those.\n"
-    f"Cover, in plain steps: **bonsAI {OLLAMA_TAB_WHERE_AI_RUNS}** — base URL / host (Deck-local `{DEFAULT_OLLAMA_BASE_URL}` vs Ollama on a **PC** on the LAN), **hard timeout** and warning threshold, **Ollama keep-alive** (how long models stay loaded vs VRAM).\n"
+    f"Cover, in plain steps, bonsAI's **AI tab**: under **AI and models**, **Run AI on this Deck** (`{DEFAULT_OLLAMA_BASE_URL}`) or a **PC**’s LAN address; under **Waiting and memory**, **Set my own wait limits** (when to warn, when to give up) and **Keep the AI ready** (how long it stays in memory).\n"
     "Cover **host reachability**: on the PC running Ollama, `OLLAMA_HOST` / bind address, OS firewall allowing **11434**, same subnet as the Deck, and correcting typos in the URL.\n"
-    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models; **Ask mode** (Speed / Strategy / Expert) changes fallback chains; the **“Open source only”** switch can limit which tags run.\n"
+    "Cover **model load**: large or heavy tags are slower on Deck; suggest smaller or better-quantized models in **AI models**, where **“Open source only”** can limit which tags run.\n"
     "Cover **telling network vs compute delay**: first-token wait vs steady tokens/s; if the host is remote, mention Wi‑Fi vs Ethernet and distance to the PC.\n"
     "Point to **docs/troubleshooting.md** themes (firewall, `OLLAMA_HOST`, LAN) when relevant. "
     "Do **not** output the ```json``` TDP/GPU recommendation block for this topic.\n"
@@ -355,7 +352,7 @@ HARDWARE_APPENDIX_SKIPPED_FOR_TROUBLESHOOT = (
 
 MODEL_POLICY_TIERS_LINE = (
     "\n\nMODEL POLICY TIERS (bonsAI): The user wants **which AI models bonsAI may use, by licence** explained—not a vague nod. "
-    "The screen has **no numbered tiers**, only two switches in **Ollama tab → AI models**: name the switches, never a tier number. "
+    "The screen has **no numbered tiers**, only two switches in **AI tab → AI models**: name the switches, never a tier number. "
     "Answer in clear sections:\n"
     "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the switches only change **which models may appear** in that list. They do not install models.\n"
     "**2) “Open source only” on (the default):** only models under **open-source licences** (Apache 2.0 or MIT). FOSS means the same thing here. "

@@ -185,7 +185,7 @@ class OllamaAskServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(out.get("success"))
         text = str(out.get("response"))
         self.assertTrue(text.startswith("The AI is not set up on this Deck yet."), text)
-        self.assertIn("Ollama tab", text)
+        self.assertIn("AI tab", text)
         self.assertNotIn("policy tier", text.lower())
         self.assertNotIn("Tier 1", text)
 

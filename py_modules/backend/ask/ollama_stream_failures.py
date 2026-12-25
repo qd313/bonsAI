@@ -25,7 +25,7 @@ import socket
 import urllib.error
 from typing import Any
 
-from backend.core.constants import OLLAMA_TAB_WHERE_AI_RUNS
+from backend.core.constants import AI_MODELS_PLACE
 
 # Why the rest of an answer did not arrive. The screen's line is chosen from these three words, live and
 # from the saved chat (src/features/answer/transcript/restMissingLine.tsx holds the sentences).
@@ -142,7 +142,7 @@ def timed_out_reply(model_name: str, timeout_seconds: int) -> dict:
         "response": (
             f"Ollama did not finish within {timeout_seconds} seconds for model '{model_name}'. "
             "On Steam Deck this usually means inference is on CPU — configure Ollama to use the GPU, "
-            f"or pull a smaller model in {OLLAMA_TAB_WHERE_AI_RUNS} (e.g. qwen2.5:1.5b)."
+            f"or pull a smaller model in {AI_MODELS_PLACE} (e.g. qwen2.5:1.5b)."
         ),
     }
 

@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 
 from backend.core.capabilities import DOWNLOADS_OFF_REASON
+from backend.prompts.ask_topic_instructions import OLLAMA_BONSAI_SETUP_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -62,6 +63,37 @@ class NoOldPlaceNames(unittest.TestCase):
             "Filesystem writes are",
             "filesystem permission",
         )
+
+
+class TheAiTab(NoOldPlaceNames):
+    def test_no_sentence_sends_anyone_to_the_ollama_tab(self) -> None:
+        self.assert_no_sentence_says("Ollama tab", "Ollama \u2192", "Ollama ->", "AI & models")
+
+    def test_no_sentence_names_a_run_switch_that_is_not_there(self) -> None:
+        self.assert_no_sentence_says("Ollama on this Deck\u00bb")
+
+
+class WhatTheAiIsToldAboutControls(unittest.TestCase):
+    """The setup block the AI reads when asked about a slow or unreachable AI: true today, and short."""
+
+    def test_the_sections_it_names_are_on_the_ai_tab(self) -> None:
+        folds = (ROOT / "src" / "features" / "ai-connection" / "ollamaTabFolds.ts").read_text(encoding="utf-8")
+        titles = re.findall(r'id: "(?:where|tuning)", title: "([^"]+)"', folds)
+        self.assertEqual(len(titles), 2)
+        for title in titles:
+            self.assertIn(f"**{title}**", OLLAMA_BONSAI_SETUP_LINE)
+
+    def test_the_run_switch_it_names_is_on_screen(self) -> None:
+        screen = (ROOT / "src" / "features" / "ai-connection" / "OllamaWhereAiRunsSection.tsx").read_text(encoding="utf-8")
+        self.assertIn('label="Run AI on this Deck"', screen)
+        self.assertIn("**Run AI on this Deck**", OLLAMA_BONSAI_SETUP_LINE)
+
+    def test_it_claims_nothing_about_modes_changing_the_models(self) -> None:
+        self.assertNotIn("Ask mode", OLLAMA_BONSAI_SETUP_LINE)
+        self.assertNotIn("fallback chains", OLLAMA_BONSAI_SETUP_LINE)
+
+    def test_it_is_no_longer_than_before(self) -> None:
+        self.assertLessEqual(len(OLLAMA_BONSAI_SETUP_LINE), 1268)
 
 
 class SwitchNamesAsDrawn(unittest.TestCase):

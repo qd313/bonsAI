@@ -28,7 +28,7 @@ from backend.core.constants import DEFAULT_OLLAMA_PORT
 NO_CONNECTION = "No connection to the download site. Try again."
 NO_ROOM = "There is not enough room on the Deck for this model. Free some space and try again."
 NOT_IN_LIBRARY = "That name is not in the Ollama library. Check the spelling and try again."
-KEYS_MISSING = "Ollama's key files are missing. Press Install Ollama on the Ollama tab, then try again."
+KEYS_MISSING = "Ollama's key files are missing. Press Install Ollama on the AI tab, then try again."
 DID_NOT_FINISH = "The download did not finish. Try again."
 
 _MARK = "Last output:"

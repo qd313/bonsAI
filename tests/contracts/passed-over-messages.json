@@ -141,7 +141,7 @@
     }
   ],
   "not_these": [
-    "The AI is not set up on this Deck yet. Open the Ollama tab and use Install Ollama, or point bonsAI at a PC running Ollama.",
+    "The AI is not set up on this Deck yet. Open the AI tab and use Install Ollama, or point bonsAI at a PC running Ollama.",
     "The charm was not used. It is in your inventory.",
     "No AI model is perfect. Use the nail first."
   ]

@@ -111,7 +111,7 @@ first; the screen's test then fails until it has the family too.
 
 The answer when the AI is there but none of its models may be used (`no_installed_routing_models_message` in
 `ollama_routing.py`): which model was passed over and why, or that none can chat. The screen knows these answers by
-their words (`noAiSetUpNotice.ts`) and draws "Open the Ollama tab" under them, so a change of wording must change both.
+their words (`noAiSetUpNotice.ts`) and draws a button to the AI tab under them, so a change of wording must change both.
 
 ## `power-questions.json`
 

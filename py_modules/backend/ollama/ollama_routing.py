@@ -528,9 +528,9 @@ def build_effective_models_to_try(
     return build_host_fallback_tail(chain_for_tail, installed, allowed), "installed_host_fallback"
 
 
-# The screen's "Open the Ollama tab" row looks for this exact opening, so the two sit in step: the
-# same words are kept in src/features/answer/transcript/noAiSetUpNotice.ts, and a Python test
-# (tests/test_ollama_ask_service.py) reads that file to prove they match.
+# The screen looks for this exact opening to draw its button to the AI tab under the answer, so the
+# two sit in step: the same words are kept in src/features/answer/transcript/noAiSetUpNotice.ts, and
+# a Python test (tests/test_ollama_ask_service.py) reads that file to prove they match.
 AI_NOT_SET_UP_MESSAGE_START = "The AI is not set up on this Deck yet."
 
 
@@ -541,7 +541,7 @@ def ai_not_set_up_message() -> str:
     for a policy tier to filter. Naming the tier there would blame the wrong thing; the real cause is that the AI itself is not set up.
     """
     return (
-        f"{AI_NOT_SET_UP_MESSAGE_START} Open the Ollama tab and use Install Ollama, "
+        f"{AI_NOT_SET_UP_MESSAGE_START} Open the AI tab and use Install Ollama, "
         "or point bonsAI at a PC running Ollama."
     )
 
@@ -551,7 +551,7 @@ def no_installed_routing_models_message(
 ) -> str:
     """The answer when the AI is there but none of its models may be used: which one was passed over, and why.
 
-    The screen knows these words and draws "Open the Ollama tab" under them (noAiSetUpNotice.ts);
+    The screen knows these words and draws its button to the AI tab under them (noAiSetUpNotice.ts);
     tests/contracts/passed-over-messages.json holds them for both sides. A model is only sent to the
     "Open source only" switch when turning it off would let it be used. The other models need the
     Advanced switch "Use models bonsAI does not know", and the answer names that page.

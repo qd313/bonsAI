@@ -1038,7 +1038,7 @@ class Plugin:
                 return {
                     "ok": False,
                     "hosts": [],
-                    "error": "Turn off «Ollama on this Deck» to discover LAN hosts.",
+                    "error": "Turn off «Run AI on this Deck» to discover LAN hosts.",
                 }
 
             def _run_sync() -> dict[str, Any]:

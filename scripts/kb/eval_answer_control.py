@@ -8,7 +8,8 @@ whole in a file, and scores it.
 
 Used for: `python scripts/kb/eval_answer_control.py run --test t2 --raw <file> --lock <file>`, in short
 pieces (`--ids`), then `show` to read the answers side by side and `report` for the table. `chat` asks the
-questions one after another in one chat, to see how much a later answer copies an older one. The questions
+questions one after another in one chat, to see how much a later answer copies an older one. `blind`
+writes the answers mixed and unnamed for judging. The questions
 and the facts are in tests/fixtures/answer_control_eval.json, fixed before any answer was seen.
 
 Solves: Neither mode has a setting to reach the new length yet, and a score that only looks at facts
@@ -25,6 +26,7 @@ import asyncio
 import difflib
 import json
 import os
+import random
 import re
 import sys
 import time
@@ -361,6 +363,34 @@ def rows_from(raw: dict[str, dict], judged: dict[str, dict]) -> list[dict]:
     return rows
 
 
+def blind_sheet(raw: dict[str, dict], seed: int = 1) -> tuple[str, dict[str, str]]:
+    """Every answer under a code, mixed within its question, and the list that says which code is which.
+    Whoever judges reads the sheet and opens the list only afterwards."""
+    by_question: dict[str, list[str]] = {}
+    for name, r in raw.items():
+        by_question.setdefault(r["id"], []).append(name)
+    chance = random.Random(seed)
+    lines: list[str] = []
+    key: dict[str, str] = {}
+    for question in sorted(by_question):
+        names = sorted(by_question[question])
+        chance.shuffle(names)
+        lines.append(f"##### {question}: {raw[names[0]]['question']}")
+        for letter, name in zip("abcdefghijklmnop", names):
+            key[f"{question}-{letter}"] = name
+            lines.append(f"=== {question}-{letter}")
+            lines.append(visible_text(raw[name]["reply"]))
+    return "\n".join(lines) + "\n", key
+
+
+def blind(args: argparse.Namespace) -> int:
+    sheet, key = blind_sheet(load_raw(args.raw), args.seed)
+    args.raw.with_suffix(".blind.txt").write_text(sheet, encoding="utf-8")
+    args.raw.with_suffix(".key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    print(f"{len(key)} answers in {args.raw.with_suffix('.blind.txt')}")
+    return 0
+
+
 def show(args: argparse.Namespace) -> int:
     raw = load_raw(args.raw)
     wanted = {s for s in args.ids.split(",") if s}
@@ -393,7 +423,7 @@ def report(args: argparse.Namespace) -> int:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("run", "chat", "show", "report"))
+    parser.add_argument("command", choices=("run", "chat", "show", "blind", "report"))
     parser.add_argument("--test", choices=("t2", "t1", "dev"), default="t2")
     parser.add_argument("--raw", type=Path, required=True, help="the file every answer is kept in")
     parser.add_argument("--judged", type=Path, help="a person's judgments, keyed like the raw file")
@@ -407,12 +437,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--lock", type=Path, help="the graphics card's lock file")
     parser.add_argument("--lock-name", default="4b")
     parser.add_argument("--visible", action="store_true", help="show: only what the player reads")
+    parser.add_argument("--seed", type=int, default=1, help="blind: how the answers are mixed")
     args = parser.parse_args(argv)
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    return {"run": run, "chat": run, "show": show, "report": report}[args.command](args)
+    return {"run": run, "chat": run, "show": show, "blind": blind, "report": report}[args.command](args)
 
 
 if __name__ == "__main__":

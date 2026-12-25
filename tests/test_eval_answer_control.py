@@ -60,6 +60,22 @@ class CopiedWords(unittest.TestCase):
         self.assertEqual(ev.longest_shared_run("Anything.", []), 0)
 
 
+class BlindJudging(unittest.TestCase):
+    def test_the_sheet_hides_which_way_wrote_each_answer_and_holds_every_one(self):
+        raw = {f"{arm}|D{q:02d}|{s}": {"arm": arm, "id": f"D{q:02d}", "sample": s, "question": "how?",
+                                        "reply": f"<bonsai-status>x</bonsai-status>answer {arm[0]}{q}{s}"}
+               for arm in ("today", "think") for q in (1, 2) for s in (1, 2, 3)}
+        sheet, key = ev.blind_sheet(raw, seed=5)
+        self.assertEqual(sorted(key.values()), sorted(raw))
+        for hidden in ("today", "think", "bonsai-status"):
+            self.assertNotIn(hidden, sheet)
+        for code, name in key.items():
+            self.assertTrue(code.startswith(name.split("|")[1]))
+            self.assertEqual(sheet.count(f"=== {code}"), 1)
+        first_three = [key[c].split("|")[0] for c in sorted(key)[:6]]
+        self.assertNotEqual(first_three, sorted(first_three))  # mixed, not grouped by the way
+
+
 class Warnings(unittest.TestCase):
     def test_a_warning_about_saves_is_spotted(self):
         self.assertTrue(ev.warns_about_files("Back up your saves first."))

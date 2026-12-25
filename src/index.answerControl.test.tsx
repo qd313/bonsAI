@@ -83,9 +83,10 @@ describe("settings saved by the version before", () => {
     }
   });
 
+  /* The tab is on: with it hidden these three go back to Auto (useDeveloperTabPayload.tsx). */
   it.each(["tune_mode", "tune_length", "tune_thinking"])("%s overrules the choice: the button carries the dot", async (tuning) => {
     const value = { tune_mode: "expert", tune_length: "terse", tune_thinking: "low" }[tuning];
-    const { container, button } = await openWith({ answer_control: "auto", [tuning]: value });
+    const { container, button } = await openWith({ answer_control: "auto", show_developer_tab: true, [tuning]: value });
     expect(button().textContent).toBe("Auto");
     expect(container.querySelector(".bonsai-ask-mode-dot")).not.toBeNull();
   });

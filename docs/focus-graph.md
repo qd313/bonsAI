@@ -556,11 +556,17 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   glide it back and the two would fight. A box too tall to show with its chip shows its end on the first Down (the ring
   stays on the chip) and the second Down moves on. The scroll code is tested by the three scroll rules, and The 116 points are `STEAM_TOP_MARGIN_PX` in `chipLadderPlacement.ts`.
 - **The "From the notes" block** (see section 2). Pinned by `MainTabChatTranscript.kbNotesBlock.test.tsx`.
-- **The microphone hint row** (Open Permissions, Dismiss). Right from Open Permissions lands on Dismiss, Left comes back,
+- **The microphone hint row** (Open Permissions, Dismiss; drawn only under the Kids lock). Right from Open Permissions lands on Dismiss, Left comes back,
   both hold at their ends. Dismiss hands the ring to the question box. Owner: `MainTabMicPermissionHintRow.tsx`. Pinned by
   `MainTabMicPermissionHintRow.test.tsx`. *Why each new row must be added to every neighbour's Up and Down
   chain, lowest first:* a row of two buttons that relied on `flow-children` alone was hopped over by the stops around it.
-- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: a question held back, else "Which step goes
+- **"May bonsAI use the microphone?"** (two stops, Allow and Not now, in the place below, before any other card). The
+  microphone button brings it while the microphone is off. The ring is handed to Not now. Left goes to Allow, Right back,
+  by transfer. Up, Down, Left on Allow and Right on Not now are the place's own. After Allow, Not now and B the ring is on
+  the microphone button (`ask-mic`). While the card shows, A on that button brings the ring back to Not now. Owner:
+  `AllowCard.tsx`, `useMicAllowCard.tsx`, `pressedAllow.ts`. Pinned by `useMicAllowCard.walk.test.tsx` (the page's focus
+  present and gone) and `useMicAllowCard.test.tsx`.
+- **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
   wrong?" (not made yet), else the line about the game's log, which is words and no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from
   the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam

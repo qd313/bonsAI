@@ -72,6 +72,8 @@ import {
 import { gameIsRunning, lighterWhileGameRuns } from "../answer/stream/lighterWhileGameRuns";
 import { textPx } from "../../styles/textPx";
 import { useLogQuestionCard } from "../permissions/useLogQuestionCard";
+import { kidsLocked } from "../permissions/pressedAllow";
+import { useMicAllowCard } from "../voice/useMicAllowCard";
 import type { AskOllamaOpts } from "../ask/flow/askOrchestration";
 import { leaveHeldLogQuestion } from "../ask/flow/heldLogQuestion";
 import { useUserNotesBridge } from "../user-notes/useUserNotesBridge";
@@ -111,7 +113,7 @@ export type MainTabProps = {
   onOpenScreenshotBrowser: () => void | Promise<void>;
   onTakeScreenshot: () => void | Promise<void>;
   onCancelAsk: () => void;
-  onMicInput: () => void;
+  onMicInput: (allowed?: boolean) => void;
   voiceRecording?: boolean;
   voiceBusy?: "starting" | "finishing" | null;
   selectedAttachment: AskAttachment | null;
@@ -364,6 +366,8 @@ export function MainTab(props: MainTabProps) {
     if (atNewChatSpot) leaveHeldLogQuestion();
   }, [atNewChatSpot]);
 
+  const mic = useMicAllowCard({ asked: props.micPermissionDenied, onMicInput: props.onMicInput, onDone: props.onDismissMicPermissionDeny });
+
   const gameRunning = gameIsRunning(props.ollamaContext);
   /* The game's name in the question box is a button while it has achievements still to win. */
   const gameButton = useGameNameButton(props.ollamaContext, props.strategySpoilerMaskingEnabled);
@@ -381,7 +385,7 @@ export function MainTab(props: MainTabProps) {
       <PanelSection>
         <div ref={columnRef} className={mainTabColumnClassName(gameRunning, props.isAsking)}>
         <StreamScrambleContext.Provider value={streamScrambleContextValue}>
-          <MainTabChatTranscript {...props} showEmptySlotPreview={atNewChatSpot} chatSumUp={chatSumUp} chatEndCards={{ heldQuestion: logQuestionCard }} />
+          <MainTabChatTranscript {...props} showEmptySlotPreview={atNewChatSpot} chatSumUp={chatSumUp} chatEndCards={{ heldQuestion: mic.card ?? logQuestionCard }} />
         </StreamScrambleContext.Provider>
         <div className={mainTabDockClassName(props.isStreamingPreview, props.streamDisplayText)}>
         {chatsMenuOpen && titleChat ? (
@@ -427,6 +431,7 @@ export function MainTab(props: MainTabProps) {
 
         <MainTabUnifiedAskBar
           {...props}
+          onMicInput={mic.onMicPress}
           gameButton={gameButton}
           isAsking={props.isAsking || sumUpOnly}
           onCancelAsk={sumUpOnly && chatSumUp ? chatSumUp.stopSumUp : props.onCancelAsk}
@@ -437,7 +442,8 @@ export function MainTab(props: MainTabProps) {
           }}
         />
 
-        {props.micPermissionDenied && props.onNavigateToPermissions ? (
+        {/* Only under the Kids lock: otherwise the card at the chat's end asks (useMicAllowCard.tsx). */}
+        {props.micPermissionDenied && kidsLocked() && props.onNavigateToPermissions ? (
           <PanelSectionRow>
             <MainTabMicPermissionHintRow
               fullBleedRowStyle={props.fullBleedRowStyle}

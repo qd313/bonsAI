@@ -26,6 +26,7 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateA
 import { call, toaster } from "@decky/api";
 
 import { formatDeckyRpcError } from "../../shared/deckyCall";
+import { kidsLocked } from "../permissions/pressedAllow";
 import { offerVoiceDownloads, VOICE_DOWNLOAD_MISSING_CODES } from "./voiceFirstUseOffer";
 import { useVoiceTranscription, type VoiceStopOutcome } from "./useVoiceTranscription";
 import type { UiStringVars } from "../../shared/i18n/catalog";
@@ -79,9 +80,11 @@ export type UseVoiceAskInputArgs = {
  *    start call from an earlier press is still pending (`voiceStarting`) or
  *    while a stop is still finishing (`voiceFinishing`) -- the Ask bar draws
  *    both as an amber button; stops an already-running recording;
- *    shows the permission message and stops there if access is not
- *    granted; otherwise starts recording and shows an error toast if
- *    starting fails.
+ *    stops there if access is not granted (the flag brings up the card
+ *    that asks, useMicAllowCard.tsx; under the Kids lock a line and a toast);
+ *    otherwise starts recording and shows an error toast if starting
+ *    fails. Allow on that card calls it again with `true`: the switch may
+ *    still read off here, and it never stops a recording.
  * 9. A Stop takes a moment: the back end reads the whole recording once more and
  *    the screen waits for that final text (`voiceFinishing`), which replaces the live
  *    words only if the box is still as the microphone left it. `finishDictation()` is
@@ -238,17 +241,18 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     endDictation(true);
   }, [voiceRecording, lastVoiceText, a.unifiedInput, endDictation]);
 
+  /* A question sent takes the card that asks about the microphone with it, as does the switch turned on. */
   useEffect(() => {
-    if (a.microphoneAccess) {
+    if (a.microphoneAccess || a.isAsking) {
       setMicPermissionDenied(false);
     }
-  }, [a.microphoneAccess]);
+  }, [a.microphoneAccess, a.isAsking]);
 
   const dismissMicPermissionDeny = useCallback(() => {
     setMicPermissionDenied(false);
   }, []);
 
-  const onMicInput = useCallback(() => {
+  const onMicInput = useCallback((allowed?: boolean) => {
     if (a.isAsking) {
       toaster.toast({
         title: "Mic is waiting",
@@ -261,16 +265,19 @@ export function useVoiceAskInput(a: UseVoiceAskInputArgs) {
     // Likewise while a Stop is still reading the recording: the new recording would have to wait for it.
     if (voiceStarting || voiceFinishing) return;
     if (voiceRecording) {
-      void beginStop();
+      if (allowed !== true) void beginStop();
       return;
     }
-    if (!a.microphoneAccess) {
+    /* Exactly `true`: a press handed a click event must not get past the switch. */
+    if (!a.microphoneAccess && allowed !== true) {
       setMicPermissionDenied(true);
-      toaster.toast({
-        title: "Permission required",
-        body: "Enable Voice input (microphone) in the Permissions tab to use speech-to-text.",
-        duration: 4500,
-      });
+      if (kidsLocked()) {
+        toaster.toast({
+          title: "Permission required",
+          body: "Enable Voice input (microphone) in the Permissions tab to use speech-to-text.",
+          duration: 4500,
+        });
+      }
       return;
     }
     setMicPermissionDenied(false);

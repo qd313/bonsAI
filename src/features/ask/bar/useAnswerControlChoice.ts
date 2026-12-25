@@ -4,6 +4,7 @@
  * Purpose: Auto and Quick are simply saved. Deep thinks before it answers, and thinking is not checked for spoilers,
  * so the first time a person picks it the thinking notice opens. "Show thinking" gives Deep with its thinking.
  * "Keep it off" gives Deep's longer answer without it, and the notice comes back the next time Deep is picked.
+ * With Thinking tuned to Off on the Developer tab nothing will think, so Deep opens no notice.
  *
  * Used for: useMainTabPayload.tsx, which hands the result to the question box's menu.
  *
@@ -24,10 +25,11 @@ export function useAnswerControlChoice(
   setAnswerControl: (choice: AnswerControl) => void,
   onBeforeDeckyModal: () => void = noHook,
   onCompleteDeckyModalClose: (close: () => void) => void = closeNow,
+  thinkingTunedOff = false,
 ): (choice: AnswerControl) => void {
   return useCallback(
     (choice) => {
-      if (choice !== "deep" || hasAcceptedThinkingNotice()) {
+      if (choice !== "deep" || thinkingTunedOff || hasAcceptedThinkingNotice()) {
         setAnswerControl(choice);
         return;
       }
@@ -42,6 +44,6 @@ export function useAnswerControlChoice(
         onKeepOff: takeDeep,
       });
     },
-    [setAnswerControl, onBeforeDeckyModal, onCompleteDeckyModalClose],
+    [setAnswerControl, onBeforeDeckyModal, onCompleteDeckyModalClose, thinkingTunedOff],
   );
 }

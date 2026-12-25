@@ -3,7 +3,8 @@
  * Purpose: Auto and Quick are saved at once. The first Deep opens the notice and saves nothing before a button is
  *          pressed. "Show thinking" saves Deep and remembers the yes. "Keep it off" saves Deep and remembers nothing,
  *          so the next Deep asks again. Both survive the rebuild of the screen that closing the box causes: the copy it
- *          restores from and the settings file both say Deep. Only `answer_control` is ever written.
+ *          restores from and the settings file both say Deep. Only `answer_control` is ever written. With Thinking tuned
+ *          to Off on the Developer tab nothing will think, so Deep is saved at once and no box opens.
  * Used for: useAnswerControlChoice.ts and the shared box in useThinkingNoticeGate.tsx.
  * Does not: Open a real Steam box. The stand-in keeps the element, and the test presses its two buttons.
  */
@@ -38,9 +39,9 @@ const capture = () =>
   } as unknown as BonsaiSessionSurvivalSnapshot);
 const closeNow = (close: () => void) => close();
 
-function setup() {
+function setup(thinkingTunedOff = false) {
   const save = vi.fn();
-  const { result } = renderHook(() => useAnswerControlChoice(save, capture, closeNow));
+  const { result } = renderHook(() => useAnswerControlChoice(save, capture, closeNow, thinkingTunedOff));
   return { save, pick: (choice: "auto" | "quick" | "deep") => act(() => result.current(choice)) };
 }
 const written = () => getRpcCallLog().filter((c) => c.method === "save_settings").map((c) => c.args[0]);
@@ -61,6 +62,14 @@ describe("a pick in the mode menu", () => {
     pick("auto");
     expect(save.mock.calls).toEqual([["quick"], ["auto"]]);
     expect(hoisted.modal).toBeNull();
+  });
+
+  it("Deep with Thinking tuned to Off is saved at once, with no box and no yes: nothing will think", () => {
+    const { save, pick } = setup(true);
+    pick("deep");
+    expect(save.mock.calls).toEqual([["deep"]]);
+    expect(hoisted.modal).toBeNull();
+    expect(window.localStorage.getItem(THINKING_NOTICE_STORAGE_KEY)).toBeNull();
   });
 
   it("the first Deep opens the notice and saves nothing yet; the mode button gets the ring back afterwards", () => {

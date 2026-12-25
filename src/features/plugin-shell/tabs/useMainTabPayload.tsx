@@ -269,7 +269,7 @@ export function useMainTabPayload({
   } = props;
   const { suggestionChips, answerControl, setAnswerControl, tuneMode, tuneLength, tuneThinking } = savedChoices;
 
-  const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose);
+  const pickAnswerControl = useAnswerControlChoice(setAnswerControl, onBeforeNestedDeckyModal, onCompleteNestedDeckyModalClose, tuneThinking === "off");
   /* As the back end reads them (answer_plan.py): any one that is not "auto" wins over the choice. */
   const answerOverruled = [tuneMode, tuneLength, tuneThinking].some((tuned) => tuned !== "auto");
 

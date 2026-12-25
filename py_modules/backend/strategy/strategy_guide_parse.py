@@ -576,8 +576,9 @@ def extract_strategy_checklist(raw_text: str) -> tuple[str, dict[str, Any] | Non
     return _extract_checklist_fence(raw_text or "")
 
 
-def format_strategy_checklist_state_block(state: dict[str, Any] | None) -> str:
-    """Compact plugin-owned checklist progress for strategy follow-up system prompts."""
+def format_strategy_checklist_state_block(state: dict[str, Any] | None, *, short: bool = False) -> str:
+    """Compact plugin-owned checklist progress for strategy follow-up system prompts. ``short``: the reply
+    is a short one that writes no list, so the AI is told what was tried and not to revise the fence."""
     if not isinstance(state, dict):
         return ""
     title = str(state.get("title", "") or "").strip()
@@ -609,10 +610,12 @@ def format_strategy_checklist_state_block(state: dict[str, Any] | None) -> str:
         lines.append("done: " + "; ".join(done_labels) + "\n")
     if pending_labels:
         lines.append("pending: " + "; ".join(pending_labels) + "\n")
-    lines.append(
-        "Revise the ```bonsai-strategy-checklist fence on this reply: drop completed steps, add next steps if stuck, "
-        "never mark items done the user did not complete.\n"
-    )
+    lines.append("Leave out what the player has already tried (the done steps, and anything they say they tried).\n")
+    if not short:
+        lines.append(
+            "Revise the ```bonsai-strategy-checklist fence on this reply: drop completed steps, add next steps if stuck, "
+            "never mark items done the user did not complete.\n"
+        )
     return "".join(lines)
 
 

@@ -980,8 +980,8 @@ def build_system_prompt(
             )
 
     middle = strategy_block + strategy_tdp_prose
-    if ask_mode == "strategy" and not followup:
-        progress_block = format_strategy_checklist_state_block(strategy_checklist_state)
+    if ask_mode == "strategy" and (not followup or reply_verbosity in ("terse", "glance")):
+        progress_block = format_strategy_checklist_state_block(strategy_checklist_state, short=followup)
         if progress_block:
             middle += progress_block
 

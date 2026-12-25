@@ -5,7 +5,7 @@ what kind of question it is, into everything the rest of the question needs to k
 runs in, how long the answer is, whether the AI thinks first, whether a boss gets its steps at once,
 and whether this is a short first answer that a longer part may follow.
 Used for: `auto_mode_join.resolve_answer_plan()` makes the plan at the start of a background
-question. `game_ai_request.py` and `ollama_ask_service.py` read it back while the question runs.
+question. `game_ai_request.py`, `ollama_ask_service.py` and the prompt builder are handed it.
 Solves: The mode, the style and the thinking setting were three choices read in three places, two of
 them long after the question had started. Now they are decided together, once.
 Does not: Read the question (Auto's rules in `auto_mode_rules.py` do), or change anything for a
@@ -22,13 +22,10 @@ How it works:
        +-- no yes to the thinking notice?  -> no thinking, whatever the row or the setting says
        |
        v
-    AnswerPlan, kept in the background state beside the question
-       |
-       v
-    plan_for_request() gives it to the later steps by the question's number
+    AnswerPlan, handed from step to step as `answer_plan`, and put in the background state
 
-The three kinds: "steps" is a boss, a place, a choice or being stuck. "trouble" is a crash or a log.
-"plain" is everything else, a request for every detail too: its long part comes second.
+The three kinds: "steps" is a boss, a place, a choice or being stuck. "trouble" is a crash, a log, or a
+request for every detail: all three need the full answer at once. "plain" is everything else.
 The length "glance" is two or three sentences. It is not one of the saved styles.
 `saved_answer_plan()` cleans a plan read back from a chat file: every value must be a known one.
 """
@@ -57,7 +54,7 @@ KIND_OF_MODE = {mode: kind for kind, mode in MODE_OF_KIND.items()}
 # Auto's reason for its pick, as a kind. "carry" is missing on purpose: it has the last question's kind.
 KIND_OF_REASON = {
     "quick": "plain",
-    "detail": "plain",
+    "detail": "trouble",  # "every step, the exact numbers": three sentences would not do
     "trouble": "trouble",
     "followup": "steps",
     "boss": "steps",
@@ -79,10 +76,6 @@ _TABLE: dict[tuple[str, str], tuple[str, str, str, bool]] = {
     ("deep", "steps"): ("strategy", "balanced", "medium", True),
     ("deep", "trouble"): ("expert", "balanced", "medium", False),
 }
-
-# The fact handed to the prompt builder (its `turn_flags`) when the first answer holds the steps.
-TURN_FLAG_STEPS_FIRST = "steps_first"
-
 
 @dataclass(frozen=True)
 class AnswerPlan:
@@ -146,22 +139,8 @@ def saved_answer_plan(raw: Any) -> Optional[dict[str, Any]]:
     return {field.name: raw[field.name] for field in fields(AnswerPlan)}
 
 
-def plan_for_request(plugin: Any, request_id: Optional[int]) -> Optional[AnswerPlan]:
-    """The plan of the background question with this number, or None (no such question, or no plan)."""
-    state = getattr(plugin, "_background_state", None)
-    if request_id is None or not isinstance(state, dict) or state.get("request_id") != request_id:
-        return None
-    plan = saved_answer_plan(state.get("answer_plan"))
-    return AnswerPlan(**plan) if plan else None
-
-
 def length_and_thinking(plan: Optional[AnswerPlan], settings: Mapping[str, Any]) -> tuple[str, str]:
     """How long the answer is and how hard the AI thinks: from the plan, else from the old settings."""
     if plan is not None:
         return plan.length, plan.thinking
     return sanitize_reply_verbosity(settings.get("reply_verbosity")), str(settings.get("ask_think_effort") or "off")
-
-
-def turn_flags_with_plan(turn_flags: Collection[str], plan: Optional[AnswerPlan]) -> Collection[str]:
-    """The facts for the prompt builder, with "the steps come in this answer" added when the plan says so."""
-    return frozenset({*turn_flags, TURN_FLAG_STEPS_FIRST}) if plan is not None and plan.steps else turn_flags

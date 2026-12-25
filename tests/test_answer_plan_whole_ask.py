@@ -58,7 +58,7 @@ class WholeAskWithAPlanTests(WholeAskHarness):
                 request, prompt = got["request"], self.prompts[-1]
                 self.assertEqual((prompt["ask_mode"], prompt["reply_verbosity"]), (mode, length))
                 self.assertEqual((request["think"], request["options"]["num_predict"]), (think, room))
-                self.assertEqual("steps_first" in prompt["turn_flags"], steps)
+                self.assertEqual(prompt["answer_plan"].steps, steps)
                 self.assertNotIn("TERSE REPLY MODE", request["messages"][0]["content"])
                 plan = got["done"]["answer_plan"]
                 self.assertEqual((plan["control"], plan["mode"], plan["length"]), (control, mode, length))

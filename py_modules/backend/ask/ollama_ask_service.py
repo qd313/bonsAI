@@ -71,7 +71,7 @@ from backend.ollama.local_ollama_setup_service import (
     recover_loopback_ollama_listening,
 )
 from backend.ollama.model_policy import disclosure_for_model
-from backend.ask.answer_plan import length_and_thinking, plan_for_request, turn_flags_with_plan
+from backend.ask.answer_plan import AnswerPlan, length_and_thinking
 from backend.ask.ask_payload import screen_ask_attachments
 from backend.knowledge.knowledge_base_glossary import glossary_for_prompt
 from backend.chats.chat_memory_step import add_chat_memory_to_prompt
@@ -140,6 +140,7 @@ async def run_ask_ollama(
     question_for_display: str = "",
     user_notes_block: str = "",
     courtesy_turn: bool = False, turn_flags: Collection[str] = (),
+    answer_plan: Optional[AnswerPlan] = None,
 ) -> dict[str, Any]:
     """Orchestrate attachment prep, prompt assembly, and model fallback request execution.
 
@@ -154,6 +155,9 @@ async def run_ask_ollama(
 
     ``turn_flags``: named facts the caller worked out about this turn before asking
     (see ``kb_notes_turn_flags.prompt_turn_flags``); passed straight to the prompt builder.
+
+    ``answer_plan``: the length, the thinking and the steps of this answer (answer_plan.py). None: the
+    saved style and thinking settings count.
 
     ``question_for_display``: the person's own words, exactly as the sanitizer passed them along,
     before the caller may have added a reply_followup chip header or a bare follow-up's own
@@ -189,8 +193,6 @@ async def run_ask_ollama(
             character_preset_id=rp_meta.resolved_preset_id,
         )
     keep_alive = effective_keep_alive(settings.get("ollama_keep_alive"), url, source="ask")  # 1m with a game on the Deck
-    # Length and thinking: from the plan made when the question arrived, else from the old settings.
-    answer_plan = plan_for_request(plugin_inst, token_stream_request_id)
     reply_verbosity, think_effort = length_and_thinking(answer_plan, settings)
     reply_language = resolve_effective_reply_language(settings.get("reply_language"))
     # The Reply style slider's Terse stop (about 40 words and a menu): in every Ask mode. Decided once
@@ -232,7 +234,7 @@ async def run_ask_ollama(
         reply_language=reply_language,
         user_notes_block=user_notes_block,
         glossary_game_title=glossary_game_title, glossary_terms=glossary_terms, courtesy_turn=courtesy_turn,
-        turn_flags=turn_flags_with_plan(turn_flags, answer_plan),
+        turn_flags=turn_flags, answer_plan=answer_plan,
     )
     if ask_mode == "strategy":
         # Closes the last gap in the branch-picker chain. With this plus the

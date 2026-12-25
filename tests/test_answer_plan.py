@@ -162,14 +162,22 @@ class TheKindTests(unittest.TestCase):
 
     def test_every_reason_auto_can_give_has_a_kind(self) -> None:
         self.assertEqual(set(ap.KIND_OF_REASON) | {"carry"}, set(AUTO_REASONS))
-        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "trouble"}, {"trouble"})
-        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "plain"}, {"quick", "detail"})
+        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "trouble"}, {"trouble", "detail"})
+        self.assertEqual({r for r, k in ap.KIND_OF_REASON.items() if k == "plain"}, {"quick"})
 
-    def test_a_tuned_mode_or_a_detail_question_is_not_called_autos_pick(self) -> None:
+    def test_a_question_for_every_detail_gets_the_full_answer(self) -> None:
+        # Expert today; as an ordinary question it would shrink to three sentences.
+        got = {c: self.resolve("Explain in full detail how damage works.", {"answer_control": c})[2]
+               for c in ("auto", "quick", "deep")}
+        self.assertEqual({c: (p.mode, p.length, p.short_first) for c, p in got.items()}, {
+            "auto": ("expert", "balanced", False),
+            "quick": ("expert", "glance", False),
+            "deep": ("expert", "balanced", False),
+        })
+
+    def test_a_tuned_mode_is_not_called_autos_pick(self) -> None:
         mode, pick, _plan = self.resolve(QUESTIONS["steps"], {"answer_control": "auto"}, {"tune_mode": "expert"})
         self.assertEqual((mode, pick), ("expert", None))
-        mode, pick, plan = self.resolve("Explain in full detail how damage works.", {"answer_control": "auto"})
-        self.assertEqual((mode, pick, plan.kind, plan.short_first), ("speed", None, "plain", True))
 
     def test_a_followup_keeps_the_kind_of_the_last_question_not_the_mode_it_ran_in(self) -> None:
         for kind, question in QUESTIONS.items():

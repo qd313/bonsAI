@@ -89,6 +89,7 @@ import os
 import re
 from typing import Callable, Collection, Optional, Sequence
 
+from backend.ask.answer_plan import AnswerPlan
 from backend.power.tdp_intent import is_current_tdp_read_intent
 from backend.strategy.strategy_guide_parse import (
     format_strategy_checklist_state_block,
@@ -555,6 +556,7 @@ def build_system_prompt(
     glossary_terms: Sequence[str] = (),
     courtesy_turn: bool = False,
     turn_flags: Collection[str] = (),
+    answer_plan: Optional[AnswerPlan] = None,
 ) -> str:
     """Build the system message used for Ollama requests from game and attachment context.
 
@@ -593,6 +595,9 @@ def build_system_prompt(
     AI. Today one: ``TURN_FLAG_NOTES_DO_NOT_COVER``, set when the reply will end with a "Not in my
     notes" or "No close match" line. With it set and ``HONEST_UNKNOWN_ON`` on, one sentence after the
     attached notes tells the AI to say so in its own words; otherwise the prompt is exactly as before.
+
+    ``answer_plan``: how this answer is made (answer_plan.py), or None. Its length is already in
+    ``reply_verbosity``. Nothing here reads the rest yet: ``steps`` is for the list of steps in a first answer.
 
     ``reply_verbosity``: the Reply style slider's stop. On its Terse stop the length block
     of the other stops is replaced by the three-line rule and the branch-menu requirement

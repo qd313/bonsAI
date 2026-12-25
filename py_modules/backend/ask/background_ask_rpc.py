@@ -56,6 +56,7 @@ import decky
 
 from backend.answer.transparency_service import build_sanitizer_block_snapshot
 from backend.ask.ask_payload import parse_ask_payload
+from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import remember_answered, resolve_answer_plan
 from backend.ask.background_request_state import pending_background_state
 from backend.ask.ollama_service import close_stopped_chat_connection
@@ -180,6 +181,7 @@ async def run_background_request(
     reply_followup: Optional[dict] = None,
     roleplay_meta: Any = None,
     question_for_display: str = "",
+    answer_plan: Optional[AnswerPlan] = None,
 ) -> None:
     """Execute a queued background request and publish terminal status for polling clients."""
     try:
@@ -196,6 +198,7 @@ async def run_background_request(
             reply_followup=reply_followup,
             roleplay_meta=roleplay_meta,
             question_for_display=question_for_display,
+            answer_plan=answer_plan,
         )
     except asyncio.CancelledError:
         return
@@ -498,7 +501,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
             ask_mode=ask_mode,
             auto_pick=auto_pick,
         )
-        if answer_plan is not None:  # read back by the question's number: answer_plan.plan_for_request
+        if answer_plan is not None:  # for the screen, the chat file and the next follow-up
             self._background_state["answer_plan"] = answer_plan.as_dict()
         # The same friendly caption the saved turn header already shows
         # (e.g. a branch pick's "I'm at: …", not the "[Strategy follow-up] I'm at: …" it
@@ -531,6 +534,7 @@ async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
                 reply_followup=reply_followup,
                 roleplay_meta=roleplay_meta,
                 question_for_display=display_question_text,
+                answer_plan=answer_plan,
             )
         )
         await self._maybe_app_log(

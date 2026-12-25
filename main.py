@@ -189,6 +189,7 @@ from backend.ollama.ollama_connection_test import (
 )
 from backend.ask import ask_payload
 from backend.knowledge import kb_followup_memory
+from backend.ask.answer_plan import AnswerPlan
 from backend.ask.auto_mode_join import forget_mode, resolve_auto_choice
 from backend.ask import background_ask_rpc
 from backend.ask.ask_payload import parse_ask_payload
@@ -1454,6 +1455,7 @@ class Plugin:
         reply_followup: Optional[dict] = None,
         roleplay_meta: Any = None,
         question_for_display: str = "",
+        answer_plan: Optional[AnswerPlan] = None,
     ) -> dict:
         """Run one full ask lifecycle, including Ollama call timing and optional TDP application."""
         return await run_game_ai_request(
@@ -1470,6 +1472,7 @@ class Plugin:
             reply_followup=reply_followup,
             roleplay_meta=roleplay_meta,
             question_for_display=question_for_display,
+            answer_plan=answer_plan,
         )
 
     # --- Ask RPC (foreground + background lifecycle) ---
@@ -1537,6 +1540,7 @@ class Plugin:
         reply_followup: Optional[dict] = None,
         roleplay_meta: Any = None,
         question_for_display: str = "",
+        answer_plan: Optional[AnswerPlan] = None,
     ) -> None:
         """Execute a queued background request and publish terminal status for polling clients."""
         return await background_ask_rpc.run_background_request(
@@ -1553,6 +1557,7 @@ class Plugin:
             reply_followup=reply_followup,
             roleplay_meta=roleplay_meta,
             question_for_display=question_for_display,
+            answer_plan=answer_plan,
         )
 
     async def start_background_game_ai(self, question: Any = "", PcIp: str = ""):
@@ -1734,6 +1739,7 @@ class Plugin:
         glossary_terms: Sequence[str] = (),
         courtesy_turn: bool = False,
         turn_flags: Collection[str] = (),
+        answer_plan: Optional[AnswerPlan] = None,
     ) -> str:
         """Build the system prompt using plugin-local metadata lookups and attachment context."""
         proton = (proton_log_attachment or "").strip()
@@ -1762,6 +1768,7 @@ class Plugin:
             glossary_terms=glossary_terms,
             courtesy_turn=courtesy_turn,
             turn_flags=turn_flags,
+            answer_plan=answer_plan,
         )
         return append_deck_tdp_sysfs_grounding(
             base,
@@ -1800,6 +1807,7 @@ class Plugin:
         user_notes_block: str = "",
         courtesy_turn: bool = False,
         turn_flags: Collection[str] = (),
+        answer_plan: Optional[AnswerPlan] = None,
     ):
         """Orchestrate attachment prep, prompt assembly, and model fallback request execution."""
         return await run_ask_ollama(
@@ -1831,6 +1839,7 @@ class Plugin:
             user_notes_block=user_notes_block,
             courtesy_turn=courtesy_turn,
             turn_flags=turn_flags,
+            answer_plan=answer_plan,
         )
 
     def chat_for_request(self, request_id: Any) -> dict:

@@ -232,7 +232,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -530,7 +531,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -884,7 +886,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -1205,7 +1208,8 @@
        "turn_flags": [
         "named_thing_not_in_notes",
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -1503,7 +1507,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -1910,7 +1915,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -2326,7 +2332,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -2744,7 +2751,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -3164,7 +3172,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -3491,7 +3500,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -3805,7 +3815,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -4161,7 +4172,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -4529,7 +4541,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -4845,7 +4858,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -5201,7 +5215,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -5569,7 +5584,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -5882,7 +5898,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -6268,7 +6285,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -6655,7 +6673,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -6963,7 +6982,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7290,7 +7310,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7616,7 +7637,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -7925,7 +7947,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -8236,7 +8259,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -8583,7 +8607,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,
@@ -8786,7 +8811,8 @@
        "courtesy_turn": false,
        "turn_flags": [
         "notes_do_not_cover"
-       ]
+       ],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9068,7 +9094,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": true,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9346,7 +9373,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77
@@ -9706,7 +9734,8 @@
        "preferred_model": null,
        "user_notes_block": "",
        "courtesy_turn": false,
-       "turn_flags": []
+       "turn_flags": [],
+       "answer_plan": null
       },
       "live_snapshot_at_the_call": {
        "request_id": 77,

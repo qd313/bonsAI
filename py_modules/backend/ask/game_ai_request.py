@@ -161,7 +161,7 @@ from backend.knowledge.kb_attached_notes import (
 )
 from backend.spoilers.spoiler_risk_service import build_spoiler_risk_signals
 from backend.answer.auto_mode_chip import auto_pick_for_request
-from backend.ask.answer_plan import length_and_thinking, plan_for_request
+from backend.ask.answer_plan import AnswerPlan, length_and_thinking
 from backend.answer.transparency_service import (
     build_knowledge_base_transparency,
     build_ollama_route_snapshot,
@@ -333,6 +333,7 @@ async def run_game_ai_request(
     reply_followup: Optional[dict] = None,
     roleplay_meta: Any = None,
     question_for_display: str = "",
+    answer_plan: Optional[AnswerPlan] = None,
 ) -> dict:
     """Run one full ask lifecycle, including Ollama call timing and optional TDP application.
 
@@ -344,6 +345,9 @@ async def run_game_ai_request(
     the live progress line and the saved "text_after_sanitizer" field -- so neither shows internal
     plumbing such as the "[Strategy follow-up]" marker. Blank when the caller has nothing better
     than the sanitized text, which is the same as not passing it at all.
+
+    ``answer_plan``: how this answer is made (answer_plan.py), decided when the question arrived. ``ask_mode``
+    already is its mode. None for a screen that sends no Auto, Quick or Deep: the old settings count.
 
     ``roleplay_meta`` is a pre-resolved ``build_roleplay_system_suffix_meta`` result. The
     background Ask path resolves it at accept time so the opening thinking blurb can be composed
@@ -658,7 +662,7 @@ async def run_game_ai_request(
         # whether it needs summing up first, is decided inside ask_ollama, not here.
         ending_cover_consent = strategy_spoiler_consent_effective or bool(spoiler_consent)
         # A Stop ends this task before the record below is built: keep what is already known for it.
-        answer_length, _thinking = length_and_thinking(plan_for_request(plugin, token_stream_request_id), settings)
+        answer_length, _thinking = length_and_thinking(answer_plan, settings)
         stopped_answer_details.keep_facts_for_a_stop(
             plugin, active_rid, settings={**settings, "reply_verbosity": answer_length}, attachments=atts, kb_attached_notes=notes_for_ai.attached_notes,
             facts={**(proton_log_transparency or {}), **notes_for_ai.transparency, **kb_coverage_transparency,
@@ -702,7 +706,7 @@ async def run_game_ai_request(
             strategy_checklist_state=strategy_checklist_state,
             preferred_model=preferred_model,
             user_notes_block=user_notes.block,
-            courtesy_turn=question_is_courtesy_or_junk, turn_flags=notes_turn_flags,
+            courtesy_turn=question_is_courtesy_or_junk, turn_flags=notes_turn_flags, answer_plan=answer_plan,
         )
         elapsed = round(time.time() - start, 1)
         base_response_text = str(ollama_result.get("response", "") or "No response text.")

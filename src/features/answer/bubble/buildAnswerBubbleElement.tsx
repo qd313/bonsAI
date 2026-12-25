@@ -352,7 +352,8 @@ export function buildAnswerBubbleElement(
     );
     if (
       !hasStrategyChrome &&
-      (focusRegisteredReplyStop("helpful") ||
+      (focusRegisteredReplyStop("under-answer") ||
+        focusRegisteredReplyStop("helpful") ||
         focusRegisteredReplyStop("reason-chips") ||
         focusRegisteredReplyStop("note-keep") ||
         focusRegisteredReplyStop("show-details"))

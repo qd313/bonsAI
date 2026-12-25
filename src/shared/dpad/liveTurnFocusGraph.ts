@@ -274,6 +274,19 @@ function focusReplyNoteKeep(liveSlot: HTMLElement | null): boolean {
   return focusReplyStop(liveSlot, "note-keep");
 }
 
+/** The row right under the answer is drawn in this turn, and the ring is not on it already. */
+export function underAnswerRowIsAhead(slot: HTMLElement | null): boolean {
+  const first = getReplyStop("under-answer");
+  if (!first || !slot?.contains(first)) return false;
+  // focus-patterns-allow: asks whether the ring is on the row the registered button sits in; not a target.
+  return !elementHasGamepadFocus(first.closest<HTMLElement>(".bonsai-chat-under-answer"));
+}
+
+/** Onto the first button of the row right under the answer (UnderAnswerSlot.tsx); false when none is drawn. */
+function focusUnderAnswerRow(slot: HTMLElement | null): boolean {
+  return underAnswerRowIsAhead(slot) && focusRegisteredReplyStop("under-answer");
+}
+
 function focusReplyCopy(liveSlot: HTMLElement | null): boolean {
   return focusReplyStop(liveSlot, "copy");
 }
@@ -322,7 +335,7 @@ export function focusOwnBonsaiRow(el: HTMLElement | null | undefined): boolean {
  * of the chips' last chip, drawn inside the chips' own ladder, so with the Session chip open that box's
  * stops come first — its open question's chips, else (a chat with no such questions) the summary card or
  * the Sum up button (the last stop, not the top) — and only then the chips themselves, whose
- * stop lands on the open chip. Then the notes block, then the Show details line, then an answer still
+ * stop lands on the open chip. Then the notes block, then the Show details line, then the row right under the answer, then an answer still
  * writing (its last section), then a finished answer with nothing under it (`focusUpIntoNewestAnswer`),
  * then the question's own text when it was stopped before any words came (`focusQuestionOverNoAnswer`),
  * then the reply's utility row. Each one reports false
@@ -345,6 +358,7 @@ export function focusBottomOfNewestReply(): boolean {
     if (focusOwnBonsaiRow(slot.querySelector<HTMLElement>(selector))) return true;
   }
   if (focusReplyShowDetails(slot)) return true;
+  if (focusUnderAnswerRow(slot)) return true;
   if (focusLiveAnswerFromBelow(slot)) return true;
   if (focusUpIntoNewestAnswer(slot)) return true;
   if (focusQuestionOverNoAnswer(slot)) return true;
@@ -396,7 +410,7 @@ export function focusLiveAnswerFromBelow(slot: HTMLElement | null): boolean {
 }
 
 /**
- * After answer bubble scroll is exhausted: branch → checklist → thumbs → the "What went wrong?" choices → the
+ * After answer bubble scroll is exhausted: branch → checklist → the row right under the answer → thumbs → the "What went wrong?" choices → the
  * note card (when one is on offer) → Show details. Only stops drawn BELOW the answer: false when none is, and the
  * caller goes on to what is under the turn.
  *
@@ -408,6 +422,7 @@ export function focusLiveAnswerFromBelow(slot: HTMLElement | null): boolean {
 export function focusDownFromLiveAnswerBubble(liveSlot: HTMLElement | null): boolean {
   if (focusStrategyBranchButton(liveSlot, "first")) return true;
   if (focusStrategyChecklistToggle(liveSlot, "first")) return true;
+  if (focusUnderAnswerRow(liveSlot)) return true;
   if (focusReplyThumbsRow(liveSlot)) return true;
   if (focusReplyStop(liveSlot, "reason-chips")) return true;
   if (focusReplyNoteKeep(liveSlot)) return true;
@@ -423,7 +438,7 @@ function focusStrategyChromeFromAbove(liveSlot: HTMLElement | null): boolean {
 }
 
 /**
- * Down from the Copy icon in the answer's corner: the first choice button or the checklist's first step when they are drawn, then the reply row's live
+ * Down from the Copy icon in the answer's corner: the first choice button or the checklist's first step when they are drawn, then the row right under the answer, then the reply row's live
  * stops in reading order (the "What went wrong?" choices only show under greyed thumbs, once rated down). The
  * choices and the steps were missing, so on the Deck Down from Copy skipped every step and landed on Helpful
  * (3 of 3). `slot` is the answer's own turn.
@@ -431,6 +446,7 @@ function focusStrategyChromeFromAbove(liveSlot: HTMLElement | null): boolean {
 export function focusDownFromAnswerCorner(slot: HTMLElement | null): boolean {
   return (
     focusStrategyChromeFromAbove(slot) ||
+    focusUnderAnswerRow(slot) ||
     focusRegisteredReplyStop("helpful") ||
     focusRegisteredReplyStop("reason-chips") ||
     focusRegisteredReplyStop("note-keep") ||
@@ -508,10 +524,11 @@ export function ringIsOnLastStrategyBranch(slot: HTMLElement | null): boolean {
 }
 
 /**
- * Up from thumbs / reply chrome: checklist → branch → answer bubble. (The summed-up row is drawn above the
+ * Up from thumbs / reply chrome: the row right under the answer → checklist → branch → answer bubble. (The summed-up row is drawn above the
  * answer, so Up from under the answer does not stop on it.)
  */
 export function focusUpFromReplyActions(liveSlot: HTMLElement | null): boolean {
+  if (focusUnderAnswerRow(liveSlot)) return true;
   if (focusStrategyChecklistToggle(liveSlot, "last")) return true;
   if (focusLastStrategyBranchFromBelow(liveSlot)) return true;
   return focusLiveAnswerBubble(liveSlot);

@@ -507,6 +507,15 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   reasoning line or the summed-up row goes to step 1 (`focusIntoAnswerBody`), and Up from step 1 goes to the nearest line
   above, then the question's text, never Retry (`focusAboveMissingAnswer`). The list is drawn only for the running game and
   Strategy mode, and only on the newest answer. Pinned by `MainTabChatTranscript.checklistAndDetails.test.tsx`.
+- **The row right under the answer** (one stop per button, first in the reply row, above "Was this helpful?". Empty since it
+  was made, so no stop and no room, until something is offered there). Down from the answer's last section, the last choice,
+  the checklist's last step or Copy lands on its first button (`under-answer`). Down from it goes to Helpful, else the "What
+  went wrong?" choices, else the note card or "Suggest as a tip", else Show details, else what is under that. Up from any of
+  those lands on it, and Up from it goes to the last step, the last choice or the last section. Left and Right step between
+  its buttons by transfer, Right holds at the end, and Left holds twice and the third goes to Steam's menu. When the row goes
+  away under the ring, the ring goes down. Owner: `UnderAnswerSlot.tsx`, `underAnswerRowIsAhead` in `liveTurnFocusGraph.ts`,
+  `replyStopRegistry.ts`. Pinned by `UnderAnswerSlot.test.tsx` (every walk under three scroll rules, the page's focus
+  present and gone).
 - **The rating row and its choices** (Helpful, Not really, then the "What went wrong?" choices when rated down, then the
   three "note was wrong" reasons when a note was used). Down from the thumbs goes to the choices, else the note card, else
   "Suggest as a tip", else Show details. Up from the first choice goes to the thumb above. After A on Helpful both thumbs
@@ -816,7 +825,7 @@ a dead end (bonsAI holds Left, nothing moves)
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
   while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
-  copy in the chips' place), "Suggest as a tip", the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
+  copy in the chips' place), "Suggest as a tip", the row right under the answer, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
   the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,

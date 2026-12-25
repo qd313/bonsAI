@@ -178,6 +178,7 @@ import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildWaitingLineElement } from "../reasoning/buildWaitingLineElement";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
+import type { UnderAnswerRows } from "./UnderAnswerSlot";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
 import { type SessionContextTurn } from "../details/SessionContextStrip";
@@ -349,6 +350,8 @@ export type MainTabChatTranscriptProps = {
    * question, which would also hide the empty-slot preview.
    */
   isForeignPendingAsk?: boolean;
+  /** The rows of buttons on offer right under the open question's answer, the most important first; one is drawn. */
+  underAnswerRows?: (turnKey: string) => UnderAnswerRows;
 };
 
 /* Re-exported so tests that import these nav helpers from this file need no edit — they live in
@@ -996,15 +999,15 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       return focusLastAnswerChunk(placementKey);
     };
     /*
-     * Down from the LAST button onto Helpful, through Helpful's own nav node, so it
-     * does not land on whichever button the reply row last held.
+     * Down from the LAST button onto the row right under the answer when one is drawn, else onto Helpful, through
+     * its own nav node, so it does not land on whichever button the reply row last held.
      * Not while a checklist sits between, nor when Helpful is greyed or
      * gone: Steam's own step already reaches the next row there.
      */
     const downOutOfChoices = () => {
       if (strategyChecklistReady && strategyChecklist) return false;
       if (!ringIsOnLastStrategyBranch(queryTurnSlot(placementKey) ?? queryLiveTurnSlot())) return false;
-      return focusRegisteredReplyStop("helpful");
+      return focusRegisteredReplyStop("under-answer") || focusRegisteredReplyStop("helpful");
     };
     return (
       <Focusable
@@ -1407,6 +1410,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                       ? { ...replyDemote.actions, state: replyDemote.state, notes: kbNotesHere }
                       : undefined,
                     suggestTip: showFeedbackHere ? replySuggestTip : undefined,
+                    underAnswer: props.underAnswerRows?.(turn.id),
                     /* Down must reach this turn's own ladder, then the "From the notes" block when
                        one is attached, then whatever came after this row before any of them existed. */
                     onMoveDownFromUtility: () =>
@@ -1588,6 +1592,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   askInFlight: isAsking,
                   demote: { ...replyDemote.actions, state: replyDemote.state, notes: liveKbNotesShown },
                   suggestTip: replySuggestTip,
+                  underAnswer: props.underAnswerRows?.("live"),
                   onMoveDownFromUtility: () =>
                     focusKbNotesBlock("live") ||
                     focusChipLadderRow("live") ||

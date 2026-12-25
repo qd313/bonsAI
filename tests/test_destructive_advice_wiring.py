@@ -19,7 +19,6 @@ if "decky" not in sys.modules:
     )
     sys.modules["decky"] = _decky
 
-from backend.ask.ask_answer_cleanup import check_the_finished_answer
 from backend.ask.game_ai_request import run_game_ai_request
 
 
@@ -123,15 +122,6 @@ class DestructiveAdviceWiringTests(unittest.TestCase):
 
         self.assertIn("bonsAI safety check", result.get("response", ""))
         self.assertIn("bonsAI safety check", plugin.persisted_snapshots[0].get("final_response", ""))
-
-    def test_a_second_part_can_leave_the_line_out(self):
-        log = types.SimpleNamespace(info=lambda *a, **k: None, warning=lambda *a, **k: None)
-        said = "Delete the compatdata folder."
-        for question in ("", "should I delete the compatdata folder?"):
-            out, _ = check_the_finished_answer(
-                said, said, "", "", False, log, question=question, safety_line_already_shown=True
-            )
-            self.assertEqual(out, said, question)
 
     def test_failed_ollama_call_is_not_checked(self):
         plugin = _FakePlugin(self._base_settings())

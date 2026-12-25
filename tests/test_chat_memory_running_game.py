@@ -18,6 +18,7 @@ from backend.chats.chat_memory_service import (
     MEMORY_HEADER,
     MEMORY_QUESTIONS_ONLY_HEADER,
     apply_chat_memory_to_prompt,
+    plan_and_build_chat_memory,
 )
 
 DRG = "Deep Rock Galactic: Survivor"
@@ -115,6 +116,103 @@ class WhatMustStillBeKeptTests(unittest.TestCase):
     def test_a_bare_question_that_names_the_running_game_after_a_turn_naming_it_keeps_them(self):
         turns = _chat(HK_QUESTIONS, HK_ANSWERS, "Hollow Knight", BARE, "Hollow Knight")
         self.assertIn("Soul orbs drift towards you", _prompt(turns, BARE))
+
+
+TROLL = "How do I beat the first troll?"
+TROLL_ANSWER = "Focus on the enemy attack patterns and use the Leviathan Axe well. Dodge, parry, then attack."
+GOW_QUESTIONS = (TROLL, "What about his second phase")
+GOW_ANSWERS = (TROLL_ANSWER, "He stomps twice, then swings the pillar.")
+HADES_QUESTIONS = (
+    "does the main character get what he wants when the story is over",
+    "who is the last one I meet before the credits",
+    "how do I survive the first room",
+    "what is the best weapon for the first area",
+)
+HADES_ANSWERS = ("He does, in a way.", "You meet Nyx.", "Keep moving and dash through the wretches.", "The bow is easiest.")
+
+
+class AnOlderAnswerOfAnotherGameTests(unittest.TestCase):
+    """Seen on the Deck: the third question in a row about Hades got the God of War troll answer back."""
+
+    def _before(self, asked: int, gow_name: str = "God of War", hades_name: str = "Hades") -> tuple[list, str]:
+        """The chat as it is when Hades question number ``asked`` goes out: its turns and that question."""
+        question = HADES_QUESTIONS[asked]
+        turns = _chat(GOW_QUESTIONS, GOW_ANSWERS, gow_name, "", "")[:-1]
+        turns += _chat(HADES_QUESTIONS[:asked], HADES_ANSWERS[:asked], hades_name, question, hades_name)
+        return turns, question
+
+    def test_no_god_of_war_answer_goes_along_in_any_of_four_hades_questions(self):
+        for asked in range(4):
+            with self.subTest(asked + 1):
+                prompt = _prompt(*self._before(asked))
+                for answer in GOW_ANSWERS:
+                    self.assertNotIn(answer, prompt)
+                for answer in HADES_ANSWERS[:asked]:
+                    self.assertIn(answer, prompt)
+                # With no Hades answer yet, what was asked before goes alone; later it would only confuse.
+                self.assertEqual(MEMORY_QUESTIONS_ONLY_HEADER in prompt, asked == 0)
+                self.assertEqual(TROLL in prompt, asked == 0)
+
+    def test_a_follow_up_that_names_no_game_belongs_to_the_question_before_it(self):
+        turns, question = self._before(2, gow_name="")
+        turns[0]["text"] = "In Hollow Knight how do I beat the Soul Master?"
+        prompt = _prompt(turns, question)
+        self.assertNotIn(GOW_ANSWERS[1], prompt)
+        self.assertIn(HADES_ANSWERS[1], prompt)
+
+    def test_back_in_the_first_game_its_answers_are_there_again(self):
+        turns, _question = self._before(3)
+        turns[-1].update(text="and the second troll?", app_name="God of War")
+        prompt = _prompt(turns, "and the second troll?")
+        self.assertIn(TROLL_ANSWER, prompt)
+        self.assertNotIn(HADES_ANSWERS[0], prompt)
+
+    def test_a_question_with_no_game_known_keeps_every_answer_as_before(self):
+        turns, question = self._before(3)
+        turns[-1]["app_name"] = ""
+        prompt = _prompt(turns, question)
+        for answer in (*GOW_ANSWERS, *HADES_ANSWERS[:3]):
+            self.assertIn(answer, prompt)
+
+    def test_only_the_turns_after_a_sum_up_are_judged_and_told(self):
+        turns, question = self._before(3)
+        asked: list = []
+
+        def lookup(text: str) -> str:
+            asked.append(text)
+            return ""
+
+        summary = {"text": "They asked about a troll.", "covers_through_turn_id": turns[1]["id"]}
+        turns[2]["id"], turns[3]["id"] = "later-q", "later-a"
+        for i, turn in enumerate(turns[4:]):
+            turn["id"] = f"h{i}"
+        memory = plan_and_build_chat_memory(
+            system_content="THE RULES", question=question, chat_turns=turns, ask_mode="speed", think_effort="off",
+            room_tokens=16384, summary=summary, library_title=lookup,
+        )[1]
+        self.assertNotIn(TROLL, asked)
+        self.assertNotIn(GOW_ANSWERS[1], memory.text)
+        self.assertEqual((memory.turns_carried, memory.turns_left_out, memory.answers_left_out), (6, 0, True))
+
+
+class TheSameQuestionAgainTests(unittest.TestCase):
+    def test_it_does_not_get_its_own_old_answer(self):
+        for again in (DRG_QUESTIONS[0], "how do i beat the glyphid DREADNOUGHT?!", "the Glyphid Dreadnought: how do I beat"):
+            with self.subTest(again):
+                prompt = _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, again, DRG), again)
+                self.assertNotIn(DRG_ANSWERS[0], prompt)
+                self.assertNotIn(DRG_QUESTIONS[0], prompt)
+                self.assertIn(DRG_ANSWERS[1], prompt)
+                self.assertIn(DRG_ANSWERS[2], prompt)
+
+    def test_nor_when_no_game_is_known_or_nothing_else_was_asked(self):
+        question = DRG_QUESTIONS[0]
+        prompt = _prompt(_chat((question,), (DRG_ANSWERS[0],), "", question, ""), question)
+        self.assertEqual(prompt, "THE RULES")
+
+    def test_one_more_word_is_another_question(self):
+        question = "How do I beat the second Glyphid Dreadnought"
+        self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))
 
 
 if __name__ == "__main__":

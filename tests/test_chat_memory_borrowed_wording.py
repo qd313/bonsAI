@@ -5,8 +5,7 @@ again on the PC's copy of the Deck's model: after a Doom answer, an answer about
 boss came back with 49 words of the Doom answer word for word. The chat memory put the earlier
 answer's opening 400 characters in front of the new question, under a heading that told the model
 the person was "still asking about the same game". The earlier answers are now left out only on a
-positive sign that the subject changed: the new question names a game other than the previous
-turn's. Every follow-up, however it is worded, keeps them. These tests look at the text that
+positive sign: the new question is about a game other than the earlier answer's. Every follow-up, however it is worded, keeps them. These tests look at the text that
 actually goes to the model.
 """
 
@@ -20,7 +19,6 @@ from backend.chats.chat_memory_service import (
     MEMORY_QUESTIONS_ONLY_HEADER,
     apply_chat_memory_to_prompt,
     plan_and_build_chat_memory,
-    subject_changed,
 )
 
 HOLLOW_KNIGHT_QUESTION = "In Hollow Knight the big mantis guys in the tall arena keep beating me, any tips"
@@ -61,10 +59,15 @@ def _turns(new_question: str, app_name: str = "") -> list:
 
 def _prompt_for(new_question: str, library_title=_library_title, app_name: str = "") -> str:
     """The rules plus the memory block, as the model receives them for ``new_question``."""
+    return _prompt_of(_turns(new_question, app_name), new_question, library_title)
+
+
+def _prompt_of(turns: list, question: str, library_title=_library_title) -> str:
+    """The same for a whole chat, whose last turn is ``question`` as it was saved."""
     return apply_chat_memory_to_prompt(
         system_content="THE RULES",
-        question=new_question,
-        chat_turns=_turns(new_question, app_name),
+        question=question,
+        chat_turns=turns,
         ask_mode="speed",
         think_effort="off",
         room_tokens=16384,
@@ -132,13 +135,14 @@ class OutgoingPromptTests(unittest.TestCase):
         plain = HOLLOW_KNIGHT_QUESTION.replace("In Hollow Knight ", "")
         turns = _turns(HADES_QUESTION, app_name="Hollow Knight")
         turns[0]["text"] = plain
-        self.assertTrue(subject_changed(HADES_QUESTION, turns[:-1], _library_title))
-        self.assertFalse(subject_changed("how do I beat the Watcher Knights in Hollow Knight", turns[:-1], _library_title))
+        self.assertNotIn("swing those big arms", _prompt_of(turns, HADES_QUESTION))
+        self.assertIn("swing those big arms", _prompt_of(turns, "how do I beat the Watcher Knights in Hollow Knight"))
 
     def test_a_previous_turn_about_no_game_that_can_be_told_keeps_the_answers(self):
-        turns = [{"id": "1", "role": "user", "text": "any tips for the second boss"}]
-        self.assertFalse(subject_changed(HADES_QUESTION, turns, _library_title))
-        self.assertFalse(subject_changed(HADES_QUESTION, [], _library_title))
+        turns = _turns(HADES_QUESTION)
+        turns[0]["text"] = "any tips for the second boss"
+        self.assertIn("swing those big arms", _prompt_of(turns, HADES_QUESTION))
+        self.assertEqual(_prompt_of(turns[-1:], HADES_QUESTION), "THE RULES")
 
 
 class TheLogSaysSoTests(unittest.TestCase):
@@ -164,8 +168,7 @@ class TheLogSaysSoTests(unittest.TestCase):
 
 class WellKnownGamesNeedNoLibraryTests(unittest.TestCase):
     def test_a_game_the_library_lacks_but_the_short_list_knows_still_counts(self):
-        turns = [{"id": "1", "role": "user", "text": HOLLOW_KNIGHT_QUESTION}]
-        self.assertTrue(subject_changed("any tips for the early nights in Valheim", turns, _library_title))
+        self.assertNotIn("swing those big arms", _prompt_for("any tips for the early nights in Valheim"))
 
 
 class TheStepHandsOverTheLibraryTests(unittest.TestCase):

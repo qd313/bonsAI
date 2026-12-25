@@ -589,10 +589,13 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   first picture. B closes the list. Owner: `AllowCard.tsx`, `useScreenshotAllowCard.tsx`. Pinned by
   `useScreenshotAllowCard.test.tsx` (the page's focus present and gone).
 - **"May bonsAI save files to the Desktop?"** (two stops, Allow and Not now, a Steam box of its own, opened by Save to
-  Desktop note while saving is off). The ring is handed to Not now; Allow ignores a press for the first half second,
-  since Steam puts the ring there first. Every other move holds. Allow opens the box that saves the answer; Not now and B
+  Desktop note while saving is off). The ring is handed to Not now. Every other move holds. Allow opens the box that saves the answer; Not now and B
   close this one, and the ring goes back to the chat's name. Owner: `AllowCard.tsx`, `AllowSaveBox.tsx`. Pinned by
   `AllowSaveBox.test.tsx` (the page's focus present and gone).
+- **Allow on every permission card is deaf at first** (`AllowCard.tsx`, the four cards above and below). A, a tap and a
+  click do nothing until half a second after the ring reaches Not now, or, if Steam never says it did, half a second after
+  the last try to hand it over (0.72 s). Not now acts at once. *Why:* Steam puts the ring on Allow first in a new box, and
+  a second tap of the finger that brought a card up lands where Allow is.
 - **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
   wrong?", else a line of words (how the fight went, or the game's log), which is no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from

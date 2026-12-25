@@ -233,6 +233,8 @@ describe("Allow just after the card came", () => {
     expect(text()).toContain(TITLE);
     expect(toaster.toast).not.toHaveBeenCalled();
     await wait(600);
+    /* A tap goes down before it clicks: it is a new press, not the end of the swallowed A. */
+    await act(async () => void fireEvent.pointerDown(button("Allow")));
     await click("Allow");
     expect(saves()).toHaveLength(1);
     expect(lists()).toBe(1);

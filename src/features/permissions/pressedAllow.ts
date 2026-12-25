@@ -10,8 +10,8 @@
  * Solves: The function that goes on was made while the switch still read off. Each caller tells it, and none goes on
  * after a save that failed.
  *
- * Does not: Draw the card (AllowCard.tsx), or guard a second press (each caller does). The crash question's card has
- * its own rules (useLogQuestionCard.tsx).
+ * Does not: Draw the card (AllowCard.tsx, which also keeps Allow deaf for its first moment), or guard a second press
+ * (each caller does). The crash question's card has its own rules (useLogQuestionCard.tsx).
  */
 import { useEffect } from "react";
 import { toaster } from "@decky/api";
@@ -19,11 +19,9 @@ import { toaster } from "@decky/api";
 import { takeHolderFocus } from "../../shared/dpad/chatTranscriptNavHelpers";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
 import type { BonsaiCapabilities } from "../settings/bonsaiSettingsSchema";
+/* Steam fills a new stop's node a moment after it is drawn, so the highlight is handed over in a few tries. */
+import { LAND_EVERY_MS, LAND_TRIES } from "./AllowCard";
 import { permissionBridge, savePermission } from "./savePermission";
-
-/** Steam fills a new stop's node a moment after it is drawn, so the highlight is handed over in a few tries. */
-const LAND_TRIES = 12;
-const LAND_EVERY_MS = 60;
 
 /** Under Steam's parental lock no card is drawn: the line that was there before stands. */
 export function kidsLocked(): boolean {

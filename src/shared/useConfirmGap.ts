@@ -7,13 +7,15 @@
  * button swallows A, OK, Enter and a tap: nothing is greyed or changed to the eye and the box stays. A press that
  * began inside the gap does not count either, however late it ends. Cancel and B are never held back.
  *
- * Used for: TwoButtonConfirmModal.tsx, for its acting button only.
+ * Used for: TwoButtonConfirmModal.tsx, for its acting button only, and AllowCard.tsx, for Allow.
  *
  * How it works: the clock starts at the box's second animation frame after it mounted (drawn and painted, not
  * merely asked for), with a timer as a backstop in case frames never run. A press is judged by when it began: A
  * counts from the moment Steam calls onOKButton; a tap or Enter counts from the pointer, mouse, touch or key going
  * down, kept until the click that ends it. A press Steam marks as a repeat (`detail.is_repeat`), or a key with
  * `repeat` set, never acts, even after the half second, so an A held down from before the box cannot confirm it.
+ * A caller that hands the highlight to its safe button itself passes how long that may take: the clock then starts
+ * when the caller says the highlight arrived (`start`, its first call only), or after that long if it never says.
  *
  * Does not: move the ring, grey the button, or know what the action is.
  */
@@ -43,10 +45,15 @@ function isRepeat(evt: unknown): boolean {
 }
 
 /**
- * Out: `begin`, to call when a tap, Enter or other press goes down on the acting button; and `allows(kind)`, which
- * says whether the press now being delivered may act.
+ * In: nothing, or how long the hand-over of the highlight may take.
+ * Out: `begin`, to call when a tap, Enter or other press goes down on the acting button; `allows(kind)`, which
+ * says whether the press now being delivered may act; and `start`, for a caller that passed a wait.
  */
-export function useConfirmGap(): { begin: (repeat?: boolean) => void; allows: (kind: PressKind, press?: unknown) => boolean } {
+export function useConfirmGap(handOverMs?: number): {
+  begin: (repeat?: boolean) => void;
+  allows: (kind: PressKind, press?: unknown) => boolean;
+  start: () => void;
+} {
   const drawnAt = useRef<number | null>(null);
   const startedAt = useRef<number | null>(null);
 
@@ -54,6 +61,10 @@ export function useConfirmGap(): { begin: (repeat?: boolean) => void; allows: (k
     const start = () => {
       if (drawnAt.current === null) drawnAt.current = performance.now();
     };
+    if (handOverMs !== undefined) {
+      const never = window.setTimeout(start, handOverMs);
+      return () => window.clearTimeout(never);
+    }
     let frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(start);
     });
@@ -62,6 +73,15 @@ export function useConfirmGap(): { begin: (repeat?: boolean) => void; allows: (k
       window.cancelAnimationFrame(frame);
       window.clearTimeout(backstop);
     };
+  }, []);
+
+  /* The first word of the highlight's arrival counts, even after the wait ran out: a slow hand-over is still covered,
+     and coming back to the button later starts nothing again. */
+  const arrived = useRef(false);
+  const start = useCallback(() => {
+    if (arrived.current) return;
+    arrived.current = true;
+    drawnAt.current = performance.now();
   }, []);
 
   const repeating = useRef(false);
@@ -89,5 +109,5 @@ export function useConfirmGap(): { begin: (repeat?: boolean) => void; allows: (k
     return ok;
   }, []);
 
-  return { begin, allows };
+  return { begin, allows, start };
 }

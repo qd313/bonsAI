@@ -19,7 +19,6 @@ import { Focusable, ModalRoot } from "@decky/ui";
 
 import { BonsaiModalScope } from "../../shared/BonsaiModalScope";
 import type { NavRefHolder } from "../../shared/dpad/navFocusRegistry";
-import { useConfirmGap } from "../../shared/useConfirmGap";
 import { AllowCard } from "../permissions/AllowCard";
 import { buildAllowCardSection } from "../permissions/allowCardStyles";
 import { allowAndSave, useCardHighlight } from "../permissions/pressedAllow";
@@ -35,8 +34,6 @@ const hold = () => true;
 export function AllowSaveBox({ onAllowed, onClose }: { onAllowed: () => void; onClose: () => void }) {
   const notNowNav = useRef<NavRefHolder["current"]>(null);
   useCardHighlight(notNowNav, true);
-  /* Steam first puts the highlight on Allow: an A still in flight from the menu must not allow. */
-  const gap = useConfirmGap();
   const pressed = useRef(false);
   const gone = useRef(false);
 
@@ -45,8 +42,8 @@ export function AllowSaveBox({ onAllowed, onClose }: { onAllowed: () => void; on
     gone.current = true;
     onClose();
   };
-  const allow = async (press?: unknown) => {
-    if (pressed.current || gone.current || !gap.allows("ok", press)) return;
+  const allow = async () => {
+    if (pressed.current || gone.current) return;
     pressed.current = true;
     const saved = await allowAndSave({ filesystem_write: true }, "Saving to the Desktop is still off, so nothing was saved.");
     if (gone.current) return;
@@ -66,7 +63,7 @@ export function AllowSaveBox({ onAllowed, onClose }: { onAllowed: () => void; on
           <AllowCard
             title="May bonsAI save files to the Desktop?"
             text="This answer goes in the folder bonsAI_logs there."
-            onAllow={(press?: unknown) => void allow(press)}
+            onAllow={() => void allow()}
             onNotNow={close}
             onBack={close}
             entryNav={notNowNav}

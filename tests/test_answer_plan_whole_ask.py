@@ -127,12 +127,33 @@ class WholeAskWithAPlanTests(WholeAskHarness):
         self.assertEqual(first["answer_plan"], got["done"]["answer_plan"])
         self.assertNotIn("answer_plan", second)
 
-    async def test_the_mark_reaches_the_chat_file(self) -> None:
+    async def test_the_marks_reach_the_chat_file(self) -> None:
         chat = self.new_chat()
         await self.ask_with("auto", QUICK, chat=chat, answer_control_once=True)
-        await self.ask_with("quick", QUICK, chat=chat)
+        await self.ask_with("quick", "thanks", chat=chat)
         plans = [a["answer_plan"] for a in self.saved_answers(chat)]
-        self.assertEqual([p["this_once"] for p in plans], [True, False])
+        self.assertEqual([(p["this_once"], p["small_talk"]) for p in plans], [(True, False), (False, True)])
+
+    async def test_with_no_ai_to_ask_a_quick_question_is_saved_as_failed(self) -> None:
+        # "Tell me more" is never drawn under a failed answer (tellMeMore.ts).
+        service = "backend.ask.ollama_ask_service"
+        for off in ({"list_installed_ollama_tags": []}, {"list_installed_ollama_tags": [], "probe_ollama_http_ok": False}, {"open": OSError("refused")}):
+            chat = self.new_chat()
+            targets = [patch("backend.ask.ollama_chat_stream.open_reporting_socket", side_effect=off["open"])] if "open" in off else [
+                patch(f"{service}.{name}", return_value=value) for name, value in off.items()]
+            for target in targets:
+                target.start()
+            try:
+                await self.plugin.start_background_game_ai(
+                    {"question": QUICK, "PcIp": DECK, "chat_slot_id": chat, "answer_control": "quick"})
+                await self.plugin._background_task
+            finally:
+                for target in targets:
+                    target.stop()
+            done = await self.plugin.get_background_game_ai_status()
+            with self.subTest(said=done["response"][:80]):
+                self.assertFalse(done["success"])
+                self.assertEqual(self.saved_answers(chat)[-1]["outcome"], "failed")
 
     async def test_a_stopped_or_cleared_answer_keeps_its_plan_too(self) -> None:
         for clear in (False, True):

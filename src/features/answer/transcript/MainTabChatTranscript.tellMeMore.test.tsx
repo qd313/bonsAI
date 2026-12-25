@@ -61,6 +61,7 @@ describe("which answer offers it", () => {
   it.each<[string, Partial<AskThreadCollapsedTurn>]>([
     ["given on Auto", { way: { control: "auto", length: "balanced" } }],
     ["from before the choice was kept", { way: undefined }],
+    ["to a thank-you", { way: { ...QUICK, smallTalk: true } }],
     ["with a length from the Developer tab", { way: { control: "quick", length: "detailed" } }],
     ["that was stopped", { outcome: "stopped" }],
     ["that failed", { outcome: "failed" }],

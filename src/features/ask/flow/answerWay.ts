@@ -22,14 +22,17 @@ import type { AnswerWay, AskThreadCollapsedTurn } from "../../../types/bonsaiUi"
 /** In: an answer's plan as the back end sent or saved it. Out: its way, or undefined for an answer that had none. */
 export function readAnswerWay(plan: unknown): AnswerWay | undefined {
   if (!plan || typeof plan !== "object") return undefined;
-  const { control, length, this_once: once } = plan as Record<string, unknown>;
+  const { control, length, this_once: once, small_talk: chat } = plan as Record<string, unknown>;
   if ((control !== "auto" && control !== "quick") || typeof length !== "string") return undefined;
-  return { control, length, ...(once === true ? { thisOnce: true as const } : {}) };
+  return { control, length, ...(once === true ? { thisOnce: true as const } : {}), ...(chat === true ? { smallTalk: true as const } : {}) };
 }
 
-/** Whether it really was the short answer: the Developer tab's length can overrule Quick, and is then in the plan. */
-export function isQuickAnswer(way: AnswerWay | undefined): boolean {
-  return way?.control === "quick" && way.length === "glance";
+/**
+ * Whether it really was the short answer to a real question: the Developer tab's length can overrule Quick, and is then
+ * in the plan, and a reply to "thanks" has no more to tell.
+ */
+export function hasMoreToTell(way: AnswerWay | undefined): boolean {
+  return way?.control === "quick" && way.length === "glance" && !way.smallTalk;
 }
 
 /** The way that a question asked again, or a choice under this answer, keeps; undefined: the person's choice of now. */

@@ -10,7 +10,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "./useBonsaiAskOrchestration";
-import { isQuickAnswer, readAnswerWay, wayAskedWith } from "./answerWay";
+import { hasMoreToTell, readAnswerWay, wayAskedWith } from "./answerWay";
 import { lastExchangeFromSavedTurn, turnsToCollapsedTurns } from "../../chats/slots/chatSlotTurns";
 import { getRpcCallLog, resetFakeDeckyRpc, setRpcHandler } from "../../../test-harness/fakeDeckyRpc";
 import { idleBackgroundStatusFixture } from "../../../test-harness/rpcFixtures";
@@ -151,8 +151,8 @@ describe("the way read back from a saved chat", () => {
     expect([BOSS, "I'm at: The gate", "an old one", "never asked"].map((q) => wayAskedWith(q, NOBODY, collapsed))).toEqual(["auto", undefined, undefined, undefined]);
   });
 
-  it("a damaged or older plan is no way at all, and only the short answer is a Quick one", () => {
+  it("a damaged or older plan is no way at all, and a Quick answer to small talk has no more to tell", () => {
     for (const odd of [null, "quick", {}, { control: "deep", length: "balanced" }, { control: "quick" }]) expect(readAnswerWay(odd)).toBeUndefined();
-    expect([PLAN.quick, PLAN.auto, { control: "quick", length: "detailed" }, null].map((p) => isQuickAnswer(readAnswerWay(p)))).toEqual([true, false, false, false]);
+    expect([PLAN.quick, PLAN.auto, { control: "quick", length: "detailed" }, { ...PLAN.quick, small_talk: true }, null].map((p) => hasMoreToTell(readAnswerWay(p)))).toEqual([true, false, false, false, false]);
   });
 });

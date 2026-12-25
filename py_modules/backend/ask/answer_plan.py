@@ -90,6 +90,7 @@ class AnswerPlan:
     short_first: bool  # a short answer that a longer part may follow by itself
     kind: str  # plain, steps, trouble
     this_once: bool = False  # Auto or Quick was picked for this question alone, not the person's saved choice
+    small_talk: bool = False  # a thank-you, a greeting, the time of day: there is no more to tell
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -102,7 +103,8 @@ def _tuned(settings: Mapping[str, Any], name: str, allowed: Collection[str], oth
 
 
 def decide_answer_plan(
-    control: str, kind: str, *, thinking_ok: bool, settings: Mapping[str, Any], this_once: bool = False
+    control: str, kind: str, *, thinking_ok: bool, settings: Mapping[str, Any],
+    this_once: bool = False, small_talk: bool = False,
 ) -> AnswerPlan:
     """The plan for one question. `thinking_ok`: the person once said yes to the thinking notice."""
     mode, length, steps = _TABLE[control, kind]
@@ -119,6 +121,7 @@ def decide_answer_plan(
         short_first=control == "auto" and kind == "plain" and length == GLANCE,
         kind=kind,
         this_once=this_once,
+        small_talk=small_talk,
     )
 
 

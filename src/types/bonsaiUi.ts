@@ -141,6 +141,8 @@ export type AnswerWay = {
   length: string;
   /** The way was picked for this question alone (a suggestion on Auto, "Tell me more", "Too short"), not the saved choice. */
   thisOnce?: true;
+  /** A reply to a thank-you, a greeting or the time of day: there is no more to tell. */
+  smallTalk?: true;
 };
 
 /** Why the rest of a long answer did not arrive. Checked by `normalizeRestMissing` wherever it comes in. */

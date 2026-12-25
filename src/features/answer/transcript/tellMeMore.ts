@@ -10,7 +10,8 @@
  *
  * Solves: Somebody who likes short answers wants more of one now and then, without changing the choice twice.
  *
- * Does not: Offer it on an answer that was stopped, that failed, that is one of the plugin's own messages, or whose
+ * Does not: Offer it on an answer that was stopped, that failed, that is one of the plugin's own messages, that
+ * replies to a thank-you or a greeting, or whose
  * choice buttons are waiting. Does not take the place of "Show the rest": an answer long enough to fold has no such
  * button (FoldableAnswer.tsx).
  */
@@ -18,7 +19,7 @@ import type { AskAttachmentSnapshot, LastExchangeSnapshot } from "../../../types
 import type { AskThreadCollapsedTurn } from "../../../types/bonsaiUi";
 import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
-import { isQuickAnswer } from "../../ask/flow/answerWay";
+import { hasMoreToTell } from "../../ask/flow/answerWay";
 import { isLowMemoryAnswer } from "./lowMemoryNotice";
 import { offersOllamaTab } from "./noAiSetUpNotice";
 import { isChecklistAloneAnswer, isUnreadChoicesAnswer } from "./noWordsAnswer";
@@ -62,7 +63,7 @@ async function askForMore(ask: Ask, question: string, shown: string, attachments
 /** Out: the button's press, or undefined when the newest answer does not offer it. */
 export function tellMeMore({ exchange, turn, blocked, ask }: NewestAnswer): (() => void) | undefined {
   const newest = exchange ?? turn;
-  if (blocked || !ask || !newest || !isQuickAnswer(newest.way) || !saysSomething(newest.answer)) return undefined;
+  if (blocked || !ask || !newest || !hasMoreToTell(newest.way) || !saysSomething(newest.answer)) return undefined;
   if (!exchange && (turn?.outcome || turn?.restMissing || turn?.worked)) return undefined;
   const question = exchange?.originalQuestion || newest.question;
   const shown = exchange ? exchange.question : turn?.questionDisplay || question;

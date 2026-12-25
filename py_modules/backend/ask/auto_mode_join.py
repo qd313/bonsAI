@@ -189,6 +189,7 @@ def resolve_answer_plan(
                 kind = KIND_OF_REASON.get(pick.reason_key) or last_kind or "plain"
             plan = decide_answer_plan(
                 options.control, kind, thinking_ok=options.thinking_ok, settings=settings, this_once=options.this_once,
+                small_talk=_is_thanks_or_cheer(parsed_question),
             )
             logger.info(
                 "answer_plan: %s, %s question: mode=%s length=%s thinking=%s steps=%s short_first=%s",

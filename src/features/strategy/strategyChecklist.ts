@@ -30,7 +30,7 @@
  *     is worked out here (`strategyRouteCoveredIds`); the steps a person uncovered by hand are the
  *     state's `revealedIds`, saved in the back end with the ticks so Clear cache takes both.
  */
-import type { StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
+import type { AskThreadCollapsedTurn, StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
 
 /** The chat and the answer a list came with, off a finished status or a saved list. Both or neither. */
 function checklistLink(from: unknown): Pick<StrategyChecklistPayload, "chatSlotId" | "turnId"> {
@@ -94,6 +94,26 @@ export function normalizeStrategyChecklistStateFromSession(raw: unknown): Strate
     appName:
       typeof o.app_name === "string" ? o.app_name : typeof o.appName === "string" ? o.appName : undefined,
   };
+}
+
+/**
+ * Whether a list came with another answer than the newest one of the open chat. There is one list per game, so it may be
+ * another chat's, or an older answer's. Such a list is not drawn under the newest answer, and its ticks are not sent.
+ *
+ * In: the list, the open chat and its saved turns, and whether the newest answer is still to be read back as one of them.
+ * Out: true only when the list names another chat or answer. One that names none (0.6.0 saved no names) is never held back.
+ */
+export function checklistIsOfAnotherAnswer(
+  list: StrategyChecklistPayload,
+  slotId: string | null | undefined,
+  turns: readonly AskThreadCollapsedTurn[],
+  newestIsLive: boolean,
+): boolean {
+  if (!list.chatSlotId || !list.turnId) return false;
+  if (list.chatSlotId !== slotId) return true;
+  if (newestIsLive) return turns.some((t) => t.answerId === list.turnId);
+  const newest = turns[turns.length - 1]?.answerId;
+  return Boolean(newest) && newest !== list.turnId;
 }
 
 /** Preserve user-checked steps when the model revises item ids on the next reply. */

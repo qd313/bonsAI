@@ -163,6 +163,25 @@ class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
                 self.assert_every_frame_is_clean()
                 self.assertEqual(self.shown(state), f"{FIRST}\nAll is quiet now.\n\n{COVER}\n\n{AFTER}")
 
+    async def test_the_first_sign_of_a_mark_alone_on_the_last_line_of_a_part_goes(self) -> None:
+        for cut in ("<", "<b"):
+            with self.subTest(cut):
+                self.frames.clear()
+                parts = [reply(f"{FIRST}\n{cut}", reason="length"), reply(f"All is quiet now.\n\n{COVER}\n\n{AFTER}")]
+                state = await self.ask(parts, every_letter=True)
+
+                self.assert_every_frame_is_clean()
+                self.assertFalse([frame for frame in self.frames if "<" in frame])
+                self.assertEqual(self.shown(state), f"{FIRST}\nAll is quiet now.\n\n{COVER}\n\n{AFTER}")
+
+    async def test_a_less_than_sign_at_the_end_of_a_part_stays(self) -> None:
+        for first, second in ((f"{FIRST}\nHeal when health is <", " 20 percent."), (f"{FIRST}\n<", "20 percent: heal."),
+                              (f"{FIRST}\n<", " 20 percent: heal."), (f"{FIRST}\nPress <", "Enter> to go on.")):
+            with self.subTest(first=first, second=second):
+                state = await self.ask([reply(first, reason="length"), reply(second)])
+
+                self.assertEqual(self.shown(state), first + second)
+
     async def test_backticks_on_both_sides_of_the_letters_never_close_a_cover(self) -> None:
         # Two backticks, the letters, one backtick: joined, they would end the cover above "blind".
         parts = [reply(f"{FIRST}\n{F}bonsai-spoiler\nYour father ``<bo", reason="length"),

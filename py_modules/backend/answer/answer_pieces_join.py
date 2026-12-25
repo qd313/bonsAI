@@ -21,6 +21,9 @@ _CUT_MARK_RE = re.compile(r"<(?:b(?:o(?:n(?:s(?:(?!</bonsai-status>)[^\n])*)?)?)
 # "<bo" or "<bon" at the end of a piece, which the next piece does not go on with: letters of a mark that never came.
 # Between backticks or tildes they stay, or the marks on both sides would join up and could end a cover.
 _LOST_LETTERS_RE = re.compile(r"(?<![`~])<bon?\Z", re.IGNORECASE)
+# Less than that, "<" or "<b", counts only alone on its line, and not before a number: "< 20 percent" is a sentence.
+_LOST_START_RE = re.compile(r"(?<![^\n])<b?\Z", re.IGNORECASE)
+_NUMBER_NEXT_RE = re.compile(r"[ \t=\d]")
 # The name of a mark, or of its closing tag, that the end of a piece cuts off, and the names it can be.
 _CUT_NAME_RE = re.compile(r"</?([a-z-]*)\Z", re.IGNORECASE)
 _NAME_LETTERS_RE = re.compile(r"[a-z-]*", re.IGNORECASE)
@@ -57,13 +60,19 @@ def _next_piece_goes_on_with_the_mark(text: str, piece: str) -> bool:
     return bool(letters) and (whole in _MARK_NAMES or fits and len(whole) >= len("bonsai-st"))
 
 
+def _without_lost_letters(text: str, piece: str) -> str:
+    """``text`` without the first letters of a mark at its end, which ``piece`` does not go on with."""
+    text = _LOST_LETTERS_RE.sub("", text)
+    return text if _NUMBER_NEXT_RE.match(piece) else _LOST_START_RE.sub("", text)
+
+
 def pieces_for_finished_answer(parts: list[str]) -> str:
     """The pieces of an answer joined for ``extract_final_bonsai_status``: ``PIECE_BREAK`` between two pieces, but
     none inside a mark cut in the middle of its name, which reads as the same mark uncut."""
     text = ""
     for part in filter(None, parts):
         if text and not _next_piece_goes_on_with_the_mark(text, part):
-            text = _LOST_LETTERS_RE.sub("", text) + PIECE_BREAK
+            text = _without_lost_letters(text, part) + PIECE_BREAK
         text += part
     return text
 
@@ -78,6 +87,6 @@ def pieces_for_live_view(parts: list[str]) -> str:
     text = ""
     for part in filter(None, parts):
         if not _next_piece_goes_on_with_the_mark(text, part):
-            text = _CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), _LOST_LETTERS_RE.sub("", text))
+            text = _CUT_MARK_RE.sub(lambda m: PIECE_BREAK + m.group(0), _without_lost_letters(text, part))
         text += part
     return text

@@ -878,9 +878,8 @@ def save_second_part(
     """Put a second part into the saved answer ``turn_id``, and give back the saved chat.
 
     ``None``, with nothing written, when there is no such chat or no such finished answer in it, when
-    ``more`` holds no words or an unknown kind or ending, or when it is a stopped or failed part and the
-    answer has a finished one already: finished words are never lost to half of a second try. Otherwise a
-    new part takes the place of the one before. No turn is added, so the 200-turn cap is not touched, and
+    ``more`` holds no words or an unknown kind or ending, or when the answer has a finished second part
+    already: an answer has one. A new part takes the place of a stopped or failed one. No turn is added, so the 200-turn cap is not touched, and
     neither ``updated_at`` nor the index is: like a summary, this must not reorder the chat list.
     """
     slot = load_slot(settings_dir, slot_id, logger)
@@ -891,7 +890,7 @@ def save_second_part(
     turn = _normalize_turn({**turns[at], "more": more})
     if turn is None or "more" not in turn:
         return None
-    if turn["more"]["status"] != "done" and turns[at].get("more", {}).get("status") == "done":
+    if turns[at].get("more", {}).get("status") == "done":
         return None
     turns[at] = turn
     return save_slot(settings_dir, slot, logger)

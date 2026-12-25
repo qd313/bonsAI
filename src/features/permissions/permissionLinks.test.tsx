@@ -4,7 +4,8 @@
  *          link in the plugin ends on Settings with the Permissions section open and Steam's ring on the right switch,
  *          and B ends back at the link, also when the link was in Settings itself. The real shell, the real Settings and
  *          Developer tabs and the real links, with the page's focus present and lost; Steam's mark comes a moment after
- *          a transfer, as on the Deck.
+ *          a transfer, as on the Deck. The screenshot list and the save box show their links under the Kids lock only
+ *          (otherwise a card asks there), so those are followed with the lock on.
  * Used for: usePermissionJump.ts, permissionLinks.ts, bonsaiSettingJump.ts, useSearchShortcut.ts (B).
  * Does not: Draw the whole main screen: its links are drawn by themselves beside a question box and the chat's name.
  *           Does not model the pane's scroll (bonsaiSettingJump.inView.test.tsx does).
@@ -60,6 +61,7 @@ import { publishScreenshotNotice, resetScreenshotNoticeForTests } from "../setti
 import { settingsSectionIds } from "../settings/settingsTabFolds";
 import { useDesktopNoteSaveModal } from "../user-notes/useDesktopNoteSaveModal";
 import { PermissionDenyAction, type PermissionDenyActionProps } from "./PermissionDenyAction";
+import { setPermissionBridge } from "./savePermission";
 import { usePermissionJump } from "./usePermissionJump";
 
 const OFF: BonsaiCapabilities = {
@@ -197,6 +199,7 @@ beforeEach(() => {
   page = mountPanelPage();
 });
 afterEach(() => {
+  setPermissionBridge(null);
   resetBonsaiSettingJump();
   cleanup();
   page.remove();
@@ -204,10 +207,20 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const underKidsLock = () =>
+  setPermissionBridge({
+    enabled: false,
+    kidsLockActive: true,
+    capabilities: OFF,
+    setCapabilities: () => {},
+    onBeforeDeckyModal: () => {},
+    onCompleteDeckyModalClose: (close) => close(),
+  });
+
 /** Each link: where it is, what is pressed, the switch it is about, and where B ends (page's focus lost: `lostBack`). */
-const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; press: string; row: string; back: string; lostBack?: string }> = [
+const LINKS: Array<{ link: string; tab: string; section: string | null; mainLink?: MainLink; noteOff?: boolean; kids?: boolean; press: string; row: string; back: string; lostBack?: string }> = [
   { link: "the microphone message under the question box", tab: "main", section: null, mainLink: "mic", press: "Open Permissions", row: "Microphone", back: "Open Permissions" },
-  { link: "the screenshot picker's message", tab: "main", section: null, mainLink: "screenshots", press: "Open Permissions", row: "Screenshots and game logs", back: "Back" },
+  { link: "the screenshot picker's message", tab: "main", section: null, mainLink: "screenshots", kids: true, press: "Open Permissions", row: "Screenshots and game logs", back: "Back" },
   { link: "the message under the question box about a screenshot", tab: "main", section: null, mainLink: "askbar", press: "Open Permissions", row: "Screenshots and game logs", back: "The question box" },
   { link: "Voice input's Open Permissions", tab: "settings", section: "voiceinput", press: "Open Permissions", row: "Microphone", back: "Open Permissions", lostBack: "tiny.en (faster, less accurate)" },
   { link: "Voice input's install button", tab: "settings", section: "voiceinput", press: "Reinstall voice engine", row: "Microphone", back: "Reinstall voice engine", lostBack: "tiny.en (faster, less accurate)" },
@@ -220,6 +233,7 @@ describe.each([
   ["the page has lost its focus", false],
 ])("%s", (_name, focused) => {
   it.each(LINKS)("$link: the ring on its switch, and B back", async (l) => {
+    if (l.kids) underKidsLock();
     await start(l.tab, l.section, l);
     if (!focused) page.setFocused(false);
     await pressA(l.press);
@@ -234,7 +248,8 @@ describe.each([
     if (l.section) expect(sectionOf(page.ring())).toBe(l.section);
   });
 
-  it("the save box, shown while saving is off: its link closes the box and lands on the switch, and B goes to the chat's name", async () => {
+  it("the save box, shown under the Kids lock: its link closes the box and lands on the switch, and B goes to the chat's name", async () => {
+    underKidsLock();
     await start("main", null);
     if (!focused) page.setFocused(false);
     act(() => {

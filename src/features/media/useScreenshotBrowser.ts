@@ -23,6 +23,7 @@ import { Navigation, Router } from "@decky/ui";
 import type { AskAttachment, ScreenshotItem } from "../../types/bonsaiUi";
 import { callDeckyWithTimeout, formatDeckyRpcError } from "../../shared/deckyCall";
 import { peekBonsaiSessionPendingRestore } from "../plugin-shell/bonsaiSessionSurvival";
+import { kidsLocked } from "../permissions/pressedAllow";
 import { noteOwnCapture, ownCaptureNoticeBody } from "./freshScreenshot";
 import {
   endOwnCaptureReopening,
@@ -105,8 +106,9 @@ export type UseScreenshotBrowserOptions = {
  *    the next opening of the panel follows bonsAI's own capture
  *    (`ownCaptureReopening.ts`), so the offer may take the ring that once.
  * 4. `onOpenScreenshotBrowser()` opens the panel and loads the list, but
- *    only when permission is granted — otherwise it shows an inline
- *    message instead of calling the backend at all.
+ *    only when permission is granted — otherwise the panel asks for it
+ *    (useScreenshotAllowCard.tsx), and under the Kids lock an inline message
+ *    says why, without calling the backend at all.
  * 5. `onCloseScreenshotBrowser()` closes the panel and clears any error.
  * 6. `onSelectRecentScreenshot()` marks a screenshot as the pending
  *    attachment for the next question, closes the panel, and confirms
@@ -229,7 +231,7 @@ export function useScreenshotBrowser({
     setIsScreenshotBrowserOpen(true);
     setMediaError("");
     if (!mediaLibraryAccess) {
-      setMediaError("Enable Media library access in Permissions to attach screenshots.");
+      if (kidsLocked()) setMediaError("Enable Media library access in Permissions to attach screenshots.");
       return;
     }
     await loadRecentScreenshots(24);

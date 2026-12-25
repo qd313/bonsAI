@@ -5,8 +5,9 @@
  * attach menu next to the question box. It shows a grid of recent screenshots
  * to tap and attach, a "Paste clipboard" button that drops whatever is on the
  * clipboard into the question instead, and a refresh button. If screenshot
- * access is not allowed, or there is nothing to show yet, it explains why
- * instead of showing an empty grid, and offers a way to turn access on.
+ * access is not allowed, a small card asks for it in the grid's place
+ * (useScreenshotAllowCard.tsx); under the Kids lock, or with nothing to show
+ * yet, it explains why instead of showing an empty grid.
  *
  * Used for: MainTab, once a person opens the attach menu and chooses "browse
  * recent".
@@ -16,7 +17,8 @@
  * having to hold all of that itself.
  *
  * Does not: Take the screenshot, or turn on the media-library permission —
- * both happen elsewhere. This file is only told whether they are allowed.
+ * both happen elsewhere (the card saves it). This file is only told whether
+ * they are allowed.
  */
 import React, { useCallback, useEffect, useRef } from "react";
 import { pressThenHandRingOn } from "../../shared/dpad/handRingOnWhenGone";
@@ -35,6 +37,7 @@ import { formatDeckyRpcError } from "../../shared/deckyCall";
 import { BackChevronIcon, RefreshArrowIcon } from "../../shared/icons/icons";
 import { PermissionDenyAction } from "../permissions/PermissionDenyAction";
 import type { BonsaiCapabilityKey } from "../permissions/permissionDeepLink";
+import { useScreenshotAllowCard } from "./useScreenshotAllowCard";
 import { textPx } from "../../styles/textPx";
 
 export type MainTabScreenshotBrowserProps = {
@@ -76,8 +79,10 @@ export type MainTabScreenshotBrowserProps = {
  *    the picker could hold the ring).
  * 3. A small toolbar: Back, Paste clipboard, and Refresh (the last one
  *    disabled while already loading or while media-library access is off).
- * 4. An error, if there is one — as a permission prompt when the caller can
- *    jump the person to Permissions, or as plain text otherwise.
+ * 4. While screenshots are off, the card that asks stands where the rest would
+ *    be, and after Not now one line. Otherwise an error, if there is one — as a
+ *    permission prompt when the caller can jump the person to Permissions, or
+ *    as plain text.
  * 5. If there are no screenshots yet and nothing is loading: a permission
  *    prompt when access is off, or an explanation of why the grid is empty
  *    when access is on but nothing has been found.
@@ -123,6 +128,8 @@ export function MainTabScreenshotBrowser({
     }
   }, [setUnifiedInput, onCloseScreenshotBrowser]);
 
+  const { asking, turnedDown, card } = useScreenshotAllowCard(mediaLibraryEnabled, loadRecentScreenshots);
+
   /* Steam fills these in: the box and the grid as places the ring can be sent to. */
   const browserNav = useRef<NavRefHolder["current"]>(null);
   const gridNav = useRef<NavRefHolder["current"]>(null);
@@ -144,7 +151,8 @@ export function MainTabScreenshotBrowser({
   const hasPictures = recentScreenshots.length > 0;
   const ringTakenRef = useRef<"none" | "browser" | "grid">("none");
   useEffect(() => {
-    if (ringTakenRef.current === "grid") return;
+    /* The card takes the ring itself while it shows. */
+    if (asking || ringTakenRef.current === "grid") return;
     const take = () => {
       if (hasPictures && takeNavFocus("screenshot-grid")) {
         ringTakenRef.current = "grid";
@@ -155,7 +163,7 @@ export function MainTabScreenshotBrowser({
     // After the paint, so Steam has filled the nav refs in.
     const t = window.setTimeout(take, 0);
     return () => window.clearTimeout(t);
-  }, [hasPictures, isLoadingRecentScreenshots]);
+  }, [asking, hasPictures, isLoadingRecentScreenshots]);
 
   /** Close the picker and put the ring on the question box: the control it was on is gone with the box. */
   const closeAndHandRingOn = useCallback(() => {
@@ -228,92 +236,100 @@ export function MainTabScreenshotBrowser({
         </Button>
       </Focusable>
 
-      {mediaError && onNavigateToPermissions ? (
-        <PermissionDenyAction
-          capability="media_library_access"
-          message={mediaError}
-          onJump={onNavigateToPermissions}
-          compact
-        />
-      ) : mediaError ? (
-        <div style={{ color: "#f09a8d", fontSize: textPx(11), lineHeight: 1.35 }}>{mediaError}</div>
-      ) : null}
-
-      {recentScreenshots.length === 0 && !isLoadingRecentScreenshots ? (
-        !mediaLibraryEnabled && onNavigateToPermissions ? (
-          <PermissionDenyAction
-            capability="media_library_access"
-            message="Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."
-            onJump={onNavigateToPermissions}
-            compact
-          />
-        ) : (
-        <div style={{ color: "#9cb0c6", fontSize: textPx(12), lineHeight: 1.4 }}>
-          {mediaLibraryEnabled
-            ? "No recent screenshots found. Open Steam Media and take a screenshot, then refresh — or use Paste clipboard."
-            : "Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."}
-        </div>
-        )
+      {asking ? (
+        card
+      ) : turnedDown ? (
+        <div style={{ color: "#9cb0c6", fontSize: textPx(12), lineHeight: 1.4 }}>No pictures. Paste clipboard still works.</div>
       ) : (
-        <Focusable
-          {...({ navRef: gridNav } as Record<string, unknown>)}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: 8,
-            alignContent: "start",
-            width: "100%",
-            maxWidth: "100%",
-            overflow: "hidden",
-            // Room under the last row for the highlight, drawn outside a picture: without it the list's end cuts its bottom line.
-            paddingBottom: 5,
-          }}
-        >
-          {recentScreenshots.map((item) => (
-            <Button
-              key={item.path}
-              className="bonsai-shot-picker-picture"
-              onClick={(e: MouseEvent) =>
-                // The picker closes with the picture chosen, taking the pressed button with it: hand the ring on.
-                pressThenHandRingOn(e.currentTarget as HTMLElement | null, () => onSelectRecentScreenshot(item), () => {
-                  void takeNavFocus("unified-input");
-                })
-              }
+        <>
+          {mediaError && onNavigateToPermissions ? (
+            <PermissionDenyAction
+              capability="media_library_access"
+              message={mediaError}
+              onJump={onNavigateToPermissions}
+              compact
+            />
+          ) : mediaError ? (
+            <div style={{ color: "#f09a8d", fontSize: textPx(11), lineHeight: 1.35 }}>{mediaError}</div>
+          ) : null}
+
+          {recentScreenshots.length === 0 && !isLoadingRecentScreenshots ? (
+            !mediaLibraryEnabled && onNavigateToPermissions ? (
+              <PermissionDenyAction
+                capability="media_library_access"
+                message="Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."
+                onJump={onNavigateToPermissions}
+                compact
+              />
+            ) : (
+            <div style={{ color: "#9cb0c6", fontSize: textPx(12), lineHeight: 1.4 }}>
+              {mediaLibraryEnabled
+                ? "No recent screenshots found. Open Steam Media and take a screenshot, then refresh — or use Paste clipboard."
+                : "Paste clipboard into Ask, or enable Media library access in Permissions to attach screenshots."}
+            </div>
+            )
+          ) : (
+            <Focusable
+              {...({ navRef: gridNav } as Record<string, unknown>)}
               style={{
-                minHeight: 144,
-                ...presetButtonSurface,
-                padding: 6,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "stretch",
-                justifyContent: "flex-start",
-                gap: 4,
-                textAlign: "left",
+                display: "grid",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gap: 8,
+                alignContent: "start",
+                width: "100%",
+                maxWidth: "100%",
+                overflow: "hidden",
+                // Room under the last row for the highlight, drawn outside a picture: without it the list's end cuts its bottom line.
+                paddingBottom: 5,
               }}
             >
-              <img
-                src={item.preview_data_uri || toFileUri(item.path)}
-                alt={item.name}
-                style={{
-                  width: "100%",
-                  height: 94,
-                  objectFit: "cover",
-                  borderRadius: 4,
-                  background: "rgba(255,255,255,0.04)",
-                }}
-              />
-              <span style={{ fontSize: textPx(10), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {item.name}
-              </span>
-              <span style={{ fontSize: textPx(9), color: "#8ea2b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {formatScreenshotTimestamp(item.mtime)}
-              </span>
-              <span style={{ fontSize: textPx(10), color: "#d9e6f4", fontWeight: 700 }}>
-                Size: {formatBytes(item.size_bytes ?? 0)}
-              </span>
-            </Button>
-          ))}
-        </Focusable>
+              {recentScreenshots.map((item) => (
+                <Button
+                  key={item.path}
+                  className="bonsai-shot-picker-picture"
+                  onClick={(e: MouseEvent) =>
+                    // The picker closes with the picture chosen, taking the pressed button with it: hand the ring on.
+                    pressThenHandRingOn(e.currentTarget as HTMLElement | null, () => onSelectRecentScreenshot(item), () => {
+                      void takeNavFocus("unified-input");
+                    })
+                  }
+                  style={{
+                    minHeight: 144,
+                    ...presetButtonSurface,
+                    padding: 6,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "stretch",
+                    justifyContent: "flex-start",
+                    gap: 4,
+                    textAlign: "left",
+                  }}
+                >
+                  <img
+                    src={item.preview_data_uri || toFileUri(item.path)}
+                    alt={item.name}
+                    style={{
+                      width: "100%",
+                      height: 94,
+                      objectFit: "cover",
+                      borderRadius: 4,
+                      background: "rgba(255,255,255,0.04)",
+                    }}
+                  />
+                  <span style={{ fontSize: textPx(10), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {item.name}
+                  </span>
+                  <span style={{ fontSize: textPx(9), color: "#8ea2b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {formatScreenshotTimestamp(item.mtime)}
+                  </span>
+                  <span style={{ fontSize: textPx(10), color: "#d9e6f4", fontWeight: 700 }}>
+                    Size: {formatBytes(item.size_bytes ?? 0)}
+                  </span>
+                </Button>
+              ))}
+            </Focusable>
+          )}
+        </>
       )}
     </Focusable>
   );

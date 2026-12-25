@@ -13,7 +13,8 @@
  *
  * Does not: Go to the switch or hear B (bonsaiSettingJump.ts and useSearchShortcut.ts do).
  *
- * Gotchas: A link goes away once its permission is on. The highlight then lands on the nearest stop that is still
+ * Gotchas: The microphone message, the screenshot list's message and the save box's link show under the Kids lock only:
+ * otherwise a small card asks on the spot (pressedAllow.ts). A link goes away once its permission is on. The highlight then lands on the nearest stop that is still
  * there: the row under it, else the section's line; on the main screen the question box. With the page's focus lost a
  * plain focus() moves no highlight, so a link in Settings then counts as gone too, and its row's own node is used.
  */

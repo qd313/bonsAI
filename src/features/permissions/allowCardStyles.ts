@@ -20,6 +20,10 @@ export function buildAllowCardSection(): string {
           gap: 7px;
           padding: 9px 10px 10px;
         }
+        /* In the screenshot list and the save box the card takes the whole width. */
+        .bonsai-scope .bonsai-allow-full .bonsai-allow-card {
+          margin-right: 0;
+        }
         .bonsai-scope .bonsai-allow-card__title {
           font-size: ${textPx(12)};
           line-height: 1.3;

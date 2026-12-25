@@ -566,6 +566,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   the microphone button (`ask-mic`). While the card shows, A on that button brings the ring back to Not now. Owner:
   `AllowCard.tsx`, `useMicAllowCard.tsx`, `pressedAllow.ts`. Pinned by `useMicAllowCard.walk.test.tsx` (the page's focus
   present and gone) and `useMicAllowCard.test.tsx`.
+- **"May bonsAI see your screenshots and game logs?"** (two stops, Allow and Not now, in the recent-screenshots list
+  where the pictures would be, while screenshots are off). The paperclip's Attach recent screenshot opens the list; the
+  ring is handed to Not now. Left goes to Allow, Right back. Up goes to the list's first button (Back), Down holds, and
+  Left on Allow holds twice and the third goes to Steam's menu. After Not now the ring is on Back, after Allow on the
+  first picture. B closes the list. Owner: `AllowCard.tsx`, `useScreenshotAllowCard.tsx`. Pinned by
+  `useScreenshotAllowCard.test.tsx` (the page's focus present and gone).
 - **A card at the end of the chat** (`ChatEndSlot.tsx`). One shows at a time: the microphone's card, else a question held back, else "Which step goes
   wrong?" (not made yet), else the line about the game's log, which is words and no stop. A
   card answers to one nav target (`chat-perm-hint-troubleshoot`, named after the hint that stood there), so Down from the chat's last stop and Up from

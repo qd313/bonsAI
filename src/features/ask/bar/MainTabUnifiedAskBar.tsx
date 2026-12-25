@@ -124,6 +124,7 @@ import {
 import { MainTabAskModeMenuPopover, type MenuRow } from "./MainTabAskModeMenuPopover";
 import { MainTabAttachMenuPopover } from "./MainTabAttachMenuPopover";
 import { PermissionDenyAction } from "../../permissions/PermissionDenyAction";
+import { kidsLocked } from "../../permissions/pressedAllow";
 import { useMainTabAskBarFocus } from "./useMainTabAskBarFocus";
 import { useAskBarMenuToggles } from "./useAskBarMenuToggles";
 import { useAskBarInitialRingClaim } from "./useAskBarInitialRingClaim";
@@ -888,7 +889,8 @@ export function MainTabUnifiedAskBar(props: MainTabUnifiedAskBarProps & { gameBu
         onRequestClose={closeAttachMenu}
         onFocusPaperclip={focusAttachPaperclip}
         takeScreenshotDisabled={isAsking || isCapturingScreenshot || !mediaLibraryEnabled}
-        browseDisabled={isAsking || !mediaLibraryEnabled}
+        /* With screenshots off the list still opens: it asks there. Only the Kids lock greys the row. */
+        browseDisabled={isAsking || (!mediaLibraryEnabled && kidsLocked())}
       />
     </div>
   </div>

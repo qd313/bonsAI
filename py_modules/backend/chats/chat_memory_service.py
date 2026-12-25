@@ -253,6 +253,11 @@ def _same_words_as(question: str) -> list[str]:
     return sorted(re.findall(r"[^\W_]+", str(question or "").casefold()))
 
 
+# "What else can I try?" asked twice wants something new each time, so the AI must see what it said before.
+_ASKS_FOR_MORE = {"else", "more", "next", "now", "then"}
+_FEWEST_WORDS_OF_A_QUESTION = 3  # "go on", "why?": fewer than this only points at what was said
+
+
 def turns_not_for_this_question(
     question: str,
     rows: list[dict],
@@ -263,7 +268,8 @@ def turns_not_for_this_question(
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
     ``(positions in rows to leave out, whether the answers of the others are told)``.
 
-    1. An exchange whose question had the same words as this one (``asked_now``, the question as saved).
+    1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
+       unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words).
     2. An exchange about another game. The game of this question is the one it names, else ``running_game``
        (the game running for it). An earlier question's is read the same way from its own text and
        ``app_name``, and one with neither carries on with the game of the question before it. Only two games
@@ -275,6 +281,8 @@ def turns_not_for_this_question(
     """
     new_game = _turn_game(question, running_game, library_title)
     words_now = _same_words_as(asked_now or question)
+    if len(words_now) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now):
+        words_now = []
     asked_again: set[int] = set()
     other_game: set[int] = set()
     answers: set[int] = set()

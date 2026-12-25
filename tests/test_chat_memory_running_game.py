@@ -211,6 +211,13 @@ class TheSameQuestionAgainTests(unittest.TestCase):
         prompt = _prompt(_chat((question,), (DRG_ANSWERS[0],), "", question, ""), question)
         self.assertEqual(prompt, "THE RULES")
 
+    def test_asking_for_more_twice_keeps_the_first_reply_so_the_next_one_is_new(self):
+        for more in ("What else can I try?", "Any more tips for this?", "What do I do next?", "And what now?",
+                     "What do I do then?", "Go on", "Why?"):
+            with self.subTest(more):
+                questions, answers = (DRG_QUESTIONS[0], more), (DRG_ANSWERS[0], "Bring the flamethrower.")
+                self.assertIn("Bring the flamethrower.", _prompt(_chat(questions, answers, DRG, more, DRG), more))
+
     def test_one_more_word_is_another_question(self):
         question = "How do I beat the second Glyphid Dreadnought"
         self.assertIn(DRG_ANSWERS[0], _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, question, DRG), question))

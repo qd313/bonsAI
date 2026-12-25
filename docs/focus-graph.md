@@ -587,7 +587,8 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   `DetailsSlot.deck.test.tsx`. **With the page in the middle of an answer** (a finger or a stick moved it there: Down
   alone always ends at the answer's end) Up from the slot, either face, goes to the words just above: the lowest section
   that is whole on screen or fills half of it, brought to the middle, a taller one with its start at the top
-  (`takeWordsBeingRead`, `answerReadingPlace.ts`). With only the question on screen, to the question. Pinned by
+  (`takeWordsBeingRead`, `answerReadingPlace.ts`). That comes before a note at the chat's end, which is off the screen then
+  and is met going Down, or by Up once the chat's end is on screen. With only the question on screen, to the question. Pinned by
   `MainTabChatTranscript.readingPlace.test.tsx`.
 - **The row with the suggestions off** (no stop of its own). An empty chat has no row; from the first question on it is a
   blank strip that only the Show details copy above fills. While it is blank, Up from the question box goes where Up from

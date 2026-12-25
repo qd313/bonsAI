@@ -22,6 +22,7 @@ import { Focusable } from "@decky/ui";
 import { buildChipNavHandlers } from "./presetRowNav";
 import { PRESET_CHIP_BLOCKED_EDGE_FLASH_MS } from "./presetRowLayout";
 import { registerNavFocus, unregisterNavFocus, takeNavFocus, type NavRefHolder } from "../../shared/dpad/navFocusRegistry";
+import { takeWordsBeingRead } from "../answer/bubble/answerReadingPlace";
 import { takeBottomOfTurns, takeSumUpNote } from "../../shared/dpad/chatTranscriptNavHelpers";
 import { elementHasGamepadFocus } from "../../shared/dpad/uiDocument";
 import { panelLacksFocus, plainHop } from "../../shared/dpad/lostFocusHop";
@@ -167,6 +168,10 @@ export function usePresetRowNav(
  * takes the chip's place above the question box (DetailsSlot.tsx), leaves by exactly the same way.
  * The first-time setup's card (FirstRunSetupCard.tsx) is tried first: it only shows on an empty chat.
  *
+ * Then the words being read, while the page stands in the middle of an answer (answerReadingPlace.ts). They come before
+ * whatever stands at the chat's end, which is off the screen then: Up went there and the reader's place was lost. With
+ * the chat's end on screen that step says false, and what stands there is met first.
+ *
  * With the newest question closed (an older one open) its row is the stop right above, and
  * nothing of the newest reply is drawn: the reply's Show details is found by name, not by turn, so
  * without the "newest-closed-question" step Up would land on the open OLDER question's Show details,
@@ -176,6 +181,7 @@ export function usePresetRowNav(
 export function chipRowExitUp(): boolean {
   return (
     takeNavFocus("first-run-setup-card") ||
+    takeWordsBeingRead() ||
     takeNavFocus("chat-perm-hint-troubleshoot") ||
     takeSumUpNote() ||
     takeBottomOfTurns()

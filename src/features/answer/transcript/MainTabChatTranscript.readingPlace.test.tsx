@@ -19,6 +19,7 @@ import { dockChipsStop, transcriptPanelEachTest } from "../../../test-harness/tr
 import { drawLongAnswerChat, PANE_TOP, PARTS, type LongAnswerOptions } from "../../../test-harness/longAnswerPanel";
 import { useBonsaiPluginShell } from "../../plugin-shell/useBonsaiPluginShell";
 import { chipRowExitUp } from "../../preset-carousel/presetRowFocusNav";
+import type { MainTabChatTranscriptProps } from "./MainTabChatTranscript";
 
 vi.mock("@decky/ui", async () => (await import("../../../test-harness/transcriptPanelWalk")).panelDeckyUi());
 
@@ -135,6 +136,53 @@ describe.each([
     await chat.up();
     expect(chat.ring()).toBe("Your question");
     expect(chat.pane.scrollTop).toBe(0);
+  });
+});
+
+/** What can stand at the chat's end, and the name of the stop Up meets there. */
+const SUMMED_UP = {
+  chatSumUp: { summary: { text: "You asked about the Scout." }, canSumUp: true, justSummedUp: true },
+  transparencySnapshot: { route: "ollama", success: true, context_chips: [{ id: "kb", rank: 1, label: "KB", attached: true, body: { title: "t", paths: [], bullets: [] } }] },
+} as unknown as Partial<MainTabChatTranscriptProps>;
+const HINT = { unifiedInput: "why is my game crashing", onNavigateToPermissions: () => {} } as Partial<MainTabChatTranscriptProps>;
+const AT_THE_END: Array<[string, Partial<MainTabChatTranscriptProps>, RegExp]> = [
+  ["the chat is summed up", SUMMED_UP, /^The chat is summed up/],
+  ["the Open Permissions note", HINT, /^(Open Permissions|Dismiss)$/],
+  ["the chat is summed up, and the Open Permissions note under it", { ...SUMMED_UP, ...HINT }, /^(Open Permissions|Dismiss)$/],
+];
+
+describe.each([
+  ["the page has the browser's focus", true],
+  ["the page has lost the browser's focus", false],
+])("a note at the chat's end, %s", (_, focused) => {
+  it.each(AT_THE_END)("%s: Up from the middle keeps the place, and goes on Up from there", async (_what, props) => {
+    const chat = readingAt(2900, focused, { props });
+    await chat.up();
+    expect(chat.partNumber()).toBe(11);
+    expect(Math.abs(chat.place().above - chat.place().below)).toBeLessThanOrEqual(2);
+    await chat.up();
+    expect(chat.partNumber()).toBe(10);
+  });
+
+  it.each(AT_THE_END)("%s: with the chat's end on screen Up still reaches it first", async (_what, props, stop) => {
+    const chat = readingAt(5949, focused, { props });
+    await chat.up();
+    expect(chat.ring()).toMatch(stop);
+  });
+
+  it.each(AT_THE_END)("%s: from the middle it is met again on the way Down, no stop twice", async (_what, props, stop) => {
+    const chat = readingAt(5000, focused, { props });
+    await chat.up();
+    expect(chat.partNumber()).toBeGreaterThan(0);
+    const trail = [chat.ring()];
+    for (let i = 0; i < 40 && !stop.test(trail[trail.length - 1]!); i += 1) {
+      const [ring, at] = [chat.page.ring(), chat.pane.scrollTop];
+      await chat.down();
+      if (chat.page.ring() !== ring) trail.push(chat.ring());
+      else expect(chat.pane.scrollTop, `dead press on ${chat.ring()}`).toBeGreaterThan(at);
+    }
+    expect(trail[trail.length - 1], trail.join(" > ")).toMatch(stop);
+    expect(new Set(trail).size, trail.join(" > ")).toBe(trail.length);
   });
 });
 

@@ -70,6 +70,8 @@ export type LongAnswerOptions = {
   answerTop?: number;
   /** Heights of the parts, when the test wants them unequal. The last one takes the rest. */
   partHeights?: number[];
+  /** Props of the chat over the usual ones, for a note at its end. */
+  props?: Partial<MainTabChatTranscriptProps>;
 };
 
 /** In: the test file's own page kit. Out: the chat drawn at the Deck's sizes, with Steam's menu beside it, and its presses. */
@@ -78,7 +80,7 @@ export function drawLongAnswerChat(kit: ReturnType<typeof transcriptPanelEachTes
   const heights = options.partHeights ?? Array.from({ length: PARTS }, () => PART_PX);
   const answerTop = options.answerTop ?? ANSWER_TOP;
   const partTop = (n: number) => answerTop + 9 + heights.slice(0, n).reduce((sum, px) => sum + px, 0);
-  const walk: TranscriptWalk = kit.draw(<MainOnScreen {...props} />, '[data-decky-ui="Focusable"]', () => null);
+  const walk: TranscriptWalk = kit.draw(<MainOnScreen {...props} {...options.props} />, '[data-decky-ui="Focusable"]', () => null);
   const pane = page.host.querySelector<HTMLElement>(".TabContentsScroll")!;
   const answer = () => pane.querySelector<HTMLElement>(".bonsai-chat-ai-bubble")!;
   const dock = options.dockTop ? pane.appendChild(page.doc.createElement("div")) : null;

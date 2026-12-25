@@ -108,6 +108,16 @@ function bodyWords(container: HTMLElement): string {
   return prose?.children[1]?.textContent ?? "";
 }
 
+describe("the Clear cache box, as drawn (mock-up board 21, tab 6)", () => {
+  it("asks about this session, says what goes, and says the saved chats stay", () => {
+    const { box } = openBox("Clear cache...", { onResetSession: vi.fn() });
+    expect(box.container.querySelector(".bonsai-prose")?.children[0]?.textContent).toBe("Clear this session?");
+    expect(bodyWords(box.container)).toBe(
+      "Empties the screen. bonsAI forgets what you were talking about and which steps you ticked.Your saved chats stay.",
+    );
+  });
+});
+
 describe("the Clear all data box words stay short", () => {
   it("says what is deleted and what stays in at most 40 words", () => {
     const { box } = openBox("Clear all data...", { onClearAllPluginData: vi.fn() });

@@ -121,8 +121,15 @@ export const SettingsTabDataSection: React.FC<SettingsTabDataSectionProps> = ({
               onBeforeDeckyModal();
               const handle = showModal(
                 <TwoButtonConfirmModal
-                  title="Clear session cache?"
-                  body="Clears this session from RAM: input, reply, thread, transparency, branches, attachments, timers. Does not change settings.json, Ollama, or image files on disk."
+                  title="Clear this session?"
+                  body={
+                    <>
+                      <div style={{ marginBottom: 8 }}>
+                        Empties the screen. bonsAI forgets what you were talking about and which steps you ticked.
+                      </div>
+                      <div>Your saved chats stay.</div>
+                    </>
+                  }
                   /*
                     Two buttons, the action on the left and Cancel on the right where the ring starts (the Delete chat box's shape): an A
                     pressed by habit clears nothing, and B is Cancel too.

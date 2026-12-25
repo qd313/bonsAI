@@ -94,19 +94,11 @@ why.
 **Quick** gives two or three short sentences, with the thing to do first. It gives no list of steps and
 no choices. It still warns you when something would delete your files.
 
-<!-- DEEP -->
-**Deep** thinks first and says more. It is slower. The first time you pick it, a box warns you that the
-thinking shows on screen and is not checked for spoilers. Press **Show thinking** to agree. Press
-**Keep it off** to get the longer answer without the thinking.
-<!-- /DEEP -->
-
 A suggestion chip that needs steps is asked on Auto that one time, whatever you picked.
 
 If you used an older version, your old choice carries over: the old **Terse** reply style is now
 **Quick**.
-<!-- DEEP -->
-An old choice of **Expert**, **Detailed** or thinking switched on is now **Deep**.
-<!-- /DEEP -->
+An old choice of **Expert**, **Detailed** or thinking switched on is now **Auto**.
 
 The older controls (answer style, length and thinking) are on the Developer tab now. See
 [Extra answer controls](#extra-answer-controls).

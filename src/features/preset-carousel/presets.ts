@@ -158,7 +158,7 @@ export function nextFrozenPresetAfter(currentText: string): PresetPrompt | null 
 export const TEMP_CAROUSEL_FROZEN_TEXTS: readonly string[] = [
   "What are the best settings for 60fps?",
   "How do I fix stuttering?",
-  "When should I pick Deep instead of Quick?",
+  "When is Quick better than Auto?",
 ] as const;
 
 /** Static seed nudging users to turn on the KB; excluded from sampling when the setting is on. */
@@ -228,7 +228,7 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },
-  { text: "When should I pick Deep instead of Quick?", category: "general" },
+  { text: "When is Quick better than Auto?", category: "general" },
   { text: "How do I set up voice input on the Deck?", category: "general" },
   { text: "How do I get past this part?", category: "strategy", wantsAuto: true },
   { text: "I'm stuck — what should I try next?", category: "strategy", wantsAuto: true },
@@ -399,7 +399,7 @@ const CATEGORY_KEYWORDS: [string, string[]][] = [
   ],
   ["controls", ["controller", "layout", "input", "button", "joystick", "trackpad", "steam input", "chord", "quick-launch"]],
   ["troubleshooting", ["crash", "stutter", "fix", "error", "bug", "buggy", "issue", "problem", "lag", "laggy", "lagging", "proton", "launch", "won't"]],
-  ["general", ["compatibility", "verified", "run on deck", "voice input", "quick or deep", "token streaming", "stream in"]],
+  ["general", ["compatibility", "verified", "run on deck", "voice input", "quick better than auto", "token streaming", "stream in"]],
   [
     "strategy",
     [

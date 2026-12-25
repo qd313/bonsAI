@@ -61,10 +61,6 @@ Ask about a boss, a level or a puzzle, by typing or with a suggestion chip. The 
 microphone sets how it answers: **Auto** picks what fits your question, and **Quick** gives a few
 sentences.
 
-<!-- DEEP -->
-**Deep** thinks first and says more. It is slower, and the thinking is not checked for spoilers.
-<!-- /DEEP -->
-
 <img src="assets/readme/ask-about-your-game.gif" alt="Picking a mode, asking about a boss, the thinking steps and the answer streaming in, then keeping a note and scrolling back to the answer" width="360">
 
 </details>

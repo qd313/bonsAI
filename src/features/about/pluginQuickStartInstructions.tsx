@@ -73,8 +73,8 @@ export function PluginQuickStartInstructionsBody() {
         <strong>Ollama</strong> using the base URL on the <strong>AI</strong> tab.
       </li>
       <li style={itemStyle}>
-        <strong>Auto / Quick / Deep</strong>, beside the microphone, set how you are answered. <strong>Auto</strong> picks
-        what fits your question.
+        <strong>Auto / Quick</strong>, beside the microphone, set how you are answered. <strong>Auto</strong> picks
+        what fits your question, <strong>Quick</strong> gives a few sentences.
       </li>
       <li style={itemStyle}>
         <strong>Suggestion chips</strong> above the bar suggest common prompts. Tap one to fill the bar (game context is added when

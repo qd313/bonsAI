@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from backend_module_stubs import install_fcntl_and_decky_stubs, install_pwd_stub
@@ -174,6 +175,13 @@ class TheKindTests(unittest.TestCase):
             "auto": ("expert", "balanced", False),
             "quick": ("expert", "glance", False),
         })
+
+    def test_the_suggestion_about_quick_is_an_ordinary_question(self) -> None:
+        # "When should I pick A instead of B?" reads as a choice between upgrades and gets a list of steps.
+        shown = (Path(__file__).parents[1] / "src/features/preset-carousel/presets.ts").read_text(encoding="utf-8")
+        question = "When is Quick better than Auto?"
+        self.assertIn(question, shown)
+        self.assertEqual(self.resolve(question, {"answer_control": "auto"})[2].kind, "plain")
 
     def test_a_tuned_mode_is_not_called_autos_pick(self) -> None:
         mode, pick, _plan = self.resolve(QUESTIONS["steps"], {"answer_control": "auto"}, {"tune_mode": "expert"})

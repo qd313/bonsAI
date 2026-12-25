@@ -429,10 +429,6 @@ The words appear as the AI writes them. There is no switch for it. A spoiler sec
 - **Auto** (the starting choice) picks what fits your question.
 - **Quick** gives two or three short sentences. It gives no list of steps and no choices. If you want more, switch to **Auto** and ask again.
 
-<!-- DEEP -->
-- **Deep** thinks first and says more. It is slower. It thinks only after you have agreed to the box that warns that thinking is not checked for spoilers.
-<!-- /DEEP -->
-
 For finer control, turn on the Developer tab. Under **Answer tuning** there are **Answer style**, **Length** (**Auto**, **Terse**, **Balanced** or **Detailed**) and **Thinking**. Each one that is not on **Auto** wins over the button. Turning the Developer tab off puts them back to **Auto**.
 
 **Looking for Caveman?** It is a character now, under Characters in Settings.

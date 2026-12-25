@@ -69,7 +69,8 @@ export function buildDetailsSlotSection(): string {
           flex-direction: row !important;
           align-items: center !important;
           gap: 8px !important;
-          height: ${PRESET_CHIP_HEIGHT_PX}px;
+          min-height: ${PRESET_CHIP_HEIGHT_PX}px !important; /* Steam lowers it to the words, as it does a chip */
+          height: ${PRESET_CHIP_HEIGHT_PX}px !important;
           box-sizing: border-box !important;
           padding: 0 8px;
           border-radius: 4px;

@@ -497,6 +497,7 @@ const Content: React.FC = () => {
     askMode: tuneMode,
     answerControl,
     thinkingOk: hasAcceptedThinkingNotice(),
+    mayAskForLogs: !gatedCapabilities.steam_logs_read && !logQuestionOff && !kidsLockActive,
     unifiedInput,
     setUnifiedInput,
     unifiedInputPersistenceMode,

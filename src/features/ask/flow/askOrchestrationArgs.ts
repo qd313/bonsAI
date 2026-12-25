@@ -33,6 +33,11 @@ export type UseBonsaiAskOrchestrationArgs = {
   /** The person once said yes to the notice that thinking is not checked for spoilers. */
   thinkingOk?: boolean;
   /**
+   * False when the game logs switch is on, was answered "Not now", or is under the Kids lock: a typed question then
+   * goes out without asking the back end about the log. Left out or true: the back end is asked and decides.
+   */
+  mayAskForLogs?: boolean;
+  /**
    * The achievement a question is about, or null. Asked for each question as it is sent, so one asked again takes
    * its achievement along and the next question does not.
    */

@@ -47,7 +47,7 @@ const setLogQuestionOff = vi.fn();
 const setCapabilities = vi.fn();
 
 /** The panel as index.tsx and MainTab.tsx wire it, down to what a waiting question touches. */
-function Panel({ made = null }: { made?: Partial<TransparencySnapshot> | null }) {
+function Panel({ made = null, mayAskForLogs }: { made?: Partial<TransparencySnapshot> | null; mayAskForLogs?: boolean }) {
   const [box, setBox] = useState("");
   const [picture, setPicture] = useState<AskAttachment | null>(null);
   const [shows, setShows] = useState(true);
@@ -67,7 +67,7 @@ function Panel({ made = null }: { made?: Partial<TransparencySnapshot> | null })
     saveIp: () => {},
     useLocalKnowledgeBase: false,
   }));
-  const hook = useBonsaiAskOrchestration({ ...args, unifiedInput: box, selectedAttachment: picture });
+  const hook = useBonsaiAskOrchestration({ ...args, mayAskForLogs, unifiedInput: box, selectedAttachment: picture });
   useQuestionBoxForHeldQuestion({ words: box, setWords: setBox, setPicture }, true, shows);
   const heldQuestion = useLogQuestionCard(hook.onAskOllama, setLogQuestionOff);
   Object.assign(panel, { hook, box, picture, type: setBox, attach: setPicture, show: setShows });
@@ -373,6 +373,13 @@ describe("no card, the question is just sent", () => {
   it("with no game, and then the back end is not even asked", async () => {
     (Router as { MainRunningApp?: unknown }).MainRunningApp = undefined;
     render(<Panel />);
+    await ask(CRASH);
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(calls("check_ask_log_permission")).toEqual([]);
+  });
+
+  it("when the answer can only be no, and then the back end is not even asked", async () => {
+    render(<Panel mayAskForLogs={false} />);
     await ask(CRASH);
     await waitFor(() => expect(sent()).toHaveLength(1));
     expect(calls("check_ask_log_permission")).toEqual([]);

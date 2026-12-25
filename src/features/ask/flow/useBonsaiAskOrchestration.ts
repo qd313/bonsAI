@@ -726,7 +726,7 @@ export function useBonsaiAskOrchestration(
       const gameId = Router.MainRunningApp?.appid?.toString() ?? "";
       let mustWait = false;
       if (typed && gameId) {
-        mustWait = await shouldAskForLogs(q, gameId);
+        mustWait = args.mayAskForLogs !== false && (await shouldAskForLogs(q, gameId));
         if (!stillWanted()) return;
       }
       /*

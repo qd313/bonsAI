@@ -482,9 +482,10 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   room). Down from the answer's last section lands on it, and Down from it goes on as from that section. Up from anything
   under the answer lands on it, and Up from it goes to the last section. Right is Copy, and Copy's Left and Up come back.
   Left holds as at a section. A on "Show the rest" brings the rest and puts the ring on its first section, as Down would
-  land there. A on "Show less" keeps the ring: it is the same element. A finished answer folds a second after a press
-  in bonsAI, never by itself, and never while the ring is in it or on Copy, or while a place in it is kept (`answerPartLeft.ts`). The question box's Up does not ask for it: the suggestion
-  chips are nearer. Owner: `src/features/answer/fold/`, with `takeAnswerFootButton` and `focusLastAnswerChunk` as the ways
+  land there. A on "Show less" keeps the ring: it is the same element. A finger on it takes the ring out of the words that go,
+  onto the button. A saved answer opens folded. One that has just been written folds a second after a press in bonsAI, never
+  by itself, and never while the ring is in it or on Copy, or while a place in it is kept (`answerPartLeft.ts`). The
+  question box's Up does not ask for the button: the suggestion chips are nearer. Owner: `src/features/answer/fold/`, with `takeAnswerFootButton` and `focusLastAnswerChunk` as the ways
   in. Pinned by `MainTabChatTranscript.answerFold.test.tsx` (every walk under three scroll rules, the page's focus gone
   too).
 - **An opened cover's "Spoiler — tap to hide" line.** The line is a stop where its section's box would be, both ways, when it

@@ -81,6 +81,17 @@ export type BackgroundStartResponse = {
   auto_pick?: AutoPick | null;
 };
 
+/**
+ * What the AI is doing before its first thought or word, and how long that usually takes. Both times
+ * count from the moment the question was accepted and are for the whole wait, not for one stage.
+ * expected_ms is null with nothing to go by.
+ */
+export type AnswerWaitStatus = {
+  stage: "notes" | "log" | "waking" | "reading";
+  expected_ms: number | null;
+  elapsed_ms: number;
+};
+
 export type BackgroundRequestStatus = {
   status: "idle" | "pending" | "completed" | "failed" | "cancelled";
   request_id: number | null;
@@ -137,7 +148,9 @@ export type BackgroundRequestStatus = {
   partial_response?: string | null;
   /** True while Ollama NDJSON deltas are still arriving (faster poll cadence on the frontend). */
   streaming?: boolean;
-  /** Model-emitted or deterministic phase label while status is pending. */
+  /** Set while a pending question waits for its first thought or word; it wins over thinking_summary. */
+  wait?: AnswerWaitStatus | null;
+  /** The count while a chat is summed up, or a short status the model wrote, while pending. */
   thinking_summary?: string | null;
   /**
    * True when this Ask asked for thinking and the model refused, so the backend retried

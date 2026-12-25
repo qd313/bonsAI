@@ -3539,9 +3539,26 @@ The maintainer's answers to [plan 114](../planning/114-bugs-and-verify-toward-ze
 
 **Added 24 December, about 23:15: what the session decided that evening.** These are the session's own calls, not the maintainer's words.
 
-- **Test T1 (is Deep worth its wait?) missed both ways.** Deep with thinking got 91 of 100 facts, without it 92, today's Auto 85. Answers with something wrong: 22, 19 and 13 of 60. Whether Deep stays is asked on mock-up board 23. **OPEN.**
+- **Test T1 (is Deep worth its wait?) missed both ways.** Deep with thinking got 91 of 100 facts, without it 92, today's Auto 85. Answers with something wrong: 22, 19 and 13 of 60. Whether Deep stays was asked on mock-up board 23. **Answered: it goes, D155.**
 - **Test T5 passed:** 18 of 20 answers about the right thing, one contradiction, cured. About 6 of 20 say more than the row does. The maintainer was told this.
 - **A finished long answer folds one second after your next press, not by itself.** Board 22 said "when it is done". Changed after the second opinion, because the page would have jumped under somebody reading along.
 - **Another boss of the same game:** the older answer no longer goes along when the question names a thing of its own. It missed the bar for unseen pairs by one case (3 missed, 2 allowed; 1 wrong, 1 allowed) and was taken anyway: a missed one is today's behaviour.
 - **"Did it work?":** with no list of steps "Still stuck" sends the question at once. A covered step reads "Step 3" on the card.
 - **Lists of steps:** within one chat a list stays under a later answer. Only another chat's list is held back.
+
+### D155 — LOCKED 2026-12-24 (raised 2026-12-24) — Only Auto and Quick: Deep goes (mock-up board 23, way A)
+
+**The maintainer's words,** 24 December, about 23:40, in chat: "Go with your lean, only Auto and Quick". That is board 23, way A.
+
+- Deep goes.
+- A saved Expert, Detailed, thinking on or Deep reads as Auto.
+- "Tell me more" under a Quick answer asks the same question again as Auto.
+- Thinking can be switched on only on the Developer tab.
+
+The pick answers the Deep question only, no other open question. D154's lines about Deep are answered here.
+
+**The session's own calls that go with it** (not the maintainer's words):
+
+- The round arrow, "Ask anyway", choice buttons and "Still stuck" follow the choice of now, unless the way was picked for that one question.
+- The missing white frame beside a game is Steam's way: Steam's own Quick Access pages carry none either until the first press (`workshop:test-evidence/plan117-B4-RING-STEAM.json`, `workshop:test-evidence/plan117-B4-RING-BESIDE-GAME.json`). Nothing is built.
+- The finish rule for covers stays, made stricter: any later mark that does not open a cover counts as a possible end.

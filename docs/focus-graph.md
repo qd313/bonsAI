@@ -558,11 +558,19 @@ press. Where a line says **Not pinned**, the full description is kept, because n
   Right from Open Permissions lands on Dismiss, Left comes back, both hold at their ends. Down goes to the slot above the
   question box (its line while it holds the line). Up from a suggestion chip reaches the troubleshooting hint when it is
   the only permission row. Dismiss hands the ring to the next row down, and for the microphone hint to the question box.
-  Owner: `troubleshootHintRowNavHandlers` in `chatTranscriptNavHelpers.ts`, `ChatTranscriptHintRows.tsx`,
+  Owner: `troubleshootHintRowNavHandlers` in `chatTranscriptNavHelpers.ts`, `ChatEndSlot.tsx`,
   `MainTabMicPermissionHintRow.tsx`. Pinned by `permHintRowNav.test.ts` (the troubleshooting row)
   and `MainTabMicPermissionHintRow.test.tsx` (the microphone row), and the chain by
   `MainTabChatTranscript.navClaims.test.ts`. *Why each new row must be added to every neighbour's Up and Down
   chain, lowest first:* a row of two buttons that relied on `flow-children` alone was hopped over by the stops around it.
+- **A card at the end of the chat** (`ChatEndSlot.tsx`, in the troubleshooting hint's place. No card is made yet, so no
+  stop). One shows at a time: a question held back, else "Which step goes wrong?", else the troubleshooting hint. A
+  card answers to the hint's own nav target (`chat-perm-hint-troubleshoot`), so Down from the chat's last stop and Up from
+  the chips reach it with no new step in those chains. It enters on the button the card names (`entryNav`), else where Steam
+  picks. Up goes to the summed-up note, else the newest question's lowest stop, Down to the slot above the question box,
+  else the box. Right holds, and Left holds twice and the third goes to Steam's menu. A card moves the ring between its own
+  buttons by itself. When it goes away under the ring, the ring goes to the card in its place, else down. Pinned by
+  `ChatEndSlot.test.tsx` (every walk under three scroll rules, the page's focus present and gone).
 - **"Ask anyway" and "Open the Ollama tab"** (one stop in the warning's own bubble, at its foot, with its own nav node
   `answer-row-button`. Only the newest answer carries it). Up from the question box takes it first, Down from the warning's
   last section lands on it, Up from it goes to the last section, Down from it goes past the answer by the same chain the last
@@ -825,7 +833,7 @@ a dead end (bonsAI holds Left, nothing moves)
 
 - **It applies only where bonsAI held Left for ever:** the ask strip's paperclip (and the mode button and the question box
   while an answer is written), an answer's sections, the open reasoning block, the notes block, the Show details line (and its
-  copy in the chips' place), "Suggest as a tip", the row right under the answer, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
+  copy in the chips' place), "Suggest as a tip", the row right under the answer, a card at the end of the chat, the "N earlier" line, the day and "Show N more" lines, the game buttons' All,
   the demote chips, the note card's Keep and For line, the notes line, the title offer's Rename, the Show details chips' first
   chip, the suggestion chips' first chip, the help chip, the AI's own chip, the Search tab's row starts and find box, the Back
   line, the download bar, and a slider at its first stop. Where Steam already let Left out at once (section lines, switches,

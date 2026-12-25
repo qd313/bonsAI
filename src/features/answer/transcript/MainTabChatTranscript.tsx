@@ -178,6 +178,7 @@ import { buildAnswerCopyText } from "../reply-actions/answerCopyText";
 import { buildWaitingLineElement } from "../reasoning/buildWaitingLineElement";
 import { buildTurnHeaderElement, focusAboveMissingAnswer, focusOpenQuestionText } from "./buildTurnHeaderElement";
 import { buildStoppedLine, liveStoppedBeforeAnyWords, stoppedBeforeAnyWords } from "./stoppedLine";
+import { ChatEndSlot, type ChatEndCards } from "./ChatEndSlot";
 import type { UnderAnswerRows } from "./UnderAnswerSlot";
 import { useLiveTurnHeaderRingRestore } from "./useLiveTurnHeaderRingRestore";
 import { buildCollapsedTurnTitle, buildExpandedTurnTitle } from "./chatTurnTitle";
@@ -352,6 +353,8 @@ export type MainTabChatTranscriptProps = {
   isForeignPendingAsk?: boolean;
   /** The rows of buttons on offer right under the open question's answer, the most important first; one is drawn. */
   underAnswerRows?: (turnKey: string) => UnderAnswerRows;
+  /** The cards that want the place at the end of the chat; one is drawn, before the troubleshooting note. */
+  chatEndCards?: ChatEndCards;
 };
 
 /* Re-exported so tests that import these nav helpers from this file need no edit — they live in
@@ -1699,16 +1702,21 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
   fullBleedRowStyle={fullBleedRowStyle}
   isAsking={isAsking}
   showNoGameRow={!selectedAttachment && noActiveGameContext && Boolean(unifiedInput.trim())}
-  gameContextReadEnabled={gameContextReadEnabled}
-  troubleshootingPermHintDismissed={troubleshootingPermHintDismissed}
-  unifiedInput={unifiedInput}
-  onNavigateToPermissions={onNavigateToPermissions}
   showNoAiRow={offersOllamaTab(newestShownAnswer)}
   onNavigateToOllama={onNavigateToOllama}
   showLowMemoryRow={isLowMemoryAnswer(newestShownAnswer)}
   onAskAnyway={onAskOllama && warnedQuestion ? () => void askAnyway(onAskOllama, warnedQuestion, warnedDisplay, warnedPictures) : undefined}
-  dismissTroubleshootingPermHint={dismissTroubleshootingPermHint}
+/>
+<ChatEndSlot
+  cards={props.chatEndCards}
   navTargets={permHintNavTargets}
+  note={{
+    hidden: isAsking || gameContextReadEnabled || troubleshootingPermHintDismissed || offersOllamaTab(newestShownAnswer) || isLowMemoryAnswer(newestShownAnswer),
+    typed: unifiedInput,
+    rowStyle: fullBleedRowStyle,
+    onNavigateToPermissions,
+    onDismiss: dismissTroubleshootingPermHint,
+  }}
 />
 <ChatLatencyNotices
   isAsking={isAsking}

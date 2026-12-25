@@ -1,11 +1,10 @@
 /**
  * Title: The chat's situational hint rows, and the button inside a warning's own bubble
  *
- * Purpose: The rows that can sit under the chat's turns: "No game detected" and the
- * troubleshooting hint that points at the game-reading permission (with Open Permissions and
- * Dismiss). Also the one button a refusal carries: "Open the Ollama tab" in the "AI is not set up"
- * answer and the no-usable-model answers, and "Ask anyway" in the low-memory warning (one button, two kinds). Kept out of
- * MainTabChatTranscript.tsx so that file has room under its size limit.
+ * Purpose: The row that can sit under the chat's turns, "No game detected". Also the one button a
+ * refusal carries: "Open the Ollama tab" in the "AI is not set up" answer and the
+ * no-usable-model answers, and "Ask anyway" in the low-memory warning (one button, two kinds). Kept
+ * out of MainTabChatTranscript.tsx so that file has room under its size limit.
  *
  * Used for: MainTabChatTranscript.tsx draws the rows in the place they always sat and tells them which
  * message the newest turn carries; buildAnswerBubbleElement.tsx draws AnswerFootButton at the foot of
@@ -13,31 +12,23 @@
  *
  * Solves: The button sits inside the warning's own bubble, under a thin line in the bubble's edge colour,
  * in the chat's small-button look with a lighter fill. It is not a row under the whole turn (after
- * Helpful and Show details), and it does not borrow the troubleshooting row's Steam node. It has its own
+ * Helpful and Show details), and it does not borrow the troubleshooting note's Steam node. It has its own
  * Steam nav node, registered as "answer-row-button" while it shows, so the question box's Up reaches it
  * before the suggestion chips (without its own node, "Ask anyway" took two Up presses on the Deck, through
  * a chip: workshop:test-evidence/plan104-P104-MEMORY-01.json), and Down from the warning's words lands on
- * it. The troubleshooting row keeps its own wiring; its node is still made by usePermHintNavTargets in
- * the transcript, whose hook order is recorded (tests/test_ask_hook_order.py).
+ * it.
  *
- * Does not: Decide what a troubleshooting question looks like (troubleshootingAskHeuristic); it
- * only asks it. Know which turn is the newest: the transcript's flags say which kind of message the
- * newest turn carries, and only the newest bubble hands its words to the button.
+ * Does not: Draw the troubleshooting note, which stands in the place under this row (ChatEndSlot.tsx).
+ * Know which turn is the newest: the transcript's flags say which kind of message the newest
+ * turn carries, and only the newest bubble hands its words to the button.
  */
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { PanelSectionRow, Button, Focusable } from "@decky/ui";
-import type { BonsaiCapabilityKey } from "../../permissions/permissionDeepLink";
 import { isLowMemoryAnswer, useAskAnywayPressed } from "./lowMemoryNotice";
 import { offersOllamaTab } from "./noAiSetUpNotice";
-import { questionLooksLikeTroubleshootingAsk } from "./troubleshootingAskHeuristic";
-import {
-  dismissHintKeepingRing,
-  troubleshootHintRowNavHandlers,
-} from "../../../shared/dpad/chatTranscriptNavHelpers";
 import { leftAtEdge } from "../../../shared/dpad/leftEdge";
 import { registerNavFocus, takeNavFocus, unregisterNavFocus, type NavRefHolder } from "../../../shared/dpad/navFocusRegistry";
-import type { PermHintNavTargets } from "./usePermHintNavTargets";
 import { textPx } from "../../../styles/textPx";
 
 export type ChatTranscriptHintRowsProps = {
@@ -45,10 +36,6 @@ export type ChatTranscriptHintRowsProps = {
   isAsking: boolean;
   /** No attachment, no running game, and something typed: the "No game detected" row shows. */
   showNoGameRow: boolean;
-  gameContextReadEnabled: boolean;
-  troubleshootingPermHintDismissed: boolean;
-  unifiedInput: string;
-  onNavigateToPermissions?: (capability: BonsaiCapabilityKey) => void;
   /** The newest answer is one that sends a person to the Ollama tab (offersOllamaTab) and there is a way there. */
   showNoAiRow: boolean;
   onNavigateToOllama?: () => void;
@@ -56,20 +43,15 @@ export type ChatTranscriptHintRowsProps = {
   showLowMemoryRow?: boolean;
   /** "Ask anyway": arms the back end's one-shot and sends the same question again. */
   onAskAnyway?: () => void;
-  dismissTroubleshootingPermHint: () => void;
-  navTargets: PermHintNavTargets;
 };
 
 /*
- * In: the transcript's flags for each row and the nav node the transcript made for the
- * troubleshooting row.
- * Out: zero to two rows, in the order they always sat.
- * What can go wrong: nothing of its own; the troubleshooting row's D-pad wiring comes from the nav node the
- * transcript made.
+ * In: the transcript's flags for the row and for the button in the newest bubble.
+ * Out: the row, or nothing.
+ * What can go wrong: nothing of its own.
  */
 export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
-  const { fullBleedRowStyle, isAsking, unifiedInput, onNavigateToPermissions, navTargets } = props;
-  const { troubleshootHintNavRef, troubleshootHintButtonEls, troubleshootHintButtonRefs } = navTargets;
+  const { fullBleedRowStyle, isAsking } = props;
   // Pressed and not yet asking: the words change, the button stays mounted, enabled and a D-pad stop (a greyed or
   // unmounted Decky button loses the ring). A second press is ignored by askAnyway itself.
   // The button sits inside the message's own bubble (AnswerFootButton, in this file): this only says which
@@ -102,70 +84,6 @@ export function ChatTranscriptHintRows(props: ChatTranscriptHintRowsProps) {
     >
       No game detected — capture & attach a screenshot or name the game for sharper answers.
     </div>
-  </PanelSectionRow>
-) : null}
-{!isAsking &&
-!props.showNoAiRow &&
-!props.showLowMemoryRow &&
-!props.gameContextReadEnabled &&
-!props.troubleshootingPermHintDismissed &&
-questionLooksLikeTroubleshootingAsk(unifiedInput) ? (
-  <PanelSectionRow>
-    {/*
-     * Wrapped in its own Focusable so Down/Up can be caught here: a Decky `Button` does not
-     * forward `onMoveUp`/`onMoveDown`, and this row sits outside the live turn's own Focusable, so
-     * Steam's default fallback (proven in the transcript to skip nearby rows and jump straight
-     * to the session strip) cannot be trusted to land here. `flow-children="horizontal"` keeps
-     * Left/Right between Open Permissions and Dismiss. `navRef` registers this row as a Steam nav
-     * node (`focusChatPermissionHintRow` in chatTranscriptNavHelpers, `takeNavFocus` only). A button ref plus
-     * a plain focus() would move `activeElement` but not the gamepad ring (measured on the Deck).
-     */}
-    <Focusable
-      className="bonsai-chat-troubleshoot-perm-hint-row"
-      flow-children="horizontal"
-      {...({
-        navRef: troubleshootHintNavRef,
-        ...troubleshootHintRowNavHandlers(troubleshootHintButtonEls),
-      } as Record<string, unknown>)}
-    >
-      <div
-        className="bonsai-full-bleed-row"
-        style={{
-          ...fullBleedRowStyle,
-          fontSize: textPx(11),
-          color: "#c8d8ea",
-          lineHeight: 1.4,
-          display: "flex",
-          flexDirection: "column",
-          gap: 6,
-        }}
-      >
-        <div>
-          Troubleshooting Ask detected. Enable <strong>Read game & screenshot context</strong> in Permissions
-          to auto-attach Proton logs and screenshots (never turned on automatically).
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {onNavigateToPermissions ? (
-            <Button
-              focusable
-              ref={troubleshootHintButtonRefs[0]}
-              onClick={() => onNavigateToPermissions("steam_logs_read")}
-              style={{ fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
-            >
-              Open Permissions
-            </Button>
-          ) : null}
-          <Button
-            focusable
-            ref={troubleshootHintButtonRefs[1]}
-            onClick={() => dismissHintKeepingRing(troubleshootHintButtonEls, props.dismissTroubleshootingPermHint)}
-            style={{ fontSize: textPx(11), padding: "4px 10px", minHeight: 34 }}
-          >
-            Dismiss
-          </Button>
-        </div>
-      </div>
-    </Focusable>
   </PanelSectionRow>
 ) : null}
     </>

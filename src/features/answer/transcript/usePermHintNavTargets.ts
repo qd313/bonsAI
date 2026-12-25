@@ -1,7 +1,8 @@
 /**
- * Title: Nav targets for the chat's permission-hint row
- * Purpose: Register the troubleshooting Ask hint's own wrapping Focusable as a Steam nav
- * target, for the lifetime of the transcript component.
+ * Title: Nav targets for the place at the end of the chat: the permission-hint row, or a card
+ * Purpose: Register one Steam nav target for that place, for the lifetime of the transcript component. It answers with
+ * the card's node while a card stands there (ChatEndSlot.tsx), else with the troubleshooting hint's own wrapping
+ * Focusable.
  * Used for: MainTabChatTranscript.tsx — see `focusChatPermissionHintRow`'s own comment
  * (chatTranscriptNavHelpers.ts) for why the row registers its wrapping Focusable and not a button
  * handle.
@@ -18,6 +19,8 @@ import { registerNavFocus, unregisterNavFocus, type NavRefHolder } from "../../.
 
 export interface PermHintNavTargets {
   troubleshootHintNavRef: MutableRefObject<NavRefHolder["current"]>;
+  /** Set by ChatEndSlot while a card stands in the hint's place: where the ring enters that card. */
+  chatEndCardNode: MutableRefObject<(() => NavRefHolder["current"]) | null>;
   /** The troubleshooting hint's two buttons, [Open Permissions, Dismiss], for its Left/Right. */
   troubleshootHintButtonEls: MutableRefObject<(HTMLElement | null)[]>;
   /** Stable ref callbacks filling `troubleshootHintButtonEls`, one per button. */
@@ -29,9 +32,16 @@ export interface PermHintNavTargets {
  */
 export function usePermHintNavTargets(): PermHintNavTargets {
   const troubleshootHintNavRef = useRef<NavRefHolder["current"]>(null);
+  const chatEndCardNode = useRef<(() => NavRefHolder["current"]) | null>(null);
   useEffect(() => {
-    registerNavFocus("chat-perm-hint-troubleshoot", troubleshootHintNavRef);
-    return () => unregisterNavFocus("chat-perm-hint-troubleshoot", troubleshootHintNavRef);
+    const place: NavRefHolder = {
+      get current() {
+        const cardNode = chatEndCardNode.current;
+        return cardNode ? cardNode() : troubleshootHintNavRef.current;
+      },
+    };
+    registerNavFocus("chat-perm-hint-troubleshoot", place);
+    return () => unregisterNavFocus("chat-perm-hint-troubleshoot", place);
   }, []);
 
   const troubleshootHintButtonEls = useRef<(HTMLElement | null)[]>([null, null]);
@@ -41,5 +51,5 @@ export function usePermHintNavTargets(): PermHintNavTargets {
     }),
   ).current;
 
-  return { troubleshootHintNavRef, troubleshootHintButtonEls, troubleshootHintButtonRefs };
+  return { troubleshootHintNavRef, chatEndCardNode, troubleshootHintButtonEls, troubleshootHintButtonRefs };
 }

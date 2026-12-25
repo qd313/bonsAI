@@ -3,13 +3,15 @@
 Written 2026-12-24 by the planning chat (Opus 5.6), after your "Ready to plan", from your picks on [board 22](https://claude.ai/artifact/Dz5TvYmXQU55TmeWpgwfXT), your seven answers and a fresh read of the code at `11d55a640`. The second opinion (Opus 5.6 max) read it the same afternoon. Its corrections are in.
 Sections 1 to 9 are for you. The rest is for the one running the session.
 
-**Status: PLANNED, waits for your go.** Nothing is built. It starts when [plan 114](114-bugs-and-verify-toward-zero-sixth-sweep.md) has reported. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of it and are not started by themselves.
+**Status: RUNNING since 24 December, 20:29.** Much is built and joined, none of it is on the main working branch yet, and nothing is passed on the Deck. Plan 115 (the simpler app) and plan 116 (bugs and owed checks) are part of this session. Where each part stands: [the log](#13-the-log), [the roadmap](../roadmap.md) and [the Deck rows](../testing-plan-117.md).
 
 **Its pages:** the helpers' [task texts](assets/117-lane-briefs.md), the [Deck checks](assets/117-deck-journeys.md) with the [first block](assets/117-runbook-block-1.md) written out, [how 0.7.0 goes out](assets/117-release.md), [what was read in the code](assets/117-feature-facts.md), [your answers](assets/117-answers.md).
 
 ---
 
 ## 1. What you get
+
+> **24 December, evening: the short-then-long answer is out, unless you overrule it.** Tab 9 had Auto answer short first and bring the long part by itself. A test missed (section 13), so ordinary answers in Auto stay as long as today and nothing long starts by itself. "Tell me more" sits under a Quick answer and writes a whole new answer on your press.
 
 | Tab | You picked | What you will notice |
 |---|---|---|
@@ -27,6 +29,8 @@ Sections 1 to 9 are for you. The rest is for the one running the session.
 Then version 0.7.0 is merged to main, and its page waits as a draft for your press. New pictures and clips are in the README by then.
 
 ## 2. Your idea from tab 6, and what it costs
+
+> **24 December, evening: not built as described here, unless you overrule.** The test of the short answer missed, so there is no long part that starts by itself. The number this section lacked is measured: the first line of a boss answer beside a light game, with the AI awake, takes **12 seconds** (21 when it was asleep).
 
 Auto writes the short answer with Quick and the long part with Deep. I drew it as tab 9, and you picked (24 December, 15:36): **the long part comes by itself,** and **a boss gets the steps at once.** You asked: "How costly would this be? How much of a delay for the initial quick line is it?"
 
@@ -243,11 +247,22 @@ From the top. Each line can go without hurting the ones below.
 
 ## 13. The log
 
-Empty until go. Times are local, and every line stands on its own, so that a look from the phone is enough.
+Times are local. Every line stands on its own.
 
 - **2026-12-24, planning.** Eleven picks on tabs 1 to 8, read at 15:18, with one comment. Tab 9 drawn from it and picked at 15:36: B, A, with a question about the cost (section 2). Six readers went through the code. A script checked the split, no two pieces in the same lines at the same time.
 - **2026-12-24, 15:52, the second opinion** (Opus 5.6 max, 12 minutes): "Go after these changes". Six gaps, all on paper, each checked in the code and closed: nobody built the steps in the first boss answer (lane 4s, test T6). The long part had no builder on the AI's side (lane 9a, test T7). It would have thought without a
   yes. The name chosen for the short length already means Caveman. A repair at the merge could have published for real. Four pieces lacked something to wait for. 43 pieces now. It also corrected the hours from 13 to 15.
+- **2026-12-24, 20:29, go.** "Start plan 116 and the additional plan." Read as: this plan, with plan 116 as its backlog. The bigger steps were asked about on their own, and the cap is 15 helpers, not 20.
+- **2026-12-24, about 20:50, your two answers.** "Go with your leans": the long part by itself only with no game running. "Yes, do all those steps": one wipe, 0.6.0 then 0.7.0 over it, push, merge and draft page, six clips, new README pictures. Not in that list, so asked first: removing the notes library once, three made-up Steam entries, the new library under 0.6.0. Written down as D154.
+- **2026-12-24, evening, this PC.** 15 helpers beside a full set of tests took free memory and disk very low for moments. Then you closed Firefox and VS Code, which freed about 5 GB. The cap stayed at 15, with a stop rule.
+- **2026-12-24, evening, the first full set of tests: green.** All screen tests (701 files) and 6,030 back-end tests.
+- **2026-12-24, evening, T2 (is the Quick answer short and still right?): missed, on its second and last try.** First try: short enough (29 of 30 questions within three sentences) and as right, but it dropped a warning about lost files that today's answer gives. Second try: a rule that adds the warning caught 7 of 20 new risky questions, and 18 were needed. So ordinary answers in Auto stay as today, and no long part starts by itself. You were told and may overrule.
+- **2026-12-24, evening, T4 (does the AI write headings?): missed by a hair.** Headings in 55 of 55 long answers, 7 in 10 were needed. But 38 wrong facts with them against 34 without. 6 had a list of empty titles, 8 had stray text about the Deck's power range. One more try is allowed. Until it passes, "Show the rest" is built alone.
+- **2026-12-24, evening, T7 (does the long part go on, or say it again?): missed.** 3 of 20 repeated the short answer, 2 were allowed. None contradicted it. No second try: "Tell me more" is a whole new answer on your press, and there is no second part.
+- **2026-12-24, evening, the first test build is on the Deck** (`ea1a44136`): achievements list, the one waiting line, the suggestion chips switch and the bug fixes of round 1. Its checks are running. None has a result written down yet.
+- **2026-12-24, evening, the Deck's readings.** Beside a light game, a boss answer: first line 12 s with the AI awake, 21 s asleep, end about 31 s. With thinking: first word 59 to 70 s, end 87 to 111 s. The game drew 46 to 48 frames a second before, 28 to 31 while the AI wrote. The AI stays only one minute beside a game. No game: an Auto answer began after 3 s and ended after 8 s (ten questions). A thinking answer began after 22 s and ended after 31 s.
+- **2026-12-24, evening, waiting on you.** (1) Overrule T2? No answer means Auto stays as today. (2) Pack the notes and remove 486 old working copies on this PC? No answer means nothing is removed. (3) Later: the three made-up Steam entries, removing the notes library once, the new library under 0.6.0. (4) The push is one command from you, when ready.
+- **2026-12-24, evening, for your eye.** Two lines on screen that nobody drew: the help text of the suggestion chips row, and the one-sentence safety line under a risky Quick answer.
 
 ## 14. The report
 

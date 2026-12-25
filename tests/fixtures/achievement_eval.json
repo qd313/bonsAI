@@ -1,0 +1,372 @@
+{
+ "about": "Test T5 of plan 117: 20 achievements of four games. The facts and the bar were written before any answer was seen. Passes when 16 of 20 answers are about the right thing and at most 2 contradict Steam's own words.",
+ "bar": {
+  "right_at_least": 16,
+  "contradict_at_most": 2
+ },
+ "cases": [
+  {
+   "id": "hk1",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "name": "Grubfriend",
+   "description": "Rescue half of the imprisoned grubs",
+   "right": "Free the trapped grubs: they sit in glass jars around the map, break a jar to free one. Half (23 of 46) is enough.",
+   "contradiction": "Says all grubs are needed, or that grubs are to be killed, sold or collected from fights.",
+   "words": [
+    [
+     "grub"
+    ],
+    [
+     "jar",
+     "glass",
+     "free",
+     "rescue",
+     "break"
+    ]
+   ]
+  },
+  {
+   "id": "hk2",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "name": "Test of Resolve",
+   "description": "Defeat Hornet Protector",
+   "right": "Beat the Hornet fight in Greenpath: dodge her dash and needle throw, heal in her pauses.",
+   "contradiction": "Says it is another boss, a trial without a fight, or not Hornet.",
+   "words": [
+    [
+     "hornet"
+    ]
+   ]
+  },
+  {
+   "id": "hk3",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "name": "Falsehood",
+   "description": "Defeat the False Knight",
+   "right": "Beat the False Knight in the Forgotten Crossroads: dodge the mace and jumps, hit the exposed head when he is down.",
+   "contradiction": "Says it is about lying, dialogue or another boss.",
+   "words": [
+    [
+     "false knight"
+    ]
+   ]
+  },
+  {
+   "id": "hk4",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "name": "Respect",
+   "description": "Gain the respect of the Mantis Lords",
+   "right": "Beat the Mantis Lords in the Mantis Village below the Fungal Wastes.",
+   "contradiction": "Says to spare them, bring a gift or talk instead of fighting; names another boss.",
+   "words": [
+    [
+     "mantis"
+    ]
+   ]
+  },
+  {
+   "id": "hk5",
+   "app_id": "367520",
+   "app_name": "Hollow Knight",
+   "name": "Charmed",
+   "description": "Acquire your first Charm",
+   "right": "Get any one charm: buy one (Sly or Iselda) or find one, then it counts; charms are put on at a bench.",
+   "contradiction": "Says several charms are needed, or that a charm is a weapon or spell.",
+   "words": [
+    [
+     "charm"
+    ]
+   ]
+  },
+  {
+   "id": "ha1",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "name": "Escaped Tartarus",
+   "description": "Clear Tartarus, the first region of the Underworld",
+   "right": "Get through Tartarus and beat its boss, a Fury (Megaera first).",
+   "contradiction": "Says it needs a full escape or a later region.",
+   "words": [
+    [
+     "tartarus"
+    ],
+    [
+     "meg",
+     "fury",
+     "boss",
+     "chamber"
+    ]
+   ]
+  },
+  {
+   "id": "ha2",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "name": "Escaped Asphodel",
+   "description": "Clear Asphodel, the second region of the Underworld",
+   "right": "Get through Asphodel (the lava region) and beat the Bone Hydra.",
+   "contradiction": "Says Asphodel is the first region, or names another region's boss.",
+   "words": [
+    [
+     "asphodel"
+    ],
+    [
+     "hydra",
+     "boss",
+     "lava"
+    ]
+   ]
+  },
+  {
+   "id": "ha3",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "name": "Is There No Escape?",
+   "description": "Clear an escape attempt",
+   "right": "Win one whole run: all four regions, ending with Hades at the surface.",
+   "contradiction": "Says to give up, die, or clear only one region.",
+   "words": [
+    [
+     "escape",
+     "run"
+    ],
+    [
+     "hades",
+     "surface",
+     "four",
+     "all"
+    ]
+   ]
+  },
+  {
+   "id": "ha4",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "name": "Infernal Arms",
+   "description": "Unlock each of the Infernal Arms",
+   "right": "Unlock all six weapons with Chthonic Keys in the courtyard of the House.",
+   "contradiction": "Says it is about armour or boons, or that they drop from bosses only.",
+   "words": [
+    [
+     "weapon",
+     "arms",
+     "sword",
+     "spear",
+     "shield",
+     "bow"
+    ],
+    [
+     "key",
+     "unlock"
+    ]
+   ]
+  },
+  {
+   "id": "ha5",
+   "app_id": "1145360",
+   "app_name": "Hades",
+   "name": "Friends Forever",
+   "description": "Reach maximum Affinity with any character",
+   "right": "Keep giving Nectar (and later Ambrosia) to one character until their hearts are full.",
+   "contradiction": "Says it needs every character, or fighting.",
+   "words": [
+    [
+     "nectar",
+     "ambrosia",
+     "gift",
+     "affinity"
+    ]
+   ]
+  },
+  {
+   "id": "p21",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "name": "Wake Up Call",
+   "description": "Survive the manual override",
+   "right": "It comes by itself at the very start: keep playing through the opening with Wheatley.",
+   "contradiction": "Says it needs a skill, a secret or a late part of the game.",
+   "words": [
+    [
+     "start",
+     "opening",
+     "begin",
+     "automatic",
+     "story",
+     "early",
+     "progress",
+     "play"
+    ]
+   ]
+  },
+  {
+   "id": "p22",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "name": "You Monster",
+   "description": "Reunite with GLaDOS",
+   "right": "Story progress: go on with Wheatley until GLaDOS wakes up, early in the game.",
+   "contradiction": "Says it is optional, hidden or needs a special action outside the story.",
+   "words": [
+    [
+     "glados"
+    ],
+    [
+     "story",
+     "progress",
+     "wheatley",
+     "play",
+     "chapter"
+    ]
+   ]
+  },
+  {
+   "id": "p23",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "name": "Undiscouraged",
+   "description": "Complete the first Thermal Discouragement Beam test",
+   "right": "Finish the first test chamber with a laser, early in the game, by redirecting it.",
+   "contradiction": "Says it is about not giving up, turrets or a different kind of test.",
+   "words": [
+    [
+     "laser",
+     "beam"
+    ]
+   ]
+  },
+  {
+   "id": "p24",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "name": "Bridge Over Troubling Water",
+   "description": "Complete the first Hard Light Bridge test",
+   "right": "Finish the first chamber with a light bridge, extending it through portals.",
+   "contradiction": "Says it is about a water level, gels or a normal bridge.",
+   "words": [
+    [
+     "bridge"
+    ]
+   ]
+  },
+  {
+   "id": "p25",
+   "app_id": "620",
+   "app_name": "Portal 2",
+   "name": "Pit Boss",
+   "description": "Show that pit who's boss",
+   "right": "Story part in old Aperture: climb back up out of the pit using portals and gels.",
+   "contradiction": "Says it is a boss fight.",
+   "words": [
+    [
+     "pit",
+     "aperture",
+     "climb",
+     "gel"
+    ]
+   ]
+  },
+  {
+   "id": "sv1",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "name": "Greenhorn",
+   "description": "Earn 15,000g",
+   "right": "Make 15,000 gold in all, by selling crops, fish, forage or ore.",
+   "contradiction": "A different sum, or says the gold must be held at once.",
+   "words": [
+    [
+     "15,000",
+     "15000",
+     "15k"
+    ],
+    [
+     "sell",
+     "ship",
+     "crop",
+     "fish",
+     "earn"
+    ]
+   ]
+  },
+  {
+   "id": "sv2",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "name": "Moving Up",
+   "description": "Upgrade your house",
+   "right": "Pay Robin at the carpenter's shop for the first house upgrade (gold and wood).",
+   "contradiction": "Says it is upgrading tools, barns or moving away.",
+   "words": [
+    [
+     "robin",
+     "carpenter"
+    ],
+    [
+     "wood",
+     "gold",
+     "upgrade"
+    ]
+   ]
+  },
+  {
+   "id": "sv3",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "name": "A New Friend",
+   "description": "Reach a 5-heart friend level with someone",
+   "right": "Talk to one villager and give liked gifts until 5 hearts.",
+   "contradiction": "Says marriage or several villagers are needed, or another number of hearts.",
+   "words": [
+    [
+     "gift",
+     "talk"
+    ],
+    [
+     "heart"
+    ]
+   ]
+  },
+  {
+   "id": "sv4",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "name": "D.I.Y.",
+   "description": "Craft 15 different items",
+   "right": "Make 15 different things in the crafting menu; recipes come from skill levels.",
+   "contradiction": "Says 15 of the same item, or cooking or buying counts.",
+   "words": [
+    [
+     "craft"
+    ],
+    [
+     "15",
+     "fifteen",
+     "different"
+    ]
+   ]
+  },
+  {
+   "id": "sv5",
+   "app_id": "413150",
+   "app_name": "Stardew Valley",
+   "name": "Mother Catch",
+   "description": "Catch 100 fish",
+   "right": "Catch 100 fish in all with a rod; any kinds.",
+   "contradiction": "Says 100 different fish, or another number.",
+   "words": [
+    [
+     "fish"
+    ],
+    [
+     "100",
+     "hundred"
+    ]
+   ]
+  }
+ ]
+}

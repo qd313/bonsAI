@@ -10,7 +10,8 @@
  *   screen can never pass that, so it must fill the screen instead. And the press moved the ring or the page.
  * - The walk reaches the top, no stop twice. With the answer's top on screen Up leaves at once.
  * All of it again with the panel's page without the browser's focus: Steam gives the ring at once, late, or never
- * (then one press asks, and the next ones scroll).
+ * (then one press asks, and the next ones scroll). And with the page focused and Steam's mark a moment late, as the
+ * Deck has it: the press counts, the page is not scrolled on top.
  *
  * Used for: answerBubbleUpFromWhole.ts, its caller in answerBubbleNavigation.ts, and `landGoingUpInPlace`.
  *
@@ -54,7 +55,7 @@ const MIXED: AnswerShape = {
 /** Underlined words in that answer: two deep in the tall part, one in the 310-point part. */
 const MIXED_WORDS: Array<[part: number, top: number]> = [[2, 800], [2, 1180], [6, 1800]];
 
-type Gives = "page focused" | "at once" | "late" | "never" | "never, page focused";
+type Gives = "page focused" | "at once" | "late" | "never" | "never, page focused" | "late, page focused";
 type Setup = { rule?: SteamScrollRule; dockLift?: boolean; words?: Array<[part: number, top: number]>; gives?: Gives };
 
 let page: PanelPage | null = null;
@@ -68,7 +69,8 @@ afterEach(() => {
 /**
  * The answer in the panel's page, scrolled to `scrollTop`, Steam's ring on its whole bubble. `gives`: with the page
  * focused (the everyday case) the ring follows the page's focus; else the page lacks it, and Steam's transfer onto a
- * part moves the ring at once, after the press, or not at all.
+ * part moves the ring at once, after the press, or not at all. "late, page focused": the page's focus goes to the part
+ * inside the press and the mark leaves the whole answer only after it.
  */
 function wholeRinged(shape: AnswerShape, scrollTop: number, setup: Setup = {}) {
   const { rule, dockLift = true, words: wordsAt = shape === MIXED ? MIXED_WORDS : [], gives = "page focused" } = setup;
@@ -93,9 +95,12 @@ function wholeRinged(shape: AnswerShape, scrollTop: number, setup: Setup = {}) {
   }
   here.setFocused(true);
   here.steamMove(a.bubble);
-  here.setFocused(gives === "page focused" || gives === "never, page focused");
-  if (gives === "never, page focused") {
-    here.doc.addEventListener("focusin", () => {
+  here.setFocused(gives.endsWith("page focused"));
+  let onWhole = true;
+  if (gives === "never, page focused" || gives === "late, page focused") {
+    here.doc.addEventListener("focusin", (e) => {
+      if (!onWhole) return;
+      if (gives === "late, page focused") late = e.target as HTMLElement;
       here.ring()?.classList.remove("gpfocus");
       a.bubble.classList.add("gpfocus");
     }, true);
@@ -106,7 +111,10 @@ function wholeRinged(shape: AnswerShape, scrollTop: number, setup: Setup = {}) {
   const up = () => {
     const before = here.ring();
     const handled = a.up();
-    if (late) here.steamMove(late);
+    if (late) {
+      onWhole = false;
+      here.steamMove(late);
+    }
     late = null;
     const ring = here.ring()!;
     if (ring !== before && gives !== "page focused") steamGlide(ring, a.pane, rule, { paneTop: DECK.paneTop, dockTop: DECK.dockTop });
@@ -140,7 +148,13 @@ function wholeRinged(shape: AnswerShape, scrollTop: number, setup: Setup = {}) {
     }
     throw new Error(`Up never left the answer: ${trail.join(" > ")}`);
   };
-  return { ...a, up, missing, walkUp, name, ring: () => name(here.ring()) };
+  /** LB and RB: Steam's ring round the whole answer again, no press made in it. */
+  const backOnWhole = () => {
+    onWhole = false;
+    here.steamMove(a.bubble);
+    onWhole = true;
+  };
+  return { ...a, up, missing, walkUp, name, backOnWhole, ring: () => name(here.ring()) };
 }
 
 /** Page places through an answer: from its top just off the screen to its end a little above the dock. */
@@ -224,13 +238,34 @@ describe.each(SHAPES)("%s", (_, shape) => {
       let presses = 0;
       for (let shown = at; a.up(); shown = a.pane.scrollTop) {
         presses += 1;
-        /* Without the page's focus the first press only asks Steam for the part, and places it. */
-        if (gives === "never" && presses === 1) continue;
+        /* The first press only asks for the part, and places it. */
+        if (presses === 1) continue;
         expect(a.pane.scrollTop, `from page ${at}, press ${presses}`).toBeLessThan(shown);
       }
       expect(a.ring()).toBe("whole");
       expect(a.top(a.stops[0]!)).toBeGreaterThanOrEqual(DECK.paneTop - 4);
     }
+  });
+});
+
+describe.each(SHAPES)("%s, the page focused and Steam's mark a moment late", (_, shape) => {
+  it("the first Up counts: the same stop and the same place as with the mark at once, from any place", () => {
+    for (const at of places(shape)) {
+      const prompt = wholeRinged(shape, at);
+      expect(prompt.up()).toBe(true);
+      const wanted = { ring: prompt.ring(), page: prompt.pane.scrollTop };
+      const late = wholeRinged(shape, at, { gives: "late, page focused" });
+      expect(late.up()).toBe(true);
+      expect({ ring: late.ring(), page: late.pane.scrollTop }, `from page ${at}`).toEqual(wanted);
+    }
+  });
+
+  it("the ring back on the whole answer later, no press between: Up steps into a part again", () => {
+    const a = wholeRinged(shape, places(shape)[20]!, { gives: "late, page focused" });
+    a.up();
+    a.backOnWhole();
+    a.up();
+    expect(a.ring()).not.toBe("whole");
   });
 });
 

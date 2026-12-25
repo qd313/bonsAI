@@ -1,7 +1,8 @@
 /**
  * The hidden words of a cover are never readable when the AI wrote a broken mark beside it: a code block it
  * forgot to close, a mark of three backticks on the cover's own line, or a long row of backticks above it. A
- * sentence beside a cover's closing mark is no part of the cover.
+ * sentence beside a cover's closing mark is no part of the cover. The same for a cover on a bullet, with a colon
+ * after its name, or under a mark that stands four spaces in.
  *
  * Draws the answers of tests/contracts/covers-beside-broken-marks.json letter by letter, finished and opened,
  * and in Copy. The back end reads the same answers in tests/test_covers_beside_broken_marks.py.

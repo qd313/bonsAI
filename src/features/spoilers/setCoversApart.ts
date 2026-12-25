@@ -16,9 +16,10 @@
  *
  * How it works: the panel's own markdown reader says which code blocks there are, so quotes and lists are read
  * exactly as they are drawn. A cover's opening mark inside a code block gets that block's closing mark in front of
- * it. A code block with nothing in it was no block: its mark goes, and words written beside the mark stay as words. Words beside a cover's closing mark count only when they are a
- * whole sentence and the cover already holds words: anything less may open a code block inside the cover, and stays
- * hidden.
+ * it. A code block with nothing in it was no block: its mark goes, and words written beside the mark stay as words.
+ * Words beside a cover's closing mark count only when they are a whole sentence and the cover already holds words:
+ * anything less may open a code block inside the cover, and stays hidden. A cover on a bullet or in a quote whose
+ * words stand outside it is moved out to the edge, up to its mark.
  * An answer with every block in order is not read at all, since this runs on every new word.
  */
 import { parseLikeThePanel, type MdNode } from "../answer/markdown/markdownFenceReader";
@@ -44,20 +45,29 @@ function everyBlockIsInOrder(text: string): boolean {
 const MARK_AND_SENTENCE_RE = /^([ \t>]*)(`{3,}|~{3,})([ \t]+[^\sa-z{][^\n]*?[.!?]["')\]*_]*(?:\s.*)?)$/;
 const hasWords = (rows: string[]): boolean => rows.some((row) => /[^\s>]/.test(row));
 
-/** Each fenced block the panel draws: where it is in the text, and whether it is a cover. */
-type Block = { from: number; to: number; cover: boolean };
+/** Each fenced block the panel draws: where it is, its lines, its mark, its kind, and whether its own mark closed it. */
+type Block = { from: number; to: number; opener: string; rows: string[]; mark: string; cover: boolean; closed: boolean };
 
-function blocksIn(node: MdNode, out: Block[] = []): Block[] {
+function blocksIn(text: string, node: MdNode = parseLikeThePanel(text), out: Block[] = []): Block[] {
   for (const child of node.children ?? []) {
     const from = child.position?.start.offset;
     const to = child.position?.end.offset;
-    if (child.type !== "code") blocksIn(child, out);
+    if (child.type !== "code") blocksIn(text, child, out);
     else if (from != null && to != null) {
-      out.push({ from, to, cover: child.lang?.toLowerCase().startsWith("bonsai-spoiler") ?? false });
+      const [opener, ...rows] = text.slice(from, to).split("\n") as [string, ...string[]];
+      const mark = /^(?:`{3,}|~{3,})/.exec(opener)?.[0];
+      const words = child.value ?? "";
+      if (!mark || (words && words.split("\n").length > rows.length)) continue; // indented code, which has no mark
+      const last = rows[rows.length - 1]?.replace(/^[\s>]*/, "").trimEnd() ?? "";
+      const closed = last.startsWith(mark) && last.split(mark[0]!).join("") === "" && !words.endsWith(last);
+      const cover = child.lang?.toLowerCase().startsWith("bonsai-spoiler") ?? false;
+      out.push({ from, to, opener, rows, mark, cover, closed });
     }
   }
   return out;
 }
+
+const lineStart = (text: string, at: number): number => text.lastIndexOf("\n", at - 1) + 1;
 
 /** A code block with a cover in it, as two blocks; null when there is no cover in it. */
 function endBeforeCover(opener: string, mark: string, rows: string[], lead: string): string[] | null {
@@ -82,13 +92,14 @@ function endBeforeSentence(opener: string, mark: string, rows: string[]): string
   return null;
 }
 
-/** The text with its first broken place put right, or null when there is none. */
+/** The text with its first fault taken away, or null when there is none. */
 function mendOne(text: string): string | null {
-  for (const { from, to, cover } of blocksIn(parseLikeThePanel(text))) {
-    const [opener, ...rows] = text.slice(from, to).split("\n") as [string, ...string[]];
-    const mark = /^(?:`{3,}|~{3,})/.exec(opener)?.[0];
-    if (!mark) continue;
-    const lead = text.slice(text.lastIndexOf("\n", from - 1) + 1, from).replace(/[^\s>]/g, " ");
+  const blocks = blocksIn(text);
+  for (const { from, to, opener, rows, mark, cover, closed } of blocks) {
+    const start = lineStart(text, from);
+    // A list or a quote ended before the cover's own mark came: the cover leaves it, and ends at its mark.
+    if (cover && !closed && start < from && text.slice(to).trim()) return text.slice(0, start) + text.slice(from);
+    const lead = text.slice(start, from).replace(/[^\s>]/g, " ");
     const mended = cover ? endBeforeSentence(opener, mark, rows) : endBeforeCover(opener, mark, rows, lead);
     if (mended) return text.slice(0, from) + mended.join("\n") + text.slice(to);
   }
@@ -98,6 +109,11 @@ function mendOne(text: string): string | null {
 export function setCoversApart(text: string): string {
   if (!/bonsai-spoiler/i.test(text) || everyBlockIsInOrder(text)) return text;
   let out = text;
-  for (let next: string | null = out; next !== null; next = mendOne(out)) out = next;
+  // Each turn takes one fault away. The limit is only there so that no answer can ever hold the panel up.
+  for (let turns = 3 * text.split("\n").length; turns > 0; turns -= 1) {
+    const next = mendOne(out);
+    if (next === null || next === out) return out;
+    out = next;
+  }
   return out;
 }

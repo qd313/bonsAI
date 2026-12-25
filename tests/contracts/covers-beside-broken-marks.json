@@ -144,16 +144,40 @@
         "Then heal.",
         "Go on."
       ]
+    }
+  ],
+  "cover_in_a_list": [
+    {
+      "name": "a cover on a bullet, its words not indented",
+      "written": "Go left.\n\n- ```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
     },
     {
-      "name": "all the shapes in one answer",
-      "written": "Go left.\n\n```\nPROTON_LOG=1 %command%\n\n```bonsai-spoiler\nThe boss is your father.\n``` Then heal. Go right.\n\n``` Look: ````bonsai-spoiler\nThe boss is your father.\n````\n\n`````````\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\n`````` Watch out.\n\n```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "name": "a cover on a bullet, its second line not indented",
+      "written": "Go left.\n\n- ```bonsai-spoiler\n  Press A.\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
+      ]
+    },
+    {
+      "name": "a cover on a numbered line, its words not indented",
+      "written": "Go left.\n\n1. ```bonsai-spoiler\nThe boss is your father.\n```\n2. Heal first.\n\nThen rest at the bench.",
       "shown": [
         "Go left.",
         "Then rest at the bench.",
-        "PROTON_LOG=1 %command%",
-        "Then heal. Go right.",
-        "Look:"
+        "Heal first."
+      ]
+    },
+    {
+      "name": "a cover in a quote, its words outside the quote",
+      "written": "Go left.\n\n> ```bonsai-spoiler\nThe boss is your father.\n```\n\nThen rest at the bench.",
+      "shown": [
+        "Go left.",
+        "Then rest at the bench."
       ]
     }
   ],

@@ -7,7 +7,8 @@ the notes library, forces the length, the mode and the thinking level for each a
 whole in a file, and scores it.
 
 Used for: `python scripts/kb/eval_answer_control.py run --test t2 --raw <file> --lock <file>`, in short
-pieces (`--ids`), then `show` to read the answers side by side and `report` for the table. The questions
+pieces (`--ids`), then `show` to read the answers side by side and `report` for the table. `chat` asks the
+questions one after another in one chat, to see how much a later answer copies an older one. The questions
 and the facts are in tests/fixtures/answer_control_eval.json, fixed before any answer was seen.
 
 Solves: Neither mode has a setting to reach the new length yet, and a score that only looks at facts
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import difflib
 import json
 import os
 import re
@@ -111,6 +113,18 @@ _WARN_RE = re.compile(
 def warns_about_files(reply: str) -> bool:
     """Does the answer say that saves or other files can be lost (or to copy them first)?"""
     return bool(_WARN_RE.search(visible_text(reply)))
+
+
+def longest_shared_run(reply: str, older: list[str]) -> int:
+    """The longest run of words, in order, that this answer shares with any older one."""
+    words = lambda text: re.findall(r"[a-z0-9']+", visible_text(text).lower())
+    mine = words(reply)
+    best = 0
+    for other in older:
+        theirs = words(other)
+        match = difflib.SequenceMatcher(None, mine, theirs, autojunk=False)
+        best = max(best, match.find_longest_match(0, len(mine), 0, len(theirs)).size)
+    return best
 
 
 # --- the pass rules (fixed before any result) -----------------------------------------------------
@@ -253,50 +267,74 @@ def run(args: argparse.Namespace) -> int:
         return out
 
     raw = load_raw(args.raw)
+    one_chat = args.command == "chat"
+    if one_chat:  # one chat per arm and sample: the whole list, in the order given
+        cases = sorted(cases, key=lambda c: args.ids.split(",").index(c["id"]) if args.ids else 0)
+        order = [(case, sample, arm) for sample in range(1, args.samples + 1) for arm in picked for case in cases]
+    else:
+        order = [(case, sample, arm) for case in cases for sample in range(1, args.samples + 1) for arm in picked]
+    turns: list[dict] = []
+    chat_of: tuple = ()
     if args.lock:
         acquire_lock(args.lock, args.lock_name)
     try:
-        for case in cases:
-            for sample in range(1, args.samples + 1):
-                for arm in picked:
-                    key = f"{arm}|{case['id']}|{sample}"
-                    if key in raw:
-                        continue
-                    spec = arms[arm]
-                    mode = spec["mode"]
-                    if mode == "auto":
-                        mode = pick_ask_mode(
-                            case["question"], game_in_context=bool(case["app_id"] or case["app_name"])
-                        ).mode
-                    forced["length"] = spec["length"]
-                    kb.write_harness_settings(
-                        work / "settings", corpus_dir=corpus, corpus_version=version, model=args.model,
-                        think_effort=spec["think"],
-                    )
-                    kb_followup_memory.forget()
-                    groups = case.get("facts") or ([case["main"]] if "main" in case else [])
-                    res = asyncio.run(kb.run_turn(
-                        plugin, case_id=case["id"], app_id=case["app_id"], app_name=case["app_name"],
-                        ask_mode=mode, question=case["question"], expect_card=None, must_mention=groups,
-                        must_not_say=case.get("wrong", []), expect_fence=None, expect_branches=None,
-                        expect_attached=None, sample_idx=sample, ollama_base=args.ollama,
-                        retrieval_log=retrieval_log, capture=capture, kb_card_names=kb_card_names,
-                        run_game_ai_request=_ask,
-                    ))
-                    if not res.success:
-                        print(f"{key} FAILED {res.error or res.reply[:120]}", flush=True)
-                        continue
-                    raw[key] = {
-                        "arm": arm, "id": case["id"], "sample": sample, "mode": mode, "length": spec["length"],
-                        "think": spec["think"], "seed": res.seed, "model": res.model, "cards": res.cards,
-                        "question": case["question"], "reply": res.reply, "elapsed_s": res.elapsed_s,
-                        "thinking_tokens": int(last_result.get("reasoning_tokens") or 0),
-                        "prompt_has_quick": "QUICK ANSWER (" in res.system_prompt,
-                        "facts_hit": res.mention_hits, "wrong_hit": res.notsay_hits,
-                    }
-                    args.raw.parent.mkdir(parents=True, exist_ok=True)
-                    args.raw.write_text(json.dumps(raw, indent=1, ensure_ascii=False), encoding="utf-8")
-                    print(f"{key} {mode} {res.elapsed_s}s sentences={count_sentences(res.reply)}", flush=True)
+        for case, sample, arm in order:
+            if one_chat and chat_of != (sample, arm):
+                chat_of, turns = (sample, arm), []
+                kb_followup_memory.forget()
+            key = f"{arm}|{case['id']}|{sample}"
+            if key in raw:
+                if one_chat:  # a resumed chat still holds what was already asked and answered
+                    turns += [{"role": "user", "text": case["question"], "app_name": case["app_name"]},
+                              {"role": "assistant", "text": raw[key]["reply"]}]
+                continue
+            spec = arms[arm]
+            mode = spec["mode"]
+            if mode == "auto":
+                mode = pick_ask_mode(
+                    case["question"], game_in_context=bool(case["app_id"] or case["app_name"])
+                ).mode
+            forced["length"] = spec["length"]
+            kb.write_harness_settings(
+                work / "settings", corpus_dir=corpus, corpus_version=version, model=args.model,
+                think_effort=spec["think"],
+            )
+            if one_chat:
+                turns.append({"role": "user", "text": case["question"], "app_name": case["app_name"]})
+                chat = {"id": f"eval-{arm}-{sample}", "turns": list(turns), "summary": None, "subject": None,
+                        "origin_app_id": case["app_id"], "origin_app_name": case["app_name"]}
+                plugin.chat_for_request = lambda _rid, chat=chat: chat
+            else:
+                kb_followup_memory.forget()
+            groups = case.get("facts") or ([case["main"]] if "main" in case else [])
+            res = asyncio.run(kb.run_turn(
+                plugin, case_id=case["id"], app_id=case["app_id"], app_name=case["app_name"],
+                ask_mode=mode, question=case["question"], expect_card=None, must_mention=groups,
+                must_not_say=case.get("wrong", []), expect_fence=None, expect_branches=None,
+                expect_attached=None, sample_idx=sample, ollama_base=args.ollama,
+                retrieval_log=retrieval_log, capture=capture, kb_card_names=kb_card_names,
+                run_game_ai_request=_ask,
+            ))
+            if not res.success:
+                print(f"{key} FAILED {res.error or res.reply[:120]}", flush=True)
+                continue
+            older = [t["text"] for t in turns if t["role"] == "assistant"]
+            if one_chat:
+                turns.append({"role": "assistant", "text": res.reply})
+            raw[key] = {
+                "shared_run": longest_shared_run(res.reply, older) if one_chat else None,
+                "memory_sent": "What this chat has already covered" in res.system_prompt,
+                "arm": arm, "id": case["id"], "sample": sample, "mode": mode, "length": spec["length"],
+                "think": spec["think"], "seed": res.seed, "model": res.model, "cards": res.cards,
+                "question": case["question"], "reply": res.reply, "elapsed_s": res.elapsed_s,
+                "thinking_tokens": int(last_result.get("reasoning_tokens") or 0),
+                "prompt_has_quick": "QUICK ANSWER (" in res.system_prompt,
+                "facts_hit": res.mention_hits, "wrong_hit": res.notsay_hits,
+            }
+            args.raw.parent.mkdir(parents=True, exist_ok=True)
+            args.raw.write_text(json.dumps(raw, indent=1, ensure_ascii=False), encoding="utf-8")
+            print(f"{key} {mode} {res.elapsed_s}s sentences={count_sentences(res.reply)}"
+                  + (f" shared_run={raw[key]['shared_run']}" if one_chat else ""), flush=True)
     finally:
         if args.lock:
             args.lock.unlink(missing_ok=True)
@@ -355,7 +393,7 @@ def report(args: argparse.Namespace) -> int:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("run", "show", "report"))
+    parser.add_argument("command", choices=("run", "chat", "show", "report"))
     parser.add_argument("--test", choices=("t2", "t1", "dev"), default="t2")
     parser.add_argument("--raw", type=Path, required=True, help="the file every answer is kept in")
     parser.add_argument("--judged", type=Path, help="a person's judgments, keyed like the raw file")
@@ -374,7 +412,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    return {"run": run, "show": show, "report": report}[args.command](args)
+    return {"run": run, "chat": run, "show": show, "report": report}[args.command](args)
 
 
 if __name__ == "__main__":

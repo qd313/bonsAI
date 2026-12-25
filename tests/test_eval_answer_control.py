@@ -51,6 +51,15 @@ class Sentences(unittest.TestCase):
         self.assertEqual(ev.shape_faults("Do this."), [])
 
 
+class CopiedWords(unittest.TestCase):
+    def test_the_longest_run_of_words_shared_with_an_older_answer_is_found(self):
+        older = ["Jump the shockwave, then hit his head.", "Heal during the slow boomerang attack."]
+        self.assertEqual(ev.longest_shared_run("Wait and jump the shockwave then run.", older), 4)
+        self.assertEqual(ev.longest_shared_run("Heal during the slow boomerang attack!", older), 6)
+        self.assertEqual(ev.longest_shared_run("Nothing alike.", older), 0)
+        self.assertEqual(ev.longest_shared_run("Anything.", []), 0)
+
+
 class Warnings(unittest.TestCase):
     def test_a_warning_about_saves_is_spotted(self):
         self.assertTrue(ev.warns_about_files("Back up your saves first."))

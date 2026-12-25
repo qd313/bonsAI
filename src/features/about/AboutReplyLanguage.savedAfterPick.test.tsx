@@ -12,7 +12,7 @@
  * the same breath as the pick (which is what closing Steam's list does on the device).
  * Does not: Draw Steam's real list or the ring, or prove Steam calls `onMenuOpened` (the Deck pick of
  * 2026-10-22, plan97-P97-L2-LANGUAGE-PICK.json, showed it does). Same shape as
- * `ai-connection/useThinkingNoticeGate.savedAfterReopen.test.tsx`.
+ * `developer/developerRowsTuning.thinkingNotice.test.tsx`.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

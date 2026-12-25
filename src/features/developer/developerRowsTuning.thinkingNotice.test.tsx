@@ -8,6 +8,7 @@
  * Does not: Open a real Steam box. The stand-in keeps the element, and the test presses its two buttons.
  */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import type React from "react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { call } from "@decky/api";
@@ -110,6 +111,13 @@ describe("the Thinking row without an earlier yes", () => {
     expect(set).not.toHaveBeenCalled();
     expect(written()).toEqual([]);
     expect(peekModalReturnFocus()).toBe("developer-tune-thinking");
+  });
+
+  it("draws the notice as two buttons left to right: Show thinking, then Keep it off (the safe one, on the right, where the ring starts)", () => {
+    const { container } = render(<Tab />);
+    press(container, "Thinking: Deep");
+    const box = render(hoisted.modal as unknown as React.ReactElement);
+    expect(Array.from(box.container.querySelectorAll("button")).map((b) => b.textContent)).toEqual(["Show thinking", "Keep it off"]);
   });
 
   it("Show thinking saves the level and the yes, in the rebuilt screen and in the file, and nothing else", () => {

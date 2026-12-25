@@ -9,8 +9,8 @@
  * accepted -- see `useThinkingNoticeGate.tsx`. This file holds the four
  * choices and their labels.
  *
- * Used for: the Thinking row's labels on the Developer tab, the thinking
- * notice, and the settings clean-up file that reads a saved choice back.
+ * Used for: the Thinking row's labels on the Developer tab, and the settings
+ * clean-up file that reads a saved choice back.
  *
  * Solves: one shared list of the four choices and their wording, so the row
  * and the settings clean-up file agree on what "Balanced" means.

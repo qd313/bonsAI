@@ -273,6 +273,34 @@ describe.each([
     expect(chat.stands()).toEqual(before);
   });
 
+  it("LB while the page is still sliding, the highlight back on the part already: it ends where it began", async () => {
+    const chat = onPart(12, 116);
+    const before = chat.stands();
+    await chat.away();
+    chat.show("main");
+    chat.drawMain();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(120)));
+    expect(chat.ring()).toBe("Answer, part 12");
+    chat.pane.scrollTop = 5717;
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+  });
+
+  it("Up or Down after the way back, then LB and RB at once: the new part, not the old one", async () => {
+    const chat = onPart(12, 116);
+    await chat.away();
+    chat.show("main");
+    chat.drawMain();
+    await act(async () => void (await vi.advanceTimersByTimeAsync(120)));
+    await chat.down();
+    expect(chat.ring()).toBe("Answer, part 13");
+    const before = chat.stands();
+    await chat.away();
+    await chat.back();
+    expect(chat.stands()).toEqual(before);
+  });
+
   it("then Down and Up go on from there", async () => {
     const chat = onPart(11, 116);
     await chat.away();

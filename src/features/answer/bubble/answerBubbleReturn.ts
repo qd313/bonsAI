@@ -24,7 +24,8 @@
  *    part that was left): done. On the whole answer: the page goes back to where it stood and the ring to the stop that
  *    was left. If that stop is gone, to the same part drawn anew, and if that is gone too, to the part on screen.
  * 4. It looks again a few times, because on the Deck the ring's mark can follow a move late. Any Up or Down ends it.
- *    Back from another tab the place is then kept while Steam's glide runs out (`keepPartAt`).
+ *    Back from another tab the place is then kept while Steam's glide runs out (`keepPartAt`), and the note with it: LB in
+ *    that time would else note wherever the sliding page is just then.
  */
 import { answerPartLeft, forgetAnswerPartLeft, rememberAnswerPartLeft, type AnswerPartLeft } from "../../../shared/dpad/answerPartLeft";
 import { resolveFocusedAnswerBubble } from "../../../shared/dpad/answerBubbleElRegistry";
@@ -36,7 +37,7 @@ import { uiGamepadFocusElement } from "../../../shared/dpad/uiDocument";
 import { elementIsWithinViewportOf, revealBelowDock, revealSectionInBand } from "./answerBubbleBandGeometry";
 import { noteWhereRingLanded } from "./answerBubbleBoxLanding";
 import { partToRing } from "./answerBubbleUpFromWhole";
-import { keepPartAt, readingPlace, topInPane } from "./answerReadingPlace";
+import { KEPT_FOR_MS, keepPartAt, readingPlace, topInPane } from "./answerReadingPlace";
 
 /** How often the ring is looked at after it came back, and how far apart. */
 const RETURN_LOOKS = 6;
@@ -64,7 +65,7 @@ export function leftFromPart(evt: unknown): boolean {
 /** Main is about to give way to another tab: note the part when the ring is in an answer. */
 export function leaveMainWithPlace(): void {
   const before = answerPartLeft();
-  /* Left again before the ring was back on the part: that part is still the place, not where Steam put the page. */
+  /* Left again before the page stood still on the part: that part is still the place, not where Steam put the page. */
   if (before?.via === "tab") return rememberAnswerPartLeft({ ...before, returning: false });
   forgetAnswerPartLeft();
   const stop = uiGamepadFocusElement();
@@ -101,10 +102,16 @@ function look(left: AnswerPartLeft, bubble: HTMLElement, nth: number): void {
     const inPart = ring !== bubble && bubble.contains(ring);
     const part = orderedAnswerStops(left.answerKey, bubble)[left.index];
     const back = left.via === "tab" && part ? part.contains(ring) : inPart;
+    const scroll = findScrollablePanel(bubble);
+    if (back && left.via === "tab" && part && scroll) {
+      keepPartAt(part, scroll, left.top);
+      window.setTimeout(() => {
+        if (answerPartLeft() === left) forgetAnswerPartLeft();
+      }, KEPT_FOR_MS);
+      return;
+    }
     if (back || !bubble.isConnected || nth > RETURN_LOOKS) {
       forgetAnswerPartLeft();
-      const scroll = findScrollablePanel(bubble);
-      if (back && left.via === "tab" && part && scroll) keepPartAt(part, scroll, left.top);
       return;
     }
     if (bubble.contains(ring)) handToPart(left, bubble);

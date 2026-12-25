@@ -95,8 +95,10 @@ export function readingPlace(): ReadingPlace | null {
   return null;
 }
 
+/** How long `keepPartAt` looks after a part. */
+export const KEPT_FOR_MS = 900;
 /** When Steam's own glide has finished after a landing (the dock lift's passes, useDockClearanceOnFocus.ts). */
-const AFTER_GLIDE_MS = [150, 300, 900];
+const AFTER_GLIDE_MS = [150, 300, KEPT_FOR_MS];
 
 /** Set the page so `part`'s top stands `top` points under the pane's top. */
 function placePart(part: HTMLElement, scroll: HTMLElement, top: number): void {

@@ -11,8 +11,8 @@
  *
  * Does not: Move the ring or the page.
  *
- * How it works: one note, for one way out and back. It is thrown away when the ring is back in the part, at the next Up
- * or Down inside an answer (`noteWhereRingLanded`), when the plugin itself hands the ring into an answer
+ * How it works: one note, for one way out and back. It is thrown away when the ring is back in the part (after another
+ * tab: when the page has also stood still there), at the next Up or Down inside an answer (`noteWhereRingLanded`), when the plugin itself hands the ring into an answer
  * (`takeAnswerBubbleNavFocus`), and when the panel is closed or opened again (its page hides or shows). A note for Steam's
  * menu also goes when the tab changes. One for another tab goes a second after Main is back, if the ring did not come to
  * the answer by then. An old note then never pulls the ring away from where a later press put it.

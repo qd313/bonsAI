@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 **Contents**
 
 - [\[Unreleased\]](#unreleased)
+- [\[0.7.0\] - 2026-12-25](#070---2026-12-25)
   - [What you will notice first](#what-you-will-notice-first)
   - [If you update](#if-you-update)
   - [Added](#added)

@@ -85,14 +85,14 @@ SWEET_SPOT_QAM_LINE = (
 )
 
 GRAPHICS_RESOLUTION_SPEED = (
-    "\n\nDISPLAY TARGETS (Speed mode): This ask is about graphics or performance tuning on Deck. "
+    "\n\nDISPLAY TARGETS: This ask is about graphics or performance tuning on Deck. "
     "The device may be used at **1280×800** (built-in panel), **1080p** on an external display, or **4K**. "
     "In **one reply**, give **separate labeled guidance for all three** (clear headings: 1280×800, 1080p, 4K), including "
     "in-game options, **Quick Access → Performance** levers where relevant, and the required JSON when you change TDP or GPU MHz.\n"
 )
 
 GRAPHICS_RESOLUTION_STRATEGY = (
-    "\n\nDISPLAY TARGETS (Strategy mode): Do **not** give full triple-resolution tuning tables in this first reply. "
+    "\n\nDISPLAY TARGETS: Do **not** give full triple-resolution tuning tables in this first reply. "
     "Use the required ```bonsai-strategy-branches``` fence with **exactly four** options: **a, b, c** = **1280×800**, **1080p**, **4K** (short, clear labels); "
     "**d** = a custom entry with **exact JSON** `\"id\":\"d\"` and a short label like **Enter your own** (or **Type my resolution**). "
     "The plugin turns option **d** into a button that only opens the text field with a starter line—do not describe that UI behavior in the visible prose. "
@@ -102,9 +102,9 @@ GRAPHICS_RESOLUTION_STRATEGY = (
 )
 
 GRAPHICS_RESOLUTION_EXPERT = (
-    "\n\nDISPLAY TARGETS (Expert mode): Give **concrete recommendations for all three** outputs—**1280×800**, **1080p**, and **4K**—in separate labeled sections. "
+    "\n\nDISPLAY TARGETS: Give **concrete recommendations for all three** outputs—**1280×800**, **1080p**, and **4K**—in separate labeled sections. "
     "Then **end** with a follow-up that lists **(1) 1280×800 (2) 1080p (3) 4K (4) Enter your own** — for (4) tell the user they can describe their exact display in the next message, "
-    "starting with **My resolution is:** … (Strategy mode on Deck also exposes this as a branch button **d**). "
+    "starting with **My resolution is:** …. "
     "Ask which target to refine next, or to send their custom line.\n"
 )
 
@@ -351,23 +351,23 @@ HARDWARE_APPENDIX_SKIPPED_FOR_TROUBLESHOOT = (
 )
 
 MODEL_POLICY_TIERS_LINE = (
-    "\n\nMODEL POLICY TIERS (bonsAI): The user wants **which AI models bonsAI may use, by licence** explained—not a vague nod. "
-    "The screen has **no numbered tiers**, only two switches in **AI tab → AI models**: name the switches, never a tier number. "
+    "\n\nMODEL LICENCES (bonsAI): The user wants **which AI models bonsAI may use, by licence** explained—not a vague nod. "
+    "The screen has **no numbered tiers**, only two switches in **AI models**, on the **AI tab**: name the switches, never a tier number. "
     "Answer in clear sections:\n"
     "**1) What this controls:** bonsAI picks **ordered Ollama model fallbacks** from tags on the user’s host; the switches only change **which models may appear** in that list. They do not install models.\n"
     "**2) “Open source only” on (the default):** only models under **open-source licences** (Apache 2.0 or MIT). FOSS means the same thing here. "
     "**Off:** also **open-weight** models: the **weights are published**, but the licence is the maker’s own and may limit use or sharing.\n"
     "**3) “Use models bonsAI does not know”, under Advanced (off by default):** also every other installed model. bonsAI cannot check what such a model is or its licence, so users must **read the licence themselves**. Turning it on turns “Open source only” off.\n"
-    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention that replies can show a short **Model source disclosure** after an Ask. "
+    "State that classifications are **heuristic for UX/routing**, not legal advice. Mention that **Show details** under a reply names the model that wrote it. "
     "Do **not** pivot to Steam Performance/TDP unless they ask. "
-    "If **Strategy Guide mode** is active but this message is **only** about model policy (not gameplay), **do not** output ```bonsai-strategy-branches```—answer with a normal explanation.\n"
+    "If this message is **only** about model policy (not gameplay), **do not** output ```bonsai-strategy-branches```—answer with a normal explanation.\n"
 )
 
 # Strategy first turns carry a mandatory game choice menu. With no game running, a question about
 # the Deck itself made the model take the game from the chat's earlier question. This wins over
 # the mandatory wording, like the model-policy line above it does.
 DECK_ITSELF_NO_GAME_MENU_LINE = (
-    "\n\nDECK ITSELF (Strategy first turn): This message looks like a question about the Steam Deck itself "
+    "\n\nDECK ITSELF: This message looks like a question about the Steam Deck itself "
     "(SteamOS, the overlay, Quick Access, controls, settings, or bonsAI), not about a game, and no game is running. "
     "For this message the branch picker above is **not** required: answer normally and do NOT output "
     "```bonsai-strategy-branches```. Never build a choice menu about a game, and never take a game or its places "

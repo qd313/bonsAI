@@ -31,11 +31,11 @@ _QUESTION_MARK = re.compile(r"\?(?=\s|$)")
 _LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+\S", re.MULTILINE)
 
 EXPERT_DEPTH_BLOCK = (
-    "\n\nEXPERT ANSWER DEPTH: This is Expert mode, so give the fuller answer, not the quick one. "
+    "\n\nANSWER DEPTH: Give the fuller answer to this one, not the quick one. "
     "Be concrete: name the specific things (boon, item, enemy and menu names, exact numbers, the order of "
     "steps) rather than general advice, and add a short reason why each one matters. Cover every point "
     "the question raises. This replaces \"concisely\" in the opening line; the REPLY STYLE setting still "
-    "sets the outer length, but an Expert answer is never shorter than a quick answer to the same "
+    "sets the outer length, but this answer is never shorter than a quick answer to the same "
     "question would be. If a specific is not in your notes and you are not sure of it, say so instead of "
     "going vague.\n"
 )

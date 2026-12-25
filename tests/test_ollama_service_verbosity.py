@@ -128,7 +128,7 @@ class OllamaServiceVerbosityTests(OllamaServiceHelpers, unittest.TestCase):
             ask_mode="speed",
             reply_verbosity="caveman",
         )
-        self.assertIn("DISPLAY TARGETS (Speed mode)", prompt)
+        self.assertIn("DISPLAY TARGETS: This ask is about graphics", prompt)
         self.assertIn("CAVEMAN REPLY STYLE", prompt)
 
     def test_caveman_skipped_when_character_roleplay_on(self):

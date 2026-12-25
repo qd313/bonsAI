@@ -102,7 +102,7 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
         after identity, ahead of every mode inject and the hardware appendix."""
         prompt = self._kb_prompt_with_mode_inject()
         i_kb = prompt.index("KNOWLEDGE BASE (offline corpus)")
-        i_mode = prompt.index("MODEL POLICY TIERS (bonsAI)")
+        i_mode = prompt.index("MODEL LICENCES (bonsAI)")
         i_hw = prompt.index("Hardware appendix (apply only when relevant)")
         self.assertLess(i_kb, i_mode)
         self.assertLess(i_mode, i_hw)
@@ -112,7 +112,7 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
         after the mode injects, still ahead of the hardware appendix tail."""
         prompt = self._kb_prompt_with_mode_inject(knowledge_block_placement="late")
         i_kb = prompt.index("KNOWLEDGE BASE (offline corpus)")
-        i_mode = prompt.index("MODEL POLICY TIERS (bonsAI)")
+        i_mode = prompt.index("MODEL LICENCES (bonsAI)")
         i_hw = prompt.index("Hardware appendix (apply only when relevant)")
         self.assertLess(i_mode, i_kb)
         self.assertLess(i_kb, i_hw)
@@ -154,12 +154,12 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
             lookup_screenshot_vdf_metadata=lookup_vdf,
             ask_mode="speed",
         )
-        self.assertIn("MODEL POLICY TIERS (bonsAI)", prompt)
+        self.assertIn("MODEL LICENCES (bonsAI)", prompt)
         self.assertIn("“Open source only”", prompt)
         self.assertIn("“Use models bonsAI does not know”, under Advanced", prompt)
         self.assertNotRegex(prompt, r"Tier [123]")
         self.assertIn("open-weight", prompt)
-        self.assertIn("Strategy Guide mode", prompt)
+        self.assertIn("**only** about model policy", prompt)
 
     def test_build_system_prompt_model_policy_explainer_in_strategy_allows_normal_reply(self):
         def lookup_app_name(_app_id: str) -> str:
@@ -178,7 +178,7 @@ class OllamaServicePromptPlacementTests(OllamaServiceHelpers, unittest.TestCase)
             lookup_screenshot_vdf_metadata=lookup_vdf,
             ask_mode="strategy",
         )
-        self.assertIn("MODEL POLICY TIERS (bonsAI)", prompt)
+        self.assertIn("MODEL LICENCES (bonsAI)", prompt)
         self.assertIn("```bonsai-strategy-branches```", prompt)
         self.assertIn("normal explanation", prompt)
 

@@ -311,7 +311,7 @@ class OllamaServicePromptTests(OllamaServiceHelpers, unittest.TestCase):
             lookup_screenshot_vdf_metadata=lookup_vdf,
             ask_mode="speed",
         )
-        self.assertIn("DISPLAY TARGETS (Speed mode)", prompt)
+        self.assertIn("DISPLAY TARGETS: This ask is about graphics", prompt)
         self.assertIn("1280×800", prompt)
         self.assertIn("1080p", prompt)
         self.assertIn("4K", prompt)
@@ -333,7 +333,7 @@ class OllamaServicePromptTests(OllamaServiceHelpers, unittest.TestCase):
             lookup_screenshot_vdf_metadata=lookup_vdf,
             ask_mode="strategy",
         )
-        self.assertIn("DISPLAY TARGETS (Strategy mode)", prompt)
+        self.assertIn("DISPLAY TARGETS: Do **not** give full triple-resolution", prompt)
         self.assertIn("exactly four", prompt)
         self.assertIn('"d"', prompt)
         self.assertIn("1280×800", prompt)
@@ -357,7 +357,7 @@ class OllamaServicePromptTests(OllamaServiceHelpers, unittest.TestCase):
             lookup_screenshot_vdf_metadata=lookup_vdf,
             ask_mode="expert",
         )
-        self.assertIn("DISPLAY TARGETS (Expert mode)", prompt)
+        self.assertIn("DISPLAY TARGETS: Give **concrete recommendations", prompt)
         self.assertIn("(1) 1280×800 (2) 1080p (3) 4K (4) Enter your own", prompt)
 
     def test_build_system_prompt_includes_deck_troubleshoot_game_gotchas_with_title(self):

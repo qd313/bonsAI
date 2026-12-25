@@ -164,7 +164,7 @@
   "consent=True followup=True entity='Megaera' kb_match=True profile='unknown' ui=True": "c865f6304b7032f1cadb989bd33d974e1c4971d951fee6a80d80b16af10515a2"
  },
  "prompt_sha256": {
-  "expert with notes, low-risk title": "336ecb56f6ec53060c99c362e9492e9aedae38b34cb304ca9b8bc322e5ddca20",
+  "expert with notes, low-risk title": "8218ddd841c12c6dd0c2475a33140729bec5f199ebf948d0fe155f74c8f9ad11",
   "speed with notes, story title": "33cc0a936afce7d9608da90a1212884b4a144618aa4fd6371cbd6c15445bf627",
   "strategy, consent": "72aa3a128653431da7057231b98ef95201f3b041d42cc2f5088eccd6f36257f0",
   "strategy, entity named": "731e38dfcab5572527984bad03a2486f962079925520bffb49e4e92543b3c2ba",

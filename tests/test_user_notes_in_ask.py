@@ -194,7 +194,7 @@ class PlacementTests(unittest.TestCase):
         i_id = prompt.index("You are bonsAI")
         i_notes = prompt.index(HEADING)
         i_kb = prompt.index("Local knowledge base")
-        i_mode = prompt.index("MODEL POLICY TIERS (bonsAI)")
+        i_mode = prompt.index("MODEL LICENCES (bonsAI)")
         i_hw = prompt.index("Hardware appendix (apply only when relevant)")
         self.assertLess(i_id, i_notes)
         self.assertLess(i_notes, i_kb)
@@ -205,7 +205,7 @@ class PlacementTests(unittest.TestCase):
     def test_the_notes_stay_early_when_the_knowledge_block_moves_late(self):
         prompt = _prompt(user_notes_block=self.BLOCK, knowledge_block_placement="late")
         i_notes = prompt.index(HEADING)
-        i_mode = prompt.index("MODEL POLICY TIERS (bonsAI)")
+        i_mode = prompt.index("MODEL LICENCES (bonsAI)")
         i_kb = prompt.index("Local knowledge base")
         i_hw = prompt.index("Hardware appendix (apply only when relevant)")
         self.assertLess(i_notes, i_mode)

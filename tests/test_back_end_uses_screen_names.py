@@ -19,7 +19,8 @@ from pathlib import Path
 
 from backend.answer.context_chip_builders import kb_coverage_detail_bullets
 from backend.core.capabilities import DOWNLOADS_OFF_REASON
-from backend.prompts.ask_topic_instructions import OLLAMA_BONSAI_SETUP_LINE
+from backend.prompts.answer_depth_blocks import EXPERT_DEPTH_BLOCK
+from backend.prompts.ask_topic_instructions import MODEL_POLICY_TIERS_LINE, OLLAMA_BONSAI_SETUP_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -122,6 +123,23 @@ class TheGameNotes(NoOldPlaceNames):
             kb_coverage_detail_bullets(status="kb_off"),
             ["Game notes are off. Turn on Use the game notes on the AI tab."],
         )
+
+
+class WhatTheAiIsToldAboutModesAndModels(NoOldPlaceNames):
+    def test_no_instruction_names_a_mode_a_person_cannot_pick_on_the_ask_screen(self) -> None:
+        self.assert_no_sentence_says(
+            "Speed mode", "Strategy mode)", "Expert mode", "an Expert answer", "(Strategy first turn)", "MODEL POLICY TIERS"
+        )
+
+    def test_the_fuller_answer_block_names_no_deep_and_is_no_longer(self) -> None:
+        self.assertNotIn("Deep", EXPERT_DEPTH_BLOCK)
+        self.assertLessEqual(len(EXPERT_DEPTH_BLOCK), 593)
+
+    def test_the_licence_block_names_the_two_switches_and_where_they_are(self) -> None:
+        for words in ("**AI models**, on the **AI tab**", "“Open source only”", "“Use models bonsAI does not know”"):
+            self.assertIn(words, MODEL_POLICY_TIERS_LINE)
+        self.assertNotIn("Strategy Guide mode", MODEL_POLICY_TIERS_LINE)
+        self.assertLessEqual(len(MODEL_POLICY_TIERS_LINE), 1406)
 
 
 class SwitchNamesAsDrawn(unittest.TestCase):

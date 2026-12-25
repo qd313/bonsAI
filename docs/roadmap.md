@@ -93,7 +93,7 @@ each kind of work) is in [AGENTS.md § 3](../AGENTS.md); the evidence is in [pla
 - ★ `[repo]` **Leftovers of the D-pad clean-up: spots the check cannot see and more unused code** — **OPEN, noted 2026-12-23 (plan 114, lane UC).**
   Also a 2 August decision that kept the preview power code is out of date (the preview was retired on 24 October). [The list](roadmap-details-2.md#leftovers-of-lane-ucs-clean-up)
 - ★ `[ask]` **Words typed in the question box can be written over** — ****OPEN, found 2026-12-23 (plan 114).**
-  Stop before any word writes the question over words typed during an ordinary answer. "Ask anyway" no longer empties the box (`27c736f15`, tests only).
+  Stop before any word writes the question over words typed during an ordinary answer. "Ask anyway" no longer empties the box (`a25beb1eb`, tests only).
   Rare: after the round arrow's ask, with the panel closed and opened while it runs, a Stop before any word may do the same.
 - ★ `[focus]` **Up out of the bottom buttons from the middle of a long answer throws the page to the answer's end** — ****OPEN, found 2026-12-23 (plan 114).**
   Measured 2900 to 5949 points, 10 of 10.
@@ -373,7 +373,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
 - ★ `[focus]` **Two highlight faults: after the library was removed, and round a note in "Your notes"** — **VERIFY, fixed 2026-12-23 (plan 114 lane RR, `7a3a5025f`, `923cf896d`).**
   The highlight was lost when a removal ended while it stood on Remove, and the first note's highlight was cut at the top and left. Owes row **P114-RR** in [testing-plan-114.md](testing-plan-114.md).
   **2026-12-24:** the note half passed (`workshop:test-evidence/plan114-B7I-NOTES-SHEET-RING.json`, tenth test build `e1767f0294ba`). The removal half is **still owed**.
-- ★ `[ask]` **The round arrow takes an attached picture with it** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `27c736f15`); was found 2026-12-23.**
+- ★ `[ask]` **The round arrow takes an attached picture with it** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `a25beb1eb`); was found 2026-12-23.**
   A question asked again now sends its own picture, and what is in the box stays there. The arrow sent one picture for one (`workshop:test-evidence/plan114-B7J-AA-ARROW.json`, eleventh test build `35e537e3b6f6`).
   Owes row **P114-AA** in [testing-plan-114.md](testing-plan-114.md): a new picture in the box.
 - ★ `[chips]` **With the game notes off, note buttons still came after the third one** — **VERIFY, fixed 2026-12-24 (plan 114 lane NF, `261f6f177`); was found that day.**
@@ -390,7 +390,7 @@ Fixed, unit-tested and shipped, but not yet confirmed on the Deck. Owed QA row n
   [Buttons that give a boss away](https://claude.ai/artifact/MXWEkEMVKDd8wvh1gcbsfQ). [What was seen](roadmap-details-3.md#while-a-game-runs-suggested-questions-name-late-bosses-and-areas-moved-by-plan-114-sweep-6).
   Built as picked on board 18, no names until you say one (D153). Owes row **P114-PN** in [testing-plan-114.md](testing-plan-114.md).
   The Hades button naming "Heat and the Pact of Punishment" (seen 24 December) is marked late only in the new library. The Deck's 2026.11.10 lacks the mark, so it closes after a library is published.
-- ★★ `[ask]` **"Ask anyway" sent the question without its picture, and nothing said so** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `27c736f15`); was found that day.**
+- ★★ `[ask]` **"Ask anyway" sent the question without its picture, and nothing said so** — **VERIFY, fixed 2026-12-24 (plan 114 lane AA, `a25beb1eb`); was found that day.**
   Beside God of War the picture question failed, with the game closed it worked (`workshop:test-evidence/plan114-BG-HEAVY-PICTURE-CLAIM.json`, ninth test build `e946aaea47a7`). This bears out your report about pictures beside God of War.
   Owes row **P114-AA** in [testing-plan-114.md](testing-plan-114.md). The round arrow half passed, "Ask anyway" is still owed.
 - ★★★ `[ask]` `[ollama]` **A question asked while a heavy game runs can use all the Deck's memory and freeze it** — **VERIFY, a warning now stands in front of a load into too little memory (plan 104); this is not proof the freeze is fixed.**

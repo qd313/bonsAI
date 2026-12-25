@@ -44,7 +44,9 @@ How it works:
     depend on each other -- the latency warning must stay below the request
     timeout (`_reconcile_latency_warning_before_timeout()`), and the model
     tier and its unlock flag are reconciled together
-    (`reconcile_model_policy_tier()`).
+    (`reconcile_model_policy_tier()`). Choices that took over from an older setting
+    (`answer_control_from()`, `suggestion_chips_from()`) read the old value only while the new one
+    is missing, and leave it in the file.
  4. `load_settings()` reads settings.json and runs it through
     `sanitize_settings()`. For an install from before the Permissions tab
     existed, it grants the three permissions the plugin was already using at
@@ -298,6 +300,37 @@ _reply_verbosity_field = _enum(REPLY_VERBOSITY_OPTIONS, DEFAULT_REPLY_VERBOSITY)
 _ollama_keep_alive_field = _enum(OLLAMA_KEEP_ALIVE_OPTIONS, DEFAULT_OLLAMA_KEEP_ALIVE)
 
 
+# How long and how hard the AI answers, the Developer tab's three tuning rows, and how many
+# suggestion buttons show. Python and TypeScript (bonsaiSettingsOldChoices.ts) hold the same rules.
+_VALID_TUNE_MODES = frozenset({"auto", "speed", "strategy", "expert"})
+_VALID_TUNE_LENGTHS = frozenset({"auto", "terse", "balanced", "detailed"})
+_VALID_TUNE_THINKING = frozenset({"auto", "off", "low", "medium", "high"})
+_answer_control_field = _enum(frozenset({"auto", "quick", "deep"}), "auto", strip=True)
+_suggestion_chips_field = _enum(frozenset({"two", "one", "off"}), "two", strip=True)
+
+
+def answer_control_from(raw: dict, ask_mode: str, reply_verbosity: str, think_effort: str) -> str:
+    """Auto, Quick or Deep. While none is saved, it is read from the three older settings.
+
+    The three are passed in already cleaned up: Terse is Quick, else Expert, Detailed or thinking on
+    is Deep. Only a missing key is filled from them; a key that is there but unusable is ``auto``.
+    """
+    if "answer_control" in raw:
+        return _answer_control_field(raw["answer_control"])
+    if reply_verbosity == "terse":
+        return "quick"
+    if ask_mode == "expert" or reply_verbosity == "detailed" or think_effort != "off":
+        return "deep"
+    return "auto"
+
+
+def suggestion_chips_from(raw: dict) -> str:
+    """Two, one or off. While none is saved, the old one-button switch decides between two and one."""
+    if "suggestion_chips" in raw:
+        return _suggestion_chips_field(raw["suggestion_chips"])
+    return "one" if raw.get("preset_single_chip") is True else "two"
+
+
 # These two are the only field-table entries that also have callers outside this module
 # (``ollama_ask_service`` reads both straight off the settings dict), so they keep a named
 # function rather than living only as a row.
@@ -406,6 +439,10 @@ _SIMPLE_FIELDS: dict[str, Any] = {
     "tab_resume_mode": _enum(_VALID_TAB_RESUME_MODES, DEFAULT_TAB_RESUME_MODE, strip=True),
     "ask_think_effort": _enum(_VALID_ASK_THINK_EFFORTS, DEFAULT_ASK_THINK_EFFORT, strip=True),
     "ollama_keep_alive": _ollama_keep_alive_field,
+    # Never read from an older setting: ``auto`` leaves the Auto / Quick / Deep choice alone.
+    "tune_mode": _enum(_VALID_TUNE_MODES, "auto", strip=True),
+    "tune_length": _enum(_VALID_TUNE_LENGTHS, "auto", strip=True),
+    "tune_thinking": _enum(_VALID_TUNE_THINKING, "auto", strip=True),
     "rag_corpus_version": _coerced_str(64),
     # How big the chat's own words are drawn. Normal unless the person picks another; an old
     # settings file with no value, or an unrecognised one, reads as Normal.
@@ -505,6 +542,15 @@ def sanitize_settings(
             "reply_language": sanitize_reply_language(raw.get("reply_language")),
             "voice_stt_model": sanitize_voice_stt_model(raw.get("voice_stt_model")),
         }
+    )
+    # Read from what was just cleaned up: the older settings above stay in the file beside these.
+    out["answer_control"] = answer_control_from(
+        raw, out["ask_mode"], out["reply_verbosity"], out["ask_think_effort"]
+    )
+    out["suggestion_chips"] = suggestion_chips_from(raw)
+    # "Not now" on the offer to read the game's log only counts while that permission is off.
+    out["log_question_off"] = (
+        raw.get("log_question_off") is True and not out["capabilities"]["steam_logs_read"]
     )
     return out
 

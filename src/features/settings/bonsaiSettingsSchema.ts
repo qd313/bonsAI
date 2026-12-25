@@ -80,6 +80,14 @@ export type DesktopAppLogLevel = "off" | "default" | "verbose";
  * are kept as stops so they can be compared on-device without another code change.
  */
 export type TabResumeMode = "always_main" | "resume" | "resume_recent";
+/** How long and how hard the AI answers: the one choice that takes over from Ask mode and Reply style. */
+export type AnswerControl = "auto" | "quick" | "deep";
+/** The Developer tab's three tuning rows; anything but `auto` wins over what `AnswerControl` would pick. */
+export type TuneMode = "auto" | "speed" | "strategy" | "expert";
+export type TuneLength = "auto" | "terse" | "balanced" | "detailed";
+export type TuneThinking = "auto" | "off" | "low" | "medium" | "high";
+/** How many suggestion buttons stand above the question box. */
+export type SuggestionChips = "two" | "one" | "off";
 export type ScreenshotAttachmentPreset = "low" | "mid" | "max";
 
 /** High-impact capability toggles; keep keys aligned with backend `capabilities` and Permission Center UI. */
@@ -123,6 +131,8 @@ export type BonsaiSettings = {
    * by side. Off (two chips) is the default.
    */
   preset_single_chip: boolean;
+  /** Takes over from `preset_single_chip`, which stays in the file and is read once while this one is missing. */
+  suggestion_chips: SuggestionChips;
   /** When true, Ask input sanitizer lane is off (set with a magic phrase from the troubleshooting guide, not the Settings UI). */
   input_sanitizer_user_disabled: boolean;
   capabilities: BonsaiCapabilities;
@@ -146,6 +156,16 @@ export type BonsaiSettings = {
   reply_verbosity: ReplyVerbosityId;
   /** Hidden model reasoning before the reply; `off` sends `think: false`. Off by default. */
   ask_think_effort: AskThinkEffortId;
+  /**
+   * Auto, Quick or Deep. While none is saved it is read from `ask_mode`, `reply_verbosity` and
+   * `ask_think_effort`, which stay in the file so that going back to an older version loses nothing.
+   */
+  answer_control: AnswerControl;
+  tune_mode: TuneMode;
+  tune_length: TuneLength;
+  tune_thinking: TuneThinking;
+  /** "Not now" on the offer to read the game's log. Turning the logs permission on clears it. */
+  log_question_off: boolean;
   /** Ask reply language: follow Steam client, always English, or a fixed Steam language code. */
   reply_language: ReplyLanguageId;
   /** When true, show the Developer tab in the LB/RB strip (default off for typical users). */
@@ -260,6 +280,11 @@ export const TAB_RESUME_MODE_OPTIONS: TabResumeMode[] = ["always_main", "resume"
  * mid-task, short enough that tomorrow's first open is a fresh start on Main.
  */
 export const TAB_RESUME_RECENT_WINDOW_MS = 5 * 60 * 1000;
+export const ANSWER_CONTROL_OPTIONS: AnswerControl[] = ["auto", "quick", "deep"];
+export const TUNE_MODE_OPTIONS: TuneMode[] = ["auto", "speed", "strategy", "expert"];
+export const TUNE_LENGTH_OPTIONS: TuneLength[] = ["auto", "terse", "balanced", "detailed"];
+export const TUNE_THINKING_OPTIONS: TuneThinking[] = ["auto", "off", "low", "medium", "high"];
+export const SUGGESTION_CHIPS_OPTIONS: SuggestionChips[] = ["two", "one", "off"];
 export const MAX_NAMED_OLLAMA_HOSTS = 4;
 
 /** Mirrors `MAX_FROZEN_TEST_CHIPS` / `FROZEN_TEST_CHIP_MAX_LEN` in `settings_service.py`. */

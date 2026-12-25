@@ -36,7 +36,8 @@
  * scripts/settings_list.json, and `plainSwitchRows()` turns each into a row. `normalizeSettings()`
  * runs every row through its coercer, then layers the handful of settings that need something a
  * table row cannot express — a legacy key, another field's value, or a nested structure — on top
- * by calling their own named function directly.
+ * by calling their own named function directly. A choice that took over from an older setting is
+ * read in bonsaiSettingsOldChoices.ts.
  */
 import {
   AI_CHARACTER_ACCENT_INTENSITY_IDS,
@@ -92,6 +93,12 @@ import {
   TAB_RESUME_MODE_OPTIONS,
   DEFAULT_TAB_RESUME_MODE,
   VOICE_STT_MODEL_OPTIONS,
+  TUNE_MODE_OPTIONS,
+  TUNE_LENGTH_OPTIONS,
+  TUNE_THINKING_OPTIONS,
+  type TuneMode,
+  type TuneLength,
+  type TuneThinking,
   type BonsaiCapabilities,
   type BonsaiSettings,
   type DesktopAppLogLevel,
@@ -104,6 +111,7 @@ import {
   type VoiceSttModelId,
 } from "./bonsaiSettingsSchema";
 import { PLAIN_SWITCHES } from "./plainSwitches";
+import { readAnswerControl, readLogQuestionOff, readSuggestionChips } from "./bonsaiSettingsOldChoices";
 
 /** Tier ``non_foss`` without explicit unlock collapses to ``open_weight`` so we never persist an illegal pair. */
 function reconcileModelPolicySettings(
@@ -456,6 +464,10 @@ const SIMPLE_FIELDS = {
     DEFAULT_ASK_THINK_EFFORT,
     { trim: true },
   ),
+  // The Developer tab's tuning rows. Never read from an older setting: `auto` leaves the choice alone.
+  tune_mode: enumOf<TuneMode>(TUNE_MODE_OPTIONS, "auto", { trim: true }),
+  tune_length: enumOf<TuneLength>(TUNE_LENGTH_OPTIONS, "auto", { trim: true }),
+  tune_thinking: enumOf<TuneThinking>(TUNE_THINKING_OPTIONS, "auto", { trim: true }),
   reply_language: normalizeReplyLanguage,
   ollama_keep_alive: normalizeOllamaKeepAlive,
   // Character.
@@ -496,6 +508,12 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
   );
   const modelPolicy = reconcileModelPolicySettings(raw.model_policy_tier, raw.model_policy_non_foss_unlocked);
   const showDeveloperTab = normalizeShowDeveloperTab(raw.show_developer_tab, rawRecord?.show_debug_tab);
+  const capabilities = normalizeCapabilities(raw.capabilities);
+  const askMode = normalizeAskMode(raw.ask_mode);
+  // An older file's Terse switch (`terse_mode`) is read once: a saved true is the slider's
+  // Terse stop, whatever style was saved; anything else leaves the slider where it was. The key
+  // itself is not in the result, so the next save does not write it again.
+  const replyVerbosity = rawRecord?.terse_mode === true ? "terse" : normalizeReplyVerbosity(raw.reply_verbosity);
 
   return {
     ...simple,
@@ -507,14 +525,15 @@ export function normalizeSettings(data: unknown): BonsaiSettings {
     model_policy_non_foss_unlocked: modelPolicy.model_policy_non_foss_unlocked,
     // Read a legacy key as well as their own.
     screenshot_attachment_preset: normalizeScreenshotAttachmentPreset(rawRecord),
-    ask_mode: normalizeAskMode(raw.ask_mode),
-    // An older file's Terse switch (`terse_mode`) is read once: a saved true is the slider's
-    // Terse stop, whatever style was saved; anything else leaves the slider where it was. The key
-    // itself is not in the result, so the next save does not write it again.
-    reply_verbosity: rawRecord?.terse_mode === true ? "terse" : normalizeReplyVerbosity(raw.reply_verbosity),
+    ask_mode: askMode,
+    reply_verbosity: replyVerbosity,
+    // Choices that took over from older settings, which stay in the file.
+    answer_control: readAnswerControl(raw.answer_control, askMode, replyVerbosity, simple.ask_think_effort),
+    suggestion_chips: readSuggestionChips(raw.suggestion_chips, raw.preset_single_chip),
+    log_question_off: readLogQuestionOff(raw.log_question_off, capabilities),
     show_developer_tab: showDeveloperTab,
     // Structured or list-valued.
-    capabilities: normalizeCapabilities(raw.capabilities),
+    capabilities,
     named_ollama_hosts: normalizeNamedOllamaHosts(raw.named_ollama_hosts),
     dev_frozen_test_chips: normalizeFrozenTestChips(raw.dev_frozen_test_chips),
     text_model_routing_order: normalizeModelRoutingOrder(raw.text_model_routing_order),

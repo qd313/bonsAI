@@ -121,6 +121,13 @@ class AskingAboutAnAchievementTests(WholeAskHarness):
         self.assertIn("Rescue half of the imprisoned grubs", searched[-1])
         self.assertNotIn("Soul Master", searched[-1])
 
+    async def test_a_name_with_the_word_boss_chooses_no_boss_answer(self) -> None:
+        got = await self.ask_about({"name": "Pit Boss", "description": "Show that pit who's boss"})
+        self.assertEqual((got["done"]["ask_mode"], got["done"]["answer_plan"]["kind"]), ("speed", "plain"))
+        older = await self.ask_about({"name": "Pit Boss", "description": "Climb out"}, ask_mode="auto",
+                                     answer_control=None)
+        self.assertEqual(older["done"]["ask_mode"], "speed")
+
     async def test_the_name_counts_as_asked_about(self) -> None:
         got = await self.ask_about(GRUB)
         self.assertEqual(got["done"]["strategy_spoiler_asked_entity"], "Grubfriend")

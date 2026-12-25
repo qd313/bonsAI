@@ -1,6 +1,6 @@
 """Title: The plugin's own words for an answer the AI wrote no sentences in
 
-Purpose: The plugin also puts fixed lines under some answers (a safety line, "Not in my notes"), and
+Purpose: The plugin also puts fixed lines under some answers (a safety line, a line about its notes), and
 those are cut before the AI is shown what it said. And now and then the AI writes no sentences: nothing at all, only a set of choices bonsAI could not
 read, or only a checklist. The answer then holds one of the plugin's own fixed sentences. This file keeps
 those sentences and says whether a saved answer is one of them.
@@ -29,12 +29,13 @@ from __future__ import annotations
 import re
 
 # The lines the plugin puts under an answer (or above one that sits whole inside a cover): the safety
-# line of destructive_advice_guard, in its old words too, and "Not in my notes". The tests build them
-# with the real functions, so a change of shape or words there is caught.
+# line of destructive_advice_guard, in its old words too, and the three notes lines of
+# kb_not_in_notes_notice. The tests build them with the real functions, so a change there is caught.
+_NOTES_LINE = r"\*(?:Not in my notes —|No close match in my notes,|No notes for this game —)[^\n]*\*"
 _PLUGIN_LINES = re.compile(
     r"\n\n—\n\*\*bonsAI safety check:\*\*[^\n]*"
-    r"|\n\n—\n\*Not in my notes —[^\n]*\*"
-    r"|\A\*Not in my notes —[^\n]*\*\n\n"
+    rf"|\n\n—\n{_NOTES_LINE}"
+    rf"|\A{_NOTES_LINE}\n\n"
 )
 
 NO_RESPONSE_TEXT = "No response text."

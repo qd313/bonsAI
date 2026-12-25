@@ -37,6 +37,8 @@ from backend.chats.chat_summary_plan import SummaryPlan  # noqa: E402
 from backend.chats.chat_summary_service import _summary_request_messages  # noqa: E402
 from backend.knowledge import kb_followup_memory  # noqa: E402
 from backend.knowledge.kb_not_in_notes_notice import (  # noqa: E402
+    append_no_close_match_notice,
+    append_no_notes_for_game_notice,
     append_not_in_notes_notice,
     put_notes_line_above_cover,
 )
@@ -337,6 +339,25 @@ class TheLinesThePluginPutsUnderAnAnswer(unittest.TestCase):
         )
         self.assertIn("Not in my notes", covered)
         self.assertEqual(said_to_the_ai(covered), "```bonsai-spoiler\nHe wins.\n```")
+
+    def test_the_other_two_notes_lines_are_cut_under_and_above_an_answer(self) -> None:
+        cases = (
+            (append_no_close_match_notice, "no_close_match", "No close match in my notes"),
+            (append_no_notes_for_game_notice, "no_notes_for_game", "No notes for this game"),
+        )
+        for append, name, words in cases:
+            with self.subTest(line=words):
+                under = append(THE_AIS_OWN, True)
+                self.assertIn(words, under)
+                self.assertEqual(said_to_the_ai(under), THE_AIS_OWN)
+                shown = {"not_in_notes": False, "no_close_match": False, "no_notes_for_game": False, name: True}
+                above = put_notes_line_above_cover("```bonsai-spoiler\nHe wins.\n```", **shown)
+                self.assertIn(words, above)
+                self.assertEqual(said_to_the_ai(above), "```bonsai-spoiler\nHe wins.\n```")
+
+    def test_the_ais_own_sentence_about_its_notes_stays(self) -> None:
+        own = "No close match in my notes for that boss, so check the wiki.\n\n\u2014\nHit it from behind."
+        self.assertEqual(said_to_the_ai(own), own)
 
     def test_the_next_question_in_the_chat_is_not_sent_the_lines(self) -> None:
         kb_followup_memory.forget()

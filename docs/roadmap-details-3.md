@@ -454,6 +454,8 @@ Reported 2026-10-13. On the six plain tabs a D-pad page turn is now drawn as a s
 
 [Dated notes](roadmap-details-3.md#smoother-d-pad-scrolling-the-page-slides-to-its-new-place-instead-of-jumping).
 
+**2026-12-24:** the glide is accepted from a film (the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026; P108A-EYE-01 closed). Only P108A-REDUCED-01 is still owed.
+
 ### After a question sent with Enter, the first Down reaches Stop (plan 112, third pass)
 
 Entry: **After a question sent with Enter, the first Down reaches Stop**

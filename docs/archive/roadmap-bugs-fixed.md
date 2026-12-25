@@ -4902,3 +4902,21 @@ Moved from roadmap.md on 2026-12-16 (plan 111 sweep K8). Eight Verify entries cl
   Sixty places on the screen (notices, model descriptions, the quick start and the back end's own sentences) now use full stops, or a comma where the halves are too short to stand alone. A test stops a semicolon coming back into a shown sentence. **Deck 2026-12-15 (block S3):** the AI models box's closing lines read right (three lines, full stops, none cut) and the About tab has none (`workshop:test-evidence/plan111-P111-NO-SEMICOLONS-s3.json`). **Still owed:** the quick start (the help chip is hidden on this Deck) and a model description (none shows anywhere). Row **P111-NO-SEMICOLONS** in [testing-plan-111.md](../testing-plan-111.md).
 - ★ `[voice]` `[ollama]` **A speech-model download pressed again right after a Cancel could fail at once** — **VERIFY, fixed 2026-12-16 (plan 111, `09fb860b8`; tests only); found by reading the code, never seen on the Deck.**
   The library download had this fault (fixed 2026-12-15): a Cancel leaves an error behind that the next download on the same thread reads as a failure at once. The voice model's download and the starter set's speech step ran on that kind of thread too. They now run on a thread of their own, as the library download does. A test fails without the change and passes with it. **Still owed:** one ordinary voice download on the Deck. Row **P111-VOICE-DL-AFTER-CANCEL** in [testing-plan-111.md](../testing-plan-111.md).
+
+## Closed by the maintainer's looks, moved 2026-12-24
+
+Entries as they stood, then what closed them.
+
+### An unused X-sign style is left in jobLook.ts (closed 2026-12-24)
+
+- ★ `[platform]` **An unused X-sign style is left in `jobLook.ts`** — **VERIFY, fixed 2026-12-01 (plan 109 lane X1, `7e603f49e`); was OPEN, found 2026-11-20 (plan 107 lane X2's second opinion).**
+  The unused X-sign style is deleted; a tidy-up, nothing should look different. [Dated notes](roadmap-details-3.md#an-unused-x-sign-style-is-left-in-joblookts). **Still owed:** your eye on the two pictures, that they look the same, row **P109-X1-DEAD-STYLE-01** in [testing-plan-109.md](testing-plan-109.md).
+
+**Closed 2026-12-24:** the download box looks the same before and after: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note.
+
+### While an answer is being written, the page jitters and flickers (closed 2026-12-24)
+
+- ★★★ `[reply]` **While an answer is being written, the page jitters and flickers as it scrolls** — **VERIFY, fixed 2026-12-11 (plan 110; `68141458b`, `0b10dfd1b`); reported 2026-12-10 by the maintainer, in their words: "there a bug while tokens stream in: the scroll jitters and flickers."**
+  The page now follows a writing answer line by line instead of in hops every 0.4 seconds, and no longer pulls back when the answer gets shorter for a moment. On the Deck 2026-12-11 (build `928f0c438`), over 150 samples in 15 seconds the page never stepped back, and the longest pause between steps was about 0.43 seconds (row **P110-JITTER-AFTER**, `workshop:test-evidence/plan110-P110-JITTER-AFTER.json`). **Still owed: your eyes on the film.** It also shows two jumps outside the writing: the page goes back 615 px when you press Enter, and settles 360 px up when the answer ends. [Long notes](roadmap-details-3.md#while-an-answer-is-being-written-the-page-jitters-and-flickers-as-it-scrolls-plan-112-third-pass)
+
+**Closed 2026-12-24:** the page moves calmly while an answer is written: the maintainer's mark "pass" on the checks page, round "Plan 114", 24 December 2026, no note. Judged from the film of 11 December, which starts after Enter, so the jump at Enter was not part of the question.

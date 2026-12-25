@@ -28,6 +28,7 @@ import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import type { AskAttachment } from "../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../types/inputTransparency";
 import { confirmGap } from "../../shared/useConfirmGap";
+import { registerNavFocus, unregisterNavFocus } from "../../shared/dpad/navFocusRegistry";
 import { setPermissionBridge } from "./savePermission";
 import { useLogQuestionCard } from "./useLogQuestionCard";
 
@@ -210,9 +211,52 @@ describe("the card", () => {
     expect(calls("save_settings")).toHaveLength(1);
   });
 
+  /** A clock of the test's own, so that a slow test run cannot turn 0.2 seconds into 0.7. */
+  function clock() {
+    let now = 1000;
+    const spy = vi.spyOn(performance, "now").mockImplementation(() => now);
+    return { pass: (ms: number) => void (now += ms), stop: () => spy.mockRestore() };
+  }
+
+  it("Not now pressed at 0.2 seconds answers without the log, and the next crash question still asks", async () => {
+    const time = clock();
+    render(<Panel />);
+    await crashCardUp();
+    time.pass(200);
+    act(() => void fireEvent.click(button("Not now")));
+    await waitFor(() => expect(sent().map((s) => s.question)).toEqual([CRASH]));
+    expect(setLogQuestionOff).not.toHaveBeenCalled();
+    await cardGone();
+    await ask("It crash again");
+    await waitFor(() => expect(words()).toContain(TITLE));
+    time.pass(700);
+    act(() => void fireEvent.click(button("Not now")));
+    await waitFor(() => expect(sent()).toHaveLength(2));
+    expect(setLogQuestionOff.mock.calls).toEqual([[true]]);
+    time.stop();
+  });
+
+  it("the half second counts from when the highlight came, not from when the card was drawn", async () => {
+    const time = clock();
+    render(<Panel />);
+    await crashCardUp();
+    time.pass(600);
+    const TakeFocus = vi.fn(() => true);
+    const place = { current: { TakeFocus } };
+    registerNavFocus("chat-perm-hint-troubleshoot", place);
+    await waitFor(() => expect(TakeFocus).toHaveBeenCalledTimes(1));
+    time.pass(200);
+    act(() => void fireEvent.click(button("Not now")));
+    unregisterNavFocus("chat-perm-hint-troubleshoot", place);
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(setLogQuestionOff).not.toHaveBeenCalled();
+    time.stop();
+  });
+
   it("Not now sends it once as it is and is remembered, and the switch stays off", async () => {
     render(<Panel />);
     await crashCardUp();
+    await settle(700);
     const no = button("Not now");
     act(() => {
       fireEvent.click(no);
@@ -483,6 +527,7 @@ it("the real Ask tab draws the card and hands on both presses", async () => {
   render(<MainTabHarness calls={newMainTabCalls()} overrides={{ onAskOllama, setLogQuestionOff }} />);
   act(() => holdLogQuestion({ question: CRASH, picture: SHOT }));
   expect(words()).toContain(TITLE);
+  await settle(700);
   act(() => void fireEvent.click(button("Not now")));
   await waitFor(() => expect(onAskOllama).toHaveBeenCalledTimes(1));
   expect(onAskOllama).toHaveBeenCalledWith(CRASH, { attachments: [SHOT], keepQuestionBox: true });

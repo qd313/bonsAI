@@ -3,7 +3,8 @@
  *
  * Purpose: Draws the waiting question with the small card under it, and does what its presses say. Allow turns the
  * switch on, waits until that is saved, and sends the question. Not now sends it as it is and is remembered, so nobody
- * is asked again. B puts the words back into the question box and sends nothing.
+ * is asked again; pressed within half a second of the highlight's coming, it is not remembered. B puts the words back
+ * into the question box and sends nothing.
  *
  * Used for: MainTab.tsx, which hands the card to the end of the chat (ChatEndSlot.tsx).
  *
@@ -46,6 +47,11 @@ const NOT_SAVED_TOAST = {
 /* The question whose card has had the highlight: coming back from another tab does not pull it here again. */
 let highlighted: HeldQuestion | null = null;
 
+/* When the highlight came to that card, or the card itself while the highlight has not. */
+let cameAt = 0;
+/* A "Not now" sooner than this is taken for a second press meant for Ask: nobody has read the card yet. */
+const READ_FIRST_MS = 500;
+
 /*
  * In: the Ask function, and what remembers a "Not now".
  * Out: the waiting question with its card, or null.
@@ -75,7 +81,11 @@ export function useLogQuestionCard(
 
   useEffect(() => {
     if (!held || highlighted === held) return undefined;
-    return landOnChatEndCard(() => void (highlighted = held));
+    cameAt = performance.now();
+    return landOnChatEndCard(() => {
+      highlighted = held;
+      cameAt = performance.now();
+    });
   }, [held]);
 
   if (!held && !staying.current) return null;
@@ -111,7 +121,7 @@ export function useLogQuestionCard(
   const notNow = () => {
     const taken = take();
     if (!taken) return;
-    setLogQuestionOff?.(true);
+    if (performance.now() - cameAt >= READ_FIRST_MS) setLogQuestionOff?.(true);
     send(taken, "notNow");
   };
   const back = () => {

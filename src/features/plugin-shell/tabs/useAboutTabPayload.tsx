@@ -12,19 +12,17 @@
  * away and build a new one. What makes a pick survive that is in about/useReplyLanguagePick.ts, which About
  * inside Settings uses too.
  *
- * Solves: Keeps the three fixed project links defined in one place
- * instead of scattered through the main plugin screen's own code.
+ * Solves: Keeps what the About tab is handed out of the main plugin
+ * screen's own code.
  *
  * Does not: Own which reply language is chosen — the caller supplies both
  * the current choice and what happens when it changes.
  */
 import React, { useCallback, useMemo, useRef } from "react";
 
+import { ABOUT_LINK_URLS } from "../../about/AboutLinks";
 import { AboutTab } from "../../about/AboutTab";
-import { GITHUB_ISSUES_URL, OLLAMA_UPSTREAM_REPO_URL } from "../../../shared/storageKeys";
 import { useReplyLanguagePick } from "../../about/useReplyLanguagePick";
-
-const GITHUB_REPO_URL = GITHUB_ISSUES_URL.replace(/\/issues$/, "");
 
 type AboutTabProps = React.ComponentProps<typeof AboutTab>;
 
@@ -59,9 +57,7 @@ export function useAboutTabPayload({
   return useMemo(
     () => (
       <AboutTab
-        githubRepoUrl={GITHUB_REPO_URL}
-        ollamaRepoUrl={OLLAMA_UPSTREAM_REPO_URL}
-        githubIssuesUrl={GITHUB_ISSUES_URL}
+        {...ABOUT_LINK_URLS}
         replyLanguage={replyLanguage}
         onReplyLanguageChange={handlePick}
         onReplyLanguageMenuOpened={handleMenuOpened}

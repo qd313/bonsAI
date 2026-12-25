@@ -745,8 +745,12 @@ press. Where a line says **Not pinned**, the full description is kept, because n
 - **The Settings tab** (eight sections: Screenshot quality, Text size, Remember what I typed, Story spoilers (Strategy mode),
   Suggestion chips, Voice input, AI voice & personality, Data). Two more, Permissions (before Data) and About (after
   it, so the last), are wired but hidden behind `PERMISSIONS_AND_ABOUT_IN_SETTINGS`: their lines are stops like any
-  other, their rows are not drawn yet, and a filled About gives its last row the node `ABOUT_LAST_STOP` for Up from the
-  floating button (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
+  other (pinned by `SettingsTab.newSections.test.tsx` and `SettingsTab.newSections.lostFocus.test.tsx`). Inside About
+  the stops are the Answer language list, GitHub, Built on Ollama!, Bugs and requests and the QR code; the two lines of
+  text are not stops. The links block is the About tab's own (below), and so is Down from the list (a transfer onto the
+  block). Down from the last button and from the QR code goes to the floating button, and Up from it comes back to the
+  last button, not the QR code, by the node `ABOUT_LAST_STOP` on that button's wrapper (pinned by
+  `SettingsTab.aboutSection.walk.test.tsx` and `SettingsTab.aboutSection.lostFocus.test.tsx`). One stop for a row of buttons side by side (Screenshot
   quality, Text size, Suggestion chips, the two speech models, the two Clear buttons), and Left and Right walk them. Up from a section's first
   control goes to its line (`takeFoldLine`), and Down from its last goes to the next line (`foldLineBelow`), both handed in by
   the tab. On a switch these ride on the wrapper, and on a row of buttons and the install button on a `Focusable` around

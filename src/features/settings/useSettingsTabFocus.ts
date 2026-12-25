@@ -48,11 +48,13 @@ const FIRST_BUTTON_BOTH_WAYS: ReadonlySet<SettingsSectionId> = new Set(["textsiz
  * Sections whose last row is a row of buttons with a button it is always entered on: coming up from the line below,
  * the ring enters on that button (Default, in the spoiler tier row), not on the far end of the row. The value is the
  * entry button's own marker, read inside the section body only. Data is entered from below on Clear cache..., the
- * button Down leaves from.
+ * button Down leaves from. About is entered from below on its last link button, not on the QR code beside the
+ * buttons, which the walk reaches only sideways.
  */
 const ENTRY_BUTTON_OF_LAST_ROW: Readonly<Partial<Record<SettingsSectionId, string>>> = {
   spoilers: '[data-bonsai-spoiler-tier-row="true"] [data-bonsai-choice-entry="true"]',
   data: '.bonsai-settings-cache-row [data-bonsai-choice-entry="true"]',
+  about: '[data-bonsai-about-link="bugs"]',
 };
 
 /** The stops inside `host`, top to bottom: the innermost matches only. */

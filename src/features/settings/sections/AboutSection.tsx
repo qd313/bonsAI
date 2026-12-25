@@ -3,8 +3,9 @@
  *
  * Purpose: The rows inside the folded "About" section of Settings, in the shorter words of plan 117's board 22
  * (`fAbout` in docs/demos/mockup-board-22/src/78-four-tabs.js): two lines on what bonsAI is and that it is in
- * beta, then "Answer language" with Steam's list. The section is hidden (permissionsAndAboutSwitch.ts) while the
- * About tab still exists; the list is the tab's own piece, shared (about/AboutReplyLanguageSection.tsx).
+ * beta, then "Answer language" with Steam's list, then the links and the support picture. The section is hidden
+ * (permissionsAndAboutSwitch.ts) while the About tab still exists; the list and the links are the tab's own
+ * pieces, shared (about/AboutReplyLanguageSection.tsx, about/AboutLinks.tsx).
  *
  * Used for: SettingsTab, inside the "about" FoldedSection; useSettingsTabFocus.ts reads `ABOUT_LAST_STOP`.
  *
@@ -12,11 +13,12 @@
  *
  * Does not: Draw the About tab, or save any other setting.
  *
- * Focus: When rows are drawn here, the first one hands Up to the section's line (`onMoveUpFromFirst`) and the
- * last one hands Down on (`onMoveDownFromLast`; About is the last section, so to the floating Open all
- * button). The last row also needs a Steam node of its own, `navRef: bonsaiSettingRowNav(ABOUT_LAST_STOP)` on a
- * `Focusable` around it: Up from the floating button uses it while the page has lost the browser's focus, and
- * stops on the section's line without it.
+ * Focus: The stops are the list, the three link buttons and the QR code; the two lines of text are not stops.
+ * Up from the list is the section's line (`onMoveUpFromFirst`). Down from the list is Steam's transfer onto the
+ * links block, whose first stop is GitHub (Steam's own step would pick the QR code, straight below). Down from
+ * the last button and from the QR code is the floating Open all button (`onMoveDownFromLast`; About is the last
+ * section). Up from that button comes back to the last button, not the QR code, which is only reached sideways:
+ * the last button carries the Steam node `bonsaiSettingRowNav(ABOUT_LAST_STOP)` (useSettingsTabFocus.ts).
  *
  * Gotchas: Picking a reply language rebuilds the whole screen. `onReplyLanguageChange` here is the plain setter,
  * so the pick goes through about/useReplyLanguagePick.ts, which also patches the waiting note and saves the one
@@ -27,8 +29,11 @@ import { PanelSection, PanelSectionRow } from "@decky/ui";
 
 import type { UiStringKey } from "../../../shared/i18n/keys";
 import type { ReplyLanguageId } from "../../../shared/i18n/replyLanguage";
+import { takeNavFocus } from "../../../shared/dpad/navFocusRegistry";
+import { ABOUT_LINK_URLS, AboutLinks } from "../../about/AboutLinks";
 import { ReplyLanguagePicker } from "../../about/AboutReplyLanguageSection";
 import { useReplyLanguagePick } from "../../about/useReplyLanguagePick";
+import { bonsaiSettingRowNav } from "../../search-tab/bonsaiSettingRowNav";
 
 /** About's last row's own Steam node (useSettingsTabFocus.ts reads it). */
 export const ABOUT_LAST_STOP = "about-last-stop";
@@ -59,6 +64,7 @@ export const AboutSection: React.FC<Props> = ({
   steamClientLanguageLabel,
   t,
   onMoveUpFromFirst,
+  onMoveDownFromLast,
 }) => {
   const pickReplyLanguage = useReplyLanguagePick(onReplyLanguageChange);
   return (
@@ -84,8 +90,17 @@ export const AboutSection: React.FC<Props> = ({
             steamClientLanguageLabel={steamClientLanguageLabel}
             followSystemLabel="Same as Steam"
             onMoveUp={onMoveUpFromFirst}
+            onMoveDown={() => takeNavFocus("about-links")}
           />
         </div>
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <AboutLinks
+          {...ABOUT_LINK_URLS}
+          bugsLabel="Bugs and requests"
+          lastStopNav={bonsaiSettingRowNav(ABOUT_LAST_STOP)}
+          onDownFromEnd={onMoveDownFromLast}
+        />
       </PanelSectionRow>
     </PanelSection>
   );

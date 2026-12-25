@@ -5,7 +5,9 @@
  * smaller QR code, captioned "Support my Steam Sale habit". The QR block is a stop of its own: A on it opens
  * the support page.
  *
- * Used for: AboutTab.tsx, in its Links section.
+ * Used for: AboutTab.tsx, in its Links section, and About inside Settings (settings/sections/AboutSection.tsx),
+ * which gives its own words for the bugs button, its own Down from the last stops (`onDownFromEnd`: on to the
+ * floating Open all button) and its own Steam node for the last button (`lastStopNav`, for Up from that button).
  *
  * Solves: The links take the height of three small buttons, not four full-width rows plus a 132 point QR code
  * (about 300 points). Steam walks a container's children only along its `flow-children`;
@@ -30,6 +32,7 @@ import { Button, Focusable, Navigation } from "@decky/ui";
 import { toaster } from "@decky/api";
 
 import supportPaypalQr from "../../assets/qrcode.png";
+import { GITHUB_ISSUES_URL, OLLAMA_UPSTREAM_REPO_URL } from "../../shared/storageKeys";
 import {
   refocusPanelWindowIfLost,
   registerNavFocus,
@@ -40,6 +43,13 @@ import { FOCUS_RING_BTN_CLASS } from "../../styles/settingsGlassButton";
 import { takeJobBar } from "../downloads/JobBar";
 
 export const PAYPAL_SUPPORT_URL = "https://paypal.me/quentind313";
+
+/** The three links out, the same wherever the block is drawn. */
+export const ABOUT_LINK_URLS = {
+  githubRepoUrl: GITHUB_ISSUES_URL.replace(/\/issues$/, ""),
+  ollamaRepoUrl: OLLAMA_UPSTREAM_REPO_URL,
+  githubIssuesUrl: GITHUB_ISSUES_URL,
+};
 
 /**
  * Which link button the ring was on when it went Right to the QR code. A module-level store, not component
@@ -116,16 +126,29 @@ type Props = {
   githubRepoUrl: string;
   ollamaRepoUrl: string;
   githubIssuesUrl: string;
+  /** The bugs button's words. */
+  bugsLabel?: string;
+  /** The last button's own Steam node, when something outside the block sends the ring straight to it. */
+  lastStopNav?: NavRefHolder;
+  /** Down from the last button and from the QR code. Without it: the download bar's Cancel, else hold still. */
+  onDownFromEnd?: () => boolean;
 };
 
 /**
- * In: the three outbound addresses.
+ * In: the three outbound addresses, and the three optional values above.
  * Out: the block: the three buttons in a column, the QR stop beside them.
  * Can go wrong: openExternal() falls back to a toast with the raw address if Steam's own call throws, so a
  * link never fails silently. A transfer onto a node Steam has not filled in yet returns false and leaves the
  * press to Steam (Right then still reaches the QR by the block's own row).
  */
-export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, githubIssuesUrl }) => {
+export const AboutLinks: React.FC<Props> = ({
+  githubRepoUrl,
+  ollamaRepoUrl,
+  githubIssuesUrl,
+  bugsLabel = "Bugs & Feature Requests",
+  lastStopNav,
+  onDownFromEnd,
+}) => {
   /* Steam fills these in: each button's wrapper and the QR's, as places Right and Left send the ring to. */
   const buttonNavs = useRef<NavRefHolder[]>([{ current: null }, { current: null }, { current: null }]);
   const qrNav = useRef<NavRefHolder>({ current: null });
@@ -139,9 +162,12 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
   const links = [
     { id: "github", label: "GitHub", url: githubRepoUrl, toast: "GitHub", icon: ICON_CODE },
     { id: "ollama", label: "Built on Ollama!", url: ollamaRepoUrl, toast: "Ollama", icon: ICON_LLAMA },
-    { id: "bugs", label: "Bugs & Feature Requests", url: githubIssuesUrl, toast: "Report a Bug", icon: ICON_BUG },
+    { id: "bugs", label: bugsLabel, url: githubIssuesUrl, toast: "Report a Bug", icon: ICON_BUG },
   ];
   const last = links.length - 1;
+  const navOf = (i: number) => (i === last && lastStopNav ? lastStopNav : buttonNavs.current[i]);
+  /* Down from a stop with nothing below it in the block: `back` returns the ring there from the download bar. */
+  const downFrom = (back: () => boolean) => (onDownFromEnd ? onDownFromEnd() : takeJobBar(back) || true);
 
   return (
     <Focusable
@@ -160,14 +186,13 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
             key={link.id}
             className="bonsai-about-link-wrap"
             {...deckNav({
-              navRef: buttonNavs.current[i],
+              navRef: navOf(i),
               onMoveRight: () => {
                 rememberAboutLinkButton(i);
                 return takeFocusOf(qrNav.current);
               },
-              // The last button has nothing below it: on to the download bar's Cancel while that shows, else hold
-              // still instead of letting Steam pick something.
-              ...(i === last ? { onMoveDown: () => takeJobBar(() => takeFocusOf(buttonNavs.current[last])) || true } : {}),
+              // The last button has nothing below it in the block, so Steam must not pick something itself.
+              ...(i === last ? { onMoveDown: () => downFrom(() => takeFocusOf(navOf(last))) } : {}),
             })}
           >
             <Button
@@ -188,8 +213,8 @@ export const AboutLinks: React.FC<Props> = ({ githubRepoUrl, ollamaRepoUrl, gith
         className="bonsai-about-qr-wrap"
         {...deckNav({
           navRef: qrNav.current,
-          onMoveLeft: () => takeFocusOf(buttonNavs.current[recallAboutLinkButton()] ?? buttonNavs.current[0]),
-          onMoveDown: () => takeJobBar(() => takeFocusOf(qrNav.current)) || true,
+          onMoveLeft: () => takeFocusOf(navOf(recallAboutLinkButton()) ?? navOf(0)),
+          onMoveDown: () => downFrom(() => takeFocusOf(qrNav.current)),
         })}
       >
         <Button

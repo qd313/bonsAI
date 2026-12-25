@@ -121,6 +121,8 @@ export type BuildAnswerBubbleElementArgs = {
   checklistDrawn?: boolean;
   /** The low-memory warning's four numbers, when this answer is that warning: the room bar is drawn from them. */
   lowMemory?: LowMemoryMarker | null;
+  /** The player said "I beat ..." after this answer: a green edge, and "Worked for you" at its foot. */
+  worked?: boolean;
   /** Live Ask question — used to unwrap false-positive spoilers for the named entity. */
   askQuestion?: string;
   /** Active game AppID — used with title spoiler profile for unwrap. */
@@ -255,6 +257,7 @@ export function buildAnswerBubbleElement(
     isNewestAnswer = false,
     checklistDrawn = false,
     lowMemory = null,
+    worked = false,
     askQuestion = "",
     appId = null,
     appName = null,
@@ -461,7 +464,7 @@ export function buildAnswerBubbleElement(
       }${fenceWaitActive ? " bonsai-chat-ai-bubble--fence-wait" : ""}${
         /* Lets the stylesheet keep the answer's last line clear of the corner icon. */
         showCornerCopy ? " bonsai-chat-ai-bubble--with-copy" : ""
-      }`}
+      }${worked ? " bonsai-chat-ai-bubble--worked" : ""}`}
       {...navHandlers}
       {...({ navRef: bubbleNavRef } as Record<string, unknown>)}
       style={{
@@ -514,6 +517,7 @@ export function buildAnswerBubbleElement(
         </div>
         {/* The room bar under the low-memory warning's words; not a stop. */}
         {streaming ? null : <LowMemoryRoomBar text={body} marker={lowMemory} />}
+        {worked ? <div className="bonsai-worked">✓ Worked for you</div> : null}
         {/* "Ask anyway" / "Open the Ollama tab", inside the warning's own bubble; nothing on any other answer. */}
         <AnswerFootButton
           answerText={isNewestAnswer ? body : ""}

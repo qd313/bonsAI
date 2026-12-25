@@ -836,13 +836,17 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
    * two render sites (renderStrategyBranchPicker and renderStrategyChecklist) decides for itself,
    * exactly as Show details and the reply actions do.
    */
+  /* The boss of the newest answer is beaten ("I beat ..."): its steps and choices are closed, and it is not rated again. */
+  const newestWorked = !showLiveTurn && newestArchivedTurn?.worked === true;
   const strategyBranchesReady =
     !isAsking &&
+    !newestWorked &&
     Boolean(strategyGuideBranches?.options.length) &&
     Boolean(onStrategyBranchPick);
 
   const strategyChecklistReady =
     !isAsking &&
+    !newestWorked &&
     effectiveModeForTurn(askMode, lastExchange?.askMode) === "strategy" &&
     Boolean(strategyChecklist?.items.length) &&
     Boolean(onStrategyChecklistToggle);
@@ -923,6 +927,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
       checklistDrawn: strategyChecklistReady && (answerKey === "live" || answerKey === newestArchivedTurn?.id),
       /* The warning's four numbers: the live turn's came with the finished status, a saved turn's with its record. */
       lowMemory: answerKey === "live" ? (isAsking ? undefined : ollamaContext?.low_memory) : askThreadCollapsed.find((t) => t.id === answerKey)?.lowMemory,
+      worked: askThreadCollapsed.find((t) => t.id === answerKey)?.worked,
       ...facts,
       /* The bubble hands this id on to the glossary only; a key for a game that was named, not running, matches no spoiler profile. */
       appId: glossaryKey || facts.appId,
@@ -1370,7 +1375,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
                   const kbNotesHere = kbNotesToShow(turn, strategySpoilerMaskingEnabled, kbNotesAll, kbNotesFacts);
                   const actionsEl = buildReplyActionsElement({
                     replyKey: turn.id,
-                    rating: showFeedbackHere ? liveReplyFeedbackRating : null,
+                    rating: !showFeedbackHere ? null : newestWorked ? "up" : liveReplyFeedbackRating,
                     onRate: showFeedbackHere
                       ? (rating) => onReplyFeedback?.(rating)
                       : () => {},

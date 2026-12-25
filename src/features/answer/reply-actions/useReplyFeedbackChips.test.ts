@@ -79,7 +79,18 @@ describe("useReplyFeedbackChips", () => {
   });
 
   describe("rating a reply", () => {
-    it("remembers which way you rated it and tells you it was saved", async () => {
+    it("saves Helpful with no message when it is asked to be quiet, and still says so when the save fails", async () => {
+    const { view, state } = setup();
+    await act(async () => void (await view.result.current.onReplyFeedback("up", { quiet: true })));
+    expect(state().liveReplyFeedbackRating).toBe("up");
+    expect(getRpcCallLog().filter((c) => c.method === "save_ask_feedback").map((c) => c.args[0])).toEqual(["up"]);
+    expect(toastTitles()).toEqual([]);
+    breakSaving();
+    await act(async () => void (await view.result.current.onReplyFeedback("up", { quiet: true })));
+    expect(toastTitles()).toEqual(["Feedback not saved"]);
+  });
+
+  it("remembers which way you rated it and tells you it was saved", async () => {
       const t = setup();
       await t.rate("up");
       expect(t.state().liveReplyFeedbackRating).toBe("up");

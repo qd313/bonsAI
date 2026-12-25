@@ -45,8 +45,11 @@ export type UseReplyFeedbackChipsArgs = {
   pendingReplyFollowUpRef: RefObject<ReplyFollowUpPending | null>;
 };
 
+/** Saves the rating. `quiet`: with no message when it is saved ("I beat ..." says so by itself). */
+export type ReplyFeedback = (rating: "up" | "down", how?: { quiet?: boolean }) => Promise<void>;
+
 export interface ReplyFeedbackChips {
-  onReplyFeedback: (rating: "up" | "down") => Promise<void>;
+  onReplyFeedback: ReplyFeedback;
   onReplyMicroAction: (chipId: ReplyMicroActionId) => Promise<void>;
   liveReplyFeedbackRating: "up" | "down" | null;
   liveReplyChipUsed: boolean;
@@ -156,8 +159,8 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
     setLiveReplyChipError(null);
   }, [replyKey]);
 
-  const onReplyFeedback = useCallback(
-    async (rating: "up" | "down") => {
+  const onReplyFeedback = useCallback<ReplyFeedback>(
+    async (rating, how) => {
       setLiveReplyFeedbackRating(rating);
       remember(replyKey, { rating });
       setLiveReplyChipError(null);
@@ -167,6 +170,7 @@ export function useReplyFeedbackChips(a: UseReplyFeedbackChipsArgs): ReplyFeedba
           [rating, lastRequestId ?? 0, lastExchange?.question?.length ?? 0, true, ""],
           DECKY_RPC_TIMEOUT_MS
         );
+        if (how?.quiet) return;
         toaster.toast({
           title:
             rating === "up"

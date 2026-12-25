@@ -33,6 +33,7 @@ import type { Dispatch, SetStateAction } from "react";
 import type { PresetPrompt } from "../../preset-carousel/presets";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import type { ReplyMicroActionId } from "../../answer/reply-actions/replyMicroActions";
+import type { ReplyFeedback } from "../../answer/reply-actions/useReplyFeedbackChips";
 import type {
   AskAttachmentSnapshot,
   LastExchangeSnapshot,
@@ -132,7 +133,7 @@ export interface BonsaiAskOrchestration {
   onRetryLastResponse: () => void;
 
   // What a person can do to a reply once it has arrived.
-  onReplyFeedback: (rating: "up" | "down") => Promise<void>;
+  onReplyFeedback: ReplyFeedback;
   onReplyMicroAction: (chipId: ReplyMicroActionId) => Promise<void>;
   liveReplyFeedbackRating: "up" | "down" | null;
   liveReplyChipUsed: boolean;

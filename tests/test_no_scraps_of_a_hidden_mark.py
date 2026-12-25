@@ -96,6 +96,24 @@ class AStatusWithTheWrongClosingMark(_Checks, unittest.IsolatedAsyncioTestCase):
             self.assertIsNotNone(wait.first_ms)
 
 
+class AMarkThatLeftLettersBehind(_Checks, unittest.IsolatedAsyncioTestCase):
+    async def test_a_half_typed_name_before_a_very_long_line_goes_whole(self) -> None:
+        long_line = " ".join([FIRST] * 8)
+        for name in ("<bonsai-stat", "<BONSAI-STAT", "<bonsai-", "<bonsa", "<bonsai-stsatus", "<bons"):
+            with self.subTest(name):
+                self.frames.clear()
+                state = await self.ask([reply(f"{AFTER}\n{name} {long_line}\n\n{COVER}\n\n{AFTER}")], every_letter=True)
+
+                self.assert_every_frame_is_clean()
+                self.assertEqual(self.shown(state), f"{AFTER}\n {long_line}\n\n{COVER}\n\n{AFTER}")
+
+    async def test_a_word_stuck_to_the_half_typed_name_stays(self) -> None:
+        long_line = " ".join([FIRST] * 8)
+        state = await self.ask([reply(f"<bonsai-stat{long_line}")])
+
+        self.assertEqual(self.shown(state), long_line)
+
+
 class TheScriptsOfTheDeckCheck(_Checks, unittest.IsolatedAsyncioTestCase):
     async def test_no_script_ever_shows_a_scrap_or_a_hidden_word(self) -> None:
         self.assertEqual(len(MARK_SCRIPTS), 14)

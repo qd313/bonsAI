@@ -90,6 +90,8 @@ def sanitize_thinking_summary(text: str) -> str:
 # An opener the model broke (`<bons you're asking...`, a full `<bonsai-status>` that never closed), taken
 # through its own `>` when it has one on the line, and a closing tag that matches no opener.
 _BROKEN_OPEN_RE = re.compile(r"<bons(?:ai-status)?(?:[^<>\n]*>)?", re.IGNORECASE)
+# The rest of a half-typed name after its "<bons". Letters of the other case are a word stuck to it.
+_NAME_REST_RE = re.compile(r"ai[a-z-]*|AI[A-Z-]*|[aA]\b")
 _BROKEN_PAIR_RE = re.compile(r"<bons(?!ai-status>)[^<\n]*</bonsai-status>", re.IGNORECASE)
 _STRAY_CLOSE_RE = re.compile(r"</bonsai-status>?", re.IGNORECASE)
 # The Spy's confession (spy_confession_service.py), to its closing mark or, with none, to the end.
@@ -133,7 +135,8 @@ def _remove_broken_status_marks(raw: str) -> tuple[str, list[str]]:
             pos = fence.start()
         elif eol - m.start() > _STATUS_CAP_CHARS:
             out.append(raw[pos:m.start()])
-            pos = m.end()
+            rest = _NAME_REST_RE.match(raw, m.end()) if m.group(0).lower() == "<bons" else None
+            pos = rest.end() if rest else m.end()
         elif raw[eol:].replace(PIECE_BREAK, "").strip():
             out.append(raw[pos:m.start()].rstrip(" \t"))
             pos = eol

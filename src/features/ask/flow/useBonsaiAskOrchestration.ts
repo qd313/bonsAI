@@ -708,13 +708,15 @@ export function useBonsaiAskOrchestration(
       const ownPictures = opts?.keepQuestionBox
         ? opts.attachments ?? picturesAskedWith(q, lastAskContextRef.current, askThreadCollapsed)
         : null;
-      /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped suggestion that wants steps or the full answer, and
-         "Too short" (Quick's own length would win over it), are asked on Auto, this once. A question held back below
-         keeps that with it. */
+      /* Asked again, a question keeps a way that was picked for it alone; else the choice of now counts. A tapped
+         suggestion that wants steps or the full answer, and "Too short" (Quick's own length would win over it), are
+         asked on Auto, this once. With Auto chosen anyway nothing was picked for this one alone, so a later switch to
+         Quick counts for it. A question held back below keeps its own way with it. */
       const wantsMore = followUpPending?.chipId === "too_short" || (overrideQuestion === undefined && isMarkedForAuto(q));
-      const thisOne =
+      const picked =
         opts?.answerControl ??
         (opts?.keepQuestionBox ? wayAskedWith(q, lastAskContextRef.current, askThreadCollapsed) : wantsMore ? "auto" : undefined);
+      const thisOne = picked === args.answerControl ? undefined : picked;
       const kept = thisOne ? { ...opts, answerControl: thisOne } : opts;
       /*
        * Ten chats saved and none open: the list that asks which chat to delete opens now, and the

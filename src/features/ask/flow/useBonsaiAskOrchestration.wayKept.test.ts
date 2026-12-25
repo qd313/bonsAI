@@ -125,6 +125,28 @@ describe("what the person picked last wins", () => {
     expect(await s.press(() => s.hook().onStrategyBranchPick({ id: "a", label: "The gate" }))).toBe(now);
   });
 
+  it("also over a suggestion that wanted Auto while Auto was the choice anyway", async () => {
+    const s = draw("auto");
+    await s.press(() => s.hook().onAskOllama(BOSS, { answerControl: "auto" }));
+    expect(s.marks()).toEqual([undefined]);
+    await s.answered("auto", { answer_plan: { ...PLAN.auto, this_once: false } });
+    s.pick("quick");
+    expect(await s.press(() => s.hook().onRetryLastResponse())).toBe("quick");
+  });
+
+  it("also over Too short while Auto was the choice", async () => {
+    const s = draw("auto");
+    await s.press(() => s.hook().onAskOllama(BOSS));
+    await s.answered("auto", { answer_plan: { ...PLAN.auto, this_once: false } });
+    await act(async () => void (await s.hook().onReplyMicroAction("too_short")));
+    s.type("Expand the answer. Original question: ...");
+    expect(await s.press(() => s.hook().onAskOllama())).toBe("auto");
+    expect(s.marks()).toEqual([undefined, undefined]);
+    await s.answered("auto", { answer_plan: { ...PLAN.auto, this_once: false } });
+    s.pick("quick");
+    expect(await s.press(() => s.hook().onRetryLastResponse())).toBe("quick");
+  });
+
   it("but not over a way that was picked for that question alone, and that way is marked as such", async () => {
     const s = draw("quick");
     await s.press(() => s.hook().onAskOllama(BOSS, { answerControl: "auto" }));

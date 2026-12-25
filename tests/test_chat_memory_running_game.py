@@ -198,7 +198,7 @@ class AnOlderAnswerOfAnotherGameTests(unittest.TestCase):
 
 class TheSameQuestionAgainTests(unittest.TestCase):
     def test_it_does_not_get_its_own_old_answer(self):
-        for again in (DRG_QUESTIONS[0], "how do i beat the glyphid DREADNOUGHT?!", "the Glyphid Dreadnought: how do I beat"):
+        for again in (DRG_QUESTIONS[0], "how do i beat the glyphid DREADNOUGHT?!", "How do I beat the  Glyphid Dreadnought..."):
             with self.subTest(again):
                 prompt = _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, again, DRG), again)
                 self.assertNotIn(DRG_ANSWERS[0], prompt)
@@ -217,6 +217,16 @@ class TheSameQuestionAgainTests(unittest.TestCase):
             with self.subTest(more):
                 questions, answers = (DRG_QUESTIONS[0], more), (DRG_ANSWERS[0], "Bring the flamethrower.")
                 self.assertIn("Bring the flamethrower.", _prompt(_chat(questions, answers, DRG, more, DRG), more))
+
+    def test_the_caption_the_question_was_shown_under_counts_too(self):
+        turns = _chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, DRG_QUESTIONS[0], DRG)
+        turns[0].update(text="[Strategy follow-up] " + DRG_QUESTIONS[0], display_text=DRG_QUESTIONS[0])
+        self.assertNotIn(DRG_ANSWERS[0], _prompt(turns, DRG_QUESTIONS[0]))
+
+    def test_the_same_words_in_another_order_are_another_question(self):
+        turns = _chat(("Does the Dreadnought beat the Praetorian?",), ("It does.",), DRG, "", DRG)
+        turns[-1]["text"] = question = "Does the Praetorian beat the Dreadnought?"
+        self.assertIn("It does.", _prompt(turns, question))
 
     def test_one_more_word_is_another_question(self):
         question = "How do I beat the second Glyphid Dreadnought"

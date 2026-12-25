@@ -1,11 +1,12 @@
 /**
- * Title: A list of steps stays with the answer it came with
+ * Title: A list of steps stays in the chat it came with
  *
- * Purpose: There is one saved list per game. Pin that another chat's list, or an older answer's, is neither drawn under the
- * newest answer nor sent with its choice buttons, that the answer's own list is, and that a list saved by 0.6.0, which
- * names no chat and no answer, is drawn and sent as before. The real Ask hook and the real transcript are drawn together.
+ * Purpose: There is one saved list per game. Pin that another chat's list is not drawn, not sent with a choice button, and
+ * gives none of its ticks to a new list. Within its own chat a list stays, also under a later answer that brought none,
+ * and one saved by 0.6.0, which names no chat, is drawn, sent and carried over as before. The real Ask hook and the real
+ * transcript are drawn together.
  *
- * Used for: strategyChecklist.ts (`checklistIsOfAnotherAnswer`), MainTabChatTranscript.tsx, useBonsaiAskOrchestration.ts.
+ * Used for: strategyChecklist.ts, MainTabChatTranscript.tsx, useBonsaiAskOrchestration.ts.
  *
  * Does not: Save or tick a step (strategyChecklistReopen.test.ts does).
  */
@@ -19,7 +20,6 @@ import { idleBackgroundStatusFixture } from "../../test-harness/rpcFixtures";
 import type { AskThreadCollapsedTurn } from "../../types/bonsaiUi";
 import { MainTabChatTranscript } from "../answer/transcript/MainTabChatTranscript";
 import { useBonsaiAskOrchestration, type UseBonsaiAskOrchestrationArgs } from "../ask/flow/useBonsaiAskOrchestration";
-import { checklistIsOfAnotherAnswer } from "./strategyChecklist";
 
 const HADES = "1145360";
 /** One game's list exactly as 0.6.0 writes it (its strategy_checklist_session_service.py), and as the back end hands it over. */
@@ -91,7 +91,7 @@ describe("the saved list of the running game", () => {
     ["one saved by 0.6.0", FROM_0_6_0, true],
     ["the newest answer's own", saved("here", "b-answer"), true],
     ["another chat's", saved("other", "x-answer"), false],
-    ["an older answer's", saved("here", "a-answer"), false],
+    ["an older answer's of this chat", saved("here", "a-answer"), true],
   ])("%s: drawn and sent as it should be", async (_l, list, belongs) => {
     await open(list);
     expect(drawn()).toBe(belongs);
@@ -99,15 +99,20 @@ describe("the saved list of the running game", () => {
   });
 });
 
-describe("checklistIsOfAnotherAnswer", () => {
-  const list = { title: "t", items: [], chatSlotId: "here", turnId: "c-answer" };
-  it("an answer that has just finished and is not read back yet keeps the list it brought", () => {
-    expect(checklistIsOfAnotherAnswer(list, "here", [answered("a")], true)).toBe(false);
-    expect(checklistIsOfAnotherAnswer({ ...list, turnId: "a-answer" }, "here", [answered("a")], true)).toBe(true);
-  });
-
-  it("a newest turn whose answer has no id yet holds nothing back, and a chat that is not saved holds a named list back", () => {
-    expect(checklistIsOfAnotherAnswer(list, "here", [turn("m", "m")], false)).toBe(false);
-    expect(checklistIsOfAnotherAnswer(list, null, [], true)).toBe(true);
+describe("a new list that a choice button's answer brings", () => {
+  it.each<[string, object, string[]]>([
+    ["takes no tick from another chat's list", saved("other", "x-answer"), []],
+    ["keeps the ticks of this chat's list", saved("here", "a-answer"), ["1"]],
+    ["keeps the ticks of a list saved by 0.6.0", FROM_0_6_0, ["1"]],
+  ])("%s", async (_l, list, ticked) => {
+    await open(list);
+    setRpcHandler("get_background_game_ai_status", () => ({
+      ...idleBackgroundStatusFixture(), status: "completed", success: true, request_id: 7, question: "q", response: "Try this.", ask_mode: "strategy",
+      app_id: HADES, app_name: "Hades", chat_slot_id: "here", turn_id: "c-answer",
+      strategy_checklist: { title: "A new way", items: [{ id: "1", label: "Bring the bow" }, { id: "2", label: "Stay far away" }] },
+    }));
+    await sentTicks();
+    await waitFor(() => expect(hook.strategyChecklist?.title).toBe("A new way"), { timeout: 4000 });
+    expect(hook.strategyChecklist?.checkedIds).toEqual(ticked);
   });
 });

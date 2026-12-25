@@ -163,7 +163,7 @@ import { askAnyway, isLowMemoryAnswer } from "./lowMemoryNotice";
 import { buildRestMissingLine } from "./restMissingLine";
 import type { ModelPolicyDisclosurePayload } from "../../models/modelPolicy";
 import { StrategyChecklistPanel } from "../../strategy/StrategyChecklistPanel";
-import { checklistIsOfAnotherAnswer } from "../../strategy/strategyChecklist";
+import { checklistIsOfAnotherChat } from "../../strategy/strategyChecklist";
 import { isPendingPlaceholderResponse, isStopNoticeResponse } from "../../ask/flow/askThinkingPhases";
 import type { AskOllamaOpts } from "../../ask/flow/askOrchestration";
 import { BonsaiChatSecondaryButton } from "../reply-actions/BonsaiChatSecondaryButton";
@@ -850,7 +850,7 @@ export function MainTabChatTranscript(props: MainTabChatTranscriptProps) {
     !newestWorked &&
     effectiveModeForTurn(askMode, lastExchange?.askMode) === "strategy" &&
     Boolean(strategyChecklist?.items.length) &&
-    !checklistIsOfAnotherAnswer(strategyChecklist!, activeChatSlotId, askThreadCollapsed, showLiveTurn) &&
+    !checklistIsOfAnotherChat(strategyChecklist!, activeChatSlotId) &&
     Boolean(onStrategyChecklistToggle);
 
   /* The live turn's row and its saved twin are one element (useLiveTurnTwin.ts). */

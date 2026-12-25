@@ -30,7 +30,7 @@
  *     is worked out here (`strategyRouteCoveredIds`); the steps a person uncovered by hand are the
  *     state's `revealedIds`, saved in the back end with the ticks so Clear cache takes both.
  */
-import type { AskThreadCollapsedTurn, StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
+import type { StrategyChecklistPayload, StrategyChecklistState } from "../../types/bonsaiUi";
 
 /** The chat and the answer a list came with, off a finished status or a saved list. Both or neither. */
 function checklistLink(from: unknown): Pick<StrategyChecklistPayload, "chatSlotId" | "turnId"> {
@@ -97,31 +97,21 @@ export function normalizeStrategyChecklistStateFromSession(raw: unknown): Strate
 }
 
 /**
- * Whether a list came with another answer than the newest one of the open chat. There is one list per game, so it may be
- * another chat's, or an older answer's. Such a list is not drawn under the newest answer, and its ticks are not sent.
- *
- * In: the list, the open chat and its saved turns, and whether the newest answer is still to be read back as one of them.
- * Out: true only when the list names another chat or answer. One that names none (0.6.0 saved no names) is never held back.
+ * Whether a list came with another chat than the open one. There is one list per game, so another chat of the same game
+ * may have left it: it is then not drawn here, and its ticks are not sent. A list that names no chat (0.6.0 saved no
+ * names) is never held back, and within its own chat a list stays, also under a later answer that brought none.
  */
-export function checklistIsOfAnotherAnswer(
-  list: StrategyChecklistPayload,
-  slotId: string | null | undefined,
-  turns: readonly AskThreadCollapsedTurn[],
-  newestIsLive: boolean,
-): boolean {
-  if (!list.chatSlotId || !list.turnId) return false;
-  if (list.chatSlotId !== slotId) return true;
-  if (newestIsLive) return turns.some((t) => t.answerId === list.turnId);
-  const newest = turns[turns.length - 1]?.answerId;
-  return Boolean(newest) && newest !== list.turnId;
+export function checklistIsOfAnotherChat(list: StrategyChecklistPayload, slotId: string | null | undefined): boolean {
+  return Boolean(list.chatSlotId) && list.chatSlotId !== slotId;
 }
 
-/** Preserve user-checked steps when the model revises item ids on the next reply. */
+/** Preserve user-checked steps when the model revises item ids on the next reply. Nothing comes over from another chat's list. */
 export function mergeStrategyChecklistState(
-  prev: StrategyChecklistState | null,
+  before: StrategyChecklistState | null,
   incoming: StrategyChecklistPayload,
   ctx?: { appId?: string; appName?: string },
 ): StrategyChecklistState {
+  const prev = before && incoming.chatSlotId && checklistIsOfAnotherChat(before, incoming.chatSlotId) ? null : before;
   const prevChecked = new Set(prev?.checkedIds ?? []);
   const prevById = new Map((prev?.items ?? []).map((it) => [it.id, it.label.trim().toLowerCase()]));
   const checkedIds: string[] = [];

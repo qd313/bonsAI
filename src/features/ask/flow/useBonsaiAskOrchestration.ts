@@ -107,7 +107,7 @@ import type { UseBonsaiAskOrchestrationArgs } from "./askOrchestrationArgs";
 import { type AskModeChoice } from "../../settings/bonsaiSettingsSchema";
 import { ASK_MODE_IDS } from "../bar/askMode";
 import { shouldResetChecklist, shouldSendChecklistState } from "../auto/effectiveAskMode";
-import { checklistIsOfAnotherAnswer, strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
+import { checklistIsOfAnotherChat, strategyChecklistToAskPayload } from "../../strategy/strategyChecklist";
 import { clearStrategyChecklistSession } from "../../strategy/strategyChecklistPersistence";
 import { callDeckyWithTimeout, DECKY_RPC_TIMEOUT_MS, formatDeckyRpcError } from "../../../shared/deckyCall";
 import { uiActiveElement } from "../../../shared/dpad/uiDocument";
@@ -953,8 +953,7 @@ export function useBonsaiAskOrchestration(
               : {}),
             ...(shouldSendChecklistState(askModeForRequest, q, Boolean(strategyChecklistRef.current)) &&
             strategyChecklistRef.current &&
-            /* As the chat stood at the press: the ticks go along only from the answer they stand under. */
-            !checklistIsOfAnotherAnswer(strategyChecklistRef.current, chatSlotIdForRequest, askThreadCollapsed, askThreadDisplayQuestion.trim() !== "")
+            !checklistIsOfAnotherChat(strategyChecklistRef.current, chatSlotIdForRequest)
               ? { strategy_checklist_state: strategyChecklistToAskPayload(strategyChecklistRef.current) }
               : {}),
           },
@@ -1091,7 +1090,6 @@ export function useBonsaiAskOrchestration(
     [
       args,
       askThreadCollapsed,
-      askThreadDisplayQuestion,
       applyBackgroundStatusToUi,
       isRequestActive,
       refreshInputTransparency,

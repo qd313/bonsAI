@@ -52,7 +52,9 @@ How it works:
     itself, and so is one that asked the same question in the same words
     (``turns_not_for_this_question``). A small model copies an answer it is shown: 49 words of a
     Doom answer came back in an answer about another game, and an answer about a God of War troll
-    came back as the third answer in a row about Hades. With no answer left, the person's earlier
+    came back as the third answer in a row about Hades. The same goes for an exchange about another
+    thing of the same game (new_named_thing.py): "How do I beat Nosk" got the Soul Master answer of
+    four questions before, 64 words of 64. With no answer left, the person's earlier
     questions are carried alone. Every other follow-up, however it is worded, keeps its answers. If
     no game can be told on either side, or the library cannot be read, they are kept.
 """
@@ -68,6 +70,7 @@ from backend.knowledge.kb_other_game_named import other_game_named_in
 from backend.knowledge.knowledge_base_schema import normalize_alias
 from backend.ask.ollama_ask_budgets import resolve_ask_token_budgets
 from backend.ask.prompt_budget_service import BudgetPlan, plan_prompt_budget
+from backend.chats.new_named_thing import about_something_else, named_words
 from backend.chats.plugin_worded_turns import asked_as, question_words, turns_the_ai_never_answered
 from backend.spoilers.spoiler_empty_label_marks import repair_empty_label_marks
 from backend.ollama.token_accounting_service import estimate_tokens_from_chars
@@ -132,7 +135,7 @@ MEMORY_HEADER = (
 )
 MEMORY_TRUNCATED_NOTE = "(Earlier turns of this chat are not included here.)"
 
-# When every earlier answer is about a different game from the new question's, the ANSWERS are
+# When every earlier answer is about a different game or thing from the new question's, the ANSWERS are
 # not carried at all -- only what the person asked. Measured on the PC's copy of the Deck's
 # model, a label telling the model not to copy did nothing (a 49-word
 # stretch of a Doom answer came back word for word in an answer about a different game); the only
@@ -140,7 +143,7 @@ MEMORY_TRUNCATED_NOTE = "(Earlier turns of this chat are not included here.)"
 # knows what has been talked about.
 MEMORY_QUESTIONS_ONLY_HEADER = (
     "What this chat has already covered, oldest first: the person's earlier questions only. The "
-    "new question is about a different game than the last one, so treat these as background and "
+    "new question is about something else than these, so treat them as background and "
     "answer the new question fresh."
 )
 
@@ -166,9 +169,10 @@ class ChatMemory:
     turns_left_out: int
     hidden_notes_removed: int
     tokens: int
-    # True when earlier answers were not carried because they are about another game or answered
-    # the same question. Shown in the ask log.
+    # True when earlier answers were not carried because they are about another game or another thing, or
+    # answered the same question. Shown in the ask log, with why.
     answers_left_out: bool = False
+    left_out_why: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -259,9 +263,9 @@ def turns_not_for_this_question(
     library_title: Optional[GameNamedIn] = None,
     running_game: str = "",
     asked_now: str = "",
-) -> tuple[set[int], bool]:
+) -> tuple[set[int], bool, str]:
     """Which earlier exchanges must not be told to the AI with ``question``, because it would copy them:
-    ``(positions in rows to leave out, whether the answers of the others are told)``.
+    ``(positions in rows to leave out, whether the answers of the others are told, why, for the log)``.
 
     1. An exchange whose question had the same words as this one (``asked_now``, the question as saved),
        unless this one only asks for more (``_ASKS_FOR_MORE``, or fewer than three words).
@@ -271,7 +275,10 @@ def turns_not_for_this_question(
        that can both be told, and differ, count: "what else can I try" and every other follow-up, however it
        is worded, keeps the answers before it.
 
-    When rule 2 leaves no answer at all, the other game's questions stay, without their answers (the second
+    3. An exchange about another thing of the same game: this question names a thing of its own (Nosk) that the
+       exchange has nothing to do with (new_named_thing.py). One that names nothing keeps them all.
+
+    When rules 2 and 3 leave no answer at all, those questions stay, without their answers (the second
     value is False), so the AI still knows what has been talked about.
     """
     new_game = _turn_game(question, running_game, library_title)
@@ -279,13 +286,19 @@ def turns_not_for_this_question(
     wants_more = len(words_now.split()) < _FEWEST_WORDS_OF_A_QUESTION or not _ASKS_FOR_MORE.isdisjoint(words_now.split())
     asked_again: set[int] = set()
     other_game: set[int] = set()
+    other_thing: set[int] = set()
     answers: set[int] = set()
-    game, same_question = "", False
+    game, same_question, something_else = "", False, False
+    asking = asked_now or question
+    named = named_words(asking, new_game)
     for i, turn in enumerate(rows):
         if str(turn.get("role") or "").strip().lower() == "user":
             same_question = not wants_more and words_now in asked_as(turn)
+            shown = str(turn.get("display_text") or turn.get("text") or "")
+            reply = rows[i + 1] if i + 1 < len(rows) else {}
+            answer = f"{reply.get('text') or ''} {_second_part_text(reply)}"
+            something_else = about_something_else(asking, named, shown, answer, new_game)
             if new_game:
-                shown = str(turn.get("display_text") or turn.get("text") or "")
                 game = _turn_game(shown, str(turn.get("app_name") or ""), library_title) or game
         else:
             answers.add(i)
@@ -293,9 +306,14 @@ def turns_not_for_this_question(
             asked_again.add(i)
         elif new_game and game and not _same_game(new_game, game):
             other_game.add(i)
-    if other_game and not answers - asked_again - other_game:
-        return asked_again, False
-    return asked_again | other_game, True
+        elif something_else:
+            other_thing.add(i)
+    reasons = (("asked again", asked_again), ("another game", other_game), ("another thing of this game", other_thing))
+    why = ", ".join(reason for reason, positions in reasons if positions)
+    not_about_this = other_game | other_thing
+    if not_about_this and not answers - asked_again - not_about_this:
+        return asked_again, False, why
+    return asked_again | not_about_this, True, why
 
 
 def turns_not_yet_summarized(turns: Optional[list], summary: Optional[dict]) -> list:
@@ -544,7 +562,7 @@ def plan_and_build_chat_memory(
     # An answer about another game, or to this same question, does not go along: a small model copies it. Only
     # the turns no summary speaks for yet are looked at, because no others are told.
     summed_up = len(rows) - len(turns_not_yet_summarized(rows, summary))
-    left_out, with_answers = turns_not_for_this_question(
+    left_out, with_answers, why = turns_not_for_this_question(
         question, rows[summed_up:], library_title, running_game, asked_now
     )
     leave_out = {position + summed_up for position in left_out}
@@ -569,10 +587,12 @@ def plan_and_build_chat_memory(
         cards_wanted=0,
         memory_wanted=memory_wanted,
     )
-    return plan, build_chat_memory(
+    memory = build_chat_memory(
         rows, plan.memory_tokens, model_name, summary=summary, with_answers=with_answers, asked_now=asked_now,
         leave_out=leave_out,
     )
+    memory.left_out_why = why
+    return plan, memory
 
 
 def apply_chat_memory_to_prompt(
@@ -636,7 +656,7 @@ def apply_chat_memory_to_prompt(
         memory.turns_carried,
         memory.turns_left_out,
         memory.hidden_notes_removed,
-        memory.answers_left_out,
+        f"{memory.answers_left_out} ({memory.left_out_why})" if memory.left_out_why else memory.answers_left_out,
         ("; left out: " + ", ".join(budget_plan.left_out)) if budget_plan.left_out else "",
     )
     return system_content

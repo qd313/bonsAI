@@ -91,8 +91,8 @@ FOLLOW_UPS = (
     "explain the third step in more detail",
     "what about their second phase",
     "I tried what you suggested and the boss still kills me",
-    "how do I beat the Watcher Knights in Hollow Knight",  # the same game, a new question
-    "how do I beat the Watcher Knights",  # names no game
+    "how do I beat the big mantis guys in Hollow Knight",  # the same game and the same thing
+    "how do I beat these mantis guys",  # names no game
 )
 
 
@@ -136,7 +136,7 @@ class OutgoingPromptTests(unittest.TestCase):
         turns = _turns(HADES_QUESTION, app_name="Hollow Knight")
         turns[0]["text"] = plain
         self.assertNotIn("swing those big arms", _prompt_of(turns, HADES_QUESTION))
-        self.assertIn("swing those big arms", _prompt_of(turns, "how do I beat the Watcher Knights in Hollow Knight"))
+        self.assertIn("swing those big arms", _prompt_of(turns, "how do I beat the big mantis guys in Hollow Knight"))
 
     def test_a_previous_turn_about_no_game_that_can_be_told_keeps_the_answers(self):
         turns = _turns(HADES_QUESTION)

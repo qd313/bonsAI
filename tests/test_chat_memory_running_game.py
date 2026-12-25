@@ -203,8 +203,7 @@ class TheSameQuestionAgainTests(unittest.TestCase):
                 prompt = _prompt(_chat(DRG_QUESTIONS, DRG_ANSWERS, DRG, again, DRG), again)
                 self.assertNotIn(DRG_ANSWERS[0], prompt)
                 self.assertNotIn(DRG_QUESTIONS[0], prompt)
-                self.assertIn(DRG_ANSWERS[1], prompt)
-                self.assertIn(DRG_ANSWERS[2], prompt)
+                self.assertIn(DRG_QUESTIONS[1], prompt)  # what else was asked is still known
 
     def test_nor_when_no_game_is_known_or_nothing_else_was_asked(self):
         question = DRG_QUESTIONS[0]

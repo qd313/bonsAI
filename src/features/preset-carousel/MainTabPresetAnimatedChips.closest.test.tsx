@@ -19,7 +19,7 @@ const STYLES: ChipStyle[] = ["static", "decode"];
 const game = (text: string, closest?: true): SessionRagChipCandidate => ({
   text,
   category: "strategy",
-  preferAskMode: "strategy",
+  wantsAuto: true,
   domain: "strategy",
   ...(closest ? { closest } : {}),
 });

@@ -225,7 +225,6 @@ describe("MainTabPresetAnimatedChips memo gate", () => {
       "seeds",
       "setUnifiedInput",
       "animationMode",
-      "onPreferAskMode",
       "onCarouselExitDown",
       "useLocalKnowledgeBase",
       "askRestartToken",

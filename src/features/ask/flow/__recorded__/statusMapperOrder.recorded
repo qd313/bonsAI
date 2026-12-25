@@ -182,7 +182,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 112
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -218,7 +218,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 7001
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -283,7 +283,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 115
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -314,7 +314,7 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure {"model":"qwen3:8b","source_class":"open_weight","read_more_anchor":"weights"}
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 116
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -347,7 +347,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 117
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -376,7 +376,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 118
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -406,7 +406,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 119
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -441,7 +441,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 120
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -499,7 +499,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setModelPolicyDisclosure null
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject null
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 122
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"I'm stuck — what should I try next?","category":"strategy","preferAskMode":"strategy"},{"text":"How well does this game run on Deck?","category":"general","comesThird":true}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"I'm stuck — what should I try next?","category":"strategy","wantsAuto":true},{"text":"How well does this game run on Deck?","category":"general","comesThird":true}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"what the player typed","answer":"Keep your distance.","originalQuestion":"what the player typed","model":null,"attachments":"<undefined>","spoilerConsentEffective":false,"askMode":"<undefined>","appName":"Dota 2","askedEntity":"","reasoning":"<undefined>"}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "what the player typed"
@@ -552,7 +552,7 @@ step 1: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 124
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
   ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"
@@ -796,7 +796,7 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 135
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   set useBonsaiAskOrchestration.ts:setLastExchange {"question":"how do I get past the exploders","answer":"Keep your distance.","originalQuestion":"how do I get past the exploders","model":"qwen3:8b","attachments":"<undefined>","spoilerConsentEffective":true,"askMode":"strategy","appName":"Dota 2","askedEntity":"Wheatley","reasoning":{"text":"They explode, so keep away.","seconds":3,"tokens":21}}
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
@@ -887,7 +887,7 @@ step 2: status completed
   set useBonsaiAskOrchestration.ts:setPresetCarouselInject {"text":"Try the other door"}
   call toast {"title":"Thinking not supported","body":"qwen3:8b answered without it.","duration":4000}
   ref useBonsaiAskOrchestration.ts:promptsReseededForRequestRef = 139
-  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","preferAskMode":"strategy"},{"text":"When should I pick Deep instead of Quick?","category":"general","preferAskMode":"expert"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
+  set useSuggestedPromptChips.ts:setSuggestedPrompts [{"text":"Help me beat this boss or encounter","category":"strategy","wantsAuto":true},{"text":"When should I pick Deep instead of Quick?","category":"general"},{"text":"Help me troubleshoot a Proton issue","category":"troubleshooting"}]
   ref useBonsaiAskOrchestration.ts:pendingThreadQuestionDisplayRef = null
   ref useBonsaiAskOrchestration.ts:lastStrategyAskQuestionRef = "how do I get past the exploders"
   ref useBonsaiAskOrchestration.ts:strategyGuideBranchesOwnerSlotIdRef = "slot-b"

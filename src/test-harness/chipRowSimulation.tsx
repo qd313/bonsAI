@@ -43,7 +43,7 @@ function gameCandidates(count = 6): SessionRagChipCandidate[] {
   const game = Array.from({ length: count }, (_, i) => ({
     text: `How do I beat boss number ${i + 1}?`,
     category: "strategy",
-    preferAskMode: "strategy" as const,
+    wantsAuto: true,
     domain: "strategy",
   }));
   return [
@@ -57,7 +57,7 @@ function gameCandidates(count = 6): SessionRagChipCandidate[] {
 function openingSeeds(): PresetPrompt[] {
   return [
     { text: "What are the best settings for 60fps?", category: "performance" },
-    { text: "How do I beat boss number 1?", category: "strategy", ragTip: true, preferAskMode: "strategy" },
+    { text: "How do I beat boss number 1?", category: "strategy", ragTip: true, wantsAuto: true },
     { text: "How do I fix stuttering?", category: "performance" },
   ];
 }

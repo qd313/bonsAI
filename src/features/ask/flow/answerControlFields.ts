@@ -23,10 +23,12 @@ export type AnswerControlFields = {
 export function answerControlFields(
   args: Pick<UseBonsaiAskOrchestrationArgs, "answerControl" | "thinkingOk" | "achievementForQuestion">,
   question: string,
+  thisOne?: AnswerControlFields["answer_control"],
 ): AnswerControlFields {
   const achievement = args.achievementForQuestion?.(question);
+  const control = thisOne ?? args.answerControl;
   return {
-    ...(args.answerControl ? { answer_control: args.answerControl } : {}),
+    ...(control ? { answer_control: control } : {}),
     ...(args.thinkingOk === true ? { thinking_ok: true as const } : {}),
     ...(achievement ? { achievement } : {}),
   };

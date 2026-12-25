@@ -34,7 +34,7 @@ import type {
   StrategyChecklistState,
 } from "../../types/bonsaiUi";
 import type { TransparencySnapshot } from "../../types/inputTransparency";
-import type { AskModeChoice, AskModeId } from "../ask/bar/askMode";
+import type { AskModeChoice } from "../ask/bar/askMode";
 import type { SpoilerTier } from "../settings/bonsaiSettingsSchema";
 import type { ModelPolicyDisclosurePayload } from "../models/modelPolicy";
 import type { AskThreadExpandedTurnKey } from "../../types/bonsaiUi";
@@ -150,7 +150,6 @@ export type MainTabProps = {
   onStrategyBranchPick?: (opt: { id: string; label: string }) => void;
   strategyChecklist?: StrategyChecklistState | null;
   onStrategyChecklistToggle?: (itemId: string, checked: boolean) => void;
-  onPresetPreferAskMode?: (mode: AskModeId) => void;
   askThreadCollapsed?: AskThreadCollapsedTurn[];
   askThreadDisplayQuestion?: string;
   expandedTurnKey?: AskThreadExpandedTurnKey;
@@ -414,7 +413,6 @@ export function MainTab(props: MainTabProps) {
           /* As the transcript has it: another chat's question on its way leaves this one empty. */
           chatEmpty={atNewChatSpot || (transcriptEmpty && !(props.isAsking && !props.isForeignPendingAsk))}
           setUnifiedInput={props.setUnifiedInput}
-          onPresetPreferAskMode={props.onPresetPreferAskMode}
           presetCarouselInject={props.presetCarouselInject}
           isAsking={props.isAsking}
           focusUnifiedTextField={focusUnifiedTextField}

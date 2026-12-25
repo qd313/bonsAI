@@ -99,7 +99,6 @@ function MainTabPresetPlainSlots(props: Omit<MainTabPresetAnimatedChipsProps, "a
   const {
     seeds,
     setUnifiedInput,
-    onPreferAskMode,
     onCarouselExitDown,
     useLocalKnowledgeBase = false,
     askRestartToken,
@@ -211,7 +210,6 @@ function MainTabPresetPlainSlots(props: Omit<MainTabPresetAnimatedChipsProps, "a
           <PresetChipButton
             preset={p}
             setUnifiedInput={setUnifiedInput}
-            onPreferAskMode={onPreferAskMode}
             scroll={!reducedMotion}
             buttonRef={nav.setButtonRef[i]}
             navHandlers={{ ...nav.handlersFor(i, slots.length), ...widen.ringHandlers(i) }}
@@ -234,7 +232,6 @@ function MainTabPresetAnimatedChipsInner(props: MainTabPresetAnimatedChipsProps)
     <MainTabPresetDecodeSlots
       seeds={rest.seeds}
       setUnifiedInput={rest.setUnifiedInput}
-      onPreferAskMode={rest.onPreferAskMode}
       onCarouselExitDown={rest.onCarouselExitDown}
       useLocalKnowledgeBase={rest.useLocalKnowledgeBase}
       askRestartToken={rest.askRestartToken}
@@ -262,7 +259,6 @@ function presetChipsPropsEqual(
   return (
     seedsKeyFrom(prev.seeds) === seedsKeyFrom(next.seeds) &&
     prev.animationMode === next.animationMode &&
-    prev.onPreferAskMode === next.onPreferAskMode &&
     prev.onCarouselExitDown === next.onCarouselExitDown &&
     prev.useLocalKnowledgeBase === next.useLocalKnowledgeBase &&
     prev.askRestartToken === next.askRestartToken &&

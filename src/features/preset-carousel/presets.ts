@@ -9,9 +9,9 @@
  * strategy), and the code that picks which ones show: at random, or leaning
  * toward questions related to whatever topic the last question was about.
  *
- * Used for: the suggested-question row on the Main tab, and picking which
- * Ask mode a chip's own question should run in — some, like "How do I get
- * past this part?", are asked in Strategy. The saved mode does not change.
+ * Used for: the suggested-question row on the Main tab, and saying which
+ * questions are asked on Auto — some, like "How do I get past this part?",
+ * want steps or the full answer whatever the person has chosen.
  *
  * Solves: one list of questions, their topics, and the picking rules, so
  * "which question comes up next" is decided in one place instead of being
@@ -51,14 +51,13 @@
  *     repeatable test.
  */
 import { questionBypassesOllamaPcIpRequirement } from "../ask/flow/localOnlyAskCommands";
-import type { AskModeId } from "../ask/bar/askMode";
 
 export type PresetPrompt = {
   text: string;
   category: string;
   beta?: boolean;
-  /** When set, the question this chip fills in is asked in this mode (e.g. Strategy), that once. */
-  preferAskMode?: AskModeId;
+  /** The question this chip fills in wants steps or the full answer: it is asked on Auto, that once. */
+  wantsAuto?: boolean;
   /**
    * This chip names something from the corpus for the running game, so it carries a
    * **Tip** badge. Game RAG chips only — shared Proton/Deck troubleshooting chips do not get one,
@@ -229,18 +228,18 @@ const PRESET_PROMPTS: PresetPrompt[] = [
   { text: "Which Ollama model fits my Deck setup?", category: "general" },
   { text: "Which Ollama essentials should I pull for this Deck?", category: "general" },
   { text: LOCAL_KNOWLEDGE_BASE_ADVICE_PRESET_TEXT, category: "general" },
-  { text: "When should I pick Deep instead of Quick?", category: "general", preferAskMode: "expert" },
+  { text: "When should I pick Deep instead of Quick?", category: "general" },
   { text: "How do I set up voice input on the Deck?", category: "general" },
-  { text: "How do I get past this part?", category: "strategy", preferAskMode: "strategy" },
-  { text: "I'm stuck — what should I try next?", category: "strategy", preferAskMode: "strategy" },
-  { text: "Help me beat this boss or encounter", category: "strategy", preferAskMode: "strategy" },
-  { text: "How do I get steps for a boss?", category: "strategy", preferAskMode: "strategy" },
-  { text: "What's ahead (without spoilers)?", category: "strategy", preferAskMode: "strategy" },
+  { text: "How do I get past this part?", category: "strategy", wantsAuto: true },
+  { text: "I'm stuck — what should I try next?", category: "strategy", wantsAuto: true },
+  { text: "Help me beat this boss or encounter", category: "strategy", wantsAuto: true },
+  { text: "How do I get steps for a boss?", category: "strategy" },
+  { text: "What's ahead (without spoilers)?", category: "strategy", wantsAuto: true },
   // Chips for later features that had none yet. Ollama LAN discovery, the
   // quick-launch chord and token streaming are covered by earlier entries — see the "ollama"/"controls"
   // entries above and the beta streaming pair below. All plain informational asks about the plugin itself, so none
   // carry ragTip (that badge is a claim the knowledge base covers the running game) or
-  // preferAskMode (none of these need a different Ask mode to answer well).
+  // wantsAuto (none of these need steps or the full answer).
   { text: "How do I make it think before it answers?", category: "general" },
   { text: "What does Kids master lock do?", category: "general" },
   { text: "How do I get Caveman to answer me?", category: "general" },

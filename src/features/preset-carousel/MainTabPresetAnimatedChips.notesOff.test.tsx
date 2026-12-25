@@ -19,7 +19,7 @@ import { nextSlotPreset, startSlotRotation } from "./presetSlotRotation";
 const note = (n: string, closest?: true): SessionRagChipCandidate => ({
   text: `What should I know about ${n}?`,
   category: "strategy",
-  preferAskMode: "strategy",
+  wantsAuto: true,
   domain: "strategy",
   ...(closest ? { closest } : {}),
 });

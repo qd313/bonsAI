@@ -83,7 +83,6 @@ export function MainTabPresetDecodeSlots(
   const {
     seeds,
     setUnifiedInput,
-    onPreferAskMode,
     onCarouselExitDown,
     useLocalKnowledgeBase = false,
     askRestartToken,
@@ -272,7 +271,6 @@ export function MainTabPresetDecodeSlots(
             scroll
             labelRefs={labelRefSetters[i]!}
             setUnifiedInput={setUnifiedInput}
-            onPreferAskMode={onPreferAskMode}
             buttonRef={nav.setButtonRef[i]}
             navHandlers={{ ...nav.handlersFor(i, slots.length), ...widen.ringHandlers(i) }}
             blockedEdge={nav.isBlockedEdge(i)}

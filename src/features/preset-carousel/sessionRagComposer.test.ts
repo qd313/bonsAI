@@ -18,7 +18,7 @@ function rag(text: string, category = "strategy"): SessionRagChipCandidate {
   return {
     text,
     category,
-    preferAskMode: category === "strategy" ? "strategy" : undefined,
+    wantsAuto: category === "strategy" ? true : undefined,
     domain: category === "strategy" ? "strategy" : "compat",
   };
 }

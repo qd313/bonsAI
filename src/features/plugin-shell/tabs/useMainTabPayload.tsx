@@ -235,7 +235,6 @@ export function useMainTabPayload({
     strategyChecklist,
     onStrategyChecklistToggle,
     onStrategyBranchPick,
-    onPresetPreferAskMode,
     askThreadCollapsed,
     askThreadDisplayQuestion,
     expandedTurnKey,
@@ -358,7 +357,6 @@ export function useMainTabPayload({
         strategyChecklist={strategyChecklist}
         onStrategyChecklistToggle={onStrategyChecklistToggle}
         onStrategyBranchPick={onStrategyBranchPick}
-        onPresetPreferAskMode={onPresetPreferAskMode}
         askThreadCollapsed={askThreadCollapsed}
         askThreadDisplayQuestion={askThreadDisplayQuestion}
         expandedTurnKey={expandedTurnKey}

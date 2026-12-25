@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from cards import LOOKS, SMALL, WORDS
+from cards import LOOK_AGAIN, LOOKS, SMALL, WORDS
 
 ROOT = Path(__file__).resolve().parents[3]
 START, END = "<!-- round 0.7.0 -->", "<!-- /round 0.7.0 -->"
@@ -68,7 +68,8 @@ def look(out, id_, title, text, pics):
         figs += (f'<figure class="ev {"ev-want" if label == "drawn" else "ev-now"}">{head}<button type="button" class="zoom">'
                  f'<img src="img/{name}.webp" width="{w}" height="{h}" loading="lazy" alt="{e(title)}. {e(cap)}"></button><figcaption>{e(cap)}</figcaption></figure>')
     wait = '<p class="v070-wait">The Deck is making this picture now.</p>' if waits else ""
-    return card(id_, title, f"<p>{e(text)}</p>{wait}" + (f'<div class="compare">{figs}</div>' if figs else ""))
+    again = '<p class="v070-again">This picture came after your mark. One more look, please.</p>' if id_ in LOOK_AGAIN else ""
+    return card(id_, title, f"<p>{e(text)}</p>{again}{wait}" + (f'<div class="compare">{figs}</div>' if figs else ""))
 
 
 def words(id_, title, text, rows):
@@ -86,6 +87,7 @@ CSS = """
 #r-v070 .ev-label { font-family: var(--display); font-size: .85rem; letter-spacing: 0; text-transform: none; font-weight: 600; }
 #r-v070 .eyebrow { font-family: var(--display); font-size: .9rem; letter-spacing: 0; text-transform: none; }
 .item p.v070-wait { margin-top: 1rem; padding: 1.4rem 1rem; border: 1.5px dashed var(--faint); border-radius: 5px; text-align: center; color: var(--ink); }
+.item p.v070-again { color: var(--amber); }
 .v070-words { list-style: none; margin: .6rem 0 0; padding: 0; }
 .v070-words li { padding: .6rem 0; border-top: 1px solid var(--line); overflow-wrap: break-word; }
 .v070-words li:first-child { border-top: 0; }

@@ -35,16 +35,19 @@ LOOKS = [
      [("v070-caveman-pick", "deck", "He is in the group Other."), ("v070-caveman-answer", "deck", "One of his answers."), ("v070-caveman-box", "deck", "His club, on the left.")]),
     # The looks that wait for a picture. The Deck picture's name is already here: make the file and the card fills itself.
     ("v070-look-long", "A long answer starts short", "You see the start and a button “Show the rest”. One thing is not like the drawing. It folds one second after your next button press, not by itself, so the page never jumps while you read.",
-     [("v070-long-folded", "deck", "Folded."), ("v070-long-open", "deck", "Opened."), ("v070-drawn-fold", "drawn", "The one you picked.")]),
+     [("v070-long-folded", "deck", "Closed."), ("v070-long-open", "deck", "Opened, at its end."), ("v070-drawn-fold", "drawn", "The one you picked.")]),
     ("v070-look-worked", "“I beat …” and “Still stuck”", "After help with a boss, these two buttons take the place of the suggestions the next time you open bonsAI.",
      [("v070-worked-buttons", "deck", "The two buttons."), ("v070-drawn-pair", "drawn", "The drawing said “Still stuck on him”. It now says “Still stuck”.")]),
-    ("v070-look-green", "The green line", "After “I beat …” the answer gets a green edge, and “✓ Worked for you” stands under it.",
+    ("v070-look-green", "The green line", "After “I beat …” the answer gets a green edge, and “✓ Worked for you” stands under it. “Well done.” is half hidden behind the suggestions. We know, and it gets fixed after 0.7.0.",
      [("v070-green-line", "deck", "The green line.")]),
     ("v070-look-step", "“Which step goes wrong?”", "This comes after “Still stuck”. A step you have not uncovered yet reads only “Step 3”, so the card spoils nothing.",
      [("v070-which-step", "deck", "The card."), ("v070-drawn-which", "drawn", "The drawing showed every step in full.")]),
     ("v070-look-cover", "A closed spoiler cover", "A spoiler in an answer stays covered until you press it.",
      [("v070-cover-shut", "deck", "The cover, closed.")]),
 ]
+
+# Cards that had a mark before their picture came.
+LOOK_AGAIN = {"v070-look-long", "v070-look-worked"}
 
 WORDS = [
     ("v070-words-suggest", "Questions bonsAI suggests", "", [

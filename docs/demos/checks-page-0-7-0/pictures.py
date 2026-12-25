@@ -35,6 +35,11 @@ CUTS = {
     "v070-caveman-answer": [("plan117-B4-CAVEMAN-3", L, 176, R, 490)],
     "v070-caveman-box": [("plan117-B4-CAVEMAN-3", L, 893, R, 1040)],
     "v070-caveman-pick": [("plan117-B4-CAVEMAN-2", 770, 350, 1340, 705)],
+    "v070-long-folded": [("plan117-C5-WORK-LONG", L, 176, R, 560)],
+    "v070-long-open": [("plan117-C5-WORK-LONG-3", L, 154, R, 636)],
+    "v070-worked-buttons": [("plan117-C5-WORK-ASKS", L, 713, R, 1040)],
+    "v070-green-line": [("plan117-C5-WORK-BEAT", L, 518, R, 933)],
+    "v070-which-step": [("plan117-C4-STILL-STUCK-2", L, 612, R, 898)],
 }
 # The drawings they picked, from mock-up board 22 at three times a phone's size (../mockup-board-22/shoot.mjs).
 DRAWN = {

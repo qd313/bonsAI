@@ -34,7 +34,8 @@ How it works:
  4. Every question and answer is added with `append_turn()`: it loads the
     chat, cleans the new turn through `_normalize_turn()`, appends it, trims
     down to the newest 200 turns if the limit is passed, and saves both the
-    chat file and the index.
+    chat file and the index. An answer's second part is not a turn:
+    `save_second_part()` puts it inside the answer it goes on from.
  5. Both `save_slot()` and `save_index()` write to a temporary file first and
     only swap it into place once the write has finished, so a crash or power
     loss mid-write cannot leave a half-written chat behind.
@@ -106,6 +107,9 @@ MAX_SUMMARY_MODEL_LEN = 120
 MAX_SUMMARY_WRITTEN_AT_LEN = 40
 MAX_SUBJECT_GAME_KEY_LEN = 200
 MAX_SUBJECT_TEXT_LEN = 200
+# An answer's second part: "more" goes on from the short answer, "steps" is a list to tick. And how it ended.
+SECOND_PARTS = ("more", "steps")
+SECOND_PART_ENDINGS = ("done", "stopped", "failed")
 SLOTS_SUBDIR = "chat_slots"
 
 
@@ -275,6 +279,28 @@ def _normalize_turn_reasoning(raw: Any) -> dict[str, Any] | None:
         "seconds": _num(raw.get("seconds"), None),
         "tokens": _num(raw.get("tokens"), 0),
     }
+
+
+def _normalize_second_part(raw: Any) -> dict[str, Any] | None:
+    """An answer's second part, cleaned: which ``part`` it is, its ``text`` and how it ended (``status``),
+    plus its own ``reasoning`` and ``details`` when it has them. They are cleaned as the answer's are, and
+    left off when there are none. ``None`` when a kind or an ending is unknown or there are no words.
+    """
+    if not isinstance(raw, dict):
+        return None
+    part, text, status = raw.get("part"), raw.get("text"), raw.get("status")
+    if part not in SECOND_PARTS or status not in SECOND_PART_ENDINGS:
+        return None
+    if not isinstance(text, str) or not text.strip():
+        return None
+    more: dict[str, Any] = {"part": part, "text": text[:MAX_TURN_TEXT_LEN], "status": status}
+    reasoning = _normalize_turn_reasoning(raw.get("reasoning"))
+    if reasoning is not None:
+        more["reasoning"] = reasoning
+    details = _normalize_turn_transparency(raw.get("details"))
+    if details is not None:
+        more["details"] = details
+    return more
 
 
 def _normalize_summary(raw: Any) -> dict[str, Any] | None:
@@ -455,6 +481,12 @@ def _normalize_turn(raw: Any) -> dict[str, Any] | None:
     rest_missing = raw.get("rest_missing")
     if turn.get("outcome") == "stopped" and rest_missing in REST_MISSING_REASONS:
         turn["rest_missing"] = rest_missing
+    # The answer's second part, inside the answer it goes on from, so the two stay one answer. Its own
+    # ``status`` says how it ended; the answer itself is a finished one, so one with an ``outcome`` has
+    # none. Absent otherwise: an answer without a second part is saved exactly as it always was.
+    more = _normalize_second_part(raw.get("more"))
+    if role == "assistant" and "outcome" not in turn and more is not None:
+        turn["more"] = more
     return turn
 
 
@@ -823,6 +855,31 @@ def append_turn(
     index = _upsert_index_row(index, saved)
     save_index(settings_dir, index, logger)
     return saved
+
+
+def save_second_part(
+    settings_dir: str, slot_id: str, turn_id: str, more: dict[str, Any], logger: Any = None
+) -> dict[str, Any] | None:
+    """Put a second part into the saved answer ``turn_id``, and give back the saved chat.
+
+    ``None``, with nothing written, when there is no such chat or no such finished answer in it, when
+    ``more`` holds no words or an unknown kind or ending, or when it is a stopped or failed part and the
+    answer has a finished one already: finished words are never lost to half of a second try. Otherwise a
+    new part takes the place of the one before. No turn is added, so the 200-turn cap is not touched, and
+    neither ``updated_at`` nor the index is: like a summary, this must not reorder the chat list.
+    """
+    slot = load_slot(settings_dir, slot_id, logger)
+    turns = slot["turns"] if slot is not None else []
+    at = next((i for i, t in enumerate(turns) if t["id"] == turn_id and t["role"] == "assistant"), None)
+    if slot is None or at is None:
+        return None
+    turn = _normalize_turn({**turns[at], "more": more})
+    if turn is None or "more" not in turn:
+        return None
+    if turn["more"]["status"] != "done" and turns[at].get("more", {}).get("status") == "done":
+        return None
+    turns[at] = turn
+    return save_slot(settings_dir, slot, logger)
 
 
 def _without_title_offer(slot: dict[str, Any]) -> None:

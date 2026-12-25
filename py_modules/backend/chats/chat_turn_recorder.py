@@ -10,7 +10,8 @@ itself: which chat it belongs to, and the shorter caption to show for it if the 
 to the model was not what the user actually typed (a branch pick, for example).
 
 Used for: called from inside `main.py`'s Ask flow, once a chat slot id is known, both when
-a question is accepted and again once its answer (or its cancellation) is final.
+a question is accepted and again once its answer (or its cancellation) is final. An answer's
+second part, written later, is put into the answer it belongs to.
 
 Solves: Keeps this bookkeeping out of the Ask flow's own body, next to the chat-slot
 service it already calls. Recording a turn *into* an already-open chat while a question is
@@ -29,6 +30,7 @@ from backend.ask.stopped_answer_details import details_of_a_stopped_answer, note
 from backend.chats.chat_slot_service import (
     append_turn as chat_append_turn,
     ensure_slot as chat_ensure_slot,
+    save_second_part as chat_save_second_part,
     save_slot_subject as chat_save_slot_subject,
     save_slot_summary as chat_save_slot_summary,
 )
@@ -172,6 +174,38 @@ async def record_assistant_turn(
 
     async with self._chat_slots_store_lock:
         return await asyncio.to_thread(_run)
+
+
+async def record_second_part(
+    self,
+    *,
+    slot_id: str,
+    turn_id: str,
+    part: str,
+    text: str,
+    status: str,
+    reasoning: Optional[dict] = None,
+    details: Optional[dict] = None,
+) -> bool:
+    """Save the second part of an answer that is already in its chat, found by the answer's ``turn_id``.
+
+    ``part`` is "more" or "steps"; ``status`` is "done", "stopped" or "failed"; ``text`` is the AI's words,
+    "" when it wrote none (never a "Request cancelled." line). ``reasoning`` and ``details`` have the shapes
+    ``record_assistant_turn`` takes as ``reasoning`` and ``transparency``. True only when it was saved; see
+    ``save_second_part`` for when it is not. The answer itself is not changed. A write that fails raises."""
+    sid, tid = str(slot_id or "").strip(), str(turn_id or "").strip()
+    if not sid or not tid:
+        return False
+    settings_dir = self._chat_slots_settings_dir()
+    more = {
+        "part": part,
+        "text": str(text or "").strip(),
+        "status": status,
+        "reasoning": reasoning,
+        "details": details,
+    }
+    async with self._chat_slots_store_lock:
+        return await asyncio.to_thread(chat_save_second_part, settings_dir, sid, tid, more, logger) is not None
 
 
 def take_answer_a_clear_will_stop(plugin) -> Optional[dict]:
